@@ -1,0 +1,30 @@
+{
+ "name": "ad67",
+ "type": "Microsoft.CostManagement/query",
+ "properties": {
+  "nextLink": null,
+  "columns": [
+   {
+    "name": "Cost",
+    "type": "String"
+   },
+   {
+    "name": "UsageDate",
+    "type": "String"
+   },
+   {
+    "name": "ServiceName",
+    "type": "String"
+   },
+   {
+    "name": "ChargeType",
+    "type": "String"
+   },
+   {
+    "name": "Currency",
+    "type": "String"
+   }
+  ],
+  "rows": []
+ }
+}

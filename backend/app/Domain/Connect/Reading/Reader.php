@@ -98,6 +98,8 @@ final class Reader implements ReadsASource
         }
 
         $taken = 0;
+        // The time all questions of a list are about, kept so that one that is asked in a later slice of the run asks for the same.
+        $span = $wanted->cursor['span'] ?? null;
 
         // A list told by several questions is whole only with the last of them.
         foreach ([$reads, ...$reads->parts] as $part => $reads) {
@@ -106,23 +108,33 @@ final class Reader implements ReadsASource
             }
 
             $isLastPart = $part === count($manifest->dataset($dataset)->parts);
-            $here = $part === (int) ($wanted->cursor['part'] ?? 0) ? $wanted : new Wanted($wanted->mode, $wanted->since, $wanted->days, mostRows: $wanted->mostRows);
+            $here = match (true) {
+                $part === (int) ($wanted->cursor['part'] ?? 0) && array_diff_key($wanted->cursor ?? [], ['part' => 1, 'span' => 1]) !== [] => $wanted,
+                $span !== null => new Wanted($wanted->mode, $wanted->since, cursor: $span, mostRows: $wanted->mostRows),
+                $part === 0 => $wanted,
+                default => new Wanted($wanted->mode, $wanted->since, $wanted->days, mostRows: $wanted->mostRows),
+            };
             $one = $part === 0 ? $one : new ReadingOfOne($this->gate, $account, $asking, $reads, $source->key, $source->currency, $readAt);
             $spans = new Spans($reads, $here, $zone);
             $all = $spans->all();
             $asked = 0;
 
+            // From the moment that was asked for, not from the one this part goes on at.
+            if ($manifest->dataset($dataset)->parts !== [] && $span === null && $all[0]->from !== null) {
+                $span = array_intersect_key([...$all[0]->cursor()], ['from' => 1, 'until' => 1]);
+            }
+
             for ($nth = 0; $nth < count($all); $nth++) {
-                $span = $all[$nth];
+                $now = $all[$nth];
                 $one->anotherSpan();
-                $pages = $reads->report === null ? $this->span($one, $source, $reads, $span, $wanted, $spans) : $this->report($one, $source, $reads, $span);
+                $pages = $reads->report === null ? $this->span($one, $source, $reads, $now, $wanted, $spans) : $this->report($one, $source, $reads, $now);
 
                 foreach ($pages as [$page, $mark]) {
                     // While it was on its way the account may have been pointed elsewhere. Then nobody knows whose page this is.
                     $this->standing($source);
                     $asked++;
 
-                    if ($page->isLast && ! isset($all[$nth + 1]) && ($meanwhile = $spans->meanwhile($span, $asked)) !== null) {
+                    if ($page->isLast && ! isset($all[$nth + 1]) && ($meanwhile = $spans->meanwhile($now, $asked)) !== null) {
                         $all[] = $meanwhile;
                         $asked = 0;
                     }
@@ -135,6 +147,7 @@ final class Reader implements ReadsASource
                         default => $isLastPart ? null : ['part' => $part + 1],
                     };
                     $after = $after === null || $part === 0 ? $after : $after + ['part' => $part];
+                    $after = $after === null || $span === null ? $after : $after + ['span' => $span];
                     $page = new Page($page->rows, $page->refused, $isLast ? ($mark === null ? null : ['mark' => $mark]) : $after, $isLast, $page->toldTotal, $page->unknownWords, $page->missing, $page->isWaiting);
                     $taken += count($page->rows);
 
@@ -497,7 +510,7 @@ final class Reader implements ReadsASource
 
     private function rowsOf(Reads $reads, ConnectSource $source): Rows
     {
-        return new Rows($reads, $this->persons, (int) $source->legal_entity_id, $source->currency, $source->zone);
+        return new Rows($reads, $this->persons, (int) $source->legal_entity_id, $source->currency, $source->zone, $source->key);
     }
 
     /**

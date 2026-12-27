@@ -25,6 +25,7 @@ final readonly class FieldTold
      * @param  array<string, string>|null  $words  our words for theirs
      * @param  ?int  $olderThan  days behind the one it is read from, from when on a flag says yes
      * @param  array<string, int>  $places  how many places behind the point this provider counts in, by currency, where that is not what ISO 4217 says
+     * @param  ?string  $under  what a number stands under that is only one of its kind among its own: 42 is a server and a disk
      */
     private function __construct(
         public Field $field,
@@ -39,6 +40,7 @@ final readonly class FieldTold
         public string $currencyField,
         public ?int $olderThan = null,
         public array $places = [],
+        public ?string $under = null,
     ) {}
 
     public function needsACurrency(): bool
@@ -91,6 +93,10 @@ final readonly class FieldTold
             return $field->type === 'currency' ? null : 'not_a_place';
         }
 
+        if ($told === ['source_key']) {
+            return in_array($field->type, ['key', 'text'], true) ? null : 'not_a_place';
+        }
+
         if ($told === ['nth']) {
             return $field->type === 'key' ? null : 'not_a_place';
         }
@@ -99,7 +105,7 @@ final readonly class FieldTold
         $words = array_values(array_diff_key($told, $named));
         $from = array_values(array_intersect(ManifestCheck::FROM, array_keys($named)));
 
-        if (array_diff(array_keys($named), [...ManifestCheck::FROM, 'one_of', 'else', 'of', 'says', 'older_than', 'places']) !== [] || count($from) > 1) {
+        if (array_diff(array_keys($named), [...ManifestCheck::FROM, 'one_of', 'else', 'of', 'says', 'older_than', 'places', 'under']) !== [] || count($from) > 1) {
             return 'unknown_word';
         }
 
@@ -141,6 +147,10 @@ final readonly class FieldTold
         }
 
         if (isset($named['any_of']) && ($field->type !== 'flag' || $words !== [] || isset($named['one_of']))) {
+            return 'wrong_kind';
+        }
+
+        if (isset($named['under']) && ($field->type !== 'key' || ! is_string($named['under']) || preg_match('/^[a-z][a-z0-9_]{0,30}$/D', $named['under']) !== 1)) {
             return 'wrong_kind';
         }
 
@@ -203,8 +213,8 @@ final readonly class FieldTold
     {
         $told = is_string($told) ? [$told] : $told;
 
-        if ($told === ['source'] || $told === ['nth']) {
-            return new self($field, $told[0], null, $told[0] === 'nth' ? 'text' : 'currency', null, null, null, null, false, 'currency');
+        if (in_array($told, [['source'], ['source_key'], ['nth']], true)) {
+            return new self($field, $told[0], null, $told[0] === 'source' ? 'currency' : 'text', null, null, null, null, false, 'currency');
         }
 
         $named = array_filter($told, is_string(...), ARRAY_FILTER_USE_KEY);
@@ -231,7 +241,7 @@ final readonly class FieldTold
                 default => ManifestCheck::READ_AS[$field->type][0],
             }, $param,
             isset($named['one_of']) ? array_combine(array_map(static fn (int|string $theirs): string => self::plain($theirs), array_keys($named['one_of'])), array_map(static fn (mixed $ours): string => is_bool($ours) ? ($ours ? '1' : '0') : (string) $ours, array_values($named['one_of']))) : null,
-            isset($named['else']) ? (string) $named['else'] : null, $last, $isTurned, (string) ($named['of'] ?? 'currency'), $named['older_than'] ?? null, $named['places'] ?? [],
+            isset($named['else']) ? (string) $named['else'] : null, $last, $isTurned, (string) ($named['of'] ?? 'currency'), $named['older_than'] ?? null, $named['places'] ?? [], $named['under'] ?? null,
         );
     }
 

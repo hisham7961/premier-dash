@@ -154,9 +154,9 @@ final readonly class Pages
 
         $parts = is_string($next) ? parse_url($next) : false;
 
-        // Some give the path alone.
+        // Some give the path alone, or write it in other letters. It is compared and never taken: we ask at our own.
         if (! is_array($parts) || (isset($parts['host']) && (strtolower($parts['host']) !== $asked->host || ($parts['scheme'] ?? '') !== 'https'))
-            || isset($parts['port']) || isset($parts['user']) || isset($parts['pass']) || rawurldecode($parts['path'] ?? '') !== rawurldecode($asked->path) || ! isset($parts['query'])) {
+            || isset($parts['port']) || isset($parts['user']) || isset($parts['pass']) || strcasecmp(rawurldecode($parts['path'] ?? ''), rawurldecode($asked->path)) !== 0 || ! isset($parts['query'])) {
             throw new Refused(Refused::NOT_AN_ANSWER, 'next_elsewhere');
         }
 
@@ -177,7 +177,8 @@ final readonly class Pages
     {
         foreach (preg_split('/,\s*(?=<)/', $header) ?: [] as $one) {
             if (preg_match('/^\s*<([^>]*)>\s*;.*\brel\s*=\s*"?(?:[^";]*\s)?next(?:\s[^"]*)?"?/i', $one, $met) === 1) {
-                return $met[1];
+                // One provider always names a next page and says beside it whether anything stands there.
+                return preg_match('/;\s*results\s*=\s*"?false\b/i', $one) === 1 ? null : $met[1];
             }
         }
 

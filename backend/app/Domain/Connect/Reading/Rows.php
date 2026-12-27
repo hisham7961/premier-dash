@@ -34,7 +34,7 @@ final class Rows
     /** @var array<string, int> how many rows there were to have it */
     private array $of = [];
 
-    public function __construct(private readonly Reads $reads, Persons $persons, int $company, private readonly ?string $currency, string $zone)
+    public function __construct(private readonly Reads $reads, Persons $persons, int $company, private readonly ?string $currency, string $zone, private readonly ?string $source = null)
     {
         $dataset = $reads->dataset();
         $this->fields = self::told($dataset, $reads->map);
@@ -315,6 +315,7 @@ final class Rows
             FieldTold::PLACE => $at($told->what),
             FieldTold::SOURCE => $this->currency,
             FieldTold::NTH => (string) $nth,
+            'source_key' => $this->source,
             'is' => $told->what,
             'any_of' => array_any($told->what, static fn (string $place): bool => ! in_array($at($place), [null, false, 'false', '', 0, '0', []], true)),
             'first_of' => array_find(array_map($at, $told->what), static fn (mixed $one): bool => $one !== null && $one !== ''),

@@ -1,0 +1,30 @@
+{
+ "droplets": [
+  {
+   "id": 3164445,
+   "name": "old",
+   "status": "off",
+   "memory": 2048,
+   "vcpus": 1,
+   "disk": 50,
+   "created_at": "2025-07-21T18:37:44Z",
+   "region": {
+    "name": "Frankfurt 1",
+    "slug": "fra1"
+   },
+   "size": {
+    "slug": "s-1vcpu-2gb",
+    "price_monthly": 12,
+    "price_hourly": 0.01786
+   },
+   "size_slug": "s-1vcpu-2gb",
+   "tags": []
+  }
+ ],
+ "links": {
+  "pages": {}
+ },
+ "meta": {
+  "total": 2
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "kind": "storage#objects",
+ "items": [
+  {
+   "name": "stats/installs/installs_example.invented.till_202612_country.csv"
+  }
+ ]
+}

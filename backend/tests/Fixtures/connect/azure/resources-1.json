@@ -1,0 +1,28 @@
+{
+ "totalRecords": 4,
+ "count": 2,
+ "resultTruncated": "true",
+ "$skipToken": "eyJpbnZlbnRlZCI6MX0=",
+ "data": [
+  {
+   "id": "/subscriptions/00000000-0000-4000-8000-000000000002/resourcegroups/till/providers/microsoft.compute/disks/till-disk",
+   "name": "till-disk",
+   "type": "microsoft.compute/disks",
+   "location": "westeurope",
+   "project": "",
+   "made": "2026-02-01T10:00:00.1234567Z",
+   "gb": 128,
+   "state": "Unattached"
+  },
+  {
+   "id": "/subscriptions/00000000-0000-4000-8000-000000000002/resourcegroups/till/providers/microsoft.compute/virtualmachines/till-web",
+   "name": "till-web",
+   "type": "microsoft.compute/virtualmachines",
+   "location": "westeurope",
+   "project": "till",
+   "made": "2026-02-01T10:00:00.1234567Z",
+   "gb": null,
+   "state": "PowerState/running"
+  }
+ ]
+}

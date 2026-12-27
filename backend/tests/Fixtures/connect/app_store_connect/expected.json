@@ -1,0 +1,107 @@
+{
+ "@settings": {
+  "vendor": "80000001"
+ },
+ "@key": "80000001",
+ "@zone": "America/Los_Angeles",
+ "usage_days": [
+  {
+   "key": "12/18/2026|60a827116072a56d1f5d6b59|downloads",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-18",
+    "project_key": "till-app",
+    "platform": "iPhone",
+    "country": "JO",
+    "measure": "downloads",
+    "value": "12",
+    "unit": "units"
+   },
+   "children": []
+  },
+  {
+   "key": "12/18/2026|536e29f280e9eddf459c36f3|in_app_purchases",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-18",
+    "project_key": "till-app",
+    "platform": "iPhone",
+    "country": "JO",
+    "measure": "in_app_purchases",
+    "value": "2",
+    "unit": "units"
+   },
+   "children": []
+  },
+  {
+   "key": "12/18/2026|536e29f280e9eddf459c36f3|proceeds",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-18",
+    "project_key": "till-app",
+    "platform": "iPhone",
+    "country": "JO",
+    "measure": "proceeds",
+    "value": "34.98",
+    "unit": "usd"
+   },
+   "children": []
+  },
+  {
+   "key": "12/18/2026|fc1a8b6e746d93c1c038631e|refunds",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-18",
+    "project_key": "till-app",
+    "platform": "iPad",
+    "country": "DE",
+    "measure": "refunds",
+    "value": "1",
+    "unit": "units"
+   },
+   "children": []
+  },
+  {
+   "key": "12/18/2026|fc1a8b6e746d93c1c038631e|proceeds",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-18",
+    "project_key": "till-app",
+    "platform": "iPad",
+    "country": "DE",
+    "measure": "proceeds",
+    "value": "-17.49",
+    "unit": "eur"
+   },
+   "children": []
+  },
+  {
+   "key": "12/18/2026|e677c82d90c590fa8c86d579|updates",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-18",
+    "project_key": "till-app",
+    "platform": "iPhone",
+    "country": "JO",
+    "measure": "updates",
+    "value": "40",
+    "unit": "units"
+   },
+   "children": []
+  },
+  {
+   "key": "12/19/2026|216c68411f46b0ebcc1fcead|downloads",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-19",
+    "project_key": "till-app",
+    "platform": "iPhone",
+    "country": "AE",
+    "measure": "downloads",
+    "value": "3",
+    "unit": "units"
+   },
+   "children": []
+  }
+ ]
+}

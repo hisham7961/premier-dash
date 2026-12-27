@@ -64,9 +64,11 @@ return [
 ```
 
 `method` may be `POST` only with `'reading' => 'why this does not change anything, with the address of the documentation that says so'`, and only for a path that ends in a word of the list `search, query, report, reports, list, graphql, searchStream, runReport, batchRunReports, get, details, status, token` or is named with a reason in `ManifestCheck::READING_POSTS`. A body is a map with the same words. For `graphql` the text stands in the manifest and begins with `query`; `mutation` and `subscription` are refused.
-At whatever path it is asked, no query and no body may say that something is to be changed, however deep it stands: a word under `_method`, `method`, `action`, `cmd`, `command` or `do` that does not begin with reading, or a text with a `mutation`, a `subscription` or a statement that writes to a table.
+At whatever path it is asked, no query and no body may say that something is to be changed, however deep it stands: a word under `_method`, `method`, `action`, `cmd`, `command` or `do`, or the act named in a header `X-Amz-Target`, that does not begin with reading, or a text with a `mutation`, a `subscription` or a statement that writes to a table.
 
-Further words of a question (`ask`, `probe`, `one`, `then`, `granted`, the asks of a report): `host` (which of `hosts`; the first otherwise) · `headers` (constants, no right among them; `{once}` is a new number for each question) · `body_as` `json` or `form` · `content` (a JSON content type of their own) · `answer` `json`, `csv` or `text` (with `format`, a class of §7) · `table` `['separator', 'encoding', 'skip', 'decimal', 'thousands']` · `told_as` (content types beside the usual, never a page) · `nothing` (a status that means "there is none", such as 404) · `packed` `gzip` · `ceiling` in bytes · `bare` with the path `*`: a file at an address the provider made, asked without our right. A list in a query is written as the same name again and again.
+`{lately}` in the `probe` is the day a week ago, `2026-12-16`, for a provider that answers only about a day that is over.
+
+Further words of a question (`ask`, `probe`, `one`, `then`, `granted`, the asks of a report): `host` (which of `hosts`; the first otherwise) · `headers` (constants, no right among them; `{once}` is a new number for each question) · `body_as` `json` or `form` · `content` (a JSON content type of their own) · `answer` `json`, `csv`, `xml` or `text` (with `format`, a class of §7). XML is read as the things and lists it means, so that places, pages and `must` work as for JSON: `<item>`, `<member>` and what stands more than once are a list, an element without anything in it is not told · `table` `['separator', 'encoding', 'skip', 'decimal', 'thousands']` · `told_as` (content types beside the usual, never a page) · `nothing` (a status that means "there is none", such as 404) · `packed` `gzip` · `ceiling` in bytes · `bare` with the path `*`: a file at an address the provider made, asked without our right. A list in a query is written as the same name again and again.
 
 Further words of a dataset:
 
@@ -74,16 +76,17 @@ Further words of a dataset:
 |---|---|
 | `must` | places that hold something in every true answer; for a table the headings. What lacks them is no answer |
 | `rows_may_miss` | the place of the rows is left out when there are none; only with `must`, or another answer would read as "nothing" |
-| `one_row` | the answer, or what stands at `rows`, is the one row |
+| `one_row` | the answer, or what stands at `rows`, is the one row. `'list'`: it is a list, and the shape makes the rows out of all of it at once, as where a provider tells steps and we keep what lies between them |
 | `one` | a question for one row by `{key}`: used for messages and when somebody looks at one record |
 | `then` | what comes back stands in the row at `@name` (`'delivered_at' => '@steps[0].at'`); after `Reader::THEN_A_PART` questions the rows that are finished are kept, and a reading that is left there goes on behind them; a row with more than `Reader::MOST_THEN_PAGES` pages is laid aside. Ask few rows a page where each has many. Where the answer has pages, `pages` (§3; `number`, `offset` or `cursor`) and a `size` of its own stand in it, and it is asked to its end: the pages stand there as one list, and a part is never told as all |
 | `report` | `['kind' => key of §7, 'asks' => ['order' => …, 'look' => …, 'address' => …, 'take' => …]]` in place of `ask` and `pages`; `look` and `address` only where the provider has them. Ordered once: where it stands is kept with the run |
 | `shape` | a class of §7 that makes rows out of a row |
-| `parts` | further questions whose rows belong to the same list: `'parts' => ['sets' => ['ask' => …, 'map' => …]]`. What a part does not say (`pages`, `rows`, `must`) is as in the first question; `keep_if`, `with` and `shape` are its own. Only for what is read whole each time (`by.kind` `none`): the list ends with its last part, and only then is what is missing gone |
+| `parts` | further questions whose rows belong to the same list: `'parts' => ['sets' => ['ask' => …, 'map' => …]]`. What a part does not say (`pages`, `rows`, `must`, `by`, `days`) is as in the first question; `keep_if`, `with` and `shape` are its own. The list ends with its last part, and only then is what is missing gone. In a list that is read by its time (`changed`, `day`) each part has an `ask` of its own, all are asked for the same time, and one that knows no time says `by` `none`; in one that is read whole no part may be read by time |
 | `beside` | another question that tells of the same rows: `'beside' => ['claims' => [question, 'pages', 'rows', 'on' => ['segments.date' => 'segments.date', 'campaign.id' => 'campaign.id']]]`. It knows `{since}` and `{until}`, is asked once for each span and to its end, and what it tells stands in the row at `@claims` as a list, empty where nothing was told. Refused, it stops the page: a row is not taken without it |
+| `costs` | as in §1, where only this dataset costs money to ask: the others do not wait for its budget |
 | `with.<child>.each` | rows of a child told next to each other in the columns of the row: a list of maps in place of `rows` and `map`. One of which no place holds anything is no row; a nought is one |
 
-`by.as` is how a moment is written: `iso`, `unix`, `ms`, `day` or a form of PHP. `by.until` says whether `{until}` belongs to the span (`inside`, as usual, or `after`). `by.settles_minutes` keeps the end of the question so many minutes before now, for a provider that answers about the last minutes with nothing. For `day`, `overlap_days` reads the last days again. For `cursor`, `by.next` is where the mark for the next time stands. `days.at_once` cuts a long span into questions for any kind of page. A day before `days.back` is refused, not quietly cut.
+`by.as` is how a moment is written: `iso`, `unix`, `ms`, `day` or a form of PHP. `by.until` says whether `{until}` belongs to the span (`inside`, as usual, or `after`). `by.settles_minutes` keeps the end of the question so many minutes before now, for a provider that answers about the last minutes with nothing. For `day`, `overlap_days` reads the last days again. For `cursor`, `by.next` is where the mark for the next time stands. `days.at_once` cuts a long span into questions for any kind of page; `month` asks once for each month of the calendar, where a provider keeps one file a month. A day before `days.back` is refused, not quietly cut.
 
 **`numbers`: a provider that hands out nothing by itself.** A carrier tells of a parcel only to whoever names it. Only for `parcels`, only with pages of kind `none`:
 
@@ -103,7 +106,7 @@ Further words of a dataset:
 | `number` | `param`, `from` (0 or 1), `of` (where the number of pages or rows stands), or it ends with a page that is not full |
 | `offset` | `param`, `size`, `of` |
 | `cursor` | `param`, `next` (where the next one stands), `more` (a flag, if there is one) |
-| `link` | the `Link` header, `rel="next"` |
+| `link` | the `Link` header, `rel="next"`; one that says `results="false"` beside it leads nowhere |
 | `address` | `next`: a whole address in the answer, taken only on the same host and path |
 | `days` | one question for each span of days |
 
@@ -141,7 +144,9 @@ What a manifest names has to be told: an answer without the number at `of`, with
 | `older_than` | for a flag, read from a day: `'is_final' => ['date', 'older_than' => 28]` says yes once so many days after it are over by the clock of the source. `overlap_days` has to be greater, or no day would ever be read as final |
 | `is` | a value that is the same for every row, with the reason in `gaps` or `says` |
 | `join` | a key of several places: `['join' => ['day', 'campaign.id']]` |
+| `under` | for a key: a word of ours before a number that is unique only among its own kind, `'key' => ['id', 'under' => 'volume']`, where several kinds stand in one list. Not where the key goes into a further question |
 | `nth` | for a child without a number of its own: `['nth']` |
+| `source_key` | the number of the source that was asked, where a row does not tell what it belongs to: `'project_key' => ['source_key']` |
 | `of` | the field that holds the currency of this amount, where it is not `currency` |
 | `country` | two letters |
 | `list_of`, `map_of` | a list of codes; codes with amounts |
@@ -159,7 +164,7 @@ What a manifest names has to be told: an answer without the number at `of`, with
 | `none` | nothing goes along |
 | `refresh` | a lasting right exchanged for a short one: `ask` (`host`, `path`, `body`, `body_as` which is `form` unless told, `query`, `headers`, `basic` with two secrets), `gives` (`token`, `lasts`, `scopes`, `lasting`: where each stands), `rotates` (the secret whose place the new lasting one takes, in the same transaction) |
 | `client` | a number and a secret of an application exchanged the same way, or an `assertion` (`kind` `jwt_es256` or `jwt_rs256`, `claims`, `head`, `key`, `lasts`) that goes into the body as `{assertion}` |
-| `signed` | `by` a class of §7: `sigv4`, `jwt_es256`, `jwt_rs256`, `hmac`, and `with` what it needs; for `hmac`: `over` (a text with `{method} {path} {query} {body} {moment}`), `key`, `as`, `to`, `moment_to` |
+| `signed` | `by` a class of §7: `sigv4` (over every `x-amz-` header too; without `with` service and region are those of the host `service.region.amazonaws.com`), `jwt_es256`, `jwt_rs256`, `hmac`, and `with` what it needs; for `hmac`: `over` (a text with `{method} {path} {query} {body} {moment}`), `key`, `as`, `to`, `moment_to` |
 
 `also` puts further headers with `{secret:name}` to any kind. `as` (`name`, `before`) says where the short right goes if not into `Authorization: Bearer`. Where the answer sets the cookies of a session instead of handing out a word, `gives.token` is `cookies` and `as` is `['name' => 'Cookie', 'before' => '']`. A claim may hold `{once}`, a number of its own for each. An exchange (`ask` here and in `consent`) is asked only at a path whose last word is one for a right (`token`, `access_token`, `refresh_token`, `oauth`, or `get`, `create`, `refresh`, `grant`, `exchange`, `bearer` behind one), or that is named with a reason in `ManifestCheck::EXCHANGES`. Its `body` and `query` hold single values under the usual names of such a question and no other (`ManifestCheck::EXCHANGED`), and its headers are held to the same rules as those of every question. A secret may be `optional`. `wide` says in both languages why a right is asked for that could also write; without it `ManifestCheck` refuses such a right.
 Where the right is given on a page of the provider: `consent` with `address`, `client` (which secret is the application's number; `client_as` where its name there is not `client_id`), `words` (what else stands in the address), `between` (`,` where scopes are not parted by a space), `ask` and `gives` as above (`{code}`, `{back}`, `{verifier}`), and `harmless` (scopes that may come beside those of `reads`, such as `openid`).

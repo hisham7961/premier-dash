@@ -1,0 +1,65 @@
+{
+ "servers": [
+  {
+   "id": 42,
+   "name": "till-web",
+   "status": "running",
+   "created": "2026-02-01T10:00:00+00:00",
+   "location": {
+    "id": 1,
+    "name": "fsn1",
+    "country": "DE"
+   },
+   "server_type": {
+    "id": 1,
+    "name": "cx23",
+    "cores": 2,
+    "memory": 4,
+    "disk": 40,
+    "prices": [
+     {
+      "location": "fsn1",
+      "price_hourly": {
+       "net": "0.0070",
+       "gross": "0.0083"
+      },
+      "price_monthly": {
+       "net": "3.9900000000",
+       "gross": "9.9900000000"
+      }
+     },
+     {
+      "location": "hel1",
+      "price_hourly": {
+       "net": "0.0070",
+       "gross": "0.0083"
+      },
+      "price_monthly": {
+       "net": "4.1900000000",
+       "gross": "9.9900000000"
+      }
+     }
+    ]
+   },
+   "primary_disk_size": 40,
+   "labels": {
+    "project": "till"
+   },
+   "public_net": {
+    "ipv4": {
+     "ip": "192.0.2.10"
+    }
+   }
+  }
+ ],
+ "meta": {
+  "pagination": {
+   "page": 1,
+   "per_page": 50,
+   "previous_page": null,
+   "next_page": 2,
+   "last_page": 2,
+   "total_entries": 2
+  }
+ }
+}
