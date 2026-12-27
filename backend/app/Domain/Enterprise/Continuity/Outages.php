@@ -103,7 +103,7 @@ final readonly class Outages
             foreach ($lost as $source => $reaches) {
                 // Its services are not watched where their checks ended. Where only the reports are late the checks go on, and that is said of the source and of no service.
                 if (isset($reaches['incidents'], $goesOn[$source]['service_checks'])) {
-                    $found[] = new Outage($company, $source, null, (string) DB::table('connect_sources')->where('id', $source)->value(DB::raw('coalesce(name, key)')), Outage::UNKNOWN, $reaches['incidents']->to, Outage::ONLY_CHECKED, thing: self::thing($its, $source, null));
+                    $found[] = new Outage($company, $source, null, (string) DB::table('connect_sources')->where('legal_entity_id', $company)->where('id', $source)->value(DB::raw('coalesce(name, key)')), Outage::UNKNOWN, $reaches['incidents']->to, Outage::ONLY_CHECKED, thing: self::thing($its, $source, null));
 
                     continue;
                 }

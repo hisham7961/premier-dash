@@ -16,7 +16,7 @@ The center proposes what it sees (`premier:keep-look`, each night): the sources,
 
 Weak are: nothing could take over; most goes through one; the other way is only named; both ways hang on the same; a chain; a circle. Only what people confirmed is looked at.
 
-Down is only what a watching that still works says is down. Where the watching ended, it is to be looked at and no outage, also where the last it said was down. A list somebody brought watches until a day after its last day. A report that is closed, or of which its source does not know the state, is not down. Where the checks go on and only the reports are late, that is told of the source and of none of its services, and "nothing is down" is not said (`Outages::goesOn`). What hangs on it stands with its share and its amount of 90 days; the amounts are never added, for one order is sold, paid and sent. Nothing is switched, ordered or written from there.
+Down is only what a watching that still works says is down. Where the watching ended, it is to be looked at and no outage, also where the last it said was down. A list somebody brought watches until a day after its last day. A report that is closed, or of which its source does not know the state, is not down. Where the checks go on and only the reports are late, that is told of the source and of none of its services, and "nothing is down" is not said. What hangs on it stands with its share and its amount of 90 days; the amounts are never added, for one order is sold, paid and sent. Nothing is switched, ordered or written from there.
 
 A plan names an aim only where somebody agreed on one, otherwise it says "not agreed". In force and never tried is said as that.
 
@@ -24,7 +24,7 @@ A plan names an aim only where somebody agreed on one, otherwise it says "not ag
 
 A version is a draft whoever wrote it, a person, an employee or a model, until somebody who wrote none of it, and who may open every paper it rests on, says yes. A version of a paper keeps the reading that was there when it was asked for (`legal_document_extraction_id`): when the archive reads the paper again and finds other words, that is said beside it, and they hold with another version. It then holds from its first day and ends the one before it. What was replaced rules nothing today and is found for a case of its time, by `InForce` and with a year in the question, named with its days.
 
-Who may read is asked at each place: the page, the search, the employee and what it kept. What a paper says is told to an employee, kept and handed on with the rights of that paper (`Papers::needs`). An employee is told each thing by its version, `9.3`: what was kept from one that holds no more says so, and what was kept from one whose words were taken away is gone with them.
+Who may read is asked at each place: the page, the search, the employee and what it kept. What a paper says is told to an employee, kept and handed on with the rights of that paper (the class `Papers`). An employee is told each thing by its version, `9.3`: what was kept from one that holds no more says so, and what was kept from one whose words were taken away is gone with them.
 
 One person may ask more rights of the readers, which holds at once for every version. To ask fewer of one that was agreed is another version (`needs_then`), and it opens when somebody else says yes. The versions before it stay as they are.
 
