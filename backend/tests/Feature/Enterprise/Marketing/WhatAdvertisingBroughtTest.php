@@ -38,11 +38,11 @@ final class WhatAdvertisingBroughtTest extends TestCase
         $this->assertSame(['ad_spend' => '50000.000', 'store_sales' => '200000.000'], [
             'ad_spend' => self::tiles($told['spent'])['ad_spend'], 'store_sales' => self::tiles($told['beside'])['store_sales'],
         ]);
-        $this->assertSame('4', self::plain(self::tiles($told['beside'])['marketing_efficiency']));
+        $this->assertSame('4', self::plain(array_column($told['beside']['tiles'], 'value', 'key')['marketing_efficiency']));
         $this->assertSame('40000.000', self::short($told['left']['to']['value']));
-        $this->assertSame(['45', '2.222', '4', '4500.000'], array_map(static fn (?string $one): string => self::plain(mb_substr((string) $one, 0, 8) === '2.222222' ? '2.222' : $one), array_values(self::tiles($told['pays']))));
+        $this->assertSame(['45', '2.222', '4', '4500'], array_map(self::plain(...), array_column($told['pays']['tiles'], 'value')));
         // The platform claims 300,000 for itself. It stands beside what was sold and goes into nothing that is left.
-        $this->assertSame('6', self::plain(self::short($told['accounts']['rows'][0]['cells']['platform_roas'])));
+        $this->assertSame('6', self::plain($told['accounts']['rows'][0]['cells']['platform_roas']));
     }
 
     #[Test]
@@ -92,7 +92,7 @@ final class WhatAdvertisingBroughtTest extends TestCase
 
         $asked = array_column($told['compared']['questions'], null, 'key');
         $this->assertSame(['100.000', '100.000'], [self::short($asked['ad_spend']['values']['before']), self::short($asked['ad_spend']['values']['after'])]);
-        $this->assertSame(['10', '6'], [self::plain(self::short($asked['attributed_orders']['values']['before'])), self::plain(self::short($asked['attributed_orders']['values']['after']))]);
+        $this->assertSame(['10', '6'], [self::plain($asked['attributed_orders']['values']['before']), self::plain($asked['attributed_orders']['values']['after'])]);
         $this->assertSame([null], array_values(array_unique(array_column($told['compared']['questions'], 'better'))), 'which of the spans was better is nobody\'s to say');
 
         $else = array_column(array_column($told['else']['sentences'], 'said'), 'key');
@@ -139,7 +139,7 @@ final class WhatAdvertisingBroughtTest extends TestCase
         $this->assertContains('enterprise_marketing.claims.more_than_sold', array_column(array_column($claims['warning']['sentences'], 'said'), 'key'));
 
         $all = self::tiles($this->page('overview')['blocks']['beside']);
-        $this->assertSame(['100.000', '1', '2'], [$all['store_sales'], $all['store_order_count'], self::plain($all['marketing_efficiency'])]);
+        $this->assertSame(['100.000', '1', '2.00'], [$all['store_sales'], $all['store_order_count'], $all['marketing_efficiency']]);
         $this->assertSame(['100.000', '1'], [$this->said('store_sales', $this->ours), $this->said('store_order_count', $this->ours)]);
     }
 
@@ -164,10 +164,5 @@ final class WhatAdvertisingBroughtTest extends TestCase
         $this->assertStringStartsWith('none', (string) self::short($short['ad_cost_per_claimed_order']), 'six claimed orders carry no cost of one');
         $this->assertStringContainsString('enough', (string) json_encode($long['says']));
         $this->assertSame('50.000', self::short($long['ad_cost_per_claimed_order']));
-    }
-
-    private static function plain(?string $one): ?string
-    {
-        return $one === null || ! str_contains($one, '.') || preg_match('/\.\d{3}$/', $one) === 1 && ! str_starts_with($one, '0') && strlen($one) > 7 ? $one : rtrim(rtrim($one, '0'), '.');
     }
 }

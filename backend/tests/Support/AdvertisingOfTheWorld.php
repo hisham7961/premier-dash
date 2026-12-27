@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Models\ConnectSource;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 
 /** What an invented account tells of its days, its campaigns and what it claims, and what an invented shop sold beside it. */
@@ -95,5 +97,13 @@ trait AdvertisingOfTheWorld
     private static function tiles(array $block): array
     {
         return array_map(self::short(...), array_column($block['tiles'], 'value', 'key'));
+    }
+
+    /** Its digits without the noughts nobody needs, and no more than three after the point. */
+    private static function plain(?array $figure): ?string
+    {
+        $told = self::short($figure);
+
+        return $told === null || preg_match('/^-?\d+(\.\d+)?$/', $told) !== 1 ? $told : (string) BigDecimal::of($told)->toScale(3, RoundingMode::Down)->strippedOfTrailingZeros();
     }
 }

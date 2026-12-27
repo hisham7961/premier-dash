@@ -66,6 +66,12 @@ final readonly class AdFigures
         return $this->context->range;
     }
 
+    /** For what no figure of the registry tells, read with the same companies, days and currency. */
+    public function context(): MetricContext
+    {
+        return $this->context;
+    }
+
     /** @return list<int> */
     public function companies(): array
     {

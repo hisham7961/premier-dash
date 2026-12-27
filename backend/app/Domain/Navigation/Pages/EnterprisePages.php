@@ -38,6 +38,10 @@ final class EnterprisePages
             new Page('enterprise.matches', '/enterprise/matches', [P::ENTERPRISE_VIEW, P::ENTERPRISE_MATCH], ['enterprise.companies.matches.index']),
             new Page('enterprise.match', '/enterprise/matches/:match', [P::ENTERPRISE_VIEW, P::ENTERPRISE_MATCH], ['enterprise.companies.matches.show']),
             new Page('enterprise.thing', '/enterprise/things/:thing', [P::ENTERPRISE_VIEW, P::ENTERPRISE_MATCH], ['enterprise.companies.things.show']),
+            // What was tried in advertising, and what its creatives are about.
+            new Page('enterprise.experiments', '/enterprise/marketing/experiments', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_MARKETING], ['enterprise.companies.experiments.index'], parts: ['write' => [P::ENTERPRISE_IMPROVE]]),
+            new Page('enterprise.experiment', '/enterprise/marketing/experiments/:experiment', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_MARKETING], ['enterprise.companies.experiments.show'], parts: ['write' => [P::ENTERPRISE_IMPROVE]]),
+            new Page('enterprise.creative_themes', '/enterprise/marketing/themes', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_MARKETING], ['enterprise.companies.creative_themes.index'], parts: ['write' => [P::ENTERPRISE_IMPROVE]]),
             // Where money does not agree, one such case, what may pass, and the way from an order to its money.
             new Page('enterprise.cases', '/enterprise/cases', [P::ENTERPRISE_VIEW], ['enterprise.companies.cases.index']),
             new Page('enterprise.case', '/enterprise/cases/:case', [P::ENTERPRISE_VIEW], ['enterprise.companies.cases.show']),

@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Enterprise\Marketing\Watch;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Enterprise\Marketing\AdFigures;
+use App\Domain\Enterprise\Marketing\Attention;
+use App\Domain\Enterprise\Marketing\Pooled;
+use App\Domain\Intelligence\Insights\Insight;
+use App\Domain\Intelligence\Insights\Unavailable;
+
+/** What was spent on advertising for each new customer, against the days before. */
+final class NewCustomersCostMore extends OverAdvertising
+{
+    protected const USUAL = ['percent' => '25', 'urgent' => '75', 'customers' => '30'];
+
+    protected const SCALES = ['percent', 'urgent'];
+
+    public function key(): string
+    {
+        return 'ad_new_customers_cost_more';
+    }
+
+    public function alsoNeeds(Insight $found): array
+    {
+        return [Permissions::ENTERPRISE_VIEW_COMMERCE];
+    }
+
+    protected function look(AdFigures $figures): array|Unavailable
+    {
+        $names = ['ad_cost_per_new_customer', 'store_new_customers'];
+        [$now, $was] = [$figures->totals($names), $figures->during($figures->days()->previous())->totals($names)];
+        $least = (int) $this->at('customers');
+
+        if (! $now['ad_cost_per_new_customer']->isAvailable()) {
+            return Unavailable::metricUnavailable('ad_cost_per_new_customer');
+        }
+
+        $by = Pooled::moved($was['ad_cost_per_new_customer'], $now['ad_cost_per_new_customer']);
+
+        if ($by === null || min(self::number($now['store_new_customers']), self::number($was['store_new_customers'])) < $least) {
+            return Unavailable::tooLittleHistory($least, (int) min(self::number($now['store_new_customers']), self::number($was['store_new_customers'])), 'new customers in each of two periods', 'عملاء جدد في كل فترة من فترتين');
+        }
+
+        return $by->isLessThan($this->at('percent')) ? [] : [$this->found('cost.title', self::say('found.cost.body', ['by' => (string) $by, 'now' => Attention::words($now['ad_cost_per_new_customer']), 'was' => Attention::words($was['ad_cost_per_new_customer'])]),
+            $by->isGreaterThanOrEqualTo($this->at('urgent')) ? Insight::URGENT : Insight::NOTABLE, 'customers', ['percent' => (string) $by], $by->toFloat(), null, Insight::UP)];
+    }
+}

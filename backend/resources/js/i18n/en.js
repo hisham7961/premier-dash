@@ -15409,6 +15409,17 @@ export default {
                         tied: 'Two records of money tied',
                         untied: 'Two records of money taken apart',
                     },
+                    experiment: {
+                        written: 'Experiment written',
+                        changed: 'Experiment changed',
+                        begun: 'Experiment begun',
+                        ended: 'Experiment ended',
+                        read: 'Experiment read',
+                        asked: 'Experiment brought before the board',
+                    },
+                    creative: {
+                        themed: 'Creatives given a theme',
+                    },
                     tolerance: {
                         changed: 'Difference that may pass changed',
                     },

@@ -98,6 +98,8 @@ final class EnterpriseRecords
             'fabric_entities' => ['kind' => 'order'],
             'fabric_entity_links' => ['kind' => 'order', 'origin' => 'odoo:1', 'connect_source_id' => null, 'state' => 'linked'],
             'fabric_entity_changes' => ['kind' => 'order'],
+            'enterprise_creative_themes' => ['connect_source_id' => $made['connect_sources']['id'], 'creative_key' => 'invented', 'theme' => 'gift'],
+            'enterprise_experiments' => ['language' => 'en', 'control' => 'none', 'measure' => 'bought', 'state' => 'drafted'] + array_fill_keys(['left_out_percent', 'result', 'verdict', 'read_by', 'read_at', 'decision_id'], null),
             'fabric_authorities' => ['state' => 'proposed'] + array_fill_keys(['to_day', 'decided_by', 'decided_at'], null),
             'fabric_authority_voices' => ['connect_source_id' => $made['connect_sources']['id'], 'believed_account_id' => null],
             'fabric_trust_targets' => ['state' => 'proposed', 'whole_from' => '2027-01-01', 'whole_percent' => 95, 'fresh_minutes' => 60, 'tolerance_percent' => 1] + array_fill_keys(['decided_by', 'decided_at'], null),

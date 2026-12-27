@@ -247,11 +247,16 @@ return [
     ],
 
     'funnel' => [
+        'on_ads' => 'At the platforms',
+        'on_site' => 'On the site',
+        'in_shops' => 'In the shops',
+        'in_shops_how' => 'Every order once, whatever way it came.',
+        'says' => 'How to read it',
+        'at_least' => 'At least this many: some rows of the source do not tell it.',
         'title' => 'From being shown to buying',
         'about' => 'Each step on the way to an order, with who measured it.',
-        'steps' => 'The way to an order',
         'how' => 'A share is given only between two steps that the same source measured. Between two sources people, devices and days are counted differently.',
-        'by' => ':step, told by :source',
+        'by' => 'Told by :source',
         'stages' => ['shown' => 'Shown', 'clicked' => 'Clicked', 'visits' => 'Visits', 'product_views' => 'Articles looked at', 'carts' => 'Put in the cart', 'checkouts' => 'Went to pay', 'purchases' => 'Bought', 'orders' => 'Orders'],
         'ads' => 'the advertising accounts',
         'shops' => 'the shops',
@@ -263,11 +268,14 @@ return [
         'several' => 'Several properties are measured. This is :source; they are not added up, since one visit may be in two of them.',
         'differs' => 'The site measured :web purchases and the shops had :orders orders. They count unlike things: blockers and other devices are missing on the site, telephone orders in it.',
         'no_web' => 'What happens between the click and the order nobody measures here.',
-        'few_people' => 'Too few people to be shown',
         'method' => 'Each source counts in its own way. The same event told twice by one property is counted as that property counts it.',
     ],
 
     'customers' => [
+        'first_leaves' => 'What the first month leaves',
+        'first_leaves_how' => 'Of the orders of a customer in the month of the beginning, before advertising',
+        'month_leaves' => 'What each month after leaves',
+        'month_leaves_how' => 'The middle of the whole months that have passed since',
         'title' => 'Customers brought',
         'about' => 'Who bought for the first time and who came back, by the month they began and by country.',
         'who' => 'New and coming back',
@@ -301,7 +309,7 @@ return [
         'past' => 'Seasons that were',
         'past_how' => 'A day of the season against a day of the four weeks before. One season is one case: what it did once it need not do again.',
         'weekdays' => 'By day of the week',
-        'weekdays_how' => 'The middle of all days of that name in the chosen time, those with nothing among them.',
+        'weekdays_how' => 'The middle of the last :n whole weeks of the chosen time, days with nothing among them.',
         'running' => 'Campaigns in time',
         'running_how' => 'Campaigns with a first or last day in the next weeks, as their platforms tell it.',
         'starts' => ':name begins', 'ends' => ':name ends',
@@ -330,15 +338,9 @@ return [
     ],
 
     'found' => [
-        'budget' => ['title' => 'A budget was moved sharply', 'body' => ':name: :what. Since then claimed orders a day moved by :orders of a hundred.'],
-        'swings' => ['title' => 'A budget goes up and down', 'body' => ':name: :what. Changes that follow each other so closely leave no quiet days to judge any of them by.'],
-        'fatigue' => ['title' => 'People may have seen an advertisement enough', 'body' => ':name: each person sees it more often (:often of a hundred) and fewer click (:clicks of a hundred).'],
-        'pace' => ['title' => 'The advertising budget of the month goes off its plan', 'ahead' => 'Spent :spent of :planned with :gone of :of days gone, more than an even spending would have come to.', 'behind' => 'Spent :spent of :planned with :gone of :of days gone, less than an even spending would have come to.', 'spent' => 'Spent :spent of :planned with :gone of :of days gone. Nothing is left for the rest of the month.'],
-        'claims' => ['title' => 'Platforms claim more orders than there were', 'body' => 'The accounts claim :claimed orders together, and the shops had :orders.'],
-        'elsewhere' => ['title' => 'Advertising that is not connected', 'body' => 'Orders say they came by a paid way that no connected account knows: :names.'],
-        'empty_shelf' => ['title' => 'Money goes to an article that is gone', 'body' => ':name: spent :spent while :sku was out of stock.'],
-        'method' => 'Compared with the same weekdays before, days that are final only. Two things in the same days need not have to do with each other.',
-        'too_little' => 'Too few days or claimed orders to judge.',
+        'budget' => 'A budget was moved sharply', 'fatigue' => 'People may have seen an advertisement enough', 'pace' => 'The advertising budget of the month goes off its plan', 'claims' => ['title' => 'Platforms claim more orders than there were', 'body' => 'The accounts claim :claimed orders together, and the shops had :orders. Some are claimed more than once, or are orders no shop here knows.'],
+        'cost' => ['title' => 'More is spent for each new customer', 'body' => 'Advertising for each new customer went from :was to :now, :by of a hundred more. All new customers are counted, also those who came without an advertisement.'],
+        'method' => 'Worked out from what the platforms and the shops told, by the same rules as the pages. What a platform still corrects is left out where days are compared.',
     ],
 
     'problems' => [
