@@ -16,6 +16,7 @@ use App\Models\ConnectSource;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\TreasuryWorld;
 use Tests\TestCase;
@@ -143,6 +144,21 @@ final class WhatTheForecastIsToldTest extends TestCase
         // A kept answer is another one as soon as somebody says that it is over.
         $mark->forceFill(['state' => 'ended', 'ended_at' => now(), 'ended_by' => $this->owner->id, 'ended_why' => 'Given back'])->save();
         self::assertNull($this->forecast()->inputs['restricted_money']['at_the_banks']);
+    }
+
+    #[Test]
+    public function it_is_as_new_as_the_page_of_the_forecast_itself(): void
+    {
+        // Asked as a browser asks it again, with what was kept of the first time.
+        $page = fn (): array => array_column($this->actingAs($this->insider)->getJson('/api/v1/enterprise/views/treasury.ahead?companies='.$this->ours->id)->assertOk()->json('data.blocks'), null, 'key');
+        $closing = fn (): array => [self::tiles(['blocks' => $page()], 'at_a_glance')['closing'], self::plain($this->forecast()->closingWithAssumptions)];
+        self::assertSame(['1000 KWD', '1000'], $closing());
+
+        // No act and no trail tells of it, as where an upgrade puts something right. The forecast looks at each register itself.
+        DB::table('cash_flow_assumptions')->insert([
+            'company_id' => $this->books['ours']->id, 'direction' => 'outflow', 'label' => 'Invented rent', 'amount' => '250', 'currency' => 'KWD', 'expected_on' => '2026-06-01', 'status' => 'approved', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        self::assertSame(['~750 KWD', '750'], $closing());
     }
 
     #[Test]

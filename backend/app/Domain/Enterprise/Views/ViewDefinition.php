@@ -19,6 +19,7 @@ final readonly class ViewDefinition implements JsonSerializable
      * @param  list<string>  $filters  of `Filter`, beside companies and days
      * @param  list<string>  $fits  kinds of business it makes sense for; none named is any
      * @param  list<array{key: string, title: Said}>  $sorts
+     * @param  bool  $isKept  false where the engine behind it keeps its answer by everything it rests on: kept here as well it would be older than the page of that engine
      */
     public function __construct(
         public string $key,
@@ -35,6 +36,7 @@ final readonly class ViewDefinition implements JsonSerializable
         public bool $takesSeveral = true,
         public bool $isExported = true,
         public int $version = 1,
+        public bool $isKept = true,
     ) {}
 
     /** @return array<string, mixed> */
