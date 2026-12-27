@@ -14,7 +14,7 @@ callsapp()   { calls app; }
 callsrest()  { calls database routes; }
 callstests() { calls tests; }
 pint()  { cd $W/backend; vendor/bin/pint --test --parallel 2>&1 | tail -6 | cut -c1-900 | sed 's/^/pint:   /'; }
-api()   { cd $W/backend; php $S/tools/addresses.php $PWD | sed 's/^/undeclared: /'; php artisan premier:openapi --check 2>&1 | grep -v '^$' | tail -1 | sed 's/^/api:    /'; }
+api()   { cd $W/backend; php $S/tools/addresses.php $PWD | sed 's/^/undeclared: /'; php artisan premier:openapi --check 2>&1 | grep -v '^$' | tail -1 | sed 's/^/api:    /'; grep -q 'UNDOCUMENTED' $W/docs/openapi.json && echo "api:    $(grep -c UNDOCUMENTED $W/docs/openapi.json) addresses HAVE NO DESCRIPTION"; true; }
 build() { cd $W/backend; npm run build 2>&1 | grep -A6 'PARSE_ERROR\|MISSING_EXPORT\|error during build\|UNRESOLVED\|Could not resolve' | head -20 | sed 's/^/build:  /'; }
 fresh() { bash $S/tools/fresh.sh $W/backend | sed 's/^/fresh:  /'; }
 dart()  { cd $W/mobile; echo "dart:   $(python3 $S/tools/dartdup.py | tail -1)"; [ -f .dart_tool/package_config.json ] || /opt/flutter/bin/flutter pub get --offline >/dev/null 2>&1

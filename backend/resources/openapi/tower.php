@@ -11,4 +11,8 @@ return [
     'companies.tower.alerts.put_off' => ['says' => 'Put it off until a day, with why, at most 90 days ahead. What is critical stays in sight, and what gets worse comes back at once.', 'refuses' => $moved],
     'companies.tower.alerts.wake' => ['says' => 'Bring back what was put off.', 'refuses' => $moved],
     'companies.tower.alerts.close' => ['says' => 'Close it with a verdict and why. Only where the center itself keeps it: what is kept elsewhere ends there.', 'refuses' => $moved],
+    'companies.tower.requests.show' => ['says' => 'One request of the center, for whoever made it or may decide it and does not work in the legal center. It reads as it does there, and `waiting` has the line that stands on a page as long as nobody answered.', 'refuses' => [403, 404]],
+    'companies.tower.requests.approve' => ['says' => 'Approve it, against the digest that was shown. The same gate as in the legal center: nobody decides on their own request, and what changed since is refused.', 'refuses' => $moved],
+    'companies.tower.requests.reject' => ['says' => 'Refuse it, with why, against the digest that was shown.', 'refuses' => $moved],
+    'companies.tower.requests.withdraw' => ['says' => 'Take it back before anybody decided.', 'refuses' => $moved],
 ];

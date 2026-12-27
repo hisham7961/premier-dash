@@ -53,6 +53,8 @@ The first pipeline over that tree showed what else was red, and all of it is men
 - `center`: `integrations.sources_today` tells much of what the overview tells now.
 - `ties`: without rates a case in another currency stays without enough evidence. `life`: nothing compares the two pasts of a retired connector and its successor of another provider.
 - No page of the center was looked at in a browser since `builder`, `hub`, `treasury`, `life`, `marketing`, `commerce`, `supply`, `ops`, `keep`, `center`, `tech` and `reports` were joined.
+- `speed`: the first script of the web is 961 KB packed (3.4 MB unpacked). See what of it a first page does not need, before the pages themselves are measured.
+- The design of the whole product is worked on by itself on a branch of its own, kept on GitHub as `claude/optimistic-ramanujan-uwm3kg`, with its documents; the owner chose the direction on 27 December 2026. V7 is finished without waiting for it.
 - Promised to the owner: the slowest pages of V4 to V6 are measured again with the database's default setting (the compiler of queries on), and the last report says that they were measured with it off.
 
 ## What is asked, and by whom

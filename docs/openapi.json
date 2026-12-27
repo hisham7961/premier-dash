@@ -30245,7 +30245,7 @@
         "/api/v1/enterprise/companies/{entity}/tower/requests/{approval}": {
             "get": {
                 "operationId": "enterpriseCompaniesTowerRequestsShow",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "One request of the center, for whoever made it or may decide it and does not work in the legal center. It reads as it does there, and `waiting` has the line that stands on a page as long as nobody answered.",
                 "tags": [
                     "Analytics"
                 ],
@@ -30311,7 +30311,7 @@
         "/api/v1/enterprise/companies/{entity}/tower/requests/{approval}/approval": {
             "post": {
                 "operationId": "enterpriseCompaniesTowerRequestsApprove",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Approve it, against the digest that was shown. The same gate as in the legal center: nobody decides on their own request, and what changed since is refused.",
                 "tags": [
                     "Analytics"
                 ],
@@ -30388,7 +30388,7 @@
         "/api/v1/enterprise/companies/{entity}/tower/requests/{approval}/refusal": {
             "post": {
                 "operationId": "enterpriseCompaniesTowerRequestsReject",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Refuse it, with why, against the digest that was shown.",
                 "tags": [
                     "Analytics"
                 ],
@@ -30457,7 +30457,7 @@
         "/api/v1/enterprise/companies/{entity}/tower/requests/{approval}/withdrawal": {
             "post": {
                 "operationId": "enterpriseCompaniesTowerRequestsWithdraw",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Take it back before anybody decided.",
                 "tags": [
                     "Analytics"
                 ],
