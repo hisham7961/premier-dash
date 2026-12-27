@@ -11,6 +11,7 @@ use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\OdooClient;
 use App\Domain\Odoo\PrivateNetwork\PrivateDestinations;
 use App\Domain\Odoo\ProviderFactory;
+use App\Models\ReportExport;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
@@ -108,6 +109,19 @@ final class NothingOfWhatIsConnectedIsChangedTest extends TestCase
 
         self::assertGreaterThan(150, $changes, 'The addresses were not found, so this reads nothing.');
         self::assertSame([], $found, 'Nothing here acts at a provider. Where the word means something else, a clearer one is better than a line in this test.');
+    }
+
+    /** Every file that comes in or goes out lies on the disk of the house and leaves through a controller that asks who is reading. */
+    #[Test]
+    public function no_file_of_the_center_lies_where_the_web_hands_it_out(): void
+    {
+        $disk = config('filesystems.disks.'.ReportExport::disk());
+        self::assertFalse($disk['serve'] ?? false);
+        self::assertStringStartsNotWith(public_path(), (string) $disk['root']);
+
+        $wrong = array_filter(self::code(), static fn (string $code, string $class): bool => preg_match(self::CENTER, $class) === 1
+            && preg_match('/public_path\(|temporaryUrl\(|asset\(|disk\(\s*[\'"]/', $code) === 1, ARRAY_FILTER_USE_BOTH);
+        self::assertSame([], array_keys($wrong));
     }
 
     /** @return list<class-string> */

@@ -163,6 +163,23 @@ final class EveryWayInTest extends TestCase
         self::assertGreaterThan(400, $sent);
     }
 
+    #[Test]
+    public function nobody_is_told_anything_before_they_say_who_they_are(): void
+    {
+        [$told, $said] = [[], []];
+
+        foreach (self::everyAddress() as [$verb, $uri, $route, $names]) {
+            foreach ([self::FROM['ours'] + 1, self::NEVER] as $number) {
+                $answer = $this->ask($verb, $this->hereAt($route, array_fill_keys($names, $number)));
+                $said[] = (string) $answer->getContent();
+                $answer->status() === 401 || $told[] = $verb.' '.$uri.' '.$answer->status();
+            }
+        }
+
+        self::assertSame([], array_values(array_unique($told)));
+        self::assertCount(1, array_unique($said));
+    }
+
     /** So that a walk that finds nothing of theirs says something. */
     #[Test]
     public function what_a_company_has_opens_for_whoever_it_is_open_to(): void

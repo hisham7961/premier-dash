@@ -366,3 +366,13 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `Strategy\Contracts\CountsWhatCame` lets another area count what came of its words: kinds with a colon (`forecast:orders`, `whatif:commerce`) go through it into `Calibrations`.
 - A kept one can be laid before the board (`POST …/scenarios/{id}/board`): it becomes evidence of a decision and is shared by that.
 - `premier:whatif-look` at 05:50 does the nightly part, on the queue `strategy`.
+
+## The walls (`walls`, `../data/walls.md`)
+- Every address, view, figure, question of a guardian, tool, kind of work and connector is walked over out of its register. A piece that adds one has nothing to register, and tells the walk only what it cannot guess:
+- a new word in an address (`{word}` that is no number): one line in `FillsTheCenter::WORDS_OF_WHAT_IS_CONNECTED`; without it the walk is red and names it.
+- a table with a column that may hold only certain words: the row for it in `EnterpriseRecords::says()`. Facts a view needs to have something to say: a line in `EverythingOfACompany::everything()`, which stood in `EveryViewKeepsTheContractTest` before.
+- a page that takes more than a row to open: `EveryWayInTest::MORE_THAN_A_ROW`, with the test that opens it.
+- a kind of work with a new argument: `WhatWaitsInTheQueueTest::jobOf()`. One that is given a person has to ask again whether they may, with `is_active`, and be tried there.
+- `PlaysAProvider` judges every request of its tests: what no manifest names as a reading makes the test red.
+- `FollowsTheCode` answers which classes a class comes to in the end (`reachedFrom`, `way`).
+- `Stops::stop(..., area: 'marketing')` stops one area; the areas are `ManifestCheck::AREAS`.
