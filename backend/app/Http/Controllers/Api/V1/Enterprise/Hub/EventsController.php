@@ -27,6 +27,7 @@ use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /** What happened at the sources of a company, who heard of it and what came of it, and events played again. */
 final class EventsController extends Controller
@@ -67,7 +68,8 @@ final class EventsController extends Controller
     public function show(Request $request, int $entity, FabricEvent $event): JsonResponse
     {
         $event->load(self::WITH);
-        $message = ConnectDelivery::query()->where('correlation', $event->correlation)->first();
+        // What a reading brought carries the number of the reading, and only a message has a name of its own.
+        $message = Str::isUuid($event->correlation) ? ConnectDelivery::query()->where('correlation', $event->correlation)->first() : null;
         $run = preg_match('/^run:(\d+)$/D', $event->correlation, $found) === 1 ? (int) $found[1] : null;
         $again = FabricEventReplayed::query()->with('replay.asker:id,name')->where('fabric_event_id', $event->id)->orderByDesc('id')->limit(50)->get();
 

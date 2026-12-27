@@ -38,6 +38,7 @@ return [
         'officer_remind' => 'Reminders of what waits',
         'know_books' => 'Comparing the profile with the books',
         'know_assets' => 'Looking at assets and registrations',
+        'enterprise_tower_health' => 'Keeping how the company does',
         'plans_read' => 'Measuring the plans',
         'plans_review' => 'Reviewing the plans',
         'look_watch' => 'Reading what is watched',

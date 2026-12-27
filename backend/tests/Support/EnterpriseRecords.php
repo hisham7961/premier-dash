@@ -43,8 +43,13 @@ final class EnterpriseRecords
         return $found;
     }
 
-    public static function makeFor(LegalEntity $company, User $by): void
+    /** What nobody says is a word of its own for each company, unless one is given that several are to share. */
+    private static ?string $shared = null;
+
+    /** @param  string|null  $shared  the word its codes, names and digests are made of, so that two companies have the same */
+    public static function makeFor(LegalEntity $company, User $by, ?string $shared = null): void
     {
+        self::$shared = $shared;
         $made = [];
 
         foreach (array_keys(self::tables()) as $table) {
@@ -77,7 +82,7 @@ final class EnterpriseRecords
                 $column === 'legal_entity_id' => $company->id,
                 // What leads to a row of the same table says only which rows go together, and this is the first.
                 isset($its['leads'][$column]) && $its['leads'][$column]['to'] !== $table => self::ledTo($its['leads'][$column], $company, $by, $made),
-                default => self::word($table.$column.$company->id, $column, $of),
+                default => self::word($table.$column.(self::$shared ?? $company->id), $column, $of),
             };
         }
 
@@ -93,6 +98,8 @@ final class EnterpriseRecords
         return match ($table) {
             'connect_manifests' => ['key' => "own{$company->id}_invented", 'version' => 1, 'told' => '{}', 'authors' => '[1]', 'state' => 'waiting'] + array_fill_keys(['approval_id', 'decided_by', 'decided_at', 'shared_by', 'shared_at'], null),
             'connect_proposals' => ['key' => "own{$company->id}_invented", 'told' => '{}', 'authors' => '[1]', 'came_from' => 'person', 'state' => 'open'] + array_fill_keys(['follows_id', 'became_id'], null),
+            // The name of a door says whose it is, so no two companies have one.
+            'connect_hooks' => ['door' => hash('sha256', 'door'.$company->id)],
             'connect_secrets' => ['sealed' => 'invented'],
             'connect_budgets' => ['state' => 'proposed'] + array_fill_keys(['approved_by', 'approved_at', 'approval_id', 'ended_at', 'ended_by'], null),
             'connect_spendings' => ['month' => '2026-12-01'],
@@ -103,7 +110,8 @@ final class EnterpriseRecords
             'connect_refused' => ['kind' => 'message', 'state' => 'open', 'ended_at' => null],
             'connect_stops' => ['scope' => 'company'] + array_fill_keys(['connect_account_id', 'provider', 'lifted_at', 'lifted_by'], null),
             'fabric_entities' => ['kind' => 'product'],
-            'fabric_entity_links' => ['kind' => 'product', 'origin' => 'odoo:1', 'connect_source_id' => null, 'state' => 'linked'],
+            'fabric_entity_links' => ['kind' => 'product', 'origin' => 'odoo:1', 'key' => '1', 'connect_source_id' => null, 'state' => 'linked'],
+            'fabric_events' => ['type' => 'order.placed', 'correlation' => 'run:1'],
             'fabric_entity_changes' => ['kind' => 'product'],
             'enterprise_forecasts' => ['figure' => 'orders', 'grain' => 'week', 'currency' => null, 'starts_on' => '2026-12-07', 'ends_on' => '2026-12-13', 'made_at' => '2026-12-07 05:50:00+00'] + array_fill_keys(['lower', 'upper', 'came', 'came_at'], null),
             'enterprise_creative_themes' => ['connect_source_id' => $made['connect_sources']['id'], 'creative_key' => 'invented', 'theme' => 'gift'],
