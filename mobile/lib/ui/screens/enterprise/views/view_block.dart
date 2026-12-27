@@ -142,6 +142,7 @@ List<Widget> _aroundTile(BuildContext context, TileOf tile) {
               // A movement can be an amount or a number of things as well as a share.
               said: valueSaid(strings, change.raw, change, signed: true),
               favourable: tile.isWelcome,
+              unjudged: tile.isWelcome == null,
               direction: switch (change.decimal) {
                 final moved? when moved.isZero => 'flat',
                 final moved? => moved.negative ? 'down' : 'up',

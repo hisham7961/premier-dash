@@ -294,8 +294,8 @@ final class AdviceTest extends TestCase
         $this->pauses($one, $this->insider);
         $this->travel(25)->hours();
         $this->carries($note)->assertStatus(422)->assertJsonPath('problems', ['no_such_advice']);
-        $this->travelBack();
-        $this->travel(23)->hours();
+        // Told from the noon the offices stand at, and not from the hour the test is run.
+        $this->travel(-2)->hours();
         $this->carries($note)->assertCreated();
     }
 

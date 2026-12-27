@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Enterprise\Technology;
 
+use App\Domain\Business\Subscriptions\BillingPeriod;
 use App\Domain\Intelligence\Technology\Moved;
 use App\Domain\Intelligence\Technology\Recurring;
 use App\Domain\Intelligence\Technology\Subscribed;
 use App\Domain\Intelligence\Technology\Terms;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -41,6 +43,19 @@ final class WhatIsSubscribedByTheMonthTest extends TestCase
         self::assertSame(1, $moved->counts['trials']);
         // One of five left: 20 %. 65 less 25 is 40 of 65; with the 5 more it is 45 of 65.
         self::assertSame(['20', '61.538462', '69.230769'], [self::say($moved->churn()), self::say($moved->keptOfRevenue()), self::say($moved->keptWithMore())]);
+    }
+
+    #[Test]
+    public function a_day_and_a_week_are_worth_what_they_are_in_the_subscriptions_of_the_books(): void
+    {
+        $month = static fn (string $every, int $count = 1): ?BigDecimal => (new Terms(self::day('2026-01-10'), 'active', '7', 'USD', $every, $count))->monthly(self::day('2026-05-01'));
+
+        // An average month has 30.436875 days: 7 a day is 213.058125, and 7 a week as much as the month has days.
+        self::assertSame(['213.058125', '30.436875', '7', '3.5'], [self::say($month('day')), self::say($month('week')), self::say($month('month')), self::say($month('month', 2))]);
+
+        foreach ([['day', 3], ['week', 2], ['month', 3], ['year', 1]] as [$every, $count]) {
+            self::assertTrue(BillingPeriod::of($every, $count)->monthlyFrom('7')->isEqualTo($month($every, $count)->toScale(6, RoundingMode::HalfUp)), $every);
+        }
     }
 
     #[Test]

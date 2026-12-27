@@ -18,6 +18,7 @@ use App\Domain\Enterprise\Views\Blocks\Bars;
 use App\Domain\Enterprise\Views\Blocks\Block;
 use App\Domain\Enterprise\Views\Blocks\Column;
 use App\Domain\Enterprise\Views\Blocks\Figures;
+use App\Domain\Enterprise\Views\Blocks\Leads;
 use App\Domain\Enterprise\Views\Blocks\Sentences;
 use App\Domain\Enterprise\Views\Blocks\Table;
 use App\Domain\Enterprise\Views\Blocks\Tile;
@@ -70,6 +71,7 @@ final readonly class SuppliersView implements View
             ->block('suppliers', self::say('suppliers.suppliers'), static fn (): ?Table => $some === [] ? null : self::table($ask, $some))
             ->block('lead', self::say('suppliers.lead'), static fn (): ?Table => self::lead($ask, $some))
             ->block('prices', self::say('suppliers.prices'), static fn (): Table|Sentences => self::prices($ask, $some), P::PURCHASES_VIEW_SUPPLIER_PRICING)
+            ->block('hangs_on', self::say('suppliers.hangs_on'), static fn (): ?Leads => $ask->isAboutOne() ? new Leads('hangs_on', self::say('suppliers.hangs_on'), [['key' => 'hangs_on', 'title' => self::say('suppliers.hangs_on_open'), 'says' => self::say('suppliers.hangs_on_how'), 'link' => '/enterprise/excellence/hangs-on?entity='.$ask->companies[0]]]) : null, P::ENTERPRISE_VIEW_OPERATIONS)
             ->answer($coverage, array_values(array_filter([$buys ? null : self::say('without_books'), count($purchases) >= Purchases::MOST ? self::say('suppliers.too_many', ['n' => Purchases::MOST]) : null, $only !== null && $one === null ? self::say('suppliers.none_of_it') : null])), self::say('suppliers.method', ['days' => Suppliers::BACK]));
     }
 

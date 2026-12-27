@@ -46,7 +46,7 @@ const widest = computed(() => Math.max(0, ...tiles.value.filter(({ isLead }) => 
         <dt class="tile__label"><OpenableName :to="tile.link" class="tile__link">{{ tile.label }}</OpenableName></dt>
         <dd class="tile__value" :class="{ 'tile__value--none': tile.isNone }" :style="{ '--signs': Math.max(1, tile.signs) }"><ViewFigure :metric="tile.value" /></dd>
         <dd v-if="tile.before || tile.moved" class="tile__before">
-          <ChangeBadge v-if="tile.moved" :percent="tile.change" :said="tile.moved" :favourable="tile.welcome" />
+          <ChangeBadge v-if="tile.moved" :percent="tile.change" :said="tile.moved" :favourable="tile.welcome" :unjudged="tile.welcome === null" />
           <span v-if="tile.before" class="figures">{{ tile.before }}</span>
         </dd>
         <dd v-if="tile.note" class="tile__note">{{ isolateFigures(tile.note) }}</dd>

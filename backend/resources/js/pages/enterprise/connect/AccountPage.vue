@@ -20,6 +20,7 @@ import RunList from '../../../components/enterprise/connect/RunList.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import SourcesFound from '../../../components/enterprise/connect/SourcesFound.vue';
 import StatusChip from '../../../components/StatusChip.vue';
+import StorageOfAnAccount from '../../../components/enterprise/connect/StorageOfAnAccount.vue';
 import StreamList from '../../../components/enterprise/connect/StreamList.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { HEALTH } from '../../../lib/enterprise/connecting.js';
@@ -125,6 +126,8 @@ const changes = computed(() => account.value.changes.map((one, nth) => ({ key: n
       <AlertBanner v-if="isOver" tone="info" icon="i" :title="word('leaveThere')" :body="say(life.at_the_provider, locale)" />
 
       <PageSection v-if="seen" :title="t('enterprise.center.steps.tryIt')"><PreviewResult :seen="{ ...seen.page, asked: true }" /></PageSection>
+
+      <StorageOfAnAccount :account="account.id" :life="life" @decided="told.load()" />
 
       <SegmentedTabs :model-value="part" :options="parts" :aria-label="word('partsLabel')" class="tabs" @update:model-value="router.replace(partAt($event))" />
 

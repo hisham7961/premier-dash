@@ -255,6 +255,15 @@ final class FiguresAgainstATableTest extends TestCase
         $this->assertSame(['3', '28.000', '1', '12.00'], array_map(fn (string $one): string => $this->said($one, $this->ours), ['subscribers', 'subscriber_revenue_monthly', 'subscribers_on_trial', 'average_subscriber_months']));
     }
 
+    /** 7 a week is 30.437 in an average month, as in the subscriptions of the books. */
+    #[Test]
+    public function what_is_paid_by_the_week_is_counted_by_the_days_of_a_month(): void
+    {
+        $this->takeIn($this->sources($this->ours)['project'], 'subscriptions', [['key' => 'a', 'state' => 'active', 'started_at' => '2026-05-01T00:00:00Z', 'price' => '7', 'currency' => 'KWD', 'every' => 'week', 'every_count' => 1]]);
+
+        $this->assertSame('30.437', $this->said('subscriber_revenue_monthly', $this->ours));
+    }
+
     /** 76.500 a month for all six seats with 15.300 off is 61.200, whatever the number of seats. */
     #[Test]
     public function what_a_subscription_costs_holds_all_its_seats(): void
