@@ -10,6 +10,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Strategy\Board\BoardPages;
 use App\Domain\Strategy\Board\BoardTold;
+use App\Domain\Strategy\Board\Calibrations;
 use App\Domain\Strategy\Board\Criteria;
 use App\Domain\Strategy\Board\DecisionDigest;
 use App\Domain\Strategy\Board\DecisionWriting;
@@ -329,7 +330,7 @@ final class BoardAnswer
     public static function calibration(StrategyCalibration $one): array
     {
         return [
-            'id' => (int) $one->id, 'kind' => $one->kind, 'kind_name' => Said::of('strategy_board.kinds.'.$one->kind), 'state' => $one->state, 'state_name' => Said::of('strategy_board.calibration.states.'.$one->state), 'counts' => $one->counts, 'does' => Said::of('strategy_board.calibration.does', ['kind' => Said::of('strategy_board.kinds.'.$one->kind)]),
+            'id' => (int) $one->id, 'kind' => $one->kind, 'kind_name' => Calibrations::called($one->kind), 'state' => $one->state, 'state_name' => Said::of('strategy_board.calibration.states.'.$one->state), 'counts' => $one->counts, 'does' => Said::of('strategy_board.calibration.does', ['kind' => Said::of('strategy_board.kinds.'.$one->kind)]),
             'reviewed_by' => self::person($one->reviewedBy), 'reviewed_at' => $one->reviewed_at?->toIso8601String(), 'review_note' => $one->review_note, 'suggested_at' => $one->created_at?->toIso8601String(),
         ];
     }

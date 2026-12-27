@@ -33,6 +33,7 @@ import 'supply.dart';
 import 'ties.dart';
 import 'treasury.dart';
 import 'trust.dart';
+import 'whatif.dart';
 
 const Map<String, String> enterpriseEn = {
   ...actsEn,
@@ -63,6 +64,7 @@ const Map<String, String> enterpriseEn = {
   ...tiesEn,
   ...treasuryEn,
   ...trustEn,
+  ...whatifEn,
 };
 
 const Map<String, String> enterpriseAr = {
@@ -94,4 +96,5 @@ const Map<String, String> enterpriseAr = {
   ...tiesAr,
   ...treasuryAr,
   ...trustAr,
+  ...whatifAr,
 };

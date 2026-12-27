@@ -776,4 +776,14 @@ Schedule::command('premier:assure-look')
     ->name('assure-look')
     ->withoutOverlapping(60)
     ->onOneServer()
-    ->description('Find what each company hangs on, and take away the words of old versions');
+    ->description('Find money that seems to be missing, and read what improvements brought');
+
+// What may come in the week or month that begins today is said before anything of it is known, and beside older words is put
+// what came. Later on the day it would be no forecast any more.
+Schedule::command('premier:whatif-look')
+    ->dailyAt('05:50')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('whatif-look')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Say what may come and look at what came');

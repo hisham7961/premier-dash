@@ -84,6 +84,12 @@ final readonly class AdFigures
         return $this->context;
     }
 
+    /** Whose rights each figure is asked with, or nobody's: then whoever is shown it is asked where it is shown. */
+    public function reader(): ?User
+    {
+        return $this->reader;
+    }
+
     /** @return list<int> */
     public function companies(): array
     {

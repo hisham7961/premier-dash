@@ -355,3 +355,13 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Views `treasury.plan`, `treasury.committed`, `treasury.due`, `treasury.outlook`, `excellence.plans`. Pages `/enterprise/budgets` and `/enterprise/budgets/{id}?entity=`.
 - An approved version is written onto `budgets` for what the release before knows. `premier:budgets-look` puts it right after that release has changed one; it runs in the upgrade and every night.
 - Tests: `Tests\Support\PlansOfTheWorld` (`planned(...)`, `advertisesDaily(...)`).
+
+## What if and what may come (`whatif`, `../data/whatif.md`)
+- Seven models in `Intelligence\WhatIf\Models`, listed in `ScenarioLibrary`; a new one is a pure class there and a ground in `Enterprise\WhatIf\Grounds` that reads its levers. V3 `margins` and `cash` are untouched.
+- To lead to a question from a view: `ToAQuestion::of(model, $ask)` (null without `enterprise.simulate`), or `ToAQuestion::ahead(area, $ask)` for what may come. The address is `/what-if?model=&companies=` on web and phone.
+- `Response::of($weeks)` tells an effect of money spent only when it foretells unseen weeks better than "no effect"; `ScalingAdvice` speaks of the next step and stops a quarter beyond what was ever spent.
+- `Ahead::of` offers a forecast only when it beat the simple method on days it had not seen. A new figure is one line in `ForecastFigure::all()`; it is kept, looked at and calibrated by itself.
+- For `plan`: bind `TellsTheOutlookOfBudgets`; until then `NobodyPlansYet` answers "not known" and the page says so.
+- `Strategy\Contracts\CountsWhatCame` lets another area count what came of its words: kinds with a colon (`forecast:orders`, `whatif:commerce`) go through it into `Calibrations`.
+- A kept one can be laid before the board (`POST …/scenarios/{id}/board`): it becomes evidence of a decision and is shared by that.
+- `premier:whatif-look` at 05:50 does the nightly part, on the queue `strategy`.

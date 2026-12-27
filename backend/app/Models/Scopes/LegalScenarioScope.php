@@ -43,6 +43,8 @@ final class LegalScenarioScope implements Scope
                     where named.key like '%legal\\_entity\\_id' and named.value <> '' and (named.value in ({$within})) is not true
                 )",
                 array_map(strval(...), $entities),
-            );
+            )
+            // One of a model holds figures. It is there for who reaches every company they are of.
+            ->whereRaw("({$table}.companies is null or {$table}.companies <@ ?::jsonb)", [json_encode(array_values(array_map(intval(...), $entities)), JSON_THROW_ON_ERROR)]);
     }
 }

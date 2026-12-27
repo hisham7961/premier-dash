@@ -25,6 +25,8 @@ import StatusChip from '../components/StatusChip.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import UiButton from '../components/UiButton.vue';
 import UiCard from '../components/UiCard.vue';
+import BusinessQuestions from '../components/enterprise/whatif/BusinessQuestions.vue';
+import { useAuthStore } from '../stores/auth.js';
 import { whatIf as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { refusalsOf } from '../lib/refusals.js';
@@ -38,6 +40,11 @@ const filters = useFilterStore();
 
 const filterOpen = ref(false);
 const chosen = ref([]);
+
+/** A question of the enterprise center takes the place of the one below, which is about the books. */
+const business = ref(null);
+const isAsking = computed(() => business.value?.isAsking ?? false);
+const mayAsk = useAuthStore().can('enterprise.simulate');
 
 const levers = useResource((signal) => api.levers(signal));
 const simulation = useResource((signal, assumptions) => api.run({
@@ -160,14 +167,16 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
     <PageBody>
         <PageHeader
             :title="t('whatIf.title')"
-            :subtitle="t('whatIf.subtitle')"
+            :subtitle="isAsking ? '' : t('whatIf.subtitle')"
             show-range
             @open-filters="filterOpen = true"
         />
 
-        <StateBlock v-if="levers.state.value !== 'ready'" :state="levers.state.value" :rows="3" @retry="levers.load()" />
+        <BusinessQuestions v-if="mayAsk" ref="business" />
 
-        <template v-else>
+        <StateBlock v-if="!isAsking && levers.state.value !== 'ready'" :state="levers.state.value" :rows="3" @retry="levers.load()" />
+
+        <template v-else-if="!isAsking">
             <UiCard :title="t('whatIf.leversTitle')" :subtitle="t('whatIf.leversSubtitle', { limit: modelled.length })" padded>
                 <div class="levers">
                     <UiButton

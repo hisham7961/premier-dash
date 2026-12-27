@@ -282,7 +282,9 @@ final class EveryViewKeepsTheContractTest extends TestCase
         $this->takeIn($sources['project'], 'resources', [['key' => 're1', 'kind' => 'seat_plan', 'name' => 'Desk Tool', 'state' => 'on', 'seats' => 10, 'seats_used' => 5, 'price_month' => '50', 'currency' => 'USD', 'seen_at' => now()->toIso8601ZuluString()]]);
         // And the steps of work somebody keeps a log of: two cases that are done, and one that waits.
         $step = static fn (string $case, string $what, int $ago, bool $isEnd = false): array => ['key' => $case.$what, 'seen_at' => now()->toIso8601ZuluString(), 'process' => 'returns', 'case_key' => $case, 'activity' => $what, 'at' => now()->subDays($ago)->toIso8601ZuluString(), 'is_end' => $isEnd];
-        $this->takeIn($sources['store'], 'case_events', [$step('r1', 'asked', 9), $step('r1', 'back', 6, true), $step('r2', 'asked', 5), $step('r2', 'back', 1, true), $step('r3', 'asked', 2)]);
+        // Two were done before that, of which a course of months is told; what the log begins with is not known whole.
+        $before = (int) now()->subMonthNoOverflow()->startOfMonth()->addDays(6)->diffInDays(now());
+        $this->takeIn($sources['store'], 'case_events', [$step('r00', 'asked', $before + 9), $step('r00', 'back', $before + 8, true), $step('r0', 'asked', $before + 3), $step('r0', 'back', $before, true), $step('r1', 'asked', 9), $step('r1', 'back', 6, true), $step('r2', 'asked', 5), $step('r2', 'back', 1, true), $step('r3', 'asked', 2)]);
         // With what two people agreed that it should come to.
         $this->unattended($company, fn () => EnterpriseTarget::query()->create([
             'legal_entity_id' => $company->id, 'process' => 'told:returns', 'measure' => 'hours', 'version' => 1, 'state' => 'approved', 'value' => '72', 'owner_id' => $this->owner->id, 'from_day' => now()->subDays(60)->toDateString(),

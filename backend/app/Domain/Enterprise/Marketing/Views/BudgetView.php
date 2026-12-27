@@ -28,6 +28,8 @@ use App\Domain\Enterprise\Views\Blocks\Tile;
 use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
+use App\Domain\Enterprise\WhatIf\Page;
+use App\Domain\Enterprise\WhatIf\ToAQuestion;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Intelligence\Seasons\Seasons;
 use Carbon\CarbonImmutable;
@@ -68,7 +70,8 @@ final readonly class BudgetView implements View
             ->block('else', self::say('else.title'), static fn () => self::elseOf($changed['found']))
             ->block('ways', self::say('budget.ways'), static fn (): Leads => new Leads('ways', self::say('budget.ways'), [
                 ...($month['pace']->state === Pace::KEPT ? [] : [['key' => 'plan', 'title' => self::say('budget.plan'), 'says' => self::say('budget.plan_how'), 'link' => '/budgets']]),
-                ['key' => 'try', 'title' => self::say('budget.try'), 'says' => self::say('budget.try_how'), 'link' => '/what-if'],
+                ...array_map(static fn (array $one): array => ['title' => self::say('budget.try'), 'says' => self::say('budget.try_how')] + $one, ToAQuestion::of('marketing_budget', $ask)), ...ToAQuestion::ahead('marketing', $ask),
+                ...($ask->has(P::ENTERPRISE_VIEW_COMMERCE) && $ask->has(P::FINANCE_VIEW_PROFIT) ? [['key' => 'scaling', 'title' => Page::word('scaling.title'), 'says' => Page::word('scaling.about'), 'link' => self::way('scaling', ['companies' => implode(',', $ask->companies)])]] : []),
             ]))
             ->answer($this->accounts->coverage($ask->companies, 'ad_days', 'campaigns'), $gaps, self::say('changes.method'));
     }
