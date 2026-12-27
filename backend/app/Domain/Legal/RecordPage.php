@@ -28,6 +28,9 @@ use App\Models\CountryPackVersion;
 use App\Models\CrossBorderDetermination;
 use App\Models\ExpansionStudy;
 use App\Models\ExpenseKindClassification;
+use App\Models\FabricCase;
+use App\Models\FabricCaseRule;
+use App\Models\FabricTie;
 use App\Models\IntercompanyArrangement;
 use App\Models\IntercompanyRelationship;
 use App\Models\Jurisdiction;
@@ -284,6 +287,9 @@ final class RecordPage
             $record instanceof StrategyOpportunity => '/strategy/pipeline/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyOpportunityMove => '/strategy/pipeline/'.$record->opportunity_id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyPaper => '/strategy/papers/'.$record->id.'?entity='.$record->legal_entity_id,
+            $record instanceof FabricCase => '/enterprise/cases/'.$record->id.'?entity='.$record->legal_entity_id,
+            // Whether two records belong together, and what may pass, is answered where all such requests wait.
+            $record instanceof FabricTie, $record instanceof FabricCaseRule => '/enterprise/cases/tolerances?entity='.$record->legal_entity_id,
             // Work has no page of its own. It is found on the list of whoever holds it.
             $record instanceof Task => '/legal/inbox?task='.$record->id,
             // Kept at a desk, so the phone opens the filings that use them.
