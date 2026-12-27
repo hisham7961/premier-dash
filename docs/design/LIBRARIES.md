@@ -8,7 +8,7 @@ How the numbers were made:
 - **Versions, dates, licences**: npm registry, pub.dev, and the licence files themselves.
 - **Web sizes**: measured here. Each package was bundled alone with esbuild 0.28 (minified, `gzip -9`, Vue left out), only the
   named parts imported. In KB of 1024 bytes. Vite may differ by a few per cent.
-- **Phone sizes**: *not measured*, because Flutter is not installed on this machine. Where a number appears it is the size
+- **Phone sizes**: *not measured yet*; Flutter stands at `/opt/flutter/bin` and a release build says it before a package is taken in. Where a number appears it is the size
   of a file in the package, and it is said so.
 - **Content-Security-Policy**: the bundles were searched for `Function(…)`, `eval`, WebAssembly and added `<style>` elements, and
   compared with `backend/app/Http/Middleware/SecurityHeaders.php`. None was run in a browser under the policy.
