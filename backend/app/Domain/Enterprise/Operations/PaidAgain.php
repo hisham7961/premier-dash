@@ -56,8 +56,9 @@ final readonly class PaidAgain
         $month = $today->startOfMonth();
 
         return DB::select("select legal_entity_id, service, currency, sum(amount) filter (where on_day >= :last) as now, sum(amount) filter (where on_day < :last2) as before, count(distinct date_trunc('month', on_day)) as months, coalesce(bool_or(is_estimate) filter (where on_day >= :last3), false) as is_estimate
-            from fabric_cost_lines where legal_entity_id in (".implode(',', array_map(intval(...), $companies)).") and gone_at is null and kind in ('usage', 'fixed') and on_day >= :first and on_day < :until
+            from fabric_cost_lines where legal_entity_id = any(:companies::bigint[]) and gone_at is null and kind in ('usage', 'fixed') and on_day >= :first and on_day < :until
             group by 1, 2, 3 having count(distinct date_trunc('month', on_day)) = 2 order by now desc, 1, 2 limit {$most}", [
+            'companies' => '{'.implode(',', $companies).'}',
             'last' => $month->subMonth()->toDateString(), 'last2' => $month->subMonth()->toDateString(), 'last3' => $month->subMonth()->toDateString(), 'first' => $month->subMonths(2)->toDateString(), 'until' => $month->toDateString(),
         ]);
     }

@@ -20,14 +20,14 @@ final readonly class ProcessesMoved implements SaysWhatMoved
             return [];
         }
 
-        $ours = implode(',', array_map(intval(...), $companies));
-        $books = implode(',', [0, ...array_merge(...array_map(CompanyAuthority::companiesBehind(...), $companies))]);
+        $ours = '{'.implode(',', $companies).'}';
+        $books = '{'.implode(',', array_merge(...array_map(CompanyAuthority::companiesBehind(...), $companies))).'}';
 
         return [
-            ["select concat(count(*), ':', max(told_at)) from enterprise_process_looks where legal_entity_id in ({$ours})", []],
-            ["select concat(count(*), ':', max(updated_at)) from approvals where legal_entity_id in ({$ours}) or company_id in ({$books})", []],
-            ["select concat(count(*), ':', max(updated_at)) from legal_closing_periods where legal_entity_id in ({$ours}) or company_id in ({$books})", []],
-            ["select concat(count(*), ':', max(last_changed_at)) from strategy_incidents where legal_entity_id in ({$ours}) and closed_at is null", []],
+            ["select concat(count(*), ':', max(told_at)) from enterprise_process_looks where legal_entity_id = any(?::bigint[])", [$ours]],
+            ["select concat(count(*), ':', max(updated_at)) from approvals where legal_entity_id = any(?::bigint[]) or company_id = any(?::bigint[])", [$ours, $books]],
+            ["select concat(count(*), ':', max(updated_at)) from legal_closing_periods where legal_entity_id = any(?::bigint[]) or company_id = any(?::bigint[])", [$ours, $books]],
+            ["select concat(count(*), ':', max(last_changed_at)) from strategy_incidents where legal_entity_id = any(?::bigint[]) and closed_at is null", [$ours]],
         ];
     }
 }

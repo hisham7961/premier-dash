@@ -85,7 +85,7 @@ final class Looks
 
     public static function broke(int $company, string $process, string $from, string $to): void
     {
-        DB::table('enterprise_process_looks')->where(['legal_entity_id' => $company, 'process' => $process, 'from_day' => $from, 'to_day' => $to])->where('state', EnterpriseProcessLook::WAITING)->update(['state' => EnterpriseProcessLook::FAILED]);
+        DB::table('enterprise_process_looks')->where('legal_entity_id', $company)->where(['process' => $process, 'from_day' => $from, 'to_day' => $to])->where('state', EnterpriseProcessLook::WAITING)->update(['state' => EnterpriseProcessLook::FAILED]);
     }
 
     private function look(LegalEntity $company, string $process, DateRange $days): Look
@@ -170,7 +170,7 @@ final class Looks
 
     private function ask(LegalEntity $company, string $process, DateRange $days, string $mark, ?EnterpriseProcessLook $kept): void
     {
-        DB::table('enterprise_process_looks')->upsert([
+        EnterpriseProcessLook::query()->upsert([
             'legal_entity_id' => $company->id, 'process' => $process, 'from_day' => $days->startDate(), 'to_day' => $days->endDate(), 'state' => EnterpriseProcessLook::WAITING, 'mark' => $mark, 'asked_at' => now('UTC'),
         ], ['legal_entity_id', 'process', 'from_day', 'to_day'], ['state', 'mark', 'asked_at']);
     }
@@ -178,7 +178,7 @@ final class Looks
     private function keep(LegalEntity $company, string $process, DateRange $days, string $mark, Mined $told): void
     {
         $now = now('UTC');
-        DB::table('enterprise_process_looks')->upsert([
+        EnterpriseProcessLook::query()->upsert([
             'legal_entity_id' => $company->id, 'process' => $process, 'from_day' => $days->startDate(), 'to_day' => $days->endDate(), 'state' => EnterpriseProcessLook::READY, 'mark' => $mark, 'told_mark' => $mark,
             'steps' => $told->told['events']['taken'], 'told' => json_encode($told->told, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), 'asked_at' => $now, 'told_at' => $now,
         ], ['legal_entity_id', 'process', 'from_day', 'to_day'], ['state', 'mark', 'told_mark', 'steps', 'told', 'asked_at', 'told_at']);

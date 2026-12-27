@@ -8,7 +8,6 @@ use App\Domain\Enterprise\Operations\Look;
 use App\Jobs\Enterprise\LookAtAProcess;
 use App\Models\ConnectSource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use RuntimeException;
@@ -80,9 +79,8 @@ final class ALongLogIsReadInTheBackgroundTest extends TestCase
         (new LookAtAProcess((int) $this->ownBooks->id, 'told:line', '2026-05-01', '2026-05-15'))->failed(new RuntimeException('It ran out.'));
 
         self::assertSame(Look::FAILED, $this->lookedAt($this->ownBooks, 'told:line')->state);
-        $this->travelTo('2026-05-16 09:40:00');
-        // A worker that begins the work gives its place in the queue back; none ran here.
-        Cache::flush();
+        // No worker began the first one here, so its place in the queue is held for an hour.
+        $this->travelTo('2026-05-16 10:10:00');
         self::assertSame(Look::WAITING, $this->lookedAt($this->ownBooks, 'told:line')->state);
         Queue::assertPushedTimes(LookAtAProcess::class, 2);
     }

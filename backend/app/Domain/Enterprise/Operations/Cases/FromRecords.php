@@ -97,7 +97,7 @@ abstract class FromRecords implements MakesCases
      */
     protected static function tied(int $company, array $of, string $to, string $table): string
     {
-        return "from fabric_ties t join {$table} x on x.connect_source_id = t.to_source_id and x.key = t.to_key and x.gone_at is null
+        return "from fabric_ties t join {$table} x on x.connect_source_id = t.to_source_id and x.key = t.to_key and x.legal_entity_id = t.legal_entity_id and x.gone_at is null
             where t.legal_entity_id = {$company} and t.from_kind = '{$of[0]}' and t.from_origin = {$of[1]} and t.from_key = {$of[2]} and t.to_kind = '{$to}' and t.state = 'tied' and t.valid_to is null";
     }
 

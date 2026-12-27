@@ -75,7 +75,7 @@ final class OrderToCash extends FromRecords
                 where t.legal_entity_id = {$company} and t.from_kind = 'order' and t.from_origin = 'source:' || o.connect_source_id and t.from_key = o.key and t.to_kind = 'invoice' and t.to_origin like 'odoo:%' and t.state = 'tied' and t.valid_to is null
             ) billed on true
             left join lateral (
-                select min(coalesce(r.closed_at, r.made_at)) as at from fabric_returns r where r.connect_source_id = o.connect_source_id and r.order_key = o.key and r.gone_at is null and r.kind in ('return', 'exchange') and r.stage in ('received', 'refunded')
+                select min(coalesce(r.closed_at, r.made_at)) as at from fabric_returns r where r.legal_entity_id = o.legal_entity_id and r.connect_source_id = o.connect_source_id and r.order_key = o.key and r.gone_at is null and r.kind in ('return', 'exchange') and r.stage in ('received', 'refunded')
             ) back on true
             cross join lateral {$steps}";
     }

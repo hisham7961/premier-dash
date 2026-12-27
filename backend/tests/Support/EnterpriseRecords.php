@@ -114,6 +114,11 @@ final class EnterpriseRecords
             'enterprise_movement_words' => ['is_a' => 'customer'] + array_fill_keys(['other_source_id', 'other_key', 'ended_by', 'valid_to'], null),
             'enterprise_account_journals' => ['journal_number' => $company->id] + array_fill_keys(['ended_by', 'valid_to'], null),
             'fabric_case_steps' => ['what' => 'opened', 'state' => 'open'],
+            'enterprise_processes' => ['process' => 'fulfilment', 'version' => 1, 'state' => 'proposed', 'definition' => '{}'] + array_fill_keys(['approved_by', 'approved_at', 'approval_id', 'ended_by', 'ended_at'], null),
+            'enterprise_targets' => ['process' => 'fulfilment', 'measure' => 'hours', 'version' => 1, 'state' => 'proposed', 'value' => 24, 'from_day' => '2027-01-01'] + array_fill_keys(['currency', 'was', 'was_from', 'was_to', 'until_day'], null) + array_fill_keys(['approved_by', 'approved_at', 'approval_id', 'ended_by', 'ended_at'], null),
+            'enterprise_target_exceptions' => ['from_day' => '2027-01-01', 'until_day' => '2027-01-31'] + array_fill_keys(['ended_by', 'ended_at'], null),
+            'enterprise_hypotheses' => ['process' => 'fulfilment', 'state' => 'open', 'evidence' => '[]'] + array_fill_keys(['seen', 'result', 'tested_on', 'decided_by'], null),
+            'enterprise_process_looks' => ['process' => 'fulfilment', 'state' => 'waiting', 'from_day' => '2027-01-01', 'to_day' => '2027-01-31'] + array_fill_keys(['told', 'told_mark', 'told_at'], null),
             default => [],
         };
     }

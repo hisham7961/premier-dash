@@ -70,9 +70,9 @@ final class CapacityView implements View
     {
         $companies = self::companies($ask);
         $found = DB::select('select distinct on (u.legal_entity_id, u.connect_source_id, u.measure, u.resource_key, u.project_key, u.plan_key, u.model) u.id, u.legal_entity_id, u.measure, u.value, u."limit" as most, u.unit, coalesce(r.name, u.resource_key, u.project_key, u.plan_key, u.model) as of_what, u.on_day::text, s.name as source
-            from fabric_usage_days u join connect_sources s on s.id = u.connect_source_id left join fabric_resources r on r.connect_source_id = u.connect_source_id and r.key = u.resource_key and r.gone_at is null
-            where u.legal_entity_id in ('.implode(',', array_map(intval(...), $ask->companies)).') and u.gone_at is null and u."limit" > 0 and u.on_day between ? and ?
-            order by u.legal_entity_id, u.connect_source_id, u.measure, u.resource_key, u.project_key, u.plan_key, u.model, u.on_day desc limit 500', [$ask->days->startDate(), $ask->days->endDate()]);
+            from fabric_usage_days u join connect_sources s on s.legal_entity_id = u.legal_entity_id and s.id = u.connect_source_id left join fabric_resources r on r.legal_entity_id = u.legal_entity_id and r.connect_source_id = u.connect_source_id and r.key = u.resource_key and r.gone_at is null
+            where u.legal_entity_id = any(?::bigint[]) and u.gone_at is null and u."limit" > 0 and u.on_day between ? and ?
+            order by u.legal_entity_id, u.connect_source_id, u.measure, u.resource_key, u.project_key, u.plan_key, u.model, u.on_day desc limit 500', ['{'.implode(',', $ask->companies).'}', $ask->days->startDate(), $ask->days->endDate()]);
         $rows = array_map(static function (object $one) use ($companies): array {
             $share = Capacity::of($one->most, $one->value)->share;
 

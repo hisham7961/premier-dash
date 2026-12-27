@@ -26,8 +26,8 @@ final class Rented
     public static function of(array $companies): array
     {
         $found = DB::select('select r.id, r.legal_entity_id, r.connect_source_id, r.kind, r.name, r.project_key, coalesce(r.state, \'unknown\') as state, r.price_month, r.currency, r.seats, r.seats_used, r.renews_on::text, r.ends_on::text, s.name as source, a.name as account, u.name as by_name
-            from fabric_resources r join connect_sources s on s.id = r.connect_source_id join connect_accounts a on a.id = s.connect_account_id left join users u on u.id = a.created_by
-            where r.legal_entity_id in ('.implode(',', array_map(intval(...), $companies)).') and r.gone_at is null and coalesce(r.state, \'\') <> \'ended\' order by r.price_month desc nulls last, r.id limit '.(self::MOST + 1));
+            from fabric_resources r join connect_sources s on s.legal_entity_id = r.legal_entity_id and s.id = r.connect_source_id join connect_accounts a on a.legal_entity_id = s.legal_entity_id and a.id = s.connect_account_id left join users u on u.id = a.created_by
+            where r.legal_entity_id = any(?::bigint[]) and r.gone_at is null and coalesce(r.state, \'\') <> \'ended\' order by r.price_month desc nulls last, r.id limit '.(self::MOST + 1), ['{'.implode(',', $companies).'}']);
 
         return array_map(static function (object $one): array {
             $price = $one->price_month === null || $one->currency === null ? null : Money::fromDatabase($one->price_month, trim($one->currency));
