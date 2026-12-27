@@ -280,10 +280,12 @@
   ],
   "evidence": "backend/app/Domain/Enterprise/Treasury/Views/PositionView.php backend/app/Domain/Intelligence/Liquidity/Liquidity.php backend/app/Domain/Intelligence/Liquidity/Together.php",
   "tests": [
-   "two_companies_stand_beside_each_other_and_their_sum_hides_nothing"
+   "two_companies_stand_beside_each_other_and_their_sum_hides_nothing",
+   "what_an_account_is_below_nought_stands_by_itself_and_goes_off_before_a_company_has_enough",
+   "a_balance_of_an_earlier_day_is_told_with_that_day_and_covers_nothing_of_today"
   ],
   "remaining": "Figures were worked out by hand on invented records. The books of a group stay with the consolidation of V4, which this page does not touch.",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "S3.4.1": {
   "state": "TESTED",
@@ -2262,7 +2264,7 @@
    "three_hundred_taken_less_six_is_expected_as_two_hundred_and_ninety_four_until_the_bank_shows_it"
   ],
   "remaining": "Figures were worked out by hand on invented records. ",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "X5.4": {
   "state": "PARTIAL",
@@ -2305,10 +2307,12 @@
    "a_statement_without_a_balance_is_read_by_what_stands_beside_its_last_movement",
    "an_account_that_was_read_and_brought_by_file_too_is_counted_once_where_somebody_said_who_speaks",
    "an_account_is_one_journal_and_stands_beside_what_the_books_hold",
-   "the_account_of_another_company_is_never_seen_and_whoever_may_not_see_balances_sees_none"
+   "the_account_of_another_company_is_never_seen_and_whoever_may_not_see_balances_sees_none",
+   "a_statement_brought_in_as_a_table_beside_the_bank_is_named_and_not_counted_again",
+   "an_account_connected_after_a_decision_who_speaks_is_there_and_named"
   ],
   "remaining": "Figures were worked out by hand on invented records. No account at a real bank was read.",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "D05.02": {
   "state": "TESTED",
@@ -2320,7 +2324,7 @@
    "a_payment_that_was_only_allowed_is_not_taken_and_why_others_failed_is_told"
   ],
   "remaining": "Figures were worked out by hand on invented records. No payment company was asked.",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "D05.03": {
   "state": "TESTED",
@@ -2352,7 +2356,7 @@
    "money_a_payer_holds_is_on_its_way_and_in_no_figure_of_what_is_free"
   ],
   "remaining": "Figures were worked out by hand on invented records. ",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "D05.05": {
   "state": "TESTED",
@@ -2364,10 +2368,12 @@
    "two_companies_stand_beside_each_other_and_their_sum_hides_nothing",
    "what_is_restricted_is_taken_off_once_and_told_with_its_reason",
    "what_is_restricted_here_is_not_free_until_a_person_ends_it_with_a_reason",
-   "an_amount_the_bank_leaves_out_already_is_not_taken_off_twice"
+   "an_amount_the_bank_leaves_out_already_is_not_taken_off_twice",
+   "a_line_of_credit_is_no_money_of_the_company_on_a_day_only_the_available_is_told_either",
+   "what_is_pending_and_goes_out_is_not_free_and_all_of_it_is_added_up"
   ],
   "remaining": "Figures were worked out by hand on invented records. Whether money may move from one company to another is not judged: the page says that it takes a legal ground.",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "D05.06": {
   "state": "TESTED",
@@ -2376,10 +2382,11 @@
   ],
   "evidence": "backend/app/Domain/Enterprise/Treasury/Views/CurrenciesView.php backend/app/Domain/Enterprise/Treasury/Exchanges.php backend/app/Domain/Enterprise/Treasury/InOneCurrency.php backend/app/Domain/Intelligence/Liquidity/ExchangeCost.php",
   "tests": [
-   "the_rate_of_the_bank_stands_beside_that_of_the_day_and_an_exchange_between_own_accounts_is_one"
+   "the_rate_of_the_bank_stands_beside_that_of_the_day_and_an_exchange_between_own_accounts_is_one",
+   "a_balance_of_an_earlier_day_is_told_with_that_day_and_covers_nothing_of_today"
   ],
   "remaining": "Figures were worked out by hand on invented records. The rate of the day comes from the books in Odoo. A company without them keeps each currency by itself and is told why.",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "D05.08": {
   "state": "TESTED",
@@ -2391,7 +2398,7 @@
    "working_capital_says_what_it_cannot_know_and_asks_where_money_rests"
   ],
   "remaining": "Figures were worked out by hand on invented records. Without books in Odoo the days are not told, and the page says so.",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "D05.09": {
   "state": "TESTED",
@@ -2400,10 +2407,11 @@
   ],
   "evidence": "backend/app/Domain/Enterprise/Treasury/Views/FeesView.php backend/app/Domain/Intelligence/Liquidity/MoneyCosts.php",
   "tests": [
-   "a_fee_told_with_the_payment_and_with_its_payout_is_counted_once"
+   "a_fee_told_with_the_payment_and_with_its_payout_is_counted_once",
+   "what_a_payer_keeps_is_left_out_only_where_the_fees_of_its_own_payments_are_told"
   ],
   "remaining": "Figures were worked out by hand on invented records. ",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "D05.10": {
   "state": "TESTED",
@@ -2415,7 +2423,7 @@
    "a_dispute_that_wants_an_answer_is_told_before_its_day_and_a_refund_that_waits_by_its_age"
   ],
   "remaining": "Figures were worked out by hand on invented records. An answer to a dispute is given at the payment company and not here.",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "D05.11": {
   "state": "TESTED",
@@ -2427,7 +2435,7 @@
    "cash_of_a_carrier_is_followed_from_the_door_to_the_bank_less_its_fee"
   ],
   "remaining": "Figures were worked out by hand on invented records. When a carrier usually hands over comes from what it did before, because no carrier tells a calendar.",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "D05.14": {
   "state": "TESTED",
@@ -2437,10 +2445,12 @@
   "evidence": "backend/app/Domain/Intelligence/MoneyAnomalies/MoneyAnomalies.php backend/app/Domain/Enterprise/Treasury/WhatStandsOut.php backend/app/Domain/Enterprise/Treasury/Views/MovementsView.php",
   "tests": [
    "a_statement_read_twice_counts_once_and_the_day_missing_between_two_balances_is_asked_for",
-   "what_a_person_said_explains_a_movement_and_money_between_own_accounts_is_no_income"
+   "what_a_person_said_explains_a_movement_and_money_between_own_accounts_is_no_income",
+   "a_transfer_between_own_accounts_is_no_income_in_any_currency_over_any_edge_and_beside_others",
+   "a_transfer_keeps_its_other_side_when_only_its_note_is_changed"
   ],
   "remaining": "Figures were worked out by hand on invented records. The questions stand on the page. The guardian of the treasury, piece guard, can ask the same class and tell people of them.",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "D05.15": {
   "state": "TESTED",
@@ -2449,10 +2459,12 @@
   ],
   "evidence": "backend/app/Domain/Enterprise/Treasury/Views/WorkingCapitalView.php backend/app/Domain/Intelligence/Payables/WorkingCapital.php",
   "tests": [
-   "working_capital_says_what_it_cannot_know_and_asks_where_money_rests"
+   "working_capital_says_what_it_cannot_know_and_asks_where_money_rests",
+   "money_is_said_to_rest_only_where_somebody_looked_lately",
+   "money_rests_where_the_bank_is_asked_every_day_and_tells_of_nothing_new"
   ],
   "remaining": "Figures were worked out by hand on invented records. Where money rests is asked as a question. What another use of it would come to belongs to the what-if of the treasury.",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "S8.1.1": {
   "state": "TESTED",
@@ -2463,10 +2475,12 @@
   "tests": [
    "what_is_restricted_is_taken_off_once_and_told_with_its_reason",
    "a_payout_in_dollars_for_sales_in_three_currencies_stays_in_dollars",
-   "two_companies_stand_beside_each_other_and_their_sum_hides_nothing"
+   "two_companies_stand_beside_each_other_and_their_sum_hides_nothing",
+   "a_line_of_credit_is_no_money_of_the_company_on_a_day_only_the_available_is_told_either",
+   "what_an_account_is_below_nought_stands_by_itself_and_goes_off_before_a_company_has_enough"
   ],
   "remaining": "Figures were worked out by hand on invented records. ",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "S8.1.2": {
   "state": "TESTED",
@@ -2492,10 +2506,12 @@
    "a_payout_whose_sales_are_on_no_invoice_goes_into_the_balance_with_assumptions_only",
    "a_sale_that_is_invoiced_is_counted_by_the_books_and_not_again",
    "restricted_money_is_told_beside_the_cash_and_taken_off_what_may_be_used",
-   "a_company_without_books_is_told_why_there_is_no_forecast"
+   "a_company_without_books_is_told_why_there_is_no_forecast",
+   "a_subscription_two_sources_tell_of_renews_once_and_one_the_books_invoice_is_left_to_them",
+   "what_the_bank_holds_back_is_not_to_be_used_in_the_forecast_either"
   ],
   "remaining": "Figures were worked out by hand on invented records. The forecast needs the books in Odoo.",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "S8.1.4": {
   "state": "TESTED",
@@ -2509,7 +2525,7 @@
    "three_hundred_taken_less_six_is_expected_as_two_hundred_and_ninety_four_until_the_bank_shows_it"
   ],
   "remaining": "Figures were worked out by hand on invented records. No address pays, moves, borrows, invests or disputes.",
-  "commit": "3faa6f8d"
+  "commit": "99b2dace"
  },
  "D11.04": {
   "state": "TESTED",

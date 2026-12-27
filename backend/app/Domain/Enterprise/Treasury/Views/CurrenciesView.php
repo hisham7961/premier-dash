@@ -12,6 +12,7 @@ use App\Domain\Enterprise\Treasury\InOneCurrency;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Blocks\Column;
+use App\Domain\Enterprise\Views\Blocks\Sentences;
 use App\Domain\Enterprise\Views\Blocks\Table;
 use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\View;
@@ -39,21 +40,29 @@ final class CurrenciesView implements View
     public function answer(Ask $ask): Answer
     {
         $companies = self::companies($ask);
+        $leftOut = self::leftOut($ask, $this->holdings);
+        $banks = $this->holdings->banks($ask->companies);
+        ['exchanges' => $exchanged, 'is_all' => $isAll] = $this->exchanges->of($companies, $banks, $ask->days->startDate(), $ask->days->endDate());
 
         return Building::for($ask)
             ->block('by_currency', self::say('blocks.by_currency'), fn (): ?Table => $this->byCurrency($ask, $companies))
-            ->block('exchanges', self::say('blocks.exchanges'), fn (): ?Table => $this->exchanged($ask, $companies))
-            ->answer(self::coverage($ask, ['balances', 'movements']), method: self::say('currencies.method'));
+            ->block('exchanges', self::say('blocks.exchanges'), static fn (): ?Table => self::exchanged($ask, $companies, $banks, $exchanged))
+            ->block('left_out', self::say('blocks.left_out'), static fn (): ?Sentences => self::whoIsLeftOut($ask, $companies, $leftOut))
+            ->answer(self::coverage($ask, ['balances', 'movements'], $leftOut), $isAll ? [] : [self::say('gaps.too_many_exchanges', ['n' => Exchanges::MOST])], method: self::say('currencies.method'));
     }
 
     /** @param  array<int, LegalEntity>  $companies */
     private function byCurrency(Ask $ask, array $companies): ?Table
     {
         $today = $this->holdings->today($ask->companies);
-        $held = [];
+        $held = $days = [];
 
         foreach ($this->holdings->of($ask->companies) as $one) {
             $held[$one->company][$one->position->currency][$one->isWithAPayer ? 'waiting' : 'free'][] = $one->isWithAPayer ? $one->position->onItsWay : $one->position->free;
+
+            if (! $one->isWithAPayer && $one->position->day !== null) {
+                $days[$one->company][$one->position->currency][] = $one->position->day;
+            }
         }
 
         $rows = [];
@@ -69,22 +78,23 @@ final class CurrenciesView implements View
                 $rows[] = self::row("currency-{$id}-{$currency}", ['currency' => $currency] + ($ask->isAboutOne() ? [] : ['company' => self::whose($company)]) + [
                     'free' => $free, 'coming' => isset($held[$id][$currency]['waiting']) ? Liquidity::total($held[$id][$currency]['waiting'], $currency) : null,
                     'owned' => isset($open[$currency]) ? Metric::ok($open[$currency]['owned']) : null, 'owed' => isset($open[$currency]) ? Metric::ok($open[$currency]['owed']) : null,
-                    'in_own' => $turned['amount'] ?? null, 'rate_on' => $turned['rate_on'] ?? null,
+                    'in_own' => $turned['amount'] ?? null, 'rate_on' => $turned['rate_on'] ?? null, 'balance_of' => isset($days[$id][$currency]) ? min($days[$id][$currency]) : null,
                 ]);
             }
         }
 
         return $rows === [] ? null : new Table('by_currency', self::say('blocks.by_currency'), array_values(array_filter([
-            self::column('currency', isMain: true), $ask->isAboutOne() ? null : self::column('company'), self::column('free', Column::FIGURE), self::column('coming', Column::FIGURE), self::column('owned', Column::FIGURE), self::column('owed', Column::FIGURE), self::column('in_own', Column::FIGURE), self::column('rate_on', Column::DAY),
+            self::column('currency', isMain: true), $ask->isAboutOne() ? null : self::column('company'), self::column('free', Column::FIGURE), self::column('balance_of', Column::DAY), self::column('coming', Column::FIGURE), self::column('owned', Column::FIGURE), self::column('owed', Column::FIGURE), self::column('in_own', Column::FIGURE), self::column('rate_on', Column::DAY),
         ])), $rows, all: count($rows), says: self::say('currencies.by_currency_says'));
     }
 
-    /** @param  array<int, LegalEntity>  $companies */
-    private function exchanged(Ask $ask, array $companies): ?Table
+    /**
+     * @param  array<int, LegalEntity>  $companies
+     * @param  array<int, object>  $banks
+     * @param  list<array<string, mixed>>  $found  as `Exchanges::of` gives them
+     */
+    private static function exchanged(Ask $ask, array $companies, array $banks, array $found): ?Table
     {
-        $banks = $this->holdings->banks($ask->companies);
-        $found = $this->exchanges->of($companies, $banks, $ask->days->startDate(), $ask->days->endDate());
-
         return $found === [] ? null : self::table($ask, 'exchanges', [
             self::column('day', Column::DAY), $ask->isAboutOne() ? null : self::column('company'), self::column('account', isMain: true), self::column('original', Column::FIGURE), self::column('became', Column::FIGURE), self::column('bank_rate'), self::column('at_the_day', Column::FIGURE), self::column('rate_on', Column::DAY), self::column('spread', Column::FIGURE), self::column('percent', Column::FIGURE),
         ], array_map(static fn (array $one): array => self::row('exchange-'.$one['id'], ['day' => $one['day'], 'account' => $banks[$one['source']]->name] + ($ask->isAboutOne() ? [] : ['company' => self::whose($companies[$one['company']])]) + [

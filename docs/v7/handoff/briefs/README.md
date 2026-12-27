@@ -10,7 +10,7 @@ Each file is one engineer's work: worktree `/tmp/premier-v4/wt/<piece>`, databas
 | C, the sources | `shops`, `ads`, `pay`, `ship`, `cloud` (connectors with invented answers), `center` (pages of the integration center), `life` (an account from its first day to its last), `phone` (blocks and shell of the phone) |
 | D, the areas | `marketing`, `commerce`, `treasury`, `supply`, `tech`, `ops`, `assure`, `terms`, `plan`, `keep`; beside them `reports` (the two advertisers that make a report first) |
 | E, over all of them | `tower`, `guard`, `crew`, `whatif` |
-| F, the gate | `proof` (scenarios A to H, threats, isolation, speed, upgrade), the round over every page, one independent reading |
+| F, the gate | `proof` in four parts, each with a brief of its own beside `proof.md`: `scenes` (scenarios A to G and which test holds what), `walls` (isolation and threats), `speed` (alone on a quiet machine), `upgrade` (H, there and back, by another clock); the round over every page; one independent reading |
 
 Migrations carry the day `2027_08_<nn>` of the brief. A piece builds server, web and phone of its own pages: a view needs no page of its own, so most of what a piece shows is there on both clients as soon as its `View` answers.
 

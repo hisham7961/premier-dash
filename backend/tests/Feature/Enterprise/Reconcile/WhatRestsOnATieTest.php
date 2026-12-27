@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Reconcile;
 
+use App\Domain\Enterprise\Views\Kept\WhatMoved;
 use App\Domain\Fabric\Identity\IdentityChanged;
 use App\Jobs\Enterprise\TieWhatFollows;
 use App\Models\ConnectSource;
 use App\Models\FabricCase;
 use App\Models\FabricTie;
+use App\Models\LegalEntity;
 use App\Providers\Enterprise\Ties\CasesHold;
 use App\Providers\Enterprise\Ties\CasesMoved;
 use App\Providers\Enterprise\Ties\TiesOfAnOrder;
@@ -61,15 +63,15 @@ final class WhatRestsOnATieTest extends TestCase
     #[Test]
     public function an_answer_that_rests_on_the_cases_is_old_once_one_of_them_moves_and_that_of_another_company_is_not(): void
     {
-        $mark = fn (): string => app(CasesMoved::class)->mark([(int) $this->ours->id], []);
-        [$before, $other] = [$mark(), app(CasesMoved::class)->mark([(int) $this->theirs->id], [])];
-        $this->assertSame($before, $mark());
+        $mark = static fn (LegalEntity $of): string => WhatMoved::said(app(CasesMoved::class)->mark([(int) $of->id], []));
+        [$before, $other] = [$mark($this->ours), $mark($this->theirs)];
+        $this->assertSame($before, $mark($this->ours));
         $this->moved($this->at['bank'], 'm-1', '289', '2026-05-18', 'PAY2026', ['seen_at' => '2026-05-20T08:00:00Z']);
         $this->travel(5)->minutes();
         $this->reconciled($this->ours, '2026-05-01', '2026-05-25');
         $this->assertSame('289.000000', FabricCase::query()->withoutLegalEntityScope()->where('about_key', 'po-1')->value('observed'));
-        $this->assertNotSame($before, $mark());
-        $this->assertSame($other, app(CasesMoved::class)->mark([(int) $this->theirs->id], []));
+        $this->assertNotSame($before, $mark($this->ours));
+        $this->assertSame($other, $mark($this->theirs));
     }
 
     #[Test]

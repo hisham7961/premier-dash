@@ -20,6 +20,7 @@ use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Strategy\Figures\CompanyFigures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksForFigures;
 use Tests\Support\EnterpriseWorld;
@@ -148,7 +149,9 @@ final class EveryNewFigureGoesThroughEveryDoorTest extends TestCase
         $this->assertSame(['0.000', $this->expected['store_sales']['value']], [self::short($line[0]->metric)['value'], self::short($line[1]->metric)['value']]);
         $wrong = [];
 
-        foreach ($over as $id) {
+        foreach ($over as $number => $id) {
+            // There are more figures by now than one person may ask for in a minute, and that is not what is tried here.
+            $number % 50 === 0 && Cache::flush();
             $answer = $this->postJson('/api/v1/analytics/forecast', ['metric' => $id, 'grain' => 'month', 'companies' => [$this->books['ours']->id], 'currency' => 'KWD', 'range' => 'custom', 'start' => '2026-01-01', 'end' => '2026-05-31']);
             $answer->status() === 200 && is_array($answer->json('data.history')) || $wrong[$id] = $answer->status().' '.$answer->json('message');
         }

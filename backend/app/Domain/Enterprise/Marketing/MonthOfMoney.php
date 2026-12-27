@@ -7,7 +7,7 @@ namespace App\Domain\Enterprise\Marketing;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
-use App\Domain\Enterprise\Views\Views;
+use App\Domain\Enterprise\Center\NamedCompanies;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
@@ -72,7 +72,7 @@ final readonly class MonthOfMoney
      */
     private function plans(array $companies, string $first, string $last): array
     {
-        $books = array_merge([], ...Views::companies($companies)->map(static fn (LegalEntity $one): array => EntityBooks::verifiedCompanies($one))->all());
+        $books = array_merge([], ...NamedCompanies::of($companies)->map(static fn (LegalEntity $one): array => EntityBooks::verifiedCompanies($one))->all());
 
         return $books === [] ? [] : Budget::query()->whereIn('company_id', $books)->where('measure', self::MEASURE)->where('scope', 'company')->where('period_type', 'month')
             ->where('period_start', '>=', $first)->where('period_end', '<=', $last)->orderBy('company_id')->orderBy('id')->get()->all();

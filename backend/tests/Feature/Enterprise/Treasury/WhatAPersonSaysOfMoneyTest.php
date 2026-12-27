@@ -106,6 +106,21 @@ final class WhatAPersonSaysOfMoneyTest extends TestCase
     }
 
     #[Test]
+    public function a_transfer_keeps_its_other_side_when_only_its_note_is_changed(): void
+    {
+        [$out, $in, $other] = $this->aTransfer();
+        $this->says("movements/{$out}/said", ['is_a' => 'own_transfer', 'other_side' => $in])->assertOk();
+        self::assertEquals([$in => [$out], $out => [$in]], collect($this->movements(['said' => 1])['rows'])->mapWithKeys(static fn (array $one): array => [$one['id'] => array_column($one['other_sides'], 'id')])->all(), 'whoever says it again has it before them');
+
+        $this->says("movements/{$out}/said", ['is_a' => 'own_transfer', 'about' => 'Invented note'])->assertOk()->assertJsonPath('data.has_other_side', true);
+        self::assertSame([$other], array_column($this->movements()['rows'], 'id'), 'both are explained still');
+
+        // That it has none after all is said on purpose.
+        $this->says("movements/{$out}/said", ['is_a' => 'own_transfer', 'other_side' => null])->assertOk()->assertJsonPath('data.has_other_side', false);
+        self::assertEqualsCanonicalizing([$other, $in], array_column($this->movements()['rows'], 'id'));
+    }
+
+    #[Test]
     public function what_does_not_fit_a_movement_is_refused(): void
     {
         [$out, , $other] = $this->aTransfer();

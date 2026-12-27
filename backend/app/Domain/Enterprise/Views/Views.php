@@ -9,6 +9,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Enterprise\Center\Areas;
+use App\Domain\Enterprise\Center\NamedCompanies;
 use App\Domain\Enterprise\Center\OpenCompanies;
 use App\Domain\Enterprise\Views\Asked\FilterChoices;
 use App\Domain\Enterprise\Views\Asked\NoSuchChoice;
@@ -21,13 +22,11 @@ use App\Domain\Enterprise\Views\Kept\WhatItRestsOn;
 use App\Domain\Intelligence\Told\Overheard;
 use App\Domain\Strategy\Said;
 use App\Domain\Support\KeptAnswer;
-use App\Domain\Support\ReadOnce;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Container\Container;
-use Illuminate\Database\Eloquent\Collection;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
@@ -136,7 +135,7 @@ final class Views
             $this->judge($is, $ask->reader, $ask->companies);
 
             // What a file is made of is worked out while it is made, so that each of its figures can be named later.
-            if (Overheard::isListening()) {
+            if (! $is->isKept || Overheard::isListening()) {
                 return $this->workOut($view, $ask);
             }
 
@@ -173,7 +172,7 @@ final class Views
         }
 
         return $this->over($ask->reader, $ask->companies, fn (): Told => new Told($view->definition(), [
-            'companies' => self::companies($ask->companies)
+            'companies' => NamedCompanies::of($ask->companies)
                 ->map(static fn (LegalEntity $one): array => ['id' => (int) $one->id, 'name' => $one->displayName('en'), 'name_ar' => $one->displayName('ar')])->values()->all(),
             'left_out' => $leftOut,
             'days' => $ask->days->jsonSerialize(),
@@ -189,17 +188,6 @@ final class Views
     private static function lastPageOf(Answer $answer): int
     {
         return max([1, ...array_map(static fn (Block $one): int => $one instanceof Table ? $one->pages : 1, $answer->blocks)]);
-    }
-
-    /**
-     * The companies an answer is about, read once for the whole of it: its head, its choices and its parts all name them.
-     *
-     * @param  list<int>  $companies
-     * @return Collection<int, LegalEntity>
-     */
-    public static function companies(array $companies): Collection
-    {
-        return ReadOnce::of('companies an answer is about '.implode(',', $companies), static fn (): Collection => LegalEntity::query()->whereKey($companies)->orderBy('id')->get());
     }
 
     private function workOut(View $view, Ask $ask): Answer
