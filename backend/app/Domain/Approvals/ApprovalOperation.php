@@ -173,6 +173,9 @@ final class ApprovalOperation
     /** One version of a connector written here: which servers are asked, for what, with which right, and how it is read. */
     public const ENTERPRISE_CONNECTOR_APPROVE = 'enterprise.connector.approve';
 
+    /** What asking an account of a provider may cost in a month. */
+    public const ENTERPRISE_ASKING_BUDGET = 'enterprise.asking.budget';
+
     /**
      * What an office of the workforce asks for. One of a company is about that company as one, and is there for
      * whoever may enter its office; one of a group is about the office itself.
@@ -1095,6 +1098,7 @@ final class ApprovalOperation
             self::ENTERPRISE_CASE_ACCEPT => self::ofTwoPeople(Permissions::ENTERPRISE_RECONCILE),
             self::ENTERPRISE_TIE_DECIDE => self::ofTwoPeople(Permissions::ENTERPRISE_RECONCILE),
             self::ENTERPRISE_TOLERANCE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
+            self::ENTERPRISE_ASKING_BUDGET => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
             self::WORKFORCE_BUDGET_RAISE => self::ofStrategy(Permissions::WORKFORCE_MANAGE_BUDGETS),
             self::WORKFORCE_VERSION_APPROVE => self::ofAnEmployee(Permissions::WORKFORCE_APPOINT),
             self::WORKFORCE_GRANT_GIVE => self::ofAnEmployee(Permissions::WORKFORCE_GOVERN),

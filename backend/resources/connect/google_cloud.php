@@ -43,7 +43,7 @@ return [
         ],
     ],
     'probe' => ['host' => 'bigquery.googleapis.com', 'path' => '/bigquery/v2/projects/{export}/datasets/{dataset}/tables/{table}', 'query' => ['fields' => 'id,type,tableReference'], 'must' => ['id']],
-    'sources' => ['kind' => 'project', 'one' => ['key' => ['setting' => 'project'], 'name' => ['setting' => 'project'], 'currency' => ['setting' => 'billed_in'], 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'project', 'is_one_everywhere' => true, 'one' => ['key' => ['setting' => 'project'], 'name' => ['setting' => 'project'], 'currency' => ['setting' => 'billed_in'], 'zone' => ['is' => 'UTC']]],
     'limits' => ['every_ms' => 500, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [
         ['when' => 'error.status', 'is' => 'error_inside', 'says' => 'error.status', 'words' => ['UNAUTHENTICATED' => 'authority_ended', 'PERMISSION_DENIED' => 'not_allowed', 'RESOURCE_EXHAUSTED' => 'too_fast', 'INVALID_ARGUMENT' => 'bad_question', 'NOT_FOUND' => 'gone', 'UNAVAILABLE' => 'their_fault', 'INTERNAL' => 'their_fault']],
@@ -69,7 +69,7 @@ return [
             // Never more than one page: what does not fit into it ends as not whole.
             'pages' => ['kind' => 'none', 'of' => 'totalRows', 'of_is' => 'rows'], 'rows' => 'rows', 'rows_may_miss' => true, 'must' => ['totalRows'],
             'by' => ['kind' => 'day', 'overlap_days' => 35, 'until' => 'after'], 'whole' => true, 'days' => ['back' => 1_095, 'at_once' => 31], 'every_minutes' => ['least' => 720, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'google_cloud',
-            'costs' => ['en' => 'Google bills what a question to BigQuery reads, after the first 1 TiB of a month. One question here may read 10 GiB at most.', 'ar' => 'تحتسب جوجل ما يقرؤه السؤال في BigQuery بعد أول 1 تيبيبايت في الشهر. لا يقرأ السؤال هنا أكثر من 10 جيبيبايت.'],
+            'costs' => ['each' => ['amount' => '0.10', 'currency' => 'USD'], 'en' => 'Google bills what a question to BigQuery reads, after the first 1 TiB of a month. One question here may read 10 GiB at most, which is about 0.06 US dollars at 6.25 for a TiB. Each is counted as 0.10, because some regions cost more.', 'ar' => 'تحتسب جوجل ما يقرؤه السؤال في BigQuery بعد أول 1 تيبيبايت في الشهر. لا يقرأ السؤال هنا أكثر من 10 جيبيبايت، أي نحو 0.06 دولار أمريكي بسعر 6.25 للتيبيبايت. ويُحسب كل سؤال بقيمة 0.10 لأن السعر أعلى في بعض المناطق.'],
             'map' => [
                 'key' => ['join' => ['day', 'month', 'service', 'of_project', 'currency', 'type', 'kind']], 'on_day' => ['day', 'day'], 'is_estimate' => ['day', 'younger_than' => 34], 'service' => 'service', 'project_key' => 'project', 'amount' => ['amount', 'money'], 'currency' => 'currency', 'bill' => 'month',
                 'category' => ['category', 'one_of' => array_combine($categories = ['compute', 'storage', 'network', 'database', 'ai', 'tool', 'support', 'tax', 'credit', 'other'], $categories)],

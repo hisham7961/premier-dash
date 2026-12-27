@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * An account from the first word about it to the right to read it: described, given a right, looked into. To try it,
- * switch it on, pause it and end it is for whoever runs it, and each of those moves goes through {@see move()} too.
+ * switch it on, pause it and end it is said by {@see Moves}, and each of those moves goes through {@see move()} too.
  *
  * What it says to a provider it says before it writes anything, so no row is locked while somebody else thinks.
  */
@@ -98,7 +98,7 @@ final readonly class AccountDesk
             $this->holdBack($now);
             $isWhole = WhatWasTyped::missing($manifest, $settings) === [];
             $this->into($now, $isWhole ? ConnectAccount::VALIDATED : ConnectAccount::DRAFT, null, $by);
-            [$now->failing_since, $now->failing_why, $now->answered_at] = [null, null, null];
+            [$now->failing_since, $now->failing_why, $now->answered_at, $now->proven_at] = [null, null, null, null];
             $changed = array_keys(array_filter($settings + $was, static fn (mixed $_, string $key): bool => ($settings[$key] ?? null) !== ($was[$key] ?? null), ARRAY_FILTER_USE_BOTH));
             $this->written($now, 'settings_changed', $before, $by, ['settings' => $changed, 'secrets_ended' => $ended]);
             $this->audit->log('enterprise.account.changed', $now, context: ['settings' => $changed], actor: $by);
@@ -226,6 +226,10 @@ final readonly class AccountDesk
                 return;
             }
 
+            if ($this->stopsFor($now, $manifest, $told, $before, $by)) {
+                return;
+            }
+
             $elsewhere = $this->seen($now, $sources, $manifest->tellsWhoseItIs(), $by);
             $this->written($now, 'sources_looked_for', $before, $by, ['found' => count($sources)]);
             $this->audit->log('enterprise.account.looked_into', $now, context: ['found' => count($sources)], actor: $by);
@@ -305,7 +309,11 @@ final readonly class AccountDesk
             $before = $now->state;
             // Another right can be that of another account at the same provider. The same one, given again, is not.
             $was = ConnectSecret::query()->where('connect_account_id', $now->id)->whereNull('ended_at')->pluck('sealed', 'key');
-            array_any($given, static fn (string $value, string $key): bool => $was->get($key) !== $value) && $this->holdBack($now);
+            if (array_any($given, static fn (string $value, string $key): bool => $was->get($key) !== $value)) {
+                $this->holdBack($now);
+                $now->proven_at = null;
+            }
+
             // A short right was got with the old one, so it goes with it.
             $this->endSecrets($now, 'replaced', $by, [...array_keys($given), ConnectSecret::SHORT]);
 
@@ -327,6 +335,7 @@ final readonly class AccountDesk
             }
 
             $this->written($now, 'secret_given', $before, $by, ['secrets' => array_keys($given)]);
+            $this->stopsFor($now, $manifest, $scopes, $now->state, $by);
             $this->audit->log('enterprise.account.secret_given', $now, context: ['secrets' => array_keys($given)], actor: $by);
             // Two people with the same page open: the second is told, though the row of the account may look the same.
             $now->lock_version++;
@@ -336,6 +345,32 @@ final readonly class AccountDesk
         return $now;
     }
 
+    /**
+     * A right that reaches further than the one somebody agreed to is no right yet, though nothing in it could write. What
+     * a provider tells for the first time is what the person has just given.
+     *
+     * @param  list<string>|null  $told
+     */
+    private function stopsFor(ConnectAccount $now, Manifest $manifest, ?array $told, string $before, User $by): bool
+    {
+        if ($told === null) {
+            return false;
+        }
+
+        $now->rights_allowed ??= $told;
+        $more = Rights::beyond($manifest, $told, $now->rights_allowed);
+
+        if ($more === []) {
+            return false;
+        }
+
+        $this->into($now, ConnectAccount::NEEDS_AUTHORITY, 'right_beyond', null);
+        $this->written($now, 'right_beyond', $before, $by, ['rights' => $more]);
+        $this->audit->log('enterprise.account.right_beyond', $now, context: ['rights' => $more], actor: $by);
+
+        return true;
+    }
+
     /** @param  list<string>|null  $scopes */
     private function keep(ConnectAccount $account, string $key, string $value, ?array $scopes, ?CarbonImmutable $endsAt, User $by): void
     {
@@ -343,10 +378,12 @@ final readonly class AccountDesk
     }
 
     /**
+     * @internal for {@see Moves}, inside {@see move()}
+     *
      * @param  list<string>|null  $keys  null for all
      * @return list<string> those a person had given
      */
-    private function endSecrets(ConnectAccount $account, string $why, User $by, ?array $keys = null): array
+    public function endSecrets(ConnectAccount $account, string $why, User $by, ?array $keys = null): array
     {
         $held = ConnectSecret::query()->where('connect_account_id', $account->id)->whereNull('ended_at')->when($keys !== null, static fn ($query) => $query->whereIn('key', $keys))->get();
 
@@ -416,31 +453,39 @@ final readonly class AccountDesk
 
     /**
      * What stands in the account now, also what was given to another company: whose account it is decides here.
+     * For {@see Moves} and {@see Versions} too.
+     *
+     * @internal
      *
      * @template T
      *
      * @param  Closure(Builder<ConnectSource>): T  $does
      * @return T
      */
-    private function sourcesOf(ConnectAccount $account, Closure $does): mixed
+    public function sourcesOf(ConnectAccount $account, Closure $does): mixed
     {
         $legalEntityId = (int) $account->legal_entity_id;
 
         return $this->entities->runUnscoped(static fn (): mixed => $does(ConnectSource::query()->where('held_by', $legalEntityId)->where('connect_account_id', $account->id)->where('state', '<>', ConnectSource::ENDED)));
     }
 
-    private function into(ConnectAccount $account, string $state, ?string $why, ?User $by): void
+    /** @internal for {@see Moves}, inside {@see move()} */
+    public function into(ConnectAccount $account, string $state, ?string $why, ?User $by): void
     {
         $account->fill(['state' => $state, 'state_why' => $why, 'state_at' => now(), 'state_by' => $by?->id]);
     }
 
-    /** @param  array<string, mixed>  $facts */
-    private function written(ConnectAccount $account, string $what, ?string $before, ?User $by, array $facts = []): void
+    /**
+     * @internal for whoever changes an account inside {@see move()}
+     *
+     * @param  array<string, mixed>  $facts
+     */
+    public function written(ConnectAccount $account, string $what, ?string $before, ?User $by, array $facts = []): ConnectChange
     {
-        ConnectChange::query()->create(['legal_entity_id' => $account->legal_entity_id, 'connect_account_id' => $account->id, 'what' => $what, 'state_before' => $before, 'state_after' => $account->state, 'facts' => $facts, 'by' => $by?->id, 'at' => now()]);
+        return ConnectChange::query()->create(['legal_entity_id' => $account->legal_entity_id, 'connect_account_id' => $account->id, 'what' => $what, 'state_before' => $before, 'state_after' => $account->state, 'facts' => (object) $facts, 'by' => $by?->id, 'at' => now()]);
     }
 
-    private function manifestOf(ConnectAccount $account): Manifest
+    public function manifestOf(ConnectAccount $account): Manifest
     {
         try {
             return $this->manifests->of($account);

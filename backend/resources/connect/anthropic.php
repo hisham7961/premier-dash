@@ -32,7 +32,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v1/organizations/analytics/cost', 'query' => ['starting_at' => '{lately}T00:00:00Z', 'limit' => '1'], 'headers' => $head, 'must' => ['data', 'has_more']],
-    'sources' => ['kind' => 'system', 'one' => ['key' => ['setting' => 'organization'], 'name' => ['setting' => 'organization'], 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'system', 'is_one_everywhere' => false, 'one' => ['key' => ['setting' => 'organization'], 'name' => ['setting' => 'organization'], 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
     // 60 a minute for the whole organisation.
     'limits' => ['every_ms' => 1_500, 'again_after' => 'retry-after'],
     'errors' => ['body' => [['when' => 'type', 'in' => ['error'], 'is' => 'error_inside', 'says' => 'error.type', 'words' => ['authentication_error' => 'authority_ended', 'permission_error' => 'not_allowed', 'rate_limit_error' => 'too_fast', 'invalid_request_error' => 'bad_question', 'not_found_error' => 'gone', 'api_error' => 'their_fault', 'overloaded_error' => 'their_fault']]]],

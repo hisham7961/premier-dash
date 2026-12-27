@@ -23,7 +23,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/api/org', 'must' => ['id', 'name'], 'name' => 'name'],
-    'sources' => ['kind' => 'system', 'one' => ['key' => ['setting' => 'server'], 'name' => 'name', 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'system', 'is_one_everywhere' => true, 'one' => ['key' => ['setting' => 'server'], 'name' => 'name', 'zone' => ['is' => 'UTC']]],
     'limits' => ['every_ms' => 1_000, 'again_after' => 'Retry-After'],
     // Grafana has no pages here. An answer that is as long as it may be is not whole, and is told as such.
     'errors' => ['body' => [['when' => '[4999].id', 'is' => 'error_inside'], ['when' => 'messageId', 'is' => 'error_inside', 'says' => 'messageId']]],

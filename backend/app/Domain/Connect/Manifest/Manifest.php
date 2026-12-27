@@ -177,6 +177,39 @@ final readonly class Manifest
 
     public function whyRetired(): ?string
     {
-        return isset($this->told['retired']) ? (string) $this->told['retired'] : null;
+        $retired = $this->told['retired'] ?? null;
+
+        return $retired === null ? null : (string) (is_array($retired) ? $retired['en'] : $retired);
+    }
+
+    /** The connector whose accounts tell the same, where this one is retired and there is one. */
+    public function leadsTo(): ?string
+    {
+        return $this->told['retired']['to'] ?? null;
+    }
+
+    /**
+     * Whether the key of a source is that of one thing at the provider whoever asks. Null is not said, and then nobody
+     * may take two of them for one or for two without a person.
+     */
+    public function isOneEverywhere(): ?bool
+    {
+        return $this->told['sources']['is_one_everywhere'] ?? null;
+    }
+
+    /**
+     * What it says of the cost of one question: words, and the price of it where the connector knows it.
+     *
+     * @return array{en: string, ar: string, each?: array{amount: string, currency: string}}|null null where asking is free
+     */
+    public function costsOf(string $question): ?array
+    {
+        return $this->told['datasets'][explode('.', $question)[0]]['costs'] ?? $this->told['costs'] ?? null;
+    }
+
+    /** @return array{en: string, ar: string, each?: array{amount: string, currency: string}}|null what costs anything at all of it */
+    public function costs(): ?array
+    {
+        return $this->told['costs'] ?? array_find(array_column($this->told['datasets'], 'costs'), static fn (mixed $one): bool => $one !== null);
     }
 }

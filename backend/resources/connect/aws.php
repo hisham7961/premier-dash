@@ -39,7 +39,7 @@ return [
         ],
     ],
     'probe' => ['host' => 'sts.{region}.amazonaws.com', 'path' => '/', 'query' => ['Action' => 'GetCallerIdentity', 'Version' => '2011-06-15'], 'answer' => 'xml', 'must' => ['GetCallerIdentityResult.Account']],
-    'sources' => ['kind' => 'system', 'one' => ['key' => 'GetCallerIdentityResult.Account', 'name' => 'GetCallerIdentityResult.Account', 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'system', 'is_one_everywhere' => false, 'one' => ['key' => 'GetCallerIdentityResult.Account', 'name' => 'GetCallerIdentityResult.Account', 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
     'limits' => ['every_ms' => 500, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [
         ['when' => '__type', 'is' => 'error_inside', 'says' => '__type', 'words' => ['LimitExceededException' => 'too_fast', 'ThrottlingException' => 'too_fast', 'DataUnavailableException' => 'their_fault', 'AccessDeniedException' => 'not_allowed', 'UnrecognizedClientException' => 'authority_ended', 'ExpiredTokenException' => 'authority_ended', 'ValidationException' => 'bad_question']],
@@ -57,7 +57,7 @@ return [
             'pages' => ['kind' => 'cursor', 'param' => 'NextPageToken', 'next' => 'NextPageToken'], 'rows' => 'ResultsByTime[*].Groups', 'must' => ['ResultsByTime'],
             // The end is the day after the last one. A month is worked over until its bill is written, so it is read again.
             'by' => ['kind' => 'day', 'overlap_days' => 35, 'until' => 'after'], 'whole' => true, 'days' => ['back' => 390], 'every_minutes' => ['least' => 1_440, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'aws',
-            'costs' => ['en' => 'AWS bills 0.01 US dollars for each question about costs, and each further page is one.', 'ar' => 'تحتسب AWS 0.01 دولار أمريكي لكل سؤال عن التكاليف، وكل صفحة إضافية سؤال.'],
+            'costs' => ['each' => ['amount' => '0.01', 'currency' => 'USD'], 'en' => 'AWS bills 0.01 US dollars for each question about costs, and each further page is one.', 'ar' => 'تحتسب AWS 0.01 دولار أمريكي لكل سؤال عن التكاليف، وكل صفحة إضافية سؤال.'],
             'map' => [
                 'key' => ['join' => ['^.TimePeriod.Start', 'Keys[0]', 'Keys[1]']], 'on_day' => ['^.TimePeriod.Start', 'day'], 'service' => 'Keys[0]',
                 'category' => ['@category', 'one_of' => array_combine($categories = ['compute', 'storage', 'network', 'database', 'ai', 'tool', 'support', 'platform', 'tax', 'credit', 'other'], $categories)],

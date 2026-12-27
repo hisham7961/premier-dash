@@ -30,7 +30,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v1/apps', 'query' => ['limit' => '1', 'fields[apps]' => 'name'], 'must' => ['data']],
-    'sources' => ['kind' => 'app', 'one' => ['key' => ['setting' => 'vendor'], 'name' => ['setting' => 'vendor'], 'zone' => ['is' => 'America/Los_Angeles']]],
+    'sources' => ['kind' => 'app', 'is_one_everywhere' => true, 'one' => ['key' => ['setting' => 'vendor'], 'name' => ['setting' => 'vendor'], 'zone' => ['is' => 'America/Los_Angeles']]],
     // 3,500 an hour, told in a header of several words.
     'limits' => ['every_ms' => 1_100, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'errors[0].code', 'is' => 'error_inside', 'says' => 'errors[0].code', 'words' => ['NOT_AUTHORIZED' => 'authority_ended', 'FORBIDDEN_ERROR' => 'not_allowed', 'RATE_LIMIT_EXCEEDED' => 'too_fast', 'PARAMETER_ERROR.INVALID' => 'bad_question', 'NOT_FOUND' => 'gone', 'UNEXPECTED_ERROR' => 'their_fault']]]],

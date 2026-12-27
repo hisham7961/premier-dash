@@ -23,7 +23,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v2/account', 'must' => ['account.team.uuid'], 'name' => 'account.team.name'],
-    'sources' => ['kind' => 'system', 'one' => ['key' => 'account.team.uuid', 'name' => 'account.team.name', 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'system', 'is_one_everywhere' => true, 'one' => ['key' => 'account.team.uuid', 'name' => 'account.team.name', 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
     // 5,000 an hour and 250 a minute.
     'limits' => ['every_ms' => 750, 'left' => ['header' => 'ratelimit-remaining', 'as' => 'left', 'resets' => 'ratelimit-reset', 'resets_as' => 'unix'], 'again_after' => 'retry-after'],
     'errors' => ['body' => [['when' => 'id', 'in' => ['unauthorized', 'forbidden', 'too_many_requests', 'server_error', 'not_found'], 'is' => 'error_inside', 'says' => 'id', 'words' => ['unauthorized' => 'authority_ended', 'forbidden' => 'not_allowed', 'too_many_requests' => 'too_fast', 'server_error' => 'their_fault', 'not_found' => 'gone']]]],

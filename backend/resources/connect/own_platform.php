@@ -33,7 +33,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/premier/v1/platform', 'must' => ['platform.id', 'platform.currency', 'platform.zone'], 'name' => 'platform.name'],
-    'sources' => ['kind' => 'project', 'one' => ['key' => 'platform.id', 'name' => 'platform.name', 'currency' => 'platform.currency', 'zone' => 'platform.zone']],
+    'sources' => ['kind' => 'project', 'is_one_everywhere' => false, 'one' => ['key' => 'platform.id', 'name' => 'platform.name', 'currency' => 'platform.currency', 'zone' => 'platform.zone']],
     'limits' => ['every_ms' => 500, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'error', 'is' => 'error_inside', 'says' => 'error', 'words' => ['key' => 'authority_ended', 'not_allowed' => 'not_allowed', 'slower' => 'too_fast', 'question' => 'bad_question', 'later' => 'their_fault']]]],
     'datasets' => [

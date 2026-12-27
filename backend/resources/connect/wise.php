@@ -35,7 +35,7 @@ return [
         ],
     ],
     'probe' => ['path' => $version.'/profiles/{profile}/balances', 'query' => ['types' => 'STANDARD,SAVINGS'], 'must' => ['[0].id']],
-    'sources' => ['kind' => 'bank_account', 'list' => ['ask' => ['path' => $version.'/profiles/{profile}/balances', 'query' => ['types' => 'STANDARD,SAVINGS']], 'rows' => '', 'key' => 'id', 'name' => 'currency', 'currency' => 'currency', 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'bank_account', 'is_one_everywhere' => true, 'list' => ['ask' => ['path' => $version.'/profiles/{profile}/balances', 'query' => ['types' => 'STANDARD,SAVINGS']], 'rows' => '', 'key' => 'id', 'name' => 'currency', 'currency' => 'currency', 'zone' => ['is' => 'UTC']]],
     'limits' => ['every_ms' => 500, 'again_after' => 'Retry-After'],
     'errors' => ['status' => []],
     'datasets' => [

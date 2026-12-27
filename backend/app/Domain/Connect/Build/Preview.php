@@ -12,6 +12,7 @@ use App\Domain\Connect\Contracts\Wanted;
 use App\Domain\Connect\Life\WhatWasTyped;
 use App\Domain\Connect\Manifest\Blanks;
 use App\Domain\Connect\Manifest\Manifest;
+use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Reading\FixturePlayer;
 use App\Domain\Connect\Reading\Reader;
 use App\Domain\Connect\Way\Gate;
@@ -156,8 +157,57 @@ final readonly class Preview
         ])->refresh();
     }
 
+    /**
+     * Every dataset of a manifest read to its end from invented answers, by the reader and the judgement every account is
+     * read by. Nobody is asked and nothing is kept.
+     *
+     * @param  array<string, mixed>  $as  what the answers were invented for: `@settings`, `@key`, `@currency`, `@zone`, `@numbers`, `@now`, `@since`
+     * @return array<string, array{rows: int, refused: int, why: ?string}> by dataset
+     */
+    public function played(LegalEntity $company, Manifest $manifest, string $folder, array $as): array
+    {
+        $trial = new Manifests([new Trial($manifest->told)]);
+
+        return $this->entities->runOnly((int) $company->id, function () use ($company, $manifest, $folder, $as, $trial): array {
+            DB::beginTransaction();
+
+            try {
+                $source = $this->forNow($company, $manifest, ($as['@settings'] ?? []) + self::settingsFor($manifest), [], ['key' => $as['@key'] ?? null, 'currency' => $as['@currency'] ?? 'KWD', 'zone' => $as['@zone'] ?? null], null);
+                $told = [];
+
+                foreach (array_keys($manifest->datasets) as $dataset) {
+                    $told[$dataset] = ['rows' => 0, 'refused' => 0, 'why' => null];
+                    $reader = $this->app->make(Reader::class, ['gate' => FixturePlayer::of($manifest, $folder), 'manifests' => $trial, 'numbers' => new TheseNumbers(array_merge(...array_values($as['@numbers'] ?? [[]])))]);
+
+                    try {
+                        foreach ($reader->pages($source, $dataset, new Wanted('incremental', since: CarbonImmutable::parse($as['@since'][$dataset] ?? $as['@now'] ?? 'now')->subDays(isset($as['@since'][$dataset]) ? 0 : 1), readAt: CarbonImmutable::parse($as['@now'] ?? 'now'))) as $page) {
+                            $told[$dataset]['rows'] += count($page->rows);
+                            $told[$dataset]['refused'] += count($page->refused);
+                        }
+                    } catch (Refused $refused) {
+                        $told[$dataset]['why'] = $refused->why;
+                    }
+                }
+
+                return $told;
+            } finally {
+                DB::rollBack();
+            }
+        });
+    }
+
+    /**
+     * What one page would bring, as it would stand here.
+     *
+     * @return array<string, mixed>
+     */
+    public function shownOf(Manifest $manifest, string $dataset, Page $page, ConnectSource $source): array
+    {
+        return $this->told($manifest, $dataset, $page, $source, null);
+    }
+
     /** @return array<string, mixed> */
-    private function told(Manifest $manifest, string $dataset, Page $page, ConnectSource $source, AskedOnce $once): array
+    private function told(Manifest $manifest, string $dataset, Page $page, ConnectSource $source, ?AskedOnce $once): array
     {
         $reads = $manifest->dataset($dataset);
         $set = $reads->dataset();
@@ -174,7 +224,7 @@ final readonly class Preview
         }
 
         try {
-            $raws = $once->reply === null ? [] : array_column(Reader::raws($reads->ask, $once->reply), 0);
+            $raws = $once?->reply === null ? [] : array_column(Reader::raws($reads->ask, $once->reply), 0);
         } catch (Throwable) {
             $raws = [];
         }
@@ -282,7 +332,7 @@ final readonly class Preview
     }
 
     /** Only a little is asked for: what changed in the last week, or since as far back as there is anything. */
-    private static function since(Manifest $manifest, string $dataset): CarbonImmutable
+    public static function since(Manifest $manifest, string $dataset): CarbonImmutable
     {
         return CarbonImmutable::now()->subDays(max(0, min(7, $manifest->dataset($dataset)->daysBack - 1)));
     }

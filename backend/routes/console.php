@@ -678,6 +678,14 @@ Schedule::command('premier:connect-due')
     ->onOneServer()
     ->description('Put the readings of sources that are due into the line');
 
+// Rights whose last day is known: told a month, a week and a day before, and the account stops when one has ended.
+Schedule::command('premier:connect-rights')
+    ->hourlyAt(20)
+    ->name('connect-rights')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Tell of rights that end soon and stop the accounts of those that ended');
+
 // Messages of providers and those who hear of what happened. Whatever came in is sent for at once; this is for what
 // waits to be tried again, and for a job that was lost.
 Schedule::command('premier:hub-due')

@@ -147,8 +147,10 @@ final class ManifestCheck
         $this->limits($told['limits'] ?? []);
         $this->errors($told['errors'] ?? []);
 
+        $this->retired($told['retired'] ?? null);
+
         if (($told['costs'] ?? null) !== null) {
-            $this->words('costs', $told['costs']);
+            $this->costs('costs', $told['costs']);
         }
 
         // As many in one language as in the other: a gap told to half of the readers is hidden from the rest.
@@ -561,7 +563,14 @@ final class ManifestCheck
             return;
         }
 
+        $this->onlyThese('sources', $told, ['kind', 'is_one_everywhere', 'one', 'list']);
         $this->among('sources.kind', $told['kind'] ?? null, ConnectSource::KINDS);
+
+        // A word somebody typed is never proof that two of the same name are one thing at the provider.
+        if (! is_bool($told['is_one_everywhere'] ?? false)) {
+            $this->no('sources.is_one_everywhere', 'not_yes_or_no');
+        }
+
         $way = isset($told['one']) ? 'one' : 'list';
         $one = (array) $told[$way];
 
@@ -653,7 +662,7 @@ final class ManifestCheck
     private function dataset(string $at, Dataset $dataset, array $told, array $settings, array $hosts, string $key): void
     {
         $this->onlyThese($at, $told, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'every_minutes', 'whole', 'keeps', 'zone', 'map', 'keep_if', 'with', 'then', 'one', 'shape', 'report', 'gaps', 'says', 'beside', 'parts', 'costs']);
-        isset($told['costs']) && $this->words("{$at}.costs", $told['costs']);
+        isset($told['costs']) && $this->costs("{$at}.costs", $told['costs']);
 
         if (isset($told['report'])) {
             if (! Known::has(Known::REPORT, $told['report']['kind'] ?? null)) {
@@ -1335,6 +1344,30 @@ final class ManifestCheck
     {
         if (isset($ask['host']) && ! in_array($ask['host'], $hosts, true)) {
             $this->no("{$at}.host", 'host_not_named');
+        }
+    }
+
+    private function costs(string $at, mixed $told): void
+    {
+        $this->words($at, $told);
+        $each = is_array($told) ? ($told['each'] ?? null) : null;
+
+        if ($each !== null && (! is_array($each) || preg_match('/^\d{1,6}(\.\d{1,6})?$/D', (string) ($each['amount'] ?? '')) !== 1 || (float) $each['amount'] <= 0 || preg_match('/^[A-Z]{3}$/D', (string) ($each['currency'] ?? '')) !== 1)) {
+            $this->no("{$at}.each", 'not_a_price');
+        }
+    }
+
+    private function retired(mixed $told): void
+    {
+        if ($told === null || is_string($told)) {
+            return;
+        }
+
+        $this->words('retired', $told);
+        $to = is_array($told) ? ($told['to'] ?? null) : null;
+
+        if ($to !== null && (! is_string($to) || preg_match('/^[a-z][a-z0-9_]{1,62}$/D', $to) !== 1)) {
+            $this->no('retired.to', 'not_a_key');
         }
     }
 

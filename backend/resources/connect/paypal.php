@@ -41,7 +41,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v1/reporting/balances', 'headers' => $iso, 'must' => ['account_id', 'balances'], 'name' => 'account_id'],
-    'sources' => ['kind' => 'payment_account', 'one' => ['key' => 'account_id', 'name' => 'account_id', 'currency' => 'balances[0].currency']],
+    'sources' => ['kind' => 'payment_account', 'is_one_everywhere' => true, 'one' => ['key' => 'account_id', 'name' => 'account_id', 'currency' => 'balances[0].currency']],
     'limits' => ['every_ms' => 250, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'name', 'is' => 'error_inside', 'says' => 'name', 'words' => ['NOT_AUTHORIZED' => 'not_allowed', 'INVALID_REQUEST' => 'bad_question', 'RATE_LIMIT_REACHED' => 'too_fast', 'INTERNAL_SERVICE_ERROR' => 'their_fault']]]],
     'datasets' => [

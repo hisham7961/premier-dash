@@ -17,7 +17,7 @@ use App\Models\ConnectAccount;
 final readonly class Trial implements GivesManifests
 {
     /** @param  array<string, mixed>  $told */
-    public function __construct(private array $told) {}
+    public function __construct(private array $told, private string $origin = ConnectAccount::WRITTEN) {}
 
     /** @param  array<string, mixed>  $told */
     public static function of(array $told): Manifests
@@ -27,7 +27,7 @@ final readonly class Trial implements GivesManifests
 
     public function origin(): string
     {
-        return ConnectAccount::WRITTEN;
+        return $this->origin;
     }
 
     public function all(?int $company = null): array

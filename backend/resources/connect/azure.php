@@ -34,7 +34,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/subscriptions/{subscription}', 'query' => ['api-version' => '2022-12-01'], 'must' => ['subscriptionId'], 'name' => 'displayName'],
-    'sources' => ['kind' => 'project', 'one' => ['key' => 'subscriptionId', 'name' => 'displayName', 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'project', 'is_one_everywhere' => true, 'one' => ['key' => 'subscriptionId', 'name' => 'displayName', 'zone' => ['is' => 'UTC']]],
     // Costs: 12 months asked in ten seconds, 60 in a minute, 600 in an hour, and a part of a month counts as one.
     'limits' => ['every_ms' => 1_500, 'again_after' => 'x-ms-ratelimit-microsoft.costmanagement-qpu-retry-after'],
     'errors' => ['body' => [['when' => 'error.code', 'is' => 'error_inside', 'says' => 'error.code', 'words' => ['ExpiredAuthenticationToken' => 'authority_ended', 'InvalidAuthenticationToken' => 'authority_ended', 'AuthorizationFailed' => 'not_allowed', 'RBACAccessDenied' => 'not_allowed', 'TooManyRequests' => 'too_fast', 'RateLimiting' => 'too_fast', 'BadRequest' => 'bad_question', 'SubscriptionNotFound' => 'gone', 'ServiceUnavailable' => 'their_fault']]]],
