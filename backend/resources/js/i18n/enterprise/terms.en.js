@@ -39,7 +39,6 @@ export default {
     notInPassage: 'These numbers are not in the passage: {numbers}. Look again before you ask.',
     waits: 'It waits for a second person. ',
     about: 'About this term',
-    state: 'State',
     with: 'With',
     service: 'Service',
     owes: 'Who owes it',

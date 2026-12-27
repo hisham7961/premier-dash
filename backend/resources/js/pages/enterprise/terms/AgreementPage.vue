@@ -17,7 +17,7 @@ import ThePassage from '../../../components/enterprise/terms/ThePassage.vue';
 import UiButton from '../../../components/UiButton.vue';
 import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import WhatItSaysInNumbers from '../../../components/enterprise/terms/WhatItSaysInNumbers.vue';
-import { amount, figure } from '../../../lib/enterprise/agreed.js';
+import { amount, figure, inLine } from '../../../lib/enterprise/agreed.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
@@ -36,10 +36,11 @@ const number = (value) => figure(value, locale.value);
 const names = (list) => formatList(list.map(({ title }) => say(title)), locale.value);
 const isDraft = computed(() => one.value.state.value === 'draft');
 const title = computed(() => (one.value.partner ? `${say(one.value.kind.title)}: ${one.value.partner}` : say(one.value.kind.title)));
+const standing = computed(() => inLine([say(one.value.state.title), one.value.from ? (one.value.last_day ? word('days', { from: day(one.value.from), to: day(one.value.last_day) }) : word('since', { from: day(one.value.from) })) : null], locale.value));
 const facts = computed(() => [
-    ['state', word('state'), say(one.value.state.title)], ['partner', word('with'), one.value.partner], ['service', word('service'), one.value.service], ['owes', word('owes'), one.value.owes ? say(one.value.owes.title) : null], ['from', word('from'), day(one.value.from)], ['last', word('to'), day(one.value.last_day)],
+    ['partner', word('with'), one.value.partner], ['service', word('service'), one.value.service], ['owes', word('owes'), one.value.owes ? say(one.value.owes.title) : null], ['from', word('from'), day(one.value.from)], ['last', word('to'), day(one.value.last_day)],
     ['notice', word('noticeDays'), one.value.notice_days === null ? null : number(one.value.notice_days)], ['claim', word('claimDays'), one.value.claim_days === null ? null : number(one.value.claim_days)], ['prices', word('prices'), one.value.prices === null ? null : number(one.value.prices)],
-    ['how', word('readHow'), say(one.value.read_how.title)], ['by', word('readBy'), one.value.read_by], ['verified', word('verifiedBy'), one.value.verified_by ? `${one.value.verified_by}, ${day(one.value.verified_at)}` : null],
+    ['how', word('readHow'), say(one.value.read_how.title)], ['by', word('readBy'), one.value.read_by], ['verified', word('verifiedBy'), one.value.verified_by ? inLine([one.value.verified_by, day(one.value.verified_at)], locale.value) : null],
 ]);
 const beside = computed(() => one.value.beside.map((its) => ({
     key: its.key, its, name: say(its.said), to: its.link ?? undefined, state: say(its.kind.title), tone: 'warning',
@@ -62,7 +63,7 @@ const credit = () => dialog.ask({
 });
 const note = () => dialog.ask({
     title: word('creditTitle'), action: word('creditDo'), body: word('creditMeans'), said: word('done'), held: { for: lastEnd.value },
-    fields: [{ key: 'note', type: 'choice', label: word('creditNote'), required: true, options: one.value.credit_notes.map((its) => ({ value: `${its.origin}|${its.key}`, label: `${its.number}, ${day(its.on)}, ${amount(its.amount, its.currency, locale.value)}` })) }, { key: 'for', type: 'date', label: word('creditFor'), required: true }],
+    fields: [{ key: 'note', type: 'choice', label: word('creditNote'), required: true, options: one.value.credit_notes.map((its) => ({ value: `${its.origin}|${its.key}`, label: inLine([its.number, day(its.on), amount(its.amount, its.currency, locale.value)], locale.value) })) }, { key: 'for', type: 'date', label: word('creditFor'), required: true }],
     send: (body) => { const [origin, key] = body.note.split('|'); return post('credits', { for: body.for, origin, key }); },
 });
 const takeBack = (its) => dialog.ask({ title: word('takeBackTitle'), action: word('takeBack'), body: word('takeBackMeans'), said: word('done'), fields: [], send: () => post(`credits/${its.id}/take-back`) });
@@ -71,7 +72,7 @@ const mayCredit = computed(() => one.value.may_keep && ['rebate', 'bonus', 'cred
 
 <template>
   <ResourceState v-if="one === null" :resource="read" page />
-  <EnterprisePage v-else :title="title" :whose="title">
+  <EnterprisePage v-else :title="title" :whose="title" :subtitle="standing">
     <template v-if="one.may_keep" #actions>
       <template v-if="isDraft"><UiButton @click="edit">{{ word('change') }}</UiButton><UiButton v-if="one.lacks.length === 0" variant="primary" @click="ask">{{ word('askDo') }}</UiButton></template>
       <UiButton v-else-if="one.state.value === 'dropped'" @click="takeUp">{{ word('takeUp') }}</UiButton>
@@ -87,8 +88,6 @@ const mayCredit = computed(() => one.value.may_keep && ['rebate', 'bonus', 'cred
         <p v-if="one.open.length > 0" class="quiet">{{ word('leftOpen', { names: names(one.open) }) }}</p>
       </PageSection>
     </div>
-    <PageSection :title="word('about')"><FactsOf :facts="facts" /></PageSection>
-
     <PageSection v-if="one.reckoning" :title="word('reckoning')" :subtitle="word('reckoningMeans')">
       <NothingYet v-if="one.reckoning.why" :text="say(one.reckoning.why.title)" />
       <OnePeriod v-for="period in one.reckoning.periods" :key="period.from" :period="period" :say="say" />
@@ -105,6 +104,7 @@ const mayCredit = computed(() => one.value.may_keep && ['rebate', 'bonus', 'cred
       </RowList>
       <NothingYet v-else :text="word('noCredits')" />
     </PageSection>
+    <PageSection :title="word('about')"><FactsOf :facts="facts" /></PageSection>
     <p v-if="one.replaces || one.replaced_by" class="ways"><OpenableLink v-if="one.replaces" :to="`/enterprise/agreements/${one.replaces}`">{{ word('older') }}</OpenableLink><OpenableLink v-if="one.replaced_by" :to="`/enterprise/agreements/${one.replaced_by}`">{{ word('newer') }}</OpenableLink></p>
     <div v-if="one.may_keep" class="acts"><UiButton v-if="isDraft" size="sm" variant="ghost" @click="drop">{{ word('drop') }}</UiButton><UiButton v-if="one.state.value === 'verified'" size="sm" variant="danger-quiet" @click="end">{{ word('end') }}</UiButton></div>
     <LegalDialog :dialog="dialog" />
@@ -114,6 +114,6 @@ const mayCredit = computed(() => one.value.may_keep && ['rebate', 'bonus', 'cred
 <style scoped>
 .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 32px; align-items: start; }
 .quiet { margin: 12px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.gaps { margin: 12px 0 0; padding-inline-start: 18px; font-size: 13px; line-height: 1.8; color: var(--text-muted); }
+.gaps { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.8; color: var(--text-muted); }
 .acts, .ways { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 </style>

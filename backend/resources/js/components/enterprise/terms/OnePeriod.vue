@@ -58,7 +58,7 @@ h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
 dt { font-size: 13px; color: var(--text-muted); }
 dd { margin: 2px 0 0; font-size: 15px; }
 .is-first dd { font-size: 22px; font-weight: 600; }
-.period__because { margin: 0 0 12px; padding-inline-start: 18px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.period__because { margin: 0 0 12px; padding: 0; list-style: none; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 .quiet { color: var(--text-muted); }
 .more { margin: 8px 0 0; font-size: 13px; color: var(--text-muted); }
 .out { margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.9; }

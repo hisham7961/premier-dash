@@ -11,8 +11,7 @@ const Map<String, String> termsEn = {
   'enterprise.terms.contract': 'Contract',
   'enterprise.terms.everyContract': 'Every contract',
   'enterprise.terms.found': 'New drafts: {n}.',
-  'enterprise.terms.foundNothing':
-      'No new clause was found. You can still make a draft of any sentence.',
+  'enterprise.terms.foundNothing': 'No new clause was found. You can still make a draft of any sentence.',
   'enterprise.terms.foundKnown': 'Read before and kept as they were: {n}.',
   'enterprise.terms.thrownAway': 'Left out because their numbers are not in the passage: {n}.',
   'enterprise.terms.none': 'No term of a contract was written down yet.',
@@ -36,19 +35,15 @@ const Map<String, String> termsEn = {
   'enterprise.terms.openSupply': 'What was bought beside it',
   'enterprise.terms.openCommerce': 'What was sold beside it',
   'enterprise.terms.passage': 'What the contract says',
-  'enterprise.terms.passageGone':
-      'The passage is no longer where it was read. The contract may have been read again.',
+  'enterprise.terms.passageGone': 'The passage is no longer where it was read. The contract may have been read again.',
   'enterprise.terms.page': 'page {n}',
   'enterprise.terms.line': 'line {n}',
   'enterprise.terms.inNumbers': 'What it says in numbers',
   'enterprise.terms.leftOpen': 'The contract leaves open or nobody said: {names}.',
-  'enterprise.terms.draftMeans':
-      'Hold each number against the passage, then ask somebody else for a second look.',
-  'enterprise.terms.notInPassage':
-      'These numbers are not in the passage: {numbers}. Look again before you ask.',
+  'enterprise.terms.draftMeans': 'Hold each number against the passage, then ask somebody else for a second look.',
+  'enterprise.terms.notInPassage': 'These numbers are not in the passage: {numbers}. Look again before you ask.',
   'enterprise.terms.waits': 'It waits for a second person. ',
   'enterprise.terms.about': 'About this term',
-  'enterprise.terms.state': 'State',
   'enterprise.terms.with': 'With',
   'enterprise.terms.service': 'Service',
   'enterprise.terms.owes': 'Who owes it',
@@ -57,15 +52,13 @@ const Map<String, String> termsEn = {
   'enterprise.terms.toHint': 'Empty where the contract names none.',
   'enterprise.terms.noticeDays': 'Days of notice before the end',
   'enterprise.terms.claimDays': 'Days to ask afterwards',
-  'enterprise.terms.claimHint':
-      'So many days after the days it is counted over somebody may still ask for it.',
+  'enterprise.terms.claimHint': 'So many days after the days it is counted over somebody may still ask for it.',
   'enterprise.terms.prices': 'Prices',
   'enterprise.terms.readHow': 'How it was read',
   'enterprise.terms.readBy': 'Written by',
   'enterprise.terms.verifiedBy': 'Verified by',
   'enterprise.terms.reckoning': 'What it has come to',
-  'enterprise.terms.reckoningMeans':
-      'Worked out here from what was bought. Only what a paper shows is credited.',
+  'enterprise.terms.reckoningMeans': 'Worked out here from what was bought. Only what a paper shows is credited.',
   'enterprise.terms.workedOut': 'Worked out',
   'enterprise.terms.credited': 'Credited',
   'enterprise.terms.open': 'Not credited',
@@ -97,8 +90,7 @@ const Map<String, String> termsEn = {
   'enterprise.terms.fromBooks': 'Choose a credit note',
   'enterprise.terms.creditTitle': 'Enter what was credited',
   'enterprise.terms.creditDo': 'Enter a credit',
-  'enterprise.terms.creditMeans':
-      'Enter only what the other side has credited or paid, from the paper that shows it.',
+  'enterprise.terms.creditMeans': 'Enter only what the other side has credited or paid, from the paper that shows it.',
   'enterprise.terms.creditFor': 'For the days up to',
   'enterprise.terms.creditNumber': 'Number of the paper',
   'enterprise.terms.creditNote': 'Credit note',
@@ -110,8 +102,7 @@ const Map<String, String> termsEn = {
   'enterprise.terms.newer': 'The term that replaced it',
   'enterprise.terms.change': 'Change',
   'enterprise.terms.changeTitle': 'What the passage says',
-  'enterprise.terms.changeMeans':
-      'Leave a box empty where the contract does not say it. The page then tells that it is open.',
+  'enterprise.terms.changeMeans': 'Leave a box empty where the contract does not say it. The page then tells that it is open.',
   'enterprise.terms.keep': 'Save the draft',
   'enterprise.terms.kept': 'The draft is saved.',
   'enterprise.terms.done': 'It is on record.',
@@ -125,15 +116,13 @@ const Map<String, String> termsEn = {
   'enterprise.terms.replaces': 'It replaces',
   'enterprise.terms.replacesHint': 'That one then ends the day before this one begins.',
   'enterprise.terms.table': 'Table with the prices',
-  'enterprise.terms.tableHint':
-      'Its prices are taken as they stand now. A later table changes nothing here.',
+  'enterprise.terms.tableHint': 'Its prices are taken as they stand now. A later table changes nothing here.',
   'enterprise.terms.tableHeld': '{n} prices are taken in. Choosing a table takes them in again.',
   'enterprise.terms.noTable': 'No table with prices was brought in yet.',
   'enterprise.terms.oneMoreStep': 'One more step',
   'enterprise.terms.oneMoreWindow': 'One more window',
   'enterprise.terms.oneMoreArticle': 'One more article',
-  'enterprise.terms.stepsHint':
-      'Each says one of a percentage, a fixed amount, or an amount for each piece.',
+  'enterprise.terms.stepsHint': 'Each says one of a percentage, a fixed amount, or an amount for each piece.',
   'enterprise.terms.stepFrom': 'From',
   'enterprise.terms.stepPercent': 'Percent',
   'enterprise.terms.stepSum': 'Fixed amount',
@@ -157,14 +146,12 @@ const Map<String, String> termsEn = {
   'enterprise.terms.asked': 'It waits for a second person.',
   'enterprise.terms.drop': 'Drop the draft',
   'enterprise.terms.dropTitle': 'Drop this draft?',
-  'enterprise.terms.dropMeans':
-      'Reading the contract again does not bring it back. You can take it up again.',
+  'enterprise.terms.dropMeans': 'Reading the contract again does not bring it back. You can take it up again.',
   'enterprise.terms.takeUp': 'Take it up again',
   'enterprise.terms.takeUpMeans': 'It is a draft again and counts nowhere.',
   'enterprise.terms.end': 'End it',
   'enterprise.terms.endTitle': 'End this term?',
-  'enterprise.terms.endMeans':
-      'It counts up to that day and no further. A term that ended is not opened again.',
+  'enterprise.terms.endMeans': 'It counts up to that day and no further. A term that ended is not opened again.',
 };
 
 const Map<String, String> termsAr = {
@@ -210,7 +197,6 @@ const Map<String, String> termsAr = {
   'enterprise.terms.notInPassage': 'هذه الأرقام ليست في النص: {numbers}. راجعها قبل الطلب.',
   'enterprise.terms.waits': 'ينتظر شخصًا ثانيًا. ',
   'enterprise.terms.about': 'عن هذا الشرط',
-  'enterprise.terms.state': 'الحالة',
   'enterprise.terms.with': 'مع',
   'enterprise.terms.service': 'الخدمة',
   'enterprise.terms.owes': 'من يلتزم به',
@@ -225,8 +211,7 @@ const Map<String, String> termsAr = {
   'enterprise.terms.readBy': 'كتبه',
   'enterprise.terms.verifiedBy': 'تحقق منه',
   'enterprise.terms.reckoning': 'ما بلغه',
-  'enterprise.terms.reckoningMeans':
-      'محسوب هنا مما اشتُري. ولا يُعد مضافًا إلى الحساب إلا ما تُثبته ورقة.',
+  'enterprise.terms.reckoningMeans': 'محسوب هنا مما اشتُري. ولا يُعد مضافًا إلى الحساب إلا ما تُثبته ورقة.',
   'enterprise.terms.workedOut': 'المحسوب',
   'enterprise.terms.credited': 'المضاف إلى الحساب',
   'enterprise.terms.open': 'لم يُضف بعد',
@@ -246,8 +231,7 @@ const Map<String, String> termsAr = {
   'enterprise.terms.wentBack': '(أُعيد)',
   'enterprise.terms.firstOf': 'يظهر أحدث {n}. وكلها محتسبة.',
   'enterprise.terms.beside': 'ما حدث بجانبه',
-  'enterprise.terms.besideMeans':
-      'وُجد بالمقارنة. أما ما يترتب عليه قانونًا فينظر فيه شخص مؤهل. لم تُرسل أي رسالة إلى أحد.',
+  'enterprise.terms.besideMeans': 'وُجد بالمقارنة. أما ما يترتب عليه قانونًا فينظر فيه شخص مؤهل. لم تُرسل أي رسالة إلى أحد.',
   'enterprise.terms.askUntil': 'يمكن طلبه حتى {day}',
   'enterprise.terms.noDayToAsk': 'لا يذكر البند آخر يوم للمطالبة.',
   'enterprise.terms.followsFrom': 'وفق {title}',
@@ -271,8 +255,7 @@ const Map<String, String> termsAr = {
   'enterprise.terms.newer': 'الشرط الذي حلّ محله',
   'enterprise.terms.change': 'تعديل',
   'enterprise.terms.changeTitle': 'ما يقوله النص',
-  'enterprise.terms.changeMeans':
-      'اترك الخانة فارغة إذا لم يذكرها العقد، وستقول الصفحة إنها مفتوحة.',
+  'enterprise.terms.changeMeans': 'اترك الخانة فارغة إذا لم يذكرها العقد، وستقول الصفحة إنها مفتوحة.',
   'enterprise.terms.keep': 'حفظ المسودة',
   'enterprise.terms.kept': 'حُفظت المسودة.',
   'enterprise.terms.done': 'سُجّل ذلك.',
@@ -292,8 +275,7 @@ const Map<String, String> termsAr = {
   'enterprise.terms.oneMoreStep': 'درجة أخرى',
   'enterprise.terms.oneMoreWindow': 'فترة أخرى',
   'enterprise.terms.oneMoreArticle': 'صنف آخر',
-  'enterprise.terms.stepsHint':
-      'تذكر كل درجة واحدًا فقط: نسبة، أو مبلغًا ثابتًا، أو مبلغًا لكل قطعة.',
+  'enterprise.terms.stepsHint': 'تذكر كل درجة واحدًا فقط: نسبة، أو مبلغًا ثابتًا، أو مبلغًا لكل قطعة.',
   'enterprise.terms.stepFrom': 'من',
   'enterprise.terms.stepPercent': 'النسبة',
   'enterprise.terms.stepSum': 'مبلغ ثابت',
@@ -312,8 +294,7 @@ const Map<String, String> termsAr = {
   'enterprise.terms.articles': '{n} صنفًا',
   'enterprise.terms.askTitle': 'طلب مراجعة ثانية؟',
   'enterprise.terms.askDo': 'طلب مراجعة ثانية',
-  'enterprise.terms.askMeans':
-      'يقرأ النص والأرقام شخص لم يكتب شيئًا منها. وبعد موافقته يُحتسب الشرط ولا يُعاد كتابته.',
+  'enterprise.terms.askMeans': 'يقرأ النص والأرقام شخص لم يكتب شيئًا منها. وبعد موافقته يُحتسب الشرط ولا يُعاد كتابته.',
   'enterprise.terms.askMeansUnsaid': 'هذه الأرقام ليست في النص: {numbers}. ويُبلَّغ بها من يتحقق. وبعد موافقته يُحتسب الشرط ولا يُعاد كتابته.',
   'enterprise.terms.asked': 'ينتظر شخصًا ثانيًا.',
   'enterprise.terms.drop': 'ترك المسودة',

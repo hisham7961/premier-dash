@@ -2,12 +2,13 @@
 /* The words of the contract a term rests on, exactly as they were read, with where they stand. */
 import OpenableName from '../../OpenableName.vue';
 import { computed } from 'vue';
+import { inLine } from '../../../lib/enterprise/agreed.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ passage: { type: Object, required: true }, paper: { type: Object, default: null } });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const word = (key, values) => t(`enterprise.terms.${key}`, values);
-const place = computed(() => [props.passage.section, props.passage.page ? word('page', { n: props.passage.page }) : null, props.passage.line ? word('line', { n: props.passage.line }) : null].filter(Boolean).join(', '));
+const place = computed(() => inLine([props.passage.section, props.passage.page ? word('page', { n: props.passage.page }) : null, props.passage.line ? word('line', { n: props.passage.line }) : null], locale.value));
 </script>
 
 <template>

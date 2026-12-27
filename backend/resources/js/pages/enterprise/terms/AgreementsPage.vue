@@ -15,6 +15,7 @@ import RowList from '../../../components/legal/RowList.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
+import { inLine } from '../../../lib/enterprise/agreed.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
@@ -31,11 +32,11 @@ const chosen = computed(() => (route.query.paper ? Number(route.query.paper) : n
 const answer = useEnterpriseResource((ask) => ask('/terms', chosen.value ? { paper: chosen.value } : {}));
 const meta = computed(() => answer.data.value?.meta ?? {});
 const entity = computed(() => (route.query.entity ? { entity: route.query.entity } : {}));
-const TONES = { verified: 'success', asked: 'warning', draft: 'info' };
+const TONES = { verified: 'positive', asked: 'warning', draft: 'info' };
 const lines = computed(() => (answer.data.value?.data ?? []).map((one) => ({
     key: one.id, one, name: one.partner ? `${say(one.kind.title)}: ${one.partner}` : say(one.kind.title), to: { path: `/enterprise/agreements/${one.id}`, query: entity.value }, state: say(one.state.title), tone: TONES[one.state.value] ?? 'neutral',
     about: [
-        [one.paper?.title, one.section].filter(Boolean).join(', '), one.from ? (one.last_day ? word('days', { from: day(one.from), to: day(one.last_day) }) : word('since', { from: day(one.from) })) : null,
+        inLine([one.paper?.title, one.section], locale.value), one.from ? (one.last_day ? word('days', { from: day(one.from), to: day(one.last_day) }) : word('since', { from: day(one.from) })) : null,
         one.lacks.length > 0 ? word('lacks', { names: formatList(one.lacks.map(({ title }) => say(title)), locale.value) }) : null,
     ],
 })));

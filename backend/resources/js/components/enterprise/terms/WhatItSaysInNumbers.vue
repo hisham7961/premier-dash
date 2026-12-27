@@ -21,7 +21,8 @@ const step = (one) => {
     const from = props.term.body.measure === 'pieces' ? word('pieces', { n: number(one.from) }) : money(one.from);
     const gives = one.percent ? `${number(one.percent)}%` : word(one.each ? 'eachPiece' : 'once', { n: money(one.each ?? one.sum) });
 
-    return word(one.is_over ? 'stepAbove' : 'stepAt', { from, gives });
+    // Each stands apart: in Arabic a currency, a percentage and the words between them would otherwise change places.
+    return word(one.is_over ? 'stepAbove' : 'stepAt', { from: `\u2068${from}\u2069`, gives: `\u2068${gives}\u2069` });
 };
 const said = ({ key, type, choices }, value) => {
     if (type === 'steps') return value.map(step);

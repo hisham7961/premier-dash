@@ -39,7 +39,6 @@ export default {
     notInPassage: 'هذه الأرقام ليست في النص: {numbers}. راجعها قبل الطلب.',
     waits: 'ينتظر شخصًا ثانيًا. ',
     about: 'عن هذا الشرط',
-    state: 'الحالة',
     with: 'مع',
     service: 'الخدمة',
     owes: 'من يلتزم به',
