@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EnterpriseWorld;
+use Tests\Support\LooksForAFigure;
 use Tests\Support\MoneyOnItsWay;
 use Tests\Support\SignsInAfresh;
 use Tests\TestCase;
@@ -23,6 +24,7 @@ use Tests\TestCase;
 final class TheCasesAreReadTest extends TestCase
 {
     use EnterpriseWorld;
+    use LooksForAFigure;
     use MoneyOnItsWay;
     use RefreshDatabase;
     use SignsInAfresh;
@@ -169,7 +171,7 @@ final class TheCasesAreReadTest extends TestCase
         $this->actingAs($clerk);
         $told = $this->getJson("{$this->company}/money/way/order/{$found[0]['origin']}/1001")->assertOk()->json('data');
         $this->assertSame([true, null], [$told['levels'][1]['sides'][0]['hidden'], $told['levels'][1]['sides'][0]['amount']]);
-        $this->assertStringNotContainsString('294', (string) json_encode($told));
+        self::assertFigureNowhere('294', $told);
         $this->getJson("{$this->company}/money/way/movement/source:{$this->at['bank']->id}/m-1")->assertForbidden();
         $this->getJson($this->company.'/cases')->assertForbidden();
         $this->getJson($this->company.'/money/agreed')->assertForbidden();
