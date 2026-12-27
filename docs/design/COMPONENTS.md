@@ -1,0 +1,95 @@
+# The shared parts as they are
+
+Counted on 27 December 2026 at `eabc9b7b5`, over 1,621 Vue files and 1,041 Dart files (without the dictionaries). "Reach" is how many of the 428 web pages have the part somewhere beneath them; "files" is how many files bring it in. The list of pages is in `INVENTORY.md`.
+
+## Web: what one mend reaches
+
+| Part | Reach (pages) | Files | What it is |
+|---|--:|--:|---|
+| UiButton | 428 | 682 | the only button; 161 bare `<button>` in 107 files stand beside it |
+| StateBlock | 426 | 162 | loading, empty, error, forbidden, offline |
+| UiField, UiInput, UiSelect | 421 to 423 | 245, 110, 207 | the fields; 69 bare inputs in 57 files |
+| UiModal | 421 | 35 | the only dialog surface (two others: the filter sheet, the office page) |
+| PageBody, PageHeader | 422, 419 | 74, 64 | width, padding, title, scope pill, period pill |
+| ScopePill, DateRangePill, CompanyChip | 420 | 2, 3, 20 | whose figures, which days |
+| SegmentedTabs | 421 | 83 | |
+| AlertBanner | 396 | 107 | |
+| UiIcon | 380 | 37 | 99 drawn icons of its own, one stroke width |
+| ResourceState | 373 | 348 | waits, fails, shows |
+| StatusChip | 355 | 387 | |
+| PageSection | 340 | 410 | a heading and a white box |
+| DataTable, TablePager | 255, 142 | 309, 139 | 34 bare `<table>` in 28 files stand beside it |
+| MoneyText, EstimateMark, FigureValue | 219, 220, 139 | 91, 14, 68 | |
+| RowList, FactList | 155, 154 | 241, 183 | |
+| LeadFigure | 77 | 82 | |
+
+So **twelve files decide how nine pages in ten look**: `SideNav`, `TopBar`, `CenterNav`, `PageHeader`, `PageBody`, `UiButton`, `UiField` with its inputs, `StateBlock`, `StatusChip`, `PageSection`, `DataTable`, `app.css`. The page frames of the five centers (`LegalPage` 137, `StrategyPage` 73, `WorkforcePage` 70, `EnterprisePage` 66, `GroupPage` 14) are thin and all stand on `PageHeader` and `PageBody`.
+
+1,197 of the 1,621 files are components, and 722 of those are brought in by one file only: they are parts of a page, not a library.
+
+## Web: one thing under several names
+
+| Thing | Names in use (files) | Keep |
+|---|---|---|
+| A bounded surface | PageSection 410, CenterRegion 148, WorkforceRegion 106, UiCard 74, BoxedRegion 7, ViewBlock 6, FactSection 6, SideCard 5, OptionalSection 9, and 377 white boxes written by hand in 338 files | PageSection, with a level: page, group, quiet, critical |
+| A state in a word | StatusChip 387, StateMark 76, SeverityChip 16, StandingChip 10, OutcomeChip 5, ToneMark 3, StandingMark 2, ListedMark 3 | StatusChip with an icon and a tone |
+| Nothing here | NothingYet 252, StateBlock `empty`, NothingHere 18, NothingFound 4, WhyMissing 11, LeftOut 7, ClosedPart 8 | one with three depths: a line, a panel, a page |
+| The leading figure | LeadFigure 82, StandingLead 30, HeroPanel 1, ViewFigure 31, ScoreLead 1, seven `...Standing` of one use each | LeadFigure |
+| Supporting figures | FigureStrip 40, MetricGrid 5 with MetricTile 6, ProjectFigures 7, ResultFigures 2, EffectFigures 2, StatisticsPanelCard 1 | FigureStrip |
+| A dialog | LegalDialog 243, ActDialog 54, UiModal 35, EvidenceDialog 12, ApprovalDialog 8, DayDialog 4 and 14 of one use | one act dialog; all rest on UiModal already |
+| A table | DataTable 309, CompareTable 22, FigureTable 11, StatementTable 4, LedgerTable 2 and 18 more | DataTable, Compare, Statement |
+| A list of rows | RowList 241, SaidLines 85, EvidenceList 18, OpeningRows 17, FindingRows 9, RecordRows 7 and 120 more | RowList with slots |
+| Tabs | SegmentedTabs 83, ModuleTabs 22 and 18 `...Tabs` that wrap one of the two; the enterprise views draw a third kind | one bar that rolls up what does not fit |
+| Notes on a figure | ExplainNotes 48, ListNotes 78, MetricNotes 7, GapsNote 7, ConfidenceNote 15, CoverageNote 3, FreshNote 6, RowNotes 4 | one note, folded behind its figure |
+| Same name, two files | LedgerTable, StageBar, StepForm, ConditionTree, EvidenceList, FactValue, WaysOut and 17 more | |
+
+## Web: values outside the tokens
+
+| Kind | Count | Worst |
+|---|--:|---|
+| Colours in the style of a component | 5 in 3 files | `admin/SyncPage`, `enterprise/connect/AccountPage`, `access/QrPicture`. This is clean, and must stay so |
+| Colours in JavaScript | 259 in 22 files | the 3D office (its own light and cloth), `chartPalette.js`, `companyChips.js`: all deliberate |
+| `font-size` written out | 3,215 in 1,232 files, **56 different sizes** | `admin/BenchmarksPage` 23, `AssistantPage` 16, `ProductDetailPage` 15, `admin/DataQualityPage` 14 |
+| The type classes `t-*` | 272 uses | the scale exists and is not used: 14px 858 times, 13px 703, 13.5px 615, 12.5px 272, 14.5px 103, all doing one job |
+| `border-radius` written out | 92 in 63 files | against 544 by token, of which `--radius-lg` 348: nearly everything has 16px |
+| `gap` | 134 different values | there are no spacing tokens in `app.css`, though `DESIGN_SYSTEM.md` lists a scale |
+| `padding` | 199 different values | 14px 16px, 12px 16px, 12px 14px, 10px 12px, 10px 14px, 16px 18px |
+| Widths | 200 different values | 46rem 174 times |
+| Breakpoints | 53 different | 640 (91), 900 (42), 641, 720, 1100, 760, 480, 1000, 899, 560, 520 ... |
+| Own styles | 21,051 lines in 1,424 files | `AssistantPage` 342, `AnswerTurn` 292, `DataTable` 251, `RankingPanel` 222, `CalendarHeatmap` 205 |
+
+## Charts
+
+Web: ECharts 6 in six files, everything else by hand. **352 of the 428 pages have no chart, no bar and no progress at all; 38 have a real chart.**
+
+| Form | File | Pages | Touch |
+|---|---|--:|---|
+| Line over time | TrendChart | 15 | tooltip |
+| Line and bars of a question | AnalysisChart | 6 | tooltip |
+| Forecast with a range | ForecastChart | 7 | tooltip |
+| Course against a plan | CourseChart | 12 | tooltip; no hidden table |
+| Waterfall | WaterfallChart | 13 | tooltip |
+| Scatter | ScatterPlot | 13 | tooltip, opens a point; no hidden table |
+| Calendar heat | CalendarHeatmap | 1 | |
+| Sparkline, ranking bars, bars, steps, stages, score | drawn by hand | 17, 1, 2, 14, 5, 10 | none or a link |
+
+No chart zooms, brushes, compares two periods, or leads from a point to the records behind it (only the scatter opens one). None of these exists: stacked area, treemap, Sankey, funnel, radar, geographic map, network, gauge, Gantt. Whether one is wanted is decided by a question somebody asks and not by this list.
+
+Phone: `fl_chart` for three line charts (trend, forecast, analysis), five hand-painted ones (course, strategy, cost, what if, concentration), a trading calendar and ranking bars. 16 of 452 screens have a chart; four charts answer a finger. The trend line has no values on its axis.
+
+## Motion
+
+Web: 13 `transition` and 8 `animation` in 1,621 files, five `<Transition>`, `.reveal` in two files. The tokens (120, 180, 240, 320 ms) and `lib/motion.js` are sound and nearly unused: a page appears, a tab swaps, a row opens, all without any movement. The 3D office is the exception, with a system of its own in `office/motion`. `prefers-reduced-motion` is honoured for everything by one rule in `app.css`, for charts by `chartMotion()`, and in the office in ten files.
+
+Phone: one `AnimationController` for charts, two `Hero`, 62 plain page routes, **no haptics, no swipe on a row**, ten pull-to-refresh, 32 bottom sheets. Reduced motion is asked in seven places of six files. A motion system has to put it in one place.
+
+## Phone: the shared parts
+
+1,148 public widgets, 20 and more names given twice. The most used: ProseText 522, AsyncSection 284, RowTile 257, RowsCard 237, SectionCard 200, StateChip 190, Panel 151, LinkLine 141, FigureRow 140, PanelRow 139, ActBar 133, FormSheet 132, FactRow 119, SectionedPage 117.
+
+- Rows: RowTile, PanelRow, FigureRow, FactRow, RecordRow, ActRow, LinkLine are seven answers to "a line in a card".
+- Surfaces: SectionCard 200, Panel 151, RowsCard 237, NoteBox 111 and 75 `BoxDecoration` by hand in 51 files.
+- State: StateChip 190, StatusChip 107, StateMark 42, StandingChip 24, SeverityChip 17 and 16 more.
+- Empty: StateBlock 106 and NothingYet 53.
+- Colours are clean (191 in nine files: the theme, the office, the company chips). Type is not: 273 sizes by hand, 22 different, 11 and 11.5 px 127 times. Heights between things: 21 different. Corners: 17 different.
+- The theme says it mirrors the web and differs: ground `#0B1220` against `#0B1120`, text `#0F172A` against `#111827`, muted `#475569` against `#5C6A7E`, no `Inter` or `IBM Plex Sans Arabic` at all, and buttons that are chosen take the lavender Material grows from the seed, which is in no token.
