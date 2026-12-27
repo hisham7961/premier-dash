@@ -13,6 +13,9 @@ use InvalidArgumentException;
  */
 final readonly class Manifest
 {
+    /** Written for `gives.token` where the right does not stand in the answer: what the answer sets goes back as it came. */
+    public const COOKIES = 'cookies';
+
     /**
      * @param  array{en: string, ar: string}  $names
      * @param  list<string>  $hosts

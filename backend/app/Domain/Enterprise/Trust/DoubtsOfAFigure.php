@@ -50,8 +50,8 @@ final readonly class DoubtsOfAFigure implements SaysWhatIsDoubted
         }
 
         return array_values(array_filter([
-            ...$this->drifted(self::among(ReadOnce::of('drifts of '.implode(',', $companies), static fn (): array => Drifts::lowering($companies)), $told, $heard), $figure, $told, $heard, $names, $start, $end),
-            $this->contradicted(self::among(ReadOnce::of('conflicts of '.implode(',', $companies), static fn (): array => Conflicts::lowering($companies)), $told, $heard), self::fieldsOf($figure, $told), $names, $start, $end),
+            ...$this->drifted(self::among(Drifts::lowering($companies), $told, $heard), $figure, $told, $heard, $names, $start, $end),
+            $this->contradicted(self::among(Conflicts::lowering($companies), $told, $heard), self::fieldsOf($figure, $told), $names, $start, $end),
             $this->keptAside($told, $companies, $heard, $names, $start),
             $this->booksAreBelieved($companies, $told, $start, $end),
         ]));

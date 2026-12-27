@@ -23,6 +23,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EnterpriseWorld;
@@ -221,6 +222,10 @@ final class EveryViewKeepsTheContractTest extends TestCase
         $this->takeIn($sources['gateway'], 'charges', [['key' => 'ch1', 'order_number' => '1001', 'made_at' => now()->subDay()->toIso8601ZuluString(), 'state' => 'captured', 'currency' => 'KWD', 'amount' => '10', 'captured' => '10']]);
         // Which of them are one thing is found by the rules, as every night.
         LookForWhatIsOne::dispatchSync((int) $company->id);
+        // And a report was made of its figures, which can be laid beside what they come to now.
+        Storage::fake('local');
+        $this->actingAs($this->owner)->postJson('/api/v1/enterprise/views/data.figure_origin/file?companies='.$company->id, ['format' => 'csv', 'figure' => 'store_sales'])->assertSuccessful();
+        $this->app->forgetScopedInstances();
     }
 
     /**

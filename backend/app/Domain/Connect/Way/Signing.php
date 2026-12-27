@@ -36,9 +36,6 @@ final class Signing
     /** How long a short right is taken to last where the provider does not say. */
     private const LASTS = 3_000;
 
-    /** Written for `gives.token` where the right does not stand in the answer: what the answer sets goes back as it came. */
-    public const COOKIES = 'cookies';
-
     private const CEILING = 262_144;
 
     public function __construct(private readonly Line $line, private readonly Destinations $destinations) {}
@@ -144,7 +141,7 @@ final class Signing
 
         $given = array_map(static fn (string $place): mixed => is_array($told) ? Place::read($place)->in($told)[1] : null, $gives);
 
-        if (($gives['token'] ?? null) === self::COOKIES) {
+        if (($gives['token'] ?? null) === Manifest::COOKIES) {
             $given['token'] = self::cookies((string) ($raw->headers['set-cookie'] ?? ''));
         }
 

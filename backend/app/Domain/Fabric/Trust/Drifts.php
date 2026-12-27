@@ -7,6 +7,7 @@ namespace App\Domain\Fabric\Trust;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Fabric\Authority\NotSettled;
 use App\Domain\Fabric\Datasets\Datasets;
+use App\Domain\Support\ReadOnce;
 use App\Models\FabricDrift;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -87,10 +88,10 @@ final readonly class Drifts
      */
     public static function lowering(array $companies): array
     {
-        return DB::table('fabric_drifts')->whereIn('legal_entity_id', $companies)
+        return ReadOnce::of('drifts of '.implode(',', $companies), static fn (): array => DB::table('fabric_drifts')->whereIn('legal_entity_id', $companies)
             ->where(static fn ($one) => $one->where('state', FabricDrift::OPEN)->orWhere(static fn ($gone) => $gone->where('state', FabricDrift::LOOKED)->where('kind', FabricDrift::FIELD)))
             ->orderBy('from_day')->orderBy('id')
-            ->get([DB::raw('legal_entity_id as company'), DB::raw('connect_source_id as source'), 'dataset', 'kind', 'field', 'word', DB::raw('from_day::text as day')])->all();
+            ->get([DB::raw('legal_entity_id as company'), DB::raw('connect_source_id as source'), 'dataset', 'kind', 'field', 'word', DB::raw('from_day::text as day')])->all());
     }
 
     private function tell(int $company, int $source, string $dataset, string $kind, string $field, string $word, string $day, int $run, CarbonImmutable $ended): ?FabricDrift

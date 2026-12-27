@@ -13,7 +13,6 @@ use App\Domain\Connect\Manifest\Manifest;
 use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Manifest\ShippedManifests;
 use App\Domain\Connect\Way\Destinations;
-use App\Domain\Connect\Way\Signing;
 use App\Domain\Support\HostNames;
 use App\Models\ConnectAccount;
 use App\Models\ConnectHost;
@@ -129,7 +128,7 @@ trait PlaysAProvider
                 return $one instanceof \Closure ? $one($request) : $one;
             }
 
-            if ($of === 'auth' && $manifest->auth['gives']['token'] === Signing::COOKIES) {
+            if ($of === 'auth' && $manifest->auth['gives']['token'] === Manifest::COOKIES) {
                 return Http::response([], 200, ['Set-Cookie' => ["session=invented-{$turn}; Path=/; Expires=Wed, 30 Dec 2026 10:00:00 GMT; HttpOnly", "seen={$turn}; Secure"]]);
             }
 

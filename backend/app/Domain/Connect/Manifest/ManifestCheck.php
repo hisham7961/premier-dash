@@ -8,7 +8,6 @@ use App\Domain\Connect\Adapters\Known;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Reading\Table;
 use App\Domain\Connect\Way\Signers\Hmac;
-use App\Domain\Connect\Way\Signing;
 use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Datasets\Field;
@@ -347,7 +346,7 @@ final class ManifestCheck
         }
 
         // Cookies go back as cookies, and nothing else does.
-        $isSession = ($told['gives']['token'] ?? null) === Signing::COOKIES;
+        $isSession = ($told['gives']['token'] ?? null) === Manifest::COOKIES;
 
         if ($isSession ? ($told['as'] ?? null) !== ['name' => 'Cookie', 'before' => ''] : isset($told['as']['name']) && (! is_string($told['as']['name']) || self::leadsAstray(ltrim($told['as']['name'], '?')))) {
             $this->no('auth.as.name', 'header_unfit');
