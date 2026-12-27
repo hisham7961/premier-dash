@@ -41,7 +41,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/api/v2/payments', 'query' => ['limit' => 1, 'offset' => 0], 'must' => ['pagination.total_count']],
-    'sources' => ['kind' => 'payment_account', 'one' => ['key' => ['setting' => 'store'], 'name' => ['setting' => 'store']]],
+    'sources' => ['kind' => 'payment_account', 'is_one_everywhere' => false, 'one' => ['key' => ['setting' => 'store'], 'name' => ['setting' => 'store']]],
     'limits' => ['every_ms' => 250, 'again_after' => 'Retry-After'],
     'errors' => ['status' => []],
     'datasets' => [

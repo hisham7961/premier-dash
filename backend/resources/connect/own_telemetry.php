@@ -31,7 +31,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/api/v1/query', 'query' => ['query' => 'count(up)'], 'must' => ['status', 'data.resultType']],
-    'sources' => ['kind' => 'system', 'one' => ['key' => ['setting' => 'server'], 'name' => ['setting' => 'server'], 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'system', 'is_one_everywhere' => true, 'one' => ['key' => ['setting' => 'server'], 'name' => ['setting' => 'server'], 'zone' => ['is' => 'UTC']]],
     'limits' => ['every_ms' => 1_000, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'errorType', 'is' => 'error_inside', 'says' => 'errorType', 'words' => ['bad_data' => 'bad_question', 'timeout' => 'their_fault', 'canceled' => 'their_fault', 'execution' => 'their_fault', 'internal' => 'their_fault', 'unavailable' => 'their_fault']]]],
     'datasets' => [
@@ -39,9 +39,9 @@ return [
             // One question a day: how many of its minutes hold a value at all, and in how many it is 1.
             'ask' => ['path' => '/api/v1/query', 'query' => ['time' => '{since}', 'query' => 'label_replace(count_over_time('.$seen.'), "told", "watched", "", "") or label_replace(sum_over_time('.$seen.'), "told", "up", "", "")']],
             'pages' => ['kind' => 'none'], 'rows' => 'data', 'one_row' => true, 'must' => ['data.result'],
-            'by' => ['kind' => 'day', 'as' => 'unix', 'overlap_days' => 2], 'days' => ['back' => 90, 'at_once' => 1], 'every_minutes' => ['least' => 60, 'usual' => 360], 'zone' => 'UTC', 'shape' => 'own_telemetry',
+            'by' => ['kind' => 'day', 'as' => 'unix', 'overlap_days' => 2], 'keeps' => true, 'days' => ['back' => 90, 'at_once' => 1], 'every_minutes' => ['least' => 60, 'usual' => 360], 'zone' => 'UTC', 'shape' => 'own_telemetry',
             'map' => [
-                'key' => ['join' => ['at', 'service']], 'on_day' => ['at', 'moment:unix'], 'service_key' => 'service', 'name' => 'service', 'project_key' => 'project',
+                'key' => ['join' => ['at', 'service']], 'on_day' => ['at', 'moment:unix'], 'service_key' => 'service', 'name' => 'name', 'project_key' => 'project',
                 'watched_seconds' => 'watched_seconds', 'up_seconds' => 'up_seconds', 'down_seconds' => 'down_seconds', 'checks' => 'checks', 'failed' => 'failed',
             ],
             'gaps' => [

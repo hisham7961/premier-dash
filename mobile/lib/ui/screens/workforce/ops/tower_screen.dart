@@ -12,6 +12,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show NoteBox, formatsOf;

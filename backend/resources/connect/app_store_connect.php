@@ -30,7 +30,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v1/apps', 'query' => ['limit' => '1', 'fields[apps]' => 'name'], 'must' => ['data']],
-    'sources' => ['kind' => 'app', 'one' => ['key' => ['setting' => 'vendor'], 'name' => ['setting' => 'vendor'], 'zone' => ['is' => 'America/Los_Angeles']]],
+    'sources' => ['kind' => 'app', 'is_one_everywhere' => true, 'one' => ['key' => ['setting' => 'vendor'], 'name' => ['setting' => 'vendor'], 'zone' => ['is' => 'America/Los_Angeles']]],
     // 3,500 an hour, told in a header of several words.
     'limits' => ['every_ms' => 1_100, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'errors[0].code', 'is' => 'error_inside', 'says' => 'errors[0].code', 'words' => ['NOT_AUTHORIZED' => 'authority_ended', 'FORBIDDEN_ERROR' => 'not_allowed', 'RATE_LIMIT_EXCEEDED' => 'too_fast', 'PARAMETER_ERROR.INVALID' => 'bad_question', 'NOT_FOUND' => 'gone', 'UNEXPECTED_ERROR' => 'their_fault']]]],
@@ -42,20 +42,20 @@ return [
                 'answer' => 'csv', 'table' => ['separator' => "\t"], 'packed' => 'gzip', 'told_as' => ['application/a-gzip'], 'nothing' => 404,
             ],
             'pages' => ['kind' => 'none'], 'rows' => '', 'must' => ['Units', 'Begin Date', 'Developer Proceeds'],
-            'by' => ['kind' => 'day', 'overlap_days' => 5], 'days' => ['back' => 360, 'at_once' => 1], 'every_minutes' => ['least' => 720, 'usual' => 1_440], 'zone' => 'America/Los_Angeles', 'shape' => 'app_store_connect',
+            'by' => ['kind' => 'day', 'overlap_days' => 5], 'whole' => true, 'days' => ['back' => 360, 'at_once' => 1], 'every_minutes' => ['least' => 720, 'usual' => 1_440], 'zone' => 'America/Los_Angeles', 'shape' => 'app_store_connect',
             'map' => [
                 'key' => ['join' => ['"Begin Date"', '@what', '@measure']], 'on_day' => ['"Begin Date"', 'day:m/d/Y'], 'measure' => '@measure', 'value' => '@value', 'unit' => '@unit',
                 'project_key' => '@app', 'platform' => 'Device', 'country' => '"Country Code"',
             ],
             'gaps' => [
-                'value' => 'Proceeds are what the owner gets after Apple\'s commission and the taxes Apple pays, before the month is settled, in the currency Apple tells for the line. Refunds stand as units taken back and as proceeds below nought.',
+                'value' => 'Proceeds are what the owner gets after Apple\'s commission and the taxes Apple pays, before the month is settled, in the currency Apple tells for the line. Refunds stand as units taken back and as proceeds below nought. A line without a unit and with an amount, as Apple writes a refund of a part, is laid aside and counted as such: Apple does not say what the amount is for.',
                 'plan_key' => 'The product bought inside an app is not kept apart from its app.', 'limit' => 'Nothing of the kind is told.',
             ],
         ],
     ],
     'gaps' => [
-        'en' => ['A report stands from about 8 in the morning Pacific Time on the next day, and a day is a day there, not here.', 'Apple does not tell its commission by day. It stands neither here nor apart from the taxes.', 'Reports are kept for one year. Reviews, names of buyers and numbers of subscribers are never read.', 'What was paid out is settled by month and comes with the bank or as a file.'],
-        'ar' => ['يظهر التقرير نحو الثامنة صباحًا بتوقيت المحيط الهادئ من اليوم التالي، واليوم هو اليوم هناك لا هنا.', 'لا تذكر أبل عمولتها بحسب اليوم، ولا تفصلها هنا عن الضرائب.', 'تُحفظ التقارير سنة واحدة. لا تُقرأ أبدًا المراجعات ولا أسماء المشترين ولا أرقام المشتركين.', 'ما دُفع يُسوّى شهريًا ويأتي مع البنك أو ملفًا.'],
+        'en' => ['A report stands from about 8 in the morning Pacific Time on the next day, and a day is a day there, not here.', 'Apple does not tell its commission by day. It stands neither here nor apart from the taxes.', 'Reports are kept for one year. Reviews, names of buyers and numbers of subscribers are never read.', 'A refund of a part of a price is not among the proceeds: Apple writes it as a line of no unit, and it is laid aside. The payout holds it.', 'What was paid out is settled by month and comes with the bank or as a file.'],
+        'ar' => ['يظهر التقرير نحو الثامنة صباحًا بتوقيت المحيط الهادئ من اليوم التالي، واليوم هو اليوم هناك لا هنا.', 'لا تذكر أبل عمولتها بحسب اليوم، ولا تفصلها هنا عن الضرائب.', 'تُحفظ التقارير سنة واحدة. لا تُقرأ أبدًا المراجعات ولا أسماء المشترين ولا أرقام المشتركين.', 'ردّ جزء من السعر لا يدخل في العائدات: تكتبه أبل في سطر بلا وحدات فيُنحّى جانبًا، وتجده في الدفعة المحوّلة.', 'ما دُفع يُسوّى شهريًا ويأتي مع البنك أو ملفًا.'],
     ],
     'costs' => null,
 ];

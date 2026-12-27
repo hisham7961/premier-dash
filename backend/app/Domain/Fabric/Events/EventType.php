@@ -106,7 +106,7 @@ final readonly class EventType
         self::SOURCE_REFUSED => [1, FabricEvent::NOTICE, 0, self::OF_A_STREAM + ['rows' => self::COUNT, 'why' => self::CODE]],
         self::AUTHORITY_ENDED => [1, FabricEvent::CRITICAL, 0, ['account' => self::COUNT]],
         self::SHAPE_CHANGED => [1, FabricEvent::WARNING, 0, self::OF_A_STREAM + ['words' => self::COUNT, 'fields' => self::COUNT]],
-        self::SOURCE_RECOVERED => [1, FabricEvent::INFO, 0, self::OF_A_STREAM],
+        self::SOURCE_RECOVERED => [1, FabricEvent::INFO, 0, self::OF_A_STREAM + ['account' => self::COUNT]],
         self::MESSAGES_QUIET => [1, FabricEvent::WARNING, 0, self::OF_A_STREAM + ['last_at' => self::MOMENT, 'rows' => self::COUNT]],
         self::CASE_OPENED => [1, FabricEvent::NOTICE, 30, self::MONEY + ['kind' => self::CODE, 'reason' => self::CODE]],
         self::VALUE_VERIFIED => [1, FabricEvent::INFO, 0, self::MONEY + ['kind' => self::CODE]],

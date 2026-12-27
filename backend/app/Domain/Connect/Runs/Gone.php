@@ -78,9 +78,7 @@ final readonly class Gone
         $there = ConnectRunKeys::query()->where('connect_run_id', $run->id)->orderBy('id')->pluck('keys')->flatten()->map(strval(...))->all();
         $days = self::days($run, $reads, $source);
         $began = $run->began_at ?? CarbonImmutable::now();
-        // What changed before the span need not be in it.
-        $open = ($reads->by['kind'] ?? null) !== 'changed' ? [] : Read::of($reads->dataset, [(int) $source->legal_entity_id], withTests: true)->where('connect_source_id', $source->id)
-            ->where(static fn (Builder $either): Builder => $either->whereColumn('seen_at', 'taken_at')->orWhere('seen_at', '<', $days->from->utc()))->pluck('key')->all();
+        $open = self::open($reads, $source, $days);
 
         try {
             return [DB::transaction(function () use ($run, $source, $account, $reads, $there, $open, $days, $began): Taken {
@@ -111,7 +109,34 @@ final readonly class Gone
             ->whereIn('key', $there)->where('taken_at', '<', $began)->distinct()->count('key');
     }
 
-    /** The days the question was about, in the days of the source. */
+    /**
+     * What the questions of this reading did not have to bring, so that nothing follows from its not being there.
+     *
+     * @return list<string>
+     */
+    private static function open(Reads $reads, ConnectSource $source, Span $days): array
+    {
+        $all = static fn (): Builder => Read::of($reads->dataset, [(int) $source->legal_entity_id], withTests: true)->where('connect_source_id', $source->id);
+        // What changed before the span need not be in it.
+        $open = ($reads->by['kind'] ?? null) !== 'changed' ? [] : $all()
+            ->where(static fn (Builder $either): Builder => $either->whereColumn('seen_at', 'taken_at')->orWhere('seen_at', '<', $days->from->utc()))->pluck('key')->all();
+
+        foreach ($reads->parts as $part) {
+            // Asked by when it was made, one that was made before the span is not in it, whenever it changed.
+            if ($part->askedOn() !== null) {
+                $open = [...$open, ...$all()->where(Reads::constants($part->map))->where($part->askedOn(), '<', $days->from->utc())->pluck('key')->all()];
+            }
+
+            // Told as it stands now, beside the days of the others: what is over is not named any more and was there all the same.
+            if ($part->keeps && isset($part->map['key']['under'])) {
+                $open = [...$open, ...$all()->where('key', 'like', addcslashes((string) $part->map['key']['under'], '\\%_').':%')->pluck('key')->all()];
+            }
+        }
+
+        return $open;
+    }
+
+    /** The days the question was about, in the days of the source: of several questions, those that all of them asked for. */
     private static function days(ConnectRun $run, Reads $reads, ConnectSource $source): Span
     {
         if (! Rhythm::goesByTime($reads)) {
@@ -122,7 +147,7 @@ final readonly class Gone
         $began = ($run->began_at ?? CarbonImmutable::now())->setTimezone($zone);
         [$from, $to] = $run->from_day !== null && $run->to_day !== null
             ? [CarbonImmutable::parse($run->from_day->format('Y-m-d'), $zone), CarbonImmutable::parse($run->to_day->format('Y-m-d'), $zone)]
-            : [self::firstDay($run, $reads, $zone, $began->startOfDay()->subDays($reads->daysBack)), $began->startOfDay()];
+            : [array_reduce(array_filter($reads->parts, Rhythm::goesByTime(...)), static fn (CarbonImmutable $first, Reads $part): CarbonImmutable => $first->max(self::firstDay($run, $part, $zone, $began)), self::firstDay($run, $reads, $zone, $began)), $began->startOfDay()];
 
         // Asked in days of another clock than the one the source is counted by, the first and the last may be cut.
         if ($zone !== $source->zone && $from->addDays(2)->lessThanOrEqualTo($to)) {
@@ -133,8 +158,9 @@ final readonly class Gone
     }
 
     /** A question by days goes back behind the last reading, to the days the provider still changes. */
-    private static function firstDay(ConnectRun $run, Reads $reads, string $zone, CarbonImmutable $oldest): CarbonImmutable
+    private static function firstDay(ConnectRun $run, Reads $reads, string $zone, CarbonImmutable $began): CarbonImmutable
     {
+        $oldest = $began->startOfDay()->subDays($reads->daysBack);
         $since = $run->since_at?->setTimezone($zone)->startOfDay();
         $since = ($reads->by['kind'] ?? null) === 'day' ? $since?->subDays((int) ($reads->by['overlap_days'] ?? 1)) : $since;
 

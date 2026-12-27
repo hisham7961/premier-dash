@@ -10,7 +10,7 @@ $docs = 'https://docs.litellm.ai/docs/proxy';
 $common = [
     // One answer for the whole span. The other address parts a day over several pages, each with a share of its sums.
     'ask' => ['path' => '/user/daily/activity/aggregated', 'query' => ['start_date' => '{since}', 'end_date' => '{until}']], 'pages' => ['kind' => 'none'], 'rows' => 'results', 'must' => ['results', 'metadata'],
-    'by' => ['kind' => 'day', 'overlap_days' => 3], 'days' => ['back' => 730, 'at_once' => 14], 'every_minutes' => ['least' => 60, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'litellm',
+    'by' => ['kind' => 'day', 'overlap_days' => 3], 'whole' => true, 'days' => ['back' => 730, 'at_once' => 14], 'every_minutes' => ['least' => 60, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'litellm',
 ];
 
 return [
@@ -29,7 +29,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/user/daily/activity/aggregated', 'query' => ['start_date' => '{lately}', 'end_date' => '{lately}'], 'must' => ['results', 'metadata']],
-    'sources' => ['kind' => 'system', 'one' => ['key' => ['setting' => 'server'], 'name' => ['setting' => 'server'], 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'system', 'is_one_everywhere' => true, 'one' => ['key' => ['setting' => 'server'], 'name' => ['setting' => 'server'], 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
     'limits' => ['every_ms' => 1_000, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'error', 'is' => 'error_inside', 'says' => 'error.type', 'words' => ['auth_error' => 'authority_ended', 'expired_key' => 'authority_ended', 'no_db_connection' => 'their_fault']], ['when' => 'metadata.has_more', 'in' => [true], 'is' => 'error_inside']]],
     'datasets' => [

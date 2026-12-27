@@ -96,6 +96,11 @@ keywords = ["key", "api", "token", "secret", "password"]
   evidence for that finding. So the scan now reports the record of its own earlier report.
   Excluding the string rather than the file keeps the audit history readable without
   blinding the rule across a directory that will hold future findings.
+
+  The three after it stand in the invented answers of providers (`tests/Fixtures/connect/`, JSON,
+  so not covered by the first path): a place to go on from, which says `{"invented":1}` in base64,
+  the counted-up number of an account nobody has, and the number of a team out of the public
+  documentation of DigitalOcean. None of them opens anything, and the files stay under the rule.
   """
   paths = [
     '''backend/tests/.*\.php$''',
@@ -108,6 +113,9 @@ keywords = ["key", "api", "token", "secret", "password"]
     '''ABCDEFGH23456789''',
     '''hunter2''',
     '''abcd0123456789efgh''',
+    '''eyJpbnZlbnRlZCI6MX0=''',
+    '''0a1b2c3d4e5f60718293a4b5c6d7e8f9''',
+    '''5df3e3004a17e242b7c20ca6c9fc25b701a47ece''',
   ]
 
 [allowlist]

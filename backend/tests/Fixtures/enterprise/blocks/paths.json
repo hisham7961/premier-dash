@@ -158,6 +158,16 @@
                         }
                     },
                     {
+                        "key": "called_off",
+                        "title": {
+                            "key": "enterprise_example.called_off",
+                            "text": "Called off",
+                            "text_ar": "أُلغي"
+                        },
+                        "number": 62,
+                        "takes": null
+                    },
+                    {
                         "key": "sent",
                         "title": {
                             "key": "enterprise_example.sent",
@@ -197,6 +207,19 @@
                             }
                         },
                         "is_planned": true
+                    },
+                    {
+                        "from": "placed",
+                        "to": "called_off",
+                        "number": 62,
+                        "waits": {
+                            "state": "ok",
+                            "value": "5",
+                            "meta": {
+                                "unit": "hours"
+                            }
+                        },
+                        "is_planned": false
                     },
                     {
                         "from": "packed",

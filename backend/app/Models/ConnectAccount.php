@@ -62,7 +62,7 @@ class ConnectAccount extends Model
     protected function casts(): array
     {
         return [
-            'manifest_version' => 'integer', 'lock_version' => 'integer',
+            'manifest_version' => 'integer', 'version_before' => 'integer', 'lock_version' => 'integer', 'rights_allowed' => 'array', 'proven_at' => 'immutable_datetime',
             'state_at' => 'immutable_datetime', 'asked_at' => 'immutable_datetime', 'answered_at' => 'immutable_datetime', 'failing_since' => 'immutable_datetime',
         ];
     }

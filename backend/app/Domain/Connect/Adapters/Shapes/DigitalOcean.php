@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Connect\Adapters\Shapes;
 
 use App\Domain\Connect\Contracts\ShapesARow;
-use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 
 /** DigitalOcean tells of a product on a day what it cost and, beside it, what was taken off. Each stands here on its own. */
@@ -34,7 +33,7 @@ final class DigitalOcean implements ShapesARow
     private static function isSomething(mixed $amount): bool
     {
         try {
-            return $amount !== null && ! BigDecimal::of((string) $amount)->isZero();
+            return $amount !== null && ! Amounts::number($amount)->isZero();
         } catch (MathException) {
             // No amount at all: it goes on and is laid aside aloud.
             return true;

@@ -45,7 +45,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v3/reports/accountStatement', 'query' => ['page' => 1, 'pageSize' => 1], 'must' => ['Data.Pagination.PagesCount']],
-    'sources' => ['kind' => 'payment_account', 'one' => ['key' => ['setting' => 'country'], 'name' => ['setting' => 'name'], 'currency' => 'Data.Items[0].Amount.BaseCurrency']],
+    'sources' => ['kind' => 'payment_account', 'is_one_everywhere' => false, 'one' => ['key' => ['setting' => 'country'], 'name' => ['setting' => 'name'], 'currency' => 'Data.Items[0].Amount.BaseCurrency']],
     'limits' => ['every_ms' => 250, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'IsSuccess', 'in' => [false], 'is' => 'error_inside', 'says' => 'Message']]],
     'datasets' => [

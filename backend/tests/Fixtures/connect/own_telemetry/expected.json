@@ -6,11 +6,11 @@
  "@zone": "UTC",
  "service_checks": [
   {
-   "key": "1797724800|till https://till.example",
+   "key": "1797724800|till https://till.example till",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-20",
-    "service_key": "till https://till.example",
+    "service_key": "till https://till.example till",
     "name": "till https://till.example",
     "project_key": "till",
     "checks": 1440,
@@ -38,11 +38,11 @@
    "children": []
   },
   {
-   "key": "1797724800|kuma Shop front",
+   "key": "1797724800|kuma Shop front kuma.example",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-20",
-    "service_key": "kuma Shop front",
+    "service_key": "kuma Shop front kuma.example",
     "name": "kuma Shop front",
     "project_key": null,
     "checks": 1430,
@@ -54,11 +54,11 @@
    "children": []
   },
   {
-   "key": "1797811200|till https://till.example",
+   "key": "1797811200|till https://till.example till",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
-    "service_key": "till https://till.example",
+    "service_key": "till https://till.example till",
     "name": "till https://till.example",
     "project_key": "till",
     "checks": 1440,

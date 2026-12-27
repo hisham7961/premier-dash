@@ -7,6 +7,7 @@
  */
 
 import { shallowRef } from 'vue';
+import { roundDecimalString } from './money.js';
 
 const TZ = window.__PREMIER__?.timezone ?? 'Asia/Kuwait';
 
@@ -181,15 +182,19 @@ export function formatNumber(value, { locale = 'en', decimals = 0 } = {}) {
 }
 
 /**
- * How many decimals a quantity is written with: those that carry a digit, and never more than three.
+ * How many decimals a quantity is written with: those that carry a digit, never more than three, and
+ * beyond them only as many as it takes for what is there not to read as nothing.
  *
  * The server names the decimals of an amount and not those of a quantity, which Odoo keeps at six
  * places. Written with none, two and a half kilograms read as two and half a kilogram as nothing.
  */
-export function quantityDecimals(value) {
+export function quantityDecimals(value, most = 3) {
     const [, fraction = ''] = String(value ?? '').split('.');
+    const carried = fraction.replace(/0+$/, '').length;
+    let places = Math.min(carried, most);
+    while (places < carried && !/[1-9]/.test(roundDecimalString(String(value), places))) places += 1;
 
-    return Math.min(fraction.replace(/0+$/, '').length, 3);
+    return places;
 }
 
 /**

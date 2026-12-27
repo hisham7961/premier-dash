@@ -36,6 +36,19 @@ test('nothing stands on a side: what is at the beginning in one language is at t
     assert.deepEqual(holding(/(?:margin|padding|border)-(?:left|right)|text-align:\s*(?:left|right)|[^-\w](?:left|right):\s/).filter((path) => !/CourseChart/.test(path)), []);
 });
 
+test('what is pressed can be reached and pressed with the keyboard, and shows that it was reached', () => {
+    // A press on anything a browser does not put in the order of the keyboard is a press for a mouse alone.
+    const TAKES_KEYS = ['UiButton', 'router-link', 'RouterLink', 'button', 'a', 'summary', 'input', 'select'];
+    const pressed = SOURCES.filter((path) => path.endsWith('.vue')).flatMap((path) => [...read(path).matchAll(/<([A-Za-z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g)]
+        .filter(([, , attributes]) => /@(?:click|mouse\w+|pointer\w+|dblclick|touch\w+)\b/.test(attributes)).map(([, tag]) => ({ path, tag })));
+    assert.ok(pressed.length > 40, `only ${pressed.length} were found`);
+    assert.deepEqual(pressed.filter(({ tag }) => !TAKES_KEYS.includes(tag)), []);
+    assert.deepEqual(holding(/tabindex="(?:-|[1-9])/), [], 'the order of the keyboard is that of the page');
+    // The one that takes the ring off the link draws it around the whole tile.
+    assert.deepEqual(holding(/outline:\s*(?:none|0)/), ['components/enterprise/blocks/FiguresBlock.vue']);
+    assert.match(read('components/enterprise/blocks/FiguresBlock.vue'), /:focus-(?:within|visible)[^{]*\{[^}]*(?:outline|box-shadow):\s*[^n0]/);
+});
+
 test(`none of them is longer than ${LONGEST} lines`, () => {
     assert.deepEqual(SOURCES.filter((path) => read(path).split('\n').length > LONGEST), []);
 });

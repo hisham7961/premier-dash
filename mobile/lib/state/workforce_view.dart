@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/workforce/last_answers.dart';
+import '../data/last_answers.dart';
 import '../models/json.dart';
 import 'legal_scope.dart';
 

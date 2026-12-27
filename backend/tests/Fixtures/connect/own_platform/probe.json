@@ -1,0 +1,8 @@
+{
+ "platform": {
+  "id": "main",
+  "name": "Invented platform",
+  "currency": "USD",
+  "zone": "Asia/Kuwait"
+ }
+}

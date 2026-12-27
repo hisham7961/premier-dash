@@ -42,7 +42,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v1/me/organizations', 'must' => ['organizations'], 'name' => 'organizations[0].organization.name'],
-    'sources' => ['kind' => 'ad_account', 'list' => [
+    'sources' => ['kind' => 'ad_account', 'is_one_everywhere' => true, 'list' => [
         'ask' => ['path' => '/v1/me/organizations', 'query' => ['with_ad_accounts' => 'true']], 'must' => ['organizations'],
         'rows' => 'organizations[*].organization.ad_accounts', 'key' => 'id', 'name' => 'name', 'currency' => 'currency', 'zone' => 'timezone',
     ]],

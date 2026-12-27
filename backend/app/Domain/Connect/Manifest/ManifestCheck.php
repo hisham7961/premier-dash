@@ -44,7 +44,7 @@ final class ManifestCheck
     public const READING_POSTS = [
         'aws' => ['/' => 'What is asked stands in the header X-Amz-Target, which is held to the words for reading: GetCostAndUsage answers with costs: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_GetCostAndUsage.html'],
         'azure' => ['/providers/Microsoft.ResourceGraph/resources' => 'It answers one question about what stands there and has no way to change it: https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview'],
-        'google_cloud' => ['/bigquery/v2/projects/{project}/queries' => 'https://docs.cloud.google.com/bigquery/docs/reference/rest/v2/jobs/query'],
+        'google_cloud' => ['/bigquery/v2/projects/{export}/queries' => 'https://docs.cloud.google.com/bigquery/docs/reference/rest/v2/jobs/query'],
         'fedex' => ['/track/v1/trackingnumbers' => 'https://developer.fedex.com/api/en-us/catalog/track/v1/docs.html'],
     ];
 
@@ -147,8 +147,10 @@ final class ManifestCheck
         $this->limits($told['limits'] ?? []);
         $this->errors($told['errors'] ?? []);
 
+        $this->retired($told['retired'] ?? null);
+
         if (($told['costs'] ?? null) !== null) {
-            $this->words('costs', $told['costs']);
+            $this->costs('costs', $told['costs']);
         }
 
         // As many in one language as in the other: a gap told to half of the readers is hidden from the rest.
@@ -561,7 +563,14 @@ final class ManifestCheck
             return;
         }
 
+        $this->onlyThese('sources', $told, ['kind', 'is_one_everywhere', 'one', 'list']);
         $this->among('sources.kind', $told['kind'] ?? null, ConnectSource::KINDS);
+
+        // A word somebody typed is never proof that two of the same name are one thing at the provider.
+        if (! is_bool($told['is_one_everywhere'] ?? false)) {
+            $this->no('sources.is_one_everywhere', 'not_yes_or_no');
+        }
+
         $way = isset($told['one']) ? 'one' : 'list';
         $one = (array) $told[$way];
 
@@ -577,6 +586,11 @@ final class ManifestCheck
             if ($place !== null && ! (is_array($place) ? array_key_exists('is', $place) || isset($settings[$place['setting'] ?? '']) : Place::isOne($place))) {
                 $this->no("sources.{$way}.{$field}", 'not_a_place');
             }
+        }
+
+        // A name that is one of its kind only under something a person typed.
+        if (isset($one['under']) && ($way !== 'list' || ! is_string($one['under']) || ! isset($settings[$one['under']]))) {
+            $this->no("sources.{$way}.under", 'not_a_place');
         }
 
         if ($way === 'list') {
@@ -648,7 +662,7 @@ final class ManifestCheck
     private function dataset(string $at, Dataset $dataset, array $told, array $settings, array $hosts, string $key): void
     {
         $this->onlyThese($at, $told, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'every_minutes', 'whole', 'keeps', 'zone', 'map', 'keep_if', 'with', 'then', 'one', 'shape', 'report', 'gaps', 'says', 'beside', 'parts', 'costs']);
-        isset($told['costs']) && $this->words("{$at}.costs", $told['costs']);
+        isset($told['costs']) && $this->costs("{$at}.costs", $told['costs']);
 
         if (isset($told['report'])) {
             if (! Known::has(Known::REPORT, $told['report']['kind'] ?? null)) {
@@ -755,11 +769,16 @@ final class ManifestCheck
         }
         $this->keepIf("{$at}.keep_if", $told['keep_if'] ?? []);
 
-        // A day is told final only when it is read once more after its last change, so the last days have to reach that far.
+        // A day is told final, or no estimate any more, only when it is read once more after its last change, so the last days have to reach that far.
         foreach ((array) ($told['map'] ?? []) as $field => $one) {
-            if (is_array($one) && isset($one['older_than']) && ($by['kind'] ?? null) === 'day' && ($by['overlap_days'] ?? 1) <= $one['older_than']) {
+            if (is_array($one) && ($age = $one['older_than'] ?? $one['younger_than'] ?? null) !== null && ($by['kind'] ?? null) === 'day' && ($by['overlap_days'] ?? 1) <= $age) {
                 $this->no("{$at}.map.{$field}", 'never_said');
             }
+        }
+
+        // The costs of a month that is not over are not known yet, and a provider that does not say so is no reason to tell them as sure.
+        if ($dataset->key === 'cost_lines' && ! isset($told['map']['is_estimate'])) {
+            $this->no("{$at}.map.is_estimate", 'missing');
         }
 
         foreach ((array) ($told['with'] ?? []) as $child => $one) {
@@ -894,7 +913,19 @@ final class ManifestCheck
             }
 
             $one = is_array($one) ? $one : [];
-            $this->onlyThese("{$at}.parts.{$name}", $one, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'map', 'keep_if', 'with', 'shape']);
+            $this->onlyThese("{$at}.parts.{$name}", $one, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'map', 'keep_if', 'with', 'shape', 'keeps']);
+
+            // What stands now beside the days of the others. Its rows are told from theirs by what their number stands under.
+            if (isset($one['keeps']) && ($one['keeps'] !== true || ($told['by']['kind'] ?? null) !== 'day' || ($one['by']['kind'] ?? null) !== 'none' || ! isset($one['map']['key']['under']))) {
+                $this->no("{$at}.parts.{$name}.keeps", 'not_whole');
+            }
+
+            // Asked by another moment than the one something changed at: which of its rows a question had to bring is seen by that field, and which rows are its own by what is the same in all of them.
+            if (isset($one['by']['on']) && ($one['by']['kind'] !== 'changed' || ($dataset->fields[$one['by']['on']]->type ?? null) !== 'moment' || ! isset($one['map'][$one['by']['on']]) || Reads::constants((array) $one['map']) === [])) {
+                $this->no("{$at}.parts.{$name}.by.on", 'wrong_kind');
+            }
+
+            unset($one['keeps']);
             $this->dataset("{$at}.parts.{$name}", $dataset, $one + array_diff_key($told, ['parts' => 1, 'keep_if' => 1, 'with' => 1, 'shape' => 1, 'one' => 1, 'then' => 1, 'beside' => 1, 'gaps' => 1, 'costs' => 1]), $settings, $hosts, $key);
         }
     }
@@ -1313,6 +1344,30 @@ final class ManifestCheck
     {
         if (isset($ask['host']) && ! in_array($ask['host'], $hosts, true)) {
             $this->no("{$at}.host", 'host_not_named');
+        }
+    }
+
+    private function costs(string $at, mixed $told): void
+    {
+        $this->words($at, $told);
+        $each = is_array($told) ? ($told['each'] ?? null) : null;
+
+        if ($each !== null && (! is_array($each) || preg_match('/^\d{1,6}(\.\d{1,6})?$/D', (string) ($each['amount'] ?? '')) !== 1 || (float) $each['amount'] <= 0 || preg_match('/^[A-Z]{3}$/D', (string) ($each['currency'] ?? '')) !== 1)) {
+            $this->no("{$at}.each", 'not_a_price');
+        }
+    }
+
+    private function retired(mixed $told): void
+    {
+        if ($told === null || is_string($told)) {
+            return;
+        }
+
+        $this->words('retired', $told);
+        $to = is_array($told) ? ($told['to'] ?? null) : null;
+
+        if ($to !== null && (! is_string($to) || preg_match('/^[a-z][a-z0-9_]{1,62}$/D', $to) !== 1)) {
+            $this->no('retired.to', 'not_a_key');
         }
     }
 

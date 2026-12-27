@@ -8,7 +8,8 @@ export const meta = {
     { title: 'Mend', detail: 'one engineer reproduces, repairs or refuses each finding' },
   ],
 }
-// args.pieces: [{ name, build: true | <text> | false, pages: bool, read: bool | 'pages', also: ['connectors' | 'areas'], say: { build, pages, read } }]
+// args.pieces: [{ name, build: true | <text> | false, pages: bool, read: bool | 'pages', also: ['connectors' | 'areas'], say: { build, pages, read },
+//   goes_on: an engineer before was cut off and the tree holds their work, found: a file with findings that were made already }]
 const line = (what) => ({ type: 'array', items: { type: 'string' }, description: what })
 const HAND = {
   type: 'object',
@@ -65,6 +66,7 @@ const small = 'Keep what you print small: every line is read again at each later
 const where = (n) => `in /tmp/premier-v4/wt/${n}, branch wt/${n}, database pd_${n}`
 const say = (p, k) => (p.say && p.say[k] ? p.say[k] + '\n' : '')
 const who = 'You are a senior engineer on Premier Dash (Laravel, Vue 3, Flutter), working on V7, the Enterprise Connectivity & Operational Intelligence Center.'
+const cutOff = (p, what) => (p.goes_on ? `An engineer before you was cut off when the machine was restarted. What they did stands in the tree: git log --stat wt/int..HEAD, the last commit ("under way") may be half done, their notes may stand in /tmp/premier-v4/reports7/${p.name}.md and /tmp/premier-v4/rows7/${p.name}.json. ${what} Go on from there and do not begin again.\n` : '')
 const joined = (n) => `First take the joined tree in: git merge --no-edit wt/int, and DB_DATABASE=pd_${n} php artisan migrate --force.\n`
 const briefs = (p) => [p.name, ...(p.also || [])].map((one) => `docs/v7/handoff/briefs/${one}.md`).join(', ')
 const readFirst = (p) => `Read, in this order and once: docs/v7/handoff/RULES.md (and what it names of V4 and V6), docs/v7/ARCHITECTURE_AND_REUSE.md, docs/v7/handoff/STANDS.md, ${briefs(p)}, your rows (python3 tools/v7/matrix.py --list ${p.name}), and the paragraphs of docs/specifications/MASTER_V7.md your brief names.\n`
@@ -87,7 +89,7 @@ const pagesReading =
 return await pipeline(
   args.pieces,
   (p) => (p.build === false ? { commit: 'it stood already' } : agent( // an item that is null is dropped by the pipeline
-    `${who} You build the piece "${p.name}", ${where(p.name)}. ${joined(p.name)}${readFirst(p)}` +
+    `${who} You build the piece "${p.name}", ${where(p.name)}. ${joined(p.name)}${cutOff(p, 'Hold it against the brief and the rows to see what is still missing.')}${readFirst(p)}` +
     (typeof p.build === 'string' ? p.build + '\n' : 'Build the whole piece, from the database to the screen of web and phone where it has one, with its tests. Commit as parts work.\n') +
     (p.pages ? `Another engineer builds its pages after you, in the same tree. Write for them /tmp/premier-v4/reports7/${p.name}-server.md (at most 80 lines): every address with its permission, what it takes, the shape of its answer with one short example, its states and refusals, and what of the brief a page has to show. Leave the rows that wait for a page PARTIAL.\n` : '') +
     handIn(p.name) + say(p, 'build') + small + ' When it stands, is committed and tested, answer with the structured hand-in.',
@@ -100,7 +102,7 @@ return await pipeline(
     handIn(p.name) + say(p, 'pages') + (built ? '' : 'The engineer before you ended without a hand-in: look at git log and git status first and finish the server half.\n') + small + ' When it stands, is committed and tested, answer with the structured hand-in.',
     { label: `${p.name}: pages`, phase: 'Pages', effort: 'high', schema: HAND },
   ).then((r) => ({ piece: p.name, built, pages: r }))),
-  (so, p) => (!p.read ? { ...so, found: null } : agent(
+  (so, p) => (!p.read || p.found ? { ...so, found: null } : agent(
     `You read a piece of Premier Dash (Laravel, Vue, Flutter) that somebody else has just built for V7, the Enterprise Connectivity & Operational Intelligence Center, and find what breaks its promises. The code stands ${where(p.name)}. You change nothing in it but probes of your own in backend/tests/Feature/Zz/ (or a folder of your own under /tmp/premier-v4/tmp/), which stay uncommitted.\n` +
     `Read first: docs/v7/handoff/RULES.md (and §3 of docs/v6/handoff/RULES.md: how tests are run here), docs/v7/ARCHITECTURE_AND_REUSE.md, ${briefs(p)}, /tmp/premier-v4/reports7/${p.name}.md, and the paragraphs of docs/specifications/MASTER_V7.md the brief names. Then try to break it, once through; this is one bounded reading and not an audit without an end:\n` +
     (p.read === 'pages' ? pagesReading : pieceReading) + say(p, 'read') +
@@ -108,12 +110,12 @@ return await pipeline(
     { label: `${p.name}: read`, phase: 'Read', effort: 'high', schema: FOUND },
   ).then((found) => ({ ...so, found }))),
   (so, p) => {
-    if (!so.found || !so.found.findings.length) { log(`${p.name}: nothing to mend`); return so }
+    if (!p.found && (!so.found || !so.found.findings.length)) { log(`${p.name}: nothing to mend`); return so }
     return agent(
-      `${who} An independent reader went over the piece "${p.name}" ${where(p.name)} and found what stands below. ${joined(p.name)}Read docs/v7/handoff/RULES.md (and what it names of V6), docs/v7/ARCHITECTURE_AND_REUSE.md and /tmp/premier-v4/reports7/${p.name}.md first.\n` +
+      `${who} An independent reader went over the piece "${p.name}" ${where(p.name)} and found what stands below. ${joined(p.name)}${p.found ? cutOff(p, 'See which findings it settles already.') : ''}Read docs/v7/handoff/RULES.md (and what it names of V6), docs/v7/ARCHITECTURE_AND_REUSE.md and /tmp/premier-v4/reports7/${p.name}.md first.\n` +
       'For each finding: reproduce it yourself, judge whether the promise it names is one the product really makes, then repair the cause at the smallest place that holds for every way in, look for the same fault elsewhere in the piece, and keep one proper test whose name says what holds now. Refuse what you cannot reproduce or what is no fault, with your reason. Low findings are repaired when the repair is small; otherwise say so in "open".\n' +
       'Faults are never named in commit messages, tests or documents: they say what holds now. Take the probes of the reader away (backend/tests/Feature/Zz/) when you are done.\n' +
-      `The findings: ${JSON.stringify(so.found.findings)}\n` +
+      (p.found ? `The findings stand in ${p.found}: read them after the documents.\n` : `The findings: ${JSON.stringify(so.found.findings)}\n`) +
       `${small} Run the tests of the piece and the guards of docs/v6/handoff/RULES.md §3 before the last commit. Bring /tmp/premier-v4/reports7/${p.name}.md up to date with a last section "After the independent reading" of at most 12 lines, and /tmp/premier-v4/rows7/${p.name}.json. Answer with the structured hand-in.`,
       { label: `${p.name}: mend`, phase: 'Mend', effort: 'high', schema: MENDED },
     ).then((m) => ({ ...so, mended: m }))

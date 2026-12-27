@@ -15,6 +15,7 @@ return [
         'landed_costs' => 'تكاليف الشحنة حتى وصولها إلى المخزن',
         'carrier_parcels' => 'شحنات شركة توصيل',
         'stock_count' => 'المخزون الموجود',
+        'shop_orders' => 'طلبات متجر',
         'purchase_orders' => 'أوامر الشراء من الموردين وما وصل منها',
         'cod_statement' => 'كشف تحصيلات شركة الشحن',
         'gateway_settlement' => 'تسوية مزود دفع',

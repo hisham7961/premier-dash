@@ -40,7 +40,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/api/secure/integration/packages/statuses', 'must' => ['[0].key']],
-    'sources' => ['kind' => 'carrier', 'one' => ['key' => ['setting' => 'carrier'], 'name' => ['setting' => 'carrier']]],
+    'sources' => ['kind' => 'carrier', 'is_one_everywhere' => false, 'one' => ['key' => ['setting' => 'carrier'], 'name' => ['setting' => 'carrier']]],
     'limits' => ['every_ms' => 1_000, 'again_after' => 'Retry-After'],
     'errors' => ['status' => []],
     'datasets' => ['parcels' => [

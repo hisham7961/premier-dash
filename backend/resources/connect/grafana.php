@@ -23,7 +23,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/api/org', 'must' => ['id', 'name'], 'name' => 'name'],
-    'sources' => ['kind' => 'system', 'one' => ['key' => ['setting' => 'server'], 'name' => 'name', 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'system', 'is_one_everywhere' => true, 'one' => ['key' => ['setting' => 'server'], 'name' => 'name', 'zone' => ['is' => 'UTC']]],
     'limits' => ['every_ms' => 1_000, 'again_after' => 'Retry-After'],
     // Grafana has no pages here. An answer that is as long as it may be is not whole, and is told as such.
     'errors' => ['body' => [['when' => '[4999].id', 'is' => 'error_inside'], ['when' => 'messageId', 'is' => 'error_inside', 'says' => 'messageId']]],
@@ -33,18 +33,18 @@ return [
             // The end of an incident is of use only with its beginning: the last 30 days are read again each time.
             'by' => ['kind' => 'changed', 'as' => 'ms', 'overlap_minutes' => 43_200], 'days' => ['back' => 60], 'every_minutes' => ['least' => 15, 'usual' => 60], 'zone' => 'UTC', 'shape' => 'grafana',
             'map' => [
-                'key' => ['join' => ['uid', 'began']], 'kind' => ['is' => 'other'], 'severity' => ['is' => 'unknown'], 'state' => ['state', 'one_of' => ['open' => 'open', 'closed' => 'closed']],
-                'service_key' => 'uid', 'code' => 'name', 'opened_at' => ['began', 'moment:ms'], 'closed_at' => ['ended', 'moment:ms'], 'count' => 'count',
+                'key' => ['join' => ['uid', 'number']], 'kind' => ['is' => 'other'], 'severity' => ['is' => 'unknown'], 'state' => ['state', 'one_of' => ['open' => 'open', 'closed' => 'closed', 'unknown' => 'unknown']],
+                'service_key' => 'uid', 'code' => 'name', 'opened_at' => ['began', 'moment:ms'], 'closed_at' => ['ended', 'moment:ms'],
             ],
             'gaps' => [
-                'kind' => 'Grafana does not say what a rule is about: its name stands as the code.', 'severity' => 'The labels of a rule are not told with its steps.', 'closed_at' => 'An incident that lasts longer than 30 days stays open until its time is read once more.',
-                'count' => 'How many things under the rule alerted before all were well again.',
+                'kind' => 'Grafana does not say what a rule is about: its name stands as the code.', 'severity' => 'The labels of a rule are not told with its steps.', 'closed_at' => 'An incident that lasts longer than 30 days stays open until its time is read once more. One whose data stopped stays open until the thing is seen well again.',
+                'state' => 'Not known where Grafana calls a thing normal only because it or its rule is no more.', 'count' => 'Each thing under a rule has an incident of its own.',
             ],
         ],
     ],
     'gaps' => [
-        'en' => ['Only where Grafana writes the steps of its alerts as annotations. Where it is set to keep them in Loki alone, there is nothing to read here.', 'A step to no data or to an error is no incident: then nobody was watching.', 'Dashboards and what they show are not read. Connect Prometheus for how long a service was up.'],
-        'ar' => ['فقط حيث يكتب Grafana خطوات تنبيهاته كتعليقات. إن كان يحفظها في Loki وحده فلا شيء يُقرأ هنا.', 'الانتقال إلى انعدام البيانات أو إلى خطأ ليس حادثًا، فعندها لم يكن أحد يراقب.', 'لا تُقرأ لوحات المتابعة ولا ما تعرضه. اربط Prometheus لمعرفة مدة عمل الخدمة.'],
+        'en' => ['Only where Grafana writes the steps of its alerts as annotations. Where it is set to keep them in Loki alone, there is nothing to read here.', 'A step to no data or to an error neither begins nor ends an incident: then nobody was watching. Each thing under a rule is one of its own; where Grafana does not write which one it was, all under the rule stand as one.', 'Dashboards and what they show are not read. Connect Prometheus for how long a service was up.'],
+        'ar' => ['فقط حيث يكتب Grafana خطوات تنبيهاته كتعليقات. إن كان يحفظها في Loki وحده فلا شيء يُقرأ هنا.', 'الانتقال إلى انعدام البيانات أو إلى خطأ لا يبدأ حادثًا ولا ينهيه، فعندها لم يكن أحد يراقب. لكل شيء تحت القاعدة حادثه الخاص، وحيث لا يكتب Grafana أيها كان تظهر كلها حادثًا واحدًا.', 'لا تُقرأ لوحات المتابعة ولا ما تعرضه. اربط Prometheus لمعرفة مدة عمل الخدمة.'],
     ],
     'costs' => null,
 ];

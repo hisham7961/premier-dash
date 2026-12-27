@@ -622,6 +622,10 @@ return [
         // Every week the last days are read again and compared, to find what is gone at the source.
         'compare_days' => 35,
         'compare_every_days' => 7,
+        // What shows that each connector reads what it says: written when its contract is tried, one file for each. Where
+        // the invented answers are at hand as well, they are played once more before an account goes over to a version.
+        'proof' => resource_path('connect/proof'),
+        'answers' => base_path('tests/Fixtures/connect'),
     ],
 
     // What providers send by themselves, and what is told of everything that happened.

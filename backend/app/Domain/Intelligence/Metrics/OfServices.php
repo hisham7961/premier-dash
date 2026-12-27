@@ -22,14 +22,24 @@ final class OfServices implements MetricsOfAnArea
 
     private const RECORDS = 'told_facts';
 
+    /** What is counted each day anew, and so adds up over the days. The words are those of `usage_days` in `docs/v7/data/DATASETS.md`. */
+    public const COUNTED_ANEW = [
+        'calls', 'failed_calls', 'tokens_in', 'tokens_out', 'prompt_tokens', 'embedded_tokens', 'cache_read_tokens', 'cache_write_tokens', 'images', 'spoken_characters', 'heard_seconds', 'web_searches',
+        'installs', 'removals', 'updates', 'downloads', 'redownloads', 'restored', 'in_app_purchases', 'other_units', 'refunds', 'bundle_credits', 'proceeds', 'crashes', 'not_answering',
+        'accepted', 'filtered', 'rate_limited', 'invalid', 'abuse', 'client_discard', 'cardinality_limited',
+    ];
+
+    /** How something stands on a day: the last that was told holds. */
+    public const STANDS = ['active_people', 'rating', 'ratings', 'crash_free', 'cpu', 'memory', 'disk'];
+
     public static function all(): array
     {
         $costs = ToldSources::COST_LINES;
         $checks = ToldSources::SERVICE_CHECKS;
         $worse = ['higherIsBetter' => false];
         // What is counted each day anew is added up. How something stands is as it was told last, and only of one thing at a time.
-        $adds = "bool_and(f.measure in ('calls','tokens_in','tokens_out','installs','removals'))";
-        $stands = "(count(*) = 1 or (bool_and(f.measure in ('active_people','rating','ratings','crash_free','cpu','memory','disk'))
+        $adds = "bool_and(f.measure in ('".implode("','", self::COUNTED_ANEW)."'))";
+        $stands = "(count(*) = 1 or (bool_and(f.measure in ('".implode("','", self::STANDS)."'))
             and count(distinct (f.connect_source_id, f.project_key, f.resource_key, f.plan_key, f.model, f.platform, f.country)) = 1))";
 
         return [

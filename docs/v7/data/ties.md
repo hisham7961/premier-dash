@@ -22,7 +22,9 @@ Held by the database: a pair stands once; an equal amount is never tied without 
 | payout | bank movement | its reference in the reference or the words of the bank; a reference that is part of another needs amount and days |
 | purchase order | arrival, invoice | its key or number |
 
-An equal amount within ten days is asked and never tied, and only where there is exactly one on each side. `work` of `Fabric\Reconcile\Tying` is the only writer; it writes what differs, so that a page told twice, in another order or by two workers comes to the same. What a person decided is never touched by a rule.
+An equal amount within ten days is asked and never tied, and only where there is exactly one on each side. `work` of `Fabric\Reconcile\Tying` is the only writer; it writes what differs, so that a page told twice, in another order or by two workers comes to the same. What a person decided about a pair is never changed by a rule; the amounts of it follow the facts (`Shares`).
+
+A number that another source names ties only where currency, amount and days go with it, and is asked otherwise. A movement that names several payouts gives each its amount where it is their sum, and otherwise none of them. What comes in another currency is worth the rate of the day in the books, or that rate within 3% (`RateOfTheDay`); without one it settles nothing. A payment, a refund or a line of the bank that two sources tell of is one, and the source with the first word for it is heard (`FirstHand`). A payout is at the bank once all of it is there (`AtTheBank`).
 
 ## Cases
 
@@ -48,6 +50,8 @@ A claim of a platform is told of the whole campaign on that day. It is never mon
 
 | What | Test |
 |---|---|
+| No money settles twice | `WhatArrivedIsCountedOnceTest::one_movement_for_two_payouts_pays_each_its_amount_where_it_is_their_sum_and_settles_neither_where_it_is_not` |
+| What is spent pays nobody else by hand | `WhatArrivedIsCountedOnceTest::a_movement_that_is_spent_pays_nobody_else_by_hand_and_one_that_brings_both_is_shared_between_them` |
 | A number that two companies have ties nothing across them | `WhatFollowsFromWhatTest::an_order_number_that_two_stores_have_ties_nothing_and_one_of_another_company_is_never_seen` |
 | The work goes company by company, and only where the center is on | `ManyAtOnceTest::the_work_goes_company_by_company_and_only_where_the_center_is_on` |
 | How much agrees is told for each company by itself | `WhatIsTiedIsToldTest::how_much_agrees_is_told_once_somebody_looked_and_for_each_company_by_itself` |
