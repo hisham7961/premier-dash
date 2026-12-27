@@ -47,7 +47,7 @@ const DAY = 86_400_000;
 
 /**
  * What of a stream is there, as parts of one line between its first and its last day: `{ from, to, share, isHole }`. A
- * hole of an hour in two years would be no pixel, so each has a least width.
+ * hole of an hour in two years would be no pixel, so each has a least width. Without a first day there is no line to draw.
  */
 export function partsOf({ from, to, holes }) {
     if (from === null || to === null) return [];
@@ -67,9 +67,12 @@ export function partsOf({ from, to, holes }) {
     return parts.map((part) => ({ ...part, share: Math.max((part.to - part.from) / whole, part.isHole ? 0.012 : 0) }));
 }
 
+/** The first and the last day of a span as its source counts them. Without them it is told by the clock of the business. */
+export const daysOf = ({ from, to, first_day: first, last_day: last }, locale) => ({ from: formatDate(first ?? from, locale), to: formatDate(last ?? to, locale) });
+
 /** The days of a hole in words: it ends within its last day, so one of a day says that day once. */
-export function daysOfHole({ from, to }, word, locale) {
-    const [first, last] = [formatDate(from, locale), formatDate(to, locale)];
+export function daysOfHole(hole, word, locale) {
+    const { from: first, to: last } = daysOf(hole, locale);
 
     return first === last ? word('reading.missingDay', { from: first }) : word('reading.missingDays', { from: first, to: last });
 }

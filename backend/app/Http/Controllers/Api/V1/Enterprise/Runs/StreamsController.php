@@ -99,6 +99,8 @@ final class StreamsController extends Controller
         $isReady = $stream?->is_on === true && $reads !== null && $this->its->whyNot($source, $account) === null;
         $byTime = $reads !== null && Rhythm::goesByTime($reads);
         $moment = static fn (?CarbonImmutable $at): ?string => $at?->utc()->toIso8601ZuluString();
+        // The days as the source counts them, which is how a span is asked for and told.
+        $there = static fn (?CarbonImmutable $at): ?CarbonImmutable => $at?->setTimezone($source->zone ?? 'UTC');
         $ways = $may(Permissions::ENTERPRISE_CONNECT) ? [
             ...($reads !== null && $source->state === ConnectSource::GIVEN || $stream?->is_on === true ? ['choose'] : []), ...($isReady ? ['read_now'] : []), ...($isReady && $byTime ? ['read_days', 'compare'] : []),
         ] : [];
@@ -116,10 +118,10 @@ final class StreamsController extends Controller
                 'state' => InWords::of('covered', $covered->state), 'why' => InWords::why($covered->why),
                 // With no beginning everything there is was read.
                 'from' => $moment($covered->from), 'to' => $moment($covered->to),
+                'first_day' => $there($covered->from)?->toDateString(), 'last_day' => $there($covered->to)?->toDateString(), 'to_there' => $there($covered->to)?->toIso8601String(),
                 'holes' => array_map(static fn (array $hole): array => [
                     'from' => $moment($hole['from']), 'to' => $moment($hole['to']),
-                    // The days as the source counts them, which is how a span is asked for.
-                    'first_day' => $hole['from']->setTimezone($source->zone ?? 'UTC')->toDateString(), 'last_day' => $hole['to']->setTimezone($source->zone ?? 'UTC')->toDateString(),
+                    'first_day' => $there($hole['from'])->toDateString(), 'last_day' => $there($hole['to'])->toDateString(),
                 ], $covered->holes),
                 'asked_at' => $moment($covered->askedAt), 'whole_at' => $moment($covered->wholeAt), 'told_at' => $moment($covered->toldAt), 'lag_seconds' => $covered->lag, 'kept_aside' => $covered->keptAside,
             ],
