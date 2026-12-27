@@ -16,6 +16,7 @@ use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Intake\Persons;
 use App\Jobs\Enterprise\LookForWhatIsOne;
 use App\Jobs\Enterprise\TieWhatFollows;
+use App\Models\ComplianceRecord;
 use App\Models\ConnectAccount;
 use App\Models\EnterpriseTarget;
 use App\Models\LegalEntity;
@@ -61,7 +62,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
         Http::preventStrayRequests();
         $needed = array_merge(...array_map(static fn (object $view): array => Views::permissionsOf($view->definition()), array_values(app(Views::class)->all())));
         // These are needed by parts of a page alone, so no view names them.
-        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT, P::FINANCE_VIEW_PROFIT, P::ENTERPRISE_VIEW_TECHNOLOGY, P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS, P::LEGAL_VIEW]), [P::ENTERPRISE_VIEW])));
+        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT, P::FINANCE_VIEW_PROFIT, P::ENTERPRISE_VIEW_TECHNOLOGY, P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS, P::LEGAL_VIEW, P::LEGAL_VIEW_SENSITIVE_PARTIES]), [P::ENTERPRISE_VIEW])));
         $this->everybody = $this->ofOne;
     }
 
@@ -292,6 +293,8 @@ final class EveryViewKeepsTheContractTest extends TestCase
             $mill = DB::table('fabric_entities')->where('legal_entity_id', $company->id)->where('kind', 'supplier')->whereNull('joined_into_id')->value('id');
             InventedAgreements::inForce($company, $this->owner, $this->insider, 'rebate', 'Invented rebate of 5% of what is bought in a year.', ['steps' => [['from' => '10', 'percent' => '5']], 'on' => 'whole', 'measure' => 'amount', 'by' => 'year', 'counts' => 'ordered', 'currency' => 'KWD', 'tax' => 'net', 'less_returns' => true], ['fabric_entity_id' => $mill, 'claim_days' => 90]);
             InventedAgreements::inForce($company, $this->owner, $this->insider, 'fee', 'Invented fee of 1% of each payment.', ['per' => 'payment', 'percent' => '1', 'currency' => 'KWD'], ['connect_source_id' => $sources['gateway']->id, 'owes' => 'we']);
+            // And one on record that names what it pays for by the month.
+            ComplianceRecord::query()->create(['legal_entity_id' => $company->id, 'kind' => 'contract', 'label' => 'Desk Tool, yearly', 'label_ar' => 'اتفاق سنوي مختلق', 'module_key' => 'contracts', 'ends_on' => now()->addMonths(3)->toDateString()]);
         });
         // And a report was made of its figures, which can be laid beside what they come to now.
         Storage::fake('local');

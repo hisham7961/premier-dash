@@ -164,21 +164,22 @@ trait OfAgreements
     private static function agreements(Ask $ask, array $terms, array $worked): Table
     {
         usort($terms, static fn (EnterpriseTerm $a, EnterpriseTerm $b): int => [mb_strtolower($a->agreedWith()), $a->kind, $a->id] <=> [mb_strtolower($b->agreedWith()), $b->kind, $b->id]);
-        $rows = array_map(static function (EnterpriseTerm $one) use ($worked): array {
+        $isCounted = $worked !== [];
+        $rows = array_map(static function (EnterpriseTerm $one) use ($worked, $isCounted): array {
             $its = $worked[(int) $one->id] ?? null;
             $reached = $its?->now()?->reached;
-            $isCounted = $its?->now() !== null;
-            $silent = static fn (): Metric => Metric::unavailable($isCounted || $its !== null ? Unavailable::DATA_NOT_AVAILABLE : Unavailable::NO_ACTIVITY);
+            $silent = static fn (): Metric => Metric::unavailable($its !== null ? Unavailable::DATA_NOT_AVAILABLE : Unavailable::NO_ACTIVITY);
             $money = static fn (mixed $much): Metric => Metric::ok(Money::of($much, $one->body['currency'])->rounded());
             // To a step of amounts an amount is missing, and to one of pieces pieces are.
             $missing = $its?->now()?->short ?? $reached?->missing;
 
             return self::row('term-'.$one->id, [
-                'partner' => self::told($one->agreedWith()), 'kind' => self::say('kinds.'.$one->kind), 'worked_out' => $its === null ? $silent() : self::figure($its, 'earned') ?? $silent(), 'credited' => $its === null ? $silent() : self::figure($its, 'credited') ?? $silent(), 'open' => $its === null ? $silent() : self::figure($its, 'open') ?? $silent(),
-                'missing' => $missing === null ? $silent() : ($one->body['measure'] === Bargain::AMOUNT ? $money($missing) : self::pieces($missing)), 'then' => $reached?->thenEarned === null ? $silent() : $money($reached->thenEarned), 'where' => self::told(Agreed::where($one)), 'until' => Terms::lastDay($one),
+                'partner' => self::told($one->agreedWith()), 'kind' => self::say('kinds.'.$one->kind), 'where' => self::told(Agreed::where($one)), 'until' => Terms::lastDay($one),
+                // Where nothing on the page is counted these have no columns.
+                ...(! $isCounted ? [] : ['worked_out' => $its === null ? $silent() : self::figure($its, 'earned') ?? $silent(), 'credited' => $its === null ? $silent() : self::figure($its, 'credited') ?? $silent(), 'open' => $its === null ? $silent() : self::figure($its, 'open') ?? $silent(),
+                    'missing' => $missing === null ? $silent() : ($one->body['measure'] === Bargain::AMOUNT ? $money($missing) : self::pieces($missing)), 'then' => $reached?->thenEarned === null ? $silent() : $money($reached->thenEarned)]),
             ], TermDates::page($one));
         }, $terms);
-        $isCounted = $worked !== [];
 
         return self::paged($ask, 'agreements', self::say('view.agreements'), self::columns(['partner' => Column::WORDS.'!', 'kind' => Column::WORDS.'!', ...($isCounted ? ['worked_out' => Column::FIGURE.'!', 'credited' => Column::FIGURE, 'open' => Column::FIGURE, 'missing' => Column::FIGURE, 'then' => Column::FIGURE] : []), 'where' => Column::WORDS, 'until' => Column::DAY]), $rows, $isCounted ? self::say('view.agreements_how') : null);
     }
