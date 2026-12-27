@@ -176,7 +176,8 @@ final readonly class Pages
     {
         foreach (preg_split('/,\s*(?=<)/', $header) ?: [] as $one) {
             if (preg_match('/^\s*<([^>]*)>\s*;.*\brel\s*=\s*"?(?:[^";]*\s)?next(?:\s[^"]*)?"?/i', $one, $met) === 1) {
-                return $met[1];
+                // One provider always names a next page and says beside it whether anything stands there.
+                return preg_match('/;\s*results\s*=\s*"?false\b/i', $one) === 1 ? null : $met[1];
             }
         }
 

@@ -93,7 +93,7 @@ Further words of a dataset:
 | `number` | `param`, `from` (0 or 1), `of` (where the number of pages or rows stands), or it ends with a page that is not full |
 | `offset` | `param`, `size`, `of` |
 | `cursor` | `param`, `next` (where the next one stands), `more` (a flag, if there is one) |
-| `link` | the `Link` header, `rel="next"` |
+| `link` | the `Link` header, `rel="next"`; one that says `results="false"` beside it leads nowhere |
 | `address` | `next`: a whole address in the answer, taken only on the same host and path |
 | `days` | one question for each span of days |
 
