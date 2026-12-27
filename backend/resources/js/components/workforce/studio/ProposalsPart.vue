@@ -36,6 +36,7 @@ const putAside = (one) => dialog.ask({
     fields: [{ key: 'because', type: 'long', label: word('because'), required: true }],
     send: ({ because }) => office.post('/studio/proposals/put-aside', { key: one.key, because }),
 }, `aside ${one.key}`);
+const renew = (one) => dialog.ask({ title: word('renewTitle', { who: asWritten(listed(one.employees)) }), body: word('renewBody'), action: word('renew'), said: word('isRenewed'), send: () => office.post('/studio/proposals/renew', { key: one.key }) }, `renew ${one.key}`);
 const takeBack = (one) => dialog.ask({ title: word('backTitle'), body: word('backBody'), action: word('back'), said: word('isBack'), send: () => office.post(`/studio/proposals/answers/${one.id}/take-back`) }, `back ${one.id}`);
 
 const newFor = (one) => ({ path: '/workforce/studio/new', query: { from: `role:${one.role.key}`, proposal: one.key } });
@@ -62,6 +63,7 @@ const newFor = (one) => ({ path: '/workforce/studio/new', query: { from: `role:$
         <div class="proposal__acts">
           <OpenableLink v-if="one.may.includes('begin')" class="act" :to="newFor(one)">{{ word('begin') }}</OpenableLink>
           <template v-else-if="one.kind.key !== 'appoint'"><OpenableLink v-for="who in one.employees" :key="who.id" class="act" :to="`/workforce/employees/${who.id}`">{{ word('openWho', { name: asWritten(own(who)) }) }}</OpenableLink></template>
+          <UiButton v-if="one.may.includes('renew')" size="sm" :aria-label="`${word('renew')}: ${titleOf(one)}`" @click="renew(one)">{{ word('renew') }}</UiButton>
           <UiButton v-if="one.may.includes('put_aside')" size="sm" variant="ghost" :aria-label="`${word('aside')}: ${titleOf(one)}`" @click="putAside(one)">{{ word('aside') }}</UiButton>
         </div>
       </li>

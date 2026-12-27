@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Enterprise\Crew;
+
+use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\Staff\TemplateCatalogue;
+use App\Models\WorkforceDeployment;
+use App\Models\WorkforceDeploymentVersion;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\CrewWorld;
+use Tests\TestCase;
+
+/** An employee who is at work gets its part of the center as a proposed version, and works by its old terms until a person has approved it. */
+final class ProposedToThoseAtWorkTest extends TestCase
+{
+    use CrewWorld;
+    use RefreshDatabase;
+
+    private WorkforceDeployment $cmo;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->openTheCrew();
+        // Written down by the first version of its role, as every employee of the present release is.
+        $this->cmo = $this->employeeAsOf('cmo', ['reputation', 'open_task'], [P::STRATEGY_VIEW, P::WORKFORCE_ASSIGN]);
+    }
+
+    #[Test]
+    public function the_studio_proposes_what_the_role_has_learned_and_gives_nothing_by_that(): void
+    {
+        $one = $this->renewal();
+        $this->assertSame(['campaign_diagnosis'], array_values(array_intersect(array_column($one['skills'], 'key'), ['campaign_diagnosis'])));
+        $this->assertSame('role_has_grown', $one['reasons'][0]['key']);
+        $this->assertContains('renew', $one['may']);
+        $this->assertStringNotContainsString('workforce_studio', (string) json_encode($one, JSON_UNESCAPED_UNICODE));
+        $this->assertNotContains('campaign_diagnosis', array_column($this->terms()['skills'], 'key'));
+
+        // Where the center is off there is nothing to work with, and nothing is proposed for it.
+        $this->turnTheEnterprise(false, $this->ours);
+        $this->assertNotContains('campaign_diagnosis', array_column($this->renewal()['skills'] ?? [], 'key'));
+    }
+
+    #[Test]
+    public function a_person_has_it_drafted_and_the_employee_works_by_its_old_terms_until_it_is_approved(): void
+    {
+        $before = $this->terms();
+        $key = $this->renewal()['key'];
+        $this->post('renew', ['key' => $key])->assertOk();
+
+        [$draft, $now] = $this->pastTheDoors(fn (): array => [WorkforceDeploymentVersion::query()->where('deployment_id', $this->cmo->id)->latest('number')->firstOrFail(), $this->cmo->fresh()]);
+        $this->assertSame(WorkforceDeploymentVersion::DRAFT, $draft->state);
+        $this->assertNotSame((int) $draft->id, (int) $now->version_id);
+        $this->assertSame($before, $this->terms());
+        $this->assertContains('campaign_diagnosis', array_column($draft->terms['skills'], 'key'));
+        $this->assertContains('reputation', array_column($draft->terms['skills'], 'key'));
+
+        // It gets the rights those skills need out of those its role has, and none the role does not have.
+        $new = array_values(array_diff($draft->terms['permissions'], $before['permissions']));
+        $this->assertContains(P::ENTERPRISE_VIEW_MARKETING, $new);
+        $this->assertSame([], array_diff($new, TemplateCatalogue::get('cmo')->permissions));
+        $this->assertNotContains(P::ENTERPRISE_VIEW_TREASURY, $draft->terms['permissions']);
+
+        // One draft is enough, and a second hand finds the proposal gone.
+        $this->assertNull($this->renewal());
+        $this->post('renew', ['key' => $key])->assertUnprocessable()->assertJsonPath('problems', ['proposal_is_gone']);
+    }
+
+    #[Test]
+    public function who_may_not_write_staff_drafts_nothing_and_another_office_is_not_reached(): void
+    {
+        $key = $this->renewal()['key'];
+        $this->takeAway(P::WORKFORCE_STAFF);
+        $this->post('renew', ['key' => $key])->assertForbidden();
+        $this->app->forgetScopedInstances();
+        $status = $this->actingAs($this->stranger)->postJson("/api/v1/workforce/offices/{$this->oursOffice->id}/studio/proposals/renew", ['key' => $key])->status();
+        $this->assertContains($status, [403, 404]);
+        $this->assertSame(1, $this->pastTheDoors(fn (): int => WorkforceDeploymentVersion::query()->where('deployment_id', $this->cmo->id)->count()));
+    }
+
+    /** @return array<string, mixed>|null */
+    private function renewal(): ?array
+    {
+        $this->app->forgetScopedInstances();
+        $told = $this->actingAs($this->insider)->getJson("/api/v1/workforce/offices/{$this->oursOffice->id}/studio/proposals")->assertOk()->json('data.proposals');
+
+        return array_find($told, fn (array $one): bool => $one['kind']['key'] === 'renew' && $one['employees'][0]['id'] === (int) $this->cmo->id);
+    }
+
+    /** @param  array<string, mixed>  $body */
+    private function post(string $what, array $body): TestResponse
+    {
+        $this->app->forgetScopedInstances();
+
+        return $this->actingAs($this->insider)->postJson("/api/v1/workforce/offices/{$this->oursOffice->id}/studio/proposals/{$what}", $body);
+    }
+
+    /** @return array<string, mixed> what it works by */
+    private function terms(): array
+    {
+        return $this->pastTheDoors(fn (): array => (array) $this->cmo->fresh(['version'])->version->terms);
+    }
+}

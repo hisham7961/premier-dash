@@ -35,6 +35,7 @@ return [
                 Route::post('templates/{template}/reopen', [OfficeTemplatesController::class, 'reopen'])->name('templates.reopen');
                 Route::get('proposals', [ProposalsController::class, 'index'])->name('proposals.index');
                 Route::post('proposals/put-aside', [ProposalsController::class, 'putAside'])->name('proposals.put_aside');
+                Route::post('proposals/renew', [ProposalsController::class, 'renew'])->name('proposals.renew');
                 Route::post('proposals/answers/{answer}/take-back', [ProposalsController::class, 'takeBack'])->name('proposals.take_back');
             });
 
