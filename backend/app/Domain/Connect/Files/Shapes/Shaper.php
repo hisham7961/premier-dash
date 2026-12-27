@@ -110,7 +110,7 @@ final class Shaper
 
                 foreach ($this->shape->children as $at => $child) {
                     if ($this->isATotal($child, $cells, $whole[$key]['children'][$child['dataset']] ?? [])) {
-                        continue;
+                        break;
                     }
 
                     $its = $this->childOf($child, $cells, $at);
@@ -167,7 +167,7 @@ final class Shaper
     {
         $columns = $child['columns'];
 
-        if (! isset($columns['kind']['from']) || $this->said($columns['kind'], $cells) !== '' || $this->said($columns['for_key'] ?? [], $cells) !== '') {
+        if (! isset($columns['kind']['from']) || $this->said($columns['kind'], $cells) !== '' || array_any(['for_key', 'order_number'], fn (string $name): bool => $this->said($columns[$name] ?? [], $cells) !== '')) {
             return false;
         }
 
@@ -177,7 +177,7 @@ final class Shaper
             return false;
         }
 
-        [$told] = $this->value($this->dataset->children[$child['dataset']]->fields[$of], $columns[$of], $cells, $child['dataset'].'.');
+        [$told] = $this->value($this->dataset->children[$child['dataset']]->fields[$of], array_diff_key($columns[$of], ['plus' => true]), $cells, $child['dataset'].'.');
         $sum = array_reduce($above, static fn (BigDecimal $sum, array $one): BigDecimal => $sum->plus($one[$of] ?? 0), BigDecimal::zero());
 
         return $above !== [] && $sum->isEqualTo((string) $told) ? true : throw new Unreadable('total_does_not_fit', $child['dataset'].'.'.$of);
@@ -203,6 +203,12 @@ final class Shaper
         }
 
         $values = $this->values($dataset, $child['columns'], $cells, $child['dataset'].'.');
+
+        // What is about nothing is not about a payment either.
+        if (isset($child['columns']['for_key']['from'], $child['columns']['for_kind']['is']) && ! isset($values['for_key'])) {
+            unset($values['for_kind']);
+        }
+
         $names = array_filter(array_intersect_key($values, array_flip(['kind', 'for_key', 'sku', 'product_key', 'action'])), static fn (mixed $one): bool => $one !== null);
 
         return [...self::empties($child['columns'], $cells), ...$values, 'key' => mb_substr($names === [] ? (string) $at : implode(':', $names), 0, 180)];
@@ -321,11 +327,21 @@ final class Shaper
                 $said = $ours ?? $said;
             }
 
+            // Where a line is about no payment, some write a number of noughts.
+            if ($field->key === 'for_key' && preg_match('/^[0-]{8,}$/', $said) === 1) {
+                $said = '';
+            }
+
             if (isset($told['last'])) {
                 $said = mb_substr((string) preg_replace('/\D/', '', Digits::of($said)), -(int) $told['last']);
             }
 
             [$value, $currency] = $this->cells->read($field, $said);
+
+            if (isset($told['plus']) && is_string($value) && is_numeric($value)) {
+                [$more] = $this->cells->read($field, trim($cells[$told['plus']] ?? ''));
+                $value = is_string($more) && is_numeric($more) ? (string) BigDecimal::of($value)->plus($more) : $value;
+            }
 
             return [($told['minus'] ?? false) === true && is_string($value) && is_numeric($value) ? (string) BigDecimal::of($value)->negated() : $value, $currency];
         } catch (Unreadable $why) {
@@ -403,6 +419,10 @@ final class Shaper
             $sum = BigDecimal::zero();
 
             foreach ($children[$child] ?? [] as $line) {
+                if (isset($told['of']) && ($line['kind'] ?? null) !== $told['of']) {
+                    continue;
+                }
+
                 if (! isset($line[$field]) || ($line['currency'] ?? $values['currency'] ?? null) !== ($values['currency'] ?? $line['currency'] ?? null)) {
                     throw new Unreadable(isset($line[$field]) ? 'two_currencies' : 'nothing_there', $told['sum']);
                 }
@@ -410,7 +430,7 @@ final class Shaper
                 $sum = $sum->plus((string) $line[$field]);
             }
 
-            $values[$key] = (string) $sum;
+            $values[$key] = (string) (($told['minus'] ?? false) === true ? $sum->negated() : $sum);
         }
 
         return $values;

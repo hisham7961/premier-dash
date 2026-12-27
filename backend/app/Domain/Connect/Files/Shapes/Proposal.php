@@ -128,12 +128,18 @@ final class Proposal
             $own = [];
 
             foreach ($child['columns'] as $name => $of) {
-                $told = $this->column($below, $below->fields[$name], array_map(TableFile::plain(...), $of[0]), $own);
+                $taken = ($of[2]['again'] ?? false) === true ? [] : $own;
+                $told = $this->column($below, $below->fields[$name], array_map(TableFile::plain(...), $of[0]), $taken);
+                $own += $taken;
 
                 if ($told !== null) {
                     $its[$name] = isset($told['from']) && isset($of[2]) ? $this->alsoSaid($told, $of[2]) : $told;
                 }
             }
+
+            // The heading says what the number under it is one of.
+            $is = $child['about'][TableFile::plain($its['for_key']['from'][0] ?? '')] ?? null;
+            $child['fixed'] = $is === null ? $child['fixed'] : ['for_kind' => $is] + $child['fixed'];
 
             // A child is there where its own required columns are; a table without duty has no duty.
             if ($its !== [] && array_diff($below->required(), array_keys($its), array_keys($child['fixed']), ['currency']) === []) {
@@ -142,8 +148,11 @@ final class Proposal
         }
 
         foreach ($kind->sums as $name => $of) {
-            if (! isset($columns[$name]) && array_any($children, static fn (array $child): bool => isset($child['columns'][explode('.', $of)[1]]) && $child['dataset'] === explode('.', $of)[0])) {
-                $columns[$name] = ['sum' => $of];
+            $of = is_array($of) ? $of : ['sum' => $of];
+            [$part, $field] = explode('.', $of['sum']);
+
+            if (! isset($columns[$name]) && array_any($children, static fn (array $child): bool => isset($child['columns'][$field]) && $child['dataset'] === $part && (! isset($of['of']) || ($child['columns']['kind']['is'] ?? null) === $of['of']))) {
+                $columns[$name] = $of;
             }
         }
 
@@ -189,7 +198,7 @@ final class Proposal
         foreach ([[$dataset, $shape->columns], ...array_map(static fn (array $child): array => [$dataset->children[$child['dataset']] ?? $dataset, $child['columns']], $shape->children)] as [$one, $columns]) {
             foreach ($columns as $field => $told) {
                 if (in_array($one->fields[$field]->type ?? '', $types, true)) {
-                    $found = [...$found, ...(array) ($told['from'] ?? []), ...array_filter([$told['in'] ?? null, $told['out'] ?? null])];
+                    $found = [...$found, ...(array) ($told['from'] ?? []), ...array_filter([$told['plus'] ?? null, $told['in'] ?? null, $told['out'] ?? null])];
                 }
             }
         }
@@ -229,13 +238,16 @@ final class Proposal
      * said on a line that leaves the column empty.
      *
      * @param  array<string, mixed>  $told
-     * @param  array{words?: array<string, string>, or?: list<string>}  $more
+     * @param  array{words?: array<string, string>, or?: list<string>, plus?: list<string>, minus?: bool}  $more
      * @return array<string, mixed>
      */
     private function alsoSaid(array $told, array $more): array
     {
         $others = array_filter(array_map(fn (string $name): ?string => $this->there[TableFile::plain($name)] ?? null, $more['or'] ?? []));
         $told['from'] = array_values(array_unique([...$told['from'], ...$others]));
+
+        $plus = array_filter(array_map(fn (string $name): ?string => $this->there[TableFile::plain($name)] ?? null, $more['plus'] ?? []));
+        $told += [...($plus === [] ? [] : ['plus' => array_values($plus)[0]]), ...(($more['minus'] ?? false) === true ? ['minus' => true] : [])];
 
         return isset($more['words']) ? ['words' => [...$more['words'], ...$told['words'] ?? []]] + $told : $told;
     }

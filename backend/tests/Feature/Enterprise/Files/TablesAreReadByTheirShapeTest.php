@@ -161,8 +161,64 @@ final class TablesAreReadByTheirShapeTest extends TestCase
 
         [$payout] = $this->standing($source, 'payouts');
         self::assertSame(['Invented1', '756.950000', 'SAR', '2026-01-31'], [$payout->key, $payout->amount, $payout->currency, substr($payout->made_on, 0, 10)]);
-        self::assertEquals([['charge', 'PS-1', '1000.000000', '37.800000', '962.200000'], ['fee', null, '-10.500000', null, '-10.500000'], ['refund', 'PS-0', '-200.000000', '-5.250000', '-194.750000']],
+        self::assertEquals([['charge', 'pay-1', '1000.000000', '37.800000', '962.200000'], ['fee', null, '-10.500000', null, '-10.500000'], ['refund', 'pay-0', '-200.000000', '-5.250000', '-194.750000']],
             DB::table('fabric_payout_items')->where('legal_entity_id', $this->ours->id)->orderBy('kind')->get(['kind', 'for_key', 'amount', 'fee', 'net'])->map(static fn (object $one): array => array_values((array) $one))->all());
+    }
+
+    /** Two shops of one merchant both have an order PS-1, and what is paid to the merchant directly has a number of noughts. */
+    #[Test]
+    public function a_line_of_a_settlement_names_its_payment_and_keeps_the_number_of_the_order_beside_it(): void
+    {
+        $head = strstr(self::SETTLEMENT, ',PS-1,', true);
+        $lines = ",PS-1,pay-1,30/01/2026 10:00,Invented store,Pay later,sale,SAR,100.00,3.00,0.15,3.15,96.85,31/01/2026\n,PS-1,pay-2,30/01/2026 10:00,Other store,Pay later,sale,SAR,50.00,1.50,0.08,1.58,48.42,31/01/2026\n"
+            .",,00000000-0000-0000-0000-000000000000,30/01/2026 10:00,Invented store,Direct transfer,,SAR,10.00,,,,10.00,31/01/2026\n";
+        $this->settled($head.$lines);
+        self::assertSame([['charge', 'charge', 'pay-1', 'PS-1'], ['charge', 'charge', 'pay-2', 'PS-1'], ['other', null, null, null]], $this->partsOfPayouts(['kind', 'for_kind', 'for_key', 'order_number']));
+    }
+
+    #[Test]
+    public function a_settlement_without_numbers_of_payments_names_its_orders(): void
+    {
+        $this->settled("Order Number,Type,Sale/Refund Date,Currency,Order Amount,Total Deduction,Transferred amount\nPS-1,sale,30/01/2026,SAR,100.00,3.15,96.85\n");
+        self::assertSame([['charge', 'order', 'PS-1', null]], $this->partsOfPayouts(['kind', 'for_kind', 'for_key', 'order_number']));
+    }
+
+    #[Test]
+    public function what_is_kept_back_of_a_payment_is_a_line_of_its_own_and_the_payment_comes_to_what_it_brought(): void
+    {
+        $head = str_replace('Total Deduction,', 'Total Deduction,Reserved amount,', (string) strstr(self::SETTLEMENT, ',PS-1,', true));
+        $import = $this->settled($head.",PS-1,pay-1,30/01/2026 10:00,Invented store,Installments: 3 Months,sale,SAR,1000.00,36.00,1.80,37.80,96.22,865.98,31/01/2026\n,PS-2,pay-2,30/01/2026 10:00,Invented store,Pay later,sale,SAR,100.00,3.00,0.15,3.15,9.69,87.16,31/01/2026\n,,,,,,,,1100.00,39.00,1.95,40.95,105.91,953.14,\n");
+        self::assertSame(['953.140000', '105.910000'], (array) array_values((array) DB::table('fabric_payouts')->first(['amount', 'held_back'])));
+        self::assertSame([['charge', 'pay-1', '37.800000', '962.200000'], ['charge', 'pay-2', '3.150000', '96.850000'], ['reserve', 'pay-1', null, '-96.220000'], ['reserve', 'pay-2', null, '-9.690000']], $this->partsOfPayouts(['kind', 'for_key', 'fee', 'net']));
+        self::assertNotContains('lines_do_not_add_up', array_column($import->found['findings'], 'code'));
+    }
+
+    #[Test]
+    public function a_line_that_brings_another_amount_than_was_paid_less_its_fee_is_said_before_it_is_taken(): void
+    {
+        $head = str_replace('Total Deduction,', 'Total Deduction,Kept by an invented rule,', (string) strstr(self::SETTLEMENT, ',PS-1,', true));
+        $import = $this->settled($head.",PS-1,pay-1,30/01/2026 10:00,Invented store,Pay later,sale,SAR,100.00,3.00,0.15,3.15,10.00,86.85,31/01/2026\n,PS-2,pay-2,30/01/2026 10:00,Invented store,Pay later,sale,SAR,100.00,3.00,0.15,3.15,0,96.85,31/01/2026\n");
+        self::assertSame([['lines' => 1]], array_column(array_filter($import->found['findings'], static fn (array $one): bool => $one['code'] === 'lines_do_not_add_up'), 'with'));
+        self::assertSame([null], DB::table('fabric_payouts')->pluck('held_back')->all());
+    }
+
+    private function settled(string $csv): ConnectImport
+    {
+        $source = $this->fileSource($this->ours, 'payment_account', 'Invented payments', 'SAR');
+        $asked = $this->readAsProposed($source, $this->bring($source, 'report.csv', $csv), ['amounts' => 'point']);
+        $import = $this->carried($source, fn (): ConnectImport => app(Imports::class)->lookAgain($asked, $this->owner, ['given' => ['key' => 'Invented1', 'made_on' => '2026-01-31']]));
+        $this->takeFile($source, $import);
+
+        return $import;
+    }
+
+    /**
+     * @param  list<string>  $fields
+     * @return list<list<?string>>
+     */
+    private function partsOfPayouts(array $fields): array
+    {
+        return DB::table('fabric_payout_items')->orderBy('kind')->orderBy('for_key')->get($fields)->map(static fn (object $one): array => array_values((array) $one))->all();
     }
 
     #[Test]

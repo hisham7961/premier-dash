@@ -69,6 +69,7 @@ return [
         'another_currency' => 'Its amounts are in :currencies, which is not the currency of this source.',
         'columns_not_read' => 'Nothing is read from these columns: :columns.',
         'cards_left_out' => 'Columns that hold numbers of cards or secrets are not read: :columns.',
+        'lines_do_not_add_up' => 'On :lines lines the amount less the fee is not what is said to have been paid out. Something was taken off that no column in use names.',
         'parts_do_not_fit' => 'In statement :statement the single payments of :lines collective entries do not come to their amount.',
         'older_than_what_stands' => 'It is older than what was taken in already. What is newer stays as it is.',
     ],
