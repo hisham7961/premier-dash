@@ -209,7 +209,7 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
         foreach ($new as $table => [$column, $words]) {
             $this->assertSame(in_array($table, $nothingNew, true), $words === [], $table);
             // Asked of the condition itself, over a row that says nothing but that word.
-            $names = ['key' => null, 'measure' => null, 'metric' => null, 'definition' => null, 'saved_report_id' => null, 'operation' => null, 'type' => null, 'report_key' => null, 'kind' => null, 'scope_kind' => 'legal_entity', 'deep_link' => null, 'subject_type' => null, 'subject_id' => null];
+            $names = ['key' => null, 'measure' => null, 'metric' => null, 'definition' => null, 'saved_report_id' => null, 'operation' => null, 'type' => null, 'report_key' => null, 'kind' => null, 'scope_kind' => 'legal_entity', 'deep_link' => null, 'subject_type' => null, 'subject_id' => null, 'also_requires' => '[]'];
 
             foreach ($words as $word) {
                 $row = [$column => $word] + $names;

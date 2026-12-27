@@ -222,7 +222,7 @@ final class EnterpriseCenter
 
         foreach ($this->has as $which => $one) {
             $to = array_values($gives)[$which];
-            $this->say('chief', 'PUT', $company, "sources/{$found[$one['id']]}/company", ['company_id' => $this->companies[$to]->id, 'zone' => $one['zone'], 'currency' => $one['currency']]);
+            $this->say('chief', 'PUT', $company, "sources/{$found[$one['id']]}/company", ['company_id' => $this->companies[$to]->id, 'zone' => $one['zone'], 'currency' => $one['currency'], 'is_another' => true]);
             $of = substr((string) strrchr('.'.array_keys($gives)[$which], '.'), 1);
             $this->sources[$to][$of] = ConnectSource::query()->withoutLegalEntityScope()->where('connect_account_id', $account['id'])->where('key', $one['id'])->where('state', ConnectSource::GIVEN)->firstOrFail();
         }

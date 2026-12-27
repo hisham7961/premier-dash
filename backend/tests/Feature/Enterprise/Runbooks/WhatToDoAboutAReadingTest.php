@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Runbooks;
 
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Connect\Runs\Stops;
 use App\Models\ConnectAccount;
 use App\Models\ConnectRun;
 use App\Models\ConnectSource;
@@ -178,6 +180,16 @@ final class WhatToDoAboutAReadingTest extends TestCase
         self::assertSame($read, $this->orders());
         $this->lookedAt();
         self::assertGreaterThan($asked, count($this->sent));
+    }
+
+    /** A restored backup brings back what was on when it was taken, so the command says to look before the workers start. */
+    public function test_after_a_restore_it_says_what_stands_still(): void
+    {
+        app(LegalEntityContext::class)->runOnly((int) $this->ours->id, fn () => app(Stops::class)->stop($this->ours, null, 'Something was wrong', null, $this->owner));
+        $this->artisan('premier:after-restore')->expectsOutputToContain('The connectivity center is on, with 1 stops in force')->assertSuccessful();
+
+        $this->callAs($this->owner, 'PUT', '/api/v1/enterprise/center/switch', ['on' => false, 'reason' => 'Something is wrong'])->assertOk();
+        $this->artisan('premier:after-restore')->doesntExpectOutputToContain('The connectivity center is on')->assertSuccessful();
     }
 
     /** What is due is read, as the line does it every minute. */

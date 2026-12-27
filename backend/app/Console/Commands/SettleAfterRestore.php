@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Enterprise\Center\EnterpriseSwitch;
 use App\Domain\Platform\Restore\CutOffWork;
 use App\Domain\Platform\Restore\KeptInRedis;
 use App\Domain\Platform\Restore\NamedFiles;
@@ -12,6 +14,7 @@ use App\Domain\Platform\Restore\WaitingWork;
 use App\Domain\Platform\Upgrade\ReleaseMigrations;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
+use App\Models\ConnectStop;
 use App\Models\DeviceToken;
 use App\Models\WorkforceHold;
 use Illuminate\Console\Command;
@@ -32,14 +35,14 @@ final class SettleAfterRestore extends Command
 
     protected $description = 'Put away queued work, held places and sign-ins that belong to the database a restore replaced';
 
-    public function handle(WaitingWork $waiting, KeptInRedis $kept, CutOffWork $cutOff, NamedFiles $files, AuditLogger $audit, ReleaseMigrations $migrations, WorkforceSwitch $workforce, OfficeContext $offices): int
+    public function handle(WaitingWork $waiting, KeptInRedis $kept, CutOffWork $cutOff, NamedFiles $files, AuditLogger $audit, ReleaseMigrations $migrations, WorkforceSwitch $workforce, OfficeContext $offices, EnterpriseSwitch $connected, LegalEntityContext $entities): int
     {
         $write = $this->option('write') === true;
 
         // A backup from before an upgrade brings its own schema, and this reads tables it does not have.
         if (($missing = count($migrations->pending())) > 0) {
             $this->error("This database is of an earlier release: {$missing} migrations of this one have not run on it. Nothing was changed.");
-            $this->line('To stay on this release, run premier:upgrade first and then this again. To go back to the earlier release, docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md has the order.');
+            $this->line('To stay on this release, run premier:upgrade first and then this again. To go back to the earlier release, docs/v7/PERFORMANCE_AND_MIGRATION.md has the order.');
 
             return self::FAILURE;
         }
@@ -79,6 +82,11 @@ final class SettleAfterRestore extends Command
         if ($workforce->isOn()) {
             $stops = $offices->upkeep(static fn (): int => WorkforceHold::query()->standing()->count());
             $this->warn("The AI workforce center is on, with {$stops} stops in force. Whatever was stopped, paused, retired or turned off after the backup was taken works again: look at its emergency page before the workers start.");
+        }
+
+        if ($connected->isOn()) {
+            $stops = $entities->runUnscoped(static fn (): int => ConnectStop::query()->standing()->count());
+            $this->warn("The connectivity center is on, with {$stops} stops in force. Whatever was stopped, turned off or ended there after the backup was taken reads again, with the key it had then: look at its page of accounts before the workers start.");
         }
 
         $this->newLine();

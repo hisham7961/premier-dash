@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Upgrade;
 
+use Illuminate\Support\Facades\Schema;
+
 /**
  * Which records in tables that an older release reads say something it has no word for.
  *
@@ -92,7 +94,7 @@ final class WordsOfThisRelease
         $asked = "({$operation} or {$about} or (coalesce(subject_type, '') = 'strategy_guardian_proposals' and subject_id in (select id from strategy_guardian_proposals where {$guardian})))";
         $led = "(deep_link ~ '^/strategy/incidents/[0-9]+' and substring(deep_link from '^/strategy/incidents/([0-9]+)')::bigint in (select id from strategy_incidents where ".self::matter().'))';
         // Whoever reads one has to hold what its sentence rests on. With a right of the center there, it says something of it.
-        $needs = "coalesce(to_jsonb(notifications) ->> 'also_requires', '') ~ '\"(".self::NEW_TO[$to].")[.]'";
+        $needs = "also_requires::text ~ '\"(".self::NEW_TO[$to].")[.]'";
         $notice = "({$notice} or {$needs} or coalesce({$led}, false) or coalesce(deep_link ~ '^/strategy/guardians/(".implode('|', explode("', '", trim(self::GUARDIANS, "()'"))).")([?]|$)', false))";
 
         // A figure somebody planned, aimed at or saved a question about. The older release would name it bare, and refuse the question.
@@ -147,16 +149,17 @@ final class WordsOfThisRelease
         return (array) preg_split('/\s+/', self::FIGURES);
     }
 
-    /** A matter none of the guardians of before has a part in. Asked of the whole row, because an older schema keeps no parts. */
+    /** A matter none of the guardians of before has a part in. An older schema keeps no parts, and a matter there is of the one that found it. */
     public static function matter(): string
     {
-        return '((guardian in '.self::GUARDIANS.' and not '.self::seen('not in').') or (guardian not in '.self::GUARDIANS.' and '.self::seen('in').' and not '.self::seen('not in').'))';
+        return ! Schema::hasColumn('strategy_incidents', 'parts') ? 'guardian in '.self::GUARDIANS
+            : '((guardian in '.self::GUARDIANS.' and not '.self::seen('not in').') or (guardian not in '.self::GUARDIANS.' and '.self::seen('in').' and not '.self::seen('not in').'))';
     }
 
-    /** Whether one of the new guardians has a part in a matter, or one that is not new. */
+    /** Whether one of the new guardians has a part in a matter, or one that is not new. Only where the schema keeps the parts. */
     public static function seen(string $in): string
     {
-        return "exists (select 1 from jsonb_object_keys(coalesce(nullif(to_jsonb(strategy_incidents) -> 'parts', 'null'), '{}')) as seen(by_whom) where seen.by_whom {$in} ".self::GUARDIANS.')';
+        return "(jsonb_typeof(strategy_incidents.parts) = 'object' and exists (select 1 from jsonb_object_keys(strategy_incidents.parts) as seen(by_whom) where seen.by_whom {$in} ".self::GUARDIANS.'))';
     }
 
     /** What a job, an event or a record of those modules looks like in the payload of a lane. */

@@ -145,9 +145,9 @@ The steps with their commands stand in [UPGRADE.md](../UPGRADE.md), and what the
 3. `php artisan premier:upgrade --dry-run` says what it would do. `php artisan premier:upgrade` does it. If it stops, it says at what: put that right and run it again, it goes on from there.
 4. Afterwards the center is off and nobody but an owner holds a right for it. Give the rights, turn it on for one company, connect one account and look at one day of figures before the next.
 
-**After a restore** of an older backup run `php artisan premier:after-restore --write` before the workers start. Approvals of the center that were open come back closed and have to be asked again. A key that was changed after the backup is the old one again: enter the new one. Reading goes on from the place it had then, and nothing is counted twice. A stop that was made after the backup is gone and has to be made again.
+**After a restore** of an older backup run `php artisan premier:after-restore --write` before the workers start. Approvals of the center that were open come back closed and have to be asked again. A key that was changed after the backup is the old one again: enter the new one. Reading goes on from the place it had then, and nothing is counted twice. A stop that was made after the backup is gone and has to be made again: the command says how many stand and whether the center is on.
 
-Done by the rehearsal, [`tools/upgrade/rehearse.sh`](../../tools/upgrade/rehearse.sh), and by `AfterRestoreTest`.
+Done by the rehearsal, [`tools/upgrade/rehearse.sh`](../../tools/upgrade/rehearse.sh), by `AfterRestoreTest` and by `WhatToDoAboutAReadingTest::test_after_a_restore_it_says_what_stands_still`.
 
 ## 11. Going back to the release before
 
