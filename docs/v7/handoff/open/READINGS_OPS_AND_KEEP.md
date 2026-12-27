@@ -104,28 +104,6 @@ Both pieces are built and joined. On 27 December 2026 the mending of these findi
 
 ## `keep`
 
-### keep-3 (high): An outage from a file brought in once is still "Down" months later
-
-- **Where:** backend/app/Domain/Enterprise/Continuity/Outages.php:63; same reading at Continuity/Views/ContinuityView.php:278
-- **What happens:** A source fed by files brings one list with an open outage. Coverage answers WHOLE for a file without holes, however old, and Outages takes WHOLE as watching that goes on. 150 days later the page says down: 1, "Whoever watches it says it is down", coverage complete, state ready. By the same reading, an old file without an outage would give a sure "0 down" (read in code, not run).
-- **What was promised:** Brief: an outage comes from service.down with watching that worked; watching that ended is no outage. D11.06: disconnected monitoring does not prove a service is down. RULES §3: 'down' and 'not watched' are told apart.
-- **How it was shown:** True
-- **What would mend it:** Outages, and the coverage of ContinuityView, count a source as watching only while `to` is recent (a small ceiling on lag, or never for why = brought_by_hand). Otherwise it is UNKNOWN with wasDown, and the coverage line is STALE. Use one shared test for both places and for silent().
-
-### keep-4 (high): An outage its source reports as closed is told as down now when no closing moment came with it
-
-- **Where:** backend/app/Domain/Enterprise/Continuity/Outages.php:56
-- **What happens:** Only an empty closed_at is asked and the column state is never read. The dataset allows state 'closed' without closed_at, and the intake takes such a row. An outage of nine days ago that arrives as closed is counted as "Down now: 1". A row in state 'unknown' is told as down in the same way (read in code, not run).
-- **What was promised:** D11.06: no fabricated actual recovery status, and an actual outage is told apart from missing telemetry. DATASETS: incidents carry `state` beside `closed_at`.
-- **How it was shown:** True
-- **What would mend it:** Add whereIn('i.state', ['open','watched']), the open states Datasets already names for incidents. State 'unknown' becomes Outage::UNKNOWN. Look for other readers of fabric_incidents that ask closed_at alone.
-
-### keep-9 (medium): A service that is still being checked is told as "its watching stopped"
-
-- **Where:** backend/app/Domain/Enterprise/Continuity/Outages.php:91
-- **What happens:** A source has two kinds of rows, checks and incidents. The checks go on whole and only the incidents are late. Every service of that source is then listed under "To be looked at" with "Its watching stopped. Nobody knows whether it works". The test for a source that goes on telling is used only for the source itself, not for its services.
-- **What was promised:** Brief: 'down' and 'not watched' are told apart. The code's own rule: of a source that goes on telling something, one kind of rows that is late is no sign of anything.
-- **How it was shown:** True
-- **What would mend it:** List the services only where service_checks itself is lost. Where only incidents are late, say one line for the source: outages are not told at the moment, checks go on.
+Nothing of what was found is open.
 
 **Not tried by the reading:** Two workers truly at the same moment: the test database runs each case in one transaction, so locks were only read · An adviser from outside with an engagement: not set up; only the shared company check was read · Screens in a picture, narrow width, dark theme and Arabic, on web and phone: no server or browser was started; only the web procedure page was read, and the phone screens were not · Behaviour of V1 to V6 with the center off: the whole suite was not run, only the new probes on pd_keep · The incidents file by the real upload way: the import rows were written straight into connect_imports · The route from a skill's result to an order and a deliverable for finding keep-1: read in code only, the kept item was run · The probes stay uncommitted in /tmp/premier-v4/wt/keep/backend/tests/Feature/Zz/ (KeepProbeTest.php, KeepEmployeeProbeTest.php); they print and mostly assert nothing, so they must not be committed as tests

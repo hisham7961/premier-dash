@@ -13,6 +13,8 @@ use App\Models\EnterpriseEssential;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 
@@ -21,6 +23,9 @@ trait KeepWorld
 {
     /** @var array<string, ConnectSource> */
     private array $at;
+
+    /** @var list<Covered> */
+    private array $reaching = [];
 
     /** @param  list<string>  $more */
     private function openTheKeep(array $more = []): void
@@ -134,14 +139,40 @@ trait KeepWorld
         });
     }
 
+    /** @param  list<Covered>  $all  how far each source goes, one by one */
+    private function reaches(array $all): void
+    {
+        // An answer is kept for some minutes, and here the days go by at once.
+        Cache::flush();
+        $this->reaching = $all;
+        $this->app->bind(TellsHowFarASourceGoes::class, fn (): TellsHowFarASourceGoes => new readonly class(fn (): array => $this->reaching) implements TellsHowFarASourceGoes
+        {
+            /** @param  Closure(): list<Covered>  $all */
+            public function __construct(private Closure $all) {}
+
+            public function of(int $source, string $dataset): Covered
+            {
+                return array_find(($this->all)(), static fn (Covered $one): bool => $one->source === $source && $one->dataset === $dataset) ?? new Covered($source, $dataset, Covered::NOT_READ);
+            }
+
+            public function among(array $companies, ?string $dataset = null): array
+            {
+                $ours = ConnectSource::query()->whereIn('legal_entity_id', $companies)->pluck('id')->all();
+
+                return array_values(array_filter(($this->all)(), static fn (Covered $one): bool => in_array($one->source, $ours, true) && in_array($dataset, [null, $one->dataset], true)));
+            }
+        });
+    }
+
     private function isWatched(string $service): void
     {
         $this->takeIn($this->at['project'], 'service_checks', [['key' => $service.'-1', 'on_day' => self::day(1), 'service_key' => $service, 'name' => ucfirst($service), 'seen_at' => now()->subDay()->toIso8601String()]]);
     }
 
-    private function isReportedDown(string $service): void
+    /** @param  array<string, mixed>  $as */
+    private function isReportedDown(string $service, array $as = []): void
     {
-        $this->takeIn($this->at['project'], 'incidents', [['key' => 'i-'.$service, 'service_key' => $service, 'kind' => 'outage', 'severity' => 'critical', 'state' => 'open', 'opened_at' => now()->subHours(2)->toIso8601String(), 'seen_at' => now()->subHours(2)->toIso8601String()]]);
+        $this->takeIn($this->at['project'], 'incidents', [$as + ['key' => 'i-'.$service, 'service_key' => $service, 'kind' => 'outage', 'severity' => 'critical', 'state' => 'open', 'opened_at' => now()->subHours(2)->toIso8601String(), 'seen_at' => now()->subHours(2)->toIso8601String()]]);
     }
 
     /** What waits for a yes gets one. */

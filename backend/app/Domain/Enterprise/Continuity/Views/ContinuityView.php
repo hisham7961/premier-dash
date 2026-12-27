@@ -46,13 +46,11 @@ final class ContinuityView implements View
 
     public const KEY = 'excellence.continuity';
 
-    private const WATCHING = ['service_checks', 'incidents'];
-
     public function __construct(private readonly Outages $outages, private readonly HowMuch $howMuch, private readonly EntityClock $clock, private readonly TellsHowFarASourceGoes $reach) {}
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'excellence', self::say('views.continuity'), self::say('views.continuity_about'), [Permissions::ENTERPRISE_VIEW_OPERATIONS], ['D11.06', 'D11.06.a', 'D11.06.b'], [...HowMuch::DATASETS, ...self::WATCHING], isOfDays: false);
+        return new ViewDefinition(self::KEY, 'excellence', self::say('views.continuity'), self::say('views.continuity_about'), [Permissions::ENTERPRISE_VIEW_OPERATIONS], ['D11.06', 'D11.06.a', 'D11.06.b'], [...HowMuch::DATASETS, ...Outages::WATCHING], isOfDays: false);
     }
 
     public function answer(Ask $ask): Answer
@@ -87,11 +85,12 @@ final class ContinuityView implements View
     {
         $down = count(array_filter($outages, static fn (Outage $one): bool => $one->isDown()));
         $states = array_count_values(array_map(static fn (EnterpriseRecoveryPlan $one): string => self::stateOf($one, $today[(int) $one->legal_entity_id]), $plans));
-        $isWatched = array_any($coverage, static fn (Covered $one): bool => $one->state === Covered::COMPLETE);
+        // An outage is what was reported. Checks alone tell of none.
+        $isTold = array_any($coverage, static fn (Covered $one): bool => $one->dataset === 'incidents' && $one->state === Covered::COMPLETE);
 
         return new Figures('at_a_glance', self::say('blocks.at_a_glance'), [
             // Where nobody watches, nothing is down is no answer.
-            new Tile('down', self::say('tiles.down'), $down === 0 && ! $isWatched ? Metric::missing(Unavailable::NO_SOURCE_TELLS_IT, 'No service is watched, so nobody can say.', 'لا توجد خدمة مراقَبة، فلا يمكن لأحد أن يحدد ذلك.') : Metric::ok($down), isMoreBetter: false, says: self::say('tiles.down_says')),
+            new Tile('down', self::say('tiles.down'), $down === 0 && ! $isTold ? Metric::missing(Unavailable::NO_SOURCE_TELLS_IT, 'No source tells of outages now, so nobody can say.', 'لا يخبر أي مصدر الآن عن توقف الخدمات، فلا يمكن لأحد أن يحدد ذلك.') : Metric::ok($down), isMoreBetter: false, says: self::say('tiles.down_says')),
             new Tile('unknown', self::say('tiles.unknown'), Metric::ok(count($outages) - $down), isMoreBetter: false, says: self::say('tiles.unknown_says')),
             new Tile('never_tried', self::say('tiles.never_tried'), Metric::ok($states['never_tried'] ?? 0), isMoreBetter: false, says: self::say('tiles.never_tried_says')),
             new Tile('without', self::say('tiles.without'), Metric::ok(count(self::missing($its, $plans))), isMoreBetter: false, says: self::say('tiles.without_says')),
@@ -111,7 +110,7 @@ final class ContinuityView implements View
             return self::row('outage-'.$one->source.'-'.md5((string) $one->service), ['thing' => $one->thing === null ? self::told($one->name) : Depends::named($all->things[$one->thing])] + ($ask->isAboutOne() ? [] : ['company' => self::whose($companies[$one->company])]) + [
                 'state' => Column::state(self::say('outage.'.$one->state), $one->isDown() ? Block::ACT : Block::UNKNOWN), 'since' => $one->since?->toIso8601String(),
                 'hangs' => $one->thing === null ? self::say('outage.not_written_down') : $all->inOneLine(array_keys($all->web->hangsOn($one->thing))) ?? self::say('outage.nothing_hangs'),
-                'says' => self::say('outage.'.($one->isDown() ? 'down_says' : ($one->wasDown ? 'was_down_says' : 'unknown_says'))),
+                'says' => self::say('outage.'.($one->isDown() ? 'down' : $one->why).'_says'),
             ], $one->thing === null ? null : self::page('excellence/hangs-on?thing='.$one->thing, $one->company), $one->isDown() ? Block::ACT : null);
         }, $outages), self::say('blocks.outages_says'));
     }
@@ -184,7 +183,7 @@ final class ContinuityView implements View
             $line = static fn (string $key, array $more, ?string $link): array => ['said' => self::say('options.'.$key, $with + $more), 'tone' => null, 'link' => $link];
 
             if (! $one->isDown()) {
-                $lines[] = $line('look', [], self::page('integrations/sources', $one->company));
+                $lines[] = $line([Outage::NOT_SAID => 'ask', Outage::ONLY_CHECKED => 'reports'][$one->why] ?? 'look', [], self::page('integrations/sources', $one->company));
 
                 continue;
             }
@@ -269,14 +268,14 @@ final class ContinuityView implements View
         $names = ConnectSource::query()->whereIn('legal_entity_id', $companies)->get(['id', 'legal_entity_id', 'name', 'key'])->keyBy('id');
         $lines = [];
 
-        foreach (self::WATCHING as $dataset) {
+        foreach (Outages::WATCHING as $dataset) {
             foreach ($this->reach->among($companies, $dataset) as $one) {
                 $source = $names[$one->source] ?? null;
 
                 if ($source !== null && $one->state !== Reached::NOT_READ) {
                     $state = match ($one->state) {
-                        Reached::WHOLE => Covered::COMPLETE,
-                        Reached::HOLES => Covered::PARTIAL,
+                        Reached::WHOLE => Outages::goesOn($one) ? Covered::COMPLETE : Covered::STALE,
+                        Reached::HOLES => Outages::goesOn($one) ? Covered::PARTIAL : Covered::STALE,
                         Reached::NEVER => Covered::UNAVAILABLE,
                         default => Covered::STALE,
                     };

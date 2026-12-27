@@ -42,6 +42,8 @@ return [
         'down_says' => 'Whoever watches it says it is down.',
         'unknown_says' => 'Its watching stopped. Nobody knows whether it works, and that is no outage.',
         'was_down_says' => 'It was down when its watching stopped. Nobody knows how it is now.',
+        'not_said_says' => 'Its source reported it and does not say whether it goes on.',
+        'only_checked_says' => 'Its services are still checked, and reports of outages do not arrive at the moment.',
         'not_written_down' => 'Not written down yet what hangs on it', 'nothing_hangs' => 'Nothing that is written down',
     ],
     'plan_states' => ['over' => 'Ended', 'not_agreed' => 'Not approved', 'due' => 'Due for review', 'never_tried' => 'Never tried', 'tried' => 'Tried'],
@@ -92,7 +94,7 @@ return [
     ],
     'tiles' => [
         'single' => 'Nothing could take over', 'single_says' => 'Something hangs on each of these and nothing is named that could take over.', 'most_by_one' => 'Most through one', 'most_by_one_says' => ':share% or more goes through it.', 'things' => 'Things we hang on',
-        'unmeasured' => 'Share not known', 'unmeasured_says' => 'No source tells it and nobody said it.', 'down' => 'Down now', 'down_says' => 'Watched, and reported down.', 'unknown' => 'To be looked at', 'unknown_says' => 'Its watching stopped.',
+        'unmeasured' => 'Share not known', 'unmeasured_says' => 'No source tells it and nobody said it.', 'down' => 'Down now', 'down_says' => 'Watched, and reported down.', 'unknown' => 'To be looked at', 'unknown_says' => 'Nobody can say whether it is down.',
         'never_tried' => 'Plans never tried', 'never_tried_says' => 'In force, and nobody knows whether they work.', 'without' => 'Critical without a plan', 'without_says' => 'Called critical, and no plan is written.',
         'due' => 'Due for review', 'due_says' => 'The day to look at it again has come.', 'in_force' => 'In force', 'waiting' => 'Waiting for approval', 'drafts' => 'Drafts', 'drafts_says' => 'A draft rules nothing.',
     ],
@@ -108,6 +110,8 @@ return [
         'what_if' => 'What if', 'what_if_says' => 'Work out what it would mean if something were gone.', 'write' => 'Write a procedure', 'write_says' => 'It is a draft until somebody else approves it.',
     ],
     'options' => [
+        'reports' => 'Find out why no reports of outages come from :what. Its checks go on.',
+        'ask' => 'The source does not say whether :what is down. Ask whoever runs it.',
         'look' => 'Find out why :what is no longer watched. Until then nobody knows whether it works.',
         'plan' => 'There is a plan for :what: :plan. Open it and carry it out.',
         'instead' => 'Instead of :what: :other. Look at how ready it is before you use it.',
