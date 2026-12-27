@@ -70,7 +70,7 @@ export function usePlanningWords() {
                 { key: 'measure', type: 'choice', label: word('figure'), options: choices(measures), required: true },
                 { key: 'scope', type: 'choice', label: word('scope'), options: (typed) => choices(scopes.filter((one) => its(typed)?.scopes.includes(one.value))), required: true },
                 { key: 'dimension', type: 'choice', label: word('madeOf'), hint: word('madeOfHint'), options: (typed) => choices(dimensions.filter((one) => its(typed)?.dimensions.includes(one.value))), when: made, required: true },
-                ...(books.length > 1 ? [{ key: 'books', type: 'choice', label: word('books'), options: choices(books), required: true }] : []),
+                ...(books.length > 1 ? [{ key: 'books', type: 'choice', label: word('books'), options: choices(books), when: (typed) => its(typed)?.asks_which_books, required: true }] : []),
                 { key: 'period_type', type: 'choice', label: word('periods'), options: choices(types), required: true },
                 { key: 'starts_on', type: 'date', label: word('startsOn'), hint: word('startsOnHint'), required: true },
             ];

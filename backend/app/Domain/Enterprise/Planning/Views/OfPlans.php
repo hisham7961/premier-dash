@@ -94,14 +94,30 @@ trait OfPlans
     }
 
     /**
-     * What a reader has to know of a list of commitments: what they may not see, and what is left out so that it counts once.
+     * Each with what of it counts beside the others, and without those another one stands for already.
+     *
+     * @param  list<Commitment>  $open
+     * @return list<Commitment>
+     */
+    private static function onceEach(array $open): array
+    {
+        return array_values(array_map(static fn (Commitment $one): Commitment => $one->beside === null ? $one : $one->with($one->counted()), array_filter($open, static fn (Commitment $one): bool => $one->counted()->isPositive())));
+    }
+
+    /**
+     * What a reader has to know of a list of commitments: what they may not see, what is left out so that it counts once,
+     * and where nobody says for certain that two are one.
      *
      * @param  list<string>  $hidden
+     * @param  list<Commitment>  $open
      */
-    private static function toKnow(array $hidden, int $toldTwice): ?Sentences
+    private static function toKnow(array $hidden, array $open): ?Sentences
     {
+        $perhaps = count(array_filter($open, static fn (Commitment $one): bool => $one->isUnsure));
+        $toldTwice = count(array_filter($open, static fn (Commitment $one): bool => ! $one->isUnsure && ! $one->counted()->isPositive()));
         $said = array_map(static fn (string $one): Said => self::say('views.hidden_kind', ['kind' => self::say('kinds.'.$one)]), $hidden);
         $toldTwice === 0 || $said[] = self::say('views.told_twice', ['n' => $toldTwice]);
+        $perhaps === 0 || $said[] = self::say('views.perhaps_one', ['n' => $perhaps]);
 
         return $said === [] ? null : new Sentences('to_know', self::say('blocks.to_know'), array_map(static fn (Said $one): array => ['said' => $one, 'tone' => null, 'link' => null], $said));
     }

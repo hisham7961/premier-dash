@@ -13,7 +13,9 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
+use App\Domain\Approvals\HoldsItsRecord;
 use App\Domain\Approvals\NamesWhoPrepared;
+use App\Domain\Budgeting\BudgetScope;
 use App\Domain\Budgeting\Versions\HeldPlan;
 use App\Domain\Budgeting\Versions\OnTheBudgetsPage;
 use App\Domain\Budgeting\Versions\PlanBasis;
@@ -25,6 +27,7 @@ use App\Domain\Fabric\Authority\NotSettled;
 use App\Domain\Legal\EntityBooks;
 use App\Http\Requests\Enterprise\Planning\WriteBudgetRequest;
 use App\Models\Approval;
+use App\Models\Budget;
 use App\Models\BudgetVersion;
 use App\Models\BudgetVersionPeriod;
 use App\Models\LegalEntity;
@@ -37,7 +40,7 @@ use Illuminate\Support\Facades\DB;
  * The way of a budget: somebody writes a version, asks, and another person approves it. Then it takes the place of the
  * one before, which stays as it was. Nothing is ordered, paid or changed outside by any of it.
  */
-final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, NamesWhoPrepared
+final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, HoldsItsRecord, NamesWhoPrepared
 {
     public function __construct(private ApprovalGate $gate, private AuditLogger $trail, private EntityClock $clock, private Actuals $actuals, private MembersOffered $members, private RatesOfAPlan $rates) {}
 
@@ -52,20 +55,16 @@ final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, Names
 
         return DB::transaction(function () use ($company, $said, $by, $subject): BudgetVersion {
             $series = $subject->series($said['period_type'], $said['starts_on']);
-            self::oneAtATime($company);
-            $its = BudgetVersion::query()->where('legal_entity_id', $company->id)->where('series', $series)->orderBy('number')->get();
-            $its->contains(static fn (BudgetVersion $one): bool => in_array($one->state, [BudgetVersion::DRAFT, BudgetVersion::ASKED], true)) && throw new NotSettled(['in_work_already']);
+            self::oneAtATime((int) $company->id);
+            BudgetVersion::query()->where('legal_entity_id', $company->id)->where('series', $series)->whereIn('state', [BudgetVersion::DRAFT, BudgetVersion::ASKED])->exists() && throw new NotSettled(['in_work_already']);
             $endsOn = YearInPeriods::of($said['starts_on'], 'year')[0]['end'];
-            $stands = OnTheBudgetsPage::standing($subject, $said['period_type'], $said['starts_on'], $endsOn);
             $label = $this->members->called($company, $subject) ?? throw new NotSettled(['no_such_member']);
             $draft = new BudgetVersion([
-                'legal_entity_id' => $company->id, 'company_id' => $subject->company, 'series' => $series, 'number' => $its->isEmpty() ? ($stands->isEmpty() ? 1 : 2) : 1 + (int) $its->max('number'),
+                'legal_entity_id' => $company->id, 'company_id' => $subject->company, 'series' => $series,
                 'measure' => $subject->measure, 'scope' => $subject->scope, 'member_key' => $subject->member, 'member_label' => $label['en'], 'member_label_ar' => $label['ar'], 'covers' => $subject->covers,
                 'period_type' => $said['period_type'], 'starts_on' => $said['starts_on'], 'ends_on' => $endsOn, 'basis' => PlanBasis::of($subject->measure), 'with_tax' => PlanBasis::withTax($subject->measure), 'written_by' => $by->id, 'writers' => [$by->id],
             ]);
-            $was = $its->isEmpty() ? $stands->pluck('currency_code')->map(trim(...))->unique()->values()->all() : [trim((string) $its->last()->currency_code)];
-            count($was) > 1 && throw new NotSettled(['stands_in_several_currencies']);
-            $was === [] || $was === [$said['currency']] || throw new NotSettled(['another_currency']);
+            self::putInItsPlace($draft, $said['currency']);
             $this->write($draft, $company, $said, $by);
             $this->trail->log('enterprise.budget.drafted', $draft, [], self::named($draft), $by);
 
@@ -82,7 +81,7 @@ final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, Names
     {
         return DB::transaction(function () use ($company, $draft, $said, $by): BudgetVersion {
             $held = $this->held($draft, (int) $said['lock_version']);
-            $held->currency_code === $said['currency'] || $held->number === 1 || throw new NotSettled(['another_currency']);
+            self::putInItsPlace($held, $said['currency']);
             $held->writers = array_values(array_unique([...$held->writers, (int) $by->id]));
             $held->lock_version++;
             $this->write($held, $company, $said, $by);
@@ -107,7 +106,8 @@ final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, Names
     {
         return DB::transaction(function () use ($draft, $seen, $by): BudgetVersion {
             $held = $this->held($draft, $seen);
-            $this->coveredAlready($held) && throw new NotSettled(['covered_already']);
+            self::coveredAlready($held) && throw new NotSettled(['covered_already']);
+            self::putInItsPlace($held, trim($held->currency_code));
             $held->forceFill(['state' => BudgetVersion::ASKED, 'asked_by' => $by->id, 'asked_at' => now(), 'last_answer' => null, 'lock_version' => $seen + 1])->save();
             [$request, $problems] = $this->gate->request(ApprovalOperation::ENTERPRISE_BUDGET_APPROVE, $by, self::asked($held->refresh()), legalEntityId: (int) $held->legal_entity_id, subjectType: BudgetVersion::class, subjectId: (int) $held->id, subjectVersion: (string) $held->number);
             $request === null && throw new NotSettled($problems);
@@ -155,9 +155,21 @@ final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, Names
 
         return match (true) {
             $one === null || ! CompanyAuthority::holdsForEntity($by, Permissions::ENTERPRISE_PLAN_BUDGETS, (int) $request->legal_entity_id) || ! self::isReadBy($one, $by) => ['not_permitted'],
-            $decision === Approval::APPROVED && ($one->state !== BudgetVersion::ASKED || ! ApprovalDigest::matches(self::asked($one), (string) $request->payload_digest) || $this->coveredAlready($one)) => ['state_moved'],
+            $decision === Approval::APPROVED && (self::hasMovedOn($one) || ! ApprovalDigest::matches(self::asked($one), (string) $request->payload_digest)) => ['state_moved'],
             default => [],
         };
+    }
+
+    public function hold(Approval $request): void
+    {
+        self::oneAtATime((int) $request->legal_entity_id);
+    }
+
+    public function changedSince(Approval $request, User $by, string $act): array
+    {
+        $one = $act === Approval::APPROVED ? self::behind($request) : null;
+
+        return $one !== null && self::hasMovedOn($one) ? ['state_moved'] : [];
     }
 
     public function decided(Approval $decided, User $by): void
@@ -176,13 +188,12 @@ final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, Names
         }
 
         $company = LegalEntity::query()->withoutGlobalScopes()->findOrFail($one->legal_entity_id);
-        self::oneAtATime($company);
-        $its = BudgetVersion::query()->withoutGlobalScopes()->where('legal_entity_id', $one->legal_entity_id)->where('series', $one->series);
-        (clone $its)->whereIn('state', [BudgetVersion::APPROVED, BudgetVersion::REPLACED])->doesntExist() && $one->number > 1 && OnTheBudgetsPage::becomesTheFirst($one);
-        $isTheFirst = (clone $its)->where('state', BudgetVersion::APPROVED)->doesntExist();
-        (clone $its)->where('state', BudgetVersion::APPROVED)->update(['state' => BudgetVersion::REPLACED, 'replaced_at' => now()]);
+        $stands = self::standsWithoutAVersion($one);
+        $isTheFirst = $stands?->isEmpty() === true;
+        BudgetVersion::query()->withoutGlobalScopes()->where('legal_entity_id', $one->legal_entity_id)->where('series', $one->series)->where('state', BudgetVersion::APPROVED)->update(['state' => BudgetVersion::REPLACED, 'replaced_at' => now()]);
         $one->forceFill(['state' => BudgetVersion::APPROVED, 'decided_by' => $by->id, 'decided_at' => now(), 'holds_from' => $isTheFirst ? $one->starts_on : $this->holdsFrom($one, $company)])->save();
         $this->gate->consume(ApprovalOperation::ENTERPRISE_BUDGET_APPROVE, (int) $decided->id, $by, (array) $decided->payload, 'budget_version:'.$one->id);
+        $stands === null || OnTheBudgetsPage::becomesTheFirst($one, $stands);
         OnTheBudgetsPage::write(self::approvedOf($one));
         $this->trail->log('enterprise.budget.approved', $one, [], self::named($one) + ['holds_from' => $one->holds_from->toDateString()], $by);
     }
@@ -243,18 +254,63 @@ final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, Names
         return $held;
     }
 
-    private static function oneAtATime(LegalEntity $company): void
+    private static function oneAtATime(int $company): void
     {
-        DB::statement('select pg_advisory_xact_lock(hashtext(?), ?)', ['budget_versions', $company->id]);
+        DB::statement('select pg_advisory_xact_lock(hashtext(?), ?)', ['budget_versions', $company]);
+    }
+
+    /**
+     * What stands on the page of budgets for this one and was approved by nobody. Null where it has an approved version.
+     *
+     * @return ?Collection<int, Budget>
+     */
+    private static function standsWithoutAVersion(BudgetVersion $one): ?Collection
+    {
+        return BudgetVersion::query()->withoutGlobalScopes()->where('legal_entity_id', $one->legal_entity_id)->where('series', $one->series)->whereIn('state', [BudgetVersion::APPROVED, BudgetVersion::REPLACED])->exists() ? null
+            : OnTheBudgetsPage::standing(PlanSubject::ofVersion($one), $one->period_type, $one->starts_on->toDateString(), $one->ends_on->toDateString());
+    }
+
+    /**
+     * Its number, and the currency it is held to. What stands on the page of budgets is version 1, also where it was set
+     * there while this one was being written.
+     *
+     * @throws NotSettled
+     */
+    private static function putInItsPlace(BudgetVersion $draft, string $currency): void
+    {
+        $stands = self::standsWithoutAVersion($draft);
+        $last = $stands !== null ? null : BudgetVersion::query()->withoutGlobalScopes()->where('legal_entity_id', $draft->legal_entity_id)->where('series', $draft->series)->whereIn('state', [BudgetVersion::APPROVED, BudgetVersion::REPLACED])->orderByDesc('number')->first();
+        $was = $last === null ? self::currencies($stands) : [trim($last->currency_code)];
+        count($was) > 1 && throw new NotSettled(['stands_in_several_currencies']);
+        $was === [] || $was === [$currency] || throw new NotSettled(['another_currency']);
+        $draft->number = $last === null ? ($was === [] ? 1 : 2) : $last->number + 1;
+    }
+
+    /** Whether it would not take the place any more that it was asked for. */
+    private static function hasMovedOn(BudgetVersion $one): bool
+    {
+        $was = self::currencies(self::standsWithoutAVersion($one));
+
+        return $one->state !== BudgetVersion::ASKED || self::coveredAlready($one) || ($was !== [] && ($one->number === 1 || $was !== [trim($one->currency_code)]));
+    }
+
+    /**
+     * @param  ?Collection<int, Budget>  $rows
+     * @return list<string>
+     */
+    private static function currencies(?Collection $rows): array
+    {
+        return $rows === null ? [] : $rows->pluck('currency_code')->map(trim(...))->unique()->values()->all();
     }
 
     /** @param  array<string, mixed>  $said */
     private function subject(LegalEntity $company, array $said, User $by): PlanSubject
     {
         $books = EntityBooks::verifiedCompanies($company);
-        $book = $said['books'] ?? (count($books) === 1 ? $books[0] : null);
-        $book === null || in_array($book, $books, true) || throw new NotSettled(['no_such_books']);
-        $book === null && count($books) > 1 && throw new NotSettled(['which_books']);
+        $said['books'] === null || in_array($said['books'], $books, true) || throw new NotSettled(['no_such_books']);
+        $isTold = PlanSubject::isOfTheWholeCompany($said['measure']);
+        $book = $isTold ? self::bookSoFar($company, $said, $books) : PlanSubject::bookOf($said['measure'], $said['books'], $books);
+        $book === null && ! $isTold && count($books) > 1 && throw new NotSettled(['which_books']);
         $covers = $said['members'] === null ? null : $this->members->named($company, $book, $said['measure'], $said['dimension'], $said['members']);
         $member = match (true) {
             $said['scope'] === 'company' => PlanSubject::wholeKey($book),
@@ -267,6 +323,22 @@ final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, Names
         PlansInForce::mayBeRead($subject, static fn (string $right): bool => CompanyAuthority::holdsForEntity($by, $right, (int) $company->id)) || throw new NotSettled(['not_yours_to_read']);
 
         return $subject;
+    }
+
+    /**
+     * What a source tells is of the whole company. A budget of it goes on where it was first written, also where the company
+     * got its books, or a second set of them, only afterwards.
+     *
+     * @param  array<string, mixed>  $said
+     * @param  list<int>  $books
+     */
+    private static function bookSoFar(LegalEntity $company, array $said, array $books): ?int
+    {
+        $before = BudgetVersion::query()->where('legal_entity_id', $company->id)->where('measure', $said['measure'])->where('scope', $said['scope'])->where('period_type', $said['period_type'])->where('starts_on', $said['starts_on'])
+            ->whereIn('state', [BudgetVersion::APPROVED, BudgetVersion::REPLACED])->when($said['scope'] !== BudgetScope::COMPANY, static fn ($its) => $its->whereRaw('lower(member_key) = ?', [mb_strtolower(trim((string) $said['member']))]))
+            ->orderByDesc('number')->get()->filter(static fn (BudgetVersion $one): bool => $one->company_id === null || in_array($one->company_id, $books, true));
+
+        return $before->isEmpty() ? PlanSubject::bookOf($said['measure'], $said['books'], $books) : ($before->firstWhere('company_id', $said['books']) ?? $before->first())->company_id;
     }
 
     /** @param  array<string, mixed>  $said */
@@ -301,13 +373,17 @@ final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, Names
         ], array_keys($periods)));
     }
 
-    /** One cost in two departments, or in two lines of business, would be planned and measured twice. */
-    private function coveredAlready(BudgetVersion $one): bool
+    /**
+     * Whether an approved budget holds the same for some of these days already: by other periods, from another month on, or
+     * as a part of another department. It would be planned and measured twice.
+     */
+    private static function coveredAlready(BudgetVersion $one): bool
     {
-        return $one->covers !== null && BudgetVersion::query()->withoutGlobalScopes()->where('legal_entity_id', $one->legal_entity_id)->where('series', '<>', $one->series)->where('measure', $one->measure)->where('scope', $one->scope)
-            ->where('company_id', $one->company_id)->where('state', BudgetVersion::APPROVED)->where('starts_on', '<=', $one->ends_on)->where('ends_on', '>=', $one->starts_on)->get()
-            ->contains(static fn (BudgetVersion $other): bool => $other->member_key !== $one->member_key && $other->covers['dimension'] === $one->covers['dimension']
-                && array_intersect(array_column($other->covers['members'], 'key'), array_column($one->covers['members'], 'key')) !== []);
+        $subject = PlanSubject::ofVersion($one);
+
+        return BudgetVersion::query()->withoutGlobalScopes()->where('legal_entity_id', $one->legal_entity_id)->where('series', '<>', $one->series)->where('measure', $one->measure)->where('scope', $one->scope)
+            ->where('state', BudgetVersion::APPROVED)->where('starts_on', '<=', $one->ends_on)->where('ends_on', '>=', $one->starts_on)->get()
+            ->contains(static fn (BudgetVersion $other): bool => PlanSubject::ofVersion($other)->overlaps($subject));
     }
 
     /** @return array<string, mixed> without an amount or a member: the trail is read by more people than the budget */

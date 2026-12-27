@@ -66,6 +66,20 @@ test('a department is written in two steps: what it is made of, and then its amo
     assert.deepEqual([sent[0].measure, sent[0].scope, sent[0].dimension, sent[0].member, sent[0].members, sent[0].amounts, sent[0].starts_on], ['ad_spend', 'department', 'campaign', 'Online', ['1/c-1'], ['1', '2', '3', '4'], '2026-04-01']);
 });
 
+test('of a company with several books they are asked for only where the figure is read from them', async () => {
+    const several = {
+        ...choices, books: [{ value: 1, title: 'Invented Gulf' }, { value: 2, title: 'Invented Riyadh' }],
+        measures: [{ ...choices.measures[0], asks_which_books: false }, { ...choices.measures[0], value: 'operating_expenses', title: names('Operating expenses'), asks_which_books: true }],
+    };
+    const page = await open('', { [budgets]: { data: [], meta: { may_plan: true, not_yours: 0, by_hand: [] } }, [`${budgets}/choices`]: { data: several } });
+    await page.click('Write a budget');
+    await page.fill('Figure', 'ad_spend');
+    assert.ok(!read(page).includes('Invented Riyadh'));
+    await page.fill('Figure', 'operating_expenses');
+    says(page, 'Invented Riyadh');
+    page.close();
+});
+
 test('a revision stands beside what it replaced, and says for each period which one it is measured against', async () => {
     const [first, second] = [budget(1, { state: word('replaced', 'Replaced by a later version') }), budget(2, { number: 2, total: '6000.000000', holds_from: '2026-07-01' })];
     const table = { key: 'periods', kind: 'table', title: said('Period by period'), says: null, columns: [{ key: 'begins', title: said('Begins'), type: 'day', is_main: true, sort: null }, { key: 'seen', title: said('Seen to come to'), type: 'figure', is_main: false, sort: null }], rows: [{ key: 'a', cells: { begins: '2026-04-01', seen: { state: 'estimated', value: '1250.000', currency: 'KWD', decimals: 3, basis: 'x', basis_ar: 'x' } }, link: null, tone: null }], page: 1, pages: 1, all: 1, sums: {} };

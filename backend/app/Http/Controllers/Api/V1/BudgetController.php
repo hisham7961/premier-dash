@@ -14,6 +14,7 @@ use App\Domain\Budgeting\BudgetPlanner;
 use App\Domain\Budgeting\BudgetProgress;
 use App\Domain\Budgeting\BudgetScope;
 use App\Domain\Budgeting\Versions\OnTheBudgetsPage;
+use App\Domain\Enterprise\Center\EnterpriseSwitch;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Reporting\BudgetView;
 use App\Domain\Reporting\MissingPdfBrowser;
@@ -25,6 +26,7 @@ use App\Http\Requests\BudgetPlanUpdateRequest;
 use App\Http\Requests\BudgetRequest;
 use App\Http\Requests\BudgetStoreRequest;
 use App\Http\Requests\BudgetUpdateRequest;
+use App\Http\Support\BesideItsVersion;
 use App\Models\Budget;
 use App\Models\BudgetPlan;
 use Carbon\CarbonImmutable;
@@ -119,7 +121,7 @@ final class BudgetController extends Controller
         $answer = $this->progress->measure($budgets, $context, $request->user());
 
         return response()->json([
-            'data' => self::withVersions($answer['groups']),
+            'data' => BesideItsVersion::of($answer['groups']),
             'meta' => [
                 'range' => [
                     'start' => $context->range->start->toDateString(),
@@ -273,6 +275,10 @@ final class BudgetController extends Controller
             ], 422);
         }
 
+        if (($approved = self::approvedMonth($subject->companyId, $subject->measure, $subject->scope, $subject->memberKey, (int) $request->input('fiscal_year'))) !== null) {
+            return self::isApproved($approved);
+        }
+
         $plan = BudgetPlan::query()->create([
             'company_id' => $subject->companyId,
             'name' => (string) $request->input('name'),
@@ -310,6 +316,11 @@ final class BudgetController extends Controller
     public function updatePlan(BudgetPlanUpdateRequest $request, BudgetPlan $plan): JsonResponse
     {
         abort_unless(BudgetMeasure::isReadableBy($request->user(), (string) $plan->measure), 403);
+
+        // Its months say what was approved. A plan that said another amount beside them would hold for nothing.
+        if (($approved = self::approvedMonth((int) $plan->company_id, (string) $plan->measure, (string) $plan->scope, (string) $plan->member_key, (int) $plan->fiscal_year)) !== null) {
+            return self::isApproved($approved);
+        }
 
         $before = $plan->getAttributes();
 
@@ -489,6 +500,8 @@ final class BudgetController extends Controller
     /** @return array<string, mixed> */
     private function presentPlan(BudgetPlan $plan): array
     {
+        $approved = self::approvedMonth((int) $plan->company_id, (string) $plan->measure, (string) $plan->scope, (string) $plan->member_key, (int) $plan->fiscal_year)?->budget_version_id;
+
         return [
             'id' => (int) $plan->id,
             'company_id' => (int) $plan->company_id,
@@ -507,6 +520,8 @@ final class BudgetController extends Controller
             'alert_at_percent' => (int) $plan->alert_at_percent,
             'note' => $plan->note,
             'months_written' => $plan->budgets_count ?? $plan->budgets()->count(),
+            // Where there is one, its amounts hold, and those of the plan are what stood before.
+            'version' => $approved === null ? null : BesideItsVersion::said(OnTheBudgetsPage::versions([(int) $approved])[$approved] ?? null),
         ];
     }
 
@@ -519,35 +534,23 @@ final class BudgetController extends Controller
         return app(ProvenanceLine::class)->iso();
     }
 
-    /**
-     * Beside each period the approved version that says its amount, where there is one. Its amounts are the ones shown.
-     *
-     * @param  list<array<string, mixed>>  $groups
-     * @return list<array<string, mixed>>
-     */
-    private static function withVersions(array $groups): array
+    /** The last month of a year that an approved version says, so the version that holds now, or null where none does. */
+    private static function approvedMonth(int $company, string $measure, string $scope, string $member, int $year): ?Budget
     {
-        $ids = array_values(array_unique(array_filter(array_merge(...array_map(static fn (array $one): array => array_column($one['periods'], 'budget_version_id'), $groups)))));
-        $its = OnTheBudgetsPage::versions($ids);
-
-        foreach ($groups as &$group) {
-            foreach ($group['periods'] as &$period) {
-                $one = $its[$period['budget_version_id'] ?? 0] ?? null;
-                $period['version'] = $one === null ? null : ['id' => (int) $one->id, 'number' => $one->number, 'legal_entity_id' => (int) $one->legal_entity_id, 'approved_at' => $one->decided_at?->toIso8601String()];
-            }
-        }
-
-        return $groups;
+        return Budget::query()->where('company_id', $company)->where('measure', $measure)->where('scope', $scope)->where('member_key', $member)->where('period_type', 'month')->whereYear('period_start', $year)->whereNotNull('budget_version_id')->orderByDesc('period_start')->first();
     }
 
-    /** What two people agreed on is not written over by one. The way on is another version of it. */
+    /** What two people agreed on is not written over by one. The way on is another version of it, and it needs its center. */
     private static function isApproved(Budget $budget): JsonResponse
     {
+        $version = OnTheBudgetsPage::versions([(int) $budget->budget_version_id])[$budget->budget_version_id] ?? null;
+        $isOff = $version !== null && ! app(EnterpriseSwitch::class)->isOnFor((int) $version->legal_entity_id);
+
         return response()->json([
             'error' => 'budget_is_approved',
-            'message' => 'This budget has versions, and what was approved stays as it is. Write a revision of it instead.',
-            'message_ar' => 'لهذه الميزانية نسخ، وما اعتُمد يبقى كما هو. اكتب مراجعة لها بدلاً من ذلك.',
-            'budget_version_id' => (int) $budget->budget_version_id,
+            'message' => 'This budget has versions, and what was approved stays as it is. '.($isOff ? 'It is revised in the connectivity center, which is turned off for this company. Turn it on, and write a revision there.' : 'Write a revision of it instead.'),
+            'message_ar' => 'لهذه الميزانية نسخ، وما اعتُمد يبقى كما هو. '.($isOff ? 'تُراجَع في مركز الربط، وهو متوقف لهذه الشركة. شغّله ثم اكتب المراجعة هناك.' : 'اكتب مراجعة لها بدلاً من ذلك.'),
+            'budget_version_id' => (int) $budget->budget_version_id, 'center_is_off' => $isOff,
         ], 409);
     }
 }

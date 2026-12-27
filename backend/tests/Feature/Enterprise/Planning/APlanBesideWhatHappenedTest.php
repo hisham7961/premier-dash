@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Tests\Feature\Enterprise\Planning;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Budgeting\Versions\HeldPlan;
+use App\Domain\Budgeting\Versions\PlanSubject;
+use App\Domain\Enterprise\Planning\BudgetDesk;
 use App\Domain\Enterprise\Planning\Commitment;
 use App\Domain\Enterprise\Planning\Commitments;
 use App\Domain\Enterprise\Planning\Limits;
 use App\Domain\Enterprise\Planning\PassedLimit;
+use App\Domain\Enterprise\Planning\PlanReading;
 use App\Models\BudgetVersion;
-use App\Models\LegalEntity;
-use App\Models\User;
-use Brick\Math\BigDecimal;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EnterpriseWorld;
@@ -154,6 +154,47 @@ final class APlanBesideWhatHappenedTest extends TestCase
     }
 
     #[Test]
+    public function only_budgets_over_the_same_days_are_added_for_a_group(): void
+    {
+        $this->advertised($this->of['ads'], 'c-1', '2026-05-02', '2026-05-02', ['spend' => '50']);
+        $this->planned(['total' => '1200']);
+        $this->planned(['total' => '1200', 'period_type' => 'year'], $this->ownBooks);
+        $may = $this->sees('treasury.plan', [$this->ours, $this->ownBooks], ['currency' => 'KWD'])['blocks'];
+        $this->assertCount(2, $may['plans']['rows'], 'Side by side they stand.');
+        $this->assertArrayNotHasKey('group', $may);
+        $this->assertStringContainsString('Spent on advertising, budgets: 2.', (string) json_encode($may['group_says']));
+
+        // Asked for the whole year both have the same days, and the row says which.
+        $year = $this->sees('treasury.plan', [$this->ours, $this->ownBooks], ['currency' => 'KWD', 'start' => '2026-01-01', 'end' => '2026-12-31'])['blocks'];
+        $row = $year['group']['rows'][0]['cells'];
+        $this->assertSame(['2400', '50', '2026-01-01', '2026-12-31'], [self::bare($row['planned']), self::bare($row['actual']), $row['begins'], $row['ends']]);
+        $this->assertArrayNotHasKey('group_says', $year);
+    }
+
+    #[Test]
+    public function what_a_source_tells_of_a_company_with_two_books_is_spent_and_bound_once(): void
+    {
+        $this->turnTheEnterprise(true, $this->twoBooks);
+        $this->advertised($this->sources($this->twoBooks)['ads'], 'c-1', '2026-05-02', '2026-05-02', ['spend' => '50']);
+        $this->planned(['total' => '600'], $this->twoBooks);
+        $this->planned(['total' => '600'], $this->ownBooks);
+        $row = $this->sees('treasury.plan', [$this->twoBooks, $this->ownBooks], ['currency' => 'KWD'])['blocks']['group']['rows'][0]['cells'];
+        $this->assertSame(['100', '50'], [self::bare($row['planned']), self::bare($row['actual'])]);
+
+        $this->takeIn($this->giveSource($this->accountOf($this->twoBooks, 'invented_cloud', ['name' => 'Invented teller']), $this->twoBooks, 'system', 'cloud-1'), 'resources', [['key' => 'srv-1', 'at' => '2026-06-01', 'kind' => 'server', 'name' => 'Invented server', 'state' => 'on', 'price_month' => '30', 'currency' => 'KWD', 'renews_on' => '2026-06-20', 'ends_on' => '2026-06-30']]);
+        $budget = $this->planned(['measure' => 'paid_from_bank', 'total' => '1200'], $this->twoBooks);
+        $june = ['start' => '2026-06-01', 'end' => '2026-06-30'];
+        $bank = $this->sees('treasury.plan', $this->twoBooks, $june)['blocks']['plans']['rows'][1]['cells'];
+        $this->assertSame(['100', '30'], [self::bare($bank['planned']), self::bare($bank['committed'])]);
+
+        // Written while the company had one set of books: a service that names none is not said to be of these.
+        $held = BudgetDesk::heldBy($budget);
+        $ofOneBook = new HeldPlan($held->key, new PlanSubject((int) $this->twoBooks->id, (int) $this->books['gulf']->id, 'paid_from_bank', 'company', (string) $this->books['gulf']->id), $held->label, null, 'month', $held->startsOn, $held->endsOn, 'KWD', 80, true, null, [], $held->periods, $held->version, 1, $held->decidedOn);
+        $line = app(PlanReading::class)->line($this->twoBooks, $ofOneBook, $june['start'], $june['end'], static fn (): bool => true);
+        $this->assertSame(['0', 1, true], [self::plain($line->committed->money()->toDecimalString()), $line->unplaced, $line->committed->isEstimated()]);
+    }
+
+    #[Test]
     public function the_pages_of_advertising_and_of_clouds_measure_against_the_same_budget(): void
     {
         $this->advertisesDaily('2026-06-01', '2026-06-05', account: $this->sources($this->ownBooks)['ads']);
@@ -267,21 +308,6 @@ final class APlanBesideWhatHappenedTest extends TestCase
         $this->assertCount(1, $this->sees('excellence.plans')['blocks']['plans']['rows']);
     }
 
-    /**
-     * @param  LegalEntity|list<LegalEntity>|null  $of
-     * @param  array<string, string>  $with
-     * @return array<string, mixed>
-     */
-    private function sees(string $view, LegalEntity|array|null $of = null, array $with = [], ?User $by = null): array
-    {
-        Cache::flush();
-        $of ??= $this->ours;
-        $told = $this->actingAs($by ?? $this->insider)->getJson('/api/v1/enterprise/views/'.$view.'?'.http_build_query(['companies' => implode(',', array_map(static fn (LegalEntity $one): int => (int) $one->id, is_array($of) ? $of : [$of]))] + $with + ['start' => '2026-05-01', 'end' => '2026-05-31']))->assertOk()->json('data');
-        $this->assertStringNotContainsString('block_failed', (string) json_encode($told['gaps']));
-
-        return ['blocks' => array_column($told['blocks'], null, 'key')] + $told;
-    }
-
     /** @return array<string, array<string, mixed>> the parts of the page of where a budget is going */
     private function goesTo(BudgetVersion $budget): array
     {
@@ -301,16 +327,5 @@ final class APlanBesideWhatHappenedTest extends TestCase
     private function limits(): array
     {
         return array_map(static fn (PassedLimit $one): string => $one->kind, app(Limits::class)->passed($this->ours, static fn (): bool => true));
-    }
-
-    /** @param  array<string, mixed>  $metric */
-    private static function bare(array $metric): string
-    {
-        return isset($metric['value']) ? self::plain((string) (is_array($metric['value']) ? $metric['value']['amount'] : $metric['value'])) : (string) $metric['state'];
-    }
-
-    private static function plain(string $amount): string
-    {
-        return (string) BigDecimal::of($amount)->strippedOfTrailingZeros();
     }
 }

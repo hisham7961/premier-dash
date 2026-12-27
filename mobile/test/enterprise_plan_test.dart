@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/plan/budget_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/plan/budgets_of_company_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/plan/plan_parts.dart';
@@ -91,16 +93,16 @@ _Json _full(_Json one, List<_Json> periods, List<_Json> versions) => {
   'versions': versions,
 };
 
+final _choicesOfAFigure = {
+  'value': 'ad_spend',
+  'title': _name('Ad spend'),
+  'pieces': null,
+  'scopes': ['company'],
+  'dimensions': <String>[],
+};
+
 final _choices = {
-  'measures': [
-    {
-      'value': 'ad_spend',
-      'title': _name('Ad spend'),
-      'pieces': null,
-      'scopes': ['company'],
-      'dimensions': <String>[],
-    },
-  ],
+  'measures': [_choicesOfAFigure],
   'scopes': [
     {..._word('company', 'The whole company'), 'is_made_of_members': false},
     {..._word('department', 'Department'), 'is_made_of_members': true},
@@ -217,6 +219,25 @@ void main() {
     await screen.send('Next');
     expect(screen.asked.where((one) => one.method == 'POST'), isEmpty);
     expect(screen.says('It is a draft until you ask'), isTrue);
+  });
+
+  test('several books are asked for only where the figure is read from them', () {
+    final from = {
+      ..._choices,
+      'books': [
+        {'value': 1, 'title': 'Invented Gulf'},
+        {'value': 2, 'title': 'Invented Riyadh'},
+      ],
+      'measures': [
+        {..._choicesOfAFigure, 'asks_which_books': false},
+        {..._choicesOfAFigure, 'value': 'operating_expenses', 'asks_which_books': true},
+      ],
+    };
+    bool asks(String measure) => firstAsks(const Strings(Locale('en')), from, {
+      'measure': measure,
+    }).any((one) => one.name == 'books');
+
+    expect([asks('ad_spend'), asks('operating_expenses')], [false, true]);
   });
 
   testWidgets('a revision stands beside what it replaced, and a draft offers its three ways', (

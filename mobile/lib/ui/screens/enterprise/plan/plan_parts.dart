@@ -138,7 +138,7 @@ List<FormAsk> firstAsks(Strings strings, Json from, Json answers) {
         hint: t('madeOfHint'),
         required: true,
       ),
-    if (rowsOf(from['books']).length > 1)
+    if (figure['asks_which_books'] == true)
       FormAsk.choice('books', t('books'), _offered(strings, from['books']), required: true),
     FormAsk.choice(
       'period_type',

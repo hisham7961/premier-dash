@@ -50,6 +50,9 @@ final class EnterpriseRecords
         foreach (array_keys(self::tables()) as $table) {
             self::rowIn($table, $company, $by, $made);
         }
+
+        // Its amounts are written while it is a draft, and asked for they stay.
+        DB::table('budget_versions')->where('id', $made['budget_versions']['id'])->update(['state' => 'asked', 'asked_by' => $by->id, 'asked_at' => '2026-12-01 09:00:00+00']);
     }
 
     /** @param  array<string, array<string, mixed>>  $made  by table */
@@ -107,7 +110,7 @@ final class EnterpriseRecords
             // A plan is of a project, and the invented thing everybody else leans on is a product.
             'enterprise_project_plans' => ['fabric_entity_id' => DB::table('fabric_entities')->insertGetId(['kind' => 'project'] + array_diff_key($made['fabric_entities'], ['id' => null])), 'thing' => 'project', 'state' => 'proposed'] + array_fill_keys(['decided_by', 'decided_at', 'approval_id', 'ended_by', 'ended_at'], null),
             'enterprise_project_plan_items' => ['needs' => 'released', 'shown_by' => '[]'] + array_fill_keys(['seen_by', 'seen_at', 'seen_how'], null),
-            'budget_versions' => ['series' => str_repeat('a', 64), 'number' => 1, 'measure' => 'ad_spend', 'scope' => 'company', 'member_key' => '', 'covers' => null, 'period_type' => 'month', 'starts_on' => '2027-01-01', 'ends_on' => '2027-12-31', 'spread' => 'even', 'currency_code' => 'KWD', 'basis' => 'paid', 'with_tax' => null, 'total' => '1200', 'alert_at_percent' => 80, 'counted_by' => null, 'rates' => '{}', 'ground' => '[]', 'writers' => '[]', 'state' => 'asked', 'asked_by' => $by->id, 'asked_at' => '2026-12-01 09:00:00+00', 'origin' => 'planned'] + array_fill_keys(['approval_id', 'decided_by', 'decided_at', 'last_answer', 'holds_from', 'replaced_at'], null),
+            'budget_versions' => ['series' => str_repeat('a', 64), 'number' => 1, 'measure' => 'ad_spend', 'scope' => 'company', 'member_key' => '', 'covers' => null, 'period_type' => 'month', 'starts_on' => '2027-01-01', 'ends_on' => '2027-12-31', 'spread' => 'even', 'currency_code' => 'KWD', 'basis' => 'paid', 'with_tax' => null, 'total' => '1200', 'alert_at_percent' => 80, 'counted_by' => null, 'rates' => '{}', 'ground' => '[]', 'writers' => '[]', 'state' => 'draft', 'origin' => 'planned'] + array_fill_keys(['asked_by', 'asked_at', 'approval_id', 'decided_by', 'decided_at', 'last_answer', 'holds_from', 'replaced_at'], null),
             'budget_outlooks' => ['made_on' => '2026-12-01', 'currency_code' => 'KWD', 'why' => null, 'made_by' => null],
             'budget_outlook_periods' => ['period_start' => '2027-01-01', 'period_end' => '2027-01-31', 'kind' => 'by_hand', 'amount' => '100', 'low' => null, 'high' => null, 'missing' => null],
             'budget_version_periods' => ['period_start' => '2027-01-01', 'period_end' => '2027-01-31', 'amount' => '100', 'pieces' => null],

@@ -43,7 +43,7 @@ final class CommittedView implements View
         $today = array_map(fn (LegalEntity $one): string => $this->clock->today($one)->toDateString(), $companies);
         $all = array_merge(...array_values(array_map(fn (LegalEntity $one): array => $this->commitments->of($one, CarbonImmutable::parse($today[(int) $one->id])->addDays(self::DAYS)->toDateString()), $companies)));
         [$open, $hidden] = self::open($ask, $all);
-        $counted = array_values(array_filter($open, static fn (Commitment $one): bool => ! $one->isToldTwice));
+        $counted = self::onceEach($open);
         $goesOut = array_values(array_filter($counted, static fn (Commitment $one): bool => ! $one->comesIn()));
         $comesIn = array_values(array_filter($counted, static fn (Commitment $one): bool => $one->comesIn()));
 
@@ -51,7 +51,7 @@ final class CommittedView implements View
             ->block('by_kind', self::say('blocks.by_kind'), static fn (): ?Table => self::byKind($goesOut, $companies, $today))
             ->block('commitments', self::say('blocks.commitments'), static fn (): ?Table => self::listed($ask, 'commitments', $goesOut, $companies, $today, self::say('views.commitments_say')))
             ->block('comes_in', self::say('blocks.comes_in'), static fn (): ?Table => self::listed($ask, 'comes_in', $comesIn, $companies, $today, self::say('views.comes_in_says')))
-            ->block('to_know', self::say('blocks.to_know'), static fn () => self::toKnow($hidden, count($open) - count($counted)))
+            ->block('to_know', self::say('blocks.to_know'), static fn () => self::toKnow($hidden, $open))
             ->answer(array_values(array_map(static fn (int $id, LegalEntity $one) => self::covered($one, array_any($all, static fn (Commitment $its): bool => $its->company === $id), 'views.nothing_bound'), array_keys($companies), $companies)),
                 method: self::say('views.committed_method', ['n' => self::DAYS]), state: $counted === [] ? Answer::UNAVAILABLE : null);
     }

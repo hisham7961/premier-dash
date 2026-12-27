@@ -51,7 +51,7 @@ class PlanView implements View
         return Building::for($ask)
             ->block('plans', self::say('blocks.plans'), static fn (): ?Table => self::table($lines, $companies))
             ->block('group', self::say('blocks.group'), fn (): ?Table => self::together($this->groups->of($lines, self::currency($ask, $companies[array_key_first($companies)]), $ask->has(P::FINANCE_VIEW_CONSOLIDATION))))
-            ->block('group_says', self::say('blocks.group_says'), fn (): ?Sentences => self::rates($this->groups->of($lines, self::currency($ask, $companies[array_key_first($companies)]), $ask->has(P::FINANCE_VIEW_CONSOLIDATION))))
+            ->block('group_says', self::say('blocks.group_says'), fn (): ?Sentences => self::whatWasAdded($this->groups->of($lines, self::currency($ask, $companies[array_key_first($companies)]), $ask->has(P::FINANCE_VIEW_CONSOLIDATION)), GroupPlans::overOtherDays($lines)))
             ->block('course', self::say('blocks.course'), static fn (): ?Course => self::course($lines))
             ->block('parts', self::say('blocks.parts'), fn (): ?Table => $this->madeOf($lines))
             ->block('to_know', self::say('blocks.to_know'), static fn (): ?Sentences => $hidden === 0 ? null : new Sentences('to_know', self::say('blocks.to_know'), [['said' => self::say('views.hidden', ['n' => $hidden]), 'tone' => null, 'link' => null]]))
@@ -101,15 +101,18 @@ class PlanView implements View
     /** @param  list<GroupPlan>  $groups */
     private static function together(array $groups): ?Table
     {
-        return $groups === [] ? null : new Table('group', self::say('blocks.group'), [self::column('figure', isMain: true), self::column('companies'), ...array_map(static fn (string $one): Column => self::column($one, Column::FIGURE), ['planned', 'actual', 'difference', 'committed', 'between'])],
-            array_map(static fn (GroupPlan $one): array => ['key' => 'group-'.$one->measure, 'cells' => [
-                'figure' => self::say('as_told', ['what' => self::figure($one->measure)]), 'companies' => (string) count(array_unique(array_column($one->lines, 'company'))), 'planned' => $one->planned, 'actual' => $one->actual,
+        return $groups === [] ? null : new Table('group', self::say('blocks.group'), [self::column('figure', isMain: true), self::column('begins', Column::DAY), self::column('ends', Column::DAY), self::column('companies'), ...array_map(static fn (string $one): Column => self::column($one, Column::FIGURE), ['planned', 'actual', 'difference', 'committed', 'between'])],
+            array_map(static fn (GroupPlan $one): array => ['key' => implode('-', ['group', $one->measure, $one->from(), $one->until()]), 'cells' => [
+                'figure' => self::say('as_told', ['what' => self::figure($one->measure)]), 'begins' => $one->from(), 'ends' => $one->until(), 'companies' => (string) count(array_unique(array_column($one->lines, 'company'))), 'planned' => $one->planned, 'actual' => $one->actual,
                 'difference' => $one->planned->isAvailable() && $one->actual->isAvailable() ? Metric::ok($one->actual->money()->minus($one->planned->money()))->asSureAs($one->planned, $one->actual) : ($one->actual->isAvailable() ? $one->planned : $one->actual), 'committed' => $one->committed, 'between' => $one->between,
             ], 'link' => null, 'tone' => null], $groups), all: count($groups), says: self::say('views.group_says'));
     }
 
-    /** @param  list<GroupPlan>  $groups */
-    private static function rates(array $groups): ?Sentences
+    /**
+     * @param  list<GroupPlan>  $groups
+     * @param  array<string, int>  $apart
+     */
+    private static function whatWasAdded(array $groups, array $apart): ?Sentences
     {
         $said = [];
 
@@ -117,6 +120,10 @@ class PlanView implements View
             foreach ($one->rates as $rate) {
                 $said[$rate['from'].$rate['on']] = ['said' => self::say('views.rate', $rate), 'tone' => null, 'link' => null];
             }
+        }
+
+        foreach ($apart as $measure => $n) {
+            $said[$measure] = ['said' => self::say('views.other_days', ['what' => self::figure($measure), 'n' => $n]), 'tone' => null, 'link' => null];
         }
 
         return $said === [] ? null : new Sentences('group_says', self::say('blocks.group_says'), array_values($said));

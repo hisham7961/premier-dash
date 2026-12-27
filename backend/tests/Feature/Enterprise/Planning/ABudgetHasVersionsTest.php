@@ -29,7 +29,7 @@ final class ABudgetHasVersionsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->openThePlans();
+        $this->openThePlans(more: [P::FINANCE_VIEW, P::FINANCE_VIEW_EXPENSES]);
     }
 
     #[Test]
@@ -142,9 +142,10 @@ final class ABudgetHasVersionsTest extends TestCase
     {
         $one = $this->planned();
 
-        foreach (['update budget_versions set total = 1 where id = ?', 'update budget_version_periods set amount = 1 where budget_version_id = ?', 'update budget_versions set currency_code = \'EUR\' where id = ?'] as $written) {
+        foreach (['update budget_versions set total = 1 where id = ?', 'update budget_version_periods set amount = 1 where budget_version_id = ?', 'update budget_versions set currency_code = \'EUR\' where id = ?',
+            'delete from budget_version_periods where budget_version_id = ?', "insert into budget_version_periods (legal_entity_id, budget_version_id, period_start, period_end, amount) select legal_entity_id, id, '2027-05-01', '2027-05-31', 9 from budget_versions where id = ?"] as $written) {
             try {
-                DB::transaction(static fn (): int => DB::update($written, [$one->id]));
+                DB::transaction(static fn (): int => DB::affectingStatement($written, [$one->id]));
                 $this->fail('It was written over: '.$written);
             } catch (QueryException $refused) {
                 $this->assertStringContainsString('approved', $refused->getMessage());
@@ -198,6 +199,142 @@ final class ABudgetHasVersionsTest extends TestCase
         $second = $this->writes([...$as, 'member' => 'Shops', 'members' => [$keys[0]]])->assertCreated()->json('data');
         $this->asksFor($second)->assertConflict()->assertJsonPath('problems.0', 'covered_already');
         $this->assertSame([], $this->onTheOlderPage(), 'The release before would measure it against the whole company, so it is not told of it.');
+    }
+
+    #[Test]
+    public function one_figure_is_planned_once_for_the_same_days_whatever_its_periods_and_its_first_month_are(): void
+    {
+        $this->planned(['total' => '1200']);
+        $april = $this->writes(['total' => '12000', 'starts_on' => '2026-04-01'])->assertCreated()->json('data');
+        $this->asksFor($april)->assertConflict()->assertJsonPath('problems.0', 'covered_already');
+        $year = $this->writes(['total' => '1200', 'period_type' => 'year'])->assertCreated()->json('data');
+        $this->asksFor($year)->assertConflict()->assertJsonPath('problems.0', 'covered_already');
+        $this->asksFor($this->writes(['total' => '1200', 'starts_on' => '2027-01-01'])->assertCreated()->json('data'))->assertOk();
+        $this->answers($this->owner)->assertOk();
+
+        $this->assertCount(1, $this->inForce());
+        $this->assertSame(array_fill(0, 24, '100'), array_values($this->onTheOlderPage()));
+        $this->artisan('premier:budgets-look')->expectsOutputToContain('approved: 0.')->assertSuccessful();
+    }
+
+    #[Test]
+    public function of_two_that_wait_for_the_same_days_the_first_answer_holds(): void
+    {
+        [$months, $year] = [$this->writes(['total' => '1200'])->assertCreated()->json('data'), $this->writes(['total' => '2400', 'period_type' => 'year'])->assertCreated()->json('data')];
+        $this->asksFor($months)->assertOk();
+        $first = Approval::query()->withoutGlobalScopes()->latest('id')->firstOrFail();
+        $this->asksFor($year)->assertOk();
+        $this->answers($this->owner)->assertOk();
+
+        $this->actingAs($this->owner)->postJson("/api/v1/legal/approvals/{$first->id}/approval", ['note' => 'I read every amount.', 'seen_digest' => (string) $first->payload_digest])->assertUnprocessable()->assertJsonPath('problems', ['state_moved']);
+        $this->assertSame(['asked', 'approved'], [BudgetVersion::query()->withoutGlobalScopes()->findOrFail($months['id'])->state, BudgetVersion::query()->withoutGlobalScopes()->findOrFail($year['id'])->state]);
+    }
+
+    #[Test]
+    public function what_was_set_by_hand_while_a_draft_waited_becomes_version_one_and_stays_for_the_months_that_are_over(): void
+    {
+        $draft = $this->writes(['total' => '2400'])->assertCreated()->assertJsonPath('data.number', 1)->json('data');
+        $this->asksFor($draft)->assertOk();
+        $this->setsByHand('100');
+        $this->answers($this->owner)->assertUnprocessable()->assertJsonPath('problems', ['state_moved']);
+        $this->assertSame(array_fill(0, 12, '100'), array_values($this->onTheOlderPage()));
+
+        $this->answers($this->owner, 'refusal')->assertOk();
+        $again = $this->actingAs($this->insider)->getJson($this->at((string) $draft['id']))->assertOk()->json('data');
+        $this->asksFor($again)->assertOk()->assertJsonPath('data.number', 2);
+        $this->answers($this->owner)->assertOk();
+        $this->assertSame(['100', '200'], array_slice(array_values($this->onTheOlderPage()), 4, 2));
+        $this->assertSame([[1, 'was_there', 'replaced'], [2, 'planned', 'approved']], BudgetVersion::query()->withoutGlobalScopes()->orderBy('number')->get()->map(static fn (BudgetVersion $one): array => [$one->number, $one->origin, $one->state])->all());
+        $this->assertSame(12, DB::table('budget_version_periods')->where('amount', '100')->count());
+    }
+
+    #[Test]
+    public function a_budget_set_by_hand_in_another_currency_is_not_written_over(): void
+    {
+        $draft = $this->writes(['total' => '2400'])->assertCreated()->json('data');
+        $this->asksFor($draft)->assertOk();
+        $this->setsByHand('100', 'USD');
+        $this->answers($this->owner)->assertUnprocessable()->assertJsonPath('problems', ['state_moved']);
+        $this->answers($this->owner, 'refusal')->assertOk();
+        $again = $this->actingAs($this->insider)->getJson($this->at((string) $draft['id']))->json('data');
+        $this->asksFor($again)->assertUnprocessable()->assertJsonPath('problems.0', 'another_currency');
+        $this->assertSame(['USD'], DB::table('budgets')->distinct()->pluck('currency_code')->map(trim(...))->all());
+    }
+
+    #[Test]
+    public function what_a_source_tells_is_planned_once_for_a_company_with_several_books(): void
+    {
+        $this->turnTheEnterprise(true, $this->twoBooks);
+        $figures = array_column($this->actingAs($this->owner)->getJson($this->at('choices', $this->twoBooks))->assertOk()->json('data.measures'), 'asks_which_books', 'value');
+        $this->assertSame([false, true], [$figures['ad_spend'], $figures['operating_expenses']], 'Books are asked for only where they matter, and what is read from them is offered before one is chosen.');
+
+        $first = $this->planned(['total' => '1200', 'books' => $this->books['gulf']->id], $this->twoBooks);
+        $this->assertSame([null, 'whole'], [$first->company_id, $first->member_key]);
+        $second = $this->planned(['total' => '2400', 'books' => $this->books['riyadh']->id], $this->twoBooks);
+        $this->assertSame([$first->series, 2], [$second->series, $second->number], 'Said of the other books it is another version of the same budget.');
+        $this->writes(['measure' => 'operating_expenses'], $this->owner, $this->twoBooks)->assertUnprocessable()->assertJsonPath('problems.0', 'which_books');
+
+        // Set by hand for each of the books, on the page that knows no company with two, they are one beside the other.
+        foreach (['gulf', 'riyadh'] as $book) {
+            $this->setsByHand('70', book: $book, year: 2028);
+        }
+
+        $books = [(int) $this->books['gulf']->id, (int) $this->books['riyadh']->id];
+        $this->assertSame([false, true], array_map(static fn (HeldPlan $one): bool => $one->isBeside, PlansInForce::of([(int) $this->twoBooks->id => $books], '2028-01-01', '2028-12-31')));
+    }
+
+    #[Test]
+    public function a_budget_goes_on_where_it_was_written_when_the_company_gets_more_books(): void
+    {
+        $first = $this->planned(['total' => '1200']);
+        $more = $this->books['ours']->replicate()->fill(['odoo_id' => 7001, 'name' => 'Invented second books']);
+        $more->save();
+        $this->linkCompany($this->ours, $more);
+        $writer = $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, P::TARGETS_VIEW, P::TARGETS_MANAGE, P::ENTERPRISE_PLAN_BUDGETS, P::ENTERPRISE_VIEW_MARKETING], [$this->books['ours']->id, $more->id]);
+        $second = $this->planned(['total' => '2400'], $this->ours, $writer);
+        $this->assertSame([$first->series, 2, $first->company_id], [$second->series, $second->number, $second->company_id]);
+    }
+
+    #[Test]
+    public function the_pages_of_before_name_the_version_and_let_nobody_say_another_amount_beside_it(): void
+    {
+        $about = ['measure' => 'operating_expenses', 'scope' => 'expense_category'];
+        $plan = $this->setsByHand('100', about: $about + ['member_key' => 'legal_and_compliance']);
+        $version = $this->planned($about + ['member' => 'legal_and_compliance', 'total' => '2400']);
+
+        $legal = $this->actingAs($this->owner)->getJson("/api/v1/legal/entities/{$this->ours->id}/cost-budget?year=2026")->assertOk()->json('data.books.0.budgets.0');
+        $this->assertSame([null, ['number' => 1], ['number' => 2]], [$legal['set'], ...array_map(static fn (int $at): array => array_intersect_key($legal['periods'][$at]['version'], ['number' => 1]), [0, 11])]);
+        $this->assertSame((int) $version->id, $this->getJson('/api/v1/budgets/plans')->assertOk()->json('data.0.version.id'));
+
+        $this->patchJson("/api/v1/budgets/plans/{$plan}", ['amount' => '9000'])->assertConflict()->assertJsonPath('error', 'budget_is_approved')->assertJsonPath('center_is_off', false);
+        $this->assertSame('100.000000', DB::table('budget_plans')->value('amount'));
+
+        // With the center off a revision has no door, and the answer says which one it is.
+        $this->turnTheEnterprise(false);
+        $this->patchJson("/api/v1/budgets/plans/{$plan}", ['amount' => '9000'])->assertConflict()->assertJsonPath('center_is_off', true);
+    }
+
+    #[Test]
+    public function no_recurring_plan_is_begun_over_months_that_were_approved(): void
+    {
+        $this->planned(['total' => '2400']);
+        $this->actingAs($this->owner)->postJson('/api/v1/budgets/plans', $this->byHand('100'))->assertConflict()->assertJsonPath('error', 'budget_is_approved');
+        $this->assertSame(0, DB::table('budget_plans')->count());
+    }
+
+    /**
+     * @param  array<string, string>  $about
+     * @return array<string, mixed>
+     */
+    private function byHand(string $amount, string $currency = 'KWD', string $book = 'ours', int $year = 2026, array $about = []): array
+    {
+        return $about + ['company_id' => $this->books[$book]->id, 'measure' => 'ad_spend', 'scope' => 'company', 'member_key' => (string) $this->books[$book]->id, 'name' => 'Set by hand', 'cadence' => 'monthly', 'amount' => $amount, 'fiscal_year' => $year, 'currency_code' => $currency];
+    }
+
+    /** @param  array<string, string>  $about */
+    private function setsByHand(string $amount, string $currency = 'KWD', string $book = 'ours', int $year = 2026, array $about = []): int
+    {
+        return (int) $this->actingAs($this->owner)->postJson('/api/v1/budgets/plans?companies='.$this->books[$book]->id, $this->byHand($amount, $currency, $book, $year, $about))->assertCreated()->json('data.id');
     }
 
     /** @return list<HeldPlan> */

@@ -88,32 +88,33 @@ final class PlansInForce
 
         $rows = $whose === [] ? collect() : Budget::query()->withoutGlobalScopes()->whereIn('company_id', array_keys($whose))->whereNull('budget_version_id')->whereIn('measure', PlanBasis::measures())
             ->where('period_start', '>=', substr($from, 0, 4).'-01-01')->where('period_start', '<=', substr($to, 0, 4).'-12-31')->orderBy('company_id')->orderBy('measure')->orderBy('scope')->orderBy('member_key')->orderBy('period_start')->get();
-        $about = static fn (PlanSubject $one): string => implode('|', [$one->company, $one->measure, $one->scope, $one->member]);
+        $subject = static fn (Budget $one): PlanSubject => new PlanSubject($whose[(int) $one->company_id], (int) $one->company_id, $one->measure, $one->scope, $one->member_key);
+        $about = static fn (Budget $one): string => $subject($one)->about().'|'.$one->period_start->year;
         $taken = [];
 
         foreach ($approved as $one) {
-            $taken[$about($one->subject)][] = $one;
+            $taken[$one->subject->about()][] = $one;
         }
 
         $groups = $rows->groupBy(static fn (Budget $one): string => implode('|', [$one->company_id, $one->measure, $one->scope, $one->member_key, $one->period_start->year, $one->period_type, trim($one->currency_code)]));
-        $finest = $rows->groupBy(static fn (Budget $one): string => implode('|', [$one->company_id, $one->measure, $one->scope, $one->member_key, $one->period_start->year]))
-            ->map(static fn (Collection $its): int => $its->min(static fn (Budget $one): int => self::FINER[$one->period_type]));
+        // The finest counts. What a source tells is of the whole company, so that of two of its books only the first one's does.
+        $counts = $rows->groupBy($about)->map(static fn (Collection $its): array => $its->map(static fn (Budget $one): array => [self::FINER[$one->period_type], (int) $one->company_id])->min());
 
-        return $groups->map(static function (Collection $its) use ($whose, $taken, $about, $finest, $from, $to): ?HeldPlan {
+        return $groups->map(static function (Collection $its) use ($subject, $taken, $about, $counts, $from, $to): ?HeldPlan {
             /** @var Budget $first */
             $first = $its->first();
             $year = $first->period_start->year;
-            $subject = new PlanSubject($whose[(int) $first->company_id], (int) $first->company_id, $first->measure, $first->scope, $first->member_key);
+            $isFor = $subject($first);
             $periods = $its->map(static fn (Budget $one): HeldPeriod => new HeldPeriod($one->period_start->toDateString(), $one->period_end->toDateString(), (string) $one->amount))->values()->all();
 
             if (! array_any($periods, static fn (HeldPeriod $one): bool => $one->start <= $to && $one->end >= $from)) {
                 return null;
             }
 
-            $isBeside = $finest[implode('|', [$first->company_id, $first->measure, $first->scope, $first->member_key, $year])] < self::FINER[$first->period_type]
-                || array_any($taken[$about($subject)] ?? [], static fn (HeldPlan $one): bool => $one->startsOn <= $year.'-12-31' && $one->endsOn >= $year.'-01-01');
+            $isBeside = $counts[$about($first)] !== [self::FINER[$first->period_type], (int) $first->company_id]
+                || array_any($taken[$isFor->about()] ?? [], static fn (HeldPlan $one): bool => $one->startsOn <= $year.'-12-31' && $one->endsOn >= $year.'-01-01');
 
-            return new HeldPlan('budget:'.$first->id, $subject, $first->member_label ?? $first->member_key, BudgetSubject::of((int) $first->company_id, $first->measure, $first->scope, $first->member_key)->memberLabelAr(), $first->period_type,
+            return new HeldPlan('budget:'.$first->id, $isFor, $first->member_label ?? $first->member_key, BudgetSubject::of((int) $first->company_id, $first->measure, $first->scope, $first->member_key)->memberLabelAr(), $first->period_type,
                 $year.'-01-01', $year.'-12-31', trim($first->currency_code), (int) $its->min('alert_at_percent'), false, null, [], $periods, isBeside: $isBeside);
         })->filter()->values()->all();
     }

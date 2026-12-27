@@ -80,17 +80,20 @@ final class BudgetsController extends Controller
         $company = $this->scope->company();
         $given = $request->validate(['measure' => ['nullable', 'string', 'max:48'], 'scope' => ['nullable', 'string', 'max:32'], 'dimension' => ['nullable', 'string', 'max:32'], 'books' => ['nullable', 'integer', 'min:1']]);
         $books = EntityBooks::verifiedCompanies($company);
-        $book = isset($given['books']) && in_array((int) $given['books'], $books, true) ? (int) $given['books'] : (count($books) === 1 ? $books[0] : null);
+        $said = isset($given['books']) && in_array((int) $given['books'], $books, true) ? (int) $given['books'] : null;
+        // Until somebody says which books, what can be set in one of several is shown as it is for the first of them.
+        $bookOf = static fn (string $figure): ?int => PlanSubject::bookOf($figure, $said ?? $books[0] ?? null, $books);
         $holds = static fn (string $right): bool => CompanyAuthority::holdsForEntity($request->user(), $right, (int) $company->id);
-        $open = array_values(array_filter(PlanBasis::measures(), static fn (string $one): bool => array_all(BudgetMeasure::permissions($one), $holds) && (new PlanSubject((int) $company->id, $book, $one, BudgetScope::COMPANY, PlanSubject::wholeKey($book)))->problems() === []));
+        $open = array_values(array_filter(PlanBasis::measures(), static fn (string $one): bool => array_all(BudgetMeasure::permissions($one), $holds) && (new PlanSubject((int) $company->id, $bookOf($one), $one, BudgetScope::COMPANY, PlanSubject::wholeKey($bookOf($one))))->problems() === []));
         $measure = in_array($given['measure'] ?? null, $open, true) ? $given['measure'] : null;
         $supports = static fn (string $figure, ?string $dimension): bool => $dimension !== null && BudgetMeasure::definition($figure)->supportsDimension($dimension);
         $parts = static fn (string $figure): array => array_values(array_filter(
-            [...($book === null ? [BudgetScope::COMPANY] : BudgetMeasure::scopesFor($figure)), ...array_keys(BudgetScope::OF_VERSIONS)],
+            [...($bookOf($figure) === null ? [BudgetScope::COMPANY] : BudgetMeasure::scopesFor($figure)), ...array_keys(BudgetScope::OF_VERSIONS)],
             static fn (string $one): bool => in_array($one, BudgetScope::ALL, true) || (in_array($one, BudgetScope::MADE_OF_MEMBERS, true) ? array_any(BudgetScope::MEMBERS_OF, static fn (string $its): bool => $supports($figure, $its)) : $supports($figure, BudgetScope::OF_VERSIONS[$one])),
         ));
         $scope = $measure !== null && in_array($given['scope'] ?? null, $parts($measure), true) ? $given['scope'] : null;
         $dimension = in_array($given['dimension'] ?? null, BudgetScope::MEMBERS_OF, true) ? $given['dimension'] : null;
+        $book = $measure === null ? null : PlanSubject::bookOf($measure, $said, $books);
         $members = match (true) {
             $scope === null || $scope === BudgetScope::COMPANY => [],
             in_array($scope, BudgetScope::MADE_OF_MEMBERS, true) => $dimension === null ? [] : $this->members->of($company, $book, (string) $measure, $dimension),
@@ -102,7 +105,7 @@ final class BudgetsController extends Controller
             'measures' => array_map(static fn (string $one): array => [
                 'value' => $one, 'title' => self::figure($one), 'direction' => BudgetMeasure::direction($one), 'basis' => Said::of('enterprise_plan.bases.'.PlanBasis::of($one)), 'tax' => self::tax(PlanBasis::withTax($one)),
                 'pieces' => ($counts = Pieces::countedBy($one)) === null ? null : self::figure($counts),
-                'scopes' => $parts($one), 'dimensions' => array_values(array_filter(BudgetScope::MEMBERS_OF, static fn (string $its): bool => $supports($one, $its))),
+                'asks_which_books' => count($books) > 1 && $bookOf($one) !== null, 'scopes' => $parts($one), 'dimensions' => array_values(array_filter(BudgetScope::MEMBERS_OF, static fn (string $its): bool => $supports($one, $its))),
             ], $open),
             'scopes' => array_map(static fn (string $one): array => ['value' => $one, 'title' => Said::of('enterprise_plan.scopes.'.$one), 'is_made_of_members' => in_array($one, BudgetScope::MADE_OF_MEMBERS, true)], array_values(array_unique([...BudgetScope::ALL, ...array_keys(BudgetScope::OF_VERSIONS)]))),
             'dimensions' => array_map(static fn (string $one): array => ['value' => $one, 'title' => Said::of('enterprise_plan.dimensions.'.$one)], BudgetScope::MEMBERS_OF),

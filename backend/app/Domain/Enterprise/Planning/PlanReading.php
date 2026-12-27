@@ -131,10 +131,12 @@ final readonly class PlanReading
         $sum = Money::zero($plan->currency);
         $bound = $doubts = $hidden = [];
         $unplaced = $noRate = 0;
-        $book = $plan->subject->company ?? EntityBooks::verifiedCompanies($company)[0] ?? null;
+        $books = EntityBooks::verifiedCompanies($company);
+        $hasSeveralBooks = count($books) > 1;
+        $book = $plan->subject->company ?? $books[0] ?? null;
 
         foreach ($this->commitments->of($company, $until) as $one) {
-            if (! in_array($one->kind, $kinds, true) || $one->isToldTwice || ($plan->subject->company !== null && $one->book !== null && $one->book !== $plan->subject->company)) {
+            if (! in_array($one->kind, $kinds, true) || ($plan->subject->company !== null && $one->book !== null && $one->book !== $plan->subject->company)) {
                 continue;
             }
 
@@ -144,7 +146,8 @@ final readonly class PlanReading
                 continue;
             }
 
-            $belongs = self::belongs($plan, $one);
+            // One that says nothing of its books belongs to the company, and to no one of several.
+            $belongs = $one->book === null && $hasSeveralBooks && $plan->subject->company !== null ? null : self::belongs($plan, $one);
 
             if ($belongs !== true) {
                 $unplaced += $belongs === null ? 1 : 0;
@@ -153,15 +156,23 @@ final readonly class PlanReading
             }
 
             try {
-                $amount = $plan->withTax() === false && $one->withoutTax !== null ? $one->withoutTax : $one->amount;
+                $counted = $one->counted($kinds);
+                $one->isUnsure && $counted !== $one->amount && $doubts['perhaps_one'] = ['Some of it may be one payment that two places tell of. The larger of the two is counted.', 'قد يكون بعضه دفعة واحدة يذكرها مصدران، ويُحسب الأكبر منهما.'];
+
+                if (! $counted->isPositive()) {
+                    continue;
+                }
+
+                $amount = $counted === $one->amount && $plan->withTax() === false && $one->withoutTax !== null ? $one->withoutTax : $counted;
                 $sum = $sum->plus($this->rates->convert($amount, $plan->currency, $today, $book));
-                $bound[] = $one;
+                $bound[] = $counted === $one->amount ? $one : $one->with($counted);
                 $one->isAssumed && $doubts['assumed'] = ['Some of it goes on as before, and nobody signed the next one yet.', 'بعضه مستمر على حاله، ولم يوقّع أحد على ما يليه بعد.'];
             } catch (MissingExchangeRateException) {
                 $noRate++;
             }
         }
 
+        in_array(Commitment::RENT, $kinds, true) && EntityBooks::whyKeptApart($books) !== null && $doubts['apart'] = ['Costs that come back, taxes and what the law costs are not in it: the books of this company are in several accounts of Odoo.', 'لا يشمل التكاليف المتكررة ولا الضرائب ولا التكاليف القانونية، لأن دفاتر هذه الشركة في أكثر من حساب أودو.'];
         $unplaced === 0 || $doubts['unplaced'] = ["Of {$unplaced} commitments nobody says whether they belong to this budget. They are not in it.", "لا أحد يذكر هل تعود {$unplaced} من الالتزامات إلى هذه الميزانية. وهي غير داخلة فيها."];
         $noRate === 0 || $doubts['no_rate'] = ["{$noRate} commitments are in a currency without a rate and are not in it.", "{$noRate} من الالتزامات بعملة لا سعر صرف لها، وهي غير داخلة فيه."];
         $hidden === [] || $doubts['hidden'] = ['Some kinds of commitments you may not see are not in it.', 'لا يشمل أنواعاً من الالتزامات ليس لك حق الاطلاع عليها.'];

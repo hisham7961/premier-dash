@@ -33,19 +33,56 @@ final readonly class GroupPlans
 
     /**
      * @param  list<PlanLine>  $lines
-     * @return list<GroupPlan> one for each figure that several companies planned as a whole
+     * @return list<GroupPlan> one for each figure that several companies planned as a whole over the same days
      */
     public function of(array $lines, string $currency, bool $mayReadTheGroup): array
+    {
+        return array_values(array_map(fn (array $its): GroupPlan => $this->sum($its[0]->plan->subject->measure, $its, $currency, $mayReadTheGroup), array_filter(self::bySpan($lines), self::isOfSeveral(...))));
+    }
+
+    /**
+     * What several companies planned and what is in no sum, because no other company planned it over the same days: a year
+     * beside a month would come to a difference that is only one of time.
+     *
+     * @param  list<PlanLine>  $lines
+     * @return array<string, int> how many budgets, by the figure
+     */
+    public static function overOtherDays(array $lines): array
+    {
+        $alone = [];
+
+        foreach (array_filter(self::bySpan($lines), static fn (array $its): bool => ! self::isOfSeveral($its)) as $its) {
+            $measure = $its[0]->plan->subject->measure;
+            $alone[$measure] = ($alone[$measure] ?? 0) + count($its);
+        }
+
+        return array_filter($alone, static fn (string $measure): bool => self::isOfSeveral(array_values(array_filter($lines, static fn (PlanLine $one): bool => self::isAdded($one) && $one->plan->subject->measure === $measure))), ARRAY_FILTER_USE_KEY);
+    }
+
+    /**
+     * @param  list<PlanLine>  $lines
+     * @return array<string, non-empty-list<PlanLine>> what may be added: one figure over the same days
+     */
+    private static function bySpan(array $lines): array
     {
         $by = [];
 
         foreach ($lines as $one) {
-            $one->plan->subject->scope !== BudgetScope::COMPANY || $one->plan->isBeside || $by[$one->plan->subject->measure][] = $one;
+            self::isAdded($one) && $by[implode(' ', [$one->plan->subject->measure, $one->from(), $one->until()])][] = $one;
         }
 
-        $by = array_filter($by, static fn (array $its): bool => count(array_unique(array_column($its, 'company'))) > 1);
+        return $by;
+    }
 
-        return array_map(fn (string $measure, array $its): GroupPlan => $this->sum($measure, $its, $currency, $mayReadTheGroup), array_keys($by), array_values($by));
+    private static function isAdded(PlanLine $one): bool
+    {
+        return $one->plan->subject->scope === BudgetScope::COMPANY && ! $one->plan->isBeside;
+    }
+
+    /** @param  list<PlanLine>  $lines */
+    private static function isOfSeveral(array $lines): bool
+    {
+        return count(array_unique(array_column($lines, 'company'))) > 1;
     }
 
     /** @param  non-empty-list<PlanLine>  $lines */
@@ -94,13 +131,12 @@ final readonly class GroupPlans
     {
         $section = self::SECTIONS[$measure] ?? null;
         $books = array_values(array_unique(array_filter(array_map(static fn (PlanLine $one): ?int => $one->plan->subject->company, $lines))));
-        $spans = array_unique(array_map(static fn (PlanLine $one): string => $one->from().' '.$one->until(), $lines));
 
-        if ($section === null || count($books) !== count($lines) || count($spans) !== 1) {
+        if ($section === null || count($books) !== count($lines)) {
             return self::unknown();
         }
 
-        [$from, $to] = explode(' ', $spans[array_key_first($spans)]);
+        [$from, $to] = [$lines[0]->from(), $lines[0]->until()];
         $run = ConsolidationRun::query()->withoutGlobalScopes()->where('state', ConsolidationRun::COMPLETED)->whereDate('period_from', $from)->whereDate('period_to', $to)->where('currency_code', $currency)
             ->whereRaw('(select array_agg(company_id order by company_id) from consolidation_run_companies where consolidation_run_id = consolidation_runs.id) = ?::bigint[]', ['{'.implode(',', collect($books)->sort()->all()).'}'])->latest('id')->value('id');
         $out = $run === null ? null : DB::table('consolidation_run_lines')->where('consolidation_run_id', $run)->where('section', $section)->sum('eliminations_amount');

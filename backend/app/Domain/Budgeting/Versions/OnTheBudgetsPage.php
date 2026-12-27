@@ -28,13 +28,13 @@ final class OnTheBudgetsPage
 
     /**
      * It becomes version 1 of itself, so that what was measured against so far stands beside what comes. Nobody approved
-     * it, and it says so.
+     * it, and it says so. Written once the next one holds, and from then on kept like every other version.
+     *
+     * @param  Collection<int, Budget>  $rows  as {@see self::standing()} gives them, in one currency
      */
-    public static function becomesTheFirst(BudgetVersion $next): ?BudgetVersion
+    public static function becomesTheFirst(BudgetVersion $next, Collection $rows): ?BudgetVersion
     {
-        $rows = self::standing(PlanSubject::ofVersion($next), $next->period_type, $next->starts_on->toDateString(), $next->ends_on->toDateString());
-
-        if ($rows->isEmpty() || $rows->pluck('currency_code')->map(trim(...))->unique()->count() > 1) {
+        if ($rows->isEmpty()) {
             return null;
         }
 
@@ -45,11 +45,12 @@ final class OnTheBudgetsPage
             'minds_the_pace' => false, 'why' => (string) $first->note, 'origin' => BudgetVersion::WAS_THERE, 'written_by' => $first->created_by, 'writers' => $rows->pluck('created_by')->filter()->unique()->values()->all(),
         ]);
         $was->total = array_reduce($rows->all(), static fn (string $sum, Budget $one): string => bcadd($sum, (string) $one->amount, 6), '0');
-        $was->state = BudgetVersion::APPROVED;
         $was->save();
         BudgetVersionPeriod::query()->insert($rows->map(static fn (Budget $one): array => [
             'legal_entity_id' => $was->legal_entity_id, 'budget_version_id' => $was->id, 'period_start' => $one->period_start->toDateString(), 'period_end' => $one->period_end->toDateString(), 'amount' => (string) $one->amount,
         ])->all());
+        // Only now, because the amounts of one that is no draft any more are not written.
+        $was->forceFill(['state' => BudgetVersion::REPLACED, 'replaced_at' => now()])->save();
         Budget::query()->withoutGlobalScopes()->whereIn('id', $rows->pluck('id'))->update(['budget_version_id' => $was->id]);
 
         return $was;

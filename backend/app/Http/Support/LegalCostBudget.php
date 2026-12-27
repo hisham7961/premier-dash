@@ -97,7 +97,7 @@ final readonly class LegalCostBudget
             'company' => ['id' => $id, 'name' => $company->displayName()],
             'currency' => $context->reportingCurrency,
             'has_accounts' => ExpenseClassification::hasAccounts($id, self::KIND),
-            'budgets' => array_map(static fn (array $group): array => [...$group, 'set' => self::setAs($group, $plans)], $groups),
+            'budgets' => array_map(static fn (array $group): array => [...$group, 'set' => self::setAs($group, $plans)], BesideItsVersion::of($groups)),
             // Said without a budget as well, so that the first one is not set in the dark.
             'spent' => $groups[0]['year']['actual_to_date'] ?? $this->progress->toDate($subject, $year, $context, $reader),
         ];
@@ -180,7 +180,8 @@ final readonly class LegalCostBudget
 
     /**
      * What somebody wrote down, and where it is changed: one amount for the year, or a plan that wrote
-     * its months. Null for months set one by one, which have no amount of their own for the year.
+     * its months. Null for months set one by one, which have no amount of their own for the year, and for what
+     * was approved in a version: that is changed by another version, and beside each month stands which it is.
      *
      * @param  array<string, mixed>  $group  as the engine measures it
      * @param  Collection<int, BudgetPlan>  $plans
@@ -188,6 +189,10 @@ final readonly class LegalCostBudget
      */
     private static function setAs(array $group, Collection $plans): ?array
     {
+        if (array_filter(array_column($group['periods'], 'budget_version_id')) !== []) {
+            return null;
+        }
+
         [$first] = $group['periods'];
         $plan = $plans->get($first['budget_plan_id']);
 

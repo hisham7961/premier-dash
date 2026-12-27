@@ -32,6 +32,45 @@ final readonly class PlanSubject
         return hash('sha256', implode('|', [$this->entity, $this->company ?? '-', $this->measure, $this->scope, $this->member, $periodType, $startsOn]));
     }
 
+    /** What a source tells is told of a company, and of none of its books. */
+    public static function isOfTheWholeCompany(string $measure): bool
+    {
+        return BudgetMeasure::has($measure) && FactSource::isTold(BudgetMeasure::definition($measure)->source);
+    }
+
+    /**
+     * The books a budget of this figure is measured in. Where a company has several, what a source tells is planned once,
+     * for all of it.
+     *
+     * @param  list<int>  $books  those of the company
+     */
+    public static function bookOf(string $measure, ?int $said, array $books): ?int
+    {
+        return match (true) {
+            count($books) === 1 => $books[0],
+            self::isOfTheWholeCompany($measure) => null,
+            default => $said,
+        };
+    }
+
+    /** What it is about, whatever its periods and its first month are: two plans with the same would measure the same money. */
+    public function about(): string
+    {
+        return implode('|', [$this->entity, $this->whose(), $this->measure, $this->scope, $this->scope === BudgetScope::COMPANY ? '' : $this->member]);
+    }
+
+    /** Whether some of the same money is in both. */
+    public function overlaps(self $other): bool
+    {
+        return $this->about() === $other->about() || ($this->covers !== null && $other->covers !== null && $this->entity === $other->entity && $this->whose() === $other->whose() && $this->measure === $other->measure && $this->scope === $other->scope
+            && $this->covers['dimension'] === $other->covers['dimension'] && array_intersect(array_column($this->covers['members'], 'key'), array_column($other->covers['members'], 'key')) !== []);
+    }
+
+    private function whose(): string
+    {
+        return self::isOfTheWholeCompany($this->measure) ? '-' : (string) ($this->company ?? '-');
+    }
+
     public function isKnownToTheBudgetsPage(): bool
     {
         return $this->company !== null && in_array($this->scope, BudgetScope::ALL, true);
@@ -50,7 +89,7 @@ final readonly class PlanSubject
             return ['figure_is_no_plan'];
         }
 
-        if (! FactSource::isTold(BudgetMeasure::definition($this->measure)->source) && $this->company === null) {
+        if (! self::isOfTheWholeCompany($this->measure) && $this->company === null) {
             return ['needs_books'];
         }
 
@@ -79,7 +118,7 @@ final readonly class PlanSubject
             return BudgetSubject::of($this->company, $this->measure, $this->scope, $this->member)->filters();
         }
 
-        $books = $this->company === null || FactSource::isTold(BudgetMeasure::definition($this->measure)->source) ? [] : ['company' => [(string) $this->company]];
+        $books = $this->company === null || self::isOfTheWholeCompany($this->measure) ? [] : ['company' => [(string) $this->company]];
 
         return match (true) {
             $this->covers !== null => [...$books, $this->covers['dimension'] => array_column($this->covers['members'], 'key')],

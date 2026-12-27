@@ -44,12 +44,12 @@ final class DueView implements View
         $today = array_map(fn (LegalEntity $one): string => $this->clock->today($one)->toDateString(), $companies);
         $all = array_merge(...array_values(array_map(fn (LegalEntity $one): array => $this->commitments->of($one, CarbonImmutable::parse($today[(int) $one->id])->addDays(self::DAYS)->toDateString()), $companies)));
         [$open, $hidden] = self::open($ask, array_values(array_filter($all, static fn (Commitment $one): bool => ! $one->comesIn() && $one->on !== null)));
-        $counted = array_values(array_filter($open, static fn (Commitment $one): bool => ! $one->isToldTwice));
+        $counted = self::onceEach($open);
 
         return Building::for($ask)
             ->block('at_a_glance', self::say('blocks.at_a_glance'), static fn (): ?Figures => self::atAGlance($counted, $today))
             ->block('due', self::say('blocks.due'), static fn (): ?Table => self::listed($ask, 'due', $counted, $companies, $today, self::say('views.due_says')))
-            ->block('to_know', self::say('blocks.to_know'), static fn () => self::toKnow($hidden, count($open) - count($counted)))
+            ->block('to_know', self::say('blocks.to_know'), static fn () => self::toKnow($hidden, $open))
             ->answer(array_values(array_map(static fn (int $id, LegalEntity $one) => self::covered($one, array_any($all, static fn (Commitment $its): bool => $its->company === $id), 'views.nothing_bound'), array_keys($companies), $companies)),
                 method: self::say('views.due_method', ['n' => self::DAYS]), state: $counted === [] ? Answer::UNAVAILABLE : null);
     }
