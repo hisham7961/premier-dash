@@ -108,4 +108,48 @@ After a restore over the live database `premier:after-restore --write` puts away
 its last whole page. **What only a person knows:** a stop, an account that was ended or a right that was taken away after the backup was taken is not in it. The command says whether the center is on and how many stops stand.
 Look at the page of the accounts (`/enterprise/integrations`) before you start the workers.
 
-@@PART4@@
+## 4. What was rehearsed, and what could not be
+
+On 27 December 2026, on PostgreSQL 16, with invented records, by [`tools/upgrade/rehearse.sh`](../../tools/upgrade/rehearse.sh). The older release was set up from its own commit and wrote the first
+records. "The same" means each record compared by a checksum over every column it had, and the number of records of every table.
+
+| Rehearsal | From V6 (`fe8ed395`) | From V5 (`d52fdb57`) |
+|---|---|---|
+| The starting point | 69,245 records in 536 of 538 tables, and the answers of 242 addresses | 69,104 records in 474 of 476 tables, 224 addresses |
+| `premier:upgrade --dry-run` | Nothing changed | Nothing changed |
+| `premier:upgrade`, twice | 65 migrations in 4.6 seconds, every record the same. The second run found nothing to do | 107 migrations in 5.5 seconds, the same |
+| This release's own records, one for every table, for each new column of an older table and for each new word | 659 of 661 tables | 659 of 661 tables |
+| A, then the older release, its own `premier:upgrade` and every address | 242 of 242 answer as before, and none says a word of the center but the trail and the errors | 224 of 224, the same |
+| Forward out of A | Every record the same | The same, but for one piece of work an AI employee had: the person who answers for it has it since |
+| B with all those records in place, then the older release | Every record of the older release the same, and so is the schema. 242 of 242 answer as before | The same, but for the wording of one rule. 224 of 224 |
+| Forward out of B | Every record the same | The same |
+
+The tables without a record need what cannot be invented: a registration bound to one approved act by its content, and a proposal that quotes a stored text word for word.
+
+**With the center in use**, from a backup of V6 that `scripts/restore.sh` had put into an empty database, each of its 542 tables the same:
+
+| | What came of it |
+|---|---|
+| The starting point | V6 with a year of its demonstration, four offices, matters of its guardians and 97,159 records in 541 tables |
+| V6 beside the upgraded schema, before anybody uses the center | 839 addresses, records named in them and all, asked as the owner and as two who hold less: 2,517 answers. 2,511 are the same word by word. The other six are the trail and the lists of when the duties were worked out, which an upgrade does once more |
+| The invented business goes through it: its accounts and their readings, ties, cases, figures and guardians, and an owner who decides | 186,521 records |
+| A | 9 tasks, 1 request, 6 notices, 31 matters and what hangs on them, 26 permissions and 32 rights are set aside |
+| V6 on that, against V6 on a copy where the schema was taken back | 2,516 of 2,517 answers are the same word by word. The other is the trail, which holds a line for each of the two ways |
+| Forward out of A | Every record the same |
+| B, and forward again | No record of V6 is gone. Those that say something else were changed by the use itself: a store's number on nine orders, and when something was last read or seen |
+
+This is where a fault was found and mended: a matter of an older guardian that only a new one still saw went with the center on way B, and waited unseen on way A.
+
+Tests hold the core of it in every build: `EachStepThereAndBackTest`, `ThereAndBackTest`, `WhatTheOlderReleaseIsNotShownTest`, `AMatterBothReleasesSeeTest`, `AfterRestoreTest` and `WhatIsNeverRemovedTest`.
+
+**By another clock.** Tests that name a day, a month or a zone, or go on for minutes and hours, were begun a few minutes before midnight in Kuwait, with the clock of the server and that of the database moved alike: on an ordinary day,
+on the last day of a month and of a year, on 29 February 2028 and on the day before it, and five minutes before Europe moves its clocks. None failed.
+
+**Not rehearsed yet: containers.** `tools/upgrade/containers.sh` goes the way of [../UPGRADE.md](../UPGRADE.md) with Docker, the backup and the restore into an empty machine among it. It is started by hand, as the job `upgrade` of `ci.yml`.
+
+**Could not be tried here:** your own data and your server, people working meanwhile, and a provider that answers. Rehearse it with a copy of your own:
+
+```bash
+FROM=<database>_restore_check bash tools/upgrade/rehearse.sh            # from V6
+FROM=<database>_restore_check bash tools/upgrade/rehearse.sh d52fdb57   # from V5
+```
