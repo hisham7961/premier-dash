@@ -117,7 +117,6 @@ final readonly class Commitments
         $names = static fn (Commitment $one, ToldPaper $paper): bool => in_array(mb_strtolower(trim($by[$one->key]->number)), $paper->numbers, true);
         $isIts = static fn (?bool $asked): Closure => static fn (Commitment $one, ToldPaper $paper): bool => $names($one, $paper) && self::isOneSupplier($by[$one->key], $paper) === $asked;
         $all = OnceEach::of($all, $papers, $isIts(true), $in, static fn (Commitment $one, Money $left): ?Commitment => $left->isPositive() ? $one->with($left) : null);
-
         $all = OnceEach::of($all, $papers, $isIts(null), $in, static fn (Commitment $one, Money $left, ToldPaper $paper): Commitment => $one->besideA($paper->kind, $left, true));
         // Without a rate nobody can say how much of the order its bill is, and the bill is the one that counts.
         $noRate = static fn (Commitment $one, ToldPaper $paper): bool => $names($one, $paper) && self::isOneSupplier($by[$one->key], $paper) !== false && $in($paper->whole, $one->amount->currency, $paper->on) === null;

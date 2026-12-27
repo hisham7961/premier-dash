@@ -287,14 +287,16 @@ final class EveryViewKeepsTheContractTest extends TestCase
         // And a budget of this year that two people agreed on, of what is advertised.
         $this->unattended($company, function () use ($company): void {
             $year = now()->startOfYear();
-            BudgetVersion::query()->create([
+            $budget = BudgetVersion::query()->create([
                 'legal_entity_id' => $company->id, 'series' => str_repeat('a', 64), 'number' => 1, 'measure' => 'ad_spend', 'scope' => 'company', 'member_key' => '', 'member_label' => 'The whole company', 'period_type' => 'month',
                 'starts_on' => $year->toDateString(), 'ends_on' => $year->copy()->endOfYear()->toDateString(), 'spread' => 'even', 'currency_code' => 'KWD', 'basis' => 'recognised', 'total' => '1200', 'alert_at_percent' => 80,
-                'rates' => [], 'ground' => [], 'writers' => [$this->owner->id], 'state' => 'approved', 'origin' => 'planned', 'why' => 'Invented', 'written_by' => $this->owner->id, 'asked_by' => $this->owner->id, 'asked_at' => now()->subDays(60),
+                'rates' => [], 'ground' => [], 'writers' => [$this->owner->id], 'state' => 'draft', 'origin' => 'planned', 'why' => 'Invented', 'written_by' => $this->owner->id, 'asked_by' => $this->owner->id, 'asked_at' => now()->subDays(60),
                 'decided_by' => $this->insider->id, 'decided_at' => now()->subDays(60), 'holds_from' => $year->toDateString(),
-            ])->periods()->createMany(array_map(static fn (int $month): array => [
+            ]);
+            $budget->periods()->createMany(array_map(static fn (int $month): array => [
                 'legal_entity_id' => $company->id, 'period_start' => $year->copy()->addMonths($month)->toDateString(), 'period_end' => $year->copy()->addMonths($month)->endOfMonth()->toDateString(), 'amount' => '100',
             ], range(0, 11)));
+            $budget->update(['state' => 'approved']);
         });
         // Which of them are one thing is found by the rules, as every night.
         LookForWhatIsOne::dispatchSync((int) $company->id);
