@@ -101,9 +101,9 @@ function leaveIt() {
 </template>
 
 <style scoped>
-.research { display: grid; gap: 4px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.research p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.save { position: sticky; inset-block-end: 12px; z-index: 5; display: grid; gap: 10px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border-control); border-radius: var(--radius-lg); }
-.save__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.save__row p { flex: 1 1 10rem; margin: 0; font-size: 14px; font-weight: 600; line-height: 1.7; }
+.research { display: grid; gap: var(--space-1); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.research p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.save { position: sticky; inset-block-end: 12px; z-index: 5; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--border-control); border-radius: var(--radius-lg); }
+.save__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.save__row p { flex: 1 1 10rem; margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); }
 </style>

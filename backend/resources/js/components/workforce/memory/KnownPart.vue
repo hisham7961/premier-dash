@@ -47,11 +47,11 @@ const groups = computed(() => besideWhatDisagrees(found.data.value?.data ?? []))
 </template>
 
 <style scoped>
-.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.lead { margin: 0; max-width: 78ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.lead { margin: 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 ul { list-style: none; margin: 0; padding: 0; }
 .alone + .alone, .apart + .alone, .alone + .apart, .apart + .apart { border-block-start: 1px solid var(--border); }
 .apart { border-inline-start: 3px solid var(--warning-text); }
-.apart__title { margin: 0; padding: 12px 16px 0; font-size: 13.5px; font-weight: 700; color: var(--warning-text); }
-.apart__note { margin: 0; padding: 0 16px; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.apart__title { margin: 0; padding: var(--space-3) var(--space-4) 0; font-size: var(--type-1); font-weight: 500; color: var(--warning-text); }
+.apart__note { margin: 0; padding: 0 var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

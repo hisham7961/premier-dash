@@ -144,8 +144,8 @@ const add = (body) => api.actOnLetter(...here(), 'requirements', {
 </template>
 
 <style scoped>
-.line { margin: 4px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
-.line a { font-weight: 600; color: var(--brand-ink); }
+.line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.line a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .line--stale { color: var(--warning-text); }
-.optional { font-size: 13px; color: var(--text-muted); }
+.optional { font-size: var(--type-1); color: var(--text-muted); }
 </style>

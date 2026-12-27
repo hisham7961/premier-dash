@@ -81,8 +81,8 @@ function write() {
 </template>
 
 <style scoped>
-.none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.asked { display: grid; gap: 12px; }
-.asked :deep(blockquote) { font-size: 15px; }
-.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-block: -4px; margin-inline-end: -11px; }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.asked { display: grid; gap: var(--space-3); }
+.asked :deep(blockquote) { font-size: var(--type-2); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: calc(-1 * var(--space-1)); margin-inline-end: calc(-1 * var(--space-3)); }
 </style>

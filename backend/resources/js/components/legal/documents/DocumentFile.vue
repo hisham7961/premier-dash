@@ -79,8 +79,8 @@ const facts = computed(() => {
 </template>
 
 <style scoped>
-.line { margin: 0 0 6px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.same { display: grid; justify-items: start; gap: 2px; margin-block-start: 10px; font-size: 14px; }
-.same a { font-weight: 600; color: var(--brand-ink); }
-.again { margin-block-start: 6px; margin-inline-start: -11px; }
+.line { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.same { display: grid; justify-items: start; gap: var(--space-1); margin-block-start: var(--space-2); font-size: var(--type-1); }
+.same a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.again { margin-block-start: var(--space-2); margin-inline-start: calc(-1 * var(--space-3)); }
 </style>

@@ -96,7 +96,7 @@ const nothing = computed(() => {
 </template>
 
 <style scoped>
-.choose { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-block-end: 12px; }
+.choose { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3); margin-block-end: var(--space-3); }
 .choose__subject { flex: 0 1 240px; }
-.where { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
+.where { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 </style>

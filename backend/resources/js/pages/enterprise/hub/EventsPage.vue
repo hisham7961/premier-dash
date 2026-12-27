@@ -89,10 +89,10 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); }
-.quiet { display: block; color: var(--text-muted); font-size: 13px; line-height: 1.6; }
+.name { font-weight: 500; color: var(--text); }
+.quiet { display: block; color: var(--text-muted); font-size: var(--type-1); line-height: var(--leading-body); }
 .fact { display: block; font-variant-numeric: tabular-nums; }
 .pick { inline-size: 18px; block-size: 18px; accent-color: var(--brand-500); }
-.several { position: sticky; top: 64px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; padding: 10px 16px; background: var(--surface); border: 1px solid var(--brand-500); border-radius: var(--radius-lg); font-weight: 600; }
+.several { position: sticky; top: 64px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--brand-500); border-radius: var(--radius-lg); font-weight: 500; }
 .several span { margin-inline-end: auto; }
 </style>

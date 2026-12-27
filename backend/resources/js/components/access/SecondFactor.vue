@@ -109,11 +109,11 @@ async function done(answer) {
 </template>
 
 <style scoped>
-.second { display: flex; flex-direction: column; gap: 14px; }
+.second { display: flex; flex-direction: column; gap: var(--space-3); }
 .second p { margin: 0; }
 .second .second__lead { color: var(--text-muted); max-width: 46rem; }
-.second .second__none { font-weight: 600; color: var(--danger-text); }
-.second__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.second .second__none { font-weight: 500; color: var(--danger-text); }
+.second__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .second__switch {
     justify-self: start;
     padding: 0;
@@ -121,7 +121,7 @@ async function done(answer) {
     background: transparent;
     color: var(--brand-ink);
     font: inherit;
-    font-size: 14px;
+    font-size: var(--type-1);
     text-decoration: underline;
     cursor: pointer;
 }

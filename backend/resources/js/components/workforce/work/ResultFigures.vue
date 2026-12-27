@@ -42,6 +42,6 @@ const tables = computed(() => props.result.tables.map((table) => ({
 </template>
 
 <style scoped>
-.figures { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.figures__why { display: block; max-width: 46ch; margin-inline-start: auto; font-size: 13px; line-height: 1.6; color: var(--text-muted); white-space: normal; }
+.figures { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.figures__why { display: block; max-width: 46ch; margin-inline-start: auto; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); white-space: normal; }
 </style>

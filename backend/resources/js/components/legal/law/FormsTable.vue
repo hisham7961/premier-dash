@@ -80,10 +80,10 @@ const textName = (text) => [asWritten(inLocale(text, 'name', locale.value)), asW
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .unsaid { color: var(--text-muted); }
 .text { display: block; color: var(--brand-ink); overflow-wrap: anywhere; }
-.more { margin: 0; padding: 12px 16px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.more { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

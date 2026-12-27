@@ -30,6 +30,7 @@ import { useI18n } from '../i18n/index.js';
 import MoreRows from './MoreRows.vue';
 import StateBlock from './StateBlock.vue';
 import { useFirstFew } from '../composables/useFirstFew.js';
+import UiIcon from './UiIcon.vue';
 
 const props = defineProps({
     columns: { type: Array, required: true },
@@ -154,7 +155,7 @@ function ariaSort(column) {
                         <button v-if="column.sortable" type="button" class="th__button" @click="onSort(column)">
                             {{ column.label }}
                             <span v-if="sort === column.key" aria-hidden="true" class="th__arrow">
-                                {{ direction === 'asc' ? '↑' : '↓' }}
+                                <UiIcon :name="direction === 'asc' ? 'sortUp' : 'sortDown'" :size="14" />
                             </span>
                         </button>
                         <template v-else>{{ column.label }}</template>
@@ -246,7 +247,6 @@ function ariaSort(column) {
 @media (min-width: 641px) {
     .table-wrap--framed {
         background-color: var(--surface);
-        border: 1px solid var(--border);
         border-radius: var(--radius-lg);
     }
 }
@@ -272,15 +272,14 @@ function ariaSort(column) {
 .table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: var(--type-1);
 }
 .table th {
     text-align: start;
-    font-size: 12.5px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-muted);
-    padding: 10px 12px;
+    padding: var(--space-3) var(--space-3);
     border-bottom: 1px solid var(--border);
     background: var(--surface-sunken);
     /*
@@ -293,7 +292,7 @@ function ariaSort(column) {
     text-wrap: balance;
 }
 .table td {
-    padding: 11px 12px;
+    padding: var(--space-3) var(--space-3);
     border-bottom: 1px solid var(--border);
     color: var(--text);
     vertical-align: middle;
@@ -305,12 +304,12 @@ function ariaSort(column) {
     border-top: 2px solid var(--border);
     border-bottom: 0;
     background: var(--surface-sunken);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text);
 }
 .table .tr--total td {
     background: var(--surface-sunken);
-    font-weight: 600;
+    font-weight: 500;
 }
 .tr--link {
     cursor: pointer;
@@ -356,16 +355,16 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
     border: 0;
     background: transparent;
     font: inherit;
-    font-weight: 600;
+    font-weight: 500;
     color: inherit;
     cursor: pointer;
     padding: 0;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--space-1);
 }
 .th__arrow {
-    font-size: 11px;
+    font-size: var(--type-0);
     color: var(--brand-ink);
 }
 
@@ -412,22 +411,21 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
            refers to is a card read backwards. */
         display: flex;
         flex-direction: column;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 12px 14px;
-        margin-block-end: 10px;
+        border-radius: var(--corner-inner);
+        padding: var(--space-3) var(--space-4);
+        margin-block-end: var(--space-2);
         background: var(--surface);
     }
     .table tbody tr:last-child {
         margin-block-end: 0;
     }
     .table td {
-        padding: 4px 0;
+        padding: var(--space-1) 0;
         border-bottom: 0;
         display: flex;
         align-items: baseline;
         justify-content: space-between;
-        gap: 14px;
+        gap: var(--space-3);
         text-align: start;
         min-width: 0;
     }
@@ -452,8 +450,8 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
         font-family: var(--font-sans);
         flex: 0 0 auto;
         max-width: 45%;
-        font-size: 12px;
-        font-weight: 600;
+        font-size: var(--type-0);
+        font-weight: 500;
         /* A long label wraps from its own edge of the card, not from the figure's. */
         text-align: start;
         color: var(--text-muted);
@@ -465,7 +463,7 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
        others takes a line of its own, and a state longer than the card goes on in a second line. */
     .table td:has(> * + *) {
         flex-wrap: wrap;
-        row-gap: 2px;
+        row-gap: var(--space-1);
     }
     .table td:not(.td--primary):has(> * + *) > :deep(*) {
         margin-inline-start: auto;
@@ -482,10 +480,10 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
     .table td.td--primary {
         order: -1;
         display: block;
-        font-size: 15px;
-        font-weight: 600;
-        padding-block-end: 8px;
-        margin-block-end: 6px;
+        font-size: var(--type-2);
+        font-weight: 500;
+        padding-block-end: var(--space-2);
+        margin-block-end: var(--space-2);
         border-bottom: 1px solid var(--border);
     }
     .table td.td--primary::before {
@@ -495,7 +493,7 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
     .table td.td--pick { position: absolute; inset-block-start: 8px; inset-inline-end: 12px; }
     .table td.td--pick::before { content: none; }
     .table td.td--pick > :deep(input) { width: 24px; height: 24px; }
-    .table tr:has(> .td--pick) > .td--primary { padding-inline-end: 40px; }
+    .table tr:has(> .td--pick) > .td--primary { padding-inline-end: var(--space-7); }
     /* A total under some of the columns: on its card, a heading of one of the others names nothing. */
     .table td.td--nothing:not(.td--primary) {
         display: none;
@@ -506,7 +504,7 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
      * customer, so the order number is what tells the rows apart.
      */
     .table td.mono:not(.td--primary) {
-        font-size: 12.5px;
+        font-size: var(--type-0);
         word-break: normal;
         overflow-wrap: normal;
     }
@@ -526,7 +524,7 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
         border-top: 0;
     }
     .table tfoot tr {
-        margin-block: 10px 0;
+        margin-block: var(--space-2) 0;
         border-color: var(--text-muted);
         background: var(--surface-sunken);
     }

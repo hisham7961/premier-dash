@@ -38,11 +38,11 @@ const title = computed(() => (props.result.is_closed_to_you ? word('closed') : p
 </template>
 
 <style scoped>
-.made { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 20px; padding: 12px 0; border-block-end: 1px solid var(--border); }
+.made { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .made:last-child { border-block-end: 0; }
 .made p { margin: 0; }
-.made__title { font-size: 14.5px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.made__says { max-width: 72ch; margin-block-start: 2px !important; font-size: 14px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
-.made__about { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-block-start: 4px; font-size: 13px; color: var(--text-muted); }
+.made__title { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.made__says { max-width: 72ch; margin-block-start: var(--space-1) !important; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.made__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-block-start: var(--space-1); font-size: var(--type-1); color: var(--text-muted); }
 @media (min-width: 760px) { .made:has(> :nth-child(2)) { grid-template-columns: minmax(0, 1fr) minmax(180px, 260px); align-items: center; } }
 </style>

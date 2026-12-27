@@ -140,27 +140,27 @@ const finished = computed(() => {
 </template>
 
 <style scoped>
-.work { display: grid; gap: 8px 20px; min-width: 0; padding: 14px 16px; }
+.work { display: grid; gap: var(--space-2) var(--space-4); min-width: 0; padding: var(--space-4) var(--space-4); }
 .work--named { background: var(--brand-50); }
 .work__what, .work__when { min-width: 0; }
 .work p { margin: 0; overflow-wrap: anywhere; }
-.work__title { font-size: 15px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.work__title a { color: var(--brand-ink); text-decoration: none; }
+.work__title { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.work__title a { color: var(--brand-ink); text-decoration-line: underline; }
 .work__title a:hover { text-decoration: underline; }
 .work__title--withheld { font-weight: 500; color: var(--text-muted); }
-.work__line { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.work__line a { font-weight: 600; color: var(--brand-ink); }
-.work__holder { font-size: 13.5px; font-weight: 600; line-height: 1.7; color: var(--text); }
+.work__line { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.work__line a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.work__holder { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 .work__holder--none { color: var(--warning-text); }
-.work__detail { font-size: 14px; line-height: 1.7; color: var(--text); }
-.work__far { font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
+.work__detail { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.work__far { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 .work__far--late { color: var(--danger-text); }
-.work__steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.work__steps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 @media (max-width: 719px) {
-    .work__when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+    .work__when { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
 }
 @media (min-width: 720px) {
-    .work { grid-template-columns: minmax(0, 1fr) 10rem 12rem; padding-inline: 20px; }
+    .work { grid-template-columns: minmax(0, 1fr) 10rem 12rem; padding-inline: var(--space-5); }
     .work__steps { align-self: start; justify-content: flex-end; }
     .work__refused { grid-column: 1 / -1; }
 }

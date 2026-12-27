@@ -98,5 +98,5 @@ const write = (duty = null) => run(async () => {
 </template>
 
 <style scoped>
-.note { margin: 0 0 10px; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.note { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

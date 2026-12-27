@@ -56,19 +56,19 @@ const acts = computed(() => (props.offers ? props.schedule.may.filter((act) => [
 </template>
 
 <style scoped>
-.schedule { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 24px; padding: 14px 0; border-block-end: 1px solid var(--border); }
+.schedule { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-5); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
 .schedule:last-child { border-block-end: 0; }
 .schedule p, .schedule dl, .schedule dd { margin: 0; }
-.schedule__what { display: grid; gap: 4px; align-content: start; justify-items: start; }
-.schedule__name { font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.schedule__says { font-size: 14px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
-.schedule__times { display: grid; gap: 6px; font-size: 13.5px; line-height: 1.7; }
-.schedule__times > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 2px 10px; }
+.schedule__what { display: grid; gap: var(--space-1); align-content: start; justify-items: start; }
+.schedule__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.schedule__says { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.schedule__times { display: grid; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.schedule__times > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: var(--space-1) var(--space-2); }
 .schedule__times dt { color: var(--text-muted); }
 .schedule__times dd { grid-column: 2; color: var(--text); }
-.schedule__at { margin-inline-end: 4px; }
+.schedule__at { margin-inline-end: var(--space-1); }
 .schedule__missed { color: var(--danger-text); }
-.schedule__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.schedule__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 @media (min-width: 900px) {
     .schedule { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 124px; align-items: start; }
     .schedule__acts { justify-content: flex-end; }

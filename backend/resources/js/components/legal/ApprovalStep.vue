@@ -37,11 +37,11 @@ const { t } = useI18n();
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 12px;
+    gap: var(--space-1) var(--space-3);
     margin: 0;
-    font-size: 13px;
-    line-height: 1.6;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
-.step__go { font-weight: 600; color: var(--brand-ink); }
+.step__go { font-weight: 500; color: var(--brand-ink); }
 </style>

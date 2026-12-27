@@ -55,11 +55,11 @@ const form = useId();
 </template>
 
 <style scoped>
-.act { display: grid; gap: 14px; }
+.act { display: grid; gap: var(--space-3); }
 .act__body {
     margin: 0;
-    font-size: 14px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 </style>

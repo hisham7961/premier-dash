@@ -24,6 +24,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { COLOUR } from '../lib/designTokens.js';
 import { palette } from '../testing/palette.js';
 
 /*
@@ -40,7 +41,6 @@ globalThis.sessionStorage = {
 
 const {
     CHIP_SURFACES,
-    CHIP_TINT,
     FALLBACK_ACCENTS,
     companyAccent,
     companyChipColours,
@@ -83,17 +83,6 @@ function ratio(foreground, background) {
     return (hi + 0.05) / (lo + 0.05);
 }
 
-/** `color-mix(in srgb, <ink> <share>, <surface>)`, which is what the stylesheet asks for. */
-function mixed(surface, ink, share) {
-    const a = channels(surface);
-    const b = channels(ink);
-
-    return `#${a
-        .map((value, index) => Math.round(value + (b[index] - value) * share))
-        .map((value) => value.toString(16).padStart(2, '0'))
-        .join('')}`;
-}
-
 /*
  * The accents the derivation has to survive. Three owner-plausible brand colours, the two
  * extremes, the two theme surfaces themselves — an owner who picks the exact colour of the card
@@ -103,7 +92,7 @@ function mixed(surface, ink, share) {
 const ACCENTS = [
     '#1d4ed8', '#16a34a', '#ef4444',
     '#ffffff', '#000000',
-    '#f1f5f9', '#111a2e',
+    COLOUR.tile.light, COLOUR.tile.dark,
     '#fde047', '#0f172a',
     ...FALLBACK_ACCENTS,
 ];
@@ -120,15 +109,12 @@ test('the surfaces the ink is measured against are the stylesheet\'s own', () =>
     }
 });
 
-test('the tint the ink was measured against is the tint the chip draws', () => {
-    // The derivation measures each candidate against the background that candidate produces at
-    // `CHIP_TINT`. If the stylesheet mixes a different share, every ratio proved below is a
-    // ratio of a pair that never renders.
-    const shares = [...CHIP.matchAll(/color-mix\(in srgb, var\(--company-ink-[a-z]+\) (\d+)%, var\(--surface\)\)/g)]
-        .map(([, percent]) => Number(percent));
-
-    assert.equal(shares.length, 2, 'the chip no longer mixes one background per theme');
-    assert.deepEqual([...new Set(shares)], [Math.round(CHIP_TINT * 100)]);
+test('a label lies on the ground its ink was measured against, and has none of its own', () => {
+    const style = CHIP.slice(CHIP.indexOf('<style'));
+    const label = /\n\.company \{([^}]*)\}/.exec(style)[1];
+    assert.doesNotMatch(label, /background|border/);
+    assert.match(label, /color: var\(--company-ink-light\)/);
+    assert.match(style, /:root\[data-theme='dark'\] \.company,\n\.ink \.company \{\s*color: var\(--company-ink-dark\)/);
 });
 
 test('every accent an owner can pick is readable in both themes, on every card surface', () => {
@@ -139,11 +125,10 @@ test('every accent an owner can pick is readable in both themes, on every card s
 
         for (const [theme, ink] of [['light', inkLight], ['dark', inkDark]]) {
             for (const surface of CHIP_SURFACES[theme]) {
-                const background = mixed(surface, ink, CHIP_TINT);
-                const measured = ratio(ink, background);
+                const measured = ratio(ink, surface);
 
                 if (measured < 4.5) {
-                    failures.push(`${accent} → ${ink} on ${background} (${theme}) is ${measured.toFixed(2)}:1`);
+                    failures.push(`${accent} → ${ink} on ${surface} (${theme}) is ${measured.toFixed(2)}:1`);
                 }
             }
         }
@@ -162,15 +147,15 @@ test('an accent that is already readable is used exactly as the owner chose it',
 });
 
 test('an accent that is not readable is moved, and keeps its hue while it is', () => {
-    // #fde047 is 1.26:1 on a white card. Darkened towards black the channels keep their
+    // #fde047 is about 1.2:1 on a light tile. Darkened towards black the channels keep their
     // ratios, so it is still recognisably the same yellow rather than a generic grey.
     const { inkLight } = companyChipColours('#fde047');
 
-    assert.notEqual(inkLight, '#fde047', 'a 1.26:1 label would have shipped');
+    assert.notEqual(inkLight, '#fde047', 'a label nobody can read');
 
     const [r, g, b] = channels(inkLight);
     assert.ok(r > b && g > b, `${inkLight} is no longer a yellow`);
-    assert.ok(ratio(inkLight, mixed('#ffffff', inkLight, CHIP_TINT)) >= 4.5);
+    assert.ok(ratio(inkLight, COLOUR.tile.light) >= 4.5);
 });
 
 test('the derivation is deterministic', () => {

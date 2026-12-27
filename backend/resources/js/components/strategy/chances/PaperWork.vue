@@ -71,11 +71,11 @@ const law = computed(() => props.shown.law);
 </template>
 
 <style scoped>
-.inside { padding: 16px 20px; }
+.inside { padding: var(--space-4) var(--space-5); }
 @media (max-width: 640px) { .inside { padding: 0; } }
-.tax { display: grid; justify-items: start; gap: 6px; margin-block-start: 16px; }
-.tax h3 { margin: 0; font-size: 15px; font-weight: 600; }
-.tax p, .note { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; }
+.tax { display: grid; justify-items: start; gap: var(--space-2); margin-block-start: var(--space-4); }
+.tax h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
+.tax p, .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
 .note { color: var(--text-muted); }
-.stops { margin-block-start: 14px; }
+.stops { margin-block-start: var(--space-3); }
 </style>

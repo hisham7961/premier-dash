@@ -154,22 +154,21 @@ const about = computed(() => [
 </template>
 
 <style scoped>
-.stands { display: grid; gap: 6px; }
+.stands { display: grid; gap: var(--space-2); }
 .stands p { margin: 0; }
-.stands__where { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.stands__why { max-width: 46rem; font-size: 15px; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; }
-.stands__since { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.facts { display: grid; gap: 10px; margin: 0; }
-.facts > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2px 14px; align-items: baseline; }
+.stands__where { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.stands__why { max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
+.stands__since { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.facts { display: grid; gap: var(--space-2); margin: 0; }
+.facts > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-1) var(--space-3); align-items: baseline; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.far { margin: 6px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.far--late { font-weight: 600; color: var(--danger-text); }
-.far--day { max-width: 34rem; font-size: 13.5px; }
+.far { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.far--late { font-weight: 500; color: var(--danger-text); }
+.far--day { max-width: 34rem; font-size: var(--type-1); }
 .boxed {
-    padding: 4px 16px;
+    padding: var(--space-1) var(--space-4);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 </style>

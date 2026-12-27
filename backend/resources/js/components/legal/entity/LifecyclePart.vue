@@ -110,10 +110,10 @@ const passed = (standing) => (successions.data.value?.data ?? []).filter((row) =
 </template>
 
 <style scoped>
-.forming { padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: 14px; line-height: 1.7; }
+.forming { padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
 .forming__says { margin: 0; color: var(--text); }
 .forming__why { margin: 0; list-style: none; color: var(--text); }
 .forming > .forming__why { padding: 0; }
-.forming__acts { margin-block-start: 10px; }
-.forming__go { font-weight: 600; color: var(--brand-ink); }
+.forming__acts { margin-block-start: var(--space-2); }
+.forming__go { font-weight: 500; color: var(--brand-ink); }
 </style>

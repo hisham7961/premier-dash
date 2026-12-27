@@ -105,5 +105,5 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.why { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.why { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 </style>

@@ -92,11 +92,11 @@ const act = (key, { reason, ...body }) => (key === 'party'
 </template>
 
 <style scoped>
-.mention { display: grid; gap: 10px; min-width: 0; }
-.mention h2 { margin: 0; font-size: 20px; line-height: 1.5; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px; color: var(--text-muted); }
-.said { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.next { margin-block-start: 14px; }
-.inside { padding: 16px 20px; }
+.mention { display: grid; gap: var(--space-2); min-width: 0; }
+.mention h2 { margin: 0; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
+.said { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.next { margin-block-start: var(--space-3); }
+.inside { padding: var(--space-4) var(--space-5); }
 @media (max-width: 640px) { .inside { padding: 0; } }
 </style>

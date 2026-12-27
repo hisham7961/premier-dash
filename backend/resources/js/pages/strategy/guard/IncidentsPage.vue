@@ -59,9 +59,9 @@ const rows = computed(() => found.value.map((one) => ({
 </template>
 
 <style scoped>
-.narrow { padding: 14px 16px; }
-.what { display: flex; flex-direction: column; gap: 2px; }
-.what span { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.withheld { margin: 0; padding: 12px 16px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.narrow { padding: var(--space-4) var(--space-4); }
+.what { display: flex; flex-direction: column; gap: var(--space-1); }
+.what span { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.withheld { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

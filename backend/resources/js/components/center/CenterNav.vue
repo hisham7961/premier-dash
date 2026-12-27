@@ -99,7 +99,7 @@ watch([siblings, () => route.path], ([bar]) => {
       <button type="button" class="cnav__all" aria-haspopup="dialog" :aria-expanded="open" @click="open = true">
         <UiIcon name="menu" :size="16" />
         <span>{{ current ? groupName(current) : t('legal.frame.sections') }}</span>
-        <span aria-hidden="true" class="cnav__caret">&#9662;</span>
+        <UiIcon class="cnav__caret" name="down" :size="14" />
       </button>
       <button v-if="ask" type="button" class="cnav__look" aria-haspopup="dialog" :aria-label="t(center.search.label)" @click="look">
         <UiIcon name="search" :size="17" />
@@ -127,24 +127,24 @@ watch([siblings, () => route.path], ([bar]) => {
 .cnav__bar {
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 12px 16px 0;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4) 0;
 }
 
 .cnav__all {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     flex-shrink: 0;
     min-height: 40px;
-    padding: 0 14px;
+    padding: 0 var(--space-4);
     border: 1px solid var(--border-strong);
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
     background: var(--surface);
     color: var(--text);
     font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
 }
 .cnav__all:hover { background: var(--surface-sunken); }
@@ -156,18 +156,18 @@ watch([siblings, () => route.path], ([bar]) => {
     width: 40px;
     height: 40px;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
 }
 .cnav__look:hover { background: var(--surface-sunken); color: var(--text); }
-.cnav__caret { color: var(--text-muted); font-size: 11px; }
+.cnav__caret { color: var(--text-muted); font-size: var(--type-0); }
 
 /* The pages beside this one scroll under the edge; the button that lists every page does not. */
 .cnav__siblings {
     display: flex;
-    gap: 2px;
+    gap: var(--space-1);
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
@@ -178,10 +178,10 @@ watch([siblings, () => route.path], ([bar]) => {
     display: inline-flex;
     align-items: center;
     min-height: 40px;
-    padding: 0 12px;
-    border-radius: 999px;
+    padding: 0 var(--space-3);
+    border-radius: var(--corner-pill);
     color: var(--text-muted);
-    font-size: 13.5px;
+    font-size: var(--type-1);
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
@@ -190,7 +190,7 @@ watch([siblings, () => route.path], ([bar]) => {
 .cnav__sibling--current {
     background: var(--brand-50);
     color: var(--brand-ink);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 /* On a phone what is left of the line holds half a name, and the button beside it lists every page. */
@@ -199,7 +199,7 @@ watch([siblings, () => route.path], ([bar]) => {
 }
 
 @media (min-width: 900px) {
-    .cnav__bar { padding: 20px 32px 0; }
+    .cnav__bar { padding: var(--space-5) var(--space-6) 0; }
 }
 
 @media (min-width: 1280px) {
@@ -223,12 +223,12 @@ watch([siblings, () => route.path], ([bar]) => {
     .cnav__find {
         --search-panel: min(420px, 60vw);
         flex: none;
-        margin: 20px 12px 0;
+        margin: var(--space-4) var(--space-3) 0;
     }
     .cnav__list {
         min-height: 0;
         overflow-y: auto;
-        padding: 14px 12px 32px;
+        padding: var(--space-4) var(--space-3) var(--space-6);
     }
     .cnav__groups,
     .cnav__pages {
@@ -241,14 +241,14 @@ watch([siblings, () => route.path], ([bar]) => {
         display: flex;
         align-items: center;
         min-height: 34px;
-        padding: 4px 12px;
+        padding: var(--space-1) var(--space-3);
         border-radius: var(--radius-sm);
         color: var(--text-muted);
-        font-size: 13.5px;
+        font-size: var(--type-1);
         text-decoration: none;
     }
     .cnav__group { font-weight: 500; }
-    .cnav__rests { margin-inline-start: auto; padding-inline-start: 8px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+    .cnav__rests { margin-inline-start: auto; padding-inline-start: var(--space-2); font-size: var(--type-0); font-weight: 500; color: var(--text-muted); }
     .cnav__group:hover,
     .cnav__page:hover {
         background: var(--surface-sunken);
@@ -256,7 +256,7 @@ watch([siblings, () => route.path], ([bar]) => {
     }
     .cnav__group--current {
         color: var(--text);
-        font-weight: 600;
+        font-weight: 500;
     }
     .cnav__group--page,
     .cnav__page--current,
@@ -264,12 +264,12 @@ watch([siblings, () => route.path], ([bar]) => {
     .cnav__page--current:hover {
         background: var(--brand-50);
         color: var(--brand-ink);
-        font-weight: 600;
+        font-weight: 500;
     }
     .cnav__pages {
-        margin: 2px 0 8px;
-        margin-inline-start: 12px;
-        padding-inline-start: 8px;
+        margin: var(--space-1) 0 var(--space-2);
+        margin-inline-start: var(--space-3);
+        padding-inline-start: var(--space-2);
         border-inline-start: 1px solid var(--border);
     }
 }
@@ -277,6 +277,6 @@ watch([siblings, () => route.path], ([bar]) => {
 @media (min-width: 1280px) and (max-width: 1759px) {
     .cnav--yields { width: auto; border-inline-end: 0; }
     .cnav--yields .cnav__rail { display: none; }
-    .cnav--yields .cnav__bar { display: flex; padding-block-start: 12px; }
+    .cnav--yields .cnav__bar { display: flex; padding-block-start: var(--space-3); }
 }
 </style>

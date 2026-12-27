@@ -70,16 +70,16 @@ const notes = computed(() => {
 </template>
 
 <style scoped>
-.pair { width: 100%; border-collapse: collapse; font-size: 14px; }
-.pair th { padding: 10px 12px; font-size: 12.5px; font-weight: 600; text-align: start; color: var(--text-muted); background: var(--surface-sunken); }
-.pair td { padding: 11px 12px; text-align: start; vertical-align: middle; color: var(--text); border-block-start: 1px solid var(--border); }
+.pair { width: 100%; border-collapse: collapse; font-size: var(--type-1); }
+.pair th { padding: var(--space-3) var(--space-3); font-size: var(--type-0); font-weight: 500; text-align: start; color: var(--text-muted); background: var(--surface-sunken); }
+.pair td { padding: var(--space-3) var(--space-3); text-align: start; vertical-align: middle; color: var(--text); border-block-start: 1px solid var(--border); }
 .pair th:last-child, .pair td:last-child { text-align: end; }
-.pair tfoot td { font-weight: 600; background: var(--surface-sunken); }
-.frame--pair { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.frame--pair .after { margin: 0; padding: 12px; background: var(--surface-sunken); border-block-start: 1px solid var(--border); }
+.pair tfoot td { font-weight: 500; background: var(--surface-sunken); }
+.frame--pair { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
+.frame--pair .after { margin: 0; padding: var(--space-3); background: var(--surface-sunken); border-block-start: 1px solid var(--border); }
 /* On a phone the rows of a wider table are cards with borders of their own, and the notes stand beneath them. */
 @media (min-width: 641px) {
-    .frame { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-    .after { margin: 0; padding: 12px; background: var(--surface-sunken); border-block-start: 1px solid var(--border); }
+    .frame { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
+    .after { margin: 0; padding: var(--space-3); background: var(--surface-sunken); border-block-start: 1px solid var(--border); }
 }
 </style>

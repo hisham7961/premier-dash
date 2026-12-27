@@ -33,14 +33,14 @@ function about({ labels }) {
 <style scoped>
 .why {
     display: grid;
-    gap: 4px;
+    gap: var(--space-1);
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 0.8125rem;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
-.why__about { font-weight: 600; color: var(--text); }
+.why__about { font-weight: 500; color: var(--text); }
 .why__about::after { content: ':'; }
 </style>

@@ -168,25 +168,25 @@ const reach = computed(() => (account.value.secrets.flatMap(({ scopes }) => scop
 </template>
 
 <style scoped>
-.quiet { margin: 0; font-size: 14px; color: var(--text-muted); }
+.quiet { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 .steps { display: grid; margin: 0; padding: 0; list-style: none; max-width: 60rem; }
-.step { position: relative; padding: 0 0 22px; padding-inline-start: 44px; }
+.step { position: relative; padding: 0 0 var(--space-5); padding-inline-start: var(--space-7); }
 /* The line that holds the steps together, and stops at the last. */
 .step:not(:last-child)::before { content: ''; position: absolute; inset-block: 32px 4px; inset-inline-start: 14px; width: 1px; background: var(--border-control); }
-.step__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 30px; }
-.step__nth { position: absolute; inset-inline-start: 0; display: grid; place-items: center; width: 29px; height: 29px; font-size: 14px; font-weight: 600; color: var(--text-muted); border: 1.5px solid var(--border-control); border-radius: 50%; }
+.step__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: 30px; }
+.step__nth { position: absolute; inset-inline-start: 0; display: grid; place-items: center; width: 29px; height: 29px; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); border: 1.5px solid var(--border-control); border-radius: var(--corner-pill); }
 .step--now .step__nth { color: var(--surface); background: var(--brand-ink); border-color: var(--brand-ink); }
 .step--done .step__nth { color: var(--positive-text); border-color: var(--positive-text); }
-h2 { margin: 0; font-size: 16px; font-weight: 600; }
+h2 { margin: 0; font-size: var(--type-2); font-weight: 500; }
 .step--later h2 { color: var(--text-muted); font-weight: 500; }
-h3 { margin: 0 0 8px; font-size: 15px; }
-.step__says { margin: 2px 0 0; max-width: 72ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.step__body { display: grid; gap: 14px; margin-block-start: 14px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.step__body > p { margin: 0; max-width: 72ch; font-size: 14px; line-height: 1.7; }
-.step__body a { font-weight: 600; color: var(--brand-ink); }
-.acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.refused p { margin: 0; font-size: 14px; color: var(--danger-text); }
-.mono { font-size: 13px; overflow-wrap: anywhere; }
-.source + .source { padding-block-start: 14px; border-block-start: 1px solid var(--border); }
-@media (max-width: 560px) { .step { padding-inline-start: 0; } .step__nth { position: static; } .step:not(:last-child)::before { content: none; } .step__body { padding: 14px 12px; } }
+h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); }
+.step__says { margin: var(--space-1) 0 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.step__body { display: grid; gap: var(--space-3); margin-block-start: var(--space-3); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.step__body > p { margin: 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); }
+.step__body a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.refused p { margin: 0; font-size: var(--type-1); color: var(--danger-text); }
+.mono { font-size: var(--type-1); overflow-wrap: anywhere; }
+.source + .source { padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
+@media (max-width: 560px) { .step { padding-inline-start: 0; } .step__nth { position: static; } .step:not(:last-child)::before { content: none; } .step__body { padding: var(--space-4) var(--space-3); } }
 </style>

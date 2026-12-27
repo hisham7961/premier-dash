@@ -93,7 +93,7 @@ const days = computed(() => [7, 30, 90, 365].map((n) => ({ value: n === 30 ? '' 
 </template>
 
 <style scoped>
-.filters { margin-block-end: 12px; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.note { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.filters { margin-block-end: var(--space-3); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

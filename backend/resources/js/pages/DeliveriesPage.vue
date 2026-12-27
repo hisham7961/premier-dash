@@ -194,7 +194,7 @@ onMounted(load);
 <style scoped>
 .filters {
     display: grid;
-    gap: 10px;
+    gap: var(--space-2);
     grid-template-columns: 1fr;
     align-items: center;
 }
@@ -203,7 +203,7 @@ onMounted(load);
 }
 .note {
     color: var(--text-muted);
-    margin: 10px 0 0;
+    margin: var(--space-2) 0 0;
 }
-.chip-after { margin-inline-start: 6px; }
+.chip-after { margin-inline-start: var(--space-2); }
 </style>

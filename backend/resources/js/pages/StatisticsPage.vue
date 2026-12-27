@@ -161,11 +161,10 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
 .explorer-link {
     display: inline-flex;
     align-items: center;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm, 6px);
-    padding: 6px 12px;
-    font-size: 13px;
-    font-weight: 600;
+    border-radius: var(--radius-sm);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--text);
     text-decoration: none;
     background: var(--surface);
@@ -178,27 +177,27 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 16px;
+    gap: var(--space-2) var(--space-4);
 }
 .bar__coverage {
     margin: 0;
-    font-size: 12.5px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .bar__controls {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-3);
     flex-wrap: wrap;
 }
 .bar__all {
     border: 1px solid var(--border);
     background: transparent;
-    border-radius: var(--radius-sm, 6px);
-    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    padding: var(--space-1) var(--space-3);
     font: inherit;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-muted);
     cursor: pointer;
 }
@@ -210,29 +209,28 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
 .bar__tax {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 12px;
+    gap: var(--space-2);
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .bar__tax select {
     font: inherit;
-    font-size: 12px;
+    font-size: var(--type-0);
     color: var(--text);
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm, 6px);
-    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    padding: var(--space-1) var(--space-2);
 }
 .section-note {
     margin: 0;
-    font-size: 13px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
     max-width: 78ch;
 }
 .panels {
     display: grid;
-    gap: 16px;
+    gap: var(--space-4);
     grid-template-columns: 1fr;
 }
 @media (min-width: 1100px) {

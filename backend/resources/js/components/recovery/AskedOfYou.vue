@@ -18,15 +18,15 @@ defineProps({
 
 <style scoped>
 .asked {
-    padding: 10px 14px;
-    font-size: 13.5px;
-    line-height: 1.7;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text);
     background: var(--warning-tint);
     border: 1px solid color-mix(in srgb, var(--warning) 28%, transparent);
     border-radius: var(--radius-md);
 }
 .asked p, .asked ul { margin: 0; max-width: 52rem; }
-.asked ul { padding-inline-start: 18px; }
-.asked .asked__title { font-weight: 600; }
+.asked ul { padding-inline-start: var(--space-4); }
+.asked .asked__title { font-weight: 500; }
 </style>

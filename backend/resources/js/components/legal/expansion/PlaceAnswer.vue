@@ -201,25 +201,25 @@ const readOn = (day) => isolateFigures(t('legal.expansion.source.read', { date: 
 </template>
 
 <style scoped>
-.answer { display: grid; gap: 6px; justify-items: start; min-width: 0; font-size: 14px; line-height: 1.7; }
+.answer { display: grid; gap: var(--space-2); justify-items: start; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .answer p, .answer__none { margin: 0; }
 .answer__says { max-width: 34rem; color: var(--text); overflow-wrap: anywhere; }
-.answer__figure { font-size: 17px; font-weight: 650; line-height: 1.5; color: var(--text); }
-.answer__under { font-size: 13px; font-weight: 600; color: var(--text); }
-.answer__quiet { font-size: 13px; color: var(--text-muted); }
-.answer__none { font-size: 14px; color: var(--text-muted); }
-.answer__list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
-.answer__list li { padding-inline-start: 10px; border-inline-start: 2px solid var(--border); }
+.answer__figure { font-size: var(--type-3); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.answer__under { font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.answer__quiet { font-size: var(--type-1); color: var(--text-muted); }
+.answer__none { font-size: var(--type-1); color: var(--text-muted); }
+.answer__list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
+.answer__list li { padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--border); }
 .answer__list .answer__quiet { display: block; }
-.risk__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-block-end: 2px; color: var(--text-muted); }
+.risk__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-block-end: var(--space-1); color: var(--text-muted); }
 .taxes { margin: 0; }
-.taxes dt { font-size: 13px; color: var(--text-muted); }
-.taxes dt a { color: var(--brand-ink); }
-.taxes dd { margin: 0 0 8px; font-variant-numeric: tabular-nums; }
-.more { width: 100%; font-size: 13px; }
-.more summary { padding-block: 4px; color: var(--text-muted); cursor: pointer; }
+.taxes dt { font-size: var(--type-1); color: var(--text-muted); }
+.taxes dt a { color: var(--brand-ink); text-decoration-line: underline; }
+.taxes dd { margin: 0 0 var(--space-2); font-variant-numeric: tabular-nums; }
+.more { width: 100%; font-size: var(--type-1); }
+.more summary { padding-block: var(--space-1); color: var(--text-muted); cursor: pointer; }
 .more summary:hover { color: var(--text); }
-.more[open] > summary { margin-block-end: 6px; }
+.more[open] > summary { margin-block-end: var(--space-2); }
 .more__correct {
     min-height: 32px;
     padding: 0;
@@ -227,14 +227,14 @@ const readOn = (day) => isolateFigures(t('legal.expansion.source.read', { date: 
     background: none;
     color: var(--brand-ink);
     font: inherit;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
 }
 .more__correct:hover { text-decoration: underline; }
-.parts { display: grid; gap: 6px; margin: 0 0 6px; padding: 0; list-style: none; }
-.parts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding-block-end: 6px; border-block-end: 1px solid var(--border); }
-.parts__cost { font-weight: 600; }
-.parts__day { display: flex; flex-wrap: wrap; gap: 0 14px; grid-column: 1 / -1; }
+.parts { display: grid; gap: var(--space-2); margin: 0 0 var(--space-2); padding: 0; list-style: none; }
+.parts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); padding-block-end: var(--space-2); border-block-end: 1px solid var(--border); }
+.parts__cost { font-weight: 500; }
+.parts__day { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); grid-column: 1 / -1; }
 .steps { counter-reset: step; }
 .steps li { grid-template-columns: 1.5em minmax(0, 1fr) auto; }
 .steps li::before { counter-increment: step; content: counter(step) '.'; color: var(--text-muted); }

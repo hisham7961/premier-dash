@@ -8,5 +8,5 @@ defineProps({ text: { type: String, required: true } });
 </template>
 
 <style scoped>
-.nothing { margin: 0; padding: 14px 16px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.nothing { margin: 0; padding: var(--space-4) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

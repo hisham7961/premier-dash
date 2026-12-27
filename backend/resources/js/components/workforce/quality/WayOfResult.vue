@@ -44,13 +44,13 @@ const aside = computed(() => props.result.reviews.flatMap(({ set_aside: one }) =
 </template>
 
 <style scoped>
-.way__note { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.way__result { padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.way__result header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-block-end: 12px; }
+.way__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.way__result { padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.way__result header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin-block-end: var(--space-3); }
 .way__result header > button { margin-inline-start: auto; }
-.way__result h3 { margin: 0; font-size: 15.5px; line-height: 1.6; }
-.way__result h4 { margin: 0 0 8px; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.way__parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 20px 32px; }
-.way__reviews { display: grid; gap: 16px; }
-.way__reviews > * + * { padding-block-start: 16px; border-block-start: 1px solid var(--border); }
+.way__result h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.way__result h4 { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.way__parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: var(--space-4) var(--space-6); }
+.way__reviews { display: grid; gap: var(--space-4); }
+.way__reviews > * + * { padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
 </style>

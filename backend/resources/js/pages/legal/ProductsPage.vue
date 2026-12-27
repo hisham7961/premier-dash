@@ -158,19 +158,18 @@ const expiring = computed(() => (about.value?.expiring ?? []).map((row) => ({ ..
 </template>
 
 <style scoped>
-.scope { margin: 0 0 6px; }
-.filters { margin-block-end: 12px; }
-.record { color: var(--text); font-weight: 600; text-decoration: none; }
+.scope { margin: 0 0 var(--space-2); }
+.filters { margin-block-end: var(--space-3); }
+.record { color: var(--text); font-weight: 500; text-decoration: none; }
 .record:hover { color: var(--brand-ink); text-decoration: underline; }
-.code { display: block; font-size: 12.5px; color: var(--text-muted); }
-.without { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; color: var(--warning-text); }
-.quiet { font-size: 13px; color: var(--text-muted); }
-.more { margin: 8px 0 0; font-size: 13px; color: var(--text-muted); }
+.code { display: block; font-size: var(--type-0); color: var(--text-muted); }
+.without { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--warning-text); }
+.quiet { font-size: var(--type-1); color: var(--text-muted); }
+.more { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
 @media (min-width: 641px) {
     .framed {
         overflow: hidden;
         background: var(--surface);
-        border: 1px solid var(--border);
         border-radius: var(--radius-lg);
     }
 }

@@ -83,7 +83,7 @@ const says = computed(() => (company.value === null ? null : [
 </template>
 
 <style scoped>
-.company__state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.company__links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-inline-start: auto; font-size: 13.5px; font-weight: 600; }
-.company__links a { color: var(--brand-ink); }
+.company__state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.company__links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-inline-start: auto; font-size: var(--type-1); font-weight: 500; }
+.company__links a { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

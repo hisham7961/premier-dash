@@ -63,8 +63,8 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+.name { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .name:hover { text-decoration: underline; }
-.under { display: block; margin-block-start: 2px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .quiet { color: var(--text-muted); }
 </style>

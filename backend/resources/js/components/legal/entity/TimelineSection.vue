@@ -70,17 +70,17 @@ const meta = computed(() => timeline.data.value.meta);
 </template>
 
 <style scoped>
-.timeline { margin: 0; padding: 4px 16px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.timeline__one { display: grid; grid-template-columns: minmax(7rem, auto) minmax(0, 1fr); gap: 4px 20px; padding-block: 10px; font-size: 14px; line-height: 1.7; }
+.timeline { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.timeline__one { display: grid; grid-template-columns: minmax(7rem, auto) minmax(0, 1fr); gap: var(--space-1) var(--space-4); padding-block: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .timeline__one + .timeline__one { border-block-start: 1px solid var(--border); }
 .timeline__on { color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.timeline__what { color: var(--text); font-weight: 600; }
+.timeline__what { color: var(--text); font-weight: 500; }
 .timeline__about { display: block; font-weight: 400; color: var(--text-muted); overflow-wrap: anywhere; }
-.timeline__about a { color: var(--brand-ink); }
+.timeline__about a { color: var(--brand-ink); text-decoration-line: underline; }
 .timeline__before summary { width: fit-content; cursor: pointer; }
 .timeline__before summary:hover { color: var(--text); }
-.timeline__none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.timeline__more, .timeline__cut, .timeline__left { margin-block-start: 10px; }
-.timeline__left { margin-block-end: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.timeline__none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.timeline__more, .timeline__cut, .timeline__left { margin-block-start: var(--space-2); }
+.timeline__left { margin-block-end: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 @media (max-width: 480px) { .timeline__one { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 </style>

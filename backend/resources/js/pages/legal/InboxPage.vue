@@ -221,20 +221,20 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('star
 
 <style scoped>
 .lines { margin: 0; padding: 0; list-style: none; }
-.narrow { display: grid; gap: 4px; justify-items: start; }
+.narrow { display: grid; gap: var(--space-1); justify-items: start; }
 .menus { width: 100%; max-width: 62rem; }
 .menus :deep(.filters__row > :first-child) { grid-column: auto; }
-.clear { min-height: 32px; padding: 0; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
+.clear { min-height: 32px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
 .clear:hover { text-decoration: underline; }
-.missing { margin: 0 0 12px; font-size: 14px; line-height: 1.7; color: var(--text); }
-.subject { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.waiting { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.missing { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.subject { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.waiting { background: var(--surface); border-radius: var(--radius-lg); overflow: hidden; }
 .waiting__group + .waiting__group { border-block-start: 1px solid var(--border); }
-.waiting__name { margin: 0; padding: 12px 16px 0; font-size: 13.5px; font-weight: 600; line-height: 1.6; color: var(--text-muted); }
+.waiting__name { margin: 0; padding: var(--space-3) var(--space-4) 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text-muted); }
 .waiting__name--late { color: var(--danger-text); }
 .waiting ul { margin: 0; padding: 0; list-style: none; }
 .waiting li + li { border-block-start: 1px solid var(--border); }
 @media (min-width: 720px) {
-    .waiting__name { padding-inline: 20px; }
+    .waiting__name { padding-inline: var(--space-5); }
 }
 </style>

@@ -56,13 +56,13 @@ function toggle() {
 </template>
 
 <style scoped>
-.skill { padding: 14px 16px; border-block-end: 1px solid var(--border); }
+.skill { padding: var(--space-4) var(--space-4); border-block-end: 1px solid var(--border); }
 .skill:last-child { border-block-end: 0; }
-.skill__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.skill__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
 .skill__head > button { flex: none; }
-.skill__words { display: grid; gap: 2px; min-width: 0; line-height: 1.6; }
-.skill__name { font-weight: 600; }
-.skill__purpose { font-size: 13px; color: var(--text-muted); }
-.skill__whole { margin-block-start: 12px; }
-.skill__tick { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-block-start: 6px; font-weight: 600; cursor: pointer; }
+.skill__words { display: grid; gap: var(--space-1); min-width: 0; line-height: var(--leading-body); }
+.skill__name { font-weight: 500; }
+.skill__purpose { font-size: var(--type-1); color: var(--text-muted); }
+.skill__whole { margin-block-start: var(--space-3); }
+.skill__tick { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; margin-block-start: var(--space-2); font-weight: 500; cursor: pointer; }
 </style>

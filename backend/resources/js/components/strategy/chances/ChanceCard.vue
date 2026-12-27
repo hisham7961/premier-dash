@@ -37,9 +37,9 @@ const next = computed(() => {
 </template>
 
 <style scoped>
-.chance { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
-.chance p { margin: 2px 0 0; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
-.chance__name { display: block; font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--brand-ink); text-decoration: none; overflow-wrap: anywhere; }
+.chance { padding: var(--space-3) var(--space-3); border-radius: var(--radius-md); background: var(--surface); }
+.chance p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.chance__name { display: block; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--brand-ink); text-decoration: none; overflow-wrap: anywhere; }
 .chance__name:hover { text-decoration: underline; }
 .chance__about { color: var(--text-muted); }
 .chance__priority { color: var(--text); font-variant-numeric: tabular-nums; }

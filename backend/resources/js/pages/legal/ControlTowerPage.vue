@@ -139,13 +139,13 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.tower { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.stands { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.note { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.boxed { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.absent { margin: 0; font-size: 14px; line-height: 1.7; }
-.absent__row { display: grid; gap: 2px 20px; padding-block: 10px; border-block-start: 1px solid var(--border); }
-.absent dt { font-weight: 600; color: var(--text); }
-.absent dd { margin: 0; max-width: 46rem; font-size: 13px; color: var(--text-muted); }
+.tower { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.stands { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.boxed { background: var(--surface); border-radius: var(--radius-lg); }
+.absent { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.absent__row { display: grid; gap: var(--space-1) var(--space-4); padding-block: var(--space-3); border-block-start: 1px solid var(--border); }
+.absent dt { font-weight: 500; color: var(--text); }
+.absent dd { margin: 0; max-width: 46rem; font-size: var(--type-1); color: var(--text-muted); }
 @media (min-width: 820px) { .absent__row { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); align-items: baseline; } }
 </style>

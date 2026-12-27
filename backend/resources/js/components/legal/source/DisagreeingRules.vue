@@ -50,12 +50,12 @@ const aboutIt = ({ version_label: label, effective_from: from, effective_to: to,
 
 <style scoped>
 .pairs, .pair { margin: 0; padding: 0; list-style: none; }
-.pairs { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: 14px; line-height: 1.7; color: var(--text); }
-.pairs > li { padding: 14px 16px; }
+.pairs { background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.pairs > li { padding: var(--space-4) var(--space-4); }
 .pairs > li + li { border-block-start: 1px solid var(--border); }
-.pairs p { margin: 0 0 8px; }
-.pair { display: grid; gap: 8px 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
-.pair li { min-width: 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--border-strong); overflow-wrap: anywhere; }
-.pair__name { display: block; font-weight: 600; }
-.pair__about { display: block; font-size: 13px; color: var(--text-muted); }
+.pairs p { margin: 0 0 var(--space-2); }
+.pair { display: grid; gap: var(--space-2) var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.pair li { min-width: 0; padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--border-strong); overflow-wrap: anywhere; }
+.pair__name { display: block; font-weight: 500; }
+.pair__about { display: block; font-size: var(--type-1); color: var(--text-muted); }
 </style>

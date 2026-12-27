@@ -31,6 +31,6 @@ const lines = computed(() => {
 </template>
 
 <style scoped>
-.ways { display: grid; gap: 4px; max-width: 70ch; margin: 0; padding: 0; list-style: none; font-size: 14px; font-weight: 400; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
-.ways__there { display: inline-flex; align-items: center; min-height: 32px; color: var(--brand-ink); font-weight: 600; }
+.ways { display: grid; gap: var(--space-1); max-width: 70ch; margin: 0; padding: 0; list-style: none; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.ways__there { display: inline-flex; align-items: center; min-height: 32px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
 </style>

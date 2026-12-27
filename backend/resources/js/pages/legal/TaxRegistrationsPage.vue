@@ -157,6 +157,6 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.go { color: var(--brand-ink); font-size: 14px; font-weight: 600; }
-.rest { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.go { color: var(--brand-ink); text-decoration-line: underline; font-size: var(--type-1); font-weight: 500; }
+.rest { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

@@ -165,15 +165,15 @@ onMounted(load);
 <style scoped>
 .filters {
     display: grid;
-    gap: 10px;
+    gap: var(--space-2);
     grid-template-columns: 1fr;
 }
 @media (min-width: 720px) {
     .filters { grid-template-columns: 2fr 1fr 1fr; }
 }
 .note {
-    margin: 10px 0 0;
-    font-size: 12.5px;
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 </style>

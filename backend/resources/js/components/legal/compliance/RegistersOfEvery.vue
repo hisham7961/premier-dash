@@ -56,6 +56,6 @@ const each = computed(() => [
 </template>
 
 <style scoped>
-.unused { display: grid; gap: 4px 24px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.unused { display: grid; gap: var(--space-1) var(--space-5); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 @media (min-width: 640px) { .unused { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); } }
 </style>

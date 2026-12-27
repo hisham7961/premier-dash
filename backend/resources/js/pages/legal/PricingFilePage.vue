@@ -182,15 +182,15 @@ const below = computed(() => [
 </template>
 
 <style scoped>
-.step { margin-block-start: 14px; }
-.name { color: var(--text); font-weight: 600; text-decoration: none; }
+.step { margin-block-start: var(--space-3); }
+.name { color: var(--text); font-weight: 500; text-decoration: none; }
 .name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .totals, .rules, .versions { margin: 0; padding: 0; list-style: none; }
-.totals { display: flex; flex-wrap: wrap; gap: 8px 40px; font-size: 14px; }
-.totals li { display: flex; align-items: baseline; gap: 14px; }
-.rules li { padding-block: 8px; font-size: 14px; }
+.totals { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); font-size: var(--type-1); }
+.totals li { display: flex; align-items: baseline; gap: var(--space-3); }
+.rules li { padding-block: var(--space-2); font-size: var(--type-1); }
 .rules li + li { border-block-start: 1px solid var(--border); }
-.versions { display: grid; gap: 4px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.versions a { font-weight: 600; color: var(--brand-ink); }
+.versions { display: grid; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.versions a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

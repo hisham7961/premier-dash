@@ -137,7 +137,7 @@ const lasts = computed(() => {
         <form class="reauth" @submit.prevent="confirm">
             <p class="t-body reauth__why">{{ t(strong ? 'reauth.whyEachTime' : 'reauth.why') }}</p>
 
-            <AlertBanner v-if="failure" tone="danger" icon="!" :title="t('reauth.failed')" :body="failure" />
+            <AlertBanner v-if="failure" tone="danger" :title="t('reauth.failed')" :body="failure" />
 
             <UiField
                 :label="t('reauth.password')"
@@ -193,7 +193,7 @@ const lasts = computed(() => {
 <style scoped>
 .reauth {
     display: grid;
-    gap: 16px;
+    gap: var(--space-4);
 }
 .reauth__why {
     margin: 0;

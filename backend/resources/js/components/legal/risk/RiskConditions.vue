@@ -83,16 +83,15 @@ async function look() {
 
 <style scoped>
 .rule {
-    padding: 14px 16px;
+    padding: var(--space-4) var(--space-4);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 .rule p { margin: 0; }
-.rule__name { font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.rule__quiet { max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
-.rule .rule__verdict { margin-block-start: 8px; font-size: 15px; line-height: 1.7; font-weight: 600; color: var(--text); }
-.rule__conditions { margin-block: 4px; }
-.rule__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
-.missing { margin: 14px 0 6px; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
+.rule__name { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.rule__quiet { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.rule .rule__verdict { margin-block-start: var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.rule__conditions { margin-block: var(--space-1); }
+.rule__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
+.missing { margin: var(--space-3) 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 </style>

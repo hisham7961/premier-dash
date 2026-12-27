@@ -106,14 +106,14 @@ function keep() {
 </template>
 
 <style scoped>
-.step { display: grid; gap: 20px; min-inline-size: 0; }
-.says { margin: 0; color: var(--text-muted); font-size: 14px; max-inline-size: 70ch; }
-.faults { margin: 0; padding-inline-start: 18px; line-height: 1.6; }
-.part { display: grid; gap: 16px; margin: 0; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); min-inline-size: 0; }
-.part legend { padding-inline: 6px; font-weight: 600; }
-.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+.step { display: grid; gap: var(--space-4); min-inline-size: 0; }
+.says { margin: 0; color: var(--text-muted); font-size: var(--type-1); max-inline-size: 70ch; }
+.faults { margin: 0; padding-inline-start: var(--space-4); line-height: var(--leading-body); }
+.part { display: grid; gap: var(--space-4); margin: 0; padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg); min-inline-size: 0; }
+.part legend { padding-inline: var(--space-2); font-weight: 500; }
+.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--space-4); }
 .wide { grid-column: 1 / -1; }
-.code :deep(textarea), .code :deep(input), textarea.code, input.code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; }
-.adds { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.code :deep(textarea), .code :deep(input), textarea.code, input.code { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--type-1); }
+.adds { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
 .adds > :first-child { flex: 0 1 320px; }
 </style>

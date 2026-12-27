@@ -239,18 +239,18 @@ onMounted(load);
 
 <style scoped>
 .cell { display: flex; flex-direction: column; }
-.cell__sub { color: var(--text-subtle); font-size: 11.5px; }
-.form { display: flex; flex-direction: column; gap: 14px; }
-.actions { display: inline-flex; gap: 10px; }
+.cell__sub { color: var(--text-subtle); font-size: var(--type-0); }
+.form { display: flex; flex-direction: column; gap: var(--space-3); }
+.actions { display: inline-flex; gap: var(--space-2); }
 .link {
     border: 0;
     background: transparent;
     color: var(--brand-ink);
     font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
-    padding: 4px;
+    padding: var(--space-1);
 }
 .link--danger { color: var(--danger-text); }
 </style>

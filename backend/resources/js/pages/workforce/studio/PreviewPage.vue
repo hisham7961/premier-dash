@@ -83,18 +83,18 @@ const facts = computed(() => {
 </template>
 
 <style scoped>
-.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; }
-.lead { max-width: 80ch; font-size: 16px; }
-.never { margin: 0; max-width: 90ch; line-height: 1.9; }
-.answer { display: inline-flex; align-items: center; gap: 6px; }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+.lead { max-width: 80ch; font-size: var(--type-2); }
+.never { margin: 0; max-width: 90ch; line-height: var(--leading-read); }
+.answer { display: inline-flex; align-items: center; gap: var(--space-2); }
 .answer--yes > :first-child { color: var(--positive-text); }
 .answer--approval { color: var(--warning-text); }
 .answer--no { color: var(--text-muted); }
 .lines { list-style: none; margin: 0; padding: 0; }
-.lines li { display: grid; gap: 2px; padding: 10px 0; border-block-end: 1px solid var(--border); line-height: 1.7; }
-.lines a { color: var(--brand-ink); }
+.lines li { display: grid; gap: var(--space-1); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); line-height: var(--leading-body); }
+.lines a { color: var(--brand-ink); text-decoration-line: underline; }
 .lines li:last-child { border-block-end: 0; }
-.lines li > span { font-size: 13px; color: var(--text-muted); }
+.lines li > span { font-size: var(--type-1); color: var(--text-muted); }
 .lines li > .beyond { color: var(--warning-text); }
-.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
 </style>

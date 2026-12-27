@@ -74,7 +74,7 @@ const rows = computed(() => (authorities.data.value?.data ?? []).filter(({ state
 </template>
 
 <style scoped>
-.authority__acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-block-start: 8px; }
-.authority__act { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.authority__none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.authority__acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-2); }
+.authority__act { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.authority__none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

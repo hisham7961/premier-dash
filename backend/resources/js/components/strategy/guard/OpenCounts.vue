@@ -28,6 +28,6 @@ const kinds = computed(() => openOf(props.open).map(({ severity, count }) => ({
 </template>
 
 <style scoped>
-.counts { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.counts { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); }
 .counts__one { display: inline-flex; align-items: center; min-height: 28px; text-decoration: none; }
 </style>

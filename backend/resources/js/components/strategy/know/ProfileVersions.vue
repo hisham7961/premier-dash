@@ -67,6 +67,6 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.note { margin: 10px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.number { font-weight: 600; color: var(--text); }
+.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.number { font-weight: 500; color: var(--text); }
 </style>

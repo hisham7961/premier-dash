@@ -38,6 +38,6 @@ const groups = computed(() => props.feedback.map((one) => ({
 </template>
 
 <style scoped>
-.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 20px 32px; align-items: start; }
-h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--text); }
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-4) var(--space-6); align-items: start; }
+h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--text); }
 </style>

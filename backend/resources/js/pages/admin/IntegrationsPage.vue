@@ -313,59 +313,59 @@ const label = (row, key) => (locale.value === 'ar' ? row[`${key}_ar`] : row[key]
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 16px;
+    gap: var(--space-4);
 }
 
 .head__name {
     margin: 0;
-    font-size: 16px;
+    font-size: var(--type-2);
 }
 
 .head__what {
-    margin: 4px 0 0;
-    font-size: 13px;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-1);
     color: var(--text-subtle);
     max-inline-size: 70ch;
 }
 
 .stored {
     display: flex;
-    gap: 24px;
-    margin: 0 0 16px;
-    padding: 12px;
+    gap: var(--space-5);
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
 }
 
 .stored dt {
-    font-size: 11.5px;
+    font-size: var(--type-0);
     color: var(--text-subtle);
 }
 
 .stored dd {
-    margin: 2px 0 0;
+    margin: var(--space-1) 0 0;
 }
 
 .fields {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 12px;
+    gap: var(--space-3);
 }
 
 .privacy {
-    margin-block-start: 20px;
-    padding-block-start: 16px;
+    margin-block-start: var(--space-4);
+    padding-block-start: var(--space-4);
     border-block-start: 1px solid var(--border);
 }
 
 .privacy h3 {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--type-1);
 }
 
 .privacy__why {
-    margin: 4px 0 12px;
-    font-size: 13px;
+    margin: var(--space-1) 0 var(--space-3);
+    font-size: var(--type-1);
     color: var(--text-subtle);
     max-inline-size: 70ch;
 }
@@ -373,11 +373,11 @@ const label = (row, key) => (locale.value === 'ar' ? row[`${key}_ar`] : row[key]
 .switches {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 12px;
+    gap: var(--space-3);
 }
 
 .switch-row {
-    padding: 8px 12px;
+    padding: var(--space-2) var(--space-3);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
 }
@@ -388,21 +388,21 @@ const label = (row, key) => (locale.value === 'ar' ? row[`${key}_ar`] : row[key]
 }
 
 .switch-row__what {
-    margin: 4px 0 0;
-    font-size: 11.5px;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-0);
     color: var(--text-subtle);
 }
 
 .actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-3);
     flex-wrap: wrap;
 }
 
 .actions__note {
     margin: 0;
-    font-size: 11.5px;
+    font-size: var(--type-0);
     color: var(--text-subtle);
     flex-basis: 100%;
 }

@@ -106,15 +106,15 @@ async function go() {
 </template>
 
 <style scoped>
-.rest { display: grid; gap: 14px; font-size: 14px; line-height: 1.7; }
-.rest__note { margin: 0; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--warning-text); }
-.rest h3 { margin: 0; font-size: 13.5px; font-weight: 600; }
+.rest { display: grid; gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.rest__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--warning-text); }
+.rest h3 { margin: 0; font-size: var(--type-1); font-weight: 500; }
 .rest p, .rest ul { margin: 0; }
-.rest ul { padding-inline-start: 18px; }
-.rest ul.rest__no { padding: 10px 12px; list-style: none; color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-sm); }
-.rest__warn { display: grid; gap: 8px; margin: 0; padding: 12px; border: 1px solid var(--warning-text); border-radius: var(--radius-md); }
-.rest__warn legend { padding-inline: 6px; font-size: 13.5px; font-weight: 600; color: var(--warning-text); }
-.rest__warn label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; cursor: pointer; }
-.rest__warn input { width: 18px; height: 18px; margin-block-start: 3px; }
-.rest .rest__missing { font-weight: 600; color: var(--danger-text); }
+.rest ul { padding-inline-start: var(--space-4); }
+.rest ul.rest__no { padding: var(--space-3) var(--space-3); list-style: none; color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-sm); }
+.rest__warn { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3); border: 1px solid var(--warning-text); border-radius: var(--radius-md); }
+.rest__warn legend { padding-inline: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--warning-text); }
+.rest__warn label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); align-items: start; cursor: pointer; }
+.rest__warn input { width: 18px; height: 18px; margin-block-start: var(--space-1); }
+.rest .rest__missing { font-weight: 500; color: var(--danger-text); }
 </style>

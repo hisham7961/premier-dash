@@ -92,5 +92,5 @@ const throwAway = () => dialog.ask({ title: word('throwTitle'), action: word('th
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 0 0 12px; color: var(--text-muted); }
+.stands { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: center; margin: 0 0 var(--space-3); color: var(--text-muted); }
 </style>

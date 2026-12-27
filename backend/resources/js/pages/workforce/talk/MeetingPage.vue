@@ -87,8 +87,8 @@ useWhileUnderWay(() => isOpen.value || (minutes.value?.employees.some(({ did }) 
 </template>
 
 <style scoped>
-.minutes, .minutes__main, .minutes__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; }
-.minutes__note { max-width: 68ch; margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.minutes__agenda { display: grid; gap: 6px; margin: 0; padding-inline-start: 1.4rem; font-size: 14.5px; line-height: 1.7; color: var(--text); }
-@media (min-width: 1100px) { .minutes { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 36px; } }
+.minutes, .minutes__main, .minutes__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-content: start; }
+.minutes__note { max-width: 68ch; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.minutes__agenda { display: grid; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-5); font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
+@media (min-width: 1100px) { .minutes { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: var(--space-6); } }
 </style>

@@ -83,5 +83,5 @@ const mayAdvise = computed(() => auth.can('ai.manage'));
 </template>
 
 <style scoped>
-.note { margin: 6px 0 0; color: var(--text-muted); font-size: 14px; line-height: 1.6; max-width: 46rem; }
+.note { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--type-1); line-height: var(--leading-body); max-width: 46rem; }
 </style>

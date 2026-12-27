@@ -404,7 +404,7 @@ onMounted(() => {
 <style scoped>
 .filters {
     display: grid;
-    gap: 10px;
+    gap: var(--space-2);
     grid-template-columns: 1fr;
     align-items: center;
 }
@@ -418,5 +418,5 @@ onMounted(() => {
     .filters--items.filters--wide { grid-template-columns: 2fr 1fr 1fr auto; }
 }
 .cell { display: flex; flex-direction: column; }
-.cell__sub { color: var(--text-subtle); font-size: 11.5px; }
+.cell__sub { color: var(--text-subtle); font-size: var(--type-0); }
 </style>

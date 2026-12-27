@@ -36,6 +36,7 @@ import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { formatNumber } from '../lib/format.js';
 import { ageingRow } from '../lib/ageing.js';
+import DirectionMark from '../components/ui/DirectionMark.vue';
 
 const filters = useFilterStore();
 const auth = useAuthStore();
@@ -109,9 +110,12 @@ function delayText(days) {
     });
 
     return value < 0
-        ? `▲ ${t('payment.daysEarly', { count: size })}`
-        : `▼ ${t('payment.daysLate', { count: size })}`;
+        ? t('payment.daysEarly', { count: size })
+        : t('payment.daysLate', { count: size });
 }
+
+/** Paid early is the good way, and points up. */
+const delayOf = (days) => (Number(days) < 0 ? 'up' : 'down');
 
 const AGEING_ROWS = [
     { key: 'current', label: 'ageingCurrent', tone: 'positive' },
@@ -283,8 +287,8 @@ watch(() => filters.query, () => load(), { deep: true });
                         <span class="slowest__name" dir="auto">{{ row.name }}</span>
                     </template>
                     <template #cell-invoices="{ row }">{{ formatNumber(row.invoices, { locale, decimals: 0 }) }}</template>
-                    <template #cell-average_days="{ row }">{{ delayText(row.average_days) }}</template>
-                    <template #cell-worst_days="{ row }">{{ delayText(row.worst_days) }}</template>
+                    <template #cell-average_days="{ row }"><DirectionMark v-if="Number(row.average_days)" :direction="delayOf(row.average_days)" /> {{ delayText(row.average_days) }}</template>
+                    <template #cell-worst_days="{ row }"><DirectionMark v-if="Number(row.worst_days)" :direction="delayOf(row.worst_days)" /> {{ delayText(row.worst_days) }}</template>
                     <template #cell-on_time="{ row }">
                         {{ formatNumber(row.on_time, { locale, decimals: 0 }) }}
                         <small class="slowest__late">{{ t('payment.late') }} {{ formatNumber(row.late, { locale, decimals: 0 }) }}</small>
@@ -327,28 +331,28 @@ watch(() => filters.query, () => load(), { deep: true });
 </template>
 
 <style scoped>
-.unknown { max-width: 78ch; margin: 0 0 12px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.unknown a { color: var(--brand-ink); font-weight: 600; white-space: nowrap; }
+.unknown { max-width: 78ch; margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.unknown a { color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; white-space: nowrap; }
 .page__footnote {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
     flex-wrap: wrap;
     margin: 0;
     color: var(--text-muted);
 }
 .page__go { color: var(--brand-ink); }
 
-.heading { margin: 0 0 10px; }
-.slowest__name { font-weight: 600; }
+.heading { margin: 0 0 var(--space-2); }
+.slowest__name { font-weight: 500; }
 .slowest__late {
     display: block;
-    font-size: 11px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .slowest__note {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .slowest__note span { display: block; }
@@ -358,26 +362,26 @@ watch(() => filters.query, () => load(), { deep: true });
 }
 .ageing th,
 .ageing td {
-    padding: 9px 8px;
+    padding: var(--space-2) var(--space-2);
     vertical-align: middle;
 }
 .ageing__label {
     text-align: start;
     font-weight: 500;
-    font-size: 14px;
+    font-size: var(--type-1);
     color: var(--text);
     white-space: nowrap;
 }
 .ageing__bar { width: 55%; }
 .ageing__value {
     text-align: end;
-    font-weight: 600;
+    font-weight: 500;
     white-space: nowrap;
 }
 .ageing tfoot th,
 .ageing tfoot td {
     border-top: 1px solid var(--border-strong);
-    padding-top: 12px;
+    padding-top: var(--space-3);
 }
-.ageing__value--total { font-weight: 700; }
+.ageing__value--total { font-weight: 500; }
 </style>

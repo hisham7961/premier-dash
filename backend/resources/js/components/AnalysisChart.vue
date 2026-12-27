@@ -577,22 +577,22 @@ watch(
 }
 .chart__empty {
     margin: 0;
-    padding: 28px 0;
+    padding: var(--space-6) 0;
     text-align: center;
     color: var(--text-muted);
-    font-size: 14px;
+    font-size: var(--type-1);
 }
 .chart__note {
-    margin: 6px 0 0;
+    margin: var(--space-2) 0 0;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--type-0);
 }
 .multiples {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 2px 18px;
-    margin: 10px 0 0;
-    padding: 10px 0 0;
+    gap: var(--space-1) var(--space-4);
+    margin: var(--space-2) 0 0;
+    padding: var(--space-3) 0 0;
     border-block-start: 1px solid var(--border);
     list-style: none;
 }
@@ -600,16 +600,16 @@ watch(
     display: grid;
     grid-template-columns: minmax(0, 1fr) 96px auto;
     align-items: center;
-    gap: 10px;
-    padding-block: 3px;
+    gap: var(--space-2);
+    padding-block: var(--space-1);
 }
 .multiples__name {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
     min-width: 0;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--type-0);
 }
 .multiples__name bdi {
     overflow: hidden;
@@ -620,11 +620,11 @@ watch(
     flex: none;
     width: 8px;
     height: 8px;
-    border-radius: 2px;
+    border-radius: var(--corner-mark);
 }
 .multiples__figure {
     color: var(--text);
-    font-size: 12px;
+    font-size: var(--type-0);
     font-variant-numeric: tabular-nums;
     text-align: end;
     white-space: nowrap;

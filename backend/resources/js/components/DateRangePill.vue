@@ -5,6 +5,7 @@ import { useFilterStore, activeConnectionName } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
+import UiIcon from './UiIcon.vue';
 
 defineEmits(['open']);
 
@@ -32,7 +33,7 @@ const connection = computed(() => activeConnectionName(auth.companies, filters.c
 
 <template>
     <button type="button" class="pill" @click="$emit('open')">
-        <span aria-hidden="true" class="pill__glyph">&#128197;</span>
+        <UiIcon name="calendar" :size="16" />
         <span>{{ label }}</span>
         <template v-if="connection">
             <span aria-hidden="true" class="pill__rule" />
@@ -41,7 +42,7 @@ const connection = computed(() => activeConnectionName(auth.companies, filters.c
                 <bdi>{{ connection }}</bdi>
             </span>
         </template>
-        <span aria-hidden="true" class="pill__caret">&#9662;</span>
+        <UiIcon class="pill__caret" name="down" :size="14" />
     </button>
 </template>
 
@@ -49,23 +50,22 @@ const connection = computed(() => activeConnectionName(auth.companies, filters.c
 .pill {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 7px 14px;
-    border-radius: 999px;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--corner-pill);
     border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--text);
     font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
     min-height: 36px;
 }
 .pill:hover {
     border-color: var(--brand-500);
 }
-.pill__glyph { font-size: 14px; }
-.pill__caret { font-size: 10px; opacity: 0.8; }
+.pill__caret { color: var(--text-3); }
 /* A hairline, not a middle dot: the account is a second fact about the scope rather than a
    continuation of the period. */
 .pill__rule {
@@ -74,7 +74,7 @@ const connection = computed(() => activeConnectionName(auth.companies, filters.c
     background: var(--border-strong);
 }
 .pill__connection {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-muted);
     /* A name in either script keeps its own direction inside a pill set in the other. */
     unicode-bidi: isolate;

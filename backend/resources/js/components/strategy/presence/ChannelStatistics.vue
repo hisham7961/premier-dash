@@ -78,6 +78,6 @@ const bring = () => dialog.ask({
 </template>
 
 <style scoped>
-.part { display: grid; gap: 10px; min-width: 0; }
-.note { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.part { display: grid; gap: var(--space-2); min-width: 0; }
+.note { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

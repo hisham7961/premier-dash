@@ -34,42 +34,40 @@ defineProps({
 <style scoped>
 .standing {
     display: grid;
-    gap: 20px 40px;
-    padding: 20px;
+    gap: var(--space-4) var(--space-6);
+    padding: var(--space-5);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.standing__label { margin: 0; font-size: 13.5px; line-height: 20px; font-weight: 500; color: var(--text-muted); }
+.standing__label { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
 .standing__word {
-    margin: 4px 0 0;
-    font-size: 1.75rem;
-    line-height: 1.3;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-5);
+    line-height: var(--leading-head);
+    font-weight: 500;
     color: var(--text);
     text-wrap: balance;
 }
 /* A mark above an Arabic letter stands higher than any Latin capital, and would touch the label. */
-[dir='rtl'] .standing__word { margin-block-start: 6px; line-height: 1.55; }
+[dir='rtl'] .standing__word { margin-block-start: var(--space-2); line-height: var(--leading-body); }
 .standing__word--positive { color: var(--positive-text); }
 .standing__word--warning { color: var(--warning-text); }
 .standing__word--danger { color: var(--danger-text); }
-.standing__why { margin: 8px 0 0; max-width: 44rem; font-size: 14px; line-height: 1.75; color: var(--text); }
+.standing__why { margin: var(--space-2) 0 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
 .standing__notes {
     display: grid;
-    gap: 4px;
-    margin: 10px 0 0;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 0;
     padding: 0;
     list-style: none;
     max-width: 44rem;
-    font-size: 13px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
-.standing__beside { min-width: 0; font-size: 13.5px; }
+.standing__beside { min-width: 0; font-size: var(--type-1); }
 @media (min-width: 900px) {
     .standing { grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); }
-    .standing__beside { padding-inline-start: 24px; border-inline-start: 1px solid var(--border); }
+    .standing__beside { padding-inline-start: var(--space-5); border-inline-start: 1px solid var(--border); }
 }
 </style>

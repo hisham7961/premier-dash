@@ -47,7 +47,7 @@ const standing = (row) => (row.withdrawn_at ? t('legal.law.withdrawn') : said(ro
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover, .name[aria-current] { color: var(--brand-ink); }
 .name[aria-current] { text-decoration: underline; text-underline-offset: 3px; }
 .quiet { color: var(--text-muted); }

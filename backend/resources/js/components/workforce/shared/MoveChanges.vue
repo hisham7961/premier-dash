@@ -52,15 +52,15 @@ const stops = () => props.told.details.filter(({ code }) => !(props.handed && co
 </template>
 
 <style scoped>
-.move { display: grid; gap: 10px; }
+.move { display: grid; gap: var(--space-2); }
 .move__changes { margin: 0; border: 1px solid var(--border); border-radius: var(--radius-md); }
-.move__changes > div { display: grid; grid-template-columns: minmax(110px, 30%) minmax(0, 1fr); gap: 4px 14px; padding: 10px 14px; font-size: 13.5px; line-height: 1.6; }
+.move__changes > div { display: grid; grid-template-columns: minmax(110px, 30%) minmax(0, 1fr); gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
 .move__changes > div + div { border-block-start: 1px solid var(--border); }
 .move__changes dt { color: var(--text-muted); }
 .move__changes dd { margin: 0; display: grid; gap: 0; overflow-wrap: anywhere; }
 .move__was { color: var(--text-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
-.move__is { color: var(--text); font-weight: 600; }
-.move__none, .move__waits { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.move__is { color: var(--text); font-weight: 500; }
+.move__none, .move__waits { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .move__waits { color: var(--text); }
 @media (max-width: 480px) { .move__changes > div { grid-template-columns: minmax(0, 1fr); } }
 </style>

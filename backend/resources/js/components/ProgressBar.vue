@@ -40,14 +40,14 @@ const width = computed(() => progressWidth(props.percent));
 .bar {
     width: 100%;
     background: var(--surface-sunken);
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
     overflow: hidden;
     direction: ltr;
 }
 .bar__fill {
     height: 100%;
-    border-radius: 999px;
-    transition: width var(--motion-reveal) var(--enter);
+    border-radius: var(--corner-pill);
+    transition: width var(--time-slow) var(--spring);
 }
 .bar__fill--brand { background: var(--brand-600); }
 .bar__fill--positive { background: var(--positive); }

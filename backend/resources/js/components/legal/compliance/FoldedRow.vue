@@ -15,13 +15,10 @@ defineProps({ open: { type: Boolean, default: false } });
 
 <style scoped>
 .fold + .fold { border-block-start: 1px solid var(--border); }
-.fold__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 12px 16px; cursor: pointer; }
-.fold__head::-webkit-details-marker { display: none; }
+.fold__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) 0; padding: var(--space-3) var(--space-4); }
 .fold__head:hover { background: var(--surface-sunken); }
-.fold__what { flex: 1 1 18rem; min-width: 0; padding-inline-start: 1.25rem; font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.fold__what::before { content: '+'; display: inline-block; width: 1.25rem; margin-inline-start: -1.25rem; font-weight: 500; color: var(--text-muted); }
-.fold[open] > .fold__head .fold__what::before { content: '\2212'; }
-.fold__stands { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13.5px; color: var(--text-muted); }
-.fold__rest { display: grid; gap: 14px; padding-block: 2px 18px; padding-inline: calc(16px + 1.25rem) 16px; }
-@media (max-width: 640px) { .fold__rest { padding-inline: 16px; } }
+.fold__what { flex: 1 1 18rem; min-width: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.fold__stands { margin-inline-start: var(--space-4); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
+.fold__rest { display: grid; gap: var(--space-3); padding-block: var(--space-1) var(--space-4); padding-inline: calc(var(--space-4) + var(--space-5)) var(--space-4); }
+@media (max-width: 640px) { .fold__rest { padding-inline: var(--space-4); } }
 </style>

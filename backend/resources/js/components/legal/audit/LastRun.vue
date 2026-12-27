@@ -42,6 +42,6 @@ const words = computed(() => {
 </template>
 
 <style scoped>
-.last { display: grid; gap: 10px; font-size: 14px; line-height: 1.7; }
+.last { display: grid; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .last p { margin: 0; max-width: 76ch; }
 </style>

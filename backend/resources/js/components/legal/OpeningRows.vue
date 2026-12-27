@@ -45,7 +45,6 @@ defineEmits(['opened']);
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 .opening > li + li { border-block-start: 1px solid var(--border); }
@@ -55,35 +54,22 @@ defineEmits(['opened']);
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 4px 14px;
-    padding: 12px 16px;
-    padding-inline-start: 36px;
-    cursor: pointer;
-    list-style: none;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    padding-inline-start: var(--space-6);
 }
-.opening summary::-webkit-details-marker { display: none; }
-/* A chevron drawn from two borders: down when closed, up when open, the same in both directions. */
 .opening summary::before {
-    content: '';
     position: absolute;
-    inset-inline-start: 17px;
-    inset-block-start: 19px;
-    width: 7px;
-    height: 7px;
-    border-block-end: 1.75px solid var(--text-muted);
-    border-inline-end: 1.75px solid var(--text-muted);
-    transform: rotate(45deg);
+    inset-inline-start: var(--space-3);
+    inset-block-start: 18px;
 }
-[dir='rtl'] .opening summary::before { transform: rotate(-45deg); }
-.opening details[open] > summary::before { transform: translateY(4px) rotate(225deg); }
-[dir='rtl'] .opening details[open] > summary::before { transform: translateY(4px) rotate(-225deg); }
 .opening summary:hover .opening__name { color: var(--brand-ink); }
 .opening summary:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; border-radius: var(--radius-lg); }
-.opening__name { font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.opening__about { display: block; font-size: 13px; line-height: 1.65; color: var(--text-muted); }
-.opening__aside { grid-column: 1; font-size: 13px; color: var(--text-muted); }
+.opening__name { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.opening__about { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.opening__aside { grid-column: 1; font-size: var(--type-1); color: var(--text-muted); }
 .opening__state { grid-column: 2; grid-row: 1; justify-self: end; }
-.opening__within { padding: 0 16px 14px 16px; padding-inline-start: 36px; }
+.opening__within { padding: 0 var(--space-4) var(--space-4) var(--space-4); padding-inline-start: var(--space-6); }
 @container (min-width: 40rem) {
     .opening summary { grid-template-columns: minmax(0, 1fr) auto auto; }
     .opening__aside { grid-column: 2; }

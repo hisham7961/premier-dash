@@ -66,10 +66,10 @@ function heldBy(row) {
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { color: var(--brand-ink); text-decoration: underline; }
 .cell { display: inline-block; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 450; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .quiet { color: var(--text-muted); }
 @media (max-width: 640px) {
     .cell { text-align: end; }

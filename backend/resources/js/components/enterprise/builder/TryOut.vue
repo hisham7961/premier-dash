@@ -86,11 +86,11 @@ const compare = () => run(async () => { changes.value = (await center.post(`${pr
 </template>
 
 <style scoped>
-.try { display: grid; gap: 16px; min-inline-size: 0; }
-.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 16px; }
-.acts, .compare { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.try { display: grid; gap: var(--space-4); min-inline-size: 0; }
+.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: var(--space-4); }
+.acts, .compare { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2); }
 .compare > :first-child { flex: 0 1 420px; }
 .line { margin: 0; }
 .quiet { margin: 0; color: var(--text-muted); }
-.code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; }
+.code { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--type-1); }
 </style>

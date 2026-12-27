@@ -171,15 +171,15 @@ function whyNone(row) {
 
 <style scoped>
 .scope__period {
-    margin: 0 0 4px;
-    font-size: 15px;
-    font-weight: 600;
+    margin: 0 0 var(--space-1);
+    font-size: var(--type-2);
+    font-weight: 500;
     color: var(--text);
 }
-.scope__line { margin: 0 0 6px; }
+.scope__line { margin: 0 0 var(--space-2); }
 .scope__base {
-    margin: 0 0 4px;
-    font-weight: 600;
+    margin: 0 0 var(--space-1);
+    font-weight: 500;
     color: var(--text);
 }
 .others {
@@ -188,41 +188,40 @@ function whyNone(row) {
     list-style: none;
     overflow: hidden;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.other { padding: 14px 16px; }
+.other { padding: var(--space-4) var(--space-4); }
 .other + .other { border-block-start: 1px solid var(--border); }
 .other__head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 4px 16px;
+    gap: var(--space-1) var(--space-4);
 }
 .other__name {
     margin: 0;
-    font-size: 14.5px;
-    line-height: 22px;
-    font-weight: 600;
+    font-size: var(--type-2);
+    line-height: var(--leading-body);
+    font-weight: 500;
     color: var(--text);
 }
 .other__why {
-    margin: 2px 0 0;
+    margin: var(--space-1) 0 0;
     max-width: 46rem;
-    font-size: 13.5px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
-.other__rates { margin-block-start: 10px; }
+.other__rates { margin-block-start: var(--space-2); }
 .elsewhere {
     margin: 0;
-    font-size: 13.5px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
-.elsewhere a, .other__why a, .places__left a { font-weight: 600; color: var(--brand-ink); }
+.elsewhere a, .other__why a, .places__left a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .places :deep(td) { vertical-align: top; }
-.places__left { margin: 8px 0 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.others + .elsewhere { margin-block-start: 10px; }
+.places__left { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.others + .elsewhere { margin-block-start: var(--space-2); }
 </style>

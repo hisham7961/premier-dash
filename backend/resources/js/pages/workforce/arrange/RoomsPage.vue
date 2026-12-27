@@ -79,12 +79,12 @@ const arrange = () => run(async () => {
 </template>
 
 <style scoped>
-.way { align-self: center; font-size: 14px; font-weight: 600; }
-.stands { display: grid; gap: 14px; }
-.stands p { margin: 0; font-size: 14px; line-height: 1.7; }
+.way { align-self: center; font-size: var(--type-1); font-weight: 500; }
+.stands { display: grid; gap: var(--space-3); }
+.stands p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .stands__version { color: var(--text-muted); }
 .stands__version q { display: block; color: var(--text); quotes: none; }
-.stands__draft { padding: 9px 12px; border-inline-start: 3px solid var(--warning); background: var(--warning-tint); }
-.stands__notes { margin: 0; padding-inline-start: 18px; font-size: 13.5px; line-height: 1.8; }
+.stands__draft { padding: var(--space-2) var(--space-3); border-inline-start: 3px solid var(--warning); background: var(--warning-tint); }
+.stands__notes { margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); }
 .stands__notes small { color: var(--text-muted); }
 </style>

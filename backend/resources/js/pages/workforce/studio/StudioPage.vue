@@ -99,9 +99,9 @@ if (/^\d+$/.test(String(route.query.change ?? ''))) {
 </template>
 
 <style scoped>
-.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
-.held { margin: 0 0 12px; line-height: 1.7; }
-.held a, .ways a { color: var(--brand-ink); font-weight: 600; }
-.ways { margin: 12px 0 0; }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+.held { margin: 0 0 var(--space-3); line-height: var(--leading-body); }
+.held a, .ways a { color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
+.ways { margin: var(--space-3) 0 0; }
 .ways a { display: inline-flex; align-items: center; min-height: 40px; }
 </style>

@@ -66,16 +66,16 @@ const notKnown = computed(() => props.ground.not_known.map((one) => `${asWritten
 </template>
 
 <style scoped>
-.ground { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; font-size: 14px; line-height: 1.7; }
-.ground__list { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.ground__list li { display: grid; gap: 4px; padding: 14px 16px; }
+.ground { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.ground__list { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.ground__list li { display: grid; gap: var(--space-1); padding: var(--space-4) var(--space-4); }
 .ground__list li + li { border-block-start: 1px solid var(--border); }
 .ground__list p { margin: 0; color: var(--text); }
 .ground__list .ground__who { color: var(--text-muted); }
-.ground__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.ground__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.ground__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); }
+.ground__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
 .ground__acts:empty { display: none; }
-.ground__way { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; color: var(--brand-ink); }
-.ground__by { margin-block: 10px; }
-.ground__by h4 { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--text); }
+.ground__way { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); }
+.ground__by { margin-block: var(--space-2); }
+.ground__by h4 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

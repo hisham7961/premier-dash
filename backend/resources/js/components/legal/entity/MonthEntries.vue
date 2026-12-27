@@ -65,8 +65,8 @@ const rows = computed(() => it.value.entries.map((one) => ({
 </template>
 
 <style scoped>
-.month__closed { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.month__amount { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
-.month__files { margin: 14px 0 6px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.month__more { margin: 6px 0 0; font-size: 13px; color: var(--text-muted); }
+.month__closed { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.month__amount { font-size: var(--type-1); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+.month__files { margin: var(--space-3) 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.month__more { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

@@ -30,5 +30,5 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.of { margin: 2px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.of { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

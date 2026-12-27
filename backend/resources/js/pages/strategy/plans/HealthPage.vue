@@ -52,8 +52,8 @@ const change = computed(() => {
 </template>
 
 <style scoped>
-.health__note { margin: 10px 0 0; max-width: 75ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.health__how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 14px 28px; margin: 0 0 12px; }
-.health__how dt { font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.health__how dd { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.health__note { margin: var(--space-2) 0 0; max-width: 75ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.health__how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-3) var(--space-5); margin: 0 0 var(--space-3); }
+.health__how dt { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.health__how dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

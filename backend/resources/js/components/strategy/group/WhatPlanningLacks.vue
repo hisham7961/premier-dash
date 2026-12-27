@@ -36,10 +36,10 @@ const others = computed(() => lacking.value.filter((one) => !one.is_planned));
 </template>
 
 <style scoped>
-.lacks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.lacks article { padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.lacks h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.lacks h3 small { font-size: 13px; font-weight: 400; color: var(--text-muted); }
-.lacks p { margin: 0; font-size: 14px; color: var(--text-muted); }
-.lacks__way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.lacks { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.lacks article { padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.lacks h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.lacks h3 small { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.lacks p { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.lacks__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

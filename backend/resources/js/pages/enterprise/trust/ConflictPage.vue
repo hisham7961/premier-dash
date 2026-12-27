@@ -78,8 +78,8 @@ const decide = () => dialog.ask(dialog.verdict('answer', {
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 20px; }
-.beside { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 32px; }
-.figures { margin: 0; padding-inline-start: 18px; line-height: 1.9; }
-.quiet { margin: 0 0 16px; color: var(--text-muted); line-height: 1.7; }
+.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-4); }
+.beside { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 var(--space-6); }
+.figures { margin: 0; padding-inline-start: var(--space-4); line-height: var(--leading-read); }
+.quiet { margin: 0 0 var(--space-4); color: var(--text-muted); line-height: var(--leading-body); }
 </style>

@@ -61,8 +61,8 @@ const same = (one) => chosen.value?.name === one.name && chosen.value?.namespace
 </template>
 
 <style scoped>
-.concepts { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.concepts__label { padding: 0 0 6px; color: var(--text-muted); }
+.concepts { display: grid; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.concepts__label { padding: 0 0 var(--space-2); color: var(--text-muted); }
 .concepts__required { color: var(--danger-text); }
 .concepts__all {
     max-height: 15rem;
@@ -74,9 +74,9 @@ const same = (one) => chosen.value?.name === one.name && chosen.value?.namespace
     border-radius: var(--radius-md);
 }
 .concepts__all li + li { border-block-start: 1px solid var(--border); }
-.concepts__one { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 40px; padding: 6px 12px; font-size: 14px; line-height: 1.5; color: var(--text); cursor: pointer; }
+.concepts__one { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-height: 40px; padding: var(--space-2) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); cursor: pointer; }
 .concepts__one input { flex: none; width: 18px; height: 18px; accent-color: var(--brand-500); }
 .concepts__name { min-width: 0; overflow-wrap: anywhere; }
-.concepts__when { font-size: 12.5px; color: var(--text-muted); }
-.concepts__note { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.concepts__when { font-size: var(--type-0); color: var(--text-muted); }
+.concepts__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

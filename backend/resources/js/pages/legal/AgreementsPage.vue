@@ -118,8 +118,8 @@ const notes = computed(() => [
 
 <style scoped>
 .scope { margin: 0; }
-.record { margin-block-start: 12px; }
-.name { color: var(--text); font-weight: 600; text-decoration: none; }
+.record { margin-block-start: var(--space-3); }
+.name { color: var(--text); font-weight: 500; text-decoration: none; }
 .name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

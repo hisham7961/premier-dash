@@ -149,6 +149,6 @@ function changed() {
 
 <style scoped>
 .lines { margin: 0; padding: 0; list-style: none; }
-.parts { width: fit-content; max-width: 100%; margin-block-end: 16px; }
-.go { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.parts { width: fit-content; max-width: 100%; margin-block-end: var(--space-4); }
+.go { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

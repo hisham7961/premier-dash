@@ -97,6 +97,6 @@ const held = (row) => holdsFor(row, { t, locale: locale.value });
 </template>
 
 <style scoped>
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; color: var(--text-muted); }
-.quiet { font-size: 13px; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-muted); }
+.quiet { font-size: var(--type-1); color: var(--text-muted); }
 </style>

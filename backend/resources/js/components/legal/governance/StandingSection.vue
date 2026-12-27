@@ -51,8 +51,8 @@ const moves = computed(() => {
 </template>
 
 <style scoped>
-.standing { padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: 14px; line-height: 1.7; }
-.standing__why { margin: 8px 0 0; padding: 0; list-style: none; color: var(--text-muted); }
-.standing__title { margin: 14px 0 4px; padding-block-start: 12px; border-block-start: 1px solid var(--border); font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
+.standing { padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
+.standing__why { margin: var(--space-2) 0 0; padding: 0; list-style: none; color: var(--text-muted); }
+.standing__title { margin: var(--space-3) 0 var(--space-1); padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 .standing__line { margin: 0; color: var(--text); }
 </style>

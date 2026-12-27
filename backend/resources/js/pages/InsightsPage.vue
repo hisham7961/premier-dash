@@ -30,6 +30,7 @@ import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 import { isolateFigures } from '../components/figureText.js';
 import { formatDate } from '../lib/format.js';
+import DirectionMark from '../components/ui/DirectionMark.vue';
 
 const { t, tn, locale, direction } = useI18n();
 const filters = useFilterStore();
@@ -95,12 +96,6 @@ const tone = {
     notable: 'warning',
     informational: 'info',
 };
-
-function arrow(direction) {
-    if (direction === 'up') return '▲';
-    if (direction === 'down') return '▼';
-    return '•';
-}
 
 function label(kind) {
     return t(`insights.kind.${kind}`, {}, kind);
@@ -269,7 +264,7 @@ watch(includeDismissed, load);
 
                         <h3 class="finding__title">
                             <span class="finding__arrow" :class="`finding__arrow--${item.direction}`" aria-hidden="true">
-                                {{ arrow(item.direction) }}
+                                <DirectionMark :direction="item.direction" />
                             </span>
                             {{ prose(item.title) }}
                         </h3>
@@ -365,16 +360,16 @@ watch(includeDismissed, load);
 .ledger {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    margin: 0 0 1rem;
+    gap: var(--space-1) var(--space-4);
+    margin: 0 0 var(--space-4);
     color: var(--text-muted);
-    font-size: 0.875rem;
+    font-size: var(--type-1);
     font-variant-numeric: tabular-nums;
 }
 
 .ledger__part--urgent {
     color: var(--danger-text);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .ledger__toggle {
@@ -388,70 +383,70 @@ watch(includeDismissed, load);
 }
 
 .finding__action {
-    margin-block: 0.625rem 0;
-    padding-inline-start: 0.625rem;
+    margin-block: var(--space-2) 0;
+    padding-inline-start: var(--space-3);
     border-inline-start: 2px solid var(--brand-300);
-    line-height: 1.7;
+    line-height: var(--leading-body);
 }
 .finding__action-label {
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--type-0);
     display: block;
 }
 
 .limits {
-    margin-block: 0.625rem 0;
-    padding-inline-start: 1.125rem;
+    margin-block: var(--space-2) 0;
+    padding-inline-start: var(--space-4);
     color: var(--text-subtle);
-    font-size: 0.8125rem;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
 }
 
 .decide {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.375rem 0.5rem;
-    margin-block-start: 0.625rem;
-    padding-block-start: 0.625rem;
+    gap: var(--space-2) var(--space-2);
+    margin-block-start: var(--space-2);
+    padding-block-start: var(--space-3);
     border-block-start: 1px solid var(--border);
 }
 .decide__state {
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--type-0);
 }
 
 .findings {
     list-style: none;
-    margin: 0 0 1.5rem;
+    margin: 0 0 var(--space-5);
     padding: 0;
     display: grid;
-    gap: 0.75rem;
+    gap: var(--space-3);
 }
 
 .finding__top {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
 }
 
 .finding__kind {
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--type-0);
 }
 
 .finding__title {
-    margin: 0 0 0.375rem;
-    font-size: 1.0625rem;
-    line-height: 1.45;
+    margin: 0 0 var(--space-2);
+    font-size: var(--type-3);
+    line-height: var(--leading-head);
     display: flex;
     align-items: baseline;
-    gap: 0.5rem;
+    gap: var(--space-2);
 }
 
 .finding__arrow {
-    font-size: 0.75rem;
+    font-size: var(--type-0);
 }
 
 .finding__arrow--up {
@@ -463,50 +458,50 @@ watch(includeDismissed, load);
 }
 
 .finding__body {
-    margin: 0 0 0.75rem;
+    margin: 0 0 var(--space-3);
     color: var(--text-muted);
-    line-height: 1.6;
+    line-height: var(--leading-body);
     font-variant-numeric: tabular-nums;
 }
 
 .figures {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    margin: 0 0 0.75rem;
-    padding: 0.625rem 0 0;
+    gap: var(--space-2) var(--space-5);
+    margin: 0 0 var(--space-3);
+    padding: var(--space-3) 0 0;
     border-top: 1px solid var(--border);
 }
 
 .figures__pair {
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
+    gap: var(--space-1);
 }
 
 .figures dt {
-    font-size: 0.6875rem;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 
 .figures dd {
     margin: 0;
     font-variant-numeric: tabular-nums;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .finding__actions {
     display: flex;
-    gap: 0.25rem;
+    gap: var(--space-1);
 }
 
 .method {
-    margin: 0.625rem 0 0;
-    padding: 0.625rem 0.75rem;
+    margin: var(--space-2) 0 0;
+    padding: var(--space-3) var(--space-3);
     border-inline-start: 2px solid var(--border);
     color: var(--text-muted);
-    font-size: 0.8125rem;
-    line-height: 1.6;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
 }
 
 .gaps {
@@ -514,18 +509,18 @@ watch(includeDismissed, load);
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.625rem;
+    gap: var(--space-2);
 }
 
 .gaps__item {
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
-    font-size: 0.875rem;
+    gap: var(--space-1);
+    font-size: var(--type-1);
 }
 
 .gaps__item strong {
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .gaps__item span {

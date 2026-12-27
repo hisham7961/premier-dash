@@ -51,49 +51,48 @@ const notes = computed(() => (props.statement !== null ? [] : figureNotes(
 <style scoped>
 .lead {
     display: grid;
-    gap: 16px;
-    padding: 20px;
+    gap: var(--space-4);
+    padding: var(--space-5);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 .lead__label {
     margin: 0;
-    font-size: 13.5px;
-    line-height: 20px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
+    font-weight: 500;
     color: var(--text-muted);
 }
 .lead__value {
-    margin: 4px 0 0;
+    margin: var(--space-1) 0 0;
     font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem);
-    font-weight: 700;
-    line-height: 1.2;
+    font-weight: 500;
+    line-height: var(--leading-tight);
     color: var(--text);
     font-variant-numeric: tabular-nums;
 }
 /* Words are not set in the type of the figure they stand in for. */
-.lead__value--none { font-size: 1.375rem; font-weight: 600; }
+.lead__value--none { font-size: var(--type-4); font-weight: 500; }
 .lead__note {
-    margin: 8px 0 0;
+    margin: var(--space-2) 0 0;
     max-width: 34rem;
-    font-size: 13px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 .lead__scope {
     min-width: 0;
-    padding-block-start: 16px;
+    padding-block-start: var(--space-4);
     border-block-start: 1px solid var(--border);
-    font-size: 13.5px;
-    line-height: 1.8;
+    font-size: var(--type-1);
+    line-height: var(--leading-read);
     color: var(--text-muted);
 }
 @media (min-width: 820px) {
     .lead { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
     .lead__scope {
         padding-block-start: 0;
-        padding-inline-start: 20px;
+        padding-inline-start: var(--space-5);
         border-block-start: 0;
         border-inline-start: 1px solid var(--border);
     }

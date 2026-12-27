@@ -85,14 +85,14 @@ function count(row) {
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-1);
 }
 .bars__row {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 9px 10px;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-sm);
     overflow: hidden;
     min-height: 40px;
@@ -107,14 +107,14 @@ function count(row) {
     inset-inline-start: 0;
     background: var(--brand-50);
     border-radius: var(--radius-sm);
-    transition: width var(--motion-reveal) var(--enter);
+    transition: width var(--time-slow) var(--spring);
 }
 .bars__rank {
     position: relative;
     width: 18px;
     flex-shrink: 0;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-subtle);
 }
 .bars__label {
@@ -133,33 +133,33 @@ function count(row) {
      */
     align-self: start;
     max-width: 100%;
-    font-size: 14px;
+    font-size: var(--type-1);
     font-weight: 500;
     color: var(--text);
     overflow-wrap: anywhere;
 }
 .bars__secondary {
     color: var(--text-subtle);
-    font-size: 11.5px;
+    font-size: var(--type-0);
 }
 .bars__meta {
     position: relative;
     display: flex;
     align-items: baseline;
-    gap: 10px;
+    gap: var(--space-2);
     flex-shrink: 0;
 }
 .bars__count {
     color: var(--text-muted);
 }
 .bars__value {
-    font-weight: 700;
-    font-size: 14px;
+    font-weight: 500;
+    font-size: var(--type-1);
     color: var(--text);
 }
 .bars__empty {
     margin: 0;
     color: var(--text-subtle);
-    padding: 12px 0;
+    padding: var(--space-3) 0;
 }
 </style>

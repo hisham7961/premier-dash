@@ -24,7 +24,7 @@ const { t, locale } = useI18n();
 </template>
 
 <style scoped>
-.more-rows { margin-block-start: 6px; }
+.more-rows { margin-block-start: var(--space-2); }
 /* A wide table scrolls sideways in its frame, and the button stays where it can be pressed. */
-.more-rows--inset { position: sticky; inset-inline-start: 0; width: fit-content; margin: 0; padding: 6px 8px; }
+.more-rows--inset { position: sticky; inset-inline-start: 0; width: fit-content; margin: 0; padding: var(--space-2) var(--space-2); }
 </style>

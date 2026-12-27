@@ -172,7 +172,7 @@ onMounted(load);
     display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--space-2);
 }
 .no-cost {
     color: var(--text-muted);
@@ -180,7 +180,7 @@ onMounted(load);
 
 .filters {
     display: grid;
-    gap: 10px;
+    gap: var(--space-2);
     grid-template-columns: 1fr;
     align-items: center;
 }

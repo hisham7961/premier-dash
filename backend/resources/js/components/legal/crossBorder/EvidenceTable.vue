@@ -63,9 +63,9 @@ const rows = computed(() => [...new Set([...props.missing, ...props.evidence.map
 </template>
 
 <style scoped>
-.papers { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.papers { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .papers__name { font-weight: 500; overflow-wrap: anywhere; }
-.papers__act { margin-inline-start: -10px; }
-.under { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.papers__facts { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.papers__act { margin-inline-start: calc(-1 * var(--space-3)); }
+.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.papers__facts { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
 </style>

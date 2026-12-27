@@ -74,5 +74,5 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.unreached { display: grid; justify-items: center; gap: 4px; }
+.unreached { display: grid; justify-items: center; gap: var(--space-1); }
 </style>

@@ -35,6 +35,6 @@ const rows = computed(() => (props.credit.withheld_from ?? []).map((one) => ({
 </template>
 
 <style scoped>
-.paper { margin: 0; font-size: 13.5px; line-height: 1.7; }
-.paper a { font-weight: 600; color: var(--brand-ink); }
+.paper { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.paper a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

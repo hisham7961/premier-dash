@@ -56,6 +56,7 @@ import { useI18n } from '../i18n/index.js';
 import { formatDate, formatFacts } from '../lib/format.js';
 import { LEDGER, RECORDS, STATEMENT, shapeOf } from '../lib/reportShape.js';
 import { definitionFrom, stateFrom } from '../lib/savedReport.js';
+import UiIcon from '../components/UiIcon.vue';
 
 const { t, locale } = useI18n();
 const filters = useFilterStore();
@@ -655,7 +656,7 @@ watch(() => filters.analyticsQuery, () => {
                                 class="rail__drop"
                                 :aria-label="t('reports.savedRemove', { name: entry.name })"
                                 @click="removeSaved(entry)"
-                            >&times;</button>
+                            ><UiIcon name="close" :size="14" /></button>
                         </li>
                     </ul>
                 </section>
@@ -961,7 +962,7 @@ watch(() => filters.analyticsQuery, () => {
 <style scoped>
 .layout {
     display: grid;
-    gap: 16px;
+    gap: var(--space-4);
     grid-template-columns: 1fr;
     align-items: start;
 }
@@ -975,10 +976,9 @@ watch(() => filters.analyticsQuery, () => {
  * twenty cards is five screens of scrolling to find the one you wanted.
  */
 .rail {
-    border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--surface);
-    padding: 6px;
+    padding: var(--space-2);
     max-height: calc(100vh - 32px);
     overflow-y: auto;
 }
@@ -994,21 +994,21 @@ watch(() => filters.analyticsQuery, () => {
         max-height: 42vh;
     }
 }
-.rail__group + .rail__group { margin-top: 4px; border-top: 1px solid var(--border); padding-top: 4px; }
+.rail__group + .rail__group { margin-top: var(--space-1); border-top: 1px solid var(--border); padding-top: var(--space-1); }
 .rail__heading {
     color: var(--text-muted);
-    padding: 8px 10px 4px;
+    padding: var(--space-2) var(--space-3) var(--space-1);
     margin: 0;
 }
-.rail__note { margin: 0; padding: 0 10px 6px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.rail__note { margin: 0; padding: 0 var(--space-3) var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .rail__list { list-style: none; margin: 0; padding: 0; }
 .rail__item {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--space-2);
     width: 100%;
-    padding: 7px 10px;
+    padding: var(--space-2) var(--space-3);
     border: 0;
     border-radius: var(--radius-sm);
     background: transparent;
@@ -1018,34 +1018,34 @@ watch(() => filters.analyticsQuery, () => {
     cursor: pointer;
 }
 .rail__item:hover { background: var(--surface-sunken); }
-.rail__item:focus-visible { outline: 2px solid var(--brand-500); outline-offset: -2px; }
+.rail__item:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -2px; }
 .rail__item--on {
     background: var(--brand-100);
     color: var(--brand-800);
-    font-weight: 600;
+    font-weight: 500;
 }
 .rail__item--off:not(.rail__item--on) .rail__name { color: var(--text-muted); }
-.rail__closed { margin: 0; padding: 0 10px; }
-.rail__closed dt { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 7px 0; color: var(--text-muted); }
-.rail__closed dd { margin: 0 0 8px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.rail__closed { margin: 0; padding: 0 var(--space-3); }
+.rail__closed dt { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; color: var(--text-muted); }
+.rail__closed dd { margin: 0 0 var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .rail__flag {
     flex: none;
-    font-size: 0.72rem;
+    font-size: var(--type-0);
     color: var(--text-muted);
     white-space: nowrap;
 }
 /* On the ground of the chosen one the quieter ink is too faint. */
 .rail__item--on .rail__flag { color: inherit; }
 
-.main { display: grid; gap: 16px; }
+.main { display: grid; gap: var(--space-4); }
 /* The chosen report's own stack, so wrapping it for the reveal changes no geometry. */
-.report { display: grid; gap: 16px; }
+.report { display: grid; gap: var(--space-4); }
 
 .controls {
     display: grid;
-    gap: 10px;
+    gap: var(--space-2);
     grid-template-columns: 1fr;
-    margin-top: 12px;
+    margin-top: var(--space-3);
 }
 @media (min-width: 720px) {
     .controls { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
@@ -1053,14 +1053,14 @@ watch(() => filters.analyticsQuery, () => {
 
 .note {
     color: var(--text-muted);
-    margin: 10px 0 0;
+    margin: var(--space-2) 0 0;
     max-width: 92ch;
 }
 .stamp { color: var(--text-muted); margin: 0; }
-.opens { color: var(--brand-ink); text-decoration: none; }
+.opens { color: var(--brand-ink); text-decoration-line: underline; }
 .opens:hover { text-decoration: underline; }
-.export-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.export-label { color: var(--text-muted); align-self: center; margin-inline-end: 2px; }
+.export-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.export-label { color: var(--text-muted); align-self: center; margin-inline-end: var(--space-1); }
 
 /* A saved setup carries its report's name under its own, so two setups of the same report
  * are told apart by what the reader called them rather than by opening both. */
@@ -1069,7 +1069,7 @@ watch(() => filters.analyticsQuery, () => {
 .rail__name { display: grid; min-width: 0; }
 .rail__sub {
     color: var(--text-muted);
-    font-size: 0.72rem;
+    font-size: var(--type-0);
     font-weight: 400;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1080,14 +1080,14 @@ watch(() => filters.analyticsQuery, () => {
     border: 0;
     background: transparent;
     color: var(--text-muted);
-    font-size: 1.1rem;
-    line-height: 1;
-    padding: 0 8px;
+    font-size: var(--type-3);
+    line-height: var(--leading-tight);
+    padding: 0 var(--space-2);
     border-radius: var(--radius-sm);
     cursor: pointer;
 }
 .rail__drop:hover { color: var(--danger-text); background: var(--surface-sunken); }
-.rail__drop:focus-visible { outline: 2px solid var(--brand-500); outline-offset: -2px; }
+.rail__drop:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -2px; }
 
 .deliveries { list-style: none; margin: 0; padding: 0; }
 .delivery {
@@ -1095,37 +1095,37 @@ watch(() => filters.analyticsQuery, () => {
     flex-wrap: wrap;
     align-items: start;
     justify-content: space-between;
-    gap: 8px;
-    padding: 10px 0;
+    gap: var(--space-2);
+    padding: var(--space-3) 0;
     border-bottom: 1px solid var(--border);
 }
 .delivery:first-child { padding-top: 0; }
 .delivery:last-child { border-bottom: 0; padding-bottom: 0; }
 .delivery__what { min-width: 0; }
-.delivery__name { margin: 0; font-weight: 600; }
-.delivery__meta { color: var(--text-muted); margin: 2px 0 0; }
+.delivery__name { margin: 0; font-weight: 500; }
+.delivery__meta { color: var(--text-muted); margin: var(--space-1) 0 0; }
 .delivery__last {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
     color: var(--text-muted);
-    margin: 6px 0 0;
+    margin: var(--space-2) 0 0;
 }
 .delivery__reason { max-width: 60ch; }
-.delivery__do { display: flex; flex-wrap: wrap; gap: 2px; }
+.delivery__do { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 
-.dialog-note { color: var(--text-muted); margin: 0 0 14px; }
-.dialog-stack { display: grid; gap: 14px; }
+.dialog-note { color: var(--text-muted); margin: 0 0 var(--space-3); }
+.dialog-stack { display: grid; gap: var(--space-3); }
 
 /* Sharing is a sentence, not a toggle with a label: what it shares, and what it does not. */
 .share {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: start;
-    margin-top: 12px;
+    margin-top: var(--space-3);
     cursor: pointer;
 }
-.share span { display: grid; gap: 2px; }
+.share span { display: grid; gap: var(--space-1); }
 .share small { color: var(--text-muted); }
 </style>

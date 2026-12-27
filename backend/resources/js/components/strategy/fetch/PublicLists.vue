@@ -83,6 +83,6 @@ const remove = async () => { if (await act(() => center.delete(`/sources/lists/$
 </template>
 
 <style scoped>
-.offered { display: grid; gap: 8px; margin-block-start: 16px; }
-.offered h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.offered { display: grid; gap: var(--space-2); margin-block-start: var(--space-4); }
+.offered h3 { margin: 0; font-size: var(--type-1); font-weight: 500; }
 </style>

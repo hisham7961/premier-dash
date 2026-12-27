@@ -41,6 +41,6 @@ const rows = computed(() => props.skill.versions.map((one) => ({
 </template>
 
 <style scoped>
-.versions { line-height: 1.7; }
-.versions > p { margin: 0 0 8px; }
+.versions { line-height: var(--leading-body); }
+.versions > p { margin: 0 0 var(--space-2); }
 </style>

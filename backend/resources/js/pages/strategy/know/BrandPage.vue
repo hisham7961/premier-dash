@@ -126,9 +126,9 @@ const TONES = { proposed: 'warning', confirmed: 'positive' };
 </template>
 
 <style scoped>
-.parts { display: grid; gap: 28px; min-width: 0; }
-.acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.parts { display: grid; gap: var(--space-5); min-width: 0; }
+.acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); }
 @media (pointer: coarse) { .acts__first { min-height: 44px; } }
-.way { justify-self: start; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.name { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.way { justify-self: start; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 </style>

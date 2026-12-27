@@ -68,16 +68,14 @@ const line = computed(() => [
 </template>
 
 <style scoped>
-.rests { font-size: 0.8125rem; line-height: 1.7; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
-.rests--partial, .rests--stale { border-color: var(--warning-text); }
-.rests summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 44px; padding: 8px 14px; cursor: pointer; }
-.rests summary::after { content: '⌄'; margin-inline-start: auto; font-size: 1rem; line-height: 1; }
-.rests[open] summary::after { content: '⌃'; }
-.rests summary:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; border-radius: var(--radius-md); }
-.rests__all { padding: 4px 14px 14px; border-block-start: 1px solid var(--border); }
-.rests__asked { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 8px 0; }
-.rests h3 { margin: 14px 0 2px; font-size: 0.8125rem; font-weight: 600; color: var(--text); }
-.rests ul { margin: 0; padding-inline-start: 1.1rem; }
+.rests { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); background: var(--surface); border-radius: var(--radius-md); }
+.rests--partial, .rests--stale { box-shadow: inset 0 0 0 1px var(--warning-text); }
+.rests summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-4); cursor: pointer; }
+.rests summary:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--radius-md); }
+.rests__all { padding: var(--space-1) var(--space-4) var(--space-4); border-block-start: 1px solid var(--border); }
+.rests__asked { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0; }
+.rests h3 { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.rests ul { margin: 0; padding-inline-start: var(--space-4); }
 .rests :deep(.sources) { padding: 0; }
 .rests p { margin: 0; max-width: 68ch; }
 </style>

@@ -133,15 +133,15 @@ const practice = (fact) => ({ ...fact, says: t('legal.industries.carriedOn'), no
 </template>
 
 <style scoped>
-.parts { container-type: inline-size; display: grid; gap: 14px 32px; margin-block-end: 8px; }
+.parts { container-type: inline-size; display: grid; gap: var(--space-3) var(--space-6); margin-block-end: var(--space-2); }
 @media (min-width: 1000px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-h4 { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
-.none { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.why { margin-block-end: 8px; }
-.lines { margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
-.lines li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 5px; }
-.topics li { display: block; line-height: 1.6; }
+h4 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.why { margin-block-end: var(--space-2); }
+.lines { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
+.lines li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-1); }
+.topics li { display: block; line-height: var(--leading-body); }
 .topics .none { display: block; }
-.links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 6px 0 0; font-size: 13.5px; }
-.links a { font-weight: 600; color: var(--brand-ink); }
+.links { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); }
+.links a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

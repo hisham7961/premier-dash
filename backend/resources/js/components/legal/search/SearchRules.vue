@@ -116,7 +116,7 @@ async function remove() {
         <StatusChip :tone="now.is_unattended ? 'positive' : 'neutral'" :label="words(now.is_unattended ? 'rules.on' : 'rules.off')" />
         <span>{{ words(now.is_unattended ? 'rules.onMeans' : 'rules.offMeans') }}</span>
       </p>
-      <AlertBanner v-if="now.only_these_hosts.length > 0" class="only" tone="info" icon="i" :title="words('rules.only')">
+      <AlertBanner v-if="now.only_these_hosts.length > 0" class="only" tone="info" :title="words('rules.only')">
         <p class="only__hosts"><bdi v-for="host in now.only_these_hosts" :key="host" dir="ltr">{{ host }}</bdi></p>
       </AlertBanner>
       <div class="boxed"><FactList :facts="limits" /></div>
@@ -142,11 +142,11 @@ async function remove() {
 </template>
 
 <style scoped>
-.standing { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.only { margin-block-end: 12px; }
-.only__hosts { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 4px 0 0; font-size: 14px; }
-.boxed { padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.onward { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; font-size: 14px; line-height: 1.9; }
-.onward a { font-weight: 600; color: var(--brand-ink); }
+.standing { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.only { margin-block-end: var(--space-3); }
+.only__hosts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-1) 0 0; font-size: var(--type-1); }
+.boxed { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.onward { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-read); }
+.onward a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .onward:empty { display: none; }
 </style>

@@ -107,10 +107,10 @@ defineExpose({ reload: () => list.resource.load() });
 </template>
 
 <style scoped>
-.list { display: grid; gap: 14px; min-width: 0; }
+.list { display: grid; gap: var(--space-3); min-width: 0; }
 .tick { width: 18px; height: 18px; accent-color: var(--brand-600); }
-.name { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.more { display: block; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.group + .group { margin-block-start: 20px; }
-.group h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--text); }
+.name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.group + .group { margin-block-start: var(--space-4); }
+.group h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--text); }
 </style>

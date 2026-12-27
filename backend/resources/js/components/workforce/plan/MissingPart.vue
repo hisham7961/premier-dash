@@ -50,14 +50,14 @@ const offered = computed(() => rows.value.filter(({ instead }) => instead.length
 </template>
 
 <style scoped>
-.fine { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.gaps { margin: 0 0 12px; padding: 0; list-style: none; }
-.gaps li { padding: 12px 0; border-block-end: 1px solid var(--border); }
+.fine { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.gaps { margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+.gaps li { padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .gaps li:first-child { padding-block-start: 0; }
 .gaps li:last-child { border-block-end: 0; }
-.gaps h3 { margin: 0; font-size: 14.5px; line-height: 1.6; font-weight: 600; color: var(--text); }
-.gaps p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
+.gaps h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.gaps p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 .gaps .gaps__stops { color: var(--danger-text); }
-.gaps__ways { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-start: 8px; }
-.gaps__way { display: inline-flex; align-items: center; min-height: 36px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.gaps__ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: var(--space-2); }
+.gaps__way { display: inline-flex; align-items: center; min-height: 36px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

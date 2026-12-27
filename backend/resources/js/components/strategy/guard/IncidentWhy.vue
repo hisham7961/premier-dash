@@ -49,7 +49,7 @@ const days = computed(() => {
 </template>
 
 <style scoped>
-.clue { display: flex; flex-direction: column; gap: 2px; }
-.clue span, .withheld { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.withheld { margin: 0; padding: 12px 16px; }
+.clue { display: flex; flex-direction: column; gap: var(--space-1); }
+.clue span, .withheld { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.withheld { margin: 0; padding: var(--space-3) var(--space-4); }
 </style>

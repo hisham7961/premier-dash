@@ -82,11 +82,11 @@ const rows = computed(() => props.requests.map((request) => ({
 </template>
 
 <style scoped>
-.closing, .ended { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.closing a { font-weight: 600; color: var(--brand-ink); }
-.reply { margin-block-start: 8px; }
-.reply p { max-width: 46rem; margin: 0; font-size: 13.5px; line-height: 1.7; }
+.closing, .ended { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.closing a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.reply { margin-block-start: var(--space-2); }
+.reply p { max-width: 46rem; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .reply__who { color: var(--text-muted); }
-.reply__text { padding-inline-start: 12px; color: var(--text); white-space: pre-line; border-inline-start: 2px solid var(--border-strong); }
-.reply a { font-weight: 600; color: var(--brand-ink); }
+.reply__text { padding-inline-start: var(--space-3); color: var(--text); white-space: pre-line; border-inline-start: 2px solid var(--border-strong); }
+.reply a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

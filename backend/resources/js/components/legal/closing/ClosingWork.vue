@@ -103,8 +103,8 @@ const undo = (step) => ({
 </template>
 
 <style scoped>
-.more { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.retired { padding: 10px 2px 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.retired summary { cursor: pointer; font-weight: 600; }
-.retired p { margin: 4px 0 0; }
+.more { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.retired { padding: var(--space-3) var(--space-1) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.retired summary { cursor: pointer; font-weight: 500; }
+.retired p { margin: var(--space-1) 0 0; }
 </style>

@@ -88,7 +88,7 @@ const books = computed(() => found.value.companies.filter(({ company }) => compa
 </template>
 
 <style scoped>
-.note { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.off { font-weight: 600; color: var(--danger-text); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.off { font-weight: 500; color: var(--danger-text); }
 .moved { display: block; }
 </style>

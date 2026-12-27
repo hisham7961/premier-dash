@@ -58,16 +58,15 @@ const sides = computed(() => [
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.scope__side { padding: 14px 16px; }
-.scope h3 { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; line-height: 1.6; color: var(--text-muted); }
-.scope ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.scope li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; font-size: 14px; line-height: 1.6; color: var(--text); }
-.scope li > :first-child { margin-block-start: 5px; color: var(--positive-text); }
-.scope a { font-weight: 600; color: var(--brand-ink); }
+.scope__side { padding: var(--space-4) var(--space-4); }
+.scope h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text-muted); }
+.scope ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.scope li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.scope li > :first-child { margin-block-start: var(--space-1); color: var(--positive-text); }
+.scope a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .scope__side--closed li { color: var(--text-muted); }
 .scope__side--closed li > :first-child { color: var(--text-muted); }
-.scope p { margin: 0; font-size: 14px; color: var(--text-muted); }
+.scope p { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

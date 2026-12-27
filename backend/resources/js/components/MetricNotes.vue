@@ -58,31 +58,31 @@ const known = computed(() =>
 
 <style scoped>
 .notes {
-    margin-block-start: 0.75rem;
-    padding-block-start: 0.75rem;
+    margin-block-start: var(--space-3);
+    padding-block-start: var(--space-3);
     border-block-start: 1px solid var(--border);
 }
 .notes__summary {
     cursor: pointer;
     color: var(--text-subtle);
-    font-size: 0.75rem;
+    font-size: var(--type-0);
 }
 .notes__summary:hover { color: var(--text-muted); }
 .notes__body {
     display: grid;
-    gap: 1rem;
-    margin-block-start: 0.75rem;
+    gap: var(--space-4);
+    margin-block-start: var(--space-3);
 }
 .notes__item + .notes__item {
-    padding-block-start: 1rem;
+    padding-block-start: var(--space-4);
     border-block-start: 1px solid var(--border);
 }
 .notes__label {
     margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--text);
 }
 /* The nested hint already spaces itself from a figure; under a heading it needs less. */
-.notes__item :deep(.hint) { margin-block-start: 0.25rem; }
+.notes__item :deep(.hint) { margin-block-start: var(--space-1); }
 </style>

@@ -38,5 +38,5 @@ const drawn = computed(() => props.lines.flatMap((line) => line.lines.map((one, 
 </template>
 
 <style scoped>
-.lines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 20px 28px; }
+.lines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--space-4) var(--space-5); }
 </style>

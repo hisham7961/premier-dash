@@ -124,7 +124,7 @@ const waits = computed(() => directory.state !== 'ready');
 </template>
 
 <style scoped>
-.view { display: grid; gap: 16px; }
-.view__note { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.view__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+.view { display: grid; gap: var(--space-4); }
+.view__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.view__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-3); }
 </style>

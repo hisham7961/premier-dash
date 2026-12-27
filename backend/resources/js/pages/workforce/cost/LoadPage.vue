@@ -81,8 +81,8 @@ const skillsOf = (row) => row.skills.map((one) => inLocale(one, 'name', locale.v
 </template>
 
 <style scoped>
-.parts { display: grid; gap: 24px; }
+.parts { display: grid; gap: var(--space-5); }
 .parts > * { min-width: 0; }
-.lead { display: grid; gap: 12px; }
-.note { margin: 6px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.lead { display: grid; gap: var(--space-3); }
+.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

@@ -38,16 +38,16 @@ const left = computed(() => (props.notOpen > 0 ? tn('legal.audit.notOpen', props
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px 16px;
+    gap: var(--space-3) var(--space-4);
 }
 .bar__company { flex: 0 1 340px; }
 .bar__only {
     display: grid;
     margin: 0;
-    font-size: 15px;
-    font-weight: 600;
+    font-size: var(--type-2);
+    font-weight: 500;
     color: var(--text);
 }
-.bar__only span { font-size: 13px; font-weight: 450; color: var(--text-muted); }
-.bar__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.bar__only span { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.bar__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

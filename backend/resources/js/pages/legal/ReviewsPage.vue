@@ -98,7 +98,7 @@ const open = ({ data }) => router.push(reviewPage(data));
 </template>
 
 <style scoped>
-.when { font-weight: 600; color: var(--text); text-decoration: none; }
+.when { font-weight: 500; color: var(--text); text-decoration: none; }
 .when:hover { color: var(--brand-ink); text-decoration: underline; }
-.quiet { display: block; font-size: 13px; color: var(--text-muted); }
+.quiet { display: block; font-size: var(--type-1); color: var(--text-muted); }
 </style>

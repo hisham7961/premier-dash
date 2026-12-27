@@ -64,13 +64,13 @@ const hasMore = computed(() => days.value !== null || from.value !== null || par
 </template>
 
 <style scoped>
-.figure { display: grid; align-content: start; gap: 4px; min-width: 0; }
-.figure__label { margin: 0; font-size: 13.5px; line-height: 20px; font-weight: 600; color: var(--text-muted); }
-.figure__value { margin: 0; font-size: 20px; line-height: 1.4; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-.figure__about { display: grid; gap: 2px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.figure { display: grid; align-content: start; gap: var(--space-1); min-width: 0; }
+.figure__label { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
+.figure__value { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.figure__about { display: grid; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .figure__about > p { margin: 0; }
-.figure__parts { display: grid; margin: 4px 0 0; }
-.figure__parts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding-block: 5px; border-block-start: 1px solid var(--border); }
+.figure__parts { display: grid; margin: var(--space-1) 0 0; }
+.figure__parts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); padding-block: var(--space-1); border-block-start: 1px solid var(--border); }
 .figure__parts dt { min-width: 0; overflow-wrap: anywhere; }
-.figure__parts dd { margin: 0; font-weight: 600; color: var(--text); }
+.figure__parts dd { margin: 0; font-weight: 500; color: var(--text); }
 </style>

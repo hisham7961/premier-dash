@@ -69,7 +69,7 @@ const names = (some) => formatList(some.map((one) => asWritten(inLocale(one, 'na
 </template>
 
 <style scoped>
-.part { display: grid; gap: 10px; min-width: 0; }
-.part__of { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 13px; }
-.part__quiet { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.part { display: grid; gap: var(--space-2); min-width: 0; }
+.part__of { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); }
+.part__quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

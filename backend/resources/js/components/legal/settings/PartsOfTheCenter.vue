@@ -131,7 +131,7 @@ const send = ({ on, where: _, estimates, ...about }) => store.decide(changing.va
 </template>
 
 <style scoped>
-.always { margin: 16px 0 4px; font-size: 13.5px; font-weight: 600; line-height: 1.7; }
-.names { margin: 0; padding-inline-start: 1.2em; font-size: 14px; line-height: 1.8; color: var(--text-muted); }
-@media (min-width: 900px) { .names { columns: 2; column-gap: 32px; } .names li { break-inside: avoid; } }
+.always { margin: var(--space-4) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); }
+.names { margin: 0; padding-inline-start: 1.2em; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+@media (min-width: 900px) { .names { columns: 2; column-gap: var(--space-6); } .names li { break-inside: avoid; } }
 </style>

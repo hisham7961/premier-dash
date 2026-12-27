@@ -50,12 +50,12 @@ const lines = computed(() => {
 </template>
 
 <style scoped>
-.lent { padding: 14px 0; font-size: 14px; line-height: 1.7; border-block-end: 1px solid var(--border); }
+.lent { padding: var(--space-4) 0; font-size: var(--type-1); line-height: var(--leading-body); border-block-end: 1px solid var(--border); }
 .lent:last-child { border-block-end: 0; }
 .lent p { margin: 0; overflow-wrap: anywhere; }
-.lent__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-block-end: 6px; }
-.lent__what { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 0; font-weight: 600; list-style: none; }
-.lent .lent__quiet { font-size: 13px; color: var(--text-muted); }
-.lent__ways { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-block-start: 6px; }
-.lent__ways a { display: inline-flex; align-items: center; min-height: 36px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.lent__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-end: var(--space-2); }
+.lent__what { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; padding: 0; font-weight: 500; list-style: none; }
+.lent .lent__quiet { font-size: var(--type-1); color: var(--text-muted); }
+.lent__ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-2); }
+.lent__ways a { display: inline-flex; align-items: center; min-height: 36px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

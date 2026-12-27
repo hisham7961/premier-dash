@@ -34,6 +34,7 @@ import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { scopeSummary } from '../composables/companyChips.js';
 import { useI18n } from '../i18n/index.js';
+import UiIcon from './UiIcon.vue';
 
 const filters = useFilterStore();
 const auth = useAuthStore();
@@ -94,7 +95,7 @@ const namedOne = computed(
             :title="t('scope.change')"
             @click="open = true"
         >
-            <span aria-hidden="true" class="pill__glyph">&#127970;</span>
+            <UiIcon name="companies" :size="16" />
             <span class="sr-only">{{ t('scope.companiesShown') }}: </span>
             <!--
                 One company is drawn as its own chip, so the colour the owner chose for it is
@@ -106,7 +107,7 @@ const namedOne = computed(
             <span v-else-if="scope.kind === 'none'">{{ t('filters.companies') }}</span>
             <span v-else-if="scope.kind === 'all'">{{ t('filters.allCompanies') }}</span>
             <span v-else>{{ tn('filters.nCompanies', scope.count) }}</span>
-            <span aria-hidden="true" class="pill__caret">&#9662;</span>
+            <UiIcon class="pill__caret" name="down" :size="14" />
         </button>
 
         <!-- Opened on the companies, not on the period: this control is about the companies,
@@ -127,15 +128,15 @@ const namedOne = computed(
 .pill {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 7px 14px;
-    border-radius: 999px;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--corner-pill);
     border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--text);
     font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
     min-height: 36px;
     max-inline-size: 100%;
@@ -143,6 +144,5 @@ const namedOne = computed(
 .pill:hover {
     border-color: var(--brand-500);
 }
-.pill__glyph { font-size: 14px; }
-.pill__caret { font-size: 10px; opacity: 0.8; }
+.pill__caret { color: var(--text-3); }
 </style>

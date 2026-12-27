@@ -346,50 +346,50 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
 
 <style scoped>
 .cash__truncated {
-    margin: 10px 0 0;
+    margin: var(--space-2) 0 0;
     color: var(--text-muted);
 }
 
 .controls {
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-4);
 }
 
 .controls__row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: var(--space-3);
 }
 
 .definition {
-    margin: 0.625rem 0 0;
-    font-size: 0.8125rem;
-    line-height: 1.7;
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 
 .headline,
 .supposed {
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-4);
 }
 
 .headline__label {
     margin: 0;
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
     color: var(--text-muted);
 }
 
 .headline__value {
-    margin: 0.25rem 0 0;
-    font-size: 2.25rem;
-    font-weight: 650;
-    line-height: 1.15;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-5);
+    font-weight: 500;
+    line-height: var(--leading-tight);
     font-variant-numeric: tabular-nums;
     color: var(--text);
 }
 
 .headline__when {
-    margin: 0.375rem 0 0;
-    font-size: 0.875rem;
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-1);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -397,57 +397,57 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
 .headline__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-block-start: 0.75rem;
+    gap: var(--space-2);
+    margin-block-start: var(--space-3);
 }
 
 .opening {
     margin: 0;
-    font-size: 1.375rem;
-    font-weight: 600;
+    font-size: var(--type-4);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
 
 .warning {
-    margin: 0.5rem 0 0;
-    font-size: 0.8125rem;
-    line-height: 1.7;
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--warning-text);
 }
 
 .pairs {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: 0.75rem 1.5rem;
+    gap: var(--space-3) var(--space-5);
     margin: 0;
 }
 
 .pairs__pair dt {
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
     color: var(--text-muted);
 }
 
 .pairs__pair dd {
-    margin: 0.125rem 0 0;
-    font-size: 1.125rem;
-    font-weight: 600;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-3);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
 
 .more > summary {
     cursor: pointer;
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
     color: var(--text-muted);
-    padding-block: 0.25rem;
+    padding-block: var(--space-1);
 }
 
 .synced {
-    margin: 1rem 0 0;
-    font-size: 0.75rem;
+    margin: var(--space-4) 0 0;
+    font-size: var(--type-0);
     color: var(--text-subtle);
 }
 
 .synced + .synced {
-    margin-block-start: 0.25rem;
+    margin-block-start: var(--space-1);
 }
 </style>

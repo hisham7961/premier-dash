@@ -70,7 +70,6 @@ onBeforeUnmount(() => stopSessionWatch?.());
             <AlertBanner
                 v-if="!ui.online"
                 tone="warning"
-                icon="!"
                 :title="t('states.offlineTitle')"
                 :body="t('states.offlineFigures')"
             />
@@ -78,7 +77,6 @@ onBeforeUnmount(() => stopSessionWatch?.());
             <AlertBanner
                 v-else-if="sessionEnding"
                 tone="warning"
-                icon="!"
                 :title="tn('session.endingTitle', minutes)"
                 :body="t('session.endingBody')"
             />
@@ -135,7 +133,7 @@ onBeforeUnmount(() => stopSessionWatch?.());
 .shell--bare .shell__content {
     display: grid;
     place-items: center;
-    padding: 24px 16px;
+    padding: var(--space-5) var(--space-4);
 }
 .scrim {
     position: fixed;

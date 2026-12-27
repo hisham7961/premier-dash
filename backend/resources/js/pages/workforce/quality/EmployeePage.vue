@@ -107,10 +107,10 @@ const versionColumns = computed(() => [{ key: 'number', label: word('versionNumb
 </template>
 
 <style scoped>
-.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
-.head__who { display: grid; justify-items: start; gap: 2px; min-width: 0; }
-.head__narrow { display: grid; grid-template-columns: repeat(3, minmax(9rem, 13rem)); gap: 12px; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4) var(--space-6); }
+.head__who { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; }
+.head__narrow { display: grid; grid-template-columns: repeat(3, minmax(9rem, 13rem)); gap: var(--space-3); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 @media (max-width: 720px) { .head__narrow { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; } }
 </style>

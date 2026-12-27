@@ -67,22 +67,21 @@ function weight(line, metric) {
     container-type: inline-size;
     overflow-x: auto;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.beside { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
-.beside th, .beside td { padding: 10px 12px; text-align: end; vertical-align: baseline; border-block-end: 1px solid var(--border); }
+.beside { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--type-1); }
+.beside th, .beside td { padding: var(--space-3) var(--space-3); text-align: end; vertical-align: baseline; border-block-end: 1px solid var(--border); }
 .beside tr:last-child > * { border-block-end: 0; }
-.beside thead th { vertical-align: bottom; font-weight: 600; line-height: 1.5; background: var(--surface-sunken); }
+.beside thead th { vertical-align: bottom; font-weight: 500; line-height: var(--leading-body); background: var(--surface-sunken); }
 .beside .beside__corner, .beside .beside__line {
     position: sticky;
     inset-inline-start: 0;
     width: 14rem;
     min-width: 11rem;
     text-align: start;
-    font-size: 13px;
+    font-size: var(--type-1);
     font-weight: 500;
-    line-height: 1.6;
+    line-height: var(--leading-body);
     color: var(--text-muted);
     background: var(--surface);
 }
@@ -90,9 +89,9 @@ function weight(line, metric) {
 .beside__whose { min-width: 8.5rem; }
 .beside__name { color: var(--text); text-decoration: none; text-wrap: balance; }
 a.beside__name:hover { color: var(--brand-ink); text-decoration: underline; }
-.beside__about { display: block; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
+.beside__about { display: block; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .beside__part > * { border-block-start: 1px solid var(--border-control); }
-.beside__figure { color: var(--text); text-decoration: none; font-weight: 600; }
+.beside__figure { color: var(--text); text-decoration: none; font-weight: 500; }
 a.beside__figure:hover { text-decoration: underline; }
 /* A column grows for its widest figure, so that a code is not dropped beneath its digits. */
 .beside__figure :deep(.money__figure) { flex-wrap: nowrap; }
@@ -104,17 +103,17 @@ a.beside__figure:hover { text-decoration: underline; }
     .beside { display: flex; flex-direction: column; }
     .beside thead, .beside tbody, .beside tr { display: contents; }
     .beside .beside__corner, .beside .beside__line { display: none; }
-    .beside .beside__whose { padding-block: 14px 8px; text-align: start; border-block-end: 0; }
+    .beside .beside__whose { padding-block: var(--space-4) var(--space-2); text-align: start; border-block-end: 0; }
     .beside .beside__cell {
         display: flex;
         align-items: baseline;
         justify-content: space-between;
-        gap: 14px;
-        padding-block: 8px;
+        gap: var(--space-3);
+        padding-block: var(--space-2);
         border-block: 0;
     }
-    .beside .beside__cell::before { content: attr(data-label); flex: 0 1 auto; text-align: start; font-size: 13px; color: var(--text-muted); }
+    .beside .beside__cell::before { content: attr(data-label); flex: 0 1 auto; text-align: start; font-size: var(--type-1); color: var(--text-muted); }
     .beside .beside__part > .beside__cell { border-block-start: 1px solid var(--border); }
-    .beside tr:last-child > .beside__cell { padding-block-end: 14px; border-block-end: 1px solid var(--border-control); }
+    .beside tr:last-child > .beside__cell { padding-block-end: var(--space-4); border-block-end: 1px solid var(--border-control); }
 }
 </style>

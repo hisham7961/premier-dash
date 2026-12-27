@@ -62,5 +62,5 @@ const totals = computed(() => it.value.totals.map((one) => ({
 </template>
 
 <style scoped>
-.lines__more { margin: 6px 0 0; font-size: 13px; color: var(--text-muted); }
+.lines__more { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

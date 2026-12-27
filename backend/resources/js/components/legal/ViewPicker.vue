@@ -13,6 +13,7 @@ import { inLocale } from '../../lib/bilingual.js';
 import { placeName } from '../../lib/legalPlaces.js';
 import { formatDate } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
+import UiIcon from '../UiIcon.vue';
 
 const props = defineProps({
     follows: { type: Array, required: true }, // place | activity | day | form
@@ -58,7 +59,7 @@ const hint = computed(() => (props.follows.includes('place') && place.value && c
   <UiField :label="t('legal.view.shownFor')" :hint="hint" :for-id="id">
     <button :id="id" type="button" class="picker" aria-haspopup="dialog" @click="open = true">
       <span class="picker__words"><template v-for="(word, index) in words" :key="index">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}<bdi>{{ word }}</bdi></template></span>
-      <span aria-hidden="true" class="picker__caret">&#9662;</span>
+      <UiIcon class="picker__caret" name="down" :size="14" />
     </button>
     <DateFilterSheet :open="open" section="jurisdiction" :follows="follows" @close="open = false" />
   </UiField>
@@ -70,10 +71,10 @@ const hint = computed(() => (props.follows.includes('place') && place.value && c
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--space-2);
     width: 100%;
     min-height: 38px;
-    padding: 6px 12px;
+    padding: var(--space-2) var(--space-3);
     font: inherit;
     text-align: start;
     color: var(--text);

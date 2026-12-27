@@ -63,14 +63,14 @@ const cut = computed(() => (total.value > looks.value.length
 </template>
 
 <style scoped>
-.all { font-size: 13.5px; font-weight: 600; line-height: 1.7; color: var(--brand-ink); }
-.turn { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.earlier { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.all { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--brand-ink); text-decoration-line: underline; }
+.turn { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.earlier { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 .earlier details + details { border-block-start: 1px solid var(--border); }
-.earlier summary { display: grid; gap: 2px 20px; padding: 12px 16px; cursor: pointer; }
+.earlier summary { display: grid; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-4); cursor: pointer; }
 .earlier summary:hover { background: var(--surface-sunken); }
-.earlier time { font-size: 13.5px; font-weight: 600; line-height: 1.7; font-variant-numeric: tabular-nums; }
-.earlier__whole { padding: 4px 16px 20px; }
+.earlier time { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); font-variant-numeric: tabular-nums; }
+.earlier__whole { padding: var(--space-1) var(--space-4) var(--space-5); }
 @media (min-width: 720px) {
     .earlier summary { grid-template-columns: 9rem minmax(0, 1fr); }
 }

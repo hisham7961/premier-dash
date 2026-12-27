@@ -181,8 +181,8 @@ const addList = () => props.actions.ask({
 
 <style scoped>
 .line { margin: 0; }
-.line--listed { font-weight: 600; color: var(--text); }
-.do { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
-.quiet { font-size: 13px; font-weight: 450; line-height: 1.7; color: var(--text-muted); }
+.line--listed { font-weight: 500; color: var(--text); }
+.do { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; }
+.quiet { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .block { display: block; max-width: 30rem; }
 </style>

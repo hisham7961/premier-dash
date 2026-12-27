@@ -46,9 +46,9 @@ const tabs = computed(() => groups.value.map((one) => ({ value: one.what, label:
 </template>
 
 <style scoped>
-.mine { display: grid; gap: 16px; }
-.mine__rows { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.mine__none { margin: 0; padding: 28px 16px; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); text-align: center; font-size: 14px; color: var(--text-muted); }
-.mine__more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.mine__more p { margin: 0; font-size: 13px; color: var(--text-muted); }
+.mine { display: grid; gap: var(--space-4); }
+.mine__rows { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.mine__none { margin: 0; padding: var(--space-6) var(--space-4); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); text-align: center; font-size: var(--type-1); color: var(--text-muted); }
+.mine__more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.mine__more p { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

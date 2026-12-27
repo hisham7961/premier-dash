@@ -26,8 +26,8 @@ const { t, tn, locale } = useI18n();
 </template>
 
 <style scoped>
-.rests { display: inline-grid; gap: 2px; }
+.rests { display: inline-grid; gap: var(--space-1); }
 .rests__none, .rests__wait { color: var(--text-muted); }
-.rests__wait, .rests__warn { font-size: 12.5px; line-height: 1.6; }
-.rests__warn { font-weight: 600; color: var(--warning-text); }
+.rests__wait, .rests__warn { font-size: var(--type-0); line-height: var(--leading-body); }
+.rests__warn { font-weight: 500; color: var(--warning-text); }
 </style>

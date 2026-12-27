@@ -87,7 +87,7 @@ async function record(on) {
 </template>
 
 <style scoped>
-.line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 .acts:empty { display: none; }
 </style>

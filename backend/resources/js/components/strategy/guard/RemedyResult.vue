@@ -40,12 +40,12 @@ const beside = computed(() => props.result.beside.map((one, index) => ({
 </template>
 
 <style scoped>
-.came { display: grid; gap: 10px; padding-block-start: 12px; border-block-start: 1px solid var(--border); }
-.came p { margin: 0; font-size: 14px; line-height: 1.7; }
-.came__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.came { display: grid; gap: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }
+.came p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.came__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .came__head span:last-child:not(.chip), .came__beside { color: var(--text-muted); }
-.came__beside strong { color: var(--text); font-weight: 600; }
-.came dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 10px 24px; margin: 0; }
-.came dt { font-size: 13px; color: var(--text-muted); }
-.came dd { margin: 2px 0 0; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.came__beside strong { color: var(--text); font-weight: 500; }
+.came dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-2) var(--space-5); margin: 0; }
+.came dt { font-size: var(--type-1); color: var(--text-muted); }
+.came dd { margin: var(--space-1) 0 0; font-size: var(--type-2); font-weight: 500; font-variant-numeric: tabular-nums; }
 </style>

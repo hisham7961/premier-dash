@@ -140,7 +140,6 @@ onMounted(load);
             <AlertBanner
                 v-if="shipment.is_late"
                 tone="warning"
-                icon="!"
                 :title="tn('deliveries.daysLate', shipment.days_late ?? 0)"
                 :body="t('deliveries.lateNote')"
             />
@@ -211,22 +210,22 @@ onMounted(load);
 <style scoped>
 .facts {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     margin: 0;
 }
 .facts dt {
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-muted);
-    margin-bottom: 3px;
+    margin-bottom: var(--space-1);
 }
-.facts dd { margin: 0; font-size: 15px; }
-.facts__link { color: var(--brand-ink); font-weight: 600; text-decoration: none; }
+.facts dd { margin: 0; font-size: var(--type-2); }
+.facts__link { color: var(--brand-ink); font-weight: 500; text-decoration-line: underline; }
 .sku {
     display: block;
     color: var(--text-muted);
     font-family: var(--font-mono);
 }
-.chip-after { margin-inline-start: 6px; }
+.chip-after { margin-inline-start: var(--space-2); }
 </style>

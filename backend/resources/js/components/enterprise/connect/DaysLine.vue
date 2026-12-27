@@ -31,14 +31,14 @@ const said = computed(() => (holes.value.length === 0 ? word('whole') : tn('ente
 </template>
 
 <style scoped>
-.days { display: grid; gap: 4px; }
-.line { display: flex; gap: 2px; height: 10px; }
+.days { display: grid; gap: var(--space-1); }
+.line { display: flex; gap: var(--space-1); height: 10px; }
 .part { flex-basis: 0; min-width: 3px; background: var(--positive-text); }
-.part:first-child { border-start-start-radius: 3px; border-end-start-radius: 3px; }
-.part:last-child { border-start-end-radius: 3px; border-end-end-radius: 3px; }
+.part:first-child { border-start-start-radius: var(--corner-mark); border-end-start-radius: var(--corner-mark); }
+.part:last-child { border-start-end-radius: var(--corner-mark); border-end-end-radius: var(--corner-mark); }
 /* An empty frame and not another colour: a gap is seen without telling two greens apart. */
 .part--hole { background: none; border: 1.5px solid var(--warning-text); }
-.ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.holes { margin: 0; font-size: 14px; color: var(--warning-text); }
-.quiet { margin: 0; font-size: 14px; color: var(--text-muted); }
+.ends { display: flex; justify-content: space-between; font-size: var(--type-1); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.holes { margin: 0; font-size: var(--type-1); color: var(--warning-text); }
+.quiet { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

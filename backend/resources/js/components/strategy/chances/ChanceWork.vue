@@ -100,11 +100,11 @@ const isTheEnd = computed(() => ['abandoned', 'outcome_review'].includes(props.o
 </template>
 
 <style scoped>
-.measure + .measure { margin-block-start: 22px; }
-.measure__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
-.measure h3 { margin: 0; font-size: 15px; font-weight: 600; }
-.note { margin: 2px 0 8px; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.measure + .measure { margin-block-start: var(--space-5); }
+.measure__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.measure h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
+.note { margin: var(--space-1) 0 var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .wide { display: block; }
-.line { display: block; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.line { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

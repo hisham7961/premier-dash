@@ -34,12 +34,12 @@ const about = computed(() => [
 .quote { margin: 0; }
 .quote blockquote {
     margin: 0;
-    padding-inline-start: 10px;
-    font-size: 13.5px;
-    line-height: 1.7;
+    padding-inline-start: var(--space-3);
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text);
     overflow-wrap: anywhere;
     border-inline-start: 2px solid var(--border-strong);
 }
-.quote figcaption { margin-block-start: 2px; font-size: 12.5px; line-height: 1.7; color: var(--text-muted); }
+.quote figcaption { margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

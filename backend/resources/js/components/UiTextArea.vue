@@ -35,9 +35,9 @@ const label = useFieldLabel();
 .area {
     display: block;
     width: 100%;
-    padding: 9px 12px;
+    padding: var(--space-2) var(--space-3);
     font: inherit;
-    line-height: 1.6;
+    line-height: var(--leading-body);
     color: var(--text);
     background: var(--surface);
     border: 1px solid var(--border-control);

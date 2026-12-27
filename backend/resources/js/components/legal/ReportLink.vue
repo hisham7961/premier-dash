@@ -50,11 +50,11 @@ function bringIntoView() {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 12px;
-    margin: 10px 4px 0;
-    font-size: 14px;
-    line-height: 1.7;
+    gap: var(--space-1) var(--space-3);
+    margin: var(--space-2) var(--space-1) 0;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
 }
-.report a { font-weight: 600; color: var(--brand-ink); }
-.report span { font-size: 13px; color: var(--text-muted); }
+.report a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.report span { font-size: var(--type-1); color: var(--text-muted); }
 </style>

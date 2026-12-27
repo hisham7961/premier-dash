@@ -61,10 +61,10 @@ const others = (row) => [['records', row.items.filter(({ kind }) => kind !== 'kn
 </template>
 
 <style scoped>
-.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.lead { margin: 0; max-width: 78ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.only { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; font-size: 14px; color: var(--text-muted); }
-.through { display: block; font-size: 12.5px; color: var(--text-muted); }
+.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.lead { margin: 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.only { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.through { display: block; font-size: var(--type-0); color: var(--text-muted); }
 .quiet { color: var(--text-muted); }
-.told { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.told { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
 </style>

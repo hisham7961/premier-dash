@@ -76,5 +76,5 @@ async function keep(body) {
 </template>
 
 <style scoped>
-.add { margin-block-start: 10px; }
+.add { margin-block-start: var(--space-2); }
 </style>

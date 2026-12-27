@@ -52,34 +52,34 @@ defineExpose({ look });
 </template>
 
 <style scoped>
-.sheet__find { margin-block-end: 20px; }
+.sheet__find { margin-block-end: var(--space-4); }
 .sheet {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-    gap: 20px 24px;
+    gap: var(--space-4) var(--space-5);
 }
 .sheet__name {
-    margin: 0 0 4px;
-    padding-inline: 10px;
+    margin: 0 0 var(--space-1);
+    padding-inline: var(--space-3);
     color: var(--text-muted);
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
 }
-.sheet__rests { margin-inline-start: 8px; font-size: 12px; color: var(--text-muted); }
+.sheet__rests { margin-inline-start: var(--space-2); font-size: var(--type-0); color: var(--text-muted); }
 .sheet__page {
     display: flex;
     align-items: center;
     min-height: 40px;
-    padding: 0 10px;
+    padding: 0 var(--space-3);
     border-radius: var(--radius-sm);
     color: var(--text);
-    font-size: 14.5px;
+    font-size: var(--type-2);
     text-decoration: none;
 }
 .sheet__page:hover { background: var(--surface-sunken); }
 .sheet__page--current {
     background: var(--brand-50);
     color: var(--brand-ink);
-    font-weight: 600;
+    font-weight: 500;
 }
 </style>

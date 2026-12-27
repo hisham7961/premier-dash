@@ -93,16 +93,16 @@ const lines = computed(() => [['answersFor', one.value.answers_for], ['assistant
 </template>
 
 <style scoped>
-.card { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 20px; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-.card__words { display: grid; flex: 1 1 260px; justify-items: start; gap: 6px; min-width: 0; }
+.card { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-4); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); }
+.card__words { display: grid; flex: 1 1 260px; justify-items: start; gap: var(--space-2); min-width: 0; }
 .card p { margin: 0; }
-.card__title { font-size: 17px; line-height: 1.5; font-weight: 650; color: var(--text); overflow-wrap: anywhere; }
-.card__title span { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
-.card__note { font-size: 13.5px; line-height: 1.6; color: var(--text-muted); }
-.card__warn { padding: 6px 12px; border-inline-start: 3px solid var(--warning); font-size: 13.5px; line-height: 1.6; color: var(--text); }
-.card__acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.two { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px 32px; align-items: start; }
-.two__column { display: grid; gap: 28px; min-width: 0; align-content: start; }
-.lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 12px 20px; margin: 0; padding: 0; list-style: none; }
+.card__title { font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.card__title span { display: block; font-size: var(--type-0); font-weight: 500; color: var(--text-muted); }
+.card__note { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.card__warn { padding: var(--space-2) var(--space-3); border-inline-start: 3px solid var(--warning); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.card__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.two { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: var(--space-5) var(--space-6); align-items: start; }
+.two__column { display: grid; gap: var(--space-5); min-width: 0; align-content: start; }
+.lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--space-3) var(--space-4); margin: 0; padding: 0; list-style: none; }
 @media (max-width: 1000px) { .two { grid-template-columns: minmax(0, 1fr); } }
 </style>

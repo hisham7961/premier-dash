@@ -101,8 +101,8 @@ const form = computed(() => doing.value && {
 </script>
 
 <template>
-  <AlertBanner v-if="isObserved" tone="info" icon="i" :title="t('legal.lawSearch.found.states.observed')" :body="said(seen.standing, locale)" />
-  <AlertBanner v-else-if="seen.set_aside" tone="info" icon="i" :title="decided" :body="seen.set_aside.why" />
+  <AlertBanner v-if="isObserved" tone="info" :title="t('legal.lawSearch.found.states.observed')" :body="said(seen.standing, locale)" />
+  <AlertBanner v-else-if="seen.set_aside" tone="info" :title="decided" :body="seen.set_aside.why" />
   <RefusalNote :reasons="refusals" />
   <div v-if="found.meta.may_decide && (isObserved || seen.set_aside)" class="acts">
     <template v-if="isObserved">
@@ -140,15 +140,15 @@ const form = computed(() => doing.value && {
 </template>
 
 <style scoped>
-.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 14px 0; }
-.boxed { padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.from { padding-block: 10px; border-block-start: 1px solid var(--border); }
-.from > p, .cut { margin: 0 0 4px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.text { max-height: 28rem; overflow: auto; padding: 14px 16px; font-size: 15px; line-height: 2; white-space: pre-wrap; unicode-bidi: plaintext; text-align: start; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.cut { margin-block-start: 8px; }
-.address, .onward { margin: 0; padding-block: 7px; font-size: 14px; line-height: 1.7; border-block-start: 1px solid var(--border); }
-.address a { color: var(--brand-ink); overflow-wrap: anywhere; }
-.onward { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-3) 0; }
+.boxed { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.from { padding-block: var(--space-3); border-block-start: 1px solid var(--border); }
+.from > p, .cut { margin: 0 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.text { max-height: 28rem; overflow: auto; padding: var(--space-4) var(--space-4); font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-wrap; unicode-bidi: plaintext; text-align: start; overflow-wrap: anywhere; background: var(--surface); border-radius: var(--radius-lg); }
+.cut { margin-block-start: var(--space-2); }
+.address, .onward { margin: 0; padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); border-block-start: 1px solid var(--border); }
+.address a { color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
+.onward { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
 .onward:empty { display: none; }
-.onward a { font-weight: 600; color: var(--brand-ink); }
+.onward a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

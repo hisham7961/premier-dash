@@ -97,10 +97,10 @@ const held = (row) => (row.held_by === 0 ? word('list.nobody') : tn('workforce.s
 </template>
 
 <style scoped>
-.filters { margin-block-end: 12px; }
-.tabs { margin-block-end: 16px; max-width: 100%; overflow-x: auto; }
-.review { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
-.skill { font-weight: 600; color: var(--text); }
+.filters { margin-block-end: var(--space-3); }
+.tabs { margin-block-end: var(--space-4); max-width: 100%; overflow-x: auto; }
+.review { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
+.skill { font-weight: 500; color: var(--text); }
 .skill:hover { color: var(--brand-ink); text-decoration: underline; }
-.purpose { display: block; font-size: 13px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
+.purpose { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 </style>

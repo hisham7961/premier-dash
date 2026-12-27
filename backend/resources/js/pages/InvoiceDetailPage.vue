@@ -184,7 +184,7 @@ onMounted(load);
             </UiCard>
 
             <UiCard v-if="twoCurrencies" :title="t('invoices.companyCurrency')">
-                <AlertBanner tone="info" icon="i" :title="t('invoices.signedTotal')" :body="t('invoices.signedNote')" />
+                <AlertBanner tone="info" :title="t('invoices.signedTotal')" :body="t('invoices.signedNote')" />
                 <dl class="facts facts--spaced">
                     <div>
                         <dt>{{ t('invoices.signedTotal') }} ({{ invoice.company_currency }})</dt>
@@ -239,14 +239,12 @@ onMounted(load);
                     <AlertBanner
                         v-if="ledger.state !== 'ok'"
                         tone="info"
-                        icon="i"
                         :title="t('ledger.items')"
                         :body="locale === 'ar' ? (ledger.reason_ar ?? ledger.reason) : ledger.reason"
                     />
                     <AlertBanner
                         v-else-if="ledger.partial"
                         tone="warning"
-                        icon="!"
                         :title="t('ledger.partial', { shown: ledger.lines_shown, total: ledger.lines_in_entry })"
                         :body="saidIn(ledger.incomplete, locale)"
                     />
@@ -284,19 +282,19 @@ onMounted(load);
 <style scoped>
 .facts {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     margin: 0;
 }
-.facts--spaced { margin-top: 14px; }
+.facts--spaced { margin-top: var(--space-3); }
 .facts dt {
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-muted);
-    margin-bottom: 3px;
+    margin-bottom: var(--space-1);
 }
-.facts dd { margin: 0; font-size: 15px; }
-.facts__strong { font-weight: 700; }
+.facts dd { margin: 0; font-size: var(--type-2); }
+.facts__strong { font-weight: 500; }
 
 /*
  * What identifies the goods sits under what the customer was told, in the same cell, because they
@@ -309,21 +307,21 @@ onMounted(load);
 .line__unit,
 .line__taxes {
     display: block;
-    font-size: 12px;
+    font-size: var(--type-0);
     color: var(--text-muted);
-    margin-top: 2px;
+    margin-top: var(--space-1);
 }
 .line__sku { font-family: var(--font-mono); }
 .line__unit--missing,
 .line__missing { color: var(--text-subtle); }
 .line__taxes--unread { font-style: italic; }
-.line__counts { font-weight: 600; }
+.line__counts { font-weight: 500; }
 
-.ledger__head { padding: 14px 16px 12px; }
+.ledger__head { padding: var(--space-4) var(--space-4) var(--space-3); }
 .ledger__note {
-    margin: 0 0 10px;
-    font-size: 12.5px;
+    margin: 0 0 var(--space-2);
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
-.ledger__foot { padding: 14px 16px; border-block-start: 1px solid var(--border); }
+.ledger__foot { padding: var(--space-4) var(--space-4); border-block-start: 1px solid var(--border); }
 </style>

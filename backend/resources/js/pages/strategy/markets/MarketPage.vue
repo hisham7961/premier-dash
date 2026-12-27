@@ -125,9 +125,9 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .stands__why { flex-basis: 100%; }
-.beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 @media (min-width: 960px) { .beside { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

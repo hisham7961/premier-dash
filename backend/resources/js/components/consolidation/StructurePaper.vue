@@ -198,7 +198,7 @@ const forget = (ruling) => dialog.ask({
 </template>
 
 <style scoped>
-.name { font-weight: 600; }
-.aside { display: block; max-width: 34rem; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
-.aside--open { font-weight: 600; color: var(--warning-text); }
+.name { font-weight: 500; }
+.aside { display: block; max-width: 34rem; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.aside--open { font-weight: 500; color: var(--warning-text); }
 </style>

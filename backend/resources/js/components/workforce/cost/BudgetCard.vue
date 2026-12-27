@@ -72,14 +72,14 @@ const acts = computed(() => (props.plain ? [] : [...props.budget.may, ...(props.
 </template>
 
 <style scoped>
-.budget { padding: 16px 0; border-block-end: 1px solid var(--border); }
+.budget { padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
 .budget:last-child { border-block-end: 0; }
 .budget p { margin: 0; }
-.budget__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
-.budget .budget__amount { display: flex; flex-wrap: wrap; gap: 0 18px; margin-block-start: 4px; font-size: 15px; line-height: 1.7; font-variant-numeric: tabular-nums; }
-.budget__lines { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.budget__standing { margin-block: 14px; }
-.budget .budget__why { margin-block-start: 8px; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
-.budget__who { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.budget__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+.budget__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.budget .budget__amount { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin-block-start: var(--space-1); font-size: var(--type-2); line-height: var(--leading-body); font-variant-numeric: tabular-nums; }
+.budget__lines { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-1) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.budget__standing { margin-block: var(--space-3); }
+.budget .budget__why { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.budget__who { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.budget__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 </style>

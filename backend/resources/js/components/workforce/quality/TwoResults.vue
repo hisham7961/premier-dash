@@ -40,7 +40,7 @@ const as = (row, value) => ({ value, currency: row.currency, unit: row.unit, unk
 </template>
 
 <style scoped>
-.two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.two__note { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.two__other { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; font-size: 14px; font-weight: 600; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.two__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.two__other { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); font-size: var(--type-1); font-weight: 500; }
 </style>

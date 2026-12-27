@@ -121,17 +121,17 @@ const choose = (query) => router.push({ query: { ...route.query, from: undefined
 </template>
 
 <style scoped>
-.new { display: grid; grid-template-columns: minmax(0, 7fr) minmax(280px, 4fr); gap: 40px; align-items: start; }
+.new { display: grid; grid-template-columns: minmax(0, 7fr) minmax(280px, 4fr); gap: var(--space-6); align-items: start; }
 .new__ask { min-width: 0; max-width: 680px; }
-.new__count { margin: 0; font-size: 13px; color: var(--text-muted); }
-.new__ask h2 { font-weight: 600; margin: 2px 0 10px; font-size: 22px; line-height: 1.4; }
-.new__who { min-width: 0; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-.new__who h3 { font-weight: 600; margin: 20px 0 8px; font-size: 14px; }
-.new__face { display: flex; align-items: center; gap: 18px; }
-.new__face p { display: grid; gap: 2px; margin: 0; line-height: 1.5; }
-.new__face strong { font-size: 18px; }
-.new__face small, .new__quiet { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.new__quiet { margin: 14px 0 0; }
-.new__lacks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; line-height: 1.7; }
-@media (max-width: 1000px) { .new { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+.new__count { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.new__ask h2 { font-weight: 500; margin: var(--space-1) 0 var(--space-2); font-size: var(--type-4); line-height: var(--leading-head); }
+.new__who { min-width: 0; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); }
+.new__who h3 { font-weight: 500; margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); }
+.new__face { display: flex; align-items: center; gap: var(--space-4); }
+.new__face p { display: grid; gap: var(--space-1); margin: 0; line-height: var(--leading-body); }
+.new__face strong { font-size: var(--type-3); }
+.new__face small, .new__quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.new__quiet { margin: var(--space-3) 0 0; }
+.new__lacks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); line-height: var(--leading-body); }
+@media (max-width: 1000px) { .new { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); } }
 </style>

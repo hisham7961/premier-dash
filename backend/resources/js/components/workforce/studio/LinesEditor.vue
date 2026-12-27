@@ -11,6 +11,7 @@ import UiField from '../../UiField.vue';
 import UiInput from '../../UiInput.vue';
 import UiSelect from '../../UiSelect.vue';
 import { useI18n } from '../../../i18n/index.js';
+import UiIcon from '../../UiIcon.vue';
 
 const props = defineProps({
     legend: { type: String, required: true },
@@ -54,7 +55,7 @@ const addOne = () => { lines.value = [...lines.value, { en: null, ar: null, ...(
       <li v-for="(line, at) in lines" :key="at" class="lines__one">
         <div class="lines__row">
           <UiInput :id="`${id}-${at}`" :model-value="line[own] ?? ''" dir="auto" :aria-label="`${one} ${at + 1}`" @update:model-value="(said) => change(at, { [own]: orNone(said) })" />
-          <button type="button" class="lines__drop" :aria-label="t('legal.form.remove', { name: `${one} ${at + 1}` })" @click="drop(at)"><span aria-hidden="true">×</span></button>
+          <button type="button" class="lines__drop" :aria-label="t('legal.form.remove', { name: `${one} ${at + 1}` })" @click="drop(at)"><UiIcon name="close" :size="14" /></button>
         </div>
         <div v-if="measures" class="lines__measure">
           <UiField :label="word('measure')" :for-id="`${id}-${at}-m`"><UiSelect :id="`${id}-${at}-m`" :model-value="line.measure ?? ''" :options="measures" :placeholder="word('noMeasure')" @update:model-value="(said) => change(at, { measure: orNone(said), ...(said === '' ? { target: null } : {}) })" /></UiField>
@@ -72,15 +73,15 @@ const addOne = () => { lines.value = [...lines.value, { en: null, ar: null, ...(
 
 <style scoped>
 .lines { margin: 0; padding: 0; border: 0; min-width: 0; }
-.lines + .lines { margin-block-start: 24px; }
-legend { padding: 0; font-weight: 600; }
-.lines__hint { margin: 4px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-ol { list-style: none; margin: 10px 0 12px; padding: 0; display: grid; gap: 12px; }
-.lines__one { display: grid; gap: 6px; min-width: 0; }
-.lines__row { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 6px; align-items: center; }
-.lines__drop { width: 40px; height: 40px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font-size: 20px; line-height: 1; cursor: pointer; }
+.lines + .lines { margin-block-start: var(--space-5); }
+legend { padding: 0; font-weight: 500; }
+.lines__hint { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+ol { list-style: none; margin: var(--space-2) 0 var(--space-3); padding: 0; display: grid; gap: var(--space-3); }
+.lines__one { display: grid; gap: var(--space-2); min-width: 0; }
+.lines__row { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: var(--space-2); align-items: center; }
+.lines__drop { width: 40px; height: 40px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font-size: var(--type-4); line-height: var(--leading-tight); cursor: pointer; }
 .lines__drop:hover { background: var(--surface-sunken); color: var(--text); }
-.lines__measure { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-.lines__other { justify-self: start; min-height: 32px; padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-size: 13px; cursor: pointer; }
+.lines__measure { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-2); }
+.lines__other { justify-self: start; min-height: 32px; padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-size: var(--type-1); cursor: pointer; }
 .lines__other:hover { text-decoration: underline; }
 </style>

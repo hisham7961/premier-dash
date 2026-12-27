@@ -46,11 +46,11 @@ const companies = computed(() => props.rows.map((one) => ({
 </template>
 
 <style scoped>
-.regions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 24px; align-items: start; }
-.regions section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
-.regions h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.regions article { padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.regions__book { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 0 0 8px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.regions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-5); align-items: start; }
+.regions section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-width: 0; }
+.regions h3 { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.regions article { padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.regions__book { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .regions__book strong { color: var(--text); }
-.regions__more { margin: 8px 0 0; font-size: 13px; color: var(--text-muted); }
+.regions__more { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

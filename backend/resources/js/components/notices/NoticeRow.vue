@@ -58,22 +58,22 @@ const severity = computed(() => props.item.severity ?? 'info');
 </template>
 
 <style scoped>
-.notice { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 14px 20px; font-size: 14px; line-height: 1.7; }
+.notice { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); align-items: baseline; padding: var(--space-4) var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); }
 .notice + .notice { border-block-start: 1px solid var(--border); }
 .notice--unread { background: var(--brand-50); }
 .notice__chip { justify-self: start; }
-.notice__body { display: grid; gap: 2px; min-width: 0; }
+.notice__body { display: grid; gap: var(--space-1); min-width: 0; }
 .notice__body p { margin: 0; }
-.notice__title { font-weight: 450; }
-.notice--unread .notice__title { font-weight: 600; }
-.notice__title a { color: var(--brand-ink); }
+.notice__title { font-weight: 400; }
+.notice--unread .notice__title { font-weight: 500; }
+.notice__title a { color: var(--brand-ink); text-decoration-line: underline; }
 .notice__text, .notice__quiet { color: var(--text-muted); }
-.notice__quiet { font-size: 13px; }
-.notice__note { padding: 4px 10px; font-size: 13px; color: var(--text-muted); background: var(--warning-tint); border-radius: var(--radius-md); }
-.notice__act { display: grid; justify-items: start; gap: 8px; margin-block-start: 6px; }
-.notice__time { font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.notice__quiet { font-size: var(--type-1); }
+.notice__note { padding: var(--space-1) var(--space-3); font-size: var(--type-1); color: var(--text-muted); background: var(--warning-tint); border-radius: var(--radius-md); }
+.notice__act { display: grid; justify-items: start; gap: var(--space-2); margin-block-start: var(--space-2); }
+.notice__time { font-size: var(--type-1); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 720px) {
-    .notice { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 16px; }
+    .notice { grid-template-columns: minmax(0, 1fr) auto; padding: var(--space-3) var(--space-4); }
     .notice__body { grid-column: 1 / -1; order: 1; }
 }
 </style>

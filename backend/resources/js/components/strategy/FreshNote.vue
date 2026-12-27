@@ -25,6 +25,6 @@ const says = computed(() => {
 </template>
 
 <style scoped>
-.fresh { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.fresh--old { font-weight: 600; color: var(--warning-text); }
+.fresh { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.fresh--old { font-weight: 500; color: var(--warning-text); }
 </style>

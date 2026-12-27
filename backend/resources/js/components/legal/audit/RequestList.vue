@@ -63,13 +63,13 @@ const where = (task) => (task.completed_at
 
 <style scoped>
 .asked { margin: 0; padding: 0; list-style: none; }
-.asked li { padding-block: 12px; border-block-end: 1px solid var(--border); }
+.asked li { padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
 .asked li:first-child { padding-block-start: 0; }
 .asked li:last-child { padding-block-end: 0; border-block-end: 0; }
-.asked p { margin: 0; line-height: 1.7; }
-.asked__note { font-size: 14px; color: var(--text); overflow-wrap: anywhere; white-space: pre-line; }
-.asked__by, .asked__paper { font-size: 13px; color: var(--text-muted); }
-.asked__task { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-block-start: 6px; font-size: 13px; color: var(--text-muted); }
-.asked__paper a { font-weight: 600; color: var(--brand-ink); overflow-wrap: anywhere; }
-.asked__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 8px; }
+.asked p { margin: 0; line-height: var(--leading-body); }
+.asked__note { font-size: var(--type-1); color: var(--text); overflow-wrap: anywhere; white-space: pre-line; }
+.asked__by, .asked__paper { font-size: var(--type-1); color: var(--text-muted); }
+.asked__task { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-block-start: var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
+.asked__paper a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
+.asked__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
 </style>

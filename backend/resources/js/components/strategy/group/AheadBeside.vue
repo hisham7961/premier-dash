@@ -64,8 +64,8 @@ const companies = computed(() => props.ahead.companies.map((one) => ({ ...one, n
 </template>
 
 <style scoped>
-.ahead { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 24px; align-items: start; }
-.ahead section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
-.ahead h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.ahead__note { margin: 0; font-size: 13px; color: var(--text-muted); }
+.ahead { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--space-5); align-items: start; }
+.ahead section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-width: 0; }
+.ahead h3 { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.ahead__note { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

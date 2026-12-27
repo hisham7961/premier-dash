@@ -56,8 +56,8 @@ const stateOf = (of, state) => t(`workforce.parts.states.${of}.${toldAs(of, stat
 </template>
 
 <style scoped>
-.narrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px 16px; }
-.said { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
+.narrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--space-3) var(--space-4); }
+.said { margin: 0; line-height: var(--leading-body); overflow-wrap: anywhere; }
 .said span { color: var(--text-muted); }
-strong { font-weight: 600; }
+strong { font-weight: 500; }
 </style>

@@ -189,56 +189,55 @@ watch(() => filters.query, () => load(), { deep: true });
 <style scoped>
 /* The ranking panel below sets its own card; this disclosure explains the metrics it offers. */
 .page__notes {
-    padding-inline: 16px;
+    padding-inline: var(--space-4);
     border-block-start: 0;
 }
 .lede {
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    padding: 20px 22px;
+    padding: var(--space-5) var(--space-5);
 }
 .lede__label {
     margin: 0;
     color: var(--text-muted);
 }
 .lede__figure {
-    margin: 4px 0 0;
-    font-size: 40px;
-    line-height: 1.1;
-    font-weight: 700;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-6);
+    line-height: var(--leading-tight);
+    font-weight: 500;
     color: var(--text);
 }
 .lede__change {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin: 8px 0 0;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
 }
 .lede__against {
     color: var(--text-muted);
 }
 .lede__note {
-    margin: 10px 0 0;
+    margin: var(--space-2) 0 0;
     color: var(--text-subtle);
 }
 .lede__facts {
     display: flex;
     flex-wrap: wrap;
     gap: 0;
-    margin: 18px 0 0;
-    padding-top: 16px;
+    margin: var(--space-4) 0 0;
+    padding-top: var(--space-4);
     border-top: 1px solid var(--border);
 }
 .lede__fact {
     flex: 1 1 140px;
     min-width: 120px;
-    padding-inline-end: 18px;
+    padding-inline-end: var(--space-4);
 }
 .lede__fact + .lede__fact {
     border-inline-start: 1px solid var(--border);
-    padding-inline-start: 18px;
+    padding-inline-start: var(--space-4);
 }
 /*
  * On a phone the row wraps, and a rule drawn before every figure but the first then starts
@@ -247,7 +246,7 @@ watch(() => filters.query, () => load(), { deep: true });
  */
 @media (max-width: 620px) {
     .lede__facts {
-        gap: 14px 20px;
+        gap: var(--space-3) var(--space-4);
     }
     .lede__fact {
         padding-inline-end: 0;
@@ -258,13 +257,13 @@ watch(() => filters.query, () => load(), { deep: true });
     }
 }
 .lede__facts dt {
-    margin: 0 0 3px;
+    margin: 0 0 var(--space-1);
     color: var(--text-muted);
 }
 .lede__facts dd {
     margin: 0;
-    font-size: 19px;
-    font-weight: 700;
+    font-size: var(--type-4);
+    font-weight: 500;
     color: var(--text);
 }
 </style>

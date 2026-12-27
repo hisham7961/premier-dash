@@ -136,21 +136,21 @@ const subtitle = computed(() => (listed.data.value
           <template #cell-amount="{ value }"><AmountCell :metric="value" /></template>
         </DataTable>
       </div>
-      <AlertBanner v-if="meta.entries_need" tone="info" icon="i" :title="word('entriesClosed')" :body="said(meta.entries_need, locale)" />
+      <AlertBanner v-if="meta.entries_need" tone="info" :title="word('entriesClosed')" :body="said(meta.entries_need, locale)" />
       <TablePager v-if="meta.last_page > 1" :meta="meta" :per-page-options="[meta.per_page]" @page="set({ page: $event })" />
     </GroupRecord>
   </GroupPage>
 </template>
 
 <style scoped>
-.note { margin: 8px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.open { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.open { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .open:hover { text-decoration: underline; }
-.aside { display: block; font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
-.steps { margin-block-start: 4px; font-size: 13px; font-weight: 400; }
-.steps summary { width: fit-content; font-weight: 600; color: var(--text-muted); cursor: pointer; }
-.steps ul { display: grid; gap: 2px; margin: 4px 0 0; padding-inline-start: 18px; line-height: 1.7; color: var(--text-muted); }
+.aside { display: block; font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
+.steps { margin-block-start: var(--space-1); font-size: var(--type-1); font-weight: 400; }
+.steps summary { width: fit-content; font-weight: 500; color: var(--text-muted); cursor: pointer; }
+.steps ul { display: grid; gap: var(--space-1); margin: var(--space-1) 0 0; padding-inline-start: var(--space-4); line-height: var(--leading-body); color: var(--text-muted); }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

@@ -72,9 +72,9 @@ const accept = () => dialog.ask({ title: word('acceptDo'), action: word('acceptD
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; gap: 8px; }
-.amounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px 24px; margin: 0; }
-dt, .quiet { font-size: 13px; color: var(--text-muted); }
-dd { margin: 2px 0 0; font-size: 18px; font-weight: 600; }
+.stands { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.amounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--space-3) var(--space-5); margin: 0; }
+dt, .quiet { font-size: var(--type-1); color: var(--text-muted); }
+dd { margin: var(--space-1) 0 0; font-size: var(--type-3); font-weight: 500; }
 .quiet { margin: 0; }
 </style>

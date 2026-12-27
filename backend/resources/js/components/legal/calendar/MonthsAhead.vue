@@ -51,20 +51,19 @@ const says = (on) => t('legal.calendar.onThatDay', { date: formatDate(on, locale
 .months {
     display: none;
     grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
-    gap: 20px 24px;
-    margin-block-end: 12px;
-    padding: 16px 20px;
+    gap: var(--space-4) var(--space-5);
+    margin-block-end: var(--space-3);
+    padding: var(--space-4) var(--space-5);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 @media (min-width: 900px) {
     .months { display: grid; }
 }
-.one { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; }
-.one caption { padding-block-end: 6px; font-weight: 600; text-align: start; color: var(--text); }
-.one th { padding: 2px 0; font-weight: 500; color: var(--text-muted); }
-.one td { padding: 1px; text-align: center; color: var(--text-muted); }
+.one { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--type-0); }
+.one caption { padding-block-end: var(--space-2); font-weight: 500; text-align: start; color: var(--text); }
+.one th { padding: var(--space-1) 0; font-weight: 500; color: var(--text-muted); }
+.one td { padding: var(--space-1); text-align: center; color: var(--text-muted); }
 .one td > * {
     display: grid;
     place-items: center;
@@ -72,7 +71,7 @@ const says = (on) => t('legal.calendar.onThatDay', { date: formatDate(on, locale
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
 }
-.held { font-weight: 700; color: var(--brand-ink); text-decoration: none; background: var(--brand-50); }
+.held { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; background: var(--brand-50); }
 .held:hover { text-decoration: underline; }
 .one td > .now { border-color: var(--text-muted); color: var(--text); }
 </style>

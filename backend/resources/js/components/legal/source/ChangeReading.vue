@@ -104,11 +104,11 @@ const form = computed(() => {
 </template>
 
 <style scoped>
-.boxed { padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.settle { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding-block: 12px; }
+.boxed { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.settle { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding-block: var(--space-3); }
 .settle--after { border-block-start: 1px solid var(--border); }
-.settle__words { flex: 1 1 20rem; min-width: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
+.settle__words { flex: 1 1 20rem; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .settle__words p { margin: 0; }
-.settle__words .settle__note { font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
-.settle__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.settle__words .settle__note { font-size: var(--type-1); color: var(--text-muted); overflow-wrap: anywhere; }
+.settle__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

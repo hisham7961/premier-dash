@@ -76,18 +76,18 @@ const sold = computed(() => soldHere(props.file, { t, locale: locale.value }));
 </template>
 
 <style scoped>
-.limits { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.limits { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .limits li {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 12px;
-    padding: 12px 16px;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) var(--space-4);
     border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
     border-radius: var(--radius-lg);
     background: var(--warning-tint);
-    font-size: 14px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text);
 }
 </style>

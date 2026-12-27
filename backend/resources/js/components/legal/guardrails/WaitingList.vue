@@ -64,34 +64,33 @@ const at = (moment) => formatDateTime(moment, locale.value);
 </template>
 
 <style scoped>
-.waiting { display: grid; gap: 12px; }
+.waiting { display: grid; gap: var(--space-3); }
 .waiting__group {
     overflow: hidden;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.waiting header { padding: 12px 16px; background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
-.waiting h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
-.waiting header p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); overflow-wrap: anywhere; }
+.waiting header { padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
+.waiting h3 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.waiting header p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); overflow-wrap: anywhere; }
 .waiting ul { margin: 0; padding: 0; list-style: none; }
 .waiting li {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) auto;
     align-items: center;
-    gap: 6px 20px;
-    padding: 12px 16px;
-    font-size: 13.5px;
-    line-height: 1.7;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 .waiting li + li { border-block-start: 1px solid var(--border); }
 .waiting li p { margin: 0; overflow-wrap: anywhere; }
-.waiting__name { font-size: 14.5px; font-weight: 600; color: var(--text); text-decoration: none; }
+.waiting__name { font-size: var(--type-2); font-weight: 500; color: var(--text); text-decoration: none; }
 .waiting__name:hover { color: var(--brand-ink); text-decoration: underline; }
-.waiting__act { display: grid; justify-items: end; gap: 4px; max-width: 15rem; text-align: end; }
+.waiting__act { display: grid; justify-items: end; gap: var(--space-1); max-width: 15rem; text-align: end; }
 @media (max-width: 760px) {
     .waiting li { grid-template-columns: minmax(0, 1fr); }
-    .waiting__act { justify-items: stretch; max-width: none; margin-block-start: 4px; text-align: start; }
+    .waiting__act { justify-items: stretch; max-width: none; margin-block-start: var(--space-1); text-align: start; }
 }
 </style>

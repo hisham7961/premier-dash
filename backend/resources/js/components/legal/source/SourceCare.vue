@@ -141,13 +141,13 @@ const form = computed(() => {
 </template>
 
 <style scoped>
-.care { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: 14px; line-height: 1.7; }
-.care__row { display: grid; gap: 4px 20px; padding: 12px 16px; }
+.care { margin: 0; background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
+.care__row { display: grid; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-4); }
 .care__row + .care__row { border-block-start: 1px solid var(--border); }
 .care dt { color: var(--text-muted); }
 .care dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.care__note { display: block; font-size: 13px; color: var(--text-muted); }
-.care__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.care__note { display: block; font-size: var(--type-1); color: var(--text-muted); }
+.care__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 @media (min-width: 720px) {
     .care__row { grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) auto; align-items: center; min-height: 58px; }
 }

@@ -83,11 +83,11 @@ const retired = computed(() => props.life.connector_retired);
 </template>
 
 <style scoped>
-.parts { display: grid; gap: 28px; max-width: 60rem; }
-.acts { display: flex; flex-wrap: wrap; gap: 4px 8px; }
-.gap { margin-block-end: 12px; }
-.line { margin: 0; font-size: 14px; }
-.quiet { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.line + .quiet { margin-block-start: 6px; }
-.mono { margin: 6px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+.parts { display: grid; gap: var(--space-5); max-width: 60rem; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.gap { margin-block-end: var(--space-3); }
+.line { margin: 0; font-size: var(--type-1); }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.line + .quiet { margin-block-start: var(--space-2); }
+.mono { margin: var(--space-2) 0 0; font-size: var(--type-1); overflow-wrap: anywhere; }
 </style>

@@ -142,8 +142,8 @@ const leave = (one) => props.actions.act(`${named(one)}-left`, () => answer(one,
 </template>
 
 <style scoped>
-.quiet { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.line { margin: 4px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.settled { margin-block-start: 10px; }
-.link { font-size: 13.5px; color: var(--brand-ink); }
+.quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.settled { margin-block-start: var(--space-2); }
+.link { font-size: var(--type-1); color: var(--brand-ink); text-decoration-line: underline; }
 </style>

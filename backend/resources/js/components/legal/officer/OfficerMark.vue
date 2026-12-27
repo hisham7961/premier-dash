@@ -32,6 +32,6 @@ const line = computed(() => t(`legal.officer.mark.${props.trace.part.code === 'm
 </template>
 
 <style scoped>
-.mark { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.mark a { font-weight: 600; color: var(--brand-ink); }
+.mark { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.mark a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

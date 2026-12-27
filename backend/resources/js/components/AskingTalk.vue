@@ -70,11 +70,11 @@ function send() {
 </template>
 
 <style scoped>
-.asking, .asking__turns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
-.asking__turns { gap: 18px; }
-.asking__offered { display: flex; flex-wrap: wrap; gap: 8px; }
-.asking__composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; padding-block-start: 14px; border-block-start: 1px solid var(--border); }
-.asking__send { display: flex; justify-content: flex-end; gap: 8px; }
+.asking, .asking__turns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); min-width: 0; }
+.asking__turns { gap: var(--space-4); }
+.asking__offered { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.asking__composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-2); padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
+.asking__send { display: flex; justify-content: flex-end; gap: var(--space-2); }
 @media (max-width: 640px) {
     .asking__composer { grid-template-columns: minmax(0, 1fr); }
 }

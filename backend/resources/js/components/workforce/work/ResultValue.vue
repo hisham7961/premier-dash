@@ -43,6 +43,6 @@ const isFigure = computed(() => !isSaid.value && ['count', 'percent', 'share'].i
 
 <style scoped>
 .value__none { color: var(--text-muted); }
-.value__open { color: var(--brand-ink); font-weight: 600; }
-.value__how { display: block; font-size: 13px; }
+.value__open { color: var(--brand-ink); font-weight: 500; }
+.value__how { display: block; font-size: var(--type-1); }
 </style>

@@ -80,8 +80,8 @@ const gaps = computed(() => how.value.gaps.filter(({ kind }) => kind !== 'missin
 </template>
 
 <style scoped>
-.parts, .none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.lines { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.ways { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 14px; }
-.ways a { color: var(--brand-ink); }
+.parts, .none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.lines { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); }
+.ways a { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

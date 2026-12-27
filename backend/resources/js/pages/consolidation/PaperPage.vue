@@ -152,8 +152,8 @@ const other = (entry) => ({ name: 'consolidation.entry', params: { group: group.
 </template>
 
 <style scoped>
-.lacks { margin-block-start: 12px; }
-.lacks p { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--text); }
-.link { margin: 10px 0 0; font-size: 14px; font-weight: 600; }
-.link a { color: var(--brand-ink); }
+.lacks { margin-block-start: var(--space-3); }
+.lacks p { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.link { margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; }
+.link a { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

@@ -100,61 +100,38 @@ const style = computed(() => companyChipStyle(resolved.value));
 
 <style scoped>
 /*
- * The ink is the one derived colour: it is the text, it is mixed into the background, and the
- * border and the dot are taken from it too. One colour rather than four means the chip cannot
- * end up with a border from one company and a fill from another, and it means the tint is
- * always visible — a tint mixed from the raw accent left a dark accent indistinguishable from
- * the dark theme's own navy card.
- *
- * The 14% share is `CHIP_TINT` in `composables/companyChips.js`, which is where the ink is
- * measured against exactly this mix. The two must move together; `companyChips.test.mjs`
- * reads the share out of this file and fails if they drift.
+ * A dot and a name in the company's colour, on whatever ground they stand: `composables/companyChips.js` moves the colour the
+ * owner chose until it is readable on all of them. No fill and no line of its own, so a table of fifty rows stays a table.
  */
 .company {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    border-radius: 999px;
-    font-weight: 600;
-    white-space: nowrap;
+    gap: var(--space-2);
     max-inline-size: 100%;
+    font-weight: 500;
+    white-space: nowrap;
     color: var(--company-ink-light);
-    background: color-mix(in srgb, var(--company-ink-light) 14%, var(--surface));
-    border: 1px solid color-mix(in srgb, var(--company-ink-light) 38%, transparent);
 }
-:root[data-theme='dark'] .company {
+:root[data-theme='dark'] .company,
+.ink .company {
     color: var(--company-ink-dark);
-    background: color-mix(in srgb, var(--company-ink-dark) 14%, var(--surface));
-    border-color: color-mix(in srgb, var(--company-ink-dark) 38%, transparent);
 }
-.company--sm {
-    padding: 1px 7px;
-    font-size: 11.5px;
-    line-height: 16px;
-}
-.company--md {
-    padding: 3px 9px;
-    font-size: 12.5px;
-    line-height: 16px;
-}
+.company--sm { font-size: var(--type-0); }
+.company--md { font-size: var(--type-1); }
 .company__dot {
     inline-size: 6px;
     block-size: 6px;
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
     background: currentColor;
     flex: none;
 }
 .company__name {
-    /* A company's name is its own: whichever script it is written in, it keeps its direction
-       inside a page set in the other one — the `DateRangePill` precedent, and the reason an
-       Arabic name inside an English table was reading with its punctuation at the wrong end. */
+    /* A company's name is its own: whichever script it is written in, it keeps its direction in a page set in the other. */
     unicode-bidi: isolate;
     overflow: hidden;
     text-overflow: ellipsis;
 }
-/* A table cell is the one place the name may be cut: eight columns and a long company name
-   otherwise push the figures off the card. The full name is on the element's `title`, and the
-   chip is never the only place the record names its company — the record view spells it out
-   in the facts block. */
+/* A table cell is the one place the name may be cut: eight columns and a long company name otherwise push the figures off the
+   page. The full name is on the element's `title`, and the record spells it out among its facts. */
 .company--sm .company__name { max-inline-size: 14ch; }
 </style>

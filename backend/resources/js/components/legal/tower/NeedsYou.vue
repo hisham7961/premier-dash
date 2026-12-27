@@ -97,34 +97,33 @@ const wanted = computed(() => (props.attention?.rows ?? []).map((row) => ({
 .wants {
     display: grid;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.wants__part { min-width: 0; padding: 16px; }
+.wants__part { min-width: 0; padding: var(--space-4); }
 .wants__part + .wants__part { border-block-start: 1px solid var(--border); }
-.wants__head { margin: 0 0 4px; font-size: 13.5px; font-weight: 600; line-height: 20px; color: var(--text-muted); }
+.wants__head { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text-muted); }
 .wants__list, .wants__whose { margin: 0; padding: 0; list-style: none; }
-.wants__row { display: flex; align-items: flex-start; gap: 4px 16px; padding-block: 10px; }
+.wants__row { display: flex; align-items: flex-start; gap: var(--space-1) var(--space-4); padding-block: var(--space-3); }
 .wants__row + .wants__row { border-block-start: 1px solid var(--border); }
 .wants__what { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.wants__what p { margin: 0; line-height: 1.7; }
-.wants__name { font-size: 14px; font-weight: 600; color: var(--brand-ink); text-decoration: none; }
-.wants__said { font-size: 14px; color: var(--text); }
-.wants__said--late { font-weight: 600; }
+.wants__what p { margin: 0; line-height: var(--leading-body); }
+.wants__name { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.wants__said { font-size: var(--type-1); color: var(--text); }
+.wants__said--late { font-weight: 500; }
 .wants__said a { color: inherit; }
 .wants__name:hover, .wants__whose a:hover { text-decoration: underline; }
-.wants__line { font-size: 13px; color: var(--text-muted); }
-.wants__when { flex: none; margin: 0; font-size: 13px; line-height: 1.8; color: var(--text-muted); }
-.wants__when--late { font-weight: 600; color: var(--danger-text); }
-.wants__whose { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-block-start: 2px; font-size: 13px; line-height: 1.8; color: var(--text-muted); }
-.wants__whose li { display: inline-flex; gap: 6px; }
-.wants__whose a { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
-.wants__quiet { margin: 8px 0 0; max-width: 46rem; font-size: 13px; line-height: 1.8; color: var(--text-muted); }
-.wants__all { display: inline-block; margin-block-start: 8px; font-size: 13px; font-weight: 600; color: var(--brand-ink); }
+.wants__line { font-size: var(--type-1); color: var(--text-muted); }
+.wants__when { flex: none; margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.wants__when--late { font-weight: 500; color: var(--danger-text); }
+.wants__whose { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.wants__whose li { display: inline-flex; gap: var(--space-2); }
+.wants__whose a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.wants__quiet { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.wants__all { display: inline-block; margin-block-start: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 
 @media (min-width: 900px) {
     .wants { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .wants__part { padding: 18px 20px; }
+    .wants__part { padding: var(--space-4) var(--space-5); }
     .wants__part + .wants__part { border-block-start: 0; border-inline-start: 1px solid var(--border); }
     .wants__part:only-child { grid-column: 1 / -1; }
 }

@@ -180,27 +180,16 @@ const withdraw = (certificate) => dialog.ask({
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.party { padding: 16px; }
+.party { padding: var(--space-4); }
 .party + .party { border-block-start: 1px solid var(--border); }
-.party__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 16px; }
-.party h2 { margin: 0; font-size: 15.5px; line-height: 24px; font-weight: 600; color: var(--text); }
-.party h3 { margin: 0; font-size: 14px; line-height: 22px; font-weight: 600; color: var(--text); }
-.quiet { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.site { margin-block-start: 12px; padding-block-start: 12px; border-block-start: 1px solid var(--border); }
-.certificate { margin-block-start: 6px; }
-.certificate summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-block: 4px; cursor: pointer; font-size: 13.5px; }
-.certificate summary::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    margin-inline-end: 2px;
-    border-inline-end: 1.5px solid var(--text-muted);
-    border-block-end: 1.5px solid var(--text-muted);
-    transform: rotate(45deg);
-}
-.certificate[open] summary::before { transform: rotate(225deg); }
+.party__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.party h2 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.party h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.quiet { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.site { margin-block-start: var(--space-3); padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }
+.certificate { margin-block-start: var(--space-2); }
+.certificate summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding-block: var(--space-1); cursor: pointer; font-size: var(--type-1); }
 .certificate__name { font-weight: 500; color: var(--text); }
 </style>

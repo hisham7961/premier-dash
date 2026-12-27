@@ -52,11 +52,11 @@ const isHere = (side) => side.key === way.value.start.key && side.origin === way
 </template>
 
 <style scoped>
-.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 16px 24px; margin: 0; }
-.words dt { font-size: 13px; color: var(--text-muted); }
-.words dd { display: grid; gap: 2px; margin: 0; font-size: 18px; font-weight: 700; }
-.words small { font-size: 13px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
-.level { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--border); }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; }
+.words dt { font-size: var(--type-1); color: var(--text-muted); }
+.words dd { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-3); font-weight: 500; }
+.words small { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.level { display: grid; gap: var(--space-2); padding: var(--space-3) 0; border-top: 1px solid var(--border); }
 .level:first-child { border-top: 0; }
-.quiet { margin: 10px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.quiet { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

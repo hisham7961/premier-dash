@@ -16,16 +16,16 @@ defineProps({ text: { type: String, required: true } });
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px 16px;
-    padding: 14px 16px;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-4) var(--space-4);
     border: 1px dashed var(--border-strong);
     border-radius: var(--radius-lg);
 }
 .nothing__text {
     margin: 0;
     max-width: 46rem;
-    font-size: 13.5px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 </style>

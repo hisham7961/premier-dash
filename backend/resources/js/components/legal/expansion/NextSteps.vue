@@ -36,12 +36,11 @@ const { locale } = useI18n();
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.steps > li { display: grid; gap: 8px 28px; padding: 13px 16px; }
+.steps > li { display: grid; gap: var(--space-2) var(--space-5); padding: var(--space-3) var(--space-4); }
 .steps > li + li { border-block-start: 1px solid var(--border); }
-.steps__says { margin: 0; max-width: 40rem; font-size: 14px; line-height: 1.75; color: var(--text); overflow-wrap: anywhere; }
+.steps__says { margin: 0; max-width: 40rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
 @container (min-width: 46rem) {
     .steps > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }

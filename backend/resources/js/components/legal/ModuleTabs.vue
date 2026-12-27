@@ -52,7 +52,7 @@ watch(current, async () => {
 <style scoped>
 .tabs {
     display: flex;
-    gap: 4px 20px;
+    gap: var(--space-1) var(--space-4);
     overflow-x: auto;
     scrollbar-width: none;
     border-block-end: 1px solid var(--border);
@@ -64,7 +64,7 @@ watch(current, async () => {
     min-height: 40px;
     border-block-end: 2px solid transparent;
     color: var(--text-muted);
-    font-size: 14px;
+    font-size: var(--type-1);
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
@@ -73,6 +73,6 @@ watch(current, async () => {
 .tabs__tab--current {
     border-block-end-color: var(--brand-ink);
     color: var(--text);
-    font-weight: 600;
+    font-weight: 500;
 }
 </style>

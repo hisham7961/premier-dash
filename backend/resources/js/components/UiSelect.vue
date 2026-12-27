@@ -44,7 +44,7 @@ const hint = computed(() => props.placeholder ?? props.options.find((option) => 
 .select {
     width: 100%;
     min-height: 38px;
-    padding: 0 12px;
+    padding: 0 var(--space-3);
     border-radius: var(--radius-md);
     /* The same boundary token as UiInput and SearchBox, so the three controls agree. */
     border: 1px solid var(--border-control);

@@ -89,6 +89,6 @@ const connections = computed(() => list.data.value?.meta?.scope?.connection_ids?
 <style scoped>
 .companies__search { flex: 1 1 280px; max-width: 480px; }
 .companies__none { color: var(--text-muted); }
-.companies__empty { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.companies__note { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.companies__empty { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.companies__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

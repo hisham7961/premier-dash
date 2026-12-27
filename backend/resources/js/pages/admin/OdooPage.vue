@@ -657,7 +657,7 @@ onMounted(async () => {
             :subtitle="several ? tn('admin.odoo.accountCount', accounts.length) : null"
         />
 
-        <AlertBanner tone="info" icon="i" :title="t('admin.odoo.title')" :body="t('admin.odoo.readOnlyNote')" />
+        <AlertBanner tone="info" :title="t('admin.odoo.title')" :body="t('admin.odoo.readOnlyNote')" />
 
         <StateBlock v-if="blocked" :state="state" @retry="load" />
         <StateBlock v-else-if="state === 'loading' && accounts.length === 0" state="loading" :rows="4" />
@@ -672,7 +672,6 @@ onMounted(async () => {
             <AlertBanner
                 v-if="expiring.length > 0"
                 :tone="expiring.some((entry) => entry.expired) ? 'danger' : 'warning'"
-                icon="!"
                 :title="t('admin.odoo.keysAttentionTitle')"
                 :body="isolateFigures(expiringNote)"
             />
@@ -731,7 +730,6 @@ onMounted(async () => {
                     <AlertBanner
                         v-if="connection.is_demo"
                         tone="warning"
-                        icon="D"
                         :title="t('freshness.demo')"
                         :body="t('admin.odoo.notAuthorised')"
                     />
@@ -811,7 +809,6 @@ onMounted(async () => {
                 <UiCard :title="t('admin.odoo.approval.title')" :subtitle="t('admin.odoo.approval.hint')">
                     <AlertBanner
                         :tone="connection.host?.approved ? (connection.host.approved_by_a_person ? 'positive' : 'warning') : 'warning'"
-                        :icon="connection.host?.approved ? 'i' : '!'"
                         :title="hostWithPort(connection.host) ?? t('admin.odoo.approval.noHost')"
                         :body="locale === 'ar' ? connection.host?.message_ar : connection.host?.message"
                     >
@@ -953,12 +950,12 @@ onMounted(async () => {
         </UiModal>
 
         <UiModal :open="providerOpen" :title="t('admin.odoo.setup.act.goLive')" size="sm" @close="closeProvider">
-            <AlertBanner tone="warning" icon="!" :title="t('freshness.demo')" :body="t('admin.odoo.setup.goLiveBody', { name: connection?.name ?? '' })" />
+            <AlertBanner tone="warning" :title="t('freshness.demo')" :body="t('admin.odoo.setup.goLiveBody', { name: connection?.name ?? '' })" />
             <div class="ack">
                 <UiSwitch v-model="providerAck" :label="t('admin.odoo.setup.goLiveAck')" />
             </div>
             <template v-if="untested">
-                <AlertBanner class="ack" tone="warning" icon="!" :title="t('admin.odoo.setup.untested')" :body="locale === 'ar' ? untested.ar : untested.en" />
+                <AlertBanner class="ack" tone="warning" :title="t('admin.odoo.setup.untested')" :body="locale === 'ar' ? untested.ar : untested.en" />
                 <div class="ack">
                     <UiSwitch v-model="untestedAck" :label="t('admin.odoo.setup.untestedAck')" />
                 </div>
@@ -988,22 +985,22 @@ onMounted(async () => {
 <style scoped>
 .approval {
     display: flex;
-    gap: 10px;
+    gap: var(--space-2);
     align-items: center;
     flex-wrap: wrap;
-    margin-top: 12px;
+    margin-top: var(--space-3);
 }
-.approval__other { margin: 4px 0 0; }
-.health { margin-block-end: 16px; }
+.approval__other { margin: var(--space-1) 0 0; }
+.health { margin-block-end: var(--space-4); }
 .approval__when {
     margin: 0;
-    font-size: 12.5px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 
 .form {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
     grid-template-columns: 1fr;
     align-items: end;
 }
@@ -1013,30 +1010,30 @@ onMounted(async () => {
 .form__submit { display: flex; }
 .account {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
     grid-template-columns: 1fr;
     align-items: end;
-    margin-top: 16px;
-    padding-top: 16px;
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
     border-top: 1px solid var(--border);
 }
 @media (min-width: 900px) {
     .account { grid-template-columns: 2fr auto 3fr; }
 }
 .account__submit { display: flex; }
-.account__state { display: flex; flex-direction: column; gap: 6px; }
+.account__state { display: flex; flex-direction: column; gap: var(--space-2); }
 .key {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: var(--space-4);
     flex-wrap: wrap;
 }
-.key__status { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
-.key__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.key__status { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
+.key__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .ladder {
     display: grid;
-    gap: 10px;
+    gap: var(--space-2);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -1044,26 +1041,26 @@ onMounted(async () => {
 .ladder li {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 4px 10px;
+    gap: var(--space-1) var(--space-2);
     align-items: baseline;
 }
 .ladder__name {
-    font-weight: 600;
+    font-weight: 500;
 }
 .ladder__name small {
-    margin-inline-start: 6px;
+    margin-inline-start: var(--space-2);
     font-weight: 400;
     color: var(--text-muted);
 }
 .ladder__detail {
     grid-column: 2;
     color: var(--text-muted);
-    font-size: 12.5px;
+    font-size: var(--type-0);
 }
 
-.caps { display: flex; flex-wrap: wrap; gap: 6px; }
-.retire { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.caps { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.retire { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .muted { margin: 0; color: var(--text-muted); }
-.error { color: var(--danger-text); margin: 10px 0 0; }
-.ack { margin-top: 14px; }
+.error { color: var(--danger-text); margin: var(--space-2) 0 0; }
+.ack { margin-top: var(--space-3); }
 </style>

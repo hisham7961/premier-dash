@@ -29,7 +29,7 @@ const whom = computed(() => {
 </template>
 
 <style scoped>
-.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; font-size: 13.5px; line-height: 1.7; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .head__who { color: var(--text); overflow-wrap: anywhere; }
 .head__when { color: var(--text-muted); }
 </style>

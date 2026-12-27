@@ -93,12 +93,12 @@ watch(() => [props.columns, props.edges], () => nextTick(measure), { deep: true 
 </template>
 
 <style scoped>
-.graph { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.graph { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .graph__column { min-width: 0; }
-.graph__title { margin: 0 0 8px; font-size: 13px; line-height: 1.6; font-weight: 600; color: var(--text-muted); }
-.graph ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.graph__title { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
+.graph ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .graph li { position: relative; min-width: 0; }
-.graph--wide { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 48px; }
+.graph--wide { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: var(--space-7); }
 .graph__lines { position: absolute; inset-block-start: 0; inset-inline: 0; pointer-events: none; }
 .graph__line { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
 .graph__head { fill: var(--border-strong); }

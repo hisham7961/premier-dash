@@ -63,12 +63,12 @@ const read = computed(() => of('read'));
 </template>
 
 <style scoped>
-.step { padding: 16px; }
-.step__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
-.step__name { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.step__quiet { margin: 2px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.step__counts { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; color: var(--text); font-variant-numeric: tabular-nums; }
-.step__rows { margin-block-start: 12px; }
-.step__read { margin-block-start: 10px; }
-.step__read summary { min-height: 32px; font-size: 13.5px; font-weight: 600; line-height: 32px; color: var(--brand-ink); cursor: pointer; }
+.step { padding: var(--space-4); }
+.step__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.step__name { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.step__quiet { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.step__counts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); font-variant-numeric: tabular-nums; }
+.step__rows { margin-block-start: var(--space-3); }
+.step__read { margin-block-start: var(--space-2); }
+.step__read summary { padding-block: var(--space-1); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--brand-ink); cursor: pointer; }
 </style>

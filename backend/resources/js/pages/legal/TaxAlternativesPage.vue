@@ -119,13 +119,13 @@ const notes = computed(() => [...new Set(found.value.alternatives.flatMap((one) 
 </template>
 
 <style scoped>
-.offer { display: grid; gap: 14px 32px; padding: 16px; font-size: 14px; line-height: 1.7; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.offer { display: grid; gap: var(--space-3) var(--space-6); padding: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); background: var(--surface); border-radius: var(--radius-lg); }
 .offer p, .offer ul { margin: 0; }
-.offer h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.offer h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 .offer ul { padding: 0; list-style: none; }
-.offer .offer__review { margin-block-start: 6px; font-weight: 600; }
-.offer__figure { font-size: 1.25rem; font-weight: 600; }
-.offer__why { font-size: 13px; color: var(--text-muted); }
+.offer .offer__review { margin-block-start: var(--space-2); font-weight: 500; }
+.offer__figure { font-size: var(--type-4); font-weight: 500; }
+.offer__why { font-size: var(--type-1); color: var(--text-muted); }
 @media (min-width: 900px) {
     .offer { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr); }
 }

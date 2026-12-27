@@ -62,11 +62,11 @@ async function save(enabled = Boolean(props.entry.enabled)) {
 </template>
 
 <style scoped>
-.alert { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 24px; padding: 12px 20px; }
+.alert { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-5); padding: var(--space-3) var(--space-5); }
 .alert + .alert { border-block-start: 1px solid var(--border); }
-.alert__what { flex: 1 1 20rem; display: grid; gap: 2px; min-width: 0; }
-.alert__what p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.alert__limits { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.alert__what { flex: 1 1 20rem; display: grid; gap: var(--space-1); min-width: 0; }
+.alert__what p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.alert__limits { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
 .alert__limits :deep(.field) { width: 9rem; }
-@media (max-width: 720px) { .alert { padding: 12px 16px; } }
+@media (max-width: 720px) { .alert { padding: var(--space-3) var(--space-4); } }
 </style>

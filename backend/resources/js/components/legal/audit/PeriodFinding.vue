@@ -87,14 +87,14 @@ const title = computed(() => (props.finding === null ? '' : formatList(props.fin
 </template>
 
 <style scoped>
-.one { display: grid; gap: 4px; font-size: 14px; line-height: 1.75; color: var(--text); }
+.one { display: grid; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
 .one p { margin: 0; }
-.one h3 { margin: 12px 0 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.one h3 { margin: var(--space-3) 0 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 .one ul { margin: 0; padding: 0; list-style: none; }
-.one__said { font-size: 15px; }
+.one__said { font-size: var(--type-2); }
 .one__quiet { color: var(--text-muted); }
-.one__figures { margin: 8px 0 0; border: 1px solid var(--border); border-radius: var(--radius-md); }
-.one__figures > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 8px 14px; border-block-end: 1px solid var(--border); }
+.one__figures { margin: var(--space-2) 0 0; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.one__figures > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); padding: var(--space-2) var(--space-4); border-block-end: 1px solid var(--border); }
 .one__figures > div:last-child { border-block-end: 0; }
 .one__figures dt { color: var(--text-muted); }
 .one__figures dd { margin: 0; }

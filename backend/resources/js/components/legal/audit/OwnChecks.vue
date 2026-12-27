@@ -77,8 +77,8 @@ const itsBooks = computed(() => ({ name: 'legal.entity', params: { entity: entit
 </template>
 
 <style scoped>
-.checks { display: grid; gap: 12px; }
-.note { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.note--after { margin-block-start: 8px; color: var(--text); }
-.go { display: inline-block; margin-block-start: 8px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.checks { display: grid; gap: var(--space-3); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.note--after { margin-block-start: var(--space-2); color: var(--text); }
+.go { display: inline-block; margin-block-start: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

@@ -25,7 +25,7 @@ defineEmits(['update:modelValue']);
 .switch {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
     cursor: pointer;
     min-height: 32px;
 }
@@ -42,10 +42,10 @@ defineEmits(['update:modelValue']);
 .switch__track {
     width: 38px;
     height: 22px;
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
     background: var(--border-strong);
     position: relative;
-    transition: background-color var(--motion-base) var(--enter);
+    transition: background-color var(--time-quick) var(--spring);
     flex-shrink: 0;
 }
 .switch__thumb {
@@ -54,9 +54,9 @@ defineEmits(['update:modelValue']);
     inset-inline-start: 3px;
     width: 16px;
     height: 16px;
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
     background: var(--text-on-brand);
-    transition: transform var(--motion-base) var(--enter);
+    transition: transform var(--time-quick) var(--spring);
 }
 .switch__input:checked + .switch__track {
     background: var(--brand-600);
@@ -68,7 +68,7 @@ html[dir='rtl'] .switch__input:checked + .switch__track .switch__thumb {
     transform: translateX(-16px);
 }
 .switch__input:focus-visible + .switch__track {
-    outline: 2px solid var(--brand-500);
+    outline: 2px solid var(--signal-ink);
     outline-offset: 2px;
 }
 .switch__label {

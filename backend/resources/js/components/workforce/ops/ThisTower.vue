@@ -81,31 +81,31 @@ useWhileUnderWay(() => now.value !== null, () => read.again(), 60000);
 </template>
 
 <style scoped>
-.tower { display: grid; gap: 28px; }
+.tower { display: grid; gap: var(--space-5); }
 .tower > * { min-width: 0; }
-.answers { display: grid; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.answers > section { padding: 16px 20px 18px; min-width: 0; }
+.answers { display: grid; background: var(--surface); border-radius: var(--radius-lg); }
+.answers > section { padding: var(--space-4) var(--space-5) var(--space-4); min-width: 0; }
 .answers > section + section { border-block-start: 1px solid var(--border); }
-.answers h2 { margin: 0 0 6px; font-size: 16px; line-height: 1.6; font-weight: 700; color: var(--text); }
-.answers h3 { margin: 12px 0 2px; font-size: 13.5px; line-height: 1.6; font-weight: 600; color: var(--text-muted); }
-.answers__none { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 48px; font-size: 15px; line-height: 1.7; color: var(--text-muted); }
-.answers__none--good { color: var(--positive-text); font-weight: 600; }
-.answers__stands { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 6px; font-size: 15px; line-height: 1.7; font-weight: 600; color: var(--danger-text); }
-.answers__more { margin: 0; font-size: 14px; line-height: 1.7; }
-.answers__more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-ink); }
-.counted { margin: -16px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.answers h2 { margin: 0 0 var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.answers h3 { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
+.answers__none { display: flex; align-items: center; gap: var(--space-2); margin: 0; min-height: 48px; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-muted); }
+.answers__none--good { color: var(--positive-text); font-weight: 500; }
+.answers__stands { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--danger-text); }
+.answers__more { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.answers__more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-ink); text-decoration-line: underline; }
+.counted { margin: calc(-1 * var(--space-4)) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .now { display: grid; margin: 0; }
-.now > div { display: grid; gap: 2px 20px; padding: 8px 0; border-block-end: 1px solid var(--border); }
+.now > div { display: grid; gap: var(--space-1) var(--space-4); padding: var(--space-2) 0; border-block-end: 1px solid var(--border); }
 .now > div:last-child { border-block-end: 0; }
-.now dt { font-size: 14px; line-height: 1.8; font-weight: 600; color: var(--text); }
-.now dd { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0; font-size: 14px; }
-.now a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--text-muted); text-decoration: none; }
+.now dt { font-size: var(--type-1); line-height: var(--leading-read); font-weight: 500; color: var(--text); }
+.now dd { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin: 0; font-size: var(--type-1); }
+.now a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; color: var(--text-muted); text-decoration: none; }
 .now a:hover, .now a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
-.now strong { font-size: 15px; color: var(--text); }
-.now__unknown { line-height: 1.8; color: var(--text-muted); }
+.now strong { font-size: var(--type-2); color: var(--text); }
+.now__unknown { line-height: var(--leading-read); color: var(--text-muted); }
 @media (min-width: 900px) {
     .answers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .answers > section + section { border-block-start: 0; border-inline-start: 1px solid var(--border); }
-    .now > div { grid-template-columns: 160px minmax(0, 1fr); align-items: center; padding: 2px 0; }
+    .now > div { grid-template-columns: 160px minmax(0, 1fr); align-items: center; padding: var(--space-1) 0; }
 }
 </style>

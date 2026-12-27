@@ -58,6 +58,6 @@ function settle(row, none) {
 </template>
 
 <style scoped>
-.quiet { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.refused { margin-block-start: 8px; }
+.quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.refused { margin-block-start: var(--space-2); }
 </style>

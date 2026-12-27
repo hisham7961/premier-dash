@@ -60,9 +60,9 @@ const besideOf = (one) => [
 </template>
 
 <style scoped>
-.capital { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.capital__note { margin: 0; max-width: 75ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.capital__cell { display: grid; justify-items: start; gap: 2px; font-size: 13.5px; line-height: 1.6; }
-.capital__cell small { font-size: 12.5px; color: var(--text-muted); }
-.capital__way { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; color: var(--brand-ink); }
+.capital { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.capital__note { margin: 0; max-width: 75ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.capital__cell { display: grid; justify-items: start; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); }
+.capital__cell small { font-size: var(--type-0); color: var(--text-muted); }
+.capital__way { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); }
 </style>

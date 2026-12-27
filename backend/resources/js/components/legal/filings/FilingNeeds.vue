@@ -52,7 +52,7 @@ const closes = computed(() => props.one.readiness.closes.filter(({ holds }) => h
 </template>
 
 <style scoped>
-.closes { display: grid; gap: 2px; margin: 2px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.8; color: var(--text-muted); }
-.closes li { display: flex; flex-wrap: wrap; gap: 0 10px; }
-.closes a { font-weight: 600; color: var(--brand-ink); }
+.closes { display: grid; gap: var(--space-1); margin: var(--space-1) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.closes li { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
+.closes a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

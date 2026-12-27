@@ -58,7 +58,7 @@ const listed = computed(() => props.remedies.map((one) => ({
 </template>
 
 <style scoped>
-.work { display: grid; gap: 12px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.work + .work { margin-block-start: 12px; }
-.work h3 { margin: 0; font-size: 15.5px; font-weight: 650; line-height: 1.6; }
+.work { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.work + .work { margin-block-start: var(--space-3); }
+.work h3 { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); }
 </style>

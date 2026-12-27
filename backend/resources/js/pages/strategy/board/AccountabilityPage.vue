@@ -81,9 +81,9 @@ const accounts = computed(() => all.value.accounts.map((one) => ({
 </template>
 
 <style scoped>
-.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 12px 40px; }
-.note { margin: 8px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.under { margin-block-start: 14px; }
-.what { display: flex; flex-direction: column; align-items: start; gap: 3px; }
-.what > span { font-size: 13px; line-height: 1.6; }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-3) var(--space-6); }
+.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.under { margin-block-start: var(--space-3); }
+.what { display: flex; flex-direction: column; align-items: start; gap: var(--space-1); }
+.what > span { font-size: var(--type-1); line-height: var(--leading-body); }
 </style>

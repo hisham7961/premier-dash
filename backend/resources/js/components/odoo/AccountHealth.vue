@@ -49,8 +49,8 @@ const facts = computed(() => formatFacts([
 </template>
 
 <style scoped>
-.health { display: grid; gap: 4px; max-inline-size: 72ch; }
-.health p { margin: 0; font-size: 0.875rem; }
-.health .health__what { font-weight: 600; }
-.health .health__facts { color: var(--text-muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.health { display: grid; gap: var(--space-1); max-inline-size: 72ch; }
+.health p { margin: 0; font-size: var(--type-1); }
+.health .health__what { font-weight: 500; }
+.health .health__facts { color: var(--text-muted); font-size: var(--type-1); overflow-wrap: anywhere; }
 </style>

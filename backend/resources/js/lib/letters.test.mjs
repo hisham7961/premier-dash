@@ -13,7 +13,7 @@ const read = (path) => readFileSync(at(path), 'utf8');
 
 test('no page and no style asks another server for its letters', () => {
     for (const path of ['views/app.blade.php', 'views/outside.blade.php', 'css/app.css', 'css/fonts.css', 'css/tokens.css']) {
-        assert.doesNotMatch(read(path), /(href|src|url|@import)[^;\n]*https?:/, `${path} names another server`);
+        assert.doesNotMatch(read(path), /(href|src|url|@import)(?!\("data:)[^;\n]*https?:/, `${path} names another server`);
     }
 });
 

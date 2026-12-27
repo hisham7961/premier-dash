@@ -51,11 +51,11 @@ const rows = computed(() => ((props.answer ?? own.data.value)?.data.unfinished ?
 </template>
 
 <style scoped>
-.begun { margin: 0; padding: 4px 16px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.begun li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block: 12px; }
+.begun { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.begun li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); }
 .begun li + li { border-block-start: 1px solid var(--border); }
 .begun__what { min-width: 0; }
-.begun__name { display: block; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
-.begun__about { display: block; font-size: 13px; line-height: 1.65; color: var(--text-muted); }
-.begun__go { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.begun__name { display: block; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.begun__about { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.begun__go { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

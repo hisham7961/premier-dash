@@ -68,13 +68,13 @@ const form = computed(() => answering.value && {
 </template>
 
 <style scoped>
-.settled { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.settled li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 14px 16px; }
+.settled { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.settled li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-4); }
 .settled li + li { border-block-start: 1px solid var(--border); }
-.settled__what { flex: 1 1 20rem; min-width: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
+.settled__what { flex: 1 1 20rem; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .settled__what p { margin: 0; }
-.settled__name { font-weight: 600; color: var(--text); text-decoration: none; }
+.settled__name { font-weight: 500; color: var(--text); text-decoration: none; }
 a.settled__name:hover { color: var(--brand-ink); text-decoration: underline; }
-.settled__what .settled__quiet { font-size: 13px; color: var(--text-muted); }
-.settled__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.settled__what .settled__quiet { font-size: var(--type-1); color: var(--text-muted); }
+.settled__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

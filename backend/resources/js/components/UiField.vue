@@ -29,7 +29,7 @@ const labelId = sayFieldLabel(props.forId !== null);
 .field {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-2);
 }
 .field__label {
     color: var(--text-muted);

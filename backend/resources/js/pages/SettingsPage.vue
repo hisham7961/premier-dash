@@ -258,36 +258,37 @@ if (!auth.isFromOutside) onMounted(identities.load);
 <style scoped>
 .about__body {
     color: var(--text-muted);
-    margin: 0 0 10px;
+    margin: 0 0 var(--space-2);
 }
 .about__link {
     display: block;
     width: fit-content;
     min-height: 32px;
     color: var(--brand-ink);
+    text-decoration-line: underline;
     text-underline-offset: 3px;
 }
 .facts {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     margin: 0;
 }
-.facts dt { font-size: 12.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 3px; }
-.facts dd { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.facts dt { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); margin-bottom: var(--space-1); }
+.facts dd { margin: 0; font-size: var(--type-2); overflow-wrap: anywhere; }
 .password { max-width: 420px; }
 .sessions { list-style: none; margin: 0; padding: 0; }
 .sessions__item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 12px 0;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
     border-bottom: 1px solid var(--border);
 }
 .sessions__item:last-child { border-bottom: 0; }
-.sessions__name { margin: 0; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; }
-.sessions__meta { margin: 2px 0 0; color: var(--text-muted); }
+.sessions__name { margin: 0; font-weight: 500; font-size: var(--type-1); display: flex; align-items: center; gap: var(--space-2); }
+.sessions__meta { margin: var(--space-1) 0 0; color: var(--text-muted); }
 
 /* V4-OPS. The same rhythm as the session list: these two cards answer the same question —
    what can open this account — and a reader comparing them should not have to re-learn the
@@ -297,13 +298,13 @@ if (!auth.isFromOutside) onMounted(identities.load);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 12px 0;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
     border-bottom: 1px solid var(--border);
 }
 .federated__item:last-child { border-bottom: 0; }
-.federated__name { margin: 0; font-weight: 600; font-size: 14px; }
-.federated__meta { margin: 2px 0 0; color: var(--text-muted); }
-.federated__hint { margin: 0 0 10px; color: var(--text-muted); }
+.federated__name { margin: 0; font-weight: 500; font-size: var(--type-1); }
+.federated__meta { margin: var(--space-1) 0 0; color: var(--text-muted); }
+.federated__hint { margin: 0 0 var(--space-2); color: var(--text-muted); }
 .federated__empty { margin: 0; color: var(--text-subtle); }
 </style>

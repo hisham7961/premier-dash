@@ -48,12 +48,12 @@ watch(() => props.open, async () => {
 </template>
 
 <style scoped>
-.contents { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: thin; padding-block: 4px; }
-.contents ul { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.contents a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; color: var(--text-muted); font-size: 14px; text-decoration: none; white-space: nowrap; }
+.contents { display: flex; align-items: center; gap: var(--space-2); overflow-x: auto; scrollbar-width: thin; padding-block: var(--space-1); }
+.contents ul { display: flex; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.contents a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--space-3); border-radius: var(--corner-inner); color: var(--text-muted); font-size: var(--type-1); text-decoration: none; white-space: nowrap; }
 .contents a:hover { color: var(--text); background: var(--surface-sunken); }
-.contents a[aria-current] { color: var(--brand-ink); background: var(--surface-sunken); font-weight: 600; }
-.contents__apart { flex: none; margin: 0; padding-inline: 8px; font-size: 12.5px; color: var(--text-muted); }
+.contents a[aria-current] { color: var(--brand-ink); background: var(--surface-sunken); font-weight: 500; }
+.contents__apart { flex: none; margin: 0; padding-inline: var(--space-2); font-size: var(--type-0); color: var(--text-muted); }
 
 @media (min-width: 768px) {
   .contents, .contents ul { flex-wrap: wrap; }
@@ -63,8 +63,8 @@ watch(() => props.open, async () => {
 /* Beside the page only where the menu, the areas and the page still have their room. */
 @media (min-width: 1680px) {
   .contents { display: block; position: sticky; inset-block-start: 16px; overflow: visible; }
-  .contents ul { flex-flow: column nowrap; gap: 2px; }
-  .contents a { width: 100%; padding-block: 8px; white-space: normal; line-height: 1.4; }
-  .contents__apart { padding: 14px 12px 4px; }
+  .contents ul { flex-flow: column nowrap; gap: var(--space-1); }
+  .contents a { width: 100%; padding-block: var(--space-2); white-space: normal; line-height: var(--leading-head); }
+  .contents__apart { padding: var(--space-4) var(--space-3) var(--space-1); }
 }
 </style>

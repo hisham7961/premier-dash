@@ -85,5 +85,5 @@ const look = (id) => dialog.ask({
 </template>
 
 <style scoped>
-.narrow { margin-block-end: 16px; }
+.narrow { margin-block-end: var(--space-4); }
 </style>

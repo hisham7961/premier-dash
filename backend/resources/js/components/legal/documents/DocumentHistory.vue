@@ -23,18 +23,18 @@ const did = (row) => t(`legal.document.history.${row.action.split('.').pop()}`, 
 </template>
 
 <style scoped>
-.history { font-size: 14px; }
-.history summary { padding-block: 4px; font-size: 16px; font-weight: 600; color: var(--text); cursor: pointer; }
-.history ol { margin: 6px 0 0; padding: 0; list-style: none; }
+.history { font-size: var(--type-1); }
+.history summary { padding-block: var(--space-1); font-size: var(--type-2); font-weight: 500; color: var(--text); cursor: pointer; }
+.history ol { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .history li {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0 14px;
-    padding-block: 7px;
-    line-height: 1.7;
+    gap: 0 var(--space-3);
+    padding-block: var(--space-2);
+    line-height: var(--leading-body);
     border-block-end: 1px solid var(--border);
 }
 .history li:last-child { border-block-end: 0; }
-.history__who { display: inline-flex; flex-wrap: wrap; gap: 0 10px; min-width: 0; font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
+.history__who { display: inline-flex; flex-wrap: wrap; gap: 0 var(--space-2); min-width: 0; font-size: var(--type-1); color: var(--text-muted); overflow-wrap: anywhere; }
 </style>

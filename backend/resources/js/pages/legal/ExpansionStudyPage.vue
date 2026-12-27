@@ -150,7 +150,7 @@ const changedIn = (version) => (version.changed.length === 0
     </template>
 
     <RecordState :resource="record" :title="t('legal.expansion.notHere')" :body="t('legal.expansion.notHereBody')">
-      <AlertBanner v-if="!isLatest" tone="info" icon="i" :title="isolateFigures(t('legal.expansion.olderVersion', { n: one.versions.find(({ is_this: here }) => here)?.version }))">
+      <AlertBanner v-if="!isLatest" tone="info" :title="isolateFigures(t('legal.expansion.olderVersion', { n: one.versions.find(({ is_this: here }) => here)?.version }))">
         <router-link :to="{ name: 'legal.expansionStudy', params: { study: latest.id } }">{{ t('legal.expansion.openLatest') }}</router-link>
       </AlertBanner>
 
@@ -229,24 +229,23 @@ const changedIn = (version) => (version.changed.length === 0
 </template>
 
 <style scoped>
-.quiet { margin: 8px 0 0; padding: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); list-style: none; }
+.quiet { margin: var(--space-2) 0 0; padding: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); list-style: none; }
 .notice {
-    margin: 12px 0 0;
-    padding: 12px 14px;
+    margin: var(--space-3) 0 0;
+    padding: var(--space-3) var(--space-4);
     max-width: 60rem;
-    font-size: 13.5px;
-    line-height: 1.8;
+    font-size: var(--type-1);
+    line-height: var(--leading-read);
     color: var(--text);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-md);
 }
-.file { display: inline-block; margin-block-start: 10px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.versions { margin: 0; padding: 4px 16px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.versions li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; padding-block: 10px; border-block-end: 1px solid var(--border); }
+.file { display: inline-block; margin-block-start: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.versions { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.versions li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-5); padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
 .versions li:last-child { border-block-end: 0; }
 .versions p { margin: 0; }
-.versions__what { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 14px; line-height: 1.7; color: var(--text); }
-.versions__what a { font-weight: 600; color: var(--brand-ink); }
-.versions__who { display: flex; gap: 12px; font-size: 12.5px; line-height: 1.8; color: var(--text-muted); }
+.versions__what { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.versions__what a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.versions__who { display: flex; gap: var(--space-3); font-size: var(--type-0); line-height: var(--leading-read); color: var(--text-muted); }
 </style>

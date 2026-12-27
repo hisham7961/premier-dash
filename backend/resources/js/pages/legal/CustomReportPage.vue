@@ -150,9 +150,9 @@ const takeSchema = () => download(() => api.schema(one.value.id, one.value.forma
 </template>
 
 <style scoped>
-.take { margin-block-start: 14px; }
-.program { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin-block-start: 14px; padding-block-start: 12px; border-block-start: 1px solid var(--border); }
-.program p { flex: 1 1 18rem; margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.known { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 5px; }
-.why { display: inline-block; max-width: 22ch; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); white-space: normal; }
+.take { margin-block-start: var(--space-3); }
+.program { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-3); padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }
+.program p { flex: 1 1 18rem; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.known { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: var(--space-1); }
+.why { display: inline-block; max-width: 22ch; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); white-space: normal; }
 </style>

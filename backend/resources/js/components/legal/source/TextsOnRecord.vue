@@ -171,11 +171,11 @@ const form = computed(() => {
 </template>
 
 <style scoped>
-.name { font-weight: 600; }
+.name { font-weight: 500; }
 .cell { display: inline-block; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 450; line-height: 1.6; color: var(--text-muted); }
-a.under { color: var(--brand-ink); text-align: start; overflow-wrap: anywhere; }
-.acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+a.under { color: var(--brand-ink); text-decoration-line: underline; text-align: start; overflow-wrap: anywhere; }
+.acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1) var(--space-2); }
 @media (max-width: 640px) {
     .cell { text-align: end; }
 }

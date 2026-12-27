@@ -34,6 +34,6 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-.told { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
-.told + .told { margin-block-start: 10px; }
+.told { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.told + .told { margin-block-start: var(--space-2); }
 </style>

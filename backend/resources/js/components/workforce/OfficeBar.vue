@@ -19,6 +19,7 @@ import { useOpenable } from '../../composables/useOpenable.js';
 import { useResource } from '../../composables/useResource.js';
 import { keyOf, useWorkforceStore } from '../../stores/workforce.js';
 import { useI18n } from '../../i18n/index.js';
+import UiIcon from '../UiIcon.vue';
 
 const props = defineProps({
     /** The page being read, as its piece lists it. */
@@ -111,7 +112,7 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
     <UiField v-if="takes.length > 0" class="bar__one" :label="word('shownFor')" :for-id="shownId">
       <button :id="shownId" type="button" class="bar__open" aria-haspopup="dialog" :title="word('change')" @click="narrowing = true">
         <span class="bar__words"><template v-for="(one, index) in words" :key="index">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}<bdi>{{ one }}</bdi></template></span>
-        <span aria-hidden="true" class="bar__caret">&#9662;</span>
+        <UiIcon class="bar__caret" name="down" :size="14" />
       </button>
     </UiField>
     <div v-if="isAboutAnOffice && store.openId !== null" class="bar__acts">
@@ -128,26 +129,26 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: 10px 16px;
+    gap: var(--space-2) var(--space-4);
     max-width: 1320px;
     margin: 0 auto;
-    padding: 12px 16px 0;
+    padding: var(--space-3) var(--space-4) 0;
 }
 /* Over a page that is a picture, which takes the width there is. */
 .bar--wide { max-width: 1760px; }
 .bar--wide :deep(.field__hint) { color: var(--hq-muted); }
 .bar__one { flex: 1 1 220px; max-width: 420px; }
 /* Beside the two lists and not beside their labels. */
-.bar__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block-start: 23px; }
+.bar__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: var(--space-5); }
 /* The same boundary, height and ink as `UiSelect`, which it stands beside. */
 .bar__open {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--space-2);
     width: 100%;
     min-height: 38px;
-    padding: 6px 12px;
+    padding: var(--space-2) var(--space-3);
     font: inherit;
     text-align: start;
     color: var(--text);
@@ -162,19 +163,19 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 @media (max-width: 1259px) { .bar__acts { flex-basis: 100%; margin-block-start: 0; } }
 /* On a phone the saved views stand at the end of the line that names the office, and the page begins sooner. */
 @media (max-width: 599px) {
-    .bar { position: relative; padding-block-start: 8px; }
-    .bar__one { flex-basis: 100%; max-width: none; gap: 2px; }
+    .bar { position: relative; padding-block-start: var(--space-2); }
+    .bar__one { flex-basis: 100%; max-width: none; gap: var(--space-1); }
     .bar__one:first-child :deep(.field__label) { display: flex; align-items: center; min-height: 34px; }
     .bar__acts:not(:has(.seg)) { flex-basis: 0; gap: 0; }
     .bar__acts > :last-child { position: absolute; inset-block-start: 8px; inset-inline-end: 16px; }
-    .bar__acts > :last-child :deep(> .btn) { min-height: 34px; padding-inline: 8px; font-size: 13px; color: var(--brand-ink); background: none; border-color: transparent; }
+    .bar__acts > :last-child :deep(> .btn) { min-height: 34px; padding-inline: var(--space-2); font-size: var(--type-1); color: var(--brand-ink); background: none; border-color: transparent; }
 }
 @media (max-width: 599px) {
     /* The picture comes sooner where both lists stand in one line and the acts in the next. */
     .bar--wide .bar__one { flex: 1 1 calc(50% - 8px); min-width: 0; }
     .bar--wide .bar__one:first-child :deep(.field__label) { display: block; min-height: 0; }
-    .bar--wide .bar__acts:not(:has(.seg)), .bar--wide .bar__acts { flex-flow: nowrap; flex-basis: 100%; justify-content: space-between; gap: 4px; }
+    .bar--wide .bar__acts:not(:has(.seg)), .bar--wide .bar__acts { flex-flow: nowrap; flex-basis: 100%; justify-content: space-between; gap: var(--space-1); }
     .bar--wide .bar__acts > :last-child { position: static; flex: none; }
 }
-@media (min-width: 900px) { .bar { padding: 20px 32px 0; } }
+@media (min-width: 900px) { .bar { padding: var(--space-5) var(--space-6) 0; } }
 </style>

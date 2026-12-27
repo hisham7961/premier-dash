@@ -25,7 +25,7 @@ const basis = computed(() => (props.risk.penalty?.basis === 'expected' ? null : 
 </template>
 
 <style scoped>
-.amount { display: inline-grid; gap: 1px; }
-.amount__basis { font-size: 12.5px; line-height: 1.5; font-weight: 450; color: var(--text-muted); }
-.amount__quiet { color: var(--text-muted); font-weight: 450; }
+.amount { display: inline-grid; gap: 0; }
+.amount__basis { font-size: var(--type-0); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
+.amount__quiet { color: var(--text-muted); font-weight: 400; }
 </style>

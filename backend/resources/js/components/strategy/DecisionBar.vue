@@ -97,8 +97,8 @@ async function press(one) {
 </template>
 
 <style scoped>
-.decide { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.decide__waits, .decide__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.decide__way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.decide { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.decide__waits, .decide__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.decide__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 @media (pointer: coarse) { .decide__acts > .btn, .decide__waits > .btn { min-height: 44px; } }
 </style>

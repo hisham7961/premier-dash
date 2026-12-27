@@ -36,6 +36,6 @@ const link = (one) => `/strategy/expansion/${one.id}`;
 </template>
 
 <style scoped>
-.paper { display: grid; justify-items: start; gap: 2px; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
-.paper small { font-size: 13px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
+.paper { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.paper small { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 </style>

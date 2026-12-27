@@ -148,26 +148,25 @@ const leftOut = ({ rows, total }) => (rows.length >= most.value && total > rows.
 </template>
 
 <style scoped>
-.accounts { display: grid; gap: 24px; }
-.account { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--text); }
-.list { margin-block-start: 14px; }
-.list h3, .list h4 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--text); }
-.order, .more { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.list .order { margin-block-end: 8px; }
-.more { margin-block-start: 8px; }
-.record { color: var(--text); font-weight: 600; text-decoration: none; }
+.accounts { display: grid; gap: var(--space-5); }
+.account { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.list { margin-block-start: var(--space-3); }
+.list h3, .list h4 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.order, .more { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.list .order { margin-block-end: var(--space-2); }
+.more { margin-block-start: var(--space-2); }
+.record { color: var(--text); font-weight: 500; text-decoration: none; }
 .record:hover { color: var(--brand-ink); text-decoration: underline; }
-.code { display: block; margin: 0; font-size: 12.5px; color: var(--text-muted); }
-.quiet { font-size: 13px; font-weight: 400; color: var(--text-muted); }
-.line { margin: 0; font-size: 13.5px; line-height: 1.6; }
-.lacks { display: grid; gap: 8px; }
-.lack { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.code { display: block; margin: 0; font-size: var(--type-0); color: var(--text-muted); }
+.quiet { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.line { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.lacks { display: grid; gap: var(--space-2); }
+.lack { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .lack .code { flex-basis: 100%; }
 @media (min-width: 641px) {
     .framed {
         overflow: hidden;
         background: var(--surface);
-        border: 1px solid var(--border);
         border-radius: var(--radius-lg);
     }
 }

@@ -83,11 +83,11 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
 </template>
 
 <style scoped>
-.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.view__answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-.view__about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.view__about p { flex: 1 1 18rem; max-width: 68ch; margin: 0; font-size: 0.875rem; line-height: 1.7; color: var(--text-muted); }
-.view__withheld { margin: 0; font-size: 0.8125rem; line-height: 1.7; color: var(--text-muted); }
+.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.view__answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.view__about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.view__about p { flex: 1 1 18rem; max-width: 68ch; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.view__withheld { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .view__withheld span + span::before { content: ', '; }
 :dir(rtl) .view__withheld span + span::before { content: '، '; }
 </style>

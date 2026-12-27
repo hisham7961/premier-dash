@@ -77,5 +77,5 @@ const own = computed(() => [{ key: 'from', type: 'date', label: word('from'), re
 <style scoped>
 .days { max-width: 22rem; }
 .own { max-width: 34rem; }
-.which { max-width: 48rem; margin-block-end: 14px; }
+.which { max-width: 48rem; margin-block-end: var(--space-3); }
 </style>

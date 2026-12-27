@@ -291,28 +291,28 @@ const any = (label) => ({ value: '', label });
 </template>
 
 <style scoped>
-.oldest { margin: 6px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.now__title { margin: 0 0 8px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
-.now { display: grid; gap: 8px; margin: 0; }
-.now > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 22rem; }
+.oldest { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.now__title { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.now { display: grid; gap: var(--space-2); margin: 0; }
+.now > div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); max-width: 22rem; }
 .now dt, .now dd { margin: 0; }
-.now dd { font-size: 15px; font-weight: 600; color: var(--text); }
+.now dd { font-size: var(--type-2); font-weight: 500; color: var(--text); }
 .now__none { margin: 0; }
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 a.name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .quiet { color: var(--text-muted); }
-.link { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.link { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .cell { display: inline-block; }
-.to-do { margin: 0 0 16px; max-width: 52rem; font-size: 14.5px; line-height: 1.7; color: var(--text); }
-.would { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
-.filters { margin-block-end: 12px; }
+.to-do { margin: 0 0 var(--space-4); max-width: 52rem; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
+.would { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.filters { margin-block-end: var(--space-3); }
 .filters :deep(.filters__row > :first-child) { grid-column: auto; }
 @media (max-width: 640px) {
     .cell { text-align: end; }
     .would { justify-content: flex-end; }
 }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

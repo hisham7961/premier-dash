@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import MoneyText from './MoneyText.vue';
 import { toneOfVariance } from '../lib/metric.js';
 import { useI18n } from '../i18n/index.js';
+import DirectionMark from './ui/DirectionMark.vue';
 
 const props = defineProps({
     metric: { type: Object, default: null },
@@ -22,13 +23,13 @@ const tone = computed(() => toneOfVariance(props.metric, props.favourable));
 <template>
     <MoneyText :metric="metric" signed :tone="tone" />
     <span v-if="tone !== 'neutral'" class="verdict" :class="`verdict--${tone}`">
-        <span aria-hidden="true">{{ favourable ? '▲' : '▼' }}</span>
+        <DirectionMark :direction="favourable ? 'up' : 'down'" />
         {{ t(favourable ? 'budgets.favourable' : 'budgets.unfavourable') }}
     </span>
 </template>
 
 <style scoped>
-.verdict { display: block; font-size: 0.75rem; font-weight: 500; }
+.verdict { display: block; font-size: var(--type-0); font-weight: 500; }
 .verdict--positive { color: var(--positive-text); }
 .verdict--danger { color: var(--danger-text); }
 </style>

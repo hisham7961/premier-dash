@@ -202,30 +202,30 @@ onMounted(load);
 <style scoped>
 .facts {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     margin: 0;
 }
 .facts dt {
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-muted);
-    margin-bottom: 3px;
+    margin-bottom: var(--space-1);
 }
 .facts dd {
     margin: 0;
-    font-size: 15px;
+    font-size: var(--type-2);
 }
-.facts__strong { font-weight: 700; }
+.facts__strong { font-weight: 500; }
 .note {
-    margin: 14px 0 0;
-    font-size: 12.5px;
+    margin: var(--space-3) 0 0;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .withheld {
     margin: 0;
-    padding: 14px 20px;
-    font-size: 12.5px;
+    padding: var(--space-4) var(--space-5);
+    font-size: var(--type-0);
     color: var(--text-muted);
     border-top: 1px solid var(--border);
 }

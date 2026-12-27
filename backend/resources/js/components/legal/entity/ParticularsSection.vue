@@ -41,7 +41,7 @@ const facts = computed(() => particularRows(company.value, { t, locale: locale.v
 </template>
 
 <style scoped>
-.who { padding: 8px 16px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.who__acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.who__blank { margin: 8px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.who { padding: var(--space-2) var(--space-4) var(--space-3); background: var(--surface); border-radius: var(--radius-lg); }
+.who__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.who__blank { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

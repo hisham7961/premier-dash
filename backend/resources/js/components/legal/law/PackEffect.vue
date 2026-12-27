@@ -96,11 +96,11 @@ const rows = computed(() => (found.data.value?.data.moved ?? []).map((one) => ({
 </template>
 
 <style scoped>
-.looked { margin: 0 0 10px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.one + .one { margin-block-start: 14px; }
-.one h3 { margin: 0 0 6px; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
-.came { margin-block-start: 8px; }
-.money { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; margin: 0 4px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.looked { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.one + .one { margin-block-start: var(--space-3); }
+.one h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.came { margin-block-start: var(--space-2); }
+.money { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); margin: 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .money strong { color: var(--text); }
-.why { margin: 0 4px; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.why { margin: 0 var(--space-1); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

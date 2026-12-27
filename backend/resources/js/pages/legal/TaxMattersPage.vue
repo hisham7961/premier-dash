@@ -117,8 +117,8 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.rules { margin-block-start: 4px; font-size: 13px; color: var(--text-muted); }
-.rules summary { width: fit-content; cursor: pointer; font-weight: 600; }
-.rules ul { display: grid; gap: 2px; margin: 6px 0 0; padding-inline-start: 18px; line-height: 1.7; }
-.go { color: var(--brand-ink); font-size: 14px; font-weight: 600; }
+.rules { margin-block-start: var(--space-1); font-size: var(--type-1); color: var(--text-muted); }
+.rules summary { width: fit-content; cursor: pointer; font-weight: 500; }
+.rules ul { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); line-height: var(--leading-body); }
+.go { color: var(--brand-ink); font-size: var(--type-1); font-weight: 500; }
 </style>

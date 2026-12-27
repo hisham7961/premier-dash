@@ -238,6 +238,11 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
+/* What stands out is 500 and no more. */
+h1, h2, h3, h4, h5, h6, strong, b, th, dt {
+    font-weight: 500;
+}
+
 /* A word that leads on is text with a line under it, and the line answers the pointer. */
 a {
     text-decoration-thickness: 1px;
@@ -304,6 +309,35 @@ a:hover { text-decoration-color: currentColor; }
 .figures {
     font-variant-numeric: tabular-nums;
     font-feature-settings: 'tnum' 1;
+}
+
+/*
+ * What opens where it stands: one chevron before the name, which turns down once it is open. It points the way the page is
+ * read, and what comes to light fades in only for whoever opened it, not when the page arrives.
+ */
+summary {
+    list-style: none;
+    cursor: pointer;
+}
+summary::-webkit-details-marker { display: none; }
+summary::before {
+    content: '';
+    display: inline-block;
+    flex: none;
+    inline-size: 14px;
+    block-size: 14px;
+    margin-inline-end: var(--space-2);
+    vertical-align: -0.125em;
+    background: var(--text-3);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: transform var(--time-quick) var(--spring);
+}
+html[dir='rtl'] summary::before { transform: rotate(180deg); }
+details[open] > summary::before,
+html[dir='rtl'] details[open] > summary::before { transform: rotate(90deg); }
+details[open] > summary:focus ~ * { animation: come-to-light var(--time-base) var(--spring); }
+@keyframes come-to-light {
+    from { opacity: 0; transform: translateY(-4px); }
 }
 
 /*
@@ -501,16 +535,15 @@ html[dir='rtl'] .mirror {
     border: 0;
 }
 
+/* The shape of what is being fetched, for as long as it is. */
 .skeleton {
-    background: linear-gradient(90deg, var(--surface-sunken) 25%, var(--border) 50%, var(--surface-sunken) 75%);
-    background-size: 200% 100%;
-    animation: skeleton 1.4s ease-in-out infinite;
-    border-radius: var(--radius-sm);
+    background: var(--up);
+    border-radius: var(--corner-mark);
+    animation: breathe 1.2s ease-in-out infinite;
 }
 
-@keyframes skeleton {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+@keyframes breathe {
+    50% { opacity: 0.45; }
 }
 
 /* Scrollbars that do not fight the dark theme. */

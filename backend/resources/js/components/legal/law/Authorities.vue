@@ -78,6 +78,6 @@ const form = computed(() => {
 </template>
 
 <style scoped>
-.known { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.known a { color: var(--brand-ink); }
+.known { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.known a { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

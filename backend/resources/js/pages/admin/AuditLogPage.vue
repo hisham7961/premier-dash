@@ -216,35 +216,35 @@ onMounted(load);
 <style scoped>
 .checked {
     margin: 0;
-    font-size: 13.5px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 .filters {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 12px;
-    margin-top: 12px;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
 }
-.subject { font-size: 12.5px; }
+.subject { font-size: var(--type-0); }
 .muted { color: var(--text-subtle); }
 .link {
     border: 0;
     background: transparent;
     color: var(--brand-ink);
     font: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
-    padding: 2px 0;
+    padding: var(--space-1) 0;
 }
 .detail {
-    margin: 6px 0 0;
-    padding: 10px;
-    border-radius: 8px;
+    margin: var(--space-2) 0 0;
+    padding: var(--space-3);
+    border-radius: var(--corner-inner);
     background: var(--surface-sunken);
-    font-size: 11.5px;
-    line-height: 1.5;
+    font-size: var(--type-0);
+    line-height: var(--leading-body);
     max-width: 420px;
     max-height: 220px;
     overflow: auto;

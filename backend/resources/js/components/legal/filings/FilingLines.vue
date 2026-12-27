@@ -89,10 +89,10 @@ async function chooseForm() {
 </template>
 
 <style scoped>
-.filled { font-weight: 600; }
+.filled { font-weight: 500; }
 .filled.num { white-space: nowrap; }
 .open { display: block; color: var(--text-muted); }
-.open--must { font-weight: 600; color: var(--warning-text); }
-.note, .beside { display: block; font-size: 12.5px; line-height: 1.65; color: var(--text-muted); }
+.open--must { font-weight: 500; color: var(--warning-text); }
+.note, .beside { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .beside { color: var(--warning-text); }
 </style>

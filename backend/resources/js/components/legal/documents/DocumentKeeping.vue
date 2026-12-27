@@ -133,14 +133,14 @@ async function keepUntil(date) {
 </template>
 
 <style scoped>
-.line { margin: 0 0 4px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.past { font-size: 14px; line-height: 1.7; }
-.past summary { padding-block: 4px; font-weight: 600; color: var(--text); cursor: pointer; }
+.line { margin: 0 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.past { font-size: var(--type-1); line-height: var(--leading-body); }
+.past summary { padding-block: var(--space-1); font-weight: 500; color: var(--text); cursor: pointer; }
 .past ol { margin: 0; padding: 0; list-style: none; }
-.past li { padding-block: 7px; color: var(--text-muted); border-block-end: 1px solid var(--border); overflow-wrap: anywhere; }
+.past li { padding-block: var(--space-2); color: var(--text-muted); border-block-end: 1px solid var(--border); overflow-wrap: anywhere; }
 .past li:last-child { border-block-end: 0; }
 .past p { margin: 0; }
 .past .past__when { color: var(--text); }
-.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 8px; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
 .acts:empty { display: none; }
 </style>

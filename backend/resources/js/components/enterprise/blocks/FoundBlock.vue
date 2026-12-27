@@ -35,12 +35,12 @@ const rest = computed(() => Math.max(0, props.block.all - props.block.found.leng
 </template>
 
 <style scoped>
-.found { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.found { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 .found__all { margin: 0; padding: 0; list-style: none; }
-.one { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 12px 16px; font-size: 0.875rem; line-height: 1.6; }
+.one { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
 .one + .one { border-block-start: 1px solid var(--border); }
 .one__title { margin: 0; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.one__about { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-size: 0.8125rem; color: var(--text-muted); }
-.one__value { grid-column: 2; grid-row: 1; font-weight: 650; color: var(--text); text-align: end; }
-.found__rest { margin: 0; padding: 10px 16px; font-size: 0.8125rem; color: var(--text-muted); background: var(--surface-sunken); border-block-start: 1px solid var(--border); }
+.one__about { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.one__value { grid-column: 2; grid-row: 1; font-weight: 500; color: var(--text); text-align: end; }
+.found__rest { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); color: var(--text-muted); background: var(--surface-sunken); border-block-start: 1px solid var(--border); }
 </style>

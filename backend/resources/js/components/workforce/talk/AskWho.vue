@@ -29,5 +29,5 @@ const employees = computed(() => props.people.filter(({ id }) => isAnEmployee(id
 </template>
 
 <style scoped>
-.asked { display: grid; gap: 12px; }
+.asked { display: grid; gap: var(--space-3); }
 </style>

@@ -36,10 +36,10 @@ const lists = computed(() => [['may', props.may], ['not', props.not]].filter(([k
 </template>
 
 <style scoped>
-.holds { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.holds__lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 12px 32px; }
-.holds h3 { margin: 0 0 2px; font-size: 13.5px; line-height: 1.6; font-weight: 600; color: var(--text-muted); }
-.holds ul { margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.8; font-weight: 600; }
-.holds p { margin: 0; font-size: 14px; line-height: 1.7; }
-.holds .holds__says { max-width: 72ch; font-size: 13.5px; color: var(--text-muted); }
+.holds { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.holds__lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--space-3) var(--space-6); }
+.holds h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
+.holds ul { margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-read); font-weight: 500; }
+.holds p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.holds .holds__says { max-width: 72ch; font-size: var(--type-1); color: var(--text-muted); }
 </style>

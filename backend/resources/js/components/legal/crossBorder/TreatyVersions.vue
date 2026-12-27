@@ -71,16 +71,16 @@ const about = (version) => [
 
 <style scoped>
 .versions { display: grid; margin: 0; padding: 0; list-style: none; }
-.versions > li { padding-block: 12px; border-block-start: 1px solid var(--border); }
-header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-h4 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
-.under { display: block; margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--text-muted); }
-.rates { display: grid; gap: 0 32px; margin: 8px 0 0; }
-.rates > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2px 14px; padding-block: 6px; font-size: 13.5px; line-height: 1.6; }
+.versions > li { padding-block: var(--space-3); border-block-start: 1px solid var(--border); }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+h4 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.under { display: block; margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.rates { display: grid; gap: 0 var(--space-6); margin: var(--space-2) 0 0; }
+.rates > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-1) var(--space-3); padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .rates dt { color: var(--text-muted); }
-.rates dd { margin: 0; font-weight: 600; color: var(--text); }
+.rates dd { margin: 0; font-weight: 500; color: var(--text); }
 .rates .under { font-weight: 400; }
-.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 8px; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
 .acts:empty { display: none; }
 @media (min-width: 900px) { .rates { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

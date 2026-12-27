@@ -45,7 +45,6 @@ const wayTo = ({ remediation: { path } }) => (opens(path) ? { to: path, label: w
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 .piece {
@@ -53,12 +52,12 @@ const wayTo = ({ remediation: { path } }) => (opens(path) ? { to: path, label: w
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 6px 24px;
-    padding: 12px 16px;
+    gap: var(--space-2) var(--space-5);
+    padding: var(--space-3) var(--space-4);
 }
 .piece + .piece { border-block-start: 1px solid var(--border); }
 .piece__what { flex: 1 1 22rem; min-width: 0; }
-.piece__name { margin: 0; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
-.piece__line { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.piece__go { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.piece__name { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.piece__line { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.piece__go { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

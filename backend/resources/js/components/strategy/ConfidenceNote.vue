@@ -24,9 +24,9 @@ const reasons = computed(() => sentencesOf(props.confidence.because ?? [], local
 </template>
 
 <style scoped>
-.sure { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.sure summary { width: fit-content; padding-block: 3px; font-weight: 600; cursor: pointer; }
+.sure { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.sure summary { width: fit-content; padding-block: var(--space-1); font-weight: 500; cursor: pointer; }
 .sure summary:hover { color: var(--text); }
 .sure p { margin: 0; max-width: 70ch; }
-@media (pointer: coarse) { .sure summary { padding-block: 11px; } }
+@media (pointer: coarse) { .sure summary { padding-block: var(--space-3); } }
 </style>

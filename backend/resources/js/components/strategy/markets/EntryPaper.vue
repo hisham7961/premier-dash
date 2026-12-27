@@ -68,8 +68,8 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.about { margin-block-start: 14px; }
-.line { display: grid; justify-items: start; gap: 2px; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
-.line small { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+.about { margin-block-start: var(--space-3); }
+.line { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.line small { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
 .line__none { color: var(--text-muted); }
 </style>

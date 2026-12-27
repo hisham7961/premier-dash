@@ -33,18 +33,18 @@ const BENDS = new Set(['work.needs_answer', 'work.needs_approval', 'projects.stu
 
 <style scoped>
 .counts { display: grid; margin: 0; padding: 0; list-style: none; }
-.counts__one { display: flex; align-items: baseline; gap: 12px; min-height: 48px; padding: 4px 0; color: var(--text); text-decoration: none; }
+.counts__one { display: flex; align-items: baseline; gap: var(--space-3); min-height: 48px; padding: var(--space-1) 0; color: var(--text); text-decoration: none; }
 .counts__one:hover .counts__words, .counts__one:focus-visible .counts__words { text-decoration: underline; text-underline-offset: 3px; }
-.counts__number { flex: none; min-width: 1em; font-size: 32px; line-height: 40px; font-weight: 700; }
+.counts__number { flex: none; min-width: 1em; font-size: var(--type-5); line-height: var(--leading-head); font-weight: 500; }
 .counts__number--bad { color: var(--danger-text); }
 .counts__number--waits { color: var(--warning-text); }
 .counts__number--good { color: var(--positive-text); }
-.counts__words { font-size: 15px; line-height: 1.6; }
-.counts--small .counts__one { min-height: 44px; gap: 8px; align-items: center; }
-.counts--small .counts__number { font-size: 17px; line-height: 24px; }
-.counts--small .counts__words { font-size: 14px; color: var(--text-muted); }
-.counts--inline { display: flex; flex-wrap: wrap; gap: 0 18px; }
-.counts--inline .counts__one { min-height: 44px; gap: 6px; }
-.counts--inline:not(.counts--small) .counts__number { min-width: 0; font-size: 24px; line-height: 32px; }
-.counts--inline .counts__words { font-size: 14px; }
+.counts__words { font-size: var(--type-2); line-height: var(--leading-body); }
+.counts--small .counts__one { min-height: 44px; gap: var(--space-2); align-items: center; }
+.counts--small .counts__number { font-size: var(--type-3); line-height: var(--leading-head); }
+.counts--small .counts__words { font-size: var(--type-1); color: var(--text-muted); }
+.counts--inline { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.counts--inline .counts__one { min-height: 44px; gap: var(--space-2); }
+.counts--inline:not(.counts--small) .counts__number { min-width: 0; font-size: var(--type-4); line-height: var(--leading-head); }
+.counts--inline .counts__words { font-size: var(--type-1); }
 </style>

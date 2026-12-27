@@ -254,8 +254,8 @@ watch(() => filters.query, () => load(), { deep: true });
 
 <style scoped>
 .note {
-    margin: 10px 0 0;
-    font-size: 12.5px;
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 /*
@@ -265,15 +265,15 @@ watch(() => filters.query, () => load(), { deep: true });
  * see it loses nothing.
  */
 .note--caution { color: var(--warning-text); }
-.name { font-weight: 600; }
+.name { font-weight: 500; }
 .name__kind {
-    margin-inline-start: 8px;
-    font-size: 11.5px;
+    margin-inline-start: var(--space-2);
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .unavailable {
     color: var(--text-muted);
     cursor: help;
 }
-.view-select { margin-top: 10px; max-width: 320px; }
+.view-select { margin-top: var(--space-2); max-width: 320px; }
 </style>

@@ -216,21 +216,20 @@ async function submitTwoFactor() {
     grid-template-columns: 1fr;
     border-radius: var(--radius-xl);
     overflow: hidden;
-    border: 1px solid var(--border);
     box-shadow: var(--e3);
     background: var(--surface);
 }
 .login__panel {
-    padding: 28px;
+    padding: var(--space-6);
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--space-3);
 }
 .login__lead {
     margin: 0;
-    font-size: 19px;
-    line-height: 1.5;
-    font-weight: 600;
+    font-size: var(--type-4);
+    line-height: var(--leading-body);
+    font-weight: 500;
     max-width: 24ch;
 }
 .login__panelNote {
@@ -239,36 +238,36 @@ async function submitTwoFactor() {
     max-width: 34ch;
 }
 .login__pane {
-    padding: 28px;
+    padding: var(--space-6);
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: var(--space-4);
     justify-content: center;
 }
 .login__brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
 }
 .login__mark {
     width: 36px;
     height: 36px;
-    border-radius: 11px;
+    border-radius: var(--corner-inner);
     background: var(--bone);
     color: var(--on-bone);
     display: grid;
     place-items: center;
-    font-weight: 700;
+    font-weight: 500;
 }
 .login__name {
-    font-weight: 700;
-    font-size: 17px;
+    font-weight: 500;
+    font-size: var(--type-3);
 }
 .login__card {
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-4);
 }
 .login__title {
     margin: 0;
@@ -288,7 +287,7 @@ async function submitTwoFactor() {
 }
 .login__note {
     margin: 0;
-    padding: 10px 12px;
+    padding: var(--space-3) var(--space-3);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--surface-sunken);
@@ -298,9 +297,10 @@ async function submitTwoFactor() {
     border: 0;
     background: transparent;
     color: var(--brand-ink);
+    text-decoration-line: underline;
     font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
     min-height: 32px;
 }
@@ -318,12 +318,12 @@ async function submitTwoFactor() {
     cursor: pointer;
 }
 .login__lost p {
-    margin: 4px 0 0;
-    line-height: 1.7;
+    margin: var(--space-1) 0 0;
+    line-height: var(--leading-body);
 }
 .login__locales {
     display: flex;
-    gap: 6px;
+    gap: var(--space-2);
     justify-content: center;
 }
 
@@ -333,11 +333,11 @@ async function submitTwoFactor() {
         grid-template-columns: 5fr 6fr;
     }
     .login__panel {
-        padding: 36px 32px;
+        padding: var(--space-6) var(--space-6);
         justify-content: center;
     }
     .login__pane {
-        padding: 36px 32px;
+        padding: var(--space-6) var(--space-6);
     }
 }
 .login__locale {
@@ -345,10 +345,10 @@ async function submitTwoFactor() {
     background: transparent;
     color: var(--text-muted);
     font: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
-    padding: 6px 10px;
+    padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-sm);
 }
 .login__locale--active {

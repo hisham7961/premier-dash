@@ -111,6 +111,6 @@ const see = (value) => { onDay.value = value; read.load(); };
 </template>
 
 <style scoped>
-.quiet { margin: 0 0 8px; font-size: 13px; color: var(--text-muted); }
-.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.quiet { margin: 0 0 var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

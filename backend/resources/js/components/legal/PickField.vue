@@ -81,17 +81,17 @@ onBeforeUnmount(() => clearTimeout(timer));
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--space-2);
     min-height: 38px;
-    padding-inline: 12px 4px;
+    padding-inline: var(--space-3) var(--space-1);
     border: 1px solid var(--border-control);
     border-radius: var(--radius-md);
 }
-.picked__name { min-width: 0; overflow-wrap: anywhere; font-weight: 600; font-size: 14px; }
+.picked__name { min-width: 0; overflow-wrap: anywhere; font-weight: 500; font-size: var(--type-1); }
 .found {
     max-height: 224px;
-    margin: 6px 0 0;
-    padding: 4px;
+    margin: var(--space-2) 0 0;
+    padding: var(--space-1);
     overflow-y: auto;
     list-style: none;
     border: 1px solid var(--border);
@@ -101,20 +101,20 @@ onBeforeUnmount(() => clearTimeout(timer));
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 2px 12px;
+    gap: var(--space-1) var(--space-3);
     width: 100%;
     min-height: 40px;
-    padding: 8px 10px;
+    padding: var(--space-2) var(--space-3);
     border: 0;
     border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: 14px;
+    font-size: var(--type-1);
     text-align: start;
     cursor: pointer;
 }
 .found__one:hover { background: var(--surface-sunken); }
-.found__note { font-size: 12.5px; color: var(--text-muted); }
-.found__none { margin: 0; padding: 10px; font-size: 13.5px; color: var(--text-muted); }
+.found__note { font-size: var(--type-0); color: var(--text-muted); }
+.found__none { margin: 0; padding: var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
 </style>

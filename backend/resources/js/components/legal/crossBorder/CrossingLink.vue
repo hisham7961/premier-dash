@@ -28,7 +28,7 @@ const holders = computed(() => directory.rows.filter((entity) => entity.company_
 </template>
 
 <style scoped>
-.crossing { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 14px 0 0; font-size: 13.5px; }
-.crossing a { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+.crossing { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-3) 0 0; font-size: var(--type-1); }
+.crossing a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .crossing a:hover { text-decoration: underline; }
 </style>

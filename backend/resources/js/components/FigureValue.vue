@@ -54,7 +54,7 @@ const span = computed(() => {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 5px;
+    gap: var(--space-1);
 }
 .value__none { color: var(--text-muted); }
 </style>

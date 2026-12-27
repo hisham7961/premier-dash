@@ -87,7 +87,7 @@ const number = (n) => formatNumber(n, { locale: locale.value });
 </template>
 
 <style scoped>
-.where + .where { margin-block-start: 28px; }
-.when { margin: 2px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.when--all { margin-block-start: 14px; }
+.where + .where { margin-block-start: var(--space-5); }
+.when { margin: var(--space-1) 0 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.when--all { margin-block-start: var(--space-3); }
 </style>

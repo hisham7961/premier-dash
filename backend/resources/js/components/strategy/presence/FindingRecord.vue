@@ -67,10 +67,10 @@ const act = (decision, { reason }) => center.post(`/presence/findings/${props.id
 </template>
 
 <style scoped>
-.finding { display: grid; gap: 12px; min-width: 0; }
-.finding h2 { margin: 0; max-width: 46rem; font-size: 19px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.said { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.inside { padding: 16px 20px; }
+.finding { display: grid; gap: var(--space-3); min-width: 0; }
+.finding h2 { margin: 0; max-width: 46rem; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.said { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.inside { padding: var(--space-4) var(--space-5); }
 @media (max-width: 640px) { .inside { padding: 0; } }
 </style>

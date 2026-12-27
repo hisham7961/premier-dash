@@ -22,5 +22,5 @@ const other = computed(() => props.compared.rows.filter(({ is_other: isOther }) 
 </template>
 
 <style scoped>
-.quiet { margin: 8px 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.quiet { margin: var(--space-2) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

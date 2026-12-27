@@ -16,6 +16,6 @@ const said = computed(() => standingOf(props.one, t, locale.value));
 </template>
 
 <style scoped>
-.stands { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.stands small { font-size: 12.5px; color: var(--text-muted); }
+.stands { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.stands small { font-size: var(--type-0); color: var(--text-muted); }
 </style>

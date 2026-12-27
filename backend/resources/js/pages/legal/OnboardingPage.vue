@@ -119,14 +119,14 @@ function use(id) {
 </template>
 
 <style scoped>
-.ways { display: grid; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.ways__one { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 4px 12px; padding: 14px 16px; cursor: pointer; }
+.ways { display: grid; background: var(--surface); border-radius: var(--radius-lg); }
+.ways__one { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-1) var(--space-3); padding: var(--space-4) var(--space-4); cursor: pointer; }
 .ways__one + .ways__one { border-block-start: 1px solid var(--border); }
 .ways__one:hover .ways__name { color: var(--brand-ink); }
 .ways__one:has(input:focus-visible) { outline: 2px solid var(--brand-ink); outline-offset: -2px; border-radius: var(--radius-lg); }
 .ways__one:has(input:disabled) { cursor: default; }
 .ways__one:has(input:disabled) .ways__name { color: var(--text-muted); }
-.ways__one input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--brand-500); }
-.ways__name { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.65; color: var(--text); overflow-wrap: anywhere; }
-.ways__text { display: block; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.ways__one input { width: 18px; height: 18px; margin: var(--space-1) 0 0; accent-color: var(--brand-500); }
+.ways__name { display: block; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.ways__text { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

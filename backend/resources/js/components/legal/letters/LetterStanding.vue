@@ -72,10 +72,10 @@ const due = computed(() => waiting.value && answerBy(waiting.value.deadline, { t
 </template>
 
 <style scoped>
-.line { margin: 6px 0 0; max-width: 34rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-p { margin: 0; font-size: 14px; }
-.due { font-size: 15px; font-weight: 600; color: var(--text); }
-a { font-weight: 600; color: var(--brand-ink); }
-.tone--danger { font-weight: 600; color: var(--danger-text); }
-.tone--warning { font-weight: 600; color: var(--warning-text); }
+.line { margin: var(--space-2) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+p { margin: 0; font-size: var(--type-1); }
+.due { font-size: var(--type-2); font-weight: 500; color: var(--text); }
+a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.tone--danger { font-weight: 500; color: var(--danger-text); }
+.tone--warning { font-weight: 500; color: var(--warning-text); }
 </style>

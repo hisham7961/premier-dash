@@ -107,8 +107,8 @@ const expect = () => dialog.ask({
 </template>
 
 <style scoped>
-.looked { margin: 12px 0; padding: 12px 16px; border: 1px solid var(--brand-500); border-radius: var(--radius-lg); }
-.looked h3 { margin: 0; font-size: 15px; }
-.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.quiet { margin: 2px 0 8px; font-size: 13px; color: var(--text-muted); }
+.looked { margin: var(--space-3) 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--brand-500); border-radius: var(--radius-lg); }
+.looked h3 { margin: 0; font-size: var(--type-2); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.quiet { margin: var(--space-1) 0 var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
 </style>

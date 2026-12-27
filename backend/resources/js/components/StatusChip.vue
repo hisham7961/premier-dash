@@ -24,19 +24,19 @@ defineProps({
 .chip {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 12.5px;
-    line-height: 16px;
-    font-weight: 600;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--corner-pill);
+    font-size: var(--type-0);
+    line-height: var(--leading-head);
+    font-weight: 500;
     white-space: nowrap;
 }
-.chip--long { white-space: normal; border-radius: 12px; }
+.chip--long { white-space: normal; border-radius: var(--corner-inner); }
 .chip__dot {
     width: 6px;
     height: 6px;
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
     background: currentColor;
 }
 .chip--positive { background: var(--positive-tint); color: var(--positive-text); }

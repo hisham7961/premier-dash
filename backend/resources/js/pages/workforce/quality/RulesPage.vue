@@ -91,8 +91,8 @@ const change = () => dialog.ask(read.asked({
 </template>
 
 <style scoped>
-.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .look { display: grid; }
-.look small { font-size: 12.5px; line-height: 1.6; color: var(--text-muted); white-space: normal; }
-.sub { margin: 16px 0 6px; font-size: 14px; }
+.look small { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); white-space: normal; }
+.sub { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); }
 </style>

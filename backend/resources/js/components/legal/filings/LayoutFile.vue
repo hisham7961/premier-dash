@@ -144,5 +144,5 @@ const dropRecord = ({ at, name }) => props.dialog.ask({
 </template>
 
 <style scoped>
-.whole { padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.whole { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 </style>

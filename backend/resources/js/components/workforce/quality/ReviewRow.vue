@@ -43,19 +43,19 @@ const issues = computed(() => [...new Set(props.review.findings.map(({ issue }) 
 </template>
 
 <style scoped>
-.row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(8.5rem, auto); align-items: start; gap: 8px 20px; padding: 12px 16px; border-block-end: 1px solid var(--border); }
+.row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(8.5rem, auto); align-items: start; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--border); }
 .row:last-child { border-block-end: 0; }
 .row p { margin: 0; }
-.row__title { font-size: 14.5px; line-height: 1.6; font-weight: 600; overflow-wrap: anywhere; }
-.row__about { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.row__who { display: grid; gap: 4px; min-width: 0; }
-.row__label { font-size: 12.5px; line-height: 1.4; color: var(--text-muted); }
-.row__state { display: grid; justify-items: start; gap: 4px; }
-.row__mine { font-size: 13px; color: var(--brand-ink); }
+.row__title { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; overflow-wrap: anywhere; }
+.row__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.row__who { display: grid; gap: var(--space-1); min-width: 0; }
+.row__label { font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-muted); }
+.row__state { display: grid; justify-items: start; gap: var(--space-1); }
+.row__mine { font-size: var(--type-1); color: var(--brand-ink); }
 @media (max-width: 900px) {
     .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .row__what, .row__state { grid-column: 1 / -1; }
-    .row__state { display: flex; align-items: center; gap: 12px; }
+    .row__state { display: flex; align-items: center; gap: var(--space-3); }
 }
 @media (max-width: 520px) { .row { grid-template-columns: minmax(0, 1fr); } }
 </style>

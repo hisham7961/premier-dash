@@ -90,5 +90,5 @@ const nothing = computed(() => {
 </template>
 
 <style scoped>
-.note { margin: 0; padding-block: 8px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.note { margin: 0; padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

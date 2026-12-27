@@ -30,12 +30,12 @@ const rows = computed(() => [
 </template>
 
 <style scoped>
-.came { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 12px 24px; margin: 0; }
-.came dt { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.came dd { margin: 0; font-size: 18px; line-height: 1.5; font-weight: 600; font-variant-numeric: tabular-nums; }
-.came dd span { font-size: 14px; font-weight: 400; color: var(--text-muted); }
-.came--short { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; }
-.came--short dd { font-size: 14px; }
+.came { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3) var(--space-5); margin: 0; }
+.came dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.came dd { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; font-variant-numeric: tabular-nums; }
+.came dd span { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.came--short { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1) var(--space-3); }
+.came--short dd { font-size: var(--type-1); }
 .came dd bdi { white-space: nowrap; }
 .came--short dd { overflow-wrap: anywhere; }
 @media (max-width: 420px) { .came--short { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

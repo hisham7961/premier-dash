@@ -101,10 +101,10 @@ const LEDS = { order: 'led_order', approval: 'led_approval' };
 </template>
 
 <style scoped>
-.project, .project__beside, .project__beside > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; }
+.project, .project__beside, .project__beside > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-content: start; }
 .project ul { margin: 0; padding: 0; list-style: none; }
-.project__note { margin: 0 0 10px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.project__result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 6px 18px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.project__way { display: inline-flex; align-items: center; justify-self: start; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-@media (min-width: 1000px) { .project__beside { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; } }
+.project__note { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.project__result { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) var(--space-4) var(--space-3); background: var(--surface); border-radius: var(--radius-lg); }
+.project__way { display: inline-flex; align-items: center; justify-self: start; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+@media (min-width: 1000px) { .project__beside { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); } }
 </style>

@@ -74,22 +74,22 @@ const parts = computed(() => props.groups.map((group) => ({ ...group, rows: grou
 </template>
 
 <style scoped>
-.asks { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
-.asks p { margin: 0; line-height: 1.65; }
+.asks { background: var(--surface); border-radius: var(--radius-lg); overflow: hidden; }
+.asks p { margin: 0; line-height: var(--leading-body); }
 .asks__group + .asks__group { border-block-start: 1px solid var(--border); }
-.asks header { padding: 10px 16px; background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
-.asks h3 { margin: 0; font-size: 13.5px; font-weight: 600; line-height: 20px; color: var(--text); }
-.asks header p { max-width: 46rem; font-size: 13px; color: var(--text-muted); }
+.asks header { padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
+.asks h3 { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.asks header p { max-width: 46rem; font-size: var(--type-1); color: var(--text-muted); }
 .asks ul { margin: 0; padding: 0; list-style: none; }
 
-.ask { display: grid; gap: 6px 24px; padding: 12px 16px; font-size: 13.5px; color: var(--text); cursor: pointer; }
+.ask { display: grid; gap: var(--space-2) var(--space-5); padding: var(--space-3) var(--space-4); font-size: var(--type-1); color: var(--text); cursor: pointer; }
 .ask + .ask { border-block-start: 1px solid var(--border); }
 .ask:hover { background: var(--surface-sunken); }
 .ask > div { min-width: 0; overflow-wrap: anywhere; }
-.ask__lead { font-size: 14px; font-weight: 600; }
-.ask__quiet { font-size: 13px; color: var(--text-muted); }
-.ask__note { padding-inline-start: 10px; color: var(--text-muted); border-inline-start: 2px solid var(--border-strong); }
-.ask__act { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.ask__lead { font-size: var(--type-1); font-weight: 500; }
+.ask__quiet { font-size: var(--type-1); color: var(--text-muted); }
+.ask__note { padding-inline-start: var(--space-3); color: var(--text-muted); border-inline-start: 2px solid var(--border-strong); }
+.ask__act { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 @media (min-width: 900px) {
     /* The same measures in every row, so that a column can be read down. */
     .ask { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 1fr) 8.5rem; align-items: start; }

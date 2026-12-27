@@ -333,19 +333,19 @@ watch(() => route.params.id, () => load());
 <style scoped>
 .facts {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     margin: 0;
 }
 .facts dt {
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-muted);
-    margin-bottom: 3px;
+    margin-bottom: var(--space-1);
 }
 .facts dd {
     margin: 0;
-    font-size: 15px;
+    font-size: var(--type-2);
     /* An email address is one long unbreakable word; without this it is clipped by the
        column rather than wrapped inside it. */
     overflow-wrap: anywhere;
@@ -355,23 +355,23 @@ watch(() => route.params.id, () => load());
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 8px;
+    gap: var(--space-2);
 }
 .aging li {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 16px;
-    padding-bottom: 8px;
+    gap: var(--space-4);
+    padding-bottom: var(--space-2);
     border-bottom: 1px solid var(--border);
 }
 .aging li:last-child { border-bottom: 0; padding-bottom: 0; }
-.aging__label { font-size: 13.5px; color: var(--text-muted); }
+.aging__label { font-size: var(--type-1); color: var(--text-muted); }
 .aging__value { font-variant-numeric: tabular-nums; }
-.aging__unavailable { font-size: 12.5px; color: var(--text-muted); }
+.aging__unavailable { font-size: var(--type-0); color: var(--text-muted); }
 .aging__total {
-    margin: 14px 0 0;
-    font-size: 13.5px;
+    margin: var(--space-3) 0 0;
+    font-size: var(--type-1);
     display: flex;
     justify-content: space-between;
 }

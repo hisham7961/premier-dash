@@ -33,12 +33,12 @@ const about = computed(() => [own('title'), own('department')].filter(Boolean));
 </template>
 
 <style scoped>
-.who { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; text-align: start; }
-.who__words { display: grid; gap: 1px; min-width: 0; }
-.who__name { font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.who { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; text-align: start; }
+.who__words { display: grid; gap: 0; min-width: 0; }
+.who__name { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .who__name a { color: inherit; text-decoration: none; }
 .who__name a:hover { text-decoration: underline; }
-.who__about { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); overflow-wrap: anywhere; }
-.who__being { font-weight: 600; }
-.who__nobody { font-size: 13.5px; color: var(--text-muted); }
+.who__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.who__being { font-weight: 500; }
+.who__nobody { font-size: var(--type-1); color: var(--text-muted); }
 </style>

@@ -58,10 +58,10 @@ const rows = computed(() => (props.changes ?? []).map((one) => {
 </template>
 
 <style scoped>
-.changes { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.changes li { display: grid; gap: 8px; padding: 14px 16px; font-size: 14px; background: var(--surface); border: 1px solid var(--border); border-inline-start: 3px solid var(--info); border-radius: var(--radius-lg); }
-.changes header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
-.changes h3 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.changes p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.changes { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.changes li { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); font-size: var(--type-1); background: var(--surface); border-inline-start: 3px solid var(--info); border-radius: var(--radius-lg); }
+.changes header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.changes h3 { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.changes p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .changes .changes__note { color: var(--text); overflow-wrap: anywhere; }
 </style>

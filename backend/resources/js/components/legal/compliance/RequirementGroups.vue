@@ -112,27 +112,24 @@ function origin(row) {
 </template>
 
 <style scoped>
-.groups { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.groups { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 .group + .group { border-block-start: 1px solid var(--border); }
-.group__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; padding: 12px 16px; background: var(--surface-sunken); cursor: pointer; }
-.group__head::-webkit-details-marker { display: none; }
-.group__name { flex: 1 1 14rem; font-size: 14px; font-weight: 600; color: var(--text); }
-.group__name::before { content: '+'; display: inline-block; width: 1.25rem; font-weight: 500; color: var(--text-muted); }
-.group[open] > .group__head .group__name::before { content: '\2212'; }
-.group__counts { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13px; color: var(--text-muted); }
-.group__share { font-weight: 600; color: var(--text); }
+.group__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) 0; padding: var(--space-3) var(--space-4); background: var(--surface-sunken); }
+.group__name { flex: 1 1 14rem; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.group__counts { margin-inline-start: var(--space-4); display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
+.group__share { font-weight: 500; color: var(--text); }
 .rows { margin: 0; padding: 0; list-style: none; }
-.row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 12px 16px; border-block-start: 1px solid var(--border); }
+.row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border-block-start: 1px solid var(--border); }
 .row__what { flex: 1 0 100%; min-width: 0; }
-.row__due { font-size: 13.5px; }
-.row__title { font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--text); text-decoration: none; }
+.row__due { font-size: var(--type-1); }
+.row__title { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); text-decoration: none; }
 .row__title:hover { text-decoration: underline; }
-.row__from { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 2px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.row__company { font-weight: 600; color: var(--text); }
-.row__why { margin: 4px 0 0; max-width: 44rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.row__owner { font-size: 13px; color: var(--text-muted); }
+.row__from { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.row__company { font-weight: 500; color: var(--text); }
+.row__why { margin: var(--space-1) 0 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.row__owner { font-size: var(--type-1); color: var(--text-muted); }
 .row--ended .row__title { font-weight: 500; color: var(--text-muted); }
-.group__ended { margin: 0; padding: 8px 16px 12px; font-size: 13px; color: var(--text-muted); }
+.group__ended { margin: 0; padding: var(--space-2) var(--space-4) var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
 /* The same three columns in every group, so that a status is found under the one above it. */
 @media (min-width: 900px) {
   .groups {

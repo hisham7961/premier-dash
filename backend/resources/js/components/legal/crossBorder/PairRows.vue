@@ -69,27 +69,26 @@ const ends = (row) => {
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.pairs > li { padding: 12px 16px; }
+.pairs > li { padding: var(--space-3) var(--space-4); }
 .pairs > li + li { border-block-start: 1px solid var(--border); }
-h3 { margin: 0 0 4px; font-size: 13.5px; font-weight: 600; color: var(--text); }
-.pairs__sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.pairs__sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-4); }
 .pairs__sides > div { min-width: 0; }
 .pairs__sides--one { grid-template-columns: minmax(0, 1fr); }
-.pairs__who { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.pairs__name { display: block; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.6; color: var(--text); }
-.pairs__when, .pairs__none { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.pairs__amount { display: inline-block; margin-inline-end: 8px; font-size: 14px; font-weight: 600; }
-.pairs__why { margin: 8px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text); }
+.pairs__who { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.pairs__name { display: block; overflow-wrap: anywhere; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.pairs__when, .pairs__none { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.pairs__amount { display: inline-block; margin-inline-end: var(--space-2); font-size: var(--type-1); font-weight: 500; }
+.pairs__why { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .pairs__why + .pairs__why { margin-block-start: 0; }
-.pairs__basis { margin: 4px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.pairs__acts { margin-block-start: 8px; }
+.pairs__basis { margin: var(--space-1) 0 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.pairs__acts { margin-block-start: var(--space-2); }
 .pairs__acts:empty { display: none; }
 @container (min-width: 46rem) {
     /* On one line each: name, day, amount. */
-    .pairs__sides > div { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 0 14px; }
+    .pairs__sides > div { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 0 var(--space-3); }
     .pairs__who { grid-column: 1 / -1; }
     .pairs__amount { margin: 0; }
 }

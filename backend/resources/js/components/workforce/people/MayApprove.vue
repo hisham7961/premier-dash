@@ -22,11 +22,11 @@ const rows = computed(() => props.list.map((one) => ({ ...one, name: what(one.ke
 
 <style scoped>
 .may { margin: 0; padding: 0; list-style: none; }
-.may li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; }
+.may li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
 .may li + li { border-block-start: 1px solid var(--border); }
 .may div { min-width: 0; }
-.may p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--text); }
-.may small { font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.may p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.may small { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 /* The frame around it is gone on a phone, and so is the room it needed. */
 @media (max-width: 640px) { .may li { padding-inline: 0; } }
 </style>

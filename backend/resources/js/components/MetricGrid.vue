@@ -12,7 +12,7 @@ defineProps({
 <style scoped>
 .grid {
     display: grid;
-    gap: 12px;
+    gap: var(--space-3);
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 @media (min-width: 720px) {

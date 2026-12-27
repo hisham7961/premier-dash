@@ -83,7 +83,7 @@ const coloured = computed(() => props.tone ?? (String(amount.value ?? '').trim()
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 5px;
+    gap: var(--space-1);
     white-space: nowrap;
 }
 .money--danger {
@@ -94,9 +94,8 @@ const coloured = computed(() => props.tone ?? (String(amount.value ?? '').trim()
 }
 .money__code {
     font-size: 0.72em;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-muted);
-    letter-spacing: 0.02em;
 }
 .money--unavailable {
     color: var(--text-subtle);

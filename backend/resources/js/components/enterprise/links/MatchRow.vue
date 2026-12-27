@@ -44,22 +44,22 @@ const nameIn = (part) => (part === null || part.hidden ? null : nameOf(part, loc
 </template>
 
 <style scoped>
-.match { display: grid; grid-template-columns: 40px minmax(0, 5fr) minmax(0, 4fr) minmax(120px, auto); gap: 4px 16px; align-items: start; padding: 14px 0; border-top: 1px solid var(--border); }
+.match { display: grid; grid-template-columns: 40px minmax(0, 5fr) minmax(0, 4fr) minmax(120px, auto); gap: var(--space-1) var(--space-4); align-items: start; padding: var(--space-4) 0; border-top: 1px solid var(--border); }
 .match:first-child { border-top: 0; }
 .match__tick { display: grid; place-items: center; width: 40px; min-height: 40px; cursor: pointer; }
 .match__tick input { width: 18px; height: 18px; accent-color: var(--brand-600); }
-.match__sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-height: 40px; color: inherit; text-decoration: none; border-radius: var(--radius-sm); }
+.match__sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); min-height: 40px; color: inherit; text-decoration: none; border-radius: var(--radius-sm); }
 .match__sides:hover .match__name { text-decoration: underline; text-underline-offset: 3px; }
-.match__sides:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 4px; }
-.match__side { display: grid; align-content: start; gap: 2px; min-width: 0; }
-.match__side + .match__side { border-inline-start: 1px solid var(--border); padding-inline-start: 16px; }
-.match__name { font-weight: 600; overflow-wrap: anywhere; }
-.match__name--hidden, .match__origin { font-weight: 400; font-size: 13px; color: var(--text-muted); }
-.match__why { display: grid; gap: 6px; }
-.match__worth { display: grid; justify-items: end; gap: 6px; font-weight: 600; }
+.match__sides:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 4px; }
+.match__side { display: grid; align-content: start; gap: var(--space-1); min-width: 0; }
+.match__side + .match__side { border-inline-start: 1px solid var(--border); padding-inline-start: var(--space-4); }
+.match__name { font-weight: 500; overflow-wrap: anywhere; }
+.match__name--hidden, .match__origin { font-weight: 400; font-size: var(--type-1); color: var(--text-muted); }
+.match__why { display: grid; gap: var(--space-2); }
+.match__worth { display: grid; justify-items: end; gap: var(--space-2); font-weight: 500; }
 @media (max-width: 860px) {
     .match { grid-template-columns: 40px minmax(0, 1fr); }
     .match__why, .match__worth { grid-column: 2; }
-    .match__worth { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .match__worth { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 }
 </style>

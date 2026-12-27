@@ -228,7 +228,7 @@ function added(letter) {
 </template>
 
 <style scoped>
-.all { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.line { margin: 0; font-size: 14px; line-height: 1.8; color: var(--text-muted); }
-.next { font-size: 15px; font-weight: 600; color: var(--brand-ink); }
+.all { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.line { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.next { font-size: var(--type-2); font-weight: 500; color: var(--brand-ink); }
 </style>

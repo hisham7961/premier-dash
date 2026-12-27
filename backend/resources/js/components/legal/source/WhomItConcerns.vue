@@ -73,12 +73,12 @@ function price(entity) {
 </template>
 
 <style scoped>
-.whom { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.whom li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 14px 16px; }
+.whom { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.whom li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-4); }
 .whom li + li { border-block-start: 1px solid var(--border); }
 .whom__who { flex: 1 1 20rem; min-width: 0; }
-.whom__who h3 { margin: 0; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
-.whom__who p { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.cost { margin-block-start: 12px; min-width: 0; }
+.whom__who h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.whom__who p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.cost { margin-block-start: var(--space-3); min-width: 0; }
 </style>

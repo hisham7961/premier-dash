@@ -92,27 +92,27 @@ const list = computed(() => rows.value.flatMap((row) => row.cells.filter(({ cell
 </template>
 
 <style scoped>
-.grid { display: grid; gap: 12px; }
+.grid { display: grid; gap: var(--space-3); }
 .grid__table {
     width: 100%;
     table-layout: fixed;
     border-collapse: separate;
     border-spacing: 3px;
-    font-size: 13px;
+    font-size: var(--type-1);
 }
 .grid__corner { width: 5.75rem; }
 .grid__table thead th {
-    padding: 0 2px 6px;
-    font-size: 12.5px;
-    line-height: 1.35;
-    font-weight: 600;
+    padding: 0 var(--space-1) var(--space-2);
+    font-size: var(--type-0);
+    line-height: var(--leading-head);
+    font-weight: 500;
     text-align: center;
     vertical-align: bottom;
     color: var(--text-muted);
 }
 .grid__table tbody th {
-    padding-inline-end: 8px;
-    font-weight: 600;
+    padding-inline-end: var(--space-2);
+    font-weight: 500;
     text-align: start;
     color: var(--text);
 }
@@ -129,9 +129,9 @@ const list = computed(() => rows.value.flatMap((row) => row.cells.filter(({ cell
     width: 100%;
     height: 100%;
     min-height: 52px;
-    padding: 4px;
+    padding: var(--space-1);
     font: inherit;
-    line-height: 1.3;
+    line-height: var(--leading-head);
     color: var(--text);
     background: transparent;
     border: 1px solid transparent;
@@ -144,13 +144,13 @@ const list = computed(() => rows.value.flatMap((row) => row.cells.filter(({ cell
 /* The page's own ground as the ink: white on the deep step by day, and dark on the pale one by night. */
 .cell--3 { color: var(--surface); background: var(--heat-4); }
 .cell:hover { border-color: var(--text-muted); }
-.cell:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
-.cell__count { font-size: 17px; font-weight: 700; }
-.cell__remark { font-size: 11.5px; font-weight: 600; text-align: center; }
+.cell:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
+.cell__count { font-size: var(--type-3); font-weight: 500; }
+.cell__remark { font-size: var(--type-0); font-weight: 500; text-align: center; }
 
 @media (max-width: 480px) {
     .grid__table { border-spacing: 2px; }
     .grid__corner { width: 4rem; }
-    .grid__table thead th { font-size: 11.5px; }
+    .grid__table thead th { font-size: var(--type-0); }
 }
 </style>

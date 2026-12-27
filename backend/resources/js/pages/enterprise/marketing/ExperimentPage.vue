@@ -86,10 +86,10 @@ const told = computed(() => ['conclusion', 'limits'].map((key) => ({ key, label:
 </template>
 
 <style scoped>
-.standing { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 16px; font-size: 13px; color: var(--text-muted); }
-.verdict { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.5; }
-.how { margin: 4px 0 12px; font-size: 14px; line-height: 1.7; color: var(--text-muted); max-inline-size: 70ch; }
-.facts { margin-block-start: 12px; }
-.lesson { margin: 0 0 8px; line-height: 1.7; white-space: pre-line; }
-.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.standing { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-4); font-size: var(--type-1); color: var(--text-muted); }
+.verdict { margin: 0; font-size: var(--type-4); font-weight: 500; line-height: var(--leading-body); }
+.how { margin: var(--space-1) 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); max-inline-size: 70ch; }
+.facts { margin-block-start: var(--space-3); }
+.lesson { margin: 0 0 var(--space-2); line-height: var(--leading-body); white-space: pre-line; }
+.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
 </style>

@@ -23,6 +23,6 @@ const { span } = useSpans();
 </template>
 
 <style scoped>
-.steps { display: grid; gap: 8px; margin: 0; padding-inline-start: 24px; font-size: 15px; line-height: 1.6; }
-.quiet { display: block; font-size: 13px; color: var(--text-muted); }
+.steps { display: grid; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-5); font-size: var(--type-2); line-height: var(--leading-body); }
+.quiet { display: block; font-size: var(--type-1); color: var(--text-muted); }
 </style>

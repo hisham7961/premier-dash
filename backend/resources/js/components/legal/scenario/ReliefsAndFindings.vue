@@ -85,10 +85,10 @@ const findings = computed(() => props.answer.researched.map((one, at) => ({
 </template>
 
 <style scoped>
-.said { margin: 0; padding: 2px 16px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.said li { padding-block: 10px; font-size: 14px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
+.said { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.said li { padding-block: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 .said li + li { border-block-start: 1px solid var(--border); }
-.said strong { font-weight: 600; }
-.said__place { font-size: 13px; color: var(--text-muted); }
-.said p { margin: 2px 0 0; max-width: 46rem; font-size: 13.5px; color: var(--text-muted); }
+.said strong { font-weight: 500; }
+.said__place { font-size: var(--type-1); color: var(--text-muted); }
+.said p { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); color: var(--text-muted); }
 </style>

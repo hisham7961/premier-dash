@@ -73,14 +73,14 @@ function standing({ here, employees, for_one_person: isPersonal }) {
 </template>
 
 <style scoped>
-.roles { display: grid; gap: 14px; }
-.roles__by { display: grid; grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr); gap: 12px; align-items: start; }
-.roles__all { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 4px 20px; list-style: none; margin: 0; padding: 0; }
-.role { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; width: 100%; height: 100%; padding: 12px 10px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.roles { display: grid; gap: var(--space-3); }
+.roles__by { display: grid; grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr); gap: var(--space-3); align-items: start; }
+.roles__all { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: var(--space-1) var(--space-4); list-style: none; margin: 0; padding: 0; }
+.role { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--space-3); align-items: start; width: 100%; height: 100%; padding: var(--space-3) var(--space-3); border: 0; border-radius: var(--radius-md); background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 .role:hover { background: var(--surface-sunken); }
-.role__words { display: grid; gap: 2px; line-height: 1.6; }
-.role__words > span { font-size: 13px; color: var(--text-muted); }
-.role__words small { font-size: 12px; color: var(--text-muted); }
+.role__words { display: grid; gap: var(--space-1); line-height: var(--leading-body); }
+.role__words > span { font-size: var(--type-1); color: var(--text-muted); }
+.role__words small { font-size: var(--type-0); color: var(--text-muted); }
 .role__words .role__warns { color: var(--warning-text); }
 @media (max-width: 600px) { .roles__by { grid-template-columns: minmax(0, 1fr); } }
 </style>

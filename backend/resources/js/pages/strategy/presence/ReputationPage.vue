@@ -67,6 +67,6 @@ const name = () => dialog.ask({
 </template>
 
 <style scoped>
-.concerns { margin: 0; list-style: disc; padding-inline-start: 20px; font-size: 14.5px; line-height: 1.8; color: var(--text); }
-.note { margin: 0 0 10px; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.concerns { margin: 0; list-style: disc; padding-inline-start: var(--space-5); font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
+.note { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

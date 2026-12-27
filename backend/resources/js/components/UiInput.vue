@@ -42,7 +42,7 @@ const asHeld = (typed) => (props.numeric || ['numeric', 'decimal'].includes(prop
 .input {
     width: 100%;
     min-height: 38px;
-    padding: 0 12px;
+    padding: 0 var(--space-3);
     border-radius: var(--radius-md);
     /* `--border-control`, not `--border-strong`: a field's boundary is the affordance that
        says where it is, and `--border-strong` measured 1.48:1 on the card and 1.67:1 in the

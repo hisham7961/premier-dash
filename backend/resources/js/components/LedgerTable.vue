@@ -87,40 +87,40 @@ const about = (entry) => [entry.counterparty, inLocale(entry, 'journal', locale.
 </template>
 
 <style scoped>
-.ledger { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.6; }
+.ledger { width: 100%; border-collapse: collapse; font-size: var(--type-1); line-height: var(--leading-body); }
 .ledger th { font-weight: 400; text-align: start; }
-.ledger th, .ledger td { padding: 8px 12px; vertical-align: baseline; color: var(--text); }
-.ledger :is(th, td):first-child { padding-inline-start: 16px; }
-.ledger :is(th, td):last-child { padding-inline-end: 16px; }
-.ledger thead th { font-size: 12.5px; font-weight: 600; color: var(--text-muted); background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
+.ledger th, .ledger td { padding: var(--space-2) var(--space-3); vertical-align: baseline; color: var(--text); }
+.ledger :is(th, td):first-child { padding-inline-start: var(--space-4); }
+.ledger :is(th, td):last-child { padding-inline-end: var(--space-4); }
+.ledger thead th { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
 .ledger tr + tr td { border-block-start: 1px solid var(--border); }
 .ledger .figure { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ledger .date { white-space: nowrap; color: var(--text-muted); }
 .ledger .what { overflow-wrap: anywhere; }
 
-.owner { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 15px; font-weight: 600; }
-.owner__currency { font-size: 13px; color: var(--text-muted); }
-.ledger .is-owner th { padding-block: 14px 6px; }
+.owner { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); font-size: var(--type-2); font-weight: 500; }
+.owner__currency { font-size: var(--type-1); color: var(--text-muted); }
+.ledger .is-owner th { padding-block: var(--space-4) var(--space-2); }
 .ledger tbody + tbody .is-owner th { border-block-start: 1px solid var(--border-strong); }
-.ledger .is-account th { padding-block: 16px 8px; font-weight: 600; }
-.code { margin-inline-end: 6px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.under { display: block; font-size: 12.5px; line-height: 1.65; color: var(--text-muted); }
-.under--facts { display: flex; flex-wrap: wrap; gap: 0 14px; }
-.under a { color: var(--brand-ink); text-decoration: none; }
+.ledger .is-account th { padding-block: var(--space-4) var(--space-2); font-weight: 500; }
+.code { margin-inline-end: var(--space-2); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.under--facts { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
+.under a { color: var(--brand-ink); text-decoration-line: underline; }
 .under a:hover { text-decoration: underline; }
 
 /* On a phone an entry is its date, what it was for, then the side it stands on and the balance. */
 @media (max-width: 640px) {
     .ledger, .ledger tbody { display: block; }
     .ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .ledger tr { display: grid; gap: 2px; padding: 10px 14px; }
+    .ledger tr { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); }
     .ledger tr + tr { border-block-start: 1px solid var(--border); }
     .ledger .is-owner + .is-account { border-block-start: 0; }
     .ledger tr + tr td { border: 0; }
     .ledger :is(th, td), .ledger :is(th, td):is(:first-child, :last-child), .ledger .is-owner th, .ledger .is-account th { padding: 0; }
-    .ledger .date { font-size: 12.5px; }
-    .ledger .figure { display: flex; justify-content: space-between; gap: 14px; }
-    .ledger .figure::before { content: attr(data-label); font-size: 13px; color: var(--text-muted); }
+    .ledger .date { font-size: var(--type-0); }
+    .ledger .figure { display: flex; justify-content: space-between; gap: var(--space-3); }
+    .ledger .figure::before { content: attr(data-label); font-size: var(--type-1); color: var(--text-muted); }
     .ledger .figure--none { display: none; }
 }
 </style>

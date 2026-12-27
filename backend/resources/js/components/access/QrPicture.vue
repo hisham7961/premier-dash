@@ -36,7 +36,7 @@ onBeforeUnmount(letGo);
 /* White in both themes: an app reads dark on light, and some read nothing else. */
 .qr {
     display: block;
-    padding: 8px;
+    padding: var(--space-2);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: #fff;

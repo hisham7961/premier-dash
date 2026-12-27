@@ -232,23 +232,23 @@ function open(id) {
 </template>
 
 <style scoped>
-.head { display: grid; gap: 12px; }
+.head { display: grid; gap: var(--space-3); }
 .covers { margin: 0; padding: 0; list-style: none; }
-.menus { max-width: 34rem; margin-block-end: 12px; }
+.menus { max-width: 34rem; margin-block-end: var(--space-3); }
 .menus :deep(.filters__row > :first-child) { grid-column: auto; }
-.clear { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.clear { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .row__cell { display: inline-block; }
-.row__title { font-weight: 600; color: var(--text); text-decoration: none; }
+.row__title { font-weight: 500; color: var(--text); text-decoration: none; }
 .row__title:hover { color: var(--brand-ink); text-decoration: underline; }
-.row__under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 450; line-height: 1.6; color: var(--text-muted); }
+.row__under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .row__why { max-width: 20rem; white-space: normal; }
-.row__late { display: block; font-size: 12.5px; font-weight: 600; color: var(--danger-text); }
+.row__late { display: block; font-size: var(--type-0); font-weight: 500; color: var(--danger-text); }
 .row__quiet { color: var(--text-muted); }
-.more { margin: 8px 0 0; font-size: 13px; color: var(--text-muted); }
+.more { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
 @media (max-width: 640px) {
     .row__cell { text-align: end; }
 }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

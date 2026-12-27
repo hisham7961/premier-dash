@@ -46,7 +46,7 @@ const missing = computed(() => props.session.missing.map(({ said }) => said));
 </template>
 
 <style scoped>
-.what { display: flex; flex-direction: column; gap: 2px; }
-.what strong { font-weight: 600; }
-.what span, .dim { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.what { display: flex; flex-direction: column; gap: var(--space-1); }
+.what strong { font-weight: 500; }
+.what span, .dim { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

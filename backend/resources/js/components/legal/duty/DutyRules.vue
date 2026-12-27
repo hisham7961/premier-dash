@@ -111,22 +111,21 @@ const exemptions = computed(() => props.duty.exceptions.map((one) => ({
 
 <style scoped>
 .basis {
-    padding: 14px 16px;
+    padding: var(--space-4) var(--space-4);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 .answer p, .rule p { margin: 0; }
-.answer__why { margin-block-start: 6px; font-size: 14px; line-height: 1.8; color: var(--text); }
-.answer__quiet { margin: 4px 0 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.answer__source { font-weight: 600; color: var(--brand-ink); }
-.rules { margin: 10px 0 0; padding: 0; list-style: none; }
-.rule { padding-block: 10px; border-block-start: 1px solid var(--border); }
-.rule__name { font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
-.rule__name a { color: var(--brand-ink); text-decoration: none; }
+.answer__why { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
+.answer__quiet { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.answer__source { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.rules { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.rule { padding-block: var(--space-3); border-block-start: 1px solid var(--border); }
+.rule__name { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.rule__name a { color: var(--brand-ink); text-decoration-line: underline; }
 .rule__name a:hover { text-decoration: underline; }
-.rule__way { margin-block-start: 6px; }
-.rule__way summary { width: fit-content; min-height: 28px; font-size: 13px; font-weight: 600; color: var(--brand-ink); cursor: pointer; }
-.rule__way[open] summary { margin-block-end: 6px; }
-.rule__quiet { max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
+.rule__way { margin-block-start: var(--space-2); }
+.rule__way summary { width: fit-content; min-height: 28px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); cursor: pointer; }
+.rule__way[open] summary { margin-block-end: var(--space-2); }
+.rule__quiet { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 </style>

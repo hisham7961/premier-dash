@@ -74,11 +74,11 @@ const reports = computed(() => props.told.reports.map((one) => ({
 </template>
 
 <style scoped>
-.reports { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.reports article { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.reports header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; color: var(--text-muted); }
-.reports h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); }
-.reports__outside { margin: 0; font-size: 14px; color: var(--text-muted); }
+.reports { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.reports article { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.reports header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
+.reports h3 { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.reports__outside { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 .reports__outside strong { color: var(--text); }
-.reports__way { display: inline-flex; align-items: center; justify-self: start; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.reports__way { display: inline-flex; align-items: center; justify-self: start; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

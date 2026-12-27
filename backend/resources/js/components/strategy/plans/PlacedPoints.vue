@@ -37,10 +37,10 @@ const places = computed(() => drawn.value.places.map((one) => ({ ...one, called:
 </template>
 
 <style scoped>
-.places { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 24px 28px; align-items: start; }
-.places section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
-.places header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; border-block-end: 1px solid var(--border); }
-.places h3 { margin: 0; font-size: 15px; line-height: 1.6; font-weight: 650; color: var(--text); }
+.places { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--space-5) var(--space-5); align-items: start; }
+.places section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-content: start; }
+.places header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 40px; border-block-end: 1px solid var(--border); }
+.places h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 .places h3 span { font-weight: 400; color: var(--text-muted); }
-.places p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.places p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

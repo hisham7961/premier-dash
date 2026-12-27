@@ -251,47 +251,46 @@ const visibleGroups = computed(() =>
 .nav__brand {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 18px 18px 14px;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-4) var(--space-4);
 }
 .nav__mark {
     width: 30px;
     height: 30px;
-    border-radius: 9px;
+    border-radius: var(--corner-inner);
     background: var(--hero);
     color: var(--text-on-brand);
     display: grid;
     place-items: center;
-    font-weight: 700;
-    font-size: 15px;
+    font-weight: 500;
+    font-size: var(--type-2);
 }
 .nav__name {
-    font-weight: 700;
-    font-size: 15px;
-    letter-spacing: -0.01em;
+    font-weight: 500;
+    font-size: var(--type-2);
 }
 .nav__scroll {
     overflow-y: auto;
-    padding: 0 10px 20px;
+    padding: 0 var(--space-3) var(--space-5);
     flex: 1;
 }
 .nav__group {
-    margin-block-end: 18px;
+    margin-block-end: var(--space-4);
 }
 .nav__legend {
-    margin: 0 0 6px;
-    padding-inline: 8px;
+    margin: 0 0 var(--space-2);
+    padding-inline: var(--space-2);
     color: var(--text-subtle);
 }
 .nav__item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-sm);
     color: var(--text-muted);
     text-decoration: none;
-    font-size: 14px;
+    font-size: var(--type-1);
     font-weight: 500;
     min-height: 36px;
 }
@@ -302,19 +301,19 @@ const visibleGroups = computed(() =>
 .nav__item--active {
     background: var(--brand-50);
     color: var(--brand-ink);
-    font-weight: 600;
+    font-weight: 500;
 }
 .nav__icon {
     color: var(--text-subtle);
 }
 .nav__waiting {
     margin-inline-start: auto;
-    padding: 0 7px;
+    padding: 0 var(--space-2);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    font-size: 12.5px;
-    font-weight: 600;
-    line-height: 20px;
+    font-size: var(--type-0);
+    font-weight: 500;
+    line-height: var(--leading-body);
     color: var(--text);
 }
 .nav__item:hover .nav__icon,
@@ -329,7 +328,7 @@ const visibleGroups = computed(() =>
         inset-inline-start: 0;
         z-index: 50;
         transform: translateX(-100%);
-        transition: transform var(--motion-settle) var(--enter);
+        transition: transform var(--time-base) var(--spring);
         box-shadow: var(--e3);
     }
     html[dir='rtl'] .nav {

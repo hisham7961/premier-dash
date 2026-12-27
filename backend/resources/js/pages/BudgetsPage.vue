@@ -282,67 +282,67 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
 
 <style scoped>
 .warning {
-    margin: 0 0 0.75rem;
-    padding: 0.625rem 0.875rem;
+    margin: 0 0 var(--space-3);
+    padding: var(--space-3) var(--space-4);
     border: 1px solid var(--border);
     border-inline-start: 3px solid var(--warning-text);
     border-radius: var(--radius-sm);
-    font-size: 0.8125rem;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
     background: var(--surface-sunken);
 }
 
 .subjects {
     display: grid;
-    gap: 1.5rem;
-    margin-bottom: 1rem;
+    gap: var(--space-5);
+    margin-bottom: var(--space-4);
 }
 
 .subject__head {
-    padding-bottom: 0.5rem;
+    padding-bottom: var(--space-2);
     border-bottom: 1px solid var(--border);
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--space-3);
 }
 
 .subject__name {
     margin: 0;
-    font-size: 1.0625rem;
-    font-weight: 600;
+    font-size: var(--type-3);
+    font-weight: 500;
 }
 
 .subject__where {
-    margin: 0.1875rem 0 0;
-    font-size: 0.8125rem;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-1);
     color: var(--text-muted);
     display: flex;
     flex-wrap: wrap;
-    column-gap: 0.875rem;
+    column-gap: var(--space-3);
 }
 
 .periods {
     list-style: none;
-    margin: 0 0 0.75rem;
+    margin: 0 0 var(--space-3);
     padding: 0;
     display: grid;
-    gap: 0.75rem;
+    gap: var(--space-3);
 }
 
 .card__top {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--space-2);
     flex-wrap: wrap;
 }
 
 .card__period {
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
 }
 
 .card__elapsed {
-    font-size: 0.75rem;
+    font-size: var(--type-0);
     color: var(--text-subtle);
     margin-inline-start: auto;
 }
@@ -350,8 +350,8 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
 .card__figures {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-    gap: 0.75rem 1.5rem;
-    margin: 0.875rem 0;
+    gap: var(--space-3) var(--space-5);
+    margin: var(--space-3) 0;
 }
 
 .card__pair {
@@ -359,43 +359,43 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
 }
 
 .card__pair dt {
-    font-size: 0.75rem;
+    font-size: var(--type-0);
     color: var(--text-muted);
     display: flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--space-2);
     flex-wrap: wrap;
 }
 
 .card__pair dd {
-    margin: 0.125rem 0 0;
-    font-size: 1.0625rem;
-    font-weight: 600;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-3);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
 
 .definition {
-    margin: 0.5rem 0 0;
-    font-size: 0.8125rem;
-    line-height: 1.7;
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 
 .note {
-    margin: 0.5rem 0 0;
-    font-size: 0.8125rem;
-    line-height: 1.7;
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
 }
 
 .footnotes {
-    margin: 0 0 0.75rem;
-    padding-top: 0.75rem;
+    margin: 0 0 var(--space-3);
+    padding-top: var(--space-3);
     border-top: 1px solid var(--border);
 }
 
 .synced {
     margin: 0;
-    font-size: 0.75rem;
+    font-size: var(--type-0);
     color: var(--text-subtle);
 }
 </style>

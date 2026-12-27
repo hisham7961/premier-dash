@@ -68,12 +68,12 @@ const lines = computed(() => {
 </template>
 
 <style scoped>
-.cells { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.cell { display: grid; gap: 6px; min-width: 0; }
+.cells { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.cell { display: grid; gap: var(--space-2); min-width: 0; }
 .cell p { margin: 0; }
-.cell__value { font-size: 15px; font-weight: 600; }
-.cell__about { font-size: 13px; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
-.cell__same { font-size: 13.5px; }
-.cell .cell__apart { font-size: 13px; font-weight: 600; color: var(--warning-text); }
-.cell__none { font-size: 14px; color: var(--text-muted); }
+.cell__value { font-size: var(--type-2); font-weight: 500; }
+.cell__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.cell__same { font-size: var(--type-1); }
+.cell .cell__apart { font-size: var(--type-1); font-weight: 500; color: var(--warning-text); }
+.cell__none { font-size: var(--type-1); color: var(--text-muted); }
 </style>

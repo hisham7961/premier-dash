@@ -131,66 +131,66 @@ const beneath = (line) => [
 </template>
 
 <style scoped>
-.statement { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.6; }
+.statement { width: 100%; border-collapse: collapse; font-size: var(--type-1); line-height: var(--leading-body); }
 .statement th { font-weight: 400; text-align: start; }
-.statement th, .statement td { padding: 8px 16px; vertical-align: baseline; color: var(--text); }
-.statement thead th { font-size: 12.5px; font-weight: 600; color: var(--text-muted); background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
+.statement th, .statement td { padding: var(--space-2) var(--space-4); vertical-align: baseline; color: var(--text); }
+.statement thead th { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
 .statement .figure { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .statement thead .figure { white-space: normal; }
 .figure__nought { color: var(--text-subtle); }
 
-.owner { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 15px; font-weight: 600; }
-.owner__currency { font-size: 13px; color: var(--text-muted); }
-.statement .is-owner th { padding-block: 14px 10px; }
+.owner { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); font-size: var(--type-2); font-weight: 500; }
+.owner__currency { font-size: var(--type-1); color: var(--text-muted); }
+.statement .is-owner th { padding-block: var(--space-4) var(--space-3); }
 .statement tbody + tbody .is-owner th { border-block-start: 1px solid var(--border-strong); }
 
 /* The account's code keeps a column of its own, so that the names under one another line up. */
 .said { display: grid; }
 .said--coded { grid-template-columns: 4rem minmax(0, 1fr); }
 .said--coded .said__under { grid-column: 2; }
-.said__code { font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.said__code { font-size: var(--type-1); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .said__name, .said__under { min-width: 0; overflow-wrap: anywhere; }
-.said__name a { color: var(--brand-ink); text-decoration: none; }
+.said__name a { color: var(--brand-ink); text-decoration-line: underline; }
 .said__name a:hover { text-decoration: underline; }
-.said__under { max-width: 62ch; font-size: 12.5px; font-weight: 400; line-height: 1.65; color: var(--text-muted); }
+.said__under { max-width: 62ch; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 
-.statement .is-heading th { padding-block: 16px 6px; }
-.is-heading .said__name { font-size: 13px; font-weight: 600; color: var(--text-muted); }
-.statement .is-total > * { font-weight: 600; border-block-start: 1px solid var(--border); }
+.statement .is-heading th { padding-block: var(--space-4) var(--space-2); }
+.is-heading .said__name { font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.statement .is-total > * { font-weight: 500; border-block-start: 1px solid var(--border); }
 .statement .is-memo > * { color: var(--text-muted); }
 
 /* In words somebody wrote, so at the size and the width words are read at. */
-.statement .is-argued td { padding-block: 0 12px; }
-.argued { display: grid; gap: 6px; margin: 0; }
-.argued__point { display: grid; grid-template-columns: 9rem minmax(0, 68ch); gap: 0 16px; }
-.argued dt { font-size: 13px; color: var(--text-muted); }
-.argued dd { margin: 0; font-size: 13.5px; text-align: start; overflow-wrap: anywhere; }
-.statement tbody:last-child tr:last-child > * { padding-block-end: 16px; }
+.statement .is-argued td { padding-block: 0 var(--space-3); }
+.argued { display: grid; gap: var(--space-2); margin: 0; }
+.argued__point { display: grid; grid-template-columns: 9rem minmax(0, 68ch); gap: 0 var(--space-4); }
+.argued dt { font-size: var(--type-1); color: var(--text-muted); }
+.argued dd { margin: 0; font-size: var(--type-1); text-align: start; overflow-wrap: anywhere; }
+.statement tbody:last-child tr:last-child > * { padding-block-end: var(--space-4); }
 
 /* On a phone the name and one figure share a line, and each other figure has a line of its own. */
 @media (max-width: 640px) {
     .statement, .statement tbody { display: block; }
-    .statement tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; padding: 8px 14px; }
+    .statement tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-4); }
     .statement thead { display: block; background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
     .statement th, .statement td, .statement .is-owner th, .statement .is-heading th { padding: 0; }
     .statement thead th { border: 0; }
     .statement thead .figure:not(.figure--leading) { display: none; }
     .statement .name { flex: 1 1 0; min-width: 0; }
     .statement [colspan] { flex: 1 1 100%; }
-    .statement td.figure { order: 2; flex: 1 1 100%; display: flex; justify-content: space-between; gap: 14px; font-size: 13px; font-weight: 400; color: var(--text-muted); }
+    .statement td.figure { order: 2; flex: 1 1 100%; display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
     .statement td.figure::before { content: attr(data-label); }
     .statement td.figure--leading { order: 1; flex: 0 0 auto; font-size: inherit; font-weight: inherit; color: inherit; }
     .statement td.figure--leading::before, .statement td.figure--none { display: none; }
     .said--coded { display: block; }
-    .said__code { margin-inline-end: 8px; }
+    .said__code { margin-inline-end: var(--space-2); }
     .said__under { display: block; }
-    .statement .is-owner { padding-block: 14px 8px; }
-    .statement .is-heading { padding-block: 16px 4px; }
-    .statement .is-argued { padding-block: 4px 12px; }
+    .statement .is-owner { padding-block: var(--space-4) var(--space-2); }
+    .statement .is-heading { padding-block: var(--space-4) var(--space-1); }
+    .statement .is-argued { padding-block: var(--space-1) var(--space-3); }
     .statement .is-argued td { padding: 0; }
-    .argued { gap: 10px; }
+    .argued { gap: var(--space-2); }
     .argued__point { grid-template-columns: minmax(0, 1fr); }
-    .statement .is-total { border-block-start: 1px solid var(--border); font-weight: 600; }
+    .statement .is-total { border-block-start: 1px solid var(--border); font-weight: 500; }
     .statement .is-total > * { border: 0; }
 }
 </style>

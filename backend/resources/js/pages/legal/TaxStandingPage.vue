@@ -117,9 +117,9 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.answers { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.answers { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 .answers > * + * { border-block-start: 1px solid var(--border); }
-.supplier { margin: 0; padding: 14px 16px 0; font-size: 14px; font-weight: 600; color: var(--text); }
-.step { margin-block-start: 10px; }
-.go { color: var(--brand-ink); font-size: 14px; font-weight: 600; }
+.supplier { margin: 0; padding: var(--space-4) var(--space-4) 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.step { margin-block-start: var(--space-2); }
+.go { color: var(--brand-ink); text-decoration-line: underline; font-size: var(--type-1); font-weight: 500; }
 </style>

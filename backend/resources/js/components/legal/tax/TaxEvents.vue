@@ -69,7 +69,7 @@ const rows = computed(() => props.events.map((event) => ({
 </template>
 
 <style scoped>
-.proof { margin: 4px 0 0; }
-.proof a { color: var(--brand-ink); font-size: 13px; font-weight: 600; }
-.amount { font-size: 14px; font-weight: 600; color: var(--text); }
+.proof { margin: var(--space-1) 0 0; }
+.proof a { color: var(--brand-ink); text-decoration-line: underline; font-size: var(--type-1); font-weight: 500; }
+.amount { font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

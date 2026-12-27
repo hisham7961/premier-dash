@@ -44,10 +44,10 @@ const choose = (subject, cadence) => emit('choose', { ...props.chosen, [subject]
 </template>
 
 <style scoped>
-.list { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.list > li { display: flex; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 8px 16px; }
+.list { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.list > li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-5); padding: var(--space-2) var(--space-4); }
 .list > li + li { border-block-start: 1px solid var(--border); }
-.list__what { flex: 1; font-size: 14px; line-height: 1.7; }
-.list__usual { display: block; font-size: 13px; color: var(--text-muted); }
+.list__what { flex: 1; font-size: var(--type-1); line-height: var(--leading-body); }
+.list__usual { display: block; font-size: var(--type-1); color: var(--text-muted); }
 .list__often { width: 11rem; flex: none; }
 </style>

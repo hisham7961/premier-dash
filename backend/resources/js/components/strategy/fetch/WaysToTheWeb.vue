@@ -114,13 +114,13 @@ const forgetKey = (way) => act('forget', () => change(way, { secret: null, is_on
 </template>
 
 <style scoped>
-.ways { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.way { display: grid; gap: 6px; padding: 14px 16px; }
+.ways { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.way { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); }
 .way + .way { border-block-start: 1px solid var(--border); }
-.way__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.way__head h3 { margin: 0; font-size: 15px; font-weight: 600; }
-.way__does, .way__why { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.way__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); }
+.way__head h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
+.way__does, .way__why { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .way__why { color: var(--text); }
-.way__acts { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 4px; }
-.way__terms { display: inline-block; padding-block: 8px; font-size: 13.5px; }
+.way__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-1); }
+.way__terms { display: inline-block; padding-block: var(--space-2); font-size: var(--type-1); }
 </style>

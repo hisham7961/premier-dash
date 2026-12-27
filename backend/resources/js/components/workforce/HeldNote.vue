@@ -24,19 +24,19 @@ const isStopped = computed(() => props.office.state === 'stopped');
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 10px;
+    gap: var(--space-1) var(--space-2);
     max-width: 1256px;
-    margin: 12px 16px 0;
-    padding: 8px 14px;
-    font-size: 13.5px;
-    line-height: 1.6;
+    margin: var(--space-3) var(--space-4) 0;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--warning-text);
     background: var(--warning-tint);
     border-radius: var(--radius-md);
 }
 .held--stopped { color: var(--danger-text); background: var(--danger-tint); }
 .held p { flex: 1 1 240px; margin: 0; overflow-wrap: anywhere; }
-.held__way { display: inline-flex; align-items: center; min-height: 32px; font-weight: 600; color: inherit; }
-@media (min-width: 900px) { .held { margin-inline: 32px; } }
+.held__way { display: inline-flex; align-items: center; min-height: 32px; font-weight: 500; color: inherit; }
+@media (min-width: 900px) { .held { margin-inline: var(--space-6); } }
 @media (min-width: 1320px) { .held { margin-inline: max(32px, calc(50% - 628px)); } }
 </style>

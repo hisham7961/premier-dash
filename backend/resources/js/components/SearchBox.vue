@@ -279,14 +279,14 @@ defineExpose({ focusField });
 .search__field {
     width: 100%;
     min-height: 34px;
-    padding: 6px 12px;
+    padding: var(--space-2) var(--space-3);
     /* The same boundary token as UiInput and UiSelect, so the three controls agree. */
     border: 1px solid var(--border-control);
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
     background: var(--surface-sunken);
     color: var(--text);
     font: inherit;
-    font-size: 13.5px;
+    font-size: var(--type-1);
 }
 .search__field::placeholder { color: var(--text-subtle); }
 .search__field:focus-visible {
@@ -306,56 +306,56 @@ defineExpose({ focusField });
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     box-shadow: var(--e3);
-    padding: 8px;
+    padding: var(--space-2);
     z-index: 40;
 }
 .search__note {
     margin: 0;
-    padding: 10px 8px;
-    font-size: 13px;
+    padding: var(--space-3) var(--space-2);
+    font-size: var(--type-1);
     color: var(--text-muted);
 }
 .search__note--bad { color: var(--danger-text); }
-.search__group + .search__group { margin-block-start: 6px; }
+.search__group + .search__group { margin-block-start: var(--space-2); }
 .search__heading {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin: 0 0 2px;
-    padding: 6px 8px 2px;
-    font-size: 11.5px;
-    font-weight: 700;
+    margin: 0 0 var(--space-1);
+    padding: var(--space-2) var(--space-2) var(--space-1);
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-muted);
 }
 .search__count {
     font-variant-numeric: tabular-nums;
-    font-weight: 600;
+    font-weight: 500;
 }
 .search__hit {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 0 10px;
+    gap: 0 var(--space-2);
     width: 100%;
     text-align: start;
     border: 0;
     background: transparent;
     font: inherit;
     color: var(--text);
-    padding: 7px 8px;
+    padding: var(--space-2) var(--space-2);
     border-radius: var(--radius-sm);
     cursor: pointer;
 }
 .search__hit--active { background: var(--surface-sunken); }
 .search__title {
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 .search__sub {
     grid-column: 1;
-    font-size: 12.5px;
+    font-size: var(--type-0);
     color: var(--text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -365,26 +365,26 @@ defineExpose({ focusField });
     grid-row: 1 / span 2;
     grid-column: 2;
     align-self: center;
-    font-size: 12px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .search__more,
 .search__skipped {
     margin: 0;
-    padding: 4px 8px 6px;
-    font-size: 12px;
+    padding: var(--space-1) var(--space-2) var(--space-2);
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .search__skipped {
-    margin-block-start: 4px;
-    padding-block-start: 8px;
+    margin-block-start: var(--space-1);
+    padding-block-start: var(--space-2);
     border-block-start: 1px solid var(--border);
 }
 .search--inline { max-width: none; }
 .search--inline .search__panel {
     position: static;
     max-height: none;
-    margin-block-start: 8px;
+    margin-block-start: var(--space-2);
     box-shadow: none;
 }
 @media (max-width: 640px) {

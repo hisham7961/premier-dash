@@ -71,33 +71,33 @@ const address = (item) => ({
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 12px;
-    padding: 12px 16px;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) var(--space-4);
     background: var(--danger-tint);
 }
-.found__title { margin: 0; font-size: 15px; line-height: 22px; font-weight: 650; color: var(--danger-text); }
-.found__note { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.found__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; color: var(--danger-text); }
+.found__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .found__list { margin: 0; padding: 0; list-style: none; }
 .found__item {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 6px 24px;
-    padding: 14px 16px;
+    gap: var(--space-2) var(--space-5);
+    padding: var(--space-4) var(--space-4);
     border-block-start: 1px solid var(--border);
 }
 .found__what { flex: 1 1 20rem; min-width: 0; }
 .found__name {
     margin: 0;
-    font-weight: 600;
-    line-height: 1.6;
+    font-weight: 500;
+    line-height: var(--leading-body);
     color: var(--text);
     text-decoration-color: var(--border-control);
     text-underline-offset: 4px;
 }
 a.found__name:hover { color: var(--brand-ink); }
-.found__line { margin: 2px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.found__due { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text); }
-.found__more { margin: 0; padding: 10px 16px; font-size: 13px; color: var(--text-muted); border-block-start: 1px solid var(--border); }
+.found__line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.found__due { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.found__more { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); color: var(--text-muted); border-block-start: 1px solid var(--border); }
 </style>

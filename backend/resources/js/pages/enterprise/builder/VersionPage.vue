@@ -90,11 +90,11 @@ const facts = computed(() => [
 
 <style scoped>
 .line { margin: 0; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px 24px; margin: 0; }
-.asks { display: grid; gap: 14px; margin: 0; }
-dt, .change span { font-size: 13px; color: var(--text-muted); }
-dd { margin: 2px 0 0; font-size: 14px; overflow-wrap: anywhere; }
-code { overflow-wrap: anywhere; font-size: 13px; text-align: start; }
-.asks code { display: block; padding-block: 2px; }
-.change { margin: 2px 0 0; font-size: 14px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-3) var(--space-5); margin: 0; }
+.asks { display: grid; gap: var(--space-3); margin: 0; }
+dt, .change span { font-size: var(--type-1); color: var(--text-muted); }
+dd { margin: var(--space-1) 0 0; font-size: var(--type-1); overflow-wrap: anywhere; }
+code { overflow-wrap: anywhere; font-size: var(--type-1); text-align: start; }
+.asks code { display: block; padding-block: var(--space-1); }
+.change { margin: var(--space-1) 0 0; font-size: var(--type-1); }
 </style>

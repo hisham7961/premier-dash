@@ -130,11 +130,11 @@ const would = computed(() => {
 </template>
 
 <style scoped>
-.kept, .kept__form { display: grid; gap: 14px; }
+.kept, .kept__form { display: grid; gap: var(--space-3); }
 .kept__form { max-width: 32rem; }
-.kept p { margin: 0; line-height: 1.7; }
-.kept__now { font-weight: 600; }
-.kept__note { font-size: 14px; color: var(--text-muted); max-width: 65ch; }
-.kept__would { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-sunken); font-size: 14px; }
-.kept__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.kept p { margin: 0; line-height: var(--leading-body); }
+.kept__now { font-weight: 500; }
+.kept__note { font-size: var(--type-1); color: var(--text-muted); max-width: 65ch; }
+.kept__would { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-sunken); font-size: var(--type-1); }
+.kept__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

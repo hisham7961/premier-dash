@@ -38,17 +38,6 @@ export const CHIP_SURFACES = Object.fromEntries(
     ['light', 'dark'].map((theme) => [theme, [...new Set(['page', 'tile', 'up', 'float'].map((ground) => COLOUR[ground][theme]))]]),
 );
 
-/**
- * How much of the chip's background is the company's colour.
- *
- * The background is mixed from the *derived ink* rather than from the raw accent, which is
- * what makes one share work for both themes: the ink is always well separated from the
- * surface, so a 14% pull towards it is always a visible tint. Mixing from the raw accent
- * instead left a dark navy accent invisible against the dark theme's navy card — a chip the
- * owner had chosen a colour for that rendered as a plain grey pill.
- */
-export const CHIP_TINT = 0.14;
-
 /** WCAG 2.2 for body text, the bar `lib/contrast.test.mjs` holds the rest of the palette to. */
 const TARGET_RATIO = 4.5;
 
@@ -123,11 +112,7 @@ function toHex([r, g, b]) {
 }
 
 /**
- * Two colours mixed in sRGB, which is what `color-mix(in srgb, …)` does in the stylesheet.
- *
- * The same arithmetic on both sides of the line is the point: the background is mixed by the
- * browser and the ink is chosen here, so if this mixed in a different space from the one CSS
- * mixes in, every ratio measured below would be a ratio of a pair that never renders.
+ * Two colours mixed in sRGB.
  */
 function mix(from, to, share) {
     const a = channels(from);
@@ -164,16 +149,9 @@ const STEPS = 20;
 /**
  * The ink for one accent in one theme: the owner's colour, moved only as far as it must be.
  *
- * The chip's background is itself mixed from the ink, so each candidate is measured against
- * the background *that candidate* would produce — not against a fixed one. That is not
- * circular: the predicate is evaluated per candidate, and the candidates are a fixed sequence
- * from the accent towards black (light theme) or white (dark theme).
- *
- * The search always terminates with something readable, which is why there is no "give up"
- * branch: pure black on the lightest tint it can produce measures about 13:1, and pure white
- * on the darkest about 10:1, so the last candidate passes whatever the accent was. Returning
- * the accent unchanged when nothing passed — the obvious-looking fallback — would have been
- * the one branch that ships an unreadable chip.
+ * The label has no ground of its own, so each candidate is measured on every ground it can stand on. The candidates are a
+ * fixed sequence from the accent towards black (light theme) or white (dark theme), and the last one is readable on all of
+ * them whatever the accent was, so there is no branch that gives up and none that hands out an unreadable label.
  *
  * Moving towards black multiplies the channels, which preserves the hue exactly. Moving
  * towards white desaturates as it lightens; a dark accent has to lose some saturation to be
@@ -189,11 +167,7 @@ function inkFor(accent, theme) {
 
     for (let step = 0; step <= STEPS; step += 1) {
         const candidate = mix(accent, towards, step / STEPS);
-        const readable = surfaces.every(
-            (surface) => ratio(candidate, mix(surface, candidate, CHIP_TINT)) >= TARGET_RATIO,
-        );
-
-        if (readable) return candidate;
+        if (surfaces.every((surface) => ratio(candidate, surface) >= TARGET_RATIO)) return candidate;
     }
 
     return towards;

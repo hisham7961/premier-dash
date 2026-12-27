@@ -174,21 +174,21 @@ const keep = () => dialog.ask({
 </template>
 
 <style scoped>
-.ask { display: grid; gap: 20px; }
-.ask__about, .ask__method { margin: 0; line-height: 1.7; }
-.ask__method, .ask__added, .ask__areas small, .ask__own small { font-size: 13px; color: var(--text-muted); }
-.ask__form { display: grid; gap: 20px; container-type: inline-size; }
-.ask__part { padding-block-start: 16px; border-block-start: 1px solid var(--border); }
-.ask__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ask { display: grid; gap: var(--space-4); }
+.ask__about, .ask__method { margin: 0; line-height: var(--leading-body); }
+.ask__method, .ask__added, .ask__areas small, .ask__own small { font-size: var(--type-1); color: var(--text-muted); }
+.ask__form { display: grid; gap: var(--space-4); container-type: inline-size; }
+.ask__part { padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
+.ask__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .ask__head h2, .ask__head h3 { margin: 0; }
-.ask__head h2 { font-size: 18px; }
-.ask__head h3 { font-size: 16px; }
-.ask__bounds, .ask__add { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
-.ask__own { display: grid; gap: 4px; }
-.ask__areas { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.ask__areas label { display: flex; gap: 8px; align-items: baseline; min-block-size: 28px; }
-.ask__acts { margin-block-start: 16px; }
-.ask__refused { margin-block-start: 12px; }
-.ask__result { display: grid; gap: 20px; }
+.ask__head h2 { font-size: var(--type-3); }
+.ask__head h3 { font-size: var(--type-2); }
+.ask__bounds, .ask__add { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+.ask__own { display: grid; gap: var(--space-1); }
+.ask__areas { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.ask__areas label { display: flex; gap: var(--space-2); align-items: baseline; min-block-size: 28px; }
+.ask__acts { margin-block-start: var(--space-4); }
+.ask__refused { margin-block-start: var(--space-3); }
+.ask__result { display: grid; gap: var(--space-4); }
 .ask__result--old { opacity: .55; }
 </style>

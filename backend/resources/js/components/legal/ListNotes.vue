@@ -14,12 +14,12 @@ defineProps({ notes: { type: Array, default: () => [] } });
 <style scoped>
 .notes {
     display: grid;
-    gap: 4px;
-    margin: 10px 4px 0;
+    gap: var(--space-1);
+    margin: var(--space-2) var(--space-1) 0;
     padding: 0;
     list-style: none;
-    font-size: 13px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 </style>

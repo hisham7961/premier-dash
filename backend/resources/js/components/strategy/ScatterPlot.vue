@@ -209,13 +209,13 @@ watch(() => [rows.value, props.across, props.up, props.groups, locale.value, ui.
 </template>
 
 <style scoped>
-.scatter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.scatter { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .scatter__canvas { width: 100%; }
-.scatter__note { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.scatter__number { display: inline-block; min-width: 1.5em; margin-inline-end: 8px; font-weight: 700; color: var(--text-muted); }
-.scatter__groups { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--text); }
-.scatter__groups li { display: inline-flex; align-items: center; gap: 7px; }
+.scatter__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.scatter__number { display: inline-block; min-width: 1.5em; margin-inline-end: var(--space-2); font-weight: 500; color: var(--text-muted); }
+.scatter__groups { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); color: var(--text); }
+.scatter__groups li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .scatter__shape { width: 11px; height: 11px; border: 2px solid; }
-.scatter__shape--0 { border-radius: 999px; }
+.scatter__shape--0 { border-radius: var(--corner-pill); }
 .scatter__shape--2 { transform: rotate(45deg); }
 </style>

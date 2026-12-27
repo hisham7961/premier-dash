@@ -44,24 +44,24 @@ const elsewhere = [{ key: 'person', to: '/workforce/preferences' }, { key: 'publ
 </template>
 
 <style scoped>
-.layers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1.15fr)) repeat(2, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
+.layers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1.15fr)) repeat(2, minmax(0, 1fr)); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
 .layer { min-width: 0; display: grid; }
 .layer + .layer { border-inline-start: 1px solid var(--border); }
-.layer__pick, .layer--else { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 14px 16px; text-align: start; }
+.layer__pick, .layer--else { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); width: 100%; padding: var(--space-4) var(--space-4); text-align: start; }
 .layer__pick { font: inherit; color: inherit; background: none; border: 0; border-block-end: 3px solid transparent; cursor: pointer; }
 .layer__pick:hover { background: var(--surface-sunken); }
-.layer__pick:focus-visible { outline: 2px solid var(--brand-500); outline-offset: -2px; }
+.layer__pick:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -2px; }
 .layer__pick[aria-pressed='true'] { background: var(--brand-50); border-block-end-color: var(--brand-500); }
 .layer--else { background: var(--surface-sunken); }
-.layer__name { font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
-.layer__count { font-size: 17px; line-height: 1.5; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-.layer__waits { font-size: 13px; font-weight: 600; color: var(--warning-text); }
-.layer__says { font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.layer__open { display: inline-flex; align-items: center; min-height: 32px; margin-block-start: auto; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.layer__name { font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.layer__count { font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.layer__waits { font-size: var(--type-1); font-weight: 500; color: var(--warning-text); }
+.layer__says { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.layer__open { display: inline-flex; align-items: center; min-height: 32px; margin-block-start: auto; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 @media (max-width: 1000px) {
     .layers { grid-template-columns: minmax(0, 1fr); }
     .layer + .layer { border-inline-start: 0; border-block-start: 1px solid var(--border); }
-    .layer__pick, .layer--else { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 10px 14px; }
+    .layer__pick, .layer--else { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); padding: var(--space-3) var(--space-4); }
     .layer__pick { border-block-end: 0; border-inline-start: 3px solid transparent; }
     .layer__pick[aria-pressed='true'] { border-inline-start-color: var(--brand-500); }
     .layer__pick .layer__says, .layer__waits { grid-column: 1 / -1; }

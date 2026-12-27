@@ -77,6 +77,6 @@ const lines = computed(() => [
 </template>
 
 <style scoped>
-.acts { display: flex; flex-wrap: wrap; gap: 6px; }
-.none { font-size: 13px; color: var(--text-muted); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.none { font-size: var(--type-1); color: var(--text-muted); }
 </style>

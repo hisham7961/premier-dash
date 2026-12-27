@@ -222,19 +222,18 @@ const showTitle = computed(() => ! bare.value || named.value);
 .widget {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-2);
     min-width: 0;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
+    padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-lg);
     background: var(--surface);
 }
-.widget--failed { border-color: var(--warning); }
+.widget--failed { box-shadow: inset 0 0 0 1px var(--warning); }
 .widget--bare {
     border: none;
     background: none;
     padding: 0;
-    gap: 4px;
+    gap: var(--space-1);
 }
 
 .widget__spacer { flex: 1; }
@@ -243,25 +242,24 @@ const showTitle = computed(() => ! bare.value || named.value);
     display: flex;
     align-items: start;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--space-2);
 }
 .widget__title {
     margin: 0;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--text-muted);
     min-width: 0;
     overflow-wrap: anywhere;
 }
 
-.widget__tools { display: flex; gap: 2px; flex-shrink: 0; }
+.widget__tools { display: flex; gap: var(--space-1); flex-shrink: 0; }
 .widget__tool {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 26px;
     height: 26px;
-    border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--text-muted);
@@ -284,21 +282,21 @@ html[dir='rtl'] .widget__tool--next .icon { transform: rotate(180deg); }
     display: flex;
     flex-direction: column;
     align-items: start;
-    gap: 6px;
-    padding: 4px 0;
+    gap: var(--space-2);
+    padding: var(--space-1) 0;
 }
 .widget__reason,
-.widget__panelBody { margin: 0; font-size: 12.5px; color: var(--text-muted); }
+.widget__panelBody { margin: 0; font-size: var(--type-0); color: var(--text-muted); }
 
 .widget__go {
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--brand-ink);
-    text-decoration: underline;
+    text-decoration-line: underline;
     text-underline-offset: 3px;
 }
 
-.widget__figures { display: grid; gap: 10px; grid-template-columns: 1fr; }
+.widget__figures { display: grid; gap: var(--space-2); grid-template-columns: 1fr; }
 .widget__figures--many { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 
 .widget__chart { min-width: 0; }

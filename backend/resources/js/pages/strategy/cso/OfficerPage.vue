@@ -72,7 +72,7 @@ function changed() {
 </template>
 
 <style scoped>
-.officer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.officer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .officer__day { scroll-margin-block: 80px; min-width: 0; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

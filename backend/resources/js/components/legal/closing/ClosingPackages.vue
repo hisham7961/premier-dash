@@ -78,6 +78,6 @@ async function make(kind) {
 </template>
 
 <style scoped>
-.packages { display: grid; gap: 12px; }
-.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.packages { display: grid; gap: var(--space-3); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

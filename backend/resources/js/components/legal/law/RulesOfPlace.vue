@@ -78,10 +78,10 @@ const subtitle = computed(() => (props.on ? t('legal.place.onDay', { date: forma
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { color: var(--brand-ink); text-decoration: underline; }
 .quiet { color: var(--text-muted); }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 450; line-height: 1.6; color: var(--text-muted); }
-.above { margin: 0; padding: 12px 16px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.above a { font-weight: 600; color: var(--brand-ink); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.above { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.above a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

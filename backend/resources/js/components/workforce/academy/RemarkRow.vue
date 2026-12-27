@@ -49,15 +49,15 @@ const ways = computed(() => [
 </template>
 
 <style scoped>
-.remark { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 10px 28px; padding: 16px; border-block-end: 1px solid var(--border); }
+.remark { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--space-2) var(--space-5); padding: var(--space-4); border-block-end: 1px solid var(--border); }
 .remark:last-child { border-block-end: 0; }
-.remark > div { display: grid; align-content: start; justify-items: start; gap: 6px; min-width: 0; }
-.remark p { margin: 0; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
-.remark p > span { font-size: 13px; color: var(--text-muted); }
-.remark__marks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-weight: 600; }
+.remark > div { display: grid; align-content: start; justify-items: start; gap: var(--space-2); min-width: 0; }
+.remark p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.remark p > span { font-size: var(--type-1); color: var(--text-muted); }
+.remark__marks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-weight: 500; }
 .remark__said { white-space: pre-line; }
-.remark__ways { display: flex; flex-wrap: wrap; gap: 0 18px; }
-.remark__ways a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; color: var(--brand-ink); }
+.remark__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.remark__ways a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 @media (max-width: 760px) { .remark { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .remark { padding-inline: 0; } }
 </style>

@@ -27,10 +27,10 @@ const word = (key, values) => t(`workforce.talk.meeting.${key}`, values);
 </template>
 
 <style scoped>
-.short { display: grid; gap: 14px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.short h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
-.short__lines { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 14.5px; line-height: 1.75; color: var(--text); overflow-wrap: anywhere; }
-.short__yours { padding-block-start: 12px; border-block-start: 1px solid var(--border); }
+.short { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.short h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; }
+.short__lines { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
+.short__yours { padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }
 .short__yours span { color: var(--text-muted); }
-.short__yours a { font-weight: 600; color: var(--brand-ink); }
+.short__yours a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

@@ -112,17 +112,17 @@ const parts = computed(() => answer.value.parts.map((part, index) => ({
 </template>
 
 <style scoped>
-.line { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.line { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .line:empty { display: none; }
 .parts { display: grid; margin: 0; padding: 0; list-style: none; }
-.part { padding-block: 10px; border-block-end: 1px solid var(--border); }
-.part__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; margin: 0; font-size: 14px; }
-.part__name { font-weight: 600; color: var(--text); }
-.behind { margin: 4px 0 0; font-size: 13px; line-height: 1.7; }
-.behind__row { display: grid; grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr); gap: 2px 14px; }
+.part { padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
+.part__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-5); margin: 0; font-size: var(--type-1); }
+.part__name { font-weight: 500; color: var(--text); }
+.behind { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.behind__row { display: grid; grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr); gap: var(--space-1) var(--space-3); }
 .behind dt { color: var(--text-muted); }
 .behind dd { margin: 0; min-width: 0; color: var(--text-muted); overflow-wrap: anywhere; }
 .behind ul { display: grid; margin: 0; padding: 0; list-style: none; }
-a { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 a:hover { text-decoration: underline; }
 </style>

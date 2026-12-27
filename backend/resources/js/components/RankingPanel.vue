@@ -37,6 +37,7 @@ import { formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
+import UiIcon from './UiIcon.vue';
 
 const props = defineProps({
     /** Dimension identifiers this page offers, in the order they should be listed. */
@@ -454,7 +455,7 @@ onMounted(() => {
         <nav v-if="trail.length" class="trail" :aria-label="t('ranking.trail')">
             <button type="button" class="trail__step" @click="backTo(0)">{{ t('ranking.everything') }}</button>
             <template v-for="(step, index) in trail" :key="`${step.dimension}-${step.key}`">
-                <span class="trail__divider" aria-hidden="true">›</span>
+                <UiIcon class="trail__divider mirror" name="chevron" :size="14" />
                 <button
                     type="button"
                     class="trail__step"
@@ -569,13 +570,13 @@ onMounted(() => {
 .controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: var(--space-2);
     align-items: end;
 }
 .controls__field {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--space-1);
     min-width: 140px;
 }
 .controls__field--narrow {
@@ -588,23 +589,23 @@ onMounted(() => {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    margin-bottom: 10px;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
 }
 .trail__step {
     border: 0;
     background: none;
-    padding: 2px 4px;
+    padding: var(--space-1) var(--space-1);
     border-radius: var(--radius-sm);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--type-1);
     color: var(--brand-ink);
     cursor: pointer;
 }
 .trail__step:disabled {
     color: var(--text);
     cursor: default;
-    font-weight: 600;
+    font-weight: 500;
 }
 .trail__divider {
     color: var(--text-subtle);
@@ -615,7 +616,7 @@ onMounted(() => {
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-1);
 }
 .rank__row {
     /*
@@ -626,8 +627,8 @@ onMounted(() => {
     display: grid;
     grid-template-columns: 20px minmax(0, 1fr) auto auto;
     align-items: center;
-    column-gap: 10px;
-    padding: 9px 10px;
+    column-gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-sm);
     min-height: 40px;
 }
@@ -654,17 +655,17 @@ onMounted(() => {
     grid-column: 1 / 3;
     align-self: stretch;
     justify-self: start;
-    margin-block: -9px;
-    margin-inline: -10px -5px;
+    margin-block: calc(-1 * var(--space-2));
+    margin-inline: calc(-1 * var(--space-3)) calc(-1 * var(--space-1));
     background: var(--brand-50);
     border-radius: var(--radius-sm);
-    transition: width var(--motion-reveal) var(--enter);
+    transition: width var(--time-slow) var(--spring);
 }
 .rank__index {
     position: relative;
     grid-column: 1;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-subtle);
 }
 .rank__name {
@@ -682,7 +683,7 @@ onMounted(() => {
     background: none;
     padding: 0;
     font: inherit;
-    font-size: 14px;
+    font-size: var(--type-1);
     font-weight: 500;
     color: var(--text);
     text-decoration: none;
@@ -701,8 +702,8 @@ onMounted(() => {
     position: relative;
     grid-column: 3;
     justify-self: end;
-    font-weight: 700;
-    font-size: 14px;
+    font-weight: 500;
+    font-size: var(--type-1);
     color: var(--text);
 }
 .rank__move {
@@ -712,8 +713,8 @@ onMounted(() => {
     min-width: 64px;
 }
 .rank__note {
-    font-size: 11.5px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-subtle);
 }
 /*
@@ -725,8 +726,8 @@ onMounted(() => {
 @media (max-width: 560px) {
     .rank__row {
         grid-template-columns: 20px minmax(0, 1fr) auto;
-        row-gap: 1px;
-        padding-block: 7px;
+        row-gap: 0;
+        padding-block: var(--space-2);
     }
     /*
      * The share becomes a rule under the row rather than a wash behind it. A pale block
@@ -737,9 +738,9 @@ onMounted(() => {
         grid-column: 1 / 4;
         height: 3px;
         align-self: end;
-        margin-block: 5px -7px;
-        margin-inline: -10px -5px;
-        border-radius: 2px;
+        margin-block: var(--space-1) calc(-1 * var(--space-2));
+        margin-inline: calc(-1 * var(--space-3)) calc(-1 * var(--space-1));
+        border-radius: var(--corner-mark);
         background: var(--brand-300);
     }
     .rank__index {
@@ -767,9 +768,9 @@ onMounted(() => {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin-top: 12px;
-    padding-top: 12px;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
     border-top: 1px solid var(--border);
 }
 
@@ -779,13 +780,12 @@ onMounted(() => {
 
 .rank__format {
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--corner-mark);
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: 0.78rem;
-    letter-spacing: 0.02em;
-    padding: 3px 9px;
+    font-size: var(--type-0);
+    padding: var(--space-1) var(--space-2);
     cursor: pointer;
 }
 
@@ -802,20 +802,20 @@ onMounted(() => {
 .rank__scope {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
     color: var(--text-muted);
-    margin-inline-start: 6px;
+    margin-inline-start: var(--space-2);
     cursor: pointer;
 }
 
-.rank__notes { margin-top: 12px; }
+.rank__notes { margin-top: var(--space-3); }
 .rank__summary,
 .rank__hint {
-    margin: 10px 0 0;
+    margin: var(--space-2) 0 0;
     color: var(--text-muted);
 }
 .rank__hint {
-    margin-top: 2px;
+    margin-top: var(--space-1);
     color: var(--text-subtle);
 }
 </style>

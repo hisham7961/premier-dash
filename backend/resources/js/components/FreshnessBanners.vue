@@ -31,11 +31,11 @@ const props = defineProps({
 const { t, tn, locale } = useI18n();
 
 const LOOKS = {
-    demo: { tone: 'warning', icon: 'D', title: 'demo' },
-    never_synced: { tone: 'danger', icon: '!', title: 'neverSynced' },
-    failing: { tone: 'danger', icon: '!', title: 'failing' },
-    switched_off: { tone: 'info', icon: 'i', title: 'switchedOff' },
-    stale: { tone: 'warning', icon: '!', title: 'stale' },
+    demo: { tone: 'warning', title: 'demo' },
+    never_synced: { tone: 'danger', title: 'neverSynced' },
+    failing: { tone: 'danger', title: 'failing' },
+    switched_off: { tone: 'info', title: 'switchedOff' },
+    stale: { tone: 'warning', title: 'stale' },
 };
 
 const when = (envelope) =>
@@ -94,7 +94,6 @@ const banners = computed(() =>
             v-for="banner in banners"
             :key="banner.key"
             :tone="banner.tone"
-            :icon="banner.icon"
             :title="banner.title"
             :body="banner.body"
         />
@@ -105,6 +104,6 @@ const banners = computed(() =>
 .banners {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-2);
 }
 </style>

@@ -168,9 +168,9 @@ const corrections = computed(() => report.value.corrections.map((row) => ({
 </template>
 
 <style scoped>
-.severity { margin-block-start: 12px; }
-.person { padding: 6px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.cases { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.cases li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.cases a { font-weight: 600; color: var(--brand-ink); }
+.severity { margin-block-start: var(--space-3); }
+.person { padding: var(--space-2) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.cases { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.cases li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.cases a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

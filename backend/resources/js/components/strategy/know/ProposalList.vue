@@ -60,5 +60,5 @@ const lines = computed(() => props.rows.map((one) => {
 </template>
 
 <style scoped>
-.proposals { display: grid; gap: 10px; }
+.proposals { display: grid; gap: var(--space-2); }
 </style>

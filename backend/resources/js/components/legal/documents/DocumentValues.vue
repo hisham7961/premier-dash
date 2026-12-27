@@ -124,6 +124,6 @@ function open(dialog, row) {
 </template>
 
 <style scoped>
-.line { margin: 4px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.refused { margin-block-start: 8px; }
+.line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.refused { margin-block-start: var(--space-2); }
 </style>

@@ -109,11 +109,11 @@ const forAll = computed(() => places.value.map((place) => ({
 </template>
 
 <style scoped>
-.scope { margin: 0 0 6px; }
-.lines { margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
-.lines li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding-block: 7px; }
+.scope { margin: 0 0 var(--space-2); }
+.lines { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
+.lines li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding-block: var(--space-2); }
 .lines li + li { border-block-start: 1px solid var(--border); }
 .lines li > :first-child { flex: 1 1 12rem; }
 .lines li > :last-child { margin-inline-start: auto; }
-.lines__counts { font-size: 13px; color: var(--text-muted); }
+.lines__counts { font-size: var(--type-1); color: var(--text-muted); }
 </style>

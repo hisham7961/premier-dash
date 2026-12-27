@@ -100,10 +100,10 @@ const bill = (row) => dialog.ask({
 </template>
 
 <style scoped>
-.narrow { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+.narrow { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); }
 .narrow__state { width: 100%; max-width: 240px; }
-.only { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; font-size: 14px; line-height: 1.7; }
-.less { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
+.only { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.less { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 .nowrap { white-space: nowrap; }
 /* On a phone what stands under one another in a cell stays so, beside the name of its column. */
 @media (max-width: 640px) { .cell { min-width: 0; text-align: end; } }

@@ -55,10 +55,10 @@ const rows = computed(() => list.rows.value.map((one) => ({ ...one, who: whoOf({
 </template>
 
 <style scoped>
-.by { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
+.by { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-4); }
 .by > :first-child { flex: 1 1 260px; max-width: 420px; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.pager { padding-inline: 14px; }
-.cell { display: grid; justify-items: start; gap: 2px; }
-.cell small { font-size: 12.5px; color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.pager { padding-inline: var(--space-4); }
+.cell { display: grid; justify-items: start; gap: var(--space-1); }
+.cell small { font-size: var(--type-0); color: var(--text-muted); }
 </style>

@@ -83,16 +83,16 @@ const notes = computed(() => props.answer.notes.map((note) => inLocale(note, 'te
 </template>
 
 <style scoped>
-.stays { margin-block-start: 16px; padding-block-start: 14px; font-size: 13.5px; line-height: 1.7; color: var(--text); border-block-start: 1px solid var(--border); }
-.stays__title { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
-.stays__note { max-width: 62ch; margin: 0 0 8px; color: var(--text-muted); }
+.stays { margin-block-start: var(--space-4); padding-block-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); border-block-start: 1px solid var(--border); }
+.stays__title { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; }
+.stays__note { max-width: 62ch; margin: 0 0 var(--space-2); color: var(--text-muted); }
 .stays__note--open { color: var(--warning-text); }
-.stays summary { padding-block: 6px; font-weight: 600; cursor: pointer; }
-.book + .book { margin-block-start: 12px; }
-.book p { margin: 0 0 4px; }
-.book__all { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
-.book ul { margin: 0 0 8px; padding: 0; list-style: none; }
-.book li { display: flex; justify-content: space-between; gap: 4px 16px; padding-block: 6px; border-block-start: 1px solid var(--border); }
+.stays summary { padding-block: var(--space-2); font-weight: 500; cursor: pointer; }
+.book + .book { margin-block-start: var(--space-3); }
+.book p { margin: 0 0 var(--space-1); }
+.book__all { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); }
+.book ul { margin: 0 0 var(--space-2); padding: 0; list-style: none; }
+.book li { display: flex; justify-content: space-between; gap: var(--space-1) var(--space-4); padding-block: var(--space-2); border-block-start: 1px solid var(--border); }
 .line { min-width: 0; overflow-wrap: anywhere; }
-.line small { display: block; font-size: 12.5px; color: var(--text-muted); }
+.line small { display: block; font-size: var(--type-0); color: var(--text-muted); }
 </style>

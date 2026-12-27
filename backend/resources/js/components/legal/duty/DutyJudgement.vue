@@ -106,7 +106,6 @@ const form = computed(() => {
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 .asked__one {
@@ -114,14 +113,14 @@ const form = computed(() => {
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 10px 24px;
-    padding: 14px 16px;
+    gap: var(--space-2) var(--space-5);
+    padding: var(--space-4) var(--space-4);
 }
 .asked__one + .asked__one { border-block-start: 1px solid var(--border); }
 .asked__what { flex: 1 1 22rem; min-width: 0; }
 .asked__what p { margin: 0; }
-.asked__name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
-.asked__reason { max-width: 46rem; font-size: 14px; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; }
-.asked__quiet { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.asked__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.asked__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.asked__reason { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
+.asked__quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.asked__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

@@ -44,11 +44,11 @@ const outside = computed(() => props.worked.outside.map((one) => ({ key: one.id,
 </template>
 
 <style scoped>
-.ties { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-block-start: 10px; font-size: 14px; line-height: 1.7; }
-.ties__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
-.ties h3 { margin: 0; font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); }
+.ties { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.ties__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.ties h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 .ties p { margin: 0; }
-.ties__ask { display: grid; justify-items: start; gap: 6px; padding: 12px 16px; color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-md); }
-.ties__pair { display: flex; flex-wrap: wrap; gap: 0 16px; font-weight: 600; }
+.ties__ask { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-3) var(--space-4); color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-md); }
+.ties__pair { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-weight: 500; }
 .ties__none { color: var(--text-muted); }
 </style>

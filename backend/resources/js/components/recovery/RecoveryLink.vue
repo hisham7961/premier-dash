@@ -57,21 +57,20 @@ const ask = computed(() => word(props.made?.data.person_told?.ask, locale.value)
 <style scoped>
 .number {
     display: grid;
-    gap: 6px;
-    padding: 12px 14px;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-md);
 }
 .number > * { margin: 0; }
-.number__label { font-size: 14px; font-weight: 600; color: var(--text); }
+.number__label { font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .number__digits {
     justify-self: start;
-    font-size: 28px;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: 0.04em;
+    font-size: var(--type-5);
+    font-weight: 500;
+    line-height: var(--leading-head);
     color: var(--text);
     user-select: all;
 }
-.number__note { font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.number__note { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

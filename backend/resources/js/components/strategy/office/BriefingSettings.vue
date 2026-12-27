@@ -79,6 +79,6 @@ const ways = computed(() => settings.value.channels.map((one) => ({
 </template>
 
 <style scoped>
-.settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.settings__way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.settings__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

@@ -53,7 +53,7 @@ const set = (key, value) => props.list.set({ [key]: value });
 </template>
 
 <style scoped>
-.bar { margin-block-end: 14px; }
+.bar { margin-block-end: var(--space-3); }
 /* The bar gives its first field two places, for words to search by. Without that field all are alike. */
 .bar--even :deep(.filters__row > :first-child) { grid-column: auto; }
 </style>

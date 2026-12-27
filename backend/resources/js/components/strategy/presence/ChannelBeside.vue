@@ -54,6 +54,6 @@ const lines = computed(() => [
 </template>
 
 <style scoped>
-.read { display: grid; gap: 4px; margin: 12px 0 0; padding: 0; list-style: none; }
-.read li { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.read { display: grid; gap: var(--space-1); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.read li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

@@ -144,7 +144,7 @@ onMounted(load);
 <style scoped>
 .filters {
     display: grid;
-    gap: 10px;
+    gap: var(--space-2);
     grid-template-columns: 1fr;
 }
 @media (min-width: 720px) {

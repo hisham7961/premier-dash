@@ -31,12 +31,11 @@ const { locale } = useI18n();
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.reasons__one { padding: 12px 16px; border-block-end: 1px solid var(--border); }
+.reasons__one { padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--border); }
 .reasons__one:last-child { border-block-end: 0; }
-.reasons p { margin: 0; line-height: 1.7; }
-.reasons__names { font-size: 14px; font-weight: 600; color: var(--text); }
-.reasons__why { max-width: 76ch; font-size: 13.5px; color: var(--text-muted); }
+.reasons p { margin: 0; line-height: var(--leading-body); }
+.reasons__names { font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.reasons__why { max-width: 76ch; font-size: var(--type-1); color: var(--text-muted); }
 </style>

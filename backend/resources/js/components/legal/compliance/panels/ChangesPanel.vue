@@ -54,5 +54,5 @@ const drawn = computed(() => about.value || rows.value.length > 0 || !['idle', '
 
 <style scoped>
 .line { margin: 0; }
-.link { color: var(--brand-ink); }
+.link { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

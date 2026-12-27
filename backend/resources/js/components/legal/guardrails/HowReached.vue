@@ -148,17 +148,17 @@ const more = computed(() => (props.answer.considered_total ?? read.value.length)
 </template>
 
 <style scoped>
-.how__under { display: block; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
-.how { display: grid; gap: 18px; min-width: 0; }
-.how h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--text); }
+.how__under { display: block; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.how { display: grid; gap: var(--space-4); min-width: 0; }
+.how h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .how__any { color: var(--text-muted); }
 .how__list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.how__list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-block: 8px; border-block-end: 1px solid var(--border); }
+.how__list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
 .how__list li:last-child { border-block-end: 0; }
-.how__name, .how__link { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.how__name, .how__link { font-size: var(--type-1); font-weight: 500; overflow-wrap: anywhere; }
 .how__name { color: var(--text); }
-.how__link { color: var(--brand-ink); text-decoration: none; }
+.how__link { color: var(--brand-ink); text-decoration-line: underline; }
 .how__link:hover { text-decoration: underline; }
-.how__more { margin-block-start: 6px; }
-.how__says { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
+.how__more { margin-block-start: var(--space-2); }
+.how__says { flex-basis: 100%; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 </style>

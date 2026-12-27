@@ -104,10 +104,10 @@ async function press(act) {
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
 .worth { margin: 0; }
-dt { font-size: 13px; color: var(--text-muted); }
-dd { margin: 2px 0 0; font-size: 24px; font-weight: 700; }
-.quiet { margin: 0; font-size: 13px; color: var(--text-muted); }
+dt { font-size: var(--type-1); color: var(--text-muted); }
+dd { margin: var(--space-1) 0 0; font-size: var(--type-4); font-weight: 500; }
+.quiet { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

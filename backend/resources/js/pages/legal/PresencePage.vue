@@ -115,11 +115,11 @@ const said = (row) => ({
 </template>
 
 <style scoped>
-.scope { margin: 0 0 6px; }
-.record { margin-block-start: 12px; }
-.country { display: grid; gap: 12px; }
+.scope { margin: 0 0 var(--space-2); }
+.record { margin-block-start: var(--space-3); }
+.country { display: grid; gap: var(--space-3); }
 .country__answer { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.step { margin-block-start: 10px; }
-h3 { margin: 8px 0 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
-.files { margin: 4px 0 8px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.step { margin-block-start: var(--space-2); }
+h3 { margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.files { margin: var(--space-1) 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

@@ -28,11 +28,7 @@ const initials = computed(() =>
         .toUpperCase(),
 );
 
-const themes = computed(() => [
-    { value: 'light', label: '☀' },
-    { value: 'dark', label: '☽' },
-    { value: 'system', label: '◑' },
-]);
+const THEMES = ['dark', 'light', 'system'];
 
 async function signOut() {
     menuOpen.value = false;
@@ -44,7 +40,7 @@ async function signOut() {
 <template>
     <header class="top">
         <button type="button" class="top__burger" :aria-label="t('app.menu')" @click="ui.toggleNav()">
-            <span aria-hidden="true">&#9776;</span>
+            <UiIcon name="menu" />
         </button>
 
         <!-- It looks through the whole of the business, which nobody from outside is answered for. -->
@@ -61,16 +57,16 @@ async function signOut() {
 
         <div class="top__themes" role="group" :aria-label="t('app.theme')">
             <button
-                v-for="option in themes"
-                :key="option.value"
+                v-for="option in THEMES"
+                :key="option"
                 type="button"
                 class="top__theme"
-                :class="{ 'top__theme--active': ui.theme === option.value }"
-                :aria-pressed="ui.theme === option.value ? 'true' : 'false'"
-                :title="option.value"
-                @click="ui.setTheme(option.value)"
+                :class="{ 'top__theme--active': ui.theme === option }"
+                :aria-pressed="ui.theme === option ? 'true' : 'false'"
+                :title="option"
+                @click="ui.setTheme(option)"
             >
-                <span aria-hidden="true">{{ option.label }}</span>
+                <UiIcon :name="option" :size="16" />
             </button>
         </div>
 
@@ -111,8 +107,8 @@ async function signOut() {
      */
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
-    padding: 10px 16px;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
     background: var(--surface);
     border-block-end: 1px solid var(--border);
     position: sticky;
@@ -141,15 +137,15 @@ async function signOut() {
     flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
     height: 34px;
-    padding: 0 10px;
+    padding: 0 var(--space-3);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--text);
     text-decoration: none;
-    font-size: 13px;
+    font-size: var(--type-1);
 }
 .top__assistant:hover,
 .top__assistant:focus-visible {
@@ -157,7 +153,7 @@ async function signOut() {
 }
 .top__assistant.router-link-active {
     border-color: var(--hero);
-    font-weight: 600;
+    font-weight: 500;
 }
 /* On a phone the bar is already two rows; the glyph alone carries it. */
 @media (max-width: 640px) {
@@ -165,20 +161,20 @@ async function signOut() {
 }
 .top__themes {
     display: inline-flex;
-    gap: 2px;
-    padding: 2px;
+    gap: var(--space-1);
+    padding: var(--space-1);
     background: var(--surface-sunken);
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
 }
 .top__theme {
     border: 0;
     background: transparent;
     width: 28px;
     height: 28px;
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
     cursor: pointer;
     color: var(--text-muted);
-    font-size: 13px;
+    font-size: var(--type-1);
 }
 .top__theme--active {
     background: var(--surface);
@@ -190,10 +186,10 @@ async function signOut() {
     background: transparent;
     color: var(--text-muted);
     font: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
-    padding: 6px 8px;
+    padding: var(--space-2) var(--space-2);
     border-radius: var(--radius-sm);
     min-height: 32px;
 }
@@ -205,12 +201,12 @@ async function signOut() {
 .top__avatar {
     width: 34px;
     height: 34px;
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
     border: 1px solid var(--border-strong);
     background: var(--brand-50);
     color: var(--brand-ink);
-    font-weight: 700;
-    font-size: 12.5px;
+    font-weight: 500;
+    font-size: var(--type-0);
     cursor: pointer;
 }
 .menu {
@@ -222,17 +218,17 @@ async function signOut() {
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     box-shadow: var(--e3);
-    padding: 10px;
+    padding: var(--space-3);
     z-index: 40;
 }
 .menu__name {
     margin: 0;
-    font-weight: 600;
-    font-size: 14px;
+    font-weight: 500;
+    font-size: var(--type-1);
 }
 .menu__role {
-    margin: 0 0 8px;
-    font-size: 12.5px;
+    margin: 0 0 var(--space-2);
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .menu__item {
@@ -242,9 +238,9 @@ async function signOut() {
     border: 0;
     background: transparent;
     font: inherit;
-    font-size: 14px;
+    font-size: var(--type-1);
     color: var(--text);
-    padding: 8px;
+    padding: var(--space-2);
     border-radius: var(--radius-sm);
     cursor: pointer;
     text-decoration: none;

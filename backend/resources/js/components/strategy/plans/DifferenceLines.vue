@@ -64,5 +64,5 @@ const rows = computed(() => (read.data.value?.data.changes ?? []).map((one) => (
 </template>
 
 <style scoped>
-.difference__needs { margin: 0 0 10px; font-size: 14px; line-height: 1.7; color: var(--text); }
+.difference__needs { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 </style>

@@ -172,7 +172,7 @@ const subtitle = computed(() => (report.value ? formatDateRange(report.value.per
 </template>
 
 <style scoped>
-.is { margin: 8px 0 0; max-width: 34rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.lacking { margin-block-start: 8px; }
+.is { margin: var(--space-2) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.lacking { margin-block-start: var(--space-2); }
 .views { align-self: flex-start; }
 </style>

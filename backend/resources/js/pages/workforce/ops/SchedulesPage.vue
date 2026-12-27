@@ -71,9 +71,9 @@ const { opening } = acts.dialog;
 </template>
 
 <style scoped>
-.clock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; }
-.clock p { margin: 0; flex: 1 1 320px; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); }
-.state { max-width: 260px; margin-block-end: 12px; }
-.rows { list-style: none; margin: 0; padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.note { margin: 10px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.clock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.clock p { margin: 0; flex: 1 1 320px; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.state { max-width: 260px; margin-block-end: var(--space-3); }
+.rows { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

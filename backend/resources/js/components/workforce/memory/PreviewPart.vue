@@ -66,12 +66,12 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.lead { margin: 0; max-width: 78ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.unsent { margin: 0 0 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; color: var(--info-text); background: var(--info-tint); border-radius: var(--radius-sm); }
-.facts { max-width: 46rem; margin-block-end: 16px; }
-.items { list-style: none; margin: 0 0 16px; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
-.note { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.lead { margin: 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.unsent { margin: 0 0 var(--space-3); padding: var(--space-3) var(--space-4); font-size: var(--type-1); font-weight: 500; color: var(--info-text); background: var(--info-tint); border-radius: var(--radius-sm); }
+.facts { max-width: 46rem; margin-block-end: var(--space-4); }
+.items { list-style: none; margin: 0 0 var(--space-4); padding: 0; background: var(--surface); border-radius: var(--radius-md); }
+.note { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .note--warns { color: var(--warning-text); }
-.whole { max-height: 32rem; margin: 0; padding: 14px 16px; overflow: auto; font-family: inherit; font-size: 13.5px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); background: var(--surface-sunken); border-radius: var(--radius-sm); }
+.whole { max-height: 32rem; margin: 0; padding: var(--space-4) var(--space-4); overflow: auto; font-family: inherit; font-size: var(--type-1); line-height: var(--leading-read); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); background: var(--surface-sunken); border-radius: var(--radius-sm); }
 </style>

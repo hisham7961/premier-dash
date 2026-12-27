@@ -27,9 +27,9 @@ const lines = computed(() => [
 </template>
 
 <style scoped>
-.stands { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; line-height: 1.6; }
-li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; }
-li > :first-child { margin-block-start: 4px; color: var(--text-muted); }
+.stands { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); line-height: var(--leading-body); }
+li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--space-2); }
+li > :first-child { margin-block-start: var(--space-1); color: var(--text-muted); }
 .stands__one--true > :first-child { color: var(--positive-text); }
 .stands__one--false > :first-child { color: var(--danger-text); }
 </style>

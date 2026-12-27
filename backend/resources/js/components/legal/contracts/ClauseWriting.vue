@@ -121,20 +121,19 @@ const one = computed(() => (props.text.language === 'ar' ? { heading: 'heading_a
 </template>
 
 <style scoped>
-.writing { display: grid; justify-items: start; gap: 14px; }
-.writing__note { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.75; color: var(--text-muted); }
-.writing__all { display: grid; gap: 14px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.writing { display: grid; justify-items: start; gap: var(--space-3); }
+.writing__note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.writing__all { display: grid; gap: var(--space-3); width: 100%; margin: 0; padding: 0; list-style: none; }
 .one {
     display: grid;
-    gap: 12px;
-    padding: 14px 16px;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-4);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.one__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.one__head h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
-.one__acts { display: flex; flex-wrap: wrap; margin-inline: auto -11px; }
+.one__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.one__head h3 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.one__acts { display: flex; flex-wrap: wrap; margin-inline: auto calc(-1 * var(--space-3)); }
 .one__rule { max-width: 28rem; }
 /* It stays in reach while a long contract is being written. */
 .writing__foot {
@@ -145,11 +144,11 @@ const one = computed(() => (props.text.language === 'ar' ? { heading: 'heading_a
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 8px;
+    gap: var(--space-2);
     width: 100%;
-    padding-block: 12px;
+    padding-block: var(--space-3);
     background: var(--bg);
     border-block-start: 1px solid var(--border);
 }
-.writing__foot p { flex: 1 1 12rem; margin: 0; font-size: 13.5px; color: var(--text-muted); }
+.writing__foot p { flex: 1 1 12rem; margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

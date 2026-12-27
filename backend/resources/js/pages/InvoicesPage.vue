@@ -203,12 +203,12 @@ onMounted(load);
 <style scoped>
 .filters {
     display: grid;
-    gap: 10px;
+    gap: var(--space-2);
     grid-template-columns: 1fr;
     align-items: center;
 }
 @media (min-width: 900px) {
     .filters { grid-template-columns: 2fr 1fr 1fr auto; }
 }
-.overdue { margin-inline-start: 6px; }
+.overdue { margin-inline-start: var(--space-2); }
 </style>

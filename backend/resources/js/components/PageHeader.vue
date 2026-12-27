@@ -60,15 +60,15 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--space-3);
     flex-wrap: wrap;
 }
 .head__title { margin: 0; }
-.head__subtitle { margin: 4px 0 0; color: var(--text-muted); }
+.head__subtitle { margin: var(--space-1) 0 0; color: var(--text-muted); }
 .head__side {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     flex-wrap: wrap;
 }
 </style>

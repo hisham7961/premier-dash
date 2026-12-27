@@ -78,8 +78,8 @@ const withdraw = (finding) => ({
 </template>
 
 <style scoped>
-.checks { display: grid; gap: 12px; }
-.quiet { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
-.more { display: inline-block; margin-block-start: 8px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.checks { display: grid; gap: var(--space-3); }
+.quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-3); }
+.more { display: inline-block; margin-block-start: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

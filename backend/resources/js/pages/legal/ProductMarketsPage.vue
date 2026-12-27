@@ -239,30 +239,29 @@ const happened = computed(() => [
 </template>
 
 <style scoped>
-.books { color: var(--brand-ink); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.books { color: var(--brand-ink); font-size: var(--type-1); font-weight: 500; text-decoration-line: underline; }
 .books:hover { text-decoration: underline; }
-.about { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; font-size: 13.5px; color: var(--text-muted); }
-.record { color: var(--text); font-weight: 600; text-decoration: none; }
+.about { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.record { color: var(--text); font-weight: 500; text-decoration: none; }
 .record:hover { color: var(--brand-ink); text-decoration: underline; }
-.quiet { font-size: 13px; color: var(--text-muted); }
-.paper { display: block; margin-block-start: 2px; font-size: 12.5px; color: var(--text-muted); }
+.quiet { font-size: var(--type-1); color: var(--text-muted); }
+.paper { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-muted); }
 .words { display: block; }
-.verdicts { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.verdicts li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; }
-.place { display: block; font-size: 13.5px; }
-.earlier { font-size: 13.5px; color: var(--text-muted); }
-.earlier summary { cursor: pointer; font-weight: 600; }
-.earlier__one { padding: 10px 0; border-block-end: 1px solid var(--border); }
+.verdicts { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.verdicts li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--type-1); }
+.place { display: block; font-size: var(--type-1); }
+.earlier { font-size: var(--type-1); color: var(--text-muted); }
+.earlier summary { cursor: pointer; font-weight: 500; }
+.earlier__one { padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .earlier__one:last-child { border-block-end: 0; }
-.earlier__name { margin: 0; font-weight: 600; color: var(--text); }
-.earlier__what { margin: 2px 0 0; line-height: 1.7; }
-.starts { display: flex; flex-wrap: wrap; gap: 8px; }
+.earlier__name { margin: 0; font-weight: 500; color: var(--text); }
+.earlier__what { margin: var(--space-1) 0 0; line-height: var(--leading-body); }
+.starts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .happened {
     margin: 0;
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     overflow: hidden;
 }
@@ -271,14 +270,14 @@ const happened = computed(() => [
     display: grid;
     grid-template-columns: 8rem minmax(0, 1fr) auto auto;
     align-items: center;
-    gap: 4px 16px;
-    padding: 12px 16px;
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-3) var(--space-4);
     color: var(--text);
     text-decoration: none;
 }
 .happened__row:hover { background: var(--surface-sunken); }
-.happened__ref { font-size: 13px; font-weight: 600; }
-.happened__says { font-size: 14px; }
+.happened__ref { font-size: var(--type-1); font-weight: 500; }
+.happened__says { font-size: var(--type-1); }
 @media (max-width: 640px) {
     .happened__row { grid-template-columns: minmax(0, 1fr) auto; }
     .happened__says { grid-column: 1 / -1; order: 1; }

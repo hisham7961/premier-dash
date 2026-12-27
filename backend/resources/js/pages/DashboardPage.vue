@@ -149,7 +149,7 @@ watch(() => filters.query, () => load(), { deep: true });
 
             <div v-if="state === 'loading' && !payload" class="hero__skeleton">
                 <div class="skeleton" style="height: 44px; width: 60%" />
-                <div class="skeleton" style="height: 16px; width: 32%; margin-top: 10px" />
+                <div class="skeleton" style="height: 16px; width: 32%; margin-top: var(--space-2)" />
             </div>
 
             <!--
@@ -322,7 +322,7 @@ watch(() => filters.query, () => load(), { deep: true });
 
 <style scoped>
 .hero__unasked {
-    margin: 12px 0 0;
+    margin: var(--space-3) 0 0;
     color: var(--text-2);
     max-width: 52ch;
 }
@@ -335,19 +335,19 @@ watch(() => filters.query, () => load(), { deep: true });
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
-    margin-block-end: 18px;
+    gap: var(--space-3);
+    margin-block-end: var(--space-4);
 }
 .hero__controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: var(--space-2);
 }
 
 .hero__scope {
-    margin: 0 0 4px;
+    margin: 0 0 var(--space-1);
     color: var(--text-3);
 }
 .hero__label {
@@ -355,7 +355,7 @@ watch(() => filters.query, () => load(), { deep: true });
     color: var(--text-2);
 }
 .hero__value {
-    margin: 0 0 8px;
+    margin: 0 0 var(--space-2);
     color: var(--text);
 }
 /*
@@ -369,26 +369,26 @@ watch(() => filters.query, () => load(), { deep: true });
 .hero__meta {
     display: flex;
     align-items: baseline;
-    gap: 14px;
+    gap: var(--space-3);
     flex-wrap: wrap;
-    margin-block-end: 6px;
+    margin-block-end: var(--space-2);
 }
 .hero__previous {
-    font-size: 13px;
+    font-size: var(--type-1);
     color: var(--text-2);
     display: inline-flex;
-    gap: 5px;
+    gap: var(--space-1);
     align-items: baseline;
 }
 .hero__skeleton {
     opacity: 0.35;
 }
 .page__heading {
-    margin: 0 0 10px;
+    margin: 0 0 var(--space-2);
 }
 .page__split {
     display: grid;
-    gap: 16px;
+    gap: var(--space-4);
     grid-template-columns: 1fr;
 }
 @media (min-width: 1000px) {
@@ -400,7 +400,7 @@ watch(() => filters.query, () => load(), { deep: true });
 .customers {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: var(--space-3);
 }
 .customers__item {
     text-align: center;
@@ -409,25 +409,25 @@ watch(() => filters.query, () => load(), { deep: true });
     margin: 0;
 }
 .customers__label {
-    margin: 2px 0 0;
+    margin: var(--space-1) 0 0;
     color: var(--text-muted);
 }
 /* The card is unpadded, so the disclosure brings its own inset. */
 .customers__notes {
-    padding-inline: 16px;
-    padding-block-end: 12px;
+    padding-inline: var(--space-4);
+    padding-block-end: var(--space-3);
 }
 .page__footnote {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
     flex-wrap: wrap;
     margin: 0;
     color: var(--text-muted);
 }
 .page__link {
     color: var(--brand-ink);
-    font-weight: 600;
-    text-decoration: none;
+    font-weight: 500;
+    text-decoration-line: underline;
 }
 </style>

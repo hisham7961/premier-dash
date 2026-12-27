@@ -28,23 +28,23 @@ const { t, locale } = useI18n();
 </template>
 
 <style scoped>
-.filters { display: grid; gap: 8px; }
+.filters { display: grid; gap: var(--space-2); }
 .filters__row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-    gap: 12px;
+    gap: var(--space-3);
 }
 /* What is typed wants more room than what is chosen. */
 .filters__row > :first-child:not(:has(select)) { grid-column: span 2; }
 /* One alone is no wider for that. */
 .filters__row > :only-child { max-width: 420px; }
-.filters__row--more { padding-block: 4px 8px; }
+.filters__row--more { padding-block: var(--space-1) var(--space-2); }
 .filters__row--more > :first-child { grid-column: auto; }
-.filters__more { font-size: 13.5px; }
+.filters__more { font-size: var(--type-1); }
 .filters__more summary {
     width: fit-content;
-    padding-block: 6px;
-    font-weight: 600;
+    padding-block: var(--space-2);
+    font-weight: 500;
     color: var(--text-muted);
     cursor: pointer;
 }
@@ -52,13 +52,13 @@ const { t, locale } = useI18n();
 .filters__set {
     display: inline-block;
     min-width: 20px;
-    margin-inline-start: 4px;
-    padding: 0 6px;
-    font-size: 12px;
+    margin-inline-start: var(--space-1);
+    padding: 0 var(--space-2);
+    font-size: var(--type-0);
     text-align: center;
     color: var(--brand-ink);
     background: var(--brand-50);
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
 }
 /* On a phone the choices stand two by two, so that the list they narrow begins in the first screenful.
    What is typed keeps the width, and so does whatever is no single choice. */

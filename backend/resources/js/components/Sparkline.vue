@@ -73,7 +73,7 @@ const lastPoint = computed(() => endPoint(points.value, box.value));
 }
 .spark--none {
     color: var(--text-muted);
-    font-size: 12px;
-    line-height: 1;
+    font-size: var(--type-0);
+    line-height: var(--leading-tight);
 }
 </style>

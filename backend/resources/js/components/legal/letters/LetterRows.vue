@@ -85,23 +85,23 @@ const foundIn = (row) => t('legal.document.matched', {
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; }
 .about {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 14px;
-    margin-block-start: 2px;
-    font-size: 13px;
-    font-weight: 450;
-    line-height: 1.7;
+    gap: 0 var(--space-3);
+    margin-block-start: var(--space-1);
+    font-size: var(--type-1);
+    font-weight: 400;
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
-.withheld { margin: 0; font-size: 13.5px; font-weight: 450; color: var(--text-muted); }
-.stack { display: grid; justify-items: start; gap: 4px; }
+.withheld { margin: 0; font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.stack { display: grid; justify-items: start; gap: var(--space-1); }
 .quiet { color: var(--text-muted); }
-.tone--danger { font-weight: 600; color: var(--danger-text); }
-.tone--warning { font-weight: 600; color: var(--warning-text); }
+.tone--danger { font-weight: 500; color: var(--danger-text); }
+.tone--warning { font-weight: 500; color: var(--warning-text); }
 @media (max-width: 640px) {
     .stack { justify-items: end; text-align: end; }
     :deep(td:has(.usual)) { display: none; }

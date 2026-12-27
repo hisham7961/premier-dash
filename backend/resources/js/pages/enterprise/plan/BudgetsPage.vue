@@ -58,5 +58,5 @@ const { write, revise } = useBudgetForms(dialog, api, ({ data }) => router.push(
 </template>
 
 <style scoped>
-.quiet { margin: 0; color: var(--text-muted); font-size: 13px; }
+.quiet { margin: 0; color: var(--text-muted); font-size: var(--type-1); }
 </style>

@@ -96,8 +96,8 @@ const steps = computed(() => one.value.steps.map((step, index) => ({
 </template>
 
 <style scoped>
-.answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.note { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.digest { font-size: 13px; overflow-wrap: anywhere; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.digest { font-size: var(--type-1); overflow-wrap: anywhere; }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

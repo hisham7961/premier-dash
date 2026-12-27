@@ -80,6 +80,6 @@ const add = () => dialog.ask(() => ({ title: word('add'), body: word('addNote'),
 </template>
 
 <style scoped>
-.narrow { margin-block-end: 12px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 6px; }
+.narrow { margin-block-end: var(--space-3); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
 </style>

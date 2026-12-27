@@ -41,6 +41,6 @@ const rows = computed(() => props.changes.map(({ section, what, key, before, aft
 </template>
 
 <style scoped>
-.changes { display: grid; gap: 10px; }
-.note { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.changes { display: grid; gap: var(--space-2); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

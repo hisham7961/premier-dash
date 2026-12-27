@@ -43,6 +43,6 @@ const others = computed(() => Array.from({ length: Math.min(props.id - 1, 50) },
 </template>
 
 <style scoped>
-header h2 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.5; color: var(--text); }
-header p { margin: 4px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+header h2 { margin: 0; font-size: var(--type-4); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+header p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

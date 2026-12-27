@@ -32,5 +32,5 @@ const total = computed(() => read.data.value?.meta?.total ?? rows.value.length);
 
 <style scoped>
 .rows { margin: 0; padding: 0; list-style: none; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

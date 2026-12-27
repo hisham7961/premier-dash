@@ -55,14 +55,14 @@ const percent = (rate) => formatPercent(rate, { locale: locale.value, decimals: 
 <style scoped>
 .part {
     display: block;
-    font-size: 13px;
-    line-height: 1.6;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 .key {
     display: block;
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: var(--type-0);
     font-weight: 500;
     color: var(--text-muted);
 }

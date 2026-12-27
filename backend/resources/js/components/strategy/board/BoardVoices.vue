@@ -62,14 +62,14 @@ const voices = computed(() => props.session.voices.map((one) => ({
 </template>
 
 <style scoped>
-.agree { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 8px; margin-block-end: 16px; }
-.voices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 12px; }
-.voice { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.agree { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-2); margin-block-end: var(--space-4); }
+.voices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: var(--space-3); }
+.voice { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-md); }
 .voice p { margin: 0; }
-.voice h3 { margin: 0; font-size: 15px; font-weight: 700; }
-.voice header p, .voice__seat { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.voice__says { font-size: 15px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
-.voice__against { font-size: 14px; line-height: 1.7; color: var(--warning-text); }
-.voice__none { font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.voice__rests summary { min-height: 32px; font-size: 13.5px; color: var(--text-muted); cursor: pointer; }
+.voice h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
+.voice header p, .voice__seat { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.voice__says { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); overflow-wrap: anywhere; }
+.voice__against { font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
+.voice__none { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.voice__rests summary { min-height: 32px; font-size: var(--type-1); color: var(--text-muted); cursor: pointer; }
 </style>

@@ -118,7 +118,7 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: 12px 16px;
+    gap: var(--space-3) var(--space-4);
 }
 .choices__entity { flex: 1 1 320px; max-width: 620px; }
 .choices__other { flex: 0 1 200px; }

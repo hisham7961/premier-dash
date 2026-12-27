@@ -54,8 +54,8 @@ const change = computed(() => {
 </template>
 
 <style scoped>
-.course { margin-block-start: 24px; }
-.note { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.chart, .days { margin-block-start: 12px; }
-.more { display: block; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.course { margin-block-start: var(--space-5); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.chart, .days { margin-block-start: var(--space-3); }
+.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

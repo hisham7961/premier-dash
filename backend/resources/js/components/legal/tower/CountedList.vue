@@ -26,6 +26,6 @@ const { tn } = useI18n();
 </template>
 
 <style scoped>
-.title { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
-.more { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+.title { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.more { margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

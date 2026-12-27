@@ -113,18 +113,18 @@ const close = () => act(() => api.close(props.risk.legal_entity_id, props.risk.i
 </template>
 
 <style scoped>
-.closing { display: grid; justify-items: start; gap: 8px; font-size: 14px; line-height: 1.7; }
+.closing { display: grid; justify-items: start; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .closing p { margin: 0; max-width: 46rem; }
 .closing__state { color: var(--text); }
 .closing__quiet { color: var(--text-muted); }
-.closing__moved { font-weight: 600; color: var(--warning-text); }
+.closing__moved { font-weight: 500; color: var(--warning-text); }
 .closing__words {
     margin: 0;
     max-width: 46rem;
-    padding-inline-start: 12px;
+    padding-inline-start: var(--space-3);
     color: var(--text);
     overflow-wrap: anywhere;
     border-inline-start: 2px solid var(--border-strong);
 }
-.closing__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 4px; }
+.closing__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-1); }
 </style>

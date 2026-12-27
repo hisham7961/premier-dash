@@ -49,10 +49,10 @@ const rows = computed(() => ['office', 'department', 'employee', 'run', 'budget'
 
 <style scoped>
 .scopes { margin: 0; padding: 0; list-style: none; }
-.scopes > li { display: grid; gap: 8px 24px; align-items: center; padding: 12px 0; border-block-end: 1px solid var(--border); }
+.scopes > li { display: grid; gap: var(--space-2) var(--space-5); align-items: center; padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .scopes > li:last-child { border-block-end: 0; }
-.scopes h3 { margin: 0; font-size: 14.5px; line-height: 1.6; }
-.scopes p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.scopes__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.scopes h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.scopes p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.scopes__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 @media (min-width: 760px) { .scopes > li { grid-template-columns: minmax(0, 1fr) auto; } .scopes__acts { justify-content: flex-end; } }
 </style>

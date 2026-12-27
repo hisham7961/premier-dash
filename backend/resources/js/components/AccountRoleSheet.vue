@@ -113,11 +113,11 @@ async function give(account, role) {
 </template>
 
 <style scoped>
-.roles { display: grid; grid-template-columns: minmax(8rem, auto) minmax(0, 1fr); gap: 6px 20px; margin: 0; line-height: 1.7; }
-.roles dt { font-weight: 600; color: var(--text); }
+.roles { display: grid; grid-template-columns: minmax(8rem, auto) minmax(0, 1fr); gap: var(--space-2) var(--space-4); margin: 0; line-height: var(--leading-body); }
+.roles dt { font-weight: 500; color: var(--text); }
 .roles dd { margin: 0; }
 @media (max-width: 640px) {
     .roles { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .roles dd { margin-block-end: 8px; }
+    .roles dd { margin-block-end: var(--space-2); }
 }
 </style>

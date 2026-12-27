@@ -22,7 +22,7 @@ const told = (one) => ({ ...one, noSteps: one.steps_known === null, ...(one.is_c
 </template>
 
 <style scoped>
-.around { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.around h3 { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
-.around ul { list-style: none; margin: 0; padding: 2px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.around { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.around h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.around ul { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 </style>

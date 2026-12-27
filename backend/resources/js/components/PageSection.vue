@@ -39,22 +39,22 @@ provide('table.named', { 'aria-labelledby': heading });
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 8px 16px;
-    margin-block-end: 8px;
+    gap: var(--space-2) var(--space-4);
+    margin-block-end: var(--space-2);
 }
 .section__names { flex: 1 1 16rem; min-width: 0; }
 .section__title {
     margin: 0;
-    font-size: 16px;
-    line-height: 24px;
-    font-weight: 600;
+    font-size: var(--type-2);
+    line-height: var(--leading-body);
+    font-weight: 500;
     color: var(--text);
 }
 .section__subtitle {
     margin: 0;
     max-width: 46rem;
-    font-size: 13px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 /* Without a subtitle or a button beside it a quiet heading takes no room at all. */
@@ -63,7 +63,6 @@ provide('table.named', { 'aria-labelledby': heading });
     .section__frame {
         overflow: hidden;
         background: var(--surface);
-        border: 1px solid var(--border);
         border-radius: var(--radius-lg);
     }
 }

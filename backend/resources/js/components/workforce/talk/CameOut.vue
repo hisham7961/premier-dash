@@ -43,9 +43,9 @@ const rests = computed(() => (props.came === null ? [] : [
 </template>
 
 <style scoped>
-.came { display: grid; gap: 4px; justify-items: start; min-width: 0; }
-.came__line { max-width: 68ch; margin: 0; font-size: 14.5px; line-height: 1.75; color: var(--text); overflow-wrap: anywhere; }
-.came__rests { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.came__note { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.came__way { display: inline-flex; align-items: center; min-height: 32px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.came { display: grid; gap: var(--space-1); justify-items: start; min-width: 0; }
+.came__line { max-width: 68ch; margin: 0; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
+.came__rests { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.came__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.came__way { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

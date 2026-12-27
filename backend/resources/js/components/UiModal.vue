@@ -2,6 +2,7 @@
 import { onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue';
 import { goesAway, isOnTop, keepTabInside, standsOver } from '../lib/openDialogs.js';
 import { useI18n } from '../i18n/index.js';
+import UiIcon from './UiIcon.vue';
 
 const props = defineProps({
     open: { type: Boolean, default: false },
@@ -97,7 +98,7 @@ onBeforeUnmount(() => {
             >
                 <header class="panel__head">
                     <h2 class="t-h3 panel__title">{{ title }}</h2>
-                    <button type="button" class="panel__close" :aria-label="t('app.close')" @click="goAway">&times;</button>
+                    <button type="button" class="panel__close" :aria-label="t('app.close')" @click="goAway"><UiIcon name="close" /></button>
                 </header>
                 <div class="panel__body"><slot /></div>
                 <footer v-if="$slots.footer" class="panel__footer"><slot name="footer" :go-away="goAway" /></footer>
@@ -121,7 +122,7 @@ onBeforeUnmount(() => {
 @media (min-width: 640px) {
     .overlay {
         align-items: center;
-        padding: 24px;
+        padding: var(--space-5);
     }
 }
 .panel {
@@ -131,7 +132,7 @@ onBeforeUnmount(() => {
     overflow-y: auto;
     border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
     box-shadow: var(--e3);
-    animation: rise var(--motion-settle) var(--enter);
+    animation: rise var(--time-base) var(--spring);
 }
 @media (min-width: 640px) {
     .panel {
@@ -149,8 +150,8 @@ onBeforeUnmount(() => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 18px 20px 12px;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5) var(--space-3);
     border-bottom: 1px solid var(--border);
     position: sticky;
     inset-block-start: 0;
@@ -158,23 +159,24 @@ onBeforeUnmount(() => {
 }
 .panel__title { margin: 0; }
 .panel__close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
     border: 0;
-    background: transparent;
-    font-size: 26px;
-    line-height: 1;
-    color: var(--text-muted);
+    border-radius: var(--corner-pill);
+    background: var(--up);
+    color: var(--text);
     cursor: pointer;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-sm);
 }
-.panel__close:hover { background: var(--surface-sunken); color: var(--text); }
-.panel__body { padding: 20px; }
+.panel__close:hover { background: var(--body); }
+.panel__body { padding: var(--space-5); }
 .panel__footer {
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
-    padding: 14px 20px;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-5);
     border-top: 1px solid var(--border);
     background: var(--surface-sunken);
     position: sticky;

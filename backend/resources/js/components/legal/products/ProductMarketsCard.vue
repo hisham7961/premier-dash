@@ -62,12 +62,12 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.all { color: var(--brand-ink); font-weight: 600; font-size: 13.5px; text-decoration: none; }
+.all { color: var(--brand-ink); font-weight: 500; font-size: var(--type-1); text-decoration-line: underline; }
 .all:hover { text-decoration: underline; }
-.market { color: var(--text); font-weight: 600; text-decoration: none; }
+.market { color: var(--text); font-weight: 500; text-decoration: none; }
 .market:hover { text-decoration: underline; }
-.none { margin: 0; padding: 0 20px 18px; color: var(--text-muted); max-width: 65ch; }
-.sold { margin: 0 20px 14px; }
+.none { margin: 0; padding: 0 var(--space-5) var(--space-4); color: var(--text-muted); max-width: 65ch; }
+.sold { margin: 0 var(--space-4) var(--space-3); }
 .quiet { color: var(--text-muted); }
-.next { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--text-muted); font-size: 13px; }
+.next { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); color: var(--text-muted); font-size: var(--type-1); }
 </style>

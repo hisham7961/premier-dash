@@ -126,15 +126,15 @@ const settle = (check) => dialog.ask(forms.answerCheck(check, (body) => center.p
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-.risks { margin-block-start: 12px; }
-.note { margin: 10px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.contact { display: grid; gap: 12px; margin: 0; }
-.contact div { display: grid; gap: 2px; }
-.contact dt { font-size: 13.5px; color: var(--text-muted); }
-.contact dd { display: grid; justify-items: start; gap: 2px; margin: 0; font-size: 15px; overflow-wrap: anywhere; }
-.contact small { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.contact a { color: var(--brand-ink); }
+.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.risks { margin-block-start: var(--space-3); }
+.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.contact { display: grid; gap: var(--space-3); margin: 0; }
+.contact div { display: grid; gap: var(--space-1); }
+.contact dt { font-size: var(--type-1); color: var(--text-muted); }
+.contact dd { display: grid; justify-items: start; gap: var(--space-1); margin: 0; font-size: var(--type-2); overflow-wrap: anywhere; }
+.contact small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.contact a { color: var(--brand-ink); text-decoration-line: underline; }
 @media (min-width: 960px) { .beside { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

@@ -148,17 +148,17 @@ const chooseSpan = (span) => list.set(span === OWN
 
 <style scoped>
 .covers { margin: 0; padding: 0; list-style: none; }
-.narrow { display: grid; gap: 4px; }
+.narrow { display: grid; gap: var(--space-1); }
 .menus { max-width: 62rem; }
 .menus :deep(.filters__row > :first-child) { grid-column: auto; }
-.narrow__also { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; }
-.clear { min-height: 32px; padding: 0; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
+.narrow__also { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); }
+.clear { min-height: 32px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
 .clear:hover { text-decoration: underline; }
-.lists { display: grid; gap: 24px; min-width: 0; }
-.undated { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.undated > li { padding: 12px 16px; }
+.lists { display: grid; gap: var(--space-5); min-width: 0; }
+.undated { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.undated > li { padding: var(--space-3) var(--space-4); }
 .undated > li + li { border-block-start: 1px solid var(--border); }
 @media (min-width: 720px) {
-    .undated > li { padding-inline: 20px; }
+    .undated > li { padding-inline: var(--space-5); }
 }
 </style>

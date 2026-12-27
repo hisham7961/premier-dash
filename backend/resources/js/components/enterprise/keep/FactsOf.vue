@@ -10,7 +10,7 @@ defineProps({ /** `[key, name, value]` */ facts: { type: Array, required: true }
 </template>
 
 <style scoped>
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px 24px; margin: 0; }
-dt { font-size: 13px; color: var(--text-muted); }
-dd { margin: 2px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--space-3) var(--space-5); margin: 0; }
+dt { font-size: var(--type-1); color: var(--text-muted); }
+dd { margin: var(--space-1) 0 0; font-size: var(--type-1); overflow-wrap: anywhere; }
 </style>

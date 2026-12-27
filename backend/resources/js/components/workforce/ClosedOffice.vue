@@ -37,5 +37,5 @@ const body = computed(() => t(`workforce.shell.closed.${props.why}${TURNED.inclu
 </template>
 
 <style scoped>
-.closed__way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.closed__way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
 </style>

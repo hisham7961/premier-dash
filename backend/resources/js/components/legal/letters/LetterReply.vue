@@ -75,7 +75,7 @@ function saved(letter) {
       <p v-if="!latest" class="none">{{ t(letter.legal_document_id ? 'legal.letter.approval.noWords' : 'legal.letter.reply.empty') }}</p>
       <p v-else-if="latest.masked" class="none">{{ t('legal.letter.reply.withheld') }}</p>
       <template v-else>
-        <AlertBanner v-if="older !== null" tone="info" icon="i" :title="isolateFigures(t('legal.letter.reply.readOnly', { n: number(older), latest: number(latest.version) }))">
+        <AlertBanner v-if="older !== null" tone="info" :title="isolateFigures(t('legal.letter.reply.readOnly', { n: number(older), latest: number(latest.version) }))">
           <template #actions><UiButton size="sm" variant="ghost" @click="read(latest.version)">{{ t('legal.letter.reply.latest') }}</UiButton></template>
         </AlertBanner>
         <ResourceState v-if="!shown" :resource="version" :rows="4" />
@@ -116,20 +116,20 @@ function saved(letter) {
 </template>
 
 <style scoped>
-.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.about { display: flex; flex-wrap: wrap; gap: 0 14px; margin-block-end: 8px; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.about { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin-block-end: var(--space-2); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
 .about p { margin: 0; }
-.about__open { font-weight: 600; color: var(--warning-text); }
-.with { margin-block-start: 14px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.with h3 { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
+.about__open { font-weight: 500; color: var(--warning-text); }
+.with { margin-block-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.with h3 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 .with p { margin: 0; }
-.with .with__unread { margin-block-start: 4px; max-width: 46rem; color: var(--warning-text); }
+.with .with__unread { margin-block-start: var(--space-1); max-width: 46rem; color: var(--warning-text); }
 .with ul, .older ul { margin: 0; padding: 0; list-style: none; }
-.with a { font-weight: 600; color: var(--brand-ink); overflow-wrap: anywhere; }
-.older { margin-block-start: 12px; font-size: 13.5px; }
-.older summary { padding-block: 4px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.with a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
+.older { margin-block-start: var(--space-3); font-size: var(--type-1); }
+.older summary { padding-block: var(--space-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
 .older summary:hover { color: var(--text); }
-.older li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 4px; }
+.older li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-1); }
 .older p { margin: 0; color: var(--text-muted); }
 </style>

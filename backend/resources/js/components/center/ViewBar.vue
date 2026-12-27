@@ -16,6 +16,7 @@ import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
+import UiIcon from '../UiIcon.vue';
 
 const props = defineProps({
     /** The page being read, as its piece lists it. */
@@ -113,7 +114,7 @@ const words = computed(() => {
     <UiField v-if="takes.length > 0" class="view__shown" :label="t('strategy.web.view.shownFor')" :for-id="viewId">
       <button :id="viewId" type="button" class="view__open" aria-haspopup="dialog" :title="t('strategy.web.view.change')" @click="narrowing = true">
         <span class="view__words"><template v-for="(word, index) in words" :key="index">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}<bdi>{{ word }}</bdi></template></span>
-        <span aria-hidden="true" class="view__caret">&#9662;</span>
+        <UiIcon class="view__caret" name="down" :size="14" />
       </button>
     </UiField>
     <div class="view__acts">
@@ -131,24 +132,24 @@ const words = computed(() => {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: 10px 16px;
+    gap: var(--space-2) var(--space-4);
     max-width: 1320px;
     margin: 0 auto;
-    padding: 16px 16px 0;
+    padding: var(--space-4) var(--space-4) 0;
 }
 .view__company { flex: 1 1 190px; max-width: 420px; }
 .view__shown { flex: 1 1 190px; max-width: 420px; }
 /* Beside the two lists and not beside their labels. */
-.view__acts { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 23px; }
+.view__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-5); }
 /* The same boundary, height and ink as `UiSelect`, which it stands beside. */
 .view__open {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--space-2);
     width: 100%;
     min-height: 38px;
-    padding: 6px 12px;
+    padding: var(--space-2) var(--space-3);
     font: inherit;
     text-align: start;
     color: var(--text);
@@ -168,13 +169,13 @@ const words = computed(() => {
 }
 /* On a phone the acts stand at the end of the line that names the company, and the page begins sooner. */
 @media (max-width: 599px) {
-    .view--named { position: relative; padding-block-start: 8px; }
+    .view--named { position: relative; padding-block-start: var(--space-2); }
     .view--named .view__company :deep(.field__label) { display: flex; align-items: center; min-height: 34px; }
-    .view--named .view__company { gap: 2px; }
-    .view--named .view__acts { position: absolute; inset-block-start: 8px; inset-inline-end: 16px; flex-basis: auto; gap: 0 4px; }
-    .view--named .view__acts :deep(.btn) { min-height: 34px; padding-inline: 8px; font-size: 13px; color: var(--brand-ink); background: none; border-color: transparent; }
+    .view--named .view__company { gap: var(--space-1); }
+    .view--named .view__acts { position: absolute; inset-block-start: 8px; inset-inline-end: 16px; flex-basis: auto; gap: 0 var(--space-1); }
+    .view--named .view__acts :deep(.btn) { min-height: 34px; padding-inline: var(--space-2); font-size: var(--type-1); color: var(--brand-ink); background: none; border-color: transparent; }
 }
 @media (min-width: 900px) {
-    .view { padding: 20px 32px 0; }
+    .view { padding: var(--space-5) var(--space-6) 0; }
 }
 </style>

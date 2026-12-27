@@ -51,19 +51,18 @@ const why = (reason) => t(`legal.letter.reply.why.${reason.why}`, { figures: for
 .words {
     container-type: inline-size;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.para, .gap { padding: 14px 16px; border-block-end: 1px solid var(--border); }
+.para, .gap { padding: var(--space-4) var(--space-4); border-block-end: 1px solid var(--border); }
 .words > :last-child { border-block-end: 0; }
-.para { display: grid; gap: 8px 24px; }
-.para__text { margin: 0; font-size: 15px; line-height: 1.85; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
-.para__basis { display: grid; align-content: start; justify-items: start; gap: 6px; min-width: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.para { display: grid; gap: var(--space-2) var(--space-5); }
+.para__text { margin: 0; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
+.para__basis { display: grid; align-content: start; justify-items: start; gap: var(--space-2); min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .para__basis p { margin: 0; }
 .gap {
     margin: 0;
-    font-size: 14px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--warning-text);
     background: var(--surface-sunken);
 }

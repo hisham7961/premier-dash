@@ -10,12 +10,12 @@
 .body {
     max-width: 1320px;
     margin: 0 auto;
-    padding: 20px 16px 48px;
+    padding: var(--space-5) var(--space-4) var(--space-7);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-4);
 }
 @media (min-width: 900px) {
-    .body { padding: 24px 32px 64px; }
+    .body { padding: var(--space-5) var(--space-6) var(--space-8); }
 }
 </style>

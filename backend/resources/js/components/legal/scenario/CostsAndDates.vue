@@ -117,6 +117,6 @@ const dated = computed(() => known.value.some(({ on, amount }) => on !== null &&
 </template>
 
 <style scoped>
-.cash { margin: 10px 4px 0; font-size: 13.5px; }
-.cash a { font-weight: 600; color: var(--brand-ink); }
+.cash { margin: var(--space-2) var(--space-1) 0; font-size: var(--type-1); }
+.cash a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

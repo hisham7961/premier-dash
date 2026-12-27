@@ -60,7 +60,7 @@ const columns = computed(() => [
 .pick {
     padding: 0;
     font: inherit;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text);
     text-align: start;
     background: none;
@@ -68,8 +68,8 @@ const columns = computed(() => [
     cursor: pointer;
 }
 .pick:hover { color: var(--brand-ink); text-decoration: underline; }
-.picked { font-weight: 600; color: var(--text-muted); }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 450; line-height: 1.6; color: var(--text-muted); }
+.picked { font-weight: 500; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .quiet { color: var(--text-muted); }
-.bad { font-weight: 700; color: var(--danger-text); }
+.bad { font-weight: 500; color: var(--danger-text); }
 </style>

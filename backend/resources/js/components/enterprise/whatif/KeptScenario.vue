@@ -78,9 +78,9 @@ const forget = () => { isForgetting.value = true; dialog.ask({ title: word('forg
 </template>
 
 <style scoped>
-.kept { display: grid; gap: 20px; justify-items: stretch; }
+.kept { display: grid; gap: var(--space-4); justify-items: stretch; }
 .kept > :first-child { justify-self: start; }
-.kept__head h2 { margin: 0; font-size: 20px; }
-.kept__head p, .kept__method { margin: 4px 0 0; line-height: 1.7; color: var(--text-muted); }
-.kept__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.kept__head h2 { margin: 0; font-size: var(--type-4); }
+.kept__head p, .kept__method { margin: var(--space-1) 0 0; line-height: var(--leading-body); color: var(--text-muted); }
+.kept__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 </style>

@@ -243,19 +243,18 @@ const mayGoBackTo = (version) => may.value.may_write && proposed.value === null 
 </template>
 
 <style scoped>
-.link { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.link { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .top {
     display: grid;
-    gap: 16px;
-    padding: 18px 20px;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 .top__says { min-width: 0; }
-.top__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.top__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-2); }
 .steps { display: grid; align-content: start; gap: 0; margin: 0; padding: 0; list-style: none; }
-.steps li { position: relative; padding-block-end: 14px; padding-inline-start: 26px; font-size: 13.5px; line-height: 1.6; color: var(--text-muted); }
+.steps li { position: relative; padding-block-end: var(--space-4); padding-inline-start: var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .steps li:last-child { padding-block-end: 0; }
 .steps p { margin: 0; overflow-wrap: anywhere; }
 /* A ring until the step is taken and a full dot after it, joined to the next by a line. */
@@ -267,7 +266,7 @@ const mayGoBackTo = (version) => may.value.may_write && proposed.value === null 
     width: 12px;
     height: 12px;
     border: 2px solid var(--border-control);
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
     background: var(--surface);
 }
 .steps li:not(:last-child)::after {
@@ -280,16 +279,16 @@ const mayGoBackTo = (version) => may.value.may_write && proposed.value === null 
 }
 .steps .steps__one--done::before { background: var(--positive); border-color: var(--positive); }
 .steps .steps__one--refused::before { background: var(--danger); border-color: var(--danger); }
-.steps__name { font-size: 14px; font-weight: 600; color: var(--text); }
-.next { display: grid; gap: 8px; padding: 14px 18px; background: var(--info-tint); border: 1px solid color-mix(in srgb, var(--info) 24%, transparent); border-radius: var(--radius-lg); }
-.next p { margin: 0; max-width: 52rem; font-size: 14px; line-height: 1.7; color: var(--text); }
-.next__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.steps__name { font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.next { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); background: var(--info-tint); border: 1px solid color-mix(in srgb, var(--info) 24%, transparent); border-radius: var(--radius-lg); }
+.next p { margin: 0; max-width: 52rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.next__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .next__acts:empty { display: none; }
-.box { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.name { font-weight: 600; color: var(--text); }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.box { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
+.name { font-weight: 500; color: var(--text); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .over { display: flex; justify-content: flex-end; }
 @media (min-width: 900px) {
-    .top { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; }
+    .top { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-5); }
 }
 </style>

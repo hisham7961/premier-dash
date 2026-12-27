@@ -110,12 +110,12 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.stands { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.stands h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
-.stands p { margin: 0; font-size: 14px; line-height: 1.7; }
-.stands__end { font-weight: 600; }
+.stands { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.stands h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; }
+.stands p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.stands__end { font-weight: 500; }
 .stands__note { color: var(--text-muted); }
-.stands__note a { color: var(--brand-ink); font-weight: 600; }
-.stands__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stands__note a { color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
+.stands__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 @media (pointer: coarse) { .stands__acts > .btn { min-height: 44px; } }
 </style>

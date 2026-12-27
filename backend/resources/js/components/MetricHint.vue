@@ -118,33 +118,33 @@ const rows = computed(() => {
 </template>
 
 <style scoped>
-.hint { margin-block-start: 0.5rem; }
+.hint { margin-block-start: var(--space-2); }
 .hint__line {
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.8125rem;
-    line-height: 1.6;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
 }
-.hint__more { margin-block-start: 0.25rem; }
+.hint__more { margin-block-start: var(--space-1); }
 .hint__more summary {
     cursor: pointer;
     color: var(--text-subtle);
-    font-size: 0.75rem;
+    font-size: var(--type-0);
 }
 .hint__more summary:hover { color: var(--text-muted); }
 .hint__rows {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 0.25rem 0.75rem;
-    margin-block: 0.5rem 0;
-    font-size: 0.8125rem;
-    line-height: 1.6;
+    gap: var(--space-1) var(--space-3);
+    margin-block: var(--space-2) 0;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
 }
 .hint__rows dt { color: var(--text-muted); white-space: nowrap; }
 .hint__rows dd { margin: 0; }
 .hint__note {
-    margin-block: 0.5rem 0;
+    margin-block: var(--space-2) 0;
     color: var(--text-subtle);
-    font-size: 0.75rem;
+    font-size: var(--type-0);
 }
 </style>

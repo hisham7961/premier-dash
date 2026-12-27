@@ -131,5 +131,5 @@ const recorded = computed(() => treaties.value.map((treaty) => {
 </template>
 
 <style scoped>
-.scope { margin: 0 0 6px; }
+.scope { margin: 0 0 var(--space-2); }
 </style>

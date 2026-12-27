@@ -186,20 +186,20 @@ watch(() => filters.query, () => load(), { deep: true });
 .companies {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: var(--space-1);
 }
 .note {
-    margin: 10px 0 0;
-    font-size: 12.5px;
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .note--basis {
-    margin-top: 4px;
+    margin-top: var(--space-1);
 }
-.name { font-weight: 600; }
+.name { font-weight: 500; }
 .name__kind {
-    margin-inline-start: 8px;
-    font-size: 11.5px;
+    margin-inline-start: var(--space-2);
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .unavailable {

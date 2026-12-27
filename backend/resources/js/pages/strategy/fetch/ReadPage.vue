@@ -111,18 +111,18 @@ const translate = async () => { if (await run(() => center.post(`/sources/pages/
 </template>
 
 <style scoped>
-.address { font-size: 13.5px; overflow-wrap: anywhere; }
-.things { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.thing { padding: 12px 16px; }
+.address { font-size: var(--type-1); overflow-wrap: anywhere; }
+.things { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.thing { padding: var(--space-3) var(--space-4); }
 .thing + .thing { border-block-start: 1px solid var(--border); }
-.thing h3 { margin: 0 0 4px; font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+.thing h3 { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: 500; overflow-wrap: anywhere; }
 .thing dl { margin: 0; }
-.fact { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: 2px 16px; padding-block: 5px; }
-.fact dt { font-size: 13.5px; color: var(--text-muted); }
-.fact dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; min-width: 0; font-size: 14px; }
-.fact__value { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.fact__how { font-size: 13px; color: var(--text-muted); }
-.fact q, .fact__translated { flex-basis: 100%; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
-.fact__translated span { margin-inline-start: 8px; }
+.fact { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: var(--space-1) var(--space-4); padding-block: var(--space-1); }
+.fact dt { font-size: var(--type-1); color: var(--text-muted); }
+.fact dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: 0; min-width: 0; font-size: var(--type-1); }
+.fact__value { font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fact__how { font-size: var(--type-1); color: var(--text-muted); }
+.fact q, .fact__translated { flex-basis: 100%; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.fact__translated span { margin-inline-start: var(--space-2); }
 @media (max-width: 560px) { .fact { grid-template-columns: 1fr; } }
 </style>

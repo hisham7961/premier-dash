@@ -127,7 +127,7 @@ const form = computed(() => {
 </template>
 
 <style scoped>
-.rates { margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.more { min-height: 32px; padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.rates { margin: var(--space-1) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.more { min-height: 32px; padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-size: var(--type-1); font-weight: 500; cursor: pointer; }
 .more:hover { text-decoration: underline; }
 </style>

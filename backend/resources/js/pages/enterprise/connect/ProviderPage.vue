@@ -64,7 +64,7 @@ function begun(answer) {
   <ResourceState :resource="told" :rows="8" page>
     <EnterprisePage :title="named(connector)" :subtitle="t(`enterprise.center.catalogue.areas.${connector.area}`)">
       <template #actions><StatusChip :tone="CONNECTOR[connector.state] ?? 'neutral'" :label="inLanguage(locale, connector.state_label, connector.state_label_ar)" /></template>
-      <AlertBanner v-if="connector.why" tone="info" icon="i" :title="connector.can_be_connected ? null : t('enterprise.center.catalogue.cannot')" :body="isolateFigures(inLanguage(locale, connector.why, connector.why_ar))" />
+      <AlertBanner v-if="connector.why" tone="info" :title="connector.can_be_connected ? null : t('enterprise.center.catalogue.cannot')" :body="isolateFigures(inLanguage(locale, connector.why, connector.why_ar))" />
 
       <PageSection v-if="accounts.length > 0" :title="word('have')"><RowList :rows="accounts" /></PageSection>
 
@@ -98,10 +98,10 @@ function begun(answer) {
 </template>
 
 <style scoped>
-.name { font-weight: 600; }
-.whose { margin: 0; max-width: 72ch; font-size: 14px; line-height: 1.7; }
-.whose a { font-weight: 600; color: var(--brand-ink); }
-.quiet { margin: 0; font-size: 14px; color: var(--text-muted); }
-.gaps { display: grid; gap: 4px; margin: 0; padding-inline-start: 18px; list-style: disc; font-size: 14px; line-height: 1.7; }
-.gaps a { color: var(--brand-ink); overflow-wrap: anywhere; }
+.name { font-weight: 500; }
+.whose { margin: 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); }
+.whose a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.quiet { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.gaps { display: grid; gap: var(--space-1); margin: 0; padding-inline-start: var(--space-4); list-style: disc; font-size: var(--type-1); line-height: var(--leading-body); }
+.gaps a { color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
 </style>

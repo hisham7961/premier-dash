@@ -139,22 +139,22 @@ function given(order) {
 <style scoped>
 /* It is as wide as the place it is put in, and not as the screen. */
 .talk { container-type: inline-size; min-width: 0; }
-.talk__with { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
-.talk__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.talk__who { padding-block-end: 14px; border-block-end: 1px solid var(--border); }
-.talk__start p { max-width: 60ch; margin: 0 0 12px; font-size: 14.5px; line-height: 1.75; color: var(--text); }
-.talk__start ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.talk__note { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.talk__with { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.talk__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.talk__who { padding-block-end: var(--space-4); border-block-end: 1px solid var(--border); }
+.talk__start p { max-width: 60ch; margin: 0 0 var(--space-3); font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
+.talk__start ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.talk__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .talk__foot { margin: 0; }
-.talk__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; justify-items: start; }
+.talk__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); justify-items: start; }
 .talk__side section { width: 100%; }
-.talk__side h3 { margin: 0 0 6px; font-size: 14.5px; font-weight: 600; color: var(--text); }
-.talk__work { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
-.talk__work li { display: grid; gap: 2px; }
-.talk__work p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0; font-size: 13px; color: var(--text-muted); }
+.talk__side h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.talk__work { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.talk__work li { display: grid; gap: var(--space-1); }
+.talk__work p { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 .talk__before { margin: 0; padding: 0; list-style: none; }
-.talk__before button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-block-end: 1px solid var(--border); background: none; font: inherit; font-size: 14px; text-align: start; color: var(--brand-ink); cursor: pointer; }
+.talk__before button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); width: 100%; min-height: 44px; padding: var(--space-2) 0; border: 0; border-block-end: 1px solid var(--border); background: none; font: inherit; font-size: var(--type-1); text-align: start; color: var(--brand-ink); cursor: pointer; }
 .talk__before li:last-child button { border-block-end: 0; }
-.talk__before span { font-size: 13px; color: var(--text-muted); }
+.talk__before span { font-size: var(--type-1); color: var(--text-muted); }
 @container (min-width: 820px) { .talk__with:not(.talk__with--alone) { grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); } }
 </style>

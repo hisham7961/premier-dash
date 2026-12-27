@@ -104,10 +104,10 @@ const noLonger = ({ id }) => dialog.ask({
 </template>
 
 <style scoped>
-.complete__year { display: grid; grid-template-columns: auto minmax(0, 9rem); align-items: center; gap: 10px; margin-block-end: 10px; font-size: 13.5px; color: var(--text-muted); justify-content: start; }
-.complete__none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.complete__expected { margin-block-start: 20px; }
-.complete__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: 8px; }
-.complete__name { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
-.complete__name--after { margin-block: 18px 8px; }
+.complete__year { display: grid; grid-template-columns: auto minmax(0, 9rem); align-items: center; gap: var(--space-2); margin-block-end: var(--space-2); font-size: var(--type-1); color: var(--text-muted); justify-content: start; }
+.complete__none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.complete__expected { margin-block-start: var(--space-4); }
+.complete__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-block-end: var(--space-2); }
+.complete__name { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.complete__name--after { margin-block: var(--space-4) var(--space-2); }
 </style>

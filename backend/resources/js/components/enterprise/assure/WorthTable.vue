@@ -44,7 +44,7 @@ const besides = computed(() => props.values.filter((one) => one.note || one.besi
 </template>
 
 <style scoped>
-.worth { display: grid; gap: 12px; }
+.worth { display: grid; gap: var(--space-3); }
 .line { display: block; }
-.quiet { font-size: 13px; color: var(--text-muted); }
+.quiet { font-size: var(--type-1); color: var(--text-muted); }
 </style>

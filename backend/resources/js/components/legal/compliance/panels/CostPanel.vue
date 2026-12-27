@@ -124,6 +124,6 @@ const remove = (row) => props.actions.ask({
 
 <style scoped>
 .line { margin: 0; }
-.quiet { display: block; font-size: 13px; font-weight: 450; color: var(--text-muted); }
-.do { display: inline-flex; gap: 4px; }
+.quiet { display: block; font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.do { display: inline-flex; gap: var(--space-1); }
 </style>

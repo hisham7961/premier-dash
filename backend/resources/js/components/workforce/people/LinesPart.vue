@@ -22,6 +22,6 @@ const leads = computed(() => formatList(props.one.leads.map((one) => inLocale(on
 </template>
 
 <style scoped>
-.leads { margin: 0; font-size: 14px; color: var(--text); }
-.lines { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.leads { margin: 0; font-size: var(--type-1); color: var(--text); }
+.lines { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 </style>

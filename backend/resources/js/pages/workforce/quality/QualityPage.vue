@@ -87,12 +87,12 @@ const more = computed(() => now.value.waiting.all - now.value.needs_a_look.lengt
 </template>
 
 <style scoped>
-.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.lead { display: grid; gap: 12px; }
-.pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: 28px 24px; }
-.note { margin: 6px 0 8px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.lead { display: grid; gap: var(--space-3); }
+.pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: var(--space-5) var(--space-5); }
+.note { margin: var(--space-2) 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .named { display: grid; }
-.named small { font-size: 12.5px; line-height: 1.6; color: var(--text-muted); white-space: normal; }
-.more { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; color: var(--brand-ink); }
+.named small { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); white-space: normal; }
+.more { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); }
 @media (max-width: 980px) { .pair { grid-template-columns: minmax(0, 1fr); } }
 </style>

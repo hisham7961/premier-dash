@@ -19,6 +19,6 @@ defineProps({
 </template>
 
 <style scoped>
-.narrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 15rem)); gap: 12px 16px; }
+.narrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 15rem)); gap: var(--space-3) var(--space-4); }
 @media (max-width: 520px) { .narrow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

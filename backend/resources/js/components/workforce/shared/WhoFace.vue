@@ -41,11 +41,11 @@ const picture = computed(() => (isAi.value || props.pictured ? faceOf(props.who.
     justify-content: center;
     flex: none;
     border: 1px solid var(--border-strong);
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
     background: var(--surface-sunken);
     color: var(--text);
-    font-weight: 600;
-    line-height: 1;
+    font-weight: 500;
+    line-height: var(--leading-tight);
 }
 .face--ai { border-radius: 28%; background: var(--brand-50); color: var(--brand-ink); border-color: var(--border); }
 .face__picture { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
@@ -54,9 +54,8 @@ const picture = computed(() => (isAi.value || props.pictured ? faceOf(props.who.
     inset-block-end: -7px;
     inset-inline-end: -7px;
     display: inline-flex;
-    padding: 2px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
+    padding: var(--space-1);
+    border-radius: var(--corner-pill);
     background: var(--surface);
     color: var(--brand-ink);
 }

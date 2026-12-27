@@ -77,7 +77,6 @@ const act = computed(() => {
         <AlertBanner
             v-if="failure"
             tone="danger"
-            icon="!"
             :title="locale === 'ar' ? failure.title.ar : failure.title.en"
             :body="locale === 'ar' ? failure.fix.ar : failure.fix.en"
         >
@@ -86,8 +85,8 @@ const act = computed(() => {
                 <UiButton size="sm" @click="emit('act', 'protocol')">{{ t('admin.odoo.setup.act.protocol') }}</UiButton>
             </template>
         </AlertBanner>
-        <AlertBanner v-if="guide.meta?.carried_over" tone="info" icon="i" :body="guide.meta.carried_over" />
-        <AlertBanner v-if="check.says" :tone="reading ? 'info' : 'warning'" :icon="reading ? 'i' : '!'" :body="check.says" />
+        <AlertBanner v-if="guide.meta?.carried_over" tone="info" :body="guide.meta.carried_over" />
+        <AlertBanner v-if="check.says" :tone="reading ? 'info' : 'warning'" :body="check.says" />
 
         <div v-if="next" class="next">
             <div>
@@ -118,27 +117,27 @@ const act = computed(() => {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px 24px;
+    gap: var(--space-3) var(--space-5);
     flex-wrap: wrap;
-    padding-block-end: 14px;
+    padding-block-end: var(--space-4);
 }
 .next > div { flex: 1 1 320px; }
-.next__title { margin: 0; font-weight: 600; }
-.next__why { margin: 4px 0 0; color: var(--text-muted); max-inline-size: 72ch; }
+.next__title { margin: 0; font-weight: 500; }
+.next__why { margin: var(--space-1) 0 0; color: var(--text-muted); max-inline-size: 72ch; }
 .rights {
     display: grid;
-    gap: 10px 24px;
-    margin: 0 0 14px;
+    gap: var(--space-2) var(--space-5);
+    margin: 0 0 var(--space-3);
 }
 @media (min-width: 900px) {
     .rights { grid-template-columns: repeat(3, 1fr); }
 }
-.rights dt { font-weight: 600; font-size: 0.8125rem; }
-.rights dd { display: flex; flex-direction: column; margin: 4px 0 0; font-size: 0.8125rem; color: var(--text-muted); }
+.rights dt { font-weight: 500; font-size: var(--type-1); }
+.rights dd { display: flex; flex-direction: column; margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-muted); }
 .rights bdi { unicode-bidi: isolate; text-align: start; }
 .steps {
     display: grid;
-    gap: 0 32px;
+    gap: 0 var(--space-6);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -152,8 +151,8 @@ const act = computed(() => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding-block: 7px;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
     border-block-end: 1px solid var(--border);
     counter-increment: step;
 }

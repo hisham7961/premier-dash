@@ -117,7 +117,6 @@ onMounted(() => lines.load());
             <AlertBanner
                 v-if="now.would_go.documents_whose_money_would_change > 0"
                 tone="danger"
-                icon="!"
                 :body="t('admin.sync.invoiceLines.moneyChanges', { changed: n(now.would_go.documents_whose_money_would_change), documents: n(now.would_go.documents) })"
             />
             <p v-else class="says">{{ t('admin.sync.invoiceLines.moneySame', { documents: n(now.would_go.documents) }) }}</p>
@@ -145,16 +144,16 @@ onMounted(() => lines.load());
 </template>
 
 <style scoped>
-.says { margin: 0 0 10px; max-inline-size: 78ch; }
+.says { margin: 0 0 var(--space-2); max-inline-size: 78ch; }
 .facts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 10px 24px;
+    gap: var(--space-2) var(--space-5);
     margin: 0;
-    padding-block-start: 12px;
+    padding-block-start: var(--space-3);
     border-block-start: 1px solid var(--border);
 }
-.facts dt { font-size: 0.8125rem; color: var(--text-muted); }
-.facts dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
-.act { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 14px; }
+.facts dt { font-size: var(--type-1); color: var(--text-muted); }
+.facts dd { margin: var(--space-1) 0 0; font-variant-numeric: tabular-nums; }
+.act { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 </style>

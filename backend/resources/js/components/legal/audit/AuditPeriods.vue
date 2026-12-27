@@ -121,11 +121,11 @@ const asking = ref(false);
 </template>
 
 <style scoped>
-.said { margin: 8px 0 0; max-width: 60ch; font-size: 14.5px; line-height: 1.7; color: var(--text-muted); }
-.act { margin-block-start: 12px; }
-.days { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--text); }
+.said { margin: var(--space-2) 0 0; max-width: 60ch; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-muted); }
+.act { margin-block-start: var(--space-3); }
+.days { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: 500; color: var(--text); }
 .lines { margin: 0; padding: 0; list-style: none; }
-.standing { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.subject { font-weight: 600; color: var(--text); }
+.standing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.subject { font-weight: 500; color: var(--text); }
 .subject:hover { color: var(--brand-ink); }
 </style>

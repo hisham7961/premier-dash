@@ -1,6 +1,7 @@
 <script setup>
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
+import UiIcon from './UiIcon.vue';
 
 const ui = useUiStore();
 const { t } = useI18n();
@@ -11,7 +12,7 @@ const { t } = useI18n();
         <div v-for="toast in ui.toasts" :key="toast.id" class="toast" :class="`toast--${toast.tone}`">
             <span class="toast__text">{{ toast.message }}</span>
             <button type="button" class="toast__close" :aria-label="t('app.close')" @click="ui.dismissToast(toast.id)">
-                &times;
+                <UiIcon name="close" :size="16" />
             </button>
         </div>
     </div>
@@ -24,20 +25,20 @@ const { t } = useI18n();
     inset-inline-end: 16px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-2);
     z-index: 80;
     max-width: min(420px, calc(100vw - 32px));
 }
 .toast {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    padding: 12px 14px;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-md);
     box-shadow: var(--e3);
     background: var(--surface-raised);
     border: 1px solid var(--border);
-    animation: toast-in var(--motion-base) var(--enter);
+    animation: toast-in var(--time-quick) var(--spring);
 }
 /* Over an open sheet it stands at the top of a phone, so that it covers no button at the foot of the sheet. */
 @media (max-width: 640px) {
@@ -54,20 +55,20 @@ const { t } = useI18n();
 .toast--warning { border-color: color-mix(in srgb, var(--warning) 40%, transparent); }
 .toast__text {
     flex: 1;
-    font-size: 13.5px;
-    line-height: 20px;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text);
 }
 .toast__close {
     flex: none;
     min-inline-size: 28px;
     min-block-size: 28px;
-    margin-block: -4px;
+    margin-block: calc(-1 * var(--space-1));
     border: 0;
     background: transparent;
     color: var(--text-muted);
-    font-size: 20px;
-    line-height: 1;
+    font-size: var(--type-4);
+    line-height: var(--leading-tight);
     cursor: pointer;
 }
 </style>

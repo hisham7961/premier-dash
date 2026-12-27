@@ -49,18 +49,18 @@ const parts = computed(() => props.block.parts.map((part, at) => ({
 </template>
 
 <style scoped>
-.shares { container-type: inline-size; display: grid; gap: 14px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.shares__whole { margin: 0; font-size: 0.875rem; line-height: 1.6; color: var(--text-muted); }
-.shares__whole strong { font-weight: 650; color: var(--text); }
-.shares__bar { display: flex; gap: 2px; height: 18px; overflow: hidden; border-radius: 4px; }
+.shares { container-type: inline-size; display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.shares__whole { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.shares__whole strong { font-weight: 500; color: var(--text); }
+.shares__bar { display: flex; gap: var(--space-1); height: 18px; overflow: hidden; border-radius: var(--corner-mark); }
 .shares__part { flex: 0 1 0; min-width: 3px; background: var(--colour); }
 .shares__part--none { background: repeating-linear-gradient(135deg, var(--colour) 0 3px, transparent 3px 6px); }
-.shares__all { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.share { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto minmax(3.5rem, auto); align-items: baseline; gap: 2px 10px; font-size: 0.875rem; line-height: 1.5; }
-.share__key { align-self: center; width: 12px; height: 12px; border-radius: 3px; background: var(--colour); }
+.shares__all { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.share { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto minmax(3.5rem, auto); align-items: baseline; gap: var(--space-1) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.share__key { align-self: center; width: 12px; height: 12px; border-radius: var(--corner-mark); background: var(--colour); }
 .share__key.shares__part--none { background: repeating-linear-gradient(135deg, var(--colour) 0 3px, transparent 3px 6px); }
 .share__name { min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.share__value { font-weight: 600; color: var(--text); text-align: end; }
+.share__value { font-weight: 500; color: var(--text); text-align: end; }
 .share__share { color: var(--text-muted); text-align: end; }
 @container (max-width: 26rem) {
     .share { grid-template-columns: 12px minmax(0, 1fr) auto; }

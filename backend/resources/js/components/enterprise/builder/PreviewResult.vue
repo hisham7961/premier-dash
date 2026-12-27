@@ -41,15 +41,15 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.seen { display: grid; gap: 14px; }
-.sum { margin: 0; font-weight: 600; }
-.quiet { margin: 0; font-size: 13px; color: var(--text-muted); }
-h4 { margin: 0 0 8px; font-size: 14px; }
-.row { padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); }
-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 10px 20px; margin: 0; }
+.seen { display: grid; gap: var(--space-3); }
+.sum { margin: 0; font-weight: 500; }
+.quiet { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+h4 { margin: 0 0 var(--space-2); font-size: var(--type-1); }
+.row { padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: var(--space-2) var(--space-4); margin: 0; }
 .notes { grid-template-columns: 1fr; }
-dt { font-size: 13px; color: var(--text-muted); }
-dd { margin: 2px 0 0; font-size: 14px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-dd p { margin: 0 0 4px; }
+dt { font-size: var(--type-1); color: var(--text-muted); }
+dd { margin: var(--space-1) 0 0; font-size: var(--type-1); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+dd p { margin: 0 0 var(--space-1); }
 .wide { grid-column: 1 / -1; }
 </style>

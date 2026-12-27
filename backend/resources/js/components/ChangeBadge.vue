@@ -5,7 +5,8 @@
  */
 import { computed } from 'vue';
 import EstimateMark from './EstimateMark.vue';
-import { formatPercent, formatPoints, directionGlyph, decimalSign } from '../lib/money.js';
+import DirectionMark from './ui/DirectionMark.vue';
+import { formatPercent, formatPoints, decimalSign } from '../lib/money.js';
 import { changeChannel, changeTone } from '../lib/metric.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -57,11 +58,11 @@ const tone = computed(() => changeTone(channel.value?.metric, {
  * the sign of the figure itself decides: a badge that printed a flat dash over a −19% fall, as
  * this one once did, is worse than no badge.
  */
-const glyph = computed(() => {
+const direction = computed(() => {
     const stated = props.direction ?? channel.value?.metric?.meta?.direction;
-    if (stated) return directionGlyph(stated);
+    if (stated) return stated;
     const sign = decimalSign(channel.value?.metric?.value);
-    return directionGlyph(sign > 0 ? 'up' : sign < 0 ? 'down' : 'flat');
+    return sign > 0 ? 'up' : sign < 0 ? 'down' : 'flat';
 });
 /*
  * `pts` and `نقطة` are written the same at every magnitude on purpose. Arabic inflects a counted
@@ -83,7 +84,7 @@ const text = computed(() => {
 
 <template>
     <span v-if="available" class="change" :class="`change--${tone}`">
-        <span class="change__glyph" aria-hidden="true">{{ glyph }}</span>
+        <DirectionMark :direction="direction" />
         <span class="num">{{ text }}</span>
         <!-- A change worked out from an estimate is one, and says so like any other figure. -->
         <EstimateMark class="change__estimate" :metric="channel.metric" />
@@ -100,7 +101,6 @@ const text = computed(() => {
     font-size: var(--type-1);
     font-weight: 500;
 }
-.change__glyph { font-size: 0.75em; }
 .change__label {
     color: var(--text-3);
     font-weight: 400;

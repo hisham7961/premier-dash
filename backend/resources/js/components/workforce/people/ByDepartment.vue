@@ -39,15 +39,15 @@ const groups = computed(() => [...props.departments.map((one) => ({
 </template>
 
 <style scoped>
-.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
-.group { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
-.group header { padding: 12px 16px; border-block-end: 1px solid var(--border); background: var(--surface-sunken); }
-.group h3 { margin: 0; font-size: 15px; line-height: 1.5; font-weight: 650; color: var(--text); }
-.group header p { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--space-4); align-items: start; }
+.group { min-width: 0; border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
+.group header { padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--border); background: var(--surface-sunken); }
+.group h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.group header p { margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .group ul { margin: 0; padding: 0; list-style: none; }
-.group li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 16px; }
+.group li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--space-4); }
 .group li > :first-child { flex: 1 1 170px; }
 .group li + li { border-block-start: 1px solid var(--border); }
-.group__lead { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
-.group__none { margin: 0; padding: 14px 16px; font-size: 13.5px; color: var(--text-muted); }
+.group__lead { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); }
+.group__none { margin: 0; padding: var(--space-4) var(--space-4); font-size: var(--type-1); color: var(--text-muted); }
 </style>

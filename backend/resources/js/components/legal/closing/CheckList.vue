@@ -92,10 +92,10 @@ const rows = computed(() => [
 </template>
 
 <style scoped>
-.quiet { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.said { margin: 0 0 12px; max-width: 46rem; padding-inline-start: 12px; font-size: 14px; line-height: 1.7; border-inline-start: 2px solid var(--border-strong); overflow-wrap: anywhere; }
-.clean { display: grid; gap: 12px; margin: 0; max-width: 46rem; }
-.clean dt { font-size: 14px; font-weight: 600; color: var(--text); }
-.clean dt span { margin-inline-start: 8px; font-size: 13px; font-weight: 450; color: var(--text-muted); }
-.clean dd { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.said { margin: 0 0 var(--space-3); max-width: 46rem; padding-inline-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); border-inline-start: 2px solid var(--border-strong); overflow-wrap: anywhere; }
+.clean { display: grid; gap: var(--space-3); margin: 0; max-width: 46rem; }
+.clean dt { font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.clean dt span { margin-inline-start: var(--space-2); font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.clean dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

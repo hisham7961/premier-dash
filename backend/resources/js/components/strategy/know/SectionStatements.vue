@@ -90,7 +90,7 @@ const counted = (rows) => tn('strategy.know.sections.count', rows.length, { n: f
 </template>
 
 <style scoped>
-.parts { display: grid; gap: 8px; }
-.acts { display: flex; margin: 0 0 8px; }
-.way { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.parts { display: grid; gap: var(--space-2); }
+.acts { display: flex; margin: 0 0 var(--space-2); }
+.way { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

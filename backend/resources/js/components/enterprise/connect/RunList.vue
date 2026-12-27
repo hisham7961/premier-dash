@@ -82,9 +82,9 @@ const goOn = (row) => dialog.ask({ title: word('goOn'), action: word('goOn'), sa
 </template>
 
 <style scoped>
-.runs { display: grid; gap: 14px; }
-.name { font-weight: 600; }
-.line { display: block; font-size: 14px; line-height: 1.6; }
+.runs { display: grid; gap: var(--space-3); }
+.name { font-weight: 500; }
+.line { display: block; font-size: var(--type-1); line-height: var(--leading-body); }
 .quiet { color: var(--text-muted); }
 .why { max-width: 34ch; }
 </style>

@@ -125,10 +125,9 @@ const plainValue = computed(() => {
 .tile {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 16px;
+    gap: var(--space-2);
+    padding: var(--space-4);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--e1);
     text-decoration: none;
@@ -137,28 +136,28 @@ const plainValue = computed(() => {
 }
 .tile--link:hover {
     box-shadow: var(--e2);
-    border-color: var(--border-strong);
+    background: var(--up);
 }
 .tile__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--space-2);
     min-height: 32px;
 }
 .tile__note {
     margin: 0;
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--type-0);
+    line-height: var(--leading-head);
     color: var(--text-subtle);
 }
 .tile__icon {
     width: 32px;
     height: 32px;
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
     display: grid;
     place-items: center;
-    font-size: 15px;
+    font-size: var(--type-2);
 }
 .tile__icon--brand { background: var(--brand-50); color: var(--brand-ink); }
 .tile__icon--positive { background: var(--positive-tint); color: var(--positive-text); }
@@ -173,7 +172,7 @@ const plainValue = computed(() => {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 5px;
+    gap: var(--space-1);
 }
 .tile__unavailable {
     margin: 0;

@@ -175,7 +175,6 @@ watch(() => filters.query, () => load(), { deep: true });
             <AlertBanner
                 v-if="unconfigured && unconfigured.count > 0"
                 tone="warning"
-                icon="?"
                 :title="t('inventory.thresholdsNotSet')"
                 :body="thresholdsBody"
             >
@@ -266,13 +265,13 @@ watch(() => filters.query, () => load(), { deep: true });
 <style scoped>
 .split {
     display: grid;
-    gap: 16px;
+    gap: var(--space-4);
     grid-template-columns: 1fr;
 }
 @media (min-width: 1000px) {
     .split { grid-template-columns: 1fr 1fr; }
 }
-.rows__more { margin-block-start: 8px; }
+.rows__more { margin-block-start: var(--space-2); }
 .rows {
     list-style: none;
     margin: 0;
@@ -284,8 +283,8 @@ watch(() => filters.query, () => load(), { deep: true });
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 10px 0;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
     border-bottom: 1px solid var(--border);
     min-height: 44px;
 }
@@ -296,24 +295,24 @@ watch(() => filters.query, () => load(), { deep: true });
     min-width: 0;
 }
 .row__name {
-    font-size: 14px;
+    font-size: var(--type-1);
     font-weight: 500;
     overflow-wrap: anywhere;
 }
 .row__meta {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     color: var(--text-subtle);
-    font-size: 11.5px;
+    font-size: var(--type-0);
 }
 .row__numbers {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
     flex-shrink: 0;
 }
-.row__qty { font-weight: 700; font-size: 14px; }
+.row__qty { font-weight: 500; font-size: var(--type-1); }
 .row__threshold { color: var(--text-muted); }
 .empty { margin: 0; color: var(--text-subtle); }
 </style>

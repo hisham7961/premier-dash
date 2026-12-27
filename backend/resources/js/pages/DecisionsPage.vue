@@ -190,14 +190,14 @@ onMounted(list.load);
 </template>
 
 <style scoped>
-.group { margin-block-start: 1.25rem; }
+.group { margin-block-start: var(--space-4); }
 .group__head {
     display: flex;
     align-items: baseline;
-    gap: 0.5rem;
-    margin: 0 0 0.5rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-2);
+    font-size: var(--type-2);
+    font-weight: 500;
 }
 .group__count {
     color: var(--text-muted);
@@ -205,33 +205,33 @@ onMounted(list.load);
     font-weight: 500;
 }
 
-.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 
-.card__top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
-.card__kind { margin: 0; font-size: 1rem; font-weight: 600; }
-.card__subject { margin-block: 0.375rem 0; }
+.card__top { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+.card__kind { margin: 0; font-size: var(--type-2); font-weight: 500; }
+.card__subject { margin-block: var(--space-2) 0; }
 .card__period {
-    margin-block: 0.25rem 0;
+    margin-block: var(--space-1) 0;
     color: var(--text-muted);
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
     font-variant-numeric: tabular-nums;
 }
 .card__note {
-    margin-block: 0.5rem 0;
-    padding-inline-start: 0.625rem;
+    margin-block: var(--space-2) 0;
+    padding-inline-start: var(--space-3);
     border-inline-start: 2px solid var(--border-strong);
     color: var(--text-muted);
-    line-height: 1.7;
+    line-height: var(--leading-body);
 }
 .card__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.375rem 0.5rem;
-    margin-block-start: 0.625rem;
+    gap: var(--space-2) var(--space-2);
+    margin-block-start: var(--space-2);
 }
-.card__decided { color: var(--text-subtle); font-size: 0.75rem; margin-inline-start: auto; }
+.card__decided { color: var(--text-subtle); font-size: var(--type-0); margin-inline-start: auto; }
 
-.footnotes { margin-block-start: 1.25rem; }
-.footnotes p { margin: 0; color: var(--text-muted); font-size: 0.875rem; }
+.footnotes { margin-block-start: var(--space-4); }
+.footnotes p { margin: 0; color: var(--text-muted); font-size: var(--type-1); }
 </style>

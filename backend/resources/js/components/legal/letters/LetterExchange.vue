@@ -32,10 +32,10 @@ const name = (one) => subjectOf({ ...one, masked: props.letter.masked }, locale.
 </template>
 
 <style scoped>
-.exchange { margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; }
-.exchange li { padding-block: 8px; border-block-end: 1px solid var(--border); }
+.exchange { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.exchange li { padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
 .exchange li:last-child { border-block-end: 0; }
-.exchange__name { display: block; margin: 0; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.exchange__name { display: block; margin: 0; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 a.exchange__name { color: var(--brand-ink); }
-.exchange__more { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13px; color: var(--text-muted); }
+.exchange__more { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
 </style>

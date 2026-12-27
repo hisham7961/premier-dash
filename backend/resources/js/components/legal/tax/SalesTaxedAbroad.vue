@@ -71,10 +71,10 @@ const isOpen = computed(() => groups.value.some((group) => group.isOpen));
 </template>
 
 <style scoped>
-.group { display: grid; gap: 10px; }
-.group + .group { margin-block-start: 22px; }
-.group h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 15px; font-weight: 650; color: var(--text); }
-.group__why { margin: 0; max-width: 78ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.ways { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 16px 0 0; font-size: 14px; font-weight: 600; }
-.ways a { color: var(--brand-ink); }
+.group { display: grid; gap: var(--space-2); }
+.group + .group { margin-block-start: var(--space-5); }
+.group h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.group__why { margin: 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.ways { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-4) 0 0; font-size: var(--type-1); font-weight: 500; }
+.ways a { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

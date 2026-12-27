@@ -39,9 +39,9 @@ const columns = computed(() => [{ key: 'name', label: word('right'), primary: tr
 </template>
 
 <style scoped>
-.to { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.owners { margin: 0; font-size: 14px; }
-.name { font-weight: 600; }
-.quiet { display: block; max-width: 64ch; font-size: 14px; line-height: 1.6; color: var(--text-muted); }
+.to { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.owners { margin: 0; font-size: var(--type-1); }
+.name { font-weight: 500; }
+.quiet { display: block; max-width: 64ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .none { color: var(--text-muted); }
 </style>

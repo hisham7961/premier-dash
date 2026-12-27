@@ -29,13 +29,13 @@ const tick = (value, on) => { chosen.value = on ? [...chosen.value, value] : cho
 
 <style scoped>
 .ticks { min-width: 0; margin: 0; padding: 0; border: 0; }
-.ticks legend { padding: 0; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
-.ticks__hint { margin: 2px 0 4px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.ticks__short { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); column-gap: 16px; }
-.tick { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding-block: 6px; cursor: pointer; }
-.tick input { width: 16px; height: 16px; margin-block-start: 4px; accent-color: var(--brand-600); }
-.tick__name { display: block; font-size: 14px; line-height: 1.7; color: var(--text); }
+.ticks legend { padding: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.ticks__hint { margin: var(--space-1) 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.ticks__short { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); column-gap: var(--space-4); }
+.tick { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); padding-block: var(--space-2); cursor: pointer; }
+.tick input { width: 16px; height: 16px; margin-block-start: var(--space-1); accent-color: var(--brand-600); }
+.tick__name { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .tick--closed { cursor: default; }
 .tick--closed .tick__name { color: var(--text-muted); }
-.tick__does { display: block; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.tick__does { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

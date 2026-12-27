@@ -33,21 +33,21 @@ const said = computed(() => [...new Set(props.notes.filter(Boolean))]);
 <style scoped>
 .explain {
     border-block: 1px solid var(--border);
-    font-size: 13.5px;
+    font-size: var(--type-1);
 }
 .explain__title {
-    padding: 12px 2px;
-    font-weight: 600;
+    padding: var(--space-3) var(--space-1);
+    font-weight: 500;
     color: var(--text-muted);
     cursor: pointer;
 }
 .explain__title:hover { color: var(--text); }
 .explain__body {
     max-width: 46rem;
-    padding: 0 2px 14px;
-    line-height: 1.8;
+    padding: 0 var(--space-1) var(--space-4);
+    line-height: var(--leading-read);
     color: var(--text-muted);
 }
-.explain__body p { margin: 0 0 8px; }
+.explain__body p { margin: 0 0 var(--space-2); }
 .explain__body p:last-child { margin-block-end: 0; }
 </style>

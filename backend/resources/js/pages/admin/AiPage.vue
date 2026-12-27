@@ -479,7 +479,6 @@ onMounted(async () => {
                 <AlertBanner
                     v-if="!privacy.protected"
                     tone="warning"
-                    icon="!"
                     :title="t('ai.privacy.approved')"
                     :body="t('ai.privacy.approvedWarning')"
                 />
@@ -924,7 +923,6 @@ onMounted(async () => {
                          visibly the wrong dialog before anything is typed into it. -->
                     <AlertBanner
                         tone="warning"
-                        icon="$"
                         :title="verifying.gateway_name"
                         :body="t('ai.models.verifyBody', { provider: verifying.provider })"
                     />
@@ -953,38 +951,38 @@ onMounted(async () => {
 .ai-state {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-2);
 }
 
 .ai-blockers__title {
     color: var(--warning-text);
-    margin-block-end: 6px;
+    margin-block-end: var(--space-2);
 }
 
 .ai-blockers__list {
     margin: 0;
-    padding-inline-start: 18px;
+    padding-inline-start: var(--space-4);
     display: grid;
-    gap: 4px;
+    gap: var(--space-1);
 }
 
 .ai-form {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
     max-width: 560px;
 }
 
 .ai-form__pair {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: var(--space-3);
 }
 
 .ai-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
 }
 
 .ai-muted {
@@ -1004,14 +1002,14 @@ onMounted(async () => {
 .ai-table th,
 .ai-table td {
     text-align: start;
-    padding: 8px 10px;
+    padding: var(--space-2) var(--space-3);
     border-block-end: 1px solid var(--border);
     vertical-align: middle;
 }
 
 .ai-table thead th {
     color: var(--text-muted);
-    font-weight: 600;
+    font-weight: 500;
     white-space: nowrap;
 }
 
@@ -1021,36 +1019,36 @@ onMounted(async () => {
 
 .ai-row-actions {
     display: flex;
-    gap: 6px;
+    gap: var(--space-2);
 }
 
 .ai-multi {
     min-height: 120px;
-    padding: 6px;
+    padding: var(--space-2);
 }
 
 .ai-figure {
     font-variant-numeric: tabular-nums;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .ai-budgets {
     display: grid;
-    gap: 18px;
+    gap: var(--space-4);
 }
 
 .ai-budget__head {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-block-end: 8px;
+    gap: var(--space-2);
+    margin-block-end: var(--space-2);
 }
 
 .ai-budget__figures {
     display: flex;
     flex-wrap: wrap;
-    gap: 18px;
-    margin: 10px 0 0;
+    gap: var(--space-4);
+    margin: var(--space-2) 0 0;
 }
 
 .ai-budget__figures dd {

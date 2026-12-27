@@ -43,21 +43,21 @@ const figures = computed(() => bars.value.flatMap(({ name, value, beside }) => [
 </template>
 
 <style scoped>
-.bars { container-type: inline-size; display: grid; gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.bars__all { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.bars__head { display: flex; justify-content: flex-end; gap: 16px; margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--text-muted); }
+.bars { container-type: inline-size; display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.bars__all { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.bars__head { display: flex; justify-content: flex-end; gap: var(--space-4); margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .bars__second { min-width: 5.5rem; text-align: end; }
-.bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 16px; font-size: 0.875rem; line-height: 1.5; }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
 .bar:has(.bar__beside) { grid-template-columns: minmax(0, 1fr) auto minmax(5.5rem, auto); }
 .bar__name { min-width: 0; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.bar__value { font-weight: 650; color: var(--text); text-align: end; }
+.bar__value { font-weight: 500; color: var(--text); text-align: end; }
 .bar__beside { color: var(--text-muted); text-align: end; }
-.bar__track { grid-column: 1 / -1; height: 6px; overflow: hidden; background: var(--surface-sunken); border-radius: 3px; }
+.bar__track { grid-column: 1 / -1; height: 6px; overflow: hidden; background: var(--surface-sunken); border-radius: var(--corner-mark); }
 /* Nothing is known of it: a broken line, and not a bar of no length. */
-.bar__track--none { height: 0; margin-block: 3px; background: none; border-block-start: 1px dashed var(--border-strong); border-radius: 0; }
-.bar__fill { display: block; height: 100%; background: var(--brand-500); border-start-end-radius: 3px; border-end-end-radius: 3px; }
+.bar__track--none { height: 0; margin-block: var(--space-1); background: none; border-block-start: 1px dashed var(--border-strong); border-radius: 0; }
+.bar__fill { display: block; height: 100%; background: var(--brand-500); border-start-end-radius: var(--corner-mark); border-end-end-radius: var(--corner-mark); }
 .bar__fill--below { background: repeating-linear-gradient(135deg, var(--danger-text) 0 3px, transparent 3px 6px); }
-.bars__rest { margin: 0; font-size: 0.8125rem; line-height: 1.7; color: var(--text-muted); }
+.bars__rest { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 @container (max-width: 14rem) {
     .bar { grid-template-columns: minmax(0, 1fr); }
     .bar__value { text-align: start; }

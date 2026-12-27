@@ -105,13 +105,13 @@ const verdict = computed(() => {
 </template>
 
 <style scoped>
-.days { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.days { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
 .days > * { flex: 0 1 190px; }
 .days > .days__look { flex: 0 0 auto; }
-.answer { display: grid; gap: 6px; margin-block-start: 14px; font-size: 14px; line-height: 1.7; }
+.answer { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .answer p { margin: 0; max-width: 76ch; }
-.answer__days { font-weight: 600; }
-.answer > .figures, .answer > .answer__left { margin-block-start: 10px; }
-.records { display: grid; gap: 2px; margin: 6px 0 0; padding: 0; list-style: none; }
-.records li { display: flex; flex-wrap: wrap; gap: 2px 12px; padding-block: 6px; border-block-start: 1px solid var(--border); color: var(--text-muted); }
+.answer__days { font-weight: 500; }
+.answer > .figures, .answer > .answer__left { margin-block-start: var(--space-2); }
+.records { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.records li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding-block: var(--space-2); border-block-start: 1px solid var(--border); color: var(--text-muted); }
 </style>

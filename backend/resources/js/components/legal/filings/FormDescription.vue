@@ -99,6 +99,6 @@ const drop = (line) => props.dialog.ask({
 
 <style scoped>
 .from { display: block; }
-.from--none { font-weight: 600; color: var(--warning-text); }
-.whence { display: block; font-size: 12.5px; line-height: 1.65; color: var(--text-muted); }
+.from--none { font-weight: 500; color: var(--warning-text); }
+.whence { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

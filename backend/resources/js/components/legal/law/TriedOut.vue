@@ -57,11 +57,11 @@ const state = computed(() => (props.run.is_current
 </template>
 
 <style scoped>
-.boxed { padding: 4px 16px 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.state { margin: 8px 0 2px; }
-.none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.wrong { margin-block-start: 14px; }
-.wrong h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 6px; font-size: 14px; line-height: 1.7; }
-.wrong a { color: var(--brand-ink); }
-.wrong span { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+.boxed { padding: var(--space-1) var(--space-4) var(--space-2); background: var(--surface); border-radius: var(--radius-lg); }
+.state { margin: var(--space-2) 0 var(--space-1); }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.wrong { margin-block-start: var(--space-3); }
+.wrong h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.wrong a { color: var(--brand-ink); text-decoration-line: underline; }
+.wrong span { font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 </style>

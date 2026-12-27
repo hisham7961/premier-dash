@@ -34,7 +34,7 @@ const others = computed(() => (props.line.others ?? []).map((rule) => ({ id: rul
 </template>
 
 <style scoped>
-.beside { display: grid; gap: 4px; margin-block-start: 8px; }
-.beside p { margin: 0; font-size: 13px; line-height: 1.7; }
-.beside__rule { font-weight: 600; }
+.beside { display: grid; gap: var(--space-1); margin-block-start: var(--space-2); }
+.beside p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.beside__rule { font-weight: 500; }
 </style>

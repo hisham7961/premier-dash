@@ -35,18 +35,18 @@ const parts = (fact) => written(fact).split(/(?<=\S@)(?=\S)/);
 </template>
 
 <style scoped>
-.facts { display: grid; gap: 0; margin: 0; font-size: 14px; line-height: 1.7; }
+.facts { display: grid; gap: 0; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .facts__row {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    gap: 2px 14px;
-    padding-block: 7px;
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-2);
     border-block-end: 1px solid var(--border);
 }
 .facts__row:last-child { border-block-end: 0; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.facts a { font-weight: 600; color: var(--brand-ink); }
-.facts .mono { font-size: 12px; }
-.facts__note { font-size: 13px; color: var(--text-muted); }
+.facts a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.facts .mono { font-size: var(--type-0); }
+.facts__note { font-size: var(--type-1); color: var(--text-muted); }
 </style>

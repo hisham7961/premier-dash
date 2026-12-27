@@ -149,10 +149,10 @@ const answer = (how, said) => api.decide({
 </template>
 
 <style scoped>
-.buying { display: grid; gap: 10px; margin-block-start: 14px; padding-block-start: 12px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); border-block-start: 1px solid var(--border); }
-.buying__part { display: grid; gap: 2px; }
+.buying { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); padding-block-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); border-block-start: 1px solid var(--border); }
+.buying__part { display: grid; gap: var(--space-1); }
 .buying p { margin: 0; overflow-wrap: anywhere; }
-.buying .buying__what { font-size: 14px; font-weight: 600; color: var(--text); }
-.buying .buying__note { padding-inline-start: 12px; color: var(--text); border-inline-start: 2px solid var(--border-strong); }
-.buying__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.buying .buying__what { font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.buying .buying__note { padding-inline-start: var(--space-3); color: var(--text); border-inline-start: 2px solid var(--border-strong); }
+.buying__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

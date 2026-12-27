@@ -166,7 +166,7 @@ const lacks = computed(() => formatList((may.value.lacks ?? []).map((one) => asW
       <UiButton v-if="asks" variant="primary" size="sm" :loading="asking.opening.value === 'report'" @click="askForReport">{{ t('consolidation.ask.title') }}</UiButton>
     </template>
 
-    <AlertBanner v-if="!may.see_figures" tone="info" icon="i" :title="word('noFigures')" :body="word('noFiguresBody', { keys: lacks })" />
+    <AlertBanner v-if="!may.see_figures" tone="info" :title="word('noFigures')" :body="word('noFiguresBody', { keys: lacks })" />
 
     <LeadFigure :label="t(formal === null ? 'consolidation.overview.leadPart' : 'consolidation.overview.lead')" :statement="statement">
       <template #answer>
@@ -208,9 +208,9 @@ const lacks = computed(() => formatList((may.value.lacks ?? []).map((one) => asW
 </template>
 
 <style scoped>
-.said { margin: 8px 0 0; max-width: 34rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.missing { margin-block-start: 10px; }
-.all { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-block-start: 12px; border-block-start: 1px solid var(--border); font-size: 13px; color: var(--text-muted); }
+.said { margin: var(--space-2) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.missing { margin-block-start: var(--space-2); }
+.all { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); font-size: var(--type-1); color: var(--text-muted); }
 .foot p { flex: 1 1 14rem; margin: 0; }
 </style>

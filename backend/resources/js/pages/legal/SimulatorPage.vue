@@ -116,14 +116,14 @@ const opened = (scenario) => router.push(to(scenario));
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .cell { display: inline-block; }
-.chosen { font-size: 13px; color: var(--text-muted); }
+.chosen { font-size: var(--type-1); color: var(--text-muted); }
 .tick { display: inline-grid; place-items: center; min-width: 40px; min-height: 40px; cursor: pointer; }
 .tick input { width: 18px; height: 18px; accent-color: var(--brand-500); }
-.other { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); }
-.other a { font-weight: 600; color: var(--brand-ink); }
+.other { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.other a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 @media (max-width: 640px) { .cell { text-align: end; } }
 </style>

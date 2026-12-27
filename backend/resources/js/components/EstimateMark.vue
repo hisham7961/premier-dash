@@ -27,15 +27,13 @@ const shown = computed(() => !saidAlready && isEstimate(props.metric));
 .estimate {
     /* A label beside the figure and never part of it, however large the figure is set. */
     font-size: clamp(11px, 0.68em, 13px);
-    font-weight: 600;
-    text-transform: none;
+    font-weight: 500;
     text-decoration: none;
-    letter-spacing: 0.02em;
     white-space: nowrap;
     color: var(--text-muted);
     border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 1px 6px;
+    border-radius: var(--corner-pill);
+    padding: var(--space-1) var(--space-2);
     cursor: help;
 }
 </style>

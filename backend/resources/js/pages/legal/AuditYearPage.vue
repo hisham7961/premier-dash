@@ -64,5 +64,5 @@ const checkPage = (check) => ({ name: 'legal.audit.check', params: { check: chec
 </template>
 
 <style scoped>
-.standing { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.standing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

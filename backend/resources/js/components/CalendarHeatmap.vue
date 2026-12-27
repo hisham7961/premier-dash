@@ -374,7 +374,7 @@ onMounted(run);
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: 16px 40px;
+    gap: var(--space-4) var(--space-6);
 }
 .heat__calendar {
     min-width: 0;
@@ -388,35 +388,35 @@ onMounted(run);
 }
 .heat {
     overflow-x: auto;
-    padding-bottom: 4px;
+    padding-bottom: var(--space-1);
 }
 .heat__months {
     display: flex;
     gap: var(--gap);
-    margin-inline-start: calc(28px + 6px);
-    margin-bottom: 4px;
+    margin-inline-start: calc(var(--space-6) + var(--space-2));
+    margin-bottom: var(--space-1);
 }
 .heat__month {
     width: var(--cell);
     flex-shrink: 0;
-    font-size: 10.5px;
+    font-size: var(--type-0);
     color: var(--text-subtle);
     white-space: nowrap;
 }
 .heat__body {
     display: flex;
-    gap: 6px;
+    gap: var(--space-2);
 }
 .heat__weekdays {
     display: flex;
     flex-direction: column;
     gap: var(--gap);
-    width: 28px;
+    width: var(--space-6);
     flex-shrink: 0;
 }
 .heat__weekday {
     height: var(--cell);
-    font-size: 10.5px;
+    font-size: var(--type-0);
     line-height: var(--cell);
     color: var(--text-subtle);
     text-align: end;
@@ -433,7 +433,7 @@ onMounted(run);
 .heat__cell {
     width: var(--cell);
     height: var(--cell);
-    border-radius: 3px;
+    border-radius: var(--corner-mark);
     flex-shrink: 0;
     background: transparent;
 }
@@ -468,7 +468,7 @@ onMounted(run);
     display: flex;
     align-items: center;
     gap: var(--gap);
-    margin-top: 14px;
+    margin-top: var(--space-3);
 }
 /* The legend reads at a steady size whatever the period it stands under. */
 .heat__legend .heat__cell {
@@ -477,50 +477,50 @@ onMounted(run);
 }
 .heat__legend-text {
     color: var(--text-subtle);
-    margin-inline: 4px;
+    margin-inline: var(--space-1);
 }
 .heat__facts {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--space-3);
     margin: 0;
     align-self: stretch;
-    padding-inline-start: 24px;
+    padding-inline-start: var(--space-5);
     border-inline-start: 1px solid var(--border);
 }
 @media (max-width: 760px) {
     .heat__facts {
         flex-direction: row;
         flex-wrap: wrap;
-        gap: 16px 28px;
+        gap: var(--space-4) var(--space-5);
         padding-inline-start: 0;
         border-inline-start: 0;
     }
 }
 .heat__facts dt {
     color: var(--text-muted);
-    margin-bottom: 2px;
+    margin-bottom: var(--space-1);
 }
 .heat__facts dd {
     margin: 0;
     display: flex;
     align-items: baseline;
-    gap: 8px;
-    font-size: 14px;
-    font-weight: 600;
+    gap: var(--space-2);
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--text);
 }
 .heat__amount {
-    font-weight: 700;
+    font-weight: 500;
 }
 .heat__week-profile {
     align-self: stretch;
-    padding-inline-start: 24px;
+    padding-inline-start: var(--space-5);
     border-inline-start: 1px solid var(--border);
     min-width: 230px;
 }
 .heat__profile-title {
-    margin: 0 0 10px;
+    margin: 0 0 var(--space-2);
     color: var(--text-muted);
 }
 .heat__profile {
@@ -529,7 +529,7 @@ onMounted(run);
     padding: 0;
     display: flex;
     align-items: flex-end;
-    gap: 10px;
+    gap: var(--space-2);
     height: 132px;
 }
 .heat__profile-day {
@@ -537,7 +537,7 @@ onMounted(run);
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
-    gap: 4px;
+    gap: var(--space-1);
     height: 100%;
     flex: 1;
 }
@@ -558,21 +558,21 @@ onMounted(run);
     max-width: 22px;
     min-height: 2px;
     background: var(--heat-3);
-    border-radius: 3px 3px 0 0;
+    border-radius: var(--corner-mark) var(--corner-mark) 0 0;
 }
 .heat__profile-share {
     order: 0;
-    font-size: 11px;
-    font-weight: 700;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-muted);
 }
 .heat__profile-label {
     order: 2;
     color: var(--text-subtle);
-    font-size: 11px;
+    font-size: var(--type-0);
 }
 .heat__note {
-    margin: 14px 0 0;
+    margin: var(--space-3) 0 0;
     color: var(--text-subtle);
 }
 @media (max-width: 760px) {

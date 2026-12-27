@@ -56,7 +56,7 @@ const status = computed(() => props.asked.filters.value.status);
 </template>
 
 <style scoped>
-.asked { display: grid; gap: 12px; }
+.asked { display: grid; gap: var(--space-3); }
 .only { max-width: 16rem; }
-.none { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.none { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

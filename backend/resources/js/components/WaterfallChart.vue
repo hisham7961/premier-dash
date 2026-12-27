@@ -240,7 +240,7 @@ watch(() => [props.steps, locale.value, ui.resolvedTheme], render, { deep: true 
 <style scoped>
 .waterfall {
     width: 100%;
-    animation: waterfall-in var(--motion-reveal) ease-out both;
+    animation: waterfall-in var(--time-slow) ease-out both;
 }
 /* The canvas appears; the figures in it never move. */
 @keyframes waterfall-in {
