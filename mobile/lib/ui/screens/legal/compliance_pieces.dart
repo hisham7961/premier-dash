@@ -573,6 +573,7 @@ class RowTile extends StatelessWidget {
     this.action,
     this.acts = const [],
     this.quiet = false,
+    this.isAligned = false,
   }) : assert(onTap == null || acts.length == 0);
 
   final String title;
@@ -601,6 +602,13 @@ class RowTile extends StatelessWidget {
   /// It has ended, or was withheld, and is read after the others.
   final bool quiet;
 
+  /// Another row beside it leads on. The room of its mark stays free here too, so that what is drawn in each of them
+  /// is measured alike.
+  final bool isAligned;
+
+  static const _mark = 20.0;
+  static const _beforeMark = 4.0;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -621,6 +629,8 @@ class RowTile extends StatelessWidget {
             ? 2
             : onTap != null || action != null
             ? 8
+            : isAligned
+            ? 8 + _beforeMark + _mark
             : 16,
         12,
       ),
@@ -647,8 +657,8 @@ class RowTile extends StatelessWidget {
             ),
           ),
           if (onTap != null) ...[
-            const SizedBox(width: 4),
-            Icon(Icons.chevron_right_rounded, size: 20, color: colors.subtle),
+            const SizedBox(width: _beforeMark),
+            Icon(Icons.chevron_right_rounded, size: _mark, color: colors.subtle),
           ],
           if (action case (final words, final press)?) _EndButton(words, press),
           if (acts.isNotEmpty)

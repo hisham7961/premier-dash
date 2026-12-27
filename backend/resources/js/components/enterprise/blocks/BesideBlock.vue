@@ -11,7 +11,7 @@ const props = defineProps({ block: { type: Object, required: true } });
 const { t, locale } = useI18n();
 const things = computed(() => props.block.things.map((thing) => ({ key: thing.key, name: sentenceOf(thing.title, locale.value), to: thing.link })));
 const lines = computed(() => props.block.questions.map((one) => ({ key: one.key, label: sentenceOf(one.title, locale.value), facts: one.values, better: one.better })));
-const figures = computed(() => lines.value.flatMap(({ label, facts }) => things.value.map(({ key, name }) => ({ label: `${label}, ${name}`, metric: facts[key] ?? null })).filter(({ metric }) => metric)));
+const figures = computed(() => lines.value.flatMap(({ label, facts }) => things.value.map(({ key, name }) => ({ label: [label, name].join(t('enterprise.ground.apart')), metric: facts[key] ?? null })).filter(({ metric }) => metric)));
 </script>
 
 <template>

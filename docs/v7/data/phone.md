@@ -6,7 +6,7 @@ one as the web does.
 
 | What is kept on the phone | Where | How long |
 |---|---|---|
-| The last answer to each question, with the moment it was heard | in memory (`EnterpriseView.lastAnswers`) | until the reader signs out or the app is closed. It goes earlier when the server says that the page is closed or gone, or that a part of it is closed |
+| The last answer to each question, with the moment it was heard | in memory (`EnterpriseView.lastAnswers`) | until the reader signs out or the app is closed. It goes earlier when the server says that the page is closed or gone, or that a part of it is closed, and then for every choice of companies |
 | Which page of an area was read last | in memory (`EnterpriseView.lastRead`) | the same |
 
 Nothing of an answer is written to the disk of the phone, except a file its reader makes and hands on.
@@ -20,9 +20,12 @@ Nothing of an answer is written to the disk of the phone, except a file its read
 | No figure is worked out on the phone | `no figure is worked out on the phone` |
 | States are told apart, and the choices stay above every one | `enterprise_views_test.dart`, `a state is told apart` |
 | Without a connection the last answer stays with its age and no file is made of it; with the right it is gone, also without a connection | `without a connection` |
-| Order and page of the rows are the server's | `the rows` |
+| What there is to choose belongs to the page and the companies in view, whenever an answer comes, and is gone with the right | `an answer that comes late`, `nothing is left of a page` |
+| A movement in its own unit, a very small figure not as nought, the ends of a course written as their figures | `enterprise_blocks_test.dart`, by these words |
+| Equal figures have bars of one length; what follows the same activity is the same step, as on the web | `equal figures have bars`, `activities that follow` |
+| Order and page of the rows are the server's, and how many there are is said | `the rows`, `a table says how many rows` |
 | A file and a planned file carry the question, and a file every row | `a file` |
 | Notices, search and the assistant open a page with all the address says | `a link` |
-| A part on a dashboard is that part, for its days and the companies that are whole in it | `a part on a dashboard` |
+| A part on a dashboard is that part, for its days and the companies that are whole in it, with its age where it is an old answer | `a part on a dashboard` |
 | The words are the web's | `strings_parity_test.dart`, and `tools/v6/phone_words.mjs`, which writes them |
 | Pages the web has and the phone has not | `enterprise_frame_test.dart` fails for each one; there is none, so no list of them is kept |

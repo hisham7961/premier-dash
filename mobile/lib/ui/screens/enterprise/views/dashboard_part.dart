@@ -20,6 +20,7 @@ import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart' show LinkLine;
+import '../../workforce/ops/ops_parts.dart' show OldNote;
 import 'figures.dart';
 import 'sources.dart';
 import 'view_block.dart';
@@ -134,6 +135,7 @@ class PartOfAView extends StatelessWidget {
     final title = told.view.title.of(strings);
 
     return [
+      OldNote(reply.envelope),
       if (open != null) LinkLine(title, open) else ProseText(title),
       if (told.state != 'ready')
         Align(alignment: AlignmentDirectional.centerStart, child: answerChip(strings, told.state)),

@@ -46,6 +46,10 @@ class ViewQuestion extends ChangeNotifier {
   ViewHead? head;
   Map<String, List<ChoiceOf>> choices = const {};
 
+  /// The asking whose answer is still waited for. What comes of an earlier one, of another page or of other companies
+  /// says nothing of the page in view.
+  Object? _asking;
+
   /// Counts up with every other page of rows or order, which is asked for with the last answer still in sight.
   int turn = 0;
 
@@ -106,16 +110,16 @@ class ViewQuestion extends ChangeNotifier {
       _narrowed = {};
       _page = null;
       offered = null;
-      head = null;
-      choices = const {};
+      _letGo();
     }
     _companies = now;
   }
 
-  /// The pages of the area have arrived. Where nobody named one, the one that was read last is read again, or the
+  /// The pages of the area have arrived, for [companies]. Those of others are none of this one's. Where nobody named one, the one that was read last is read again, or the
   /// first. One that is named and not among them is asked for all the same: whether it is theirs is the server's
   /// to say.
-  void learnOffered(List<ViewHead> views) {
+  void learnOffered(Iterable<int> companies, List<ViewHead> views) {
+    if (companies.join(',') != _companies) return;
     offered = views;
     _settle();
     notifyListeners();
@@ -151,16 +155,32 @@ class ViewQuestion extends ChangeNotifier {
     _narrowed = {};
     _page = null;
     _sort = null;
+    _letGo();
+  }
+
+  void _letGo() {
+    _asking = null;
     head = null;
     choices = const {};
   }
 
+  /// Begins to ask. What is returned names this asking to [learn] and to [forget].
+  Object ask() => _asking = Object();
+
   /// An answer has arrived: what there is to choose is known.
-  void learn(ViewAnswer answer) {
+  void learn(Object asking, ViewAnswer answer) {
+    if (asking != _asking) return;
     final isNew = head?.key != answer.view.key;
     head = answer.view;
     choices = answer.choices;
     if (isNew) notifyListeners();
+  }
+
+  /// The page is closed to this reader, or there is none: no name out of it stays to be chosen.
+  void forget(Object asking) {
+    if (asking != _asking) return;
+    _letGo();
+    notifyListeners();
   }
 
   /// Any other choice begins at the first page of its rows.
