@@ -164,28 +164,27 @@ final readonly class CustomersBegan
         $isOne = $telling->counts()->isAnOrder('f').' and f.state not in '.ToldSources::SOLD.' and f.customer is not null';
         [$far, $from] = [$last->toDateString(), $figures->days()->startDate()];
 
-        // Summed by day first and only then put into months: that is a few thousand sums out of some hundred thousand orders.
+        // Each order carries what is known of its customer, so that they are put in order once and never held against each other.
         // The mark is a digest, and half of it still tells everybody apart; whole, the memory of one question would not hold it.
-        return DB::select("with bought as materialized (
-                select f.legal_entity_id, substr(f.customer, 2, 32)::uuid as customer, f.on_day, f.currency, f.total - coalesce(f.tax, 0) as net, f.is_first_order
-                from fabric_orders as f where f.legal_entity_id in ({$companies}) and f.on_day <= date '{$far}' and {$isOne}
-            ), whose as materialized (
-                select legal_entity_id, customer, min(on_day) as began, min(on_day) filter (where is_first_order) as said, min(on_day) filter (where not is_first_order) as denied, count(*) as orders,
-                    max(on_day) as last_day, coalesce(min(on_day) >= date '{$from}' and min(on_day) = min(on_day) filter (where is_first_order), false) as is_new
-                from bought group by legal_entity_id, customer
-            ), begun as materialized (
-                select legal_entity_id, customer, date_trunc('month', began)::date as began, orders from whose
+        return DB::select("with told as materialized (
+                select legal_entity_id, on_day, currency, net, row_number() over whose as nth, count(*) over whose as orders, min(on_day) over whose as began, max(on_day) over whose as last_day,
+                    min(on_day) filter (where is_first_order) over whose as said, min(on_day) filter (where not is_first_order) over whose as denied
+                from (
+                    select f.legal_entity_id, substr(f.customer, 2, 32)::uuid as customer, f.on_day, f.currency, f.total - coalesce(f.tax, 0) as net, f.is_first_order
+                    from fabric_orders as f where f.legal_entity_id in ({$companies}) and f.on_day <= date '{$far}' and {$isOne}
+                ) as bought window whose as (partition by legal_entity_id, customer rows between unbounded preceding and unbounded following)
+            ), begun as (
+                select date_trunc('month', began)::date as began, on_day, currency, legal_entity_id, net, nth, orders from told
                 where began >= date '{$first->toDateString()}' and (denied is null or denied > began or said = began)
             ), days as (
-                select b.began, o.on_day, o.currency, o.legal_entity_id as company, sum(o.net) as net
-                from begun as b join bought as o on o.legal_entity_id = b.legal_entity_id and o.customer = b.customer group by b.began, o.on_day, o.currency, o.legal_entity_id
+                select began, on_day, currency, legal_entity_id as company, sum(net) as net from begun group by began, on_day, currency, legal_entity_id
             )
-            select to_char(began, 'YYYY-MM-DD') as began, null::int as month, null as currency, null::date as on_day, null::numeric as net, null::bigint as company, count(*) as number, count(*) filter (where orders > 1) as again, null::bigint as unknown from begun group by began
+            select to_char(began, 'YYYY-MM-DD') as began, null::int as month, null as currency, null::date as on_day, null::numeric as net, null::bigint as company, count(*) as number, count(*) filter (where orders > 1) as again, null::bigint as unknown from begun where nth = 1 group by began
             union all
             select to_char(began, 'YYYY-MM-DD'), (extract(year from on_day) * 12 + extract(month from on_day) - extract(year from began) * 12 - extract(month from began))::int, currency, on_day, net, company, null, null, null from days
             union all
             select null, null, null, null, null, null, count(*) filter (where is_new), count(*) filter (where not is_new and is_known), count(*) filter (where not is_new and not is_known)
-            from (select is_new, began < date '{$from}' or denied is not null as is_known from whose where last_day >= date '{$from}') as now");
+            from (select coalesce(began >= date '{$from}' and began = said, false) as is_new, began < date '{$from}' or denied is not null as is_known from told where nth = 1 and last_day >= date '{$from}') as now");
     }
 
     /** @param  list<stdClass>  $rows */
