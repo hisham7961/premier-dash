@@ -1,0 +1,98 @@
+<script setup>
+/*
+ * Two orders laid over each other, a figure where they meet: branches by hours, products by months. The ground says how
+ * much, the figure is written where there is room for it.
+ *
+ *     <HeatGrid :rows="[{ key: 'a', name: 'Salmiya' }]" :columns="[{ key: 'sat', name: 'Sat' }]" :values="[['120.000']]" currency="KWD" />
+ */
+import { computed, ref } from 'vue';
+import ChartFrame from './ChartFrame.vue';
+import HeatScale from './HeatScale.vue';
+import { isolateFigures } from '../figureText.js';
+import { useI18n } from '../../i18n/index.js';
+import { stepsOf } from './heat.js';
+import { usePointer } from './pointer.js';
+import { figureProps, frameOf, frameProps, useSay } from './say.js';
+import { known, slotAt, thinned } from './scale.js';
+import { useWidth } from './width.js';
+
+const props = defineProps({
+    ...frameProps,
+    ...figureProps,
+    rows: { type: Array, required: true },
+    columns: { type: Array, required: true },
+    /** For each row its figures, one for each column. */
+    values: { type: Array, required: true },
+    /** `(row, column) => address` */
+    to: { type: Function, default: () => null },
+    /** The columns are time and run from left to right. */
+    isTime: { type: Boolean, default: false },
+    rowHeight: { type: Number, default: 36 },
+});
+/** `[row, column]` as one number, counted along the rows. */
+const at = defineModel('at', { type: Number, default: null });
+const say = useSay(props);
+const { t } = say;
+const { direction } = useI18n();
+const grid = ref(null);
+const width = useWidth(grid, 640);
+const wide = computed(() => props.columns.length);
+const stepOf = computed(() => stepsOf(props.values.flat(), { evenly: true }));
+const each = computed(() => width.value / Math.max(1, wide.value));
+const cells = computed(() => props.rows.map((row, line) => props.columns.map((column, place) => { const value = props.values[line]?.[place] ?? null; return { value, ...stepOf.value(value), text: say.short(value) }; })));
+const longest = computed(() => Math.max(0, ...cells.value.flat().filter(({ value }) => known(value) !== null).map(({ text }) => text.length)));
+const isWritten = computed(() => each.value > longest.value * 6.4 + 6);
+const written = computed(() => thinned(props.columns.map(({ name }) => name), width.value, { room: 8 }));
+/** A few names may take two lines in the width of their column. */
+const isRoomy = computed(() => !props.isTime && each.value >= 48);
+const isMirrored = () => !props.isTime && grid.value !== null && globalThis.getComputedStyle(grid.value).direction === 'rtl';
+const { at: found, on } = usePointer({
+    count: () => props.rows.length * wide.value, chosen: at, mirrored: isMirrored, to: (index) => props.to(props.rows[Math.floor(index / wide.value)], props.columns[index % wide.value]),
+    find: (event, box) => { const share = (event.clientX - box.left) / box.width; return slotAt((event.clientY - box.top) / box.height, props.rows.length) * wide.value + slotAt(isMirrored() ? 1 - share : share, wide.value); },
+});
+function keys(event) {
+    const step = { ArrowDown: wide.value, ArrowUp: -wide.value }[event.key];
+    if (!step) return on.keydown(event);
+    event.preventDefault();
+    const next = (found.value ?? 0) + step;
+    if (next >= 0 && next < props.rows.length * wide.value) at.value = next;
+
+    return undefined;
+}
+const spoken = computed(() => { if (found.value === null) return undefined; const [line, place] = [Math.floor(found.value / wide.value), found.value % wide.value]; return `${props.rows[line].name}, ${props.columns[place].name}: ${say.full(props.values[line]?.[place])}`; });
+const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...props.columns.map(({ name }) => name)], rows: props.rows.map((row, line) => ({ key: row.key, cells: [row.name, ...props.columns.map((_, place) => say.full(props.values[line]?.[place]))] })) });
+</script>
+
+<template>
+  <ChartFrame v-bind="frameOf(props)" :notes="notes" :table="table" :height="rows.length * rowHeight + 60" :state="state === 'ready' && rows.length === 0 ? 'empty' : state">
+    <div class="board" :dir="isTime ? 'ltr' : undefined" :style="{ '--wide': wide, '--tall': `${rowHeight}px` }">
+      <p class="board__rows" :dir="direction" aria-hidden="true"><span v-for="row in rows" :key="row.key"><bdi>{{ row.name }}</bdi></span></p>
+      <div ref="grid" class="board__field">
+        <div v-for="(line, index) in cells" :key="rows[index].key" class="board__line" aria-hidden="true"><i v-for="(cell, place) in line" :key="place" :class="['heat', `is-${cell.look}`, { 'is-at': index * wide + place === found, 'is-deep': cell.step > 3 }]" :data-step="cell.step">{{ isWritten && cell.look !== 'unknown' ? cell.text : '' }}</i></div>
+        <div class="board__hold" tabindex="0" role="slider" :aria-label="label || title || ''" aria-valuemin="1" :aria-valuemax="rows.length * wide" :aria-valuenow="found === null ? undefined : found + 1" :aria-valuetext="spoken" @pointermove="on.pointermove" @pointerleave="on.pointerleave" @pointerdown="on.pointerdown" @click="on.click" @keydown="keys" />
+      </div>
+      <p class="board__names" :class="{ 'is-roomy': isRoomy }" aria-hidden="true"><span v-for="(column, index) in columns" :key="column.key"><b v-if="isRoomy || written.has(index)" :dir="direction">{{ isolateFigures(column.name) }}</b></span></p>
+    </div>
+    <p class="board__foot"><span aria-hidden="true">{{ spoken ? isolateFigures(spoken) : '' }}</span><HeatScale :has-under="values.flat().some((value) => known(value) < 0)" :has-unknown="cells.flat().some(({ look }) => look === 'unknown')" /></p>
+  </ChartFrame>
+</template>
+
+<style scoped>
+.board { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 6px var(--space-3); font-size: var(--type-0); color: var(--text-2); }
+.board p { margin: 0; }
+.board__rows { display: grid; grid-auto-rows: var(--tall); gap: 3px; max-inline-size: clamp(5rem, 24vw, 14rem); }
+.board__rows span { align-content: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board__field { position: relative; display: grid; gap: 3px; }
+.board__line { display: grid; grid-template-columns: repeat(var(--wide), minmax(0, 1fr)); gap: 3px; block-size: var(--tall); }
+.board__line i { display: grid; place-items: center; border-radius: 8px; font-style: normal; color: var(--text); white-space: nowrap; overflow: hidden; }
+.board__line i.is-deep { color: var(--behind); }
+.board__line i.is-at { outline: 2px solid var(--text); outline-offset: 1px; }
+.board__hold { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y; }
+.board__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 4px; border-radius: 8px; }
+.board__names { grid-column: 2; display: grid; grid-template-columns: repeat(var(--wide), minmax(0, 1fr)); gap: 3px; color: var(--text-3); }
+.board__names span { display: grid; justify-content: center; min-inline-size: 0; white-space: nowrap; }
+.board__names b { font-weight: 400; }
+.board__names.is-roomy span { white-space: normal; text-align: center; }
+.board__names.is-roomy b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.4; overflow-wrap: anywhere; }
+.board__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--space-4); min-block-size: 20px; margin: var(--space-3) 0 0; color: var(--text-2); font-size: var(--type-0); }
+</style>

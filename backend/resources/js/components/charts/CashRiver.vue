@@ -120,7 +120,7 @@ watch(line, () => { become?.(); become = null; }, { flush: 'post' });
 .river__days.is-thin i.is-shut { display: none; }
 .river__pill, .river__middle { position: absolute; inset-inline-start: 0; inline-size: calc(100% / var(--count)); transform: translateX(calc(var(--x) * 100%)); }
 .river__pill::before { content: ''; position: absolute; inset-block: 0; inset-inline: max(14%, calc(50% - 9px)); border-radius: 999px; background: var(--hatching); box-shadow: inset 0 0 0 1px var(--edge); }
-.river__pill.is-at::before { --of: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.river__pill.is-at::before { color: var(--text); background: var(--hatching-own); box-shadow: inset 0 0 0 1px var(--text); }
 .river__middle { block-size: 0; }
 .river__middle::before { content: ''; position: absolute; inset-inline: max(14%, calc(50% - 9px)); inset-block-start: -1px; block-size: 2px; background: var(--text); }
 .river__today { position: absolute; inset-block: -6px 0; border-inline-start: 1.5px dotted var(--edge); }

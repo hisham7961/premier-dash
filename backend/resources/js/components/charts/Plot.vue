@@ -57,6 +57,16 @@ const { at: found, near, on } = usePointer({
 const isAsked = ref(false);
 const shown = computed(() => (props.stays || near.value !== null || isAsked.value ? found.value : null));
 const reading = computed(() => (shown.value === null ? null : props.read(shown.value)));
+/** The figure stands over every mark it covers, and not only over its own. About as wide as its words are long. */
+const rise = computed(() => {
+    if (!props.top || !reading.value) return 0;
+    const words = [reading.value.name, reading.value.lines[0]?.text, reading.value.note].filter(Boolean).join(' ').length * 7.4 + 28;
+    const half = Math.min(1, words / Math.max(1, width.value)) / 2;
+    const centre = Math.min(1 - half, Math.max(half, middle(shown.value)));
+    const [first, last] = [slotAt(centre - half + 0.001, props.count), slotAt(centre + half - 0.001, props.count)];
+
+    return Math.min(...Array.from({ length: last - first + 1 }, (_, index) => props.top(first + index)));
+});
 const middle = (index) => (index + 0.5) / Math.max(1, props.count);
 const each = computed(() => width.value / Math.max(1, props.count));
 /** A few names may take two lines in the width of their mark; many are thinned out. */
@@ -84,8 +94,8 @@ defineExpose({ found, width });
         <slot :at="shown" :found="found" :width="width" />
       </div>
       <!-- One figure stands over its mark. Several float beside the finger, on the side that has the room. -->
-      <div v-if="reading" class="plot__reading" :class="head > 0 ? 'plot__reading--mark' : ['plot__reading--beside', { 'plot__reading--back': middle(shown) > 0.5 }]" :style="{ '--x': middle(shown), '--y': top ? top(shown) : 0 }" aria-hidden="true">
-        <p v-if="head > 0" class="plot__pill" :dir="direction"><span v-if="reading.name">{{ isolateFigures(reading.name) }}</span> <strong>{{ reading.lines[0]?.text }}</strong><em v-if="reading.note"> {{ isolateFigures(reading.note) }}</em></p>
+      <div v-if="reading" class="plot__reading" :class="head > 0 ? 'plot__reading--mark' : ['plot__reading--beside', { 'plot__reading--back': middle(shown) > 0.5 }]" :style="{ '--x': middle(shown), '--y': rise }" aria-hidden="true">
+        <p v-if="head > 0" class="plot__pill" :dir="direction"><span v-if="reading.name">{{ isolateFigures(reading.name) }}</span><strong>{{ reading.lines[0]?.text }}</strong><em v-if="reading.note">{{ isolateFigures(reading.note) }}</em></p>
         <div v-else class="plot__panel drawn__float" :dir="direction">
           <p>{{ isolateFigures(reading.name) }}<em v-if="reading.note"> {{ isolateFigures(reading.note) }}</em></p>
           <dl><div v-for="line in reading.lines" :key="line.key"><dt><i v-if="line.look" class="drawn__key" :class="`is-${line.look}`" :style="line.colour ? { '--of': line.colour } : null" />{{ isolateFigures(line.name) }}</dt><dd>{{ line.text }}</dd></div></dl>
@@ -120,7 +130,7 @@ defineExpose({ found, width });
 .plot__reading { position: absolute; z-index: 2; inset-inline-start: 0; pointer-events: none; transition: transform var(--time-quick) var(--spring); --way: 1; }
 :dir(rtl) > .plot__reading { --way: -1; }
 .plot__reading--mark { inset-block-start: 0; transform: translate(calc(var(--way) * clamp(0px, var(--x) * 100cqw - 50%, 100cqw - 100%)), calc(var(--y) * 100cqh - 100% - 8px)); }
-.plot__pill { margin: 0; padding: 4px 12px; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); line-height: 1.5; white-space: nowrap; }
+.plot__pill { display: flex; align-items: baseline; gap: 6px; margin: 0; padding: 4px 12px; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); line-height: 1.5; white-space: nowrap; }
 .plot__pill strong { font-weight: 500; }
 .plot__pill :is(span, em) { font-style: normal; font-size: var(--type-0); opacity: 0.82; }
 .plot__reading--beside { inset-block-start: 0; transform: translateX(calc(var(--way) * (var(--x) * 100cqw + 14px))); }

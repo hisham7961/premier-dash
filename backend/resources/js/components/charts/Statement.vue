@@ -1,0 +1,166 @@
+<script setup>
+/*
+ * A statement: the table and its waterfall in one. Every line has its amount, how it changed and its place in the way
+ * from the first total to the last; a line opens in its place and shows what is in it, on the same scale.
+ *
+ *     <Statement :rows="[{ key: 'revenue', name: 'Revenue', value: '1744916.709', isTotal: true, change: '1.7', parts: [{ key: 'a', name: 'Cedarline', value: '889000.000' }] }]" currency="KWD" />
+ */
+import { computed, nextTick, ref } from 'vue';
+import ChartFrame from './ChartFrame.vue';
+import { isolate, isolateFigures } from '../figureText.js';
+import { useOpening } from './pointer.js';
+import { figureProps, frameOf, frameProps, useSay } from './say.js';
+import { known, percent, reach } from './scale.js';
+import { walk } from '../../lib/waterfall.js';
+import { formatPercent } from '../../lib/money.js';
+import { remember } from '../../lib/motion.js';
+
+const props = defineProps({
+    ...frameProps,
+    ...figureProps,
+    /**
+     * `[{ key, name, value, sign?, isTotal?, isUnknown?, change?, isBetter?, note?, to?, parts? }]`. `value` as the server sends it,
+     * `sign` -1 for what is taken away. `change` is a per cent and `isBetter` says whether that is good, where anybody knows.
+     * `isUnknown` hatches a line that is an amount nobody can place yet. `parts` are lines like it.
+     */
+    rows: { type: Array, required: true },
+    /** What the changes are against. */
+    against: { type: String, default: null },
+    /** What the shares are of; the first total where nothing is said. */
+    shareOf: { type: [String, Number], default: null },
+    shareName: { type: String, default: null },
+    height: { type: Number, default: 320 },
+});
+const opened = defineModel('opened', { type: Array, default: () => [] });
+
+const say = useSay(props);
+const { t, locale } = say;
+const { opens } = useOpening();
+const body = ref(null);
+const signOf = (row) => (row.isTotal ? 0 : row.sign ?? (known(row.value) < 0 ? -1 : 1));
+const walked = computed(() => walk(props.rows.map((row) => ({ ...row, sign: signOf(row) }))).map((row, index) => ({ ...row, link: props.rows[index].to ?? null })));
+const scale = computed(() => reach(walked.value.flatMap(({ from, to }) => (from === null ? [] : [from, to])), { round: false }));
+const whole = computed(() => known(props.shareOf) ?? Math.abs(walked.value.find((row) => !row.sign && row.span !== null)?.to ?? 0));
+const hasChange = computed(() => props.rows.some((row) => known(row.change) !== null));
+const isOpen = (row) => opened.value.includes(row.key);
+const start = (value) => (value - scale.value.low) / scale.value.span;
+const barOf = (from, to) => ({ insetInlineStart: percent(start(Math.min(from, to))), inlineSize: `max(2px, ${percent(Math.abs(to - from) / scale.value.span)})` });
+/** The share stands behind its bar, before it where the bar reaches the edge, and in it where the bar takes the whole width. */
+const besideOf = (from, to) => {
+    const [begins, ends] = [start(Math.min(from, to)), start(Math.max(from, to))];
+
+    return ends <= 0.84 ? { insetInlineStart: percent(ends), marginInlineStart: '8px' } : begins >= 0.16 ? { insetInlineEnd: percent(1 - begins), marginInlineEnd: '8px' } : { insetInlineStart: percent(begins), marginInlineStart: '10px', '--share': 'inherit' };
+};
+
+/** The parts of a line walk within the stretch of the line itself. */
+const lines = computed(() => walked.value.flatMap((row, index) => {
+    const next = walked.value[index + 1];
+    const own = { row, key: row.key, level: 0, bar: row.span === null ? null : barOf(row.from, row.to), beside: row.span === null ? null : besideOf(row.from, row.to), wire: row.to === null || !next || next.from === null ? null : percent(start(row.to)), share: row.span === null || !whole.value ? null : row.span / whole.value };
+    if (!isOpen(row) || !row.parts?.length) return [own];
+    let run = row.from ?? 0;
+    const way = row.sign === 0 ? Math.sign(row.to ?? 1) || 1 : row.sign;
+
+    return [own, ...row.parts.map((part) => {
+        const amount = known(part.value);
+        const from = run;
+        if (amount !== null && row.span !== null) run += way * Math.abs(amount) * (amount < 0 && row.sign === 0 ? -1 : 1);
+
+        return { row: { ...part, sign: row.sign, link: part.to ?? null }, key: `${row.key}/${part.key}`, level: 1, bar: amount === null || row.span === null ? null : barOf(from, run), beside: amount === null || row.span === null ? null : besideOf(from, run), wire: null, share: amount === null || !whole.value ? null : Math.abs(amount) / whole.value };
+    })];
+}));
+
+/** What is taken away is written with its sign, whichever way the server sent it. */
+const amountOf = (row) => { const amount = known(row.value); if (amount === null) return say.unknown(); const bare = String(row.value).replace(/^[-−]/, ''); return props.write ? props.write(row.value) : money(row.sign < 0 ? `-${bare}` : row.value); };
+const money = (value) => isolate(say.full(value).replace(/[\u2066\u2069]/g, '').replace(props.currency ? ` ${props.currency}` : '', ''));
+const changeOf = (row) => (known(row.change) === null ? '' : `${Number(row.change) > 0 ? '▲' : Number(row.change) < 0 ? '▼' : ''} ${formatPercent(String(row.change), { locale: locale.value, signed: Number(row.change) !== 0, decimals: 1 })}`.trim());
+
+async function toggle(row) {
+    const settle = remember(body.value);
+    opened.value = isOpen(row) ? opened.value.filter((key) => key !== row.key) : [...opened.value, row.key];
+    await nextTick();
+    settle();
+}
+</script>
+
+<template>
+  <ChartFrame v-bind="frameOf(props)" :notes="notes" :height="height" :state="state === 'ready' && rows.length === 0 ? 'empty' : state">
+    <!-- It is a table already, and has no other one behind it. -->
+    <table class="paper" :class="{ 'has-change': hasChange }">
+      <caption class="sr-only">{{ isolateFigures(label || title) }}</caption>
+      <thead><tr>
+        <th scope="col">{{ t('chart.kit.name') }}</th>
+        <th scope="col" class="paper__figure">{{ t('chart.kit.amount') }}<small v-if="currency">{{ currency }}</small></th>
+        <th v-if="hasChange" scope="col" class="paper__figure paper__change">{{ against ?? t('chart.kit.change') }}</th>
+        <th scope="col" class="paper__way">{{ shareName ?? t('chart.kit.share') }}</th>
+      </tr></thead>
+      <tbody ref="body">
+        <tr v-for="line in lines" :key="line.key" :class="{ 'is-total': line.level === 0 && line.row.sign === 0, 'is-part': line.level === 1, 'is-open': line.level === 0 && isOpen(line.row), 'is-unsure': line.row.isUnknown, 'is-rise': line.row.sign > 0 }">
+          <th scope="row">
+            <button v-if="line.level === 0 && line.row.parts?.length" type="button" :aria-expanded="isOpen(line.row)" @click="toggle(line.row)"><i aria-hidden="true" />{{ isolateFigures(line.row.name) }}</button>
+            <router-link v-else-if="opens(line.row.link)" :to="opens(line.row.link)">{{ isolateFigures(line.row.name) }}</router-link>
+            <span v-else>{{ isolateFigures(line.row.name) }}</span>
+            <small v-if="line.row.note">{{ isolateFigures(line.row.note) }}</small>
+          </th>
+          <td class="paper__figure">{{ amountOf(line.row) }}</td>
+          <td v-if="hasChange" class="paper__figure paper__change" :class="{ 'is-better': line.row.isBetter === true, 'is-worse': line.row.isBetter === false }">{{ changeOf(line.row) }}</td>
+          <td class="paper__way">
+            <span class="paper__track">
+              <i v-if="line.bar" class="paper__bar" :style="line.bar" aria-hidden="true" />
+              <i v-if="line.wire && !isOpen(line.row)" class="paper__wire" :style="{ insetInlineStart: line.wire }" aria-hidden="true" />
+              <em v-if="line.share !== null && line.beside" :style="line.beside">{{ say.share(line.share) }}</em>
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </ChartFrame>
+</template>
+
+<style scoped>
+.paper { inline-size: 100%; border-collapse: collapse; font-size: var(--type-1); }
+.paper :is(th, td) { padding-block: 0; padding-inline: 0 var(--space-4); block-size: 44px; text-align: start; font-weight: 400; vertical-align: middle; border-block-start: 1px solid var(--line); }
+.paper thead th { block-size: 32px; border: 0; color: var(--text-3); font-size: var(--type-0); vertical-align: bottom; padding-block-end: var(--space-2); }
+.paper .paper__figure { direction: ltr; text-align: end; white-space: nowrap; inline-size: 1%; }
+.paper small { color: var(--text-3); font-size: var(--type-0); }
+.paper thead small { margin-inline-start: 6px; }
+.paper tbody th small { display: block; }
+.paper tbody th { min-inline-size: 9rem; }
+.paper .paper__way { inline-size: 46%; padding-inline-end: 0; }
+.is-total :is(th, .paper__figure:not(.paper__change)) { font-weight: 600; }
+.paper .is-total :is(th, td) { border-block-start-color: var(--edge); }
+.paper button { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.paper button:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 4px; }
+/* A plus that becomes a minus: its upright turns until it lies on the other. */
+.paper button i { position: relative; flex: none; inline-size: 11px; block-size: 11px; color: var(--text-3); }
+.paper button i::before, .paper button i::after { content: ''; position: absolute; inset-inline: 0; inset-block-start: 5px; block-size: 1.5px; background: currentColor; transition: transform var(--time-quick) var(--spring); }
+.paper button i::after { transform: rotate(90deg); }
+.paper button[aria-expanded='true'] i::after { transform: none; }
+@media (hover: hover) { .paper button:hover { text-decoration: underline; text-underline-offset: 4px; } }
+.paper tbody tr:not(.is-part) th > :is(span, a) { padding-inline-start: 19px; }
+.is-part :is(th, td) { color: var(--text-2); border-block-start-color: color-mix(in srgb, var(--line) 55%, transparent); }
+.is-part th { padding-inline-start: 36px; }
+.paper__track { position: relative; display: block; block-size: 44px; }
+.paper__bar { position: absolute; inset-block: 11px; border-radius: 7px; background: var(--out); }
+.is-rise .paper__bar { background: var(--in); }
+.is-total .paper__bar { background: var(--body); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) 60%, transparent); }
+tr:last-child.is-total .paper__bar { background: var(--bone); }
+.is-part .paper__bar { inset-block: 17px; opacity: 0.8; }
+.is-unsure .paper__bar { background: var(--hatching); box-shadow: inset 0 0 0 1px var(--edge); }
+.paper__wire { position: absolute; inset-block: 33px -11px; inline-size: 1px; background: var(--edge); }
+.paper__track em { position: absolute; inset-block: 0; display: grid; align-items: center; font-style: normal; font-size: var(--type-0); color: var(--text-2); white-space: nowrap; }
+.is-total .paper__track em { color: var(--text); }
+.is-better { color: var(--in); }
+.is-worse { color: var(--out); }
+@media (max-width: 640px) {
+    .paper .paper__change { display: none; }
+    .paper tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-block-start: 1px solid var(--line); padding-block: 2px 8px; }
+    .paper tbody :is(th, td) { border: 0; block-size: auto; }
+    .paper tbody th { display: grid; align-content: center; min-block-size: 40px; min-inline-size: 0; }
+    .paper tbody .paper__figure { inline-size: auto; align-self: center; padding-inline-end: 0; }
+    .paper tbody .paper__way { grid-column: 1 / -1; inline-size: auto; }
+    .paper thead .paper__way { display: none; }
+    .paper__track { block-size: 14px; }
+    .paper__bar, .is-part .paper__bar { inset-block: 2px; }
+    .paper__wire { inset-block: 14px -58px; opacity: 0.45; }
+}
+</style>

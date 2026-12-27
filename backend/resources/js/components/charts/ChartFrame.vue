@@ -86,10 +86,13 @@ const canAct = computed(() => isReady.value && !props.bare && (hasTable.value ||
  * not known; grooves are what is under the finger. It stands here once, for all of them.
  */
 .drawn, .texture {
-    --hatching: repeating-linear-gradient(135deg, var(--of, var(--edge)) 0 1.5px, transparent 1.5px 6px);
+    --hatching: repeating-linear-gradient(135deg, var(--edge) 0 1.5px, transparent 1.5px 6px);
+    /* The same in the colour of whatever it lies on. */
+    --hatching-own: repeating-linear-gradient(135deg, currentColor 0 1.5px, transparent 1.5px 6px);
     --behind: var(--tile);
     --shade: color-mix(in srgb, var(--scrim) 45%, transparent);
     --grooves: repeating-linear-gradient(0deg, color-mix(in srgb, var(--on-bone) 45%, transparent) 0 1px, transparent 1px 5px);
+    --grooves-across: repeating-linear-gradient(90deg, color-mix(in srgb, var(--on-bone) 45%, transparent) 0 1px, transparent 1px 5px);
 }
 .drawn { display: flex; flex-direction: column; margin: 0; min-inline-size: 0; inline-size: 100%; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); font-variant-numeric: tabular-nums; }
 .drawn__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-4); min-block-size: 32px; margin-block-end: var(--space-3); }
@@ -104,6 +107,8 @@ const canAct = computed(() => isReady.value && !props.bare && (hasTable.value ||
 .drawn__key.is-line, .drawn__key.is-dashed { block-size: 0; border-radius: 0; border-block-start: 2px solid var(--of, var(--text)); background: none; }
 .drawn__key.is-dashed { border-block-start-style: dashed; }
 .drawn__key.is-dot { inline-size: 8px; block-size: 8px; border-radius: 50%; }
+.drawn__key:is(.is-square, .is-corner) { inline-size: 9px; block-size: 9px; border-radius: 2px; }
+.drawn__key.is-corner { rotate: 45deg; }
 .drawn__key.is-ring { inline-size: 9px; block-size: 9px; border-radius: 50%; background: none; box-shadow: inset 0 0 0 2px var(--of, var(--text)); }
 .drawn__body { position: relative; min-inline-size: 0; }
 .drawn__empty { margin: 0; padding-block: var(--space-5); color: var(--text-2); font-size: var(--type-2); }

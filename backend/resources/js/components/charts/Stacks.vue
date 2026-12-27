@@ -93,6 +93,6 @@ watch(() => marks.value.map((pile) => pile.map(({ mark }) => mark)), (now, was) 
 .pile i { position: absolute; inset-inline: 0; border-radius: 4px; background: var(--of); }
 /* A line of the ground between two parts of a pile, so that neighbours of one hue are two. */
 .is-added i { box-shadow: 0 0 0 1px var(--behind); }
-.pile i.is-unsure { background: var(--hatching); box-shadow: inset 0 0 0 1.5px var(--of); }
+.pile i.is-unsure { color: var(--of); background: var(--hatching-own); box-shadow: inset 0 0 0 1.5px var(--of); }
 .pile.is-part i:not(.is-unsure) { background: repeating-linear-gradient(135deg, var(--of) 0 4px, color-mix(in srgb, var(--of) 45%, transparent) 4px 7px); }
 </style>

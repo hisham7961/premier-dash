@@ -6,7 +6,7 @@ const which = ref(0); const compare = ref(true);
 </script>
 <template>
   <div class="g__tiles">
-    <div class="g__tile ink" data-wide="8"><Columns :items="which ? otherNet : net" :title="L('أعلى شهر كان ديسمبر: 235 ألف دينار', 'December was the best month: 235 thousand dinars')" :period="L('2026', '2026')" currency="KWD" :decimals="3" records="/orders" :axis="false" /><button class="go" data-change @click="which = 1 - which">{{ L('غيّر الأرقام', 'Change the figures') }}</button></div>
+    <div class="g__tile ink" data-wide="8"><Columns :items="which ? otherNet : net" :title="L('أعلى شهر كان ديسمبر: 258 ألف دينار', 'December was the best month: 258 thousand dinars')" :period="L('2026', '2026')" currency="KWD" :decimals="3" records="/orders" :axis="false" /><button class="go" data-change @click="which = 1 - which">{{ L('غيّر الأرقام', 'Change the figures') }}</button></div>
     <div class="g__tile" data-wide="4"><Columns v-model:compare="compare" :items="net.slice(6)" :title="L('مع السنة السابقة', 'With the year before')" currency="KWD" :decimals="3" /></div>
     <div class="g__tile"><Columns :items="planned" :title="L('مقابل الخطة', 'Against the plan')" :period="L('2026', '2026')" currency="KWD" :decimals="3" :at="10" /></div>
     <div class="g__tile"><Columns :items="signed" :title="L('ربح وخسارة', 'Profit and loss')" currency="KWD" :decimals="3" /></div>

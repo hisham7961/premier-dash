@@ -135,7 +135,7 @@ watch(() => marks.value.map(({ mark }) => mark), (now, was) => {
 .is-at .col__bar { background: var(--grooves), var(--bone); border-color: var(--bone); }
 .is-at.is-worse .col__bar { background: var(--grooves), var(--out); border-color: var(--out); }
 .is-hatched .col__bar { background: var(--hatching); border: 1px solid var(--edge); }
-.is-hatched.is-at .col__bar { --of: var(--text); border-color: var(--text); }
+.is-hatched.is-at .col__bar { color: var(--text); background: var(--hatching-own); border-color: var(--text); }
 /* No column: a ground that says there is no figure. */
 .is-unknown::before { content: ''; position: absolute; inset-block: 0; inset-inline: max(12%, calc(50% - 42px)); border-radius: var(--round); background: var(--hatching); opacity: 0.32; }
 .is-unknown.is-at::before { opacity: 0.6; }

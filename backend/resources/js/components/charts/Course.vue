@@ -201,7 +201,7 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
 .course__band { background: var(--hatching); opacity: 0.8; }
 .course__pill { position: absolute; inset-inline-start: 0; inline-size: calc(100% / var(--count)); transform: translateX(calc(var(--x) * 100%)); }
 .course__pill::before { content: ''; position: absolute; inset-block: 0; inset-inline: max(14%, calc(50% - 16px)); border-radius: 999px; background: var(--hatching); box-shadow: inset 0 0 0 1px var(--edge); }
-.course__pill.is-at::before { --of: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.course__pill.is-at::before { color: var(--text); background: var(--hatching-own); box-shadow: inset 0 0 0 1px var(--text); }
 .course__middle { position: absolute; inset-inline-start: 0; inline-size: calc(100% / var(--count)); block-size: 0; transform: translateX(calc(var(--x) * 100%)); }
 .course__middle::before { content: ''; position: absolute; inset-inline: max(14%, calc(50% - 16px)); inset-block-start: -1px; block-size: 2px; background: var(--text); }
 .course__middle.is-alone::before { inset-inline: 0; background: repeating-linear-gradient(90deg, var(--text) 0 4px, transparent 4px 8px); }
