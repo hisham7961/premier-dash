@@ -17,6 +17,7 @@ use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\Told\ToldSources;
 use App\Domain\Strategy\Said;
+use App\Domain\Support\ReadOnce;
 use App\Models\FabricAuthority;
 use App\Models\FabricConflict;
 use App\Models\FabricDrift;
@@ -31,6 +32,12 @@ final readonly class TrustDesk
 
     /** @return list<array<string, mixed>> every fact, who speaks today, what waits and what was decided before */
     public function facts(int $company, User $reader): array
+    {
+        return ReadOnce::during(fn (): array => $this->eachFact($company, $reader));
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function eachFact(int $company, User $reader): array
     {
         $rows = FabricAuthority::query()->where('legal_entity_id', $company)->with(['voices', 'proposedBy:id,name', 'decidedBy:id,name'])->orderByDesc('id')->get()->groupBy('fact');
         $today = CarbonImmutable::now(BusinessTime::zone())->toDateString();

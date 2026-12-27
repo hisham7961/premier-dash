@@ -1,0 +1,327 @@
+/// What the screens of the cases and of the way of the money share: a record on the way, a case in the list, a
+/// tie with its reasons, and what a person decides.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../data/enterprise/money_repository.dart';
+import '../../../../l10n/strings.dart';
+import '../../../../models/compliance.dart' show Signal;
+import '../../../../models/json.dart';
+import '../../../../models/metric.dart';
+import '../../../../models/papers.dart';
+import '../../../widgets/metrics.dart';
+import '../../../widgets/primitives.dart';
+import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
+import '../../legal/compliance_pieces.dart';
+import '../../legal/form_asks.dart';
+import '../../strategy/parts/asked_acts.dart';
+import '../links/match_parts.dart' show Reasons, saidBy;
+
+String moneySay(Strings strings, String key, [Map<String, Object?>? args]) =>
+    strings('enterprise.ties.$key', args);
+
+/// The title of a kind, a state or a reason.
+String titleIn(Strings strings, Object? word) => saidBy(strings, mapOf(word)['title']) ?? '';
+
+const _stands = {
+  'open': Signal.warning,
+  'reopened': Signal.danger,
+  'explained': Signal.info,
+  'settled': Signal.positive,
+};
+
+Widget caseChip(Strings strings, Object? state) =>
+    StateChip(titleIn(strings, state), _stands[mapOf(state)['key']] ?? Signal.none);
+
+/// An amount as it is, or that there is nothing yet.
+Widget amountOr(Strings strings, Object? amount) =>
+    amount == null ? Text(moneySay(strings, 'none')) : MetricText(Metric.from(amount));
+
+/// What a record is and what it goes by there. One that is not shown has no name.
+String sideName(Strings strings, Json side) => [
+  titleIn(strings, side['kind']),
+  if (side['name'] != null) isolated('${side['name']}'),
+].join(' ');
+
+/// What a case is about: one record, or all of a day.
+String caseName(BuildContext context, Json about) {
+  final strings = Strings.of(context);
+
+  return about['key'] != null
+      ? sideName(strings, about)
+      : strings.plural('enterprise.ties.ofADay', idOf(about['number']), {
+          'day': isolated(formatsOf(context).date('${about['day']}')),
+        });
+}
+
+/// The address of the way of a record. One its reader may not see, or that is a whole day, has none.
+String? wayOf(Json side, Object? entity) =>
+    side['hidden'] == true || side['gone'] == true || side['key'] == null
+    ? null
+    : '/enterprise/money/${mapOf(side['kind'])['key']}/${Uri.encodeComponent('${side['origin']}')}'
+          '/${Uri.encodeComponent('${side['key']}')}?entity=$entity';
+
+/// One record on the way of the money: what it is, where it stands, its day and its amount.
+class SideTile extends StatelessWidget {
+  const SideTile(
+    this.side, {
+    super.key,
+    this.onTap,
+    this.amount,
+    this.chips = const [],
+    this.lines = const [],
+    this.children = const [],
+    this.acts = const [],
+  });
+
+  final Json side;
+  final VoidCallback? onTap;
+
+  /// The amount that counts here, where it is another than that of the whole record.
+  final Object? amount;
+  final List<Widget> chips;
+  final List<String?> lines;
+  final List<Widget> children;
+  final List<PageAct> acts;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final shown = amount ?? side['amount'];
+
+    return RowTile(
+      title: sideName(strings, side),
+      figure: shown == null ? null : MetricText(Metric.from(shown)),
+      chips: chips,
+      lines: [
+        if (side['hidden'] == true) moneySay(strings, 'hidden'),
+        if (side['gone'] == true) moneySay(strings, 'gone'),
+        together(strings, [
+          if (side['place'] != null) isolated('${side['place']}'),
+          if (side['day'] != null) isolated(formatsOf(context).date('${side['day']}')),
+        ]),
+        ...lines,
+      ],
+      onTap: onTap,
+      children: [
+        ...children,
+        if (acts.isNotEmpty) ActBar(others: acts),
+      ],
+    );
+  }
+}
+
+/// One case of the list.
+class CaseTile extends StatelessWidget {
+  const CaseTile(this.one, {super.key, this.onTap});
+
+  final Json one;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final about = mapOf(one['about']);
+
+    return RowTile(
+      title: caseName(context, about),
+      figure: MetricText(Metric.from(one['difference'])),
+      chips: [caseChip(strings, one['state'])],
+      lines: [
+        titleIn(strings, one['reason']),
+        together(strings, [
+          titleIn(strings, one['kind']),
+          if (about['place'] != null) isolated('${about['place']}'),
+          strings.plural('enterprise.ties.days', idOf(one['days'])),
+        ]),
+        if (one['waits_for_a_second'] == true) moneySay(strings, 'waitsForOther'),
+      ],
+      onTap: onTap,
+      children: [
+        FactRow(moneySay(strings, 'expected'), child: amountOr(strings, one['expected'])),
+        FactRow(moneySay(strings, 'observed'), child: amountOr(strings, one['observed'])),
+      ],
+    );
+  }
+}
+
+/// A tie: the other side of it, why it stands, and what may be said about it.
+class TieTile extends StatelessWidget {
+  const TieTile(this.tie, {super.key, this.about, this.opens, this.acts});
+
+  final Json tie;
+
+  /// The record the page is about: only the other side is drawn.
+  final Json? about;
+  final VoidCallback? Function(Json side)? opens;
+  final MoneyActs? acts;
+
+  bool _isAbout(Json side) =>
+      about != null &&
+      side['key'] == about!['key'] &&
+      side['origin'] == about!['origin'] &&
+      mapOf(side['kind'])['key'] == mapOf(about!['kind'])['key'];
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final (from, to) = (mapOf(tie['from']), mapOf(tie['to']));
+    final shown = _isAbout(to) ? from : to;
+    final isBoth = !_isAbout(from) && !_isAbout(to);
+    final state = mapOf(tie['state']);
+    final rate = mapOrNull(tie['rate']);
+    final mayAct = acts != null && from['hidden'] != true && to['hidden'] != true;
+
+    return SideTile(
+      shown,
+      amount: tie['amount'],
+      onTap: opens?.call(shown),
+      chips: [
+        StateChip(
+          titleIn(strings, state),
+          state['key'] == 'proposed' ? Signal.warning : Signal.positive,
+        ),
+      ],
+      lines: [
+        if (isBoth) sideName(strings, from),
+        if (tie['decided_by'] != null)
+          '${moneySay(strings, 'saidBy', {'name': isolated('${tie['decided_by']}')})} ${isolated('${tie['why'] ?? ''}')}',
+        if (rate != null)
+          moneySay(strings, 'atRate', {
+            'rate': isolated('${rate['value']}'),
+            'day': rate['on'] == null
+                ? moneySay(strings, 'noDay')
+                : isolated(formatsOf(context).date('${rate['on']}')),
+          }),
+      ],
+      acts: [
+        if (mayAct && state['key'] == 'proposed') acts!.confirm(tie),
+        if (mayAct) acts!.undo(tie),
+      ],
+      children: [
+        Reasons(_reasons(tie['for'])),
+        if (rowsOf(tie['against']).isNotEmpty) Reasons(_reasons(tie['against']), against: true),
+      ],
+    );
+  }
+
+  static List<Json> _reasons(Object? evidence) => [
+    for (final one in rowsOf(evidence))
+      {'title': one['title'], 'ours': one['said'], 'theirs': one['said']},
+  ];
+}
+
+/// What waits for a second person. Whoever asked cannot answer it themselves.
+class WaitingCard extends StatelessWidget {
+  const WaitingCard(this.request, {super.key, required this.acts, this.children = const []});
+
+  final Json request;
+  final MoneyActs acts;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final about = titleIn(strings, request['about']);
+
+    return RowsCard(
+      title: [titleIn(strings, request['what']), about].where((one) => one.isNotEmpty).join(': '),
+      note: moneySay(strings, 'askedBy', {
+        'name': isolated('${request['by'] ?? moneySay(strings, 'somebody')}'),
+        'day': isolated(formatsOf(context).date('${request['at']}')),
+      }),
+      head: [if (request['why'] != null) ProseText('${request['why']}'), ...children],
+      foot: [
+        if (request['may_answer'] == true)
+          ActBar(first: acts.approve(request), others: [acts.refuse(request)])
+        else
+          ProseText(moneySay(strings, request['is_mine'] == true ? 'waitsForOther' : 'notYours')),
+      ],
+    );
+  }
+}
+
+/// What a person decides about money that does not agree. Each asks for a reason and says what it does.
+class MoneyActs {
+  const MoneyActs(this.strings, this.money);
+
+  final Strings strings;
+  final MoneyRepository money;
+
+  String _t(String key) => moneySay(strings, key);
+  static String _typed(Json answers, String key) => '${answers[key] ?? ''}'.trim();
+
+  PageAct _asks(
+    String key,
+    Future<void> Function(String why) send, {
+    bool note = false,
+    bool required = true,
+  }) => askAct(
+    _t('$key.act'),
+    title: _t('$key.title'),
+    body: _t('$key.means'),
+    asks: () async =>
+        (_) => [
+          noteAsk(
+            'why',
+            _t(note ? 'note' : 'why'),
+            required: required,
+            hint: note ? null : _t('whyHint'),
+          ),
+        ],
+    send: (answers) => send(_typed(answers, 'why')),
+    done: _t('kept'),
+  );
+
+  PageAct accept(Json one) => _asks('accept', (why) => money.accept(one, why));
+
+  PageAct confirm(Json tie) => _asks('confirm', (why) => money.confirm(tie, why));
+
+  PageAct undo(Json tie) => _asks('undo', (why) => money.undo(tie, why));
+
+  PageAct tie(Json side, Json choice) => _asks('tie', (why) => money.tie(side, choice, why));
+
+  PageAct approve(Json request) => _asks(
+    'approve',
+    (note) => money.answer(request, note, yes: true),
+    note: true,
+    required: false,
+  );
+
+  PageAct refuse(Json request) =>
+      _asks('refuse', (note) => money.answer(request, note, yes: false), note: true);
+
+  PageAct propose(Json rule) {
+    final now = mapOf(mapOf(rule['now'])['amount']);
+    final alone = rule['key'] == 'by_hand';
+
+    return askAct(
+      _t('propose.act'),
+      title: titleIn(strings, rule),
+      body: _t(alone ? 'propose.alone' : 'propose.means'),
+      asks: () async =>
+          (_) => [
+            amountAsk(
+              strings,
+              'amount',
+              _t('upTo'),
+              required: true,
+              currency: '${now['currency'] ?? 'KWD'}',
+            ),
+            if (!alone) FormAsk.words('percent', _t('orShare'), number: true),
+            noteAsk('why', _t('why'), hint: _t('whyHint')),
+          ],
+      send: (answers) => money.propose(
+        rule,
+        {
+          'currency': '${now['currency'] ?? 'KWD'}',
+          for (final MapEntry(:key, :value) in mapOf(answers['amount']).entries) key: ?value,
+        },
+        _typed(answers, 'percent'),
+        _typed(answers, 'why'),
+      ),
+      done: _t('asked'),
+    );
+  }
+}

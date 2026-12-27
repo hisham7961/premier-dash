@@ -19,6 +19,7 @@ use App\Models\ConnectSource;
 use App\Models\ConnectStream;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EnterpriseWorld;
@@ -39,6 +40,8 @@ final class CarriersTest extends TestCase
         parent::setUp();
         $this->travelTo('2026-12-23 12:00:00');
         $this->openTheReadings();
+        // Who waits for a turn has waited: DHL allows a question every five seconds.
+        Sleep::fake(syncWithCarbon: true);
     }
 
     #[Test]

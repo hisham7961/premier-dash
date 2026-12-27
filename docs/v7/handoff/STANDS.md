@@ -119,6 +119,15 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Engines (`Intelligence\Economics`) take figures and give figures. Do not work a contribution, a share or a difference out anywhere else.
 - Tests: `Tests\Support\AsksForFigures` (`told`, `said`, `everythingIsReadSince`). Without the last, figures of the first told day are estimated.
 
+## What belongs together and where it does not agree (`ties`)
+- `Fabric\Reconcile\Tying::work(company, Span)` alone writes `fabric_ties`; ask it, or dispatch `Jobs\Enterprise\TieWhatFollows`, and never write a tie yourself. A tie names its two ends as `kind`, `origin` (`source:4`, `odoo:1`) and `key`, and only one with `valid_to` null and state `tied` counts.
+- `Fabric\Reconcile\OneSale::of(company, order)` is one sale with five words (agreed, invoiced, paid, settled, claimed). They are names for the same money: show one, never add two. Of several orders that are one sale it counts the one the figures count (`OneSaleIsLinked`).
+- `Agreed::of(company, Span)` says how much of each kind is tied, and what cannot be with the reason. A figure over money that is not tied says so with it.
+- A case is one thing that does not agree (`fabric_cases`), with a reason: `timing` is told as explained and never as a fault. `CaseMoved` (`case.opened`, `case.settled`) is the event to listen to; it is told after the commit.
+- A page leads to a record by `wayOf(side)` (`lib/enterprise/money.js`, on the phone `money_parts.dart`), `/enterprise/money/<kind>/<origin>/<key>`, and to a case by `/enterprise/cases/<id>`.
+- A decision above the company's limit, or without one, is a request (`enterprise.case.accept`, `enterprise.tie.decide`, `enterprise.tolerance.change`) for a second person. Without an approved limit it is always two people.
+- Tests: `Tests\Support\MoneyOnItsWay` (`ordered`, `charged`, `paidOut`, `moved`, `reconciled`, `ties`, `cases`). Without `allWasRead()` nothing is missing, only not read yet.
+
 ## Payment providers and banks (`pay`)
 - Built: `stripe`, `paypal`, `myfatoorah`, `tabby`, `tamara` (claims only), `wise`, `mercury`. Blocked with whom to ask: `relay`, `payoneer`, `mashreq`, `wio`, `local_banks`. Rules and gaps: `docs/v7/data/pay.md`.
 - A payout names its payments in `payout_items` (`for_kind` `charge`, `for_key`, same source). `charges.payout_key` is mostly empty: never take it alone for "settled".
@@ -143,6 +152,13 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A message that is not the whole row needs `one` in its dataset, the question for one row by its key. `ManifestCheck` refuses `means` without it.
 - New addresses without a session go into `WhoComesInTest` and `FederatedSignInBoundaryTest`, and into nginx where they take less than others.
 
+## Advertising, web and search (`ads`)
+- Read today, by fixture: Meta, Google Ads, Snapchat, GA4, Search Console, Apple Ads, and `own_marketing` for programmes that have no connector (`docs/v7/data/OWN_MARKETING.md`). TikTok, Microsoft and Amazon Ads come by file. What each gives and leaves out: `docs/v7/data/ads.md`.
+- `ad_days.campaign_key` is `campaigns.key` of the same source. From a file it may be the name of the campaign: do not take a missing campaign for an error.
+- `ad_claims` holds what a platform claims, one row for each action, window and model. Never add them over windows, models or platforms.
+- Several questions for one dataset: `parts`; children told by a question of their own: `beside`; a day that is final after some time: `older_than`. All in `MANIFEST.md`.
+- A kind of table whose lines nothing numbers and that has children says `'key' => 'together'` in `files.php`.
+
 ## How far the data can be trusted (trust)
 - Who is believed: `Fabric\Authority\Authorities::for($company, $fact, $day)`; figures get it through `SaysWhoSpeaks` (`ApprovedVoices`) by themselves. A new fact is one line in `Authority\Facts` with its dataset and its usual kinds, and a word under `enterprise_trust.facts`.
 - A dataset of yours can be measured at once: `Trust::of($company, 'orders')` or `Trust::over($companies)`. No share without a whole: ask `->percent()`, which is null then, and show what `->of` says.
@@ -153,6 +169,13 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A report that names figures keeps them by itself (`Told\Overheard` around `ReportRunner`); a view told into a file is worked out anew for that.
 - Company settings that change figures go through `enterprise.authority.approve` and `Fabric\Contracts\AsksForApproval`; `Fabric` itself knows no approval.
 - Tests: `Tests\Support\TrustWorld` (`openTheTrust`, `sold`, `readings`, `lookAround`).
+
+## The invented business (world)
+- `php tools/v7/world/Make.php small|usual|large` makes it over a copy of a world of `legal.php`; how, and how to add a part of your own, stands in `tools/screens/README.md`. Your part is `tools/screens/demo/sections/e_<piece>.php`: nobody else writes into that file.
+- `tools/v7/world/STORIES.md` is the list of what a page or a guardian has to find in it, with days, keys and figures. `$center->business['trading']->stories->all()` gives the same to a section, and the file of tokens to a tour under `stories`.
+- The business is pure: `(new Business(new Plan(…)))->told()` gives `[source, dataset, key, seen at, fields, parts]` to a unit test too. A story of yours that is missing belongs into it, with its sentence in `Stories::ALL` and `php tools/v7/world/Book.php > tools/v7/world/STORIES.md`; a test holds that each happens once.
+- An invented provider is a line in `InventedProviders::ALL`. A dataset the business tells and no manifest reads is found by a test.
+- `large` goes round the intake by COPY. Never take the time of it for the time of an intake.
 
 ## Carriers, stock and supplies (`ship`)
 - Read today, by fixture: FedEx, DHL, UPS, LogesTechs (`parcels`), Amazon's stores (`stock` in `amazon_seller`), and `own_logistics`, `own_warehouse`, `supplier_portal` for systems without a connector (`docs/v7/data/OWN_SUPPLY.md`). What each gives and leaves out: `docs/v7/data/ship.md`.

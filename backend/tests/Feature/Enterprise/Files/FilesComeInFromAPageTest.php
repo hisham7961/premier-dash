@@ -186,8 +186,8 @@ final class FilesComeInFromAPageTest extends TestCase
         $source = $this->fileSource($this->ours, 'table');
 
         foreach (Kinds::all() as $kind) {
-            // There are more kinds than one person may bring files in a minute.
-            $this->travel(10)->seconds();
+            // A person asks as many questions in a minute as are allowed, and there are more kinds than that.
+            $this->travel(1)->minutes();
             $this->actingAs($this->owner)->getJson($this->at('/kinds/'.$kind->key))->assertOk()->assertJsonPath('data.key', $kind->key);
 
             foreach (['en', 'ar'] as $language) {

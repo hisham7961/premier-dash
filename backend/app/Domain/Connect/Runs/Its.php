@@ -11,6 +11,7 @@ use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Manifest\Reads;
 use App\Models\ConnectAccount;
 use App\Models\ConnectSource;
+use Illuminate\Support\Collection;
 
 /** What a source is read with, looked up in the company it stands in, and why it may not be read now. */
 final readonly class Its
@@ -21,6 +22,23 @@ final readonly class Its
     public function account(ConnectSource $source): ConnectAccount
     {
         return $this->entities->runOnly((int) $source->held_by, static fn (): ConnectAccount => ConnectAccount::query()->findOrFail($source->connect_account_id));
+    }
+
+    /**
+     * Those of many, asked once for each company that holds some of them.
+     *
+     * @param  Collection<int, ConnectSource>  $sources
+     * @return array<int, ConnectAccount> by their number
+     */
+    public function accounts(Collection $sources): array
+    {
+        $found = [];
+
+        foreach ($sources->groupBy('held_by') as $holder => $its) {
+            $found += $this->entities->runOnly((int) $holder, static fn (): array => ConnectAccount::query()->whereKey($its->pluck('connect_account_id')->unique()->all())->get()->keyBy('id')->all());
+        }
+
+        return $found;
     }
 
     /** @throws Refused where the manifest of the account does not have it */

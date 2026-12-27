@@ -8,6 +8,7 @@ return [
     'not_found' => 'There is no connector of this name.',
     'fault' => [
         'missing' => 'Something that has to be here is missing.',
+        'never_said' => 'A day would never be told final: the last days have to be read again for longer than it takes a day to become so.',
         'unknown_word' => 'This word is not one that can be used here.',
         'not_a_key' => 'A short name in small letters, digits and underscores is needed, used once.',
         'not_a_number' => 'A whole number within the usual bounds is needed.',

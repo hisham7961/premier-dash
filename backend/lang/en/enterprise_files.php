@@ -10,6 +10,8 @@ return [
     'kinds' => [
         'bank' => 'Statement of a bank account',
         'supplier_prices' => 'Price list of a supplier',
+        'ad_report' => 'Report of an ad account or programme, by day',
+        'web_report' => 'Report of visits to the site, by day',
         'landed_costs' => 'Costs of a shipment until it is in store',
         'carrier_parcels' => 'Parcels of a delivery company',
         'stock_count' => 'What lies in store',
@@ -179,6 +181,7 @@ return [
     ],
     'rests' => [
         'closed_period' => 'A period was closed over it.',
+        'reconciled' => 'A person decided on it, or a case about it is not settled.',
     ],
     'whole' => [
         'number' => 'Number of the whole',

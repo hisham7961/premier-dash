@@ -39,7 +39,7 @@ const hubPages = [
     'enterprise.messages',
     piece: 'hub',
     name: 'messages',
-    group: EnterpriseGroup.inside,
+    behind: 'enterprise.integrations',
     about: About.company,
     opens: _messages,
   ),
