@@ -120,7 +120,7 @@ final readonly class Deliveries
             ->groupBy('legal_entity_id', 'number')->havingRaw('count(*) = 1')->selectRaw('legal_entity_id, number, min(placed_at) as placed_at');
 
         $aDay = DB::table('fabric_parcels as f')->whereIn('f.legal_entity_id', $companies)->whereNull('f.gone_at')->where('f.direction', 'out')->where('f.state', '<>', 'cancelled')->whereBetween('f.on_day', [$days->startDate(), $days->endDate()])
-            ->groupByRaw($local)->selectRaw("date_trunc('week', {$local})::date::text as week, count(*) as n")->get()->groupBy('week')->map(static fn (object $some): int => (int) $some->max('n'));
+            ->groupBy('f.on_day')->selectRaw("date_trunc('week', f.on_day)::date::text as week, count(*) as n")->get()->groupBy('week')->map(static fn (object $some): int => (int) $some->max('n'));
 
         return DB::table('fabric_parcels as f')->leftJoinSub($orders, 'o', static fn (object $on): object => $on->on('o.legal_entity_id', '=', 'f.legal_entity_id')->on('o.number', '=', 'f.order_number'))
             ->whereIn('f.legal_entity_id', $companies)->whereNull('f.gone_at')->where('f.direction', 'out')->where('f.state', '<>', 'cancelled')->whereBetween('f.on_day', [$days->startDate(), $days->endDate()])
@@ -139,7 +139,7 @@ final readonly class Deliveries
      */
     public static function chargedFor(array $companies, DateRange $days): array
     {
-        return DB::table('fabric_parcels as f')->crossJoin(DB::raw("lateral jsonb_each_text(case when jsonb_typeof(f.price_parts) = 'object' then f.price_parts else '{}'::jsonb end) as p(part, amount)"))->whereIn('f.legal_entity_id', $companies)->whereNull('f.gone_at')
+        return DB::table('fabric_parcels as f')->crossJoin(DB::raw("lateral jsonb_each_text(case when jsonb_typeof(f.price_parts) = 'object' then f.price_parts else '{}'::jsonb end) as p(part, amount)"))->whereIn('f.legal_entity_id', $companies)->whereNull('f.gone_at')->whereNotNull('f.price_parts')
             ->whereBetween('f.on_day', [$days->startDate(), $days->endDate()])->whereNotNull('f.currency')->whereRaw("p.amount ~ '^-?[0-9]{1,12}(\\.[0-9]{1,6})?$'")->groupBy('p.part', 'f.currency')->orderByRaw('sum(p.amount::numeric) desc')->limit(20)
             ->selectRaw('p.part, f.currency, sum(p.amount::numeric) as amount, count(*) as parcels')->get()->map(static fn (object $one): array => ['part' => (string) $one->part, 'currency' => trim((string) $one->currency), 'amount' => (string) $one->amount, 'parcels' => (int) $one->parcels])->all();
     }
