@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Connect;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Connect\Contracts\Page;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Contracts\SaysWhetherItMayCost;
@@ -16,6 +17,7 @@ use App\Domain\Fabric\Contracts\Row;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Models\ConnectAccount;
 use App\Models\ConnectSource;
+use App\Models\ConnectStorage;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
@@ -110,7 +112,18 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
 
             foreach ($this->sent as $request) {
                 self::assertSame('https', parse_url($request->url(), PHP_URL_SCHEME));
-                self::assertContains(parse_url($request->url(), PHP_URL_HOST), $manifest->hostsFor(self::settingsOf($account, $manifest)));
+                $host = (string) parse_url($request->url(), PHP_URL_HOST);
+
+                // Where a report lies nothing of ours goes along, and it is a name the manifest says whole or a person said yes to.
+                if ($reads->made !== null && ($reads->made->isNamed($host) || in_array($host, $expected['@storages'] ?? [], true))) {
+                    self::assertSame('GET', $request->method());
+                    self::assertStringNotContainsString('invented-', (string) json_encode($request->headers()), $dataset);
+                    self::assertSame([], array_values(array_diff(array_map(strtolower(...), array_keys($request->headers())), ['host', 'user-agent', 'content-length'])), $dataset);
+
+                    continue;
+                }
+
+                self::assertContains($host, $manifest->hostsFor(self::settingsOf($account, $manifest)));
             }
         }
     }
@@ -127,10 +140,14 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
         });
 
         foreach ($manifest->datasets as $dataset => $reads) {
-            $of = $reads->report === null ? $dataset : "{$dataset}.order";
-            $first = $reads->report === null ? $this->first($manifest, $dataset) : null;
+            $of = match (true) {
+                $reads->made !== null => "{$dataset}.asks",
+                default => $reads->report === null ? $dataset : "{$dataset}.order",
+            };
+            $first = $reads->report === null ? $this->first($manifest, $of) : null;
+            $hostile = array_map(static fn (array $one): array => [$of, ...$one], self::hostile($first, $reads->ask->answer));
 
-            foreach (self::hostile($first, $reads->ask->answer) as $name => [$answers, $why, $detail]) {
+            foreach ([...$hostile, ...($reads->made === null ? [] : $this->hostileWhenMade($manifest, $dataset))] as $name => [$of, $answers, $why, $detail]) {
                 Cache::flush();
                 ConnectAccount::query()->withoutLegalEntityScope()->update(['answered_at' => null, 'failing_since' => null, 'failing_why' => null, 'state' => ConnectAccount::ACTIVE]);
                 $this->provider($manifest, [$of => $answers()]);
@@ -150,10 +167,11 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
                 $detail === null || self::assertContains($read['refused']->detail, (array) $detail, "{$dataset}: {$name}");
                 self::assertSame([], $read['pages'], "{$dataset}: {$name}");
                 $now = ConnectAccount::query()->withoutLegalEntityScope()->find($account->id);
-                self::assertNull($now->answered_at, "{$dataset}: {$name} counted as a sign that the account does well");
+                // What orders a report and what looks after it may have been answered well before that.
+                $of === ($reads->made === null ? $of : "{$dataset}.asks") && self::assertNull($now->answered_at, "{$dataset}: {$name} counted as a sign that the account does well");
 
                 foreach ($this->sent as $request) {
-                    self::assertNotSame('elsewhere.example', parse_url($request->url(), PHP_URL_HOST), 'a redirect was followed');
+                    self::assertNotContains(parse_url($request->url(), PHP_URL_HOST), ['elsewhere.example', 'inside.elsewhere.example'], "{$dataset}: {$name} led away");
                 }
             }
         }
@@ -161,6 +179,7 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
         $written = implode("\n", $logged);
         self::assertNotSame('', $written);
         self::assertStringNotContainsString('invented-', $written, 'a secret in the log');
+        self::assertStringNotContainsString('ignature=', $written, 'the address of a report in the log');
     }
 
     #[Test]
@@ -171,7 +190,7 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
         [, $source] = $this->begun($manifest);
 
         foreach ($manifest->datasets as $dataset => $reads) {
-            if ($reads->report !== null || $reads->ask->answer !== 'json') {
+            if ($reads->report !== null || $reads->made !== null || $reads->ask->answer !== 'json') {
                 continue;
             }
 
@@ -234,6 +253,12 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
         $this->travelTo(CarbonImmutable::parse($this->expected['@now'] ?? self::NOW));
         [$account, $source] = $this->connected($manifest, $this->ours, $this->expected['@settings'] ?? [], $to, $this->expected['@key'] ?? 'store-1', $this->expected['@currency'] ?? 'KWD');
         isset($this->expected['@numbers']) && $this->theseNumbers($this->expected['@numbers']);
+        // What a family of names ends in opens nothing: somebody said yes to the whole one.
+        $this->app->make(LegalEntityContext::class)->runOnly((int) $account->legal_entity_id, function () use ($account): void {
+            foreach ($this->expected['@storages'] ?? [] as $host) {
+                ConnectStorage::query()->create(['legal_entity_id' => $account->legal_entity_id, 'connect_account_id' => $account->id, 'host' => $host, 'state' => ConnectStorage::APPROVED, 'decided_by' => $this->owner->id, 'decided_at' => now()]);
+            }
+        });
         isset($this->expected['@zone']) && $source->update(['zone' => $this->expected['@zone']]);
 
         return [$account, $source];
@@ -272,6 +297,67 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
         ];
     }
 
+    /**
+     * What can come in the second and in the third step of a report that is made first. The step before went well.
+     *
+     * @return array<string, array{0: string, 1: \Closure(): list<PromiseInterface>, 2: string, 3: string}>
+     */
+    private function hostileWhenMade(Manifest $manifest, string $dataset): array
+    {
+        $made = $manifest->dataset($dataset)->made;
+        $told = json_decode((string) file_get_contents(array_last(self::files($manifest, "{$dataset}.waits"))), true);
+        $packed = (string) file_get_contents(self::files($manifest, "{$dataset}.lies_at")[0]);
+        $page = '<!DOCTYPE html><html><body><form><input type="password" name="p"></form></body></html>';
+        $put = static function (string $place, mixed $value) use ($told): \Closure {
+            $body = $told;
+            $here = &$body;
+
+            foreach (preg_split('/[.\[\]]+/', $place, -1, PREG_SPLIT_NO_EMPTY) as $step) {
+                $here = &$here[$step];
+            }
+
+            $here = $value;
+
+            return static fn (): array => [Http::response($body)];
+        };
+        $waits = static fn (\Closure $answers, string $why, string $detail): array => ["{$dataset}.waits", $answers, $why, $detail];
+        $lies = static fn (mixed $body, int $status, array $head, string $why, string $detail): array => ["{$dataset}.lies_at", static fn (): array => [Http::response($body, $status, $head)], $why, $detail];
+        $huge = str_repeat(str_repeat('0', 1_048_575)."\n", 3);
+        $bomb = $made->packed === 'zip' ? self::zipped($huge) : gzencode($huge, 9);
+
+        return [
+            'a report that is never ready' => $waits($put($made->state, $made->works[0]), Refused::GONE, 'report_never_ready'),
+            'a report that comes to nothing each time' => $waits($put($made->state, $made->failed[0]), Refused::GONE, 'report_failed_twice'),
+            'a state nobody described' => $waits($put($made->state, 'something else'), Refused::NOT_AN_ANSWER, 'other_shape'),
+            'an address at another host' => $waits($put($made->address, 'https://elsewhere.example/made.gz?Signature=1'), Refused::NOT_ASKED, 'storage_not_named'),
+            'an address that only ends like it' => $waits($put($made->address, 'https://'.array_first([...array_keys($made->storage), ...array_keys($made->family)]).'.elsewhere.example/made.gz'), Refused::NOT_ASKED, 'storage_not_named'),
+            'an address without a lock' => $waits($put($made->address, 'http://elsewhere.example/made.gz'), Refused::NOT_ASKED, 'storage_unfit'),
+            'an address with a port' => $waits($put($made->address, 'https://elsewhere.example:8443/made.gz'), Refused::NOT_ASKED, 'storage_unfit'),
+            'an address with a user in it' => $waits($put($made->address, 'https://'.array_first([...array_keys($made->storage), 'x']).'@elsewhere.example/made.gz'), Refused::NOT_ASKED, 'storage_unfit'),
+            'an address inside' => $waits($put($made->address, 'https://169.254.169.254/latest/meta-data'), Refused::NOT_ASKED, 'storage_unfit'),
+            'a report behind a redirect' => $lies('', 302, ['Location' => 'https://elsewhere.example/in'], Refused::NOT_AN_ANSWER, 'redirect'),
+            'a report whose address is over' => $lies('<Error><Code>AccessDenied</Code></Error>', 403, [], Refused::THEIR_FAULT, 'storage_refused'),
+            'a report that holds far more than it is long' => $lies($bomb, 200, [], Refused::NOT_AN_ANSWER, 'too_large'),
+            'a report cut in the middle' => $lies(substr($packed, 0, intdiv(strlen($packed) * 2, 3)), 200, [], Refused::NOT_AN_ANSWER, 'cut_off'),
+            'a report shorter than it was said to be' => $lies($packed, 200, ['Content-Length' => (string) (strlen($packed) + 1)], Refused::NOT_AN_ANSWER, 'cut_off'),
+            'a sign-in page in the place of a report' => $lies($page, 200, ['Content-Type' => 'application/zip'], Refused::NOT_AN_ANSWER, 'sign_in_page'),
+            'nothing in the place of a report' => $lies('', 200, [], Refused::NOT_AN_ANSWER, 'empty'),
+        ];
+    }
+
+    private static function zipped(string $text): string
+    {
+        $at = (string) tempnam(sys_get_temp_dir(), 'made');
+        $zip = new \ZipArchive;
+        $zip->open($at, \ZipArchive::OVERWRITE);
+        $zip->addFromString('made.csv', $text);
+        $zip->close();
+        $packed = (string) file_get_contents($at);
+        unlink($at);
+
+        return $packed;
+    }
+
     /** @return array{0: string, 1: array<string, string>} the first invented answer, with its headers */
     private function first(Manifest $manifest, string $of): array
     {
@@ -295,7 +381,7 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
     private static function files(Manifest $manifest, string $of): array
     {
         $folder = base_path('tests/Fixtures/connect/'.(str_starts_with($manifest->key, 'shape_') ? '_shape/' : '').$manifest->key);
-        $files = array_values(array_filter(glob("{$folder}/{$of}*") ?: [], static fn (string $file): bool => preg_match('~/'.preg_quote($of, '~').'(?:-\d+)?\.(?:json|csv|xml|txt|gz)$~D', $file) === 1));
+        $files = array_values(array_filter(glob("{$folder}/{$of}*") ?: [], static fn (string $file): bool => preg_match('~/'.preg_quote($of, '~').'(?:-\d+)?\.(?:json|csv|xml|txt|gz|zip)$~D', $file) === 1));
         sort($files, SORT_NATURAL);
 
         return $files;

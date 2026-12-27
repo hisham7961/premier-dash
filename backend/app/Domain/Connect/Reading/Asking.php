@@ -45,6 +45,7 @@ final readonly class Asking
             $turned ?? [...Blanks::fill($asked->query, $words), ...array_filter($more, static fn (mixed $one): bool => $one !== null)],
             $graph === null ? $body : ['query' => $graph] + $body,
             $asked->ceiling,
+            headers: Blanks::fill($asked->headersToFill(), $words),
         );
     }
 }

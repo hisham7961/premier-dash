@@ -96,6 +96,11 @@ final readonly class Manifest
                 $asks[$part->ask->of] = $part->ask;
             }
 
+            if ($reads->made !== null) {
+                $asks[$reads->made->asks->of] = $reads->made->asks;
+                $asks[$reads->made->waits->of] = $reads->made->waits;
+            }
+
             foreach ((array) ($told['datasets'][$key]['report']['asks'] ?? []) as $name => $one) {
                 $asks["{$key}.{$name}"] = Asked::read("{$key}.{$name}", (array) $one, (array) $one);
             }

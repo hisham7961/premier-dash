@@ -11,6 +11,7 @@ use App\Domain\Connect\Life\Moves;
 use App\Domain\Connect\Life\NotSo;
 use App\Domain\Connect\Life\Proof;
 use App\Domain\Connect\Life\Spending;
+use App\Domain\Connect\Life\StorageDesk;
 use App\Domain\Connect\Life\Versions;
 use App\Domain\Connect\Manifest\Manifest;
 use App\Models\ConnectAccount;
@@ -23,7 +24,7 @@ use Brick\Math\BigDecimal;
 /** What stands around an account, as somebody reads it who decides what becomes of it. */
 final readonly class LifeOfAnAccount
 {
-    public function __construct(private AccountDesk $desk, private Proof $proof, private Moves $moves, private Versions $versions, private Spending $spending) {}
+    public function __construct(private AccountDesk $desk, private Proof $proof, private Moves $moves, private Versions $versions, private Spending $spending, private StorageDesk $storages) {}
 
     /** @return array<string, mixed> */
     public function of(ConnectAccount $account, User $reader): array
@@ -44,10 +45,12 @@ final readonly class LifeOfAnAccount
             'tested' => $tested === null ? null : ['change' => (int) $tested->id, 'at' => $tested->at, 'dataset' => $tested->facts['dataset'], 'rows' => $tested->facts['rows']],
             'proofs' => $proofs->map(static fn (ConnectEvidence $one): array => ['kind' => $one->kind, 'dataset' => $one->dataset, 'version' => $one->manifest_version, 'rows' => $one->rows, 'at' => $one->seen_at, 'by' => $one->confirmer?->name, 'is_of_this_version' => $one->manifest_digest === $manifest?->digest()])->all(),
             'connector_retired' => $retired === null ? null : ['why' => $retired->told['retired']['en'], 'why_ar' => $retired->told['retired']['ar'], 'goes_on_with' => $retired->leadsTo()],
+            'storages' => $mayConnect ? $this->storages->of($account) : [],
             'budget' => $manifest === null ? null : $this->budget($account),
             'at_the_provider' => $this->whatIsLeftToDoThere($account),
             'may' => array_keys(array_filter([
                 ...array_fill_keys($mayConnect ? self::movesOf($account, $manifest) : [], true),
+                'decide_storage' => $isOpen && $this->storages->of($account) !== [],
                 'move_version' => $isOpen && $newer !== null,
                 'confirm_proof' => $isOpen && $tested !== null && $this->proof->whyNotSaidBy($reader, $account, $tested) === null,
                 'allow_rights' => $mayAllow && $account->state_why === 'right_beyond',

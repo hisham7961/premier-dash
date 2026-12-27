@@ -15,7 +15,10 @@ final class Blanks
     private const BLANK = '/\{((?:secret:|own:)?[a-z][a-z0-9_]{0,39})\}/';
 
     /** What the reader puts in by itself. Everything else is a setting of the account. */
-    public const WORDS = ['since', 'until', 'day', 'source', 'currency', 'size', 'page', 'offset', 'cursor', 'key'];
+    public const WORDS = ['since', 'until', 'day', 'source', 'currency', 'size', 'page', 'offset', 'cursor', 'key', ...self::PARTS, 'report'];
+
+    /** A day as three numbers, for whoever wants it told so. */
+    public const PARTS = ['since_year', 'since_month', 'since_day', 'until_year', 'until_month', 'until_day'];
 
     /** The name of the one thing in a list that is written once for each of the numbers asked about. */
     public const EACH = '*';

@@ -1,0 +1,22 @@
+{
+  "advertiserAccounts": [
+    {
+      "advertiserAccountId": "amzn1.ads-account.g.invented1",
+      "displayName": "Invented shop",
+      "currencyCode": "AED",
+      "timeZoneIana": "Asia/Dubai",
+      "status": {
+        "statusCode": "ACTIVE"
+      },
+      "isGlobalAccount": true,
+      "alternateIds": [
+        {
+          "countryCode": "AE",
+          "profileId": "5550001",
+          "region": "EU"
+        }
+      ]
+    }
+  ],
+  "nextToken": "more-1"
+}

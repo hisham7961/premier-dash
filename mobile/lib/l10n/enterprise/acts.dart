@@ -151,6 +151,12 @@ const Map<String, String> actsEn = {
       'Account moved to another version of its connector',
   'admin.audit.actions.enterprise.account.version_back':
       'Account moved back to the version of before',
+  'admin.audit.actions.enterprise.account.storage_approved':
+      'Storage for the reports of an account approved',
+  'admin.audit.actions.enterprise.account.storage_refused':
+      'Storage for the reports of an account refused',
+  'admin.audit.actions.enterprise.account.storage_taken_back':
+      'Approval of a storage for the reports of an account taken back',
   'admin.audit.actions.enterprise.account.budget_approved': 'Sum for asking an account approved',
   'admin.audit.actions.enterprise.account.budget_ended': 'Sum for asking an account ended',
   'admin.audit.actions.enterprise.account.diagnosed': 'Diagnosis of an account taken as a file',
@@ -319,6 +325,9 @@ const Map<String, String> actsAr = {
   'admin.audit.actions.enterprise.account.rights_allowed': 'الموافقة على صلاحية أوسع لحساب',
   'admin.audit.actions.enterprise.account.version_moved': 'نقل حساب إلى نسخة أخرى من موصله',
   'admin.audit.actions.enterprise.account.version_back': 'إعادة حساب إلى النسخة السابقة من موصله',
+  'admin.audit.actions.enterprise.account.storage_approved': 'الموافقة على مخزن تقارير حساب',
+  'admin.audit.actions.enterprise.account.storage_refused': 'رفض مخزن تقارير حساب',
+  'admin.audit.actions.enterprise.account.storage_taken_back': 'سحب الموافقة على مخزن تقارير حساب',
   'admin.audit.actions.enterprise.account.budget_approved': 'اعتماد مبلغ لقراءة حساب',
   'admin.audit.actions.enterprise.account.budget_ended': 'إنهاء مبلغ مخصص لقراءة حساب',
   'admin.audit.actions.enterprise.account.diagnosed': 'استخراج تشخيص حساب في ملف',

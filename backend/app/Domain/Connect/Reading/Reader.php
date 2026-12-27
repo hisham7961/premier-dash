@@ -7,6 +7,7 @@ namespace App\Domain\Connect\Reading;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Connect\Adapters\Known;
 use App\Domain\Connect\Contracts\AsksAProvider;
+use App\Domain\Connect\Contracts\FetchesWhatWasMade;
 use App\Domain\Connect\Contracts\KnowsTheNumbers;
 use App\Domain\Connect\Contracts\LaidAside;
 use App\Domain\Connect\Contracts\Page;
@@ -129,7 +130,11 @@ final class Reader implements ReadsASource
             for ($nth = 0; $nth < count($all); $nth++) {
                 $now = $all[$nth];
                 $one->anotherSpan();
-                $pages = $reads->report === null ? $this->span($one, $source, $reads, $now, $wanted, $spans) : $this->report($one, $source, $reads, $now);
+                $pages = match (true) {
+                    $reads->made !== null => $this->made($one, $account, $source, $reads, $now, $zone),
+                    $reads->report !== null => $this->report($one, $source, $reads, $now),
+                    default => $this->span($one, $source, $reads, $now, $wanted, $spans),
+                };
 
                 foreach ($pages as [$page, $mark]) {
                     // While it was on its way the account may have been pointed elsewhere. Then nobody knows whose page this is.
@@ -474,6 +479,50 @@ final class Reader implements ReadsASource
         }
 
         foreach ($this->sliced($one, $source, $reads, $raws, null, true, $waits->cursor(), null) as $page) {
+            yield [$page, null];
+        }
+    }
+
+    /**
+     * An answer that is made first. What was made is looked through once to its end before a row of it is told: half a
+     * report, or one of other days, tells nothing.
+     *
+     * @return Generator<int, array{0: Page, 1: null}>
+     */
+    private function made(ReadingOfOne $one, ConnectAccount $account, ConnectSource $source, Reads $reads, OneSpan $span, string $zone): Generator
+    {
+        $made = $reads->made ?? throw new Refused(Refused::NOT_ASKED, 'question_not_named');
+        $making = new Making($made, $one, $span);
+
+        if (($waits = $making->waits()) !== null) {
+            yield [new Page([], [], $waits->cursor(), false, isWaiting: true), null];
+
+            throw new Refused(Refused::TOO_FAST, 'report_not_ready', againAfter: $made->againAfter);
+        }
+
+        $address = $making->address;
+        $told = $address === null ? [[]] : TemporaryFolder::whileItTells(function (string $folder) use ($account, $reads, $made, $making, $span, $zone, $address): Generator {
+            $gate = $this->gate instanceof FetchesWhatWasMade ? $this->gate : throw new Refused(Refused::NOT_ASKED, 'question_not_named');
+            $gate->fetch($account, $reads->dataset, $address, "{$folder}/came");
+            Unpacked::to("{$folder}/came", "{$folder}/report", $made);
+            $report = new MadeRows($made, "{$folder}/report", $span->from?->setTimezone($zone)->toDateString(), $span->to?->setTimezone($zone)->toDateString());
+            $report->isWhole();
+
+            yield from $report->inParts(max(self::SLICE, $reads->size), $making->done);
+        });
+        [$held, $done] = [null, $making->done];
+
+        // One part is kept back until it is known whether another follows it. The report stays what it is, so a reading that is
+        // taken up again passes over the rows it has told.
+        foreach ($told as $raws) {
+            foreach ($held === null ? [] : $this->sliced($one, $source, $reads, $held, null, false, $making->after($done += count($held))->cursor(), null) as $page) {
+                yield [$page, null];
+            }
+
+            $held = $raws;
+        }
+
+        foreach ($this->sliced($one, $source, $reads, $held ?? [], null, true, [], null) as $page) {
             yield [$page, null];
         }
     }

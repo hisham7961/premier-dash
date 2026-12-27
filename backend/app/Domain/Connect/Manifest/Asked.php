@@ -87,6 +87,18 @@ final readonly class Asked
         return preg_match('~/graphql(?:\.json)?$~D', $this->path) === 1;
     }
 
+    /** @return array<string, string> the headers that say which account or which source is meant, before somebody filled them */
+    public function headersToFill(): array
+    {
+        return array_filter($this->headers, static fn (string $one): bool => array_diff(Blanks::in($one), ['once']) !== []);
+    }
+
+    /** @return array<string, string> those of the manifest, filled as this call fills them. One whose word is not known is left out */
+    public function headersOf(Call $call): array
+    {
+        return [...array_diff_key($this->headers, $this->headersToFill()), ...$call->headers];
+    }
+
     /**
      * Why this call is not the question the manifest names.
      *
@@ -113,6 +125,7 @@ final readonly class Asked
             ! ($isFree ? preg_match('~^/[^\s?#\\\\]*$~D', $call->path) === 1 : Blanks::fits($this->path, $call->path, $settings, isPath: true)) => 'path_not_named',
             ! $isFree && ! $this->namesTheQuery($call->query, $settings) => 'query_not_named',
             ($body === null) !== ($given === null) || ($body !== null && ! Blanks::fits($body, $given, $settings)) => 'body_not_named',
+            ! Blanks::fits($this->headersToFill(), $call->headers, $settings) => 'header_not_named',
             default => null,
         };
     }

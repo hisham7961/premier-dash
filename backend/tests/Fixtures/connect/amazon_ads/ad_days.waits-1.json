@@ -1,0 +1,13 @@
+{
+  "error": null,
+  "success": [
+    {
+      "index": 0,
+      "report": {
+        "reportId": "rep-invented-1",
+        "format": "GZIP_JSON",
+        "status": "PROCESSING"
+      }
+    }
+  ]
+}

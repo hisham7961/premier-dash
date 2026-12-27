@@ -8,7 +8,9 @@ use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Support\AddressRefused;
 use App\Domain\Support\CappedBody;
 use App\Domain\Support\PublicRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use SensitiveParameter;
 use Throwable;
 
 /**
@@ -26,6 +28,9 @@ final class Line
 
     public const SECONDS_TO_CONNECT = 10;
 
+    /** For a file somebody made, which is longer than an answer. */
+    public const SECONDS_TO_FETCH = 120;
+
     public function __construct(private readonly PublicRequest $request) {}
 
     /**
@@ -37,6 +42,46 @@ final class Line
     {
         $page = new CappedBody($ceiling);
         $began = hrtime(true);
+        $response = $this->send($method, $address, $headers, $body, $page, ['decode_content' => 'gzip, deflate'], self::SECONDS);
+
+        return self::raw($response, $page->of($response), $began);
+    }
+
+    /**
+     * A file, written down as it came. Nothing goes along but the address itself, and what came is not in the answer: only
+     * its beginning, by which one sees what it is.
+     *
+     * @throws Refused
+     */
+    public function fetch(#[SensitiveParameter] string $address, string $into, int $ceiling): Raw
+    {
+        $page = new CappedBody($ceiling);
+        $began = hrtime(true);
+        $response = $this->send('GET', $address, [], null, $page, ['decode_content' => false], self::SECONDS_TO_FETCH);
+        $came = $response->toPsrResponse()->getBody();
+        $came->isSeekable() && $came->rewind();
+        $file = fopen($into, 'wb');
+        $long = 0;
+        $begins = '';
+
+        while (! $page->overflowed() && ! $came->eof() && $long <= $ceiling) {
+            $piece = $came->read(65_536);
+            $long += strlen($piece);
+            $begins = strlen($begins) < 4_096 ? $begins.substr($piece, 0, 4_096) : $begins;
+            fwrite($file, $piece);
+        }
+
+        fclose($file);
+
+        return self::raw($response, $page->overflowed() || $long > $ceiling ? null : $begins, $began);
+    }
+
+    /**
+     * @param  array<string, string>  $headers
+     * @param  array<string, mixed>  $more
+     */
+    private function send(string $method, #[SensitiveParameter] string $address, array $headers, ?string $body, CappedBody $page, array $more, int $seconds): Response
+    {
 
         try {
             $way = $this->request->optionsFor($address);
@@ -47,22 +92,26 @@ final class Line
         }
 
         try {
-            $pending = Http::withOptions([...$way, ...$page->options(), 'decode_content' => 'gzip, deflate'])
+            $pending = Http::withOptions([...$way, ...$page->options(), ...$more])
                 ->withHeaders($headers)
                 ->withUserAgent(self::READER)
                 ->connectTimeout(self::SECONDS_TO_CONNECT)
-                ->timeout(self::SECONDS);
-            $response = $method === 'POST'
+                ->timeout($seconds);
+
+            return $method === 'POST'
                 ? $pending->withBody((string) $body, $headers['Content-Type'] ?? 'application/json')->post($address)
                 : $pending->get($address);
         } catch (Throwable $e) {
             throw $page->overflowed() ? new Refused(Refused::NOT_AN_ANSWER, 'too_large') : new Refused(Refused::THEIR_FAULT, self::whatBroke($e));
         }
+    }
 
+    private static function raw(Response $response, ?string $body, int $began): Raw
+    {
         return new Raw(
             $response->status(),
             array_change_key_case(array_map(static fn (array $said): string => trim(implode(', ', $said)), $response->headers())),
-            $page->of($response),
+            $body,
             intdiv(hrtime(true) - $began, 1_000_000),
         );
     }

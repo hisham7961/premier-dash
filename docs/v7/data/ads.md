@@ -12,20 +12,24 @@ Read on 2026-12-26 from official pages only. Nothing was called: every connector
 | Apple Ads | built on the Apple Ads Platform API v1; the older interface ends on 2027-01-26 | days by campaign with installs, campaigns | role API Account Read Only | invite the user, make the pair of keys |
 | Marketing of one's own | built | campaigns, days, visits by `OWN_MARKETING.md` | reading key made by whoever looks after it | have the four questions answered |
 | TikTok Ads | by file | `ad_report` | - | what it answers is documented only inside the developer portal |
-| Microsoft Advertising, Amazon Ads | by file | `ad_report` | - | a report lies at an address the documentation does not name |
+| Microsoft Advertising | built | days by campaign, told by a report that is made first; campaigns | OAuth by a user with the role Viewer; the scope could also change (`wide`) | register the application, ask for the developer token, confirm the name of the storage once |
+| Amazon Ads (Europe, Middle East and Africa) | built on the unified interface v1; the older reports end on 2027-06-30 | days by campaign with purchases, told by a report that is made first; campaigns, one for each market | OAuth by a user who may only look; the scope could also change (`wide`) | apply for access to the interface, confirm the name of the storage once |
 
 Affiliate and e-mail programmes come as totals: as a campaign of the kind `affiliate` or `email` of one's own marketing, or by the file `ad_report`. No question and no column has a place for a person.
 
 ## Rules all of them keep
 - What a platform claims stands in `ad_claims`, apart by window and by model, and is never added to what the shop sold. Each claim says whether figures are made of it (`is_counted`): clicks and taps are, views are not, whichever came first. The same purchase claimed by both is not two.
-- The last days are asked again (`overlap_days`): Meta 29, Google and Apple 31, Snapchat 9, Analytics 13, one's own 29. Analytics and one's own marketing tell all of these days each time, so a row they no longer name is gone; Meta, Snapchat and Apple may leave out what was deleted since, so there a day once told stays (`keeps`). `is_final` says from which day on nothing changes any more.
-- A day is that of the account. Search Console counts by the clock of California.
+- The last days are asked again (`overlap_days`): Meta 29, Google and Apple 31, Snapchat 9, Analytics 13, Microsoft 31, Amazon 61, one's own 29. Analytics and one's own marketing tell all of these days each time, so a row they no longer name is gone; Meta, Snapchat, Apple, Microsoft and Amazon may leave out what was deleted since, so there a day once told stays (`keeps`). `is_final` says from which day on nothing changes any more.
+- A day is that of the account. Search Console counts by the clock of California, Microsoft always by UTC, Amazon by that of the campaign.
+- Microsoft does not say which conversions are purchases, so its claims are `other` and never compared with orders. Amazon tells purchases after a click (counted) beside those after a click or a look (not counted); what it has no value for stays empty.
+- A campaign of Amazon that runs in several markets is several, each with the number its days are told by, its own state and its own budget (`Shapes\AmazonAds`).
+- How the rows of a packed report of Amazon are named is shown nowhere: they are read by the names that were asked for, and a report that names them otherwise is refused as a whole.
 - Reach over several days or countries is no sum and is not made.
 - A budget shared by several campaigns is not written to each of them.
 - Of a landing page only the way is kept (`Shapes\Landing`), of a page of the search the address without its question mark (`Shapes\SearchConsole`): what stands behind it names clicks and people.
 - Audiences, targeting and lists of customers are not asked for.
 - An answer of Analytics that is sampled, thresholded or cut says so on each of its rows (`is_sampled`).
-- Money is in the currency of the account, and in one's own marketing in that of its day: `money:micro` at Google and Snapchat, `money:minor` with `places` at Meta, as told at Apple.
+- Money is in the currency of the account, and in one's own marketing in that of its day: `money:micro` at Google and Snapchat, `money:minor` with `places` at Meta, as told at Apple, Microsoft and Amazon.
 
 ## Files
 | Kind | For | What it needs |

@@ -46,6 +46,16 @@ final class ManifestCheck
         'azure' => ['/providers/Microsoft.ResourceGraph/resources' => 'It answers one question about what stands there and has no way to change it: https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview'],
         'google_cloud' => ['/bigquery/v2/projects/{export}/queries' => 'https://docs.cloud.google.com/bigquery/docs/reference/rest/v2/jobs/query'],
         'fedex' => ['/track/v1/trackingnumbers' => 'https://developer.fedex.com/api/en-us/catalog/track/v1/docs.html'],
+        'amazon_ads' => [
+            '/adsApi/v1/create/reports' => 'It orders a report and changes nothing in the account: https://d1y2lf8k3vrkfu.cloudfront.net/openapi/en-us/dest/AmazonAdsAPIALLReportsContract_prod_3p.json',
+            '/adsApi/v1/query/advertiserAccounts' => 'It lists accounts: https://d1y2lf8k3vrkfu.cloudfront.net/openapi/en-us/dest/AmazonAdsAPIALLAdvertiserAccountsContract_prod_3p.json',
+            '/adsApi/v1/query/campaigns' => 'It lists campaigns: https://d1y2lf8k3vrkfu.cloudfront.net/openapi/en-us/dest/AmazonAdsAPIALLCampaignsContract_prod_3p.json',
+        ],
+        'microsoft_ads' => [
+            '/Reporting/v13/GenerateReport/Submit' => 'It orders a report and changes nothing in the account: https://learn.microsoft.com/en-us/advertising/reporting-service/submitgeneratereport?view=bingads-13',
+            '/Reporting/v13/GenerateReport/Poll' => 'It looks whether that report is ready: https://learn.microsoft.com/en-us/advertising/reporting-service/pollgeneratereport?view=bingads-13',
+            '/CampaignManagement/v13/Campaigns/QueryByAccountId' => 'It lists campaigns: https://learn.microsoft.com/en-us/advertising/campaign-management-service/getcampaignsbyaccountid?view=bingads-13',
+        ],
     ];
 
     /** A path or a word of a query that says it changes something, whatever the method is. */
@@ -667,10 +677,12 @@ final class ManifestCheck
      */
     private function dataset(string $at, Dataset $dataset, array $told, array $settings, array $hosts, string $key): void
     {
-        $this->onlyThese($at, $told, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'every_minutes', 'whole', 'keeps', 'zone', 'map', 'keep_if', 'with', 'then', 'one', 'shape', 'report', 'gaps', 'says', 'beside', 'parts', 'costs']);
+        $this->onlyThese($at, $told, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'every_minutes', 'whole', 'keeps', 'zone', 'map', 'keep_if', 'with', 'then', 'one', 'shape', 'report', 'made', 'gaps', 'says', 'beside', 'parts', 'costs']);
         isset($told['costs']) && $this->costs("{$at}.costs", $told['costs']);
 
-        if (isset($told['report'])) {
+        if (isset($told['made'])) {
+            $this->made($at, $told, $settings, $hosts, $key);
+        } elseif (isset($told['report'])) {
             if (! Known::has(Known::REPORT, $told['report']['kind'] ?? null)) {
                 $this->no("{$at}.report.kind", 'unknown_adapter');
             }
@@ -690,10 +702,10 @@ final class ManifestCheck
             $this->pages("{$at}.pages", $told['pages'] ?? null, (array) ($told['ask'] ?? []));
         }
 
-        $this->rows($at, $told);
+        isset($told['made']) || $this->rows($at, $told);
         $by = (array) ($told['by'] ?? []);
         $this->among("{$at}.by.kind", $by['kind'] ?? null, self::BY);
-        $words = Blanks::in([$told['ask']['path'] ?? '', $told['ask']['query'] ?? [], $told['ask']['body'] ?? [], $told['report']['asks'] ?? []]);
+        $words = Blanks::in([$told['ask']['path'] ?? '', $told['ask']['query'] ?? [], $told['ask']['body'] ?? [], $told['report']['asks'] ?? [], $told['made']['asks']['ask']['path'] ?? '', $told['made']['asks']['ask']['query'] ?? [], $told['made']['asks']['ask']['body'] ?? []]);
 
         if (isset($by['settles_minutes']) && (! is_int($by['settles_minutes']) || $by['settles_minutes'] < 1 || ($by['kind'] ?? null) !== 'changed' || $by['settles_minutes'] >= ($by['overlap_minutes'] ?? 10))) {
             $this->no("{$at}.by.settles_minutes", 'out_of_bounds');
@@ -708,7 +720,7 @@ final class ManifestCheck
         }
 
         // What says that only the new is asked for, and does not put the moment anywhere, would read everything each time and not say so.
-        if (in_array($by['kind'] ?? null, ['changed', 'day'], true) && ! isset($told['report']) && array_intersect(['since', 'day'], $words) === []) {
+        if (in_array($by['kind'] ?? null, ['changed', 'day'], true) && ! isset($told['report']) && array_intersect(['since', 'day', 'since_day'], $words) === []) {
             $this->no("{$at}.by", 'since_nowhere');
         }
 
@@ -826,6 +838,80 @@ final class ManifestCheck
                 $this->no("{$at}.gaps.{$field}", 'unknown_field');
             }
         }
+    }
+
+    /**
+     * An answer that is made first: the question that orders it, the one that looks after it, and where it may lie.
+     *
+     * @param  array<array-key, mixed>  $told
+     * @param  array<string, array<string, mixed>>  $settings
+     * @param  list<string>  $hosts
+     */
+    private function made(string $at, array $told, array $settings, array $hosts, string $key): void
+    {
+        foreach (['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'report', 'then', 'one', 'beside', 'parts', 'shape'] as $word) {
+            isset($told[$word]) && $this->no("{$at}.{$word}", 'not_with_a_report');
+        }
+
+        $made = is_array($told['made']) ? $told['made'] : [];
+        $at .= '.made';
+        $this->onlyThese($at, $made, ['asks', 'waits', 'lies_at']);
+        [$asks, $waits, $lies] = array_map(static fn (string $step): array => is_array($made[$step] ?? null) ? $made[$step] : [], ['asks', 'waits', 'lies_at']);
+        $this->onlyThese("{$at}.asks", $asks, ['ask', 'number']);
+        $this->onlyThese("{$at}.waits", $waits, ['ask', 'state', 'ready', 'works', 'failed', 'again_after', 'most_minutes']);
+        $this->onlyThese("{$at}.lies_at", $lies, ['address', 'alone_in', 'may_be_none', 'storage', 'family', 'packed', 'as', 'columns', 'day', 'most_packed', 'most_bytes', 'most_times']);
+        $words = ['since', 'until', 'day', 'source', 'currency', ...Blanks::PARTS];
+        $this->question("{$at}.asks.ask", $asks['ask'] ?? null, $settings, $hosts, $key, $words);
+        $this->question("{$at}.waits.ask", $waits['ask'] ?? null, $settings, $hosts, $key, [...$words, 'report']);
+
+        foreach (['asks' => $asks['ask'] ?? [], 'waits' => $waits['ask'] ?? []] as $step => $ask) {
+            is_array($ask) && ($ask['answer'] ?? 'json') === 'json' && ! isset($ask['bare']) || $this->no("{$at}.{$step}.ask.answer", 'unknown_word');
+        }
+
+        in_array('report', Blanks::in([$waits['ask']['path'] ?? '', $waits['ask']['query'] ?? [], $waits['ask']['body'] ?? []]), true) || $this->no("{$at}.waits.ask", 'report_nowhere');
+
+        foreach (["{$at}.asks.number" => $asks['number'] ?? null, "{$at}.waits.state" => $waits['state'] ?? null, "{$at}.lies_at.address" => $lies['address'] ?? null, ...(isset($lies['alone_in']) ? ["{$at}.lies_at.alone_in" => $lies['alone_in']] : [])] as $where => $place) {
+            Place::isOne($place) || $this->no($where, 'not_a_place');
+        }
+
+        // Each word of the provider for how far it is stands in one of the three. One that stands in two says nothing.
+        $states = array_map(static fn (string $one): array => is_array($waits[$one] ?? null) ? array_values($waits[$one]) : [], ['ready' => 'ready', 'works' => 'works', 'failed' => 'failed']);
+
+        foreach ($states as $name => $all) {
+            $all !== [] && array_all($all, static fn (mixed $one): bool => is_string($one)) || $this->no("{$at}.waits.{$name}", 'missing');
+        }
+
+        $flat = array_filter(array_merge(...array_values($states)), is_string(...));
+        count($flat) === count(array_unique($flat)) || $this->no("{$at}.waits.works", 'unknown_word');
+        $this->within("{$at}.waits.again_after", $waits['again_after'] ?? null, 30, 3_600);
+        $this->within("{$at}.waits.most_minutes", $waits['most_minutes'] ?? null, 10, Made::LONGEST_MINUTES);
+
+        // Where it may lie is said here, by whole names with the page that names them. Of a family only the end is known, and that opens nothing.
+        [$storage, $family] = [is_array($lies['storage'] ?? []) ? $lies['storage'] ?? [] : [''], is_array($lies['family'] ?? []) ? $lies['family'] ?? [] : ['']];
+        $storage === [] && $family === [] && $this->no("{$at}.lies_at.storage", 'missing');
+
+        foreach (['storage' => $storage, 'family' => $family] as $which => $names) {
+            foreach ($names as $name => $page) {
+                self::isAName((string) $name) || $this->no("{$at}.lies_at.{$which}.{$name}", 'not_a_host');
+                is_string($page) && preg_match('~https://[a-z0-9.-]+/\S+~', $page) === 1 || $this->no("{$at}.lies_at.{$which}.{$name}", 'storage_without_proof');
+            }
+        }
+
+        $this->among("{$at}.lies_at.packed", $lies['packed'] ?? 'gzip', ['gzip', 'zip']);
+        $this->among("{$at}.lies_at.as", $lies['as'] ?? null, ['csv', 'json']);
+        $columns = is_array($lies['columns'] ?? null) ? $lies['columns'] : [];
+        $columns !== [] && array_is_list($columns) && array_all($columns, static fn (mixed $one): bool => is_string($one) && $one !== '') || $this->no("{$at}.lies_at.columns", 'missing');
+        ($told['by']['kind'] ?? null) === 'day' && ! isset($lies['day']) && $this->no("{$at}.lies_at.day", 'missing');
+        isset($lies['day']) && ! in_array($lies['day'], $columns, true) && $this->no("{$at}.lies_at.day", 'unknown_field');
+        in_array($told['by']['kind'] ?? null, ['day', 'none'], true) || $this->no("{$at}.by.kind", 'not_with_a_report');
+        $this->within("{$at}.lies_at.most_packed", $lies['most_packed'] ?? Made::MOST_PACKED, 1, Made::MOST_PACKED);
+        $this->within("{$at}.lies_at.most_bytes", $lies['most_bytes'] ?? Made::MOST_BYTES, 1, Made::MOST_BYTES);
+        $this->within("{$at}.lies_at.most_times", $lies['most_times'] ?? Made::MOST_TIMES, 2, Made::MOST_TIMES);
+    }
+
+    private function within(string $at, mixed $given, int $least, int $most): void
+    {
+        is_int($given) && $given >= $least && $given <= $most || $this->no($at, 'out_of_bounds');
     }
 
     /**
@@ -997,7 +1083,8 @@ final class ManifestCheck
             $this->no("{$at}.body", 'body_with_get');
         }
 
-        if (self::isADeed($path) || self::saysItChanges($ask['query'] ?? [])) {
+        // Its path names a deed, and its documentation says that nothing but a report is made by it.
+        if ((self::isADeed($path) && ! isset(self::READING_POSTS[$key][$path])) || self::saysItChanges($ask['query'] ?? [])) {
             $this->no("{$at}.path", 'path_changes');
         }
 
@@ -1028,7 +1115,7 @@ final class ManifestCheck
             }
         }
 
-        $this->headers($at, $ask['headers'] ?? [], $settings);
+        $this->headers($at, $ask['headers'] ?? [], $settings, $words);
         $this->among("{$at}.answer", $ask['answer'] ?? 'json', self::ANSWERS);
         $this->among("{$at}.body_as", $ask['body_as'] ?? 'json', ['json', 'form']);
 
@@ -1058,8 +1145,11 @@ final class ManifestCheck
         }
     }
 
-    /** @param  array<string, array<string, mixed>>  $settings */
-    private function headers(string $at, mixed $headers, array $settings): void
+    /**
+     * @param  array<string, array<string, mixed>>  $settings
+     * @param  list<string>  $words
+     */
+    private function headers(string $at, mixed $headers, array $settings, array $words = []): void
     {
         foreach ((array) $headers as $name => $value) {
             if (! is_string($name) || preg_match('/^[A-Za-z][A-Za-z0-9-]{0,63}$/D', $name) !== 1 || in_array(strtolower($name), self::NOT_A_HEADER, true) || ! is_string($value) || preg_match('/^[\x20-\x7e]{0,200}$/D', $value) !== 1) {
@@ -1072,7 +1162,7 @@ final class ManifestCheck
             }
 
             // `{once}` is a number of its own for each question, which some want in order to find it again.
-            $this->blanks("{$at}.headers.{$name}", $value, $settings, ['once']);
+            $this->blanks("{$at}.headers.{$name}", $value, $settings, ['once', ...array_intersect(['source'], $words)]);
         }
     }
 
