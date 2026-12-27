@@ -12,6 +12,7 @@ import 'files_phone.dart';
 import 'hub.dart';
 import 'hub_phone.dart';
 import 'links.dart';
+import 'marketing.dart';
 import 'ties.dart';
 import 'trust.dart';
 
@@ -23,6 +24,7 @@ const Map<String, String> enterpriseEn = {
   ...hubEn,
   ...hubPhoneEn,
   ...linksEn,
+  ...marketingEn,
   ...tiesEn,
   ...trustEn,
 };
@@ -35,6 +37,7 @@ const Map<String, String> enterpriseAr = {
   ...hubAr,
   ...hubPhoneAr,
   ...linksAr,
+  ...marketingAr,
   ...tiesAr,
   ...trustAr,
 };
