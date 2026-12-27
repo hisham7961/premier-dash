@@ -149,6 +149,10 @@ final class JurisdictionRetentionTest extends TestCase
         self::assertSame('jurisdictions', $named['expansion_studies.jurisdiction_ids'] ?? null);
         unset($named['expansion_studies.jurisdiction_ids']);
 
+        // Which source a company believes for a fact is an authority of another kind, and leads to its own table.
+        self::assertSame('fabric_authorities', $keys['fabric_authority_voices.fabric_authority_id'] ?? null);
+        unset($named['fabric_authority_voices.fabric_authority_id']);
+
         self::assertGreaterThan(40, count($named));
         self::assertSame([], array_diff_assoc($named, $keys), 'Make these columns foreign keys to the register they name.');
     }
@@ -164,8 +168,9 @@ final class JurisdictionRetentionTest extends TestCase
             order by 1
         SQL), 'table_name');
 
-        // What a place asks for is kept in packs, and each names the row of the register it is about.
-        self::assertSame(['country_pack_dry_runs', 'country_pack_versions', 'country_packs', 'jurisdictions', 'legal_authorities'], $tables);
+        // What a place asks for is kept in packs, and each names the row of the register it is about. The two of the
+        // connectivity center say which source is believed for a fact, and name no office of any state.
+        self::assertSame(['country_pack_dry_runs', 'country_pack_versions', 'country_packs', 'fabric_authorities', 'fabric_authority_voices', 'jurisdictions', 'legal_authorities'], $tables);
     }
 
     #[Test]

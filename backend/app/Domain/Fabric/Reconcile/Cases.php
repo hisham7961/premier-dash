@@ -160,16 +160,22 @@ final readonly class Cases
     }
 
     /**
-     * Cases that are not closed and have nothing left to compare: the last of a day found its other side, money whose
-     * payout is known now, or a fact its source took back.
+     * Cases that are not closed and have nothing left to compare. Both sides agree only where the other side was found: the
+     * last of a day has it, or money whose payout is known now. A fact its source took back, or an order that was
+     * cancelled, is gone and agrees with nothing.
      *
      * @param  array<string, int>  $counts
      * @param  array<string, list<int>>  $told
      */
     private function closeWhatIsNoMore(int $company, array &$counts, array &$told): void
     {
-        $closed = DB::select("update fabric_cases x set state = 'settled', reason = case when x.about_key like 'day:%' or x.about_kind = 'movement' then 'agreed' else 'gone' end, expected = null, observed = null, difference = 0, parts = '[]', evidence = '{}', due_on = null,
-                mark = md5('-|-|agreed|' || case when x.about_key like 'day:%' or x.about_kind = 'movement' then 'agreed' else 'gone' end), lock_version = x.lock_version + 1, moved_at = clock_timestamp(), closed_at = clock_timestamp()
+        $again = AtTheBank::isToldAgain('m');
+        $why = "case when x.about_key like 'day:%' and exists (select 1 from fabric_ties t where t.legal_entity_id = x.legal_entity_id and t.from_kind = x.about_kind and t.from_source_id = x.connect_source_id and t.from_day = x.on_day and t.state = 'tied' and t.valid_to is null
+                and t.to_kind = case x.kind when 'order_invoice' then 'invoice' when 'invoice_payment' then 'charge' else 'payout' end) then 'agreed'
+            when x.about_kind = 'movement' and exists (select 1 from fabric_movements m where m.legal_entity_id = x.legal_entity_id and m.connect_source_id = x.connect_source_id and m.key = x.about_key and m.gone_at is null
+                and (exists (select 1 from fabric_ties t where t.legal_entity_id = m.legal_entity_id and t.to_kind = 'movement' and t.to_origin = 'source:' || m.connect_source_id and t.to_key = m.key and t.state = 'tied' and t.valid_to is null) or {$again})) then 'agreed' else 'gone' end";
+        $closed = DB::select("update fabric_cases x set state = 'settled', reason = {$why}, expected = null, observed = null, difference = 0, parts = '[]', evidence = '{}', due_on = null,
+                mark = md5('-|-|agreed|' || {$why}), lock_version = x.lock_version + 1, moved_at = clock_timestamp(), closed_at = clock_timestamp()
             where x.legal_entity_id = ? and x.state in ('open', 'reopened', 'explained') and not exists (select 1 from cases_found f where f.kind = x.kind and f.origin = x.about_origin and f.about_kind = x.about_kind and f.about_key = x.about_key and f.currency = x.currency) returning id, reason", [$company]);
 
         foreach (array_chunk($closed, self::AT_ONCE) as $some) {

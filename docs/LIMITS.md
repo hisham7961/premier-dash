@@ -595,6 +595,10 @@ Nothing here leaves money out of a figure. What is not tied is told as not tied.
 | Records offered to be tied by hand | 8 | `CaseDesk::TO_CHOOSE` | The nearest by amount and then by day are offered |
 | Days a payout may take to its bank | 60 days | `WhatFollows::DAYS_TO_ARRIVE` | What comes later is tied by a person |
 | Days around a payment its order is looked for by number | 120 days | `WhatFollows::DAYS_AROUND` | The payment stands as one without an order, and a person ties it |
+| Days before an order something that only carries its number may lie | 10 days | `WhatFollows::DAYS_BEFORE` | It is asked and not tied. After the order it may be 120 days |
+| Figures a reference of figures alone needs to say something by itself | 8 | `WhatFollows::FIGURES_THAT_SAY_LITTLE` | A shorter one is asked, unless the amount goes with it |
+| Distance from the exchange rate of the day | 3 percent | `RateOfTheDay::NEAR` | What arrived is worth what it is at the rate of that day, and the rest is missed |
+| Days around those looked at in which the amounts of a decision are worked out again | 180 days | `Shares::DAYS_AROUND` | They are worked out again when something of those days comes in |
 | How far back the nightly look goes | 120 days | `Reconciling::NIGHTLY_DAYS` | Older days are gone over when something of them comes in |
 
 ## 17. What has no ceiling

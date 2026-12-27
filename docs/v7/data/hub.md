@@ -2,6 +2,8 @@
 
 A change at a source is one fact and at most one event, by whichever way it was learned: a message of the provider, a reading, or a file. The event is written in the transaction that writes the fact, with a key of its own, so that it stands exactly when the fact does and exactly once. Whoever has something to do hears of it in turns of their own.
 
+What comes back is told each time: a service that goes down again, a dispute, a charge, a parcel, a subscription, an order. The moment the source gives for this time belongs to the key; where it is an older one, that of the state does. Something new here whose source says neither when it ended nor since when it is so is told of nobody: only a change that was seen here takes the moment of seeing. A source whose account was connected again goes on where it was, and what is only read in another way did not happen.
+
 | What | Tables |
 |---|---|
 | The address at which the provider of one source leaves its messages: the digest of the address, the sealed secret and the one before it, how it stands, who made it. One source has one | `connect_hooks` |
@@ -24,7 +26,7 @@ The secret before stays good for two days beside a new one, unless somebody else
 
 `WhatFollows` says by type which kinds of hearers it sets off and from which severity on, and a company may choose otherwise. A hearer implements `Hears` (`key`, `kinds`, `hear`) and is tagged; two are bound in `Providers/Enterprise/Hub`: the guardians of the strategic center and the employees that wait for `source_told`. Work is worth nothing twice: a turn that is done is not repeated by playing again, one that found nothing to do may be.
 
-A hearer that fails is tried seven times at growing distances and then set aside for a person. Nobody else waits for it, and nothing it wrote stays. A source that was taken back, an account that was disconnected or a center that is off reads and wakes nothing.
+A hearer that fails is tried seven times at growing distances and then set aside for a person. Nobody else waits for it, and nothing it wrote stays. A source that was taken back, an account that was disconnected or a center that is off reads and wakes nothing. The first message whose provider says that the right has ended stops the whole account, and it is told once.
 
 ## What holds it
 
@@ -34,5 +36,6 @@ A hearer that fails is tried seven times at growing distances and then set aside
 | Message, reading and replay in every order are one fact and one event; a text in a message orders nothing; a source taken away on the way is not read | `OneChangeIsOneEventTest::by_message_by_reading_and_by_replay_in_every_order_a_change_is_one_fact_and_one_event`, `OneChangeIsOneEventTest::a_source_that_is_taken_away_between_the_message_and_the_work_is_not_read` |
 | Once and never changed; one that always fails holds up nobody; a thousand of one company beside one of another; what follows is the company's choice | `WhoHearsTest::one_that_always_fails_holds_up_neither_its_neighbours_nor_the_next_event_nor_another_company`, `WhoHearsTest::a_thousand_of_one_company_do_not_keep_the_one_of_another_waiting` |
 | Workers at the same moment, outside of a transaction | `TwoWorkersTest::the_same_messages_at_the_same_moment_are_one_each_and_each_is_heard_once` |
+| What is news, when it happened, and what is told once more | `WhatIsNewsTest::what_comes_back_is_told_each_time_and_a_state_that_lasts_once`, `WhatIsNewsTest::history_that_does_not_say_when_it_ended_is_told_as_nothing`, `WhatIsNewsTest::a_source_that_is_connected_again_goes_on_where_it_was` |
 | The addresses, by right and by company, and what they say in both languages | `HubAddressesTest::what_belongs_to_another_company_is_not_there`, `HubAddressesTest::an_event_is_told_with_its_trace_and_what_it_says_only_to_those_who_may_read_it` |
 | The guardians, the employees and the brief of the executive office | `WhatAnEventSetsOffTest::an_office_that_listens_learns_the_type_and_how_grave_it_is_and_nothing_a_provider_wrote` |

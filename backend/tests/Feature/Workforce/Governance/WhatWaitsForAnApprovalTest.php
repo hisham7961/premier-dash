@@ -36,12 +36,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\TurnsTheEnterprise;
 use Tests\Support\WorkforceWorld;
 use Tests\TestCase;
 
 final class WhatWaitsForAnApprovalTest extends TestCase
 {
     use RefreshDatabase;
+    use TurnsTheEnterprise;
     use WorkforceWorld;
 
     private User $chair;
@@ -52,6 +54,8 @@ final class WhatWaitsForAnApprovalTest extends TestCase
     {
         parent::setUp();
         $this->openTheOffices([P::WORKFORCE_STAFF, P::WORKFORCE_ASSIGN]);
+        $this->turnTheEnterprise(true);
+        $this->turnTheEnterprise(true, $this->ours);
         $this->skillsAreThere();
         $this->testsSay(true);
         // What a run does with the work that goes on is held by its own tests.

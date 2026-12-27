@@ -108,6 +108,9 @@ class LegalApprovalController extends Controller
         ApprovalOperation::WORKFORCE_PLAN_START => 'workforce_chief',
         ApprovalOperation::WORKFORCE_DELIVERABLE_ACCEPT => 'workforce_chief',
         ApprovalOperation::ENTERPRISE_AUTHORITY_APPROVE => 'enterprise_trust',
+        ApprovalOperation::ENTERPRISE_CASE_ACCEPT => 'enterprise_ties',
+        ApprovalOperation::ENTERPRISE_TIE_DECIDE => 'enterprise_ties',
+        ApprovalOperation::ENTERPRISE_TOLERANCE_CHANGE => 'enterprise_ties',
     ];
 
     /** The requests that say who something goes to, who is paid or whom somebody deals with. A note beside one does too. */

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-/** An invented carrier: numbered pages whose number nobody tells, one further question for a parcel, a balance each day and a signature over the body. */
+/** An invented carrier: numbered pages and how many parcels there are, one further question for a parcel, a balance each day and a signature over the body. */
 return [
     'key' => 'shape_carrier', 'version' => 1, 'names' => ['en' => 'Invented carrier', 'ar' => 'شركة شحن مُختلقة'],
     'area' => 'logistics',
