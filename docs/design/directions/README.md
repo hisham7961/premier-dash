@@ -9,3 +9,5 @@
 Advice given: **b** as the identity, with the statements, registers and papers of **a** and the flow drawings and headlines of **c**. The owner's answer is written here when it comes.
 
 Shown to the owner on 27 December 2026.
+
+**The owner's answer, 27 December 2026:** the advice is taken: b as the identity, with statements, registers and papers of a, flow drawings and headlines of c; figures run from old to new and never from zero; countries as columns and no map. What follows from it stands in `../SYSTEM.md`.
