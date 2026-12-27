@@ -46,7 +46,7 @@ _Json _meta({bool may = true}) => {
 const _reading = ['enterprise.view', 'enterprise.view_supply', 'inventory.view'];
 const _agrees = {
   'data': <Object>[],
-  'meta': {'may_look': false, 'found': <Object>[]},
+  'meta': {'may_look': false, 'compared': 3, 'found': <Object>[]},
 };
 
 void main() {
@@ -75,6 +75,7 @@ void main() {
         'POST $_at/2/end': {'data': <String, Object>{}},
       },
     );
+    expect(find.textContaining('3 in all, none differs'), findsWidgets);
 
     for (final words in ['Waits for a yes', 'SEA-1', 'LIGHT', 'Every consignment']) {
       expect(screen.says(words), isTrue, reason: words);

@@ -58,8 +58,10 @@ final class CarrierCompare
                 }
             }
 
-            foreach (['one', 'other'] as $at => $side) {
-                $told[$side][$rate] = $weighs === 0 ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : Metric::ok($sums[$at]->dividedBy($weighs, 6, RoundingMode::HalfUp));
+            foreach (['one' => $mine, 'other' => $theirs] as $side => $cells) {
+                $told[$side][$rate] = $weighs === 0 ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : Metric::ok($sums[$side === 'one' ? 0 : 1]->dividedBy($weighs, 6, RoundingMode::HalfUp));
+                $silent = $rate === 'cost' ? array_sum(array_map(static fn (CarrierCell $its): int => $its->backUntold, array_intersect_key($cells, array_flip($kinds)))) : 0;
+                $told[$side][$rate] = $silent === 0 ? $told[$side][$rate] : $told[$side][$rate]->doubted("At least: for {$silent} parcels that came back nobody says what the way back cost.", "على الأقل: {$silent} طرداً عاد ولم يذكر أحد كلفة عودته.");
             }
         }
 

@@ -41,9 +41,9 @@ final readonly class LotsAndDays implements OffersItsOwn, View
 
     public const KEY = 'supply.lots';
 
-    private const STATES = [LotOutlook::EXPIRED, Lots::HELD, LotOutlook::LEFT_OVER, LotOutlook::SOON, LotOutlook::NO_DAY, LotOutlook::NO_PACE, LotOutlook::FINE];
+    private const STATES = [LotOutlook::EXPIRED, LotOutlook::HELD, LotOutlook::LEFT_OVER, LotOutlook::SOON, LotOutlook::NO_DAY, LotOutlook::NO_PACE, LotOutlook::FINE];
 
-    private const TONES = [LotOutlook::EXPIRED => Block::ACT, Lots::HELD => Block::ACT, LotOutlook::LEFT_OVER => Block::WATCH, LotOutlook::SOON => Block::WATCH, LotOutlook::NO_DAY => Block::UNKNOWN, LotOutlook::NO_PACE => Block::UNKNOWN, LotOutlook::FINE => Block::GOOD];
+    private const TONES = [LotOutlook::EXPIRED => Block::ACT, LotOutlook::HELD => Block::ACT, LotOutlook::LEFT_OVER => Block::WATCH, LotOutlook::SOON => Block::WATCH, LotOutlook::NO_DAY => Block::UNKNOWN, LotOutlook::NO_PACE => Block::UNKNOWN, LotOutlook::FINE => Block::GOOD];
 
     /** Days a lot is told as ending within, each step after the one before it. */
     private const STEPS = [30, 60, 90, 180];
@@ -87,10 +87,10 @@ final readonly class LotsAndDays implements OffersItsOwn, View
 
         // Where one of them went, and what to do if it is bad, belongs to a lot that was named.
         if (($lot ?? []) !== []) {
-            $page->block('went', self::say('lots.went'), static fn (): ?Sentences => self::went($lot), P::ENTERPRISE_VIEW_COMMERCE)->block('recall', self::say('lots.recall'), static fn (): ?Leads => self::recall($lot), P::LEGAL_VIEW, P::LEGAL_MANAGE_OBLIGATIONS);
+            $page->block('went', self::say('lots.went'), fn (): ?Sentences => $this->went($lot), P::ENTERPRISE_VIEW_COMMERCE)->block('recall', self::say('lots.recall'), static fn (): ?Leads => self::recall($lot), P::LEGAL_VIEW, P::LEGAL_MANAGE_OBLIGATIONS);
         }
 
-        return $page->answer($coverage, self::gaps($some, $withBooks), self::say('lots.method', ['weeks' => intdiv(Pace::DAYS, 7)]));
+        return $page->answer(SupplyCoverage::withCounts($coverage, $this->stock->of($ask->companies, $withBooks)), self::gaps($some, $this->stock->of($ask->companies, $withBooks), $withBooks), self::say('lots.method', ['weeks' => intdiv(Pace::DAYS, 7)]));
     }
 
     /** @param  array{lying: Lying, outlook: LotOutlook, state: string, by: ?string}  $one */
@@ -114,7 +114,7 @@ final readonly class LotsAndDays implements OffersItsOwn, View
 
         if ($ask->has(P::INVENTORY_VIEW_VALUATION)) {
             $currency = $ask->currency ?? $this->rates->ownOf($ask->companies[0]);
-            $tiles[] = new Tile('at_risk', self::say('lots.at_risk'), self::sum(array_map(fn (array $one): Metric => $this->worth($one['lying'], $one['outlook']->left, $currency), $in(LotOutlook::LEFT_OVER, LotOutlook::EXPIRED, Lots::HELD)), $currency), isMoreBetter: false, says: self::say('lots.at_risk_how'));
+            $tiles[] = new Tile('at_risk', self::say('lots.at_risk'), self::sum(array_map(fn (array $one): Metric => $this->worth($one['lying'], $one['outlook']->left, $currency), $in(LotOutlook::LEFT_OVER, LotOutlook::EXPIRED, LotOutlook::HELD)), $currency), isMoreBetter: false, says: self::say('lots.at_risk_how'));
         }
 
         $tiles[] = $count('all', $some, better: null);
@@ -144,7 +144,7 @@ final readonly class LotsAndDays implements OffersItsOwn, View
             $link = $lying->lot === null ? null : self::way('lots', ['search' => $lying->lot]);
             $these[] = match ($one['state']) {
                 LotOutlook::EXPIRED => self::sentence(self::say('lots.say.expired', [...$with, 'day' => (string) $lying->expiresOn]), Block::ACT, $link),
-                Lots::HELD => self::sentence(self::say('lots.say.held', $with), Block::ACT, $link),
+                LotOutlook::HELD => self::sentence(self::say('lots.say.held', $with), Block::ACT, $link),
                 LotOutlook::LEFT_OVER => self::sentence(self::say('lots.say.left_over', [...$with, 'left' => self::plain(BigDecimal::of((string) $outlook->left->decimal())->toScale(0, RoundingMode::Up)), 'day' => (string) $lying->expiresOn, 'days' => (int) $outlook->daysLeft]), Block::WATCH, $link),
                 default => null,
             };
@@ -156,7 +156,7 @@ final readonly class LotsAndDays implements OffersItsOwn, View
         $first = [];
 
         foreach ($some as $one) {
-            if ($one['outlook']->turn !== null && $one['outlook']->daysLeft !== null && $one['state'] !== Lots::HELD) {
+            if ($one['outlook']->turn !== null && $one['outlook']->daysLeft !== null && $one['state'] !== LotOutlook::HELD) {
                 $first[$one['lying']->company.'|'.$one['lying']->article][$one['outlook']->turn] = $one;
             }
         }
@@ -191,9 +191,9 @@ final readonly class LotsAndDays implements OffersItsOwn, View
             'store' => Column::WORDS, 'counted_on' => Column::DAY,
         ]), array_map(static fn (array $one): array => self::row('lot-'.md5($one['lying']->store.$one['lying']->article.$one['lying']->lot.$one['lying']->expiresOn), [
             'name' => self::told($one['lying']->name), 'lot' => self::told($one['lying']->lot ?? '-'), 'state' => Column::state(self::say('lots.states.'.$one['state']), self::TONES[$one['state']]), 'ends_on' => $one['lying']->expiresOn,
-            'days_left' => self::daysLeft($one['outlook']), 'on_hand' => self::pieces($one['lying']->onHand), 'free' => self::pieces($one['lying']->free),
+            'days_left' => self::daysLeft($one['outlook']), 'on_hand' => self::pieces($one['lying']->onHand), 'free' => self::pieces($one['lying']->sellable()),
             // Nothing over its day and nothing under doubt has a turn or is told as sold.
-            'left_over' => $one['state'] === Lots::HELD ? null : $one['outlook']->left, 'turn' => $one['outlook']->turn === null || $one['state'] === Lots::HELD ? null : Metric::ok($one['outlook']->turn), 'store' => self::told($one['lying']->storeName), 'counted_on' => $one['lying']->on,
+            'left_over' => $one['state'] === LotOutlook::HELD ? null : $one['outlook']->left, 'turn' => $one['outlook']->turn === null || $one['state'] === LotOutlook::HELD ? null : Metric::ok($one['outlook']->turn), 'store' => self::told($one['lying']->storeName), 'counted_on' => $one['lying']->on,
         ], $one['lying']->lot === null ? null : self::way('lots', ['search' => $one['lying']->lot]), self::TONES[$one['state']] === Block::ACT ? Block::ACT : null), $some), self::say('lots.lots_how'));
     }
 
@@ -203,12 +203,12 @@ final readonly class LotsAndDays implements OffersItsOwn, View
     }
 
     /** @param  list<array{lying: Lying, outlook: LotOutlook, state: string, by: ?string}>  $lots  with exactly the name that was searched */
-    private static function went(array $lots): ?Sentences
+    private function went(array $lots): ?Sentences
     {
         $these = [];
 
         foreach (array_slice($lots, 0, 5) as ['lying' => $one]) {
-            $its = Lots::wentTo($one);
+            $its = $this->lots->wentTo($one);
 
             if ($its === null) {
                 $these[] = self::sentence(self::say($one->isOfTheBooks() ? 'lots.trace.books' : 'lots.trace.nothing', ['lot' => (string) $one->lot, 'name' => $one->name]), Block::UNKNOWN);
@@ -217,6 +217,11 @@ final readonly class LotsAndDays implements OffersItsOwn, View
             }
 
             $these[] = self::sentence(self::say('lots.trace.lay', ['lot' => (string) $one->lot, 'name' => $one->name, 'first' => $its['first'], 'last' => $its['last'], 'most' => self::plain($its['most']), 'now' => self::plain($its['now'])]));
+            $these[] = self::sentence(self::say('lots.trace.'.($its['is_gone'] ? 'from_to' : 'from_on'), ['from' => $its['from'], 'to' => $its['to']]));
+
+            if (! $its['is_begun']) {
+                $these[] = self::sentence(self::say('lots.trace.not_begun', ['first' => $its['first']]), Block::UNKNOWN);
+            }
 
             if ($one->thing === null) {
                 $these[] = self::sentence(self::say('lots.trace.unlinked', ['name' => $one->name]), Block::UNKNOWN, '/enterprise/matches?kind=product');
@@ -226,6 +231,14 @@ final readonly class LotsAndDays implements OffersItsOwn, View
                 foreach (array_slice($its['countries'], 0, 6, true) as $country => $orders) {
                     $these[] = self::sentence(self::say($country === '' ? 'lots.trace.no_country' : 'lots.trace.country', ['country' => (string) $country, 'n' => $orders]));
                 }
+
+                if ($its['waited'] > 0) {
+                    $these[] = self::sentence(self::say('lots.trace.waited', ['n' => $its['waited'], 'days' => Lots::WAITED, 'from' => $its['from']]), Block::UNKNOWN);
+                }
+            }
+
+            if ($its['unlinked'] > 0) {
+                $these[] = self::sentence(self::say('lots.trace.unlinked_lines', ['n' => $its['unlinked']]), Block::UNKNOWN, '/enterprise/matches?kind=product');
             }
         }
 
@@ -250,12 +263,11 @@ final readonly class LotsAndDays implements OffersItsOwn, View
         return $leads === [] ? null : new Leads('recall', self::say('lots.recall'), array_values($leads));
     }
 
-    /** @param  list<array{lying: Lying, outlook: LotOutlook, state: string, by: ?string}>  $some  @return list<Said> */
-    private static function gaps(array $some, bool $withBooks): array
+    /** @param  list<array{lying: Lying, outlook: LotOutlook, state: string, by: ?string}>  $some  @param  list<Lying>  $counts  @return list<Said> */
+    private static function gaps(array $some, array $counts, bool $withBooks): array
     {
-        $old = array_unique(array_map(static fn (array $one): string => $one['lying']->originName, array_filter($some, static fn (array $one): bool => $one['lying']->on < now()->subDays(Stock::HOLDS_FOR)->toDateString())));
         $byCounts = array_any($some, static fn (array $one): bool => $one['by'] === 'counts');
 
-        return array_values(array_filter([$old === [] ? null : self::say('lots.old', ['names' => implode(', ', $old)]), $byCounts ? self::say('lots.by_counts') : null, $withBooks ? null : self::say('without_books')]));
+        return array_values(array_filter([...self::ofTheCounts(array_column($some, 'lying'), $counts), $byCounts ? self::say('lots.by_counts') : null, $withBooks ? null : self::say('without_books')]));
     }
 }

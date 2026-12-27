@@ -9,12 +9,14 @@ use App\Domain\Analytics\Support\Unavailable;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Closure;
 
 /**
  * The lots of one article against how fast it goes: the one that ends first is taken first, each waits until those before
- * it are gone, and what is left of it on its day is what will not be sold in time.
+ * it are gone or over, and what is left of it on its day is what will not be sold in time. What of an earlier lot is not
+ * sold by its day takes nothing of the days that are left to the next.
  *
- * A lot whose day is over is out of it: it is never sold, never moved and never offered for less. One without a day stands
+ * A lot whose day is over, or that is under doubt, is out of it: it is never sold, never moved and never offered for less. One without a day stands
  * at the end of the row, because nobody knows when it ends, and nothing is promised of it.
  */
 final class Expiry
@@ -25,23 +27,26 @@ final class Expiry
     /**
      * @param  list<LotLying>  $lots
      * @param  ?string  $aDay  how many go in a day; null is not known, nought is that none goes
-     * @return list<LotOutlook> in the order they are to be taken, those that are over first
+     * @return list<LotOutlook> in the order they are to be taken, those that are over and those under doubt first
      */
     public static function of(array $lots, ?string $aDay, string $today, int $soon = self::SOON): array
     {
         $over = array_values(array_filter($lots, static fn (LotLying $one): bool => $one->expiresOn !== null && $one->expiresOn < $today));
-        $row = array_values(array_filter($lots, static fn (LotLying $one): bool => $one->expiresOn === null || $one->expiresOn >= $today));
+        $good = array_filter($lots, static fn (LotLying $one): bool => $one->expiresOn === null || $one->expiresOn >= $today);
+        [$held, $row] = [array_values(array_filter($good, static fn (LotLying $one): bool => $one->isHeld)), array_values(array_filter($good, static fn (LotLying $one): bool => ! $one->isHeld))];
         usort($over, self::byDay(...));
+        usort($held, self::byDay(...));
         usort($row, self::byDay(...));
-        $told = array_map(static fn (LotLying $one): LotOutlook => new LotOutlook($one, LotOutlook::EXPIRED, self::days($today, (string) $one->expiresOn), null, Metric::ok(0), Metric::ok(BigDecimal::of($one->onHand))), $over);
+        $unsold = static fn (string $state): Closure => static fn (LotLying $one): LotOutlook => new LotOutlook($one, $state, $one->expiresOn === null ? null : self::days($today, $one->expiresOn), null, Metric::ok(0), Metric::ok(BigDecimal::of($one->onHand)));
+        $told = [...array_map($unsold(LotOutlook::EXPIRED), $over), ...array_map($unsold(LotOutlook::HELD), $held)];
         $before = BigDecimal::zero();
 
         foreach ($row as $turn => $one) {
             // Where a store does not say what is reserved, all that lies there is taken for it: less would hide what is left over.
             $its = BigDecimal::of($one->free ?? $one->onHand);
             $its = $its->isNegative() ? BigDecimal::zero() : $its;
-            $told[] = self::one($one, $its, $before, $aDay, $today, $soon, $turn + 1);
-            $before = $before->plus($its);
+            $told[] = $of = self::one($one, $its, $before, $aDay, $today, $soon, $turn + 1);
+            $before = $before->plus($of->sold->decimal() ?? '0');
         }
 
         return $told;

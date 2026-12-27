@@ -77,7 +77,7 @@ final class SupplyRulesController extends Controller
 
         return response()->json(['data' => array_map(static fn (array $one): array => [
             'article' => $one['thing'], 'name' => $one['name'], 'counted' => $one['counted'], 'in_books' => $one['in_books'], 'more' => $one['more'], 'counted_on' => $one['counted_on'], 'look' => $one['look'] === null ? null : self::looked($one['look']),
-        ], array_slice($this->differences->of([$company]), 0, self::MOST)), 'meta' => ['may_look' => CompanyAuthority::holdsForEntity($request->user(), Permissions::ENTERPRISE_RECONCILE, $company), 'found' => self::choices('rules.found', EnterpriseStockLook::FOUND)]]);
+        ], array_slice($this->differences->of([$company]), 0, self::MOST)), 'meta' => ['compared' => $this->differences->compared([$company]), 'may_look' => CompanyAuthority::holdsForEntity($request->user(), Permissions::ENTERPRISE_RECONCILE, $company), 'found' => self::choices('rules.found', EnterpriseStockLook::FOUND)]]);
     }
 
     public function look(LookAtStockRequest $request): JsonResponse

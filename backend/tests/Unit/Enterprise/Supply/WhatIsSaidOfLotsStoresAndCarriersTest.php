@@ -31,13 +31,22 @@ final class WhatIsSaidOfLotsStoresAndCarriersTest extends TestCase
         ], '6', '2026-06-01');
 
         $this->assertSame(['over', 'first', 'second', 'late', 'none'], array_map(static fn (LotOutlook $one): string => $one->lot->key, $told));
-        // Ten days at 6 are 60 of 100. Thirty days are 180: 100 stand before it, 80 of its 150 free ones go.
+        // Ten days at 6 are 60 of 100. Thirty days are 180: 60 of them went from the first lot, whose other 40 end before their turn, so 120 of its 150 free ones go.
         $this->assertSame(['60', '40'], [(string) $told[1]->sold->value, (string) $told[1]->left->value]);
-        $this->assertSame(['80', '70'], [(string) $told[2]->sold->value, (string) $told[2]->left->value]);
+        $this->assertSame(['120', '30'], [(string) $told[2]->sold->value, (string) $told[2]->left->value]);
         $this->assertSame([LotOutlook::EXPIRED, LotOutlook::LEFT_OVER, LotOutlook::LEFT_OVER, LotOutlook::FINE, LotOutlook::NO_DAY], array_map(static fn (LotOutlook $one): string => $one->state, $told));
         // What is over is never sold and has no turn; one without a day comes last and nothing is promised of it.
         $this->assertSame([null, '0', '7'], [$told[0]->turn, (string) $told[0]->sold->value, (string) $told[0]->left->value]);
         $this->assertNull($told[4]->left->value);
+    }
+
+    #[Test]
+    public function pieces_that_end_unsold_take_no_day_from_the_next_lot(): void
+    {
+        $told = Expiry::of([new LotLying('tomorrow', '1000', '1000', '2026-06-02'), new LotLying('next', '100', '100', '2026-12-01')], '5', '2026-06-01');
+
+        $this->assertSame([['5', '995'], ['100', '0']], array_map(static fn (LotOutlook $one): array => [(string) $one->sold->value, (string) $one->left->value], $told));
+        $this->assertSame(LotOutlook::FINE, $told[1]->state);
     }
 
     #[Test]

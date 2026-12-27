@@ -59,6 +59,7 @@ const differ = computed(() => (stock.data.value?.data ?? []).map((one) => ({
     key: one.article, one, name: one.name, state: word(one.look ? 'looked' : 'nobodyLooked'), tone: one.look ? 'neutral' : 'warning', quote: one.look?.note,
     about: [[word('counted', { n: count(one.counted), day: day(one.counted_on) }), word('booked', { n: count(one.in_books) }), word('apart', { n: count(one.more) })].join(' · '), one.look ? word('lookedBy', { what: say(one.look.found.title), name: one.look.by, day: day(one.look.at) }) : null],
 })));
+const compared = computed(() => stock.data.value?.meta?.compared ?? 0);
 const mayLook = computed(() => stock.data.value?.meta?.may_look === true);
 const entity = computed(() => (route.query.entity ? { entity: route.query.entity } : {}));
 const view = (name) => ({ path: '/enterprise/supply', query: { view: `supply.${name}`, ...entity.value } });
@@ -140,7 +141,7 @@ const look = (one) => dialog.ask({
     </ResourceState>
     <PageSection v-if="seesStock" :title="word('differences')" :subtitle="word('differencesSay')">
       <ResourceState :resource="stock" :rows="3">
-        <NothingYet v-if="differ.length === 0" :text="word('agrees')" />
+        <NothingYet v-if="differ.length === 0" :text="compared > 0 ? word('agrees', { n: compared }) : word('noneCompared')" />
         <RowList v-else :rows="differ">
           <template v-if="mayLook" #acts="{ row }">
             <UiButton v-if="!row.one.look" size="sm" variant="secondary" @click="look(row.one)">{{ word('look.act') }}</UiButton>

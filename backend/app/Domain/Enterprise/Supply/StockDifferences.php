@@ -28,27 +28,12 @@ final readonly class StockDifferences
      */
     public function of(array $companies): array
     {
-        $by = [];
-
-        foreach ($this->stock->of($companies, true) as $one) {
-            if ($one->thing !== null && ($one->isOfTheBooks() || $one->storeKind === 'own')) {
-                $side = $one->isOfTheBooks() ? 'in_books' : 'counted';
-                $its = $by[$one->company.'|'.$one->thing] ?? ['company' => $one->company, 'thing' => $one->thing, 'name' => $one->name, 'on' => null];
-                $its[$side] = ($its[$side] ?? BigDecimal::zero())->plus($one->onHand);
-                $its['on'] = $side === 'counted' ? max($its['on'], $one->on) : $its['on'];
-                $by[$one->company.'|'.$one->thing] = $its;
-            }
-        }
-
+        $by = $this->sides($companies);
         $looks = EnterpriseStockLook::query()->withoutGlobalScopes()->whereIn('legal_entity_id', $companies)->whereIn('id', DB::table('enterprise_stock_looks')->whereIn('legal_entity_id', $companies)->groupBy('legal_entity_id', 'fabric_entity_id')->selectRaw('max(id)'))->with('lookedBy:id,name')->get()
             ->keyBy(static fn (EnterpriseStockLook $one): string => $one->legal_entity_id.'|'.$one->fabric_entity_id);
         $found = [];
 
         foreach ($by as $key => $one) {
-            if (! isset($one['counted'], $one['in_books'])) {
-                continue;
-            }
-
             $more = $one['counted']->minus($one['in_books']);
 
             if ($more->abs()->multipliedBy(100)->isLessThanOrEqualTo(BigDecimal::max($one['counted'], $one['in_books'])->multipliedBy(self::NOTHING))) {
@@ -63,6 +48,60 @@ final readonly class StockDifferences
         usort($found, static fn (array $one, array $other): int => ($one['look'] !== null) <=> ($other['look'] !== null) ?: BigDecimal::of($other['more'])->abs()->compareTo(BigDecimal::of($one['more'])->abs()));
 
         return $found;
+    }
+
+    /**
+     * How many articles were compared at all: where it is none, no difference is no agreement.
+     *
+     * @param  non-empty-list<int>  $companies
+     */
+    public function compared(array $companies): int
+    {
+        return count($this->sides($companies));
+    }
+
+    /**
+     * Articles both sides count today, in one unit. An old count is not laid beside the books of today, and of what is
+     * counted in a unit nobody knows the size of there is no number to compare.
+     *
+     * @param  non-empty-list<int>  $companies
+     * @return array<string, array{company: int, thing: int, name: string, on: string, counted: BigDecimal, in_books: BigDecimal}> by company and thing
+     */
+    private function sides(array $companies): array
+    {
+        [$by, $not] = [[], []];
+
+        foreach ($this->stock->of($companies, true) as $one) {
+            if ($one->thing === null || (! $one->isOfTheBooks() && $one->storeKind !== 'own')) {
+                continue;
+            }
+
+            [$key, $side] = [$one->company.'|'.$one->thing, $one->isOfTheBooks() ? 'in_books' : 'counted'];
+
+            if ($one->isOld() || $one->isApart()) {
+                $not[$key] = true;
+            }
+
+            $its = $by[$key] ?? ['company' => $one->company, 'thing' => $one->thing, 'name' => $one->name, 'on' => null];
+            $its[$side] = ($its[$side] ?? BigDecimal::zero())->plus($one->onHand);
+            // Stores are counted on days of their own, and the count of all of them is as old as the oldest.
+            $its['on'] = $side === 'in_books' ? $its['on'] : min($its['on'] ?? $one->on, $one->on);
+            $by[$key] = $its;
+        }
+
+        // What a count no longer has, or the books, is none of it there.
+        $alone = array_filter(array_diff_key($by, $not), static fn (array $one): bool => ! isset($one['counted'], $one['in_books']));
+
+        foreach ($this->stock->goneOf($companies, true, array_values(array_map(static fn (array $one): string => 'thing:'.$one['thing'], $alone))) as $one) {
+            [$key, $side] = [$one->company.'|'.$one->thing, $one->isOfTheBooks() ? 'in_books' : 'counted'];
+
+            if (isset($alone[$key]) && ! isset($alone[$key][$side]) && ! $one->isOld() && ($one->isOfTheBooks() || $one->storeKind === 'own')) {
+                $by[$key][$side] = BigDecimal::zero();
+                $by[$key]['on'] ??= $one->on;
+            }
+        }
+
+        return array_filter(array_diff_key($by, $not), static fn (array $one): bool => isset($one['counted'], $one['in_books']));
     }
 
     /** @param  array{article: int, counted: string, in_books: string, found: string, note: string}  $said  with the numbers that were on the page */

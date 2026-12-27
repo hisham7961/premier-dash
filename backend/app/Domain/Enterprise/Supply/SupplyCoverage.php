@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\DB;
 /** How far the sources and the books of companies carry an answer about supply, and who tells nothing of it. */
 final readonly class SupplyCoverage
 {
+    private const IN_THE_BOOKS = ['supplies', 'stock'];
+
     public function __construct(private SaysHowFarItIsRead $reach, private TellsHowFarASourceGoes $runs, private ProvenanceLine $books) {}
 
     /**
@@ -43,6 +45,8 @@ final readonly class SupplyCoverage
         }
 
         foreach ($datasets as $dataset) {
+            // The books hold orders and stock, and tell of no consignment.
+            $alsoTold = in_array($dataset, self::IN_THE_BOOKS, true) ? array_keys($hasBooks) : [];
             $read = array_column(array_map(static fn (Read $one): array => ['source' => $one->source, 'its' => $one], $this->runs->among($companies, $dataset)), 'its', 'source');
             $heard = [];
 
@@ -51,12 +55,53 @@ final readonly class SupplyCoverage
                 $found[] = self::ofASource($one, $dataset, $read[$one->source] ?? null);
             }
 
-            foreach (array_diff($companies, array_keys($heard), array_keys($hasBooks)) as $silent) {
+            foreach (array_diff($companies, array_keys($heard), $alsoTold) as $silent) {
                 $found[] = new Covered($silent, $dataset, null, self::say('datasets.'.$dataset), Covered::UNAVAILABLE, why: self::say('coverage.nobody_'.$dataset));
             }
         }
 
         return $found;
+    }
+
+    /**
+     * The same coverage once the counts are known: a source is read whole, and a store of it may still not have been counted.
+     *
+     * @param  list<Covered>  $coverage
+     * @param  list<Lying>  $counts
+     * @return list<Covered>
+     */
+    public static function withCounts(array $coverage, array $counts): array
+    {
+        [$newest, $old, $behind] = [[], [], []];
+
+        foreach ($counts as $one) {
+            $newest[$one->origin] = max($newest[$one->origin] ?? '', $one->on);
+        }
+
+        foreach ($counts as $one) {
+            $one->isOld() ? $old[$one->origin] = true : ($one->on < $newest[$one->origin] ? $behind[$one->origin] = true : null);
+        }
+
+        return array_map(static function (Covered $one) use ($old, $behind): Covered {
+            $at = 'source:'.$one->source;
+
+            return $one->dataset !== 'stock' || $one->state !== Covered::COMPLETE || ! (isset($old[$at]) || isset($behind[$at])) ? $one
+                : new Covered($one->company, $one->dataset, $one->source, $one->name, isset($old[$at]) ? Covered::STALE : Covered::PARTIAL, $one->from, $one->to, $one->seenAt, $one->share, self::say('coverage.'.(isset($old[$at]) ? 'old_count' : 'behind')));
+        }, $coverage);
+    }
+
+    /**
+     * Whom of these nobody tells of for one company at least: of them nothing found is not the same as nothing there.
+     *
+     * @param  list<Covered>  $coverage
+     * @param  non-empty-list<int>  $companies
+     * @return list<string>
+     */
+    public static function untold(array $coverage, array $companies, string ...$datasets): array
+    {
+        $isTold = static fn (string $dataset, int $company): bool => array_any($coverage, static fn (Covered $one): bool => $one->company === $company && $one->state !== Covered::UNAVAILABLE && ($one->dataset === $dataset || ($one->dataset === 'odoo:stock' && in_array($dataset, self::IN_THE_BOOKS, true))));
+
+        return array_values(array_filter($datasets, static fn (string $one): bool => ! array_all($companies, static fn (int $company): bool => $isTold($one, $company))));
     }
 
     /** @param  non-empty-list<int>  $companies  @return bool whether anybody tells any of these at all */
