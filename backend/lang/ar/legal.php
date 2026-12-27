@@ -463,6 +463,7 @@ return [
         'enterprise.tie.decide' => 'تحديد ما إذا كان سجلان ماليان مرتبطين',
         'enterprise.tolerance.change' => 'تغيير الفرق المسموح به',
         'enterprise.price_rule.change' => 'تسجيل قاعدة سعر',
+        'enterprise.term.verify' => 'التحقق من شرط رقمي في عقد',
         'enterprise.supply_rule.change' => 'تغيير طريقة حساب التوريد',
         'workforce.budget.raise' => 'اعتماد ما يجوز لمكتب من القوى العاملة إنفاقه',
         'workforce.version.approve' => 'اعتماد شروط عمل موظف ذكاء اصطناعي',

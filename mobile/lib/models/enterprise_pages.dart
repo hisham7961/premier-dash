@@ -57,6 +57,8 @@ const enterpriseAddresses = <String, String>{
   'enterprise.money.way': '/enterprise/money/:kind/:origin/:key',
   'enterprise.questions': '/enterprise/questions',
   'enterprise.conflict': '/enterprise/questions/conflicts/:conflict',
+  'enterprise.agreements': '/enterprise/agreements',
+  'enterprise.agreement': '/enterprise/agreements/:term',
   'enterprise.authority': '/enterprise/authority',
   'enterprise.connectors': '/enterprise/connectors/written',
   'enterprise.connector.version': '/enterprise/connectors/written/:version',

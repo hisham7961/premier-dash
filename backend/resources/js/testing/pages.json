@@ -368,6 +368,8 @@
     {"id":"enterprise.procedure","address":"/enterprise/excellence/procedures/:procedure","all":["enterprise.view","enterprise.view_operations"],"parts":{"keep":["enterprise.keep_procedures"]},"capability":"enterprise"},
     {"id":"enterprise.procedure.new","address":"/enterprise/excellence/procedures/new","all":["enterprise.view","enterprise.view_operations","enterprise.keep_procedures"],"capability":"enterprise"},
     {"id":"enterprise.procedure.writing","address":"/enterprise/excellence/procedures/:procedure/writing","all":["enterprise.view","enterprise.view_operations","enterprise.keep_procedures"],"capability":"enterprise"},
+    {"id":"enterprise.agreements","address":"/enterprise/agreements","all":["enterprise.view"],"any":["enterprise.view_supply","enterprise.view_commerce","enterprise.keep_terms"],"parts":{"keep":["enterprise.keep_terms"]},"capability":"enterprise"},
+    {"id":"enterprise.agreement","address":"/enterprise/agreements/:term","all":["enterprise.view"],"any":["enterprise.view_supply","enterprise.view_commerce","enterprise.keep_terms"],"parts":{"keep":["enterprise.keep_terms"]},"capability":"enterprise"},
     {"id":"enterprise.improvement","address":"/enterprise/excellence/improvements/:improvement","all":["enterprise.view","enterprise.view_operations"],"parts":{"improve":["enterprise.improve"],"verify":["enterprise.verify_value"]},"capability":"enterprise"},
     {"id":"enterprise.improvement.new","address":"/enterprise/excellence/improvements/new","all":["enterprise.view","enterprise.view_operations","enterprise.improve"],"capability":"enterprise"},
     {"id":"enterprise.leak","address":"/enterprise/leaks/:leak","all":["enterprise.view"],"capability":"enterprise"},

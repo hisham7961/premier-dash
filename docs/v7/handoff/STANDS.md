@@ -325,3 +325,11 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A finding of `guard` that is worth something becomes an improvement by the link above; begin nothing by itself: what was seen is a question.
 - Nights: `premier:assure-look {--company=}` at 06:05 looks for missing money, for what overlaps, and reads what is due to be measured.
 - Tests: the trait `Tests\Support\ImprovementsOfTheWorld` (`begin, on, carriedOut, measured, verified, shortPayout`).
+
+## What contracts promise (`terms`, `../data/terms.md`)
+- `Enterprise\Contracts\WhatWasAgreed` answers what is agreed: `rates(companies, reader, from, to): list<AgreedRate>` for fees and commissions of a source, `priceOf(company, supplier, article, pieces, on, reader): ?AgreedPrice`, `services(company, reader): list<Promised>`. Only what two people verified, only what the reader may open, each with its passage and a link. A draft is never in it.
+- `Enterprise\Terms\Reckoning::of(term, Span, reader): Worked` is what a term came to, with every order it rests on and every one left out. `WhatStandsOut::in(company, context, reader, kinds)` is what happened beside the terms (`Aside`: `said()`, `worth`, `askUntil()`) with the gaps that keep it from being whole. Build no second comparison.
+- The arithmetic alone is `Intelligence\Agreements\Reckon::of(Bargain, lines, credits, from, to, today)`; its table by hand is `WhatFollowsFromATermTest`.
+- `CommercialAudit::over(..., agreed: list<AgreedRate>)` holds a fee against the contract and asks about a rise only where nothing is agreed. `Promised` says its `papers` and `windows`; whoever shows a promise asks first whether the reader may open them.
+- A piece puts days into the one calendar by tagging a `DatedRecords` with `DatedRecords::TAG`.
+- Tests: `Tests\Support\AgreementsOfTheWorld` (`contract`, `drafts`, `agreed`), or `InventedAgreements::inForce` where the way through the page is not what is tried.

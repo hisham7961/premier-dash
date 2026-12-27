@@ -6,6 +6,7 @@ namespace App\Domain\Enterprise\Commerce;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Enterprise\Contracts\WhatWasAgreed;
 use App\Domain\Intelligence\Commerce\Audit\Looked;
 use App\Domain\Intelligence\Commerce\Audit\Meant;
 use App\Domain\Intelligence\Commerce\CommercialAudit as Audit;
@@ -26,7 +27,7 @@ final readonly class SellingAudit
         Audit::FEE_ROSE => [P::FINANCE_VIEW_PROFIT, P::ENTERPRISE_VIEW_TREASURY], Audit::RECORDS_APART => [P::FINANCE_VIEW, P::ENTERPRISE_VIEW_TREASURY], Audit::PRICES_APART => [], Audit::STOCK_APART => [], Audit::RETURNS => [],
     ];
 
-    public function __construct(private Audit $audit) {}
+    public function __construct(private Audit $audit, private WhatWasAgreed $agreed) {}
 
     /** @return list<string> */
     public static function shownTo(User $reader): array
@@ -43,7 +44,7 @@ final readonly class SellingAudit
     {
         $kinds = array_values(array_intersect($kinds ?? Audit::KINDS, self::shownTo($reader)));
 
-        return ReadOnce::during(fn (): array => $context->entityIds === [] ? [] : $this->audit->over($context, $reader, self::meant($context), $kinds, $stores));
+        return ReadOnce::during(fn (): array => $context->entityIds === [] ? [] : $this->audit->over($context, $reader, self::meant($context), $kinds, $stores, $this->agreed->rates($context->entityIds, $reader, $context->range->startDate(), $context->range->endDate())));
     }
 
     /** @return list<Meant> */

@@ -745,9 +745,12 @@ return [
         'approval' => 'Approval',
         'agreement' => 'Agreement with a related party',
         'dividend' => 'Dividend',
+        'agreed_term' => 'Term of a contract',
     ],
 
     'calendar_moment' => [
+        'notice_by' => 'Last day to give notice',
+        'claim_by' => 'Last day to ask',
         'falls_due' => 'Due',
         'act_by' => 'Act by',
         'pay_by' => 'Pay by',
@@ -778,6 +781,7 @@ return [
     ],
 
     'date_because' => [
+        'follows_from_a_clause' => 'Worked out from a clause of the contract that a second person verified.',
         'typed_by_a_person' => 'Somebody typed it in, and nobody has checked it.',
         'its_text_has_changed' => 'The official text behind it has changed, and nobody has decided what that means yet.',
         'its_source_was_not_read_in_time' => 'The official source behind it was not read in time, so it may have changed.',

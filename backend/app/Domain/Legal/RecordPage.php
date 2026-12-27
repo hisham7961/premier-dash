@@ -32,6 +32,7 @@ use App\Models\EnterpriseImprovement;
 use App\Models\EnterpriseLeak;
 use App\Models\EnterprisePriceRule;
 use App\Models\EnterpriseSupplyRule;
+use App\Models\EnterpriseTerm;
 use App\Models\ExpansionStudy;
 use App\Models\ExpenseKindClassification;
 use App\Models\FabricCase;
@@ -295,6 +296,7 @@ final class RecordPage
             $record instanceof StrategyPaper => '/strategy/papers/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof ConnectBudget => '/enterprise/integrations?companies='.$record->legal_entity_id,
             $record instanceof EnterpriseSupplyRule => '/enterprise/supply/rules?entity='.$record->legal_entity_id,
+            $record instanceof EnterpriseTerm => '/enterprise/agreements/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof ConnectManifest => '/enterprise/connectors/written/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof EnterprisePriceRule => '/enterprise/commerce/price-rules?entity='.$record->legal_entity_id,
             $record instanceof EnterpriseImprovement => '/enterprise/excellence/improvements/'.$record->id.'?entity='.$record->legal_entity_id,

@@ -122,6 +122,7 @@ class LegalApprovalController extends Controller
         ApprovalOperation::ENTERPRISE_TOLERANCE_CHANGE => 'enterprise_ties',
         ApprovalOperation::ENTERPRISE_PRICE_RULE_CHANGE => 'enterprise_commerce',
         ApprovalOperation::ENTERPRISE_SUPPLY_RULE_CHANGE => 'enterprise_supply',
+        ApprovalOperation::ENTERPRISE_TERM_VERIFY => 'enterprise_terms',
     ];
 
     /** The requests that say who something goes to, who is paid or whom somebody deals with. A note beside one does too. */

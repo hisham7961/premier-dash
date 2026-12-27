@@ -831,10 +831,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
             // a status rests on is still the one that was accepted. None of them names the paper to anybody. The
             // day one ends, which is told without its title and only to whoever holds the key to such papers. And
             // under which companies the paper of a letter arrived, or one that would go out, so that marking it
-            // opens the letter, or the request about it, to nobody.
+            // opens the letter, or the request about it, to nobody. And the contract a term comes from: whoever may
+            // not open it is not told of the term, which `Terms::mayRead` asks of each before anything is said.
             'withoutGlobalScope(PrivilegeScope::class)' => [
                 'Domain/Legal/Calendar/Dates/DocumentDates.php', 'Domain/Legal/Documents/Correspondence/StatementSupport.php', 'Domain/Legal/Documents/DocumentPrivilege.php',
-                'Domain/Legal/Outward/OutwardRequests.php', 'Models/LegalCorrespondence.php', 'Models/LegalObligationEvidence.php',
+                'Domain/Legal/Outward/OutwardRequests.php', 'Models/EnterpriseTerm.php', 'Models/LegalCorrespondence.php', 'Models/LegalObligationEvidence.php',
             ],
         ], array_map(static fn (array $files): array => collect($files)->sort()->values()->all(), $found));
     }
