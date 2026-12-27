@@ -23,6 +23,7 @@
  * | `pick` | one record found by typing: `search(words)` asks the server; `options` names the one held |
  * | `rows` | the same few fields (`of`) over again, `add` being what the button says. One is open at first; with `startsEmpty` none is |
  * | `file` | one file, of the kinds `accept` names |
+ * | `secret` | a password or a key: hidden while it is typed, and offered by no browser; `lines` where it has several |
  * | `kept` | nothing: what a row is known by, sent back as it was read. A row with nothing else in it is none |
  */
 import { inLatinDigits } from './digits.js';

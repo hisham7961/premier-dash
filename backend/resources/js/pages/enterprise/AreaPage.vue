@@ -6,12 +6,13 @@
  * areas and the companies as well.
  */
 import { computed, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import AreasOfTheCenter from '../../components/enterprise/AreasOfTheCenter.vue';
 import CompaniesOfTheCenter from '../../components/enterprise/CompaniesOfTheCenter.vue';
 import EnterprisePage from '../../components/enterprise/EnterprisePage.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import UiButton from '../../components/UiButton.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import ViewContents from '../../components/enterprise/ViewContents.vue';
 import ViewPage from '../../components/enterprise/ViewPage.vue';
@@ -30,6 +31,7 @@ const opens = useOpenable();
 const store = useEnterpriseStore();
 const read = useEnterpriseViewsStore();
 const route = useRoute();
+const router = useRouter();
 const { id, key } = route.meta.page;
 const here = route.path;
 const inView = useCompaniesInView();
@@ -38,6 +40,8 @@ const { scope } = useEnterpriseView();
 const area = computed(() => store.told?.data?.areas.find((one) => one.key === key) ?? null);
 const isReady = computed(() => area.value?.state === 'ready');
 const isTower = key === 'tower';
+/** Where systems are connected the way to connect one stands at the head, for whoever may. */
+const begins = computed(() => (key === 'integrations' && scope.value?.kind === 'company' && opens('/enterprise/integrations/catalogue', 'connect') !== null ? { path: '/enterprise/integrations/catalogue', query: { entity: String(scope.value.id) } } : null));
 /** What an area with nothing in it waits for, each said of the companies it is true of and of no other. */
 const waits = computed(() => {
     const of = { noSource: [], notActive: [], noView: [] };
@@ -68,6 +72,7 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
 
 <template>
   <EnterprisePage :title="t(`enterprise.base.pages.${key}`)" :subtitle="sentenceOf(area?.about, locale)">
+    <template v-if="begins" #actions><UiButton size="sm" variant="primary" @click="router.push(begins)">{{ t('enterprise.center.pages.catalogue') }}</UiButton></template>
     <StateBlock v-if="area === null" state="missing" :title="t('enterprise.base.area.missing')" />
     <div v-else class="area" :class="{ 'area--listed': isListed }">
       <ViewContents v-if="isListed" :views="views" :besides="besides" :open="open" />

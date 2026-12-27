@@ -5,8 +5,10 @@ import CenterSwitch from '../../components/center/CenterSwitch.vue';
 import EnterprisePage from '../../components/enterprise/EnterprisePage.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import PageSection from '../../components/PageSection.vue';
+import RowList from '../../components/legal/RowList.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import { enterprise } from '../../api/enterprise.js';
+import { pagesWithin } from '../../lib/enterprise/center.js';
 import { LEADS_TO } from '../../lib/enterprise/sitemap.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { useResource } from '../../composables/useResource.js';
@@ -26,6 +28,8 @@ const switches = computed(() => ({
 const OWN = Object.fromEntries(['turnOnBody', 'turnOffBody', 'turnOnForBody', 'turnOffForBody', 'paused', 'companiesNote', 'noCompany'].map((key) => [key, `enterprise.base.settings.${key}`]));
 const turn = (company, body) => (company === null ? enterprise.turnCenter(body) : enterprise.turnCompany(company.id, body));
 const reread = () => Promise.all([center.load(), store.reload()]);
+/** What is set on pages of its own, each with what it is for. */
+const own = computed(() => pagesWithin('enterprise.settings').filter(({ to }) => opens(to) !== null).map(({ id, to, name, key }) => ({ key: id, to, name: t(name), about: [t(`enterprise.center.settings.${key}`)] })));
 const links = computed(() => LEADS_TO.filter(({ to }) => opens(to) !== null));
 </script>
 
@@ -34,6 +38,7 @@ const links = computed(() => LEADS_TO.filter(({ to }) => opens(to) !== null));
     <ResourceState :resource="center">
       <CenterSwitch :now="switches" :turn="turn" :reread="reread" :own="OWN" />
     </ResourceState>
+    <PageSection v-if="own.length > 0" :title="t('enterprise.center.settings.title')"><RowList :rows="own" /></PageSection>
     <PageSection v-if="links.length > 0" :title="t('enterprise.base.settings.elsewhere')">
       <ul class="links"><li v-for="{ to, name } in links" :key="to"><OpenableLink :to="to">{{ t(name) }}</OpenableLink></li></ul>
     </PageSection>
