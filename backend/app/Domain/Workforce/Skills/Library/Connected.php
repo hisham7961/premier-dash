@@ -43,7 +43,7 @@ final class Connected extends Shelf
             self::skill('promises_checked', 'read_records', ['legal', 'products', 'operations', 'finance'], [Permissions::ENTERPRISE_VIEW, Permissions::ENTERPRISE_VIEW_SUPPLY, Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],
                 [self::tool('enterprise_terms', AsksATool::COMPANY, takes: ['kind'], overDays: true)], opens: [Permissions::ENTERPRISE_VIEW_COMMERCE, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::PURCHASES_VIEW, Permissions::PURCHASES_VIEW_SUPPLIER_PRICING, Permissions::FINANCE_VIEW_PAYABLES, Permissions::ENTERPRISE_VIEW_TREASURY, Permissions::ENTERPRISE_VIEW_TECHNOLOGY, Permissions::FINANCE_VIEW_PROFIT],
                 needs: [OfficeNeeds::ENTERPRISE], instead: ['consignment_followed'], review: 'person'),
-            self::over('losses_sought', ['finance', 'commercial', 'quality'], ['commerce.leaks', 'treasury.leaks'], cases: FabricCase::KINDS, instead: ['settlement_check', 'margin_explained'], more: array_merge(...array_map(LeakKinds::needsOf(...), [...LeakKinds::CASES, ...EnterpriseLeak::KINDS]))),
+            self::over('losses_sought', ['finance', 'commercial', 'quality'], ['treasury.leaks', 'commerce.leaks'], cases: FabricCase::KINDS, instead: ['settlement_check', 'margin_explained'], more: array_merge(...array_map(LeakKinds::needsOf(...), [...LeakKinds::CASES, ...EnterpriseLeak::KINDS]))),
         ];
     }
 

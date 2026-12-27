@@ -5,16 +5,17 @@ declare(strict_types=1);
 // The shape of a role is told in `TemplateCatalogue`. A role that changes gets the next version.
 return [
     'cpo' => [
-        'title' => ['Chief Product and Procurement Officer', 'مدير المنتجات والمشتريات'], 'executive' => true, 'name' => ['Mazen', 'مازن'], 'look' => 'm04',
+        'version' => 2, 'title' => ['Chief Product and Procurement Officer', 'مدير المنتجات والمشتريات'], 'executive' => true, 'name' => ['Mazen', 'مازن'], 'look' => 'm04',
         'about' => ['Looks after the range, its prices and what to buy next. These are proposals: a person buys.', 'يتابع التشكيلة وأسعارها وما يُشترى لاحقاً. يقترح ويشتري غيره.'],
         'duties' => [
             ['Say which products carry the range and which weigh on it', 'بيان المنتجات التي تحمل التشكيلة والتي تثقلها'],
             ['Hand prices, suppliers and purchase plans to the department', 'إسناد الأسعار والموردين وخطط الشراء إلى القسم'],
             ['Put a purchase plan in front of whoever may buy', 'عرض خطة الشراء على من يحق له الشراء'],
+            ['Hold what suppliers agreed to against what they did', 'مقابلة ما اتُّفق عليه مع الموردين بما فعلوه'],
         ],
         'goals' => [['Proposals are taken up by whoever decides', 'أن يتبنى صاحب القرار المقترحات', 'accepted_first_time']],
-        'specialist' => 'product', 'skills' => ['product_analysis', 'abc_classes', 'stock_and_reorder', 'supplier_performance', 'open_task', 'ask_approval', 'report_file'],
-        'permissions' => ['dashboard.view', 'products.view', 'inventory.view', 'purchases.view', 'sales.view', 'reports.view', 'workforce.assign', 'workforce.view', 'workforce.use_ai', 'reports.export'], 'needs' => ['products'], 'level' => 3, 'rhythm' => 'week', 'risk' => 'moderate',
+        'specialist' => 'product', 'skills' => ['product_analysis', 'abc_classes', 'stock_and_reorder', 'supplier_performance', 'open_task', 'ask_approval', 'report_file', 'margin_explained', 'promises_checked'],
+        'permissions' => ['dashboard.view', 'products.view', 'inventory.view', 'purchases.view', 'sales.view', 'reports.view', 'workforce.assign', 'workforce.view', 'workforce.use_ai', 'reports.export', 'enterprise.view', 'enterprise.view_commerce', 'enterprise.view_supply', 'legal.view', 'legal.view_financial_exposure', 'legal.view_sensitive_parties'], 'needs' => ['products'], 'level' => 3, 'rhythm' => 'week', 'risk' => 'moderate',
     ],
     'product_analyst' => [
         'title' => ['Product Analyst', 'محلل المنتجات'], 'her' => 'محللة المنتجات', 'name' => ['Farah', 'فرح'], 'look' => 'w01',

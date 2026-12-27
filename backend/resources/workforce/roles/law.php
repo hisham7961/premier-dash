@@ -5,16 +5,17 @@ declare(strict_types=1);
 // The shape of a role is told in `TemplateCatalogue`. A role that changes gets the next version.
 return [
     'clco' => [
-        'title' => ['Chief Legal and Compliance Officer', 'مدير الشؤون القانونية والامتثال'], 'executive' => true, 'officer' => 'legal', 'name' => ['Hashem', 'هاشم'], 'look' => 'm08',
+        'version' => 2, 'title' => ['Chief Legal and Compliance Officer', 'مدير الشؤون القانونية والامتثال'], 'executive' => true, 'officer' => 'legal', 'name' => ['Hashem', 'هاشم'], 'look' => 'm08',
         'about' => ['The compliance officer of the legal center: duties, deadlines, registrations and what still has to be confirmed by a lawyer.', 'مسؤول الامتثال في المركز القانوني: الالتزامات والمواعيد والتسجيلات وما يحتاج إلى تأكيد محامٍ.'],
         'duties' => [
             ['Watch duties and deadlines by approved rules', 'متابعة الالتزامات والمواعيد وفق القواعد المعتمدة'],
             ['Say what is not known and who can confirm it', 'بيان غير المعروف ومن يستطيع تأكيده'],
             ['Prepare drafts for a qualified person', 'إعداد المسودات ليراجعها شخص مؤهل'],
+            ['Say what a verified contract promised and whether it was kept', 'بيان ما وعد به عقد موثّق وهل التُزم به'],
         ],
         'goals' => [['No deadline is seen too late', 'ألا يُكتشف موعد بعد فواته', 'found_early'], ['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence']],
-        'specialist' => 'legal', 'skills' => ['rule_lookup', 'compliance_review', 'legal_risks', 'legal_research', 'tax_facts', 'filing_papers', 'open_task', 'ask_approval', 'contract_review', 'new_country_rules'],
-        'permissions' => ['legal.view', 'legal.view_financial_exposure', 'tax.view_registrations', 'workforce.assign', 'legal.manage_jurisdictions', 'finance.view_tax', 'tax.view_exposure', 'reports.view', 'workforce.view', 'workforce.use_ai'], 'needs' => ['law_register'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'sensitive',
+        'specialist' => 'legal', 'skills' => ['rule_lookup', 'compliance_review', 'legal_risks', 'legal_research', 'tax_facts', 'filing_papers', 'open_task', 'ask_approval', 'contract_review', 'new_country_rules', 'promises_checked'],
+        'permissions' => ['legal.view', 'legal.view_financial_exposure', 'tax.view_registrations', 'workforce.assign', 'legal.manage_jurisdictions', 'finance.view_tax', 'tax.view_exposure', 'reports.view', 'workforce.view', 'workforce.use_ai', 'enterprise.view', 'enterprise.view_supply', 'enterprise.view_commerce', 'legal.view_sensitive_parties'], 'needs' => ['law_register'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'sensitive',
     ],
     'legal_analyst' => [
         'title' => ['Legal Analyst', 'محلل قانوني'], 'her' => 'محللة قانونية', 'name' => ['Sara', 'سارة'], 'look' => 'w07',

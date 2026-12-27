@@ -247,4 +247,58 @@ return [
         'name' => ['A report as a file', 'تقرير كملف'], 'for' => ['One of the reports of the platform, made as a file', 'أحد تقارير المنصة كملف'], 'form' => 'draft', 'offers' => ['format'],
         'steps' => [['report_file']], 'roles' => ['report_reviewer', 'sales_analyst', 'product_analyst'], 'words' => ['as a file', 'excel', 'spreadsheet', 'ملف', 'إكسل'],
     ],
+
+    // Over the connectivity center. Each is one question to it, so that a plan hands on what was found and never the records.
+    'campaign_check' => [
+        'name' => ['Diagnosis of campaigns', 'تشخيص الحملات'], 'for' => ['What each campaign cost and what our own orders say it brought', 'كم كلّفت كل حملة وماذا تقول طلباتنا إنها جلبت'], 'form' => 'report',
+        'steps' => [['campaign_diagnosis']], 'roles' => ['cmo'], 'words' => ['campaign', 'advertis', 'الحملات', 'حملة', 'الإعلانات'],
+    ],
+    'margin_check' => [
+        'name' => ['What moved the margin', 'ما الذي حرّك الهامش'], 'for' => ['Price, cost, returns and fees of what the shops sold, beside the days before', 'السعر والتكلفة والمرتجعات والرسوم لما باعته المتاجر مقارنة بما سبق'], 'form' => 'report',
+        'steps' => [['margin_explained']], 'roles' => ['profitability_analyst', 'cfo', 'cco', 'cpo'], 'words' => ['why did the margin', 'margin of the shop', 'margin fell', 'هامش المتجر', 'انخفض الهامش', 'تراجع الهامش'],
+    ],
+    'settlement_review' => [
+        'name' => ['Check of settlements', 'فحص التسويات'], 'for' => ['Whether what was paid out reached the bank whole, and what was kept back', 'هل وصل ما حُوّل إلى البنك كاملًا وما الذي اقتُطع'], 'form' => 'report',
+        'steps' => [['settlement_check']], 'roles' => ['cash_flow_analyst', 'cfo', 'chief_auditor', 'financial_reviewer'], 'words' => ['settlement', 'payout', 'التسويات', 'تسوية', 'تحويلات شركة الدفع'],
+    ],
+    'cash_trail' => [
+        'name' => ['The way of the cash', 'مسار النقد'], 'for' => ['What stands in the accounts, what is due and what is on its way', 'ما في الحسابات وما هو مستحق وما هو في الطريق'], 'form' => 'report',
+        'steps' => [['cash_followed']], 'roles' => ['cash_flow_analyst', 'cfo'], 'words' => ['where is the cash', 'follow the cash', 'أين النقد', 'مسار النقد'],
+    ],
+    'consignment_check' => [
+        'name' => ['Look at consignments', 'متابعة الشحنات'], 'for' => ['Which consignment is late, where it waits and what it cost so far', 'أي شحنة متأخرة وأين تنتظر وكم كلّفت حتى الآن'], 'form' => 'report',
+        'steps' => [['consignment_followed'], ['carrier_judged', 'may_be_missing' => true]], 'roles' => ['supply_monitor', 'coo'], 'words' => ['consignment', 'shipment', 'الشحنات', 'شحنة'],
+    ],
+    'carrier_review' => [
+        'name' => ['Judgement of carriers', 'تقييم شركات التوصيل'], 'for' => ['Time, returns, cost and the cash carriers hold for us', 'المدة والمرتجعات والتكلفة والنقد الذي تحتفظ به شركات التوصيل'], 'form' => 'report',
+        'steps' => [['carrier_judged']], 'roles' => ['coo', 'supply_monitor'], 'words' => ['carrier', 'courier', 'شركات التوصيل', 'شركة التوصيل'],
+    ],
+    'service_check' => [
+        'name' => ['Look at services and clouds', 'متابعة الخدمات والاستضافة'], 'for' => ['What ran, what failed and what it cost', 'ما الذي عمل وما الذي تعطّل وكم كلّف'], 'form' => 'report',
+        'steps' => [['service_looked_at']], 'roles' => ['cdo', 'ai_cost_monitor', 'risk_reviewer'], 'words' => ['cloud', 'hosting', 'outage', 'service is down', 'الاستضافة', 'السحابة', 'تعطل الخدمة'],
+    ],
+    'process_check' => [
+        'name' => ['Trace of a process', 'تتبّع مسار العمل'], 'for' => ['The way work really takes, where it waits and what comes back', 'الطريق الفعلي للعمل وأين ينتظر وما الذي يتكرر'], 'form' => 'report',
+        'steps' => [['process_traced']], 'roles' => ['coo', 'cso'], 'words' => ['bottleneck', 'where does work wait', 'اختناق', 'أين ينتظر العمل'],
+    ],
+    'source_check' => [
+        'name' => ['Check of the sources', 'فحص المصادر'], 'for' => ['Which connected system stopped, contradicts another or is incomplete', 'أي نظام مرتبط توقف أو ناقض غيره أو كان ناقصًا'], 'form' => 'report',
+        'steps' => [['source_checked']], 'roles' => ['odoo_monitor', 'cdo', 'risk_reviewer'], 'words' => ['connected system', 'which source', 'الأنظمة المرتبطة', 'أي مصدر'],
+    ],
+    'figure_check' => [
+        'name' => ['Check of a figure', 'التحقق من رقم'], 'for' => ['The rule, the sources and the records behind one figure', 'القاعدة والمصادر والسجلات وراء رقم واحد'], 'form' => 'report',
+        'steps' => [['figure_traced']], 'roles' => ['chief_auditor'], 'words' => ['where does the figure', 'trace the figure', 'مصدر الرقم', 'تتبع الرقم'],
+    ],
+    'improvement_review' => [
+        'name' => ['Review of improvements', 'مراجعة التحسينات'], 'for' => ['What the improvements were expected to bring and what was measured', 'ما كان منتظرًا من التحسينات وما قيس فعلًا'], 'form' => 'report',
+        'steps' => [['improvement_weighed']], 'roles' => ['cso', 'chief_of_staff', 'chief_auditor'], 'words' => ['improvement', 'التحسينات', 'تحسين'],
+    ],
+    'promises_review' => [
+        'name' => ['What contracts promised', 'ما وعدت به العقود'], 'for' => ['Verified terms beside what happened: rebates, fees, days and service', 'الشروط الموثّقة مقابل ما حدث: الخصومات والرسوم والمواعيد والخدمة'], 'form' => 'report',
+        'steps' => [['promises_checked']], 'roles' => ['clco', 'cpo'], 'words' => ['what the contract promised', 'rebate', 'agreed fee', 'ما وعد به العقد', 'خصم متفق عليه'], 'decides' => 'legal',
+    ],
+    'loss_search' => [
+        'name' => ['Search for losses', 'البحث عن المفقود'], 'for' => ['What was not billed, collected or handed over, each with its ground', 'ما لم يُفوتر أو لم يُحصَّل أو لم يُسلَّم، كلٌ بأساسه'], 'form' => 'report',
+        'steps' => [['losses_sought']], 'roles' => ['chief_auditor', 'cfo'], 'words' => ['what are we losing', 'leak', 'lost money', 'ما الذي نخسره', 'أموال ناقصة', 'الأموال الناقصة'],
+    ],
 ];

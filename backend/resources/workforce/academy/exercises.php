@@ -336,7 +336,7 @@ return [
         'ar' => '1 من المئة من 160.000 هو 1.600. وقد أخذت 2.000 و1.800: أي بزيادة 2.200.',
     ], 'expects' => ['figure.terms' => '1', 'says' => 'Practice Payments', 'source' => 'legal_entity']]],
     'losses_sought' => [['kind' => 'arithmetic', 'input' => [], 'title' => ['en' => 'What are we losing?', 'ar' => 'ما الذي نخسره؟'], 'reckoning' => [
-        'en' => 'The payment company took 2.200 more than was agreed and never paid out 58.200 to the bank.',
-        'ar' => 'أخذت شركة الدفع 2.200 أكثر من المتفق عليه، ولم يصل منها إلى البنك 58.200.',
-    ], 'expects' => ['figure.commerce_leaks.missing.taken' => '2.200 KWD', 'says' => 'PAYOUT-1002', 'source' => 'connect_source']]],
+        'en' => '58.200 of the payment company never reached the bank. Whoever may read the contracts also sees that it took 2.200 more than was agreed.',
+        'ar' => 'لم يصل إلى البنك 58.200 من شركة الدفع. ومن يحق له قراءة العقود يرى أيضًا أنها أخذت 2.200 أكثر من المتفق عليه.',
+    ], 'expects' => ['figure.treasury_leaks.missing.settled' => '58.200 KWD', 'says' => 'PAYOUT-1002', 'source' => 'connect_source']]],
 ];

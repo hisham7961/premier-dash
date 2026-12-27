@@ -41,7 +41,10 @@ final class TriggerCatalogue
         self::MILESTONE_DUE => ['version' => 1, 'facts' => ['on'], 'methods' => ['follow_up_of_plans', 'state_of_the_strategy', 'area_brief']],
         self::APPROVAL_GIVEN => ['version' => 1, 'facts' => ['operation'], 'methods' => ['follow_up_of_plans', 'state_of_the_strategy', 'area_brief']],
         self::DAY_DUE => ['version' => 1, 'facts' => ['on'], 'methods' => ['licences_and_papers', 'health_of_compliance', 'follow_up_of_plans', 'area_brief']],
-        self::SOURCE_TOLD => ['version' => 1, 'facts' => ['type', 'severity'], 'methods' => ['area_brief', 'data_check', 'operations_brief', 'finance_picture', 'cash_outlook', 'sales_review']],
+        self::SOURCE_TOLD => ['version' => 2, 'facts' => ['type', 'severity'], 'methods' => [
+            'area_brief', 'data_check', 'operations_brief', 'finance_picture', 'cash_outlook', 'sales_review',
+            'campaign_check', 'margin_check', 'settlement_review', 'cash_trail', 'consignment_check', 'carrier_review', 'service_check', 'source_check', 'loss_search',
+        ]],
     ];
 
     /** @return list<string> */
