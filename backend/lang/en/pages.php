@@ -69,6 +69,7 @@ return [
             'things_we_need' => ['keep' => 'Writing about what we hang on'],
             'plans' => ['keep' => 'Writing plans'],
             'plan' => ['keep' => 'Writing plans'],
+            'improvement' => ['improve' => 'Working on an improvement', 'verify' => 'Verifying what came of it'],
             'procedure' => ['keep' => 'Writing procedures'],
             'supply_rules' => ['rules' => 'Saying how supply is reckoned', 'looks' => 'Writing down what a difference in stock was'],
             'price_rules' => ['propose' => 'Proposing what is meant about a price'],

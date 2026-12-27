@@ -215,4 +215,21 @@ final class AnImprovementIsFollowedTest extends TestCase
         self::assertSame('One', $this->read($its['id'])['found']);
         self::assertSame(0, EnterpriseImprovementLink::query()->withoutGlobalScopes()->count());
     }
+
+    public function test_what_the_center_saw_is_a_question_until_somebody_begins_with_it(): void
+    {
+        $shop = $this->giveSource($this->accountOf($this->ownBooks), $this->ownBooks);
+        $this->takeIn($shop, 'resources', [['key' => 'r1', 'kind' => 'seat_plan', 'name' => 'Desk Tool', 'state' => 'on', 'seats' => 10, 'seats_used' => 2, 'price_month' => '50', 'currency' => 'USD']]);
+        $seen = fn (): array => array_values(array_filter($this->look('improvements', $this->ownBooks)['blocks']['ideas']['rows'] ?? [], static fn (array $one): bool => str_contains((string) json_encode($one), 'Desk Tool')));
+        $idea = $seen()[0];
+        parse_str((string) parse_url($idea['link'], PHP_URL_QUERY), $with);
+
+        self::assertSame([(string) $this->ownBooks->id, 'paid_without_use', 'technology'], [$with['entity'], $with['cause'], $with['area']]);
+        self::assertSame(0, EnterpriseImprovement::query()->count(), 'Nothing begins because the center saw it.');
+
+        $this->act('improvements', ['kind' => 'saving', 'cause' => $with['cause'], 'about' => $with['about'], 'area' => $with['area'], 'title' => $with['title'], 'from_day' => '2026-05-01', 'until_day' => '2026-05-31'])->assertCreated();
+        self::assertSame([], $seen());
+        // Who may not begin one is not asked to.
+        self::assertArrayNotHasKey('ideas', $this->look('improvements', $this->ownBooks, by: $this->colleague([...self::SEES_WORK]))['blocks']);
+    }
 }

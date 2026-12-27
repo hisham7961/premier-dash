@@ -74,9 +74,10 @@ return [
     ],
     'blocks' => [
         'missing' => 'What seems to be missing', 'by_age' => 'By kind and age', 'one_by_one' => 'One by one', 'no_leak' => 'Looked at and no leak',
-        'stages' => 'Where they stand', 'waits' => 'What waits for somebody', 'improvements' => 'Improvements', 'words' => 'What they are worth', 'costs' => 'What they cost', 'companies' => 'By company', 'results' => 'What came of them', 'lessons' => 'Lessons',
+        'ideas' => 'Seen, and nobody follows it', 'stages' => 'Where they stand', 'waits' => 'What waits for somebody', 'improvements' => 'Improvements', 'words' => 'What they are worth', 'costs' => 'What they cost', 'companies' => 'By company', 'results' => 'What came of them', 'lessons' => 'Lessons',
     ],
     'columns' => [
+        'begin' => 'Begin',
         'kind' => 'Kind', 'company' => 'Company', 'place' => 'Where', 'cases' => 'Cases', 'followed' => 'Followed up', 'up_to_30' => 'Up to 30 days', 'up_to_90' => '31 to 90 days', 'up_to_180' => '91 to 180 days', 'older' => 'Older',
         'about' => 'About', 'exposure' => 'Suspected', 'since' => 'Since', 'done' => 'What is done', 'reason' => 'Why it is no leak', 'amount' => 'Amount',
         'title' => 'Improvement', 'stage' => 'Stage', 'cause' => 'Cause', 'worth' => 'Worth', 'word' => 'By', 'owner' => 'Leads it', 'look_on' => 'Looked at on', 'cost' => 'Cost', 'net' => 'After its cost', 'improvements' => 'Improvements',
@@ -96,6 +97,8 @@ return [
         'method' => 'What was ordered, subscribed or agreed is laid beside what was billed and paid. What makes a difference right is looked for first; the rest is suspected. A difference that a money case already tells of is taken from there, once.',
     ],
     'improvements' => [
+        'begin' => 'Begin it',
+        'ideas_say' => 'What the center noticed in these days. Each is a question and not a finding.',
         'title' => 'Improvements',
         'about' => 'What could be better, how far is it, and who answers for it?',
         'says' => 'The worth is by the last word that was said: estimated, approved, carried out, measured or verified.',

@@ -12,10 +12,10 @@ use Illuminate\Support\Facades\Route;
 return [
     'company' => static function (): void {
         Route::prefix('improvements')->name('improvements.')->middleware('permission:'.Permissions::ENTERPRISE_VIEW_OPERATIONS)->whereNumber('improvement')->group(static function (): void {
-            Route::get('choices', [ImprovementsController::class, 'choices'])->name('choices');
             Route::get('{improvement}', [ImprovementsController::class, 'show'])->name('show');
 
             Route::middleware('permission:'.Permissions::ENTERPRISE_IMPROVE)->group(static function (): void {
+                Route::get('choices', [ImprovementsController::class, 'choices'])->name('choices');
                 Route::post('/', [ImprovementsController::class, 'store'])->name('store');
                 Route::post('{improvement}/look', [ImprovementsController::class, 'lookInto'])->name('look');
                 Route::post('{improvement}/found', [ImprovementsController::class, 'find'])->name('found');

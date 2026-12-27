@@ -6,6 +6,7 @@ namespace App\Domain\Enterprise\Value\Views;
 
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions as P;
+use App\Domain\Enterprise\Value\Ideas;
 use App\Domain\Enterprise\Value\Improvements;
 use App\Domain\Enterprise\Value\ImprovementTold;
 use App\Domain\Enterprise\Value\Ledger;
@@ -37,7 +38,9 @@ final readonly class ImprovementsView implements View
     /** So many sentences are read; the page of each has the rest. */
     private const int SAID = 12;
 
-    public function __construct(private Ledger $ledger, private EntityClock $clock) {}
+    private const int IDEAS = 15;
+
+    public function __construct(private Ledger $ledger, private EntityClock $clock, private Ideas $ideas) {}
 
     public function definition(): ViewDefinition
     {
@@ -53,6 +56,7 @@ final readonly class ImprovementsView implements View
             ->block('stages', self::say('blocks.stages'), static fn (): Figures => self::stages($some))
             ->block('waits', self::say('blocks.waits'), fn (): ?Sentences => $this->waits($some, $companies))
             ->block('improvements', self::say('blocks.improvements'), static fn (): ?Table => self::rows($ask, $some, $companies))
+            ->block('ideas', self::say('blocks.ideas'), fn (): ?Table => $ask->has(P::ENTERPRISE_IMPROVE) ? $this->ideas($ask, $companies) : null)
             ->answer([], self::closed($this->ledger->closed($ask->companies)), self::say('improvements.method'));
     }
 
@@ -115,6 +119,24 @@ final readonly class ImprovementsView implements View
         })->values()->all();
 
         return $rows === [] ? null : self::table($ask, 'improvements', [self::column('title', isMain: true), self::ofWhom($ask), self::column('stage', Column::STATE, true), self::column('cause'), self::figures('worth', true), self::column('word', isMain: true), self::column('owner'), self::column('look_on', Column::DAY)], $rows, self::say('improvements.says'));
+    }
+
+    /**
+     * What the center saw and nobody follows, each with the page to begin it on.
+     *
+     * @param  array<int, LegalEntity>  $companies
+     */
+    private function ideas(Ask $ask, array $companies): ?Table
+    {
+        $rows = [];
+
+        foreach ($companies as $id => $company) {
+            foreach (array_slice($this->ideas->of($company, $ask->days, $ask->reader), 0, self::IDEAS) as $at => $one) {
+                $rows[] = self::row("idea-{$id}-{$at}", ['title' => $one['title'], 'company' => self::whose($company), 'cause' => self::say('causes.'.$one['cause']), 'begin' => self::say('improvements.begin')], $one['begins']);
+            }
+        }
+
+        return self::whole('ideas', [self::column('title', isMain: true), self::ofWhom($ask), self::column('cause', isMain: true), self::column('begin')], $rows, self::say('improvements.ideas_say'));
     }
 
     /** @return list<Said> */
