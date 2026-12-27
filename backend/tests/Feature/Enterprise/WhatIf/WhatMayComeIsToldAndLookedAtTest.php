@@ -35,7 +35,7 @@ final class WhatMayComeIsToldAndLookedAtTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-07-01 09:00', 'Asia/Kuwait'));
         $this->begins = Grain::bucketStart('week', BusinessTime::today());
         $this->travelTo($this->begins->setTime(9, 0));
-        $this->openTheEnterprise([P::ENTERPRISE_VIEW_MARKETING, P::ENTERPRISE_VIEW_COMMERCE, P::ENTERPRISE_VIEW_SUPPLY, P::ENTERPRISE_SIMULATE, P::FINANCE_VIEW_PROFIT, P::SALES_VIEW]);
+        $this->openTheEnterprise([P::ENTERPRISE_VIEW_OPERATIONS, P::ENTERPRISE_VIEW_MARKETING, P::ENTERPRISE_VIEW_COMMERCE, P::ENTERPRISE_VIEW_SUPPLY, P::ENTERPRISE_SIMULATE, P::FINANCE_VIEW_PROFIT, P::SALES_VIEW]);
         $this->everythingIsReadSince('2025-12-01');
     }
 
@@ -83,6 +83,28 @@ final class WhatMayComeIsToldAndLookedAtTest extends TestCase
         $this->assertSame('unavailable', $value['state']);
         $this->assertStringContainsString('"insufficient_history"', json_encode($value));
         $this->assertStringContainsString('12 are needed', json_encode($value));
+    }
+
+    #[Test]
+    public function a_process_is_seen_ahead_by_what_its_cases_took_month_by_month(): void
+    {
+        $step = static fn (string $case, string $what, CarbonImmutable $at, bool $isEnd): array => ['key' => $case.$what, 'seen_at' => $at->utc()->toIso8601ZuluString(), 'process' => 'returns', 'case_key' => $case, 'activity' => $what, 'at' => $at->utc()->toIso8601ZuluString(), 'is_end' => $isEnd];
+        $first = BusinessTime::today()->startOfMonth()->subMonthsNoOverflow(13)->setTime(8, 0);
+        // What the log begins with is not known whole, and every month after it a return takes four hours longer.
+        $rows = [$step('r0', 'asked', $first->subMonth(), false), $step('r0', 'back', $first->subMonth()->addHour(), true)];
+
+        for ($month = 0; $month < 13; $month++) {
+            $asked = $first->addMonthsNoOverflow($month)->addDays(4);
+            array_push($rows, $step('r'.($month + 1), 'asked', $asked, false), $step('r'.($month + 1), 'back', $asked->addHours(40 + 4 * $month), true));
+        }
+
+        $this->takeIn($this->sources($this->ours)['store'], 'case_events', $rows);
+        $page = $this->answerOf('excellence.ahead');
+        $tile = $page['blocks']['at_a_glance']['tiles'][0];
+        $this->assertSame('estimated', $tile['value']['state'], json_encode($tile));
+        // Thirteen months from 40 to 88 hours: the next in line is 92.
+        $this->assertEqualsWithDelta(92, (float) $tile['value']['value'], 3);
+        $this->assertCount(1, $page['blocks']['at_a_glance']['tiles'], 'A process nobody works by takes no place.');
     }
 
     #[Test]

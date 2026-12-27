@@ -680,7 +680,7 @@ Told on the pages called "What may come" and on the what-if page. The engines ar
 | How much better than the simple method a forecast must be | 5 in a hundred | `Ahead::BETTER_BY` | No forecast is offered, and the page says so |
 | Days waited before what came is counted | 3 | `WhatCame::DAYS_AFTER` | It is looked at the next night |
 | Forecasts counted for how often it was right | 26 | `WhatCame::LAST` | The latest are counted |
-| Processes on the page of excellence that look ahead | 3 | `ExcellenceAhead::MOST` | The first ones of the list are told |
+| Processes on the page of excellence that look ahead | 3 | `ExcellenceAhead::MOST` | The first ones that anything is known of are told |
 
 ## 22. What has no ceiling
 

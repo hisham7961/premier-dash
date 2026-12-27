@@ -60,20 +60,25 @@ final class ExcellenceAhead extends TellsWhatMayCome
         return false;
     }
 
-    /** A month whose log is read in the background is no month of nothing: until it is read the process waits. */
+    /** A long log is read in the background, and until it is read its process waits: its months are not months of nothing. */
     protected function comings(Ask $ask): array
     {
-        $company = self::companies($ask)[0] ?? null;
+        $company = array_first(self::companies($ask));
         $found = [];
         $begins = BusinessTime::today()->startOfMonth();
+        $days = DateRange::of($begins->subMonthsNoOverflow(self::MONTHS)->toDateString(), $begins->subDay()->toDateString());
 
-        foreach ($company === null ? [] : array_slice(array_keys(app(Processes::class)->openTo($ask->reader, $company)), 0, self::MOST) as $process) {
-            $numbers = [];
+        foreach ($company === null ? [] : array_keys(app(Processes::class)->openTo($ask->reader, $company)) as $process) {
+            // The most are those that anything can be told of: one nobody works by takes no place from another.
+            if (count($found) === self::MOST) {
+                break;
+            }
 
-            for ($back = self::MONTHS; $back > 0; $back--) {
-                $month = $begins->subMonthsNoOverflow($back);
-                $usual = app(Looks::class)->one($company, (string) $process, DateRange::of($month->toDateString(), $month->endOfMonth()->toDateString()))->mined?->told['time']['median'] ?? null;
-                $usual === null || $numbers[] = ['on' => $month->toDateString(), 'value' => (string) BigDecimal::of($usual)->dividedBy(3600, 4, RoundingMode::HalfUp)];
+            $months = app(Looks::class)->one($company, (string) $process, $days)->mined?->told['months'] ?? [];
+            $numbers = array_map(static fn (array $one): array => ['on' => $one['month'], 'value' => (string) BigDecimal::of($one['median'])->dividedBy(3600, 4, RoundingMode::HalfUp)], $months);
+
+            if ($numbers === []) {
+                continue;
             }
 
             $found['process_'.count($found)] = $this->may->ofNumbers(ForecastFigure::ofAProcess('process_'.count($found), app(Processes::class)->name($company, (string) $process)), $numbers);

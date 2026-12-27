@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Process;
 
 use Closure;
+use DateTimeImmutable;
+use DateTimeZone;
 use LogicException;
 
 /**
@@ -38,6 +40,9 @@ final class Mining
 
     /** @var list<int> how long each whole one took */
     private array $done = [];
+
+    /** @var array<string, list<int>> what each took, by the month it was done in */
+    private array $byMonth = [];
 
     /** @var list<int> the same on days people work */
     private array $doneWorking = [];
@@ -208,6 +213,7 @@ final class Mining
         if ($isHere && ! $isExit && ! $isCut) {
             $took = $end['at'] - $began;
             $this->done[] = $took;
+            $this->byMonth[(new DateTimeImmutable('@'.$end['at']))->setTimezone(new DateTimeZone($this->off->zone))->format('Y-m-01')][] = $took;
             ($working = $this->off->working($began, $end['at'])) === null || $this->doneWorking[] = $working;
             array_any($path, static fn (Event $one): bool => $one->isOfADay) && $this->isRough++;
         } elseif ($state === 'open' && ! $isCut) {
@@ -535,6 +541,14 @@ final class Mining
         $this->marked[] = [$took, $marks];
     }
 
+    /** @return list<array{month: string, number: int, median: int}> */
+    private function months(): array
+    {
+        ksort($this->byMonth);
+
+        return array_map(static fn (string $month, array $took): array => ['month' => $month, 'number' => count($took), 'median' => Middle::of($took)], array_keys($this->byMonth), $this->byMonth);
+    }
+
     private function told(): Mined
     {
         uksort($this->variants, fn (string $one, string $other): int => [$this->variants[$other]['number'], $this->variants[$other]['ended'], $one] <=> [$this->variants[$one]['number'], $this->variants[$one]['ended'], $other]);
@@ -545,6 +559,7 @@ final class Mining
             'events' => $this->events,
             'cases' => $this->cases,
             'through' => $this->through,
+            'months' => $this->months(),
             'time' => [
                 'number' => count($this->done), 'median' => Middle::of($this->done), 'most' => Middle::mostlyUnder($this->done), 'shortest' => $this->done === [] ? null : min($this->done), 'longest' => $this->done === [] ? null : max($this->done),
                 'working' => count($this->doneWorking) === count($this->done) ? Middle::of($this->doneWorking) : null, 'with_the_open' => Middle::withTheOpen($this->done, $this->stillOpen),
