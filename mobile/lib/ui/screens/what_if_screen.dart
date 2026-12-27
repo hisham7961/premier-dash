@@ -29,6 +29,7 @@ import '../widgets/metrics.dart';
 import '../widgets/motion.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'enterprise/whatif/business_questions.dart';
 import 'filter_sheet.dart';
 import 'legal/act_sheet.dart' show openPage;
 import 'legal/legal_modules.dart';
@@ -210,6 +211,7 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
         ),
         (null, _) => const PanelSkeleton(),
         (final LeverCatalogue ready, _) => _Body(
+          business: BusinessQuestions(auth: widget.auth, filters: widget.filters),
           catalogue: ready,
           chosen: _chosen,
           addedForYou: _addedForYou,
@@ -234,6 +236,7 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
 
 class _Body extends StatelessWidget {
   const _Body({
+    required this.business,
     required this.catalogue,
     required this.chosen,
     required this.addedForYou,
@@ -246,6 +249,8 @@ class _Body extends StatelessWidget {
     required this.onLaw,
   });
 
+  /// The questions of the connectivity center, which stand above the one about the books.
+  final Widget business;
   final LeverCatalogue catalogue;
   final Map<String, int> chosen;
   final Set<String> addedForYou;
@@ -270,6 +275,7 @@ class _Body extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
       children: [
+        business,
         Text(strings('whatIf.subtitle'), style: small),
         const SizedBox(height: 14),
 

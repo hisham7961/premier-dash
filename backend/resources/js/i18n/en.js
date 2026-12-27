@@ -15477,6 +15477,11 @@ export default {
                         withdrawn: 'Rule about whose costs are taken back',
                         ended: 'Rule about whose costs are ended',
                     },
+                    scenario: {
+                        kept: 'Scenario of the business kept',
+                        asked: 'Scenario of the business brought before the board',
+                        forgotten: 'Scenario of the business taken away',
+                    },
                     experiment: {
                         written: 'Experiment written',
                         changed: 'Experiment changed',

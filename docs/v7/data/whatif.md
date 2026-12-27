@@ -1,0 +1,50 @@
+# What if, and what may come
+
+Questions of the business on the what-if page of V3, forecasts on the pages of the areas, and what came of both. Nothing here changes a price, a budget or a plan: it answers, and a person may lay the answer before the board.
+
+| What | Tables |
+|---|---|
+| The first word said about a week or a month, and what came | `enterprise_forecasts` |
+
+A question as it was tried is kept in the `what_if_scenarios` of V3, which has new columns for it: the model and its version, the companies, the days, what was read, what somebody supposed, the answer with its digest, and what came of it.
+
+## The models (`Intelligence\WhatIf\Models`, pure, listed in `ScenarioLibrary`)
+
+| Key | Question |
+|---|---|
+| `marketing_budget` | What another budget brings, by channel, with an effect that was learned or is supposed |
+| `commerce` | Another price, discount, fee or cost; the price from which something is left (`BreakEvenPrice::of`) |
+| `treasury` | What is in the bank by the end when customers pay later, suppliers sooner or less comes in |
+| `supply` | Two ways of bringing the same goods in, by what is left and by the day they run out |
+| `saas` | Subscribers, price and those who leave, month by month |
+| `operations` | More cases or fewer hands: what is waiting |
+| `group` | Kept scenarios of several areas together, each amount once |
+
+Every model tells its levers with unit, least and most; every lever is told with its value now, the days it was read from and whether it was counted, estimated, supposed (and by whom) or not known. The answer has three cases, and which lever moves it most.
+
+## The rules
+
+- What is not known stays not known: a lever without a value and without a supposition is refused with its name (`422`, `details[].field`), never taken as nought.
+- What somebody supposed is told as supposed, with the name given.
+- A kept one holds what was read and what was supposed. Tried again it gives the same digits, also after the figures were corrected; the trigger of the table lets nobody write it over.
+- The group counts each amount once: two areas that touch the same cost are told, and the amount is taken from one of them.
+- What a reader has no right to is left out and said to be left out. Whoever lost the right to one part of a kept one sees its name and not its answer.
+- An effect of advertising is told only after thirteen weeks, only if the spend ever changed, and only if it foretells better than "no effect" on weeks it has not seen (`Intelligence\Response`).
+- A forecast is offered only if it was better than the simple method on weeks it had not seen; `Ahead` hands a method nothing but the days before the one it speaks of.
+- The rolling outlook of budgets is asked through `TellsTheOutlookOfBudgets`; as long as nobody answers, it is told as not known.
+
+## What came
+
+`premier:whatif-look` (05:50) keeps the first forecast of each figure for the next week or month, writes beside it what came once the days are over, and looks at kept scenarios whose days have passed. How often a word was right goes to `Strategy\Board\Calibrations` under `forecast:<figure>` and `whatif:<model>`, beside the kinds that stood there before. A figure that is only estimated is never taken as what came.
+
+## Views
+
+`marketing.ahead`, `marketing.scaling`, `commerce.ahead`, `supply.ahead`, `technology.ahead`, `excellence.ahead`, `tower.ahead`. Of money in the bank the view of the treasury speaks (`treasury.ahead`), and leads here.
+
+## Addresses
+
+Under `/api/v1/enterprise/views/what-if`: `GET` the questions and what was kept; `GET models/{model}`; `POST models/{model}/run`; `POST scenarios`; `GET`, `DELETE scenarios/{id}`; `GET scenarios/compare?ids[]=`; `POST scenarios/{id}/again`; `POST scenarios/{id}/board`. All need `enterprise.simulate`. On the web and the phone `/what-if?model=&companies=` opens a question and `/what-if?scenario=&companies=` a kept one.
+
+## Whose it is
+
+`enterprise_forecasts` belongs to one legal entity and is read through its scope; `what_if_scenarios` is opened only to who may read every company in it. Held by `AQuestionIsTriedAndKeptTest`, `WhatMayComeIsToldAndLookedAtTest` and `EveryQuestionStandsOnItsGroundTest`.

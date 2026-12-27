@@ -94,6 +94,6 @@ final readonly class MarketingGround implements TellsAGround
 
     private static function weeksIn(Asked $ask): string
     {
-        return (string) min(52, max(1, (int) round($ask->days->days() / 7)));
+        return (string) min(52, max(1, intdiv($ask->days->days() + 3, 7)));
     }
 }

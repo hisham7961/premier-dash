@@ -315,3 +315,13 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Web parts: `components/enterprise/connect/` (`DaysLine, StreamList, RunList, RefusedList, SourcesFound, RightAndLimits, WhatItAsks`); a form field of the type `secret` is covered and kept nowhere. Phone: `lib/ui/screens/enterprise/connect/` (`DaysLine, SecretField, StreamsOf, RunsOf, RefusedOf, SourcesFound, AccountActs`).
 - `Connect\Way\Breakers::of($account)` asks whether an account rests without holding the way out; no view may reach `Gate`.
 - Answers for tests: `resources/js/testing/enterpriseConnect.json`, read by web and phone.
+
+## What if and what may come (`whatif`, `../data/whatif.md`)
+- Seven models in `Intelligence\WhatIf\Models`, listed in `ScenarioLibrary`; a new one is a pure class there and a ground in `Enterprise\WhatIf\Grounds` that reads its levers. V3 `margins` and `cash` are untouched.
+- To lead to a question from a view: `ToAQuestion::of(model, $ask)` (null without `enterprise.simulate`), or `ToAQuestion::ahead(area, $ask)` for what may come. The address is `/what-if?model=&companies=` on web and phone.
+- `Response::of($weeks)` tells an effect of money spent only when it foretells unseen weeks better than "no effect"; `ScalingAdvice` speaks of the next step and stops a quarter beyond what was ever spent.
+- `Ahead::of` offers a forecast only when it beat the simple method on days it had not seen. A new figure is one line in `ForecastFigure::all()`; it is kept, looked at and calibrated by itself.
+- For `plan`: bind `TellsTheOutlookOfBudgets`; until then `NobodyPlansYet` answers "not known" and the page says so.
+- `Strategy\Contracts\CountsWhatCame` lets another area count what came of its words: kinds with a colon (`forecast:orders`, `whatif:commerce`) go through it into `Calibrations`.
+- A kept one can be laid before the board (`POST …/scenarios/{id}/board`): it becomes evidence of a decision and is shared by that.
+- `premier:whatif-look` at 05:50 does the nightly part, on the queue `strategy`.

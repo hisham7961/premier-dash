@@ -37,6 +37,9 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class Desk
 {
+    /** So many kept ones are listed. */
+    private const int MOST = 100;
+
     public function __construct(private Grounds $grounds, private Advice $advice, private AuditLogger $trail, private TheBoard $board, private CompanyKnowledge $knowledge, private StrategySwitch $strategy) {}
 
     /**
@@ -107,7 +110,7 @@ final readonly class Desk
     {
         return WhatIfScenario::query()->with('user:id,name')->whereNotNull('model')->when($model !== null, static fn ($these) => $these->where('model', $model))
             ->where(static fn ($its) => $its->where('user_id', $reader->id)->orWhere('shared', true))
-            ->orderByRaw('(user_id = ?) desc', [$reader->id])->orderByDesc('id')->limit(100)->get();
+            ->orderByRaw('(user_id = ?) desc', [$reader->id])->orderByDesc('id')->limit(self::MOST)->get();
     }
 
     /** One this reader may know of, or null. Whether they may read what is in it is {@see isOpenTo()}. */

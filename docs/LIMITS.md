@@ -661,7 +661,28 @@ A limit here says from when something is told. No figure is changed by it. Befor
 | Plans of projects on their page | 200 | `ProjectPlansController::MOST` | Those that wait and hold come first |
 | Rules about whose a cost is on their page | 200 | `CostRulesController::MOST` | Those that wait and hold come first |
 
-## 21. What has no ceiling
+## 21. What may come, and what if
+
+Told on the pages called "What may come" and on the what-if page. The engines are in `Intelligence\Forecast`, `Intelligence\Response` and `Intelligence\WhatIf\Models`, what they are asked over in `Enterprise\WhatIf`.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Parts of one question: channels, articles, plans or suppliers | 12 | `Checked::MOST_PARTS` | It is refused with the reason |
+| Levers whose weight is told beside each other | 8 | `Tried::MOST_LEVERS` | Those that move the most are told |
+| Articles a question about the shop begins with | 30 | `CommerceGround::ARTICLES` | Those that sold the most are offered |
+| Articles a question about supply begins with | 30 | `SupplyGround::ARTICLES` | Those that sold the most are offered |
+| Kept scenarios on the page | 100 | `Desk::MOST` | One's own come first, then the latest |
+| Weeks before an effect of advertising is learned | 13 | `Response::LEAST_WEEKS` | It is told as not known, with the weeks there are |
+| How far the spend must have moved before | 30 in a hundred | `Response::LEAST_CHANGE` | It is told that the spend never changed |
+| How much better than "no effect" it must be | 10 in a hundred | `Response::BETTER_BY` | No effect is told |
+| How far beyond what was ever spent it speaks | 25 in a hundred | `ScalingAdvice::BEYOND` | Nothing is said of more than that |
+| Weeks of advertising read | 52 | `WeeksOfAdvertising::WEEKS` | Older ones are left out |
+| How much better than the simple method a forecast must be | 5 in a hundred | `Ahead::BETTER_BY` | No forecast is offered, and the page says so |
+| Days waited before what came is counted | 3 | `WhatCame::DAYS_AFTER` | It is looked at the next night |
+| Forecasts counted for how often it was right | 26 | `WhatCame::LAST` | The latest are counted |
+| Processes on the page of excellence that look ahead | 3 | `ExcellenceAhead::MOST` | The first ones of the list are told |
+
+## 22. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in
