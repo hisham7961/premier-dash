@@ -5,7 +5,7 @@ import '../../core/api_client.dart';
 import '../../models/enterprise_view.dart';
 import '../../models/json.dart';
 import '../../models/papers.dart' show Json;
-import '../workforce/last_answers.dart';
+import '../last_answers.dart';
 import 'enterprise_desk.dart';
 
 /// What came of asking for a page.

@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/core/api_client.dart';
 import 'package:premier_dashboard/data/enterprise/enterprise_desk.dart';
 import 'package:premier_dashboard/data/enterprise/views_repository.dart';
-import 'package:premier_dashboard/data/workforce/last_answers.dart';
+import 'package:premier_dashboard/data/last_answers.dart';
 import 'package:premier_dashboard/models/dashboards.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/views/dashboard_part.dart';
