@@ -13,7 +13,7 @@ declare(strict_types=1);
  * own class. So it says how fast a million orders are read and nothing about how fast they are taken in. Which records
  * mean the same thing is not looked for either: `php artisan premier:things-match` does that, and is worth a clock.
  *
- * LARGE_ORDERS says another number of orders than a million. A million takes some seven gigabytes.
+ * LARGE_ORDERS says another number of orders than a million. A million takes five and a half gigabytes and three quarters of an hour on a busy machine.
  */
 
 use App\Domain\Enterprise\Center\EnterpriseSwitch;
