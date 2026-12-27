@@ -17,8 +17,9 @@ import StateBlock from '../../../components/StateBlock.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { formatDateTime } from '../../../lib/format.js';
-import { hourOf, plainOf, spanOf } from '../../../lib/strategy/guard.js';
+import { costOf, hourOf, plainOf, spanOf } from '../../../lib/strategy/guard.js';
 import { lookingBody, lookingFields, lookingHeld, watchingBody, watchingFields } from '../../../lib/strategy/guardForms.js';
+import { isolateFigures } from '../../../components/figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useGuardAct, usePeople } from '../../../composables/useGuardAct.js';
@@ -67,6 +68,7 @@ const watches = computed(() => {
         { key: 'tells', label: word('tells'), value: t(`strategy.parts.severity.${set.tells_from}`) },
         { key: 'told', label: word('told'), value: one.value.told_to.map(({ name }) => name).join(locale.value === 'ar' ? '، ' : ', ') || word('toldAll') },
         { key: 'tasks', label: word('tasks'), value: word(set.opens_tasks ? 'tasksYes' : 'tasksNo') },
+        { key: 'budget', label: word('aDay'), value: budget.value },
         { key: 'quiet', label: word('quiet'), value: tn('strategy.guard.guardian.quietDays', set.quiet_days) },
         { key: 'sensitivity', label: word('sensitivity'), value: t(`strategy.guard.sensitivities.${set.sensitivity}`) },
         { key: 'back', label: word('back'), value: days(set.look_back_days) },
@@ -75,10 +77,21 @@ const watches = computed(() => {
     ].map((fact) => ({ ...fact, sentence: true }));
 });
 
+const budget = computed(() => {
+    const { minutes_a_day: minutes, tasks_a_day: tasks, opens_tasks: opens } = one.value.settings;
+    const said = [minutes === null ? null : tn('strategy.guard.guardian.minutesADay', minutes), tasks === null || !opens ? null : tn('strategy.guard.guardian.tasksAtMost', tasks)].filter(Boolean);
+
+    return said.length > 0 ? said.join(' ') : word('noBudget');
+});
+const cost = computed(() => {
+    const told = costOf(one.value.costs, locale.value);
+
+    return [word(told.unit === 'minutes' ? 'costMinutes' : 'costSeconds', told), word(told.isMeasured ? 'costMeasured' : 'costEstimated'), word('costNothingOutside')].join(' ');
+});
 const looks = computed(() => (mayPrepare.value && one.value.is_on && !one.value.is_waiting_to_look ? [{ key: 'look', label: word('look'), said: word('looks') }] : []));
 function setHow() {
     const { settings } = one.value;
-    dialog.ask({ title: word('settings'), body: word('settingsBody'), held: settings, said: word('saved'), fields: watchingFields({ word, t, people: people.value }), send: (body) => center.put(path.value, watchingBody(body, settings)) }, 'how');
+    dialog.ask({ title: word('settings'), body: `${word('settingsBody')} ${cost.value}`, held: settings, said: word('saved'), fields: watchingFields({ word, t, people: people.value }), send: (body) => center.put(path.value, watchingBody(body, settings)) }, 'how');
 }
 function askWhat() {
     const { settings } = one.value;
@@ -94,7 +107,7 @@ function askWhat() {
   <ResourceState v-else page :resource="read" :rows="8">
     <StrategyPage v-if="one" :title="said(one.name)" :subtitle="said(one.objective)">
       <template #actions><DecisionBar v-if="looks.length > 0" :acts="looks" :act="() => center.post(`${path}/look`)" @done="read.load()" /></template>
-      <AlertBanner v-if="!one.is_on" :body="word('offBody')" />
+      <AlertBanner v-if="!one.is_on" :body="`${word('offBody')} ${cost}`" />
       <AlertBanner v-else-if="one.is_late" :title="t('strategy.guard.guardians.lateOne')" :body="t('strategy.guard.guardians.lateBody')" />
       <CenterRegion :title="word('standing')">
         <FactList :facts="standing" />
@@ -108,6 +121,7 @@ function askWhat() {
           <UiButton size="sm" @click="askWhat">{{ word('limits') }}</UiButton>
         </template>
         <FactList :facts="watches" />
+        <p class="cost">{{ isolateFigures(cost) }}</p>
       </CenterRegion>
       <CenterRegion v-if="one.latest" framed :title="word('sources')"><SourceTable :sources="one.latest.sources" /></CenterRegion>
       <GuardianHistory :guardian="one" @done="read.load()" />
@@ -117,5 +131,6 @@ function askWhat() {
 </template>
 
 <style scoped>
+.cost { margin: 10px 0 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
 </style>

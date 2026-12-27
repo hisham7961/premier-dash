@@ -21,7 +21,7 @@ const word = (key, values) => t(`strategy.guard.guardian.${key}`, values);
 const count = (value) => formatNumber(value, { locale: locale.value });
 
 const facts = computed(() => {
-    const { judged, right_percent: right, false_alarms: wrong, known, remedies } = props.guardian.learned;
+    const { judged, right_percent: right, false_alarms: wrong, known, not_worth_it: notWorthIt, remedies } = props.guardian.learned;
     const counted = Object.fromEntries(Object.entries(remedies).map(([key, value]) => [key, count(value)]));
 
     return [
@@ -29,6 +29,7 @@ const facts = computed(() => {
         { key: 'right', label: word('rightShare'), value: right === null ? null : percentOf(right, locale.value) },
         { key: 'wrong', label: word('falseAlarms'), value: judged > 0 ? count(wrong) : null },
         { key: 'known', label: word('known'), value: judged > 0 ? count(known) : null },
+        { key: 'notWorthIt', label: word('notWorthIt'), value: judged > 0 ? count(notWorthIt) : null },
         { key: 'came', label: word('came'), value: Object.values(remedies).some((value) => value > 0) ? word('cameOf', counted) : word('cameNone'), sentence: true },
         { key: 'forecasts', label: word('forecasts'), value: forecasts.value, sentence: true },
     ];

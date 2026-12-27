@@ -385,7 +385,7 @@ return [
     ],
     'notice' => [
         'several' => 'حالات تحتاج إلى نظر: :count', 'several_body' => ':titles', 'nobody_took' => 'لم يتولَّ أحد هذا بعد: :title', 'late' => 'انقضى موعدها: :way',
-        'with_others' => 'حوادث أخرى قد تكون من الأمر نفسه: :count',
+        'with_others' => 'حالات أخرى قد تكون من الأمر نفسه: :count',
     ],
     'waits' => ['approved' => 'اعتُمدت ولم تبدأ: :way', 'suggested' => 'حدود جديدة مقترحة: :guardian'],
     'tower' => [

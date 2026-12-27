@@ -24,6 +24,7 @@ import '../parts/said.dart';
 import '../parts/standing_of.dart';
 import '../strategy_page.dart';
 import 'guard_words.dart';
+import 'guardians_screens.dart' show PartTile;
 import 'remedies_part.dart';
 
 String _t(BuildContext context, String key, [Map<String, Object?>? args]) =>
@@ -75,6 +76,22 @@ class _Incident extends StatelessWidget {
       spacing: 14,
       children: [
         _facts(context),
+        if (_parts case final parts when parts.isNotEmpty || _partsWithheld > 0)
+          RowsCard(
+            title: _t(context, 'parts'),
+            note: _t(context, 'partsNote'),
+            rows: [
+              for (final part in parts)
+                PartTile(part, onTap: desk.tap(context, '/strategy/guardians/${part['guardian']}')),
+            ],
+            foot: [
+              if (_partsWithheld > 0)
+                ProseText(
+                  sayMany(context, 'incident.partsWithheld', _partsWithheld),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+            ],
+          ),
         if (chosen.isNotEmpty) RemedyWork(chosen, desk: desk),
         // Asked apart: a figure that cannot be drawn takes nothing else with it.
         AsyncSection<Json?>(
@@ -95,6 +112,10 @@ class _Incident extends StatelessWidget {
       ],
     );
   }
+
+  /// What other guardians see of the same matter.
+  List<Json> get _parts => rowsOf(one['also_seen_by']);
+  num get _partsWithheld => shareOf(one['parts_withheld']) ?? 0;
 
   Widget _facts(BuildContext context) {
     final theme = Theme.of(context).textTheme;
@@ -154,6 +175,8 @@ class _Incident extends StatelessWidget {
             }),
           ),
           if (again > 0) SaidLines(sayMany(context, 'incident.reopened', again), isQuiet: true),
+          if (one['closes'] != null && !const {'settled', 'closed'}.contains(one['state']))
+            FactRow(_t(context, 'closes'), value: sentence(context, one['closes'])),
           FactRow(
             _t(context, 'dataAsOf'),
             value: moment(context, one['data_as_of']) ?? notKnown(context),
@@ -267,6 +290,7 @@ class _Incident extends StatelessWidget {
 
     String? days(Json clue) =>
         switch ((spanOf(context, clue['days']), spanOf(context, clue['days_before']))) {
+          _ when clue['is_sentence'] == true => null,
           (final now?, final before?) => _t(context, 'cluesDays', {
             'now': isolated(now),
             'before': isolated(before),
@@ -288,17 +312,19 @@ class _Incident extends StatelessWidget {
             ],
             lines: [sentence(context, clue['said']), if (spans.length > 1) days(clue)],
             children: [
-              FiguresOf(
-                [(_t(context, 'now'), clue['now']), (_t(context, 'before'), clue['before'])],
-                kind: clue['kind'],
-                beneath: [
-                  ChangeRow(
-                    _t(context, 'change'),
-                    clue['change'],
-                    inPoints: clue['in_points'] == true,
-                  ),
-                ],
-              ),
+              // One that is no figure is a sentence, with nothing beside it.
+              if (clue['is_sentence'] != true)
+                FiguresOf(
+                  [(_t(context, 'now'), clue['now']), (_t(context, 'before'), clue['before'])],
+                  kind: clue['kind'],
+                  beneath: [
+                    ChangeRow(
+                      _t(context, 'change'),
+                      clue['change'],
+                      inPoints: clue['in_points'] == true,
+                    ),
+                  ],
+                ),
             ],
           ),
       ],

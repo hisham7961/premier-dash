@@ -310,7 +310,7 @@ final class GuardAnswer
     {
         // One that is no figure is told in a sentence, and there is nothing to lay beside the days before.
         if ($clue['metric'] === null) {
-            return [...array_diff_key($clue, ['needs' => true]), 'kind' => null, 'name' => Said::of("strategy_guard.besides.{$clue['key']}"), 'role_said' => Said::of('strategy_guard.clues.'.$clue['role']), 'said' => Said::fromKept($clue['said'])];
+            return [...array_diff_key($clue, ['needs' => true, 'metric' => true]), 'is_sentence' => true, 'kind' => null, 'name' => Said::of("strategy_guard.besides.{$clue['key']}"), 'role_said' => Said::of('strategy_guard.clues.'.$clue['role']), 'said' => Said::fromKept($clue['said'])];
         }
 
         $line = match ($clue['role']) {
@@ -320,7 +320,7 @@ final class GuardAnswer
         };
 
         return [
-            'key' => $clue['key'], 'kind' => self::kind($clue['metric']), 'name' => Said::of("strategy_guard.why.{$clue['key']}.name"), 'role' => $clue['role'], 'role_said' => Said::of('strategy_guard.clues.'.$clue['role']),
+            'key' => $clue['key'], 'is_sentence' => false, 'kind' => self::kind($clue['metric']), 'name' => Said::of("strategy_guard.why.{$clue['key']}.name"), 'role' => $clue['role'], 'role_said' => Said::of('strategy_guard.clues.'.$clue['role']),
             'said' => $line === null ? null : Said::of("strategy_guard.why.{$clue['key']}.{$line}"), 'now' => Metric::fromKept($clue['now']), 'before' => Metric::fromKept($clue['before']),
             'change' => $clue['change'], 'in_points' => $clue['in_points'], 'days' => $clue['days'], 'days_before' => $clue['days_before'],
         ];
