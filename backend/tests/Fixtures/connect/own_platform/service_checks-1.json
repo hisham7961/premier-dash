@@ -1,0 +1,21 @@
+{
+ "checks": [
+  {
+   "day": "2026-12-22",
+   "service": "web",
+   "name": "Web",
+   "project": "web",
+   "watched_seconds": 86400,
+   "up_seconds": 86100,
+   "down_seconds": 300,
+   "checks": 1440,
+   "failed": 5,
+   "p50_ms": 120,
+   "p95_ms": 480,
+   "errors": 17,
+   "calls": 90210
+  }
+ ],
+ "more": false,
+ "next": null
+}

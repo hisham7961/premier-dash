@@ -452,7 +452,8 @@ class RowsCard extends StatelessWidget {
     this.most,
   });
 
-  final String title;
+  /// Null inside a frame that has said it already.
+  final String? title;
   final String? note;
 
   /// One thing to do about the whole list, at the end of its heading.
@@ -487,17 +488,18 @@ class RowsCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(title, style: theme.textTheme.titleMedium),
+                if (title case final title?)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(title, style: theme.textTheme.titleMedium),
+                        ),
                       ),
-                    ),
-                    if (action case (final words, final onTap)?) _EndButton(words, onTap),
-                  ],
-                ),
+                      if (action case (final words, final onTap)?) _EndButton(words, onTap),
+                    ],
+                  ),
                 if (note case final words? when words.isNotEmpty)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(top: 2, end: 8),
@@ -571,6 +573,7 @@ class RowTile extends StatelessWidget {
     this.action,
     this.acts = const [],
     this.quiet = false,
+    this.isAligned = false,
   }) : assert(onTap == null || acts.length == 0);
 
   final String title;
@@ -599,6 +602,13 @@ class RowTile extends StatelessWidget {
   /// It has ended, or was withheld, and is read after the others.
   final bool quiet;
 
+  /// Another row beside it leads on. The room of its mark stays free here too, so that what is drawn in each of them
+  /// is measured alike.
+  final bool isAligned;
+
+  static const _mark = 20.0;
+  static const _beforeMark = 4.0;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -619,6 +629,8 @@ class RowTile extends StatelessWidget {
             ? 2
             : onTap != null || action != null
             ? 8
+            : isAligned
+            ? 8 + _beforeMark + _mark
             : 16,
         12,
       ),
@@ -645,8 +657,8 @@ class RowTile extends StatelessWidget {
             ),
           ),
           if (onTap != null) ...[
-            const SizedBox(width: 4),
-            Icon(Icons.chevron_right_rounded, size: 20, color: colors.subtle),
+            const SizedBox(width: _beforeMark),
+            Icon(Icons.chevron_right_rounded, size: _mark, color: colors.subtle),
           ],
           if (action case (final words, final press)?) _EndButton(words, press),
           if (acts.isNotEmpty)
@@ -666,7 +678,11 @@ class RowTile extends StatelessWidget {
         ? body
         : Semantics(
             button: true,
-            child: InkWell(onTap: onTap, child: body),
+            child: InkWell(
+              onTap: onTap,
+              // A row of one line is as high as a finger needs it.
+              child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: body),
+            ),
           );
   }
 }

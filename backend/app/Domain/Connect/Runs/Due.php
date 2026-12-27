@@ -60,7 +60,7 @@ final readonly class Due
     {
         $halted = $this->all(static fn (): Builder => ConnectRun::query()->where('state', ConnectRun::STOPPED)->where('why', '<>', RunDesk::BY_A_PERSON)
             // Whoever holds the budget is asked again by the hour.
-            ->where(static fn (Builder $either): Builder => $either->where('why', '<>', 'costs_without_a_budget')->orWhere('updated_at', '<', now()->subHour()))->orderBy('updated_at'));
+            ->where(static fn (Builder $either): Builder => $either->whereNotIn('why', ['costs_without_a_budget', 'costs_used_up', 'costs_without_a_price'])->orWhere('updated_at', '<', now()->subHour()))->orderBy('updated_at'));
 
         return $this->each($halted, function (ConnectRun $run): bool {
             // Whatever comes of it, the others are looked at before it is again.

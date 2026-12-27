@@ -21,11 +21,11 @@
    "children": []
   },
   {
-   "key": "2026-12-21|568e0eb3a95b511365858dc5",
+   "key": "2026-12-21|5925f96090169b3b467923e8",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
-    "service": "anthropic/claude-opus-5",
+    "service": "anthropic/invented-large-1",
     "category": "ai",
     "amount": "0.5",
     "currency": "USD",
@@ -87,11 +87,11 @@
    "children": []
   },
   {
-   "key": "2026-12-21|9a7e60cd1c7bb9d549383210|output_tokens",
+   "key": "2026-12-21|9a7e60cd1c7bb9d549383210|tokens_out",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
-    "measure": "output_tokens",
+    "measure": "tokens_out",
     "value": "1711",
     "unit": "tokens",
     "model": "gpt-6-luna"
@@ -99,11 +99,11 @@
    "children": []
   },
   {
-   "key": "2026-12-21|9a7e60cd1c7bb9d549383210|requests",
+   "key": "2026-12-21|9a7e60cd1c7bb9d549383210|calls",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
-    "measure": "requests",
+    "measure": "calls",
     "value": "11",
     "unit": "requests",
     "model": "gpt-6-luna"
@@ -111,11 +111,11 @@
    "children": []
   },
   {
-   "key": "2026-12-21|9a7e60cd1c7bb9d549383210|failed_requests",
+   "key": "2026-12-21|9a7e60cd1c7bb9d549383210|failed_calls",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
-    "measure": "failed_requests",
+    "measure": "failed_calls",
     "value": "0",
     "unit": "requests",
     "model": "gpt-6-luna"
@@ -123,74 +123,74 @@
    "children": []
   },
   {
-   "key": "2026-12-21|568e0eb3a95b511365858dc5|prompt_tokens",
+   "key": "2026-12-21|5925f96090169b3b467923e8|prompt_tokens",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
     "measure": "prompt_tokens",
     "value": "900",
     "unit": "tokens",
-    "model": "anthropic_claude-opus-5"
+    "model": "anthropic_invented-large-1"
    },
    "children": []
   },
   {
-   "key": "2026-12-21|568e0eb3a95b511365858dc5|cache_read_tokens",
+   "key": "2026-12-21|5925f96090169b3b467923e8|cache_read_tokens",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
     "measure": "cache_read_tokens",
     "value": "400",
     "unit": "tokens",
-    "model": "anthropic_claude-opus-5"
+    "model": "anthropic_invented-large-1"
    },
    "children": []
   },
   {
-   "key": "2026-12-21|568e0eb3a95b511365858dc5|cache_write_tokens",
+   "key": "2026-12-21|5925f96090169b3b467923e8|cache_write_tokens",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
     "measure": "cache_write_tokens",
     "value": "100",
     "unit": "tokens",
-    "model": "anthropic_claude-opus-5"
+    "model": "anthropic_invented-large-1"
    },
    "children": []
   },
   {
-   "key": "2026-12-21|568e0eb3a95b511365858dc5|output_tokens",
+   "key": "2026-12-21|5925f96090169b3b467923e8|tokens_out",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
-    "measure": "output_tokens",
+    "measure": "tokens_out",
     "value": "30",
     "unit": "tokens",
-    "model": "anthropic_claude-opus-5"
+    "model": "anthropic_invented-large-1"
    },
    "children": []
   },
   {
-   "key": "2026-12-21|568e0eb3a95b511365858dc5|requests",
+   "key": "2026-12-21|5925f96090169b3b467923e8|calls",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
-    "measure": "requests",
+    "measure": "calls",
     "value": "4",
     "unit": "requests",
-    "model": "anthropic_claude-opus-5"
+    "model": "anthropic_invented-large-1"
    },
    "children": []
   },
   {
-   "key": "2026-12-21|568e0eb3a95b511365858dc5|failed_requests",
+   "key": "2026-12-21|5925f96090169b3b467923e8|failed_calls",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
-    "measure": "failed_requests",
+    "measure": "failed_calls",
     "value": "1",
     "unit": "requests",
-    "model": "anthropic_claude-opus-5"
+    "model": "anthropic_invented-large-1"
    },
    "children": []
   },
@@ -231,11 +231,11 @@
    "children": []
   },
   {
-   "key": "2026-12-20|9a7e60cd1c7bb9d549383210|output_tokens",
+   "key": "2026-12-20|9a7e60cd1c7bb9d549383210|tokens_out",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-20",
-    "measure": "output_tokens",
+    "measure": "tokens_out",
     "value": "0",
     "unit": "tokens",
     "model": "gpt-6-luna"
@@ -243,11 +243,11 @@
    "children": []
   },
   {
-   "key": "2026-12-20|9a7e60cd1c7bb9d549383210|requests",
+   "key": "2026-12-20|9a7e60cd1c7bb9d549383210|calls",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-20",
-    "measure": "requests",
+    "measure": "calls",
     "value": "1",
     "unit": "requests",
     "model": "gpt-6-luna"
@@ -255,11 +255,11 @@
    "children": []
   },
   {
-   "key": "2026-12-20|9a7e60cd1c7bb9d549383210|failed_requests",
+   "key": "2026-12-20|9a7e60cd1c7bb9d549383210|failed_calls",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-20",
-    "measure": "failed_requests",
+    "measure": "failed_calls",
     "value": "1",
     "unit": "requests",
     "model": "gpt-6-luna"

@@ -22,6 +22,7 @@ import '../l10n/strings.dart';
 import '../models/records.dart';
 import '../ui/screens/reauth_sheet.dart';
 import 'legal_scope.dart';
+import 'enterprise_view.dart';
 import 'strategy_view.dart';
 import 'workforce_view.dart';
 import 'terminology.dart';
@@ -1054,7 +1055,7 @@ class FiltersController extends ChangeNotifier {
   late final StrategyView strategy = StrategyView(legal, _readIn);
 
   /// The same for the connectivity center, which shows a company or several in the same way.
-  late final StrategyView enterprise = StrategyView(legal, _readIn);
+  late final EnterpriseView enterprise = EnterpriseView(legal, _readIn);
 
   Map<String, String> _readIn(StrategyFilter filter) => switch (filter) {
     StrategyFilter.days => _daysAsked(),

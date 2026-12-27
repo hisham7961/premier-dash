@@ -48,7 +48,7 @@
        }
       }
      },
-     "anthropic/claude-opus-5": {
+     "anthropic/invented-large-1": {
       "metrics": {
        "spend": 0.5,
        "prompt_tokens": 900,

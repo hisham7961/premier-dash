@@ -26,7 +26,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/premier/v1/portal', 'must' => ['portal.id', 'portal.currency', 'portal.zone'], 'name' => 'portal.name'],
-    'sources' => ['kind' => 'system', 'one' => ['key' => 'portal.id', 'name' => 'portal.name', 'currency' => 'portal.currency', 'zone' => 'portal.zone']],
+    'sources' => ['kind' => 'system', 'is_one_everywhere' => false, 'one' => ['key' => 'portal.id', 'name' => 'portal.name', 'currency' => 'portal.currency', 'zone' => 'portal.zone']],
     'limits' => ['every_ms' => 500, 'again_after' => 'Retry-After', 'a_day' => null],
     'errors' => ['body' => [['when' => 'error', 'is' => 'error_inside', 'says' => 'error', 'words' => ['key' => 'authority_ended', 'not_allowed' => 'not_allowed', 'slower' => 'too_fast', 'question' => 'bad_question', 'later' => 'their_fault']]]],
     'datasets' => [

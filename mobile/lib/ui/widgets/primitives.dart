@@ -286,9 +286,12 @@ class ChangeBadge extends StatelessWidget {
     this.inverted = false,
     this.points,
     this.favourable,
+    this.said,
   });
 
+  /// The movement: a percentage, unless [said] writes it in the unit it has.
   final Metric percent;
+  final String? said;
   final bool compact;
 
   /// 'up' | 'down' | 'flat', where the payload carries it beside the percentage rather
@@ -367,7 +370,9 @@ class ChangeBadge extends StatelessWidget {
           // percentage beside them and as the figures they are the difference of, so a reader who
           // subtracts the two margins on screen gets the number on the badge.
           TextSpan(
-            text: inPoints
+            text: said != null
+                ? isolated(said!)
+                : inPoints
                 ? '${const MoneyFormat().format(decimal, decimals: 2, signed: true)} ${strings('metric.pointsUnit')}'
                 : '${const MoneyFormat().format(decimal, decimals: 2, signed: true)}%',
           ),

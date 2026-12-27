@@ -91,6 +91,7 @@ final class ConnectAccountResource extends JsonResource
             'consent' => $isTyped && isset($manifest->auth['consent']),
             'take_back_secret' => $this->secrets->whereNull('ended_at')->isNotEmpty(),
             'find_sources' => in_array($this->state, [ConnectAccount::AUTHORISED, ConnectAccount::TESTED, ConnectAccount::ACTIVE], true),
+            ...array_fill_keys(LifeOfAnAccount::movesOf($this->resource, $manifest), true),
         ]));
     }
 

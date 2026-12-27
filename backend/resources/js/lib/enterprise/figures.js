@@ -30,13 +30,13 @@ export function valueIn(value, metric, { t, tn, locale }, { compact = false, sig
 
         return isolate(`${amount} ${metric.currency}`);
     }
-    if (unit === 'percent') return isolate(formatPercent(value, { locale, signed, decimals: Math.min(2, quantityDecimals(value)) }));
-    if (unit === 'percentage_points') return isolate(formatPoints(value, { locale, signed, unit: t('metric.pointsUnit') }));
+    if (unit === 'percent') return isolate(formatPercent(value, { locale, signed, decimals: quantityDecimals(value, 2) }));
+    if (unit === 'percentage_points') return isolate(formatPoints(value, { locale, signed, unit: t('metric.pointsUnit'), decimals: Math.max(2, quantityDecimals(value, 2)) }));
 
-    const number = formatNumber(value, { locale, decimals: Math.min(unit === 'count' ? 0 : 2, quantityDecimals(value)) });
-    if (IN_WORDS.includes(unit)) return tn(`enterprise.ground.unit.${unit}`, Number(value), { n: isolate(number) });
+    const number = formatNumber(value, { locale, decimals: unit === 'count' ? 0 : quantityDecimals(value, 2) });
+    const said = isolate(signed && decimalSign(value) > 0 ? `+${number}` : number);
 
-    return isolate(signed && decimalSign(value) > 0 ? `+${number}` : number);
+    return IN_WORDS.includes(unit) ? tn(`enterprise.ground.unit.${unit}`, Number(value), { n: said }) : said;
 }
 
 /** A figure in one line, for a table, a tooltip and somebody who hears the page. Where there is none, two words say so. */

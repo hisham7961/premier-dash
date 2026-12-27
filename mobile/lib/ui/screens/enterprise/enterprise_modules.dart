@@ -15,6 +15,7 @@ import '../../../state/strategy_view.dart';
 import '../center/center.dart';
 import '../strategy/strategy_modules.dart' show About;
 import 'pages/base.dart';
+import 'pages/builder.dart';
 import 'pages/files.dart';
 import 'pages/hub.dart';
 import 'pages/links.dart';
@@ -94,6 +95,7 @@ List<EnterpriseModule>? enterprisePagesOfATest;
 
 const _pages = <EnterpriseModule>[
   ...basePages,
+  ...builderPages,
   ...filesPages,
   ...hubPages,
   ...linksPages,
@@ -104,7 +106,10 @@ const _pages = <EnterpriseModule>[
 
 /// The pages of the center that stay on the web, by id, each with its reason: forms of administration
 /// and nothing else.
-const enterpriseWebOnly = <String, String>{};
+const enterpriseWebOnly = <String, String>{
+  'enterprise.connector.writing':
+      'A form of ten steps with an answer of a system beside it, which needs a wide screen.',
+};
 
 EnterpriseModule? enterpriseModule(String page) =>
     enterprisePages.where((one) => one.page == page).firstOrNull;

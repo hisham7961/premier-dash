@@ -3,7 +3,6 @@
 library;
 
 const Map<String, String> opsPhoneEn = {
-  'workforce.phone.ops.old': 'No connection. This is how it stood {age}, at {when}.',
   'workforce.phone.ops.countedAt': 'Counted {when}.',
   'workforce.phone.ops.justNow': 'a moment ago',
   'workforce.phone.ops.since': '{age} ({when})',
@@ -89,7 +88,6 @@ const Map<String, String> opsPhoneEn = {
 };
 
 const Map<String, String> opsPhoneAr = {
-  'workforce.phone.ops.old': 'لا اتصال. هكذا كان الوضع {age}، في {when}.',
   'workforce.phone.ops.countedAt': 'عُدّت في {when}.',
   'workforce.phone.ops.justNow': 'قبل لحظات',
   'workforce.phone.ops.since': '{age} ({when})',

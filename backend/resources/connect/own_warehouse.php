@@ -26,7 +26,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/premier/v1/warehouse', 'must' => ['warehouse.id', 'warehouse.currency', 'warehouse.zone'], 'name' => 'warehouse.name'],
-    'sources' => ['kind' => 'warehouse', 'one' => ['key' => 'warehouse.id', 'name' => 'warehouse.name', 'currency' => 'warehouse.currency', 'zone' => 'warehouse.zone']],
+    'sources' => ['kind' => 'warehouse', 'is_one_everywhere' => false, 'one' => ['key' => 'warehouse.id', 'name' => 'warehouse.name', 'currency' => 'warehouse.currency', 'zone' => 'warehouse.zone']],
     'limits' => ['every_ms' => 500, 'again_after' => 'Retry-After', 'a_day' => null],
     'errors' => ['body' => [['when' => 'error', 'is' => 'error_inside', 'says' => 'error', 'words' => ['key' => 'authority_ended', 'not_allowed' => 'not_allowed', 'slower' => 'too_fast', 'question' => 'bad_question', 'later' => 'their_fault']]]],
     'datasets' => [

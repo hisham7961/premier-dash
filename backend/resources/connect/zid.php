@@ -34,7 +34,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v1/managers/account/store', 'must' => ['store.id'], 'name' => 'store.title'],
-    'sources' => ['kind' => 'store', 'one' => ['key' => 'store.id', 'name' => 'store.title', 'currency' => ['setting' => 'store_currency'], 'zone' => 'store.timezone']],
+    'sources' => ['kind' => 'store', 'is_one_everywhere' => true, 'one' => ['key' => 'store.id', 'name' => 'store.title', 'currency' => ['setting' => 'store_currency'], 'zone' => 'store.timezone']],
     // Sixty questions a minute for each application on each store.
     'limits' => ['every_ms' => 1050, 'again_after' => 'Retry-After', 'a_day' => null],
     'errors' => ['body' => [

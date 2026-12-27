@@ -88,6 +88,8 @@ final class EnterpriseRecords
     private static function says(string $table, LegalEntity $company, User $by, array $made): array
     {
         return match ($table) {
+            'connect_manifests' => ['key' => "own{$company->id}_invented", 'version' => 1, 'told' => '{}', 'authors' => '[1]', 'state' => 'waiting'] + array_fill_keys(['approval_id', 'decided_by', 'decided_at', 'shared_by', 'shared_at'], null),
+            'connect_proposals' => ['key' => "own{$company->id}_invented", 'told' => '{}', 'authors' => '[1]', 'came_from' => 'person', 'state' => 'open'] + array_fill_keys(['follows_id', 'became_id'], null),
             'connect_secrets' => ['sealed' => 'invented'],
             'connect_import_rows' => ['was' => 'fresh', 'key' => 'invented'],
             'connect_streams' => ['state' => 'never', 'covers' => '[]'],

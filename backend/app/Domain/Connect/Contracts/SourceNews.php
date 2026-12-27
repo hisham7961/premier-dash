@@ -10,6 +10,15 @@ final readonly class SourceNews
     /** The right of the account ended. Told once, for the company that holds it. */
     public const AUTHORITY_ENDED = 'authority_ended';
 
+    /** It ends in so many days (`days`). Said a month, a week and a day before. */
+    public const AUTHORITY_ENDS = 'authority_ends';
+
+    /** Somebody gave a new one, and a page was read with it. */
+    public const AUTHORITY_GIVEN = 'authority_given';
+
+    /** Somebody ended the account. */
+    public const ACCOUNT_OVER = 'account_over';
+
     /** Nothing new came for too long. */
     public const LATE = 'late';
 

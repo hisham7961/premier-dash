@@ -4,8 +4,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/formats.dart';
-import '../../../../data/workforce/last_answers.dart';
 import '../../../../data/workforce/ops_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
@@ -15,7 +13,6 @@ import '../../../../state/app_state.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart';
-import '../../legal/act_sheet.dart' show NoteBox;
 import '../../legal/paper_pieces.dart' show LinkText;
 import '../../strategy/look/look_words.dart' show WhileUnderWay;
 import '../../strategy/parts/words.dart' show countOf;
@@ -56,42 +53,6 @@ class EachMinute extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       const WhileUnderWay(isOn: true, every: Duration(minutes: 1));
-}
-
-/// Over an answer that is the last one the phone had and not what is so now: since when, and how long ago that is.
-/// Nothing where the answer is new.
-class OldNote extends StatelessWidget {
-  const OldNote(this.answer, {super.key});
-
-  final Object? answer;
-
-  @override
-  Widget build(BuildContext context) {
-    final at = LastAnswers.heardAt(answer);
-    if (at == null) return const SizedBox.shrink();
-    final strings = Strings.of(context);
-    final (unit, amount) = Formats.age(
-      LastAnswers.now().difference(at).inSeconds.clamp(0, 1 << 40),
-    );
-
-    return Semantics(
-      liveRegion: true,
-      child: NoteBox(
-        tone: Urgency.warning,
-        lines: [
-          opsPhone(strings, 'old', {
-            'age': unit == 'second'
-                ? opsPhone(strings, 'justNow')
-                : strings.plural('freshness.${unit}sAgo', amount),
-            'when': momentOf(context, at.toUtc().toIso8601String()),
-          }),
-        ],
-        action: LinkLine(strings('app.retry'), () {
-          context.findAncestorStateOfType<AsyncSectionState<dynamic>>()?.refresh();
-        }),
-      ),
-    );
-  }
 }
 
 /// How bad a number is that is not nought. Null where it says that something waits and not that anything is wrong.

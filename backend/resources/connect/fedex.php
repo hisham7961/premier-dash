@@ -37,7 +37,7 @@ return [
         ],
     ],
     'probe' => [...$ask('{parcel}'), 'must' => ['output.completeTrackResults']],
-    'sources' => ['kind' => 'carrier', 'one' => ['key' => ['setting' => 'name'], 'name' => ['setting' => 'name']]],
+    'sources' => ['kind' => 'carrier', 'is_one_everywhere' => false, 'one' => ['key' => ['setting' => 'name'], 'name' => ['setting' => 'name']]],
     'limits' => ['every_ms' => 500, 'a_day' => 100_000, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'errors[0].code', 'is' => 'error_inside', 'says' => 'errors[0].code', 'words' => ['NOT.AUTHORIZED.ERROR' => 'authority_ended', 'FORBIDDEN.ERROR' => 'not_allowed', 'INTERNAL.SERVER.ERROR' => 'their_fault', 'SERVICE.UNAVAILABLE.ERROR' => 'their_fault']]]],
     'datasets' => ['parcels' => [

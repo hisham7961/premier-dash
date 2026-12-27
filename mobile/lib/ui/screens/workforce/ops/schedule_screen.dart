@@ -4,13 +4,14 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../data/workforce/last_answers.dart';
+import '../../../../data/last_answers.dart';
 import '../../../../data/workforce/ops_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/record.dart' show RecordSection;

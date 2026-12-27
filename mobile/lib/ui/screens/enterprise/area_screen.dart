@@ -13,21 +13,52 @@ import '../../../state/app_state.dart';
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import '../../../data/enterprise/views_repository.dart';
+import '../../../models/enterprise_view.dart';
 import '../legal/compliance_pieces.dart';
 import 'enterprise_links.dart';
 import 'enterprise_modules.dart';
 import 'enterprise_page.dart';
+import 'views/view_filters.dart';
+import 'views/view_page.dart';
+import 'views/view_question.dart';
 
 /// A number of the answer, and none where it says none.
 int countOf(Object? said) => said is num ? said.toInt() : 0;
 
-class AreaScreen extends StatelessWidget {
-  const AreaScreen(this.area, {super.key, required this.auth, required this.filters});
+class AreaScreen extends StatefulWidget {
+  const AreaScreen(
+    this.area, {
+    super.key,
+    required this.auth,
+    required this.filters,
+    this.said = const {},
+  });
 
   /// One of [enterpriseAreas].
   final String area;
   final AuthController auth;
   final FiltersController filters;
+
+  /// What the link says that led here: a page of the area, and what it is narrowed to.
+  final Map<String, String> said;
+
+  @override
+  State<AreaScreen> createState() => _AreaScreenState();
+}
+
+class _AreaScreenState extends State<AreaScreen> {
+  late final _question = ViewQuestion(widget.filters, widget.said, area: area);
+
+  String get area => widget.area;
+  AuthController get auth => widget.auth;
+  FiltersController get filters => widget.filters;
+
+  @override
+  void dispose() {
+    _question.dispose();
+    super.dispose();
+  }
 
   static String? _said(Strings strings, Object? sentence) =>
       inLanguage(strings, mapOf(sentence)['text'], mapOf(sentence)['text_ar']);
@@ -36,26 +67,66 @@ class AreaScreen extends StatelessWidget {
       area == enterpriseAreas.first ? 'enterprise' : 'enterprise.$area';
 
   @override
-  Widget build(BuildContext context) => EnterprisePage(
-    page: _pageOf(area),
-    auth: auth,
-    filters: filters,
-    regions: (context, subject) {
-      final strings = Strings.of(context);
-      final areas = listOf(subject.center['areas']).map(mapOf).toList();
-      final own = areas.where((one) => one['key'] == area).firstOrNull;
-
-      return [
-        if (_said(strings, own?['about']) case final about?) ProseText(about),
-        _state(context, strings, subject, own),
-        ?_besides(context, strings),
-        if (area == enterpriseAreas.first) ...[
-          _areas(context, strings, areas),
-          _companies(strings, listOf(subject.center['companies']).map(mapOf)),
-        ],
-      ];
-    },
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _question,
+    builder: (context, _) => EnterprisePage(
+      page: _pageOf(area),
+      auth: auth,
+      filters: filters,
+      asks: _hasPages(filters.enterprise.directory)
+          ? (context) => asksOf(context, _question, _question.offered ?? const [])
+          : null,
+      regions: _regions,
+    ),
   );
+
+  /// Where nothing stands in the area there is nothing to ask of it.
+  bool _hasPages(Map<String, dynamic>? center) =>
+      listOf(center?['areas'])
+          .map(mapOf)
+          .any((one) => one['key'] == area && one['state'] == 'ready');
+
+  List<Widget> _regions(BuildContext context, EnterpriseSubject subject) {
+    final strings = Strings.of(context);
+    final areas = listOf(subject.center['areas']).map(mapOf).toList();
+    final own = areas.where((one) => one['key'] == area).firstOrNull;
+    final isReady = own?['state'] == 'ready';
+    _question.isAbout(subject.desk.companies);
+    // What the page is about says more than what the whole area is.
+    final about = isReady ? _question.head?.about?.of(strings) : _said(strings, own?['about']);
+
+    return [
+      if (about != null) ProseText(about),
+      if (isReady) _pages(subject) else _state(context, strings, subject, own),
+      ?_besides(context, strings),
+      if (area == enterpriseAreas.first) ...[
+        _areas(context, strings, areas),
+        _companies(strings, listOf(subject.center['companies']).map(mapOf)),
+      ],
+    ];
+  }
+
+  Widget _pages(EnterpriseSubject subject) {
+    final views = ViewsRepository(subject.desk, filters.enterprise.lastAnswers);
+
+    return AsyncSection<List<ViewHead>>(
+      initial: _question.offered,
+      load: () async {
+        final offered = await views.offered(area);
+        _question.learnOffered(subject.desk.companies, offered);
+
+        return offered;
+      },
+      rows: 6,
+      panel: true,
+      builder: (context, offered) => _question.view == null
+          ? StateBlock(
+              state: LoadState.empty,
+              title: Strings.of(context)('enterprise.base.area.emptyTitle'),
+            )
+          : ViewPage(question: _question, views: views, auth: auth, filters: filters),
+    );
+  }
 
   Widget _state(
     BuildContext context,
@@ -73,19 +144,6 @@ class AreaScreen extends StatelessWidget {
         body: inLanguage(strings, mapOf(own['needs'])['en'], mapOf(own['needs'])['ar']),
       );
     }
-    if (own['state'] == 'ready') {
-      return RowsCard(
-        title: strings('enterprise.base.pages.$area'),
-        rows: [
-          for (final view in listOf(own['views']).map(mapOf))
-            RowTile(
-              title: _said(strings, view['title']) ?? '',
-              lines: [?_said(strings, view['about'])],
-            ),
-        ],
-      );
-    }
-
     // Each thing it waits for is said of the companies it is true of, and of no other.
     final waits = {
       for (final why in const ['noSource', 'notActive', 'noView'])

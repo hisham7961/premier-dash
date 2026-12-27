@@ -49,6 +49,7 @@ class ScatterAxis {
     this.max,
     this.line,
     this.lineLabel,
+    this.write,
   });
 
   final String label;
@@ -59,6 +60,9 @@ class ScatterAxis {
   /// A line across the picture to read the points against, and what it is.
   final num? line;
   final String? lineLabel;
+
+  /// How a value is written where it is more than a number: an amount in its currency, days as days.
+  final String Function(Object value)? write;
 
   /// Both ends, so that every value lies between them.
   (double, double) _ends(Iterable<num> values) {
@@ -109,8 +113,9 @@ class ScatterField extends StatelessWidget {
     final placed = points.where((point) => point._isPlaced).toList();
     final without = points.where((point) => !point._isPlaced).toList();
     final drawn = placed.take(mostDrawn).toList();
-    String written(Object? value, ScatterAxis axis) =>
-        valueText(strings, value, axis.isPercent ? 'percent' : null) ?? t('notKnown');
+    String written(Object? value, ScatterAxis axis) => value != null && axis.write != null
+        ? axis.write!(value)
+        : valueText(strings, value, axis.isPercent ? 'percent' : null) ?? t('notKnown');
 
     final acrossEnds = drawn.isEmpty
         ? (0.0, 1.0)

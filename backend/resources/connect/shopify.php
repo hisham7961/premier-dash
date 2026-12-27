@@ -42,7 +42,7 @@ return [
         ],
     ],
     'probe' => $graph('query { shop { id name } }', [], ['must' => ['data.shop.id'], 'name' => 'data.shop.name']),
-    'sources' => ['kind' => 'store', 'one' => ['ask' => $graph('query { shop { id name currencyCode ianaTimezone taxesIncluded } }', []), 'key' => 'data.shop.id', 'name' => 'data.shop.name', 'currency' => 'data.shop.currencyCode', 'zone' => 'data.shop.ianaTimezone', 'is_tax_inside' => 'data.shop.taxesIncluded']],
+    'sources' => ['kind' => 'store', 'is_one_everywhere' => true, 'one' => ['ask' => $graph('query { shop { id name currencyCode ianaTimezone taxesIncluded } }', []), 'key' => 'data.shop.id', 'name' => 'data.shop.name', 'currency' => 'data.shop.currencyCode', 'zone' => 'data.shop.ianaTimezone', 'is_tax_inside' => 'data.shop.taxesIncluded']],
     // The store counts points and not questions. A page here asks for less than a second of them gives back.
     'limits' => ['every_ms' => 500, 'again_after' => 'Retry-After', 'a_day' => null],
     'errors' => ['body' => [['when' => 'errors', 'is' => 'error_inside', 'says' => 'errors[0].extensions.code', 'words' => ['throttled' => 'too_fast', 'access_denied' => 'not_allowed', 'shop_inactive' => 'not_allowed', 'internal_server_error' => 'their_fault', 'max_cost_exceeded' => 'bad_question', 'undefinedfield' => 'bad_question']]]],
