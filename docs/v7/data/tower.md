@@ -2,12 +2,7 @@
 
 It works nothing out. What it shows is asked where it is known, and leads there.
 
-| What | Tables |
-|---|---|
-| Nothing of its own | none |
-| A score of a day, by the desk of all scores | `strategy_scores` |
-| Other weights that somebody proposed, and those approved | `strategy_score_proposals`, `strategy_score_models` |
-| What a person put off for themself, as in the inbox | `strategy_inbox_marks` |
+It has no table of its own. The score of a day, the weights and whoever proposed others are kept at the desk of all scores ([core.md](../../v5/data/core.md)), and what a person put off for themself where the inbox keeps it.
 
 No reader sees anything of a company that is not theirs: `SeveralCompaniesTogetherTest::test_whoever_has_one_company_sees_that_one`.
 

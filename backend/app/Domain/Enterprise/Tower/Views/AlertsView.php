@@ -30,6 +30,8 @@ use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Scoring\ScorePart;
 use App\Models\User;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 
 /** Everything somebody has to look at, over every engine that finds something, each cause once and what comes first first. */
 final class AlertsView implements OffersItsOwn, View
@@ -88,7 +90,7 @@ final class AlertsView implements OffersItsOwn, View
         $rows = self::alertRows($page, $companies);
 
         foreach ($page as $at => $one) {
-            $rows[$at]['cells']['score'] = $one->score->value === null ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : Metric::ok((int) round((float) $one->score->value));
+            $rows[$at]['cells']['score'] = $one->score->value === null ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : Metric::ok(BigDecimal::of($one->score->value)->toScale(0, RoundingMode::HalfUp)->toInt());
             $rows[$at]['cells']['missing'] = self::sentence(array_map(static fn (string $part): Said => self::say('priority.parts.'.$part), $one->missing()));
             $rows[$at]['cells'] = array_filter($rows[$at]['cells'], static fn (mixed $cell): bool => $cell !== null);
         }

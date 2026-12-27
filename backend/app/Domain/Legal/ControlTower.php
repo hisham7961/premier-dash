@@ -584,7 +584,7 @@ final readonly class ControlTower
         $by = $scope->narrow(LegalRisk::query())->where('severity', RiskVocabulary::CRITICAL)->stillOpen()->authoritative()->where('determination', RiskVocabulary::POSSIBLE)
             ->toBase()->selectRaw('legal_entity_id as id, count(*) as count')->groupBy('legal_entity_id')->get();
 
-        return Metric::ok(0, ['modelled' => (int) $by->sum('count'), 'suspected_by_company' => $by->map(static fn (object $row): array => ['id' => (int) $row->id, 'count' => (int) $row->count])->all()]);
+        return Metric::ok(0, ['modelled' => array_sum(array_map(intval(...), $by->pluck('count')->all())), 'suspected_by_company' => $by->map(static fn (object $row): array => ['id' => (int) $row->id, 'count' => (int) $row->count])->all()]);
     }
 
     /**

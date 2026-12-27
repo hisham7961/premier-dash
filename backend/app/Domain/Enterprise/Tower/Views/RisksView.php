@@ -21,6 +21,7 @@ use App\Domain\Enterprise\Views\Blocks\Table;
 use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Models\LegalEntity;
@@ -97,7 +98,7 @@ final class RisksView implements View
             'risk' => self::say('as_told', ['what' => ['en' => (string) $one->title, 'ar' => (string) ($one->title_ar ?? $one->title)]]), 'company' => self::whose($companies[(int) $one->legal_entity_id]),
             'severity' => in_array($one->severity, Severity::ALL, true) ? self::severity($one->severity) : Column::state(self::say('risks.no_severity'), Block::UNKNOWN), 'sure' => self::say('risks.determination.'.$one->determination),
             'who' => $names[$one->responsible_user_id] ?? self::say('nobody'), 'due' => $one->statutory_deadline?->toDateString(),
-        ], '/legal/risks/'.$one->id.'?entity='.$one->legal_entity_id))->all(), self::say('today.of_all', ['n' => $rows->count(), 'all' => $all]));
+        ], RecordPage::about($one)))->all(), self::say('today.of_all', ['n' => $rows->count(), 'all' => $all]));
     }
 
     /** @param  list<Alert>  $standing */

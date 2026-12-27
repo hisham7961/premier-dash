@@ -86,7 +86,7 @@ final class HealthView implements View
 
     private static function tile(HealthTold $one): Tile
     {
-        return new Tile('company-'.$one->company->id, self::whose($one->company), self::value($one->score->value), isMoreBetter: true, says: self::say('health.tile_says', ['kind' => self::say('health.kinds.'.substr($one->kind, strlen('tower.health.'))), 'coverage' => self::round($one->score->coverage)]));
+        return new Tile('company-'.$one->company->id, self::whose($one->company), self::value($one->score->value), isMoreBetter: true, says: self::say('health.tile_says', ['kind' => self::say('health.kinds.'.substr($one->kind, strlen('tower.health.'))), 'coverage' => self::whole($one->score->coverage)]));
     }
 
     /** @param  non-empty-array<int, HealthTold>  $known */
@@ -100,7 +100,7 @@ final class HealthView implements View
                 $its = $one->dimensions[$part->key] ?? ['link' => null, 'as_of' => null, 'coverage' => null];
                 $rows[] = self::row($part->key.'-'.$id, [
                     'dimension' => self::say('areas.'.$part->key), 'company' => self::whose($one->company), 'value' => self::value($part->value), 'weight' => Metric::ok(BigDecimal::of($part->weight)), 'missing' => $part->missing,
-                    'known' => $its['coverage'] === null ? null : self::say('health.covered', ['coverage' => self::round($its['coverage'])]), 'day' => $its['as_of'] === null ? null : substr($its['as_of'], 0, 10),
+                    'known' => $its['coverage'] === null ? null : self::say('health.covered', ['coverage' => self::whole($its['coverage'])]), 'day' => $its['as_of'] === null ? null : substr($its['as_of'], 0, 10),
                 ], $its['link'] === null ? null : $its['link'].(str_contains($its['link'], '?') ? '&' : '?').'entity='.$id);
             }
 
@@ -164,10 +164,10 @@ final class HealthView implements View
 
     private static function value(?string $value): Metric
     {
-        return $value === null ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : Metric::ok((int) self::round($value));
+        return $value === null ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : Metric::ok((int) self::whole($value));
     }
 
-    private static function round(string $value): string
+    private static function whole(string $value): string
     {
         return (string) BigDecimal::of($value)->toScale(0, RoundingMode::HalfUp);
     }

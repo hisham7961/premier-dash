@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Workforce\Tower;
+namespace App\Providers\Workforce;
 
 use App\Domain\Enterprise\Contracts\RaisesAlerts;
 use App\Domain\Enterprise\Contracts\TellsOfEmployees;
@@ -55,10 +55,10 @@ final readonly class WorkForTheCenter implements RaisesAlerts, TellsOfEmployees
                 $until = $off->until($company, self::KIND, (int) $one->id, $severity);
                 $stage = $one->stage instanceof Stage ? $one->stage->value : (string) $one->stage;
                 $signals[] = new Signal(
-                    'workforce', self::KIND, (int) $one->id, $company, $severity, $until === null ? Signal::OPEN : Signal::PUT_OFF, $one->stage_at->toDateString(),
+                    'workforce', self::KIND, (int) $one->id, $company, $severity, $until === null ? Signal::OPEN : Signal::PUT_OFF, ($one->stage_at ?? $one->created_at)->toDateString(),
                     static fn (): array => ['title' => Said::of('enterprise_tower.workforce.'.($stage === Stage::Failed->value ? 'failed' : ($stage === Stage::Blocked->value ? 'blocked' : 'late')), ['title' => self::titleOf($one)]), 'says' => null],
                     self::pageOf($one), array_values(array_map(static fn (array $its): string => OfTheGuardians::KIND.':'.$its['id'], array_filter($one->sources ?? [], static fn (mixed $its): bool => is_array($its) && ($its['type'] ?? null) === 'strategy_incident'))),
-                    ['operations'], due: $one->due_at?->toDateString(), sure: 'high', asOf: $one->stage_at->toIso8601String(), until: $until,
+                    ['operations'], due: $one->due_at?->toDateString(), sure: 'high', asOf: ($one->stage_at ?? $one->created_at)->toIso8601String(), until: $until,
                 );
             }
         }
@@ -80,7 +80,7 @@ final readonly class WorkForTheCenter implements RaisesAlerts, TellsOfEmployees
                     'stuck' => self::shown(StuckWork::of($office))->count(), 'link' => '/workforce/work?office='.$office->id,
                     'on' => $on->map(static fn (WorkforceOrder $one): array => [
                         'id' => (int) $one->id, 'title' => self::two(self::titleOf($one)), 'who' => ($name = self::nameOf($one)) === null ? null : self::two($name), 'stage' => $stage = $one->stage instanceof Stage ? $one->stage->value : (string) $one->stage,
-                        'stage_said' => self::two(self::words('workforce_base.words.stage.'.$stage)), 'since' => $one->stage_at->toIso8601String(), 'link' => self::pageOf($one),
+                        'stage_said' => self::two(self::words('workforce_base.words.stage.'.$stage)), 'since' => ($one->stage_at ?? $one->created_at)->toIso8601String(), 'link' => self::pageOf($one),
                     ])->values()->all(),
                 ];
             });

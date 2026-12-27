@@ -17,6 +17,8 @@ use App\Domain\Strategy\Scoring\ScoreModel;
 use App\Domain\Support\ReadOnce;
 use App\Models\LegalEntity;
 use App\Models\User;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 
 /**
@@ -76,18 +78,20 @@ final readonly class Priority
             [$inputs, $because] = $this->inputs($one, $company, $today[$company->id], $reader);
             // Thousands of them are alike in what is weighed, and the same is worked out once.
             $score = $scores[$company->id.'|'.implode('|', array_map(static fn (string|Said $part): string => $part instanceof Said ? $part->key : $part, $inputs))] ??= $this->desk->work(self::MODEL, $inputs, $company);
-            $ranked[] = [new Ranked($one, $score, $because), $one->isCritical() && $one->state() !== Signal::PUT_OFF ? 0 : 1, $score->value === null ? null : (float) $score->value, Severity::rank($one->severity()), $one->since(), $one->key()];
+            $ranked[] = [new Ranked($one, $score, $because), $one->isCritical() && $one->state() !== Signal::PUT_OFF ? 0 : 1, self::placeOf($score->value, $one->severity()), Severity::rank($one->severity()), $one->since(), $one->key()];
         }
 
-        usort($ranked, static fn (array $one, array $other): int => [$one[1], self::placeOf($one), $one[3], $one[4], $one[5]] <=> [$other[1], self::placeOf($other), $other[3], $other[4], $other[5]]);
+        usort($ranked, static fn (array $one, array $other): int => [$one[1], $one[2], $one[3], $one[4], $one[5]] <=> [$other[1], $other[2], $other[3], $other[4], $other[5]]);
 
         return array_column($ranked, 0);
     }
 
     /** One without a score stands where the severity alone would put it, and never before one that is known to be worse. */
-    private static function placeOf(array $one): float
+    private static function placeOf(?string $score, string $severity): int
     {
-        return -($one[2] ?? (float) (self::OF_SEVERITY[Severity::ALL[$one[3]] ?? ''] ?? 25) / 2);
+        $its = $score === null ? BigDecimal::of(self::OF_SEVERITY[$severity] ?? '25')->dividedBy(2, 4, RoundingMode::HalfUp) : BigDecimal::of($score);
+
+        return -$its->multipliedBy(10000)->toScale(0, RoundingMode::HalfUp)->toInt();
     }
 
     /** @return array{array<string, string|Said>, array<string, Said>} */
@@ -97,7 +101,7 @@ final readonly class Priority
         $severe = self::OF_SEVERITY[$severity] ?? '25';
         [$money, $ofSales] = $this->ofMoney($one, $company, $today, $reader);
         $left = $due === null ? null : (int) CarbonImmutable::parse($today)->diffInDays(CarbonImmutable::parse($due), false);
-        $isMoney = $money !== null && (float) $money > (float) $severe;
+        $isMoney = $money !== null && BigDecimal::of($money)->isGreaterThan($severe);
 
         return [[
             'effect' => $isMoney ? $money : $severe,

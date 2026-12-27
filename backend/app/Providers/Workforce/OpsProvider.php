@@ -21,7 +21,6 @@ use App\Domain\Workforce\Tower\ProjectsInTheTower;
 use App\Domain\Workforce\Tower\QualityInTheTower;
 use App\Domain\Workforce\Tower\TellsTheTower;
 use App\Domain\Workforce\Tower\Tower;
-use App\Domain\Workforce\Tower\WorkForTheCenter;
 use Illuminate\Support\ServiceProvider;
 
 /** What comes again, what is heard, what is done when something fails, and what is seen of all of it. */

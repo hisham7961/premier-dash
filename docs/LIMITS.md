@@ -735,7 +735,7 @@ makes both slower and neither wrong. What the installation does as it grows is m
 
 ## 24. The tower
 
-Told on the first page of the center. The engines are in `Enterprise\Tower`, what the workforce adds in `Workforce\Tower`. Whatever is left out of a list, a critical matter never is: the critical ones are counted before anything is cut.
+Told on the first page of the center. The engines are in `Enterprise\Tower`, what the workforce adds in `Providers\Workforce`. Whatever is left out of a list, a critical matter never is: the critical ones are counted before anything is cut.
 
 | What | Limit | Set by | When it is reached |
 |---|---|---|---|
@@ -743,7 +743,8 @@ Told on the first page of the center. The engines are in `Enterprise\Tower`, wha
 | Requests that wait, on the first page | 4 | `TodayView::OTHERS` | The rest stands on the page of decisions |
 | Chances beside the areas | 4 | `AreasView::OTHERS` | The rest stands on the page of opportunities |
 | Differences of money, and missing money, of one company | 200 each, the largest | `OfTheMoney::AT_MOST` | The rest is counted and named as left out |
-| Notices looked through | 300, the latest, of 30 days | `OfTheNotices::AT_MOST`, `OfTheNotices::DAYS` | It is said that there are more |
+| Notices looked through | 300, the latest | `OfTheNotices::AT_MOST` | It is said that there are more |
+| Days of notices looked through | 30 | `OfTheNotices::DAYS` | Older ones stand among the notices |
 | Matters of which somebody reads one part | 200, the latest | `OfTheGuardians::PARTS` | They stay counted among what is closed to the reader |
 | Work of employees that waits or came to nothing | 100 | `WorkForTheCenter::AT_MOST` | The rest stands in the office |
 | Requests of the center in the inbox | 100 | `RequestsOfTheCenter::AT_MOST` | The rest stands on the page of approvals |

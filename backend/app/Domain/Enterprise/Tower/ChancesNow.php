@@ -53,7 +53,7 @@ final readonly class ChancesNow
 
     /**
      * @param  non-empty-list<int>  $companies
-     * @return array{list: list<array<string, mixed>>, all: int}
+     * @return array{list: list<array<string, mixed>>, all: int, closed: int}
      */
     public function improvements(array $companies, User $reader, int $most): array
     {
@@ -62,7 +62,7 @@ final readonly class ChancesNow
         $all = $open === [] ? 0 : $query->clone()->count();
         // The largest within a currency; two currencies are not held against each other.
         $rows = $all === 0 ? collect() : $query->with(['values' => static fn ($its) => $its->whereNull('ended_at')])
-            ->orderByRaw('(select max(v.amount_to) from enterprise_values v where v.enterprise_improvement_id = enterprise_improvements.id and v.ended_at is null and v.kind = ?) desc nulls last', [EnterpriseValue::ESTIMATED])->orderBy('id')->limit($most)->get();
+            ->withMax(['values as worth_most' => static fn ($its) => $its->whereNull('ended_at')->where('kind', EnterpriseValue::ESTIMATED)], 'amount_to')->orderByRaw('worth_most desc nulls last')->orderBy('id')->limit($most)->get();
 
         return ['closed' => count($companies) - count($open), 'all' => $all, 'list' => $rows->map(static fn (EnterpriseImprovement $one): array => [
             'key' => 'improvement-'.$one->id, 'company' => (int) $one->legal_entity_id, 'title' => ImprovementTold::title($one), 'stage' => Said::of('enterprise_assure.stages.'.$one->stage),
