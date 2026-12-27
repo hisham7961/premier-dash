@@ -51,15 +51,17 @@ const credits = computed(() => one.value.credits.map((its) => ({ key: its.id, it
 const dialog = useDialog(() => read.load());
 const post = (what, body = {}) => api.post(`${at}/${what}`, body);
 const edit = () => dialog.ask(() => change(one.value, (body) => api.put(at, body)), 'change');
-const ask = () => dialog.ask({ title: word('askTitle'), action: word('askDo'), body: word(one.value.not_in_passage.length > 0 ? 'askMeansUnsaid' : 'askMeans', { numbers: one.value.not_in_passage.join(', ') }), said: word('asked'), fields: [], send: () => post('ask', { version: one.value.version }) });
+/** The numbers that are not in the passage, or null where the words are gone and nobody can hold them against it. */
+const unsaid = computed(() => one.value.not_in_passage);
+const ask = () => dialog.ask({ title: word('askTitle'), action: word('askDo'), body: word(unsaid.value?.length > 0 ? 'askMeansUnsaid' : 'askMeans', { numbers: unsaid.value?.join(', ') }), said: word('asked'), fields: [], send: () => post('ask', { version: one.value.version }) });
 const drop = () => dialog.ask({ title: word('dropTitle'), action: word('drop'), body: word('dropMeans'), said: word('done'), fields: [], send: () => post('drop', { version: one.value.version }) });
 const takeUp = () => dialog.ask({ title: word('takeUp'), action: word('takeUp'), body: word('takeUpMeans'), said: word('done'), fields: [], send: () => post('take-up') });
 const end = () => dialog.ask({ title: word('endTitle'), action: word('end'), body: word('endMeans'), said: word('done'), danger: true, held: { last_day: one.value.last_day }, fields: [{ key: 'last_day', type: 'date', label: word('to'), required: true }], send: (body) => post('end', body) });
 const lastEnd = computed(() => one.value.reckoning?.periods.find(({ to }) => to <= one.value.days.to)?.to ?? one.value.days.to);
 const credit = () => dialog.ask({
     title: word('creditTitle'), action: word('creditDo'), body: word('creditMeans'), said: word('done'), held: { for: lastEnd.value, currency: one.value.body.currency },
-    fields: [{ key: 'for', type: 'date', label: word('creditFor'), required: true }, { key: 'number', type: 'text', label: word('creditNumber'), required: true }, { key: 'on', type: 'date', label: word('creditOn'), required: true }, { key: 'amount', type: 'money', currency: 'currency', label: word('amount'), required: true }],
-    send: (body) => post('credits', body),
+    fields: [{ key: 'for', type: 'date', label: word('creditFor'), required: true }, { key: 'number', type: 'text', label: word('creditNumber'), required: true }, { key: 'on', type: 'date', label: word('creditOn'), required: true }, { key: 'amount', type: 'money', currency: 'currency', label: word('amountIn', { tax: say(one.value.credit_tax.title) }), required: true }],
+    send: (body) => post('credits', { ...body, tax: one.value.credit_tax.value }),
 });
 const note = () => dialog.ask({
     title: word('creditTitle'), action: word('creditDo'), body: word('creditMeans'), said: word('done'), held: { for: lastEnd.value },
@@ -74,12 +76,13 @@ const mayCredit = computed(() => one.value.may_keep && ['rebate', 'bonus', 'cred
   <ResourceState v-if="one === null" :resource="read" page />
   <EnterprisePage v-else :title="title" :whose="title" :subtitle="standing">
     <template v-if="one.may_keep" #actions>
-      <template v-if="isDraft"><UiButton @click="edit">{{ word('change') }}</UiButton><UiButton v-if="one.lacks.length === 0" variant="primary" @click="ask">{{ word('askDo') }}</UiButton></template>
+      <template v-if="isDraft"><UiButton @click="edit">{{ word('change') }}</UiButton><UiButton v-if="one.lacks.length === 0 && unsaid !== null" variant="primary" @click="ask">{{ word('askDo') }}</UiButton></template>
       <UiButton v-else-if="one.state.value === 'dropped'" @click="takeUp">{{ word('takeUp') }}</UiButton>
     </template>
     <AlertBanner v-if="one.approval_id" tone="info">{{ word('waits') }} <ApprovalsLink /></AlertBanner>
     <AlertBanner v-else-if="isDraft" tone="info" :body="one.lacks.length > 0 ? word('lacks', { names: names(one.lacks) }) : word('draftMeans')" />
-    <AlertBanner v-if="one.not_in_passage.length > 0" tone="warning" :body="word('notInPassage', { numbers: one.not_in_passage.join(', ') })" />
+    <AlertBanner v-if="unsaid === null" tone="warning" :body="word('numbersNotHeld')" />
+    <AlertBanner v-else-if="unsaid.length > 0" tone="warning" :body="word('notInPassage', { numbers: unsaid.join(', ') })" />
 
     <div class="side">
       <PageSection :title="word('passage')"><ThePassage :passage="one.passage" :paper="one.paper" /></PageSection>

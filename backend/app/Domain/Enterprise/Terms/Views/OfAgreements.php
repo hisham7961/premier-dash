@@ -56,7 +56,7 @@ trait OfAgreements
         $terms = array_values(array_filter(Terms::speaking($ask->companies, $ask->reader, $ask->days->startDate(), $ask->days->endDate()), static fn (EnterpriseTerm $one): bool => $one->isOfSupply() === self::OF_SUPPLY));
 
         if ($terms === []) {
-            return Building::for($ask)->block('ways', self::say('view.ways'), static fn (): Leads => self::leads($ask))->answer($coverage, [self::say('view.nothing')], self::say('view.method'));
+            return Building::for($ask)->block('due', self::say('view.due'), fn (): ?Table => $this->due($ask, []))->block('ways', self::say('view.ways'), static fn (): Leads => self::leads($ask))->answer($coverage, [self::say('view.nothing')], self::say('view.method'));
         }
 
         $worked = $this->worked($ask, $terms);
@@ -66,7 +66,7 @@ trait OfAgreements
             ->block('glance', self::say('view.glance'), static fn (): Figures => self::glance($ask, $terms, $worked, $found))
             ->block('beside', self::say('view.beside'), static fn (): ?Table => $found === [] ? null : self::happened($ask, $found))
             ->block('agreements', self::say('view.agreements'), static fn (): Table => self::agreements($ask, $terms, $worked))
-            ->block('due', self::say('view.due'), fn (): ?Table => $this->due($ask, $terms, $found))
+            ->block('due', self::say('view.due'), fn (): ?Table => $this->due($ask, $found))
             ->block('gaps', self::say('view.gaps'), static fn (): ?Sentences => self::sentences('gaps', self::say('view.gaps'), array_map(static fn (array $one): array => self::sentence(self::say('view.gap', ['where' => Agreed::where($one['term']), 'why' => Comparison::gap($one)]), Block::UNKNOWN, TermDates::page($one['term'])), array_slice($gaps, 0, 20))))
             ->block('ways', self::say('view.ways'), static fn (): Leads => self::leads($ask))
             ->answer($coverage, [], self::say('view.method'));
@@ -121,17 +121,27 @@ trait OfAgreements
         $currency = $ask->currency ?? FigureNow::currencyOf(LegalEntity::query()->findOrFail($ask->companies[0]));
         $of = static fn (string $what, array $some): array => array_values(array_filter(array_map(static fn (Worked $one): ?Metric => self::figure($one, $what), $some)));
         $brings = array_filter($worked, static fn (Worked $one): bool => $one->term->kind !== EnterpriseTerm::LEAST);
+        $unknown = count(array_filter($brings, static fn (Worked $one): bool => $one->told === null));
+        $open = array_values(array_filter(array_map(static fn (Aside $one): ?Metric => $one->kind === Aside::NOT_CREDITED ? $one->figure() : null, $found)));
         $waits = CompanyAuthority::holdsForEntity($ask->reader, P::ENTERPRISE_KEEP_TERMS, $ask->companies[0]) ? array_filter(
             EnterpriseTerm::query()->withoutGlobalScopes()->whereIn('legal_entity_id', $ask->companies)->where('state', EnterpriseTerm::DRAFT)->with(Terms::WITH)->get()->all(), static fn (EnterpriseTerm $one): bool => $one->isOfSupply() === self::OF_SUPPLY && Terms::mayRead($one, $ask->reader),
         ) : null;
 
         return new Figures('glance', self::say('view.glance'), array_values(array_filter([
             new Tile('holds', self::say('view.holds'), Metric::ok(count($terms))),
-            $brings === [] ? null : new Tile('worked_out', self::say('view.worked_out'), self::sum($of('earned', $brings), $currency), says: self::say('view.worked_out_how')),
-            $brings === [] ? null : new Tile('open', self::say('view.open'), self::sum(array_values(array_filter(array_map(static fn (Aside $one): ?Metric => $one->kind === Aside::NOT_CREDITED && $one->worth !== null ? Metric::ok($one->worth) : null, $found))) ?: [Metric::ok(Money::zero($currency))], $currency), isMoreBetter: false, says: self::say('view.open_how')),
+            $brings === [] ? null : new Tile('worked_out', self::say('view.worked_out'), self::asFarAsKnown(self::sum($of('earned', $brings), $currency), $unknown), says: self::say('view.worked_out_how')),
+            $brings === [] ? null : new Tile('open', self::say('view.open'), self::asFarAsKnown($open === [] && $unknown === count($brings) ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : self::sum($open ?: [Metric::ok(Money::zero($currency))], $currency), $unknown), isMoreBetter: false, says: self::say('view.open_how')),
             new Tile('asked', self::say('view.asked'), Metric::ok(count($found)), isMoreBetter: false),
             $waits === null ? null : new Tile('waits', self::say('view.waits'), Metric::ok(count($waits)), link: '/enterprise/agreements'),
         ])));
+    }
+
+    /** A sum that leaves out terms nobody could work out says so. */
+    private static function asFarAsKnown(Metric $sum, int $unknown): Metric
+    {
+        $why = self::say('because.some_terms_unknown', ['n' => $unknown]);
+
+        return $unknown === 0 ? $sum : $sum->doubted($why->in('en'), $why->in('ar'));
     }
 
     /** What one term came to in the last of its days; null where that says nothing of it. */
@@ -153,7 +163,7 @@ trait OfAgreements
     private static function happened(Ask $ask, array $found): Table
     {
         return self::paged($ask, 'beside', self::say('view.beside'), self::columns(['said' => Column::WORDS.'!', 'worth' => Column::FIGURE.'!', 'ask_until' => Column::DAY.'!', 'partner' => Column::WORDS, 'where' => Column::WORDS, 'on' => Column::DAY]), array_map(static fn (Aside $one): array => self::row('beside-'.$one->kind.'-'.$one->key, [
-            'said' => $one->said(), 'worth' => $one->worth === null ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : Metric::ok($one->worth), 'ask_until' => $one->askUntil(), 'partner' => self::told($one->term->agreedWith()), 'where' => self::told(Agreed::where($one->term)), 'on' => $one->on,
+            'said' => $one->said(), 'worth' => $one->figure() ?? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE), 'ask_until' => $one->askUntil(), 'partner' => self::told($one->term->agreedWith()), 'where' => self::told(Agreed::where($one->term)), 'on' => $one->on,
         ], TermDates::page($one->term), Block::WATCH), $found), self::say('not_a_judgement'));
     }
 
@@ -185,17 +195,18 @@ trait OfAgreements
     }
 
     /**
-     * @param  list<EnterpriseTerm>  $terms
+     * Whatever days were asked about: what a term brought before it ended can be asked for after it.
+     *
      * @param  list<Aside>  $found
      */
-    private function due(Ask $ask, array $terms, array $found): ?Table
+    private function due(Ask $ask, array $found): ?Table
     {
         $rows = [];
 
-        foreach ($terms as $one) {
+        foreach (array_filter(Terms::speaking($ask->companies, $ask->reader, '0001-01-01', '9999-12-31'), static fn (EnterpriseTerm $one): bool => $one->isOfSupply() === self::OF_SUPPLY) as $one) {
             $today = $this->clock->today($one->legalEntity);
 
-            foreach ($one->state === EnterpriseTerm::VERIFIED ? $this->dates->ahead($one, $today->toDateString(), $today->addDays(TermDates::AHEAD)->toDateString()) : [] as [$moment, $day]) {
+            foreach ($this->dates->ahead($one, $today->toDateString(), $today->addDays(TermDates::AHEAD)->toDateString()) as [$moment, $day]) {
                 $rows[] = self::row("day-{$one->id}-{$moment}-{$day}", ['day' => $day, 'what' => self::say('view.'.$moment), 'partner' => self::told($one->agreedWith()), 'kind' => self::say('kinds.'.$one->kind)], TermDates::page($one));
             }
         }

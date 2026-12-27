@@ -14,10 +14,11 @@ final readonly class Purchase
      * @param  ?string  $promisedOn  the day the supplier named; the store has a day of its own
      * @param  ?string  $receivedOn  the day the last of it came, once all of it is here
      * @param  list<array{article: string, name: string, ordered: string, received: ?string, refused: ?string, price: ?string}>  $lines  a price for one piece, less what was taken off, without tax
+     * @param  list<array{article: ?string, name: string, total: ?string, came: ?string}>  $uncounted  lines whose pieces nobody can tell, with what they come to and what of that came
      */
     public function __construct(
         public int $company, public string $origin, public string $key, public string $number, public string $supplier, public string $supplierName, public string $state,
-        public string $orderedOn, public ?string $promisedOn, public ?string $receivedOn, public ?string $currency, public ?int $termsDays, public array $lines, public ?string $link,
+        public string $orderedOn, public ?string $promisedOn, public ?string $receivedOn, public ?string $currency, public ?int $termsDays, public array $lines, public ?string $link, public array $uncounted = [],
     ) {}
 
     public function isOpen(): bool
@@ -44,10 +45,13 @@ final readonly class Purchase
         return $told === [] ? null : array_reduce($told, static fn (BigDecimal $sum, string $one): BigDecimal => $sum->plus($one), BigDecimal::zero());
     }
 
-    /** What its lines come to, in its own currency; null where one of them has no price. */
+    /** What its lines come to, in its own currency; null where one of them has no price. Pieces nobody can tell have one. */
     public function worth(): ?BigDecimal
     {
-        return $this->lines === [] || array_any($this->lines, static fn (array $one): bool => $one['price'] === null) ? null
-            : array_reduce($this->lines, static fn (BigDecimal $sum, array $one): BigDecimal => $sum->plus(BigDecimal::of((string) $one['price'])->multipliedBy($one['ordered'])), BigDecimal::zero());
+        if (($this->lines === [] && $this->uncounted === []) || in_array(null, [...array_column($this->lines, 'price'), ...array_column($this->uncounted, 'total')], true)) {
+            return null;
+        }
+
+        return array_reduce($this->lines, static fn (BigDecimal $sum, array $one): BigDecimal => $sum->plus(BigDecimal::of((string) $one['price'])->multipliedBy($one['ordered'])), BigDecimal::sum('0', ...array_column($this->uncounted, 'total')));
     }
 }

@@ -90,8 +90,8 @@ final class WhatHappensBesideWhatWasAgreedTest extends TestCase
         $calendar = array_values(array_filter($this->actingAs($this->insider)->getJson('/api/v1/legal/calendar?from=2026-07-01&to=2026-12-31&kinds[]=agreed_term')->assertOk()->json('data.entries'), static fn (array $one): bool => ($one['kind']['value'] ?? $one['kind']['code']) === 'agreed_term'));
         $this->assertSame([['claim_by', '2026-07-19'], ['notice_by', '2026-12-01'], ['ends', '2026-12-31']], array_map(static fn (array $one): array => [$one['moment']['value'] ?? $one['moment']['code'], $one['on']], $calendar));
 
-        $credit = $this->on('POST', "terms/{$term->id}/credits", ['for' => '2025-12-31', 'on' => '2026-05-20', 'amount' => '4000', 'currency' => 'KWD', 'number' => 'CN-1'])->assertOk()->json('data.credits.0.id');
-        $this->on('POST', "terms/{$term->id}/credits", ['for' => '2025-12-31', 'on' => '2026-05-20', 'amount' => '4000', 'currency' => 'KWD', 'number' => 'cn-1'])->assertStatus(422)->assertJsonPath('problems.0', 'credited_already');
+        $credit = $this->on('POST', "terms/{$term->id}/credits", ['for' => '2025-12-31', 'on' => '2026-05-20', 'amount' => '4000', 'currency' => 'KWD', 'tax' => 'net', 'number' => 'CN-1'])->assertOk()->json('data.credits.0.id');
+        $this->on('POST', "terms/{$term->id}/credits", ['for' => '2025-12-31', 'on' => '2026-05-20', 'amount' => '4000', 'currency' => 'KWD', 'tax' => 'net', 'number' => 'cn-1'])->assertStatus(422)->assertJsonPath('problems.0', 'credited_already');
         $this->assertSame(6000.0, (float) $found()[0]['worth']['value']);
         $this->on('POST', "terms/{$term->id}/credits/{$credit}/take-back")->assertOk()->assertJsonPath('data.credits', []);
         $this->assertSame(10000.0, (float) $found()[0]['worth']['value']);
@@ -224,7 +224,7 @@ final class WhatHappensBesideWhatWasAgreedTest extends TestCase
         $note = $its['credit_notes'][0];
         $its = $this->on('POST', "terms/{$term->id}/credits", ['for' => '2026-06-01', 'origin' => $note['origin'], 'key' => $note['key']])->assertOk()->json('data');
         $now = $its['reckoning']['periods'][0];
-        $this->assertSame([110000.0, 5500.0, 2050.0], [(float) $now['amount']['value'], (float) $now['worked_out']['value'], (float) $now['credited']['value']]);
+        $this->assertSame([110000.0, 5500.0, 2000.0], [(float) $now['amount']['value'], (float) $now['worked_out']['value'], (float) $now['credited']['value']]);
         $this->assertSame(['RBILL-1'], array_column($its['credit_notes'], 'number'));
 
         $payment = $this->agreed('5. Invoices are payable within thirty (30) days of the invoice date.', 'payment', $with + ['owes' => 'we', 'body' => ['days' => '30', 'from' => 'invoice']]);

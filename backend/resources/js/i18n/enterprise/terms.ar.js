@@ -22,6 +22,7 @@ export default {
     sentences: 'العقد جملة جملة',
     sentencesMean: 'لبند لم تعثر عليه القواعد.',
     readSentences: 'الجمل: {n}',
+    showText: 'عرض النص كاملًا',
     makeOne: 'إنشاء مسودة',
     writeTitle: 'إنشاء مسودة من هذه الجملة',
     write: 'إنشاء',
@@ -37,6 +38,7 @@ export default {
     leftOpen: 'تركه العقد مفتوحًا أو لم يذكره أحد: {names}.',
     draftMeans: 'قارن كل رقم بالنص، ثم اطلب من شخص آخر مراجعة ثانية.',
     notInPassage: 'هذه الأرقام ليست في النص: {numbers}. راجعها قبل الطلب.',
+    numbersNotHeld: 'لم تعد كلمات العقد محفوظة، فلا يمكن لأحد مقابلة الأرقام بها. اقرأ العقد من جديد قبل الطلب.',
     waits: 'ينتظر شخصًا ثانيًا. ',
     about: 'عن هذا الشرط',
     with: 'مع',
@@ -71,6 +73,7 @@ export default {
     article: 'الصنف',
     piecesTitle: 'القطع',
     amount: 'المبلغ',
+    amountIn: 'المبلغ {tax}',
     wentBack: '(أُعيد)',
     firstOf: 'يظهر أحدث {n}. وكلها محتسبة.',
 

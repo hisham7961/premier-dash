@@ -47,14 +47,34 @@ final class Bought
         };
     }
 
-    /** @return list<Dealt> */
-    public static function of(EnterpriseTerm $term, string $from, string $to): array
+    /**
+     * @param  bool  $withNotes  whether the credit notes of the supplier may be told beside his orders
+     * @return list<Dealt>
+     */
+    public static function of(EnterpriseTerm $term, string $from, string $to, bool $withNotes): array
     {
         $company = (int) $term->legal_entity_id;
         $supplier = (string) self::supplierOf($term);
         $counts = $term->body['counts'] ?? 'ordered';
 
-        return ReadOnce::of("bought by {$company} of {$supplier} {$counts} {$from} {$to}", static fn (): array => $counts === 'invoiced' ? self::billed($company, $supplier, $from, $to) : self::ordered($company, $supplier, $from, $to, $counts === 'received'));
+        return ReadOnce::of("bought by {$company} of {$supplier} {$counts} {$from} {$to}".($withNotes ? ' with notes' : ''), static fn (): array => match (true) {
+            $counts === 'invoiced' => self::billed($company, $supplier, $from, $to, Invoice::SUPPLIER_TYPES),
+            // An order stays as large as it was when something of it goes back. The books say that on a paper of its own.
+            $counts === 'ordered' && $withNotes => [...self::ordered($company, $supplier, $from, $to, false), ...self::ofTheirOrders($company, self::billed($company, $supplier, $from, $to, ['in_refund']))],
+            default => self::ordered($company, $supplier, $from, $to, $counts === 'received'),
+        });
+    }
+
+    /** @return list<Dealt> what the supplier took back or gave back by a paper in the books, beside what was ordered of him */
+    public static function notes(EnterpriseTerm $term, string $from, string $to): array
+    {
+        return $from > $to ? [] : self::billed((int) $term->legal_entity_id, (string) self::supplierOf($term), $from, $to, ['in_refund']);
+    }
+
+    /** Whether the books can know this supplier at all. */
+    public static function isInTheBooks(EnterpriseTerm $term): bool
+    {
+        return Stock::booksOf((int) $term->legal_entity_id) !== [] && self::partners((int) $term->legal_entity_id, (string) self::supplierOf($term)) !== [];
     }
 
     /** The supplier as an order names it ({@see Purchase}), as it stands now: also where it was found to be one with another since. */
@@ -126,12 +146,18 @@ final class Bought
                 default => Dealt::STANDS,
             };
 
-            foreach ($order->lines as $line) {
-                $told = static function (?string $pieces, bool $isBack) use ($order, $line, $on, $state): Dealt {
-                    $net = $line['price'] === null || $pieces === null ? null : (string) BigDecimal::of($line['price'])->multipliedBy($pieces);
+            $at = $order->origin.':'.$order->key;
+            $dealt = static fn (?string $article, string $name, ?string $pieces, ?string $net, bool $isBack = false): Dealt => new Dealt(
+                $at, $order->number, $on, str_starts_with((string) $article, 'thing:') ? $article : null, $name, $pieces, $net, null, $order->currency, $isBack, $state, link: $order->link, takesBack: $isBack ? $at : null,
+            );
 
-                    return new Dealt($order->origin.':'.$order->key, $order->number, $on, str_starts_with($line['article'], 'thing:') ? $line['article'] : null, $line['name'], $pieces, $net, null, $order->currency, $isBack, $state, link: $order->link);
-                };
+            // What cannot be counted in pieces was bought all the same, and so was an order that nobody says the lines of.
+            foreach ($order->lines === [] && $order->uncounted === [] ? [['article' => null, 'name' => '', 'total' => null, 'came' => null]] : $order->uncounted as $line) {
+                $lines[] = $dealt($line['article'], $line['name'], null, $received ? $line['came'] : $line['total']);
+            }
+
+            foreach ($order->lines as $line) {
+                $told = static fn (?string $pieces, bool $isBack): Dealt => $dealt($line['article'], $line['name'], $pieces, $line['price'] === null || $pieces === null ? null : (string) BigDecimal::of($line['price'])->multipliedBy($pieces), $isBack);
                 $lines[] = $told($received ? $line['received'] ?? $line['ordered'] : $line['ordered'], false);
 
                 // What was refused at the door was ordered and is not kept. Where only what came is counted it is not in it.
@@ -144,20 +170,29 @@ final class Bought
         return $lines;
     }
 
-    /** @return list<object{id: int, number: ?string, on_day: string, due: ?string, move_type: string, total: string, currency: ?string, account: int, odoo_id: int}> what the supplier billed and what he took back, posted */
+    /** @return list<object{id: int, number: ?string, ref: ?string, on_day: string, due: ?string, move_type: string, total: string, untaxed: string, currency: ?string, account: int, odoo_id: int}> what the supplier billed and what he took back, posted */
     public static function bills(int $company, string $supplier, string $from, string $to, string $type = 'in_invoice'): array
     {
         return self::heads($company, $supplier, $from, $to)?->where('h.state', 'posted')->where('h.move_type', $type)->orderByRaw('coalesce(h.invoice_date, h.date) desc')->orderByDesc('h.id')
-            ->selectRaw('h.id, coalesce(h.name, h.ref) as number, coalesce(h.invoice_date, h.date)::text as on_day, h.invoice_date_due::text as due, abs(h.amount_total)::text as total, trim(h.currency_code) as currency, h.odoo_connection_id as account, h.odoo_id')->get()->all() ?? [];
+            ->selectRaw('h.id, coalesce(h.name, h.ref) as number, h.ref, coalesce(h.invoice_date, h.date)::text as on_day, h.invoice_date_due::text as due, abs(h.amount_total)::text as total, abs(h.amount_untaxed)::text as untaxed, trim(h.currency_code) as currency, h.odoo_connection_id as account, h.odoo_id')->get()->all() ?? [];
+    }
+
+    /** @return list<object{origin: string, key: string}> who in the books is this supplier; one that only a source knows is nobody there */
+    private static function partners(int $company, string $supplier): array
+    {
+        return match (true) {
+            str_starts_with($supplier, 'thing:') => self::links($company)->where('fabric_entity_id', (int) substr($supplier, 6))->get(['origin', 'key'])->all(),
+            str_starts_with($supplier, 'odoo:') => [(object) ['origin' => Str::beforeLast($supplier, ':'), 'key' => Str::afterLast($supplier, ':')]],
+            default => [],
+        };
     }
 
     /** The bills of the partners in the books that are this supplier; null where none of them is. */
     private static function heads(int $company, string $supplier, string $from, string $to): ?Builder
     {
-        $partners = str_starts_with($supplier, 'thing:') ? self::links($company)->where('fabric_entity_id', (int) substr($supplier, 6))->get(['origin', 'key'])
-            : collect([(object) ['origin' => Str::beforeLast($supplier, ':'), 'key' => Str::afterLast($supplier, ':')]]);
+        $partners = self::partners($company, $supplier);
 
-        return $partners->isEmpty() ? null : DB::table('invoices as h')->whereIn('h.company_id', Stock::booksOf($company))->whereNull('h.removed_at')->whereIn('h.move_type', Invoice::SUPPLIER_TYPES)->whereBetween(DB::raw('coalesce(h.invoice_date, h.date)'), [$from, $to])
+        return $partners === [] ? null : DB::table('invoices as h')->whereIn('h.company_id', Stock::booksOf($company))->whereNull('h.removed_at')->whereIn('h.move_type', Invoice::SUPPLIER_TYPES)->whereBetween(DB::raw('coalesce(h.invoice_date, h.date)'), [$from, $to])
             ->where(static function (Builder $any) use ($partners): void {
                 foreach ($partners as $one) {
                     $any->orWhere(static fn (Builder $its): Builder => $its->where('h.odoo_connection_id', (int) substr($one->origin, 5))->where(static fn (Builder $which): Builder => $which->where('h.partner_odoo_id', (int) $one->key)->orWhere('h.commercial_partner_odoo_id', (int) $one->key)));
@@ -165,34 +200,60 @@ final class Bought
             });
     }
 
-    /** @return list<Dealt> */
-    private static function billed(int $company, string $supplier, string $from, string $to): array
+    /**
+     * @param  list<string>  $types
+     * @return list<Dealt>
+     */
+    private static function billed(int $company, string $supplier, string $from, string $to, array $types): array
     {
-        $heads = self::heads($company, $supplier, $from, $to);
+        $heads = self::heads($company, $supplier, $from, $to)?->whereIn('h.move_type', $types)
+            ->leftJoin('invoices as r', static fn (object $on): object => $on->on('r.odoo_connection_id', '=', 'h.odoo_connection_id')->on('r.odoo_id', '=', 'h.reversed_entry_odoo_id'))->orderBy('h.id')
+            ->selectRaw('h.id, h.odoo_connection_id as account, h.odoo_id, h.name as number, h.state, h.move_type, h.ref, coalesce(h.invoice_date, h.date)::text as on_day, trim(h.currency_code) as currency, h.amount_untaxed::text as untaxed, h.amount_total::text as total,
+                h.reversed_entry_odoo_id as takes_back')->get()->keyBy('id') ?? collect();
 
-        if ($heads === null) {
+        if ($heads->isEmpty()) {
             return [];
         }
 
-        $rows = $heads->join('invoice_items as f', 'f.invoice_id', '=', 'h.id')->leftJoin('units_of_measure as u', 'u.id', '=', 'f.uom_id')->whereNull('f.removed_at')
+        $rows = DB::table('invoice_items as f')->whereIn('f.invoice_id', $heads->keys()->all())->leftJoin('units_of_measure as u', 'u.id', '=', 'f.uom_id')->whereNull('f.removed_at')
             ->where(static fn (object $any): object => $any->whereNull('f.display_type')->orWhere('f.display_type', 'product'))
-            ->leftJoin('enterprise_term_credits as c', static fn (object $on): object => $on->where('c.legal_entity_id', $company)->whereNull('c.taken_back_at')->whereRaw("c.origin = 'odoo:' || h.odoo_connection_id")->whereRaw('c.origin_key = h.odoo_id::text'))
-            ->orderBy('f.id')->selectRaw('h.id, h.odoo_connection_id as account, h.odoo_id, h.name as number, h.state, h.move_type, h.ref, coalesce(h.invoice_date, h.date)::text as on_day, h.currency_code, f.product_id, f.name, f.price_subtotal, f.price_total,
-                c.enterprise_term_id as credit_of, case when '.UnitBasis::usable('u').' then f.quantity * '.UnitBasis::toReference('u').' end as pieces')->get();
+            ->orderBy('f.id')->selectRaw('f.invoice_id, f.product_id, f.name, f.price_subtotal, f.price_total, case when '.UnitBasis::usable('u').' then f.quantity * '.UnitBasis::toReference('u').' end as pieces')->get();
         $products = $rows->pluck('product_id')->filter()->unique()->map(intval(...))->values()->all();
         $units = ProductUnit::of($products);
         $things = DB::table('fabric_entity_links as l')->join('products as p', static fn (object $on): object => $on->whereRaw("l.origin = 'odoo:' || p.odoo_connection_id")->whereRaw('l.key = p.odoo_id::text'))->where('l.legal_entity_id', $company)
             ->where('l.kind', 'product')->whereNull('l.connect_source_id')->where('l.state', 'linked')->whereNull('l.valid_to')->whereIn('p.id', $products)->pluck('l.fabric_entity_id', 'p.id')->all();
+        // A bill whose lines did not arrive is still a bill over what it says at its foot.
+        $bare = $heads->except($rows->pluck('invoice_id')->unique()->all())->map(static fn (object $one): object => (object) ['invoice_id' => $one->id, 'product_id' => null, 'name' => '', 'price_subtotal' => $one->untaxed, 'price_total' => $one->total, 'pieces' => null]);
+        $credits = Credits::known($company, $supplier);
         $plain = static fn (mixed $much): ?string => $much === null ? null : (string) BigDecimal::of($much)->abs();
 
-        return $rows->map(static function (object $one) use ($units, $things, $plain): Dealt {
+        return $rows->concat($bare->values())->map(static function (object $one) use ($heads, $credits, $units, $things, $plain): Dealt {
+            $head = $heads[$one->invoice_id];
             $unit = $one->product_id === null ? null : $units[(int) $one->product_id] ?? null;
+            $isBack = $head->move_type === 'in_refund';
 
-            return new Dealt('odoo:'.$one->account.':'.$one->odoo_id, (string) ($one->number ?? $one->ref ?? $one->odoo_id), $one->on_day, isset($things[$one->product_id]) ? 'thing:'.$things[$one->product_id] : null, (string) $one->name,
-                $unit === null || $one->pieces === null ? null : (string) $unit->fromReference(BigDecimal::of($one->pieces)->abs()), $plain($one->price_subtotal), $plain($one->price_total), $one->currency_code === null ? null : trim($one->currency_code),
-                $one->move_type === 'in_refund', match ($one->state) {
+            return new Dealt('odoo:'.$head->account.':'.$head->odoo_id, (string) ($head->number ?? $head->ref ?? $head->odoo_id), $head->on_day, isset($things[$one->product_id]) ? 'thing:'.$things[$one->product_id] : null, (string) $one->name,
+                $unit === null || $one->pieces === null ? null : (string) $unit->fromReference(BigDecimal::of($one->pieces)->abs()), $plain($one->price_subtotal), $plain($one->price_total), $head->currency,
+                $isBack, match ($head->state) {
                     'posted' => Dealt::STANDS, 'cancel' => Dealt::CANCELLED, default => Dealt::WAITS
-                }, link: '/invoices/'.$one->id, creditOf: $one->credit_of === null ? null : (int) $one->credit_of);
+                }, link: '/invoices/'.$head->id, creditOf: $isBack ? Credits::ofNote($credits, 'odoo:'.$head->account, (string) $head->odoo_id, [$head->number, $head->ref]) : null, takesBack: $isBack && $head->takes_back !== null ? 'odoo:'.$head->account.':'.$head->takes_back : null);
         })->all();
+    }
+
+    /**
+     * What went back, by the order it was bought with: a credit note names the bill it takes back, and the bill its order.
+     *
+     * @param  list<Dealt>  $notes
+     * @return list<Dealt>
+     */
+    private static function ofTheirOrders(int $company, array $notes): array
+    {
+        $bills = array_values(array_unique(array_filter(array_map(static fn (Dealt $one): ?string => $one->takesBack, $notes))));
+        // A bill over several orders does not say of which of them something went back.
+        $orders = $bills === [] ? [] : DB::table('invoices as r')->join('purchase_orders as o', static fn (object $on): object => $on->on('o.odoo_connection_id', '=', 'r.odoo_connection_id')->on('o.company_id', '=', 'r.company_id')->whereRaw('o.name = trim(r.invoice_origin)')->whereNull('o.removed_at'))
+            ->whereIn('r.company_id', Stock::booksOf($company))->whereIn(DB::raw("'odoo:' || r.odoo_connection_id || ':' || r.odoo_id"), $bills)
+            ->selectRaw("'odoo:' || r.odoo_connection_id || ':' || r.odoo_id as bill, 'odoo:' || o.odoo_connection_id || ':' || o.odoo_id as at")->pluck('at', 'bill')->all();
+
+        return array_map(static fn (Dealt $one): Dealt => new Dealt(...[...get_object_vars($one), 'takesBack' => $one->takesBack === null ? null : $orders[$one->takesBack] ?? null]), $notes);
     }
 }

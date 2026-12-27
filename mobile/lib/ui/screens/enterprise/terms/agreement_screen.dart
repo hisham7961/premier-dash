@@ -90,7 +90,9 @@ class AgreementScreen extends StatelessWidget {
             if (form != null)
               switch (state) {
                 'draft' => ActBar(
-                  first: rowsOf(one['lacks']).isEmpty ? form.ask(one) : form.change(one),
+                  first: rowsOf(one['lacks']).isEmpty && one['not_in_passage'] != null
+                      ? form.ask(one)
+                      : form.change(one),
                   others: [if (rowsOf(one['lacks']).isEmpty) form.change(one), form.drop(one)],
                 ),
                 'dropped' => ActBar(others: [form.takeUp(one)]),
@@ -114,7 +116,9 @@ class AgreementScreen extends StatelessWidget {
                 if (passage['line'] != null) t('line', {'n': '${passage['line']}'}),
               ].join(strings.isArabic ? '، ' : ', '),
             ),
-            if ((one['not_in_passage'] as List? ?? const []).isNotEmpty)
+            if (one['not_in_passage'] == null)
+              StateChip(t('numbersNotHeld'), Signal.warning)
+            else if ((one['not_in_passage'] as List).isNotEmpty)
               StateChip(t('notInPassage', {'numbers': unsaid}), Signal.warning),
           ],
         ),

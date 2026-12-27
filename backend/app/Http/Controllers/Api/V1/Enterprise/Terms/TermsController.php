@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Enterprise\Terms;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\EntityClock;
@@ -23,9 +24,9 @@ use App\Domain\Enterprise\Terms\SuppliersInTheBooks;
 use App\Domain\Enterprise\Terms\Terms;
 use App\Domain\Enterprise\Terms\WhatStandsOut;
 use App\Domain\Enterprise\Trust\FigureNow;
-use App\Domain\Enterprise\Written\Papers;
 use App\Domain\Fabric\Contracts\Span;
 use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Enterprise\Terms\ChangeTermRequest;
 use App\Http\Requests\Enterprise\Terms\CreditTermRequest;
@@ -48,7 +49,7 @@ final class TermsController extends Controller
 {
     private const int MOST = 300;
 
-    public function __construct(private readonly EnterpriseScope $scope, private readonly Drafts $drafts, private readonly Reckoning $reckoning, private readonly WhatStandsOut $beside, private readonly Credits $credits, private readonly EntityClock $clock) {}
+    public function __construct(private readonly EnterpriseScope $scope, private readonly Drafts $drafts, private readonly Reckoning $reckoning, private readonly WhatStandsOut $beside, private readonly Credits $credits, private readonly EntityClock $clock, private readonly AuditLogger $trail) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -114,7 +115,10 @@ final class TermsController extends Controller
         return response()->json(['data' => $found->map(static fn (FabricEntity $one): array => ['value' => (int) $one->id, 'title' => $one->name])->all()]);
     }
 
-    /** One contract sentence by sentence, with what was found in each. */
+    /**
+     * One contract sentence by sentence. All of its text is the contract itself: it is given to whoever may take the file away,
+     * and is written down as that is.
+     */
     public function paper(Request $request, int $entity, int $paper): JsonResponse
     {
         $one = $this->contract($request, $paper);
@@ -123,11 +127,15 @@ final class TermsController extends Controller
             return Refusal::notFound('enterprise_terms');
         }
 
-        $why = $this->drafts->whyNot($one);
+        $why = $this->drafts->whyNot($one) ?? (DocumentDisclosure::visibleTo($request->user())->mayHandOn($one) ? null : 'text_is_the_file');
+        $isGiven = $why === null && $one->latestExtraction->text !== null;
+        $isGiven && $this->trail->log('legal.document.downloaded', $one, [], [
+            'legal_entity_id' => (int) $one->legal_entity_id, 'classification' => (string) $one->classification, 'sha256' => (string) ($one->attachment->sha256 ?? $one->latestExtraction->source_sha256), 'as' => 'text', 'via' => 'enterprise.terms',
+        ], $request->user());
 
         return response()->json(['data' => [
             ...TermInWords::paper($one), 'why_not' => $why === null ? null : TermInWords::whyNotRead($why),
-            'sentences' => $why !== null || $one->latestExtraction->text === null ? [] : array_map(static fn (Place $its): array => ['at' => $its->at, 'words' => $its->words, 'line' => $its->line, 'page' => $its->page, 'section' => $its->section], Passaged::of($one->latestExtraction)),
+            'sentences' => ! $isGiven ? [] : array_map(static fn (Place $its): array => ['at' => $its->at, 'words' => $its->words, 'line' => $its->line, 'page' => $its->page, 'section' => $its->section], Passaged::of($one->latestExtraction)),
         ]]);
     }
 
@@ -142,6 +150,11 @@ final class TermsController extends Controller
     {
         $asked = $request->validate(['at' => ['required', 'integer', 'min:0'], 'kind' => ['required', Rule::in(EnterpriseTerm::KINDS)]]);
         $one = $this->contract($request, $paper);
+
+        if ($one !== null && ! DocumentDisclosure::visibleTo($request->user())->mayHandOn($one)) {
+            // One sentence after the other would be all of the text.
+            return Refusal::because(['text_is_the_file'], 'enterprise_terms');
+        }
 
         return $one === null ? Refusal::notFound('enterprise_terms') : $this->unlessNotAgreed(fn (): array => $this->told($this->drafts->write($this->scope->company(), $one, (int) $asked['at'], $asked['kind'], $request->user()), $request->user()), 201);
     }
@@ -229,14 +242,14 @@ final class TermsController extends Controller
     {
         $one = LegalDocument::query()->with(['attachment', 'latestExtraction'])->openToWhoeverAsks()->where('legal_entity_id', $this->scope->company()->id)->find($paper);
 
-        return Papers::mayRead($one, $request->user()) ? $one : null;
+        return Terms::opens($one, $request->user()) ? $one : null;
     }
 
     /** @return list<array<string, mixed>> the contracts of the company that this reader may open */
     private function contracts(User $reader): array
     {
         return LegalDocument::query()->with('attachment')->where('legal_entity_id', $this->scope->company()->id)->where('classification', DocumentCategory::CONTRACT)->whereNull('superseded_by_id')->orderByDesc('id')->limit(self::MOST)->get()
-            ->filter(static fn (LegalDocument $one): bool => Papers::mayRead($one, $reader))->map(TermInWords::paper(...))->values()->all();
+            ->filter(static fn (LegalDocument $one): bool => Terms::opens($one, $reader))->map(TermInWords::paper(...))->values()->all();
     }
 
     /** @return array<string, mixed> */
@@ -252,7 +265,7 @@ final class TermsController extends Controller
         $beside = $speaks ? $this->beside->in($company, MetricContext::from(app(CompanyContext::class), DateRange::of($from, $to), FigureNow::currencyOf($company)), $reader) : null;
 
         return [
-            ...TermInWords::whole($one), 'may_keep' => $keeps, 'days' => ['from' => $from, 'to' => $to],
+            ...TermInWords::whole($one, $reader), 'may_keep' => $keeps, 'days' => ['from' => $from, 'to' => $to],
             'reckoning' => $speaks && in_array($one->kind, EnterpriseTerm::COUNTED, true) ? TermInWords::reckoned($this->reckoning->of($one, new Span(CarbonImmutable::parse($from), CarbonImmutable::parse($to)), $reader)) : null,
             'beside' => $beside === null ? [] : array_values(array_map(TermInWords::aside(...), array_filter($beside->found, static fn (object $its): bool => $its->term->id === $one->id))),
             'gaps' => $beside === null ? [] : array_values(array_map(Comparison::gap(...), array_filter($beside->gaps, static fn (array $its): bool => $its['term']->id === $one->id))),
@@ -264,7 +277,7 @@ final class TermsController extends Controller
     /** @return list<array{value: int, title: string}> the terms of the same kind that hold, whose place a draft could take */
     private function couldReplace(EnterpriseTerm $term, User $reader): array
     {
-        return EnterpriseTerm::query()->where('legal_entity_id', $term->legal_entity_id)->where('kind', $term->kind)->where('state', EnterpriseTerm::VERIFIED)->with(Terms::WITH)->orderBy('id')->get()->filter(static fn (EnterpriseTerm $one): bool => Terms::mayRead($one, $reader))
+        return EnterpriseTerm::query()->where('legal_entity_id', $term->legal_entity_id)->where('kind', $term->kind)->where('state', EnterpriseTerm::VERIFIED)->with(Terms::WITH)->orderBy('id')->get()->filter(static fn (EnterpriseTerm $one): bool => Terms::isShown($one, $reader))
             ->map(static fn (EnterpriseTerm $one): array => ['value' => (int) $one->id, 'title' => $one->agreedWith().', '.$one->holds_from->toDateString()])->values()->all();
     }
 }

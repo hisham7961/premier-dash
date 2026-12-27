@@ -45,10 +45,10 @@ const groups = computed(() => Object.entries(GROUPS).map(([key, states]) => ({ k
 const waits = computed(() => lines.value.some(({ one }) => one.approval_id));
 const papers = computed(() => (meta.value.papers ?? []).map(({ id, title }) => ({ value: id, label: title })));
 
-/** The contract that was chosen, sentence by sentence. */
+/** The contract that was chosen, sentence by sentence. All of its text is read where somebody asks for it, and that is written down. */
 const paper = ref(null);
-const readPaper = async (id) => { paper.value = null; if (id && meta.value.may_keep) paper.value = (await api.get(`/terms/papers/${id}`)).data; };
-watch([chosen, () => meta.value.may_keep], ([id]) => readPaper(id), { immediate: true });
+const readPaper = async () => { paper.value = (await api.get(`/terms/papers/${chosen.value}`)).data; };
+watch(chosen, () => { paper.value = null; });
 const choose = async (id) => { await router.replace({ query: { ...route.query, paper: id || undefined } }); answer.load(); };
 
 const dialog = useDialog(answer.load);
@@ -77,8 +77,9 @@ const write = (sentence) => dialog.ask({
         <ApprovalsLink v-if="group.key === 'drafts' && waits" />
       </PageSection>
       <AlertBanner v-if="paper?.why_not" tone="info" :body="paper.why_not.said" />
-      <PageSection v-if="paper && paper.sentences.length > 0" :title="word('sentences')" :subtitle="word('sentencesMean')">
-        <FoldedPart :label="word('readSentences', { n: paper.sentences.length })">
+      <PageSection v-if="chosen && meta.may_keep && !paper?.why_not" :title="word('sentences')" :subtitle="word('sentencesMean')">
+        <UiButton v-if="paper === null" size="sm" @click="readPaper">{{ word('showText') }}</UiButton>
+        <FoldedPart v-else :label="word('readSentences', { n: paper.sentences.length })">
           <ol class="sentences">
             <li v-for="sentence in paper.sentences" :key="sentence.at"><p dir="auto">{{ sentence.words }}</p><UiButton size="sm" variant="ghost" @click="write(sentence)">{{ word('makeOne') }}</UiButton></li>
           </ol>

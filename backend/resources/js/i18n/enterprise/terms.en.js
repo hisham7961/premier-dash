@@ -22,6 +22,7 @@ export default {
     sentences: 'The contract, sentence by sentence',
     sentencesMean: 'For a clause the rules did not find.',
     readSentences: 'Sentences: {n}',
+    showText: 'Show the whole text',
     makeOne: 'Make a draft',
     writeTitle: 'Make a draft of this sentence',
     write: 'Make it',
@@ -37,6 +38,7 @@ export default {
     leftOpen: 'The contract leaves open or nobody said: {names}.',
     draftMeans: 'Hold each number against the passage, then ask somebody else for a second look.',
     notInPassage: 'These numbers are not in the passage: {numbers}. Look again before you ask.',
+    numbersNotHeld: 'The words of the contract are not kept any more, so nobody can hold the numbers against them. Read the contract again before you ask.',
     waits: 'It waits for a second person. ',
     about: 'About this term',
     with: 'With',
@@ -71,6 +73,7 @@ export default {
     article: 'Article',
     piecesTitle: 'Pieces',
     amount: 'Amount',
+    amountIn: 'Amount {tax}',
     wentBack: '(went back)',
     firstOf: 'The latest {n} are shown. All of them count.',
 

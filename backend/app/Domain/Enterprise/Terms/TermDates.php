@@ -43,7 +43,7 @@ final readonly class TermDates implements DatedRecords
     public function between(CalendarSpan $span): iterable
     {
         $reader = auth()->user();
-        $terms = $span->ofTheEntity(EnterpriseTerm::query())->where('state', EnterpriseTerm::VERIFIED)->with(Terms::WITH)->orderBy('id')->get();
+        $terms = $span->ofTheEntity(EnterpriseTerm::query())->speaks()->with(Terms::WITH)->orderBy('id')->get();
         $on = $this->center->among($terms->pluck('legal_entity_id')->unique()->map(intval(...))->values()->all());
 
         foreach ($terms as $term) {
@@ -55,7 +55,7 @@ final readonly class TermDates implements DatedRecords
                 yield new CalendarEntry(
                     kind: $this->kind(), id: (int) $term->id, moment: $moment, on: $day, standing: DateStanding::RECORDED, because: $because,
                     title: array_combine(['en', 'ar'], array_map(static fn (string $locale): string => __('enterprise_terms.kinds.'.$term->kind, locale: $locale).': '.($locale === 'ar' ? $term->paper->title_ar ?? $term->paper->title : $term->paper->title ?? $term->paper->title_ar), ['en', 'ar'])),
-                    legalEntityId: (int) $term->legal_entity_id, link: self::page($term), namesSomebody: $term->paper->namesAParty(), needs: $term->paper->privileged_at === null ? null : Permissions::LEGAL_VIEW_PRIVILEGED,
+                    legalEntityId: (int) $term->legal_entity_id, link: self::page($term), namesSomebody: $term->paper->namesAParty(), needs: $term->paper->privileged_at === null ? Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE : Permissions::LEGAL_VIEW_PRIVILEGED,
                     filedUnder: $term->paper->attachment?->companyIds() ?? [],
                 );
             }
@@ -86,8 +86,9 @@ final readonly class TermDates implements DatedRecords
     {
         $last = Terms::lastDay($term);
         $own = $term->holds_to !== null && $term->holds_to->toDateString() === $last ? 'typed_by_a_person' : 'read_from_the_document';
-        $days = $last === null ? [] : [['ends', $last, $own]];
-        $last !== null && $term->notice_days !== null && $days[] = ['notice_by', CarbonImmutable::parse($last)->subDays($term->notice_days)->toDateString(), self::BECAUSE];
+        // Where a newer one took over nothing ends, and once somebody ended it there is no notice to give. What it brought can still be asked for.
+        $days = $last === null || $term->state === EnterpriseTerm::REPLACED ? [] : [['ends', $last, $own]];
+        $last !== null && $term->state === EnterpriseTerm::VERIFIED && $term->notice_days !== null && $days[] = ['notice_by', CarbonImmutable::parse($last)->subDays($term->notice_days)->toDateString(), self::BECAUSE];
 
         if ($term->claim_days !== null && in_array($term->kind, EnterpriseTerm::COUNTED, true)) {
             $today = $this->clock->today($term->legalEntity)->toDateString();

@@ -18,6 +18,18 @@ final readonly class Period
 
     public const string SOME_UNKNOWN = 'some_unknown';
 
+    /** Nobody told of what was bought on all of these days: what is counted is the least of it. */
+    public const string NOT_TOLD = 'not_told';
+
+    /** Something went back on a paper that does not say of which order, and was taken off. */
+    public const string NOTE_WITHOUT_ORDER = 'note_without_order';
+
+    /** What went back stands on papers beside what is counted, and may be in it already. */
+    public const string NOTES_BESIDE = 'notes_beside';
+
+    /** What went back stands on papers that this reader may not see. */
+    public const string NOTES_NOT_SHOWN = 'notes_not_shown';
+
     /**
      * @param  ?Money  $earned  worked out, never told by anybody; null where nothing follows from steps
      * @param  Money|null  $open  worked out and not credited, never below nought

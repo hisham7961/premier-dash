@@ -89,6 +89,7 @@ _Json _whole([_Json over = const {}]) => {
     'section': '4.1',
   },
   'not_in_passage': <Object>[],
+  'credit_tax': _word('net', 'before tax'),
   'open': <Object>[],
   'prices': null,
   'read_by': 'First Person',
@@ -297,6 +298,20 @@ void main() {
     expect(screen.says('Whoever verifies is told so'), isTrue);
     await screen.send('Ask for a second look');
     expect(screen.asked.lastWhere((one) => one.method == 'POST').body, {'version': 2});
+  });
+
+  testWidgets('a draft whose words are gone says so and is not asked about', (tester) async {
+    final screen = await term(tester, _draft({'not_in_passage': null}));
+
+    expect(screen.says('words of the contract are not kept any more'), isTrue);
+    expect(screen.says('Ask for a second look'), isFalse);
+  });
+
+  testWidgets('a credit says whether it is with tax or before it', (tester) async {
+    final screen = await term(tester, _whole());
+
+    await screen.tap('Enter a credit');
+    expect(screen.says('Amount before tax'), isTrue);
   });
 
   testWidgets('whoever only reads is offered nothing to press', (tester) async {

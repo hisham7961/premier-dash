@@ -122,9 +122,12 @@ final class Purchases
             ->orderByDesc('h.date_order')->orderByDesc('h.id')->limit(self::MOST)
             ->selectRaw('h.id, h.odoo_connection_id as account, h.odoo_id, h.name, h.partner_odoo_id, h.partner_name, '.BusinessTime::localDate('h.date_order').'::text as ordered_on, '.BusinessTime::localDate('h.date_planned').'::text as promised_on, '
                 .BusinessTime::localDate('s.last').'::text as last, h.receipt_status, h.currency_code')->get();
-        $lines = DB::table('purchase_order_items as f')->join('units_of_measure as u', 'u.id', '=', 'f.uom_id')->whereIn('f.purchase_order_id', $rows->pluck('id'))->whereNull('f.removed_at')->whereNotNull('f.product_id')->where('f.product_qty', '>', 0)->whereRaw(UnitBasis::usable('u'))
-            ->selectRaw('f.purchase_order_id as parent, f.product_id, f.name, f.product_qty * '.UnitBasis::toReference('u').' as ordered, f.qty_received * '.UnitBasis::toReference('u').' as received, f.price_subtotal as total')->orderBy('f.id')->get();
-        $products = $lines->pluck('product_id')->unique()->map(intval(...))->values()->all();
+        // A line in a unit nobody can convert, or of an article nobody knows, was bought all the same.
+        $lines = DB::table('purchase_order_items as f')->leftJoin('units_of_measure as u', 'u.id', '=', 'f.uom_id')->whereIn('f.purchase_order_id', $rows->pluck('id'))->whereNull('f.removed_at')->whereNull('f.display_type')
+            ->where(static fn (object $any): object => $any->where('f.product_qty', '<>', 0)->orWhere('f.price_subtotal', '<>', 0))
+            ->selectRaw('f.purchase_order_id as parent, f.product_id, f.name, case when '.UnitBasis::usable('u').' and f.product_id is not null and f.product_qty > 0 then f.product_qty * '.UnitBasis::toReference('u').' end as ordered,
+                case when '.UnitBasis::usable('u').' then f.qty_received * '.UnitBasis::toReference('u').' end as received, f.price_subtotal as total, coalesce(f.qty_received, 0) as came, f.product_qty as of_all')->orderBy('f.id')->get();
+        $products = $lines->pluck('product_id')->filter()->unique()->map(intval(...))->values()->all();
         [$units, $names, $services] = [ProductUnit::of($products), DB::table('products')->whereIn('id', $products)->pluck('name', 'id'), DB::table('products')->whereIn('id', $products)->where('product_type', 'service')->pluck('id', 'id')];
         $things = static fn (string $kind): array => DB::table('fabric_entity_links')->where('legal_entity_id', $company)->where('kind', $kind)->whereNull('connect_source_id')->where('state', 'linked')->whereNull('valid_to')
             ->selectRaw("origin || ':' || key as at, fabric_entity_id as thing")->pluck('thing', 'at')->all();
@@ -134,30 +137,37 @@ final class Purchases
         $today = CarbonImmutable::parse(BusinessTime::today()->toDateString());
 
         return $rows->map(static function (object $one) use ($company, $lines, $units, $names, $services, $suppliers, $articles, $today): Purchase {
-            [$its, $goods] = [[], []];
+            [$its, $goods, $uncounted, $isHere] = [[], [], [], true];
 
             foreach ($lines[$one->id] ?? [] as $line) {
                 $unit = $units[(int) $line->product_id] ?? null;
+                $article = $line->product_id === null ? null : (isset($articles[$line->product_id]) ? 'thing:'.$articles[$line->product_id] : 'book:'.$line->product_id);
 
-                if ($unit === null) {
+                if ($unit === null || $line->ordered === null) {
+                    // In its own unit it can still be told how much of it came.
+                    [$came, $ofAll] = [BigDecimal::of($line->came), BigDecimal::of($line->of_all)];
+                    $isHere = $isHere && (isset($services[$line->product_id]) || $came->isGreaterThanOrEqualTo($ofAll));
+                    $uncounted[] = ['article' => $article, 'name' => (string) ($names[$line->product_id] ?? $line->name), 'total' => $line->total === null ? null : (string) $line->total,
+                        'came' => $line->total === null || ! $ofAll->isPositive() ? null : (string) $came->multipliedBy($line->total)->dividedBy($ofAll, 6, RoundingMode::HalfUp)];
+
                     continue;
                 }
 
                 [$ordered, $received] = [$unit->fromReference(BigDecimal::of($line->ordered)), $unit->fromReference(BigDecimal::of($line->received ?? '0'))];
                 // Nobody receives a service into a store: it is bought, and says nothing of what came.
                 $isGoods = ! isset($services[$line->product_id]);
-                $its[] = $told = ['article' => isset($articles[$line->product_id]) ? 'thing:'.$articles[$line->product_id] : 'book:'.$line->product_id, 'name' => (string) ($names[$line->product_id] ?? $line->name), 'ordered' => (string) $ordered, 'received' => $isGoods ? (string) $received : null, 'refused' => null,
+                $its[] = $told = ['article' => $article, 'name' => (string) ($names[$line->product_id] ?? $line->name), 'ordered' => (string) $ordered, 'received' => $isGoods ? (string) $received : null, 'refused' => null,
                     'price' => $line->total === null || $ordered->isZero() ? null : (string) BigDecimal::of($line->total)->dividedBy($ordered, 6, RoundingMode::HalfUp)];
                 $goods = $isGoods ? [...$goods, $told] : $goods;
             }
 
             // Where Odoo has closed the receipt nothing more of it comes, also if less came than was ordered.
-            $isWhole = $one->receipt_status === 'full' || ($its !== [] && array_all($goods, static fn (array $line): bool => BigDecimal::of((string) $line['received'])->isGreaterThanOrEqualTo($line['ordered'])));
-            $isPartly = array_any($goods, static fn (array $line): bool => BigDecimal::of((string) $line['received'])->isPositive());
+            $isWhole = $one->receipt_status === 'full' || ([...$its, ...$uncounted] !== [] && $isHere && array_all($goods, static fn (array $line): bool => BigDecimal::of((string) $line['received'])->isGreaterThanOrEqualTo($line['ordered'])));
+            $isPartly = array_any($goods, static fn (array $line): bool => BigDecimal::of((string) $line['received'])->isPositive()) || array_any($uncounted, static fn (array $line): bool => $line['came'] !== null && ! BigDecimal::of($line['came'])->isZero());
             $at = "odoo:{$one->account}:{$one->partner_odoo_id}";
 
             return new Purchase($company, 'odoo:'.$one->account, (string) $one->odoo_id, (string) $one->name, isset($suppliers[$at]) ? 'thing:'.$suppliers[$at] : $at, (string) ($one->partner_name ?? '-'), $isWhole ? 'received' : ($isPartly ? 'partly_received' : 'ordered'),
-                (string) $one->ordered_on, $one->promised_on, $isWhole && $one->last !== null && CarbonImmutable::parse($one->last)->lessThanOrEqualTo($today) ? $one->last : null, $one->currency_code === null ? null : trim($one->currency_code), null, $its, '/purchase-orders/'.$one->id);
+                (string) $one->ordered_on, $one->promised_on, $isWhole && $one->last !== null && CarbonImmutable::parse($one->last)->lessThanOrEqualTo($today) ? $one->last : null, $one->currency_code === null ? null : trim($one->currency_code), null, $its, '/purchase-orders/'.$one->id, $uncounted);
         })->all();
     }
 }

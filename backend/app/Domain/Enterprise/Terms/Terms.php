@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Terms;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Domain\Enterprise\Written\Papers;
 use App\Domain\Support\ReadOnce;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * The verified terms of companies, as far as a reader may open the contracts they are from. Who may not open one is not told
  * of its terms, of a number that follows from them, or that there is one. The right is asked of the paper each time it is read.
+ * A term is an amount read off a contract with its passage, so it costs what the archive asks for those as well.
  */
 final class Terms
 {
@@ -51,7 +53,13 @@ final class Terms
 
     public static function mayRead(EnterpriseTerm $term, User $reader): bool
     {
-        return ReadOnce::of("paper {$term->legal_document_id} read by {$reader->id}", static fn (): bool => Papers::mayRead($term->paper, $reader));
+        return ReadOnce::of("paper {$term->legal_document_id} read by {$reader->id}", static fn (): bool => self::opens($term->paper, $reader));
+    }
+
+    /** Whether they may read the words and the amounts of a contract. The file and all of its text cost more: `DocumentDisclosure::mayHandOn()`. */
+    public static function opens(?LegalDocument $paper, User $reader): bool
+    {
+        return Papers::mayRead($paper, $reader) && CompanyAuthority::holdsForEntity($reader, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, (int) $paper->legal_entity_id);
     }
 
     /**
@@ -81,7 +89,7 @@ final class Terms
     }
 
     /** The supplier as it stands now, or the name where there is none. */
-    private static function isWith(EnterpriseTerm $term): string
+    public static function isWith(EnterpriseTerm $term): string
     {
         return Bought::supplierOf($term) ?? mb_strtolower((string) $term->partner);
     }

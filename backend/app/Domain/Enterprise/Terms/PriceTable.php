@@ -39,15 +39,21 @@ final class PriceTable
         $number <= self::MOST || throw new NotAgreed(['too_long_a_table']);
         $rows()->where(static fn (object $any): object => $any->whereNull('f.currency')->orWhere('f.currency', '<>', $currency))->doesntExist() || throw new NotAgreed(['table_in_another_currency']);
         DB::table('enterprise_term_prices')->where('legal_entity_id', $company)->where('enterprise_term_id', $term->id)->delete();
-        DB::table('enterprise_term_prices')->insertUsing(['legal_entity_id', 'enterprise_term_id', 'line', 'connect_source_id', 'article_key', 'sku', 'name', 'price'], $rows()->orderBy('f.id')
-            ->selectRaw("f.legal_entity_id, {$term->id}, row_number() over (order by f.id), f.connect_source_id, ".Keys::sql('product', 'listings', 'f').", nullif(left(btrim(f.sku), 190), ''), left(f.name, 500), f.price"));
+        DB::table('enterprise_term_prices')->insertUsing(['legal_entity_id', 'enterprise_term_id', 'line', 'connect_source_id', 'article_key', 'sku', 'name', 'price', 'currency'], $rows()->orderBy('f.id')
+            ->selectRaw("f.legal_entity_id, {$term->id}, row_number() over (order by f.id), f.connect_source_id, ".Keys::sql('product', 'listings', 'f').", nullif(left(btrim(f.sku), 190), ''), left(f.name, 500), f.price, trim(f.currency)"));
+    }
+
+    /** How many of its prices are in the currency the term speaks in: those of a table in another one are no prices of it. */
+    public static function count(EnterpriseTerm $term): int
+    {
+        return $term->prices()->where('currency', $term->body['currency'] ?? '')->count();
     }
 
     /** Another one as soon as a line of it is. */
     public static function markOf(EnterpriseTerm $term): ?string
     {
         return $term->kind !== EnterpriseTerm::PRICE_LIST ? null : DB::table('enterprise_term_prices')->where('legal_entity_id', $term->legal_entity_id)->where('enterprise_term_id', $term->id)
-            ->selectRaw("md5(string_agg(line || '|' || coalesce(article_key, '') || '|' || coalesce(sku, '') || '|' || from_pieces || '|' || price, ';' order by line)) as mark")->value('mark');
+            ->selectRaw("md5(string_agg(line || '|' || coalesce(article_key, '') || '|' || coalesce(sku, '') || '|' || from_pieces || '|' || price || currency, ';' order by line)) as mark")->value('mark');
     }
 
     /**
@@ -59,7 +65,7 @@ final class PriceTable
     {
         return ReadOnce::of("prices of term {$term->id}", static function () use ($term): array {
             $prices = [];
-            $rows = DB::table('enterprise_term_prices as p')->where('p.legal_entity_id', $term->legal_entity_id)->where('p.enterprise_term_id', $term->id)
+            $rows = DB::table('enterprise_term_prices as p')->where('p.legal_entity_id', $term->legal_entity_id)->where('p.enterprise_term_id', $term->id)->where('p.currency', $term->body['currency'])
                 ->leftJoin('fabric_entity_links as l', static fn (object $on): object => $on->on('l.legal_entity_id', '=', 'p.legal_entity_id')->on('l.connect_source_id', '=', 'p.connect_source_id')->on('l.key', '=', 'p.article_key')->where('l.kind', 'product')->where('l.state', 'linked')->whereNull('l.valid_to'))
                 ->orderByDesc('p.from_pieces')->orderBy('p.line')->get(['l.fabric_entity_id as thing', 'p.sku', 'p.from_pieces', 'p.price']);
 

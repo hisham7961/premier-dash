@@ -44,26 +44,32 @@ final class Reckon
 
     public const string RETURN_KEPT = 'return_does_not_count';
 
+    public const string RETURN_OF_NO_ORDER = 'return_of_no_order';
+
     /** Why a line was left out, in the order it is asked. */
     public const array WHY = [
         self::OUTSIDE, self::IS_THE_CREDIT, self::CANCELLED, self::WAITS, self::ANOTHER_ARTICLE, self::ARTICLE_UNKNOWN, self::COUNTRY_UNKNOWN, self::ANOTHER_COUNTRY, self::ANOTHER_CHANNEL, self::ANOTHER_CURRENCY,
-        self::AMOUNT_UNKNOWN, self::TAX_UNKNOWN, self::PIECES_UNKNOWN, self::RETURN_KEPT,
+        self::AMOUNT_UNKNOWN, self::TAX_UNKNOWN, self::PIECES_UNKNOWN, self::RETURN_KEPT, self::RETURN_OF_NO_ORDER,
     ];
 
     /** Left out because nobody knows, and not because it does not belong: with one of them a result is not sure. */
-    private const array NOT_KNOWN = [self::ARTICLE_UNKNOWN, self::COUNTRY_UNKNOWN, self::AMOUNT_UNKNOWN, self::TAX_UNKNOWN, self::PIECES_UNKNOWN];
+    private const array NOT_KNOWN = [self::ARTICLE_UNKNOWN, self::COUNTRY_UNKNOWN, self::AMOUNT_UNKNOWN, self::TAX_UNKNOWN, self::PIECES_UNKNOWN, self::RETURN_OF_NO_ORDER];
 
     /**
      * @param  iterable<Dealt>  $lines  all that is known of the days of `Stretch::of`, and more where there is more
      * @param  list<Credited>  $credits
+     * @param  array<string, list<string>>  $because  what else keeps a stretch from being sure, by its first day, as codes of `Period`
      */
-    public static function of(Bargain $its, iterable $lines, array $credits, string $from, string $to, string $today): Reckoned
+    public static function of(Bargain $its, iterable $lines, array $credits, string $from, string $to, string $today, array $because = []): Reckoned
     {
         $stretches = Stretch::of($its, $from, $to, $today);
         [$rests, $out, $outside] = [[], [], []];
+        $dayOf = $its->by === Bargain::BY_ORDER ? self::daysOfOrders($its, $lines = [...$lines]) : [];
 
         foreach ($lines as $line) {
-            $at = array_find_key($stretches, static fn (Stretch $one): bool => $line->on >= $one->from && $line->on <= $one->to);
+            // Where each order counts alone, what goes back counts with the order it came with, whenever it went back.
+            $on = $line->isBack && $its->by === Bargain::BY_ORDER ? $dayOf[$line->takesBack ?? $line->order] ?? ($line->takesBack === null ? $line->on : null) : $line->on;
+            $at = $on === null ? null : array_find_key($stretches, static fn (Stretch $one): bool => $on >= $one->from && $on <= $one->to);
 
             if ($at === null) {
                 $outside[] = ['line' => $line, 'why' => self::OUTSIDE];
@@ -71,7 +77,7 @@ final class Reckon
                 continue;
             }
 
-            $why = self::whyNot($its, $line);
+            $why = self::whyNot($its, $line) ?? ($its->by === Bargain::BY_ORDER && $line->isBack && ! isset($dayOf[$line->takesBack ?? $line->order]) ? self::RETURN_OF_NO_ORDER : null);
 
             if ($why !== null) {
                 $out[$at][] = ['line' => $line, 'why' => $why];
@@ -83,7 +89,26 @@ final class Reckon
             $rests[$at][] = ['line' => $line, 'amount' => self::inItsCurrency($its, $line) ? $signed(self::amount($its, $line)) : null, 'pieces' => $signed($line->pieces)];
         }
 
-        return new Reckoned($its, array_map(static fn (Stretch $one, int $at): Period => self::period($its, $one, $rests[$at] ?? [], $out[$at] ?? [], $credits), $stretches, array_keys($stretches)), $outside);
+        return new Reckoned($its, array_map(static fn (Stretch $one, int $at): Period => self::period($its, $one, $rests[$at] ?? [], $out[$at] ?? [], $credits, $because[$one->from] ?? []), $stretches, array_keys($stretches)), $outside);
+    }
+
+    /**
+     * The day each order or bill counts on that counts at all.
+     *
+     * @param  list<Dealt>  $lines
+     * @return array<string, string>
+     */
+    private static function daysOfOrders(Bargain $its, array $lines): array
+    {
+        $days = [];
+
+        foreach ($lines as $line) {
+            if (! $line->isBack && self::whyNot($its, $line) === null) {
+                $days[$line->order] ??= $line->on;
+            }
+        }
+
+        return $days;
     }
 
     /** Why a line counts for nothing here, or null where it counts. */
@@ -125,8 +150,9 @@ final class Reckon
      * @param  list<array{line: Dealt, amount: ?string, pieces: ?string}>  $rests
      * @param  list<array{line: Dealt, why: string}>  $out
      * @param  list<Credited>  $credits
+     * @param  list<string>  $because
      */
-    private static function period(Bargain $its, Stretch $stretch, array $rests, array $out, array $credits): Period
+    private static function period(Bargain $its, Stretch $stretch, array $rests, array $out, array $credits, array $because): Period
     {
         $sum = static fn (array $of, string $what): BigDecimal => array_reduce($of, static fn (BigDecimal $all, array $one): BigDecimal => $all->plus($one[$what] ?? '0'), BigDecimal::zero());
         [$amount, $pieces] = [$sum($rests, 'amount'), $sum($rests, 'pieces')];
@@ -137,7 +163,7 @@ final class Reckon
             $orders = [];
 
             foreach ($rests as $one) {
-                $orders[$one['line']->order][] = $one;
+                $orders[$one['line']->isBack ? $one['line']->takesBack ?? $one['line']->order : $one['line']->order][] = $one;
             }
 
             $earned = array_reduce($orders, static fn (BigDecimal $all, array $order): BigDecimal => $all->plus(Reached::of($its, $sum($order, 'amount'), $sum($order, 'pieces'))->earned), BigDecimal::zero());
@@ -151,11 +177,11 @@ final class Reckon
 
         return new Period(
             $stretch, $amount, $pieces, $money, $credited, $left === null ? null : ($left->isPositive() ? $left : Money::zero($left->currency)), $left?->isNegative() === true ? $left->abs() : null, $reached, $rests, $out, $paid,
-            array_keys(array_filter([
+            [...array_keys(array_filter([
                 Period::STILL_RUNS => ! $stretch->isOver, Period::CUT => $stretch->isCut,
                 Period::RETURNS_NOT_SAID => $its->lessReturns === null && array_any($rests, static fn (array $one): bool => $one['line']->isBack),
                 Period::SOME_UNKNOWN => array_any($out, static fn (array $one): bool => in_array($one['why'], self::NOT_KNOWN, true)),
-            ])),
+            ])), ...$because],
             $its->least === null ? null : BigDecimal::max(BigDecimal::zero(), BigDecimal::of($its->least)->minus($measured)),
         );
     }

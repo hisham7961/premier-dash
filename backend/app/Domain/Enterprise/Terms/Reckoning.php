@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Domain\Enterprise\Terms;
 
 use App\Domain\Access\EntityClock;
+use App\Domain\Access\Permissions;
 use App\Domain\Fabric\Contracts\Span;
+use App\Domain\Intelligence\Agreements\Bargain;
 use App\Domain\Intelligence\Agreements\Credited;
+use App\Domain\Intelligence\Agreements\Dealt;
+use App\Domain\Intelligence\Agreements\Period;
 use App\Domain\Intelligence\Agreements\Reckon;
 use App\Domain\Intelligence\Agreements\Stretch;
 use App\Domain\Support\ReadOnce;
@@ -21,7 +25,7 @@ use App\Models\User;
  */
 final readonly class Reckoning
 {
-    public function __construct(private EntityClock $clock) {}
+    public function __construct(private EntityClock $clock, private HowFarItIsTold $told) {}
 
     /** @param  ?User  $reader  null only for unattended work */
     public function of(EnterpriseTerm $term, Span $days, ?User $reader): Worked
@@ -35,7 +39,10 @@ final readonly class Reckoning
             default => Bought::whyNot($term, $reader),
         };
 
-        return $why !== null ? new Worked($term, null, $why) : ReadOnce::of("term {$term->id} worked out {$days->from->toDateString()} {$days->to->toDateString()}", function () use ($term, $days): Worked {
+        // What somebody sent back stands on bills, and not everybody who sees orders sees those.
+        $withNotes = $reader === null || $reader->hasPermission(Permissions::FINANCE_VIEW_PAYABLES);
+
+        return $why !== null ? new Worked($term, null, $why) : ReadOnce::of("term {$term->id} worked out {$days->from->toDateString()} {$days->to->toDateString()}".($withNotes ? '' : ' without notes'), function () use ($term, $days, $withNotes): Worked {
             $today = $this->clock->today($term->legalEntity)->toDateString();
             $its = Body::bargain($term, Terms::lastDay($term), self::joined($term));
             [$from, $to] = [$days->from->toDateString(), $days->to->toDateString()];
@@ -45,8 +52,38 @@ final readonly class Reckoning
                 return new Worked($term, null, 'not_of_these_days');
             }
 
-            return new Worked($term, Reckon::of($its, Bought::of($term, $stretches[0]->from, min($today, array_last($stretches)->to)), self::credits($term), $from, $to, $today));
+            // Where each order counts alone, what goes back later is still of its order, and its order may be older than these days.
+            $lines = Bought::of($term, ...[...($its->by === Bargain::BY_ORDER ? [$its->from, $today] : [$stretches[0]->from, min($today, array_last($stretches)->to)]), $withNotes]);
+
+            return new Worked($term, Reckon::of($its, $lines, self::credits($term), $from, $to, $today, $this->because($term, $its, $stretches, $lines, $withNotes, $today)));
         });
+    }
+
+    /**
+     * What keeps a result from being sure that no single line shows.
+     *
+     * @param  list<Stretch>  $stretches
+     * @param  list<Dealt>  $lines
+     * @return array<string, list<string>> codes of `Period` by the first day of a stretch
+     */
+    private function because(EnterpriseTerm $term, Bargain $its, array $stretches, array $lines, bool $withNotes, string $today): array
+    {
+        $counts = $term->body['counts'] ?? 'ordered';
+        // Bills have what went back among them, and where returns are not taken off there is nothing to miss.
+        $areBeside = $counts !== 'invoiced' && $its->lessReturns !== false && Bought::isInTheBooks($term);
+        $goesOff = static fn (array $of): bool => array_any($of, static fn (Dealt $one): bool => Reckon::whyNot($its, $one) === null);
+        $because = [];
+
+        foreach ($stretches as $one) {
+            $because[$one->from] = array_keys(array_filter([
+                Period::NOT_TOLD => ! $this->told->isTold($term, $one, $today),
+                Period::NOTES_NOT_SHOWN => $areBeside && ! $withNotes,
+                Period::NOTES_BESIDE => $areBeside && $withNotes && $counts === 'received' && $goesOff(Bought::notes($term, $one->from, min($one->to, $today))),
+                Period::NOTE_WITHOUT_ORDER => $areBeside && $withNotes && $counts === 'ordered' && $its->by !== Bargain::BY_ORDER && $goesOff(array_filter($lines, static fn (Dealt $line): bool => $line->isBack && $line->takesBack === null && $line->on >= $one->from && $line->on <= $one->to)),
+            ]));
+        }
+
+        return $because;
     }
 
     /** @return list<Credited> */

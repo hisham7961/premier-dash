@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Terms;
 
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Money\Money;
 use App\Domain\Strategy\Profile\Facts\CountryCodes;
 use App\Domain\Strategy\Said;
@@ -53,10 +54,24 @@ final readonly class Aside
         $with = $this->with + ['name' => $this->name ?? ''];
         isset($with['country']) && $with['country'] = array_combine(['en', 'ar'], array_values(CountryCodes::names((string) $with['country'])));
         $how = match (true) {
-            $this->kind === self::CAME_LATE && $with['here'] === 0 => '_still', $this->kind === self::DOWN_LONGER && $with['percent'] !== '' => '_credit', in_array($this->kind, [self::NOT_CREDITED, self::BELOW_LEAST], true) && $with['sure'] === 0 => '_unsure', default => '',
+            $this->kind === self::CAME_LATE && $with['here'] === 0 => '_still', $this->kind === self::DOWN_LONGER && $with['percent'] !== '' => '_credit', in_array($this->kind, [self::NOT_CREDITED, self::BELOW_LEAST], true) && ! $this->isSure() => '_unsure', default => '',
         };
 
         return Said::of("enterprise_terms.said.{$this->kind}{$how}", $with);
+    }
+
+    /** Whether what it rests on is all there is. */
+    public function isSure(): bool
+    {
+        return ($this->with['sure'] ?? 1) === 1;
+    }
+
+    /** What it comes to as a figure, which is as sure as what it was worked out from. */
+    public function figure(): ?Metric
+    {
+        $why = static fn (string $locale): string => (string) __('enterprise_terms.because.not_sure', locale: $locale);
+
+        return $this->worth === null ? null : ($this->isSure() ? Metric::ok($this->worth) : Metric::ok($this->worth)->doubted($why('en'), $why('ar')));
     }
 
     /** The last day to ask by the clause that says what follows, or by the one it is about; null where neither says one. */

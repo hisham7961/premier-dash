@@ -98,7 +98,7 @@ final readonly class WhatStandsOut
             return $why;
         }
 
-        [$found, $apart] = [[], ['not_on_the_list' => 0, 'price_unknown' => 0, 'another_currency' => 0]];
+        [$found, $apart] = [[], ['not_on_the_list' => 0, 'price_unknown' => 0, 'pieces_unknown' => 0, 'order_without_lines' => 0, 'another_currency' => 0]];
 
         foreach (self::orders($term, $from, $to) as $order) {
             if ($order->currency !== $term->body['currency']) {
@@ -108,6 +108,8 @@ final readonly class WhatStandsOut
             }
 
             [$more, $lines] = [BigDecimal::zero(), 0];
+            $apart['pieces_unknown'] += count($order->uncounted);
+            $apart['order_without_lines'] += $order->lines === [] && $order->uncounted === [] ? 1 : 0;
 
             foreach ($order->lines as $line) {
                 $agreed = PriceTable::priceOf($term, $line['article'], $line['ordered']);
@@ -120,7 +122,7 @@ final readonly class WhatStandsOut
             }
 
             $worth = Money::of($more, (string) $order->currency)->rounded();
-            $lines > 0 && $worth->isPositive() && $found[] = new Aside(Aside::PAID_ABOVE, "{$term->id}-{$order->origin}-{$order->key}", $term, $order->orderedOn, $order->number, ['lines' => $lines, 'of' => count($order->lines)], $worth, $order->link);
+            $lines > 0 && $worth->isPositive() && $found[] = new Aside(Aside::PAID_ABOVE, "{$term->id}-{$order->origin}-{$order->key}", $term, $order->orderedOn, $order->number, ['lines' => $lines, 'of' => count($order->lines) + count($order->uncounted)], $worth, $order->link);
         }
 
         return [...$found, ...self::gapsOf($apart)];
@@ -135,7 +137,7 @@ final readonly class WhatStandsOut
             return $its->why === 'not_of_these_days' ? [] : $its->why;
         }
 
-        $found = [];
+        [$found, $untold] = [[], 0];
 
         foreach ($its->periods() as $one) {
             // Nobody can ask for what the days that still run may bring.
@@ -147,12 +149,15 @@ final readonly class WhatStandsOut
 
             if ($term->kind !== EnterpriseTerm::LEAST) {
                 $one->open?->isPositive() === true && $found[] = new Aside(Aside::NOT_CREDITED, "{$term->id}-{$one->stretch->from}", $term, $one->stretch->to, null, $days, $one->open);
+            } elseif (in_array(Period::NOT_TOLD, $one->because, true)) {
+                // That nobody told of these days is not that too little was bought on them.
+                $untold += $one->short?->isPositive() === true ? 1 : 0;
             } elseif ($one->short?->isPositive() === true) {
                 $found[] = new Aside(Aside::BELOW_LEAST, "{$term->id}-{$one->stretch->from}", $term, $one->stretch->to, null, $days, $term->body['measure'] === Bargain::PIECES ? null : Money::of($one->short, $term->body['currency'])->rounded());
             }
         }
 
-        return $found;
+        return [...$found, ...self::gapsOf(['days_not_told' => $untold])];
     }
 
     /**

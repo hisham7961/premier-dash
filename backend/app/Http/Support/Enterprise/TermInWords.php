@@ -8,7 +8,9 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Terms\Agreed;
 use App\Domain\Enterprise\Terms\Aside;
 use App\Domain\Enterprise\Terms\Body;
+use App\Domain\Enterprise\Terms\Credits;
 use App\Domain\Enterprise\Terms\Drafts;
+use App\Domain\Enterprise\Terms\PriceTable;
 use App\Domain\Enterprise\Terms\Reading\Passaged;
 use App\Domain\Enterprise\Terms\Terms;
 use App\Domain\Enterprise\Terms\Worked;
@@ -23,6 +25,7 @@ use App\Models\ConnectSource;
 use App\Models\EnterpriseTerm;
 use App\Models\EnterpriseTermCredit;
 use App\Models\LegalDocument;
+use App\Models\User;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
 
@@ -45,17 +48,20 @@ final class TermInWords
     }
 
     /** @return array<string, mixed> with its passage, for a page of its own */
-    public static function whole(EnterpriseTerm $one): array
+    public static function whole(EnterpriseTerm $one, User $reader): array
     {
         $words = Passaged::wordsOf($one);
+        // Another term is named to whoever may read that one as well.
+        $newer = EnterpriseTerm::query()->where('replaces_id', $one->id)->whereIn('state', EnterpriseTerm::SPEAK)->first();
+        $shown = static fn (?EnterpriseTerm $its): ?int => $its !== null && Terms::isShown($its, $reader) ? (int) $its->id : null;
 
         return [
             ...self::short($one), 'supplier' => $one->supplier === null ? ($one->supplier_key === null ? null : ['value' => $one->supplier_key, 'title' => $one->partner]) : ['value' => (int) $one->supplier->id, 'title' => $one->supplier->name], 'source' => $one->connectSource === null ? null : ['value' => (int) $one->connectSource->id, 'title' => $one->connectSource->name, 'services' => self::servicesOf($one->connectSource)],
             'service' => $one->service_key, 'partner_name' => $one->supplier_key === null ? $one->partner : null, 'owes' => $one->owes === null ? null : self::word('owes', $one->owes), 'to' => $one->holds_to?->toDateString(), 'notice_days' => $one->notice_days, 'claim_days' => $one->claim_days,
             'fields' => self::forms([$one->kind])[$one->kind], 'passage' => ['words' => $words, 'line' => $one->cited_line, 'page' => $one->cited_page, 'section' => $one->cited_section],
-            'not_in_passage' => Drafts::notInThePassage($one) ?? [], 'open' => array_map(self::field(...), Body::open($one->kind, $one->body)), 'prices' => $one->kind === EnterpriseTerm::PRICE_LIST ? $one->prices()->count() : null,
+            'not_in_passage' => Drafts::notInThePassage($one), 'open' => array_map(self::field(...), Body::open($one->kind, $one->body)), 'prices' => $one->kind === EnterpriseTerm::PRICE_LIST ? PriceTable::count($one) : null,
             'read_by' => $one->readBy?->name, 'read_at' => $one->read_at?->toIso8601String(), 'verified_by' => $one->verifiedBy?->name, 'verified_at' => $one->verified_at?->toIso8601String(),
-            'replaces' => $one->replaces_id, 'replaced_by' => EnterpriseTerm::query()->where('replaces_id', $one->id)->whereIn('state', EnterpriseTerm::SPEAK)->value('id'),
+            'replaces' => $shown($one->replaces), 'replaced_by' => $shown($newer), 'credit_tax' => self::word('choices.tax', Credits::taxOf($one)),
         ];
     }
 
@@ -65,10 +71,10 @@ final class TermInWords
         return ['id' => (int) $one->id, 'title' => (string) (app()->getLocale() === 'ar' ? $one->title_ar ?? $one->title : $one->title ?? $one->title_ar), 'link' => RecordPage::about($one)];
     }
 
-    /** @return array{code: string, said: string} */
+    /** @return array{code: string, said: string} why a contract, or all of its words, are not given here */
     public static function whyNotRead(string $why): array
     {
-        return ['code' => $why, 'said' => ContractReading::WHY[$why][app()->getLocale() === 'ar' ? 'ar' : 'en']];
+        return ['code' => $why, 'said' => ContractReading::WHY[$why][app()->getLocale() === 'ar' ? 'ar' : 'en'] ?? (string) __('enterprise_terms.problems.'.$why)];
     }
 
     /**
@@ -111,7 +117,7 @@ final class TermInWords
     public static function aside(Aside $one): array
     {
         return [
-            'key' => $one->key, 'kind' => self::word('beside', $one->kind), 'said' => $one->said(), 'could_ask' => Said::of('enterprise_terms.could_ask.'.$one->kind), 'on' => $one->on, 'worth' => $one->worth === null ? null : Metric::ok($one->worth), 'ask_until' => $one->askUntil(), 'link' => $one->link,
+            'key' => $one->key, 'kind' => self::word('beside', $one->kind), 'said' => $one->said(), 'could_ask' => Said::of('enterprise_terms.could_ask.'.$one->kind), 'on' => $one->on, 'worth' => $one->figure(), 'ask_until' => $one->askUntil(), 'link' => $one->link,
             'follows_from' => $one->besides === null ? null : ['id' => (int) $one->besides->id, 'title' => Agreed::where($one->besides)],
         ];
     }
@@ -119,7 +125,7 @@ final class TermInWords
     /** @return array<string, mixed> */
     public static function credit(EnterpriseTermCredit $one): array
     {
-        return ['id' => (int) $one->id, 'on' => $one->on_day->toDateString(), 'for' => $one->for_day->toDateString(), 'amount' => Metric::ok(Money::fromDatabase($one->amount, trim($one->currency))), 'number' => $one->number, 'is_of_the_books' => $one->origin !== null];
+        return ['id' => (int) $one->id, 'on' => $one->on_day->toDateString(), 'for' => $one->for_day->toDateString(), 'amount' => Metric::ok(Money::fromDatabase($one->amount, trim($one->currency))), 'number' => $one->number, 'tax' => self::word('choices.tax', $one->tax), 'is_of_the_books' => $one->origin !== null];
     }
 
     /** A step in words. @return array{from: string, gives: Said} */

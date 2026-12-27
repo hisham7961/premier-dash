@@ -46,6 +46,7 @@ const Map<String, String> termsEn = {
       'Hold each number against the passage, then ask somebody else for a second look.',
   'enterprise.terms.notInPassage':
       'These numbers are not in the passage: {numbers}. Look again before you ask.',
+  'enterprise.terms.numbersNotHeld': 'The words of the contract are not kept any more, so nobody can hold the numbers against them. Read the contract again before you ask.',
   'enterprise.terms.waits': 'It waits for a second person. ',
   'enterprise.terms.about': 'About this term',
   'enterprise.terms.with': 'With',
@@ -81,6 +82,7 @@ const Map<String, String> termsEn = {
   'enterprise.terms.article': 'Article',
   'enterprise.terms.piecesTitle': 'Pieces',
   'enterprise.terms.amount': 'Amount',
+  'enterprise.terms.amountIn': 'Amount {tax}',
   'enterprise.terms.wentBack': '(went back)',
   'enterprise.terms.firstOf': 'The latest {n} are shown. All of them count.',
   'enterprise.terms.beside': 'What happened beside it',
@@ -207,6 +209,8 @@ const Map<String, String> termsAr = {
   'enterprise.terms.leftOpen': 'تركه العقد مفتوحًا أو لم يذكره أحد: {names}.',
   'enterprise.terms.draftMeans': 'قارن كل رقم بالنص، ثم اطلب من شخص آخر مراجعة ثانية.',
   'enterprise.terms.notInPassage': 'هذه الأرقام ليست في النص: {numbers}. راجعها قبل الطلب.',
+  'enterprise.terms.numbersNotHeld':
+      'لم تعد كلمات العقد محفوظة، فلا يمكن لأحد مقابلة الأرقام بها. اقرأ العقد من جديد قبل الطلب.',
   'enterprise.terms.waits': 'ينتظر شخصًا ثانيًا. ',
   'enterprise.terms.about': 'عن هذا الشرط',
   'enterprise.terms.with': 'مع',
@@ -241,6 +245,7 @@ const Map<String, String> termsAr = {
   'enterprise.terms.article': 'الصنف',
   'enterprise.terms.piecesTitle': 'القطع',
   'enterprise.terms.amount': 'المبلغ',
+  'enterprise.terms.amountIn': 'المبلغ {tax}',
   'enterprise.terms.wentBack': '(أُعيد)',
   'enterprise.terms.firstOf': 'يظهر أحدث {n}. وكلها محتسبة.',
   'enterprise.terms.beside': 'ما حدث بجانبه',

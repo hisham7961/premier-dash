@@ -284,6 +284,7 @@ class TermForm {
 
   PageAct credit(Json one) {
     final currency = '${mapOf(one['body'])['currency'] ?? 'KWD'}';
+    final tax = mapOf(one['credit_tax']);
 
     return askAct(
       _t('creditDo'),
@@ -295,13 +296,20 @@ class TermForm {
             FormAsk.day('for', _t('creditFor'), required: true),
             FormAsk.words('number', _t('creditNumber'), required: true),
             FormAsk.day('on', _t('creditOn'), required: true),
-            amountAsk(strings, 'amount', _t('amount'), required: true, currency: currency),
+            amountAsk(
+              strings,
+              'amount',
+              _t('amountIn', {'tax': wordOf(strings, tax)}),
+              required: true,
+              currency: currency,
+            ),
           ],
       send: (answers) => terms.credit(one, {
         'for': answers['for'],
         'number': '${answers['number']}'.trim(),
         'on': answers['on'],
         'currency': currency,
+        'tax': tax['value'],
         for (final MapEntry(:key, :value) in mapOf(answers['amount']).entries) key: ?value,
       }),
       done: _t('done'),

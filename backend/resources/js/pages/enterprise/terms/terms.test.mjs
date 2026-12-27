@@ -25,9 +25,9 @@ const period = (over = {}) => ({
 });
 const whole = (over = {}) => ({
     ...short(1), supplier: { value: 8, title: 'Invented mill' }, source: null, service: null, partner_name: null, owes: word('they', 'The other side'), to: '2026-12-31', notice_days: 30, claim_days: 60, fields: forms.rebate, passage: { words: 'An annual rebate of 5% once purchases exceed KWD 100,000.', line: 12, page: 2, section: '4.1' },
-    not_in_passage: [], open: [], prices: null, read_by: 'First Person', read_at: '2026-01-02T08:00:00Z', verified_by: 'Second Person', verified_at: '2026-01-03T08:00:00Z', replaces: null, replaced_by: null, reckoning: { why: null, periods: [period()] }, days: { from: '2026-01-01', to: '2026-06-01' },
+    not_in_passage: [], credit_tax: word('net', 'before tax'), open: [], prices: null, read_by: 'First Person', read_at: '2026-01-02T08:00:00Z', verified_by: 'Second Person', verified_at: '2026-01-03T08:00:00Z', replaces: null, replaced_by: null, reckoning: { why: null, periods: [period()] }, days: { from: '2026-01-01', to: '2026-06-01' },
     beside: [{ key: 'b1', kind: word('not_credited', 'Not credited'), said: said('For 2025 less was credited than follows from the clause.'), could_ask: said('Ask for the rest.'), on: '2025-12-31', worth: kwd('6000'), ask_until: '2026-07-19', link: null, follows_from: null }], gaps: [{ key: 'g', text: 'For 1 orders nobody says the country.', text_ar: 'ع g' }],
-    credits: [{ id: 5, on: '2026-05-20', for: '2025-12-31', amount: kwd('4000'), number: 'CN-1', is_of_the_books: false }], credit_notes: [], could_replace: [], may_keep: true, ...over,
+    credits: [{ id: 5, on: '2026-05-20', for: '2025-12-31', amount: kwd('4000'), number: 'CN-1', tax: word('net', 'before tax'), is_of_the_books: false }], credit_notes: [], could_replace: [], may_keep: true, ...over,
 });
 const draft = (over = {}) => whole({ state: word('draft', 'Draft'), verified_by: null, verified_at: null, reckoning: null, beside: [], gaps: [], credits: [], ...over });
 const open = (address, answers, rest = {}) => openPage(address, { answers: { '/enterprise/center': enterpriseCenter(), [`${at}/choices`]: choices, ...answers }, ...rest });
@@ -58,6 +58,8 @@ test('a contract is read, and what was found is told in numbers', async () => {
 test('a draft is made of a sentence the rules did not find', async () => {
     const sent = [];
     const page = await open('/enterprise/agreements?entity=7&paper=3', { [at]: { data: [], meta }, [`${at}/papers/3`]: { data: { ...paper, why_not: null, sentences: [{ at: 40, words: 'Goods are delivered within ten days.', line: 4, page: 1, section: null }] } }, [`POST ${at}/papers/3/write`]: ({ body }) => { sent.push(body); return { data: short(9) }; }, [`${at}/9`]: { data: draft({ id: 9 }) } });
+    assert.ok(!read(page).includes('Goods are delivered'), 'All of the text is read when somebody asks for it.');
+    await page.click('Show the whole text');
     assert.match(read(page), /Goods are delivered within ten days/);
     await page.click('Make a draft');
     await page.fill('What it is about', 'payment');
@@ -104,16 +106,23 @@ test('a number that is not in the passage is named before somebody asks for the 
     lacking.close();
 });
 
+test('a draft whose words are gone says so and is not asked about', async () => {
+    const page = await one(draft({ not_in_passage: null, passage: { words: null, line: 12, page: 2, section: '4.1' } }));
+    assert.match(read(page), /words of the contract are not kept any more/);
+    assert.ok(!read(page).includes('Ask for a second look'));
+    page.close();
+});
+
 test('what the other side credited is entered from its paper and never worked out', async () => {
     const sent = [];
     const page = await one(whole(), { [`POST ${at}/1/credits`]: ({ body }) => { sent.push(body); return { data: whole() }; } });
     await page.click('Enter a credit');
     await page.fill('Number of the paper', 'CN-2');
     await page.fill('Its day', '2026-05-30');
-    await page.fill('Amount', '400');
+    await page.fill('Amount before tax', '400');
     await page.click('Enter a credit', 1);
     page.close();
-    assert.deepEqual(sent, [{ for: '2026-06-01', number: 'CN-2', on: '2026-05-30', amount: '400', currency: 'KWD' }]);
+    assert.deepEqual(sent, [{ for: '2026-06-01', number: 'CN-2', on: '2026-05-30', amount: '400', currency: 'KWD', tax: 'net' }]);
 });
 
 test('whoever only reads is offered nothing to do, and is told of no draft', async () => {

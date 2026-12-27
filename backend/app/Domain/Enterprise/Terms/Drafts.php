@@ -13,6 +13,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
+use App\Domain\Approvals\HoldsItsRecord;
 use App\Domain\Approvals\NamesWhoPrepared;
 use App\Domain\Enterprise\Contracts\ProposesTerms;
 use App\Domain\Enterprise\Terms\Reading\ByRules;
@@ -21,7 +22,6 @@ use App\Domain\Enterprise\Terms\Reading\Passaged;
 use App\Domain\Enterprise\Terms\Reading\Place;
 use App\Domain\Enterprise\Terms\Reading\Proposal;
 use App\Domain\Enterprise\Trust\FigureNow;
-use App\Domain\Enterprise\Written\Papers;
 use App\Domain\Legal\Workspace\ContractReading;
 use App\Models\Approval;
 use App\Models\ConnectSource;
@@ -39,7 +39,7 @@ use Illuminate\Support\Facades\DB;
  * nothing is worked out from it. A person says what the passage leaves open, and somebody who wrote none of it and may open
  * the contract verifies it. A newer one takes the place of an older one from its first day; the older keeps its own days.
  */
-final readonly class Drafts implements DecisionRule, HearsWhenDropped, NamesWhoPrepared
+final readonly class Drafts implements DecisionRule, HearsWhenDropped, HoldsItsRecord, NamesWhoPrepared
 {
     public function __construct(private ApprovalGate $gate, private AuditLogger $trail, private EntityClock $clock, private ContractReading $contracts, private PriceTable $table) {}
 
@@ -140,6 +140,8 @@ final readonly class Drafts implements DecisionRule, HearsWhenDropped, NamesWhoP
             $isOfBooks = is_string($said['supplier']);
             $inBooks = ! $isOfBooks ? null : ($by->hasPermission(Permissions::PURCHASES_VIEW) || $said['supplier'] === $held->supplier_key ? SuppliersInTheBooks::nameOf($company, $said['supplier']) : null);
             $its = static fn (string $what, bool $isThere): array => $isThere ? [] : [$what];
+            // One that this person is not told of stays as somebody else said it.
+            $replaces = $said['replaces'] ?? ($held->replaces === null || Terms::opens($held->replaces->paper, $by) ? null : $held->replaces_id);
             $problems = [
                 ...$wrong,
                 ...$its('no_such_supplier', $said['supplier'] === null || $inBooks !== null || FabricEntity::query()->where('legal_entity_id', $company)->where('kind', 'supplier')->whereNull('joined_into_id')->whereKey((int) $said['supplier'])->exists()),
@@ -147,12 +149,12 @@ final readonly class Drafts implements DecisionRule, HearsWhenDropped, NamesWhoP
                 ...$its('one_partner', $said['supplier'] === null || $said['source'] === null),
                 ...$its('no_such_article', self::articlesAreThere($company, [...$body['articles'] ?? [], ...$body['not_articles'] ?? []])),
                 ...$its('ends_before_it_begins', $said['to'] === null || ($said['from'] !== null && $said['to'] >= $said['from'])),
-                ...$its('no_such_term', $said['replaces'] === null || $this->mayTakeThePlaceOf($held, $said['replaces'], $by)),
+                ...$its('no_such_term', $replaces === null || $replaces === $held->replaces_id || $this->mayTakeThePlaceOf($held, $replaces, $by)),
             ];
             $problems === [] || throw new NotAgreed($problems);
             $held->update([
                 'body' => (object) $body, 'fabric_entity_id' => $isOfBooks ? null : $said['supplier'], 'supplier_key' => $isOfBooks ? $said['supplier'] : null, 'connect_source_id' => $said['source'], 'service_key' => $said['source'] === null ? null : $said['service'], 'partner' => $inBooks ?? ($said['supplier'] === null && $said['source'] === null ? $said['partner'] : null),
-                'owes' => $said['owes'], 'holds_from' => $said['from'], 'holds_to' => $said['to'], 'notice_days' => $said['notice_days'], 'claim_days' => $said['claim_days'], 'replaces_id' => $said['replaces'],
+                'owes' => $said['owes'], 'holds_from' => $said['from'], 'holds_to' => $said['to'], 'notice_days' => $said['notice_days'], 'claim_days' => $said['claim_days'], 'replaces_id' => $replaces,
                 'writers' => array_values(array_unique([...array_map(intval(...), $held->writers), (int) $by->id])), 'changed_by' => $by->id, 'changed_at' => now(), 'lock_version' => $held->lock_version + 1, 'approval_id' => null,
             ]);
             $said['table'] === null || $this->table->takeFrom($held, $said['table']);
@@ -194,7 +196,8 @@ final readonly class Drafts implements DecisionRule, HearsWhenDropped, NamesWhoP
             $held = $this->draft($term, $seen);
             $lacks = self::lacks($held);
             $lacks === [] || throw new NotAgreed(array_map(static fn (string $one): string => 'lacks_'.$one, $lacks));
-            $this->inTheWay($held);
+            Passaged::wordsOf($held) !== null || throw new NotAgreed(['passage_is_gone']);
+            $this->inTheWay($held, $by);
             [$request, $problems] = $this->gate->request(
                 ApprovalOperation::ENTERPRISE_TERM_VERIFY, $by, self::asked($held), legalEntityId: (int) $held->legal_entity_id, subjectType: EnterpriseTerm::class, subjectId: (int) $held->id, subjectVersion: (string) $held->lock_version,
             );
@@ -209,6 +212,7 @@ final readonly class Drafts implements DecisionRule, HearsWhenDropped, NamesWhoP
     public function end(LegalEntity $company, EnterpriseTerm $term, string $lastDay, User $by): EnterpriseTerm
     {
         return DB::transaction(function () use ($company, $term, $lastDay, $by): EnterpriseTerm {
+            self::takeTurns((int) $company->id);
             $held = EnterpriseTerm::query()->lockForUpdate()->findOrFail($term->id);
             $held->state === EnterpriseTerm::VERIFIED || throw new NotAgreed(['not_in_force']);
             $lastDay >= $held->holds_from->toDateString() || throw new NotAgreed(['ends_before_it_begins']);
@@ -228,7 +232,7 @@ final readonly class Drafts implements DecisionRule, HearsWhenDropped, NamesWhoP
             ...Body::missing($term->kind, $term->body), ...($term->owes === null ? ['owes'] : []), ...($term->holds_from === null ? ['holds_from'] : []),
             ...($term->fabric_entity_id === null && $term->connect_source_id === null && trim((string) $term->partner) === '' ? ['partner'] : []),
             ...($term->kind === EnterpriseTerm::SERVICE && $term->connect_source_id !== null && $term->service_key === null ? ['service'] : []),
-            ...($term->kind === EnterpriseTerm::PRICE_LIST && ! $term->prices()->exists() ? ['table'] : []),
+            ...($term->kind === EnterpriseTerm::PRICE_LIST && PriceTable::count($term) === 0 ? ['table'] : []),
         ];
     }
 
@@ -269,10 +273,21 @@ final readonly class Drafts implements DecisionRule, HearsWhenDropped, NamesWhoP
         $term = self::behind($request);
 
         return match (true) {
-            $term === null || ! CompanyAuthority::holdsForEntity($by, Permissions::ENTERPRISE_KEEP_TERMS, (int) $request->legal_entity_id) || ! Papers::mayRead($term->paper, $by) => ['not_permitted'],
-            $decision === Approval::APPROVED && (! $term->isDraft() || $term->approval_id !== (int) $request->id || ! ApprovalDigest::matches(self::asked($term), (string) $request->payload_digest) || Terms::inTheWayOf($term, $term->holds_from->toDateString()) !== null || ! self::beginsAfter($term)) => ['state_moved'],
+            $term === null || ! CompanyAuthority::holdsForEntity($by, Permissions::ENTERPRISE_KEEP_TERMS, (int) $request->legal_entity_id) || ! Terms::opens($term->paper, $by) => ['not_permitted'],
+            $decision === Approval::APPROVED && (! $term->isDraft() || $term->approval_id !== (int) $request->id || ! ApprovalDigest::matches(self::asked($term), (string) $request->payload_digest) || Passaged::wordsOf($term) === null || Terms::inTheWayOf($term, $term->holds_from->toDateString()) !== null || ! self::beginsAfter($term)) => ['state_moved'],
             default => [],
         };
+    }
+
+    public function hold(Approval $request): void
+    {
+        self::takeTurns((int) $request->legal_entity_id);
+        self::behind($request, true);
+    }
+
+    public function changedSince(Approval $request, User $by, string $act): array
+    {
+        return $act === Approval::APPROVED ? $this->objections($request, $by, $act) : [];
     }
 
     public function decided(Approval $decided, User $by): void
@@ -345,10 +360,18 @@ final readonly class Drafts implements DecisionRule, HearsWhenDropped, NamesWhoP
         return $held;
     }
 
-    private function inTheWay(EnterpriseTerm $term): void
+    /** Of a term whose contract they may not open they are not told, and not that it is what stands in the way. */
+    private function inTheWay(EnterpriseTerm $term, User $by): void
     {
-        Terms::inTheWayOf($term, $term->holds_from->toDateString()) === null || throw new NotAgreed(['says_the_same_days']);
-        self::beginsAfter($term) || throw new NotAgreed(['begins_before_the_other']);
+        $other = Terms::inTheWayOf($term, $term->holds_from->toDateString());
+        $which = $other === null ? (self::beginsAfter($term) ? null : 'begins_before_the_other') : 'says_the_same_days';
+        $which === null || throw new NotAgreed([Terms::opens(($other ?? $term->replaces)->paper, $by) ? $which : 'not_for_you_to_ask']);
+    }
+
+    /** Two answers about terms of one company, and an end beside an answer, come one after the other. */
+    private static function takeTurns(int $company): void
+    {
+        DB::statement('select pg_advisory_xact_lock(hashtext(?), ?)', ['enterprise_terms', $company]);
     }
 
     /** What takes the place of another begins after it did. */
@@ -363,7 +386,7 @@ final readonly class Drafts implements DecisionRule, HearsWhenDropped, NamesWhoP
     {
         $its = EnterpriseTerm::query()->where('legal_entity_id', $term->legal_entity_id)->where('kind', $term->kind)->where('state', EnterpriseTerm::VERIFIED)->whereKeyNot($term->id)->find($other);
 
-        return $its !== null && Papers::mayRead($its->paper, $by);
+        return $its !== null && Terms::opens($its->paper, $by);
     }
 
     /** @param  list<int>  $articles */
