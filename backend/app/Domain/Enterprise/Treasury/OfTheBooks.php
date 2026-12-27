@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Enterprise\Treasury;
 
 use App\Domain\Access\CompanyContext;
-use App\Domain\Strategy\Center\InsideOneCompany;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
@@ -14,6 +13,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Strategy\Center\InsideOneCompany;
 use App\Models\LegalEntity;
 use App\Models\User;
 

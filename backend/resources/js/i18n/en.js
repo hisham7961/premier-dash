@@ -12270,6 +12270,7 @@ export default {
         store_channel: 'Where it was ordered',
         listing: 'Article in the store',
         store_category: 'Category in the store',
+        payment_failure: 'Why a payment failed',
         payment_method: 'Way of paying',
         told_payment: 'Payment, as the store says',
         told_state: 'State, as the source says',

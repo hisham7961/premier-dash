@@ -159,6 +159,7 @@ final class DimensionPermissions
         'listing' => null,
         'store_category' => null,
         'payment_method' => null,
+        'payment_failure' => null,
         'told_payment' => null,
         'told_state' => null,
         'told_kind' => null,

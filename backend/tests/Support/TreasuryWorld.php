@@ -44,6 +44,7 @@ trait TreasuryWorld
     {
         Cache::flush();
         $told = $this->actingAs($by ?? $this->insider)->getJson('/api/v1/enterprise/views/treasury.'.$view.'?'.http_build_query(['companies' => implode(',', array_map(static fn (LegalEntity $one): int => (int) $one->id, is_array($of) ? $of : [$of])), ...$with]))->assertOk()->json('data');
+        self::assertSame([], array_values(array_filter(array_column($told['gaps'], 'key'), static fn (string $one): bool => $one === 'enterprise_ground.block_failed')), 'A block failed: '.json_encode($told['gaps'], JSON_UNESCAPED_UNICODE));
         $told['blocks'] = array_column($told['blocks'], null, 'key');
 
         return $told;

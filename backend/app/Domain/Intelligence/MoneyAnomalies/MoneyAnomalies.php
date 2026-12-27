@@ -65,6 +65,47 @@ final class MoneyAnomalies
     }
 
     /**
+     * The closing balances of an account one after the other, with what was moved in between.
+     *
+     * @param  list<array{source: int, day: string, amount: Money}>  $closing  in any order
+     * @param  list<Moved>  $movements  everything that was booked, what was taken back with it
+     * @return list<BalanceStep>
+     */
+    public static function steps(array $closing, array $movements): array
+    {
+        $by = [];
+
+        foreach ($closing as $one) {
+            $by[$one['source'].$one['amount']->currency][$one['day']] = $one;
+        }
+
+        $moved = self::ofEachAccount($movements);
+        $steps = [];
+
+        foreach ($by as $account => $balances) {
+            ksort($balances);
+            $balances = array_values($balances);
+            $its = $moved[$account] ?? [];
+            usort($its, static fn (Moved $one, Moved $other): int => $one->day <=> $other->day);
+            $at = 0;
+
+            foreach ($balances as $next => $one) {
+                $sum = Money::zero($one['amount']->currency);
+
+                for (; $at < count($its) && $its[$at]->day <= $one['day']; $at++) {
+                    $sum = $sum->plus($its[$at]->amount);
+                }
+
+                if ($next > 0) {
+                    $steps[] = new BalanceStep($one['source'], $balances[$next - 1]['day'], $one['day'], $balances[$next - 1]['amount'], $one['amount'], $sum);
+                }
+            }
+        }
+
+        return $steps;
+    }
+
+    /**
      * @param  list<BalanceStep>  $steps
      * @return list<Question>
      */

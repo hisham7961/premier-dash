@@ -78,6 +78,17 @@ final readonly class Holdings
     }
 
     /**
+     * The accounts at banks whose movements count, by the name they go by.
+     *
+     * @param  non-empty-list<int>  $companies
+     * @return array<int, object{id: int, legal_entity_id: int, name: string, currency: ?string, provider: string}>
+     */
+    public function banks(array $companies): array
+    {
+        return array_filter($this->sources($companies), static fn (object $one): bool => ! in_array($one->kind, self::PAYERS, true));
+    }
+
+    /**
      * @param  non-empty-list<int>  $companies
      * @return array<int, string> the day it is for each of them
      */

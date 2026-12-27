@@ -17,12 +17,10 @@ use App\Domain\Enterprise\Views\Blocks\Column;
 use App\Domain\Enterprise\Views\Blocks\Figures;
 use App\Domain\Enterprise\Views\Blocks\Sentences;
 use App\Domain\Enterprise\Views\Blocks\Table;
-use App\Domain\Enterprise\Views\Blocks\Tile;
 use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\Filter;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
-use App\Domain\Intelligence\Liquidity\Ageing;
 use App\Domain\Money\Money;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -59,30 +57,11 @@ final class PayoutsView implements OffersItsOwn, View
 
         // Without the right to what stands at the bank there is nothing to look at or to age, and the table says that it is closed.
         return Building::for($ask)
-            ->block('at_a_glance', self::say('blocks.at_a_glance'), static fn (): Figures|Table => self::atAGlance($ask, $companies))
+            ->block('at_a_glance', self::say('blocks.at_a_glance'), static fn (): Figures|Table => self::glance($ask, $companies, self::FIGURES, 'payouts', ['settled']))
             ->block('look_at', self::say('blocks.look_at'), static fn (): ?Sentences => self::lookAt($all, $companies, $today))
             ->block('ageing', self::say('blocks.ageing'), static fn (): ?Table => self::ageing($all, $companies, $today))
             ->block('payouts', self::say('blocks.payouts'), static fn (): Table => self::rows($ask, $companies, $found, $today), P::FINANCE_VIEW_BANK_BALANCES)
             ->answer(self::coverage($ask, ['payouts', 'charges', 'movements']), $all === [] || count($all) < Payouts::MOST ? [] : [self::say('gaps.too_many', ['n' => Payouts::MOST])], self::say('payouts.method'));
-    }
-
-    /**
-     * One company has tiles. Several stand beside each other and are never added up here: the currencies and the payers are theirs.
-     *
-     * @param  array<int, LegalEntity>  $companies
-     */
-    private static function atAGlance(Ask $ask, array $companies): Figures|Table
-    {
-        if ($ask->isAboutOne()) {
-            $company = $companies[array_key_first($companies)];
-            $figures = self::figures($ask, $company, self::FIGURES);
-            $before = $ask->against === null ? [] : self::figures($ask, $company, self::FIGURES, $ask->against);
-
-            return new Figures('at_a_glance', self::say('blocks.at_a_glance'), array_map(static fn (string $one): Tile => new Tile($one, self::say('tiles.'.$one), $figures[$one], $before[$one] ?? null, isMoreBetter: $one === 'settled' ? true : null, says: self::say('tiles.'.$one.'_says')), self::FIGURES));
-        }
-
-        return new Table('at_a_glance', self::say('blocks.at_a_glance'), [self::column('company', isMain: true), ...array_map(static fn (string $one): Column => new Column($one, self::say('tiles.'.$one), Column::FIGURE), self::FIGURES)],
-            array_values(array_map(static fn (int $id, LegalEntity $one): array => self::row('company-'.$id, ['company' => self::whose($one), ...self::figures($ask, $one, self::FIGURES)], self::view('payouts', $id)), array_keys($companies), $companies)), all: count($companies));
     }
 
     /**
@@ -129,19 +108,7 @@ final class PayoutsView implements OffersItsOwn, View
             }
         }
 
-        $rows = [];
-
-        foreach ($open as $company => $some) {
-            foreach (Ageing::of($some, $today[$company]) as $currency => $parts) {
-                $rows[] = self::row("ageing-{$company}-{$currency}", ['currency' => $currency] + (count($companies) === 1 ? [] : ['company' => self::whose($companies[$company])])
-                    + array_combine(Ageing::PARTS, array_map(static fn (string $part): Metric => $parts[$part]['amount'] ?? Metric::ok(Money::zero($currency)), Ageing::PARTS)),
-                    tone: isset($parts[Ageing::MONTH]) || isset($parts[Ageing::LONGER]) ? Block::WATCH : null);
-            }
-        }
-
-        return $rows === [] ? null : new Table('ageing', self::say('blocks.ageing'), [
-            ...count($companies) === 1 ? [] : [self::column('company', isMain: true)], self::column('currency', isMain: count($companies) === 1), ...array_map(static fn (string $one): Column => new Column($one, self::say('ageing.'.$one), Column::FIGURE), Ageing::PARTS),
-        ], $rows, all: count($rows), says: self::say('payouts.ageing_says'));
+        return self::byAge($open, $companies, $today, self::say('payouts.ageing_says'));
     }
 
     /**

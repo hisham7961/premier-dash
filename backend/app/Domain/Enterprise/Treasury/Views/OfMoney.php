@@ -10,11 +10,17 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Trust\FigureNow;
 use App\Domain\Enterprise\Views\Ask;
+use App\Domain\Enterprise\Views\Blocks\Block;
 use App\Domain\Enterprise\Views\Blocks\Column;
+use App\Domain\Enterprise\Views\Blocks\Figures;
 use App\Domain\Enterprise\Views\Blocks\Table;
+use App\Domain\Enterprise\Views\Blocks\Tile;
 use App\Domain\Enterprise\Views\Covered;
+use App\Domain\Intelligence\DimensionRegistry;
+use App\Domain\Intelligence\Liquidity\Ageing;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryResult;
+use App\Domain\Intelligence\ResultRow;
 use App\Domain\Intelligence\Told\Reach;
 use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
 use App\Domain\Money\Money;
@@ -83,6 +89,71 @@ trait OfMoney
         return app(FigureNow::class)->run((int) $company->id, ['metrics' => $ids, 'dimensions' => [$dimension], 'limit' => $most], $ask->days->startDate(), $ask->days->endDate(), self::currency($ask, $company));
     }
 
+    /**
+     * One company has tiles. Several stand beside each other and are never added up here: their currencies and payers are their own.
+     *
+     * @param  array<int, LegalEntity>  $companies
+     * @param  non-empty-list<string>  $ids
+     * @param  list<string>  $good  those of which more is better
+     */
+    private static function glance(Ask $ask, array $companies, array $ids, string $view, array $good = []): Figures|Table
+    {
+        if ($ask->isAboutOne()) {
+            $company = $companies[array_key_first($companies)];
+            $figures = self::figures($ask, $company, $ids);
+            $before = $ask->against === null ? [] : self::figures($ask, $company, $ids, $ask->against);
+
+            return new Figures('at_a_glance', self::say('blocks.at_a_glance'), array_map(static fn (string $one): Tile => new Tile($one, self::say('tiles.'.$one), $figures[$one], $before[$one] ?? null, isMoreBetter: in_array($one, $good, true) ? true : null, says: self::say('tiles.'.$one.'_says')), $ids));
+        }
+
+        return new Table('at_a_glance', self::say('blocks.at_a_glance'), [self::column('company', isMain: true), ...array_map(static fn (string $one): Column => new Column($one, self::say('tiles.'.$one), Column::FIGURE), $ids)],
+            array_values(array_map(static fn (int $id, LegalEntity $one): array => self::row('company-'.$id, ['company' => self::whose($one), ...self::figures($ask, $one, $ids)], self::view($view, $id)), array_keys($companies), $companies)), all: count($companies));
+    }
+
+    /**
+     * Figures of one company by payer, carrier or way, those the reader may see. Several companies are asked one by one: each has its own payers.
+     *
+     * @param  array<int, LegalEntity>  $companies
+     * @param  non-empty-list<string>  $ids
+     */
+    private static function divided(Ask $ask, array $companies, string $key, array $ids, string $dimension): ?Table
+    {
+        $ids = array_values(array_filter($ids, static fn (string $id): bool => array_all(MetricRegistry::get($id)->needs(), $ask->has(...))));
+        $rows = $ask->isAboutOne() && $ids !== [] ? self::by($ask, $companies[array_key_first($companies)], $ids, $dimension)->rows : [];
+        // Of a reason nobody gave there is a line only where something is without one.
+        $rows = array_values(array_filter($rows, static fn (ResultRow $one): bool => ($one->keys[$dimension] ?? null) !== null || array_any($one->metrics, static fn (Metric $told): bool => $told->isAvailable() && (float) $told->decimal() !== 0.0)));
+
+        $words = $rows === [] ? [] : (DimensionRegistry::get($dimension)->valueLabels);
+
+        return $rows === [] ? null : new Table($key, self::say('blocks.'.$key), [self::column($key, isMain: true), ...array_map(static fn (string $one): Column => new Column($one, self::say('tiles.'.$one), Column::FIGURE), $ids)],
+            array_map(static fn (ResultRow $one): array => self::row($key.'-'.($one->keys[$dimension] ?? 'none'), [$key => ($one->keys[$dimension] ?? null) === null ? self::say('not_told') : Said::of('enterprise_treasury.as_told', ['what' => $words[(string) $one->keys[$dimension]] ?? str_replace('_', ' ', (string) $one->labels[$dimension])]), ...array_intersect_key($one->metrics, array_flip($ids))]), $rows),
+            all: count($rows), says: self::say('divided.'.$key));
+    }
+
+    /**
+     * What is open by how late it is, one line for each company and currency, because they do not add up.
+     *
+     * @param  array<int, list<array{amount: Money, due: ?string}>>  $open  by company
+     * @param  array<int, LegalEntity>  $companies
+     * @param  array<int, string>  $today
+     */
+    private static function byAge(array $open, array $companies, array $today, Said $says, ?Said $title = null): ?Table
+    {
+        $rows = [];
+
+        foreach ($open as $company => $some) {
+            foreach (Ageing::of($some, $today[$company]) as $currency => $parts) {
+                $rows[] = self::row("ageing-{$company}-{$currency}", ['currency' => $currency] + (count($companies) === 1 ? [] : ['company' => self::whose($companies[$company])])
+                    + array_combine(Ageing::PARTS, array_map(static fn (string $part): Metric => $parts[$part]['amount'] ?? Metric::ok(Money::zero($currency)), Ageing::PARTS)),
+                    tone: isset($parts[Ageing::MONTH]) || isset($parts[Ageing::LONGER]) ? Block::WATCH : null);
+            }
+        }
+
+        return $rows === [] ? null : new Table('ageing', $title ?? self::say('blocks.ageing'), [
+            ...count($companies) === 1 ? [] : [self::column('company', isMain: true)], self::column('currency', isMain: count($companies) === 1), ...array_map(static fn (string $one): Column => new Column($one, self::say('ageing.'.$one), Column::FIGURE), Ageing::PARTS),
+        ], $rows, all: count($rows), says: $says);
+    }
+
     private static function money(mixed $amount, ?string $currency): Metric
     {
         return $amount === null || $currency === null ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(Money::fromDatabase($amount, trim($currency)));
@@ -97,7 +168,6 @@ trait OfMoney
     private static function coverage(Ask $ask, array $datasets): array
     {
         $lines = [];
-        $names = self::companies($ask);
         $today = now()->subDays(self::FRESH_DAYS)->toDateString();
 
         foreach ($datasets as $at => $dataset) {
@@ -113,7 +183,9 @@ trait OfMoney
                     why: $state === Covered::COMPLETE ? null : self::say('coverage.'.($state === Covered::STALE ? 'old' : 'never')));
             }
 
-            foreach ($at === 0 ? array_diff_key($names, array_column($reach, null, 'company')) : [] as $id => $company) {
+            $silent = $at === 0 && array_diff($ask->companies, array_column($reach, 'company')) !== [] ? array_diff_key(self::companies($ask), array_column($reach, null, 'company')) : [];
+
+            foreach ($silent as $id => $company) {
                 $lines[] = new Covered($id, $dataset, null, self::whose($company), Covered::UNAVAILABLE, why: self::say('coverage.none.'.$dataset));
             }
         }
@@ -146,6 +218,11 @@ trait OfMoney
     private static function column(string $key, string $type = Column::WORDS, bool $isMain = false, ?string $sort = null): Column
     {
         return new Column($key, self::say('columns.'.$key), $type, $isMain, $sort);
+    }
+
+    private static function caseOf(int $case, int $company): string
+    {
+        return '/enterprise/cases/'.$case.'?entity='.$company;
     }
 
     /** The page of a payment, a payout, a movement or a parcel with what follows from it. */

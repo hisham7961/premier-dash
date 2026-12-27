@@ -41,6 +41,10 @@ final class WhatStandsOutAtTheBankTest extends TestCase
         $found = MoneyAnomalies::in([], [new BalanceStep(7, '2026-05-10', '2026-05-12', $money('100'), $money('125'), $money('40')), new BalanceStep(7, '2026-05-12', '2026-05-14', $money('125'), $money('130'), $money('5'))], [], '2026-05-01', '2026-05-31');
 
         self::assertCount(1, $found);
+        // The same out of the closing balances and the movements, whatever order they are told in: 40 before the twelfth, 5 after it.
+        $closing = static fn (string $day, string $amount): array => ['source' => 7, 'day' => $day, 'amount' => $money($amount)];
+        $steps = MoneyAnomalies::steps([$closing('2026-05-14', '130'), $closing('2026-05-10', '100'), $closing('2026-05-12', '125')], [$this->moved(3, '5', '2026-05-13'), $this->moved(1, '9', '2026-05-10'), $this->moved(2, '40', '2026-05-12')]);
+        self::assertSame(['40', '5'], array_map(static fn (BalanceStep $one): string => (string) $one->moved->amount->strippedOfTrailingZeros(), $steps));
         self::assertSame(['gap', '-15.000', '2026-05-12'], [$found[0]->kind, Money::of($found[0]->amount->decimal(), 'KWD')->rounded()->toDecimalString(), $found[0]->day]);
     }
 

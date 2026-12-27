@@ -12841,6 +12841,7 @@ export default {
         store_channel: 'قناة الطلب',
         listing: 'الصنف في المتجر',
         store_category: 'الفئة في المتجر',
+        payment_failure: 'سبب فشل الدفع',
         payment_method: 'طريقة الدفع',
         told_payment: 'السداد كما يذكره المتجر',
         told_state: 'الحالة كما يذكرها المصدر',
