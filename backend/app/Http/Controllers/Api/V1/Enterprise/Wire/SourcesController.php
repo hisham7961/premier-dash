@@ -32,6 +32,11 @@ final class SourcesController extends Controller
         return ConnectSourceResource::collection(ConnectSource::query()->with(ConnectSourceResource::WITH)->where('state', '<>', ConnectSource::ENDED)->orderBy('kind')->orderBy('name')->orderBy('id')->paginate(100));
     }
 
+    public function show(int $entity, ConnectSource $source): JsonResponse
+    {
+        return self::told($source);
+    }
+
     public function give(GiveSourceRequest $request, int $entity, ConnectSource $source): JsonResponse
     {
         return $this->unlessRefused(function () use ($request, $source): JsonResponse {

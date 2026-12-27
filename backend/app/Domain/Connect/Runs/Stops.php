@@ -32,18 +32,30 @@ final readonly class Stops
     /** Whether nothing may be asked of this account, for the company that holds it or for the one a source of it belongs to. */
     public function holds(ConnectAccount $account, ?int $company = null): bool
     {
+        $company ??= (int) $account->legal_entity_id;
+
+        return $this->holding([(int) $account->legal_entity_id, $company])($account, $company);
+    }
+
+    /**
+     * The same question for whoever has it of many accounts: what stands is read once.
+     *
+     * @param  list<int>  $companies  every company that is asked about, those that hold the accounts among them
+     * @return \Closure(ConnectAccount, int): bool
+     */
+    public function holding(array $companies): \Closure
+    {
         $everywhere = $this->everywhere();
+        $standing = isset($everywhere[self::EVERYTHING]) ? collect() : $this->entities->runUnscoped(static fn () => ConnectStop::query()->standing()->whereIn('legal_entity_id', array_unique($companies))
+            ->get(['legal_entity_id', 'scope', 'provider', 'connect_account_id']))->toBase()->groupBy('legal_entity_id');
 
-        if (isset($everywhere[self::EVERYTHING]) || isset($everywhere[$account->provider])) {
-            return true;
-        }
-
-        $companies = array_unique([(int) $account->legal_entity_id, $company ?? (int) $account->legal_entity_id]);
-
-        return array_any($companies, fn (int $one): bool => $this->entities->runOnly($one, static fn (): bool => ConnectStop::query()->standing()
-            ->where(static fn ($either) => $either->where('scope', ConnectStop::COMPANY)
-                ->orWhere(static fn ($its) => $its->where('scope', ConnectStop::PROVIDER)->where('provider', $account->provider))
-                ->orWhere(static fn ($its) => $its->where('scope', ConnectStop::ACCOUNT)->where('connect_account_id', $account->id)))->exists()));
+        return static fn (ConnectAccount $account, int $company): bool => isset($everywhere[self::EVERYTHING]) || isset($everywhere[$account->provider])
+            || array_any([(int) $account->legal_entity_id, $company], static fn (int $one): bool => ($standing[$one] ?? collect())->contains(static fn (ConnectStop $stop): bool => match ($stop->scope) {
+                ConnectStop::COMPANY => true,
+                ConnectStop::PROVIDER => $stop->provider === $account->provider,
+                ConnectStop::ACCOUNT => (int) $stop->connect_account_id === (int) $account->id,
+                default => false,
+            }));
     }
 
     /**

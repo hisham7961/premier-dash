@@ -13,7 +13,7 @@ use App\Models\ConnectRefused;
 use App\Models\ConnectSource;
 use App\Models\ConnectStream;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * How far a source goes in a dataset. Made of what was read whole and of nothing else: an answer that came is not yet
@@ -36,16 +36,13 @@ final readonly class Coverage implements TellsHowFarASourceGoes
         $sources = ConnectSource::query()->whereIn('legal_entity_id', $companies)->whereNotNull('given_at')->orderBy('id')->get();
         $streams = ConnectStream::query()->whereIn('connect_source_id', $sources->pluck('id'))->when($dataset !== null, static fn ($query) => $query->where('dataset', $dataset))->orderBy('dataset')->get()->groupBy('connect_source_id');
         $accounts = $this->its->accounts($sources);
+        $aside = $this->aside($sources->modelKeys());
+        $halts = $this->its->halts($sources->pluck('legal_entity_id')->merge($sources->pluck('held_by'))->map(intval(...))->unique()->values()->all());
         $told = [];
 
         foreach ($sources as $source) {
             $account = $accounts[$source->connect_account_id];
-            /** @var Collection<int, ConnectStream> $its */
-            $its = $streams[$source->id] ?? new Collection;
-
-            foreach ($its as $stream) {
-                $told[] = $this->told($source, $account, $stream->dataset, $stream);
-            }
+            array_push($told, ...$this->ofSource($source, $account, $account->origin === ConnectAccount::FILE ? new Collection : $streams[$source->id] ?? new Collection, $aside, $halts));
 
             foreach ($account->origin === ConnectAccount::FILE ? $this->brought($source, $dataset) : [] as $covered) {
                 $told[] = $covered;
@@ -53,6 +50,40 @@ final readonly class Coverage implements TellsHowFarASourceGoes
         }
 
         return $told;
+    }
+
+    /**
+     * Those of accounts whose sources and streams are held already: what holds for all of a source is asked once.
+     *
+     * @param  Collection<int, ConnectAccount>  $accounts  by their number
+     * @param  Collection<int, ConnectSource>  $sources  by their number
+     * @param  Collection<int, ConnectStream>  $streams  by their number
+     * @param  \Closure(ConnectAccount, int): ?string  $halts  of `Its::halts()`
+     * @return array<int, Covered> by the number of the stream
+     */
+    public function ofAccounts(Collection $accounts, Collection $sources, Collection $streams, \Closure $halts): array
+    {
+        $aside = $this->aside($sources->modelKeys());
+        $told = [];
+
+        foreach ($streams->groupBy('connect_source_id') as $source => $its) {
+            $told += array_combine($its->modelKeys(), $this->ofSource($sources[$source], $accounts[$sources[$source]->connect_account_id], $its, $aside, $halts));
+        }
+
+        return $told;
+    }
+
+    /**
+     * @param  Collection<int, ConnectStream>  $streams
+     * @param  array<string, int>  $aside
+     * @param  \Closure(ConnectAccount, int): ?string  $halts
+     * @return list<Covered>
+     */
+    private function ofSource(ConnectSource $source, ConnectAccount $account, Collection $streams, array $aside, \Closure $halts): array
+    {
+        $halted = $streams->isEmpty() ? null : $this->its->whyNot($source, $account, $halts);
+
+        return $streams->map(fn (ConnectStream $stream): Covered => $this->read($source, $account, $stream, $halted, $aside["{$source->id}:{$stream->dataset}"] ?? 0))->values()->all();
     }
 
     /** One stream, with the source and the account whoever asks holds already. */
@@ -66,13 +97,19 @@ final readonly class Coverage implements TellsHowFarASourceGoes
             return new Covered((int) $source->id, $dataset, Covered::NOT_READ);
         }
 
+        return $this->read($source, $account, $stream, $this->its->whyNot($source, $account), $this->keptAside($source, $dataset));
+    }
+
+    /** @param  ?string  $halted  why nothing of its source may be read now */
+    private function read(ConnectSource $source, ConnectAccount $account, ConnectStream $stream, ?string $halted, int $aside): Covered
+    {
         $covers = Covers::read($stream->covers);
         $to = $covers->ends();
         $holes = $covers->holes($this->wantedFrom($source, $account, $stream));
-        $halted = $stream->is_on ? $this->its->whyNot($source, $account) : 'turned_off';
+        $halted = $stream->is_on ? $halted : 'turned_off';
 
         return new Covered(
-            (int) $source->id, $dataset,
+            (int) $source->id, $stream->dataset,
             match (true) {
                 $halted !== null => Covered::HALTED,
                 $covers->isEmpty() => Covered::NEVER,
@@ -82,7 +119,7 @@ final readonly class Coverage implements TellsHowFarASourceGoes
                 default => Covered::WHOLE,
             },
             $covers->begins(), $to, $holes, $stream->asked_at, $stream->whole_at, $stream->told_at,
-            $to === null ? null : max(0, (int) $to->diffInSeconds(now())), $this->keptAside($source, $dataset), $stream->every_minutes, $halted ?? $stream->why,
+            $to === null ? null : max(0, (int) $to->diffInSeconds(now())), $aside, $stream->every_minutes, $halted ?? $stream->why,
         );
     }
 
@@ -102,7 +139,7 @@ final readonly class Coverage implements TellsHowFarASourceGoes
      *
      * @return list<Covered>
      */
-    private function brought(ConnectSource $source, ?string $dataset): array
+    public function brought(ConnectSource $source, ?string $dataset = null): array
     {
         $files = ConnectImport::query()->where('connect_source_id', $source->id)->where('state', ConnectImport::TAKEN)->when($dataset !== null, static fn ($query) => $query->where('dataset', $dataset))
             ->orderBy('id')->get(['id', 'dataset', 'covers_from', 'covers_to', 'taken_at'])->groupBy('dataset');
@@ -125,6 +162,16 @@ final readonly class Coverage implements TellsHowFarASourceGoes
         }
 
         return $told;
+    }
+
+    /**
+     * @param  array<int, int>  $sources
+     * @return array<string, int> by the source and what is read of it
+     */
+    private function aside(array $sources): array
+    {
+        return ConnectRefused::query()->whereIn('connect_source_id', $sources)->where('state', ConnectRefused::OPEN)->groupBy('connect_source_id', 'dataset')
+            ->selectRaw('connect_source_id, dataset, count(*) as rows')->toBase()->get()->mapWithKeys(static fn (object $one): array => ["{$one->connect_source_id}:{$one->dataset}" => (int) $one->rows])->all();
     }
 
     private function keptAside(ConnectSource $source, string $dataset): int

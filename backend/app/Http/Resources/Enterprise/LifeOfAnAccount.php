@@ -13,6 +13,8 @@ use App\Domain\Connect\Life\Proof;
 use App\Domain\Connect\Life\Spending;
 use App\Domain\Connect\Life\Versions;
 use App\Domain\Connect\Manifest\Manifest;
+use App\Domain\Enterprise\Connecting\BuilderTold;
+use App\Domain\Enterprise\Connecting\StepsOfConnecting;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Models\ConnectAccount;
 use App\Models\ConnectBudget;
@@ -25,7 +27,7 @@ use Brick\Math\BigDecimal;
 /** What stands around an account, as somebody reads it who decides what becomes of it. */
 final readonly class LifeOfAnAccount
 {
-    public function __construct(private AccountDesk $desk, private Moves $moves, private Versions $versions, private Spending $spending) {}
+    public function __construct(private AccountDesk $desk, private Moves $moves, private Versions $versions, private Spending $spending, private StepsOfConnecting $steps, private BuilderTold $words) {}
 
     /** @return array<string, mixed> */
     public function of(ConnectAccount $account, User $reader): array
@@ -40,6 +42,8 @@ final readonly class LifeOfAnAccount
 
         return [
             'id' => (int) $account->id, 'state' => $account->state, 'lock_version' => (int) $account->lock_version, 'proven_at' => $account->proven_at,
+            // From a name to an account that is read: what is done, what that proves, and what comes next.
+            'steps' => $this->steps->of($account, $manifest),
             'version' => ['runs_on' => $account->manifest_version, 'before' => $account->version_before, 'newer' => $newer?->version],
             'rights_beyond' => $mayConnect ? $this->moves->beyond($account) : [],
             'tested' => $tested === null ? null : ['change' => (int) $tested->id, 'at' => $tested->at, 'dataset' => $tested->facts['dataset'], 'rows' => $tested->facts['rows']],
@@ -92,8 +96,11 @@ final readonly class LifeOfAnAccount
     {
         $isOurs = ConnectSource::query()->where('legal_entity_id', $account->legal_entity_id)->whereKey($page['source'])->exists();
         $permission = Datasets::all()[$page['dataset']]->permission;
+        // In the words the pages of written connectors have for a page that was tried.
+        $told = $this->words->preview($page);
+        $told = ['dataset' => $page['dataset'], 'dataset_label' => $told['dataset']['label']] + $told;
 
-        return $isOurs && CompanyAuthority::holdsForEntity($reader, $permission, (int) $account->legal_entity_id) ? $page : ['rows' => [], 'refused' => [], 'rows_not_shown' => true] + $page;
+        return $isOurs && CompanyAuthority::holdsForEntity($reader, $permission, (int) $account->legal_entity_id) ? $told : ['rows' => [], 'refused' => [], 'rows_not_shown' => true] + $told;
     }
 
     /** @return array<string, mixed> */

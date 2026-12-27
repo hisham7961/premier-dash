@@ -17,6 +17,7 @@ return [
         Route::get('accounts', [AccountsController::class, 'index'])->name('accounts.index');
         Route::get('accounts/{account}', [AccountsController::class, 'show'])->whereNumber('account')->name('accounts.show');
         Route::get('sources', [SourcesController::class, 'index'])->name('sources.index');
+        Route::get('sources/{source}', [SourcesController::class, 'show'])->whereNumber('source')->name('sources.show');
         Route::get('hosts', [HostsController::class, 'index'])->name('hosts.index');
 
         Route::middleware('permission:'.Permissions::ENTERPRISE_CONNECT)->group(static function (): void {

@@ -15,6 +15,7 @@ return [
     'companies.accounts.consent.end' => ['says' => 'What the provider sent back with the person, `state` and `code`. It counts once, for whoever began it and for no other account.', 'refuses' => [409]],
     'companies.accounts.sources.find' => ['says' => 'Ask the provider now how far the right reaches and which stores, ad accounts or bank accounts stand in the account. What it finds belongs to nobody until a person gives it to a company. `with_other_companies` counts what another company holds, without naming it.', 'refuses' => [409]],
     'companies.sources.index' => 'The stores, ad accounts, bank accounts and projects a company has, and those found in its accounts that belong to nobody yet.',
+    'companies.sources.show' => 'One store, ad account, bank account or project of a company. The account it was found in is named only where that is this company\'s as well.',
     'companies.sources.give' => ['says' => 'Say which company a source belongs to, with its currency, its clock and, where it is sold under one, the brand. Facts are taken in for that company from then on. Given to another one later, what stood stays with the first.', 'refuses' => [409]],
     'companies.sources.take_back' => ['says' => 'A source belongs to this company no more. Nothing is read for it from then on, and what it told stays.', 'refuses' => [409, 422]],
     'companies.hosts.index' => 'The servers a company named itself, for a program it runs under an address of its own, with who asked for each and who let it through.',
