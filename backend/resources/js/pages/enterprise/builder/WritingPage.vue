@@ -116,7 +116,7 @@ const found = computed(() => [...one.value.open.map(({ code, says }) => ({ key: 
 .steps { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
 nav { display: grid; border-inline-end: 1px solid var(--border); }
 nav button { display: grid; gap: 2px; padding: 10px 12px; min-block-size: 44px; align-content: center; text-align: start; font: inherit; font-size: 14px; color: var(--text); background: none; border: 0; border-inline-start: 3px solid transparent; cursor: pointer; }
-nav button[aria-current] { border-inline-start-color: var(--brand-500); font-weight: 600; background: var(--surface-2, transparent); }
+nav button[aria-current] { border-inline-start-color: var(--brand-500); font-weight: 600; background: var(--surface-sunken); }
 nav small { color: var(--text-muted); font-size: 12px; font-weight: 400; }
 @media (max-width: 860px) {
   .steps { grid-template-columns: minmax(0, 1fr); }

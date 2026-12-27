@@ -77,6 +77,8 @@ const ASKED_ANOTHER_WAY = {
     'components/center/CenterNav.vue': 'given the pages of its centre, about which its caller has asked',
     'components/center/CenterNavSheet.vue': 'the same pages again',
     'components/enterprise/ViewContents.vue': 'the server lists only the views its reader may open, and the area asks before it hands over a page of its own',
+    'pages/enterprise/builder/ConnectorsPage.vue': 'what is being written is listed only where the server says that its reader sees it, and a version asks for no more than the list',
+    'pages/enterprise/builder/VersionPage.vue': 'to what its reader has just begun to write, beside the server\'s word on what they may do',
     'components/AnswerOffer.vue': 'to what the reader has just made',
     'components/AskPanel.vue': 'the panel is opened by whoever may ask',
     'components/notices/NoticeRow.vue': 'given by the page that lists the notices, which asks',
