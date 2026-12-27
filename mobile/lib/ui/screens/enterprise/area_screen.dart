@@ -113,7 +113,7 @@ class _AreaScreenState extends State<AreaScreen> {
       initial: _question.offered,
       load: () async {
         final offered = await views.offered(area);
-        _question.learnOffered(offered);
+        _question.learnOffered(subject.desk.companies, offered);
 
         return offered;
       },

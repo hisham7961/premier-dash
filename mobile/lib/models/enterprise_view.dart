@@ -6,6 +6,8 @@
 /// and one that cannot be read harms itself alone.
 library;
 
+import 'dart:math' show max;
+
 import '../l10n/enterprise/ground_phone.dart';
 import '../l10n/strings.dart';
 import 'json.dart';
@@ -250,6 +252,10 @@ class CourseBlock extends ViewBlock {
 
   /// What was expected of the first line, step by step. Empty where nothing was.
   final List<BandOf?> band;
+
+  /// Any figure of it, which says what the whole picture is counted in.
+  Metric? get unit =>
+      lines.expand((line) => line.values).where((one) => one.isAvailable).firstOrNull;
 
   /// The step a day lies in: the last one that began by then. None before the first, and none after the last ended.
   int? _stepOf(String day) {
@@ -513,6 +519,25 @@ class PathsBlock extends ViewBlock {
 
   final List<ActivityOf> activities;
   final List<WayOf> ways;
+
+  /// How many ways lie before each activity, by its key: two that follow the same one stand side by side. Only ways
+  /// that lead on decide it, and one back moves nothing. The web's `layersOf` (`lib/enterprise/layers.js`).
+  late final Map<String, int> steps = _stepsOf();
+
+  Map<String, int> _stepsOf() {
+    final place = {for (final (at, one) in activities.indexed) one.key: at};
+    final steps = {for (final one in activities) one.key: 0};
+    // In the order of the server every way on leads to a later one, so one walk is enough.
+    for (final one in activities) {
+      for (final way in ways) {
+        final to = place[way.to];
+        if (way.from != one.key || to == null || to <= place[one.key]!) continue;
+        steps[way.to] = max(steps[way.to]!, steps[one.key]! + 1);
+      }
+    }
+
+    return steps;
+  }
 
   @override
   bool get holdsNothing => activities.isEmpty;

@@ -34,6 +34,10 @@ class NotHere extends Reply {
   const NotHere();
 }
 
+/// The server says that what was asked for is not this reader's, or is no more.
+bool isClosing(ApiException cause) =>
+    cause.isForbidden || const {401, 404, 410}.contains(cause.status);
+
 class ViewsRepository {
   const ViewsRepository(this._desk, this._last);
 
@@ -42,17 +46,28 @@ class ViewsRepository {
 
   String _of(String view) => '${_desk.companies.join(',')} $view';
 
+  /// Takes away the kept answers of the pages [isGone] names. A right is the reader's and not a company's: what is
+  /// closed for some companies is not kept for any other choice of them either.
+  void _drop(bool Function(String page) isGone, [bool Function(Json kept)? where]) => _last.drop(
+    (key, kept) => isGone(key.substring(key.indexOf(' ') + 1)) && (where == null || where(kept)),
+  );
+
   /// What an area has to read, for these companies, or the whole center where none is named.
   Future<List<ViewHead>> offered(String? area) async {
-    final answer = await _last.ask(
-      '${_of('area $area')} ',
-      () => _desk.read('views', {'area': ?area}),
-    );
+    final Json answer;
+    try {
+      answer = await _last.ask('${_of('area $area')} ', () => _desk.read('views', {'area': ?area}));
+    } on ApiException catch (cause) {
+      if (isClosing(cause)) {
+        _drop((page) => area == null || page == 'area $area ' || page.startsWith('$area.'));
+      }
+      rethrow;
+    }
 
     final views = [for (final one in listOf(mapOf(answer['data'])['views'])) ViewHead(mapOf(one))];
     if (area != null && LastAnswers.heardAt(answer) == null) {
-      final open = {for (final one in views) '${_of(one.key)}?'};
-      _last.drop((key, _) => key.startsWith('${_of(area)}.') && !open.any(key.startsWith));
+      final open = {for (final one in views) '${one.key}?'};
+      _drop((page) => page.startsWith('$area.') && !open.any(page.startsWith));
     }
 
     return views;
@@ -61,10 +76,9 @@ class ViewsRepository {
   /// One page, asked as [question] says. Where the phone is out of reach this is what it was told last for the same
   /// question; what somebody may no longer see is not kept for any.
   Future<Reply> told(String view, Map<String, String> question) async {
-    final whose = '${_of(view)}?';
     try {
       final envelope = await _last.ask(
-        '$whose${{..._desk.view, ...question}}',
+        '${_of(view)}?${{..._desk.view, ...question}}',
         () => _desk.read('views/$view', question),
       );
       final answer = ViewAnswer(mapOf(envelope['data']));
@@ -72,9 +86,9 @@ class ViewsRepository {
           .nonNulls
           .toSet();
       if (closed.isNotEmpty) {
-        _last.drop(
-          (key, kept) =>
-              key.startsWith(whose) &&
+        _drop(
+          (page) => page.startsWith('$view?'),
+          (kept) =>
               listOf(mapOf(kept['data'])['blocks'])
                   .any((one) => closed.contains(mapOf(one)['key'])),
         );
@@ -83,10 +97,10 @@ class ViewsRepository {
       return Answered(answer, envelope);
     } on ApiException catch (cause) {
       if (cause.status == 422) return const AskedWrongly();
-      if (cause.isForbidden || const {401, 404, 410}.contains(cause.status)) {
+      if (isClosing(cause)) {
         // Only one that is narrowed to nothing says of the page itself that it is gone.
         if (cause.status != 404 || !question.keys.any(narrowing.contains)) {
-          _last.drop((key, _) => key.startsWith(whose));
+          _drop((page) => page.startsWith('$view?'));
         }
         if (cause.status == 404) return const NotHere();
       }

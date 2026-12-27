@@ -28,6 +28,16 @@ const _inWords = {'minutes', 'hours', 'days', 'times'};
 
 int _placesOf(Object? value) => '$value'.split('.').elementAtOrNull(1)?.length ?? 0;
 
+/// Two places at most, and as many more as it takes for what is there not to read as nothing.
+int _placesShown(Decimal amount, int places) {
+  var shown = places.clamp(0, 2);
+  while (!amount.isZero && amount.roundTo(shown).isZero) {
+    shown++;
+  }
+
+  return shown;
+}
+
 /// One value in the unit [metric] is counted in.
 String valueSaid(Strings strings, Object? value, Metric metric, {bool signed = false}) {
   final amount = Decimal.tryParse(value);
@@ -42,7 +52,12 @@ String valueSaid(Strings strings, Object? value, Metric metric, {bool signed = f
       currency: currency,
     );
   }
-  final number = format.format(amount, decimals: places.clamp(0, 2), signed: signed);
+  final number = format.format(
+    amount,
+    // A difference of two shares is written as finely as they are.
+    decimals: _placesShown(amount, unit == 'percentage_points' ? 2 : places),
+    signed: signed,
+  );
   if (unit == 'percent') return figureRun(number, percent: true);
   if (unit == 'percentage_points') return isolateFigure('$number ${strings('metric.pointsUnit')}');
   if (_inWords.contains(unit)) {

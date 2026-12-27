@@ -64,6 +64,14 @@ test('nothing chosen, a part that is gone and a center that is off each say so',
     assert.equal(asked, 0);
 });
 
+test('a table of which the first rows stand there says how many there are', async () => {
+    const answer = answerOf('table');
+    const table = Object.assign(answer.data.blocks[0], { all: 5173, pages: 207 });
+    const page = await open({ block: table.key }, enterpriseCenter(), {}, answer);
+    assert.match(page.read(), /Only the first rows stand here\.\s*5,173 in total/);
+    page.close();
+});
+
 test('a part that is closed to its reader or failed just now is told as that, and nobody is sent to change the dashboard', async () => {
     const without = (more) => { const answer = structuredClone(VIEW); answer.data = { ...answer.data, blocks: [{ ...BLOCK, key: 'another' }], withheld: [], gaps: [], ...more }; return answer; };
     const say = async (more) => { const page = await open({}, enterpriseCenter(), {}, without(more)); const text = page.read(); page.close(); return text; };

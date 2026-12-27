@@ -13,7 +13,7 @@ import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ block: { type: Object, required: true } });
-const { locale } = useI18n();
+const { t, locale } = useI18n();
 const said = (one) => sentenceOf(one, locale.value);
 
 const longest = computed(() => longestOf(props.block.bars.map(({ value }) => value)));
@@ -22,7 +22,7 @@ const bars = computed(() => props.block.bars.map((bar) => ({
 })));
 /** Why one is missing is said of both measures, the second one with its name. */
 const figures = computed(() => bars.value.flatMap(({ name, value, beside }) => [
-    { label: name, metric: value }, ...(props.block.second && beside ? [{ label: `${name}, ${said(props.block.second)}`, metric: beside }] : []),
+    { label: name, metric: value }, ...(props.block.second && beside ? [{ label: [name, said(props.block.second)].join(t('enterprise.ground.apart')), metric: beside }] : []),
 ]));
 </script>
 

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { openPage, NOT_YET } from '../../testing/openPage.mjs';
 import { answerOf, names, plain } from '../../testing/enterpriseViews.mjs';
 import { KINDS } from '../../lib/enterprise/blocks.js';
+import { layersOf } from '../../lib/enterprise/layers.js';
 import { routes } from '../../router.js';
 
 const { h, defineComponent } = await import('vue');
@@ -48,6 +49,30 @@ test('a figure says what it was, whether that is good news, and why it is missin
     assert.match(text, /Contribution\s*:?\s*212 of the 1,482 orders/);
     assert.match(text, /171,000\.000 KWD to 198,000\.000 KWD/);
     assert.match(text, /4\.95%[\s\S]*\+0\.51 pts/);
+});
+
+test('a movement is written in its own unit', async () => {
+    const answer = answerOf('figures');
+    const { tiles } = answer.data.blocks[0];
+    tiles[1].change = { state: 'ok', value: '2010.400', currency: 'KWD', decimals: 3 };
+    tiles[2].change = { state: 'ok', value: 91 };
+    const page = await open(answer);
+    const text = page.read();
+    page.close();
+
+    assert.match(text, /\+2,010\.400 KWD/);
+    assert.match(text, /\+91(?![\d.%])/);
+    assert.doesNotMatch(text, /2,010\.40+%/);
+});
+
+test('two names beside one another are held apart as Arabic does', async () => {
+    assert.match(await shown('beside', { locale: 'ar' }), /لم يصل، /);
+});
+
+test('activities that follow the same one stand in the same step', () => {
+    const { activities, ways } = answerOf('paths').data.blocks[0];
+
+    assert.deepEqual(layersOf(activities, ways).columns.map((column) => column.map(({ key }) => key)), [['placed'], ['packed', 'called_off'], ['sent'], ['delivered']]);
 });
 
 test('a line is broken where a week was not read, and the table says so', async () => {
