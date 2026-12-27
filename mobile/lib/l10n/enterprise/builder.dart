@@ -58,6 +58,9 @@ const Map<String, String> builderEn = {
   'enterprise.builder.version.proven': 'What it was tried on',
   'enterprise.builder.version.notProven': 'It was not tried on any answer yet.',
   'enterprise.builder.version.provenLine': '{came} came, {taken} fitted, {refused} did not. {day}',
+  'enterprise.builder.version.provenWithout': 'Not tried: {what}.',
+  'enterprise.builder.version.isPart': 'It is long: only the part that differs is shown.',
+  'enterprise.builder.version.notShown': 'Further differences that are not listed here: {n}.',
   'enterprise.builder.version.provenOld': 'Changed since the try',
   'enterprise.builder.version.withdraw.title': 'Take the version back?',
   'enterprise.builder.version.withdraw.means':
@@ -348,6 +351,9 @@ const Map<String, String> builderAr = {
   'enterprise.builder.version.proven': 'ما جُرّبت عليه',
   'enterprise.builder.version.notProven': 'لم تُجرَّب على أي إجابة بعد.',
   'enterprise.builder.version.provenLine': 'جاء {came}، صلح {taken}، ولم يصلح {refused}. {day}',
+  'enterprise.builder.version.provenWithout': 'لم يُجرَّب: {what}.',
+  'enterprise.builder.version.isPart': 'النص طويل: يُعرض منه الجزء المختلف وحده.',
+  'enterprise.builder.version.notShown': 'فروق أخرى غير مدرجة هنا: {n}.',
   'enterprise.builder.version.provenOld': 'تغيّرت بعد التجربة',
   'enterprise.builder.version.withdraw.title': 'سحب النسخة؟',
   'enterprise.builder.version.withdraw.means':

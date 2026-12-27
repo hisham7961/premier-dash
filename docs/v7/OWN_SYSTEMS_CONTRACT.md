@@ -154,7 +154,7 @@ In "Files" there is a template for each: "Orders of a shop", "Parcels of a deliv
   {
    "day": "2026-12-22",
    "project": "web",
-   "measure": "documents",
+   "measure": "calls",
    "value": "1240",
    "unit": "count",
    "limit": "5000",

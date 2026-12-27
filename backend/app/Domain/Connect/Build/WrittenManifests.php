@@ -32,13 +32,8 @@ final class WrittenManifests implements GivesManifests
     {
         $all = [];
 
-        foreach ($this->among($company, static fn (Builder $its): Collection => $its->whereIn('state', ConnectManifest::USED)->orderByRaw("state = 'in_force' desc")->orderByDesc('version')->get()) as $one) {
-            // The one in force; of another company the newest of those it shares.
-            if (isset($all[$one->key]) || ($one->legal_entity_id === $company && $one->state !== ConnectManifest::IN_FORCE)) {
-                continue;
-            }
-
-            $this->isAsApproved($one) && $all[$one->key] = $one->told;
+        foreach ($this->among($company, static fn (Builder $its): Collection => $its->where('state', ConnectManifest::IN_FORCE)->orderByDesc('version')->get()) as $one) {
+            $this->isAsApproved($one) && $all[$one->key] ??= $one->told;
         }
 
         return array_values($all);
@@ -46,12 +41,13 @@ final class WrittenManifests implements GivesManifests
 
     public function find(string $provider, ?int $version, int $company): ?array
     {
-        $one = $this->among($company, static fn (Builder $its): ?ConnectManifest => $its->where('key', $provider)->whereIn('state', ConnectManifest::USED)
-            ->when($version !== null, static fn (Builder $of): Builder => $of->where('version', $version))
-            ->orderByRaw("state = 'in_force' desc")->orderByDesc('version')->first());
+        // Whoever names no version begins with the one in force or with none, whosever company it is: one that was
+        // replaced or gone back from is only for the accounts that run on it.
+        $one = $this->among($company, static fn (Builder $its): ?ConnectManifest => $its->where('key', $provider)
+            ->when($version !== null, static fn (Builder $of): Builder => $of->where('version', $version)->whereIn('state', ConnectManifest::USED), static fn (Builder $of): Builder => $of->where('state', ConnectManifest::IN_FORCE))
+            ->orderByDesc('version')->first());
 
-        // A company of its own begins a new account with the version in force or with none.
-        if ($one === null || ($version === null && $one->legal_entity_id === $company && $one->state !== ConnectManifest::IN_FORCE)) {
+        if ($one === null) {
             return null;
         }
 

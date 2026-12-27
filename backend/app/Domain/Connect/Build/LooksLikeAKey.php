@@ -16,6 +16,12 @@ final class LooksLikeAKey
     /** Names under which a right stands. A mark for the next page is called a token too and is none. */
     private const NAMES = '~(?:^|_)(?:password|passwd|pwd|secret|client_secret|api_?key|access_?key|private_?key|access_?token|refresh_?token|id_?token|auth_?token|bearer_?token|authorization|cookie|session_?id)$~';
 
+    /** Under these a manifest says what goes along with a question. */
+    private const WHAT_IS_ASKED = ['path', 'query', 'body', 'headers', 'also'];
+
+    /** How the name of a word or a header ends that carries a right. */
+    private const ENDS_AS_ONE = '~(?:^|_)(?:token|key|apikey|auth|authorization|sig|signature|hmac|pass|passwd|password|pwd|secret|credentials?|bearer)$~';
+
     /** An invented value says so: whoever writes an example has to be able to show where a key would stand. */
     private const INVENTED = '~^(?:$|[<{\[(].*[>}\])]$|(?:your|my|the)[ _-]|\*+$|x{3,}$|\.{3}$)|invented|example|sample|dummy|placeholder|changeme|redacted|string|null~i';
 
@@ -45,6 +51,56 @@ final class LooksLikeAKey
         return null;
     }
 
+    /**
+     * A right written into a question of a manifest as something that always stands there: under a name that ends in a
+     * word for one, or as a row of letters and digits nobody would choose as a word. The place of the first, or null.
+     */
+    public static function inQuestions(mixed $told, string $at = '', bool $isAsked = false): ?string
+    {
+        if (is_array($told)) {
+            foreach ($told as $name => $one) {
+                $found = self::inQuestions($one, ltrim("{$at}.{$name}", '.'), $isAsked || in_array($name, self::WHAT_IS_ASKED, true));
+
+                if ($found !== null) {
+                    return $found;
+                }
+            }
+
+            return null;
+        }
+
+        if (! $isAsked || (! is_string($told) && ! is_int($told) && ! is_float($told))) {
+            return null;
+        }
+
+        $value = trim((string) $told);
+        $name = strtolower(self::apart((string) array_last(explode('.', $at))));
+        // A page mark is called a token as well: what stands there is a blank and is filled in with each question.
+        $isUnderOne = preg_match(self::ENDS_AS_ONE, $name) === 1 && ! self::isInvented($value) && preg_match('/^(?:[a-z]+(?:[_.-][a-z]+)+|[^{}]{0,12}\{[a-z][a-z0-9_:]*\})$/D', $value) !== 1;
+
+        return $isUnderOne || self::isARow($value) ? self::shown($at) : null;
+    }
+
+    /** Sixteen or more letters and digits without a sign between them, changing from one to the other again and again. */
+    private static function isARow(string $value): bool
+    {
+        foreach (preg_match_all('/[A-Za-z0-9]{16,}/', $value, $found) > 0 ? $found[0] : [] as $one) {
+            $turns = preg_match_all('/[A-Za-z](?=\d)|\d(?=[A-Za-z])/', $one);
+
+            // Inside a longer text a name such as `shippingAddress1Line2` turns now and then as well.
+            if ($turns >= ($one === $value ? 2 : 4) && preg_match('/^\d{8}T\d{6}Z$/D', $one) !== 1) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function apart(string $name): string
+    {
+        return (string) preg_replace(['/([a-z0-9])([A-Z])/', '/[^A-Za-z0-9]+/'], ['$1_$2', '_'], $name);
+    }
+
     /** The same for a text that is no JSON: a table, or a page of words. */
     public static function inText(string $text): bool
     {
@@ -57,7 +113,7 @@ final class LooksLikeAKey
     {
         $last = (string) array_last(explode('.', $at));
 
-        return preg_match(self::NAMES, strtolower((string) preg_replace(['/([a-z0-9])([A-Z])/', '/[^A-Za-z0-9]+/'], ['$1_$2', '_'], $last))) === 1;
+        return preg_match(self::NAMES, strtolower(self::apart($last))) === 1;
     }
 
     private static function isInvented(string $value): bool

@@ -89,14 +89,14 @@ final readonly class Mappings
             foreach ($leaves as $one) {
                 if (str_starts_with($one->place, $rows->place.'[*].') && ! str_contains(substr($one->place, strlen($rows->place) + 4), '[*]')) {
                     $place = substr($one->place, strlen($rows->place) + 4);
-                    $within[$place] = new Leaf($place, $one->kind, $one->example, $one->words, $one->source);
+                    $within[$place] = new Leaf($place, $one->kind, $one->example, $one->words, $one->source, $one->says);
                 }
             }
 
             $found = $this->fields($its, "datasets.{$set->key}.with.{$child}.map", $within, $by, isAChild: true);
 
             if ($found !== []) {
-                array_push($lines, Lines::line("datasets.{$set->key}.with.{$child}.rows", $rows->place, 'called_so', Lines::LIKELY, $by, source: $rows->source), ...$found);
+                array_push($lines, Lines::line("datasets.{$set->key}.with.{$child}.rows", $rows->place, 'called_so', Lines::LIKELY, $by, $rows->says, $rows->source), ...$found);
             }
         }
 
@@ -122,7 +122,7 @@ final readonly class Mappings
             $hasCurrency = $hasCurrency || $field === 'currency';
             // A whole number for an amount may be in the smallest unit of its currency, and nothing in the number says so.
             [$because, $sure] = $type === 'money' && $leaf->kind === 'number' ? ['unit_not_told', Lines::GUESSED] : [$because, $sure];
-            $lines[] = Lines::line("{$at}.{$field}", $this->told($set, (string) $field, $type, $leaf), $because, $sure, $by, source: $leaf->source, type: $type);
+            $lines[] = Lines::line("{$at}.{$field}", $this->told($set, (string) $field, $type, $leaf), $because, $sure, $by, $leaf->says, $leaf->source, $type);
         }
 
         if ($hasMoney && ! $hasCurrency && isset($set->fields['currency'])) {
