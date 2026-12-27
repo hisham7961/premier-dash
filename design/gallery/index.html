@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Gallery</title>
+<style>
+@font-face { font-family: 'Alexandria'; font-weight: 100 900; font-display: swap; src: url(/fonts/alexandria-arabic-wght-normal.woff2); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: 'Alexandria'; font-weight: 100 900; font-display: swap; src: url(/fonts/alexandria-latin-wght-normal.woff2); unicode-range: U+0000-024F, U+2010-206F, U+2212, U+25B2, U+25BC, U+00D7; }
+</style>
+<script>
+const [lang, theme] = (location.hash.slice(1).split('&')[0] || 'ar-dark').split('-');
+Object.assign(document.documentElement, { lang, dir: lang === 'ar' ? 'rtl' : 'ltr' }); document.documentElement.dataset.theme = theme || 'dark';
+try { localStorage.setItem('premier.locale', lang); } catch { /* a window without storage */ }
+window.__PREMIER__ = { apiBase: '/api/v1', locale: lang, timezone: 'Asia/Kuwait', demoMode: true };
+addEventListener('hashchange', () => location.reload());
+</script>
+</head>
+<body><div id="app"></div><script type="module" src="./main.js"></script></body>
+</html>
