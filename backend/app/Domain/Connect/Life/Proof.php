@@ -27,7 +27,6 @@ use App\Models\ConnectSource;
 use App\Models\ConnectStream;
 use App\Models\LegalEntity;
 use App\Models\User;
-use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -45,7 +44,7 @@ final readonly class Proof
     /** What a setting is called in where a provider keeps a trial apart from what is real. */
     private const TRIAL = '/^(?:sandbox|test|testing|trial|staging|demo)$/i';
 
-    public function __construct(private Container $app, private Cache $cache, private LegalEntityContext $entities, private AccountDesk $desk, private Preview $preview, private Connectors $connectors, private ReadsASource $reader, private AuditLogger $audit) {}
+    public function __construct(private Container $app, private OrderedReport $ordered, private LegalEntityContext $entities, private AccountDesk $desk, private Preview $preview, private Connectors $connectors, private ReadsASource $reader, private AuditLogger $audit) {}
 
     /**
      * The contract of a manifest, held now: the check, the proof that came with it, and where its invented answers are at
@@ -84,16 +83,15 @@ final readonly class Proof
         isset($manifest->datasets[$dataset]) || throw NotSo::because('no_such_dataset');
 
         $right = $this->entities->runOnly((int) $account->legal_entity_id, static fn (): array => Signing::rightOf($account));
-        $ordered = 'connect:tried:'.hash('sha256', (string) json_encode([$account->id, $source->id, $dataset, $manifest->digest(), $right]));
-        // Asked for once and no longer there, the next try orders another.
-        $cursor = $this->cache->pull($ordered);
+        $its = [(int) $account->id, (int) $source->id, $dataset, $manifest->digest(), $right];
+        $cursor = $this->ordered->take(...$its);
 
         try {
             foreach ($this->readerBy($account, $by)->pages($source, $dataset, new Wanted('incremental', since: Preview::since($manifest, $dataset), cursor: $cursor)) as $page) {
                 break;
             }
         } catch (Refused $refused) {
-            $cursor !== null && $refused->mayPass() && $this->cache->put($ordered, $cursor, now()->addHours(self::HOURS));
+            $refused->mayPass() && $this->ordered->keep(...[...$its, $cursor]);
 
             throw $refused;
         }
@@ -101,7 +99,7 @@ final readonly class Proof
         isset($page) || throw new Refused(Refused::NOT_AN_ANSWER, 'ended_without_an_end');
 
         if ($page->isWaiting) {
-            $this->cache->put($ordered, $page->cursor, now()->addHours(self::HOURS));
+            $this->ordered->keep(...[...$its, $page->cursor]);
 
             throw new Refused(Refused::TOO_FAST, 'report_not_ready');
         }

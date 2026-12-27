@@ -258,7 +258,7 @@ final class Gate implements AsksAProvider
     private function wrote(ConnectAccount $account, array $how, array $right = []): void
     {
         ConnectAccount::query()->whereKey($account->id)->toBase()
-            ->whereNotExists(static fn (QueryBuilder $over): QueryBuilder => $over->from('connect_secrets')->whereIn('id', $right)->whereNotNull('ended_at'))
+            ->whereNotExists(static fn (QueryBuilder $over): QueryBuilder => $over->from('connect_secrets')->where('legal_entity_id', $account->legal_entity_id)->whereIn('id', $right)->whereNotNull('ended_at'))
             ->update(['asked_at' => now(), ...$how]);
     }
 
