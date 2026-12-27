@@ -20,6 +20,7 @@ use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Strategy\Figures\CompanyFigures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksForFigures;
 use Tests\Support\EnterpriseWorld;
@@ -148,7 +149,9 @@ final class EveryNewFigureGoesThroughEveryDoorTest extends TestCase
         $this->assertSame(['0.000', $this->expected['store_sales']['value']], [self::short($line[0]->metric)['value'], self::short($line[1]->metric)['value']]);
         $wrong = [];
 
-        foreach ($over as $id) {
+        foreach ($over as $number => $id) {
+            // There are more figures by now than one person may ask for in a minute, and that is not what is tried here.
+            $number % 50 === 0 && Cache::flush();
             $answer = $this->postJson('/api/v1/analytics/forecast', ['metric' => $id, 'grain' => 'month', 'companies' => [$this->books['ours']->id], 'currency' => 'KWD', 'range' => 'custom', 'start' => '2026-01-01', 'end' => '2026-05-31']);
             $answer->status() === 200 && is_array($answer->json('data.history')) || $wrong[$id] = $answer->status().' '.$answer->json('message');
         }
@@ -221,7 +224,7 @@ final class EveryNewFigureGoesThroughEveryDoorTest extends TestCase
         $move = static fn (string $key, string $amount, string $kind): array => $kwd + ['key' => $key, 'state' => 'booked', 'booked_on' => '2026-05-15', 'amount' => $amount, 'kind' => $kind];
         $this->takeIn($at['bank'], 'movements', [$move('m1', '40.5', 'payout'), $move('m2', '-3', 'fee')]);
 
-        $this->takeIn($at['ads'], 'ad_days', [$kwd + ['key' => 'a', 'on_day' => '2026-05-10', 'campaign_key' => 'c', 'spend' => '10', 'shown' => 1000, 'clicks' => 50, 'children' => ['ad_claims' => [$kwd + ['key' => 'x', 'action' => 'purchase', 'window' => '7d', 'number' => '2', 'value' => '83']]]]]);
+        $this->takeIn($at['ads'], 'ad_days', [$kwd + ['key' => 'a', 'on_day' => '2026-05-10', 'campaign_key' => 'c', 'spend' => '10', 'shown' => 1000, 'clicks' => 50, 'reached' => 800, 'children' => ['ad_claims' => [$kwd + ['key' => 'x', 'action' => 'purchase', 'window' => '7d', 'number' => '2', 'value' => '83']]]]]);
         $parcel = static fn (string $key, string $state, array $as = []): array => $as + $kwd + ['key' => $key, 'direction' => 'out', 'state' => $state, 'made_at' => $noon, 'picked_at' => $noon, 'tries' => 1, 'price' => '1.5', 'cod_currency' => 'KWD', 'cod_amount' => '12'];
         $home = ['delivered_at' => '2026-05-12T09:00:00Z', 'cod_collected_at' => '2026-05-12T09:00:00Z'];
         $this->takeIn($at['carrier'], 'parcels', [$parcel('p1', 'delivered', $home + ['cod_payout_key' => 'h']), $parcel('p2', 'delivered', $home), $parcel('p3', 'returned'), $parcel('p4', 'lost')]);

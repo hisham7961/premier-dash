@@ -73,6 +73,10 @@ final class NoHardcodedCountryRuleTest extends TestCase
             [self::NAMED],
             'Leaves out what the list of the language data holds beside countries, the Union among them, so that a file is asked what it means.',
         ],
+        'app/Domain/Intelligence/Seasons/Seasons.php' => [
+            [self::NAMED, self::NUMBERED],
+            'On which day of the calendar a country keeps its national day, beside the month and the number of days. It says when people buy otherwise and asks nothing of anybody.',
+        ],
         'app/Domain/Research/Search/KnownLists.php' => [
             [self::NAMED],
             'Whose public search it is. It is offered on a page and is on for nobody until somebody adds it.',
