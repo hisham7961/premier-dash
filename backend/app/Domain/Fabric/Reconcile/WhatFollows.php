@@ -360,7 +360,7 @@ final class WhatFollows
                 r.rate, case when r.rate is not null then p.on_day end, 'tied', jsonb_build_array(jsonb_build_object('code', 'payout_lists_it', 'number', d.lines))
             from paid d join p on p.id = d.p_id
             -- What the two amounts say of the rate is taken as it is, and with the day it was paid out.
-            cross join lateral (select case when not d.is_mixed and d.in_currency <> d.currency and d.whole > 0 and d.listed > 0 then round(d.listed / d.whole, 12) end as rate) r
+            cross join lateral (select case when not d.is_mixed and d.in_currency <> d.currency and d.whole > 0 and d.listed > 0 then (d.listed / d.whole)::numeric(30, 12) end as rate) r
             on conflict do nothing
             SQL);
         $this->put(<<<'SQL'
@@ -410,7 +410,7 @@ final class WhatFollows
                 jsonb_build_array(jsonb_build_object('code', case when t.payouts = 1 then 'reference_in_the_bank' else 'reference_amount_and_day' end, 'said', t.name))
                     || case when t.brings > 1 then jsonb_build_array(jsonb_build_object('code', 'brings_several', 'number', t.brings)) else '[]' end
             from taken t join p on p.id = t.p_id join fabric_movements m on m.id = t.m_id
-            cross join lateral (select case when m.currency <> p.currency and t.brings = 1 then round(m.amount / nullif(case when m.original_currency = p.currency then abs(m.original_amount) * sign(p.amount) else p.amount end, 0), 12) end as rate) r
+            cross join lateral (select case when m.currency <> p.currency and t.brings = 1 then (m.amount / nullif(case when m.original_currency = p.currency then abs(m.original_amount) * sign(p.amount) else p.amount end, 0))::numeric(30, 12) end as rate) r
             on conflict do nothing
             SQL);
     }

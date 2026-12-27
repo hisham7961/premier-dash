@@ -150,7 +150,7 @@ final class WhatDiffers
         $this->put(<<<'SQL'
             create temporary table cases_of on commit drop as with p as materialized (select p.* from cases_about a join fabric_payouts p on p.connect_source_id = a.source_id and p.key = a.key where a.about = 'payout' and p.legal_entity_id = {c} and p.gone_at is null and p.state not in ('failed', 'cancelled', 'planned'))
                 select p.id as p_id, t.from_kind, t.from_key, t.rule, t.amount as listed, t.to_amount, t.to_currency,
-                    case when t.from_kind = 'charge' and t.currency <> p.currency and c.rate > 0 and c.paid_currency = p.currency then round(coalesce(nullif(c.captured, 0), c.amount) * c.rate, 6)
+                    case when t.from_kind = 'charge' and t.currency <> p.currency and c.rate > 0 and c.paid_currency = p.currency then (coalesce(nullif(c.captured, 0), c.amount) * c.rate)::numeric(24, 6)
                         when t.currency <> p.currency then t.amount * t.rate when t.from_kind = 'charge' then coalesce(nullif(c.captured, 0), c.amount) when t.from_kind = 'refund' then -r.amount when t.from_kind = 'dispute' then -d.amount when t.from_kind = 'parcel' then b.cod_amount when t.from_kind = 'order' then o.total end as gross,
                     coalesce(c.fee, 0) + coalesce(c.fee_tax, 0) as fee, t.from_kind = 'charge' and c.fee is null as fee_unknown, t.currency <> p.currency as is_other, t.amount * t.rate as at_rate, coalesce(c.state, r.state, d.state, o.state) as said
                 from p join fabric_ties t on t.legal_entity_id = {c} and t.to_kind = 'payout' and t.to_origin = 'source:' || p.connect_source_id and t.to_key = p.key and t.state = 'tied' and t.valid_to is null

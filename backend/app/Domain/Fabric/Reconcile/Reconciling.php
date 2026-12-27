@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
 use App\Domain\Fabric\Contracts\Span;
 use App\Domain\Fabric\Datasets\Datasets;
+use App\Models\FabricTieLook;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -34,11 +35,11 @@ final readonly class Reconciling
     /** @return Tied what came of the ties; the cases tell of themselves */
     public function whatIsNew(int $company): Tied
     {
-        $since = DB::table('fabric_tie_looks')->where('legal_entity_id', $company)->value('seen_until');
+        $since = FabricTieLook::query()->where('legal_entity_id', $company)->value('seen_until');
         $until = CarbonImmutable::now();
         $days = $this->changed($company, $since === null ? null : CarbonImmutable::parse($since)->subMinutes(self::OVERLAP_MINUTES));
         $done = $this->over($company, self::spans([...$days, $this->clock->today(LegalEntity::query()->findOrFail($company))->toDateString()]));
-        DB::table('fabric_tie_looks')->upsert([['legal_entity_id' => $company, 'seen_until' => $until->utc()->format('Y-m-d H:i:s.uP'), 'looked_at' => now()->utc()->format('Y-m-d H:i:s.uP')]], ['legal_entity_id']);
+        FabricTieLook::query()->upsert([['legal_entity_id' => $company, 'seen_until' => $until->utc()->format('Y-m-d H:i:s.uP'), 'looked_at' => now()->utc()->format('Y-m-d H:i:s.uP')]], ['legal_entity_id']);
 
         return $done;
     }
