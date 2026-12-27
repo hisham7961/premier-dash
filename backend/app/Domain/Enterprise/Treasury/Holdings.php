@@ -66,7 +66,7 @@ final readonly class Holdings
         $ids = array_keys($sources);
         $today = $this->today($companies);
         $kinds = $this->balances($companies, $ids);
-        $before = $this->calledAvailableBefore($kinds);
+        $before = $this->calledAvailableBefore($companies, $kinds);
         $waiting = $this->waiting($companies, $ids);
         $marks = [];
 
@@ -305,10 +305,11 @@ final readonly class Holdings
      * What the bank called available on the day of its last booked balance, where it told a newer available since. It shows
      * whether the bank leaves its holds and the line of credit out of that word.
      *
+     * @param  non-empty-list<int>  $companies
      * @param  array<int, array<string, array<string, array{amount: Money, day: string}>>>  $kinds
      * @return array<int, array<string, Money>>
      */
-    private function calledAvailableBefore(array $kinds): array
+    private function calledAvailableBefore(array $companies, array $kinds): array
     {
         $asked = $found = [];
 
@@ -322,8 +323,8 @@ final readonly class Holdings
 
         foreach ($asked === [] ? [] : DB::select(<<<'SQL'
             select distinct on (b.connect_source_id, b.currency) b.connect_source_id, b.currency, b.amount from jsonb_to_recordset(?::jsonb) as v(s bigint, c text, d date)
-            join fabric_balances b on b.connect_source_id = v.s and b.currency = v.c and b.on_day = v.d and b.kind = 'available' and b.gone_at is null order by b.connect_source_id, b.currency, b.at desc, b.id desc
-            SQL, [json_encode($asked, JSON_THROW_ON_ERROR)]) as $one) {
+            join fabric_balances b on b.connect_source_id = v.s and b.currency = v.c and b.on_day = v.d and b.kind = 'available' and b.gone_at is null where b.legal_entity_id = any(?::bigint[]) order by b.connect_source_id, b.currency, b.at desc, b.id desc
+            SQL, [json_encode($asked, JSON_THROW_ON_ERROR), self::array($companies)]) as $one) {
             $found[(int) $one->connect_source_id][$one->currency] = Money::fromDatabase($one->amount, $one->currency);
         }
 
