@@ -62,6 +62,11 @@ trait FillsEveryCompany
 
         // An account of a connector that is there, and an order that goes by the number every company has.
         DB::table('connect_accounts')->where('legal_entity_id', $company->id)->update(['provider' => 'stripe', 'manifest_version' => 1]);
+        // Of a dataset there is: the oldest row of each table, since some may stand but once for a dataset.
+        foreach (['fabric_trust_targets', 'connect_streams', 'connect_imports', 'fabric_conflicts', 'fabric_drifts'] as $table) {
+            DB::table($table)->where('legal_entity_id', $company->id)->where('id', self::FROM[$which] + 1)->update(['dataset' => 'orders']);
+        }
+
         DB::table('connect_secrets')->whereIn('connect_account_id', DB::table('connect_accounts')->select('id')->where('legal_entity_id', $company->id))->update(['sealed' => Crypt::encryptString('invented')]);
         DB::table('fabric_orders')->where('legal_entity_id', $company->id)->update(['key' => self::SAME_ORDER]);
 
