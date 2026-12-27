@@ -16,6 +16,9 @@ use App\Models\ConnectSource;
 use App\Models\ConnectStream;
 use App\Models\LegalEntity;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -23,7 +26,8 @@ use Illuminate\Support\Facades\DB;
  *
  * Once facts were read from a row its company never changes: given to another one, the row ends and a new one begins,
  * and what was read before stays with whom it was read for. Given to a company that had it before, it is
- * the row it was read into then: the same store told twice would be the same money counted twice. Given to the company
+ * the row it was read into then, also where it was read through an account that is over now: the same store told twice
+ * would be the same money counted twice. Given to the company
  * it stands with, it is only said again that it is still the same: where a provider does not tell whose an account is,
  * that is what a new right waits for.
  */
@@ -36,8 +40,9 @@ final readonly class SourceDesk
      * @param  ?string  $currency  where the provider does not tell
      * @param  ?int  $brand  of that company, where the whole of it is one brand's
      * @param  bool  $isAnother  whether the person saw what looks like the same one and says that it is not
+     * @param  ?int  $goesOnFrom  the one that was read before and is this very one, by the word of that person
      */
-    public function give(ConnectSource $source, LegalEntity $to, string $zone, ?string $currency, User $by, ?int $brand = null, bool $isAnother = false): ConnectSource
+    public function give(ConnectSource $source, LegalEntity $to, string $zone, ?string $currency, User $by, ?int $brand = null, bool $isAnother = false, ?int $goesOnFrom = null): ConnectSource
     {
         in_array($zone, timezone_identifiers_list(), true) || throw NotSo::because('zone_missing');
         $currency === null || preg_match('/^[A-Z]{3}$/D', $currency) === 1 || throw NotSo::because('setting_unfit:currency');
@@ -46,7 +51,7 @@ final readonly class SourceDesk
             throw NotSo::because('company_out_of_reach');
         }
 
-        return DB::transaction(function () use ($source, $to, $zone, $currency, $by, $brand, $isAnother): ConnectSource {
+        return DB::transaction(function () use ($source, $to, $zone, $currency, $by, $brand, $isAnother, $goesOnFrom): ConnectSource {
             $now = $this->held($source);
             $isGiven = $now->state === ConnectSource::GIVEN;
             $isSaidAgain = $now->held_back_why === ConnectSource::WHOSE_NOT_TOLD;
@@ -63,14 +68,12 @@ final readonly class SourceDesk
                 return $now;
             }
 
-            $this->isReadOnce($now, $now->currency ?? $currency, $isAnother);
+            $before = $this->isReadOnce($now, $to, $now->currency ?? $currency, $isAnother, $goesOnFrom);
             $given = ['zone' => $zone, 'currency' => $now->currency ?? $currency, 'state' => ConnectSource::GIVEN, 'given_at' => now(), 'given_by' => $by->id, 'strategy_brand_id' => $brand];
 
             if ($isGiven) {
                 $this->end($now, 'given_elsewhere', $by);
             }
-
-            $before = $this->before($now, $to);
 
             // A row nothing was ever read from may simply be told whose it is.
             $row = match (true) {
@@ -90,8 +93,10 @@ final readonly class SourceDesk
      * One thing is read through one account. Through a second one each of its orders would be there twice, and nothing
      * takes two sources for one by their keys. Where the key of the provider names one thing whoever asks, a second one is
      * not given; where it does not, one that is called the same and counts in the same currency is shown first.
+     *
+     * @return ?ConnectSource the row it had when this company had it last, with everything that was read from it
      */
-    private function isReadOnce(ConnectSource $source, ?string $currency, bool $isAnother): void
+    private function isReadOnce(ConnectSource $source, LegalEntity $to, ?string $currency, bool $isAnother, ?int $goesOnFrom): ?ConnectSource
     {
         $account = $this->entities->runOnly((int) $source->held_by, static fn (): ConnectAccount => ConnectAccount::query()->findOrFail($source->connect_account_id));
 
@@ -108,19 +113,42 @@ final readonly class SourceDesk
             ->orderBy('connect_sources.id')->get(['connect_sources.id', 'connect_sources.key', 'connect_sources.name', 'connect_sources.currency']));
         $same = $isOneEverywhere ? $others->where('key', $source->key) : collect();
         $same->isEmpty() || throw new NotSo(['read_already'], $same->pluck('id')->map(intval(...))->values()->all());
-        $alike = $isOneEverywhere || $isAnother ? collect() : $others->filter(static fn (ConnectSource $one): bool => mb_strtolower(trim($one->name)) === mb_strtolower(trim($source->name)) && ($one->currency === $currency || $one->currency === null || $currency === null));
+        $isAlike = static fn (ConnectSource $one): bool => mb_strtolower(trim($one->name)) === mb_strtolower(trim($source->name)) && ($one->currency === $currency || $one->currency === null || $currency === null);
+        $alike = $isOneEverywhere || $isAnother ? collect() : $others->filter($isAlike);
         $alike->isEmpty() || throw new NotSo(['looks_like_one'], $alike->pluck('id')->map(intval(...))->values()->all());
-    }
 
-    /** The row it had when this company had it last, with everything that was read from it. */
-    private function before(ConnectSource $now, LegalEntity $to): ?ConnectSource
-    {
-        return $this->entities->runOnly((int) $to->id, static fn (): ?ConnectSource => ConnectSource::query()->where('connect_account_id', $now->connect_account_id)->where('kind', $now->kind)->where('key', $now->key)
-            ->where('state', ConnectSource::ENDED)->whereNotNull('given_at')->orderByDesc('id')->lockForUpdate()->first());
+        $before = $this->before($source, $to, $account);
+        $its = $before->firstWhere(static fn (ConnectSource $one): bool => (int) $one->connect_account_id === (int) $account->id && $one->key === $source->key)
+            ?? ($isOneEverywhere ? $before->firstWhere('key', $source->key) : null);
+
+        if ($its !== null || $isAnother || $isOneEverywhere) {
+            return $its;
+        }
+
+        // Whether it is the one that was read through an account that is over, only a person knows.
+        $was = $before->filter(static fn (ConnectSource $one): bool => (int) $one->connect_account_id !== (int) $account->id && ($one->key === $source->key || $isAlike($one)));
+
+        return $was->isEmpty() ? null : $was->firstWhere('id', $goesOnFrom) ?? throw new NotSo(['was_read_before'], $was->pluck('id')->map(intval(...))->values()->all());
     }
 
     /**
-     * It goes on where it ended. Where its days, its currency or its tax are told in another way now, everything is read
+     * What this company had of the provider and has no more, the last first: of the same account all of it, and of another
+     * one whatever was ever read.
+     *
+     * @return Collection<int, ConnectSource>
+     */
+    private function before(ConnectSource $now, LegalEntity $to, ConnectAccount $account): Collection
+    {
+        $accounts = $this->entities->runUnscoped(static fn (): array => ConnectAccount::query()->where('provider', $account->provider)->where('origin', $account->origin)->pluck('id')->all());
+
+        return $this->entities->runOnly((int) $to->id, static fn (): Collection => ConnectSource::query()->whereIn('connect_account_id', $accounts)->where('kind', $now->kind)->where('state', ConnectSource::ENDED)->whereNotNull('given_at')
+            ->where(static fn (Builder $either): Builder => $either->where('connect_account_id', $now->connect_account_id)
+                ->orWhereExists(static fn (QueryBuilder $read): QueryBuilder => $read->from('connect_streams')->whereColumn('connect_streams.connect_source_id', 'connect_sources.id')->whereColumn('connect_streams.legal_entity_id', 'connect_sources.legal_entity_id')))
+            ->orderByDesc('id')->lockForUpdate()->get());
+    }
+
+    /**
+     * It goes on where it ended, through the account it is read by now. Where its days, its currency or its tax are told in another way now, everything is read
      * once more and what stands is put right by it: a person chooses again what is read.
      *
      * @param  array<string, mixed>  $given

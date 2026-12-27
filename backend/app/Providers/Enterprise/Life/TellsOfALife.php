@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Connect\Contracts\HearsOfASource;
 use App\Domain\Connect\Contracts\SourceNews;
 use App\Domain\Enterprise\Center\OpenCompanies;
+use App\Domain\Enterprise\Trust\LooksAround;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\NotificationDispatcher;
@@ -43,7 +44,7 @@ final readonly class TellsOfALife implements HearsOfASource
         $account = ConnectAccount::query()->withoutLegalEntityScope()->findOrFail($news->account);
         $isEnding = $news->kind === SourceNews::AUTHORITY_ENDS;
         $people = User::query()->where('is_active', true)->with(['role.permissions', 'permissionOverrides', 'companyAccess'])->orderBy('id')->get()
-            ->filter(static fn (User $one): bool => OpenCompanies::whyNot($one, (int) $account->legal_entity_id, Permissions::ENTERPRISE_CONNECT) === null);
+            ->filter(static fn (User $one): bool => OpenCompanies::whyNot($one, (int) $account->legal_entity_id, Permissions::ENTERPRISE_CONNECT) === null && ($isEnding || ! self::hearsItAnyway($one, $news->company)));
         $said = static fn (string $which, string $language): string => (string) trans_choice('enterprise_wire.life.'.($isEnding ? 'ends' : 'not_described').$which, (int) ($news->facts['days'] ?? 1), ['name' => $account->name], $language);
 
         foreach ($people as $person) {
@@ -54,5 +55,11 @@ final readonly class TellsOfALife implements HearsOfASource
                 onlyForUserId: (int) $person->id, ageExempt: true, announceOnFirstRun: true, legalEntityId: (int) $account->legal_entity_id, needsCompanies: CompanyAuthority::companiesBehind((int) $account->legal_entity_id),
             ), new DetectionWindow(null, now()->toImmutable()));
         }
+    }
+
+    /** Whoever looks after the trust in the data of that company is told of the same word there, by {@see LooksAround}. */
+    private static function hearsItAnyway(User $one, int $company): bool
+    {
+        return OpenCompanies::whyNot($one, $company, Permissions::ENTERPRISE_VIEW_TRUST) === null && OpenCompanies::whyNot($one, $company, Permissions::ENTERPRISE_CONNECT) === null;
     }
 }
