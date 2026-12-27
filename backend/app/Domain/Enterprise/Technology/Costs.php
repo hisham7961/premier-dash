@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class Costs
 {
-    public function __construct(private Exchange $exchange) {}
+    public function __construct(private DayRates $exchange) {}
 
     /** @return list<CostPart>|null null where no source tells of costs */
     public function of(LegalEntity $company, DateRange $days, string $currency): ?array

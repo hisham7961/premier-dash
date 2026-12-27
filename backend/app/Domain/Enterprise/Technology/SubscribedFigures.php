@@ -28,7 +28,7 @@ use Carbon\CarbonImmutable;
  */
 final readonly class SubscribedFigures
 {
-    public function __construct(private Exchange $exchange, private EntityClock $clock, private SaysHowFarItIsRead $read) {}
+    public function __construct(private DayRates $exchange, private EntityClock $clock, private SaysHowFarItIsRead $read) {}
 
     /** The currency they are told in: the one asked for, or the one all prices are in, or that of the company. */
     public function currency(LegalEntity $company, ?string $asked): string

@@ -8,7 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Technology\ProjectPlans;
-use App\Domain\Enterprise\Technology\Work;
+use App\Domain\Enterprise\Technology\SoftwareWork;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Asked\OffersItsOwn;
@@ -30,7 +30,7 @@ final class WorkView implements OffersItsOwn, View
 {
     use OfTechnology;
 
-    public function __construct(private readonly Work $work) {}
+    public function __construct(private readonly SoftwareWork $work) {}
 
     public function definition(): ViewDefinition
     {

@@ -12,7 +12,7 @@ use App\Domain\Enterprise\Technology\CostFigures;
 use App\Domain\Enterprise\Technology\CostPart;
 use App\Domain\Enterprise\Technology\CostRules;
 use App\Domain\Enterprise\Technology\Costs;
-use App\Domain\Enterprise\Technology\Exchange;
+use App\Domain\Enterprise\Technology\DayRates;
 use App\Domain\Enterprise\Technology\Projects;
 use App\Domain\Enterprise\Technology\Rentals;
 use App\Domain\Enterprise\Technology\SubscribedFigures;
@@ -149,7 +149,7 @@ final class CloudsView implements OffersItsOwn, View
         foreach (self::project($ask) === null ? $companies : [] as $id => $company) {
             $currency = $this->currency($ask, $company);
             $by = CostFigures::by($this->costs->of($company, $ask->days, $currency) ?? [], static fn (CostPart $one): string => ($one->project ?? 0).'|'.$one->how);
-            uksort($by, static fn (string $a, string $b): int => ((int) $a === 0) <=> ((int) $b === 0) ?: $a <=> $b);
+            uksort($by, static fn (string $a, string $b): int => [(int) $a === 0, (int) $a, $a] <=> [(int) $b === 0, (int) $b, $b]);
 
             foreach ($by as $key => $parts) {
                 $project = $parts[0]->project;
@@ -315,7 +315,7 @@ final class CloudsView implements OffersItsOwn, View
                 $found[$day->toDateString()] = BigDecimal::zero();
             }
 
-            $exchange = app(Exchange::class);
+            $exchange = app(DayRates::class);
 
             foreach ($rows as $one) {
                 $amount = $exchange->turn($company, (string) $one->amount, trim($one->currency), $currency, $one->on_day);

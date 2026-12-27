@@ -421,6 +421,8 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Fabric/Events/Hub.php::fabric_events' => 'Events of one company, each row written with it, in its scope. The numbers of those that were new come out.',
         'app/Domain/Connect/Runs/Refusals.php::connect_refused' => 'Rows of one page that could not be taken in, each written with the company of the reading, which was itself found within its scope.',
         'app/Domain/Fabric/Intake/Tables.php::fabric_records' => 'The highest number there is, whosever it is, asked before a list is taken in so that what came with it is told from what stood before. Only that number comes out, and the rows after it are read for one company.',
+        'app/Domain/Intelligence/Told/Heard.php::connect_accounts' => 'Which connector an account is of, so that what a gateway counted of the calls of models is not added to the bill for them. The lines it is asked about are those of the companies in question.',
+        'app/Domain/Intelligence/Told/Heard.php::connect_sources' => 'The same.',
         'app/Domain/Intelligence/Told/Lives.php::connect_sources' => 'When a source of the companies in question was theirs, and when another company of the group had it, so that a fact both rows tell is counted at one. Only days and numbers are used of the others; no name and no fact of them comes out.',
         'app/Domain/Intelligence/Told/OnlyWhatOneSideNames.php::fabric_orders' => 'Not a statement. It is a part of a question over orders, and the other order is of the company the row in that question names.',
         'app/Domain/Intelligence/Told/ToldDimensions.php::legal_entities' => 'Not a statement. It is the part that puts the name of its company beside a row, by the company the row itself names.',

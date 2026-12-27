@@ -78,6 +78,8 @@ final class EntityRestore
         'legal_obligation_overrides: a judgement in the place of the one worked out comes back ended' => "update restoring_legal_obligation_overrides set state = 'ended', ended_at = :now, ended_because = 'taken_back' where state in ('awaiting', 'in_force')",
         'strategy_companies: a company whose strategic center was on comes back with it off' => 'update restoring_strategy_companies set is_on = false, turned_at = :now, turned_by = null, turned_because = :why where is_on',
         'enterprise_switches: a company whose connectivity center was on comes back with it off' => 'update restoring_enterprise_switches set is_on = false, turned_at = :now, turned_by = null, turned_because = :why where is_on',
+        'enterprise_project_plans: a plan of a project that waited for its approval comes back withdrawn' => "update restoring_enterprise_project_plans set state = 'withdrawn', ended_at = :now where state = 'proposed'",
+        'enterprise_cost_rules: a rule about whose a cost is that waited for its approval comes back withdrawn' => "update restoring_enterprise_cost_rules set state = 'withdrawn', ended_at = :now where state = 'proposed'",
         'research_budgets: a budget in force comes back ended' => "update restoring_research_budgets set state = 'ended', ended_at = :now where state = 'in_force'",
         'research_budgets: a budget nobody had approved comes back withdrawn' => "update restoring_research_budgets set state = 'withdrawn', ended_at = :now where state = 'waiting'",
         'ai_budgets: what a budget of research let be spent comes back closed' => 'update restoring_ai_budgets set is_enabled = false where research_budget_id is not null and is_enabled',

@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Fabric\Contracts\Span;
 use App\Domain\Fabric\Datasets\Read;
+use App\Domain\Intelligence\Technology\SumsOfBills;
 use App\Domain\Money\Money;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
@@ -21,10 +22,7 @@ final readonly class Billed
     /** @return array<string, array{billed: Metric, collected: Metric, once: Metric, credited: Metric, unpaid: Metric}> by currency */
     public function of(LegalEntity $company, DateRange $days): array
     {
-        $rows = Read::of('bills', [(int) $company->id], self::span($days))->toBase()->select([])->selectRaw("currency, coalesce(sum(total) filter (where state in ('open', 'paid', 'written_off')), 0) as billed, coalesce(sum(paid) filter (where state in ('open', 'paid', 'written_off')), 0) as collected,
-                coalesce(sum(total) filter (where subscription_key is null and state in ('open', 'paid', 'written_off')), 0) as once, coalesce(sum(credit) filter (where state <> 'void'), 0) as credited, coalesce(sum(total - coalesce(paid, 0)) filter (where state in ('open', 'written_off')), 0) as unpaid,
-                count(*) filter (where paid is null and state in ('open', 'paid', 'written_off')) as untold, count(*) filter (where state in ('open', 'paid', 'written_off')) as all")
-            ->groupBy('currency')->orderBy('currency')->get();
+        $rows = SumsOfBills::of(Read::of('bills', [(int) $company->id], self::span($days))->toBase());
         $told = [];
 
         foreach ($rows as $row) {

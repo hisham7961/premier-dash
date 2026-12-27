@@ -78,7 +78,7 @@ abstract readonly class SaidByTwo implements DecisionRule, HearsWhenDropped, Nam
             $said->fill(['version' => 1 + (int) static::same($said)->max('version'), 'proposed_by' => $by->id, 'proposed_at' => now()])->save();
             $with === null || $with($said);
             $said->refresh();
-            [$request, $problems] = $this->gate->request(static::operation(), $by, static::asked($said), legalEntityId: (int) $said->legal_entity_id, subjectType: static::model(), subjectId: (int) $said->id, subjectVersion: (string) $said->version, note: $said->why);
+            [$request, $problems] = $this->gate->request($this->operation(), $by, static::asked($said), legalEntityId: (int) $said->legal_entity_id, subjectType: static::model(), subjectId: (int) $said->id, subjectVersion: (string) $said->version, note: $said->why);
             $request === null && throw new NotSettled($problems);
             $said->update(['approval_id' => $request->id]);
 
@@ -139,7 +139,7 @@ abstract readonly class SaidByTwo implements DecisionRule, HearsWhenDropped, Nam
 
         if ($decided->isApproved()) {
             static::same($said)->where('state', $said::HOLDS)->update(['state' => $said::REPLACED]);
-            $this->gate->consume(static::operation(), (int) $decided->id, $by, (array) $decided->payload, $said->getTable().':'.$said->id);
+            $this->gate->consume($this->operation(), (int) $decided->id, $by, (array) $decided->payload, $said->getTable().':'.$said->id);
             $this->begins($said);
         }
 

@@ -12,11 +12,11 @@ use App\Domain\Enterprise\Technology\CostPart;
 use App\Domain\Enterprise\Technology\Costs;
 use App\Domain\Enterprise\Technology\ProjectPlans;
 use App\Domain\Enterprise\Technology\Projects;
+use App\Domain\Enterprise\Technology\SoftwareWork;
 use App\Domain\Enterprise\Technology\SubscribedFigures;
 use App\Domain\Enterprise\Technology\Subscriptions;
 use App\Domain\Enterprise\Technology\Watched;
 use App\Domain\Enterprise\Technology\WatchedService;
-use App\Domain\Enterprise\Technology\Work;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Asked\OffersItsOwn;
@@ -39,7 +39,7 @@ final class ProjectsView implements OffersItsOwn, View
 {
     use OfTechnology;
 
-    public function __construct(private readonly SubscribedFigures $subscribed, private readonly Costs $costs, private readonly Watched $watched, private readonly Work $work) {}
+    public function __construct(private readonly SubscribedFigures $subscribed, private readonly Costs $costs, private readonly Watched $watched, private readonly SoftwareWork $work) {}
 
     public function definition(): ViewDefinition
     {

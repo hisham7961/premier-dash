@@ -224,7 +224,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A gateway of models and its provider tell the same money. `Heard::isToldAgain` leaves the gateway out where the bill is there, for every figure of `cost_lines`.
 - What AI cost: `Contracts\TellsWhatAiCost`; ask `isOpenTo($reader)` first.
 - A promise about a service (contract, plan of a provider): tag `Contracts\SaysWhatWasPromised` with `enterprise.promised` and give `Promised`; the page measures it. `terms` has none yet, so the part is empty.
-- Progress of a project: `Work::progress` against `ProjectPlans::holding`. Without an approved plan it is null, and must be told so.
+- Progress of a project: `SoftwareWork::progress` against `ProjectPlans::holding`. Without an approved plan it is null, and must be told so.
 - Idle and rented things, empty seats, warnings: `IdleResources`, `Rentals`, `Troubles`. A finder of savings takes them from there.
 - In tests `Tests\Support\TechnologyWorld` (`teller`, `tells`, `subscribes`, `projectsOf`, `look`), and `ToldOfTechnology::everythingOfTechnology` gives one of each. A new block needs a row there or the contract test never runs it.
 

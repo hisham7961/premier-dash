@@ -11,7 +11,7 @@ use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
 
 /** What an amount of a service is in the currency of a page, at the rate of its day in the books of its company. Each rate is looked up once. */
-final class Exchange
+final class DayRates
 {
     /** @var array<string, ?string> */
     private array $rates = [];

@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
  * What was worked on the software of one company: counts, states and days. No code, no words of a change and nobody's name
  * is ever read, and how much was done says nothing about how far a project is.
  */
-final readonly class Work
+final readonly class SoftwareWork
 {
     public function __construct(private SubscribedFigures $clock) {}
 

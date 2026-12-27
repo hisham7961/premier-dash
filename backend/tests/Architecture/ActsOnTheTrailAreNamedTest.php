@@ -13,6 +13,7 @@ use App\Domain\Connect\Life\Moves;
 use App\Domain\Connect\Life\SourceDesk;
 use App\Domain\Connect\Life\Versions;
 use App\Domain\Connect\Runs\Stops;
+use App\Domain\Enterprise\Technology\SaidByTwo;
 use App\Domain\Fabric\Identity\Things;
 use App\Domain\Legal\Advisers\AdviceRequests;
 use App\Domain\Legal\Advisers\EngagementDecision;
@@ -89,6 +90,8 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
      * @var array<class-string, list<string>>
      */
     private const PUT_TOGETHER = [
+        // What one proposes and another approves: the plan of a project, and whose a cost is.
+        SaidByTwo::class => ['enterprise.project_plan.approved', 'enterprise.project_plan.refused', 'enterprise.project_plan.withdrawn', 'enterprise.project_plan.ended', 'enterprise.cost_rule.approved', 'enterprise.cost_rule.refused', 'enterprise.cost_rule.withdrawn', 'enterprise.cost_rule.ended'],
         // A server a person named, by the state it was brought into.
         HostDesk::class => ['enterprise.host.approved', 'enterprise.host.refused', 'enterprise.host.taken_back'],
         // One act, on the trail of each company it touches.

@@ -9,7 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Enterprise\Center\EnterpriseScope;
 use App\Domain\Enterprise\Technology\ProjectPlans;
 use App\Domain\Enterprise\Technology\Projects;
-use App\Domain\Enterprise\Technology\Work;
+use App\Domain\Enterprise\Technology\SoftwareWork;
 use App\Domain\Enterprise\Views\Unit;
 use App\Domain\Fabric\Authority\NotSettled;
 use App\Domain\Intelligence\Technology\PlannedItem;
@@ -30,7 +30,7 @@ final class ProjectPlansController extends Controller
 
     private const array PEOPLE = ['project:id,name', 'proposedBy:id,name', 'decidedBy:id,name'];
 
-    public function __construct(private readonly EnterpriseScope $scope, private readonly ProjectPlans $plans, private readonly Work $work) {}
+    public function __construct(private readonly EnterpriseScope $scope, private readonly ProjectPlans $plans, private readonly SoftwareWork $work) {}
 
     public function index(Request $request): JsonResponse
     {

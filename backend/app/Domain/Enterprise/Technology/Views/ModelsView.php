@@ -13,7 +13,7 @@ use App\Domain\Enterprise\Contracts\TellsWhatAiCost;
 use App\Domain\Enterprise\Technology\CostFigures;
 use App\Domain\Enterprise\Technology\CostPart;
 use App\Domain\Enterprise\Technology\Costs;
-use App\Domain\Enterprise\Technology\Exchange;
+use App\Domain\Enterprise\Technology\DayRates;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Asked\OffersItsOwn;
@@ -39,7 +39,7 @@ final class ModelsView implements OffersItsOwn, View
 {
     use OfTechnology;
 
-    public function __construct(private readonly TellsWhatAiCost $ledger, private readonly Costs $costs, private readonly Exchange $exchange) {}
+    public function __construct(private readonly TellsWhatAiCost $ledger, private readonly Costs $costs, private readonly DayRates $exchange) {}
 
     public function definition(): ViewDefinition
     {

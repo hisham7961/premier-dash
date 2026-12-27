@@ -21,7 +21,7 @@ use Carbon\CarbonImmutable;
 /** One whole month of a subscription business: what each subscriber pays and costs, by project and by plan. */
 final readonly class PlansOfAMonth
 {
-    public function __construct(private SubscribedFigures $subscribed, private Costs $costs, private SharedOut $shared, private Exchange $exchange) {}
+    public function __construct(private SubscribedFigures $subscribed, private Costs $costs, private SharedOut $shared, private DayRates $exchange) {}
 
     /** The last month that is over at the end of these days. A month that runs has most of its bills still to come. */
     public static function month(DateRange $days): DateRange
