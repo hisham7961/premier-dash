@@ -1,0 +1,35 @@
+{
+ "object": "list",
+ "data": [
+  {
+   "id": "in_failed",
+   "object": "invoice",
+   "status": "open",
+   "livemode": true,
+   "currency": "usd",
+   "number": "IN_FAILED",
+   "created": 1797897900,
+   "due_date": 1798502400,
+   "total": 2900,
+   "amount_paid": 0,
+   "customer_email": null,
+   "customer_name": "Invented",
+   "total_taxes": [],
+   "period_start": 1795305600,
+   "period_end": 1797897600,
+   "pre_payment_credit_notes_amount": 0,
+   "post_payment_credit_notes_amount": 0,
+   "status_transitions": {
+    "finalized_at": 1797901500,
+    "paid_at": null
+   },
+   "parent": {
+    "type": "subscription_details",
+    "subscription_details": {
+     "subscription": "sub_several"
+    }
+   }
+  }
+ ],
+ "has_more": false
+}
