@@ -39,7 +39,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v1/ad-accounts/{ad_account}', 'headers' => $context, 'must' => ['result.id', 'result.timezone', 'result.currency'], 'name' => 'result.name'],
-    'sources' => ['kind' => 'ad_account', 'one' => ['key' => ['setting' => 'ad_account'], 'name' => 'result.name', 'currency' => 'result.currency', 'zone' => 'result.timezone']],
+    'sources' => ['kind' => 'ad_account', 'is_one_everywhere' => true, 'one' => ['key' => ['setting' => 'ad_account'], 'name' => 'result.name', 'currency' => 'result.currency', 'zone' => 'result.timezone']],
     'limits' => ['every_ms' => 500, 'left' => ['header' => 'RateLimit-Remaining', 'as' => 'left'], 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'error', 'is' => 'error_inside', 'says' => 'error.code', 'words' => ['rate_limit_exceeded' => 'too_fast', 'VALIDATION_ERROR' => 'bad_question']]]],
     'datasets' => [

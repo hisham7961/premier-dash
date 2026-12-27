@@ -215,9 +215,9 @@ export function formatPercent(decimal, { locale = 'en', signed = false, decimals
  * The unit word is passed in rather than appended here, because it is translated and this file
  * holds no dictionary.
  */
-export function formatPoints(decimal, { locale = 'en', signed = true, unit = '' } = {}) {
+export function formatPoints(decimal, { locale = 'en', signed = true, unit = '', decimals = 2 } = {}) {
     if (decimal === null || decimal === undefined || decimal === '') return '—';
-    const figure = formatDecimal(decimal, { decimals: 2, locale, signed });
+    const figure = formatDecimal(decimal, { decimals, locale, signed });
     return unit === '' ? figure : `${figure} ${unit}`;
 }
 

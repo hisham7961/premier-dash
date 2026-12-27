@@ -24,7 +24,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/api/v1/accounts', 'query' => ['limit' => 1], 'must' => ['accounts']],
-    'sources' => ['kind' => 'bank_account', 'list' => [
+    'sources' => ['kind' => 'bank_account', 'is_one_everywhere' => true, 'list' => [
         'ask' => ['path' => '/api/v1/accounts', 'query' => ['limit' => '{size}', 'order' => 'asc', 'start_after' => '{cursor}'], 'size' => 500], 'pages' => ['kind' => 'cursor', 'param' => 'start_after', 'next' => 'page.nextPage'], 'rows' => 'accounts',
         'key' => 'id', 'name' => 'name', 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC'],
     ]],

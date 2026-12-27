@@ -273,7 +273,8 @@ final class NothingOfTheCenterLeavesTest extends TestCase
 
         foreach (self::code() as $class => $code) {
             $space = Str::beforeLast($class, '\\');
-            preg_match_all('/^use (App\\\\[\w\\\\]+)(?: as (\w+))?;/m', $code, $used, PREG_SET_ORDER);
+            // What is brought in from elsewhere, `Illuminate\Database\Eloquent\Builder` for one, hides the class of that short name in the same namespace.
+            preg_match_all('/^use (\w+(?:\\\\\w+)*)(?: as (\w+))?;/m', $code, $used, PREG_SET_ORDER);
             $short = [];
 
             foreach ($used as $one) {

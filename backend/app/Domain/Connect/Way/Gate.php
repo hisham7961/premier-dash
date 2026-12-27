@@ -7,6 +7,7 @@ namespace App\Domain\Connect\Way;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Connect\Contracts\AsksAProvider;
 use App\Domain\Connect\Contracts\Call;
+use App\Domain\Connect\Contracts\CountsWhatAskingCosts;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Contracts\Reply;
 use App\Domain\Connect\Contracts\SaysWhetherItMayCost;
@@ -146,11 +147,28 @@ final class Gate implements AsksAProvider
         }
 
         // Where only one dataset costs, the others do not wait for its budget.
-        if ((isset($manifest->told['costs']) || isset($manifest->told['datasets'][explode('.', $call->of)[0]]['costs'])) && ! $this->costs->mayAsk($account)) {
-            throw new Refused(Refused::NOT_ASKED, 'costs_without_a_budget');
+        if ($manifest->costsOf($call->of) !== null && ($why = $this->whyNotPaidFor($account, $manifest, $call)) !== null) {
+            throw new Refused(Refused::NOT_ASKED, $why);
         }
 
         return [$manifest, $asked];
+    }
+
+    /** A right has to be there before anything is spent, so this looks and counts nothing. */
+    private function whyNotPaidFor(ConnectAccount $account, Manifest $manifest, Call $call): ?string
+    {
+        return $this->costs instanceof CountsWhatAskingCosts ? $this->costs->whyNot($account, $manifest->costsOf($call->of)) : ($this->costs->mayAsk($account) ? null : 'costs_without_a_budget');
+    }
+
+    /** At the last moment before it leaves, and each time it does: one that is asked twice costs twice. */
+    private function countWhatItCosts(ConnectAccount $account, Manifest $manifest, Call $call): void
+    {
+        $costs = $manifest->costsOf($call->of);
+        $why = $costs !== null && $this->costs instanceof CountsWhatAskingCosts ? $this->costs->count($account, $costs) : null;
+
+        if ($why !== null) {
+            throw new Refused(Refused::NOT_ASKED, $why);
+        }
     }
 
     private function asked(ConnectAccount $account, Manifest $manifest, Asked $asked, Call $call): Reply
@@ -165,6 +183,7 @@ final class Gate implements AsksAProvider
 
             try {
                 $signed = $this->signing->on($account, $manifest, $asked, $call, $spent);
+                $this->countWhatItCosts($account, $manifest, $call);
                 $raw = $this->line->ask(
                     strtoupper($call->method), Written::address($call, $signed['query']), [...self::headersOf($asked), ...$signed['headers']],
                     $call->body === null ? null : Written::body($call->body, $asked->bodyAs), min($call->ceiling, $asked->ceiling),

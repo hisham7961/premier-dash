@@ -8,7 +8,7 @@
     "api_key_id": null,
     "actor": null,
     "product": "api",
-    "model": "claude-opus-5",
+    "model": "invented-large-1",
     "cost_type": "tokens",
     "token_type": "cache_read_input_tokens"
    },

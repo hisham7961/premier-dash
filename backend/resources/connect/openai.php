@@ -30,18 +30,18 @@ return [
     ],
     // The first day of 2026: any day answers, and one without costs answers too.
     'probe' => ['path' => '/v1/organization/costs', 'query' => ['start_time' => '1767225600', 'end_time' => '1767312000', 'limit' => '1'], 'must' => ['object', 'data']],
-    'sources' => ['kind' => 'system', 'one' => ['key' => ['setting' => 'organization'], 'name' => ['setting' => 'organization'], 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'system', 'is_one_everywhere' => false, 'one' => ['key' => ['setting' => 'organization'], 'name' => ['setting' => 'organization'], 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
     'limits' => ['every_ms' => 1_000, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'error.type', 'is' => 'error_inside', 'says' => 'error.code', 'words' => ['invalid_api_key' => 'authority_ended', 'insufficient_permissions' => 'not_allowed', 'slow_down' => 'too_fast', 'rate_limit_exceeded' => 'too_fast', 'server_error' => 'their_fault']]]],
     'datasets' => [
         'cost_lines' => [
             'ask' => ['path' => '/v1/organization/costs', 'query' => ['start_time' => '{since}', 'end_time' => '{until}', 'bucket_width' => '1d', 'group_by' => ['line_item', 'project_id'], 'limit' => '{size}'], 'size' => 31], 'pages' => $pages, 'rows' => 'data[*].results', 'must' => ['data'],
-            'by' => ['kind' => 'day', 'as' => 'unix', 'until' => 'after', 'overlap_days' => 5], 'days' => ['back' => 1_095, 'at_once' => 31], 'every_minutes' => ['least' => 360, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'openai',
-            'map' => ['key' => ['join' => ['^.start_time', '@what']], 'on_day' => ['^.start_time', 'moment:unix'], 'service' => '@service', 'category' => ['is' => 'ai'], 'amount' => ['amount.value', 'money'], 'currency' => 'amount.currency', 'kind' => ['is' => 'usage'], 'project_key' => 'project_id', 'used' => 'quantity', 'unit' => 'quantity_unit'],
-            'gaps' => ['is_estimate' => 'OpenAI does not mark a day as final.', 'kind' => 'Credits and taxes do not stand among the costs of a day.', 'project_key' => 'The number of the project, not its name: its name needs a further right.', 'bill' => 'Not told.'],
+            'by' => ['kind' => 'day', 'as' => 'unix', 'until' => 'after', 'overlap_days' => 35], 'whole' => true, 'days' => ['back' => 1_095, 'at_once' => 31], 'every_minutes' => ['least' => 360, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'openai',
+            'map' => ['key' => ['join' => ['^.start_time', '@what']], 'on_day' => ['^.start_time', 'moment:unix'], 'is_estimate' => ['^.start_time', 'moment:unix', 'younger_than' => 34], 'service' => '@service', 'category' => ['is' => 'ai'], 'amount' => ['amount.value', 'money'], 'currency' => 'amount.currency', 'kind' => ['is' => 'usage'], 'project_key' => 'project_id', 'used' => 'quantity', 'unit' => 'quantity_unit'],
+            'gaps' => ['is_estimate' => 'OpenAI does not mark a day as final. A day is told as an estimate for 34 days, by when its month is closed.', 'kind' => 'Credits and taxes do not stand among the costs of a day.', 'project_key' => 'The number of the project, not its name: its name needs a further right.', 'bill' => 'Not told.'],
         ],
         'usage_days' => $part('completions') + [
-            'pages' => $pages, 'by' => ['kind' => 'day', 'as' => 'unix', 'until' => 'after', 'overlap_days' => 3], 'days' => ['back' => 1_095, 'at_once' => 31], 'every_minutes' => ['least' => 60, 'usual' => 1_440], 'zone' => 'UTC',
+            'pages' => $pages, 'by' => ['kind' => 'day', 'as' => 'unix', 'until' => 'after', 'overlap_days' => 3], 'whole' => true, 'days' => ['back' => 1_095, 'at_once' => 31], 'every_minutes' => ['least' => 60, 'usual' => 1_440], 'zone' => 'UTC',
             'parts' => ['embeddings' => $part('embeddings', 'openai_embeddings'), 'images' => $part('images'), 'speeches' => $part('audio_speeches'), 'transcriptions' => $part('audio_transcriptions')],
             'gaps' => ['limit' => 'Not told with the usage.', 'measure' => 'Tokens read from the cache and written into it stand apart from the others and are not counted twice.', 'plan_key' => 'Which person or key used it can be asked too and is never read.'],
         ],

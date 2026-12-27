@@ -551,7 +551,7 @@ One account is asked by one reading at a time, and what is new goes before what 
 | Longest wait between two tries | 3,600 seconds | `premier.connect.longest_pause_seconds` | The wait grows no more |
 | Waiting for a provider that says "too fast", or for a report that is not ready | 36 hours | `premier.connect.wait_hours` | The reading ends as it is and says why |
 | What the reading of the past takes of a day's quota | 60 % | `premier.connect.past_of_a_day` | It waits for the next day. What is new goes on |
-| Numbers a carrier turns down one after the other before the first answer | 10 | `Reader::MOST_TURNED_DOWN` | The reading ends: the right does not reach. One turned down between others is laid aside |
+| Numbers a carrier turns down one after the other before the first answer | 5 | `Reader::MOST_TURNED_DOWN` | The reading ends: the right does not reach. One turned down between others is laid aside |
 | Days that are compared to find what is gone at the source | 35 days | `premier.connect.compare_days` | What is older is compared when somebody asks |
 | Rows that may be missing from a short list before it is doubted | 3 | `Gone::VERY_FEW` | Where they are more than half of what stood here, none is marked as gone until somebody confirms it |
 | Rows that may be missing from a long list before it is doubted | 25 | `Gone::FEW` | The same, where they are more than a fifth of what came |

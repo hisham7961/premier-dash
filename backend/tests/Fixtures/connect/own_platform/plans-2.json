@@ -1,0 +1,16 @@
+{
+ "plans": [
+  {
+   "id": "free",
+   "name": "Free",
+   "project": "web",
+   "price": "0.00",
+   "currency": "USD",
+   "every": "month",
+   "every_count": 1,
+   "state": "off"
+  }
+ ],
+ "more": false,
+ "next": null
+}

@@ -25,7 +25,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/webmasters/v3/sites', 'must' => ['siteEntry'], 'name' => 'siteEntry[0].siteUrl'],
-    'sources' => ['kind' => 'web_property', 'list' => [
+    'sources' => ['kind' => 'web_property', 'is_one_everywhere' => true, 'list' => [
         'ask' => ['path' => '/webmasters/v3/sites'], 'must' => ['siteEntry'], 'rows' => 'siteEntry', 'key' => 'siteUrl', 'name' => 'siteUrl', 'zone' => ['is' => 'America/Los_Angeles'],
     ]],
     'limits' => ['every_ms' => 200, 'again_after' => 'Retry-After'],

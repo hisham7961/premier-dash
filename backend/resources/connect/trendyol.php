@@ -38,7 +38,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/integration/product/sellers/{seller}/products/approved', 'query' => ['page' => '0', 'size' => '1'], 'must' => ['totalElements'], 'name' => 'content[0].brand.name'],
-    'sources' => ['kind' => 'marketplace', 'one' => ['key' => ['setting' => 'seller'], 'name' => ['setting' => 'seller'], 'currency' => ['setting' => 'store_currency'], 'zone' => ['is' => 'Europe/Istanbul'], 'is_tax_inside' => ['is' => true]]],
+    'sources' => ['kind' => 'marketplace', 'is_one_everywhere' => true, 'one' => ['key' => ['setting' => 'seller'], 'name' => ['setting' => 'seller'], 'currency' => ['setting' => 'store_currency'], 'zone' => ['is' => 'Europe/Istanbul'], 'is_tax_inside' => ['is' => true]]],
     // The smallest seller may ask for orders thirty times a minute.
     'limits' => ['every_ms' => 2100, 'again_after' => 'Retry-After', 'a_day' => null],
     'errors' => ['body' => [['when' => 'exception', 'is' => 'error_inside', 'says' => 'exception', 'words' => ['clientapiauthenticationexception' => 'authority_ended', 'clientapiauthorizationexception' => 'not_allowed']]]],

@@ -21,6 +21,7 @@ use App\Domain\Connect\Manifest\Blanks;
 use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Manifest\Place;
 use App\Domain\Connect\Manifest\Reads;
+use App\Domain\Fabric\Contracts\Span;
 use App\Domain\Fabric\Intake\Persons;
 use App\Domain\Support\TemporaryFolder;
 use App\Models\ConnectAccount;
@@ -52,7 +53,7 @@ final class Reader implements ReadsASource
     private const MOST_AGAIN = 3;
 
     /** So many numbers turned down one after the other, with nothing answered before, are believed to be all of them. */
-    private const MOST_TURNED_DOWN = 10;
+    private const MOST_TURNED_DOWN = 5;
 
     /** Rows of one page where a provider hands out everything at once. */
     private const SLICE = 1_000;
@@ -98,7 +99,7 @@ final class Reader implements ReadsASource
         }
 
         $taken = 0;
-        // The time all questions of a list are about, kept so that one that is asked in a later slice of the run asks for the same.
+        // What all questions of a list are about, kept so that one that is asked in a later slice of the run is about the same.
         $span = $wanted->cursor['span'] ?? null;
 
         // A list told by several questions is whole only with the last of them.
@@ -110,8 +111,8 @@ final class Reader implements ReadsASource
             $isLastPart = $part === count($manifest->dataset($dataset)->parts);
             $here = match (true) {
                 $part === (int) ($wanted->cursor['part'] ?? 0) && array_diff_key($wanted->cursor ?? [], ['part' => 1, 'span' => 1]) !== [] => $wanted,
-                $span !== null => new Wanted($wanted->mode, $wanted->since, cursor: $span, mostRows: $wanted->mostRows),
                 $part === 0 => $wanted,
+                $span !== null => self::ofPart($wanted, $span, $reads, $zone),
                 default => new Wanted($wanted->mode, $wanted->since, $wanted->days, mostRows: $wanted->mostRows),
             };
             $one = $part === 0 ? $one : new ReadingOfOne($this->gate, $account, $asking, $reads, $source->key, $source->currency, $readAt);
@@ -119,9 +120,10 @@ final class Reader implements ReadsASource
             $all = $spans->all();
             $asked = 0;
 
-            // From the moment that was asked for, not from the one this part goes on at.
+            // The days that were named, or the moment that was read up to last and where this reading ends. How far a question goes back behind it is its own.
             if ($manifest->dataset($dataset)->parts !== [] && $span === null && $all[0]->from !== null) {
-                $span = array_intersect_key([...$all[0]->cursor()], ['from' => 1, 'until' => 1]);
+                $begins = $wanted->days !== null ? ['from' => $all[0]->cursor()['from']] : array_filter(['since' => $wanted->since?->utc()->toIso8601ZuluString()]);
+                $span = $begins + ['until' => $all[0]->cursor()['until']];
             }
 
             for ($nth = 0; $nth < count($all); $nth++) {
@@ -162,6 +164,26 @@ final class Reader implements ReadsASource
                 }
             }
         }
+    }
+
+    /**
+     * The same time asked for by another question of the list, as far as that one goes back. Named days it does not reach
+     * are refused there; where only what is new is wanted, it begins where its provider does.
+     *
+     * @param  array<string, string>  $span
+     */
+    private static function ofPart(Wanted $wanted, array $span, Reads $reads, string $zone): Wanted
+    {
+        if (isset($span['from'])) {
+            $day = static fn (string $at): CarbonImmutable => CarbonImmutable::parse($at)->setTimezone($zone);
+
+            return new Wanted($wanted->mode, days: new Span($day($span['from']), $day($span['until'])), mostRows: $wanted->mostRows);
+        }
+
+        $since = isset($span['since']) ? CarbonImmutable::parse($span['since']) : null;
+        $isReached = $since?->greaterThanOrEqualTo(CarbonImmutable::now($zone)->startOfDay()->subDays($reads->daysBack));
+
+        return new Wanted($wanted->mode, $isReached === true ? $since : null, cursor: ['until' => $span['until']], mostRows: $wanted->mostRows);
     }
 
     /**
@@ -278,8 +300,8 @@ final class Reader implements ReadsASource
      * A provider that hands out nothing by itself. It is asked about the numbers the company knows, some at a time, and
      * where it goes on is the last number that was asked about.
      *
-     * An answer that one number is not to be asked about is about this number only where the harmless question is still
-     * answered, and where not every number was turned down like that. Otherwise it is about the right.
+     * An answer that one number is not to be asked about is about this number only where another one was answered, and
+     * where the harmless question still is. Otherwise it is about the right.
      *
      * @return Generator<int, Page>
      */
@@ -312,11 +334,13 @@ final class Reader implements ReadsASource
                     throw $refused;
                 }
 
-                $one->ask($harmless, []);
                 $aside[] = ['key' => $keys[0], 'why' => Refused::NOT_ALLOWED, 'field' => null];
                 $page = new Page([], [], null, true);
 
-                if (! $isAnswered && count($aside) >= self::MOST_TURNED_DOWN) {
+                // An answer to the harmless question alone would count as a sign that the account does well.
+                if ($isAnswered) {
+                    $one->ask($harmless, []);
+                } elseif (count($aside) >= self::MOST_TURNED_DOWN) {
                     throw $refused;
                 }
             }

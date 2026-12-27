@@ -25,7 +25,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/stores/{store}/v2/store', 'must' => ['id'], 'name' => 'name'],
-    'sources' => ['kind' => 'store', 'one' => ['key' => 'id', 'name' => 'name', 'currency' => 'currency', 'zone' => 'timezone.name']],
+    'sources' => ['kind' => 'store', 'is_one_everywhere' => true, 'one' => ['key' => 'id', 'name' => 'name', 'currency' => 'currency', 'zone' => 'timezone.name']],
     // The smallest plan allows 150 questions in half a minute.
     'limits' => ['every_ms' => 250, 'again_after' => 'Retry-After', 'a_day' => null],
     'errors' => [],

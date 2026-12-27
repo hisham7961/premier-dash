@@ -8,6 +8,8 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Connect\Contracts\Refused;
+use App\Domain\Connect\Manifest\Manifests;
 use App\Models\ConnectAccount;
 use App\Models\ConnectChange;
 use App\Models\ConnectSource;
@@ -27,14 +29,15 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class SourceDesk
 {
-    public function __construct(private AuditLogger $audit, private LegalEntityContext $entities) {}
+    public function __construct(private AuditLogger $audit, private LegalEntityContext $entities, private Manifests $manifests) {}
 
     /**
      * @param  string  $zone  in which its days are counted. A person confirms it, because a figure of a day hangs on it
      * @param  ?string  $currency  where the provider does not tell
      * @param  ?int  $brand  of that company, where the whole of it is one brand's
+     * @param  bool  $isAnother  whether the person saw what looks like the same one and says that it is not
      */
-    public function give(ConnectSource $source, LegalEntity $to, string $zone, ?string $currency, User $by, ?int $brand = null): ConnectSource
+    public function give(ConnectSource $source, LegalEntity $to, string $zone, ?string $currency, User $by, ?int $brand = null, bool $isAnother = false): ConnectSource
     {
         in_array($zone, timezone_identifiers_list(), true) || throw NotSo::because('zone_missing');
         $currency === null || preg_match('/^[A-Z]{3}$/D', $currency) === 1 || throw NotSo::because('setting_unfit:currency');
@@ -43,7 +46,7 @@ final readonly class SourceDesk
             throw NotSo::because('company_out_of_reach');
         }
 
-        return DB::transaction(function () use ($source, $to, $zone, $currency, $by, $brand): ConnectSource {
+        return DB::transaction(function () use ($source, $to, $zone, $currency, $by, $brand, $isAnother): ConnectSource {
             $now = $this->held($source);
             $isGiven = $now->state === ConnectSource::GIVEN;
             $isSaidAgain = $now->held_back_why === ConnectSource::WHOSE_NOT_TOLD;
@@ -60,6 +63,7 @@ final readonly class SourceDesk
                 return $now;
             }
 
+            $this->isReadOnce($now, $now->currency ?? $currency, $isAnother);
             $given = ['zone' => $zone, 'currency' => $now->currency ?? $currency, 'state' => ConnectSource::GIVEN, 'given_at' => now(), 'given_by' => $by->id, 'strategy_brand_id' => $brand];
 
             if ($isGiven) {
@@ -80,6 +84,32 @@ final readonly class SourceDesk
 
             return $row;
         });
+    }
+
+    /**
+     * One thing is read through one account. Through a second one each of its orders would be there twice, and nothing
+     * takes two sources for one by their keys. Where the key of the provider names one thing whoever asks, a second one is
+     * not given; where it does not, one that is called the same and counts in the same currency is shown first.
+     */
+    private function isReadOnce(ConnectSource $source, ?string $currency, bool $isAnother): void
+    {
+        $account = $this->entities->runOnly((int) $source->held_by, static fn (): ConnectAccount => ConnectAccount::query()->findOrFail($source->connect_account_id));
+
+        try {
+            $isOneEverywhere = $account->origin === ConnectAccount::FILE ? false : $this->manifests->of($account)->isOneEverywhere() ?? false;
+        } catch (Refused) {
+            $isOneEverywhere = false;
+        }
+
+        // Two people who give it at the same moment take turns, and the second finds what the first gave.
+        DB::select('select pg_advisory_xact_lock(hashtext(?))', ["connect:sources:{$account->provider}:{$source->kind}"]);
+        $others = $this->entities->runUnscoped(static fn () => ConnectSource::query()->join('connect_accounts as a', 'a.id', '=', 'connect_sources.connect_account_id')
+            ->where('connect_sources.state', ConnectSource::GIVEN)->where('connect_sources.kind', $source->kind)->where('connect_sources.connect_account_id', '<>', $account->id)->where('a.provider', $account->provider)
+            ->orderBy('connect_sources.id')->get(['connect_sources.id', 'connect_sources.key', 'connect_sources.name', 'connect_sources.currency']));
+        $same = $isOneEverywhere ? $others->where('key', $source->key) : collect();
+        $same->isEmpty() || throw new NotSo(['read_already'], $same->pluck('id')->map(intval(...))->values()->all());
+        $alike = $isOneEverywhere || $isAnother ? collect() : $others->filter(static fn (ConnectSource $one): bool => mb_strtolower(trim($one->name)) === mb_strtolower(trim($source->name)) && ($one->currency === $currency || $one->currency === null || $currency === null));
+        $alike->isEmpty() || throw new NotSo(['looks_like_one'], $alike->pluck('id')->map(intval(...))->values()->all());
     }
 
     /** The row it had when this company had it last, with everything that was read from it. */

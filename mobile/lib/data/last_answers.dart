@@ -4,8 +4,8 @@
 /// say about them: a refusal, or an address that is no longer there, takes its answer away.
 library;
 
-import '../../core/api_client.dart';
-import '../../models/json.dart';
+import '../core/api_client.dart';
+import '../models/json.dart';
 
 class LastAnswers {
   final _kept = <String, ({Map<String, dynamic> answer, DateTime at})>{};
@@ -37,6 +37,10 @@ class LastAnswers {
       return {...last.answer, _heardAt: last.at.toIso8601String()};
     }
   }
+
+  /// Takes away the answers that show what their reader may see no longer.
+  void drop(bool Function(String key, Map<String, dynamic> answer) isGone) =>
+      _kept.removeWhere((key, one) => isGone(key, one.answer));
 
   void forget() {
     _reader++;

@@ -42,7 +42,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v1/balance', 'headers' => $version, 'must' => ['object', 'available']],
-    'sources' => ['kind' => 'payment_account', 'one' => ['key' => ['setting' => 'account'], 'name' => ['setting' => 'account'], 'currency' => 'available[0].currency']],
+    'sources' => ['kind' => 'payment_account', 'is_one_everywhere' => false, 'one' => ['key' => ['setting' => 'account'], 'name' => ['setting' => 'account'], 'currency' => 'available[0].currency']],
     'limits' => ['every_ms' => 50, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'error', 'is' => 'error_inside', 'says' => 'error.type', 'words' => ['invalid_request_error' => 'bad_question', 'api_error' => 'their_fault']]]],
     'datasets' => [

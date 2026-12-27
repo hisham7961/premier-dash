@@ -33,7 +33,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/identity/v1/whoami', 'must' => ['user_code'], 'name' => 'username'],
-    'sources' => ['kind' => 'warehouse', 'list' => [
+    'sources' => ['kind' => 'warehouse', 'is_one_everywhere' => false, 'list' => [
         'ask' => ['method' => 'POST', 'path' => '/warehouse-platform/v1/warehouses/list', 'reading' => 'It lists the stores of the seller and changes nothing: https://noon-docs.noonpartners.dev/docs/api-reference/warehouse_platform/warehouse-platform-service-list-warehouses', 'body' => ['next_token' => '{cursor}']],
         'pages' => ['kind' => 'cursor', 'next' => 'next_token'], 'rows' => 'warehouses', 'key' => 'warehouse_code', 'name' => 'display_name',
     ]],

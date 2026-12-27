@@ -225,22 +225,7 @@ final class WhatArrivedIsCountedOnceTest extends TestCase
         $this->moved($this->at['bank'], 'm-1', '294', '2026-05-15', 'PAY2026');
         $this->all();
 
-        // The same holds for a payment and its order, and for a payment and its payout.
-        $this->ordered($this->at['store'], '1001', '300', '2026-04-10');
-        $this->ordered($this->at['store'], '1002', '300', '2026-04-10');
-        $this->charged($this->at['gateway'], 'p-1', '300', '2026-04-10', ['order_number' => '1001']);
-        $this->paidOut($this->at['gateway'], 'po-0', '300', '2026-04-11', [['charge', 'p-1', '300']]);
-        $this->all('2026-04-10', '2026-04-11');
-
-        foreach ([[['payout', 'gateway', 'po-2'], ['movement', 'bank', 'm-1']], [['order', 'store', '1002'], ['charge', 'gateway', 'p-1']], [['charge', 'gateway', 'p-1'], ['payout', 'gateway', 'po-3']]] as [$from, $to]) {
-            try {
-                $this->tieByHand($from, $to);
-                $this->fail('It pays another one already.');
-            } catch (DecisionRefused $not) {
-                $this->assertSame('pays_another_already', $not->why);
-            }
-        }
-
+        $this->isSpent(['payout', 'gateway', 'po-2'], ['movement', 'bank', 'm-1']);
         $this->assertSame(['payout_bank po-2 | 294 - none | open: discrepancy', 'payout_bank po-3 | 206 - none | open: discrepancy'], $this->cases($this->ours));
 
         // It was 500, for the first and the third.
@@ -255,6 +240,15 @@ final class WhatArrivedIsCountedOnceTest extends TestCase
         // Undone, the first has all of it again.
         $this->byUs(fn () => app(ByHand::class)->decide($tie, false, new Decision($this->insider, 'It was not.', 1)));
         $this->assertSame('payout po-1 > movement m-1 | 500 KWD | tied', $this->ties($this->ours)[0]);
+
+        // The same holds for a payment and its order, and for a payment and its payout.
+        $this->ordered($this->at['store'], '1001', '300', '2026-04-10');
+        $this->ordered($this->at['store'], '1002', '300', '2026-04-10');
+        $this->charged($this->at['gateway'], 'p-1', '300', '2026-04-10', ['order_number' => '1001']);
+        $this->paidOut($this->at['gateway'], 'po-0', '300', '2026-04-11', [['charge', 'p-1', '300']]);
+        $this->all('2026-04-10', '2026-04-11');
+        $this->isSpent(['order', 'store', '1002'], ['charge', 'gateway', 'p-1']);
+        $this->isSpent(['charge', 'gateway', 'p-1'], ['payout', 'gateway', 'po-2']);
     }
 
     #[Test]
@@ -392,6 +386,20 @@ final class WhatArrivedIsCountedOnceTest extends TestCase
         [$one, $other] = array_map(fn (array $of): Reference => new Reference($of[0], 'source:'.$this->at[$of[1]]->id, $of[2]), [$from, $to]);
 
         return $this->byUs(fn (): FabricTie => app(ByHand::class)->tie((int) $this->ours->id, $one, $other, new Decision($this->insider, 'The papers say so.', 1)));
+    }
+
+    /**
+     * @param  array{0: string, 1: string, 2: string}  $from
+     * @param  array{0: string, 1: string, 2: string}  $to
+     */
+    private function isSpent(array $from, array $to): void
+    {
+        try {
+            $this->tieByHand($from, $to);
+            $this->fail('It pays another one already.');
+        } catch (DecisionRefused $not) {
+            $this->assertSame('pays_another_already', $not->why);
+        }
     }
 
     private function oneMayDecideUpTo(string $amount): void

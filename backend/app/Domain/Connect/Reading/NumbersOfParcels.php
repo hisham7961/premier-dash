@@ -59,7 +59,8 @@ final readonly class NumbersOfParcels implements KnowsTheNumbers
             ->selectRaw('key as number, made_at as since, state, coalesce(closed_at, delivered_at, seen_at, made_at) as ended,
                 not exists (select 1 from connect_sources its join connect_accounts a on a.id = its.connect_account_id
                     join connect_sources mine on mine.id = ? join connect_accounts b on b.id = mine.connect_account_id
-                    where its.id = fabric_parcels.connect_source_id and its.id <> mine.id and a.provider = b.provider) as is_his', [$source->id]);
+                    where its.id = fabric_parcels.connect_source_id and its.legal_entity_id = fabric_parcels.legal_entity_id and mine.legal_entity_id = fabric_parcels.legal_entity_id
+                        and its.id <> mine.id and a.provider = b.provider) as is_his', [$source->id]);
 
         // An order names the number of its parcel and never whose it is: only the form of the number can say that.
         $orders = DB::table('fabric_orders')->where('legal_entity_id', $company)->whereNull('gone_at')

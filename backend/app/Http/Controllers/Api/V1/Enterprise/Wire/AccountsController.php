@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Enterprise\Wire;
 
 use App\Domain\Connect\Life\AccountDesk;
+use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Enterprise\Center\EnterpriseScope;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Enterprise\Wire\AccountRequest;
@@ -22,7 +23,7 @@ final class AccountsController extends Controller
 {
     use SaysWhyNot;
 
-    public function __construct(private readonly AccountDesk $desk, private readonly EnterpriseScope $scope) {}
+    public function __construct(private readonly AccountDesk $desk, private readonly EnterpriseScope $scope, private readonly Manifests $manifests) {}
 
     public function index(): AnonymousResourceCollection
     {
@@ -36,7 +37,9 @@ final class AccountsController extends Controller
 
     public function store(AccountRequest $request): JsonResponse
     {
-        return $this->unlessRefused(fn (): JsonResponse => self::told($this->desk->draft($this->scope->company(), $request->validated('provider'), $request->validated('name'), $request->settings() ?? [], $request->user()), 201));
+        $origin = $this->manifests->originOf($request->validated('provider'), (int) $this->scope->company()->id) ?? ConnectAccount::SHIPPED;
+
+        return $this->unlessRefused(fn (): JsonResponse => self::told($this->desk->draft($this->scope->company(), $request->validated('provider'), $request->validated('name'), $request->settings() ?? [], $request->user(), $origin), 201));
     }
 
     public function update(AccountRequest $request, int $entity, ConnectAccount $account): JsonResponse

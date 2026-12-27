@@ -18,6 +18,8 @@ final class GiveSourceRequest extends FormRequest
             'zone' => ['required', 'string', 'max:64'],
             'currency' => ['nullable', 'string', new CurrencyInUse],
             'brand_id' => ['nullable', 'integer', 'min:1'],
+            // They were shown one that looks like it and say that it is not.
+            'is_another' => ['sometimes', 'boolean'],
         ];
     }
 }

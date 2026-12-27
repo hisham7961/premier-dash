@@ -118,10 +118,12 @@ final class InventedBlocks
             new Blocks\Paths('order_ways', self::say('paths', 'The way of an order', 'مسار الطلب'), [
                 ['key' => 'placed', 'title' => self::say('placed', 'Placed', 'سُجّل'), 'number' => 1482, 'takes' => null],
                 ['key' => 'packed', 'title' => self::say('packed', 'Packed', 'جُهّز'), 'number' => 1420, 'takes' => Unit::on(Metric::ok(BigDecimal::of('3.5')), Unit::HOURS)],
+                ['key' => 'called_off', 'title' => self::say('called_off', 'Called off', 'أُلغي'), 'number' => 62, 'takes' => null],
                 ['key' => 'sent', 'title' => self::say('sent', 'Handed over', 'سُلّم للناقل'), 'number' => 1401, 'takes' => Unit::on(Metric::ok(BigDecimal::of('0.5')), Unit::HOURS)],
                 ['key' => 'delivered', 'title' => self::say('delivered', 'Delivered', 'وصل'), 'number' => 1322, 'takes' => null],
             ], [
                 ['from' => 'placed', 'to' => 'packed', 'number' => 1420, 'waits' => Unit::on(Metric::ok(BigDecimal::of('7')), Unit::HOURS), 'is_planned' => true],
+                ['from' => 'placed', 'to' => 'called_off', 'number' => 62, 'waits' => Unit::on(Metric::ok(BigDecimal::of('5')), Unit::HOURS), 'is_planned' => false],
                 ['from' => 'packed', 'to' => 'sent', 'number' => 1401, 'waits' => Unit::on(Metric::ok(BigDecimal::of('18')), Unit::HOURS), 'is_planned' => true],
                 ['from' => 'sent', 'to' => 'delivered', 'number' => 1322, 'waits' => Unit::on(Metric::ok(BigDecimal::of('2')), Unit::DAYS), 'is_planned' => true],
                 ['from' => 'sent', 'to' => 'packed', 'number' => 47, 'waits' => Metric::missing(Unavailable::DATA_NOT_AVAILABLE, 'The carrier does not say when it handed the parcel back.', 'لا يذكر الناقل متى أعاد الطرد.'), 'is_planned' => false],

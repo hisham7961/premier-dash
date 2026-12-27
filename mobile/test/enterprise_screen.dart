@@ -76,6 +76,7 @@ Future<LegalScreen> openEnterprise(
   String locale = 'en',
   Size size = const Size(390, 3200),
   double textScale = 1,
+  Brightness brightness = Brightness.light,
   Object? otherwise,
 }) => openLegalScreen(
   tester,
@@ -99,4 +100,5 @@ Future<LegalScreen> openEnterprise(
   locale: locale,
   size: size,
   textScale: textScale,
+  brightness: brightness,
 );

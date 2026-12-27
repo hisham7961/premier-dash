@@ -93,31 +93,31 @@ const basePages = <EnterpriseModule>[
 ];
 
 Widget _tower(AuthController auth, FiltersController filters, Map<String, String> at) =>
-    AreaScreen('tower', auth: auth, filters: filters);
+    AreaScreen('tower', auth: auth, filters: filters, said: at);
 
 Widget _integrations(AuthController auth, FiltersController filters, Map<String, String> at) =>
-    AreaScreen('integrations', auth: auth, filters: filters);
+    AreaScreen('integrations', auth: auth, filters: filters, said: at);
 
 Widget _data(AuthController auth, FiltersController filters, Map<String, String> at) =>
-    AreaScreen('data', auth: auth, filters: filters);
+    AreaScreen('data', auth: auth, filters: filters, said: at);
 
 Widget _marketing(AuthController auth, FiltersController filters, Map<String, String> at) =>
-    AreaScreen('marketing', auth: auth, filters: filters);
+    AreaScreen('marketing', auth: auth, filters: filters, said: at);
 
 Widget _commerce(AuthController auth, FiltersController filters, Map<String, String> at) =>
-    AreaScreen('commerce', auth: auth, filters: filters);
+    AreaScreen('commerce', auth: auth, filters: filters, said: at);
 
 Widget _treasury(AuthController auth, FiltersController filters, Map<String, String> at) =>
-    AreaScreen('treasury', auth: auth, filters: filters);
+    AreaScreen('treasury', auth: auth, filters: filters, said: at);
 
 Widget _supply(AuthController auth, FiltersController filters, Map<String, String> at) =>
-    AreaScreen('supply', auth: auth, filters: filters);
+    AreaScreen('supply', auth: auth, filters: filters, said: at);
 
 Widget _technology(AuthController auth, FiltersController filters, Map<String, String> at) =>
-    AreaScreen('technology', auth: auth, filters: filters);
+    AreaScreen('technology', auth: auth, filters: filters, said: at);
 
 Widget _excellence(AuthController auth, FiltersController filters, Map<String, String> at) =>
-    AreaScreen('excellence', auth: auth, filters: filters);
+    AreaScreen('excellence', auth: auth, filters: filters, said: at);
 
 Widget _settings(AuthController auth, FiltersController filters, Map<String, String> at) =>
     EnterpriseSettingsScreen(auth: auth, filters: filters);
