@@ -45,6 +45,32 @@ return [
             ['dataset' => 'freight_costs', 'fixed' => ['kind' => 'other'], 'columns' => ['amount' => [['other costs', 'other', 'تكاليف أخرى'], '15']]],
         ],
     ],
+    'carrier_parcels' => [
+        'dataset' => 'parcels', 'source' => 'carrier', 'key' => 'parcel', 'fixed' => ['direction' => 'out', 'state' => 'unknown'],
+        'columns' => [
+            'made_at' => '2027-01-28 09:00', 'order_number' => '1001', 'state' => 'delivered', 'picked_at' => '2027-01-28 17:00', 'delivered_at' => '2027-01-29 19:30', 'promised_on' => '2027-01-30', 'country' => 'KW', 'city' => 'Salmiya', 'zone' => 'KW-3',
+            'tries' => '1', 'pieces' => '1', 'weight_grams' => '850', 'price' => '1.25', 'currency' => 'KWD', 'cod_amount' => '18.50', 'cod_currency' => 'KWD', 'cod_collected_at' => '2027-01-29 19:30', 'carrier' => 'invented-express', 'failure' => '',
+        ],
+        'needs' => ['made_at'],
+    ],
+    'stock_count' => [
+        'dataset' => 'stock', 'source' => 'warehouse', 'asks' => ['on_day'], 'fixed' => ['place_kind' => 'own'],
+        'columns' => [
+            'on_day' => '2027-01-31', 'place_key' => 'A', 'product_key' => 'ABC-1', 'sku' => 'ABC-1', 'barcode' => '6290000000017', 'lot' => 'L-9', 'expires_on' => '2027-12-31', 'unit' => 'piece', 'on_hand' => '40', 'free' => '34', 'reserved' => '4', 'damaged' => '2', 'coming' => '100', 'unit_value' => '2.15', 'currency' => 'KWD',
+        ],
+        'needs' => ['sku', 'on_hand'],
+    ],
+    'purchase_orders' => [
+        'dataset' => 'supplies', 'source' => 'table', 'key' => 'supply', 'asks' => ['ordered_on'], 'fixed' => ['state' => 'unknown'],
+        'columns' => ['ordered_on' => '2027-01-05', 'supplier_name' => 'Invented maker', 'state' => 'ordered', 'promised_on' => '2027-01-25', 'received_on' => '', 'currency' => 'USD', 'terms_days' => '30'],
+        'needs' => [], 'sums' => ['total' => 'supply_lines.total'],
+        'children' => [
+            ['dataset' => 'supply_lines', 'columns' => [
+                'sku' => [['sku', 'item code', 'رمز المنتج', 'كود الصنف'], 'ABC-1'], 'name' => [['product name', 'item', 'product', 'اسم المنتج', 'الصنف'], 'Invented lamp'], 'quantity' => [['ordered quantity', 'quantity', 'qty', 'الكمية المطلوبة', 'الكمية'], '300'],
+                'received' => [['received quantity', 'received', 'الكمية المستلمة', 'المستلم'], '290'], 'refused' => [['refused quantity', 'rejected', 'refused', 'الكمية المرفوضة', 'المرفوض'], '10'], 'unit_price' => [['unit price', 'unit cost', 'price', 'سعر الوحدة'], '3.40'], 'total' => [['line total', 'amount', 'total', 'إجمالي السطر', 'الإجمالي'], '1020.00'],
+            ]],
+        ],
+    ],
     'cod_statement' => [
         'dataset' => 'payouts', 'source' => 'carrier', 'key' => 'payout', 'asks' => ['key', 'made_on'], 'fixed' => ['state' => 'paid'],
         'columns' => ['made_on' => '2027-01-31', 'currency' => 'KWD', 'state' => 'paid'], 'needs' => [], 'sums' => ['amount' => 'payout_items.net'],

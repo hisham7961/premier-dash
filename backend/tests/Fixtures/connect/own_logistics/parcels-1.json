@@ -1,0 +1,66 @@
+{
+ "parcels": [
+  {
+   "number": "P-1001",
+   "changed_at": "2026-12-22T18:05:00Z",
+   "order": "9001",
+   "order_number": "A-9001",
+   "carrier": "own-drivers",
+   "service": "next_day",
+   "direction": "out",
+   "state": "delivered",
+   "made_at": "2026-12-21T09:00:00+03:00",
+   "picked_at": "2026-12-21T17:00:00+03:00",
+   "promised_on": "2026-12-22",
+   "first_try_at": "2026-12-22T12:00:00+03:00",
+   "delivered_at": "2026-12-22T19:30:00+03:00",
+   "closed_at": "2026-12-22T19:30:00+03:00",
+   "tries": 2,
+   "failure": null,
+   "from_country": "KW",
+   "from_city": "Shuwaikh",
+   "country": "KW",
+   "city": "Salmiya",
+   "zone": "KW-3",
+   "weight_grams": 850,
+   "charged_grams": 1000,
+   "pieces": 1,
+   "price": "1.250",
+   "currency": "KWD",
+   "price_parts": {
+    "delivery": "1.000",
+    "cash": "0.250"
+   },
+   "cod_amount": "12.250",
+   "cod_currency": "KWD",
+   "cod_collected_at": "2026-12-22T19:30:00+03:00",
+   "cod_payout": "S-77",
+   "return_of": null,
+   "events": [
+    {
+     "at": "2026-12-21T17:00:00+03:00",
+     "state": "picked_up",
+     "code": "PICK",
+     "country": "KW",
+     "city": "Shuwaikh"
+    },
+    {
+     "at": "2026-12-22T12:00:00+03:00",
+     "state": "failed",
+     "code": "NOHOME",
+     "country": "KW",
+     "city": "Salmiya"
+    },
+    {
+     "at": "2026-12-22T19:30:00+03:00",
+     "state": "delivered",
+     "code": "DONE",
+     "country": "KW",
+     "city": "Salmiya"
+    }
+   ]
+  }
+ ],
+ "more": true,
+ "next": "P-1001"
+}
