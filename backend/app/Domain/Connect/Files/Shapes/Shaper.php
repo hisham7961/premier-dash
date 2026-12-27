@@ -39,6 +39,9 @@ final class Shaper
     /** @var array<string, array<string, string>> by child and field, the words of a table as they are compared => ours */
     private array $words = [];
 
+    /** @var array<string, array<string, list<string>>> the headings each field is read from, by which columns they are and by field */
+    private array $headings = [];
+
     /** The currency of what the parts belong to, for those that have no place for one of their own. */
     private ?string $above = null;
 
@@ -70,7 +73,7 @@ final class Shaper
                 $values = $this->values($this->dataset, $this->shape->columns, $cells, '');
                 [$key, $otherwise] = $this->keyOf($values, $cells);
 
-                yield Found::row($this->dataset->key, $line, new Row($key, $this->madeAt, $values + self::empties($this->shape->columns, $cells)), $otherwise);
+                yield Found::row($this->dataset->key, $line, new Row($key, $this->madeAt, $values + $this->empties('', $this->shape->columns, $cells)), $otherwise);
             } catch (Unreadable $why) {
                 yield Found::unread($this->dataset->key, $line, $why->why, $why->field);
             }
@@ -105,7 +108,7 @@ final class Shaper
                     $whole[$key]['values'][$field] = $value;
                 }
 
-                $whole[$key]['empty'] += self::empties($this->shape->columns, $cells);
+                $whole[$key]['empty'] += $this->empties('', $this->shape->columns, $cells);
                 $this->above = $whole[$key]['values']['currency'] ?? $this->shape->currency ?? $this->currency;
 
                 foreach ($this->shape->children as $at => $child) {
@@ -211,23 +214,33 @@ final class Shaper
 
         $names = array_filter(array_intersect_key($values, array_flip(['kind', 'for_key', 'sku', 'product_key', 'action'])), static fn (mixed $one): bool => $one !== null);
 
-        return [...self::empties($child['columns'], $cells), ...$values, 'key' => mb_substr($names === [] ? (string) $at : implode(':', $names), 0, 180)];
+        return [...$this->empties((string) $at, $child['columns'], $cells), ...$values, 'key' => mb_substr($names === [] ? (string) $at : implode(':', $names), 0, 180)];
     }
 
     /**
      * Fields that have a column here with nothing in it. The file says that they are not known, which is more than having
      * no column for them.
      *
+     * @param  string  $of  which columns these are: those of the whole, or of one of its parts by its place
      * @param  array<string, array<string, mixed>>  $columns
      * @param  array<string, string>  $cells
      * @return array<string, null>
      */
-    private static function empties(array $columns, array $cells): array
+    private function empties(string $of, array $columns, array $cells): array
     {
-        return array_fill_keys(array_keys(array_filter($columns, static fn (array $told): bool => array_any(
-            [...(array) ($told['from'] ?? []), ...array_filter([$told['in'] ?? null, $told['out'] ?? null])],
-            static fn (string $heading): bool => array_key_exists($heading, $cells),
-        ))), null);
+        $empty = [];
+
+        foreach ($this->headings[$of] ??= array_map(static fn (array $told): array => [...(array) ($told['from'] ?? []), ...array_filter([$told['in'] ?? null, $told['out'] ?? null])], $columns) as $field => $headings) {
+            foreach ($headings as $heading) {
+                if (array_key_exists($heading, $cells)) {
+                    $empty[$field] = null;
+
+                    break;
+                }
+            }
+        }
+
+        return $empty;
     }
 
     /**

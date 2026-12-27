@@ -9,6 +9,7 @@ use App\Domain\Connect\Adapters\Known;
 use App\Domain\Connect\Adapters\MagentoOrder;
 use App\Domain\Connect\Adapters\NoonOrder;
 use App\Domain\Connect\Adapters\OneOfEach;
+use App\Domain\Connect\Adapters\ShopifyPayout;
 use App\Domain\Connect\Adapters\TrendyolSeller;
 use App\Domain\Connect\Adapters\WooCommerceOrder;
 use Illuminate\Support\ServiceProvider;
@@ -26,6 +27,7 @@ final class ShopsProvider extends ServiceProvider
         $this->app->bind(Known::SHAPE.'amazon_seller', AmazonSeller::class);
         $this->app->bind(Known::SHAPE.'noon_order', NoonOrder::class);
         $this->app->bind(Known::SHAPE.'magento_order', MagentoOrder::class);
+        $this->app->bind(Known::SHAPE.'shopify_payout', ShopifyPayout::class);
         $this->app->bind(Known::SHAPE.'trendyol_seller', TrendyolSeller::class);
     }
 }

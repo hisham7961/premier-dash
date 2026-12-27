@@ -11,6 +11,7 @@ use App\Domain\Connect\Way\Signers\Hmac;
 use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Datasets\Field;
+use App\Domain\Fabric\Intake\Reads as WhatWasTaken;
 use App\Models\ConnectSource;
 
 /**
@@ -25,7 +26,7 @@ final class ManifestCheck
 
     public const PAGES = ['none', 'number', 'offset', 'cursor', 'link', 'address', 'days'];
 
-    public const BY = ['changed', 'day', 'cursor', 'none'];
+    public const BY = ['changed', 'day', 'cursor', 'none', 'numbers'];
 
     public const SIGNS_IN = ['none', 'header', 'bearer', 'basic', 'query', 'refresh', 'client', 'signed'];
 
@@ -40,7 +41,9 @@ final class ManifestCheck
      *
      * @var array<string, array<string, string>>
      */
-    public const READING_POSTS = [];
+    public const READING_POSTS = [
+        'fedex' => ['/track/v1/trackingnumbers' => 'https://developer.fedex.com/api/en-us/catalog/track/v1/docs.html'],
+    ];
 
     /** A path or a word of a query that says it changes something, whatever the method is. */
     private const CHANGES = '~(?:^|[/_.:=-])(?:create|update|delete|remove|cancel|void|send|pay|transfer|approve|activate|deactivate|archive|publish|upload|insert|import|mutate|write|destroy|set|add|edit)(?:$|[/_.:-])~i';
@@ -668,6 +671,18 @@ final class ManifestCheck
         $this->among("{$at}.by.kind", $by['kind'] ?? null, self::BY);
         $words = Blanks::in([$told['ask']['path'] ?? '', $told['ask']['query'] ?? [], $told['ask']['body'] ?? [], $told['report']['asks'] ?? []]);
 
+        if (isset($by['settles_minutes']) && (! is_int($by['settles_minutes']) || $by['settles_minutes'] < 1 || ($by['kind'] ?? null) !== 'changed' || $by['settles_minutes'] >= ($by['overlap_minutes'] ?? 10))) {
+            $this->no("{$at}.by.settles_minutes", 'out_of_bounds');
+        }
+
+        if (isset($told['pages']['sorted_by'])) {
+            $why = FieldTold::whyNot(Field::read('sorted_by', 'moment'), $told['pages']['sorted_by']) ?? (($by['kind'] ?? null) === 'changed' && in_array($told['pages']['kind'] ?? null, ['number', 'offset'], true) ? null : 'unknown_word');
+            $why === null || $this->no("{$at}.pages.sorted_by", $why);
+        } elseif (($by['kind'] ?? null) === 'changed' && in_array($told['pages']['kind'] ?? null, ['number', 'offset'], true) && ! isset($told['pages']['of'])) {
+            // A thing that changes while the pages are turned leaves its place, and each that follows moves up by one. Somebody has to notice.
+            $this->no("{$at}.pages.sorted_by", 'moves_unseen');
+        }
+
         // What says that only the new is asked for, and does not put the moment anywhere, would read everything each time and not say so.
         if (in_array($by['kind'] ?? null, ['changed', 'day'], true) && ! isset($told['report']) && array_intersect(['since', 'day'], $words) === []) {
             $this->no("{$at}.by", 'since_nowhere');
@@ -676,6 +691,8 @@ final class ManifestCheck
         if (($by['kind'] ?? null) === 'cursor' && ! Place::isOne($by['next'] ?? null)) {
             $this->no("{$at}.by.next", 'not_a_place');
         }
+
+        $this->numbers($at, $dataset, $told, $by, $words, $settings);
 
         if (($told['pages']['kind'] ?? null) === 'days' && ($by['kind'] ?? null) !== 'day') {
             $this->no("{$at}.by.kind", 'days_without_days');
@@ -759,6 +776,49 @@ final class ManifestCheck
             if (! isset($dataset->fields[$field]) && ! isset($dataset->children[$field]) && ! array_any($dataset->children, static fn (Dataset $child): bool => isset($child->fields[$field]))) {
                 $this->no("{$at}.gaps.{$field}", 'unknown_field');
             }
+        }
+    }
+
+    /**
+     * A provider that is asked about the numbers of parcels a company knows. Whose they are has to be said, or the
+     * parcels of one carrier would be told to another.
+     *
+     * @param  array<array-key, mixed>  $told
+     * @param  array<array-key, mixed>  $by
+     * @param  list<string>  $words
+     * @param  array<string, array<string, mixed>>  $settings
+     */
+    private function numbers(string $at, Dataset $dataset, array $told, array $by, array $words, array $settings): void
+    {
+        $isMany = str_contains((string) json_encode($told['ask']['body'] ?? []), '{"'.Blanks::EACH.'":');
+
+        if (($by['kind'] ?? null) !== 'numbers') {
+            $isMany && $this->no("{$at}.ask.body", 'numbers_without_numbers');
+
+            return;
+        }
+
+        $this->onlyThese("{$at}.by", $by, ['kind', 'at_once', 'carriers', 'like', 'proves', 'after_its_end', 'together']);
+        $atOnce = $by['at_once'] ?? 1;
+
+        if ($dataset->key !== 'parcels' || isset($told['report']) || ($told['pages']['kind'] ?? null) !== 'none' || ! in_array('key', $words, true)) {
+            $this->no("{$at}.by.kind", 'numbers_not_asked');
+        }
+
+        if (! is_int($atOnce) || $atOnce < 1 || $atOnce > 100 || ($atOnce > 1) !== $isMany || ($isMany && isset($by['together']))) {
+            $this->no("{$at}.by.at_once", 'numbers_not_asked');
+        }
+
+        $carriers = $by['carriers'] ?? null;
+
+        if (! is_array($carriers) || $carriers === [] || array_any($carriers, static fn (mixed $one): bool => ! is_string($one) || trim($one) === '' || $one !== mb_strtolower($one))) {
+            $this->no("{$at}.by.carriers", 'missing');
+        }
+
+        $this->blanks("{$at}.by.carriers", $carriers, $settings, []);
+
+        if (isset($by['like']) ? ! is_string($by['like']) || preg_match('~^/\\^[A-Za-z0-9\\[\\]{}(),|?:\\\\-]{1,120}\\$/$~D', $by['like']) !== 1 || @preg_match($by['like'], '') === false : isset($by['proves'])) {
+            $this->no("{$at}.by.like", 'not_a_pattern');
         }
     }
 
@@ -936,7 +996,8 @@ final class ManifestCheck
                 $this->no("{$at}.headers.{$name}", 'header_unfit');
             }
 
-            $this->blanks("{$at}.headers.{$name}", $value, $settings, []);
+            // `{once}` is a number of its own for each question, which some want in order to find it again.
+            $this->blanks("{$at}.headers.{$name}", $value, $settings, ['once']);
         }
     }
 
@@ -998,7 +1059,7 @@ final class ManifestCheck
         $told = is_array($told) ? $told : [];
         $kind = $told['kind'] ?? null;
         $this->among("{$at}.kind", $kind, self::PAGES);
-        $this->onlyThese($at, $told, ['kind', 'param', 'from', 'of', 'of_is', 'next', 'more', 'words', 'size']);
+        $this->onlyThese($at, $told, ['kind', 'param', 'from', 'of', 'of_is', 'next', 'more', 'words', 'size', 'sorted_by']);
         $filled = Blanks::in([$ask['path'] ?? '', $ask['query'] ?? [], $ask['body'] ?? []]);
         $turned = ['number' => 'page', 'offset' => 'offset', 'cursor' => 'cursor'][$kind] ?? null;
 
@@ -1052,6 +1113,8 @@ final class ManifestCheck
     private function keepIf(string $at, mixed $told): void
     {
         foreach (is_array($told) ? $told : [''] as $place => $values) {
+            $values = is_array($values) && array_keys($values) === ['not'] ? $values['not'] : $values;
+
             if (! Place::isOne($place) || ! is_array($values) || $values === [] || array_any($values, static fn (mixed $one): bool => is_array($one))) {
                 $this->no("{$at}.{$place}", 'not_a_place');
             }
@@ -1104,7 +1167,7 @@ final class ManifestCheck
             }
         }
 
-        if (array_any($dataset->fields, static fn (Field $field): bool => $field->type === 'money' && isset($map[$field->key])) && isset($dataset->fields['currency']) && ! isset($map['currency']) && ! in_array('currency', $currencies, true)) {
+        if (array_any($dataset->fields, static fn (Field $field): bool => $field->type === 'money' && WhatWasTaken::currencyOf($field) === 'currency' && isset($map[$field->key])) && isset($dataset->fields['currency']) && ! isset($map['currency']) && ! in_array('currency', $currencies, true)) {
             $this->no("{$at}.currency", 'currency_nowhere');
         }
     }

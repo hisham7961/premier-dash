@@ -239,7 +239,7 @@ final class Gate implements AsksAProvider
     {
         $accept = ['json' => 'application/json', 'csv' => 'text/csv, text/plain;q=0.8'][$asked->answer] ?? '*/*';
 
-        return ['Accept' => $accept, ...($asked->method === 'POST' ? ['Content-Type' => $asked->bodyAs === 'form' ? 'application/x-www-form-urlencoded' : $asked->content] : []), ...$asked->headers];
+        return ['Accept' => $accept, ...($asked->method === 'POST' ? ['Content-Type' => $asked->bodyAs === 'form' ? 'application/x-www-form-urlencoded' : $asked->content] : []), ...array_map(static fn (string $one): string => str_replace('{once}', bin2hex(random_bytes(16)), $one), $asked->headers)];
     }
 
     /** One line of what was asked. The exchange of a right writes one too. */

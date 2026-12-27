@@ -7,13 +7,16 @@ namespace App\Domain\Connect\Reading;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Connect\Adapters\Known;
 use App\Domain\Connect\Contracts\AsksAProvider;
+use App\Domain\Connect\Contracts\KnowsTheNumbers;
 use App\Domain\Connect\Contracts\Page;
 use App\Domain\Connect\Contracts\ReadsASource;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Contracts\Reply;
 use App\Domain\Connect\Contracts\SaysWhetherToRead;
 use App\Domain\Connect\Contracts\Wanted;
+use App\Domain\Connect\Contracts\WhichNumbers;
 use App\Domain\Connect\Manifest\Asked;
+use App\Domain\Connect\Manifest\Blanks;
 use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Manifest\Place;
 use App\Domain\Connect\Manifest\Reads;
@@ -44,6 +47,9 @@ final class Reader implements ReadsASource
     /** How many pages one further question may have. */
     public const MOST_THEN_PAGES = 200;
 
+    /** How often a list that lost one of its things meanwhile is begun again before it is left for later. */
+    private const MOST_AGAIN = 3;
+
     /** Rows of one page where a provider hands out everything at once. */
     private const SLICE = 1_000;
 
@@ -56,6 +62,7 @@ final class Reader implements ReadsASource
         private readonly SaysWhetherToRead $switch,
         private readonly LegalEntityContext $entities,
         private readonly Persons $persons,
+        private readonly KnowsTheNumbers $numbers,
     ) {}
 
     public function pages(ConnectSource $source, string $dataset, Wanted $wanted): Generator
@@ -75,6 +82,16 @@ final class Reader implements ReadsASource
             return;
         }
 
+        if (($reads->by['kind'] ?? null) === 'numbers') {
+            foreach ($this->byNumbers($one, $source, $reads, $wanted) as $page) {
+                $this->standing($source);
+                yield $page;
+                $this->standing($source);
+            }
+
+            return;
+        }
+
         $taken = 0;
 
         // A list told by several questions is whole only with the last of them.
@@ -87,19 +104,29 @@ final class Reader implements ReadsASource
             $here = $part === (int) ($wanted->cursor['part'] ?? 0) ? $wanted : new Wanted($wanted->mode, $wanted->since, $wanted->days, mostRows: $wanted->mostRows);
             $one = $part === 0 ? $one : new ReadingOfOne($this->gate, $account, $asking, $reads, $source->key, $source->currency);
             $spans = new Spans($reads, $here, $zone);
+            $all = $spans->all();
+            $asked = 0;
 
-            foreach ($spans->all() as $nth => $span) {
+            for ($nth = 0; $nth < count($all); $nth++) {
+                $span = $all[$nth];
                 $one->anotherSpan();
-                $isLastSpan = $nth === array_key_last($spans->all());
-                $pages = $reads->report === null ? $this->span($one, $source, $reads, $span, $wanted, $spans->mark) : $this->report($one, $source, $reads, $span);
+                $pages = $reads->report === null ? $this->span($one, $source, $reads, $span, $wanted, $spans) : $this->report($one, $source, $reads, $span);
 
                 foreach ($pages as [$page, $mark]) {
                     // While it was on its way the account may have been pointed elsewhere. Then nobody knows whose page this is.
                     $this->standing($source);
+                    $asked++;
+
+                    if ($page->isLast && ! isset($all[$nth + 1]) && ($meanwhile = $spans->meanwhile($span, $asked)) !== null) {
+                        $all[] = $meanwhile;
+                        $asked = 0;
+                    }
+
+                    $isLastSpan = ! isset($all[$nth + 1]);
                     $isLast = $page->isLast && $isLastSpan && $isLastPart;
                     $after = match (true) {
                         ! $page->isLast => $page->cursor,
-                        ! $isLastSpan => $spans->all()[$nth + 1]->cursor(),
+                        ! $isLastSpan => $all[$nth + 1]->cursor(),
                         default => $isLastPart ? null : ['part' => $part + 1],
                     };
                     $after = $after === null || $part === 0 ? $after : $after + ['part' => $part];
@@ -149,10 +176,13 @@ final class Reader implements ReadsASource
     }
 
     /** @return Generator<int, array{0: Page, 1: mixed}> each page, and the mark to begin at next time where the provider gives one */
-    private function span(ReadingOfOne $one, ConnectSource $source, Reads $reads, OneSpan $span, Wanted $wanted, string|int|null $mark): Generator
+    private function span(ReadingOfOne $one, ConnectSource $source, Reads $reads, OneSpan $span, Wanted $wanted, Spans $spans): Generator
     {
         $pages = new Pages($reads->pages, $reads->size);
-        [$at, $number, $soFar, $before, $left] = [$span->at ?? $pages->first(), $span->pages, $span->rows, $span->before, $span->after];
+        [$at, $number, $soFar, $before, $of, $left] = [$span->at ?? $pages->first(), $span->pages, $span->rows, $span->before, $span->of, $span->after];
+        $isByNumber = in_array($reads->pages['kind'], ['number', 'offset'], true);
+        $isSorted = $isByNumber && isset($reads->pages['sorted_by']);
+        [$again, $known] = [0, []];
 
         while (true) {
             if (++$number > self::MOST_PAGES) {
@@ -162,12 +192,26 @@ final class Reader implements ReadsASource
             $put = $pages->put($at);
 
             if (($reads->by['kind'] ?? null) === 'cursor' && ($put['words']['cursor'] ?? null) === null) {
-                $put['words']['cursor'] = $mark;
+                $put['words']['cursor'] = $spans->mark;
             }
 
             [$call, $reply] = $one->ask($reads->ask, [...$span->words, ...$put['words'], 'size' => $reads->size], $put['turned'], $put['more']);
             $raws = self::raws($reads->ask, $reply);
             $these = $raws === [] ? null : hash('sha256', serialize($raws));
+            $now = $isByNumber ? $pages->toldNumber($reply) : null;
+
+            // One of them left the list, and each that stood behind it moved up by one: what is now on this page is not all that followed the last.
+            if ($of !== null && $now !== null && $now < $of) {
+                if (++$again > self::MOST_AGAIN) {
+                    throw new Refused(Refused::NOT_AN_ANSWER, 'list_moves');
+                }
+
+                [$at, $soFar, $before, $of, $left] = [$pages->first(), 0, null, null, null];
+
+                continue;
+            }
+
+            $of ??= $now;
 
             if ($these !== null && $these === $before) {
                 throw new Refused(Refused::NOT_AN_ANSWER, 'page_repeats');
@@ -177,13 +221,20 @@ final class Reader implements ReadsASource
             $next = $pages->next($call, $reply, $at, count($raws), $soFar);
             $told = $pages->toldRows($reply);
             $isShort = $next === null && $told !== null && $soFar < $told;
-            $goesOn = $next === null ? null : $span->withNext($next, $number, $soFar, $these)->cursor();
+            $reaches = $next !== null && $isSorted ? $this->rowsOf($reads, $source)->reaches($raws, $reply->body) : null;
+            $onward = $reaches === null ? null : $spans->onward($span, $reaches, $number, $these);
+            $goesOn = $next === null ? null : ($onward ?? $span->withNext($next, $number, $soFar, $these, $of))->cursor();
             $newMark = ($reads->by['kind'] ?? null) === 'cursor' && is_array($reply->body) ? Place::read($reads->by['next'])->in($reply->body, [], $reply->body)[1] : null;
 
-            // A page that was left in the middle goes on behind the last row that was handed over.
-            $within = static fn (string $after): array => $span->within($at, $number - 1, $soFar - count($raws), $before, $after)->cursor();
+            // Taken up a little before its end, the page before comes with its last things once more.
+            $digests = $isSorted ? array_map(static fn (array $raw): string => hash('sha256', serialize($raw[0])), $raws) : [];
+            $new = array_values(array_diff_key($raws, array_intersect($digests, $known)));
+            $known = $digests;
 
-            foreach ($this->sliced($one, $source, $reads, $raws, $reply->body, $next === null && ! $isShort, $goesOn ?? $span->cursor(), $told, $within, $left, $span->words) as $page) {
+            // A page that was left in the middle goes on behind the last row that was handed over.
+            $within = static fn (string $after): array => $span->within($at, $number - 1, $soFar - count($raws), $before, $of, $after)->cursor();
+
+            foreach ($this->sliced($one, $source, $reads, $new, $reply->body, $next === null && ! $isShort, $goesOn ?? $span->cursor(), $isSorted && $number > 1 ? null : $told, $within, $left, $span->words) as $page) {
                 yield [$page, is_scalar($newMark) ? $newMark : null];
             }
 
@@ -197,8 +248,110 @@ final class Reader implements ReadsASource
                 return;
             }
 
+            if ($onward !== null) {
+                [$span, $next, $soFar, $of] = [$onward, $pages->first(), 0, null];
+            }
+
             [$at, $before] = [$next, $these];
         }
+    }
+
+    /**
+     * A provider that hands out nothing by itself. It is asked about the numbers the company knows, some at a time, and
+     * where it goes on is the last number that was asked about.
+     *
+     * @return Generator<int, Page>
+     */
+    private function byNumbers(ReadingOfOne $one, ConnectSource $source, Reads $reads, Wanted $wanted): Generator
+    {
+        $atOnce = max(1, (int) ($reads->by['at_once'] ?? 1));
+        $after = isset($wanted->cursor['number']) ? (string) $wanted->cursor['number'] : null;
+        $taken = 0;
+        $like = isset($reads->by['like']) ? substr((string) $reads->by['like'], 1, -1) : null;
+        $settings = $one->settings();
+        // Some carriers go by the name of whoever runs them, and only the person who connected them knows it.
+        $names = array_map(static fn (string $one): string => mb_strtolower(trim((string) Blanks::fill($one, $settings))), (array) $reads->by['carriers']);
+        $which = new WhichNumbers($names, $like, ($reads->by['proves'] ?? false) === true, $reads->daysBack, (int) ($reads->by['after_its_end'] ?? 3));
+
+        if ($after === null && ! $this->numbers->hasAny($source, $which)) {
+            throw new Refused(Refused::NOT_ASKED, 'no_numbers_yet');
+        }
+
+        $keys = $this->numbers->toAsk($source, $which, $after, $atOnce);
+
+        do {
+            $page = $keys === [] ? new Page([], [], null, true) : $this->told($one, $source, $reads, $keys);
+            $last = array_last($keys);
+            $next = $last === null ? [] : $this->numbers->toAsk($source, $which, $last, $atOnce);
+            $taken += count($page->rows);
+            $isEnough = $wanted->mostRows !== null && $taken >= $wanted->mostRows;
+            yield new Page($page->rows, $page->refused, $next === [] ? null : ['number' => $last], $next === [], null, $page->unknownWords, $page->missing, notThere: $page->notThere);
+            $keys = $isEnough ? [] : $next;
+        } while ($keys !== []);
+    }
+
+    /**
+     * What a provider says about these numbers. One it does not know is counted, and one nobody asked about is laid
+     * aside: some answer with another thing whose number looks alike.
+     *
+     * @param  non-empty-list<string>  $keys
+     */
+    private function told(ReadingOfOne $one, ConnectSource $source, Reads $reads, array $keys): Page
+    {
+        [, $reply] = $one->ask($reads->ask, ['key' => $keys[0], 'keys' => $keys]);
+        $raws = self::raws($reads->ask, $reply);
+        $raws = count($keys) === 1 ? self::withItsNumber($reads, $raws, $keys[0]) : $raws;
+        [$rows, $twice, $refused, $words, $missing] = [[], [], [], [], null];
+
+        foreach ($this->sliced($one, $source, $reads, $raws, $reply->body, true, [], null) as $page) {
+            foreach ($page->rows as $row) {
+                if (! in_array($row->key, $keys, true)) {
+                    $refused[] = ['key' => null, 'why' => 'another_number', 'field' => 'key'];
+
+                    continue;
+                }
+
+                isset($rows[$row->key]) && $twice[$row->key] = true;
+                $rows[$row->key] = $row;
+            }
+
+            array_push($refused, ...$page->refused);
+            $missing = $page->rows === [] ? $missing : array_values($missing === null ? $page->missing : array_intersect($missing, $page->missing));
+
+            foreach ($page->unknownWords as $word => $times) {
+                $words[$word] = ($words[$word] ?? 0) + $times;
+            }
+        }
+
+        // Two parcels with one number: nobody can say which of them is the company's.
+        foreach (array_keys($twice) as $key) {
+            unset($rows[$key]);
+            $refused[] = ['key' => (string) $key, 'why' => 'number_twice', 'field' => 'key'];
+        }
+
+        $laidAside = array_filter(array_column($refused, 'key'), is_string(...));
+
+        return new Page(array_values($rows), $refused, null, true, null, $words, $missing ?? [], notThere: count(array_diff($keys, array_map(strval(...), array_keys($rows)), $laidAside)));
+    }
+
+    /**
+     * An answer about one number does not always repeat it, and some tell only what happened to it, one thing after the
+     * other: then all of them together are the one parcel.
+     *
+     * @param  list<array{0: mixed, 1: list<mixed>}>  $raws
+     * @return list<array{0: mixed, 1: list<mixed>}>
+     */
+    private static function withItsNumber(Reads $reads, array $raws, string $key): array
+    {
+        if (($reads->by['kind'] ?? null) !== 'numbers' || $raws === []) {
+            return $raws;
+        }
+
+        if (($reads->by['together'] ?? false) === true) {
+            return [[['@rows' => array_column($raws, 0), '@number' => $key], []]];
+        }
+
+        return array_map(static fn (array $raw): array => [is_array($raw[0]) ? $raw[0] + ['@number' => $key] : $raw[0], $raw[1]], $raws);
     }
 
     /**
@@ -245,7 +398,7 @@ final class Reader implements ReadsASource
         [, $reply] = $one->ask($asked, ['key' => $key]);
         $place = Place::read((string) $asked->rows);
         $at = is_array($reply->body) ? $place->in($reply->body)[1] : null;
-        $raws = is_array($at) && ! array_is_list($at) ? [[$at, []]] : self::raws($asked, $reply);
+        $raws = self::withItsNumber($reads, is_array($at) && ! array_is_list($at) ? [[$at, []]] : self::raws($asked, $reply), $key);
 
         foreach ($this->sliced($one, $source, $reads, $raws, $reply->body, true, [], null) as $page) {
             return $page;
@@ -267,7 +420,7 @@ final class Reader implements ReadsASource
         $slices = $raws === [] ? [[]] : array_chunk($raws, max(self::SLICE, $reads->size));
 
         foreach ($slices as $nth => $slice) {
-            $rows = new Rows($reads, $this->persons, (int) $source->legal_entity_id, $source->currency, $source->zone);
+            $rows = $this->rowsOf($reads, $source);
             $slice = self::withTheMoment($slice, $source->zone);
             $slice = array_values(array_filter($slice, static fn (array $raw): bool => $rows->isWanted($raw[0], $raw[1], $whole)));
 
@@ -289,6 +442,11 @@ final class Reader implements ReadsASource
                 yield new Page($read['rows'], $refused, $isEnd && $isLast ? null : ($isEnd ? $cursor : null), $isEnd && $isLast, $told, $rows->unknownWords(), $rows->missing());
             }
         }
+    }
+
+    private function rowsOf(Reads $reads, ConnectSource $source): Rows
+    {
+        return new Rows($reads, $this->persons, (int) $source->legal_entity_id, $source->currency, $source->zone);
     }
 
     /**

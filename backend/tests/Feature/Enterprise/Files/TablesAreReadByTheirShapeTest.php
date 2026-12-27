@@ -144,6 +144,42 @@ final class TablesAreReadByTheirShapeTest extends TestCase
         self::assertSame(['AWB-1', 'AWB-2'], DB::table('fabric_payout_items')->where('legal_entity_id', $this->ours->id)->where('kind', 'cod')->orderBy('for_key')->pluck('for_key')->all());
     }
 
+    #[Test]
+    public function the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about(): void
+    {
+        $source = $this->fileSource($this->ours, 'carrier', 'Invented carrier');
+        $import = $this->bring($source, 'parcels.csv', "رقم البوليصة,رقم الطلب,تاريخ الشحنة,الحالة,تاريخ التسليم,الدولة,المدينة,مبلغ التحصيل,عملة التحصيل,العميل\nAWB-1,1001,2026-01-28 09:00,تم التسليم,2026-01-29 19:30,KW,السالمية,18.500,KWD,Invented Buyer\nAWB-2,1002,2026-01-28 10:00,مرتجع,,SA,الرياض,120.00,SAR,Invented Buyer\nAWB-3,1003,2026-01-29 10:00,في البلوتو,,KW,حولي,,,Invented Buyer\n");
+        self::assertSame('carrier_parcels', $import->kind);
+        $import = $this->readAsProposed($source, $import, ['amounts' => 'point']);
+        self::assertSame(['lines_refused', 'columns_not_read'], self::codes($import));
+        self::assertSame(['word_not_known' => 1], $import->found['seen']['reasons']);
+        $this->takeFile($source, $import);
+        $parcels = $this->standing($source, 'parcels');
+
+        self::assertSame([['AWB-1', '1001', 'delivered', '18.500000', 'KWD'], ['AWB-2', '1002', 'returned', '120.000000', 'SAR']], array_map(static fn (object $one): array => [$one->key, $one->order_number, $one->state, $one->cod_amount, $one->cod_currency], $parcels));
+        self::assertStringStartsWith('2026-01-29 16:30', (string) $parcels[0]->delivered_at, 'the hour of a table is that of its source');
+        self::assertStringNotContainsString('Invented Buyer', (string) json_encode($parcels));
+    }
+
+    #[Test]
+    public function a_count_of_the_store_is_asked_for_its_day_and_an_order_to_a_supplier_keeps_its_lines_together(): void
+    {
+        $store = $this->fileSource($this->ours, 'warehouse', 'Invented warehouse');
+        $count = $this->bring($store, 'stock.csv', "SKU,Warehouse,Batch,Expiry date,On hand,Available,Damaged\nA-1,Main,L-9,2027-06-30,40,34,2\nA-1,Main,L-10,,12,12,0\n", ['kind' => 'stock_count']);
+        $asked = $this->readAsProposed($store, $count);
+        self::assertSame(['told_missing'], self::codes($asked));
+        self::assertSame(['on_day'], $asked->found['findings'][0]['with']['fields']);
+        $this->takeFile($store, $this->carried($store, fn (): ConnectImport => app(Imports::class)->lookAgain($asked, $this->owner, ['given' => ['on_day' => '2026-01-31']])));
+        self::assertSame([['L-10', null, '12.0000'], ['L-9', '2027-06-30', '40.0000']], collect($this->standing($store, 'stock'))->map(static fn (object $one): array => [$one->lot, $one->expires_on === null ? null : substr($one->expires_on, 0, 10), $one->on_hand])->sort()->values()->all());
+
+        $portal = $this->fileSource($this->ours, 'table', 'Invented supplier', 'USD');
+        $orders = $this->bring($portal, 'orders.csv', "PO number,PO date,Vendor,Status,Item code,Qty,Received,Unit price,Line total\nPO-7,2026-01-05,Invented maker,Partially received,A-1,300,290,3.40,1020.00\nPO-7,2026-01-05,Invented maker,Partially received,A-2,100,,2.00,200.00\n", ['kind' => 'purchase_orders']);
+        $this->takeFile($portal, $this->readAsProposed($portal, $orders));
+        [$order] = $this->standing($portal, 'supplies');
+        self::assertSame(['PO-7', 'partly_received', 'Invented maker', '1220.000000', 'USD'], [$order->key, $order->state, $order->supplier_name, $order->total, $order->currency]);
+        self::assertSame([['A-1', '290.0000'], ['A-2', null]], DB::table('fabric_supply_lines')->where('legal_entity_id', $this->ours->id)->orderBy('sku')->get()->map(static fn (object $one): array => [$one->sku, $one->received])->all());
+    }
+
     /** The report of Tabby as its documentation shows it, with invented orders. */
     private const SETTLEMENT = ",,,,\n,Settlement Report,,,\n,Statement #,Invented1,,\n\n,Order Number,Payment ID,Sale/Refund Date,Store,Product Type,Type,Currency,Order Amount,Total Fee,VAT Amount,Total Deduction,Transferred amount,Transfer Date\n"
         .",PS-1,pay-1,30/01/2026 10:00,Invented store,Installments: 3 Months,sale,SAR,\"1,000.00\",36.00,1.80,37.80,962.20,31/01/2026\n,PS-0,pay-0,29/01/2026 10:00,Invented store,Pay later,partial refund,SAR,-200.00,-5.00,-0.25,-5.25,-194.75,31/01/2026\n"

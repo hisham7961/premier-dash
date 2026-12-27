@@ -88,6 +88,11 @@ final class Persons
      */
     public static function withoutThem(string $text, bool $isSentence = false, bool $isNumber = false): string
     {
+        // Seven digits at least make a telephone, fifteen signs with two digits an account, and an address has a sign of its own.
+        if (preg_match(strlen($text) < 15 ? '/^[A-Za-z ._-]*(?:[0-9][A-Za-z ._-]*){0,6}$/D' : '/^[A-Za-z ._-]*(?:[0-9][A-Za-z ._-]*)?$/D', $text) === 1) {
+            return $text;
+        }
+
         $part = '[^\s@<>"\',;:()\[\]]';
         $between = '(?:[\s().-]|%(?:25)*20)*';
         $text = (string) preg_replace("/{$part}+".self::AT."{$part}+/iu", '[…]', $text);

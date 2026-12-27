@@ -88,12 +88,13 @@ For whoever looks after a shop, a till or a system that has no connector of its 
 - `state` is where the order is: `placed` `confirmed` `processing` `shipped` `delivered` `completed` `cancelled` `returned` `failed`. It never says whether it is paid: that is `payment_state`: `unpaid` `authorised` `paid` `partly_paid` `refunded` `partly_refunded` `failed`.
 - `pay_way`: `card` `cod` `bank` `wallet` `later` `other`. `cod` is paid at the door, `later` in parts to a company that pays the shop.
 - `currency` is the one the customer pays in, also where another was shown.
+- `cancel_reason`: `customer` `no_stock` `no_payment` `address` `other`. A word and never a sentence: what somebody typed about a customer is not wanted, and comes in as `other`.
 - `is_test` marks orders that are none. `customer` is an e-mail address or a number of the shop's own: only a digest of it is kept here, and names, streets and telephone numbers are not wanted.
 - An order that is changed after it was placed is given again as it now is, with all its lines.
 
 ## `GET /premier/v1/returns?since=&cursor=&limit=`
 
-`kind`: `return` `refund` `cancellation` `exchange`. `stage`: `asked` `approved` `received` `refunded` `refused`. `amount` is what the customer gets back in all.
+`kind`: `return` `refund` `cancellation` `exchange`. `stage`: `asked` `approved` `received` `refunded` `refused`. `amount` is what the customer gets back in all. `reason` is one of `size` `damaged` `wrong` `not_as_described` `late` `changed_mind` `other`, and any other text is taken as `other`.
 
 ```json
 {
@@ -104,7 +105,7 @@ For whoever looks after a shop, a till or a system that has no connector of its 
    "order": "9001",
    "kind": "refund",
    "stage": "refunded",
-   "reason": "Too small",
+   "reason": "size",
    "currency": "KWD",
    "amount": "5.625",
    "shipping_back": "0.000",

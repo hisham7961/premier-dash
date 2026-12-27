@@ -22,10 +22,18 @@ final readonly class AmazonSeller implements ShapesARow
         'reimburse|adjustment|correction' => 'adjustment', 'principal|principle|product charge|sales?\b' => 'charge', 'fee' => 'fee',
     ];
 
+    /** Held back once, and since then told a second time as what was let go. */
+    private const LET_GO = 'DEFERRED_RELEASED';
+
     public function shape(string $dataset, array $told): array
     {
         // Until Amazon has the payment it tells no amount, and the seller has nothing to do. The order comes once it changes.
         if ($dataset === 'orders' && ! isset($told['proceeds']['grandTotal']) && str_starts_with((string) ($told['fulfillment']['fulfillmentStatus'] ?? ''), 'PENDING')) {
+            return [];
+        }
+
+        // It was let go and stands in the same list again, as a movement of its own.
+        if ($dataset === 'returns' && ($told['transactionStatus'] ?? null) === self::LET_GO) {
             return [];
         }
 
@@ -106,6 +114,11 @@ final readonly class AmazonSeller implements ShapesARow
         $told['@items'] = [];
 
         foreach ($told['@movements'] as $movement) {
+            // What is held back is not in the money of a payout, and what was let go comes as another movement.
+            if (in_array($movement['transactionStatus'] ?? null, ['DEFERRED', self::LET_GO], true)) {
+                continue;
+            }
+
             $leaves = is_array($movement) ? self::parts($movement) : null;
             $whole = is_array($movement) ? $movement : [];
             $isRefund = ($whole['transactionType'] ?? null) === 'Refund';
@@ -118,6 +131,13 @@ final readonly class AmazonSeller implements ShapesARow
                     'amount' => $amount, 'order' => self::named($whole, 'ORDER_ID'),
                 ] + $whole;
             }
+        }
+
+        // An open one goes on changing while it is asked about.
+        $rest = $isOpen ? null : Unexplained::of($told['OriginalTotal']['CurrencyAmount'] ?? null, array_column($told['@items'], 'amount'));
+
+        if ($rest !== null) {
+            $told['@items'][] = ['key' => Unexplained::KEY, 'kind' => Unexplained::WORD, 'amount' => $rest, 'order' => null, 'totalAmount' => ['currencyCode' => $told['OriginalTotal']['CurrencyCode'] ?? null]];
         }
 
         return $told;

@@ -19,7 +19,7 @@ use Generator;
  */
 final class Numbered
 {
-    private const PAGE = 500;
+    private const PAGE = 1_000;
 
     /** So many days at most lie between something announced and the same thing booked. The next of every month is further away. */
     private const BECOMES_BOOKED_WITHIN = 15;

@@ -1,0 +1,32 @@
+{
+ "supplies": [
+  {
+   "id": "PO-77",
+   "changed_at": "2026-12-21T09:00:00Z",
+   "number": "PO-77",
+   "supplier": "maker-3",
+   "supplier_name": "Invented maker",
+   "state": "partly_received",
+   "ordered_on": "2026-11-20",
+   "promised_on": "2026-12-10",
+   "received_on": null,
+   "currency": "USD",
+   "total": "1360.00",
+   "terms_days": 30,
+   "lines": [
+    {
+     "id": "1",
+     "sku": "ABC-RED",
+     "name": "Invented ABC",
+     "quantity": "400",
+     "received": "290",
+     "refused": "10",
+     "unit_price": "3.40",
+     "total": "1360.00"
+    }
+   ]
+  }
+ ],
+ "more": true,
+ "next": "PO-77"
+}

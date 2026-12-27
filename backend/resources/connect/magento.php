@@ -14,6 +14,7 @@ $list = static fn (string $path, string $fields, array $where, ?string $by = nul
     'searchCriteria[currentPage]' => '{page}', 'searchCriteria[pageSize]' => '{size}', 'fields' => "items[{$fields}],total_count",
 ], 'size' => 100];
 $pages = ['kind' => 'number', 'param' => 'searchCriteria[currentPage]', 'from' => 1, 'of' => 'total_count', 'of_is' => 'rows'];
+$inOrder = $pages + ['sorted_by' => 'updated_at'];
 $changed = ['by' => ['kind' => 'changed', 'overlap_minutes' => 10, 'as' => 'Y-m-d H:i:s'], 'days' => ['back' => 3650], 'every_minutes' => ['least' => 15, 'usual' => 60], 'zone' => 'UTC'];
 $order = 'entity_id,increment_id,state,status,store_id,created_at,updated_at,order_currency_code,subtotal,discount_amount,shipping_amount,tax_amount,grand_total,total_paid,total_refunded,coupon_code,customer_email,payment[method],extension_attributes[shipping_assignments[shipping[address[country_id,city]]]],items[item_id,parent_item_id,product_id,sku,name,price,qty_ordered,qty_refunded,row_total,discount_amount,tax_amount]';
 
@@ -44,7 +45,7 @@ return [
     'errors' => [],
     'datasets' => [
         'orders' => [
-            'ask' => $list('orders', $order, [['updated_at', 'gteq', '{since}'], ['store_id', 'eq', '{source}']], 'updated_at'), 'pages' => $pages, 'rows' => 'items', ...$changed,
+            'ask' => $list('orders', $order, [['updated_at', 'gteq', '{since}'], ['store_id', 'eq', '{source}']], 'updated_at'), 'pages' => $inOrder, 'rows' => 'items', ...$changed,
             'shape' => 'magento_order',
             'map' => [
                 'key' => 'entity_id', 'seen_at' => 'updated_at', 'number' => 'increment_id', 'placed_at' => 'created_at',
@@ -62,7 +63,7 @@ return [
             'gaps' => ['pay_way' => 'The name an extension gave its way to pay; only those that come with Magento are known.', 'payment_state' => 'From the sums written down in the store: an invoice made by hand counts as paid.', 'delivered_at' => 'Magento does not know when a parcel arrived.'],
         ],
         'returns' => [
-            'ask' => $list('creditmemos', 'entity_id,order_id,store_id,state,created_at,updated_at,order_currency_code,grand_total,shipping_amount,adjustment_negative,items[entity_id,order_item_id,sku,qty,row_total]', [['updated_at', 'gteq', '{since}'], ['store_id', 'eq', '{source}']], 'updated_at'), 'pages' => $pages, 'rows' => 'items', ...$changed,
+            'ask' => $list('creditmemos', 'entity_id,order_id,store_id,state,created_at,updated_at,order_currency_code,grand_total,shipping_amount,adjustment_negative,items[entity_id,order_item_id,sku,qty,row_total]', [['updated_at', 'gteq', '{since}'], ['store_id', 'eq', '{source}']], 'updated_at'), 'pages' => $inOrder, 'rows' => 'items', ...$changed,
             'shape' => 'magento_order',
             'map' => [
                 'key' => 'entity_id', 'seen_at' => 'updated_at', 'order_key' => 'order_id', 'kind' => ['is' => 'refund'], 'stage' => ['state', 'one_of' => ['1' => 'approved', '2' => 'refunded', '3' => 'refused'], 'else' => 'unknown'],

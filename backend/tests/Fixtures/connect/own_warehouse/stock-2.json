@@ -1,0 +1,19 @@
+{
+ "stock": [
+  {
+   "id": "72",
+   "place": "B",
+   "place_name": "At the delivery company",
+   "place_kind": "carrier",
+   "product": "77",
+   "sku": "ABC-RED",
+   "lot": null,
+   "expires_on": null,
+   "unit": "piece",
+   "on_hand": "12.5",
+   "free": "12.5"
+  }
+ ],
+ "more": false,
+ "next": null
+}

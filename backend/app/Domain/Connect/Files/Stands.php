@@ -26,7 +26,8 @@ final class Stands
     {
         $stands = [];
 
-        foreach ($keys === [] ? [] : $this->of($source, $dataset)->whereIn('key', $keys)->get(['key', 'gone_at', 'revision', 'seen_at', ...($dataset === 'movements' ? ['state', 'booked_on', 'amount', 'currency'] : [])]) as $one) {
+        // The numbers go as one list: hundreds of them, each bound by itself, take longer to be read than to be found.
+        foreach ($keys === [] ? [] : $this->of($source, $dataset)->whereRaw('key = any (array(select jsonb_array_elements_text(?::jsonb)))', [json_encode($keys, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)])->get(['key', 'gone_at', 'revision', 'seen_at', ...($dataset === 'movements' ? ['state', 'booked_on', 'amount', 'currency'] : [])]) as $one) {
             $stands[(string) $one->key] = [
                 'gone' => $one->gone_at !== null, 'revision' => (int) $one->revision, 'seen' => (string) $one->seen_at,
                 'state' => $one->state ?? null, 'day' => $one->booked_on ?? null, 'amount' => $one->amount ?? null, 'currency' => $one->currency ?? null,

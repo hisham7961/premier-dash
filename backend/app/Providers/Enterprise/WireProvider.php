@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Providers\Enterprise;
 
 use App\Domain\Connect\Contracts\AsksAProvider;
+use App\Domain\Connect\Contracts\KnowsTheNumbers;
 use App\Domain\Connect\Contracts\ReadsASource;
 use App\Domain\Connect\Contracts\SaysWhetherItMayCost;
 use App\Domain\Connect\Contracts\SaysWhetherToRead;
 use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Manifest\ShippedManifests;
+use App\Domain\Connect\Reading\NumbersOfParcels;
 use App\Domain\Connect\Reading\Reader;
 use App\Domain\Connect\Way\Gate;
 use App\Domain\Connect\Way\NobodySaysSo;
@@ -26,6 +28,7 @@ final class WireProvider extends ServiceProvider
     {
         $this->app->bind(AsksAProvider::class, Gate::class);
         $this->app->bind(ReadsASource::class, Reader::class);
+        $this->app->bind(KnowsTheNumbers::class, NumbersOfParcels::class);
         // Whoever answers these puts themselves in this place. Until then nothing is asked and nothing is spent.
         $this->app->bindIf(SaysWhetherToRead::class, NobodySaysSo::class);
         $this->app->bindIf(SaysWhetherItMayCost::class, NobodySaysSo::class);

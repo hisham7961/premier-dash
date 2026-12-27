@@ -1,0 +1,13 @@
+[
+  {
+    "packageId": 9000,
+    "changedById": 1,
+    "changedBy": "Invented person",
+    "createdDate": "2026-12-23T07:00:00.000Z",
+    "companyId": 1,
+    "packageTrackingStatus": "SWAPPED",
+    "statusKey": "SWAPPED",
+    "failedStatus": null,
+    "integrationSource": null
+  }
+]

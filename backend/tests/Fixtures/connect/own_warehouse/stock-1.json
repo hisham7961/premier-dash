@@ -1,0 +1,25 @@
+{
+ "stock": [
+  {
+   "id": "71",
+   "place": "A",
+   "place_name": "Shuwaikh",
+   "place_kind": "own",
+   "product": "77",
+   "sku": "ABC-RED",
+   "barcode": "6290000000017",
+   "lot": "L-9",
+   "expires_on": "2027-06-30",
+   "unit": "piece",
+   "on_hand": "40",
+   "free": "34",
+   "reserved": "4",
+   "damaged": "2",
+   "coming": "100",
+   "unit_value": "2.125",
+   "currency": "KWD"
+  }
+ ],
+ "more": true,
+ "next": "71"
+}
