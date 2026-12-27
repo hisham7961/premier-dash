@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     'companies.connectors.index' => 'The providers this platform knows: what each can tell, how an account of it is given the right to read, how far it is proven that this works (`state`, from described to verified live), and for one that is not built why it is not.',
     'companies.connectors.show' => 'One provider: what is asked for when an account of it is described, the rights to give it and no others, its datasets with their fields and limits, the kinds of source it holds, and the versions of what is read.',
-    'companies.accounts.index' => 'The accounts of a company at its providers, with how each stands, until when its right lasts and what is wrong with it. No secret is in any answer.',
+    'companies.accounts.index' => 'The accounts of a company at its providers, with how each stands and how it does by its last readings (`stands`), until when its right lasts and what is wrong with it. No secret is in any answer.',
     'companies.accounts.show' => 'One account: its settings, which secrets were given, by whom and when, how far its right reaches, what stands in it, and what was changed.',
     'companies.accounts.store' => ['says' => 'Describe an account at a provider. It is a draft and reads nothing before it was given its right and somebody let it.', 'answers' => [201 => 'Envelope'], 'refuses' => [409]],
     'companies.accounts.update' => ['says' => 'Another name or other settings of an account. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.', 'refuses' => [409]],

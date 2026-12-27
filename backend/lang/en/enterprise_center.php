@@ -29,6 +29,7 @@ return [
         'nothing_missing' => 'Nothing',
         'from_day' => ':day',
         'from_the_beginning' => 'Its beginning',
+        'ends_too' => ':told The right to read it ends on :day.',
         'ends_on' => 'The right to read it ends on :day.',
         'method' => 'A system counts as read well only after a reading that came to its end. "Complete up to" is the oldest of the kinds of data that are read of it, and "Goes back to" is the day from which all of them are there.',
         'tiles' => ['to_do' => 'Need you', 'well' => 'Read well', 'of_all' => 'of :all that are read', 'gaps' => 'Read with gaps', 'silent' => 'Not read now', 'unknown' => 'Not known yet'],

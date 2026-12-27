@@ -53,13 +53,13 @@ const given = computed(() => (account.value?.sources ?? []).filter(({ state }) =
 /** One that was done can be opened again and corrected. */
 const opened = ref(null);
 const isOpen = (one) => one.state === 'now' || one.state === 'waits' || opened.value === one.key;
-const heads = ref({});
-/* Whoever does the way with the keyboard or by ear is taken to the step that comes, and not back to the head of the page. */
+const bodies = ref({});
+/* Whoever goes the way with the keyboard or by ear is taken to what the next step asks for, under its name, and not back to the head of the page. */
 watch(next, async (key, before) => {
     if (before === undefined || before === null || key === before) return;
     opened.value = null;
     await nextTick();
-    heads.value[key ?? 'on']?.focus();
+    bodies.value[key]?.querySelector?.('input, select, textarea, button, a')?.focus();
 });
 
 const reread = () => told.load();
@@ -105,25 +105,23 @@ const tryFields = computed(() => [
 const readOne = async (body) => { seen.value = await api.post(`${at.value}/test`, body); return seen.value; };
 const confirm = (isTrial) => press('proof', async () => { await api.post(`${at.value}/proof`, { change: seen.value.change, is_trial: isTrial }); ui.toast(word('provenDone'), 'success'); seen.value = { ...seen.value, isConfirmed: true }; });
 const turnOn = () => press('on', async () => { await api.post(`${at.value}/activate`, versioned()); ui.toast(word('onDone'), 'success'); });
-const accountAt = computed(() => ({ path: `/enterprise/integrations/accounts/${route.params.account}`, query: store.company ? { entity: String(store.company.id) } : {} }));
 const reach = computed(() => (account.value.secrets.flatMap(({ scopes }) => scopes ?? [])));
 </script>
 
 <template>
   <ResourceState :resource="told" :rows="8" page>
-    <EnterprisePage :title="account.name" :subtitle="word('subtitle', { provider: named(connector), company: asWritten(inLocale(store.company, 'name', locale)) })" :within="{ label: account.name }">
-      <template #actions><router-link class="to" :to="accountAt">{{ word('openAccount') }}</router-link></template>
+    <EnterprisePage :title="account.name" :subtitle="word('subtitle', { provider: named(connector), company: asWritten(inLocale(store.company, 'name', locale)) })" :within="{ label: word('openAccount') }">
       <p class="quiet">{{ word('leave') }}</p>
       <ol class="steps" :aria-label="word('list')">
         <li v-for="(one, nth) in steps" :key="one.key" class="step" :class="`step--${one.state}`" :aria-current="one.state === 'now' ? 'step' : undefined">
           <div class="step__head">
             <span class="step__nth" aria-hidden="true">{{ formatNumber(nth + 1, { locale }) }}</span>
-            <h2 :ref="(it) => { heads[one.key] = it; }" tabindex="-1">{{ say(one.title, locale) }}</h2>
+            <h2 :id="`step-${one.key}`">{{ say(one.title, locale) }}</h2>
             <StatusChip v-if="one.state !== 'later'" :tone="STEP[one.state]" :label="word(one.state)" />
             <UiButton v-if="one.state === 'done' && one.key !== 'on' && one.key !== 'server'" size="sm" variant="ghost" :aria-expanded="opened === one.key" @click="opened = opened === one.key ? null : one.key">{{ t('enterprise.center.account.act.change') }}</UiButton>
           </div>
           <p class="step__says">{{ isolateFigures(say(one.says, locale)) }}</p>
-          <div v-if="isOpen(one)" class="step__body">
+          <div v-if="isOpen(one)" :ref="(it) => { bodies[one.key] = it; }" class="step__body" role="group" :aria-labelledby="`step-${one.key}`">
             <PlainForm v-if="one.key === 'described'" :action="word('save')" :fields="nameFields" :held="{ name: account.name, ...account.settings }" :send="describe" :about="account.lock_version" @done="opened = null; reread()" />
             <p v-else-if="one.key === 'server'">{{ word('serverWaits') }} <OpenableLink to="/enterprise/integrations/hosts">{{ word('servers') }}</OpenableLink></p>
             <template v-else-if="one.key === 'right'">
@@ -170,7 +168,6 @@ const reach = computed(() => (account.value.secrets.flatMap(({ scopes }) => scop
 </template>
 
 <style scoped>
-.to { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
 .quiet { margin: 0; font-size: 14px; color: var(--text-muted); }
 .steps { display: grid; margin: 0; padding: 0; list-style: none; max-width: 60rem; }
 .step { position: relative; padding: 0 0 22px; padding-inline-start: 44px; }

@@ -122,7 +122,7 @@ final class ConnectedView implements OffersItsOwn, View
         ])), array_map(static fn (ConnectedSystem $one): array => ['key' => $one->key, 'link' => $one->link, 'tone' => self::TONES[$one->state] === Block::GOOD ? Block::WATCH : self::TONES[$one->state], 'cells' => array_filter([
             'name' => $one->name,
             'company' => $ask->isAboutOne() ? null : self::told(self::nameOf($one->company)),
-            'why' => $one->why === null ? self::state($one->state) : ($one->why['code'] === 'right_ends_soon' && $one->rightEndsAt !== null ? self::say('ends_on', ['day' => $one->rightEndsAt->setTimezone(app(EntityClock::class)->zoneOf($one->company)['zone'])->toDateString()]) : self::told($one->why)),
+            'why' => self::why($one),
             'next' => self::told($one->next),
         ], static fn (mixed $cell): bool => $cell !== null)], $toDo), all: count($toDo));
     }
@@ -177,6 +177,22 @@ final class ConnectedView implements OffersItsOwn, View
     private static function joined(array $words): array
     {
         return ['en' => implode(', ', array_column($words, 'en')), 'ar' => implode('، ', array_column($words, 'ar'))];
+    }
+
+    private static function why(ConnectedSystem $one): Said
+    {
+        if ($one->why === null) {
+            return self::state($one->state);
+        }
+
+        // Whatever else is wrong, a right that ends within a week is said beside it: after that nothing of it can be put right without a new one.
+        if ($one->rightEndsAt === null || $one->rightEndsAt->isPast() || $one->rightEndsAt->greaterThanOrEqualTo(now()->addDays(7))) {
+            return self::told($one->why);
+        }
+
+        $day = ['day' => $one->rightEndsAt->setTimezone(app(EntityClock::class)->zoneOf($one->company)['zone'])->toDateString()];
+
+        return $one->why['code'] === 'right_ends_soon' ? self::say('ends_on', $day) : self::say('ends_too', [...$day, 'told' => array_intersect_key($one->why, ['en' => 1, 'ar' => 1])]);
     }
 
     /** @param  array{en: string, ar: string, code?: string}  $words */

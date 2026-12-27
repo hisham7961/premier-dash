@@ -60,6 +60,8 @@ final class ConnectAccountResource extends JsonResource
                 'why' => $ails === null ? null : __('enterprise_wire.problems.'.NotSo::word($ails), [], 'en'),
                 'why_ar' => $ails === null ? null : __('enterprise_wire.problems.'.NotSo::word($ails), [], 'ar'),
             ],
+            // In a list: how it does, judged by the same evidence as on its own page. Being on is not doing well.
+            'stands' => $this->whenLoaded('stands'),
             'sources' => ConnectSourceResource::collection($this->sources->where('state', '<>', ConnectSource::ENDED)->each(fn (ConnectSource $one) => $one->setRelation('account', $this->resource))->values()),
             'lock_version' => $this->lock_version,
             'may' => $this->may($request, $manifest),

@@ -230,10 +230,13 @@ test('the whole way is one list of steps with names, and whoever goes it by keyb
     const steps = page.all('li').filter(({ props }) => String(props.class ?? '').includes('step'));
     assert.equal(steps.length, 7);
     assert.deepEqual(steps.map(({ props }) => props['aria-current'] ?? null), [null, null, 'step', null, null, null, null]);
-    assert.ok(steps.every((step) => step.all('h2').every(({ props }) => String(props.tabindex) === '-1')));
+    assert.ok(steps.every((step) => step.all('h2').length === 1));
     await page.click('Ask the provider');
     assert.equal(page.all('li').filter(({ props }) => props['aria-current'] === 'step').length, 1);
     assert.match(read(page), /Read one page/);
+    // What is asked for is read out under the name of its step.
+    const groups = page.all('div').filter(({ props }) => props.role === 'group');
+    assert.ok(groups.length > 0 && groups.every(({ props }) => page.all('h2').some((head) => head.props.id === props['aria-labelledby'])));
     // Every field has a name that is read out, and every button says what it does.
     for (const button of page.all('button')) assert.notEqual((button.props['aria-label'] ?? button.text()).trim(), '');
     await page.close();

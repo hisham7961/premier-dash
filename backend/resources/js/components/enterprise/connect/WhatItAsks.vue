@@ -8,6 +8,8 @@ import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
     connector: { type: Object, required: true },
+    /** What stands beside it in the same list, as FactList takes it. */
+    besides: { type: Array, default: () => [] },
     /** Beside the form that asks for them what will be asked for is not said again. */
     withNeeds: { type: Boolean, default: false },
 });
@@ -19,6 +21,7 @@ const facts = computed(() => [
     { key: 'tick', label: word('tick'), value: connect.value.reads.length > 0 ? connect.value.reads.join(', ') : null, mono: true },
     { key: 'never', label: word('never'), value: inLanguage(locale.value, connect.value.wide, connect.value.wide_ar) ?? word('neverAll'), sentence: true },
     ...(props.withNeeds ? [{ key: 'needs', label: word('needs'), value: [...connect.value.settings, ...connect.value.secrets].map((one) => inLanguage(locale.value, one.name, one.name_ar)).join(locale.value === 'ar' ? '، ' : ', ') || null, sentence: true }] : []),
+    ...props.besides,
 ]);
 </script>
 

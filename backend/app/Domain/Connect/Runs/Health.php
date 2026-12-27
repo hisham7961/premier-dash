@@ -79,6 +79,11 @@ final readonly class Health
         ];
         [$state, $why, $next] = $this->concluded($account, $off, $evidence, $broken->first()?->why);
 
+        // One that only waits for its first reading waits for nobody, but its right does.
+        if ($state === AccountState::UNKNOWN && $next === 'wait' && self::endsSoon($evidence)) {
+            [$why, $next] = ['right_ends_soon', 'renew_the_right'];
+        }
+
         return new AccountState($state, $why, $next, $evidence, array_values($covered->all()));
     }
 
@@ -108,9 +113,15 @@ final readonly class Health
             $its['with_holes'] > 0 => [AccountState::DEGRADED, 'holes', 'read_the_days'],
             $its['never'] > 0 => [AccountState::UNKNOWN, 'never', 'wait'],
             $its['kept_aside'] > 0 => [AccountState::DEGRADED, 'kept_aside', 'look_at_what_was_refused'],
-            $its['right_ends_at']?->lessThan(now()->addDays(7)) === true => [AccountState::HEALTHY, 'right_ends_soon', 'renew_the_right'],
+            self::endsSoon($its) => [AccountState::HEALTHY, 'right_ends_soon', 'renew_the_right'],
             default => [AccountState::HEALTHY, null, null],
         };
+    }
+
+    /** @param  array<string, mixed>  $its */
+    private static function endsSoon(array $its): bool
+    {
+        return $its['right_ends_at']?->lessThan(now()->addDays(7)) === true;
     }
 
     private function aDay(ConnectAccount $account): ?int

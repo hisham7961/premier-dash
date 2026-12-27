@@ -76,7 +76,7 @@ const actsOf = (one) => [
 const factsOf = (one) => [
     one.is_on ? rhythm(one.every_minutes ?? one.offers.usual_minutes, tn, locale.value) : null,
     one.coverage.to === null ? null : word('lag', { at: formatDateTime(one.coverage.to, locale.value, props.source.zone ?? undefined) }),
-    one.is_on && one.next_at ? word('nextAt', { at: formatDateTime(one.next_at, locale.value) }) : null,
+    one.is_on && one.next_at && !streams.data.value.why_not ? word('nextAt', { at: formatDateTime(one.next_at, locale.value) }) : null,
 ].filter(Boolean);
 const aside = (one) => tn('enterprise.center.reading.aside', one.coverage.kept_aside, { n: n(one.coverage.kept_aside) });
 </script>
@@ -94,7 +94,7 @@ const aside = (one) => tn('enterprise.center.reading.aside', one.coverage.kept_a
         <template v-if="one.coverage.state.code !== 'not_read'">
           <DaysLine :coverage="one.coverage" />
           <p class="quiet"><span v-for="fact in factsOf(one)" :key="fact" class="fact">{{ isolateFigures(fact) }}</span></p>
-          <p v-if="one.coverage.why" class="why">{{ say(one.coverage.why, locale) }}</p>
+          <p v-if="one.coverage.why && one.coverage.why.code !== streams.data.value.why_not?.code" class="why">{{ say(one.coverage.why, locale) }}</p>
           <p v-if="one.coverage.kept_aside > 0" class="why"><router-link v-if="refusedAt" :to="refusedAt">{{ isolateFigures(aside(one)) }}</router-link><template v-else>{{ isolateFigures(aside(one)) }}</template></p>
           <p v-for="(it, nth) in one.runs" :key="nth" class="quiet">{{ say(it.mode ?? it, locale) }}: {{ say(it.state, locale) }}</p>
         </template>

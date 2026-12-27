@@ -69,11 +69,26 @@ final class WhatIsConnectedTest extends TestCase
         self::assertSame('Give the right to read again.', $this->cell($told, 'to_do', $ends, 'next')['text']);
         self::assertSame('Finish connecting the account.', $this->cell($told, 'to_do', $draft, 'next')['text']);
 
+        // Nor is it kept quiet where something else is wrong as well.
         app(Stops::class)->stop($this->ours, $ends, 'The shop is counted', null, $this->owner);
+        $this->travel(6)->minutes();
         $told = $this->told();
+        self::assertSame('Reading is stopped here. The right to read it ends on 30 December 2026.', $this->cell($told, 'to_do', $ends, 'why')['text']);
         self::assertSame('Not being read', $this->cell($told, 'connected', $ends, 'state')['said']['text']);
         self::assertSame('Decide that reading goes on.', $this->cell($told, 'to_do', $ends, 'next')['text']);
         self::assertSame(1, self::tile($told, 'silent'));
+    }
+
+    #[Test]
+    public function the_end_of_a_right_is_seen_a_week_before_although_nothing_was_read_yet(): void
+    {
+        [$waits] = $this->shopThatIsRead();
+        self::assertNull($this->row($this->told(), 'to_do', $waits));
+        ConnectSecret::query()->withoutLegalEntityScope()->where('connect_account_id', $waits->id)->update(['ends_at' => now()->addDays(6)]);
+        $this->travel(6)->minutes();
+        $told = $this->told();
+        self::assertSame('Give the right to read again.', $this->cell($told, 'to_do', $waits, 'next')['text']);
+        self::assertSame('Not known yet', $this->cell($told, 'connected', $waits, 'state')['said']['text']);
     }
 
     #[Test]
@@ -83,6 +98,10 @@ final class WhatIsConnectedTest extends TestCase
         $account->update(['name' => 'Shop of the other company']);
         $foreign = $this->accountOf($this->theirs, 'shape_shop', ['name' => 'Shop of strangers']);
 
+        // In a list too it is said how each does, and one that was never read is not told as doing well.
+        $listed = $this->say('get', 'accounts')->assertOk();
+        $this->assertSame([$account->id], array_column($listed->json('data'), 'id'));
+        $this->assertSame('unknown', $listed->json('data.0.stands.code'));
         $theirs = $this->told($this->ownBooks);
         $row = $this->row($theirs, 'connected', $account, $this->ownBooks);
         self::assertSame("/enterprise/integrations/sources/{$source->id}?entity={$this->ownBooks->id}", $row['link']);

@@ -50,8 +50,8 @@ const groups = computed(() => AREAS.filter((key) => area.value === '' || area.va
     .filter(({ rows }) => rows.length > 0));
 const asks = (one) => (one.signs_in === null ? null : one.has_consent ? word('consent') : word(`signs.${one.signs_in}`));
 const columns = computed(() => [
-    { key: 'name', label: word('provider'), primary: true }, { key: 'tells', label: word('tells'), nothing: ({ datasets }) => datasets.length === 0 }, { key: 'asks', label: word('asks'), nothing: (row) => asks(row) === null },
-    { key: 'state', label: word('proven') }, { key: 'file', label: word('byFile'), nothing: ({ by_file_named: files }) => files.length === 0 },
+    { key: 'name', width: '18%', label: word('provider'), primary: true }, { key: 'tells', width: '27%', label: word('tells'), nothing: ({ datasets }) => datasets.length === 0 }, { key: 'asks', width: '17%', label: word('asks'), nothing: (row) => asks(row) === null },
+    { key: 'state', width: '22%', label: word('proven') }, { key: 'file', width: '16%', label: word('byFile'), nothing: ({ by_file_named: files }) => files.length === 0 },
 ]);
 </script>
 
@@ -67,7 +67,7 @@ const columns = computed(() => [
         <DataTable :columns="columns" :rows="group.rows" row-key="key" :row-to="(row) => ({ path: `/enterprise/integrations/catalogue/${row.key}`, query: route.query.entity ? { entity: route.query.entity } : {} })">
           <template #cell-name="{ row }"><bdi class="name">{{ named(row) }}</bdi><span v-if="row.accounts > 0" class="line quiet">{{ isolateFigures(tn('enterprise.center.catalogue.connected', row.accounts, { n: formatNumber(row.accounts, { locale }) })) }}</span></template>
           <template #cell-tells="{ row }"><span class="line tells">{{ list(row.datasets.map(named)) }}</span></template>
-          <template #cell-asks="{ row }">{{ asks(row) }}<span v-if="row.costs" class="line quiet">{{ inLanguage(locale, row.costs.en, row.costs.ar) }}</span></template>
+          <template #cell-asks="{ row }">{{ asks(row) }}<span v-if="row.costs" class="line quiet why">{{ inLanguage(locale, row.costs.en, row.costs.ar) }}</span></template>
           <template #cell-state="{ row }"><StatusChip :tone="CONNECTOR[row.state] ?? 'neutral'" :label="inLanguage(locale, row.state_label, row.state_label_ar)" /><span v-if="row.why" class="line quiet why">{{ isolateFigures(inLanguage(locale, row.why, row.why_ar)) }}</span></template>
           <template #cell-file="{ row }"><span class="line">{{ list(row.by_file_named.map(named)) }}</span></template>
         </DataTable>

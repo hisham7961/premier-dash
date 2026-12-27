@@ -5,7 +5,6 @@ import { useRoute, useRouter } from 'vue-router';
 import AlertBanner from '../../../components/AlertBanner.vue';
 import DataTable from '../../../components/DataTable.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
-import FactList from '../../../components/legal/FactList.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import PageSection from '../../../components/PageSection.vue';
 import PlainForm from '../../../components/legal/PlainForm.vue';
@@ -13,11 +12,12 @@ import ResourceState from '../../../components/ResourceState.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import WhatItAsks from '../../../components/enterprise/connect/WhatItAsks.vue';
-import { ACCOUNT, CONNECTOR, settingFields } from '../../../lib/enterprise/connecting.js';
+import { ACCOUNT, CONNECTOR, HEALTH, settingFields } from '../../../lib/enterprise/connecting.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { inLanguage } from '../../../lib/legalWords.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
+import { say } from '../../../lib/enterprise/hub.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
 import { useEnterpriseStore } from '../../../stores/enterprise.js';
@@ -46,7 +46,9 @@ const columns = computed(() => [{ key: 'name', label: t('enterprise.center.readi
 const back = (row) => (row.days_back === null ? word('noEnd') : tn('enterprise.center.provider.days', row.days_back, { n: formatNumber(row.days_back, { locale: locale.value }) }));
 const gaps = computed(() => { const { gaps: en, gaps_ar: ar } = connector.value.connect ?? { gaps: [], gaps_ar: [] }; return locale.value === 'ar' && ar.length > 0 ? ar : en; });
 const documents = computed(() => [...new Set(Object.values(connector.value.connect?.documents ?? {}))]);
-const accounts = computed(() => told.data.value.accounts.map((one) => ({ key: one.id, name: one.name, to: `/enterprise/integrations/accounts/${one.id}`, state: inLanguage(locale.value, one.state_label, one.state_label_ar), tone: ACCOUNT[one.state] })));
+/** Only one that is on has readings to be judged by. Of every other its own state says more. */
+const standing = (one) => (one.state === 'active' && one.stands ? { state: say(one.stands, locale.value), tone: HEALTH[one.stands.code] } : { state: inLanguage(locale.value, one.state_label, one.state_label_ar), tone: ACCOUNT[one.state] });
+const accounts = computed(() => told.data.value.accounts.map((one) => ({ key: one.id, name: one.name, to: `/enterprise/integrations/accounts/${one.id}`, ...standing(one) })));
 const costs = computed(() => [{ key: 'cost', label: t('enterprise.center.catalogue.cost'), value: connector.value.costs ? inLanguage(locale.value, connector.value.costs.en, connector.value.costs.ar) : t('enterprise.center.catalogue.noCost'), sentence: true }]);
 
 /* What the provider needs beside a name is asked for here too: it is the same step, and an account with everything needs no second look at it. */
@@ -76,8 +78,7 @@ function begun(answer) {
         </PageSection>
         <PageSection v-if="gaps.length > 0" :title="word('gaps')"><ul class="gaps"><li v-for="gap in gaps" :key="gap">{{ isolateFigures(gap) }}</li></ul></PageSection>
         <PageSection :title="word('asksTitle')">
-          <WhatItAsks :connector="connector" with-needs />
-          <FactList :facts="costs" />
+          <WhatItAsks :connector="connector" :besides="costs" with-needs />
         </PageSection>
         <PageSection :title="word('beginTitle')" :subtitle="mayConnect ? word('beginSays') : null">
           <PlainForm v-if="mayConnect" :action="word('begin')" :fields="fields" :send="begin" :about="connector.key" @done="begun">
@@ -101,6 +102,6 @@ function begun(answer) {
 .whose { margin: 0; max-width: 72ch; font-size: 14px; line-height: 1.7; }
 .whose a { font-weight: 600; color: var(--brand-ink); }
 .quiet { margin: 0; font-size: 14px; color: var(--text-muted); }
-.gaps { display: grid; gap: 4px; margin: 0; padding-inline-start: 18px; font-size: 14px; line-height: 1.7; }
+.gaps { display: grid; gap: 4px; margin: 0; padding-inline-start: 18px; list-style: disc; font-size: 14px; line-height: 1.7; }
 .gaps a { color: var(--brand-ink); overflow-wrap: anywhere; }
 </style>
