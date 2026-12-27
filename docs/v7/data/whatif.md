@@ -13,7 +13,7 @@ A question as it was tried is kept in the `what_if_scenarios` of V3, which has n
 | Key | Question |
 |---|---|
 | `marketing_budget` | What another budget brings, by channel, with an effect that was learned or is supposed |
-| `commerce` | Another price, discount, fee or cost; the price from which something is left (`BreakEvenPrice::of`) |
+| `commerce` | Another price, discount, fee or cost; the price from which something is left (`BreakEvenPrice`) |
 | `treasury` | What is in the bank by the end when customers pay later, suppliers sooner or less comes in |
 | `supply` | Two ways of bringing the same goods in, by what is left and by the day they run out |
 | `saas` | Subscribers, price and those who leave, month by month |
@@ -47,4 +47,11 @@ Under `/api/v1/enterprise/views/what-if`: `GET` the questions and what was kept;
 
 ## Whose it is
 
-`enterprise_forecasts` belongs to one legal entity and is read through its scope; `what_if_scenarios` is opened only to who may read every company in it. Held by `AQuestionIsTriedAndKeptTest`, `WhatMayComeIsToldAndLookedAtTest` and `EveryQuestionStandsOnItsGroundTest`.
+`enterprise_forecasts` belongs to one legal entity and is read through its scope; `what_if_scenarios` is opened only to who may read every company in it. 
+
+## Which test holds it
+
+- One company apart from the other, and who may open a kept one: `LegalEntityIsolationTest::what_belongs_to_somebody_else_changes_nothing_a_reader_is_told`, `AQuestionIsTriedAndKeptTest::it_is_there_only_for_who_reaches_every_company_in_it_and_never_in_the_older_list`, `AQuestionIsTriedAndKeptTest::a_reader_without_the_right_to_a_part_of_the_ground_reads_only_that_it_is_there`.
+- A kept one never changes: `AQuestionIsTriedAndKeptTest::the_database_itself_lets_nobody_change_one_that_was_kept`.
+- Nothing real is changed, and no amount is counted twice: `EveryQuestionStandsOnItsGroundTest::trying_and_keeping_writes_nowhere_else`, `EveryQuestionStandsOnItsGroundTest::two_areas_that_speak_of_the_same_money_are_counted_once_in_the_group`.
+- What was foretold and what came: `WhatMayComeIsToldAndLookedAtTest::the_first_word_of_a_week_stands_and_what_came_is_put_beside_it`.

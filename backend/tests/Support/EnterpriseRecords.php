@@ -102,6 +102,7 @@ final class EnterpriseRecords
             'fabric_entities' => ['kind' => 'product'],
             'fabric_entity_links' => ['kind' => 'product', 'origin' => 'odoo:1', 'connect_source_id' => null, 'state' => 'linked'],
             'fabric_entity_changes' => ['kind' => 'product'],
+            'enterprise_forecasts' => ['figure' => 'orders', 'grain' => 'week', 'currency' => null, 'starts_on' => '2026-12-07', 'ends_on' => '2026-12-13', 'made_at' => '2026-12-07 05:50:00+00'] + array_fill_keys(['lower', 'upper', 'came', 'came_at'], null),
             'enterprise_creative_themes' => ['connect_source_id' => $made['connect_sources']['id'], 'creative_key' => 'invented', 'theme' => 'gift'],
             'enterprise_experiments' => ['language' => 'en', 'control' => 'none', 'measure' => 'bought', 'state' => 'drafted'] + array_fill_keys(['left_out_percent', 'result', 'verdict', 'read_by', 'read_at', 'decision_id'], null),
             // A plan is of a project, and the invented thing everybody else leans on is a product.
