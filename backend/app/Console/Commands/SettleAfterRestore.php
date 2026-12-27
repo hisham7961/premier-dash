@@ -85,7 +85,7 @@ final class SettleAfterRestore extends Command
         }
 
         if ($connected->isOn()) {
-            $stops = $entities->runUnscoped(static fn (): int => ConnectStop::query()->standing()->count());
+            $stops = $this->stopsOfReading($entities);
             $this->warn("The connectivity center is on, with {$stops} stops in force. Whatever was stopped, turned off or ended there after the backup was taken reads again, with the key it had then: look at its page of accounts before the workers start.");
         }
 
@@ -106,6 +106,12 @@ final class SettleAfterRestore extends Command
         $this->info('Done, and every kept answer was forgotten. Everybody signs in again.');
 
         return self::SUCCESS;
+    }
+
+    /** In every company together. Only how many come out. */
+    private function stopsOfReading(LegalEntityContext $entities): int
+    {
+        return $entities->runUnscoped(static fn (): int => ConnectStop::query()->standing()->count());
     }
 
     /** @param  array<string, int>  $counts */

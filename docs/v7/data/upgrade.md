@@ -16,7 +16,7 @@ This piece brings no table and no figure. It says what happens to a database in 
 
 Work, requests, notices, rights, talks and files of the center wait whole, under their numbers. Beside them wait, because the older release would name them bare or answer with an error:
 
-- a budget, a plan of one, a goal, a saved question and a planned file in a figure that came with this release (`WordsOfThisRelease::figures()`; a figure that comes later has to be named there, and a test says so);
+- a budget, a plan of one, a goal, a saved question and a planned file in a figure that came with this release (named one by one in `WordsOfThisRelease`; a figure that comes later has to be named there, and a test says so);
 - a scenario of the business, which has a model where the older one knows changes to a margin;
 - a guardian of the connected areas with its looks, matters, ways out and what was asked, given and told about them.
 
