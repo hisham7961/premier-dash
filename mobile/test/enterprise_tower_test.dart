@@ -1,8 +1,9 @@
-/// One matter of the alerts and the weights of the scores, on the phone.
+/// One matter of the alerts, one request that waits and the weights of the scores, on the phone.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/tower/alert_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/tower/request_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/tower/weights_screen.dart';
 
 import 'enterprise_screen.dart';
@@ -187,5 +188,39 @@ void main() {
     expect(screen.says('Money first'), isTrue);
     expect(screen.says('They wait for approval.'), isTrue);
     expect(screen.says('Another score'), isFalse);
+  });
+
+  testWidgets('a request is read by whoever is asked, and one that has its answer waits no more', (
+    tester,
+  ) async {
+    for (final waits in [true, false]) {
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) => RequestScreen(12, auth: auth, filters: filters),
+        center: _oneCompany,
+        answers: {
+          '/enterprise/companies/1/tower/requests/12': {
+            'data': {'id': 12},
+            'waiting': [
+              if (waits)
+                {
+                  'id': 12,
+                  'operation_label': {'en': 'An improvement', 'ar': 'تحسين'},
+                  'status': 'pending',
+                  'summary': <Object>[],
+                  'request_note': 'Nobody uses them',
+                  'requested_by': 'First Person',
+                  'requested_at': '2026-05-10T08:00:00Z',
+                  'may_decide': true,
+                  'is_mine': false,
+                },
+            ],
+          },
+        },
+      );
+      expect(screen.says('An improvement'), waits);
+      expect(screen.says('Nobody uses them'), waits);
+      expect(screen.says('It no longer waits.'), !waits);
+    }
   });
 }

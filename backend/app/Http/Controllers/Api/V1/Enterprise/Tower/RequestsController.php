@@ -9,6 +9,7 @@ use App\Domain\Enterprise\Tower\RequestsOfTheCenter;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
+use App\Http\Support\WaitingChanges;
 use App\Models\Approval;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -20,11 +21,18 @@ use Illuminate\Http\Request;
  */
 final class RequestsController extends Controller
 {
-    public function __construct(private readonly LegalApprovalController $approvals, private readonly RequestsOfTheCenter $requests) {}
+    public function __construct(private readonly LegalApprovalController $approvals, private readonly RequestsOfTheCenter $requests, private readonly WaitingChanges $waiting) {}
 
+    /** The request as it is read everywhere, and beside it, while it waits, the line that stands on a page. */
     public function show(Request $request, int $entity, int $approval): JsonResponse
     {
-        return $this->on($request, $approval, fn (Approval $asked): JsonResponse => $this->approvals->show($request, $asked));
+        return $this->on($request, $approval, function (Approval $asked) use ($request): JsonResponse {
+            $answer = $this->approvals->show($request, $asked);
+            $told = $answer->getData();
+            $told->waiting = $asked->isPending() ? $this->waiting->of([$asked], $request->user()) : [];
+
+            return $answer->setData($told);
+        });
     }
 
     public function approve(Request $request, int $entity, int $approval): JsonResponse

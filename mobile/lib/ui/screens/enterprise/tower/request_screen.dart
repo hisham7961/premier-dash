@@ -38,13 +38,13 @@ class _RequestScreenState extends State<RequestScreen> {
       final repository = TowerRepository(subject.desk);
 
       return [
-        AsyncSection<Json>(
+        AsyncSection<List<Json>>(
           key: ValueKey('${subject.desk}${widget.request} $_read'),
           rows: 4,
-          load: () => repository.request(widget.request),
-          builder: (context, one) => one['status'] == 'pending'
+          load: () => repository.waiting(widget.request),
+          builder: (context, waiting) => waiting.isNotEmpty
               ? WaitingChanges(
-                  [one],
+                  waiting,
                   at: repository.requests,
                   desk: Desk(auth: widget.auth, filters: widget.filters, entity: const {}),
                   onDecided: () async => setState(() => _read++),

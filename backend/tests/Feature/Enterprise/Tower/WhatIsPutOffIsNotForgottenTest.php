@@ -12,6 +12,7 @@ use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Models\EnterpriseLeak;
 use App\Models\LegalDocument;
 use App\Models\LegalObligation;
+use App\Models\LegalRisk;
 use App\Models\Notification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\TowerOfTheWorld;
@@ -79,6 +80,21 @@ final class WhatIsPutOffIsNotForgottenTest extends TestCase
         self::assertArrayNotHasKey($key, $this->lines(), 'Fewer than before are no reason to be told again.');
         $this->isLate('2026-05-12', '2026-03');
         self::assertArrayHasKey($key, $this->lines());
+    }
+
+    public function test_a_suspected_risk_stands_since_it_was_found_and_a_second_one_brings_the_line_back(): void
+    {
+        $suspect = fn (string $on) => LegalRisk::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->ownBooks->id, 'title' => 'An invented suspicion', 'title_ar' => 'شبهة', 'description' => 'Invented.', 'description_ar' => 'مختلق.', 'severity' => 'critical', 'likelihood' => 'likely',
+            'provenance' => 'observed', 'determination' => 'possible', 'remediation_state' => 'open', 'detected_on' => $on, 'recorded_at' => now(),
+        ]);
+        $suspect('2026-04-02');
+        $key = 'legal.risks_suspected:'.$this->ownBooks->id;
+        self::assertSame('2026-04-02', $this->lines()[$key]['since']);
+        $this->alertsAt($key, $this->ownBooks, 'put-off', ['until' => '2026-08-10', 'why' => 'The adviser looks at it'])->assertOk();
+        self::assertArrayNotHasKey($key, array_filter($this->lines(), static fn (array $one): bool => ! str_contains(json_encode($one['state']), 'Put off')));
+        $suspect('2026-05-14');
+        self::assertStringNotContainsString('Put off', json_encode($this->lines()[$key]['state']));
     }
 
     public function test_a_notice_of_each_morning_is_one_matter_with_one_mark_and_ends_when_it_is_told_no_more(): void
@@ -151,14 +167,14 @@ final class WhatIsPutOffIsNotForgottenTest extends TestCase
         self::assertSame("/enterprise/tower/requests/{$asked}?entity={$this->ownBooks->id}", $row['link']);
 
         $at = "/api/v1/enterprise/companies/{$this->ownBooks->id}/tower/requests/{$asked}";
-        $read = $this->actingAs($who)->getJson($at)->assertOk()->json('data');
+        $read = $this->actingAs($who)->getJson($at)->assertOk()->assertJsonPath('waiting.0.may_decide', true)->json('data');
         self::assertTrue($read['may_decide']);
         self::assertNotEmpty($read['summary']);
         // Of another company it is not here, nor for somebody it does not wait for.
         $this->actingAs($this->other)->getJson(str_replace("companies/{$this->ownBooks->id}", "companies/{$this->ours->id}", $at))->assertNotFound();
         $this->actingAs($this->letInto($this->userWith([P::ENTERPRISE_VIEW], []), $this->ownBooks))->getJson($at)->assertNotFound();
         $this->actingAs($who)->withSession(['auth.password_confirmed_at' => time()])->postJson($at.'/refusal', ['seen_digest' => $read['payload_digest'], 'note' => 'Not this year'])->assertOk();
-        self::assertSame('rejected', $this->actingAs($who)->getJson($at)->assertOk()->json('data.status'));
+        self::assertSame('rejected', $this->actingAs($who)->getJson($at)->assertOk()->assertJsonPath('waiting', [])->json('data.status'));
     }
 
     private function isLate(string $day, string $period): LegalObligation

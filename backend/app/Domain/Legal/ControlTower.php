@@ -53,6 +53,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 
 /**
  * How the companies in view stand with the law: what waits for somebody, what is owed, what it may
