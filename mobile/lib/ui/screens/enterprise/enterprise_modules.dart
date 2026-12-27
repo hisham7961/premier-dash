@@ -19,6 +19,7 @@ import 'pages/builder.dart';
 import 'pages/files.dart';
 import 'pages/hub.dart';
 import 'pages/links.dart';
+import 'pages/tech.dart';
 import 'pages/ties.dart';
 import 'pages/trust.dart';
 
@@ -98,6 +99,7 @@ const _pages = <EnterpriseModule>[
   ...filesPages,
   ...hubPages,
   ...linksPages,
+  ...techPages,
   ...tiesPages,
   ...trustPages,
 ];

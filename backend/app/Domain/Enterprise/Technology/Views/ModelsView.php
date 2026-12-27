@@ -134,10 +134,7 @@ final class ModelsView implements OffersItsOwn, View
                 in_array($told->state, [BillAgainstLedger::BILL_IS_MORE, BillAgainstLedger::BILL_IS_LESS], true) && $said[] = ['said' => self::say('models.look.'.$told->state, ['provider' => $provider, 'day' => $month, 'amount' => self::inWords(Metric::ok($told->difference->money()->abs()))]), 'tone' => Block::ACT, 'link' => null];
             }
 
-            $sources = $this->providers($id);
-            $told = array_unique(array_filter(array_map(static fn (CostPart $one): ?string => $one->category === 'ai' ? ($sources[$one->source] ?? null) : null, $this->costs->of($company, $ask->days, $this->currency($ask)) ?? [])));
-            // A gateway of the own house counts the calls that a provider bills: both are one sum.
-            in_array('litellm', $told, true) && count($told) > 1 && $said[] = ['said' => self::say('models.look.told_twice'), 'tone' => Block::WATCH, 'link' => '/enterprise/integrations'];
+            $this->costs->isModelCostToldTwice($company, $ask->days, $this->currency($ask)) && $said[] = ['said' => self::say('models.look.told_twice'), 'tone' => Block::WATCH, 'link' => '/enterprise/authority?entity='.$id];
             $unpriced = array_sum(array_map(static fn (AiCost $one): int => $one->unpriced, $this->ledger->of($company, $ask->days)));
             $unpriced > 0 && $said[] = ['said' => self::say('models.look.unpriced', ['n' => $unpriced, 'company' => self::whose($company)]), 'tone' => Block::UNKNOWN, 'link' => null];
         }

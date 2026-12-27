@@ -43,7 +43,7 @@ final class ProjectsView implements OffersItsOwn, View
 
     public function definition(): ViewDefinition
     {
-        return self::defined('projects', [P::ENTERPRISE_VIEW_TECHNOLOGY], ['D07.07', 'S10.1.1'], ['subscriptions', 'cost_lines', 'service_checks', 'work_items', 'usage_days', 'incidents']);
+        return self::defined('projects', [P::ENTERPRISE_VIEW_TECHNOLOGY], ['D07.01', 'S10.1.1', 'S10.1.3'], ['subscriptions', 'cost_lines', 'service_checks', 'work_items', 'usage_days', 'incidents']);
     }
 
     public function answer(Ask $ask): Answer

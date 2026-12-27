@@ -15406,6 +15406,19 @@ export default {
                         tied: 'Two records of money tied',
                         untied: 'Two records of money taken apart',
                     },
+                    project_plan: {
+                        approved: 'Plan of a project approved',
+                        refused: 'Plan of a project refused',
+                        withdrawn: 'Plan of a project taken back',
+                        ended: 'Plan of a project ended',
+                        seen: 'An item of a plan seen at work',
+                    },
+                    cost_rule: {
+                        approved: 'Rule about whose costs are approved',
+                        refused: 'Rule about whose costs are refused',
+                        withdrawn: 'Rule about whose costs are taken back',
+                        ended: 'Rule about whose costs are ended',
+                    },
                     tolerance: {
                         changed: 'Difference that may pass changed',
                     },

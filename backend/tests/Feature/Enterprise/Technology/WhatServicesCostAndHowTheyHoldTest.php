@@ -170,6 +170,13 @@ final class WhatServicesCostAndHowTheyHoldTest extends TestCase
         $told = $this->look('models', $this->ownBooks, self::OF_IT + ['start' => '2026-04-01', 'end' => '2026-04-30']);
         $this->assertSame([['4 USD', '5 USD', '1 USD']], array_values(self::rows($told, 'against_bills', 'ledger', 'bill', 'difference')));
 
+        $this->assertArrayNotHasKey('look_at', $this->look('clouds', $this->ownBooks, self::OF_IT + ['start' => '2026-04-01', 'end' => '2026-04-30'])['blocks']);
+
+        // A gateway that counts the same calls doubles the sum, and that is said until a person says whose word counts.
+        $gateway = $this->giveSource($this->accountOf($this->ownBooks, 'litellm', ['name' => 'Invented gateway']), $this->ownBooks, 'system', 'invented-gateway');
+        $this->tells($gateway, 'cost_lines', [self::cost('m', '2026-04-10', '5', ['service' => 'invented-large-1', 'category' => 'ai'])]);
+        $this->assertStringContainsString('It is one sum', implode(' ', self::sentences($this->look('clouds', $this->ownBooks, self::OF_IT + ['start' => '2026-04-01', 'end' => '2026-04-30']), 'look_at')));
+
         $closed = $this->look('models', $this->ours, by: $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, self::VIEW], [$this->books['ours']->id]));
         $this->assertSame([['at_a_glance'], []], [array_column($closed['withheld'], 'block'), $closed['blocks']]);
     }
