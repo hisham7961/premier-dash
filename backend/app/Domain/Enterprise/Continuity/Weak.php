@@ -36,12 +36,17 @@ final readonly class Weak
      */
     private function __construct(public string $kind, public array $things, public array $with = []) {}
 
-    /** @return list<self> each kind in its place, the heaviest things first */
-    public static function in(Depends $its): array
+    /**
+     * As this reader may know of it: what is concluded from a share they may not see is not told, nor does it say which stands first.
+     *
+     * @param  callable(string): bool  $has
+     * @return list<self> each kind in its place, the heaviest things first
+     */
+    public static function in(Depends $its, callable $has): array
     {
         $weight = array_flip(EnterpriseEssential::WEIGHTS);
         $place = static fn (int $id): int => $weight[$its->things[$id]->weight] ?? 3;
-        $share = static fn (int $id): string => (string) ($its->things[$id]->share ?? '0');
+        $share = static fn (int $id): string => HowMuch::isOpen($its->things[$id], $has) ? (string) ($its->things[$id]->share ?? '0') : '0';
         $standing = array_keys(array_filter($its->things, static fn (EnterpriseEssential $one): bool => $one->state === EnterpriseEssential::STANDS));
         usort($standing, static fn (int $a, int $b): int => $place($a) <=> $place($b) ?: bccomp($share($b), $share($a), 4) ?: $a <=> $b);
         $single = array_flip($its->web->single());
@@ -54,7 +59,7 @@ final readonly class Weak
                 $found[self::SINGLE][] = new self(self::SINGLE, [$id]);
             }
 
-            if ($its->things[$id]->share !== null && bccomp((string) $its->things[$id]->share, (string) self::TOO_MUCH, 3) > 0) {
+            if (bccomp($share($id), (string) self::TOO_MUCH, 3) > 0) {
                 $found[self::MOST_BY_ONE][] = new self(self::MOST_BY_ONE, [$id], $others);
             }
 

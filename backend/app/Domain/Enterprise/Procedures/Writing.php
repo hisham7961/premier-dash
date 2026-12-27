@@ -85,6 +85,8 @@ final readonly class Writing
 
     /**
      * Whom it is for, who answers for it and how long its words are kept. This is no text and holds from now on, for every version.
+     * Once a version was agreed, one person may ask more of its readers and not less: with whom it is read somebody else agreed too.
+     * To ask less is another version, which opens when somebody else says yes to it.
      *
      * @param  array{area: ?string, process: ?string, needs: list<string>, owner_id: int, keeps_months: ?int}  $about
      *
@@ -97,9 +99,12 @@ final readonly class Writing
             $its->versions()->where('state', EnterpriseProcedureVersion::WAITING)->exists() && throw new DecisionRefused('another_waits', 409);
             $this->mayNeed($company, $about['needs'], $about['owner_id'], $by);
             $before = $its->needs;
-            $its->fill($about)->save();
-            EnterpriseProcedureVersion::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->where('enterprise_procedure_id', $its->id)->update(['needs' => json_encode($about['needs'], JSON_THROW_ON_ERROR), 'updated_at' => now()]);
-            $this->audit->log('enterprise.procedure.readers_changed', $its, ['needs' => ['from' => $before, 'to' => $about['needs']]], ['procedure' => (int) $its->id], $by);
+            $versions = EnterpriseProcedureVersion::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->where('enterprise_procedure_id', $its->id)->lockForUpdate()->get();
+            $wasAgreed = $versions->contains('state', EnterpriseProcedureVersion::APPROVED);
+            $its->fill(['needs' => $wasAgreed ? self::both($before, $about['needs']) : $about['needs']] + $about)->save();
+            $versions->each(static fn (EnterpriseProcedureVersion $one) => $one->forceFill(['needs' => $wasAgreed ? self::both($one->needs, $about['needs']) : $about['needs']])->save());
+            $this->audit->log('enterprise.procedure.readers_changed', $its, ['needs' => ['from' => $before, 'to' => $its->needs]], ['procedure' => (int) $its->id], $by);
+            $this->askLess($company, $its, $versions->firstWhere('state', EnterpriseProcedureVersion::DRAFT), $wasAgreed && array_diff($before, $about['needs']) !== [] ? $about['needs'] : null, $by);
 
             return $its->refresh();
         });
@@ -115,6 +120,35 @@ final readonly class Writing
             $this->versions->endOn($company, $standing, $lastDay);
             $this->audit->log('enterprise.procedure.ended', $standing, [], Written::named($standing) + ['last_day' => $lastDay], $by);
         });
+    }
+
+    /**
+     * What a draft asks of its reader once it is agreed. Where there is no draft, the last version that was agreed is written down once more for it.
+     *
+     * @param  ?list<string>  $then  empty where nothing is taken away
+     */
+    private function askLess(LegalEntity $company, EnterpriseProcedure $its, ?EnterpriseProcedureVersion $draft, ?array $then, User $by): void
+    {
+        if ($then === null && $draft?->needs_then === null) {
+            return;
+        }
+
+        if ($draft === null) {
+            $last = $its->versions()->where('state', EnterpriseProcedureVersion::APPROVED)->whereNull('forgotten_at')->first() ?? throw new DecisionRefused('says_nothing');
+            $draft = $this->write($company, $its, $last->only(['title', 'summary', 'text', 'legal_document_id', 'steps']) + ['because' => (string) __('enterprise_keep.asks_less')], $by);
+        }
+
+        $draft->forceFill(['needs_then' => $then, 'writers' => array_values(array_unique([...$draft->writers, (int) $by->id])), 'lock_version' => $draft->lock_version + 1])->save();
+    }
+
+    /**
+     * @param  list<string>  $some
+     * @param  list<string>  $others
+     * @return list<string>
+     */
+    private static function both(array $some, array $others): array
+    {
+        return array_values(array_unique([...$some, ...$others]));
     }
 
     private function open(LegalEntity $company, int $procedure): EnterpriseProcedure

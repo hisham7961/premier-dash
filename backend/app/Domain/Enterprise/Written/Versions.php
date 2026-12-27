@@ -19,6 +19,7 @@ use App\Domain\Fabric\Reconcile\OneAtATime;
 use App\Models\Approval;
 use App\Models\EnterpriseProcedureVersion;
 use App\Models\EnterpriseRecoveryPlanVersion;
+use App\Models\LegalDocumentExtraction;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,8 @@ final readonly class Versions implements DecisionRule, HearsWhenDropped, NamesWh
             $reviewOn > $from || throw new DecisionRefused('review_after_it_begins');
             $draft->newQuery()->where($kind->head(), $draft->{$kind->head()})->where('state', $draft::WAITING)->exists() && throw new DecisionRefused('another_waits', 409);
             $this->oneBeginsLater($draft, $from) && throw new DecisionRefused('another_begins_later', 409);
-            $draft->forceFill(['state' => $draft::WAITING, 'from_day' => $from, 'review_on' => $reviewOn, 'lock_version' => $seen + 1])->save();
+            $reading = $draft instanceof EnterpriseProcedureVersion && $draft->legal_document_id !== null ? ['legal_document_extraction_id' => LegalDocumentExtraction::query()->where('legal_document_id', $draft->legal_document_id)->orderByDesc('version')->value('id')] : [];
+            $draft->forceFill(['state' => $draft::WAITING, 'from_day' => $from, 'review_on' => $reviewOn, 'lock_version' => $seen + 1] + $reading)->save();
             [$request, $problems] = $this->gate->request($kind->operation(), $by, self::asked($draft->refresh()), legalEntityId: (int) $company->id, subjectType: $draft::class, subjectId: (int) $draft->id, subjectVersion: (string) $draft->version, note: $draft->because);
             $request !== null || throw new DecisionRefused($problems[0] ?? 'not_asked');
             $draft->forceFill(['approval_id' => $request->id])->save();
@@ -64,7 +66,7 @@ final readonly class Versions implements DecisionRule, HearsWhenDropped, NamesWh
 
         return $one instanceof EnterpriseProcedureVersion ? [
             'about' => 'procedure', 'number' => $one->procedure->number, 'kind' => $one->procedure->kind, 'title' => $one->needs === [] ? $one->title : null, ...$its, 'because' => $one->needs === [] ? $one->because : null,
-            'needs' => $one->needs, 'paper' => $one->legal_document_id, 'words' => hash('sha256', json_encode([$one->title, $one->summary, $one->text, $one->steps], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)),
+            'needs' => $one->needs, ...($one->needs_then === null ? [] : ['needs_then' => $one->needs_then]), 'paper' => $one->legal_document_id, ...($one->legal_document_id === null ? [] : ['reading' => $one->legal_document_extraction_id]), 'words' => hash('sha256', json_encode([$one->title, $one->summary, $one->text, $one->steps], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)),
         ] : [
             'about' => 'plan', 'name' => $one->plan->name, ...$its, 'because' => $one->because, 'back_within' => $one->back_within_minutes, 'loses_at_most' => $one->loses_at_most_minutes, 'steps' => count($one->steps),
             'papers' => $one->papers, 'words' => hash('sha256', json_encode([$one->says, $one->steps], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)),
@@ -92,12 +94,18 @@ final readonly class Versions implements DecisionRule, HearsWhenDropped, NamesWh
         return $one === null ? [] : array_map(intval(...), $one->writers);
     }
 
+    /** Nobody says yes to what they may not read, nor to what rests on a paper they may not open. */
+    public static function isReadBy(EnterpriseRecoveryPlanVersion|EnterpriseProcedureVersion $one, User $by): bool
+    {
+        return $one instanceof EnterpriseProcedureVersion ? $one->mayBeReadBy($by) && ($one->legal_document_id === null || Papers::mayReadAll((int) $one->legal_entity_id, [(int) $one->legal_document_id], $by))
+            : Papers::mayReadAll((int) $one->legal_entity_id, $one->papers, $by);
+    }
+
     public function objections(Approval $request, User $by, string $decision): array
     {
         $one = self::behind($request);
 
-        // Nobody says yes to what they may not read.
-        if ($one === null || ! CompanyAuthority::holdsForEntity($by, Written::of($one)->permission(), (int) $request->legal_entity_id) || ($one instanceof EnterpriseProcedureVersion && ! $one->mayBeReadBy($by))) {
+        if ($one === null || ! CompanyAuthority::holdsForEntity($by, Written::of($one)->permission(), (int) $request->legal_entity_id) || ! self::isReadBy($one, $by)) {
             return ['not_permitted'];
         }
 
@@ -128,6 +136,7 @@ final readonly class Versions implements DecisionRule, HearsWhenDropped, NamesWh
         $from = $this->begins($one);
         $its = $one->newQueryWithoutScopes()->where('legal_entity_id', $one->legal_entity_id)->where($kind->head(), $one->{$kind->head()})->where('state', $one::APPROVED);
         (clone $its)->where(static fn ($any) => $any->whereNull('to_day')->orWhere('to_day', '>=', $from))->update(['to_day' => date('Y-m-d', strtotime($from.' -1 day')), 'updated_at' => now()]);
+        $one instanceof EnterpriseProcedureVersion && $one->needs_then !== null && $this->opens($one, $by);
         $one->forceFill(['state' => $one::APPROVED, 'from_day' => $from, 'decided_by' => $by->id, 'decided_at' => now()])->save();
         $this->audit->log('enterprise.'.$kind->value.'.approved', $one, [], Written::named($one) + ['from' => $from], $by);
         $on = 'enterprise_'.$kind->value.':'.$one->id;
@@ -150,6 +159,15 @@ final readonly class Versions implements DecisionRule, HearsWhenDropped, NamesWh
     public static function behind(Approval $request, bool $lock = false): EnterpriseRecoveryPlanVersion|EnterpriseProcedureVersion|null
     {
         return $request->legal_entity_id === null ? null : Written::byOperation($request->operation)->model()::query()->withoutGlobalScopes()->where('legal_entity_id', $request->legal_entity_id)->when($lock, static fn ($its) => $its->lockForUpdate())->find($request->subject_id);
+    }
+
+    /** It asks less of its reader from now on, and so does whatever is written after it. The versions before it are not opened: nobody was asked about those. */
+    private function opens(EnterpriseProcedureVersion $one, User $by): void
+    {
+        $its = $one->procedure()->withoutGlobalScopes()->lockForUpdate()->firstOrFail();
+        $this->audit->log('enterprise.procedure.readers_changed', $its, ['needs' => ['from' => $its->needs, 'to' => $one->needs_then]], ['procedure' => (int) $its->id], $by);
+        $its->forceFill(['needs' => $one->needs_then])->save();
+        $one->forceFill(['needs' => $one->needs_then]);
     }
 
     /** It never held before somebody said yes: one that was agreed late begins on the day it was agreed. */

@@ -41,9 +41,11 @@ const isOtherDay = computed(() => one.value.on_day !== one.value.today);
 const by = (which) => one.value.versions.find(({ standing }) => standing === which) ?? null;
 const draft = computed(() => by('draft'));
 const waiting = computed(() => by('waiting'));
+const rights = (its) => its.map(({ title }) => title[locale.value]).join(locale.value === 'ar' ? '، ' : ', ');
 const facts = computed(() => [
     ['number', word('number'), String(one.value.number)], ['kind', word('kind'), say(one.value.kind_title)], ['owner', word('owner'), one.value.owner], ['area', word('area'), say(one.value.area_title)], ['process', word('process'), one.value.process],
-    ['needs', word('needsRights'), one.value.needs.map(({ title }) => title[locale.value]).join(locale.value === 'ar' ? '، ' : ', ')],
+    ['needs', word('needsRights'), rights(one.value.needs)],
+    ...(one.value.needs_then ? [['then', word('needsThen'), rights(one.value.needs_then) || word('needsNothingMore')]] : []),
     ...(held.value ? [['since', word('since'), day(held.value.from)], ['until', word('until'), day(held.value.to)], ['review', word('reviewOn'), day(held.value.review_on)], ['by', word('approvedBy'), held.value.decided_by]] : []),
 ]);
 const others = computed(() => one.value.versions.filter((its) => its !== held.value && its !== draft.value).map((its) => ({
@@ -60,11 +62,12 @@ const { about } = useProcedureForm();
 const change = () => dialog.ask(async () => {
     const { data: offered } = await api.get('/procedures/choices');
     const its = one.value;
-    // A right the reader of this page does not hold is not offered, and is kept.
-    const kept = its.needs.filter(({ value }) => !offered.rights.some((right) => right.value === value)).map(({ value }) => value);
+    // What was asked for last is what is changed. A right the reader of this page does not hold is not offered, and is kept.
+    const needs = its.needs_then ?? its.needs;
+    const kept = needs.filter(({ value }) => !offered.rights.some((right) => right.value === value)).map(({ value }) => value);
 
     return {
-        title: word('aboutTitle'), body: word('aboutMeans'), held: { owner_id: its.owner_id, area: its.area, needs: its.needs.map(({ value }) => value), process: its.process, keeps_months: its.keeps_months }, fields: about(offered),
+        title: word('aboutTitle'), body: word('aboutMeans'), held: { owner_id: its.owner_id, area: its.area, needs: needs.map(({ value }) => value), process: its.process, keeps_months: its.keeps_months }, fields: about(offered),
         send: (body) => api.put(`${at}/about`, { needs: [], ...body, needs: [...kept, ...(body.needs ?? [])] }),
     };
 });
@@ -83,10 +86,10 @@ const see = (value) => { onDay.value = value; read.load(); };
     <AlertBanner v-if="held?.is_due" tone="warning" :body="word('procedureDue')" />
     <FactsOf :facts="facts" />
 
-    <PageSection :title="held ? word(isOtherDay ? 'heldOn' : 'holds', { n: held.version, day: day(one.on_day) }) : word(isOtherDay ? 'noneHeldOn' : 'noneHolds', { day: day(one.on_day) })" :subtitle="isOtherDay && held ? word('heldSays') : null">
+    <PageSection :title="held ? word(isOtherDay ? 'heldOn' : 'holds', { n: held.version, day: day(one.on_day) }) : word(one.is_withheld ? 'withheldTitle' : isOtherDay ? 'noneHeldOn' : 'noneHolds', { day: day(one.on_day) })" :subtitle="isOtherDay && held ? word('heldSays') : null">
       <template #actions><UiField :label="word('onDay')" for-id="procedure-day"><UiInput id="procedure-day" type="date" :model-value="onDay || one.today" @update:model-value="see" /></UiField></template>
       <WhatItSays v-if="held" :version="held" />
-      <NothingYet v-else :text="word('ruledNothing')" />
+      <NothingYet v-else :text="word(one.is_withheld ? 'withheldSays' : 'ruledNothing')" />
     </PageSection>
 
     <PageSection v-if="draft" :title="word('draftOf', { n: draft.version })" :subtitle="word('draftSays')">

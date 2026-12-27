@@ -15,10 +15,17 @@ final class AboutWhatIsWritten implements SaysWhatIsAsked
         if (($asked['about'] ?? null) === 'plan') {
             $said->typed('name', $asked['name'] ?? null)->words('back_within', self::span($asked['back_within'] ?? null))->words('loses_at_most', self::span($asked['loses_at_most'] ?? null));
         } else {
-            $said->from('kind', 'enterprise_keep.kinds_of_procedure', $asked['kind'] ?? null)->typed('number', $asked['number'] ?? null)->typed('name', $asked['title'] ?? null)->words('reader_needs', self::rights((array) ($asked['needs'] ?? [])));
+            $said->from('kind', 'enterprise_keep.kinds_of_procedure', $asked['kind'] ?? null)->typed('number', $asked['number'] ?? null)->typed('name', $asked['title'] ?? null)->words('reader_needs', self::rights((array) ($asked['needs'] ?? [])))
+                ->words('reader_needs_then', array_key_exists('needs_then', $asked) ? self::rights((array) $asked['needs_then']) ?? self::everybody() : null);
         }
 
         $said->typed('version', $asked['version'] ?? null)->day('begins_on', $asked['from'] ?? null)->day('looked_at_again', $asked['review_on'] ?? null)->typed('why', $asked['because'] ?? null);
+    }
+
+    /** @return array{en: string, ar: string} */
+    private static function everybody(): array
+    {
+        return ['en' => (string) __('enterprise_keep.nothing_more', [], 'en'), 'ar' => (string) __('enterprise_keep.nothing_more', [], 'ar')];
     }
 
     /** @return array{en: string, ar: string} an aim nobody said is told as not agreed */

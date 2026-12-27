@@ -8,6 +8,7 @@ use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Enterprise\Written\Papers;
+use App\Domain\Enterprise\Written\Versions;
 use App\Domain\Strategy\Said;
 use App\Models\EnterpriseProcedure;
 use App\Models\EnterpriseProcedureVersion;
@@ -29,7 +30,7 @@ final readonly class ProcedureTold
     /** @return array<string, mixed>|null as if it were not there for whoever may not read it */
     public function one(LegalEntity $company, int $procedure, User $reader, ?string $onDay = null): ?array
     {
-        $its = EnterpriseProcedure::query()->where('legal_entity_id', $company->id)->with(['owner:id,name', 'versions.writtenBy:id,name', 'versions.decidedBy:id,name', 'versions.approval', 'versions.legalDocument.latestExtraction'])->find($procedure);
+        $its = EnterpriseProcedure::query()->where('legal_entity_id', $company->id)->with(['owner:id,name', 'versions.writtenBy:id,name', 'versions.decidedBy:id,name', 'versions.approval', 'versions.legalDocument.latestExtraction', 'versions.reading'])->find($procedure);
 
         if ($its === null) {
             return null;
@@ -37,12 +38,16 @@ final readonly class ProcedureTold
 
         $today = $this->clock->today($company)->toDateString();
         $on = $onDay ?? $today;
+        $holds = $its->versions->first(static fn (EnterpriseProcedureVersion $one): bool => $one->standingOn($on) === EnterpriseProcedureVersion::IN_FORCE);
+        $then = $its->versions->first(static fn (EnterpriseProcedureVersion $one): bool => in_array($one->state, [$one::DRAFT, $one::WAITING], true))?->needs_then;
 
         return [
             'id' => (int) $its->id, 'number' => $its->number, 'kind' => $its->kind, 'kind_title' => self::say('kinds_of_procedure.'.$its->kind), 'area' => $its->area, 'area_title' => $its->area === null ? null : Said::of('enterprise_base.areas.'.$its->area.'.title'), 'process' => $its->process,
-            'needs' => self::rights($its->needs), 'owner_id' => (int) $its->owner_id, 'owner' => $its->owner?->name, 'keeps_months' => $its->keeps_months, 'today' => $today, 'on_day' => $on,
+            'needs' => self::rights($its->needs), 'needs_then' => $then === null ? null : self::rights($then), 'owner_id' => (int) $its->owner_id, 'owner' => $its->owner?->name, 'keeps_months' => $its->keeps_months, 'today' => $today, 'on_day' => $on,
             'title' => ($its->versions->first(static fn (EnterpriseProcedureVersion $one): bool => $one->standingOn($today) === EnterpriseProcedureVersion::IN_FORCE) ?? $its->versions->first())?->title,
-            'holds' => (int) $its->versions->first(static fn (EnterpriseProcedureVersion $one): bool => $one->standingOn($on) === EnterpriseProcedureVersion::IN_FORCE)?->id ?: null,
+            'holds' => $holds === null ? null : (int) $holds->id,
+            // That none held is not said where one did that asks more of its reader than this one holds.
+            'is_withheld' => $holds === null && EnterpriseProcedureVersion::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->where('enterprise_procedure_id', $its->id)->inForceOn($on)->exists(),
             'versions' => $its->versions->map(static fn (EnterpriseProcedureVersion $one): array => self::version($one, $today, $reader))->all(),
             'followed' => $this->followed($company, $its, $today),
         ];
@@ -66,10 +71,11 @@ final readonly class ProcedureTold
 
         return [
             'id' => (int) $one->id, 'version' => $one->version, 'lock_version' => $one->lock_version, 'standing' => $one->standingOn($today), 'standing_title' => self::say('standing.'.$one->standingOn($today)), 'title' => $one->title, 'summary' => $one->summary,
-            'text' => $one->text, 'paper' => $paper, 'paper_has_words' => $paper === null || $paper['title'] === null ? null : filled($one->legalDocument?->latestExtraction?->text), 'steps' => $one->steps, 'because' => $one->because,
+            'text' => $one->text, 'paper' => $paper, 'paper_has_words' => $paper === null || $paper['title'] === null || $one->forgotten_at !== null ? null : filled(Words::reading($one)?->text),
+            'paper_says_otherwise' => $paper !== null && $paper['title'] !== null && Words::readOtherwiseSince($one), 'steps' => $one->steps, 'because' => $one->because,
             'from' => $one->from_day?->toDateString(), 'to' => $one->to_day?->toDateString(), 'review_on' => $one->review_on?->toDateString(), 'is_due' => $one->standingOn($today) === $one::IN_FORCE && $one->review_on->toDateString() <= $today,
             'written_by' => $one->writtenBy?->name, 'drafted_with' => $one->drafted_with, 'drafted_by_name' => $one->drafted_by_name, 'decided_by' => $one->decidedBy?->name, 'forgotten_on' => $one->forgotten_at?->toDateString(),
-            'approval' => $one->state === $one::WAITING && $one->approval !== null ? ['id' => (int) $one->approval_id, 'may_decide' => app(ApprovalGate::class)->mayAnswer($reader, $one->approval)] : null,
+            'approval' => $one->state === $one::WAITING && $one->approval !== null ? ['id' => (int) $one->approval_id, 'may_decide' => Versions::isReadBy($one, $reader) && app(ApprovalGate::class)->mayAnswer($reader, $one->approval)] : null,
         ];
     }
 

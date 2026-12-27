@@ -256,6 +256,7 @@ return [
         'back_within' => 'Back within',
         'loses_at_most' => 'Loses at most',
         'reader_needs' => 'Whoever reads it needs',
+        'reader_needs_then' => 'What it takes to read it once this is agreed',
         'supply_bill' => 'Kind of bill',
         'supply_shared_by' => 'Shared out by',
         'supply_shares' => 'Share of each article',

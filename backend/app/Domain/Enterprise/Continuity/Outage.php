@@ -15,12 +15,21 @@ final readonly class Outage
     /** Watching or reading ended. It may run and it may not: somebody has to look. */
     public const UNKNOWN = 'unknown';
 
+    /** Why nobody knows: its watching ended, it was down when that happened, its source does not know it either, or its source still checks and tells of no outage at the moment. */
+    public const NOT_WATCHED = 'unknown';
+
+    public const WAS_DOWN = 'was_down';
+
+    public const NOT_SAID = 'not_said';
+
+    public const ONLY_CHECKED = 'only_checked';
+
     /**
      * @param  ?CarbonImmutable  $since  when it went down, or since when nothing is told of it
-     * @param  bool  $wasDown  the last word before the watching ended was that it was down
+     * @param  string  $why  where its state is not known, why
      * @param  ?int  $thing  what the company hangs on that it is, where somebody or the center wrote it down
      */
-    public function __construct(public int $company, public int $source, public ?string $service, public string $name, public string $state, public ?CarbonImmutable $since, public bool $wasDown = false, public ?string $severity = null, public ?int $thing = null) {}
+    public function __construct(public int $company, public int $source, public ?string $service, public string $name, public string $state, public ?CarbonImmutable $since, public string $why = self::NOT_WATCHED, public ?string $severity = null, public ?int $thing = null) {}
 
     public function isDown(): bool
     {

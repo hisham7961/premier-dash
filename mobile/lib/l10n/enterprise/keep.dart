@@ -206,6 +206,12 @@ const Map<String, String> keepEn = {
   'enterprise.keep.why': 'Why',
   'enterprise.keep.otherVersions': 'Other versions',
   'enterprise.keep.paperClosed': 'A paper you may not open.',
+  'enterprise.keep.paperReadAnew': 'This paper was read again and says something else now. What was agreed still holds here. Write a new version for what it says now.',
+  'enterprise.keep.needsThen': 'Who may read it once this is agreed',
+  'enterprise.keep.needsNothingMore': 'Everybody who sees how the company works',
+  'enterprise.keep.withheldTitle': 'What held on {day} asks more of its reader',
+  'enterprise.keep.withheldSays':
+      'You may read a later version, and not the one that held on this day.',
   'enterprise.keep.paperUnread': 'Its words were not read, so it is not found by them.',
   'enterprise.keep.writeSays': 'It is a draft, whoever writes it, until somebody else approves it.',
   'enterprise.keep.procedureKinds.procedure': 'Procedure',
@@ -259,8 +265,7 @@ const Map<String, String> keepEn = {
   'enterprise.keep.notMeasured':
       'No source tells of these steps, so they are not measured: {steps}.',
   'enterprise.keep.aboutTitle': 'What it is about and who may read it',
-  'enterprise.keep.aboutMeans':
-      'This holds for every version, at once and also for the earlier ones.',
+  'enterprise.keep.aboutMeans': 'Asking for more rights holds at once, for every version. Asking for fewer is a new version, and holds once somebody else approves it.',
   'enterprise.keep.changeAbout': 'Change who may read it',
   'enterprise.keep.endProcedureTitle': 'End this procedure',
   'enterprise.keep.endProcedureMeans': 'After its last day it rules nothing. It stays to be read, and is found for cases of its time.',
@@ -483,6 +488,11 @@ const Map<String, String> keepAr = {
   'enterprise.keep.why': 'السبب',
   'enterprise.keep.otherVersions': 'نسخ أخرى',
   'enterprise.keep.paperClosed': 'مستند لا يحق لك فتحه.',
+  'enterprise.keep.paperReadAnew': 'قُرئ هذا المستند من جديد وصار يقول شيئًا آخر. ما تمت الموافقة عليه ما زال ساريًا هنا. اكتب نسخة جديدة لما يقوله الآن.',
+  'enterprise.keep.needsThen': 'من يحق له قراءته بعد الموافقة',
+  'enterprise.keep.needsNothingMore': 'كل من يرى كيف تعمل الشركة',
+  'enterprise.keep.withheldTitle': 'ما كان ساريًا في {day} يتطلب صلاحيات أكثر',
+  'enterprise.keep.withheldSays': 'يحق لك قراءة نسخة أحدث، لا النسخة التي كانت سارية في هذا اليوم.',
   'enterprise.keep.paperUnread': 'لم تُقرأ كلماته، فلا يُعثر عليه بها.',
   'enterprise.keep.writeSays': 'هو مسودة أيًا كان من يكتبه، حتى يوافق عليه شخص آخر.',
   'enterprise.keep.procedureKinds.procedure': 'إجراء',
@@ -532,7 +542,7 @@ const Map<String, String> keepAr = {
   'enterprise.keep.caseLine': 'بدأت في {day}، في ظل النسخة {n}',
   'enterprise.keep.notMeasured': 'لا يروي أي مصدر هذه الخطوات، فلا تُقاس: {steps}.',
   'enterprise.keep.aboutTitle': 'ما الذي يخصه ومن يحق له قراءته',
-  'enterprise.keep.aboutMeans': 'يسري هذا على كل النسخ فورًا، والسابقة منها أيضًا.',
+  'enterprise.keep.aboutMeans': 'طلب صلاحيات أكثر يسري فورًا على كل النسخ. أما طلب صلاحيات أقل فهو نسخة جديدة، ويسري بعد أن يوافق عليه شخص آخر.',
   'enterprise.keep.changeAbout': 'تعديل من يحق له قراءته',
   'enterprise.keep.endProcedureTitle': 'إنهاء هذا الإجراء',
   'enterprise.keep.endProcedureMeans':

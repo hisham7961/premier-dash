@@ -108,6 +108,16 @@ class _Procedure extends StatelessWidget {
                 'needsRights',
                 listed(strings, rowsOf(one['needs']).map((its) => namedIn(strings, its['title']))),
               ),
+              if (one['needs_then'] is List)
+                (
+                  'needsThen',
+                  rowsOf(one['needs_then']).isEmpty
+                      ? t('needsNothingMore')
+                      : listed(
+                          strings,
+                          rowsOf(one['needs_then']).map((its) => namedIn(strings, its['title'])),
+                        ),
+                ),
               if (held != null) ...[
                 ('since', dayIn(strings, held['from'])),
                 ('until', dayIn(strings, held['to'])),
@@ -131,12 +141,22 @@ class _Procedure extends StatelessWidget {
         ),
         RowsCard(
           title: held == null
-              ? t(isOther ? 'noneHeldOn' : 'noneHolds', {'day': day})
+              ? t(
+                  one['is_withheld'] == true
+                      ? 'withheldTitle'
+                      : isOther
+                      ? 'noneHeldOn'
+                      : 'noneHolds',
+                  {'day': day},
+                )
               : t(isOther ? 'heldOn' : 'holds', {'n': '${held['version']}', 'day': day}),
           note: isOther && held != null ? t('heldSays') : null,
           head: [
             DayField(label: t('onDay'), value: '${one['on_day']}', onChanged: see),
-            if (held == null) ProseText(t('ruledNothing')) else ..._words(strings, held),
+            if (held == null)
+              ProseText(t(one['is_withheld'] == true ? 'withheldSays' : 'ruledNothing'))
+            else
+              ..._words(strings, held),
           ],
           rows: [if (held != null) StepsOf(rowsOf(held['steps']))],
         ),
@@ -198,6 +218,7 @@ class _Procedure extends StatelessWidget {
         ),
       if (paper != null) FactRow(keepSay(strings, 'paper'), value: paperNamed(strings, paper)),
       if (version['paper_has_words'] == false) ProseText(keepSay(strings, 'paperUnread')),
+      if (version['paper_says_otherwise'] == true) ProseText(keepSay(strings, 'paperReadAnew')),
       if (version['text'] != null) ProseText('${version['text']}'),
     ];
   }

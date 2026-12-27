@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Enterprise\Keep;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Fabric\Contracts\Covered;
 use App\Models\EnterpriseRecoveryPlanVersion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +13,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksForFigures;
 use Tests\Support\EnterpriseWorld;
 use Tests\Support\KeepWorld;
+use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
 
 /** What is down is what a watching that works says is down; what hangs on it is laid out for a person, and a plan is worth what trying it showed. */
@@ -20,6 +22,7 @@ final class WhenSomethingIsGoneTest extends TestCase
     use AsksForFigures;
     use EnterpriseWorld;
     use KeepWorld;
+    use RecordsALegalEntity;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -45,6 +48,58 @@ final class WhenSomethingIsGoneTest extends TestCase
         $row = array_first(self::cells($told, 'outages'));
         $this->assertSame('To be looked at', $row['state']);
         $this->assertStringContainsString('was down when its watching stopped', $row['says']);
+    }
+
+    /** One list, brought once, with an outage that was open on its last day. */
+    #[Test]
+    public function a_list_that_was_brought_once_tells_of_its_own_days_and_not_of_today(): void
+    {
+        $this->isWatched('checkout');
+        $this->isReportedDown('checkout');
+        $brought = fn (int $ago): array => array_map(fn (string $dataset): Covered => new Covered((int) $this->at['project']->id, $dataset, Covered::WHOLE, now()->toImmutable()->subDays(200), now()->toImmutable()->subDays($ago), lag: $ago * 86400, why: 'brought_by_hand'), ['service_checks', 'incidents']);
+        $this->reaches($brought(1));
+        $this->assertSame(['1', '0'], [($its = self::tiles($this->seen('continuity')))['down'], $its['unknown']]);
+
+        $this->reaches($brought(150));
+        $told = $this->seen('continuity');
+        $this->assertSame([null, '1'], [self::tiles($told)['down'], self::tiles($told)['unknown']]);
+        $this->assertStringContainsString('was down when its watching stopped', array_first(self::cells($told, 'outages'))['says']);
+        $this->assertSame(['stale'], array_values(array_unique(array_column($told['coverage'], 'state'))));
+
+        // Nor does an old list without an outage say that nothing is down.
+        DB::table('fabric_incidents')->delete();
+        $this->assertNull(self::tiles($this->seen('continuity'))['down']);
+    }
+
+    #[Test]
+    public function an_outage_is_down_while_its_source_says_it_is_open_and_not_known_where_it_does_not_say(): void
+    {
+        $this->watching(true);
+        $this->isReportedDown('checkout', ['state' => 'closed']);
+        $this->isReportedDown('search', ['state' => 'unknown']);
+        $this->isReportedDown('sign-in', ['state' => 'watched']);
+        $told = $this->seen('continuity');
+        $this->assertEqualsCanonicalizing(['sign-in' => 'Down', 'search' => 'To be looked at'], array_map(static fn (array $one): string => $one['state'], self::cells($told, 'outages')));
+        $this->assertStringContainsString('does not say whether it goes on', self::cells($told, 'outages')['search']['says']);
+    }
+
+    /** The checks arrive and the reports are late: the source is named once, and no service of it as not watched. */
+    #[Test]
+    public function services_that_are_still_checked_are_not_told_as_not_watched(): void
+    {
+        $this->isWatched('checkout');
+        $this->isWatched('search');
+        $source = (int) $this->at['project']->id;
+        $now = now()->toImmutable();
+        $this->reaches([new Covered($source, 'service_checks', Covered::WHOLE, $now->subDays(30), $now), new Covered($source, 'incidents', Covered::LATE, $now->subDays(30), $now->subDays(3))]);
+        $told = $this->seen('continuity');
+        $this->assertSame([null, '1'], [self::tiles($told)['down'], self::tiles($told)['unknown']]);
+        $this->assertStringContainsString('still checked', array_first(self::cells($told, 'outages'))['says']);
+        $this->assertStringNotContainsStringIgnoringCase('checkout', json_encode(self::block($told, 'outages')));
+
+        // Where the checks ended, each of its services is one to look at.
+        $this->reaches([new Covered($source, 'service_checks', Covered::LATE, $now->subDays(30), $now->subDays(3)), new Covered($source, 'incidents', Covered::WHOLE, $now->subDays(30), $now)]);
+        $this->assertCount(2, self::cells($this->seen('continuity'), 'outages'));
     }
 
     #[Test]
@@ -131,6 +186,17 @@ final class WhenSomethingIsGoneTest extends TestCase
         $this->on('PUT', "continuity/plans/{$plan}/draft", ['lock_version' => $draft['lock_version']] + self::planSays(['because' => 'The owner changed it.']), $this->owner)->assertOk();
         $this->on('POST', "continuity/plans/{$plan}/approval", ['lock_version' => $draft['lock_version'] + 1, 'from' => self::day(-1), 'review_on' => self::day(-90)])->assertOk();
         $this->approve($this->owner)->assertUnprocessable();
+    }
+
+    #[Test]
+    public function nobody_says_yes_to_a_plan_that_rests_on_a_paper_they_may_not_open(): void
+    {
+        $paper = $this->unattended($this->ours, fn (): int => (int) $this->paperOf($this->ours, 'contract', 'Invented carrier')->id);
+        $plan = $this->on('POST', 'continuity/plans', ['name' => 'Without the carrier', 'essential_id' => $this->thing('Carrier', 'carrier'), 'owner_id' => $this->owner->id] + self::planSays(['papers' => [$paper]]), $this->owner)->assertCreated()->json('data.id');
+        $this->on('POST', "continuity/plans/{$plan}/approval", ['lock_version' => 1, 'from' => self::day(), 'review_on' => self::day(-90)], $this->owner)->assertOk();
+        $this->assertFalse($this->on('GET', 'continuity/plans/'.$plan)->json('data.versions.0.approval.may_decide'));
+        $this->approve($this->insider)->assertForbidden();
+        $this->assertSame('waiting', $this->on('GET', 'continuity/plans/'.$plan)->json('data.versions.0.standing'));
     }
 
     #[Test]
