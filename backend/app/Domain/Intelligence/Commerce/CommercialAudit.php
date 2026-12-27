@@ -90,7 +90,7 @@ final readonly class CommercialAudit
     public function over(MetricContext $context, User $reader, array $meant = [], ?array $kinds = null, ?array $stores = null): array
     {
         $ask = fn (array $metrics, array $by = [], array $filters = [], ?MetricContext $of = null): QueryResult => $this->engine->run(
-            AnalyticsQuery::fromArray(['metrics' => $metrics, 'dimensions' => $by, 'filters' => $filters + ($stores === null ? [] : ['source' => $stores])], $reader, ($of ?? $context)->range)->overWholeSet(), $of ?? $context,
+            AnalyticsQuery::fromArray(['metrics' => $metrics, 'dimensions' => $by, 'totals' => $by === ['business', 'article'], 'filters' => $filters + ($stores === null ? [] : ['source' => $stores])], $reader, ($of ?? $context)->range)->overWholeSet(), $of ?? $context,
         );
         // Two questions rest on it, and it is asked once.
         $articles = static fn (bool $withProfit): QueryResult => ReadOnce::of('the audit asks of articles '.$context->range->key().json_encode([$context->entityIds, $context->reportingCurrency, $stores, $withProfit]), static fn (): QueryResult => $ask([

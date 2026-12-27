@@ -143,6 +143,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
         $both = $this->ours->id.','.$this->ownBooks->id;
 
         foreach (app(Views::class)->all() as $key => $view) {
+            $this->asInAnotherMinute();
             $answer = $this->actingAs($this->insider)->getJson("/api/v1/enterprise/views/{$key}?companies={$both}");
             $view->definition()->takesSeveral ? $this->keeps($key, $answer->assertOk()->json('data'), [$this->ours->id, $this->ownBooks->id]) : $answer->assertUnprocessable();
         }
@@ -168,6 +169,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
             ];
 
             foreach ($questions as $question) {
+                $this->asInAnotherMinute();
                 $this->keeps($key.' '.json_encode($question), $this->ask($key, ['companies' => $this->ours->id, ...$question])->assertOk()->json('data'), [$this->ours->id]);
             }
         }
@@ -179,6 +181,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
         $views = app(Views::class)->all();
 
         foreach ($views as $key => $view) {
+            $this->asInAnotherMinute();
             $lacking = $this->takeAway($this->everybody, ...array_diff(Views::permissionsOf($view->definition()), [P::ENTERPRISE_VIEW]));
 
             if (count(Views::permissionsOf($view->definition())) > 1) {
@@ -193,14 +196,22 @@ final class EveryViewKeepsTheContractTest extends TestCase
         $nobody = $this->takeAway($this->ofOne->fresh(), P::ENTERPRISE_VIEW);
 
         foreach (array_keys($views) as $key) {
+            $this->asInAnotherMinute();
             $this->actingAs($nobody)->getJson("/api/v1/enterprise/views/{$key}?companies={$this->ours->id}")->assertForbidden();
         }
 
         $this->turnTheEnterprise(false);
 
         foreach (array_keys($views) as $key) {
+            $this->asInAnotherMinute();
             $this->actingAs($this->owner)->getJson("/api/v1/enterprise/views/{$key}?companies={$this->ours->id}")->assertForbidden()->assertJsonPath('error', 'enterprise_is_off');
         }
+    }
+
+    /** There are more views by now than one person may ask for in a minute, and that is not what is tried here. */
+    private function asInAnotherMinute(): void
+    {
+        Cache::flush();
     }
 
     private function takeAway(User $person, string ...$permissions): User
@@ -217,7 +228,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
         ConnectAccount::query()->withoutLegalEntityScope()->where('legal_entity_id', $company->id)->update(['answered_at' => now()]);
         $order = static fn (string $key, int $days): array => [
             'key' => $key, 'seen_at' => now()->subDays($days)->toIso8601ZuluString(), 'number' => $key, 'placed_at' => now()->subDays($days)->toIso8601ZuluString(), 'state' => 'completed',
-            'currency' => 'KWD', 'goods' => '10', 'total' => '10', 'children' => ['order_lines' => [['key' => 'a', 'sku' => 'ABC', 'quantity' => 2, 'unit_price' => '5', 'total' => '10']]],
+            'currency' => 'KWD', 'goods' => '10', 'total' => '10', 'children' => ['order_lines' => [['key' => 'a', 'sku' => 'ABC', 'quantity' => 2, 'unit_price' => '5', 'total' => '10', 'cost' => '2']]],
         ];
         $somebody = $this->unattended($company, fn (): string => app(Persons::class)->digest((int) $company->id, 'customer', 'somebody@example.test'));
         $this->takeIn($sources['store'], 'orders', [[...$order('1001', 2), 'customer' => $somebody], $order('1002', 9), $order('1003', 40),

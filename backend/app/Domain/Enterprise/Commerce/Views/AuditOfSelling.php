@@ -57,7 +57,9 @@ final readonly class AuditOfSelling implements OffersItsOwn, View
     {
         return ReadOnce::during(function () use ($ask): Answer {
             $kind = $ask->only(Filter::STATE);
-            $looks = $this->audit->over(self::context($ask), $ask->reader, $kind === null ? null : [$kind], self::stores($ask));
+            $stores = self::stores($ask);
+            // A page past the last is told as the last one there is: what was found is the same on each of them.
+            $looks = ReadOnce::of('the audit of selling '.$ask->days->key().json_encode([$ask->reader->id, $ask->companies, $ask->currency, $ask->withTax, $kind, $stores]), fn (): array => $this->audit->over(self::context($ask), $ask->reader, $kind === null ? null : [$kind], $stores));
             $all = array_merge(...array_map(static fn (Looked $one): array => $one->findings, array_values($looks)) ?: [[]]);
             [$open, $explained] = [array_values(array_filter($all, static fn (Finding $one): bool => $one->isOpen())), array_values(array_filter($all, static fn (Finding $one): bool => ! $one->isOpen()))];
 
