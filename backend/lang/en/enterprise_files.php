@@ -55,6 +55,7 @@ return [
         'balances_break' => 'The balance beside :lines lines does not go with the amounts, first on line :at. Movements may be missing.',
         'number_used_again' => ':rows movements carry the number of another movement that came in before, first on line :at. Each is taken in as one of its own. Confirm that they are not corrections.',
         'statements_overlap' => 'Several statements in the file cover the same days. :rows movements stand in more than one of them and are counted once.',
+        'days_by_other_columns' => ':rows entries of these days came in from a report with other columns (:columns). Taken in too, the same days would be counted twice. Export the report with those columns, or take the earlier one back first.',
         'stand_under_another_number' => ':rows movements with the same day and amount came in before under other numbers. Taken in here too, they are counted twice.',
         'changes_what_stands' => 'It says something else about :rows entries than what stands now. Taking it in replaces that. Confirm that this file is the newer one.',
         'other_sheets' => 'The workbook holds more tables, on sheets :sheets. Only one is read. Save each of the others as a file of its own.',

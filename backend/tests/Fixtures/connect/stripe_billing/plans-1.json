@@ -1,0 +1,54 @@
+{
+ "object": "list",
+ "data": [
+  {
+   "id": "price_base",
+   "object": "price",
+   "active": true,
+   "billing_scheme": "per_unit",
+   "currency": "usd",
+   "livemode": true,
+   "metadata": {},
+   "nickname": null,
+   "product": {
+    "id": "prod_till",
+    "name": "Till"
+   },
+   "recurring": {
+    "interval": "month",
+    "interval_count": 1,
+    "usage_type": "licensed"
+   },
+   "tax_behavior": "exclusive",
+   "transform_quantity": null,
+   "type": "recurring",
+   "unit_amount": 2900,
+   "unit_amount_decimal": "2900"
+  },
+  {
+   "id": "price_year",
+   "object": "price",
+   "active": false,
+   "billing_scheme": "per_unit",
+   "currency": "usd",
+   "livemode": true,
+   "metadata": {},
+   "nickname": "Till by the year",
+   "product": {
+    "id": "prod_till",
+    "name": "Till"
+   },
+   "recurring": {
+    "interval": "year",
+    "interval_count": 1,
+    "usage_type": "licensed"
+   },
+   "tax_behavior": "exclusive",
+   "transform_quantity": null,
+   "type": "recurring",
+   "unit_amount": 29000,
+   "unit_amount_decimal": "29000"
+  }
+ ],
+ "has_more": true
+}

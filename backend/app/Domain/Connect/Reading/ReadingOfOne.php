@@ -12,6 +12,7 @@ use App\Domain\Connect\Manifest\Asked;
 use App\Domain\Connect\Manifest\Place;
 use App\Domain\Connect\Manifest\Reads;
 use App\Models\ConnectAccount;
+use Carbon\CarbonImmutable;
 use Generator;
 
 /** One reading of one dataset of one source: what is the same for all its questions. */
@@ -19,7 +20,7 @@ final class ReadingOfOne
 {
     private int $asked = 0;
 
-    public function __construct(private readonly AsksAProvider $gate, private readonly ConnectAccount $account, private readonly Asking $asking, private readonly Reads $reads, private readonly string $source, private readonly ?string $currency = null) {}
+    public function __construct(private readonly AsksAProvider $gate, private readonly ConnectAccount $account, private readonly Asking $asking, private readonly Reads $reads, private readonly string $source, private readonly ?string $currency, public readonly CarbonImmutable $readAt) {}
 
     /**
      * @param  array<string, scalar|null>  $words

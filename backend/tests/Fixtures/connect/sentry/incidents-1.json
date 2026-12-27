@@ -1,0 +1,48 @@
+[
+ {
+  "id": "1",
+  "shortId": "TILL-1",
+  "level": "error",
+  "status": "unresolved",
+  "title": "Someone wrote a name here",
+  "culprit": "till.pay in main",
+  "firstSeen": "2026-12-06T21:19:55Z",
+  "lastSeen": "2026-12-22T21:19:55Z",
+  "count": "3",
+  "lifetime": {
+   "count": "150"
+  },
+  "project": {
+   "id": "2",
+   "slug": "till",
+   "name": "Till"
+  },
+  "assignedTo": {
+   "type": "user",
+   "email": "one@invented.example"
+  }
+ },
+ {
+  "id": "4",
+  "shortId": "TILL-4",
+  "level": "fatal",
+  "status": "resolved",
+  "title": "Someone wrote a name here",
+  "culprit": "till.pay in main",
+  "firstSeen": "2026-12-06T21:19:55Z",
+  "lastSeen": "2026-12-22T21:19:55Z",
+  "count": "3",
+  "lifetime": {
+   "count": "2"
+  },
+  "project": {
+   "id": "2",
+   "slug": "till",
+   "name": "Till"
+  },
+  "assignedTo": {
+   "type": "user",
+   "email": "one@invented.example"
+  }
+ }
+]

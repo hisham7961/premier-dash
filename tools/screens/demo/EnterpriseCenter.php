@@ -62,7 +62,7 @@ final class EnterpriseCenter
     private const SIZES = ['small' => [2, 40.0, 1.0], 'usual' => [14, 88.0, 2.0]];
 
     /** What the clock does with what was read. */
-    private const OF_THE_CLOCK = ['premier:things-match'];
+    private const OF_THE_CLOCK = ['premier:things-match', 'premier:ties-work --all', 'premier:trust-look'];
 
     private static ?self $one = null;
 

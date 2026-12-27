@@ -32,6 +32,7 @@ return [
         'reference_amount_and_day' => 'Reference, amount and days fit', 'same_amount_and_day' => 'Same amount within a few days', 'by_hand' => 'Tied by a person', 'same_amount' => 'Same amount', 'same_days' => 'Days close to each other', 'same_customer' => 'Same customer',
         'brings_several' => 'One movement brings several payouts', 'invoice_of_several' => 'One invoice for several orders', 'stands_more_than_once' => 'The number stands more than once', 'currency_differs' => 'Another currency', 'part_not_known' => 'How much of it belongs here is not known',
         'another_currency' => 'Another currency', 'another_amount' => 'Another amount', 'earlier_than_it' => 'Earlier than what it should follow',
+        'far_away' => 'Too many days apart', 'also_told_by' => 'Another source tells of the same line', 'near_the_rate' => 'Close to the exchange rate of the day', 'far_from_the_rate' => 'Far from the exchange rate of the day', 'rate_not_confirmed' => 'Nobody confirms this exchange rate',
     ],
     'limits' => [
         'one_side_says_too_little' => 'One side does not say how much of it belongs here.', 'usual_days_unknown' => 'How long this one usually takes is not known yet.', 'not_read_that_far' => 'The other side has not been read up to the day it was due.', 'no_bank_is_connected' => 'No bank account of this company is connected.',
@@ -59,6 +60,7 @@ return [
     'no_such_fact' => 'There is no such record in this company.',
     'no_such_request' => 'There is no such request in this company.',
     'problems' => [
+        'pays_another_already' => 'All of it belongs to another record already. Untie that one first if this is the right one.',
         'without_a_reason' => 'Say why.', 'no_such_way' => 'These two kinds do not follow from one another.', 'one_side_is_not_there' => 'One of the two is not there any more.', 'tied_already' => 'They are tied already.', 'decided_since' => 'Somebody has decided this in the meantime. Read it again.',
         'changed_since' => 'The case has moved since you read it. Read it again.', 'closed_already' => 'The case is closed already.', 'waits_for_a_second_person' => 'It already waits for a second person.', 'state_moved' => 'It has moved since it was asked. Ask again with the amounts of now.', 'not_asked' => 'The second person could not be asked.',
     ],

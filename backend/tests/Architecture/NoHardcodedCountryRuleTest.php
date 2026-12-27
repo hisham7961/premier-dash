@@ -53,6 +53,10 @@ final class NoHardcodedCountryRuleTest extends TestCase
      * @var array<string, array{0: list<string>, 1: string}>
      */
     private const NAMES_A_PLACE = [
+        'app/Domain/Connect/Adapters/Shapes/AppSales.php' => [
+            [self::NAMED],
+            'Codes of Apple for what was sold in its store, some of which look like a country. No place is asked for.',
+        ],
         'app/Domain/Connect/Adapters/Shapes/FedEx.php' => [
             [self::NAMED],
             'Codes of FedEx for what happened to a parcel, given up and turned round among them, some of which look like a country. No place is asked for.',

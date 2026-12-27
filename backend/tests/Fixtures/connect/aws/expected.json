@@ -1,0 +1,196 @@
+{
+ "@settings": {
+  "region": "eu-west-1"
+ },
+ "@key": "111122220000",
+ "@currency": "USD",
+ "@zone": "UTC",
+ "cost_lines": [
+  {
+   "key": "2026-11-30|Amazon Elastic Compute Cloud - Compute|Usage",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-11-30",
+    "service": "Amazon Elastic Compute Cloud - Compute",
+    "category": "compute",
+    "kind": "usage",
+    "amount": "12.4000000001",
+    "currency": "USD",
+    "is_estimate": false
+   },
+   "children": []
+  },
+  {
+   "key": "2026-11-30|Amazon Elastic Compute Cloud - Compute|SavingsPlanNegation",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-11-30",
+    "service": "Amazon Elastic Compute Cloud - Compute",
+    "category": "compute",
+    "kind": "usage",
+    "amount": "-4.4",
+    "currency": "USD",
+    "is_estimate": false
+   },
+   "children": []
+  },
+  {
+   "key": "2026-11-30|Tax|Tax",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-11-30",
+    "service": "Tax",
+    "category": "tax",
+    "kind": "tax",
+    "amount": "1.35",
+    "currency": "USD",
+    "is_estimate": false
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-01|Amazon Relational Database Service|RIFee",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "Amazon Relational Database Service",
+    "category": "database",
+    "kind": "fixed",
+    "amount": "62.05",
+    "currency": "USD",
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-01|Amazon Elastic Compute Cloud - Compute|Credit",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "Amazon Elastic Compute Cloud - Compute",
+    "category": "credit",
+    "kind": "credit",
+    "amount": "-3.10",
+    "currency": "USD",
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-01|Amazon Simple Storage Service|Refund",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "Amazon Simple Storage Service",
+    "category": "storage",
+    "kind": "refund",
+    "amount": "-0.25",
+    "currency": "USD",
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-01|Amazon Bedrock|Usage",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "Amazon Bedrock",
+    "category": "ai",
+    "kind": "usage",
+    "amount": "0.0000219",
+    "currency": "USD",
+    "is_estimate": true
+   },
+   "children": []
+  }
+ ],
+ "resources": [
+  {
+   "key": "i-0aaa",
+   "seen_at": null,
+   "values": {
+    "kind": "server",
+    "name": "till-web",
+    "project_key": "till",
+    "region": "eu-west-1a",
+    "state": "on"
+   },
+   "children": []
+  },
+  {
+   "key": "i-0bbb",
+   "seen_at": null,
+   "values": {
+    "kind": "server",
+    "name": "i-0bbb",
+    "region": "eu-west-1a",
+    "state": "off"
+   },
+   "children": []
+  },
+  {
+   "key": "i-0ccc",
+   "seen_at": null,
+   "values": {
+    "kind": "server",
+    "name": "old",
+    "region": "eu-west-1a",
+    "state": "ended"
+   },
+   "children": []
+  },
+  {
+   "key": "i-0ddd",
+   "seen_at": null,
+   "values": {
+    "kind": "server",
+    "name": "i-0ddd",
+    "project_key": "shelf",
+    "region": "eu-west-1b",
+    "state": "ending"
+   },
+   "children": []
+  },
+  {
+   "key": "vol-0aaa",
+   "seen_at": null,
+   "values": {
+    "kind": "volume",
+    "name": "vol-0aaa",
+    "project_key": "till",
+    "region": "eu-west-1a",
+    "state": "on",
+    "disk_gb": 80,
+    "made_at": "2026-11-03T08:00:00Z"
+   },
+   "children": []
+  },
+  {
+   "key": "vol-0bbb",
+   "seen_at": null,
+   "values": {
+    "kind": "volume",
+    "name": "vol-0bbb",
+    "region": "eu-west-1b",
+    "state": "off",
+    "disk_gb": 500,
+    "made_at": "2025-01-15T08:00:00Z"
+   },
+   "children": []
+  },
+  {
+   "key": "arn:aws:rds:eu-west-1:111122220000:db:till-books",
+   "seen_at": null,
+   "values": {
+    "kind": "database",
+    "name": "till-books",
+    "region": "eu-west-1a",
+    "state": "on",
+    "disk_gb": 100,
+    "made_at": "2025-03-01T09:30:00Z"
+   },
+   "children": []
+  }
+ ]
+}

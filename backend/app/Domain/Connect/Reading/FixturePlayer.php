@@ -39,12 +39,12 @@ final class FixturePlayer implements AsksAProvider
         $answers = [];
 
         foreach (array_keys($manifest->asks) as $of) {
-            $files = array_values(array_filter(glob("{$folder}/{$of}*") ?: [], static fn (string $file): bool => preg_match('~/'.preg_quote($of, '~').'(?:-\d+)?\.(?:json|csv|txt|gz)$~D', $file) === 1));
+            $files = array_values(array_filter(glob("{$folder}/{$of}*") ?: [], static fn (string $file): bool => preg_match('~/'.preg_quote($of, '~').'(?:-\d+)?\.(?:json|csv|xml|txt|gz)$~D', $file) === 1));
             natsort($files);
 
             foreach ($files as $file) {
                 $head = preg_replace('/\.[a-z]+$/', '.head.json', $file);
-                $kind = ['json' => 'application/json', 'csv' => 'text/csv', 'gz' => 'application/octet-stream'][pathinfo($file, PATHINFO_EXTENSION)] ?? 'text/plain';
+                $kind = ['json' => 'application/json', 'csv' => 'text/csv', 'xml' => 'application/xml', 'gz' => 'application/octet-stream'][pathinfo($file, PATHINFO_EXTENSION)] ?? 'text/plain';
                 $answers[$of][] = new Raw(200, ['content-type' => $kind, ...(is_string($head) && is_file($head) ? array_change_key_case((array) json_decode((string) file_get_contents($head), true)) : [])], (string) file_get_contents($file), 0);
             }
         }

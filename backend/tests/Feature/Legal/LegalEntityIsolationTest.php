@@ -2183,7 +2183,8 @@ final class LegalEntityIsolationTest extends TestCase
         $theirs = [];
 
         foreach (self::scopedModels() as [$model, $column]) {
-            $theirs[$model] = (int) $model::query()->withoutGlobalScopes()->where($column, $entity->id)->value('id');
+            // What a company has one of at the most is known by its company.
+            $theirs[$model] = (int) $model::query()->withoutGlobalScopes()->where($column, $entity->id)->value((new $model)->getKeyName());
         }
 
         $period = DB::table('legal_closing_periods')->insertGetId($books + [

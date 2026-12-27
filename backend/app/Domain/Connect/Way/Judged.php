@@ -23,6 +23,8 @@ final class Judged
 {
     private const JSON = '~^(?:application|text)/(?:[a-z0-9.+-]+\+)?json$~D';
 
+    private const XML = '~^(?:application|text)/(?:[a-z0-9.+-]+\+)?xml$~D';
+
     private const TABLE = ['text/csv', 'application/csv', 'text/plain', 'text/tab-separated-values', 'application/vnd.ms-excel', 'application/octet-stream'];
 
     public const LONGEST_WAIT = 86_400;
@@ -46,14 +48,15 @@ final class Judged
         $isGood = $status >= 200 && $status < 300;
         $body = $raw->body;
 
-        if ($isGood && $asked->isPacked) {
-            // The last four bytes say how long it is once opened: a small file can be a huge one.
-            if ((unpack('V', str_pad(substr($body, -4), 4, "\0"))[1] ?? 0) > $asked->ceiling) {
-                throw new Refused(Refused::NOT_AN_ANSWER, 'too_large', $status);
+        // What does not begin as a packed file is none: a sign-in page in its place is told as what it is.
+        if ($isGood && $asked->isPacked && str_starts_with($body, "\x1f\x8b")) {
+            $opened = @gzdecode($body, $asked->ceiling);
+
+            if ($opened === false) {
+                throw new Refused(Refused::NOT_AN_ANSWER, self::isTooLarge($body, $asked->ceiling) ? 'too_large' : 'cut_off', $status);
             }
 
-            $body = @gzdecode($body, $asked->ceiling);
-            $body = $body === false ? throw new Refused(Refused::NOT_AN_ANSWER, 'cut_off', $status) : $body;
+            $body = $opened;
         }
 
         if ($isGood && self::isAPage($raw, $body)) {
@@ -69,7 +72,11 @@ final class Judged
             throw new Refused(Refused::NOT_AN_ANSWER, 'cut_off', $status);
         }
 
-        $told = $asked->answer === 'json' || ! $isGood ? self::told($body) : null;
+        $told = match (true) {
+            $asked->answer === 'xml' => Xml::read($body),
+            $asked->answer === 'json' || ! $isGood => self::told($body),
+            default => null,
+        };
         $error = is_array($told) ? self::errorIn($manifest->errors, $told, $isGood) : null;
 
         if (! $isGood) {
@@ -84,7 +91,7 @@ final class Judged
 
         self::content($asked, $raw, $status);
 
-        if ($asked->answer !== 'json') {
+        if (! in_array($asked->answer, ['json', 'xml'], true)) {
             if ($asked->answer === 'csv') {
                 $head = Table::head($body, $asked->table);
 
@@ -105,6 +112,27 @@ final class Judged
         return new Reply($status, self::headers($manifest, $raw), $told, strlen($body), $raw->ms);
     }
 
+    /** A small file can be a huge one, and one that was cut off ends anywhere: it is opened piece by piece until one of both shows. */
+    private static function isTooLarge(string $packed, int $ceiling): bool
+    {
+        $opening = inflate_init(ZLIB_ENCODING_GZIP);
+        $long = 0;
+
+        foreach (str_split($packed, 8_192) as $piece) {
+            $more = @inflate_add($opening, $piece);
+
+            if ($more === false) {
+                return false;
+            }
+
+            if (($long += strlen($more)) > $ceiling) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** @param  array<array-key, mixed>  $told */
     private static function shape(Asked $asked, array $told, int $status): void
     {
@@ -122,10 +150,12 @@ final class Judged
 
         $place = Place::read($asked->rows);
         [$isThere, $at] = $place->in($told);
+        // In XML a list without anything in it is an element without anything in it.
+        $isEmpty = $asked->answer === 'xml' && $isThere && $at === null && ! $asked->isOneRow;
         $isThing = $isThere && is_array($at) && ! array_is_list($at);
         // Asked for by its key, some hand out the thing itself and some a list with the one thing in it.
         $isByKey = str_ends_with($asked->of, '.one');
-        $is = $asked->isOneRow ? $isThing : ($isByKey && $isThing) || $place->rowsIn($told) !== null || ($asked->mayMissRows && ! $isThere);
+        $is = $isEmpty || ($asked->isOneRow ? ($asked->isAListInOne ? is_array($at) && array_is_list($at) : $isThing) : ($isByKey && $isThing) || $place->rowsIn($told) !== null || ($asked->mayMissRows && ! $isThere));
 
         if (! $is) {
             throw new Refused(Refused::NOT_AN_ANSWER, 'other_shape', $status);
@@ -138,6 +168,7 @@ final class Judged
         $is = match (true) {
             in_array($kind, $asked->toldAs, true) => true,
             $asked->answer === 'json' => preg_match(self::JSON, $kind) === 1,
+            $asked->answer === 'xml' => preg_match(self::XML, $kind) === 1,
             $asked->answer === 'csv' => in_array($kind, self::TABLE, true) || $asked->isPacked,
             default => true,
         };

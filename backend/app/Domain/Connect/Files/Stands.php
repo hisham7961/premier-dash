@@ -92,6 +92,25 @@ final class Stands
             ->where('dataset', $dataset)->where('is_last', true)->where('is_gone', false)->whereIn('key', $keys)->pluck('body', 'key')->all());
     }
 
+    /**
+     * What other files told of these days and still stands, by the table each was read by.
+     *
+     * @param  list<string>  $days
+     * @return list<array{body: array<string, mixed>, rows: int}>
+     */
+    public function byShape(ConnectSource $source, ConnectImport $but, string $dataset, array $days): array
+    {
+        $rows = $days === [] ? [] : DB::select('select m.body, x.rows from (
+                select i.connect_mapping_id, count(distinct f.id) as rows from '.Datasets::get($dataset)->table().' f
+                join connect_import_rows r on r.connect_source_id = f.connect_source_id and r.legal_entity_id = f.legal_entity_id and r.dataset = ? and r.key = f.key and r.was <> \'refused\'
+                join connect_imports i on i.id = r.connect_import_id
+                where f.connect_source_id = ? and f.legal_entity_id = ? and f.gone_at is null and f.on_day = any (?::date[]) and i.id <> ? and i.state in (\'taking\', \'taken\', \'stopped\')
+                group by i.connect_mapping_id
+            ) x join connect_mappings m on m.id = x.connect_mapping_id order by m.id', [$dataset, $source->id, $source->legal_entity_id, '{'.implode(',', $days).'}', $but->id]);
+
+        return array_map(static fn (object $one): array => ['body' => (array) json_decode($one->body, true), 'rows' => (int) $one->rows], $rows);
+    }
+
     /** By which it is known whether another file of the source was taken in, broke off or was taken back since. */
     public function markOf(ConnectSource $source, ConnectImport $but): string
     {

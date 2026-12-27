@@ -32,6 +32,7 @@ return [
         'reference_amount_and_day' => 'يتوافق المرجع والمبلغ والأيام', 'same_amount_and_day' => 'المبلغ نفسه خلال أيام قليلة', 'by_hand' => 'ربطه شخص', 'same_amount' => 'المبلغ نفسه', 'same_days' => 'أيام متقاربة', 'same_customer' => 'العميل نفسه',
         'brings_several' => 'حركة واحدة تجمع عدة تحويلات', 'invoice_of_several' => 'فاتورة واحدة لعدة طلبات', 'stands_more_than_once' => 'الرقم مكرر', 'currency_differs' => 'عملة أخرى', 'part_not_known' => 'لا يُعرف كم منه يخص هذا السجل',
         'another_currency' => 'عملة أخرى', 'another_amount' => 'مبلغ آخر', 'earlier_than_it' => 'أسبق مما يُفترض أن يتبعه',
+        'far_away' => 'تفصل بينهما أيام كثيرة', 'also_told_by' => 'يذكر مصدر آخر الحركة نفسها', 'near_the_rate' => 'قريب من سعر الصرف في ذلك اليوم', 'far_from_the_rate' => 'بعيد عن سعر الصرف في ذلك اليوم', 'rate_not_confirmed' => 'لا يؤكد أي مصدر سعر الصرف هذا',
     ],
     'limits' => [
         'one_side_says_too_little' => 'لا يذكر أحد الطرفين كم منه يخص هذا السجل.', 'usual_days_unknown' => 'لم تُعرف بعد المدة المعتادة لهذا المصدر.', 'not_read_that_far' => 'لم يُقرأ الطرف الآخر حتى يوم الاستحقاق.', 'no_bank_is_connected' => 'لا يوجد حساب بنكي مربوط لهذه الشركة.',
@@ -63,6 +64,7 @@ return [
     'no_such_fact' => 'لا يوجد هذا السجل في هذه الشركة.',
     'no_such_request' => 'لا يوجد هذا الطلب في هذه الشركة.',
     'problems' => [
+        'pays_another_already' => 'المبلغ كله مربوط بسجل آخر. افصله أولاً إن كان هذا هو الصحيح.',
         'without_a_reason' => 'اذكر السبب.', 'no_such_way' => 'لا يتبع أحد هذين النوعين الآخر.', 'one_side_is_not_there' => 'لم يعد أحد السجلين موجوداً.', 'tied_already' => 'هما مرتبطان بالفعل.', 'decided_since' => 'قرر شخص آخر بشأنه في الأثناء. اقرأه من جديد.',
         'changed_since' => 'تغيّرت الحالة منذ قرأتها. اقرأها من جديد.', 'closed_already' => 'الحالة مغلقة بالفعل.', 'waits_for_a_second_person' => 'ينتظر بالفعل قرار شخص ثانٍ.', 'state_moved' => 'تغيّر الأمر منذ طُلب. اطلبه من جديد بالمبالغ الحالية.', 'not_asked' => 'تعذّر طلب قرار الشخص الثاني.',
     ],

@@ -49,21 +49,23 @@ return [
                 ], 'size' => 10_000,
             ],
             'pages' => ['kind' => 'offset'], 'must' => ['kind', 'metricHeaders'], 'rows' => 'rows', 'rows_may_miss' => true, 'shape' => 'ga4',
-            'by' => ['kind' => 'day', 'overlap_days' => 4], 'days' => ['back' => 1_100, 'at_once' => 31], 'every_minutes' => ['least' => 180, 'usual' => 720],
+            // Google finds out days later where a visit came from: its row then stands under other words, and the one before is gone.
+            'by' => ['kind' => 'day', 'overlap_days' => 13], 'whole' => true, 'days' => ['back' => 1_100, 'at_once' => 31], 'every_minutes' => ['least' => 180, 'usual' => 720],
             'map' => [
                 'key' => ['join' => array_map($of, $dimensions)], 'on_day' => [$of('date'), 'day:Ymd'], 'source' => $of('sessionSource'), 'medium' => $of('sessionMedium'), 'campaign' => $of('sessionCampaignName'), 'channel' => $of('sessionDefaultChannelGroup'),
                 'country' => '@country', 'device' => $of('deviceCategory'), 'visits' => $much('sessions'), 'people' => $much('totalUsers'), 'new_people' => $much('newUsers'), 'product_views' => $much('itemViewEvents'),
                 'carts' => $much('addToCarts'), 'checkouts' => $much('checkouts'), 'purchases' => $much('ecommercePurchases'), 'value' => [$much('purchaseRevenue'), 'money'], 'currency' => ['source'],
+                'is_sampled' => ['any_of' => ['$.metadata.samplingMetadatas', '$.metadata.subjectToThresholding', '$.metadata.dataLossFromOtherRow']],
             ],
             'gaps' => [
-                'people' => 'Those of one day, one source, one country and one device. The same person can stand in several rows, so they are not to be added.', 'is_sampled' => 'Google says it of a whole answer and not of a row.',
+                'people' => 'Those of one day, one source, one country and one device. The same person can stand in several rows, so they are not to be added.', 'is_sampled' => 'Google says it of a whole answer and not of a row: that it was estimated from a part, that rows with few people were held back, or that some were put together.',
                 'value' => 'Less what was given back, as Google counts it. The shop tells what was really sold.',
             ],
         ],
     ],
     'costs' => null,
     'gaps' => [
-        'en' => ['Google leaves out rows with very few people and puts what is left over under "(other)", so sums can be lower than in its own pages.', 'The last two days still change and are read again.', 'Whoever refuses cookies may be missing.'],
-        'ar' => ['تُسقط جوجل الصفوف التي يقل فيها عدد الأشخاص كثيرًا، وتجمع الباقي تحت «(other)»، فقد تقل المجاميع عمّا في صفحاتها.', 'يتغير آخر يومين بعد انتهائهما، فيُقرآن من جديد.', 'قد يغيب من يرفض ملفات تعريف الارتباط.'],
+        'en' => ['Google leaves out rows with very few people and puts what is left over under "(other)", so sums can be lower than in its own pages.', 'The last 12 days still change, also where a visit came from, and are read again.', 'Whoever refuses cookies may be missing.'],
+        'ar' => ['تُسقط جوجل الصفوف التي يقل فيها عدد الأشخاص كثيرًا، وتجمع الباقي تحت «(other)»، فقد تقل المجاميع عمّا في صفحاتها.', 'تتغير آخر 12 يومًا، ومعها مصدر الزيارة، فتُقرأ من جديد في كل مرة.', 'قد يغيب من يرفض ملفات تعريف الارتباط.'],
     ],
 ];

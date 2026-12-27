@@ -21,6 +21,7 @@ use Tests\Feature\Workforce\Quality\IndependenceTest;
 use Tests\Feature\Workforce\Staff\StaffMovesTest;
 use Tests\Support\FillsEveryOffice;
 use Tests\Support\PaysForTheWorkforce;
+use Tests\Support\TurnsTheEnterprise;
 use Tests\TestCase;
 
 /** Every way that says yes to something in an office, tried by whoever asked for it or wrote it, who holds every right there is. */
@@ -29,6 +30,7 @@ final class NobodySaysYesToTheirOwnTest extends TestCase
     use FillsEveryOffice;
     use PaysForTheWorkforce;
     use RefreshDatabase;
+    use TurnsTheEnterprise;
 
     /** What such an address is called. A new one is tried below or stands in the other list with its reason. */
     private const SAYS_YES = '~/(approve|accept|act|decide|decision|review|give|now|moves|publish|reviews)$~';
@@ -65,6 +67,8 @@ final class NobodySaysYesToTheirOwnTest extends TestCase
         $this->withoutMiddleware(ThrottleRequests::class);
         $this->travelTo('2027-06-15 09:00:00');
         $this->openTheOffices();
+        $this->turnTheEnterprise(true);
+        $this->turnTheEnterprise(true, $this->ours);
         $this->asked = $this->holds('ours', 'gulf', 'riyadh');
         $this->other = $this->holds('ours', 'gulf', 'riyadh');
         $this->fillOffice($this->oursOffice, 100_000, $this->asked);

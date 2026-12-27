@@ -109,7 +109,11 @@ final class Spans
         $most = $this->reads->daysAtOnce;
 
         while ($begins->lessThanOrEqualTo($until) && count($spans) < 20_000) {
-            $ends = $most === null ? $until : $begins->setTimezone($this->zone)->addDays($most)->subSecond();
+            $ends = match ($most) {
+                null => $until,
+                Reads::A_MONTH => $begins->setTimezone($this->zone)->endOfMonth(),
+                default => $begins->setTimezone($this->zone)->addDays($most)->subSecond(),
+            };
             $ends = $ends->greaterThan($until) ? $until : $ends;
             $isFirst = $spans === [];
             $spans[] = new OneSpan($begins, $ends, $until, $this->words($begins, $ends, $isDays), ...($isFirst ? [$kept['at'] ?? null, (int) ($kept['pages'] ?? 0), (int) ($kept['rows'] ?? 0), $kept['before'] ?? null, $kept['of'] ?? null, $kept['after'] ?? null] : []));
@@ -118,7 +122,7 @@ final class Spans
                 break;
             }
 
-            $begins = $isDays ? $begins->addDays($most) : $ends->addSecond();
+            $begins = $isDays && $most !== Reads::A_MONTH ? $begins->addDays($most) : $ends->addSecond()->startOfSecond();
         }
 
         return $spans === [] ? throw new Refused(Refused::NOT_ASKED, 'nothing_to_ask') : $spans;

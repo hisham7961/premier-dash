@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Connect\Adapters;
 
+use App\Domain\Connect\Adapters\Shapes\Amounts;
 use App\Domain\Connect\Contracts\ShapesARow;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -30,7 +31,7 @@ final readonly class NoonOrder implements ShapesARow
         $told['@delivered_at'] = $told['@state'] === 'delivered' && $delivered !== [] ? max($delivered) : null;
 
         try {
-            $told['@total'] = $pieces === [] ? null : (string) array_reduce($left, static fn (BigDecimal $sum, array $one): BigDecimal => $sum->plus((string) ($one['delivered_invoice_price'] ?? '')), BigDecimal::zero());
+            $told['@total'] = $pieces === [] ? null : (string) array_reduce($left, static fn (BigDecimal $sum, array $one): BigDecimal => $sum->plus(Amounts::number($one['delivered_invoice_price'] ?? null)), BigDecimal::zero());
         } catch (MathException) {
             $told['@total'] = null;
         }

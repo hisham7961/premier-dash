@@ -175,7 +175,7 @@ final readonly class Runner
         if ($run->read_at === null) {
             $pages = 0;
 
-            foreach ($this->reader->pages($source, $stream->dataset, $this->wanted($run, $reads, $source)) as $page) {
+            foreach ($this->reader->pages($source, $stream->dataset, $this->wanted($run, $reads, $source)->countedAs(self::countsAs($run))) as $page) {
                 $this->takeIn($run, $source, $account, $reads, $page);
                 $pages++;
 
@@ -219,7 +219,10 @@ final readonly class Runner
                 $run->told = ['not_there' => (int) ($run->told['not_there'] ?? 0) + 1] + (array) $run->told;
             }
 
-            $this->takeIn($run, $source, $account, $reads, new Page($page->rows, $page->refused, ['keys' => $rest], $rest === [], null, $page->unknownWords, $page->missing));
+            // What comes back under another number than the one that was asked for is not the thing that was turned down.
+            $its = array_values(array_filter($page->rows, static fn (Row $row): bool => Intake::keyOf($row->key) === (string) $keys[0]));
+            $others = array_fill(0, count($page->rows) - count($its), ['key' => null, 'why' => 'another_number', 'field' => 'key']);
+            $this->takeIn($run, $source, $account, $reads, new Page($its, [...$page->refused, ...$others], ['keys' => $rest], $rest === [], null, $page->unknownWords, $page->missing, notThere: $page->notThere));
 
             if ($rest !== [] && $isOver(++$pages)) {
                 return false;
@@ -227,6 +230,14 @@ final readonly class Runner
         }
 
         return true;
+    }
+
+    /** All its pages are one picture of the moment it began. One that lay still for long meanwhile tells of now. */
+    private static function countsAs(ConnectRun $run): CarbonImmutable
+    {
+        $now = CarbonImmutable::now();
+
+        return $run->began_at !== null && $run->began_at->greaterThan($now->subHours((int) config('premier.connect.wait_hours'))) ? $run->began_at : $now;
     }
 
     private function wanted(ConnectRun $run, Reads $reads, ConnectSource $source): Wanted

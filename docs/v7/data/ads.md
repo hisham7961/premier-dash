@@ -17,14 +17,15 @@ Read on 2026-12-26 from official pages only. Nothing was called: every connector
 Affiliate and e-mail programmes come as totals: as a campaign of the kind `affiliate` or `email` of one's own marketing, or by the file `ad_report`. No question and no column has a place for a person.
 
 ## Rules all of them keep
-- What a platform claims stands in `ad_claims`, apart by window and by model, and is never added to what the shop sold. A figure takes the first way of counting, so clicks stand before views. The same purchase claimed by both is not two.
-- The last days are asked again (`overlap_days`): Meta 29, Google and Apple 31, Snapchat 9, Analytics 4, one's own 29. `is_final` says from which day on nothing changes any more.
+- What a platform claims stands in `ad_claims`, apart by window and by model, and is never added to what the shop sold. Each claim says whether figures are made of it (`is_counted`): clicks and taps are, views are not, whichever came first. The same purchase claimed by both is not two.
+- The last days are asked again (`overlap_days`): Meta 29, Google and Apple 31, Snapchat 9, Analytics 13, one's own 29. Analytics and one's own marketing tell all of these days each time, so a row they no longer name is gone; Meta, Snapchat and Apple may leave out what was deleted since, so there a day once told stays (`keeps`). `is_final` says from which day on nothing changes any more.
 - A day is that of the account. Search Console counts by the clock of California.
 - Reach over several days or countries is no sum and is not made.
 - A budget shared by several campaigns is not written to each of them.
-- Of a landing page only the way is kept (`Shapes\Landing`): what stands behind the question mark names clicks and people.
+- Of a landing page only the way is kept (`Shapes\Landing`), of a page of the search the address without its question mark (`Shapes\SearchConsole`): what stands behind it names clicks and people.
 - Audiences, targeting and lists of customers are not asked for.
-- Money is in the currency of the account: `money:micro` at Google and Snapchat, `money:minor` with `places` at Meta, as told at Apple.
+- An answer of Analytics that is sampled, thresholded or cut says so on each of its rows (`is_sampled`).
+- Money is in the currency of the account, and in one's own marketing in that of its day: `money:micro` at Google and Snapchat, `money:minor` with `places` at Meta, as told at Apple.
 
 ## Files
 | Kind | For | What it needs |
@@ -32,12 +33,14 @@ Affiliate and e-mail programmes come as totals: as a campaign of the kind `affil
 | `ad_report` | every ad account, affiliate and e-mail programme | a day and a campaign (its number or its name); purchases and their value become `ad_claims` |
 | `web_report` | every counter of visits | a day and the visits |
 
-The day, campaign, set, ad, country and device number a line together (`'key' => 'together'`), so a report with the same days brought in again changes them instead of adding to them. A total at the end of the file has no day and is refused by its line.
+The day, campaign, set, ad, country and device number a line together (`'key' => 'together'`), so a report with the same days brought in again changes them instead of adding to them. The same days cut by other columns (with the country, or with the number of the campaign for its name) stop the file until the earlier report is taken back (`days_by_other_columns`), or they would stand twice. A total at the end of the file has no day and is refused by its line.
 
 ## Words added to the contract
 `parts` (several questions make one dataset), `beside` (a second question gives the children of rows already read), `with.<child>.each`, `older_than`, `places` beside `money:minor`: `MANIFEST.md`. In `files.php`: `'key' => 'together'`.
 
-Tests: `EveryConnectorKeepsTheContractTest`, `WhatSeveralQuestionsTellTest`, `WhatAdvertisingSaysTest`.
+`keeps`, `any_of` and `whole` for days are in `MANIFEST.md` as well.
+
+Tests: `EveryConnectorKeepsTheContractTest`, `WhatSeveralQuestionsTellTest`, `WhatAdvertisingSaysTest`, `WhatAdvertisingToldIsCountedOnceTest`.
 
 ## Held by
 | What | Test |
@@ -48,3 +51,10 @@ Tests: `EveryConnectorKeepsTheContractTest`, `WhatSeveralQuestionsTellTest`, `Wh
 | What a click and what a view is credited with stand apart | `WhatAdvertisingSaysTest::a_click_is_counted_before_a_view_and_never_with_it` |
 | A day is that of the account, and one that comes again is changed and not added | `WhatAdvertisingSaysTest::a_day_begins_at_midnight_of_the_account`, `WhatAdvertisingSaysTest::a_day_brought_in_again_is_changed_and_a_total_is_no_day` |
 | Of an address only the way is kept | `WhatAdvertisingSaysTest::of_an_address_only_the_way_is_kept` |
+| Figures are made of clicks, whichever claim came first, and every connector says which claim counts | `WhatAdvertisingToldIsCountedOnceTest::figures_are_made_of_clicks_whichever_claim_came_first`, `WhatAdvertisingToldIsCountedOnceTest::every_connector_that_tells_a_way_of_counting_says_which_one_counts` |
+| What was spent on something deleted later stays | `WhatAdvertisingToldIsCountedOnceTest::what_was_spent_on_an_advertisement_stays_when_it_is_deleted`, `WhatAdvertisingToldIsCountedOnceTest::campaigns_that_were_archived_are_asked_for` |
+| A visit told from elsewhere later stands once, and an estimate says so | `WhatAdvertisingToldIsCountedOnceTest::a_visit_that_is_told_from_elsewhere_later_stands_once` |
+| A long Arabic address is read, without what stands behind its question mark | `WhatAdvertisingToldIsCountedOnceTest::a_page_with_a_long_arabic_name_is_read_and_nothing_behind_its_question_mark_is_kept` |
+| The same days come in from a file by the same columns only | `WhatAdvertisingToldIsCountedOnceTest::days_come_in_from_a_file_by_the_same_columns_only`, `WhatAdvertisingToldIsCountedOnceTest::visits_come_in_from_a_file_by_the_same_columns_only`, `WhatAdvertisingToldIsCountedOnceTest::the_same_day_written_another_way_is_the_same_day` |
+| A limit of one business is waited for | `WhatAdvertisingToldIsCountedOnceTest::a_limit_of_one_business_is_waited_for` |
+| What a programme brought is in the currency of its day | `WhatAdvertisingToldIsCountedOnceTest::what_a_programme_brought_is_in_the_currency_of_its_day` |
