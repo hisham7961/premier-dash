@@ -38,7 +38,7 @@ final class EnterprisePages
             new Page('enterprise.connect', '/enterprise/integrations/accounts/:account/connect', [P::ENTERPRISE_VIEW, P::ENTERPRISE_CONNECT], ['enterprise.companies.accounts.show', 'enterprise.companies.accounts.life']),
             new Page('enterprise.consent', '/enterprise/connect/back', [P::ENTERPRISE_VIEW, P::ENTERPRISE_CONNECT], ['enterprise.companies.accounts.consent.end']),
             new Page('enterprise.source', '/enterprise/integrations/sources/:source', [P::ENTERPRISE_VIEW], ['enterprise.companies.sources.show', 'enterprise.companies.streams.index']),
-            new Page('enterprise.hosts', '/enterprise/integrations/hosts', [P::ENTERPRISE_VIEW], ['enterprise.companies.hosts.index'], parts: ['connect' => [P::ENTERPRISE_CONNECT], 'approve' => [P::ENTERPRISE_APPROVE_CONNECTORS]]),
+            new Page('enterprise.hosts', '/enterprise/integrations/hosts', [P::ENTERPRISE_VIEW], ['enterprise.companies.hosts.index'], parts: ['connect' => [P::ENTERPRISE_CONNECT], 'approve' => [P::ENTERPRISE_ADMINISTER]]),
             // Statements and tables brought by hand, and one of them.
             new Page('enterprise.files', '/enterprise/integrations/files', [P::ENTERPRISE_VIEW, P::ENTERPRISE_CONNECT], ['enterprise.companies.files.index']),
             new Page('enterprise.file', '/enterprise/integrations/files/:id', [P::ENTERPRISE_VIEW, P::ENTERPRISE_CONNECT], ['enterprise.companies.files.show']),

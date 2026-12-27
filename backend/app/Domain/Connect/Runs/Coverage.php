@@ -34,15 +34,16 @@ final readonly class Coverage implements TellsHowFarASourceGoes
 
     public function among(array $companies, ?string $dataset = null): array
     {
-        // A page asks about several datasets of the same companies, and their sources and accounts are the same each time.
-        [$sources, $accounts] = ReadOnce::of('sources and accounts of '.implode(',', $companies), function () use ($companies): array {
+        // A page asks about several datasets of the same companies, and their sources, accounts and stops are the same each time.
+        [$sources, $accounts, $aside, $halts] = ReadOnce::of('sources and accounts of '.implode(',', $companies), function () use ($companies): array {
             $sources = ConnectSource::query()->whereIn('legal_entity_id', $companies)->whereNotNull('given_at')->orderBy('id')->get();
 
-            return [$sources, $this->its->accounts($sources)];
+            return [
+                $sources, $this->its->accounts($sources), $this->aside($sources->modelKeys()),
+                $this->its->halts($sources->pluck('legal_entity_id')->merge($sources->pluck('held_by'))->map(intval(...))->unique()->values()->all()),
+            ];
         });
         $streams = ConnectStream::query()->whereIn('connect_source_id', $sources->pluck('id'))->when($dataset !== null, static fn ($query) => $query->where('dataset', $dataset))->orderBy('dataset')->get()->groupBy('connect_source_id');
-        $aside = $this->aside($sources->modelKeys());
-        $halts = $this->its->halts($sources->pluck('legal_entity_id')->merge($sources->pluck('held_by'))->map(intval(...))->unique()->values()->all());
         $told = [];
 
         foreach ($sources as $source) {

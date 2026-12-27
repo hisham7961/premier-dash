@@ -233,3 +233,12 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A manifest says `sources.is_one_everywhere`. Say true only where the documentation says that the key is one for all accounts.
 - A move that can be raced takes `lock_version` and answers 409 `changed_meanwhile`; one that asks the provider answers `stopped` with the reason where the right was kept and the account waits.
 - Tests: `Tests\Support\LivesWithAnAccount` (`openTheLife, shopThatIsRead, aNewerVersion, readNow, workOffReadings, say`).
+
+## The area of connected systems (`center`, `../data/center.md`)
+- `Enterprise\Connecting\ConnectedSystems::of(array $companies): list<ConnectedSystem>` is everything that is connected, Odoo beside the others, those that need somebody first. Ask it and build no second list. The view is `integrations.connected`.
+- `Connect\Runs\Health::ofAll($accounts, $sources)` and `Stops::holding($companies)` answer for many accounts at once; a page that shows a list asks these and not one account after the other.
+- `GET accounts/{account}/life` has `steps` (`key, state, title, says`); a secret of an account has `ends_soon`; a hole of a stream has `first_day` and `last_day` as its source counts days; a list of accounts has `stands`; `GET sources/{source}` is one source; `GET holders` who holds which right.
+- To lead to an account: `/enterprise/integrations/accounts/{id}`, with `?part=runs|refused|right|changes` on the web. To a source of an account of another company: `/enterprise/integrations/sources/{id}`.
+- Web parts: `components/enterprise/connect/` (`DaysLine, StreamList, RunList, RefusedList, SourcesFound, RightAndLimits, WhatItAsks`); a form field of the type `secret` is covered and kept nowhere. Phone: `lib/ui/screens/enterprise/connect/` (`DaysLine, SecretField, StreamsOf, RunsOf, RefusedOf, SourcesFound, AccountActs`).
+- `Connect\Way\Breakers::of($account)` asks whether an account rests without holding the way out; no view may reach `Gate`.
+- Answers for tests: `resources/js/testing/enterpriseConnect.json`, read by web and phone.

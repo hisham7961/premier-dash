@@ -30,6 +30,9 @@ use Illuminate\Support\Collection;
  */
 final readonly class ConnectedSystems
 {
+    /** What the mirror reads of the stock, by the names of its steps. */
+    private const STOCK = ['quants', 'stock_moves', 'lots', 'shipments', 'warehouses', 'locations'];
+
     public function __construct(private LegalEntityContext $entities, private Health $health, private Its $its, private Coverage $coverage, private Manifests $manifests, private ProvenanceLine $odoo) {}
 
     /**
@@ -144,7 +147,8 @@ final readonly class ConnectedSystems
 
         return $held->map(function (Collection $its) use ($company): ConnectedSystem {
             $account = $its->first()->connection;
-            $at = $this->odoo->iso($its->pluck('id')->map(intval(...))->values()->all());
+            $now = $this->odoo->freshness($its->pluck('id')->map(intval(...))->values()->all());
+            $at = $now['data_as_of'] ?? null;
             $trouble = AccountInWords::trouble($account);
             // Called healthy because it let somebody in, and nothing was read yet: nobody can say.
             $state = $at === null && $account->health_state === 'healthy' ? 'unknown' : (string) $account->health_state;
@@ -157,9 +161,24 @@ final readonly class ConnectedSystems
                     ($trouble['category'] ?? null) === 'unknown' => self::word('look_at_odoo'),
                     default => ['code' => 'odoo'] + $trouble['fix'],
                 },
-                null, $at === null ? null : CarbonImmutable::parse($at), [], null, '/admin/odoo',
+                null, $at === null ? null : CarbonImmutable::parse($at), $at === null ? [] : self::stockMissing($now), null, '/admin/odoo',
             );
         })->values()->all();
+    }
+
+    /**
+     * The stock is read on its own rhythm beside the books, so its own delay is said by its name.
+     *
+     * @param  array{stale_models: list<string>, failing_models: list<string>, never_synced_models: list<string>}  $now
+     * @return list<array{en: string, ar: string}>
+     */
+    private static function stockMissing(array $now): array
+    {
+        return match (true) {
+            array_intersect($now['never_synced_models'], self::STOCK) !== [] => [InWords::both('enterprise_center.connected.stock.never')],
+            array_intersect([...$now['stale_models'], ...$now['failing_models']], self::STOCK) !== [] => [InWords::both('enterprise_center.connected.stock.late')],
+            default => [],
+        };
     }
 
     /** @return array{code: string, en: string, ar: string} */

@@ -14,6 +14,7 @@ use App\Models\ConnectRefused;
 use App\Models\ConnectSecret;
 use App\Models\LegalEntity;
 use App\Models\OdooConnection;
+use App\Models\SyncCheckpoint;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -123,6 +124,31 @@ final class WhatIsConnectedTest extends TestCase
 
         $this->say('get', 'accounts', as: $this->ofOne, company: $this->ownBooks)->assertStatus(404);
         self::assertStringNotContainsString($odoo->name, json_encode($this->told($this->ownBooks)));
+    }
+
+    #[Test]
+    public function the_stock_out_of_the_mirror_says_its_own_delay_beside_the_books(): void
+    {
+        $odoo = OdooConnection::query()->findOrFail(Company::query()->withoutGlobalScopes()->findOrFail($this->books['ours']->id)->odoo_connection_id);
+        $odoo->forceFill(['health_state' => 'healthy', 'last_error_code' => null, 'is_active' => true])->save();
+        SyncCheckpoint::query()->where('odoo_connection_id', $odoo->id)->delete();
+        $read = static function (?string $at, string $step) use ($odoo): void {
+            SyncCheckpoint::query()->updateOrCreate(['odoo_connection_id' => $odoo->id, 'step_key' => $step], ['model' => 'stock.'.$step, 'last_success_at' => $at, 'cursor_write_date' => now(), 'backfill_complete' => true]);
+        };
+        $cells = fn (): array => collect(self::block($this->told(), 'connected')['rows'])->firstWhere('key', "odoo-{$odoo->id}-{$this->ours->id}")['cells'];
+
+        foreach (['invoices', 'warehouses', 'locations', 'lots', 'shipments', 'stock_moves'] as $step) {
+            $read(now()->toDateTimeString(), $step);
+        }
+
+        $read(null, 'quants');
+        self::assertSame('The stock was not read whole yet', $cells()['missing']['text']);
+
+        $read(now()->subDays(9)->toDateTimeString(), 'quants');
+        self::assertSame('The stock is late', $cells()['missing']['text']);
+
+        $read(now()->toDateTimeString(), 'quants');
+        self::assertStringNotContainsString('stock', (string) ($cells()['missing']['text'] ?? ''));
     }
 
     #[Test]

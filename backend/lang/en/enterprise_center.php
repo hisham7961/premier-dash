@@ -44,6 +44,7 @@ return [
             'late' => ':count kind of data is late|:count kinds of data are late',
             'kept_aside' => ':count row not taken in|:count rows not taken in',
         ],
+        'stock' => ['never' => 'The stock was not read whole yet', 'late' => 'The stock is late'],
         'why' => [
             'look_at_odoo' => "Open Odoo's own page: what it said stands there.",
             'no_file_yet' => 'No file was taken in yet.',

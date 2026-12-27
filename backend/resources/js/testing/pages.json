@@ -352,7 +352,7 @@
     {"id":"enterprise.connect","address":"/enterprise/integrations/accounts/:account/connect","all":["enterprise.view","enterprise.connect"],"capability":"enterprise"},
     {"id":"enterprise.consent","address":"/enterprise/connect/back","all":["enterprise.view","enterprise.connect"],"capability":"enterprise"},
     {"id":"enterprise.source","address":"/enterprise/integrations/sources/:source","all":["enterprise.view"],"capability":"enterprise"},
-    {"id":"enterprise.hosts","address":"/enterprise/integrations/hosts","all":["enterprise.view"],"parts":{"connect":["enterprise.connect"],"approve":["enterprise.approve_connectors"]},"capability":"enterprise"},
+    {"id":"enterprise.hosts","address":"/enterprise/integrations/hosts","all":["enterprise.view"],"parts":{"connect":["enterprise.connect"],"approve":["enterprise.administer"]},"capability":"enterprise"},
     {"id":"enterprise.files","address":"/enterprise/integrations/files","all":["enterprise.view","enterprise.connect"],"capability":"enterprise"},
     {"id":"enterprise.file","address":"/enterprise/integrations/files/:id","all":["enterprise.view","enterprise.connect"],"capability":"enterprise"},
     {"id":"enterprise.matches","address":"/enterprise/matches","all":["enterprise.view","enterprise.match"],"capability":"enterprise"},
