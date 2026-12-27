@@ -215,3 +215,12 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `service_checks`: divide `up_seconds` by `watched_seconds`, never by the day. A day without a row was not watched.
 - `work_items.key` bears its kind at GitLab (`issue:42`); at all of them take `project_key` with `number` to show it.
 - AWS and Google Cloud costs need a released budget (`costs_without_a_budget` otherwise); what runs there is read without one.
+
+## What advertising brings (`marketing`, `../data/marketing.md`)
+- Ask for a figure of an area as `Marketing\AdFigures` does (`for($ask)`, `within($context, $reader)`, `->during()`, `->in(currency)`, `totals, rows, course`): one currency for the page, totals without a filter read the orders once for all blocks.
+- `Marketing\Pooled::{sum, ratio, moved}` puts `Metric`s together without losing how sure they are. A share over several comes from their sums.
+- `Intelligence\Seasons\Seasons::between(from, to, countries)`: Ramadan, both feasts, national and sales days of any year. `Marketing\Places::soldTo()` gives the countries.
+- `Marketing\WhatElse` says what else went on in a span: season, promotion, stock, learning, audience, days without an order. Use it before you call two things that moved together a finding.
+- `Marketing\Watch\Questions` holds the five detectors for the guardian of marketing; `guard` puts them behind its tag.
+- `Tests\Support\AdvertisingOfTheWorld`: `advertised, campaign, sold, page, tiles` make days of an account and orders of a shop, and read a view.
+- A page that reads 300,000 orders is quick only if they are read once: three totals in three blocks were three seconds.
