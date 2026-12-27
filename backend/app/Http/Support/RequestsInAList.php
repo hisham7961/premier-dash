@@ -147,6 +147,7 @@ final readonly class RequestsInAList
         ApprovalOperation::ENTERPRISE_COST_RULE_CHANGE => [['what', 'code', 'kind', 'enterprise_tech.rules.kinds'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_CASE_ACCEPT => [['what', 'code', 'title', 'enterprise_ties.kinds'], ['amount', 'money', 'difference', 'currency']],
         ApprovalOperation::ENTERPRISE_TIE_DECIDE => [['what', 'code', 'title', 'enterprise_ties.pairs'], ['amount', 'money', 'amount', 'currency']],
+        ApprovalOperation::ENTERPRISE_TERM_VERIFY => [['number', 'typed', 'term'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_PRICE_RULE_CHANGE => [['what', 'code', 'kind', 'enterprise_commerce.rules.kinds'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_TOLERANCE_CHANGE => [['what', 'code', 'title', 'enterprise_ties.kinds'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_SUPPLY_RULE_CHANGE => [['what', 'code', 'kind', 'enterprise_supply.rules.kinds'], ['version', 'typed', 'version']],

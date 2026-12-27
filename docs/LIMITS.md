@@ -661,7 +661,19 @@ A limit here says from when something is told. No figure is changed by it. Befor
 | Plans of projects on their page | 200 | `ProjectPlansController::MOST` | Those that wait and hold come first |
 | Rules about whose a cost is on their page | 200 | `CostRulesController::MOST` | Those that wait and hold come first |
 
-## 21. What has no ceiling
+## 21. What contracts promise in numbers
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Prices taken in from one table for one price list | 20,000 | `PriceTable::MOST` | It is refused, and nothing is taken in |
+| Steps of one rebate, bonus or service level | 12 | `Body::MOST_STEPS` | It is refused |
+| Months looked back for what happened beside a term, where nobody asks for days | 3 | `WhatStandsOut::MONTHS` | Older ones are on the page of the term, for the days that are asked for |
+| Days ahead for the days that come next | 120 | `OfAgreements::AHEAD` | Later ones stand in the calendar |
+| How long before the days an order can have been placed that came in them | 365 days | `Bought::OLDER` | An older one is not counted where what came is counted |
+| Orders written out under one figure | 200, the latest | `TermInWords::LINES` | How many there are is told beside them, and all of them count |
+| Terms on their page | 300 | `TermsController::MOST` | Drafts and what holds come first |
+
+## 22. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

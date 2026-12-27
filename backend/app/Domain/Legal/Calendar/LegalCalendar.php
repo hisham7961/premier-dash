@@ -34,7 +34,8 @@ final class LegalCalendar
     /** @var list<DatedRecords> */
     private readonly array $records;
 
-    public function __construct(LegalEntityContext $entities)
+    /** @param  iterable<DatedRecords>  $others  what other parts of the application keep, by `DatedRecords::TAG` */
+    public function __construct(LegalEntityContext $entities, iterable $others = [])
     {
         // In the order a day is read: what the law asks first, then the papers, then our own plans.
         $this->records = [
@@ -44,7 +45,7 @@ final class LegalCalendar
             new RuleDates($entities), new ChangeDates($entities),
             new ClosingDates, new ModuleDates(ModuleDates::CONTROL), new ModuleDates(ModuleDates::WORKFLOW),
             new TaskDates, new ApprovalDates,
-            new AgreementDates, new DividendDates,
+            new AgreementDates, new DividendDates, ...$others,
         ];
     }
 

@@ -296,6 +296,7 @@ return [
             'one_number_in_two_currencies' => 'The same number stands in two currencies',
             'only_the_tax' => 'The tax is inside one price and beside the other',
             'tax_untold' => 'One store does not say whether tax is inside',
+            'above_agreed' => 'It takes more than was agreed in the contract',
             'takes_more' => 'It takes more of a hundred than in the days before',
             'more_than_an_order_leaves' => 'Advertising for a new customer costs more than an order leaves. It pays only if they buy again',
             'shows_more_than_there_is' => 'The store shows more pieces than all places hold',

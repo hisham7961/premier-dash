@@ -170,6 +170,9 @@ final class ApprovalOperation
     /** The least an article is sold for, or why a store has another price. Whoever proposed it does not approve it. */
     public const ENTERPRISE_PRICE_RULE_CHANGE = 'enterprise.price_rule.change';
 
+    /** What a passage of a contract promises in numbers. Whoever wrote any of it does not verify it. */
+    public const ENTERPRISE_TERM_VERIFY = 'enterprise.term.verify';
+
     /** How the bills of a consignment are shared out, and what the parts of a supplier's score weigh. Whoever proposed it does not approve it. */
     public const ENTERPRISE_SUPPLY_RULE_CHANGE = 'enterprise.supply_rule.change';
 
@@ -1120,6 +1123,7 @@ final class ApprovalOperation
             self::ENTERPRISE_TIE_DECIDE => self::ofTwoPeople(Permissions::ENTERPRISE_RECONCILE),
             self::ENTERPRISE_TOLERANCE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
             self::ENTERPRISE_PRICE_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_TERMS),
+            self::ENTERPRISE_TERM_VERIFY => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_TERMS),
             self::ENTERPRISE_SUPPLY_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_TERMS),
             self::ENTERPRISE_PROJECT_PLAN_APPROVE => self::ofTwoPeople(Permissions::ENTERPRISE_PLAN_BUDGETS),
             self::ENTERPRISE_COST_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_PLAN_BUDGETS),

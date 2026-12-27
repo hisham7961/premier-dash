@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Abc\AbcClass;
 use App\Domain\Intelligence\Abc\AbcThresholds;
+use App\Domain\Intelligence\Agreements\AgreedRate;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\Commerce\Audit\Finding;
 use App\Domain\Intelligence\Commerce\Audit\Looked;
@@ -84,11 +85,12 @@ final readonly class CommercialAudit
 
     /**
      * @param  list<Meant>  $meant  what the company said of its prices
+     * @param  list<AgreedRate>  $agreed  what sources may take by contracts this reader may open
      * @param  list<string>|null  $kinds  only these
      * @param  list<int>|null  $stores
      * @return array<string, Looked> by the kind
      */
-    public function over(MetricContext $context, User $reader, array $meant = [], ?array $kinds = null, ?array $stores = null): array
+    public function over(MetricContext $context, User $reader, array $meant = [], ?array $kinds = null, ?array $stores = null, array $agreed = []): array
     {
         $ask = fn (array $metrics, array $by = [], array $filters = [], ?MetricContext $of = null): QueryResult => $this->engine->run(
             AnalyticsQuery::fromArray(['metrics' => $metrics, 'dimensions' => $by, 'totals' => $by === ['business', 'article'], 'filters' => $filters + ($stores === null ? [] : ['source' => $stores])], $reader, ($of ?? $context)->range)->overWholeSet(), $of ?? $context,
@@ -104,7 +106,7 @@ final readonly class CommercialAudit
         foreach ($kinds ?? self::KINDS as $kind) {
             $looks[$kind] = match ($kind) {
                 self::BELOW_COST => $this->belowCost($context, $meant, $stores), self::OFFER_LOSES => $this->offers($context, $ask), self::PRICES_APART => $this->pricesApart($context, $meant, $stores),
-                self::FEE_ROSE => $this->fees($context, $stores), self::RECORDS_APART => $this->records($context, $stores), self::DEAR_CUSTOMERS => $this->customers($context, $ask, $stores),
+                self::FEE_ROSE => $this->fees($context, $stores, $agreed), self::RECORDS_APART => $this->records($context, $stores), self::DEAR_CUSTOMERS => $this->customers($context, $ask, $stores),
                 self::STOCK_APART => $this->stock($context, $stores), self::RETURNS => $this->returns($context, $articles($seesProfit), $ofEach), self::LITTLE_LEFT => $this->littleLeft($context, $articles(true), $ofEach),
             };
         }
@@ -304,11 +306,14 @@ final readonly class CommercialAudit
 
     /**
      * What a payment company or a marketplace takes of a hundred, beside the days before. A payment company is asked for its
-     * own fees; a marketplace for what its settlements took of the orders that are in them.
+     * own fees; a marketplace for what its settlements took of the orders that are in them. Where a contract says what it may take
+     * in these days, that is what it is held against: a rate that rose to what was agreed is no finding, and one that stands
+     * above it is one also where it always did.
      *
      * @param  list<int>|null  $stores
+     * @param  list<AgreedRate>  $agreed
      */
-    private function fees(MetricContext $context, ?array $stores): Looked
+    private function fees(MetricContext $context, ?array $stores, array $agreed): Looked
     {
         $before = $context->previousPeriod();
         $told = [];
@@ -326,6 +331,26 @@ final readonly class CommercialAudit
 
         $names = $this->names($context, array_keys($told));
         [$looked, $findings] = [0, []];
+
+        foreach ($agreed as $rate) {
+            $its = $told[$rate->source]['now'] ?? null;
+            $charges = $its !== null && $rate->speaksFor($context->range->startDate(), $context->range->endDate()) ? Charged::of($context, $rate) : null;
+            $taken = $charges === null ? null : $rate->tariff->against($charges);
+
+            // Orders in another currency than the agreed one say nothing about it, and the days before are asked as without it.
+            if ($taken === null || $taken->number < self::LEAST[self::FEE_ROSE] || ! $taken->on->isPositive()) {
+                continue;
+            }
+
+            $looked++;
+            unset($told[$rate->source]);
+            $more = $taken->more();
+
+            if ($more !== null) {
+                $share = static fn (Money $of): Metric => Metric::ok($of->amount->multipliedBy(100)->dividedBy($taken->on, 2, RoundingMode::HalfUp));
+                $findings[] = new Finding(self::FEE_ROSE, Finding::ASKED, Finding::TO_FINANCE, (int) $its->company, ['kind' => 'source', 'id' => null, 'key' => (string) $rate->source, 'name' => $names[$rate->source] ?? null], [$rate->source => $names[$rate->source] ?? ''], $share($taken->taken), $share($taken->agreed), $this->inOne($context, $more, (int) $its->company), $taken->number, 'above_agreed', $context->range->startDate(), $context->range->endDate());
+            }
+        }
 
         foreach ($told as $source => $its) {
             if (! isset($its['now'], $its['was']) || min((int) $its['now']->number, (int) $its['was']->number) < self::LEAST[self::FEE_ROSE]) {

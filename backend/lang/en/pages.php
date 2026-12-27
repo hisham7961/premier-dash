@@ -71,6 +71,8 @@ return [
             'plan' => ['keep' => 'Writing plans'],
             'procedure' => ['keep' => 'Writing procedures'],
             'supply_rules' => ['rules' => 'Saying how supply is reckoned', 'looks' => 'Writing down what a difference in stock was'],
+            'agreements' => ['keep' => 'Reading contracts, writing terms and asking for a second look'],
+            'agreement' => ['keep' => 'Changing a term, asking for a second look and entering what was credited'],
             'price_rules' => ['propose' => 'Proposing what is meant about a price'],
             'catalogue' => ['connect' => 'Connecting a system'],
             'provider' => ['connect' => 'Connecting a system'],

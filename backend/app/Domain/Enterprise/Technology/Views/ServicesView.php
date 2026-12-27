@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Contracts\Promised;
 use App\Domain\Enterprise\Contracts\SaysWhatWasPromised;
+use App\Domain\Enterprise\Technology\HowItHeld;
 use App\Domain\Enterprise\Technology\Projects;
 use App\Domain\Enterprise\Technology\SubscribedFigures;
 use App\Domain\Enterprise\Technology\Troubles;
@@ -26,6 +27,7 @@ use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\Unit;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
+use App\Domain\Enterprise\Written\Papers;
 use App\Domain\Intelligence\Technology\ServiceLevel;
 use App\Models\FabricIncident;
 use App\Models\LegalEntity;
@@ -103,14 +105,14 @@ final class ServicesView implements OffersItsOwn, View
                 foreach ($says->of($id) as $one) {
                     $service = $its[$one->source.':'.$one->service] ?? null;
 
-                    if ($service === null || ($one->from !== null && $one->from > $ask->days->endDate()) || ($one->until !== null && $one->until < $ask->days->startDate())) {
+                    if ($service === null || ($one->from !== null && $one->from > $ask->days->endDate()) || ($one->until !== null && $one->until < $ask->days->startDate()) || ! Papers::mayReadAll($id, $one->papers, $ask->reader)) {
                         continue;
                     }
 
-                    $excused = array_sum(array_map(static fn ($span): int => self::overlap($span->from, $span->to, $from, $to), $one->excused));
-                    $level = ServiceLevel::of($service->whole, $service->watched, $service->down, $one->percent, $excused, $one->excused === [] ? 0 : min($service->down, $this->downExcused($id, $one, $from, $to)));
+                    $held = HowItHeld::of($id, $one, $service, $from, $to, $this->clock->zone($company));
+                    $level = $held->level;
                     $rows[] = self::row('promise-'.$service->id.'-'.md5($one->where), ['company' => self::whose($company), 'name' => self::named($service->name), 'where' => self::named($one->where), 'promised' => Unit::on(Metric::ok(BigDecimal::of($one->percent)), Unit::PERCENT), 'uptime' => self::uptime([$service]), 'watched' => self::watchedShare([$service]),
-                        'allowed' => Unit::on(Metric::ok(intdiv($level->allowed ?? 0, 60)), Unit::MINUTES), 'down' => Unit::on(Metric::ok(intdiv($level->down + 59, 60)), Unit::MINUTES), 'excused' => Unit::on(Metric::ok(intdiv($excused, 60)), Unit::MINUTES), 'kept_state' => Column::state(self::say('promise.'.$level->state), match ($level->state) {
+                        'allowed' => Unit::on(Metric::ok(intdiv($level->allowed ?? 0, 60)), Unit::MINUTES), 'down' => Unit::on(Metric::ok(intdiv($level->down + 59, 60)), Unit::MINUTES), 'excused' => Unit::on(Metric::ok(intdiv($held->excused, 60)), Unit::MINUTES), 'kept_state' => Column::state(self::say('promise.'.$level->state), match ($level->state) {
                             ServiceLevel::KEPT => Block::GOOD, ServiceLevel::BROKEN => Block::ACT, default => Block::UNKNOWN,
                         })], $one->link);
                 }
@@ -153,26 +155,5 @@ final class ServicesView implements OffersItsOwn, View
     private function span(Ask $ask, LegalEntity $company): array
     {
         return [$this->clock->dawn($company, $ask->days->startDate()), $this->clock->close($company, $ask->days->endDate())];
-    }
-
-    /** Of what was told to be down, the seconds that lie in announced maintenance. */
-    private function downExcused(int $company, Promised $one, CarbonImmutable $from, CarbonImmutable $to): int
-    {
-        $sum = 0;
-
-        foreach (Troubles::of($company, $from, $to, ['outage']) as $its) {
-            if ((int) $its->connect_source_id === $one->source && $its->service_key === $one->service) {
-                foreach ($one->excused as $span) {
-                    $sum += self::overlap($span->from, $span->to, CarbonImmutable::parse($its->opened_at)->max($from), $its->closed_at === null ? $to : CarbonImmutable::parse($its->closed_at)->min($to));
-                }
-            }
-        }
-
-        return $sum;
-    }
-
-    private static function overlap(CarbonImmutable $from, CarbonImmutable $to, CarbonImmutable $first, CarbonImmutable $last): int
-    {
-        return max(0, $from->max($first)->diffInSeconds($to->min($last), false) > 0 ? (int) $from->max($first)->diffInSeconds($to->min($last), false) : 0);
     }
 }

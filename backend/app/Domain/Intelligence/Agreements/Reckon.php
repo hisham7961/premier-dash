@@ -30,6 +30,8 @@ final class Reckon
 
     public const string ANOTHER_COUNTRY = 'another_country';
 
+    public const string COUNTRY_UNKNOWN = 'country_unknown';
+
     public const string ANOTHER_CHANNEL = 'another_channel';
 
     public const string ANOTHER_CURRENCY = 'another_currency';
@@ -44,12 +46,12 @@ final class Reckon
 
     /** Why a line was left out, in the order it is asked. */
     public const array WHY = [
-        self::OUTSIDE, self::IS_THE_CREDIT, self::CANCELLED, self::WAITS, self::ANOTHER_ARTICLE, self::ARTICLE_UNKNOWN, self::ANOTHER_COUNTRY, self::ANOTHER_CHANNEL, self::ANOTHER_CURRENCY,
+        self::OUTSIDE, self::IS_THE_CREDIT, self::CANCELLED, self::WAITS, self::ANOTHER_ARTICLE, self::ARTICLE_UNKNOWN, self::COUNTRY_UNKNOWN, self::ANOTHER_COUNTRY, self::ANOTHER_CHANNEL, self::ANOTHER_CURRENCY,
         self::AMOUNT_UNKNOWN, self::TAX_UNKNOWN, self::PIECES_UNKNOWN, self::RETURN_KEPT,
     ];
 
     /** Left out because nobody knows, and not because it does not belong: with one of them a result is not sure. */
-    private const array NOT_KNOWN = [self::ARTICLE_UNKNOWN, self::AMOUNT_UNKNOWN, self::TAX_UNKNOWN, self::PIECES_UNKNOWN];
+    private const array NOT_KNOWN = [self::ARTICLE_UNKNOWN, self::COUNTRY_UNKNOWN, self::AMOUNT_UNKNOWN, self::TAX_UNKNOWN, self::PIECES_UNKNOWN];
 
     /**
      * @param  iterable<Traded>  $lines  all that is known of the days of `Stretch::of`, and more where there is more
@@ -97,6 +99,7 @@ final class Reckon
             $line->state === Traded::WAITS => self::WAITS,
             $line->article === null && ($its->articles !== null || $its->notArticles !== []) => self::ARTICLE_UNKNOWN,
             ($its->articles !== null && ! $among($line->article, $its->articles)) || $among($line->article, $its->notArticles) => self::ANOTHER_ARTICLE,
+            $its->countries !== null && $line->country === null => self::COUNTRY_UNKNOWN,
             $its->countries !== null && ! $among($line->country, $its->countries) => self::ANOTHER_COUNTRY,
             $its->channels !== null && ! $among($line->channel, $its->channels) => self::ANOTHER_CHANNEL,
             $needsAmount && $line->currency === null => self::AMOUNT_UNKNOWN,

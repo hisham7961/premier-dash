@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Recurrence;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Enterprise\Terms\TermDates;
 use App\Domain\Legal\Calendar\DateStanding;
 use App\Domain\Legal\Calendar\DayOff;
 use App\Domain\Legal\Calendar\HolidayLists;
@@ -236,10 +237,11 @@ final class LegalStatusVocabularyTest extends TestCase
             'date_standing' => DateStanding::ALL,
             'working_day' => WorkingDay::ALL,
             'day_off' => DayOff::ALL,
-            'calendar_kind' => (new LegalCalendar(new LegalEntityContext(new CompanyContext)))->kinds(),
+            'calendar_kind' => [...(new LegalCalendar(new LegalEntityContext(new CompanyContext)))->kinds(), TermDates::KIND],
             'registration' => [...LegalEntityRegistration::COMMON_KINDS, 'other'],
             // The day a rule stops is named by the walk that finds it, and every other moment here.
-            'calendar_moment' => ['ceases', ...self::writtenInTheCalendar(
+            // What the connectivity center keeps with a date of its own stands in the same calendar, in the same words.
+            'calendar_moment' => ['ceases', ...TermDates::MOMENTS, ...self::writtenInTheCalendar(
                 "/moment: '([a-z_]+)'|(?:_deadline|_on|_from|_to|_date|clock|test|step)' => '([a-z_]+)'/",
             )],
             'inbox_kind' => Inbox::KINDS,
@@ -248,9 +250,9 @@ final class LegalStatusVocabularyTest extends TestCase
             'task_kind' => Task::KINDS,
             'cadence' => Recurrence::ALL,
             'standing_outcome' => LegalStandingTask::OUTCOMES,
-            'date_because' => array_diff(self::writtenInTheCalendar(
+            'date_because' => array_diff([TermDates::BECAUSE, ...self::writtenInTheCalendar(
                 "/because: '([a-z_]+)'|(?:CONFIRMED|RECORDED|UNCERTAIN|NOT_WORKED_OUT), '([a-z_]+)'|(?:\?| :) '([a-z]+_[a-z_]+)'/",
-            ), array_keys(MissingFacts::NO_DATE)),
+            )], array_keys(MissingFacts::NO_DATE)),
         ] as $group => $codes) {
             $en = self::said('en')[$group];
             $ar = self::said('ar')[$group];

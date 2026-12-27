@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EnterpriseWorld;
+use Tests\Support\InventedAgreements;
 use Tests\Support\InventedBlocks;
 use Tests\Support\ToldOfTechnology;
 use Tests\TestCase;
@@ -286,6 +287,12 @@ final class EveryViewKeepsTheContractTest extends TestCase
         // Which of them are one thing is found by the rules, as every night.
         LookForWhatIsOne::dispatchSync((int) $company->id);
         TieWhatFollows::dispatchSync((int) $company->id);
+        // What its contracts promise: a rebate of the mill it buys from, and what the payment company takes.
+        $this->unattended($company, function () use ($company, $sources): void {
+            $mill = DB::table('fabric_entities')->where('legal_entity_id', $company->id)->where('kind', 'supplier')->whereNull('joined_into_id')->value('id');
+            InventedAgreements::inForce($company, $this->owner, $this->insider, 'rebate', 'Invented rebate of 5% of what is bought in a year.', ['steps' => [['from' => '10', 'percent' => '5']], 'on' => 'whole', 'measure' => 'amount', 'by' => 'year', 'counts' => 'ordered', 'currency' => 'KWD', 'tax' => 'net', 'less_returns' => true], ['fabric_entity_id' => $mill, 'claim_days' => 90]);
+            InventedAgreements::inForce($company, $this->owner, $this->insider, 'fee', 'Invented fee of 1% of each payment.', ['per' => 'payment', 'percent' => '1', 'currency' => 'KWD'], ['connect_source_id' => $sources['gateway']->id, 'owes' => 'we']);
+        });
         // And a report was made of its figures, which can be laid beside what they come to now.
         Storage::fake('local');
         $this->actingAs($this->owner)->postJson('/api/v1/enterprise/views/data.figure_origin/file?companies='.$company->id, ['format' => 'csv', 'figure' => 'store_sales'])->assertSuccessful();
