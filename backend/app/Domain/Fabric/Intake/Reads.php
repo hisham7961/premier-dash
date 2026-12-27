@@ -51,14 +51,15 @@ final readonly class Reads
     public function row(Dataset $set, Row $row, SourceScope $source, CarbonImmutable $now): Told
     {
         $key = self::key($row->key);
-        $at = $row->seenAt?->utc()->format(self::MOMENT);
+        $seen = $row->seenAt?->utc();
+        $at = $seen?->format(self::MOMENT);
 
-        if ($at !== null && ($row->seenAt->utc()->year < 1900 || $row->seenAt->utc()->year > 2200)) {
+        if ($seen !== null && ($seen->year < 1900 || $seen->year > 2200)) {
             throw new Broken('not_a_moment', 'seen_at');
         }
 
         // A clock that is ahead would keep out everything that comes after it.
-        if ($at !== null && $row->seenAt->greaterThan($now->addDay())) {
+        if ($seen !== null && $seen->getTimestamp() > $now->getTimestamp() + 86_400) {
             throw new Broken('moment_ahead', 'seen_at');
         }
 

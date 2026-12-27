@@ -595,7 +595,7 @@ Nothing here leaves money out of a figure. What is not tied is told as not tied.
 | Records offered to be tied by hand | 8 | `CaseDesk::TO_CHOOSE` | The nearest by amount and then by day are offered |
 | Days a payout may take to its bank | 60 days | `WhatFollows::DAYS_TO_ARRIVE` | What comes later is tied by a person |
 | Days around a payment its order is looked for by number | 120 days | `WhatFollows::DAYS_AROUND` | The payment stands as one without an order, and a person ties it |
-| How far back the nightly look goes | 120 days | `TieFacts::DAYS` | Older days are gone over when something of them comes in |
+| How far back the nightly look goes | 120 days | `Reconciling::NIGHTLY_DAYS` | Older days are gone over when something of them comes in |
 
 ## 17. What has no ceiling
 

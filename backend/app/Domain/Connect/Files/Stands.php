@@ -46,7 +46,9 @@ final class Stands
      */
     public function takenBack(ConnectSource $source, string $dataset, array $keys): array
     {
-        $rows = $keys === [] ? [] : DB::select("select r.key, max(r.said_at) filter (where i.state in ('taking', 'taken', 'stopped')) as said_at from connect_import_rows r join connect_imports i on i.id = r.connect_import_id
+        // Most sources never had one taken back, and then there is nothing to look for behind each of the rows.
+        $wasOne = $keys !== [] && DB::table('connect_imports')->where('connect_source_id', $source->id)->where('legal_entity_id', $source->legal_entity_id)->where('state', ConnectImport::UNDONE)->exists();
+        $rows = ! $wasOne ? [] : DB::select("select r.key, max(r.said_at) filter (where i.state in ('taking', 'taken', 'stopped')) as said_at from connect_import_rows r join connect_imports i on i.id = r.connect_import_id
             where r.connect_source_id = ? and r.legal_entity_id = ? and r.dataset = ? and r.was <> 'refused' and r.key in (select jsonb_array_elements_text(?::jsonb)) group by r.key having bool_or(i.state = 'undone')",
             [$source->id, $source->legal_entity_id, $dataset, json_encode($keys, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]);
 

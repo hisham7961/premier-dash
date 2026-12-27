@@ -69,6 +69,23 @@ final class TheCasesAreReadTest extends TestCase
         $this->actingAs($this->stranger)->getJson('/api/v1/enterprise/companies/'.$this->theirs->id.'/cases/'.$case)->assertNotFound();
     }
 
+    /** What came in short of what was sent is said in pieces: they are no money, and their half stays a half. */
+    #[Test]
+    public function goods_that_did_not_all_arrive_are_said_in_pieces(): void
+    {
+        $this->takeIn($this->at['table'], 'supplies', [['key' => 's-1', 'state' => 'received', 'ordered_on' => '2026-04-01', 'received_on' => '2026-05-10', 'seen_at' => '2026-05-10T10:00:00Z',
+            'children' => ['supply_lines' => [['key' => '1', 'sku' => self::SAME_ARTICLE, 'quantity' => '12', 'received' => '9.5']]]]]);
+        $this->takeIn($this->at['table'], 'freights', [['key' => 'f-1', 'mode' => 'sea', 'state' => 'received', 'booked_on' => '2026-04-05', 'received_on' => '2026-05-10', 'seen_at' => '2026-05-10T10:00:00Z',
+            'children' => ['freight_lines' => [['key' => '1', 'supply_key' => 's-1', 'sku' => self::SAME_ARTICLE, 'quantity' => '12']]]]]);
+        $this->reconciled($this->ours, '2026-04-01', '2026-05-24');
+
+        $case = $this->caseOf($this->ours, 'stock', 's-1');
+        $this->assertNotNull($case);
+        $told = $this->actingAs($this->owner)->getJson("{$this->company}/cases/{$case->id}")->assertOk()->json('data');
+        $this->assertEquals([12, 9.5], [$told['expected']['value'], $told['observed']['value']]);
+        $this->assertArrayNotHasKey('currency', $told['expected']);
+    }
+
     #[Test]
     public function one_case_says_both_sides_what_would_close_it_and_a_person_ties_what_fits(): void
     {
