@@ -25,7 +25,7 @@ use RuntimeException;
  */
 final class ByCopy
 {
-    private const RECORD = ['id', 'legal_entity_id', 'connect_source_id', 'dataset', 'key', 'revision', 'seen_at', 'taken_at', 'digest', 'body', 'is_gone', 'is_ours', 'is_last', 'person', 'read_by', 'version', 'run', 'mode', 'taken_by'];
+    private const RECORD = ['id', 'legal_entity_id', 'connect_source_id', 'dataset', 'key', 'revision', 'seen_at', 'taken_at', 'digest', 'body', 'is_gone', 'is_ours', 'is_last', 'person', 'read_by', 'version', 'run', 'mode'];
 
     private const FACT = ['id', 'legal_entity_id', 'connect_source_id', 'key', 'revision', 'fabric_record_id', 'seen_at', 'taken_at', 'gone_at', 'on_day'];
 
@@ -81,7 +81,7 @@ final class ByCopy
             if ($digest !== ($records === [] ? null : $records[count($records) - 1]['digest'])) {
                 $records[] = ['id' => $this->number('fabric_records'), 'legal_entity_id' => $scope->company, 'connect_source_id' => $scope->source, 'dataset' => $set->key, 'key' => $told->key, 'revision' => count($records) + 1, 'seen_at' => $told->at,
                     'taken_at' => $this->now->toIso8601String(), 'digest' => $digest, 'body' => (object) $told->body, 'is_gone' => false, 'is_ours' => false, 'is_last' => false, 'person' => $told->body[$set->person() ?? ''] ?? null,
-                    'read_by' => 'invented_copy', 'version' => 1, 'run' => $run, 'mode' => Taking::FULL, 'taken_by' => null];
+                    'read_by' => 'invented_copy', 'version' => 1, 'run' => $run, 'mode' => Taking::FULL];
             }
         }
 
