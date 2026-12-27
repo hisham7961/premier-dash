@@ -56,6 +56,5 @@ return [
     'ups' => ['names' => ['en' => 'UPS', 'ar' => 'يو بي إس'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
     'smsa' => ['names' => ['en' => 'SMSA', 'ar' => 'سمسا'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
 
-    'grafana' => ['names' => ['en' => 'Grafana', 'ar' => 'جرافانا'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
     'uptime_kuma' => ['names' => ['en' => 'Uptime Kuma', 'ar' => 'أب تايم كوما'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
 ];

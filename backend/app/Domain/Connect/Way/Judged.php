@@ -137,7 +137,7 @@ final class Judged
         $isThing = $isThere && is_array($at) && ! array_is_list($at);
         // Asked for by its key, some hand out the thing itself and some a list with the one thing in it.
         $isByKey = str_ends_with($asked->of, '.one');
-        $is = $isEmpty || ($asked->isOneRow ? $isThing : ($isByKey && $isThing) || $place->rowsIn($told) !== null || ($asked->mayMissRows && ! $isThere));
+        $is = $isEmpty || ($asked->isOneRow ? ($asked->isAListInOne ? is_array($at) && array_is_list($at) : $isThing) : ($isByKey && $isThing) || $place->rowsIn($told) !== null || ($asked->mayMissRows && ! $isThere));
 
         if (! $is) {
             throw new Refused(Refused::NOT_AN_ANSWER, 'other_shape', $status);

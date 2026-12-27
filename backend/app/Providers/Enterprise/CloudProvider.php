@@ -13,6 +13,7 @@ final class CloudProvider extends ServiceProvider
 {
     private const SHAPES = [
         'github' => Shapes\GitHub::class, 'aws' => Shapes\Aws::class, 'hetzner' => Shapes\Hetzner::class, 'digitalocean' => Shapes\DigitalOcean::class, 'google_cloud' => Shapes\GoogleCloud::class, 'azure' => Shapes\Azure::class, 'litellm' => Shapes\LiteLlm::class, 'app_store_connect' => Shapes\AppSales::class, 'stripe_billing' => Shapes\StripeBilling::class,
+        'grafana' => Shapes\Grafana::class, 'own_telemetry' => Shapes\Prometheus::class,
     ];
 
     /** Where a cloud names the service it charges for, the unit, and all that tells one line from another. */

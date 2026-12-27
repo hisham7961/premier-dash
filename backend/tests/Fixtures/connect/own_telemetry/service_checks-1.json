@@ -1,0 +1,78 @@
+{
+ "status": "success",
+ "data": {
+  "resultType": "vector",
+  "result": [
+   {
+    "metric": {
+     "job": "till",
+     "instance": "https://till.example",
+     "told": "watched",
+     "project": "till"
+    },
+    "value": [
+     1797724800,
+     "1440"
+    ]
+   },
+   {
+    "metric": {
+     "job": "till",
+     "instance": "https://till.example",
+     "told": "up",
+     "project": "till"
+    },
+    "value": [
+     1797724800,
+     "1430"
+    ]
+   },
+   {
+    "metric": {
+     "job": "node",
+     "instance": "db.example:9100",
+     "told": "watched"
+    },
+    "value": [
+     1797724800,
+     "720"
+    ]
+   },
+   {
+    "metric": {
+     "job": "node",
+     "instance": "db.example:9100",
+     "told": "up"
+    },
+    "value": [
+     1797724800,
+     "720"
+    ]
+   },
+   {
+    "metric": {
+     "job": "kuma",
+     "instance": "kuma.example",
+     "told": "watched",
+     "monitor_name": "Shop front"
+    },
+    "value": [
+     1797724800,
+     "1430"
+    ]
+   },
+   {
+    "metric": {
+     "job": "kuma",
+     "instance": "kuma.example",
+     "told": "up",
+     "monitor_name": "Shop front"
+    },
+    "value": [
+     1797724800,
+     "1430"
+    ]
+   }
+  ]
+ }
+}

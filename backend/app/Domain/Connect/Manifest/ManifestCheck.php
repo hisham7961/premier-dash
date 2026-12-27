@@ -1062,6 +1062,10 @@ final class ManifestCheck
             Place::isOne($place) || $this->no("{$at}.must", 'not_a_place');
         }
 
+        if (! in_array($told['one_row'] ?? false, [true, false, 'list'], true) || (($told['one_row'] ?? false) === 'list' && ! isset($told['shape']))) {
+            $this->no("{$at}.one_row", 'unknown_word');
+        }
+
         // "No rows" and "another answer" would look the same.
         if (($told['rows_may_miss'] ?? false) === true && (array) ($told['must'] ?? []) === []) {
             $this->no("{$at}.must", 'missing');
