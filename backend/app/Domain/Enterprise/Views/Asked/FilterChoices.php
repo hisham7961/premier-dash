@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Views\Asked;
 
+use App\Domain\Enterprise\Center\NamedCompanies;
 use App\Domain\Enterprise\Views\Filter;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Legal\EntityBooks;
@@ -96,7 +97,7 @@ final readonly class FilterChoices
      */
     private function currencies(array $companies): array
     {
-        $codes = LegalEntity::query()->whereKey($companies)->orderBy('id')->get()->toBase()
+        $codes = NamedCompanies::of($companies)
             ->map(static fn (LegalEntity $one): ?string => EntityBooks::currencyFor($one, EntityBooks::verifiedCompanies($one)))
             ->concat(ConnectSource::query()->whereIn('legal_entity_id', $companies)->whereNotNull('currency')->distinct()->orderBy('currency')->pluck('currency'))
             ->push((string) config('premier.default_reporting_currency'))
