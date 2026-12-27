@@ -72,7 +72,8 @@ final readonly class Due
                 ? ['slot' => $run->slot, 'because' => $run->because, 'heard' => $run->heard, 'schedule' => $run->because === self::SCHEDULE ? $run->slot : null]
                 : $this->why($guardian, $now));
 
-            if ($found !== null) {
+            // One that has used up its minutes of today goes on tomorrow, and is not asked every minute until then.
+            if ($found !== null && ADay::hasMinutesLeft($guardian, $now->startOfDay())) {
                 $due[(int) $guardian->id] = $found;
             }
         }

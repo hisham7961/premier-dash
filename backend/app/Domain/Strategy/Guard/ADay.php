@@ -24,17 +24,22 @@ final readonly class ADay
 
     public function __construct(private Questions $questions) {}
 
-    /** Whether it may still look today. One without a bound may always. */
-    public static function hasMinutesLeft(StrategyGuardian $guardian, CarbonImmutable $today, ?CarbonImmutable $since = null): bool
+    /** Whether it may still look today. One without a bound may always. @param  float|null  $since  when the look under way began, by the clock of {@see now} */
+    public static function hasMinutesLeft(StrategyGuardian $guardian, CarbonImmutable $today, ?float $since = null): bool
     {
-        return $guardian->minutes_a_day === null || self::seconds($guardian, $today) + ($since === null ? 0 : (int) $since->diffInSeconds(CarbonImmutable::now())) < $guardian->minutes_a_day * 60;
+        return $guardian->minutes_a_day === null || self::worked($guardian, $today) + ($since === null ? 0 : self::now() - $since) < $guardian->minutes_a_day * 60_000;
     }
 
-    /** How long it looked today. A look that is under way is not in it. */
-    public static function seconds(StrategyGuardian $guardian, CarbonImmutable $today): int
+    /** A clock that only goes forward, in thousandths of a second. */
+    public static function now(): float
     {
-        return (int) StrategyGuardRun::query()->whateverItNeeds()->where('guardian_id', $guardian->id)->where('started_at', '>=', $today->utc())->whereNotNull('finished_at')
-            ->selectRaw('coalesce(ceil(sum(extract(epoch from (finished_at - started_at)))), 0) as seconds')->value('seconds');
+        return hrtime(true) / 1_000_000;
+    }
+
+    /** How long it worked today, in thousandths of a second. A look that is under way is not in it. */
+    public static function worked(StrategyGuardian $guardian, CarbonImmutable $today): int
+    {
+        return (int) StrategyGuardRun::query()->whateverItNeeds()->where('guardian_id', $guardian->id)->where('started_at', '>=', $today->utc())->sum('worked_ms');
     }
 
     /** Whether it may open one more task today by itself. */
@@ -52,9 +57,9 @@ final readonly class ADay
     public function costs(StrategyGuardian $guardian): array
     {
         $questions = count((new Watching($guardian, $this->questions))->questions());
-        $measured = $guardian->exists ? StrategyGuardRun::query()->whateverItNeeds()->where('guardian_id', $guardian->id)->where('state', StrategyGuardRun::DONE)->whereNotNull('finished_at')->orderByDesc('id')->limit(self::MEASURED_OVER)
-            ->get(['started_at', 'finished_at'])->map(static fn (StrategyGuardRun $one): float => max(0.0, (float) $one->started_at->diffInMilliseconds($one->finished_at)) / 1000) : collect();
-        $aLook = $measured->isEmpty() ? bcmul((string) $questions, self::SECONDS_A_QUESTION, 1) : number_format((float) $measured->avg(), 1, '.', '');
+        $measured = $guardian->exists ? StrategyGuardRun::query()->whateverItNeeds()->where('guardian_id', $guardian->id)->where('state', StrategyGuardRun::DONE)->where('worked_ms', '>', 0)->orderByDesc('id')->limit(self::MEASURED_OVER)
+            ->pluck('worked_ms') : collect();
+        $aLook = $measured->isEmpty() ? bcmul((string) $questions, self::SECONDS_A_QUESTION, 1) : number_format((float) $measured->avg() / 1000, 1, '.', '');
         $by = ['daily' => '1', 'weekly' => '0.15', 'monthly' => '0.04', 'quarterly' => '0.02'][$guardian->cadence] ?? '1';
         // After a change it rests, so there are never more looks than fit between two rests, and one by its rhythm.
         $most = ($guardian->cadence === Recurrence::DAILY ? 1 : 0) + ($guardian->hears_changes ? intdiv(24, max(1, $guardian->rest_hours)) : 0);

@@ -23,6 +23,10 @@ return new class extends Migration
             $table->unsignedSmallInteger('minutes_a_day')->nullable();
             $table->unsignedSmallInteger('tasks_a_day')->nullable();
         });
+        // What it worked itself. From its beginning to its end others looked as well.
+        Schema::table('strategy_guard_runs', static function (Blueprint $table): void {
+            $table->unsignedInteger('worked_ms')->default(0);
+        });
         DB::statement('ALTER TABLE strategy_guardians ADD CONSTRAINT strategy_guardians_a_day CHECK (minutes_a_day BETWEEN 1 AND 240 AND tasks_a_day BETWEEN 0 AND 50)');
         DB::statement('ALTER TABLE strategy_incidents DROP CONSTRAINT strategy_incidents_verdict');
         DB::statement("ALTER TABLE strategy_incidents ADD CONSTRAINT strategy_incidents_verdict CHECK (verdict IS NULL OR verdict IN ('right', 'false_alarm', 'known', 'not_worth_it'))");
@@ -35,6 +39,7 @@ return new class extends Migration
         DB::statement('ALTER TABLE strategy_incidents DROP CONSTRAINT strategy_incidents_verdict');
         DB::statement("ALTER TABLE strategy_incidents ADD CONSTRAINT strategy_incidents_verdict CHECK (verdict IS NULL OR verdict IN ('right', 'false_alarm', 'known'))");
         DB::statement('ALTER TABLE strategy_guardians DROP CONSTRAINT strategy_guardians_a_day');
+        Schema::table('strategy_guard_runs', static fn (Blueprint $table) => $table->dropColumn('worked_ms'));
         Schema::table('strategy_guardians', static fn (Blueprint $table) => $table->dropColumn(['minutes_a_day', 'tasks_a_day']));
         Schema::table('strategy_incidents', static fn (Blueprint $table) => $table->dropColumn('parts'));
     }

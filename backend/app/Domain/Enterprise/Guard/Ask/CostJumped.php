@@ -65,7 +65,7 @@ final class CostJumped extends OverACompany
             }
 
             $found[] = $this->found($more === null ? 'cost_new' : 'cost', ['name' => $parts[0]->service, 'is' => self::words($is), 'was' => self::words($then), 'percent' => $more === null ? '' : self::short($more)], $more === null ? Insight::NOTABLE : $this->isGrave($more),
-                ['change_percent' => $more === null ? null : (string) $more, 'now' => self::words($is), 'before' => self::words($then), 'share_percent' => (string) $one->multipliedBy(100)->dividedBy($all, 1, RoundingMode::HalfUp)], $one->minus($other), ['/enterprise/technology', ['view' => 'technology.costs']],
+                ['change_percent' => $more === null ? null : (string) $more, 'now' => self::words($is), 'before' => self::words($then), 'share_percent' => (string) $one->multipliedBy(100)->dividedBy($all, 1, RoundingMode::HalfUp)], $one->minus($other), ['/enterprise/technology', ['view' => 'technology.clouds']],
                 'service:'.mb_substr((string) $service, 0, 160), Insight::UP, array_any($parts, static fn (CostPart $its): bool => $its->isEstimate) ? [self::say('else.an_estimate')] : []);
         }
 

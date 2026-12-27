@@ -23,6 +23,9 @@ final readonly class GuardLook implements TakesATurn
 {
     public const NAME = 'strategy.guard.look';
 
+    /** So long a matter that nobody took may still become a task by itself, where its day had no room for one more. */
+    private const TASK_WAITS_DAYS = 7;
+
     public function __construct(
         private GuardianDesk $desk,
         private CompanyKnowledge $knowledge,
@@ -103,22 +106,22 @@ final readonly class GuardLook implements TakesATurn
                 continue;
             }
 
-            if (! ADay::hasMinutesLeft($guardian, $today)) {
-                $run->forceFill(['state' => StrategyGuardRun::PARTLY])->save();
-                $left[] = Said::of('strategy_guard.turn.day_is_used_up', ['guardian' => GuardWords::guardian($guardian->guardian)]);
-
-                continue;
-            }
-
-            $began = CarbonImmutable::now();
+            $began = ADay::now();
             $found = $this->unlessItBreaks(function () use ($who, $guardian, $run, $today, $turn, $began): array {
                 $found = $this->engine->look($who, $guardian, $run, $today, static fn (): bool => $turn->hasTimeLeft() && ADay::hasMinutesLeft($guardian, $today, $began));
                 // What a look that was cut off had found is among them.
-                StrategyIncident::query()->whateverItNeeds()->where('guardian_id', $guardian->id)->whereIn('state', StrategyIncident::LIVE)->whereNotNull('news')->get()
-                    ->each(fn (StrategyIncident $one): bool => $this->remedies->openByItself($guardian, $one));
+                $its = StrategyIncident::query()->whateverItNeeds()->where('guardian_id', $guardian->id)->whereIn('state', StrategyIncident::LIVE)
+                    // What found no room among the tasks of its day has its turn on one of the next.
+                    ->where(static fn ($any) => $any->whereNotNull('news')->orWhere(static fn ($one) => $one->where('state', StrategyIncident::OPEN)->where('opened_at', '>=', now()->subDays(self::TASK_WAITS_DAYS))))->orderBy('id')->get();
+
+                foreach ($its as $one) {
+                    $this->remedies->openByItself($guardian, $one);
+                }
 
                 return $found;
             });
+
+            $run->newQuery()->whateverItNeeds()->whereKey($run->id)->increment('worked_ms', (int) round(ADay::now() - $began));
 
             // One guardian that breaks off keeps no other from looking, and nobody from being told.
             if ($found === null) {
@@ -131,7 +134,7 @@ final readonly class GuardLook implements TakesATurn
             $news = [...$news, ...$found];
 
             if ($run->state === StrategyGuardRun::PARTLY) {
-                $left[] = Said::of('strategy_guard.turn.no_time', ['guardian' => GuardWords::guardian($guardian->guardian)]);
+                $left[] = Said::of('strategy_guard.turn.'.(ADay::hasMinutesLeft($guardian, $today) ? 'no_time' : 'day_is_used_up'), ['guardian' => GuardWords::guardian($guardian->guardian)]);
 
                 continue;
             }

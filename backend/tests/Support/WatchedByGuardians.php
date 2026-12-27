@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions as P;
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Fabric\Contracts\Covered;
 use App\Domain\Fabric\Contracts\TellsHowFarASourceGoes;
+use App\Domain\Strategy\Center\InsideOneCompany;
+use App\Domain\Strategy\Center\Turns;
 use App\Domain\Strategy\Guard\GuardianDesk;
 use App\Domain\Strategy\Guard\GuardLook;
 use App\Domain\Strategy\Guard\Questions;
-use App\Domain\Strategy\Guard\Watching;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\ConnectSource;
 use App\Models\LegalEntity;
@@ -69,7 +73,11 @@ trait WatchedByGuardians
 
             public function of(int $source, string $dataset): Covered
             {
-                return new Covered($source, $dataset, Covered::WHOLE, CarbonImmutable::parse('2025-01-01'), CarbonImmutable::now(), wholeAt: CarbonImmutable::now());
+                $one = ConnectSource::query()->withoutLegalEntityScope()->with(['account' => static fn ($its) => $its->withoutLegalEntityScope()])->findOrFail($source);
+                $name = array_find_key($this->sources, static fn (array $its): bool => $its[0] === $one->account->provider && $its[2] === $one->key);
+
+                return isset($this->otherwise[$name]) ? ($this->otherwise[$name])($source, $dataset)
+                    : new Covered($source, $dataset, Covered::WHOLE, CarbonImmutable::parse('2025-01-01'), CarbonImmutable::now(), wholeAt: CarbonImmutable::now());
             }
 
             public function among(array $companies, ?string $dataset = null): array
@@ -81,7 +89,7 @@ trait WatchedByGuardians
 
                     foreach ($this->tells[$name] ?? [] as $its) {
                         if ($dataset === null || $dataset === $its) {
-                            $found[] = isset($this->otherwise[$name]) ? ($this->otherwise[$name])((int) $one->id, $its) : $this->of((int) $one->id, $its);
+                            $found[] = $this->of((int) $one->id, $its);
                         }
                     }
                 }
@@ -113,9 +121,9 @@ trait WatchedByGuardians
     {
         $company ??= $this->ours;
 
-        foreach (app(\App\Domain\Strategy\Center\Turns::class)->due($company) as $one) {
+        foreach (app(Turns::class)->due($company) as $one) {
             if ($one['part']->name() === GuardLook::NAME) {
-                return app(\App\Domain\Strategy\Center\Turns::class)->take((int) $company->id, GuardLook::NAME, $one['slot']);
+                return app(Turns::class)->take((int) $company->id, GuardLook::NAME, $one['slot']);
             }
         }
 
@@ -150,8 +158,8 @@ trait WatchedByGuardians
         $company ??= $this->ours;
         $today = CarbonImmutable::now('Asia/Kuwait');
 
-        return app(\App\Domain\Strategy\Center\InsideOneCompany::class)->run($company, static fn (): mixed => app(Questions::class)->detector($key)->tuned($limits)->detect(
-            \App\Domain\Analytics\Kpi\MetricContext::from(app(\App\Domain\Access\CompanyContext::class), \App\Domain\Analytics\Support\DateRange::of($today->subDays($days)->toDateString(), $today->subDay()->toDateString()), 'KWD'), null,
+        return app(InsideOneCompany::class)->run($company, static fn (): mixed => app(Questions::class)->detector($key)->tuned($limits)->detect(
+            MetricContext::from(app(CompanyContext::class), DateRange::of($today->subDays($days)->toDateString(), $today->subDay()->toDateString()), 'KWD'), null,
         ));
     }
 
@@ -170,6 +178,20 @@ trait WatchedByGuardians
         $rows === [] || $this->takeIn($in instanceof ConnectSource ? $in : $this->of[$in], 'orders', $rows);
     }
 
+    /** What one campaign spent, day after day. @param  array<string, mixed>  $as */
+    private function spends(string $from, string $to, string $aDay, string $campaign = 'c-1', array $as = []): void
+    {
+        $this->everyDay($from, $to, fn (string $day) => $this->takeIn($this->of['ads'], 'ad_days', [['key' => "{$campaign}/{$day}", 'on_day' => $day, 'campaign_key' => $campaign, 'currency' => 'KWD', 'spend' => $aDay, 'shown' => 5000, 'clicks' => 100, 'is_final' => true, ...$as]]));
+    }
+
+    /** What the payment company kept of each order of a day. */
+    private function keeps(string $day, int $orders, string $fee, string $total = '10.000'): void
+    {
+        $this->takeIn($this->of['gateway'], 'charges', array_map(static fn (int $at): array => [
+            'key' => "ch-{$day}-{$at}", 'state' => 'captured', 'amount' => $total, 'captured' => $total, 'fee' => $fee, 'currency' => 'KWD', 'made_at' => $day.'T09:05:00Z', 'order_key' => "{$day}-{$at}", 'order_number' => str_replace('-', '', $day).$at,
+        ], range(1, $orders)));
+    }
+
     /** @param  Closure(string $day, int $at): void  $each */
     private function everyDay(string $from, string $until, Closure $each): void
     {
@@ -178,8 +200,8 @@ trait WatchedByGuardians
         }
     }
 
-    private function severity(string $one): int
+    private function guardAt(string $path = '', ?LegalEntity $company = null): string
     {
-        return Watching::rank($one);
+        return '/api/v1/strategy/companies/'.($company ?? $this->ours)->id.'/guard'.$path;
     }
 }

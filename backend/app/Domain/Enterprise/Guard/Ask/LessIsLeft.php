@@ -28,7 +28,7 @@ final class LessIsLeft extends OverACompany
     /** Whoever sells answers for the whole of it. */
     public const WHOLE = 'whole';
 
-    protected const USUAL = ['points' => '4', 'urgent' => '10', 'share' => '30', 'orders' => '20'];
+    protected const USUAL = ['points' => '4', 'urgent' => '10', 'share' => '20', 'orders' => '20'];
 
     protected const SCALES = ['points'];
 

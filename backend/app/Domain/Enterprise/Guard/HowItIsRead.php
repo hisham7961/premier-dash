@@ -100,7 +100,7 @@ final readonly class HowItIsRead
             default => SourceStanding::STALE,
         };
 
-        return new SourceStanding($dataset, $state, $one->wholeAt ?? $one->to, $one->from?->toDateString());
+        return new SourceStanding($dataset, $state, ($one->wholeAt ?? $one->to)?->utc(), $one->from?->toDateString());
     }
 
     /** @param  non-empty-list<SourceStanding>  $each */
