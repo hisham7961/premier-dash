@@ -56,5 +56,8 @@ return [
     'ups' => ['names' => ['en' => 'UPS', 'ar' => 'يو بي إس'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
     'smsa' => ['names' => ['en' => 'SMSA', 'ar' => 'سمسا'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
 
-    'uptime_kuma' => ['names' => ['en' => 'Uptime Kuma', 'ar' => 'أب تايم كوما'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
+    'uptime_kuma' => ['names' => ['en' => 'Uptime Kuma', 'ar' => 'أب تايم كوما'], 'area' => 'technology', 'by_file' => ['service_checks'], 'blocked' => [
+        'en' => 'Uptime Kuma tells other programs how things stand now and not how long a day they stood well. Let a Prometheus of your own ask it for its /metrics and connect that as Own telemetry: each monitor is then read here by day.',
+        'ar' => 'يخبر Uptime Kuma البرامج الأخرى بالحالة الآن، لا بمدة سلامتها خلال اليوم. اجعل خادم Prometheus لديك يسأله عن /metrics واربطه هنا باسم القياس الخاص، فتُقرأ كل مراقبة فيه يومًا بيوم.',
+    ]],
 ];
