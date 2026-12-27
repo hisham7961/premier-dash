@@ -51,7 +51,7 @@ final class OneSaleIsOneTest extends TestCase
         $invoice = $this->mirror('ours')->invoice('INV/1', '2026-05-11', ['untaxed' => '300']);
         $this->ordered($this->at['store'], '1001', '300', '2026-05-10', ['refs' => ['invoice' => 'INV/1'], 'came_campaign' => 'c-7']);
         $this->charged($this->at['gateway'], 'p-1', '300', '2026-05-10', ['order_number' => '1001', 'fee' => '6']);
-        $this->takeIn($this->at['ads'], 'ad_days', [['key' => 'c-7|2026-05-10', 'campaign_key' => 'c-7', 'on_day' => '2026-05-10', 'currency' => 'KWD', 'spend' => '45', 'children' => ['ad_claims' => [['key' => 'a', 'action' => 'purchase', 'number' => '1', 'value' => '300', 'currency' => 'KWD']]]]]);
+        $this->takeIn($this->at['ads'], 'ad_days', [['key' => 'c-7|2026-05-10', 'campaign_key' => 'c-7', 'on_day' => '2026-05-10', 'currency' => 'KWD', 'spend' => '45', 'children' => ['ad_claims' => [['key' => 'a', 'action' => 'purchase', 'window' => '7d_click', 'is_counted' => true, 'number' => '1', 'value' => '300', 'currency' => 'KWD'], ['key' => 'b', 'action' => 'purchase', 'window' => '1d_view', 'is_counted' => false, 'number' => '2', 'value' => '500', 'currency' => 'KWD']]]]]);
         $this->reconciled($this->ours, '2026-05-01', '2026-05-31');
 
         // Nothing is paid out yet: 300 less 6 is expected.

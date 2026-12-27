@@ -88,7 +88,7 @@ final class ManifestCheck
     ];
 
     /** What says where a value comes from, in place of one place. */
-    public const FROM = ['first_of', 'sum_of', 'join', 'is', 'list_of', 'map_of'];
+    public const FROM = ['first_of', 'any_of', 'sum_of', 'join', 'is', 'list_of', 'map_of'];
 
     public const SHAPES = '/^(?:text|code|flag|integer|decimal(?::share)?|country|currency|minus|money(?::(?:minor|micro|100))?|moment(?::[^{}]{1,40})?|day(?::[^{}]{1,40})?|person:[a-z]{2,20}|last:[1-9])$/D';
 
@@ -644,7 +644,7 @@ final class ManifestCheck
      */
     private function dataset(string $at, Dataset $dataset, array $told, array $settings, array $hosts, string $key): void
     {
-        $this->onlyThese($at, $told, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'every_minutes', 'whole', 'zone', 'map', 'keep_if', 'with', 'then', 'one', 'shape', 'report', 'gaps', 'says', 'beside', 'parts']);
+        $this->onlyThese($at, $told, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'every_minutes', 'whole', 'keeps', 'zone', 'map', 'keep_if', 'with', 'then', 'one', 'shape', 'report', 'gaps', 'says', 'beside', 'parts']);
 
         if (isset($told['report'])) {
             if (! Known::has(Known::REPORT, $told['report']['kind'] ?? null)) {
@@ -698,8 +698,12 @@ final class ManifestCheck
             $this->no("{$at}.by.kind", 'days_without_days');
         }
 
-        if (($told['whole'] ?? false) === true && ($by['kind'] ?? null) !== 'none') {
+        if (($told['whole'] ?? false) === true && ! in_array($by['kind'] ?? null, ['none', 'day'], true)) {
             $this->no("{$at}.whole", 'not_whole');
+        }
+
+        if (isset($told['keeps']) && ($told['keeps'] !== true || ($by['kind'] ?? null) !== 'day' || ($told['whole'] ?? false) === true)) {
+            $this->no("{$at}.keeps", 'not_whole');
         }
 
         $zone = $told['zone'] ?? 'source';

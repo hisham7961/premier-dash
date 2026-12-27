@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Told;
 
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Models\FabricAdClaim;
 
 /**
  * Everything the sources of a company tell that a figure can be counted over.
@@ -153,8 +154,8 @@ final class ToldSources
                 'What advertising platforms claim to have brought. Two platforms may claim the same order, so this is a signal and no sale.',
                 'ما تنسبه منصات الإعلان إلى نفسها. وقد تنسب منصتان الطلب نفسه إلى نفسيهما، فهو مؤشر وليس مبيعات.',
                 day: 'h.on_day', currency: 'coalesce(f.currency, h.currency)', part: 'fabric_ad_claims',
-                // A platform tells the same purchases once for each window it knows. The first it names is read, and the others are the same again.
-                where: ["(coalesce(f.\"window\", ''), coalesce(f.model, '')) = (select coalesce(first.\"window\", ''), coalesce(first.model, '') from fabric_ad_claims as first where first.parent_id = f.parent_id and first.legal_entity_id = f.legal_entity_id and first.action = f.action order by first.id limit 1)"],
+                // The same purchases told in another window or by another model are the same again.
+                where: [FabricAdClaim::counted('f')],
             ),
             new ToldSource(
                 self::COST_LINES, 'cost_lines', 'service_cost',

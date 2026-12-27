@@ -38,10 +38,15 @@ final class Agreed
             and t.".($side === 'from' ? 'to' : 'from')."_kind in ('".implode("', '", $others)."') and t.state = '{$state}' and t.valid_to is null)";
         $of = static fn (string $sql): string => (string) preg_replace('/\bf\./', "fabric_{$dataset}.", $sql);
         $facts = Read::of($dataset, [$company], $days)->toBase()->select([])->reorder()->whereRaw($of("({$asks})"));
-        $facts->selectRaw($of("coalesce({$currency}, '???') as currency, coalesce({$amount}, 0) as amount, ({$tie('tied')}) as is_tied, ({$tie('proposed')}) as is_asked, ({$cannot}) as cannot"));
+        // Of a payout only what arrived hangs together with the bank, it does as a whole once nothing of it is missed, and a line that two sources tell of is one.
+        $part = $dataset !== 'payouts' ? "case when {$tie('tied')} then coalesce({$amount}, 0) end" : "(select case when count(t.amount) > 0 then sign({$amount}) * least(abs(sum(t.amount)), abs({$amount})) end from fabric_ties t where t.legal_entity_id = f.legal_entity_id and t.from_kind = 'payout'
+            and t.from_origin = 'source:' || f.connect_source_id and t.from_key = f.key and t.to_kind = 'movement' and t.state = 'tied' and t.valid_to is null and ".AtTheBank::hasArrived('t').')';
+        $isOpen = $dataset !== 'payouts' ? 'false' : "exists (select 1 from fabric_cases x where x.legal_entity_id = f.legal_entity_id and x.kind = 'payout_bank' and x.about_origin = 'source:' || f.connect_source_id and x.about_kind = 'payout' and x.about_key = f.key and x.closed_at is null and x.state <> 'explained')";
+        $dataset !== 'movements' || $facts->whereRaw($of('not '.AtTheBank::isToldAgain('f')));
+        $facts->selectRaw($of("coalesce({$currency}, '???') as currency, coalesce({$amount}, 0) as amount, ({$part}) as part, ({$isOpen}) as is_open, ({$tie('proposed')}) as is_asked, ({$cannot}) as cannot"));
 
-        return DB::query()->fromSub($facts, 'one')->groupBy('currency')->orderBy('currency')
-            ->selectRaw('currency, count(*) as counted, sum(amount) as amount, count(*) filter (where is_tied) as tied, coalesce(sum(amount) filter (where is_tied), 0) as tied_amount, count(*) filter (where cannot and not is_tied) as cannot, coalesce(sum(amount) filter (where cannot and not is_tied), 0) as cannot_amount, count(*) filter (where is_asked and not is_tied) as asked')
+        return DB::query()->fromSub(DB::query()->fromSub($facts, 'told')->selectRaw('told.*, part is not null and not is_open as is_tied'), 'one')->groupBy('currency')->orderBy('currency')
+            ->selectRaw('currency, count(*) as counted, sum(amount) as amount, count(*) filter (where is_tied) as tied, coalesce(sum(part), 0) as tied_amount, count(*) filter (where cannot and not is_tied) as cannot, coalesce(sum(amount) filter (where cannot and not is_tied), 0) as cannot_amount, count(*) filter (where is_asked and not is_tied) as asked')
             ->get()->map(static fn (object $one): Agreement => new Agreement($dataset, $one->currency, (int) $one->counted, $one->amount, (int) $one->tied, $one->tied_amount, (int) $one->cannot, $one->cannot_amount, (int) $one->asked, (int) $one->cannot > 0 ? $why : null))->all();
     }
 

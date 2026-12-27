@@ -27,3 +27,11 @@ What `large` leaves is row for row what the intake would have left: records, dig
 - A person is a digest from the first row on. Every name ends in `example`, every host in `.example`.
 - The marketplace was read until a week ago and is refused since: whatever counts it calls itself estimated.
 - The mirror of Odoo gets references of orders and nothing else. No amount in it changes.
+
+## Held by
+
+| What | Test |
+|---|---|
+| Nothing in it looks like a person, a company or an address that exists | `TheInventedBusinessAgreesWithItselfTest::nothing_in_it_looks_like_somebody_or_leads_anywhere` |
+| What it writes past the intake is what the intake would have left, each row under its own company | `WhatWasInventedPassesTheIntakeTest::written_past_the_intake_it_is_what_the_intake_would_have_left` |
+| The money in the database is the money it told | `WhatWasInventedPassesTheIntakeTest::what_stands_in_the_database_is_the_money_the_business_told` |

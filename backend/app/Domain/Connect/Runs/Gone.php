@@ -51,7 +51,7 @@ final readonly class Gone
         $kind = $reads->by['kind'] ?? 'none';
 
         return match (true) {
-            $run->mode === Taking::REPLAY || $kind === 'cursor' => false,
+            $run->mode === Taking::REPLAY || $kind === 'cursor' || $reads->keeps => false,
             $kind === 'none' => $reads->isWhole,
             $kind === 'day' => $reads->isWhole || $run->mode === Taking::RECONCILE,
             default => $run->mode === Taking::RECONCILE,
@@ -122,7 +122,7 @@ final readonly class Gone
         $began = ($run->began_at ?? CarbonImmutable::now())->setTimezone($zone);
         [$from, $to] = $run->from_day !== null && $run->to_day !== null
             ? [CarbonImmutable::parse($run->from_day->format('Y-m-d'), $zone), CarbonImmutable::parse($run->to_day->format('Y-m-d'), $zone)]
-            : [$run->since_at?->setTimezone($zone)->startOfDay() ?? $began->startOfDay()->subDays($reads->daysBack), $began->startOfDay()];
+            : [self::firstDay($run, $reads, $zone, $began->startOfDay()->subDays($reads->daysBack)), $began->startOfDay()];
 
         // Asked in days of another clock than the one the source is counted by, the first and the last may be cut.
         if ($zone !== $source->zone && $from->addDays(2)->lessThanOrEqualTo($to)) {
@@ -130,6 +130,15 @@ final readonly class Gone
         }
 
         return new Span($from, $to);
+    }
+
+    /** A question by days goes back behind the last reading, to the days the provider still changes. */
+    private static function firstDay(ConnectRun $run, Reads $reads, string $zone, CarbonImmutable $oldest): CarbonImmutable
+    {
+        $since = $run->since_at?->setTimezone($zone)->startOfDay();
+        $since = ($reads->by['kind'] ?? null) === 'day' ? $since?->subDays((int) ($reads->by['overlap_days'] ?? 1)) : $since;
+
+        return $since?->max($oldest) ?? $oldest;
     }
 
     private static function ever(): Span

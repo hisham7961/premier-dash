@@ -53,14 +53,14 @@ return [
             ],
             'pages' => ['kind' => 'offset', 'of' => 'pagination.totalCount'], 'must' => ['pagination'], 'rows' => 'result.rows', 'rows_may_miss' => true, 'shape' => 'apple_ads',
             // Apple answers for 90 days at most, and for a single one without its day: the overlap keeps every span longer.
-            'by' => ['kind' => 'day', 'overlap_days' => 31], 'days' => ['back' => 730, 'at_once' => 60], 'every_minutes' => ['least' => 180, 'usual' => 720],
+            'by' => ['kind' => 'day', 'overlap_days' => 31], 'days' => ['back' => 730, 'at_once' => 60], 'every_minutes' => ['least' => 180, 'usual' => 720], 'keeps' => true,
             'map' => [
                 'key' => ['join' => ['date', '@campaign']], 'on_day' => 'date', 'campaign_key' => '@campaign', 'currency' => 'localSpend.currency', 'spend' => ['localSpend.amount', 'money'],
                 'shown' => 'impressions', 'clicks' => 'taps', 'is_final' => ['date', 'older_than' => 30],
             ],
             'with' => ['ad_claims' => ['each' => [
-                ['key' => ['is' => 'tap'], 'action' => ['is' => 'install'], 'model' => ['is' => 'tap'], 'number' => 'tapInstalls'],
-                ['key' => ['is' => 'view'], 'action' => ['is' => 'install'], 'model' => ['is' => 'view'], 'number' => 'viewInstalls'],
+                ['key' => ['is' => 'tap'], 'action' => ['is' => 'install'], 'model' => ['is' => 'tap'], 'is_counted' => ['is' => true], 'number' => 'tapInstalls'],
+                ['key' => ['is' => 'view'], 'action' => ['is' => 'install'], 'model' => ['is' => 'view'], 'is_counted' => ['is' => false], 'number' => 'viewInstalls'],
             ]]],
             'gaps' => [
                 'ad_key' => 'Apple tells advertisements only for one campaign at a time, so days are told by campaign.', 'reached' => 'Not told.',

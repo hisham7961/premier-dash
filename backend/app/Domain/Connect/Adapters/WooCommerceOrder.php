@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Connect\Adapters;
 
+use App\Domain\Connect\Adapters\Shapes\Amounts;
 use App\Domain\Connect\Contracts\ShapesARow;
-use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 use Brick\Math\RoundingMode;
 
@@ -45,7 +45,7 @@ final readonly class WooCommerceOrder implements ShapesARow
     private static function piece(array $line): ?string
     {
         try {
-            return (string) BigDecimal::of((string) ($line['subtotal'] ?? ''))->dividedBy((string) ($line['quantity'] ?? ''), 6, RoundingMode::HalfUp)->strippedOfTrailingZeros();
+            return (string) Amounts::number($line['subtotal'] ?? null)->dividedBy(Amounts::number($line['quantity'] ?? null), 6, RoundingMode::HalfUp)->strippedOfTrailingZeros();
         } catch (MathException) {
             return null;
         }

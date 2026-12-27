@@ -184,7 +184,7 @@ final class Datasets
             'ad_days' => ['on_day', [
                 'on_day' => 'day!', 'campaign_key' => 'key!', 'set_key' => 'key', 'ad_key' => 'key', 'country' => 'country', 'placement' => 'code', 'device' => 'code', 'currency' => 'currency!', 'spend' => 'money', 'shown' => 'integer',
                 'clicks' => 'integer', 'link_clicks' => 'integer', 'reached' => 'integer', 'views' => 'integer', 'is_final' => 'flag',
-            ], ['ad_claims' => ['action' => 'one_of!:purchase,lead,cart,checkout,install,signup,other', 'window' => 'code', 'model' => 'code', 'number' => 'decimal', 'value' => 'money', 'currency' => 'currency']]],
+            ], ['ad_claims' => ['action' => 'one_of!:purchase,lead,cart,checkout,install,signup,other', 'window' => 'code', 'model' => 'code', 'number' => 'decimal', 'value' => 'money', 'currency' => 'currency', 'is_counted' => 'flag']]],
             'web_days' => ['on_day', [
                 'on_day' => 'day!', 'source' => 'code', 'medium' => 'code', 'campaign' => 'text', 'channel' => 'code', 'country' => 'country', 'device' => 'code', 'visits' => 'integer', 'people' => 'integer', 'new_people' => 'integer',
                 'product_views' => 'integer', 'carts' => 'integer', 'checkouts' => 'integer', 'purchases' => 'integer', 'value' => 'money', 'currency' => 'currency', 'is_sampled' => 'flag',

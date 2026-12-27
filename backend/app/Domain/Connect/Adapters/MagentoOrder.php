@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Connect\Adapters;
 
+use App\Domain\Connect\Adapters\Shapes\Amounts;
 use App\Domain\Connect\Contracts\ShapesARow;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -34,7 +35,7 @@ final readonly class MagentoOrder implements ShapesARow
     private static function paid(array $told): string
     {
         try {
-            [$whole, $paid, $back] = array_map(static fn (string $of): BigDecimal => BigDecimal::of((string) ($told[$of] ?? '0')), ['grand_total', 'total_paid', 'total_refunded']);
+            [$whole, $paid, $back] = array_map(static fn (string $of): BigDecimal => Amounts::number($told[$of] ?? 0), ['grand_total', 'total_paid', 'total_refunded']);
         } catch (MathException) {
             return 'unknown';
         }

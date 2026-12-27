@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Connect\Adapters\Shapes;
 
-use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonTimeZone;
@@ -135,7 +134,7 @@ final class Parcels
             return null;
         }
 
-        $grams = BigDecimal::of($weight)->multipliedBy($grams)->toScale(0, RoundingMode::HalfUp)->toInt();
+        $grams = Amounts::number($weight)->multipliedBy($grams)->toScale(0, RoundingMode::HalfUp)->toInt();
 
         return $grams > 0 && $grams <= self::HEAVIEST ? $grams : null;
     }

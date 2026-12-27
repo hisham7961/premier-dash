@@ -97,9 +97,9 @@ K.snapchat-ads | ads | Snapchat Ads
 K.tiktok-ads | ads | TikTok Ads
 K.ga4 | ads | Google Analytics 4
 K.search-console | ads | Google Search Console
-K.microsoft-ads | ads | Microsoft Advertising
+K.microsoft-ads | reports | Microsoft Advertising
 K.apple-ads | ads | Apple Ads
-K.amazon-ads | ads | Amazon Ads
+K.amazon-ads | reports | Amazon Ads
 K.affiliate | ads | Affiliate programmes, totals only
 K.email | ads | E-mail programmes, totals only
 K.own-marketing | ads | Marketing figures of one's own
