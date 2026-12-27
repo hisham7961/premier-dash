@@ -47,7 +47,7 @@ final class WhatAReportOfAdvertisingSaysTest extends TestCase
         self::assertTrue($request['ExcludeReportFooter'] && $request['ExcludeReportHeader'] && ! $request['ExcludeColumnHeaders']);
 
         foreach ([$order, ...$this->asked('/GenerateReport/Poll')] as $one) {
-            self::assertSame([['555000123'], ['700100'], ['invented-developer']], [$one->header('CustomerId'), $one->header('CustomerAccountId'), $one->header('DeveloperToken')]);
+            self::assertSame([['555000123'], ['700100'], ['invented-developer-of-1']], [$one->header('CustomerId'), $one->header('CustomerAccountId'), $one->header('DeveloperToken')]);
         }
     }
 
