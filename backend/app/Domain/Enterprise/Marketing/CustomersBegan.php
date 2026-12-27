@@ -160,7 +160,6 @@ final readonly class CustomersBegan
     /** @return list<stdClass> one row of each month people began in, one of each day and currency since, and one without a month for the chosen days */
     private function read(Telling $telling, AdFigures $figures, CarbonImmutable $first, CarbonImmutable $last): array
     {
-        $companies = implode(',', array_map(intval(...), $figures->companies()));
         $isOne = $telling->counts()->isAnOrder('f').' and f.state not in '.ToldSources::SOLD.' and f.customer is not null';
         [$far, $from] = [$last->toDateString(), $figures->days()->startDate()];
 
@@ -171,10 +170,10 @@ final readonly class CustomersBegan
                     min(on_day) filter (where is_first_order) over whose as said, min(on_day) filter (where not is_first_order) over whose as denied
                 from (
                     select f.legal_entity_id, substr(f.customer, 2, 32)::uuid as customer, f.on_day, f.currency, f.total - coalesce(f.tax, 0) as net, f.is_first_order
-                    from fabric_orders as f where f.legal_entity_id in ({$companies}) and f.on_day <= date '{$far}' and {$isOne}
+                    from fabric_orders as f where f.legal_entity_id = any(?) and f.on_day <= date '{$far}' and {$isOne}
                 ) as bought window whose as (partition by legal_entity_id, customer rows between unbounded preceding and unbounded following)
-            ), begun as (
-                select date_trunc('month', began)::date as began, on_day, currency, legal_entity_id, net, nth, orders from told
+            ), begun as not materialized (
+                select date_trunc('month', began::timestamp)::date as began, on_day, currency, legal_entity_id, net, nth, orders from told
                 where began >= date '{$first->toDateString()}' and (denied is null or denied > began or said = began)
             ), days as (
                 select began, on_day, currency, legal_entity_id as company, sum(net) as net from begun group by began, on_day, currency, legal_entity_id
@@ -184,7 +183,7 @@ final readonly class CustomersBegan
             select to_char(began, 'YYYY-MM-DD'), (extract(year from on_day) * 12 + extract(month from on_day) - extract(year from began) * 12 - extract(month from began))::int, currency, on_day, net, company, null, null, null from days
             union all
             select null, null, null, null, null, null, count(*) filter (where is_new), count(*) filter (where not is_new and is_known), count(*) filter (where not is_new and not is_known)
-            from (select coalesce(began >= date '{$from}' and began = said, false) as is_new, began < date '{$from}' or denied is not null as is_known from told where nth = 1 and last_day >= date '{$from}') as now");
+            from (select coalesce(began >= date '{$from}' and began = said, false) as is_new, began < date '{$from}' or denied is not null as is_known from told where nth = 1 and last_day >= date '{$from}') as now", ['{'.implode(',', array_map(intval(...), $figures->companies())).'}']);
     }
 
     /** @param  list<stdClass>  $rows */
