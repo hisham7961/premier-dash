@@ -335,7 +335,7 @@ return [
         'en' => '1 of a hundred of 160.000 is 1.600. It took 2.000 and 1.800: 2.200 too much.',
         'ar' => '1 من المئة من 160.000 هو 1.600. وقد أخذت 2.000 و1.800: أي بزيادة 2.200.',
     ], 'expects' => ['figure.terms' => '1', 'says' => 'Practice Payments', 'source' => 'legal_entity']]],
-    'change_tried' => [['kind' => 'arithmetic', 'input' => ['question' => 'marketing_budget', 'suppose' => [], ...$last], 'title' => ['en' => 'What if the advertising goes on as it is?', 'ar' => 'ماذا لو استمرت الإعلانات كما هي؟'], 'reckoning' => [
+    'change_tried' => [['kind' => 'arithmetic', 'input' => ['question' => 'marketing_budget', ...$last], 'title' => ['en' => 'What if the advertising goes on as it is?', 'ar' => 'ماذا لو استمرت الإعلانات كما هي؟'], 'reckoning' => [
         'en' => 'Four weeks cost 80.000 and sold 200.000, a return of 2.5. 43.35 of a hundred is left of the sales before advertising: 86.700. Less 80.000 leaves 6.700, and below a return of 2.31 nothing is left.',
         'ar' => 'كلفت أربعة أسابيع 80.000 وباعت 200.000، أي عائد 2.5. ويبقى من المبيعات قبل الإعلان 43.35 من المئة: 86.700. وبعد طرح 80.000 يبقى 6.700، وتحت عائد 2.31 لا يبقى شيء.',
     ], 'expects' => ['says' => '6.700']]],

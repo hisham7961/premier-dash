@@ -51,7 +51,7 @@ final class EnterpriseScenarioTool extends EnterpriseTool
 
     public function purpose(): string
     {
-        return 'What would follow if something were different: another advertising budget, price, fee, way of bringing goods in, or wait for money. Without a question it lists the questions the reader may ask. With a question alone it tells what the answer would rest on: each value as it is today, or that it is not known. With what is supposed it works the answer out in a careful, a middle and a hopeful case, and says what speaks against it. It works out and changes nothing; every figure in it is supposed and none of them happened.';
+        return 'What would follow if something were different: another advertising budget, price, fee, way of bringing goods in, or wait for money. Without a question it lists the questions the reader may ask. With a question alone it tells each value as it is today, or that it is not known, and what follows if nothing changes. With what is supposed it works the answer out in a careful, a middle and a hopeful case, and says what speaks against it. It works out and changes nothing; every figure in it is supposed and none of them happened.';
     }
 
     protected function needs(): array
@@ -69,7 +69,7 @@ final class EnterpriseScenarioTool extends EnterpriseTool
     {
         return [
             'question' => ['type' => 'string', 'enum' => array_map(static fn (ScenarioModel $one): string => $one->key(), array_values(ScenarioModels::all())), 'description' => 'The question, as the list gives it.'],
-            'suppose' => ['type' => 'array', 'maxItems' => self::MOST, 'description' => 'What is supposed to be different. All else stays as it is today. An empty list works out how it goes on if nothing changes.', 'items' => [
+            'suppose' => ['type' => 'array', 'maxItems' => self::MOST, 'description' => 'What is supposed to be different. All else stays as it is today.', 'items' => [
                 'type' => 'object', 'properties' => [
                     'lever' => ['type' => 'string', 'description' => 'What is different, by its key.'],
                     'value' => ['type' => 'string', 'description' => 'The value it would have, as a plain decimal in the unit that is told.'],
@@ -105,26 +105,26 @@ final class EnterpriseScenarioTool extends EnterpriseTool
             throw ToolRefused::badArguments(implode(' ', array_map(static fn (array $one): string => $one['said']->in('en'), $no->because)));
         }
 
-        if ($supposed === null) {
-            $days = $this->ground($lines, $model, $ground->of($ask), $currency) ?? $ask->days;
-        } else {
-            try {
-                $tried = $this->desk->try($key, $ask, $supposed['parts'] === [] ? ['whole' => $supposed['whole']] : ['whole' => $supposed['whole'], 'parts' => self::parts($supposed['parts'], $ground->of($ask))]);
-                $lines->blocks($tried->page()->blocks());
-                $lines->version($model->key().' '.$tried->version);
-                $lines->restsOn(null, Page::word('questions.'.$key), EnterpriseLines::word('of_a_question'), EnterpriseLines::word('worked_out_now'), $tried->ask->days->startDate(), $tried->ask->days->endDate(), null, $tried->version);
-                $days = $tried->ask->days;
-            } catch (Refused $no) {
-                // What it lacks is an answer as well: it is told beside what is known.
-                foreach ($no->because as $at => $one) {
-                    $lines->found('cannot_be_worked_out.'.$at, $one['said'], 'notable');
-                }
+        // Whoever supposes nothing yet is told by which keys something can be supposed.
+        $days = $supposed === null ? $this->ground($lines, $model, $ground->of($ask), $currency) : null;
 
-                $days = $this->ground($lines, $model, $ground->of($ask), $currency) ?? $ask->days;
+        try {
+            $tried = $this->desk->try($key, $ask, ($supposed['parts'] ?? []) === [] ? ['whole' => $supposed['whole'] ?? []] : ['whole' => $supposed['whole'], 'parts' => self::parts($supposed['parts'], $ground->of($ask))]);
+            $lines->blocks($tried->page()->blocks());
+            $lines->version($model->key().' '.$tried->version);
+            $lines->restsOn(null, Page::word('questions.'.$key), EnterpriseLines::word('of_a_question'), EnterpriseLines::word('worked_out_now'), $tried->ask->days->startDate(), $tried->ask->days->endDate(), null, $tried->version);
+            $days = $tried->ask->days;
+        } catch (Refused $no) {
+            // What it lacks is an answer as well: it is told beside what is known.
+            foreach ($no->because as $at => $one) {
+                $lines->found('cannot_be_worked_out.'.$at, $one['said'], 'notable');
             }
+
+            $days ??= $supposed === null ? null : $this->ground($lines, $model, $ground->of($ask), $currency);
         }
 
-        $lines->beside('supposed', EnterpriseLines::word($supposed === null ? 'as_it_stands' : 'supposed'));
+        $days ??= $ask->days;
+        $lines->beside('supposed', EnterpriseLines::word('supposed'));
 
         return ['start' => $days->startDate(), 'end' => $days->endDate()];
     }

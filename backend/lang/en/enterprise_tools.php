@@ -17,7 +17,6 @@ return [
         'partner' => 'With whom', 'worked_out' => 'Worked out', 'credited' => 'Credited', 'open' => 'Not credited yet', 'terms' => 'Terms that hold', 'dataset' => 'What it tells', 'seen_at' => 'Last seen', 'revision' => 'Revision',
         'lever' => 'What', 'assumed' => 'Assumed', 'today' => 'Today', 'unit' => 'In',
     ],
-    'as_it_stands' => 'These are the values an answer would begin with. Nothing was worked out.',
     'supposed' => 'This follows from what was supposed, and none of it happened. Nothing was kept and nothing was changed.',
     'known' => ['read' => 'Read', 'estimated' => 'Estimated', 'not_known' => 'Not known', 'withheld' => 'Held back', 'usual' => 'As is usual'],
     'units' => ['money' => 'Money', 'percent' => 'Percent', 'change' => 'Percent more or less', 'times' => 'Times', 'number' => 'Number', 'days' => 'Days'],
