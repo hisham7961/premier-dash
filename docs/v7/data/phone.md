@@ -11,6 +11,13 @@ one as the web does.
 
 Nothing of an answer is written to the disk of the phone, except a file its reader makes and hands on.
 
+| Companies stay apart | By which test |
+|---|---|
+| Only the companies in view are asked about, and nothing of one company while several are in view | `enterprise_frame_test.dart::asks for the company in view and no other, with the days`, `enterprise_frame_test.dart::nothing of one company is asked while several are in view` |
+| A link to a company that is not the reader's names it and shows no other in its place | `enterprise_frame_test.dart::names a company that is not theirs, and nothing is shown in its place` |
+| An answer about the company before, late or not, leaves nothing in the page of the next | `enterprise_views_test.dart::of the company before leaves its shops out of the filters of the next` |
+| With the right goes everything the phone kept under it | `enterprise_views_test.dart::nothing is left of a page whose right was taken away` |
+
 | What is held | By which test |
 |---|---|
 | Every kind and every state in both languages, light and dark, at 360 points and in letters twice as large: nothing runs over, nothing is cut, no figure is torn apart from its sign or currency in Arabic | `enterprise_blocks_test.dart`, `all sixteen kinds are whole`, `every state is whole` |
