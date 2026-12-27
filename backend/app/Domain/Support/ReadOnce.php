@@ -118,6 +118,12 @@ final class ReadOnce
         return $told;
     }
 
+    /** Whether this was read already. */
+    public static function isKnown(string $what): bool
+    {
+        return array_key_exists($what, self::$read ?? []);
+    }
+
     /** Whether anybody reads once at this moment. Where nobody does, there is no use in asking ahead. */
     public static function isGoingOn(): bool
     {

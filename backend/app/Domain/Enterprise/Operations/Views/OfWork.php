@@ -150,6 +150,8 @@ trait OfWork
         [$lines, $heard] = [[], []];
         $old = now()->subDays(self::FRESH_DAYS)->toDateString();
 
+        app(SaysHowFarItIsRead::class)->ahead($ask->companies, $datasets);
+
         foreach ($datasets as $dataset) {
             foreach (app(SaysHowFarItIsRead::class)->of($ask->companies, $dataset) as $one) {
                 if (! in_array($one->company, $ask->companies, true)) {

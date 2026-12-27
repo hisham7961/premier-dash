@@ -63,7 +63,7 @@ final class WhatAskingMayCostTest extends TestCase
         self::assertSame(ConnectRun::WHOLE, $this->read()[0]);
         $told = $this->say('get', "accounts/{$this->account->id}/budget")->assertOk()->json('data');
         self::assertSame([true, 'USD', 2], [$told['this_month']['worked_out'], $told['this_month']['currency'], $told['this_month']['questions']]);
-        self::assertSame([0.02, 0.01], [(float) $told['this_month']['spent'], (float) $told['this_month']['left']]);
+        self::assertSame(['0.02', '0.01'], [$told['this_month']['spent'], $told['this_month']['left']]);
 
         // One more fits, the next does not. The month after it begins anew.
         $this->travel(2)->hours();

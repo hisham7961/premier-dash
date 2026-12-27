@@ -117,7 +117,7 @@ final readonly class LifeOfAnAccount
             'costs' => $costs !== [], 'price' => $costs['each'] ?? null, 'says' => $costs['en'] ?? null, 'says_ar' => $costs['ar'] ?? null,
             'in_force' => $now === null ? null : $told($now), 'waits' => ($waits = $all->firstWhere('state', ConnectBudget::PROPOSED)) === null ? null : $told($waits), 'before' => $all->whereNotIn('state', [ConnectBudget::PROPOSED, ConnectBudget::APPROVED])->map($told)->values()->all(),
             // Worked out here from the price a question has, and never what the provider bills.
-            'this_month' => $currency === null ? null : ['worked_out' => true, 'currency' => $currency, 'questions' => (int) ($spent->questions ?? 0), 'spent' => (string) ($spent->amount ?? '0'), 'left' => $now === null ? null : (string) BigDecimal::of($now->amount)->minus($spent->amount ?? 0)],
+            'this_month' => $currency === null ? null : ['worked_out' => true, 'currency' => $currency, 'questions' => (int) ($spent->questions ?? 0), 'spent' => self::asWritten($spent->amount ?? 0), 'left' => $now === null ? null : self::asWritten(BigDecimal::of($now->amount)->minus($spent->amount ?? 0))],
         ];
     }
 
@@ -155,5 +155,13 @@ final readonly class LifeOfAnAccount
         } catch (NotSo) {
             return null;
         }
+    }
+
+    /** A question may cost a part of a cent: the places it has are said, and two at the least. */
+    private static function asWritten(BigDecimal|string|int $amount): string
+    {
+        $bare = BigDecimal::of($amount)->strippedOfTrailingZeros();
+
+        return (string) $bare->toScale(max(2, $bare->getScale()));
     }
 }

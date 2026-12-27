@@ -427,6 +427,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Enterprise/Metrics/ThingsOfTheBooks.php::fabric_orders' => 'Not a statement. It is the shape of a join, which a question over the orders of its companies takes in.',
         'app/Domain/Intelligence/Told/OnlyWhatOneSideNames.php::fabric_orders' => 'Not a statement. It is a part of a question over orders, and the other order is of the company the row in that question names.',
         'app/Domain/Intelligence/Told/ToldDimensions.php::legal_entities' => 'Not a statement. It is the part that puts the name of its company beside a row, by the company the row itself names.',
+        'app/Domain/Support/LastCounted.php::fabric_stock' => 'Not a statement of its own. It is the part that says which day of a count holds, and it asks for the companies whoever takes it in names, by their numbers and never for all.',
         'app/Providers/Enterprise/Trust/WhatSourcesLack.php::connect_sources' => 'A sign that something moved, made of counts and moments alone, and the sources nobody was given yet, which belong to no company and are read by the company that holds the account.',
         'app/Providers/Enterprise/Trust/WhatSourcesLack.php::connect_streams' => 'The same sign: the latest moment, and nothing of a row.',
         'app/Providers/Enterprise/Trust/WhatSourcesLack.php::connect_refused' => 'The same sign.',

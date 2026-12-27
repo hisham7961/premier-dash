@@ -243,7 +243,7 @@ class _AccountScreenState extends State<AccountScreen> {
     String t(String key, [Map<String, Object?>? args]) => centerSay(strings, 'right.$key', args);
     String day(Object? at) => isolated(formats.date('$at'));
     String money(Json one) => isolated(
-      '${formats.money(Decimal.tryParse('${one['amount']}'), decimals: 2)} ${one['currency'] ?? ''}',
+      '${formats.money(Decimal.tryParse('${one['amount']}'), decimals: decimalsOf([one['amount']]))} ${one['currency'] ?? ''}',
     );
     ActBar? of(List<String> keys, {bool leads = false}) {
       final its = [for (final key in keys) ?acts[key]];

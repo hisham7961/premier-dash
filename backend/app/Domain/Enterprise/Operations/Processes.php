@@ -19,6 +19,7 @@ use App\Domain\Strategy\Said;
 use App\Models\EnterpriseProcess;
 use App\Models\LegalEntity;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
 
 /**
@@ -49,11 +50,12 @@ final class Processes
         }
 
         return $this->found[(int) $company->id] ??= (function () use ($company): array {
+            $known = array_map(static fn (string $one): MakesCases => new $one, self::KNOWN);
+            $there = (array) DB::selectOne('select '.implode(', ', array_map(static fn (MakesCases $one): string => $one->isThere($company).' as '.$one->key(), $known)));
             $found = [];
 
-            foreach (self::KNOWN as $one) {
-                $its = new $one;
-                $its->isThere($company) && $found[$its->key()] = $its;
+            foreach ($known as $one) {
+                $there[$one->key()] && $found[$one->key()] = $one;
             }
 
             foreach (EventsTold::among((int) $company->id) as $told) {

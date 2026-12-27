@@ -46,6 +46,15 @@ final class Looks
     /** @var array<string, LookedAt> */
     private array $told = [];
 
+    /** @var array<string, array<string, EnterpriseProcessLook>> what is kept of a company over one span, by process */
+    private array $kept = [];
+
+    /** @var array<int, string> how far the books behind a company are */
+    private array $books = [];
+
+    /** @var array<int, true> of whom the old ones were taken away already */
+    private array $cleared = [];
+
     public function __construct(private readonly Processes $processes, private readonly WhenPeopleWork $work, private readonly WhatMoved $moved) {}
 
     /** @return array<string, LookedAt> of these processes of a company, by their key */
@@ -65,7 +74,7 @@ final class Looks
     public function one(LegalEntity $company, string $process, DateRange $days): LookedAt
     {
         if ($this->isAnotherRequest()) {
-            [$this->told, $this->left] = [[], self::AT_ONCE];
+            [$this->told, $this->kept, $this->books, $this->cleared, $this->left] = [[], [], [], [], self::AT_ONCE];
         }
 
         return $this->told[$company->id.'|'.$process.'|'.$days->key()] ??= $this->look($company, $process, $days);
@@ -74,6 +83,7 @@ final class Looks
     /** What the background does: it reads whatever there is, and once at a time. */
     public function workOff(int $companyId, string $process, string $from, string $to): void
     {
+        $this->books = [];
         $company = LegalEntity::query()->findOrFail($companyId);
         $cases = $this->processes->get($company, $process);
 
@@ -94,7 +104,7 @@ final class Looks
         $cases = $this->processes->get($company, $process);
         $cases ?? throw new \LogicException("There is no process '{$process}' here.");
         [$template, $mark] = $this->standing($company, $process, $cases, $days);
-        $kept = EnterpriseProcessLook::query()->where('legal_entity_id', $company->id)->where('process', $process)->whereDate('from_day', $days->startDate())->whereDate('to_day', $days->endDate())->first();
+        $kept = $this->kept($company, $days)[$process] ?? null;
         $said = fn (string $state, ?array $told, ?CarbonImmutable $at): LookedAt => new LookedAt($company, $process, $cases, $state, $told === null ? null : new Mined($told), $at, $told === null ? $template : $this->withUnseen($template, $told['unseen']), $this->processes->agreed($company, $process));
 
         if ($kept?->told !== null && $kept->told_mark === $mark) {
@@ -142,7 +152,7 @@ final class Looks
         $id = (int) $company->id;
 
         return [$template, self::digest([self::SHAPE, Mined::SHAPE, $agreed?->id, $template->steps, $off])
-            .self::digest([$this->moved->of([$id], $cases->datasets()), KpiCacheVersion::ofCompanies(CompanyAuthority::companiesBehind($id)), $cases->mark($company), $this->edge($days, $off->zone)])];
+            .self::digest([$this->moved->of([$id], $cases->datasets()), $this->books[$id] ??= KpiCacheVersion::ofCompanies(CompanyAuthority::companiesBehind($id)), $cases->mark($company), $this->edge($days, $off->zone)])];
     }
 
     private function read(LegalEntity $company, MakesCases $cases, Template $template, DateRange $days): Mined
@@ -183,8 +193,20 @@ final class Looks
             'legal_entity_id' => $company->id, 'process' => $process, 'from_day' => $days->startDate(), 'to_day' => $days->endDate(), 'state' => EnterpriseProcessLook::READY, 'mark' => $mark, 'told_mark' => $mark,
             'steps' => $told->told['events']['taken'], 'told' => json_encode($told->told, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), 'asked_at' => $now, 'told_at' => $now,
         ], ['legal_entity_id', 'process', 'from_day', 'to_day'], ['state', 'mark', 'told_mark', 'steps', 'told', 'asked_at', 'told_at']);
+
+        if (isset($this->cleared[(int) $company->id])) {
+            return;
+        }
+
+        $this->cleared[(int) $company->id] = true;
         // Spans nobody asked for in a month are worked out again when somebody does.
         DB::table('enterprise_process_looks')->where('legal_entity_id', $company->id)->where('asked_at', '<', $now->subDays(30))->delete();
+    }
+
+    /** @return array<string, EnterpriseProcessLook> by process: all of a page are asked for together */
+    private function kept(LegalEntity $company, DateRange $days): array
+    {
+        return $this->kept[$company->id.'|'.$days->key()] ??= EnterpriseProcessLook::query()->where('legal_entity_id', $company->id)->whereDate('from_day', $days->startDate())->whereDate('to_day', $days->endDate())->get()->keyBy('process')->all();
     }
 
     /** @return array{string, string} the first day read, and the day after the last */

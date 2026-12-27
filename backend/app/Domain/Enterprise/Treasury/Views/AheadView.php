@@ -29,6 +29,7 @@ use App\Domain\Intelligence\CashFlow\CashFlowStatement;
 use App\Domain\Intelligence\CashFlow\Horizon;
 use App\Domain\Intelligence\CashFlow\ToldReceipt;
 use App\Domain\Intelligence\Liquidity\Liquidity;
+use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
 use App\Domain\Legal\EntityBooks;
 use App\Models\LegalEntity;
 
@@ -66,6 +67,7 @@ final class AheadView implements View
             return Building::for($ask)->answer([new Covered((int) $company->id, 'odoo:ledger', null, self::whose($company), Covered::UNAVAILABLE, why: self::say('ahead.needs_books'))], method: self::say('ahead.method'), state: Answer::UNAVAILABLE);
         }
 
+        app(SaysHowFarItIsRead::class)->ahead($ask->companies, ['payouts', 'balances', 'movements', 'subscriptions']);
         $told = $this->statement($ask, $company, $books);
 
         return Building::for($ask)

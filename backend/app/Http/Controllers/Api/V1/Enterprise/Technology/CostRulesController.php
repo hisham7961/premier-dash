@@ -18,6 +18,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Enterprise\Technology\ProposeCostRuleRequest;
 use App\Http\Support\Refusal;
 use App\Models\EnterpriseCostRule;
+use Brick\Math\BigDecimal;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -88,6 +89,9 @@ final class CostRulesController extends Controller
     {
         $word = static fn (string $what, ?string $one): ?array => $one === null ? null : ['value' => $one, 'title' => Said::of("enterprise_tech.rules.{$what}.{$one}")];
         $names = $rule->shares === null ? [] : Projects::of((int) $rule->legal_entity_id)->names;
+        // The database keeps no order of them: whoever bears most stands first.
+        $shares = $rule->shares ?? [];
+        uksort($shares, static fn (int|string $one, int|string $other): int => BigDecimal::of($shares[$other])->compareTo($shares[$one]) ?: (int) $one <=> (int) $other);
 
         return [
             'id' => (int) $rule->id, 'kind' => $word('kinds', $rule->kind), 'state' => ['value' => $rule->state, 'title' => Said::of('enterprise_tech.said_states.'.$rule->state)], 'version' => $rule->version,
@@ -98,7 +102,7 @@ final class CostRulesController extends Controller
                 default => Said::of('enterprise_tech.rules.about_all'),
             },
             'project' => $rule->fabric_entity_id === null ? null : ['id' => $rule->fabric_entity_id, 'name' => $rule->project?->name], 'grows' => $word('grows', $rule->grows), 'divided_by' => $word('divided_by', $rule->divided_by), 'measure' => $rule->measure,
-            'shares' => $rule->shares === null ? null : array_map(static fn (int|string $project, int|string $weight): array => ['name' => $names[(int) $project] ?? '#'.$project, 'weight' => (string) $weight], array_keys($rule->shares), $rule->shares),
+            'shares' => $rule->shares === null ? null : array_map(static fn (int|string $project, int|string $weight): array => ['name' => $names[(int) $project] ?? '#'.$project, 'weight' => (string) $weight], array_keys($shares), $shares),
             'from_day' => $rule->from_day->toDateString(), 'until_day' => $rule->until_day?->toDateString(), 'why' => $rule->why, 'proposed_by' => $rule->proposedBy?->name, 'proposed_at' => $rule->proposed_at?->toIso8601String(), 'decided_by' => $rule->decidedBy?->name, 'decided_at' => $rule->decided_at?->toIso8601String(),
             'approval_id' => $rule->state === EnterpriseCostRule::PROPOSED ? $rule->approval_id : null,
         ];

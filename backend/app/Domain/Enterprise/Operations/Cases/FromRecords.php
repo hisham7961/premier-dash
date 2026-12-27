@@ -33,9 +33,9 @@ abstract class FromRecords implements MakesCases
         return (int) DB::scalar('select count(*) from ('.$this->its((int) $company->id, self::day($from), self::day($until)).' limit '.($most + 1).') of_it');
     }
 
-    public function isThere(LegalEntity $company): bool
+    public function isThere(LegalEntity $company): string
     {
-        return DB::scalar('select exists ('.$this->its((int) $company->id, "'-infinity'::date", "'infinity'::date").')') === true;
+        return 'exists ('.$this->its((int) $company->id, "'-infinity'::date", "'infinity'::date").')';
     }
 
     public function mark(LegalEntity $company): string
@@ -60,7 +60,9 @@ abstract class FromRecords implements MakesCases
             // Not kept between two questions: whatever is written meanwhile, all lines are of one moment.
             DB::unprepared("declare {$name} no scroll cursor for {$sql}");
 
-            while (($rows = DB::select('fetch forward '.self::AT_ONCE." from {$name}")) !== []) {
+            do {
+                $rows = DB::select('fetch forward '.self::AT_ONCE." from {$name}");
+
                 foreach ($rows as $row) {
                     $isOfADay = $row->at === null && $row->d !== null;
 
@@ -70,7 +72,7 @@ abstract class FromRecords implements MakesCases
                         ($row->traits ?? null) === null || $row->traits === '{}' ? [] : self::listOf($row->traits),
                     );
                 }
-            }
+            } while (count($rows) === self::AT_ONCE);
         } finally {
             // Nothing was written, so there is nothing to keep.
             DB::rollBack();

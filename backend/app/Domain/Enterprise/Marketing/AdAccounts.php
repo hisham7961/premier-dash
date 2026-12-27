@@ -80,6 +80,8 @@ final readonly class AdAccounts
         $runs = $this->runs->among($companies);
         $found = [];
 
+        $this->reach->ahead($companies, $datasets);
+
         foreach ($datasets as $dataset) {
             $read = array_column(array_map(static fn (Read $one): array => ['source' => $one->source, 'its' => $one], array_filter($runs, static fn (Read $one): bool => $one->dataset === $dataset)), 'its', 'source');
             $heard = [];

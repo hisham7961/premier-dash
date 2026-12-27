@@ -26,8 +26,8 @@ interface MakesCases
     /** @return list<string> as a view names what it rests on */
     public function datasets(): array;
 
-    /** Whether the company has anything it could be made of at all. */
-    public function isThere(LegalEntity $company): bool;
+    /** SQL that is true where the company has anything it could be made of at all: all processes are asked for together. */
+    public function isThere(LegalEntity $company): string;
 
     /** So many cases at the most, counted no further than asked. */
     public function atMost(LegalEntity $company, string $from, string $until, int $most): int;

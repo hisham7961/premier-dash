@@ -44,6 +44,8 @@ final readonly class SupplyCoverage
             }
         }
 
+        $this->reach->ahead($companies, $datasets);
+
         foreach ($datasets as $dataset) {
             // The books hold orders and stock, and tell of no consignment.
             $alsoTold = in_array($dataset, self::IN_THE_BOOKS, true) ? array_keys($hasBooks) : [];

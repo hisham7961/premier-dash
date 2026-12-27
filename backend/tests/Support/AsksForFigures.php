@@ -52,6 +52,8 @@ trait AsksForFigures
         {
             public function __construct(private string $day) {}
 
+            public function ahead(array $companies, array $datasets): void {}
+
             public function of(array $companies, string $dataset): array
             {
                 return array_map(fn (Reach $one): Reach => new Reach($one->company, $one->source, $one->name, $this->day, now()->toDateString()), (new ReadAsFarAsItTells)->of($companies, $dataset));

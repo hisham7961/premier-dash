@@ -75,6 +75,8 @@ trait AdvertisingOfTheWorld
     {
         $this->app->bind(SaysHowFarItIsRead::class, static fn (): SaysHowFarItIsRead => new readonly class($spans) implements SaysHowFarItIsRead
         {
+            public function ahead(array $companies, array $datasets): void {}
+
             /** @param  array<int, array{0: string, 1: string}>  $spans */
             public function __construct(private array $spans) {}
 

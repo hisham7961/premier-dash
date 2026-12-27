@@ -179,6 +179,8 @@ trait OfTechnology
         $lines = [];
         $fresh = now()->subDays(self::FRESH_DAYS)->toDateString();
 
+        app(SaysHowFarItIsRead::class)->ahead($ask->companies, $datasets);
+
         foreach ($datasets as $at => $dataset) {
             $reach = array_filter(app(SaysHowFarItIsRead::class)->of($ask->companies, $dataset), static fn (Reach $one): bool => in_array($one->company, $ask->companies, true));
 

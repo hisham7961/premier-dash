@@ -59,6 +59,11 @@ final readonly class ReadAsTheRunsSay implements SaysHowFarItIsRead
         });
     }
 
+    public function ahead(array $companies, array $datasets): void
+    {
+        $this->arrived->ahead($companies, $datasets);
+    }
+
     /**
      * The whole days without a hole up to the last that was read. What lies before a hole was read too, but a figure over
      * both sides of it would be short of what happened in between.

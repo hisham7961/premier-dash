@@ -377,6 +377,8 @@ final class FiguresAgainstATableTest extends TestCase
         {
             public function __construct(private Reach $one) {}
 
+            public function ahead(array $companies, array $datasets): void {}
+
             public function of(array $companies, string $dataset): array
             {
                 return [$this->one];
@@ -398,6 +400,8 @@ final class FiguresAgainstATableTest extends TestCase
         $this->app->bind(SaysHowFarItIsRead::class, fn (): SaysHowFarItIsRead => new readonly class(new Reach((int) $this->ours->id, (int) $carrier->id, 'Invented', '2026-01-01', '2026-06-13', '2026-06-14')) implements SaysHowFarItIsRead
         {
             public function __construct(private Reach $one) {}
+
+            public function ahead(array $companies, array $datasets): void {}
 
             public function of(array $companies, string $dataset): array
             {

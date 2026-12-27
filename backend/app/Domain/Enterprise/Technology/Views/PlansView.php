@@ -136,7 +136,11 @@ final class PlansView implements OffersItsOwn, View
         foreach (self::project($ask) === null ? $companies : [] as $id => $company) {
             $told = $this->shared->among($company, $month, $this->subscribed->currency($company, $ask->currency));
 
-            foreach ($told['projects'] ?? [] as $project => $amount) {
+            $projects = $told['projects'] ?? [];
+            // Who bears most stands first, and of two that bear the same always the same one.
+            uksort($projects, static fn (int $one, int $other): int => $projects[$other]->money()->compareTo($projects[$one]->money()) ?: $one <=> $other);
+
+            foreach ($projects as $project => $amount) {
                 $rows[] = self::row("bears-{$id}-{$project}", ['company' => self::whose($company), 'project' => self::projectNamed($id, $project), 'amount' => $amount, 'means' => self::say('plans.bears', ['by' => implode(', ', array_unique(array_map(static fn (array $one): string => 'v'.$one['rule']->version, $told['said'])))])]);
             }
 
