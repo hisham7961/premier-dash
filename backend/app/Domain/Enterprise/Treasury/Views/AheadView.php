@@ -4,13 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Treasury\Views;
 
-use App\Domain\Access\AuthorityInView;
-use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions as P;
-use App\Domain\Analytics\Kpi\MetricContext;
-use App\Domain\Analytics\Support\BusinessTime;
-use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Enterprise\Treasury\CashAhead;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Blocks\Block;
@@ -24,14 +20,10 @@ use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\Covered;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
-use App\Domain\Intelligence\CashFlow\CashFlowEngine;
 use App\Domain\Intelligence\CashFlow\CashFlowStatement;
-use App\Domain\Intelligence\CashFlow\Horizon;
 use App\Domain\Intelligence\CashFlow\ToldReceipt;
 use App\Domain\Intelligence\Liquidity\Liquidity;
-use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
 use App\Domain\Legal\EntityBooks;
-use App\Models\LegalEntity;
 
 /** The forecast of cash of one company, with what payers tell beside what the books hold, and what may not be used taken off. */
 final class AheadView implements View
@@ -49,7 +41,7 @@ final class AheadView implements View
         'tax_worked_out' => ['taxes.worked_out', 'in_window', false], 'legal_costs' => ['legal_costs', 'in_window', false], 'plans_out' => ['planning_assumptions', 'expected_out', false],
     ];
 
-    public function __construct(private readonly CashFlowEngine $engine, private readonly CompanyContext $context, private readonly AuthorityInView $authority) {}
+    public function __construct(private readonly CashAhead $cash) {}
 
     public function definition(): ViewDefinition
     {
@@ -67,8 +59,7 @@ final class AheadView implements View
             return Building::for($ask)->answer([new Covered((int) $company->id, 'odoo:ledger', null, self::whose($company), Covered::UNAVAILABLE, why: self::say('ahead.needs_books'))], method: self::say('ahead.method'), state: Answer::UNAVAILABLE);
         }
 
-        app(SaysHowFarItIsRead::class)->ahead($ask->companies, ['payouts', 'balances', 'movements', 'subscriptions']);
-        $told = $this->statement($ask, $company, $books);
+        $told = $this->cash->statement($ask->reader, $company, $books, self::currency($ask, $company), self::DAYS);
 
         return Building::for($ask)
             ->block('at_a_glance', self::say('blocks.at_a_glance'), static fn (): Figures => self::atAGlance($told))
@@ -82,21 +73,6 @@ final class AheadView implements View
             ->block('to_know', self::say('blocks.to_know'), static fn (): ?Sentences => $told->warnings === [] ? null : new Sentences('to_know', self::say('blocks.to_know'),
                 array_map(static fn (array $one): array => ['said' => self::say('as_told', ['what' => ['en' => $one['en'], 'ar' => $one['ar']]]), 'tone' => str_starts_with((string) $one['code'], 'restricted') || str_ends_with((string) $one['code'], '_late') ? Block::WATCH : null, 'link' => null], $told->warnings)))
             ->answer([new Covered((int) $company->id, 'odoo:ledger', null, self::whose($company), Covered::COMPLETE), ...array_values(array_filter(self::coverage($ask, ['payouts', 'balances']), static fn (Covered $one): bool => $one->source !== null))], [self::say('ahead.loans')], self::say('ahead.method'));
-    }
-
-    /**
-     * As the page of the forecast would tell this reader, with what they may not see left out of it by its name.
-     *
-     * @param  list<int>  $books
-     */
-    private function statement(Ask $ask, LegalEntity $company, array $books): CashFlowStatement
-    {
-        return $this->context->preserving(function () use ($ask, $company, $books): CashFlowStatement {
-            $this->context->resolve($ask->reader, $books);
-            $today = BusinessTime::today();
-
-            return $this->authority->about($books, fn (): CashFlowStatement => $this->engine->statement(MetricContext::from($this->context, DateRange::of($today, $today), self::currency($ask, $company)), Horizon::of($today, self::DAYS, 'week')));
-        });
     }
 
     private static function atAGlance(CashFlowStatement $told): Figures

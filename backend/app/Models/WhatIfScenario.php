@@ -19,8 +19,8 @@ use Illuminate\Validation\ValidationException;
  * Deliberately a plain `Model` and not `CompanyScoped`: a scenario belongs to the person who wrote
  * it, not to a company, and it carries no company list to scope by. {@see ScenarioLibrary}
  *
- * One about a legal entity does say whose it is, and {@see LegalScenarioScope} holds every query to
- * that.
+ * One about a legal entity does say whose it is, and so does one of a model of the business, which names
+ * every company its figures are of: {@see LegalScenarioScope} holds every query to both.
  */
 class WhatIfScenario extends Model
 {
@@ -60,6 +60,19 @@ class WhatIfScenario extends Model
             'legal_definition_version' => 'integer',
             'pinned_rule_versions' => 'array',
             'pinned_treaty_versions' => 'array',
+            // The other half V7 adds: one of the models of the business, kept as it was tried.
+            'model_version' => 'integer',
+            'companies' => 'array',
+            'needs' => 'array',
+            'starts_on' => 'immutable_date',
+            'ends_on' => 'immutable_date',
+            'ground_from' => 'immutable_date',
+            'ground_to' => 'immutable_date',
+            'ground' => 'array',
+            'assumed' => 'array',
+            'result' => 'array',
+            'came' => 'array',
+            'came_at' => 'immutable_datetime',
         ];
     }
 
@@ -67,6 +80,18 @@ class WhatIfScenario extends Model
     public function isALegalScenario(): bool
     {
         return $this->legal_scenario_type !== null;
+    }
+
+    /** Whether this is a question about the business, answered by one of its models and never changed again. */
+    public function isOfAModel(): bool
+    {
+        return $this->model !== null;
+    }
+
+    /** The one it goes on from, or null where that is gone or out of this reader's reach. */
+    public function follows(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'follows_id');
     }
 
     public function user(): BelongsTo
