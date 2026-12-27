@@ -44,6 +44,9 @@ final class EnterprisePages
             new Page('enterprise.things_we_need', '/enterprise/excellence/hangs-on', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS], ['enterprise.companies.continuity.things.index'], parts: ['keep' => [P::ENTERPRISE_KEEP_CONTINUITY]]),
             new Page('enterprise.plans', '/enterprise/excellence/plans', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS], ['enterprise.companies.continuity.plans.index', 'enterprise.companies.continuity.things.index'], parts: ['keep' => [P::ENTERPRISE_KEEP_CONTINUITY]]),
             new Page('enterprise.plan', '/enterprise/excellence/plans/:plan', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS], ['enterprise.companies.continuity.plans.show'], parts: ['keep' => [P::ENTERPRISE_KEEP_CONTINUITY]]),
+            new Page('enterprise.procedure', '/enterprise/excellence/procedures/:procedure', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS], ['enterprise.companies.procedures.show'], parts: ['keep' => [P::ENTERPRISE_KEEP_PROCEDURES]]),
+            new Page('enterprise.procedure.new', '/enterprise/excellence/procedures/new', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS, P::ENTERPRISE_KEEP_PROCEDURES], ['enterprise.companies.procedures.choices']),
+            new Page('enterprise.procedure.writing', '/enterprise/excellence/procedures/:procedure/writing', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS, P::ENTERPRISE_KEEP_PROCEDURES], ['enterprise.companies.procedures.choices', 'enterprise.companies.procedures.show']),
             // Where money does not agree, one such case, what may pass, and the way from an order to its money.
             new Page('enterprise.cases', '/enterprise/cases', [P::ENTERPRISE_VIEW], ['enterprise.companies.cases.index']),
             new Page('enterprise.case', '/enterprise/cases/:case', [P::ENTERPRISE_VIEW], ['enterprise.companies.cases.show']),

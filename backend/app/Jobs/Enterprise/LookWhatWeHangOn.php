@@ -7,6 +7,7 @@ namespace App\Jobs\Enterprise;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Enterprise\Center\EnterpriseSwitch;
 use App\Domain\Enterprise\Continuity\Proposals;
+use App\Domain\Enterprise\Procedures\Keeping;
 use App\Domain\Strategy\Center\InsideOneCompany;
 use App\Models\LegalEntity;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
@@ -43,10 +44,12 @@ final class LookWhatWeHangOn implements ShouldBeUniqueUntilProcessing, ShouldQue
         return (string) $this->legalEntityId;
     }
 
-    public function handle(LegalEntityContext $context, InsideOneCompany $inside, EnterpriseSwitch $center, Proposals $proposals): void
+    public function handle(LegalEntityContext $context, InsideOneCompany $inside, EnterpriseSwitch $center, Proposals $proposals, Keeping $keeping): void
     {
         $its = $context->runOnly($this->legalEntityId, fn (): LegalEntity => LegalEntity::query()->findOrFail($this->legalEntityId));
-        $inside->run($its, static function () use ($its, $center, $proposals): void {
+        $inside->run($its, static function () use ($its, $center, $proposals, $keeping): void {
+            // How long words are kept was promised, whether the center is on or not.
+            $keeping->work($its);
             $center->worksFor($its) && $proposals->look($its);
         });
     }

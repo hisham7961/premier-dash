@@ -8,6 +8,8 @@ import '../enterprise_modules.dart';
 import '../keep/hangs_on_screen.dart';
 import '../keep/plan_screen.dart';
 import '../keep/plans_screen.dart';
+import '../keep/procedure_screen.dart';
+import '../keep/write_procedure_screen.dart';
 
 const keepPages = [
   EnterpriseModule(
@@ -34,6 +36,30 @@ const keepPages = [
     about: About.company,
     opens: _plan,
   ),
+  EnterpriseModule(
+    'enterprise.procedure.new',
+    piece: 'keep',
+    name: 'write',
+    behind: 'enterprise.excellence',
+    about: About.company,
+    opens: _write,
+  ),
+  EnterpriseModule(
+    'enterprise.procedure',
+    piece: 'keep',
+    name: 'procedure',
+    behind: 'enterprise.excellence',
+    about: About.company,
+    opens: _procedure,
+  ),
+  EnterpriseModule(
+    'enterprise.procedure.writing',
+    piece: 'keep',
+    name: 'writing',
+    behind: 'enterprise.procedure',
+    about: About.company,
+    opens: _procedure,
+  ),
 ];
 
 Widget _hangsOn(AuthController auth, FiltersController filters, Map<String, String> at) =>
@@ -44,3 +70,15 @@ Widget _plans(AuthController auth, FiltersController filters, Map<String, String
 
 Widget _plan(AuthController auth, FiltersController filters, Map<String, String> at) =>
     PlanScreen(numberIn(at, 'plan') ?? 0, auth: auth, filters: filters);
+
+Widget _write(AuthController auth, FiltersController filters, Map<String, String> at) =>
+    WriteProcedureScreen(auth: auth, filters: filters);
+
+/// Its draft is written on the same page here, so the address of writing leads to it as well.
+Widget _procedure(AuthController auth, FiltersController filters, Map<String, String> at) =>
+    ProcedureScreen(
+      numberIn(at, 'procedure') ?? 0,
+      auth: auth,
+      filters: filters,
+      day: at['on_day'],
+    );

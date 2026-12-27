@@ -22,4 +22,12 @@ return [
     'companies.continuity.plans.end' => ['says' => 'End a plan, with why. Its versions and trials stay to be read.', 'refuses' => [404, 409, 422]],
     'companies.continuity.plans.exercised' => ['says' => 'Write down that a plan was tried: what was played, what was found, and how it did. It counts for the version that held on that day. What is talked through at a table takes no time.', 'answers' => [201 => 'Envelope'], 'refuses' => [404, 409, 422]],
     'companies.continuity.exercises.decide' => ['says' => 'What the owner of the plan decides on a trial, once.', 'refuses' => [404, 409, 422]],
+    'companies.procedures.choices' => 'Who can answer for a procedure, which papers it can be, which processes a source tells of with their steps, and which rights the reader may ask of others.',
+    'companies.procedures.show' => ['says' => 'One procedure with every version, which one `holds` on `on_day` (today where none is asked for), and how often it was followed. One the reader may not read is not found.', 'refuses' => [404, 422]],
+    'companies.procedures.store' => ['says' => 'Write a procedure, a policy, a rule, a lesson or a guide, as a text or as a paper of the company. It is a draft and rules nothing.', 'answers' => [201 => 'Envelope'], 'refuses' => [404, 409, 422]],
+    'companies.procedures.draft' => ['says' => 'Write another version. What is in force stays as it is.', 'answers' => [201 => 'Envelope'], 'refuses' => [404, 409, 422]],
+    'companies.procedures.change' => ['says' => 'Change the draft, with the `lock_version` that was read.', 'refuses' => [404, 409, 422]],
+    'companies.procedures.about' => ['says' => 'Say who answers for it, which right its readers need, which process it is about, and how long words of replaced versions are kept. It holds for every version at once.', 'refuses' => [404, 409, 422]],
+    'companies.procedures.ask' => ['says' => 'Ask that the draft holds from a day on. Somebody who wrote none of it decides, and it ends the version before.', 'refuses' => [404, 409, 422]],
+    'companies.procedures.end' => ['says' => 'Give the version in force its last day. After it nothing is ruled, and it is still found for a case of its time.', 'refuses' => [404, 409, 422]],
 ];

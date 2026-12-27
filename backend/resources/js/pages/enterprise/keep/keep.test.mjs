@@ -81,3 +81,34 @@ test('without a thing to plan for, the way to say one is shown', async () => {
     assert.ok(read(page).includes('Say first what that is.'));
     page.close();
 });
+
+test('a procedure shows what holds, and for a day of last year what held then, named as such', async () => {
+    const asked = [];
+    const page = await open('procedures/9', { [`${at}/procedures/9`]: ({ query }) => { const on = query.get('on_day'); asked.push(on); return procedure(on ? { on_day: on, holds: 1 } : {}); } });
+    for (const words of ['In force: version 2', 'Look at the parcel.', 'No source tells of cases of this process.']) assert.ok(read(page).includes(words), words);
+    await page.fill('As it was on', '2025-06-01');
+    assert.ok(read(page).includes('version 1'));
+    assert.ok(read(page).includes('The old way.'));
+    assert.ok(read(page).includes('It may not be what holds today.'));
+    page.close();
+    assert.equal(asked.at(-1), '2025-06-01');
+});
+
+test('how it was followed names the step that was left out and the case', async () => {
+    const followed = { from: '2026-02-15', to: '2026-05-15', is_known: true, cases: 3, is_all: true, before: 1, counts: [{ key: 'as_written', title: said('As written'), count: 2 }, { key: 'skipped', title: said('A step was left out'), count: 1 }], steps: [{ activity: 'inspect', how: 'skipped', title: said('A step was left out'), count: 1 }], otherwise: [{ key: 'R-77', began: '2026-04-02', version: 2, how: 'skipped', title: said('A step was left out'), steps: ['inspect'], link: null }], not_measured: ['Thank the customer'] };
+    const page = await open('procedures/9', { [`${at}/procedures/9`]: procedure({ followed }) });
+    for (const words of ['As written', 'inspect', 'Began before any version held: 1', 'not measured: Thank the customer', 'Write a better version', 'R-77']) assert.ok(read(page).includes(words), words);
+    page.close();
+});
+
+test('a procedure is written as a draft, with its steps, and nothing that was typed is lost on the way', async () => {
+    const sent = [];
+    const page = await open('procedures/new', { [`${at}/procedures/choices`]: { data: { people: [{ id: 1, name: 'First Person' }], papers: [], processes: [{ key: 'return', steps: ['inspect'] }], rights: [] } }, [`POST ${at}/procedures`]: ({ body }) => { sent.push(body); return { data: procedure().data }; }, [`${at}/procedures/9`]: procedure() });
+    await page.fill('Title', 'Take back an order');
+    await page.fill('Text', 'Send the file to the address below.');
+    await page.fill('Why this version is written', 'The first one');
+    await page.fill('Who answers for it', '1');
+    await page.fire(page.all('form')[0], 'submit');
+    page.close();
+    assert.deepEqual(sent, [{ kind: 'procedure', title: 'Take back an order', text: 'Send the file to the address below.', because: 'The first one', owner_id: '1', needs: [], steps: [] }]);
+});

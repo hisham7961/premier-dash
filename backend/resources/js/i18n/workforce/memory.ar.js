@@ -25,7 +25,7 @@ export default {
         fact: 'حقيقة', instruction: 'توجيه', observation: 'ملاحظة', inference: 'استنتاج', draft: 'مسودة', correction: 'تصحيح', lesson: 'درس',
         preference: 'تفضيل', law: 'قانون عام', concept: 'مفهوم', template: 'قالب', work: 'عمل منجز',
     },
-    source: { profile: 'ملف الشركة', decision: 'قرار', history: 'تاريخ الشركة', lesson: 'درس من قرار', order: 'عمل منجز', plan: 'خطة', rule: 'قاعدة قانونية', person: 'شخص', employee: 'موظف ذكاء اصطناعي', public: 'المعرفة العامة', knowledge: 'عنصر من الذاكرة', material: 'ورقة من الأكاديمية', feedback: 'ملاحظة على نتيجة', workforce_lesson: 'درس من عمل المكتب', figure: 'رقم من تقرير', page: 'صفحة عامة', other: 'سجل' },
+    source: { profile: 'ملف الشركة', decision: 'قرار', history: 'تاريخ الشركة', lesson: 'درس من قرار', order: 'عمل منجز', plan: 'خطة', procedure: 'كيف يُنجَز هنا', rule: 'قاعدة قانونية', person: 'شخص', employee: 'موظف ذكاء اصطناعي', public: 'المعرفة العامة', knowledge: 'عنصر من الذاكرة', material: 'ورقة من الأكاديمية', feedback: 'ملاحظة على نتيجة', workforce_lesson: 'درس من عمل المكتب', figure: 'رقم من تقرير', page: 'صفحة عامة', other: 'سجل' },
     authority: { source: 'من السجل نفسه', reviewed: 'راجعه شخص', person: 'قاله شخص', employee: 'استنتجه موظف ذكاء اصطناعي' },
     visibility: { office: 'كل من في المكتب', department: 'القسم', close: 'المسؤولون عنه' },
     confidence: { high: 'عالية', medium: 'متوسطة', low: 'منخفضة' },

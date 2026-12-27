@@ -19,7 +19,9 @@ const props = defineProps({
 });
 const emit = defineEmits(['done']);
 
-const { values, errors, busy, refusals, open, submit } = useForm(props);
+const { values, errors, busy, refusals, changed, open, submit } = useForm(props);
+// The page asks before somebody leaves with something typed (`composables/useUnsaved.js`).
+defineExpose({ changed });
 
 watch(() => props.about, open, { immediate: true });
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Domain\Access\Permissions;
 use App\Http\Controllers\Api\V1\Enterprise\Keep\PlansController;
+use App\Http\Controllers\Api\V1\Enterprise\Keep\ProceduresController;
 use App\Http\Controllers\Api\V1\Enterprise\Keep\ThingsController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +34,20 @@ return [
                     Route::put('plans/{plan}/owner', [PlansController::class, 'handTo'])->name('plans.hand');
                     Route::post('plans/{plan}/end', [PlansController::class, 'end'])->name('plans.end');
                     Route::post('plans/{plan}/exercises', [PlansController::class, 'exercised'])->name('plans.exercised');
+                });
+            });
+
+            Route::prefix('procedures')->name('procedures.')->group(static function (): void {
+                Route::get('{procedure}', [ProceduresController::class, 'show'])->name('show');
+
+                Route::middleware('permission:'.Permissions::ENTERPRISE_KEEP_PROCEDURES)->group(static function (): void {
+                    Route::get('choices', [ProceduresController::class, 'choices'])->name('choices');
+                    Route::post('/', [ProceduresController::class, 'store'])->name('store');
+                    Route::post('{procedure}/versions', [ProceduresController::class, 'draft'])->name('draft');
+                    Route::put('{procedure}/draft', [ProceduresController::class, 'change'])->name('change');
+                    Route::put('{procedure}/about', [ProceduresController::class, 'about'])->name('about');
+                    Route::post('{procedure}/ask', [ProceduresController::class, 'ask'])->name('ask');
+                    Route::post('{procedure}/end', [ProceduresController::class, 'end'])->name('end');
                 });
             });
         });
