@@ -140,8 +140,15 @@ class HubHealth extends StatelessWidget {
           state == 'aside'
               ? setAside
               : hubSay(strings, 'health.$state', {'n': '${health['minutes']}'}),
-          const {'fine': Signal.positive, 'behind': Signal.danger}[state] ?? Signal.warning,
+          const {
+                'fine': Signal.positive,
+                'behind': Signal.danger,
+                'nothing_yet': Signal.none,
+              }[state] ??
+              Signal.warning,
         ),
+        if (health['turned_away'] case final num away when away > 0 && state != 'turned_away')
+          Text(hubSay(strings, 'health.turned_away')),
         if (state == 'behind' && aside > 0) Text(setAside),
         if (held > 0) Text(strings.plural('enterprise.hub.health.held', held)),
       ],

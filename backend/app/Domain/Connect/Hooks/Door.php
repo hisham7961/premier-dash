@@ -126,13 +126,14 @@ final readonly class Door
     {
         $number = $said->word($told->once);
         $digest = hash('sha256', $body);
-        // Without a number of its own the words are the number, for as long as the same words are looked at once.
-        $sameFor = (int) config('premier.hub.same_words_seconds');
-        $once = hash('sha256', $number === null ? 'words:'.$digest.':'.($saidAt?->getTimestamp() ?? intdiv($now->getTimestamp(), $sameFor)) : 'number:'.$number);
         $kind = $said->word($told->of) ?? self::OTHER;
         $means = $told->means[$kind] ?? null;
         $kind = $means !== null || preg_match('/^[\w.\/:-]{1,120}$/D', $kind) === 1 ? mb_substr($kind, 0, 120) : self::OTHER;
         $key = $means === null ? null : Intake::keyOf($said->word($means['key']) ?? '');
+        // One number that stands over two things is the number of neither alone. Without a number of its own the words are
+        // the number, for as long as the same words are looked at once.
+        $sameFor = (int) config('premier.hub.same_words_seconds');
+        $once = hash('sha256', implode("\n", $number === null ? ['words', $digest, $kind, $saidAt?->getTimestamp() ?? intdiv($now->getTimestamp(), $sameFor)] : ['number', $number, $kind, $key]));
         $whyNot = match (true) {
             $means === null => 'kind_not_read',
             $told->source !== null && $said->word($told->source) !== ($told->host ?? ConnectSource::query()->whereKey($hook->connect_source_id)->value('key')) => 'of_another_source',
@@ -146,7 +147,7 @@ final readonly class Door
         $isNew = DB::transaction(function () use ($hook, $body, $saidAt, $now, $digest, $once, $kind, $isForUs, $whyNot, $sealed, $means, $key, $sameFor): bool {
             // The number is not signed everywhere. Under a new one the same words are only done again after a while, and
             // not at all while they still wait to be done.
-            $same = $isForUs ? ConnectDelivery::query()->where('connect_hook_id', $hook->id)->where('digest', $digest)->where('once', '<>', $once)
+            $same = $isForUs ? ConnectDelivery::query()->where('connect_hook_id', $hook->id)->where('digest', $digest)->where('kind', $kind)->where('once', '<>', $once)
                 ->where('received_at', '>', $now->subSeconds($sameFor))->orderByDesc('received_at')->orderByDesc('id')->first(['id', 'state']) : null;
 
             if ($same !== null && $same->state === ConnectDelivery::WAITING) {

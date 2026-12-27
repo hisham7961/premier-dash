@@ -145,6 +145,18 @@ final class TheDoorForMessagesTest extends TestCase
     }
 
     #[Test]
+    public function one_number_that_stands_over_two_things_loses_neither(): void
+    {
+        [, $door, $secret] = $this->doorOf($this->ours);
+
+        foreach ([1001, 1002, 1001] as $order) {
+            $this->knock($door, $secret, '{"id":'.$order.'}', ['X-Shop-Message' => 'one-action'])->assertOk();
+        }
+
+        self::assertSame(['1001' => 2, '1002' => 1], $this->messagesOf($this->ours)->pluck('times', 'key')->all());
+    }
+
+    #[Test]
     public function a_message_that_says_when_it_was_sent_is_good_for_minutes_and_a_clock_that_is_wrong_is_told_of(): void
     {
         [, $door, $secret] = $this->doorOf($this->ours, 'shape_till');

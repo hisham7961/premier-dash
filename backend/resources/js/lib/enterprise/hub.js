@@ -9,7 +9,7 @@ export const SEVERITY = { info: 'neutral', notice: 'info', warning: 'warning', c
 /** Of a turn and of a message alike: only what waits for a person is loud. */
 export const STATE = { waiting: 'neutral', working: 'info', done: 'positive', not_for_us: 'neutral', held_back: 'warning', set_aside: 'danger', dropped: 'neutral' };
 export const DOOR = { waits: 'warning', open: 'positive', paused: 'neutral', closed: 'neutral' };
-export const HEALTH = { fine: 'positive', behind: 'danger', aside: 'warning' };
+export const HEALTH = { fine: 'positive', behind: 'danger', aside: 'warning', turned_away: 'warning', nothing_yet: 'neutral' };
 
 /** A fact of an event as a person reads it. A code has its words from the server, and stands as it is where it has none. */
 export function factOf(fact, locale) {

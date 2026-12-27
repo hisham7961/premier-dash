@@ -12,28 +12,38 @@ use Carbon\CarbonImmutable;
 
 /**
  * Makes events of changed facts, in their transaction. What happened is read out of the fact as it stands and never out
- * of the way it came by, so a message, a reading and a replay of one change tell of one thing.
+ * of the way it came by, so a message, a reading and a replay of one change tell of one thing. What comes back is told
+ * each time it does, and what has no moment of its own is only told by whoever saw it change.
  */
 final readonly class FromFacts implements TellsWhatHappened
 {
-    public function __construct(private Hub $hub, private SaysSinceWhenItIsRead $since, private Thread $thread) {}
+    /** @var array<string, array{0: list<string>, 1: string}> by dataset, the states that are told of when something comes into them, and the moment the source has for it */
+    private const TURNS = [
+        'orders' => [['cancelled'], 'cancelled_at'],
+        'charges' => [['failed'], 'made_at'],
+        'disputes' => [['open', 'in_review'], 'opened_at'],
+        'parcels' => [['failed', 'lost'], 'closed_at'],
+        'subscriptions' => [['ended'], 'ended_at'],
+        'incidents' => [['open'], 'opened_at'],
+    ];
+
+    public function __construct(private Hub $hub, private SaysSinceWhenItIsRead $since, private StoodBefore $stood, private Thread $thread) {}
 
     public function tell(array $changes): void
     {
         $drafts = [];
-        $since = [];
+        $may = array_filter($changes, static fn (FactChange $one): bool => ! $one->isGone && ($one->now['is_test'] ?? false) !== true
+            && ($one->dataset === 'campaigns' || ($one->dataset === 'orders' && $one->isNew()) || self::isInto($one, $one->isNew() || $one->wasGone ? null : ($one->before['state'] ?? null))));
 
-        foreach ($changes as $change) {
-            if ($change->isGone || ($change->now['is_test'] ?? false) === true) {
-                continue;
-            }
+        foreach (collect($may)->groupBy(static fn (FactChange $one): string => "{$one->source}:{$one->dataset}") as $its) {
+            $since = $this->since->since($its[0]->source, $its[0]->dataset)?->getTimestamp() ?? PHP_INT_MAX;
+            $before = $its[0]->dataset === 'campaigns' ? [] : $this->stood->before(array_values($its->all()));
 
-            foreach ($this->of($change) as [$type, $key, $at, $facts]) {
-                $of = "{$change->source}:{$change->dataset}";
-                $since[$of] ??= $this->since->since($change->source, $change->dataset)?->getTimestamp() ?? PHP_INT_MAX;
-
-                if (self::isNews($type, $at, $since[$of])) {
-                    $drafts[] = [$type, $key, $at, $facts, $change];
+            foreach ($its as $change) {
+                foreach ($this->of($change, $before[$change->record] ?? null) as [$type, $key, $at, $facts]) {
+                    if (self::isNews($type, $at, $since)) {
+                        $drafts[] = [$type, $key, $at, $facts, $change];
+                    }
                 }
             }
         }
@@ -59,25 +69,64 @@ final readonly class FromFacts implements TellsWhatHappened
     }
 
     /** @return list<array{0: string, 1: string, 2: CarbonImmutable, 3: array<string, mixed>}> type, key, when it happened, facts */
-    private function of(FactChange $change): array
+    private function of(FactChange $change, ?Stood $before): array
     {
-        $now = $change->now;
-        $became = static fn (string $field, string ...$states): bool => in_array($now[$field] ?? null, $states, true) && ($change->isNew() || $change->wasGone || ! in_array($change->before[$field] ?? null, $states, true));
-        $money = static fn (?string $amount, ?string $currency): array => $amount === null || $currency === null ? [] : ['amount' => self::amount($amount), 'currency' => $currency];
+        if ($change->dataset === 'campaigns') {
+            return $this->budget($change);
+        }
 
-        return match ($change->dataset) {
-            'orders' => [
-                ...($change->isNew() && isset($now['placed_at']) ? [[EventType::ORDER_PLACED, $change->key, self::at($now['placed_at']), $money($now['total'] ?? null, $now['currency'] ?? null) + ['way' => $now['pay_way'] ?? null]]] : []),
-                ...($became('state', 'cancelled') ? [[EventType::ORDER_CANCELLED, $change->key, self::at($now['cancelled_at'] ?? $change->seenAt), $money($now['total'] ?? null, $now['currency'] ?? null) + ['way' => $now['pay_way'] ?? null]]] : []),
-            ],
-            'charges' => $became('state', 'failed') ? [[EventType::PAYMENT_FAILED, $change->key, self::at($now['made_at'] ?? $change->seenAt), $money($now['amount'] ?? null, $now['currency'] ?? null) + ['way' => $now['way'] ?? null]]] : [],
-            'disputes' => $became('state', 'open', 'in_review') ? [[EventType::CHARGEBACK_OPENED, $change->key, self::at($now['opened_at'] ?? $change->seenAt), $money($now['amount'] ?? null, $now['currency'] ?? null) + ['answer_by' => isset($now['answer_by']) ? self::moment($now['answer_by']) : null]]] : [],
-            'parcels' => $became('state', 'failed', 'lost') ? [[EventType::PARCEL_FAILED, $change->key, self::at($now['closed_at'] ?? $change->seenAt), ['tries' => $now['tries'] ?? null, 'state' => $now['state']]]] : [],
-            'campaigns' => $this->budget($change),
-            'subscriptions' => $became('state', 'ended') ? [[EventType::SUBSCRIPTION_ENDED, $change->key, self::at($now['ended_at'] ?? $change->seenAt), $money($now['price'] ?? null, $now['currency'] ?? null) + ['every' => $now['every'] ?? null]]] : [],
-            'incidents' => $became('state', 'open') ? [[($now['kind'] ?? null) === 'outage' ? EventType::SERVICE_DOWN : EventType::ALERT_OPENED, $change->key, self::at($now['opened_at'] ?? $change->seenAt), ['kind' => $now['kind'] ?? null] + (($now['kind'] ?? null) === 'outage' ? [] : ['count' => $now['count'] ?? null])]] : [],
-            default => [],
+        $now = $change->now;
+        $money = static fn (string $amount): array => ($now[$amount] ?? null) === null || ($now['currency'] ?? null) === null ? [] : ['amount' => self::amount($now[$amount]), 'currency' => $now['currency']];
+        // What an earlier connection of the same source had told is not new with the next one.
+        $placed = $change->dataset === 'orders' && $change->isNew() && $before === null && isset($now['placed_at'])
+            ? [[EventType::ORDER_PLACED, $change->key, self::at($now['placed_at']), $money('total') + ['way' => $now['pay_way'] ?? null]]] : [];
+        $at = $this->turned($change, $before);
+
+        if ($at === null) {
+            return $placed;
+        }
+
+        $isDown = ($now['kind'] ?? null) === 'outage';
+        [$type, $facts] = match ($change->dataset) {
+            'orders' => [EventType::ORDER_CANCELLED, $money('total') + ['way' => $now['pay_way'] ?? null]],
+            'charges' => [EventType::PAYMENT_FAILED, $money('amount') + ['way' => $now['way'] ?? null]],
+            'disputes' => [EventType::CHARGEBACK_OPENED, $money('amount') + ['answer_by' => isset($now['answer_by']) ? self::moment($now['answer_by']) : null]],
+            'parcels' => [EventType::PARCEL_FAILED, ['tries' => $now['tries'] ?? null, 'state' => $now['state']]],
+            'subscriptions' => [EventType::SUBSCRIPTION_ENDED, $money('price') + ['every' => $now['every'] ?? null]],
+            'incidents' => $isDown ? [EventType::SERVICE_DOWN, ['kind' => $now['kind']]] : [EventType::ALERT_OPENED, ['kind' => $now['kind'] ?? null, 'count' => $now['count'] ?? null]],
         };
+
+        // It may come back, so that it did so then belongs to what it is known by.
+        return [...$placed, [$type, "{$change->key}:".$at->utc()->format('U.u'), $at, $facts]];
+    }
+
+    private static function isInto(FactChange $change, ?string $before): bool
+    {
+        [$states] = self::TURNS[$change->dataset] ?? [[]];
+
+        return in_array($change->now['state'] ?? null, $states, true) && ! in_array($before, $states, true);
+    }
+
+    /** When it came into a state that is told of, or null where it did not, or where nobody can say when. */
+    private function turned(FactChange $change, ?Stood $before): ?CarbonImmutable
+    {
+        $was = $change->isNew() || $change->wasGone ? $before?->state : ($change->before['state'] ?? null);
+
+        if (! self::isInto($change, $was)) {
+            return null;
+        }
+
+        $given = $change->now[self::TURNS[$change->dataset][1]] ?? null;
+        $given = $given === null ? null : self::at($given);
+        // Out of a state nobody could read it only came where the source has another word for it now.
+        $isSeen = ! $change->isReadAgain && $was !== null && ($was !== 'unknown' || $before?->said !== ($change->now['said_state'] ?? null));
+
+        if (! $isSeen) {
+            return $given ?? ($change->isSaid ? $change->seenAt : null);
+        }
+
+        // A moment from before it was last otherwise is that of an earlier time, or of its beginning.
+        return $given !== null && ($before === null || $given->greaterThan($before->at)) ? $given : $change->seenAt;
     }
 
     /** @return list<array{0: string, 1: string, 2: CarbonImmutable, 3: array<string, mixed>}> */
@@ -85,8 +134,8 @@ final readonly class FromFacts implements TellsWhatHappened
     {
         [$before, $after] = [$change->before['budget_day'] ?? null, $change->now['budget_day'] ?? null];
 
-        // Without both there is no change to tell of, and an amount in another currency is another amount.
-        if ($before === null || $after === null || ($change->before['currency'] ?? null) !== ($change->now['currency'] ?? null) || self::amount($before) === self::amount($after)) {
+        // Without both there is no change to tell of, nor where only the reading of it changed, and an amount in another currency is another amount.
+        if ($change->isReadAgain || $before === null || $after === null || ($change->before['currency'] ?? null) !== ($change->now['currency'] ?? null) || self::amount($before) === self::amount($after)) {
             return [];
         }
 

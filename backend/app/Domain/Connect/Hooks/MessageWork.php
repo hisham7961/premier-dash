@@ -14,6 +14,7 @@ use App\Domain\Connect\Life\NotSo;
 use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Manifest\Messages;
 use App\Domain\Connect\Reading\RowOfAMessage;
+use App\Domain\Connect\Runs\EndOfARight;
 use App\Domain\Connect\Runs\Its;
 use App\Domain\Connect\Runs\Refusals;
 use App\Domain\Fabric\Contracts\Row;
@@ -59,6 +60,7 @@ final readonly class MessageWork
         private Manifests $manifests,
         private Its $its,
         private Refusals $refusals,
+        private EndOfARight $rights,
         private Thread $thread,
         private AuditLogger $audit,
     ) {}
@@ -157,7 +159,7 @@ final readonly class MessageWork
             $page = $one->getRawOriginal('sealed') === null ? $this->readAgain($source, $one) : $this->rows->of($source, $account, (string) $one->dataset, $this->placeOf($account, $one), (string) $one->sealed);
             $this->thread->during($one->correlation, fn () => $this->takeIn($one, $source, $account, $page));
         } catch (Refused $refused) {
-            $this->wentWrong($one, $refused);
+            $this->wentWrong($one, $account, $refused);
         } catch (Throwable $e) {
             report($e);
             $this->tryAgain($one, 'it_failed', class_basename($e));
@@ -235,7 +237,7 @@ final readonly class MessageWork
         });
     }
 
-    private function wentWrong(ConnectDelivery $one, Refused $refused): void
+    private function wentWrong(ConnectDelivery $one, ConnectAccount $account, Refused $refused): void
     {
         $detail = $refused->detail === null ? null : Refusals::code($refused->detail);
 
@@ -246,7 +248,8 @@ final readonly class MessageWork
             // Told to wait is no failure, and it is not asked in vain meanwhile.
             $this->end($one, ['state' => ConnectDelivery::HELD_BACK, 'why' => $refused->why, 'detail' => $detail, 'due_at' => now()->addSeconds(Pause::after(1, (int) $refused->againAfter))]);
         } elseif ($refused->why === Refused::AUTHORITY_ENDED) {
-            // The next reading says so of the whole account; until somebody gave a new right nothing is asked for this one.
+            // Said of the whole account at once: until somebody gave a new right nothing is asked for this or any other.
+            $this->rights->of($account);
             $this->end($one, ['state' => ConnectDelivery::HELD_BACK, 'why' => $refused->why, 'due_at' => now()->addSeconds(Pause::after(4))]);
         } elseif ($refused->mayPass() || Refused::mayBeAStumble($refused->why, $refused->detail)) {
             $this->tryAgain($one, $refused->why, $detail);
