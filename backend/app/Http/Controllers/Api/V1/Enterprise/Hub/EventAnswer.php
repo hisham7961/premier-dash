@@ -8,7 +8,6 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Domain\Fabric\Events\EventType;
 use App\Domain\Fabric\Events\HubWords;
-use App\Domain\Money\CurrencyPrecision;
 use App\Models\ConnectDelivery;
 use App\Models\FabricEvent;
 use App\Models\FabricEventReplay;
@@ -38,7 +37,7 @@ final class EventAnswer
             'source' => $event->connectSource === null ? null : ['id' => (int) $event->connectSource->id, 'name' => $event->connectSource->name],
             'about' => $event->about === null ? null : ['code' => $event->about] + (HubWords::dataset($event->about) ?? ['en' => $event->about, 'ar' => $event->about]),
             'about_key' => $isOpen ? $event->about_key : null,
-            'facts' => $isOpen ? array_map(static fn (array $one): array => $one + ['decimals' => $one['currency'] === null ? null : CurrencyPrecision::for($one['currency'])], HubWords::facts($type, $event->facts)) : [],
+            'facts' => $isOpen ? HubWords::facts($type, $event->facts) : [],
             'is_withheld' => ! $isOpen,
             'turns' => $event->turns->sortBy('hearer')->map(static fn (FabricEventTurn $one): array => [
                 'hearer' => HubWords::of('hearers', $one->hearer), 'state' => HubWords::of('turn', $one->state), 'why' => HubWords::why($one->why), 'came' => HubWords::came($one->came), 'tries' => $one->tries,

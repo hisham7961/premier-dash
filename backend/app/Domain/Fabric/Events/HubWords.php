@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Fabric\Events;
 
+use App\Domain\Money\CurrencyPrecision;
+
 /** The words of the hub in both languages: codes go out with the sentence that belongs to them, and no page has to know one. */
 final class HubWords
 {
@@ -57,7 +59,7 @@ final class HubWords
      * The facts of an event as they are read: each with its name, and a code of ours in words.
      *
      * @param  array<string, mixed>  $facts
-     * @return list<array{key: string, name: array{en: string, ar: string}, kind: string, value: mixed, currency: ?string, words: ?array{en: string, ar: string}}>
+     * @return list<array{key: string, name: array{en: string, ar: string}, kind: string, value: mixed, currency: ?string, decimals: ?int, words: ?array{en: string, ar: string}}>
      */
     public static function facts(EventType $type, array $facts): array
     {
@@ -69,7 +71,7 @@ final class HubWords
             }
 
             $currency = $kind === EventType::AMOUNT && $key !== 'quantity' ? ($facts['currency'] ?? null) : null;
-            $told[] = ['key' => $key, 'name' => self::both("enterprise_hub.facts.{$key}"), 'kind' => $kind, 'value' => $facts[$key], 'currency' => $currency, 'words' => $kind === EventType::CODE ? self::word($key, (string) $facts[$key]) : null];
+            $told[] = ['key' => $key, 'name' => self::both("enterprise_hub.facts.{$key}"), 'kind' => $kind, 'value' => $facts[$key], 'currency' => $currency, 'decimals' => $currency === null ? null : CurrencyPrecision::for((string) $currency), 'words' => $kind === EventType::CODE ? self::word($key, (string) $facts[$key]) : null];
         }
 
         return $told;
