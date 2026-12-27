@@ -9,8 +9,10 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Technology\Projects;
+use App\Domain\Enterprise\Technology\WatchedService;
 use App\Domain\Enterprise\Trust\FigureNow;
 use App\Domain\Enterprise\Views\Ask;
+use App\Domain\Enterprise\Views\Blocks\Block;
 use App\Domain\Enterprise\Views\Blocks\Column;
 use App\Domain\Enterprise\Views\Blocks\Figures;
 use App\Domain\Enterprise\Views\Blocks\Leads;
@@ -19,6 +21,7 @@ use App\Domain\Enterprise\Views\Blocks\Table;
 use App\Domain\Enterprise\Views\Blocks\Tile;
 use App\Domain\Enterprise\Views\Covered;
 use App\Domain\Enterprise\Views\Filter;
+use App\Domain\Enterprise\Views\Unit;
 use App\Domain\Enterprise\Views\ViewDefinition;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\Told\Reach;
@@ -32,6 +35,7 @@ use App\Models\FabricEntity;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 
 /** What the pages of technology have in common: whose it is, which project, the words and how far the sources go. */
 trait OfTechnology
@@ -146,6 +150,19 @@ trait OfTechnology
         return $amount === null || $currency === null ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(Money::fromDatabase((string) $amount, trim($currency)));
     }
 
+    /** Of a hundred of the whole, how many the part is. Of nothing, or of less than nothing, there is no share. */
+    private static function share(Metric $part, Metric $whole): Metric
+    {
+        $missing = array_find([$whole, $part], static fn (Metric $one): bool => ! $one->isAvailable());
+        $of = static fn (Metric $one): BigDecimal => BigDecimal::of($one->money()?->toDecimalString() ?? (string) $one->decimal());
+
+        return Unit::on(match (true) {
+            $missing !== null => Metric::missingAs($missing),
+            ! $of($whole)->isPositive() => Metric::unavailable(Unavailable::NO_ACTIVITY),
+            default => Metric::ok($of($part)->multipliedBy(100)->dividedBy($of($whole), 6, RoundingMode::HalfUp))->asSureAs($part, $whole),
+        }, Unit::PERCENT);
+    }
+
     private static function number(int|string|null $number): Metric
     {
         return $number === null ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok((int) $number);
@@ -206,8 +223,12 @@ trait OfTechnology
     private static function table(Ask $ask, string $key, array $columns, array $rows, ?Said $says = null, array $sums = []): ?Table
     {
         $all = count($rows);
+        $columns = array_values(array_filter($columns));
+        $shown = array_flip(array_map(static fn (Column $one): string => $one->key, $columns));
+        // Whose a row is stands in it only where several companies are asked about, and so does any other column that is left out.
+        $rows = array_map(static fn (array $row): array => ['cells' => array_intersect_key($row['cells'], $shown)] + $row, array_slice($rows, ($ask->page - 1) * $ask->size, $ask->size));
 
-        return $all === 0 ? null : new Table($key, self::say('blocks.'.$key), array_values(array_filter($columns)), array_slice($rows, ($ask->page - 1) * $ask->size, $ask->size), $ask->page, max(1, (int) ceil($all / $ask->size)), $all, $sums, $says);
+        return $all === 0 ? null : new Table($key, self::say('blocks.'.$key), $columns, $rows, $ask->page, max(1, (int) ceil($all / $ask->size)), $all, $sums, $says);
     }
 
     /** @param  list<array{said: Said, tone: ?string, link: ?string}>  $said */
@@ -254,5 +275,35 @@ trait OfTechnology
         $said = $money === null ? '' : (string) InFigures::money($money->amount, $money->currency);
 
         return ['en' => $said, 'ar' => $said];
+    }
+
+    /** @param  array<WatchedService>|null  $services */
+    private static function uptime(?array $services): Metric
+    {
+        $watched = array_sum(array_map(static fn (WatchedService $one): int => $one->watched, $services ?? []));
+
+        return Unit::on($watched === 0 ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(BigDecimal::of($watched - array_sum(array_map(static fn (WatchedService $one): int => $one->down, $services)))->multipliedBy(100)->dividedBy($watched, 6, RoundingMode::Down)), Unit::PERCENT);
+    }
+
+    /** @param  array<WatchedService>|null  $services */
+    private static function watchedShare(?array $services): Metric
+    {
+        $whole = array_sum(array_map(static fn (WatchedService $one): int => $one->whole, $services ?? []));
+
+        return Unit::on($whole === 0 ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(BigDecimal::of(array_sum(array_map(static fn (WatchedService $one): int => min($one->watched, $one->whole), $services)))->multipliedBy(100)->dividedBy($whole, 6, RoundingMode::Down)), Unit::PERCENT);
+    }
+
+    /**
+     * @param  array<WatchedService>  $services
+     * @return array{0: Said, 1: string}
+     */
+    private static function state(array $services): array
+    {
+        return match (true) {
+            array_all($services, static fn (WatchedService $one): bool => $one->watched === 0) => [self::say('states.not_watched'), Block::UNKNOWN],
+            array_any($services, static fn (WatchedService $one): bool => $one->down > 0) => [self::say('states.was_down'), Block::ACT],
+            array_any($services, static fn (WatchedService $one): bool => $one->watched < $one->whole) => [self::say('states.partly_watched'), Block::WATCH],
+            default => [self::say('states.up'), Block::GOOD],
+        };
     }
 }

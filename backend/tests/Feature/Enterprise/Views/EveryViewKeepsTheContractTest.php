@@ -28,6 +28,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EnterpriseWorld;
 use Tests\Support\InventedBlocks;
+use Tests\Support\ToldOfTechnology;
 use Tests\TestCase;
 
 /**
@@ -39,6 +40,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
 {
     use EnterpriseWorld;
     use RefreshDatabase;
+    use ToldOfTechnology;
 
     /** What one answer may ask of the database when nothing is kept, its door and its choices with it. */
     private const int QUESTIONS = 90;
@@ -52,7 +54,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
         parent::setUp();
         Http::preventStrayRequests();
         $needed = array_merge(...array_map(static fn (object $view): array => Views::permissionsOf($view->definition()), array_values(app(Views::class)->all())));
-        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT]), [P::ENTERPRISE_VIEW])));
+        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT, P::WORKFORCE_VIEW_COSTS]), [P::ENTERPRISE_VIEW])));
         $this->everybody = $this->ofOne;
     }
 
@@ -220,6 +222,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
         $somebody = $this->unattended($company, fn (): string => app(Persons::class)->digest((int) $company->id, 'customer', 'somebody@example.test'));
         $this->takeIn($sources['store'], 'orders', [[...$order('1001', 2), 'customer' => $somebody], $order('1002', 9), $order('1003', 40)]);
         $this->takeIn($sources['gateway'], 'charges', [['key' => 'ch1', 'order_number' => '1001', 'made_at' => now()->subDay()->toIso8601ZuluString(), 'state' => 'captured', 'currency' => 'KWD', 'amount' => '10', 'captured' => '10']]);
+        $this->everythingOfTechnology($company, $sources['project']);
         // Which of them are one thing is found by the rules, as every night.
         LookForWhatIsOne::dispatchSync((int) $company->id);
         // And a report was made of its figures, which can be laid beside what they come to now.

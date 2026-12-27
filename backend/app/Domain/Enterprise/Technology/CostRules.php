@@ -68,7 +68,8 @@ final readonly class CostRules extends SaidByTwo
     {
         return [
             'rule' => (int) $said->id, 'version' => $said->version, 'kind' => $said->kind, 'project' => $said->fabric_entity_id, 'project_name' => $said->project?->name, 'tag' => $said->tag, 'value' => $said->value, 'service' => $said->service, 'category' => $said->category,
-            'grows' => $said->grows, 'divided_by' => $said->divided_by, 'measure' => $said->measure, 'shares' => $said->shares, 'from_day' => $said->from_day->toDateString(), 'why' => $said->why,
+            'grows' => $said->grows, 'divided_by' => $said->divided_by, 'measure' => $said->measure, 'shares' => $said->shares,
+            'shares_named' => $said->shares === null ? null : array_map(static fn (int $project, int|string $weight): string => (Projects::of((int) $said->legal_entity_id)->names[$project] ?? '#'.$project).': '.$weight, array_keys($said->shares), $said->shares), 'from_day' => $said->from_day->toDateString(), 'why' => $said->why,
         ];
     }
 

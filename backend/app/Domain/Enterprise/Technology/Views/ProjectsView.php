@@ -31,10 +31,7 @@ use App\Domain\Enterprise\Views\Unit;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
 use App\Domain\Intelligence\Technology\Subscribed;
-use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
-use Brick\Math\BigDecimal;
-use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 
 /** Every project in one line: who subscribes, what it brings by the month, what it costs, whether it is up and how far its plan is. */
@@ -57,7 +54,7 @@ final class ProjectsView implements OffersItsOwn, View
             ->block('at_a_glance', self::say('blocks.at_a_glance'), fn (): Figures|Table => $this->atAGlance($ask, $companies))
             ->block('projects', self::say('blocks.projects'), fn (): ?Table => $this->projects($ask, $companies))
             ->block('look_at', self::say('blocks.look_at'), fn (): ?Sentences => $this->lookAt($ask, $companies))
-            ->block('ways', self::say('blocks.ways'), static fn (): Leads => new Leads('ways', self::say('blocks.ways'), array_map(static fn (string $one): array => ['key' => $one, 'title' => self::say($one.'.title'), 'says' => self::say($one.'.about'), 'link' => self::page($one, $ask->companies[0])], ['recurring'])))
+            ->block('ways', self::say('blocks.ways'), static fn (): Leads => new Leads('ways', self::say('blocks.ways'), array_map(static fn (string $one): array => ['key' => $one, 'title' => self::say($one.'.title'), 'says' => self::say($one.'.about'), 'link' => self::page($one, $ask->companies[0])], ['recurring', 'plans', 'clouds', 'services', 'work', 'risks'])))
             ->block('begin', self::say('blocks.begin'), static fn () => self::begin($ask, 'subscriptions'))
             ->answer(self::coverage($ask, ['subscriptions', 'cost_lines', 'service_checks', 'work_items']), method: self::say('projects.method'));
     }
@@ -71,7 +68,7 @@ final class ProjectsView implements OffersItsOwn, View
             $services = $this->watched->of($company, $ask->days);
             $its = $services === null ? null : array_filter($services, static fn (WatchedService $one): bool => self::project($ask) === null || $one->project === self::project($ask));
 
-            return ['monthly' => $told['monthly'], 'subscribers' => $told['subscribers'], 'cost' => $this->cost($ask, $company, $currency, self::project($ask)), 'uptime' => self::uptime($its), 'watched' => self::watched($its)];
+            return ['monthly' => $told['monthly'], 'subscribers' => $told['subscribers'], 'cost' => $this->cost($ask, $company, $currency, self::project($ask)), 'uptime' => self::uptime($its), 'watched' => self::watchedShare($its)];
         }, $companies), good: ['monthly', 'subscribers', 'uptime', 'watched'], bad: ['cost']);
     }
 
@@ -137,35 +134,5 @@ final class ProjectsView implements OffersItsOwn, View
         $all = $this->costs->of($company, $ask->days, $currency);
 
         return CostFigures::sum($all === null || $project === null ? $all : array_filter($all, static fn (CostPart $one): bool => $one->project === $project), $currency);
-    }
-
-    /** @param  array<WatchedService>|null  $services */
-    private static function uptime(?array $services): Metric
-    {
-        $watched = array_sum(array_map(static fn (WatchedService $one): int => $one->watched, $services ?? []));
-
-        return Unit::on($watched === 0 ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(BigDecimal::of($watched - array_sum(array_map(static fn (WatchedService $one): int => $one->down, $services)))->multipliedBy(100)->dividedBy($watched, 6, RoundingMode::Down)), Unit::PERCENT);
-    }
-
-    /** @param  array<WatchedService>|null  $services */
-    private static function watched(?array $services): Metric
-    {
-        $whole = array_sum(array_map(static fn (WatchedService $one): int => $one->whole, $services ?? []));
-
-        return Unit::on($whole === 0 ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(BigDecimal::of(array_sum(array_map(static fn (WatchedService $one): int => min($one->watched, $one->whole), $services)))->multipliedBy(100)->dividedBy($whole, 6, RoundingMode::Down)), Unit::PERCENT);
-    }
-
-    /**
-     * @param  array<WatchedService>  $services
-     * @return array{0: Said, 1: string}
-     */
-    private static function state(array $services): array
-    {
-        return match (true) {
-            array_all($services, static fn (WatchedService $one): bool => $one->watched === 0) => [self::say('states.not_watched'), Block::UNKNOWN],
-            array_any($services, static fn (WatchedService $one): bool => $one->down > 0) => [self::say('states.was_down'), Block::ACT],
-            array_any($services, static fn (WatchedService $one): bool => $one->watched < $one->whole) => [self::say('states.partly_watched'), Block::WATCH],
-            default => [self::say('states.up'), Block::GOOD],
-        };
     }
 }

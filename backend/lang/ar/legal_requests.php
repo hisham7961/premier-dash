@@ -13,6 +13,17 @@ declare(strict_types=1);
 
 return [
     'label' => [
+        'project' => 'المشروع',
+        'plan_items' => 'البنود، ولكل بند الخطوة التي يُنجز عندها ووزنه',
+        'measured_by' => 'يُقاس بـ',
+        'grows' => 'مع الاستخدام',
+        'divided_by' => 'يُوزَّع حسب',
+        'shares' => 'نصيب كل منها',
+        'from_day' => 'من',
+        'label' => 'الوسم',
+        'service' => 'الخدمة',
+        'category' => 'نوع التكلفة',
+        'name' => 'الاسم',
         'expense_account' => 'حساب المصروفات',
         'about' => 'بشأن',
         'for_whom' => 'لصالح',

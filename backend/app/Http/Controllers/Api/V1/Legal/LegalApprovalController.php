@@ -110,6 +110,8 @@ class LegalApprovalController extends Controller
         ApprovalOperation::ENTERPRISE_AUTHORITY_APPROVE => 'enterprise_trust',
         ApprovalOperation::ENTERPRISE_CONNECTOR_APPROVE => 'enterprise_builder',
         ApprovalOperation::ENTERPRISE_ASKING_BUDGET => 'enterprise_life',
+        ApprovalOperation::ENTERPRISE_PROJECT_PLAN_APPROVE => 'enterprise_tech',
+        ApprovalOperation::ENTERPRISE_COST_RULE_CHANGE => 'enterprise_tech',
         ApprovalOperation::ENTERPRISE_CASE_ACCEPT => 'enterprise_ties',
         ApprovalOperation::ENTERPRISE_TIE_DECIDE => 'enterprise_ties',
         ApprovalOperation::ENTERPRISE_TOLERANCE_CHANGE => 'enterprise_ties',

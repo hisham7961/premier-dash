@@ -41,7 +41,12 @@ final readonly class SubscribedFigures
     /** The first moment of a day of the company. */
     public function dawn(LegalEntity $company, string $day): CarbonImmutable
     {
-        return CarbonImmutable::parse($day, $this->clock->zoneOf($company)['zone'])->utc();
+        return CarbonImmutable::parse($day, $this->zone($company))->utc();
+    }
+
+    public function zone(LegalEntity $company): string
+    {
+        return $this->clock->zoneOf($company)['zone'];
     }
 
     /** What was, just before the first of these days, and is after the last of them or now. */

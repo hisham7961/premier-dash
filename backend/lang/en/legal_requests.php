@@ -13,6 +13,17 @@ declare(strict_types=1);
 
 return [
     'label' => [
+        'project' => 'Project',
+        'plan_items' => 'Items, each with the step at which it is done and its weight',
+        'measured_by' => 'Measured by',
+        'grows' => 'With use',
+        'divided_by' => 'Divided by',
+        'shares' => 'Share of each',
+        'from_day' => 'From',
+        'label' => 'Label',
+        'service' => 'Service',
+        'category' => 'Kind of cost',
+        'name' => 'Name',
         'expense_account' => 'Expense account',
         'about' => 'About',
         'for_whom' => 'For',
