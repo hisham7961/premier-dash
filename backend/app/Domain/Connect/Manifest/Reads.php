@@ -103,6 +103,23 @@ final readonly class Reads
         );
     }
 
+    /** From when on this question is about what is asked for: those of its rows that are older by this field need not be in the answer. Null where it is when something changed. */
+    public function askedOn(): ?string
+    {
+        return isset($this->by['on']) ? (string) $this->by['on'] : null;
+    }
+
+    /**
+     * What is the same in every row of a list.
+     *
+     * @param  array<string, mixed>  $map
+     * @return array<string, scalar>
+     */
+    public static function constants(array $map): array
+    {
+        return array_map(static fn (array $one): mixed => $one['is'], array_filter($map, static fn (mixed $one): bool => is_array($one) && isset($one['is'])));
+    }
+
     public function dataset(): Dataset
     {
         return Datasets::get($this->dataset);

@@ -112,13 +112,14 @@ final readonly class Manifest
     /**
      * Whether an answer proves which account a source is: its number stands in the answer, or in the path that was asked,
      * where another right is refused. Else the number is only what a person typed, and any right at all answers under it.
+     * In a list, a name that is one of its kind only under a setting (`under`) stands for something else under another.
      */
     public function tellsWhoseItIs(): bool
     {
         $sources = $this->told['sources'];
         $key = ($sources['one'] ?? $sources['list'])['key'];
 
-        return is_string($key) || (isset($key['setting']) && isset($sources['one']) && str_contains((string) $this->told['probe']['path'], '{'.$key['setting'].'}'));
+        return isset($sources['list']['under']) ? false : is_string($key) || (isset($key['setting']) && isset($sources['one']) && str_contains((string) $this->told['probe']['path'], '{'.$key['setting'].'}'));
     }
 
     public function dataset(string $key): Reads

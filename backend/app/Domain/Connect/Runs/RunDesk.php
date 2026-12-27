@@ -313,7 +313,7 @@ final readonly class RunDesk
             throw new RunRefused('days_are_needed');
         }
 
-        $oldest = Rhythm::oldest($reads, $source);
+        $oldest = Rhythm::oldestToAsk($reads, $source);
 
         if ($days->from->toDateString() < $oldest->toDateString()) {
             throw new RunRefused('before_its_history', ['day' => $oldest->toDateString()]);

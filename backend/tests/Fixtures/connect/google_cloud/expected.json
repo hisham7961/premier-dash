@@ -4,84 +4,90 @@
   "dataset": "billing",
   "table": "gcp_billing_export_v1_0A1B2C_3D4E5F_6A7B8C",
   "place": "EU",
-  "billed_in": "USD"
+  "billed_in": "USD",
+  "export": "invented-billing"
  },
  "@key": "invented-project",
  "@currency": "USD",
  "@zone": "UTC",
  "cost_lines": [
   {
-   "key": "2026-12-01|202612|Compute Engine|till-project|USD|regular|regular",
+   "key": "2026-12-01|202612|Compute Engine|invented-project|USD|regular|regular",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-01",
     "service": "Compute Engine",
-    "project_key": "till-project",
+    "project_key": "invented-project",
     "amount": "12.345678",
     "currency": "USD",
     "bill": "202612",
     "category": "compute",
-    "kind": "usage"
+    "kind": "usage",
+    "is_estimate": true
    },
    "children": []
   },
   {
-   "key": "2026-12-01|202612|Compute Engine|till-project|USD|regular|credit",
+   "key": "2026-12-01|202612|Compute Engine|invented-project|USD|regular|credit",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-01",
     "service": "Compute Engine",
-    "project_key": "till-project",
+    "project_key": "invented-project",
     "amount": "-2.1",
     "currency": "USD",
     "bill": "202612",
     "category": "credit",
-    "kind": "credit"
+    "kind": "credit",
+    "is_estimate": true
    },
    "children": []
   },
   {
-   "key": "2026-12-01|202612|Invoice|none|USD|tax|tax",
+   "key": "2026-12-01|202612|Invoice|invented-project|USD|tax|tax",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-01",
     "service": "Invoice",
-    "project_key": null,
+    "project_key": "invented-project",
     "amount": "1.05",
     "currency": "USD",
     "bill": "202612",
     "category": "tax",
-    "kind": "tax"
+    "kind": "tax",
+    "is_estimate": true
    },
    "children": []
   },
   {
-   "key": "2026-12-02|202612|Vertex AI|till-project|USD|regular|regular",
+   "key": "2026-12-02|202612|Vertex AI|invented-project|USD|regular|regular",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-02",
     "service": "Vertex AI",
-    "project_key": "till-project",
+    "project_key": "invented-project",
     "amount": "0.000124",
     "currency": "USD",
     "bill": "202612",
     "category": "ai",
-    "kind": "usage"
+    "kind": "usage",
+    "is_estimate": true
    },
    "children": []
   },
   {
-   "key": "2026-11-30|202612|Cloud Storage|till-project|USD|adjustment|adjustment",
+   "key": "2026-11-30|202612|Cloud Storage|invented-project|USD|adjustment|adjustment",
    "seen_at": null,
    "values": {
     "on_day": "2026-11-30",
     "service": "Cloud Storage",
-    "project_key": "till-project",
+    "project_key": "invented-project",
     "amount": "-0.40",
     "currency": "USD",
     "bill": "202612",
     "category": "storage",
-    "kind": "refund"
+    "kind": "refund",
+    "is_estimate": true
    },
    "children": []
   }

@@ -10,7 +10,7 @@ $docs = 'https://docs.litellm.ai/docs/proxy';
 $common = [
     // One answer for the whole span. The other address parts a day over several pages, each with a share of its sums.
     'ask' => ['path' => '/user/daily/activity/aggregated', 'query' => ['start_date' => '{since}', 'end_date' => '{until}']], 'pages' => ['kind' => 'none'], 'rows' => 'results', 'must' => ['results', 'metadata'],
-    'by' => ['kind' => 'day', 'overlap_days' => 3], 'days' => ['back' => 730, 'at_once' => 14], 'every_minutes' => ['least' => 60, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'litellm',
+    'by' => ['kind' => 'day', 'overlap_days' => 3], 'whole' => true, 'days' => ['back' => 730, 'at_once' => 14], 'every_minutes' => ['least' => 60, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'litellm',
 ];
 
 return [

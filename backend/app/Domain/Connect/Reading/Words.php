@@ -50,7 +50,7 @@ final class Words
             return null;
         }
 
-        $value = match ($told->as) {
+        $value = $told->isByAge() ? $this->isOfAge($told, $given) : match ($told->as) {
             'text', 'code' => $this->text($given),
             'flag' => $this->flag($told, $given),
             'integer' => $this->integer($given),
@@ -157,13 +157,6 @@ final class Words
 
     private function flag(FieldTold $told, mixed $given): bool
     {
-        if ($told->olderThan !== null) {
-            // A day with an hour behind it is the same day.
-            $day = $this->day(is_string($given) ? substr(trim($given), 0, 10) : $given, null);
-
-            return CarbonImmutable::parse($day, $this->zone)->addDays($told->olderThan)->lessThan(CarbonImmutable::now($this->zone)->startOfDay());
-        }
-
         if ($told->words !== null && is_scalar($given)) {
             $ours = $told->words[FieldTold::plain($given)] ?? $told->else;
 
@@ -175,6 +168,20 @@ final class Words
             false, 0, '0', 'false', 'no' => false,
             default => throw new Unread('not_a_flag'),
         };
+    }
+
+    /** Whether so many days behind the one it is told for are over by the clock of the source, or are not. */
+    private function isOfAge(FieldTold $told, mixed $given): bool
+    {
+        $day = match ($told->as) {
+            'moment' => $this->moment($given, $told->param)->setTimezone($this->zone)->format('Y-m-d'),
+            'day' => $this->day($given, $told->param),
+            // A day with an hour behind it is the same day.
+            default => $this->day(is_string($given) ? substr(trim($given), 0, 10) : $given, null),
+        };
+        $isOver = CarbonImmutable::parse($day, $this->zone)->addDays($told->olderThan ?? $told->youngerThan)->lessThan(CarbonImmutable::now($this->zone)->startOfDay());
+
+        return $told->olderThan !== null ? $isOver : ! $isOver;
     }
 
     private function integer(mixed $given): int

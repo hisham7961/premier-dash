@@ -15,7 +15,8 @@
     "category": "compute",
     "amount": "12.3453636722765",
     "currency": "USD",
-    "kind": "usage"
+    "kind": "usage",
+    "is_estimate": true
    },
    "children": []
   },
@@ -28,7 +29,8 @@
     "category": "storage",
     "amount": "0.166777203297287",
     "currency": "USD",
-    "kind": "usage"
+    "kind": "usage",
+    "is_estimate": true
    },
    "children": []
   },
@@ -41,7 +43,8 @@
     "category": "compute",
     "amount": "-3.5",
     "currency": "USD",
-    "kind": "refund"
+    "kind": "refund",
+    "is_estimate": true
    },
    "children": []
   },
@@ -54,7 +57,8 @@
     "category": "other",
     "amount": "25",
     "currency": "EUR",
-    "kind": "fixed"
+    "kind": "fixed",
+    "is_estimate": true
    },
    "children": []
   }

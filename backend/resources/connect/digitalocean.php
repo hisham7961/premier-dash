@@ -31,14 +31,14 @@ return [
         'cost_lines' => [
             'ask' => ['path' => '/v2/billing/my/costs', 'query' => ['start_date' => '{since}', 'end_date' => '{until}', 'granularity' => 'daily', 'group_by' => 'product']], 'pages' => ['kind' => 'none'], 'rows' => 'periods[*].items', 'must' => ['periods'],
             // Nothing before 1 December 2025 is told. The invoice is written on the first, so the month before is read again.
-            'by' => ['kind' => 'day', 'overlap_days' => 33], 'days' => ['back' => 380, 'at_once' => 31], 'every_minutes' => ['least' => 360, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'digitalocean',
+            'by' => ['kind' => 'day', 'overlap_days' => 35], 'whole' => true, 'days' => ['back' => 380, 'at_once' => 31], 'every_minutes' => ['least' => 360, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'digitalocean',
             'map' => [
-                'key' => ['join' => ['^.period_start', 'name', '@part']], 'on_day' => ['^.period_start', 'day'], 'service' => 'name', 'amount' => ['@amount', 'money'], 'currency' => ['is' => 'USD'],
+                'key' => ['join' => ['^.period_start', 'name', '@part']], 'on_day' => ['^.period_start', 'day'], 'is_estimate' => ['^.period_start', 'younger_than' => 33], 'service' => 'name', 'amount' => ['@amount', 'money'], 'currency' => ['is' => 'USD'],
                 'category' => ['@category', 'one_of' => array_combine($categories = ['compute', 'storage', 'network', 'database', 'ai', 'tool', 'support', 'credit', 'other'], $categories)],
                 'kind' => ['@part', 'one_of' => ['usage' => 'usage', 'discount' => 'credit', 'credit' => 'credit']],
             ],
             'gaps' => [
-                'is_estimate' => 'DigitalOcean does not say whether a day is final. The invoice of a month is written on the first of the next one.', 'project_key' => 'By project it can be asked too, but then no more by product: the two cannot be laid over each other.',
+                'is_estimate' => 'DigitalOcean does not say whether a day is final. The invoice of a month is written on the first of the next one, so a day is told as an estimate for 33 days.', 'project_key' => 'By project it can be asked too, but then no more by product: the two cannot be laid over each other.',
                 'bill' => 'The number of the invoice is not told with the costs of a day.', 'used' => 'Not told.',
             ],
         ],
