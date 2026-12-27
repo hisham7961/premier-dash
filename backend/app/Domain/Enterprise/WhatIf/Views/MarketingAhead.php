@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\WhatIf\Views;
 
+use App\Domain\Access\Permissions as P;
 use App\Domain\Enterprise\Marketing\AdAccounts;
 use App\Domain\Enterprise\Views\Ask;
-use App\Domain\Access\Permissions as P;
 
 /** Sales, spend and what a new customer costs in the weeks ahead. */
 final class MarketingAhead extends TellsWhatMayCome

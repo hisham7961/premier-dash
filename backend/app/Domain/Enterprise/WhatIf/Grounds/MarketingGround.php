@@ -61,7 +61,8 @@ final readonly class MarketingGround implements TellsAGround
         $rest = array_slice($rows, self::MOST);
         $rows = array_slice($rows, 0, self::MOST);
         $return = $figures->present($told['marketing_efficiency'], Unit::TIMES, 'marketing_efficiency');
-        $learned = $this->weeks->learnedOf($ask, $by, array_map(static fn (ResultRow $one): string => (string) $one->keys[$by], $rows));
+        // What came is what the shops sold beside the spend, and not what was learned of it.
+        $learned = isset($ask->of['came']) ? [] : $this->weeks->learnedOf($ask, $by, array_map(static fn (ResultRow $one): string => (string) $one->keys[$by], $rows));
         $parts = [];
 
         foreach ($rows as $row) {
@@ -69,7 +70,7 @@ final readonly class MarketingGround implements TellsAGround
             $curve = ($learned[$key] ?? null)?->curve;
             $why = ['en' => (string) __('enterprise_whatif.ground.learned_weeks', ['n' => $learned[$key]->weeks ?? 0], 'en'), 'ar' => (string) __('enterprise_whatif.ground.learned_weeks', ['n' => $learned[$key]->weeks ?? 0], 'ar')];
             $needs = FiguresOfTheGround::needsOf('ad_spend', 'store_sales_net');
-            $parts['p'.$key] = ['name' => (string) ($row->labels[$by] ?? $key), 'values' => [
+            $parts['p'.$key] = ['name' => (string) ($row->labels[$by] ?? $key), 'is_learned' => $curve !== null, 'values' => [
                 'spend' => $figures->present($row->metrics['ad_spend'], Unit::MONEY, 'ad_spend'),
                 // Where no bend was seen the slope is what each amount brought, inside what was ever spent.
                 'return' => $curve !== null && $curve->half === null ? Present::told($curve->top->told(3), $why, null, ...$needs) : $return,

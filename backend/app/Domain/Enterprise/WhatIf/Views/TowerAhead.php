@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\WhatIf\Views;
 
+use App\Domain\Access\Permissions as P;
 use App\Domain\Enterprise\Center\Areas;
 use App\Domain\Enterprise\Marketing\AdAccounts;
 use App\Domain\Enterprise\Marketing\AdFigures;
@@ -12,7 +13,6 @@ use App\Domain\Enterprise\Views\Blocks\Leads;
 use App\Domain\Enterprise\WhatIf\Coming\ForecastFigure;
 use App\Domain\Enterprise\WhatIf\Page;
 use App\Domain\Strategy\Said;
-use App\Domain\Access\Permissions as P;
 
 /** The figures of all areas of which it is said what may come, beside each other and never added up: a sale of commerce and one of marketing are the same sale. */
 final class TowerAhead extends TellsWhatMayCome
@@ -45,7 +45,7 @@ final class TowerAhead extends TellsWhatMayCome
 
     protected function coverageOf(Ask $ask): array
     {
-        return app(AdAccounts::class)->coverage($ask->companies, 'orders', ...($ask->reader->can(P::ENTERPRISE_VIEW_MARKETING) ? ['ad_days'] : []));
+        return app(AdAccounts::class)->coverage($ask->companies, 'orders', ...($ask->has(P::ENTERPRISE_VIEW_MARKETING) ? ['ad_days'] : []));
     }
 
     protected function comings(Ask $ask): array
@@ -55,7 +55,7 @@ final class TowerAhead extends TellsWhatMayCome
 
         foreach (self::OF as $area => $right) {
             // One figure for each area: whoever wants more of one goes to its page.
-            $lead = $ask->reader->can($right) ? array_find(ForecastFigure::of($area), static fn (ForecastFigure $one): bool => $ask->reader->firstMissing($one->needs()) === null) : null;
+            $lead = $ask->has($right) ? array_find(ForecastFigure::of($area), static fn (ForecastFigure $one): bool => $ask->reader->firstMissing($one->needs()) === null) : null;
 
             if ($lead !== null) {
                 $found[$lead->key] = $this->may->of($lead, $of);
@@ -71,7 +71,7 @@ final class TowerAhead extends TellsWhatMayCome
         $ways = [];
 
         foreach ([...self::OF, ...self::LEADS] as $area => $right) {
-            if ($ask->reader->can($right)) {
+            if ($ask->has($right)) {
                 $ways[] = ['key' => $area, 'title' => Page::word('coming.of.'.$area.'.title'), 'says' => null, 'link' => '/enterprise/'.$area.'/ahead?'.$companies];
             }
         }

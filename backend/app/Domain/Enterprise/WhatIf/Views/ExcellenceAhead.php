@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\WhatIf\Views;
 
+use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Enterprise\Operations\Looks;
@@ -11,7 +12,6 @@ use App\Domain\Enterprise\Operations\Processes;
 use App\Domain\Enterprise\Operations\Views\OfWork;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\WhatIf\Coming\ForecastFigure;
-use App\Domain\Access\Permissions as P;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 

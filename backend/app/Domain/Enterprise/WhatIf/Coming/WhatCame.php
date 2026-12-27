@@ -17,6 +17,7 @@ use App\Domain\Enterprise\WhatIf\Asked;
 use App\Domain\Enterprise\WhatIf\Grounds;
 use App\Domain\Enterprise\WhatIf\Kept;
 use App\Domain\Enterprise\WhatIf\Page;
+use App\Domain\Enterprise\WhatIf\Present;
 use App\Domain\Intelligence\WhatIf\Models\CommerceSale;
 use App\Domain\Intelligence\WhatIf\Models\MarketingBudget;
 use App\Domain\Intelligence\WhatIf\Models\SaasMonth;
@@ -39,6 +40,9 @@ final readonly class WhatCame implements CountsWhatCame
 {
     /** So many days after the end the last of it is told, as a rule. */
     private const int DAYS_AFTER = 3;
+
+    /** What a record counts itself. Margins and costs beside it are often estimated and told as that. */
+    private const array COUNTED = ['spend', 'return', 'price', 'pieces', 'subscribers'];
 
     /** What came of the last so many counts; what was missed years ago says nothing of a method today. */
     private const int LAST = 26;
@@ -97,7 +101,7 @@ final readonly class WhatCame implements CountsWhatCame
             $came = $figure->isFromTheRegistry ? $of->during($days)->totals([$figure->metric])[$figure->metric] : $this->subscribed->figures($company, $days, $of->currency())[$figure->key === 'revenue' ? 'monthly' : 'subscribers'];
 
             // One that is only partly told is asked again another night.
-            if ($came->isAvailable() && $came->decimal() !== null) {
+            if ($came->isAvailable() && ! $came->isEstimated() && $came->decimal() !== null) {
                 $one->update(['came' => $came->decimal(), 'came_at' => now()]);
                 $isMore = true;
             }
@@ -135,7 +139,7 @@ final readonly class WhatCame implements CountsWhatCame
     public static function canBeTold(WhatIfScenario $one): bool
     {
         return match ($one->model) {
-            MarketingBudget::KEY => array_all($one->assumed['middle']['parts'], static fn (array $part): bool => ($part['values']['top']['value'] ?? null) === null),
+            MarketingBudget::KEY => array_all($one->assumed['middle']['parts'], static fn (array $part): bool => ($part['values']['top']['value'] ?? null) === null) && array_all($one->ground['parts'], static fn (array $part): bool => ! ($part['is_learned'] ?? false)),
             CommerceSale::KEY => true,
             SaasMonth::KEY => $one->starts_on->day === 1 && $one->ends_on->toDateString() === $one->starts_on->endOfMonth()->toDateString(),
             default => false,
@@ -145,14 +149,25 @@ final readonly class WhatCame implements CountsWhatCame
     /** @return array<string, mixed>|null the lines of its model over what the facts tell of its own days */
     private function cameOf(WhatIfScenario $one): ?array
     {
-        $ground = $this->grounds->find($one->model);
+        $tells = $this->grounds->find($one->model);
         $model = ScenarioModels::find($one->model);
 
-        if ($ground === null || $model === null || $model->version() !== $one->model_version) {
+        if ($tells === null || $model === null || $model->version() !== $one->model_version) {
             return null;
         }
 
-        $told = $ground->of(new Asked($one->user, $one->companies, DateRange::of($one->starts_on->toDateString(), $one->ends_on->toDateString()), trim($one->currency), array_filter((array) ($one->definition['of'] ?? []))))->supposed();
+        $ground = $tells->of(new Asked($one->user, $one->companies, DateRange::of($one->starts_on->toDateString(), $one->ends_on->toDateString()), trim($one->currency), ['came' => 'yes', ...array_filter((array) ($one->definition['of'] ?? []))]));
+
+        foreach ([$ground->whole, ...array_column($ground->parts, 'values')] as $of) {
+            foreach (array_intersect_key($of, array_flip(self::COUNTED)) as $value) {
+                // Days a shop told only a part of would look like days that sold less.
+                if ($value->state !== Present::READ) {
+                    return null;
+                }
+            }
+        }
+
+        $told = $ground->supposed();
         $in = Supposed::fromKept($one->assumed['middle']);
 
         foreach ($in->whole as $lever => $value) {

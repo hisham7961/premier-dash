@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\WhatIf\Views;
 
+use App\Domain\Access\Permissions as P;
 use App\Domain\Enterprise\Technology\Views\OfTechnology;
 use App\Domain\Enterprise\Views\Ask;
-use App\Domain\Access\Permissions as P;
 
 /** Subscribers, what they bring and what the services cost in the months ahead. */
 final class TechnologyAhead extends TellsWhatMayCome

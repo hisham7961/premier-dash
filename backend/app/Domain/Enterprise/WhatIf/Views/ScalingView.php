@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\WhatIf\Views;
 
+use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Marketing\AdAccounts;
 use App\Domain\Enterprise\Marketing\AdFigures;
@@ -27,7 +28,6 @@ use App\Domain\Intelligence\WhatIf\Models\MarketingBudget;
 use App\Domain\Intelligence\WhatIf\Models\Number;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\Money;
-use App\Domain\Access\Permissions as P;
 
 /**
  * Where another amount of advertising would bring most, and from which weeks that was learned. Limits a person sets, the

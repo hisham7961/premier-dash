@@ -12,7 +12,7 @@ final readonly class GroundTold
 {
     /**
      * @param  array<string, Present>  $whole
-     * @param  array<string, array{name: string, values: array<string, Present>}>  $parts
+     * @param  array<string, array{name: string, values: array<string, Present>, is_learned?: bool}>  $parts
      * @param  list<Said>  $notes
      * @param  list<array{key: string, options: list<array{value: string, title: Said|string}>, value: ?string}>  $choices
      * @param  list<array<string, mixed>>  $twice  amounts two areas told of, of `FromAreas`
@@ -47,7 +47,7 @@ final readonly class GroundTold
     {
         $as = static fn (array $of): array => array_map(static fn (Present $one): array => $one->toKept(), $of);
 
-        return ['whole' => $as($this->whole), 'parts' => array_map(static fn (array $part): array => ['name' => $part['name'], 'values' => $as($part['values'])], $this->parts), 'notes' => Said::allToKept($this->notes), 'twice' => $this->twice];
+        return ['whole' => $as($this->whole), 'parts' => array_map(static fn (array $part): array => ['name' => $part['name'], 'values' => $as($part['values'])] + (($part['is_learned'] ?? false) ? ['is_learned' => true] : []), $this->parts), 'notes' => Said::allToKept($this->notes), 'twice' => $this->twice];
     }
 
     /** One word for all of it: another figure anywhere is another ground. */

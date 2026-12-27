@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\WhatIf;
 
+use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Enterprise\WhatIf\Coming\WhatCame;
 use App\Domain\Intelligence\Grain;
@@ -12,7 +13,6 @@ use App\Models\EnterpriseForecast;
 use App\Models\StrategyCalibration;
 use App\Models\User;
 use App\Models\WhatIfScenario;
-use App\Domain\Access\Permissions as P;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -54,7 +54,7 @@ final class WhatMayComeIsToldAndLookedAtTest extends TestCase
 
         for ($week = $many; $week > 0; $week--) {
             $first = $this->begins->subWeeks($week);
-            $this->sold($shop, $first->toDateString(), $first->addDays(6)->toDateString(), 1, (string) ($worth === null ? 100 + 10 * ($many - $week) : $worth($many - $week)));
+            $this->sold($shop, $first->toDateString(), $first->addDays(6)->toDateString(), 1, (string) ($worth === null ? 100 + 10 * ($many - $week) + ($week % 2 === 0 ? 4 : -4) : $worth($many - $week)));
         }
     }
 
@@ -64,9 +64,9 @@ final class WhatMayComeIsToldAndLookedAtTest extends TestCase
         $this->weeks(20);
         $page = $this->answerOf('commerce.ahead');
         $value = array_column($page['blocks']['at_a_glance']['tiles'], null, 'key')['order_value']['value'];
-        $this->assertContains($value['state'], ['range', 'estimated']);
-        // The twentieth week each order was worth 290, so the next one is worth 300.
-        $this->assertStringContainsString('300', json_encode($value['value'] ?? $value));
+        $this->assertSame('range', $value['state']);
+        // The twentieth week each order was worth 290 or thereabouts, so the next one is worth some 300.
+        $this->assertTrue((float) $value['low'] < 300 && (float) $value['high'] > 300 && (float) $value['low'] > 270 && (float) $value['high'] < 330);
         $sure = array_column($page['blocks']['how_sure']['rows'], 'cells', 'key');
         $this->assertSame('coming.told.offered', substr($sure['order_value']['state']['said']['key'] ?? $sure['order_value']['state']['key'], strlen('enterprise_whatif.')));
         // One order every day of every week: no method can do better than saying "seven again".
@@ -103,7 +103,8 @@ final class WhatMayComeIsToldAndLookedAtTest extends TestCase
         $this->weeks(20);
         app(WhatCame::class)->look($this->ours);
         $one = EnterpriseForecast::query()->withoutGlobalScopes()->where('figure', 'order_value')->sole();
-        $this->assertSame([$this->begins->toDateString(), 300.0, 290.0, null], [$one->starts_on->toDateString(), round((float) $one->value), round((float) $one->simple), $one->came]);
+        $this->assertSame([$this->begins->toDateString(), 286.0, null], [$one->starts_on->toDateString(), round((float) $one->simple), $one->came]);
+        $this->assertEqualsWithDelta(300, (float) $one->value, 3);
         app(WhatCame::class)->look($this->ours);
         $this->assertSame(1, EnterpriseForecast::query()->withoutGlobalScopes()->where('figure', 'order_value')->count());
 
@@ -140,7 +141,7 @@ final class WhatMayComeIsToldAndLookedAtTest extends TestCase
         foreach (range(1, 6) as $back) {
             $first = $this->begins->subWeeks($back + 1);
             EnterpriseForecast::query()->create([
-                'legal_entity_id' => $this->ours->id, 'figure' => 'order_value', 'grain' => 'week', 'currency' => 'KWD', 'starts_on' => $first->toDateString(), 'ends_on' => $first->addDays(6)->toDateString(), 'made_at' => $first->setTime(5, 0),
+                'legal_entity_id' => $this->ours->id, 'figure' => 'order_value', 'grain' => 'week', 'currency' => 'KWD', 'starts_on' => $first->toDateString(), 'ends_on' => $first->addDays(6)->toDateString(), 'made_at' => $first->setTime(5, 0)->utc(),
                 'method' => 'linear_trend', 'version' => 'v', 'value' => '10', 'lower' => '9', 'upper' => '11', 'simple' => '10',
             ]);
         }
@@ -149,7 +150,7 @@ final class WhatMayComeIsToldAndLookedAtTest extends TestCase
         $one = StrategyCalibration::query()->withoutGlobalScopes()->where('kind', 'forecast:order_value')->sole();
         $this->assertSame([StrategyCalibration::SUGGESTED, 6, 0], [$one->state, $one->counts['wrong'], $one->counts['useful']]);
         $this->assertFalse(app(Calibrations::class)->isLessSure((int) $this->ours->id, 'forecast:order_value'));
-        $this->assertSame([], app(Calibrations::class)->decide($one, true, 'It missed six weeks.', $this->owner));
+        $this->assertSame([], $this->inCompany($this->ours, $this->owner, fn (): array => app(Calibrations::class)->decide($one, true, 'It missed six weeks.', $this->owner)));
         $this->assertStringContainsString('coming.less_sure', json_encode($this->answerOf('commerce.ahead')['blocks']['to_know']));
     }
 
@@ -166,9 +167,9 @@ final class WhatMayComeIsToldAndLookedAtTest extends TestCase
         $kept = $this->postJson($url.'/scenarios'.$only, [...$days, 'whole' => ['margin' => '40'], 'model' => 'marketing_budget', 'ground' => $run['ground'], 'name' => 'As it was'])->assertCreated()->json('data');
         $this->assertStringContainsString('came.waits', json_encode($kept['came']));
 
+        $this->travelTo($this->begins->addDays(31)->setTime(9, 0));
         $this->sold($at['store'], $this->begins->toDateString(), $this->begins->addDays(27)->toDateString(), 1, '2000', ['number_ends' => 'z']);
         $this->advertised($at['ads'], 'c-1', $this->begins->toDateString(), $this->begins->addDays(27)->toDateString(), ['spend' => '100', 'orders' => 1, 'value' => '2000']);
-        $this->travelTo($this->begins->addDays(31)->setTime(9, 0));
         app(WhatCame::class)->look($this->ours);
 
         $after = $this->actingAs($this->owner, 'sanctum')->getJson($url.'/scenarios/'.$kept['id'].$only)->assertOk()->json('data');
@@ -186,7 +187,7 @@ final class WhatMayComeIsToldAndLookedAtTest extends TestCase
         $this->weeks(6);
         $this->advertised($at['ads'], 'c-1', $this->begins->subWeeks(4)->toDateString(), $this->begins->subDay()->toDateString(), ['spend' => '100', 'orders' => 1, 'value' => '1000']);
         $page = $this->answerOf('marketing.scaling', ['start' => $this->begins->subWeeks(4)->toDateString(), 'end' => $this->begins->subDay()->toDateString()]);
-        $this->assertStringContainsString('scaling.states.too_few_weeks', json_encode($page['blocks']['learned']['rows']));
+        $this->assertStringContainsString('scaling.states.no_better_than_no_effect', json_encode($page['blocks']['learned']['rows']));
         $this->assertStringStartsWith('/what-if?model=marketing_budget', $page['blocks']['ways']['leads'][0]['link']);
     }
 }

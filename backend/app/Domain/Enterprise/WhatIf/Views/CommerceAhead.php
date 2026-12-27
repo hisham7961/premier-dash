@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\WhatIf\Views;
 
+use App\Domain\Access\Permissions as P;
 use App\Domain\Enterprise\Commerce\Views\OfCommerce;
 use App\Domain\Enterprise\Views\Ask;
-use App\Domain\Access\Permissions as P;
 
 /** Orders, pieces and the value of an order in the weeks ahead. */
 final class CommerceAhead extends TellsWhatMayCome
