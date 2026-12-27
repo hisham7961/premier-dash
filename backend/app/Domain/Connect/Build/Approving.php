@@ -56,7 +56,7 @@ final readonly class Approving implements DecisionRule, HearsWhenDropped, NamesW
         $own = ConnectManifest::query()->withoutLegalEntityScope()->where('legal_entity_id', $one->legal_entity_id)->where('key', $one->key)->where('version', '<', $one->version);
 
         if ($one->state !== ConnectManifest::WAITING) {
-            $follows = $one->approval?->payload['follows'] ?? null;
+            $follows = $one->loadMissing('approval')->approval?->payload['follows'] ?? null;
 
             return $follows === null ? null : $own->where('version', $follows)->first();
         }

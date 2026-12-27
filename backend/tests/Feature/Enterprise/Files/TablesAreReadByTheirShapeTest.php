@@ -180,6 +180,18 @@ final class TablesAreReadByTheirShapeTest extends TestCase
         self::assertSame([['A-1', '290.0000'], ['A-2', null]], DB::table('fabric_supply_lines')->where('legal_entity_id', $this->ours->id)->orderBy('sku')->get()->map(static fn (object $one): array => [$one->sku, $one->received])->all());
     }
 
+    #[Test]
+    public function orders_of_a_shop_keep_their_lines_and_the_customer_only_as_a_sign(): void
+    {
+        $store = $this->fileSource($this->ours, 'store', 'Invented shop');
+        $orders = $this->bring($store, 'orders.csv', "Order number,Order date,Status,Customer,Currency,Total,Item code,Qty,Unit price\n1001,2026-01-28 09:00,delivered,member-7,KWD,30.500,ABC-1,2,10.000\n1001,2026-01-28 09:00,delivered,member-7,KWD,30.500,ABC-2,1,10.500\n1002,2026-01-29 10:00,cancelled,member-8,KWD,5.000,ABC-1,1,5.000\n", ['kind' => 'shop_orders']);
+        $this->takeFile($store, $this->readAsProposed($store, $orders));
+        $kept = collect($this->standing($store, 'orders'))->sortBy('key')->values();
+        self::assertSame([['1001', 'delivered', '30.500000'], ['1002', 'cancelled', '5.000000']], $kept->map(static fn (object $one): array => [$one->key, $one->state, $one->total])->all());
+        self::assertSame(['ABC-1', 'ABC-1', 'ABC-2'], DB::table('fabric_order_lines')->where('legal_entity_id', $this->ours->id)->orderBy('sku')->pluck('sku')->all());
+        self::assertStringNotContainsString('member-7', (string) json_encode($kept));
+    }
+
     /** The report of Tabby as its documentation shows it, with invented orders. */
     private const SETTLEMENT = ",,,,\n,Settlement Report,,,\n,Statement #,Invented1,,\n\n,Order Number,Payment ID,Sale/Refund Date,Store,Product Type,Type,Currency,Order Amount,Total Fee,VAT Amount,Total Deduction,Transferred amount,Transfer Date\n"
         .",PS-1,pay-1,30/01/2026 10:00,Invented store,Installments: 3 Months,sale,SAR,\"1,000.00\",36.00,1.80,37.80,962.20,31/01/2026\n,PS-0,pay-0,29/01/2026 10:00,Invented store,Pay later,partial refund,SAR,-200.00,-5.00,-0.25,-5.25,-194.75,31/01/2026\n"

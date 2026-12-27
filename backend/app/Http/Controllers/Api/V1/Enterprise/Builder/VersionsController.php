@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Enterprise\Builder;
 
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\Permissions;
 use App\Domain\Connect\Build\Builder;
 use App\Domain\Enterprise\Center\EnterpriseScope;
 use App\Domain\Enterprise\Connecting\BuilderTold;
@@ -23,11 +25,12 @@ final class VersionsController extends Controller
     public function index(Request $request): JsonResponse
     {
         $company = (int) $this->scope->company()->id;
+        $holds = static fn (string $right): bool => CompanyAuthority::holdsForEntity($request->user(), $right, $company);
         $page = BuilderTold::versionsOf($company)->orderByRaw("state = 'waiting' desc, state = 'in_force' desc")->orderBy('key')->orderByDesc('version')->paginate(100);
 
         return response()->json([
             'data' => array_map(fn (ConnectManifest $one): array => $this->told->version($one, $request->user(), $company), $page->items()),
-            'meta' => ['page' => $page->currentPage(), 'pages' => $page->lastPage(), 'all' => $page->total()],
+            'meta' => ['page' => $page->currentPage(), 'pages' => $page->lastPage(), 'all' => $page->total(), 'sees_writing' => $holds(Permissions::ENTERPRISE_BUILD_CONNECTORS) || $holds(Permissions::ENTERPRISE_APPROVE_CONNECTORS), 'may_write' => $holds(Permissions::ENTERPRISE_BUILD_CONNECTORS)],
         ]);
     }
 

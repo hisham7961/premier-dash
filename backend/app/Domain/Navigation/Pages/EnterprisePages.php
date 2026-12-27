@@ -53,6 +53,10 @@ final class EnterprisePages
             new Page('enterprise.questions', '/enterprise/questions', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_TRUST], ['enterprise.companies.trust.conflicts.index', 'enterprise.companies.trust.drifts.index']),
             new Page('enterprise.conflict', '/enterprise/questions/conflicts/:conflict', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_TRUST], ['enterprise.companies.trust.conflicts.show']),
             new Page('enterprise.authority', '/enterprise/authority', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_TRUST], ['enterprise.companies.trust.authorities.index', 'enterprise.companies.trust.targets.index']),
+            // Connectors written here, one version of one, and one that is being written.
+            new Page('enterprise.connectors', '/enterprise/connectors/written', [P::ENTERPRISE_VIEW], ['enterprise.companies.builder.versions.index'], parts: ['write' => [P::ENTERPRISE_BUILD_CONNECTORS]]),
+            new Page('enterprise.connector.version', '/enterprise/connectors/written/:version', [P::ENTERPRISE_VIEW], ['enterprise.companies.builder.versions.show']),
+            new Page('enterprise.connector.writing', '/enterprise/connectors/writing/:proposal', [P::ENTERPRISE_VIEW], ['enterprise.companies.builder.proposals.show', 'enterprise.companies.builder.beginnings'], any: [P::ENTERPRISE_BUILD_CONNECTORS, P::ENTERPRISE_APPROVE_CONNECTORS]),
             // Where it is turned on, which is asked while it is off.
             new Page('enterprise.settings', '/enterprise/settings', [P::ENTERPRISE_VIEW], ['enterprise.center.show'], parts: ['turn' => [P::ENTERPRISE_ADMINISTER]]),
         ];

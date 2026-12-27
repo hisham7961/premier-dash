@@ -184,3 +184,13 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A new carrier: a shape that makes `at`, `word`, `country`, `city` of each event and gives them to `Adapters\Shapes\Parcels::of`; the states stay in the manifest, `Parcels::alsoBack` adds those of the way back.
 - Of cash take `cod_amount` with `cod_currency`, `cod_collected_at` and `payout_items` (`kind` = `cod`, `for_kind` = `parcel`). An amount without `cod_collected_at` was not yet told as collected.
 - Files: `carrier_parcels`, `stock_count`, `purchase_orders` stand beside `landed_costs` and `cod_statement`; their words for states are in `resources/connect/words.php`.
+
+## Connectors written here (`builder`)
+- A connector somebody writes in the center is a manifest like yours: `Manifests::all($company)` gives it beside the files, `originOf($key, $company)` says where it is from. Never read `resources/connect` yourself.
+- A new word of the manifest needs a place in `Connect\Build\Steps` (`ALL`, `WORDS`), or among those that `docs/v7/data/builder.md` leaves to a file; `BeforeAnybodyIsAskedTest` fails otherwise.
+- Accounts stay on the version they were connected with. Moving them is for `life`; `Builder::goBack` and `stop` do not move any.
+- A new dataset or field is offered in the builder at once. Its name comes from the words of the datasets, in both languages.
+- Another contract for a system of one's own: a file `resources/connect/own_<name>.php`; `OwnContracts` offers it by its name. Its answers go into `docs/v7/OWN_SYSTEMS_CONTRACT.md`.
+- Orders by file: kind `shop_orders`, one line for each article, the amounts of the order on the first or on every line.
+- To let a model propose from pages, bind `Connect\Ports\ProposesFromPages`. What it says without a passage of the page is thrown away, and nothing it proposes counts without a person.
+- In tests `Tests\Support\WritesConnectors`: `written`, `handedIn`, `approved`, `answer`.

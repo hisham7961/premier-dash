@@ -13,6 +13,7 @@ use App\Domain\Connect\Build\Lines;
 use App\Domain\Connect\Build\Steps;
 use App\Domain\Connect\Build\WrittenManifests;
 use App\Domain\Fabric\Datasets\Datasets;
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Strategy\Said;
 use App\Models\ConnectManifest;
 use App\Models\ConnectProposal;
@@ -132,7 +133,7 @@ final readonly class BuilderTold
 
         return [
             'fields' => $counted($told['fields']), 'not_known' => $counted($told['not_known']), 'months' => array_map(static fn (string $month, int $times): array => ['month' => $month, 'times' => $times], array_map(strval(...), array_keys($told['months'])), array_values($told['months'])),
-            'money' => $sees ? array_map(static fn (array $its): array => ['label' => self::named('fields', $its['field'])] + $its, $told['money']) : [], 'money_is_hidden' => ! $sees && $told['money'] !== [],
+            'money' => $sees ? array_map(static fn (array $its): array => ['label' => self::named('fields', $its['field']), 'decimals' => CurrencyPrecision::for((string) $its['currency'])] + $its, $told['money']) : [], 'money_is_hidden' => ! $sees && $told['money'] !== [],
         ] + $told;
     }
 
