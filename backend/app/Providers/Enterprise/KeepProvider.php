@@ -21,6 +21,7 @@ use App\Domain\Enterprise\Written\KeepMoved;
 use App\Domain\Enterprise\Written\Versions;
 use App\Domain\Workforce\Knowledge\Source;
 use App\Providers\Enterprise\Keep\ProceduresForEmployees;
+use App\Providers\Enterprise\Keep\ViewsForEmployees;
 use Illuminate\Support\ServiceProvider;
 
 /** What a company hangs on, its plans for the day something is gone, and how things are done there. */
@@ -32,7 +33,7 @@ final class KeepProvider extends ServiceProvider
         $this->app->tag(KeepMoved::class, SaysWhatMoved::TAG);
         $this->app->tag(FoundBySearch::class, CanBeFound::TAG);
         $this->app->when(FoundInTheCenter::class)->needs('$kinds')->giveTagged(CanBeFound::TAG);
-        $this->app->tag(ProceduresForEmployees::class, Source::class);
+        $this->app->tag([ProceduresForEmployees::class, ViewsForEmployees::class], Source::class);
         $this->app->tag(CasesTold::class, TellsHowCasesWent::TAG);
         $this->app->when(Conformance::class)->needs('$sources')->giveTagged(TellsHowCasesWent::TAG);
         $this->app->afterResolving(DecisionRules::class, static function (DecisionRules $rules): void {
