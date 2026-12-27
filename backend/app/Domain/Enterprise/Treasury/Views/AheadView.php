@@ -13,6 +13,7 @@ use App\Domain\Enterprise\Views\Blocks\Block;
 use App\Domain\Enterprise\Views\Blocks\Column;
 use App\Domain\Enterprise\Views\Blocks\Course;
 use App\Domain\Enterprise\Views\Blocks\Figures;
+use App\Domain\Enterprise\Views\Blocks\Leads;
 use App\Domain\Enterprise\Views\Blocks\Sentences;
 use App\Domain\Enterprise\Views\Blocks\Table;
 use App\Domain\Enterprise\Views\Blocks\Tile;
@@ -20,6 +21,8 @@ use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\Covered;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
+use App\Domain\Enterprise\WhatIf\Page;
+use App\Domain\Enterprise\WhatIf\ToAQuestion;
 use App\Domain\Intelligence\CashFlow\CashFlowStatement;
 use App\Domain\Intelligence\CashFlow\ToldReceipt;
 use App\Domain\Intelligence\Liquidity\Liquidity;
@@ -70,6 +73,7 @@ final class AheadView implements View
             ->block('parts', self::say('blocks.parts'), static fn (): Table => self::parts($told))
             ->block('told', self::say('blocks.told'), static fn (): ?Table => self::told($told))
             ->block('restrictions', self::say('blocks.restrictions'), static fn (): ?Table => self::restricted($told))
+            ->block('ways', Page::word('blocks.leads'), static fn (): ?Leads => ($ways = ToAQuestion::of('treasury', $ask)) === [] ? null : new Leads('ways', Page::word('blocks.leads'), $ways))
             ->block('to_know', self::say('blocks.to_know'), static fn (): ?Sentences => $told->warnings === [] ? null : new Sentences('to_know', self::say('blocks.to_know'),
                 array_map(static fn (array $one): array => ['said' => self::say('as_told', ['what' => ['en' => $one['en'], 'ar' => $one['ar']]]), 'tone' => str_starts_with((string) $one['code'], 'restricted') || str_ends_with((string) $one['code'], '_late') ? Block::WATCH : null, 'link' => null], $told->warnings)))
             ->answer([new Covered((int) $company->id, 'odoo:ledger', null, self::whose($company), Covered::COMPLETE), ...array_values(array_filter(self::coverage($ask, ['payouts', 'balances']), static fn (Covered $one): bool => $one->source !== null))], [self::say('ahead.loans')], self::say('ahead.method'));

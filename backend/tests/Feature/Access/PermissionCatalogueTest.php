@@ -142,7 +142,6 @@ final class PermissionCatalogueTest extends TestCase
         Permissions::ENTERPRISE_VIEW_COMMERCE => 'commerce',
         Permissions::ENTERPRISE_VIEW_CUSTOMERS => 'commerce',
         Permissions::ENTERPRISE_VIEW_SUPPLY => 'supply',
-        Permissions::ENTERPRISE_SIMULATE => 'whatif',
         Permissions::ENTERPRISE_VERIFY_VALUE => 'assure',
         Permissions::ENTERPRISE_KEEP_TERMS => 'terms',
     ];

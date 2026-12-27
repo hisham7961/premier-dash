@@ -22,6 +22,7 @@ use App\Domain\Enterprise\WhatIf\Advice;
 use App\Domain\Enterprise\WhatIf\Asked;
 use App\Domain\Enterprise\WhatIf\Grounds\MarketingGround;
 use App\Domain\Enterprise\WhatIf\Page;
+use App\Domain\Enterprise\WhatIf\ToAQuestion;
 use App\Domain\Enterprise\WhatIf\WeeksOfAdvertising;
 use App\Domain\Intelligence\Response\ResponseTold;
 use App\Domain\Intelligence\WhatIf\Models\MarketingBudget;
@@ -48,7 +49,7 @@ final readonly class ScalingView implements View
         $in = $this->ground->of($asked)->supposed();
         $covered = $this->accounts->coverage($ask->companies, 'ad_days', 'orders');
         $building = Building::for($ask);
-        $ways = static fn (): Leads => new Leads('ways', Page::word('blocks.leads'), [['key' => 'what_if', 'title' => Page::word('questions.marketing_budget'), 'says' => Page::word('about.marketing_budget'), 'link' => '/what-if?model='.MarketingBudget::KEY.'&companies='.implode(',', $ask->companies)]]);
+        $ways = static fn (): Leads => new Leads('ways', Page::word('blocks.leads'), ToAQuestion::of(MarketingBudget::KEY, $ask));
 
         if ($in->parts === []) {
             return $building->block('ways', Page::word('blocks.leads'), $ways)->answer($covered, [Page::word('scaling.nothing')], Page::word('scaling.method'), state: Answer::UNAVAILABLE);

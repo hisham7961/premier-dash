@@ -72,7 +72,7 @@ final class TowerAhead extends TellsWhatMayCome
 
         foreach ([...self::OF, ...self::LEADS] as $area => $right) {
             if ($ask->has($right)) {
-                $ways[] = ['key' => $area, 'title' => Page::word('coming.of.'.$area.'.title'), 'says' => null, 'link' => '/enterprise/'.$area.'/ahead?'.$companies];
+                $ways[] = ['key' => $area, 'title' => Page::word('coming.of.'.$area.'.title'), 'says' => null, 'link' => '/enterprise/'.$area.'?view='.$area.'.ahead&'.$companies];
             }
         }
 

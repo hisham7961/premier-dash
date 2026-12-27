@@ -54,7 +54,7 @@ final readonly class SaasMonth implements ScenarioModel
 
     public function problems(Supposed $in): array
     {
-        return [...($in->parts === [] ? ['no_parts'] : []), ...($in->number('months')->value?->isIntegerValue() === false ? ['whole_months'] : [])];
+        return [...($in->parts === [] ? ['no_parts'] : []), ...(! $in->number('months')->isKnown() || $in->number('months')->value->getDenominator()->isEqualTo(1) ? [] : ['whole_months'])];
     }
 
     public function run(Supposed $in): Outcome

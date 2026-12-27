@@ -26,6 +26,7 @@ use App\Domain\Enterprise\WhatIf\Coming\Coming;
 use App\Domain\Enterprise\WhatIf\Coming\ForecastFigure;
 use App\Domain\Enterprise\WhatIf\Coming\MayCome;
 use App\Domain\Enterprise\WhatIf\Page;
+use App\Domain\Enterprise\WhatIf\ToAQuestion;
 use App\Domain\Intelligence\Forecast\AheadTold;
 use App\Domain\Intelligence\Forecast\ForecastMethod;
 use App\Domain\Money\CurrencyPrecision;
@@ -269,8 +270,6 @@ abstract class TellsWhatMayCome implements View
 
     protected function waysOn(Ask $ask): Leads
     {
-        return new Leads('ways', Page::word('blocks.leads'), [[
-            'key' => 'what_if', 'title' => Page::word('questions.'.$this->question()), 'says' => Page::word('about.'.$this->question()), 'link' => '/what-if?model='.$this->question().'&companies='.implode(',', $ask->companies),
-        ]]);
+        return new Leads('ways', Page::word('blocks.leads'), ToAQuestion::of($this->question(), $ask));
     }
 }

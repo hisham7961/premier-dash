@@ -17,6 +17,12 @@ final readonly class Leads extends Block
         parent::__construct($key, $title, $says);
     }
 
+    /** @param  list<array{key: string, title: Said, says: ?Said, link: string}>  $more */
+    public function and(array $more): self
+    {
+        return new self($this->key, $this->title, [...$this->leads, ...$more], $this->says);
+    }
+
     public function kind(): string
     {
         return 'leads';
