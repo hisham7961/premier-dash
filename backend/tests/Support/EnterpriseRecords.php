@@ -117,9 +117,12 @@ final class EnterpriseRecords
             'enterprise_movement_words' => ['is_a' => 'customer'] + array_fill_keys(['other_source_id', 'other_key', 'ended_by', 'valid_to'], null),
             'enterprise_account_journals' => ['journal_number' => $company->id] + array_fill_keys(['ended_by', 'valid_to'], null),
             'fabric_case_steps' => ['what' => 'opened', 'state' => 'open'],
+            'enterprise_stock_looks' => ['fabric_entity_id' => DB::table('fabric_entities')->insertGetId(['kind' => 'product'] + array_diff_key($made['fabric_entities'], ['id' => null])), 'thing' => 'product', 'found' => 'broken'],
+            'enterprise_supply_rules' => ['kind' => 'score', 'about' => ''],
             // One thing hangs on another one, so there are two.
             'enterprise_dependencies' => ['on_essential_id' => DB::table('enterprise_essentials')->insertGetId(['key' => 'the-other-one'] + array_diff_key($made['enterprise_essentials'], ['id' => null])), 'how' => 'needs'],
-            'enterprise_procedure_versions' => ['text' => 'An invented way of doing it.'],
+            'enterprise_procedures' => ['needs' => '[]'],
+            'enterprise_procedure_versions' => ['needs' => '[]', 'text' => 'An invented way of doing it.'],
             default => [],
         };
     }

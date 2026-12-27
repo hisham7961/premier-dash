@@ -361,6 +361,7 @@
     {"id":"enterprise.procedure","address":"/enterprise/excellence/procedures/:procedure","all":["enterprise.view","enterprise.view_operations"],"parts":{"keep":["enterprise.keep_procedures"]},"capability":"enterprise"},
     {"id":"enterprise.procedure.new","address":"/enterprise/excellence/procedures/new","all":["enterprise.view","enterprise.view_operations","enterprise.keep_procedures"],"capability":"enterprise"},
     {"id":"enterprise.procedure.writing","address":"/enterprise/excellence/procedures/:procedure/writing","all":["enterprise.view","enterprise.view_operations","enterprise.keep_procedures"],"capability":"enterprise"},
+    {"id":"enterprise.supply_rules","address":"/enterprise/supply/rules","all":["enterprise.view","enterprise.view_supply"],"parts":{"rules":["enterprise.keep_terms"],"looks":["inventory.view","enterprise.reconcile"]},"capability":"enterprise"},
     {"id":"enterprise.cases","address":"/enterprise/cases","all":["enterprise.view"],"capability":"enterprise"},
     {"id":"enterprise.case","address":"/enterprise/cases/:case","all":["enterprise.view"],"capability":"enterprise"},
     {"id":"enterprise.tolerances","address":"/enterprise/cases/tolerances","all":["enterprise.view","enterprise.reconcile"],"capability":"enterprise"},

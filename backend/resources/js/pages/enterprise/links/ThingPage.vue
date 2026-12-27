@@ -22,7 +22,7 @@ const route = useRoute();
 const { t, locale } = useI18n();
 const word = (key, values) => t(`enterprise.links.${key}`, values);
 const say = (one) => sentenceOf(one, locale.value);
-const at = (moment) => formatDateTime(moment, { locale: locale.value });
+const at = (moment) => formatDateTime(moment, locale.value);
 const answer = useEnterpriseResource((ask) => ask(`/things/${route.params.thing}`), { also: () => route.params.thing });
 const thing = computed(() => answer.data.value?.data ?? null);
 const mayDecide = computed(() => thing.value.joined_into === null && !thing.value.parts.some(({ hidden }) => hidden));
