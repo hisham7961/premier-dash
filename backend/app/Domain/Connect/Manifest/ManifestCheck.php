@@ -192,6 +192,13 @@ final class ManifestCheck
         }
     }
 
+    /** @param  array<string, mixed>  $setting */
+    private static function isACurrency(array $setting): bool
+    {
+        return ($setting['is'] ?? null) === 'currency' || in_array($setting['pattern'] ?? null, ['/^[A-Z]{3}$/', '/^[A-Z]{3}$/D'], true)
+            || (is_array($setting['one_of'] ?? null) && $setting['one_of'] !== [] && array_all($setting['one_of'], static fn (mixed $one): bool => is_string($one) && preg_match('/^[A-Z]{3}$/D', $one) === 1));
+    }
+
     /** @return array<string, array<string, mixed>> */
     private function settings(mixed $told): array
     {
@@ -201,7 +208,7 @@ final class ManifestCheck
             $at = "settings.{$nth}";
             $key = is_array($one) ? ($one['key'] ?? null) : null;
 
-            if (! is_string($key) || preg_match('/^[a-z][a-z0-9_]{0,39}$/D', $key) !== 1 || in_array($key, Blanks::WORDS, true) || isset($settings[$key])) {
+            if (! is_string($key) || preg_match('/^[a-z][a-z0-9_]{0,39}$/D', $key) !== 1 || (in_array($key, Blanks::WORDS, true) && ! ($key === 'currency' && self::isACurrency($one))) || isset($settings[$key])) {
                 $this->no("{$at}.key", 'not_a_key');
 
                 continue;
@@ -664,6 +671,18 @@ final class ManifestCheck
         $this->among("{$at}.by.kind", $by['kind'] ?? null, self::BY);
         $words = Blanks::in([$told['ask']['path'] ?? '', $told['ask']['query'] ?? [], $told['ask']['body'] ?? [], $told['report']['asks'] ?? []]);
 
+        if (isset($by['settles_minutes']) && (! is_int($by['settles_minutes']) || $by['settles_minutes'] < 1 || ($by['kind'] ?? null) !== 'changed' || $by['settles_minutes'] >= ($by['overlap_minutes'] ?? 10))) {
+            $this->no("{$at}.by.settles_minutes", 'out_of_bounds');
+        }
+
+        if (isset($told['pages']['sorted_by'])) {
+            $why = FieldTold::whyNot(Field::read('sorted_by', 'moment'), $told['pages']['sorted_by']) ?? (($by['kind'] ?? null) === 'changed' && in_array($told['pages']['kind'] ?? null, ['number', 'offset'], true) ? null : 'unknown_word');
+            $why === null || $this->no("{$at}.pages.sorted_by", $why);
+        } elseif (($by['kind'] ?? null) === 'changed' && in_array($told['pages']['kind'] ?? null, ['number', 'offset'], true) && ! isset($told['pages']['of'])) {
+            // A thing that changes while the pages are turned leaves its place, and each that follows moves up by one. Somebody has to notice.
+            $this->no("{$at}.pages.sorted_by", 'moves_unseen');
+        }
+
         // What says that only the new is asked for, and does not put the moment anywhere, would read everything each time and not say so.
         if (in_array($by['kind'] ?? null, ['changed', 'day'], true) && ! isset($told['report']) && array_intersect(['since', 'day'], $words) === []) {
             $this->no("{$at}.by", 'since_nowhere');
@@ -1040,7 +1059,7 @@ final class ManifestCheck
         $told = is_array($told) ? $told : [];
         $kind = $told['kind'] ?? null;
         $this->among("{$at}.kind", $kind, self::PAGES);
-        $this->onlyThese($at, $told, ['kind', 'param', 'from', 'of', 'of_is', 'next', 'more', 'words', 'size']);
+        $this->onlyThese($at, $told, ['kind', 'param', 'from', 'of', 'of_is', 'next', 'more', 'words', 'size', 'sorted_by']);
         $filled = Blanks::in([$ask['path'] ?? '', $ask['query'] ?? [], $ask['body'] ?? []]);
         $turned = ['number' => 'page', 'offset' => 'offset', 'cursor' => 'cursor'][$kind] ?? null;
 
@@ -1094,6 +1113,8 @@ final class ManifestCheck
     private function keepIf(string $at, mixed $told): void
     {
         foreach (is_array($told) ? $told : [''] as $place => $values) {
+            $values = is_array($values) && array_keys($values) === ['not'] ? $values['not'] : $values;
+
             if (! Place::isOne($place) || ! is_array($values) || $values === [] || array_any($values, static fn (mixed $one): bool => is_array($one))) {
                 $this->no("{$at}.{$place}", 'not_a_place');
             }

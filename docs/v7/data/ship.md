@@ -41,3 +41,9 @@ Each `how` says it in both languages. In all of them: an app or a project for th
 ## Pages read on 26 December 2026
 
 FedEx: `developer.fedex.com` (Track, Authorization, limits, codes). DHL: `support-developer.dhl.com` (articles 47001197242, 47001197243, 47001248615, 47001209322, 47001224413, 47001175751) and the shape of the answer from `github.com/netresearch/dhl-sdk-api-unified-tracking`. UPS: `github.com/UPS-API/api-documentation` (Tracking, OAuthClientCredentials, UPSTrackAlert). LogesTechs: `docs.logestechs.com`. Amazon: `developer-docs.amazon.com` (getInventorySummaries, roles). Not readable: `docs.torod.co`, `aramex.com`, `m5azn.com`, the list of codes of UPS.
+
+## What is held by tests
+
+- Never a number of another company or another carrier, and nothing of a person: `CarriersTest::a_carrier_is_asked_only_about_his_own_parcels_that_are_open_or_only_just_over`, `CarriersTest::nothing_of_a_person_comes_out_of_a_carrier`.
+- The page for systems of one's own shows what is read: `SuppliesOfOnesOwnTest::the_page_shows_the_answers_that_are_read_and_no_others`.
+- Every manifest keeps the contract: `EveryConnectorKeepsTheContractTest`. Every question by POST only reads: `ReadingPostsTest`.

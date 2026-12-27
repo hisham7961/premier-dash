@@ -140,6 +140,7 @@ final class LegalMonitoringBoundaryTest extends TestCase
         'Domain/Connect/Way/Gate.php' => 'One question to a provider in the company that holds the account. What comes back goes to whoever was let into the company, or to the run that asked.',
         'Http/Controllers/Api/V1/Enterprise/Wire/SourcesController.php' => 'The company somebody gives a source to, read after they were found to hold the right to do so there. One they may not know of and one they may not give to are refused alike.',
         'Domain/Connect/Runs/Due.php' => 'What the clock finds due in any company, and then each reading, stream or hole within its own company alone. Only how many come out.',
+        'Domain/Connect/Runs/EndOfARight.php' => 'The account whose right a provider said has ended, stopped in the company that holds it and told there once. Nothing comes out.',
         'Domain/Connect/Runs/Health.php' => 'Until when the right of an account lasts, asked in the company that holds the account somebody was shown. A day comes out and never the right.',
         'Domain/Connect/Runs/Its.php' => 'The account behind a source, which another company of the same owner may hold. What is told of it is whether and how it may be read.',
         'Domain/Connect/Runs/Refusals.php' => 'A row that somebody who was let into its company leaves out, written down there.',

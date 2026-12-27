@@ -30,7 +30,7 @@ final class MessagesController extends Controller
         $may = $this->answer->holds($request->user(), Permissions::ENTERPRISE_REPROCESS, (int) $entity->id);
 
         return response()->json([
-            'data' => $page->getCollection()->map(fn (ConnectDelivery $one): array => $this->answer->message($one, $may) + ['source' => ['id' => (int) $one->connect_source_id, 'name' => $one->connectSource?->name]])->all(),
+            'data' => $page->getCollection()->map(fn (ConnectDelivery $one): array => $this->answer->message($one, $request->user(), $may) + ['source' => ['id' => (int) $one->connect_source_id, 'name' => $one->connectSource?->name]])->all(),
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total(),
                 'states' => array_map(static fn (string $one): array => HubWords::of('message', $one), ConnectDelivery::STATES)],
         ]);
@@ -39,7 +39,7 @@ final class MessagesController extends Controller
     public function again(WhyRequest $request, int $entity, ConnectDelivery $message): JsonResponse
     {
         try {
-            return response()->json(['data' => $this->answer->message($this->work->again($message, mb_substr($request->validated('why'), 0, 300), $request->user()), true)], 202);
+            return response()->json(['data' => $this->answer->message($this->work->again($message, mb_substr($request->validated('why'), 0, 300), $request->user()), $request->user(), true)], 202);
         } catch (NotSo $not) {
             return Refusal::because($not->problems, 'enterprise_hub');
         }

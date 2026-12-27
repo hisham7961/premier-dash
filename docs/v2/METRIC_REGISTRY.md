@@ -453,7 +453,7 @@ Recomputed as `payments_failed` ÷ `payments_tried` × 100.
 
 Recomputed as `payment_fees` ÷ `captured` × 100.
 
-**`payments_not_settled`** · What was taken in these days and stands in no payout the payment company told of, after what was given back and after fees where they are told.
+**`payments_not_settled`** · What was taken in these days and stands in no payout the payment company told of, after what was given back and after fees where they are told. A payment of which nobody says whether it was paid out is not in it.
 
 **`payments_refunded`** · What the payment companies paid back, on the day they did. The payment itself is mostly of an earlier day.
 

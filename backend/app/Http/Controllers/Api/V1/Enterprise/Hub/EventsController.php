@@ -73,7 +73,7 @@ final class EventsController extends Controller
 
         return response()->json(['data' => $this->answer->line($event, $request->user()) + [
             'version' => $event->version,
-            'message' => $message === null ? null : $this->answer->message($message, false),
+            'message' => $message === null ? null : $this->answer->message($message, $request->user(), false),
             'run_id' => $run,
             'record_id' => $event->fabric_record_id === null ? null : (int) $event->fabric_record_id,
             'together' => FabricEvent::query()->where('correlation', $event->correlation)->whereKeyNot($event->id)->count(),

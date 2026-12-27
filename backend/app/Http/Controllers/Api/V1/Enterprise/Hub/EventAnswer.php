@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Enterprise\Hub;
 
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
+use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Events\EventType;
 use App\Domain\Fabric\Events\HubWords;
 use App\Models\ConnectDelivery;
@@ -46,12 +47,19 @@ final class EventAnswer
         ];
     }
 
-    /** @return array<string, mixed> */
-    public function message(ConnectDelivery $one, bool $mayPlay): array
+    /**
+     * A message as whoever sees the center may read it. The number of what it is about is for those who may read its area.
+     *
+     * @return array<string, mixed>
+     */
+    public function message(ConnectDelivery $one, User $reader, bool $mayPlay): array
     {
+        $needs = $one->dataset === null ? null : (Datasets::all()[$one->dataset] ?? null)?->permission;
+        $isOpen = $one->key === null || ($needs !== null && $this->holds($reader, $needs, (int) $one->legal_entity_id));
+
         return [
             'id' => (int) $one->id, 'kind' => $one->kind, 'state' => HubWords::of('message', $one->state), 'why' => HubWords::why($one->why, $one->detail), 'tries' => $one->tries, 'times' => $one->times,
-            'dataset' => $one->dataset === null ? null : ['code' => $one->dataset] + (HubWords::dataset($one->dataset) ?? ['en' => $one->dataset, 'ar' => $one->dataset]), 'key' => $one->key,
+            'dataset' => $one->dataset === null ? null : ['code' => $one->dataset] + (HubWords::dataset($one->dataset) ?? ['en' => $one->dataset, 'ar' => $one->dataset]), 'key' => $isOpen ? $one->key : null, 'is_withheld' => ! $isOpen,
             'said_at' => self::at($one->said_at), 'received_at' => self::at($one->received_at), 'worked_at' => self::at($one->worked_at),
             'next_at' => in_array($one->state, [ConnectDelivery::WAITING, ConnectDelivery::HELD_BACK], true) ? self::at($one->due_at) : null,
             'read' => array_map(static fn (string $what, int $many): array => HubWords::of('read', $what) + ['count' => $many], array_keys($one->came), array_values($one->came)),

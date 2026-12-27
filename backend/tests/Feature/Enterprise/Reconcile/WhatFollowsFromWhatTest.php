@@ -203,6 +203,22 @@ final class WhatFollowsFromWhatTest extends TestCase
     }
 
     #[Test]
+    public function a_payout_that_names_a_payment_and_its_order_is_tied_to_the_payment_and_to_the_order_only_where_the_payment_is_not_known(): void
+    {
+        foreach (['1001' => '100', '1002' => '50', '1003' => '70'] as $number => $total) {
+            $this->ordered($this->at['store'], (string) $number, $total, '2026-05-10');
+        }
+
+        $this->charged($this->at['gateway'], 'p-1', '100', '2026-05-10');
+        $line = static fn (string $key, string $kind, string $payment, string $order, string $amount): array => ['key' => $key, 'kind' => $kind, 'for_kind' => 'charge', 'for_key' => $payment, 'order_number' => $order, 'amount' => $amount, 'currency' => 'KWD'];
+        // Of 1001 ten are held in reserve. Two payments say 1003, so whose it is stays open.
+        $this->paidOut($this->at['gateway'], 'po-1', '270', '2026-05-14', [], ['children' => ['payout_items' => [$line('a', 'charge', 'p-1', '1001', '100'), $line('b', 'reserve', 'p-1', '1001', '-10'), $line('c', 'charge', 'p-2', '1002', '50'), $line('d', 'charge', 'p-3', '1003', '70'), $line('e', 'charge', 'p-4', '1003', '60')]]]);
+        $this->tied($this->ours, '2026-05-01', '2026-05-31');
+
+        $this->assertSame(['charge p-1 > payout po-1 | 100 KWD | tied', 'order 1002 > payout po-1 | 50 KWD | tied'], array_values(array_filter($this->ties($this->ours), static fn (string $one): bool => str_contains($one, 'po-1'))));
+    }
+
+    #[Test]
     public function a_payout_in_another_currency_keeps_both_amounts_and_the_rate_with_its_day(): void
     {
         $this->charged($this->at['gateway'], 'p-1', '10', '2026-05-10', ['fee' => '0.5']);

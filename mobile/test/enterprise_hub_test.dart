@@ -77,7 +77,13 @@ void main() {
             'sources': <Object>[],
             'turns': <Object>[],
             'hearers': [_w('guardians', 'The guardians')],
-            'health': {'state': 'aside', 'minutes': 0, 'aside': 1, 'held_back': 2},
+            'health': {
+              'state': 'aside',
+              'minutes': 0,
+              'turned_away': 1,
+              'aside': 1,
+              'held_back': 2,
+            },
             'may': ['again'],
           },
         },
@@ -105,6 +111,7 @@ void main() {
       'Set aside',
       '1 was set aside',
       '2 are held back',
+      'Messages of a provider are turned away',
     ]) {
       expect(screen.says(words), isTrue, reason: words);
     }
@@ -203,6 +210,38 @@ void main() {
     await screen.send('As usual again');
     final sent = screen.asked.lastWhere((one) => one.path.contains('event-follows/')).body! as Map;
     expect(sent, {'follows': null});
+  });
+
+  testWidgets('a message keeps back what it is about from whoever may not read its area', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => MessagesScreen(auth: auth, filters: filters),
+      permissions: _view,
+      answers: {
+        '$_at/hooks': {'refused_days': 7, 'data': <Object>[]},
+        '$_at/messages': {
+          'data': [
+            {
+              'id': 5,
+              'kind': 'orders/create',
+              'state': _w('done', 'Worked off'),
+              'why': null,
+              'dataset': _w('orders', 'Orders'),
+              'key': null,
+              'is_withheld': true,
+              'read': <Object>[],
+              'received_at': '2026-12-20T08:00:30Z',
+              'may': <Object>[],
+              'source': {'id': 3, 'name': 'Store of invention'},
+            },
+          ],
+          'meta': {'current_page': 1, 'last_page': 1, 'total': 1, 'states': <Object>[]},
+        },
+      },
+    );
+    expect(screen.says('for those who may read this area'), isTrue);
   });
 
   testWidgets('an address is paused here and made on a wider screen', (tester) async {

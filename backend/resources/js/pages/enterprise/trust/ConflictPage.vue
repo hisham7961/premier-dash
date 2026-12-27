@@ -2,6 +2,7 @@
 /* One contradiction: what each of the two says, which figures rest on it, and the answer. Neither is ever overwritten. */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import CompareTable from '../../../components/strategy/CompareTable.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import FactList from '../../../components/legal/FactList.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
@@ -28,6 +29,11 @@ const title = computed(() => (its.value ? word('of', { what: say(its.value.datas
 const sides = computed(() => (its.value.other_source === null
     ? [{ key: 'source', label: word('source'), value: its.value.source }, { key: 'seen', label: word('seenAt'), value: moment(its.value.seen_at) }]
     : [{ key: 'counts', label: word('counts'), value: its.value.source, note: moment(its.value.seen_at) }, { key: 'other', label: word('other'), value: its.value.other_source, note: moment(its.value.other_seen_at) }, { key: 'number', label: word('number'), value: its.value.other_key, mono: true }]).filter(({ value }) => value));
+const both = computed(() => ['counts', 'other'].map((key) => ({ key, name: word(key) })));
+const fields = computed(() => its.value.fields.map((one) => ({
+    key: one.field, label: one.title[locale.value] ?? one.title.en ?? say(one.title),
+    ...(one.is_shown ? { facts: { counts: say(one.counts) ?? word('nothing'), other: say(one.other) ?? word('nothing') } } : { facts: { counts: word('notShown'), other: word('notShown') }, none: { keys: ['counts', 'other'], says: word('notShown') } }),
+})));
 const settled = computed(() => [
     { key: 'answer', label: word('answered'), value: say(its.value.believed_title), sentence: true }, { key: 'why', label: word('why'), value: its.value.why }, { key: 'by', label: word('by'), value: its.value.decided_by }, { key: 'on', label: word('on'), value: moment(its.value.ended_at) },
 ].filter(({ value }) => value));
@@ -54,18 +60,9 @@ const decide = () => dialog.ask(dialog.verdict('answer', {
       <p v-if="!mayDecide && its.state === 'open'" class="quiet">{{ word('mayNot') }}</p>
       <PageSection v-if="settled.length > 0" :title="word('answered')"><FactList :facts="settled" /></PageSection>
       <PageSection :title="word('bothSay')">
-        <div class="scrolls" tabindex="0" role="group" :aria-label="word('bothSay')">
-          <table>
-            <thead><tr><th scope="col">{{ word('field') }}</th><th scope="col">{{ word('counts') }}</th><th scope="col">{{ word('other') }}</th></tr></thead>
-            <tbody>
-              <tr v-for="one in its.fields" :key="one.field">
-                <th scope="row">{{ one.title[locale] ?? one.title.en ?? say(one.title) }}</th>
-                <template v-if="one.is_shown"><td><bdi>{{ say(one.counts) ?? word('nothing') }}</bdi></td><td><bdi>{{ say(one.other) ?? word('nothing') }}</bdi></td></template>
-                <td v-else colspan="2">{{ word('notShown') }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <CompareTable :things="both" :lines="fields" :caption="word('bothSay')">
+          <template v-for="one in fields" :key="one.key" #[`cell-${one.key}`]="{ fact }"><bdi>{{ fact }}</bdi></template>
+        </CompareTable>
       </PageSection>
       <PageSection v-if="mayDecide && its.ways.length > 0" :title="word('which')"><FactList :facts="its.ways.map((way) => ({ key: way.key, label: say(way.title), value: say(way.says), sentence: true }))" /></PageSection>
       <div class="beside">
@@ -83,10 +80,6 @@ const decide = () => dialog.ask(dialog.verdict('answer', {
 <style scoped>
 .stands { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 20px; }
 .beside { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 32px; }
-.scrolls { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { padding: 10px 0; padding-inline-end: 16px; text-align: start; vertical-align: top; border-bottom: 1px solid var(--border); font-weight: 500; font-variant-numeric: tabular-nums; }
-thead th { font-size: 13px; color: var(--text-muted); }
 .figures { margin: 0; padding-inline-start: 18px; line-height: 1.9; }
 .quiet { margin: 0 0 16px; color: var(--text-muted); line-height: 1.7; }
 </style>

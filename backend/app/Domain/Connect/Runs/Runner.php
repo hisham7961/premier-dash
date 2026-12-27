@@ -10,7 +10,6 @@ use App\Domain\Connect\Contracts\ReadsASource;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Contracts\SourceNews;
 use App\Domain\Connect\Contracts\Wanted;
-use App\Domain\Connect\Life\AccountDesk;
 use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Manifest\Reads;
 use App\Domain\Connect\Way\Pace;
@@ -56,7 +55,7 @@ final readonly class Runner
         private Refusals $refusals,
         private Ending $ending,
         private Again $again,
-        private AccountDesk $accounts,
+        private EndOfARight $rights,
     ) {}
 
     /**
@@ -366,14 +365,7 @@ final readonly class Runner
     {
         // An account whose right ended is stopped as a whole, once, before the reading lets go of its place.
         if ($refused->why === Refused::AUTHORITY_ENDED) {
-            $this->entities->runOnly((int) $account->legal_entity_id, fn () => DB::transaction(function () use ($account): void {
-                // Several readings hear it at once. The first of them writes it down and says it.
-                $held = ConnectAccount::query()->lockForUpdate()->findOrFail($account->id);
-
-                if ($held->state !== ConnectAccount::NEEDS_AUTHORITY && $this->accounts->rightEnded($held)->state === ConnectAccount::NEEDS_AUTHORITY) {
-                    $this->ending->say(new SourceNews(SourceNews::AUTHORITY_ENDED, (int) $account->legal_entity_id, (int) $account->id));
-                }
-            }));
+            $this->rights->of($account);
         }
 
         return DB::transaction(function () use ($run, $refused): ?int {

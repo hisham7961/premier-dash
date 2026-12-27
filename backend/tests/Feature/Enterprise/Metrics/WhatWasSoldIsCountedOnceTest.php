@@ -6,6 +6,7 @@ namespace Tests\Feature\Enterprise\Metrics;
 
 use App\Domain\Access\Permissions as P;
 use App\Models\ConnectSource;
+use App\Models\ConnectStream;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksForFigures;
@@ -64,6 +65,52 @@ final class WhatWasSoldIsCountedOnceTest extends TestCase
         $this->everythingIsReadSince('2026-01-01');
 
         $this->assertSame('194.000', $this->said('payments_not_settled', $this->ours));
+    }
+
+    /** 100 and 200 were taken, 100 given back with its fee, 194 withdrawn, and 50 taken after that: only the 50 are known to wait. */
+    #[Test]
+    public function a_payment_waits_for_a_payout_only_where_it_is_told_what_the_payouts_hold(): void
+    {
+        $gateway = $this->sources($this->ours)['gateway'];
+        $charge = static fn (string $key, string $amount, string $fee, string $on, array $more = []): array => $more + ['key' => $key, 'state' => 'captured', 'amount' => $amount, 'captured' => $amount, 'fee' => $fee, 'currency' => 'KWD', 'made_at' => "{$on}T10:00:00Z"];
+        $refund = static fn (string $key, ?string $of, string $amount, string $state = 'done'): array => ['key' => $key, 'state' => $state, 'charge_key' => $of, 'amount' => $amount, 'currency' => 'KWD', 'made_at' => '2026-05-13T10:00:00Z'];
+        $this->takeIn($gateway, 'charges', [$charge('S1', '100', '3', '2026-05-04'), $charge('S2', '200', '6', '2026-05-05')]);
+        $this->takeIn($gateway, 'payouts', [['key' => 'W1', 'state' => 'paid', 'made_on' => '2026-05-10', 'amount' => '194', 'currency' => 'KWD']]);
+        $this->everythingIsReadSince('2026-01-01');
+        $this->assertSame('none: nobody_recorded_it', $this->said('payments_not_settled', $this->ours));
+
+        $this->takeIn($gateway, 'charges', [$charge('S3', '50', '1', '2026-05-12')]);
+        $this->assertSame('estimated 49.000', $this->said('payments_not_settled', $this->ours));
+
+        // What was given back is told by the refund that names the payment, and one that failed gives nothing back.
+        $this->takeIn($gateway, 'refunds', [$refund('R1', 'S3', '20'), $refund('R2', 'S3', '5', 'failed')]);
+        $this->assertSame('estimated 29.000', $this->said('payments_not_settled', $this->ours));
+
+        // A payout nobody counts any more holds nothing.
+        $this->takeIn($gateway, 'payouts', [['key' => 'W1', 'state' => 'failed', 'made_on' => '2026-05-10', 'amount' => '194', 'currency' => 'KWD']]);
+        $this->assertSame('320.000', $this->said('payments_not_settled', $this->ours));
+
+        // One that names no payment may be of any that was made before it.
+        $this->takeIn($gateway, 'refunds', [$refund('R3', null, '10')]);
+        $this->assertSame('estimated 320.000', $this->said('payments_not_settled', $this->ours));
+        $this->takeIn($gateway, 'charges', [$charge('S4', '10', '1', '2026-05-20', ['refunded' => '0'])]);
+        $this->assertSame('estimated 329.000', $this->said('payments_not_settled', $this->ours));
+    }
+
+    #[Test]
+    public function a_provider_whose_payouts_are_not_read_says_of_no_payment_that_it_waits(): void
+    {
+        $gateway = $this->sources($this->ours)['gateway'];
+        $this->takeIn($gateway, 'charges', [['key' => 'pay-1', 'state' => 'captured', 'amount' => '100', 'captured' => '100', 'refunded' => '0', 'fee' => '3', 'currency' => 'KWD', 'made_at' => '2026-05-10T10:01:00Z']]);
+        $this->everythingIsReadSince('2026-01-01');
+        $stream = static fn (string $dataset, array $more): ConnectStream => ConnectStream::query()->withoutLegalEntityScope()->create(['legal_entity_id' => $gateway->legal_entity_id, 'connect_source_id' => $gateway->id, 'dataset' => $dataset, 'every_minutes' => 60, 'is_on' => true] + $more);
+        $stream('charges', []);
+        $this->assertSame('none: nobody_recorded_it', $this->said('payments_not_settled', $this->ours));
+
+        $payouts = $stream('payouts', ['whole_at' => null]);
+        $this->assertSame('none: nobody_recorded_it', $this->said('payments_not_settled', $this->ours));
+        $payouts->update(['whole_at' => now()]);
+        $this->assertSame('97.000', $this->said('payments_not_settled', $this->ours));
     }
 
     /** @param  array<string, ConnectSource>  $at */

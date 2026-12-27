@@ -137,6 +137,7 @@ final class WhatFollows
                 union select i.parent_id from fabric_disputes c join fabric_payout_items i on i.legal_entity_id = {c} and i.for_key = c.key where c.legal_entity_id = {c} and c.on_day between {a} and {b}
                 union select i.parent_id from fabric_parcels c join fabric_payout_items i on i.legal_entity_id = {c} and i.for_key = c.key where c.legal_entity_id = {c} and c.on_day between {a} and {b}
                 union select i.parent_id from fabric_orders c join fabric_payout_items i on i.legal_entity_id = {c} and i.for_key in (c.key, c.number) where c.legal_entity_id = {c} and c.on_day between {a} and {b}
+                union select i.parent_id from fabric_orders c join fabric_payout_items i on i.legal_entity_id = {c} and i.order_number = c.number where c.legal_entity_id = {c} and c.on_day between {a} and {b}
             ) p
             SQL);
         // A movement may have come long after what it pays.
@@ -352,17 +353,22 @@ final class WhatFollows
         DB::statement("insert into ties_units (unit, id, origin, key) select 'books', row_number() over (), to_origin, to_key from (select distinct to_origin, to_key from ties_found where unit = 'order') i");
     }
 
-    /** A payout names each thing it pays, several times where there is a line for the fee. Its lines about one are one tie. */
+    /**
+     * A payout names each thing it pays, several times where there is a line for the fee. Its lines about one are one tie.
+     * What is held in reserve of a payment or given back of it later makes the payment neither smaller nor larger. The
+     * number of the order that stands beside a payment speaks only where the payment itself is not known, and only where
+     * no other payment of the payout has the same one.
+     */
     private function whatAPayoutLists(): void
     {
         $this->put(<<<'SQL'
             with p as materialized (select p.* from ties_units u join fabric_payouts p on p.id = u.id where u.unit = 'payout' and p.gone_at is null),
             line as materialized (
-                select p.id as p_id, p.connect_source_id, i.for_key, lower(btrim(i.for_key, ' #')) as number,
+                select p.id as p_id, p.connect_source_id, i.for_key, lower(btrim(i.for_key, ' #')) as number, lower(btrim(max(i.order_number), ' #')) as beside, count(*) over (partition by p.id, lower(btrim(max(i.order_number), ' #'))) as sharing,
                     case when i.for_kind in ('charge', 'refund', 'dispute', 'order', 'parcel') then i.for_kind when i.kind in ('charge', 'refund', 'dispute') then i.kind when i.kind = 'cod' then 'parcel' else 'charge' end as named,
                     sum(i.amount) as amount, sum(coalesce(i.net, i.amount - coalesce(i.fee, 0))) as net, min(coalesce(i.currency, p.currency)) as currency, count(distinct coalesce(i.currency, p.currency)) as currencies, count(*) as lines
-                from p join fabric_payout_items i on i.parent_id = p.id where i.for_key is not null
-                group by p.id, p.connect_source_id, i.for_key, 5
+                from p join fabric_payout_items i on i.parent_id = p.id where i.for_key is not null and i.kind not in ('reserve', 'release')
+                group by p.id, p.connect_source_id, i.for_key, 7
             ), could (p_id, for_key, named, tier, kind, source_id, key, day, amount, currency) as (
                 select l.p_id, l.for_key, l.named, 1, 'charge', c.connect_source_id, c.key, c.on_day, coalesce(nullif(c.captured, 0), c.amount), c.currency from line l join fabric_charges c on c.connect_source_id = l.connect_source_id and c.key = l.for_key where l.named = 'charge' and c.gone_at is null and c.is_test is not true
                 union all select l.p_id, l.for_key, l.named, 1, 'refund', c.connect_source_id, c.key, c.on_day, -c.amount, c.currency from line l join fabric_refunds c on c.connect_source_id = l.connect_source_id and c.key = l.for_key where l.named = 'refund' and c.gone_at is null
@@ -373,6 +379,7 @@ final class WhatFollows
                 union all select l.p_id, l.for_key, l.named, 3, 'charge', c.connect_source_id, c.key, c.on_day, coalesce(nullif(c.captured, 0), c.amount), c.currency from line l join fabric_charges c on c.connect_source_id = any({sources}) and c.key = l.for_key where l.named = 'charge' and c.connect_source_id <> l.connect_source_id and c.gone_at is null and c.is_test is not true
                 union all select l.p_id, l.for_key, l.named, 3, 'parcel', c.connect_source_id, c.key, c.on_day, c.cod_amount, c.cod_currency from line l join fabric_parcels c on c.connect_source_id = any({sources}) and c.key = l.for_key where l.named = 'parcel' and c.connect_source_id <> l.connect_source_id and c.gone_at is null
                 union all select l.p_id, l.for_key, l.named, 3, 'order', c.connect_source_id, c.key, c.on_day, c.total, c.currency from line l join fabric_orders c on c.legal_entity_id = {c} and lower(btrim(c.number, ' #')) = l.number where l.named in ('order', 'charge', 'refund', 'parcel') and c.number is not null and c.gone_at is null and c.is_test is not true
+                union all select l.p_id, l.for_key, l.named, 4, 'order', c.connect_source_id, c.key, c.on_day, c.total, c.currency from line l join fabric_orders c on c.legal_entity_id = {c} and lower(btrim(c.number, ' #')) = l.beside where l.beside is not null and l.sharing = 1 and c.number is not null and c.gone_at is null and c.is_test is not true
             ), best as (
                 select * from (select b.*, count(*) over (partition by p_id, for_key, named) as several from (select could.*, min(tier) over (partition by p_id, for_key, named) as first from could) b where tier = first) c where several = 1
             ), paid as (

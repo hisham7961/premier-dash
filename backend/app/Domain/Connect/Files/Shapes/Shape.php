@@ -109,7 +109,7 @@ final readonly class Shape
 
         foreach ([$this->columns, ...array_column($this->children, 'columns')] as $columns) {
             foreach ($columns as $told) {
-                $used = [...$used, ...(array) ($told['from'] ?? []), ...array_filter([$told['in'] ?? null, $told['out'] ?? null])];
+                $used = [...$used, ...(array) ($told['from'] ?? []), ...array_filter([$told['plus'] ?? null, $told['in'] ?? null, $told['out'] ?? null])];
             }
         }
 
@@ -202,11 +202,12 @@ final readonly class Shape
         $isHeading = static fn (mixed $one): bool => is_string($one) && $one !== '';
 
         return match (true) {
+            isset($told['plus']) && ($field->type !== 'money' || ! $isHeading($told['plus']) || ! isset($told['from'])) => false,
             array_key_exists('from', $told) => $isHeading($told['from']) || (is_array($told['from']) && $told['from'] !== [] && array_all($told['from'], $isHeading)),
             isset($told['in']) || isset($told['out']) => $field->type === 'money' && array_all(array_filter([$told['in'] ?? null, $told['out'] ?? null]), $isHeading),
             array_key_exists('is', $told) => is_scalar($told['is']) && ! in_array($field->type, ['person', 'private'], true),
             ($told['asked'] ?? false) === true => $before === '' && ! in_array($field->type, ['person', 'private'], true),
-            isset($told['sum']) => $before === '' && $field->type === 'money' && is_string($told['sum']) && self::isAnAmountBelow($told['sum'], $dataset),
+            isset($told['sum']) => $before === '' && $field->type === 'money' && is_string($told['sum']) && self::isAnAmountBelow($told['sum'], $dataset) && (! isset($told['of']) || is_string($told['of'])),
             default => false,
         };
     }

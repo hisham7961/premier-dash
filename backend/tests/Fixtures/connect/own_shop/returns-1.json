@@ -6,7 +6,7 @@
    "order": "9001",
    "kind": "refund",
    "stage": "refunded",
-   "reason": "Too small",
+   "reason": "size",
    "currency": "KWD",
    "amount": "5.625",
    "shipping_back": "0.000",

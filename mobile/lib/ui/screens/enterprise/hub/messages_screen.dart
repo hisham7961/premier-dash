@@ -94,6 +94,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
       title: aboutOf(strings, message['dataset'], message['key']) ?? isolated('${message['kind']}'),
       chips: [stateChip(strings, message['state'])],
       lines: [
+        if (message['is_withheld'] == true) hubSay(strings, 'withheld'),
         if (message['why'] != null)
           told(strings, message['why'])
         else

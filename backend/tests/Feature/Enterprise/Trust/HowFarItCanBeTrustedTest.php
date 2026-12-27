@@ -49,7 +49,7 @@ final class HowFarItCanBeTrustedTest extends TestCase
         $this->assertNull($read->uniqueness->percent());
         $this->assertSame('100', $read->validity->percent());
         $matrix = $this->shown()['matrix'];
-        $this->assertSame(['None', 'بلا نسبة'], [$matrix['rows'][0]['cells']['completeness']['text'], $matrix['rows'][0]['cells']['completeness']['text_ar']]);
+        $this->assertSame(['No share', 'بلا نسبة'], [$matrix['rows'][0]['cells']['completeness']['text'], $matrix['rows'][0]['cells']['completeness']['text_ar']]);
         $why = $this->shown()['wholes']['sentences'][0]['said'];
         $this->assertStringContainsString('Complete: not known where nobody agreed', $why['text']);
         $this->assertStringContainsString('غير معروف حيث لم يُتفق', $why['text_ar']);

@@ -28,7 +28,7 @@ return [
     'approved' => 'Approved',
     'books_of' => 'Books in :name',
     'share' => ':percent% (:part of :whole)',
-    'no_share' => 'None',
+    'no_share' => 'No share',
     'of_what' => ':measure: :says',
     'line' => ':company, :what: :says',
     'of_company' => ':what, :company',

@@ -79,9 +79,32 @@ final class HubAddressesTest extends TestCase
 
         $this->callAs($this->owner, 'GET', $this->address("events/{$id}"))->assertOk()
             ->assertJsonPath('data.type.en', 'Order placed')->assertJsonPath('data.message.state.code', 'done')->assertJsonPath('data.message.read.0.code', 'fresh')->assertJsonPath('data.about_key', '1001')
-            ->assertJsonPath('data.facts.0.value', '10.5')->assertJsonPath('data.is_withheld', false);
+            ->assertJsonPath('data.facts.0.value', '10.5')->assertJsonPath('data.is_withheld', false)->assertJsonPath('data.message.key', '1001')->assertJsonPath('data.message.is_withheld', false);
+        $this->callAs($this->owner, 'GET', $this->address('messages'))->assertOk()->assertJsonPath('data.0.key', '1001');
         // They may see that something happened, and not the orders.
-        $this->callAs($this->insider, 'GET', $this->address("events/{$id}"))->assertOk()->assertJsonPath('data.is_withheld', true)->assertJsonPath('data.facts', [])->assertJsonPath('data.about_key', null);
+        $this->callAs($this->insider, 'GET', $this->address("events/{$id}"))->assertOk()->assertJsonPath('data.is_withheld', true)->assertJsonPath('data.facts', [])->assertJsonPath('data.about_key', null)
+            ->assertJsonPath('data.message.key', null)->assertJsonPath('data.message.is_withheld', true)->assertJsonPath('data.message.dataset.code', 'orders');
+        $this->callAs($this->insider, 'GET', $this->address('messages'))->assertOk()->assertJsonPath('data.0.key', null)->assertJsonPath('data.0.is_withheld', true)->assertJsonPath('data.0.state.code', 'done');
+    }
+
+    #[Test]
+    public function the_hub_does_well_only_where_something_came_in_and_nothing_is_turned_away_since(): void
+    {
+        $says = fn (): array => $this->callAs($this->owner, 'GET', $this->address('events'))->assertOk()->json('meta.health');
+        self::assertSame('nothing_yet', $says()['state']);
+
+        [, $door, $secret] = $this->doorOf($this->ours);
+        $this->knock($door, $secret, '{"id":1}', ['X-Shop-Message' => 'm-1'])->assertOk();
+        self::assertSame(['fine', 0], [$says()['state'], $says()['turned_away']]);
+
+        $this->travel(1)->minutes();
+        $this->knock($door, 'another-secret', '{"id":2}', ['X-Shop-Message' => 'm-2'])->assertNotFound();
+        self::assertSame(['turned_away', 1], [$says()['state'], $says()['turned_away']]);
+        $this->callAs($this->owner, 'GET', '/api/v1/enterprise/center/hub-health')->assertOk()->assertJsonPath('data.state', 'turned_away');
+
+        $this->travel(1)->minutes();
+        $this->knock($door, $secret, '{"id":2}', ['X-Shop-Message' => 'm-2'])->assertOk();
+        self::assertSame(['fine', 0], [$says()['state'], $says()['turned_away']]);
     }
 
     #[Test]
