@@ -53,7 +53,7 @@ final class EngineReading
      * that registering one is a registration and not also a privacy decision.
      */
     public const NAMED_RECORDS = [
-        'advertisement', 'brand', 'business', 'campaign', 'company', 'creative', 'customer_group', 'listing', 'plan', 'product', 'project',
+        'ad_set', 'advertisement', 'brand', 'business', 'came_from', 'campaign', 'company', 'creative', 'customer_group', 'listing', 'plan', 'product', 'project',
         'sales_team', 'salesperson', 'service', 'source', 'stock_place', 'variant',
     ];
 
@@ -69,7 +69,7 @@ final class EngineReading
      * swept in by the join they travel on.
      */
     public const NOT_AN_IDENTITY = [
-        'account', 'billing_cycle', 'carrier', 'category', 'city', 'connection', 'cost_category', 'country', 'currency',
+        'account', 'billing_cycle', 'came_by', 'carrier', 'category', 'city', 'connection', 'cost_category', 'country', 'currency',
         'customer_kind', 'customer_state', 'delivery_status', 'document_type', 'expense_category', 'expiry_window',
         'fiscal_position', 'invoice_status', 'order_status', 'payment_journal',
         'payment_failure', 'payment_method', 'payment_status', 'product_type', 'revenue_category', 'sales_channel', 'stock_location', 'store_category', 'store_channel',
@@ -209,7 +209,7 @@ final class EngineReading
             'customer', 'customer_group', 'counterparty' => 'customer',
             'business' => 'legal_entity',
             // What a connected source calls its own things. They have no page a link could lead to.
-            'advertisement', 'campaign', 'creative', 'listing', 'plan', 'project', 'service', 'source', 'stock_place' => 'named',
+            'ad_set', 'advertisement', 'came_from', 'campaign', 'creative', 'listing', 'plan', 'project', 'service', 'source', 'stock_place' => 'named',
             default => 'record',
         };
     }

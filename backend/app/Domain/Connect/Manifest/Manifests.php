@@ -48,6 +48,17 @@ final class Manifests
         return null;
     }
 
+    /**
+     * What says that its connector is not kept up any more, or null. The last version says it, for accounts on every version:
+     * one that runs on the version before could never move to a version that reads nothing.
+     */
+    public function retired(ConnectAccount $account): ?Manifest
+    {
+        $last = $this->newest($account->origin, $account->provider, (int) $account->legal_entity_id);
+
+        return $last?->whyRetired() === null ? null : $last;
+    }
+
     /** Where a connector of this name comes from: with the platform, or written here for this company or shared with it. */
     public function originOf(string $provider, int $company): ?string
     {

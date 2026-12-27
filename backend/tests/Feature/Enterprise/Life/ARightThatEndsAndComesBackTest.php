@@ -14,15 +14,18 @@ use App\Domain\Fabric\Events\EventType;
 use App\Models\ConnectAccount;
 use App\Models\ConnectRun;
 use App\Models\ConnectSecret;
+use App\Models\ConnectStream;
 use App\Models\FabricEvent;
 use App\Models\FabricOrder;
 use App\Models\Task;
 use App\Models\User;
 use App\Providers\Enterprise\Life\RightToRenew;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\LivesWithAnAccount;
 use Tests\TestCase;
 
@@ -185,6 +188,99 @@ final class ARightThatEndsAndComesBackTest extends TestCase
         $look();
         self::assertSame(ConnectAccount::NEEDS_AUTHORITY, $this->again($account)->state);
         self::assertSame(1, Task::query()->withoutGlobalScopes()->where('kind', RightToRenew::KIND)->count());
+    }
+
+    /** The provider widened the key that is held. The same key, given once more, is no word of anybody that it may reach so far. */
+    #[Test]
+    #[TestWith(['write_orders', 'right_too_wide'])]
+    #[TestWith(['read_customers', 'right_beyond'])]
+    public function a_right_that_was_stopped_for_how_far_it_reaches_is_looked_into_again_when_the_same_key_is_given(string $more, string $why): void
+    {
+        [$account] = $this->shopThatIsRead();
+        $rights = static fn (string ...$all) => Http::response(['rights' => array_map(static fn (string $one): array => ['name' => $one], $all)]);
+        $say = fn (string $how, string $what, array $with = []) => $this->say($how, "accounts/{$account->id}/{$what}", $with + ['lock_version' => $this->again($account)->lock_version], as: $who ??= $this->onlyConnects());
+        $stands = fn (): array => [$this->again($account)->state, $this->again($account)->state_why];
+        $this->provider($this->shape('shape_shop'), ['granted' => [$rights('read_orders', 'read_products')]]);
+        $say('put', 'right', ['secrets' => ['token' => self::NEW_KEY]])->assertOk()->assertJsonPath('data.state', ConnectAccount::ACTIVE);
+        $this->provider($this->shape('shape_shop'), ['granted' => [$rights('read_orders', 'read_products', $more)]]);
+        $say('post', 'sources')->assertOk();
+        self::assertSame([ConnectAccount::NEEDS_AUTHORITY, $why], $stands());
+
+        $say('put', 'secrets', ['secrets' => ['token' => self::NEW_KEY]])->assertOk();
+        $say('post', 'test')->assertStatus(422)->assertJsonPath('problems', ['look_for_sources_first']);
+        $say('post', 'activate')->assertStatus(422)->assertJsonPath('problems', ['test_first']);
+        $say('post', 'sources')->assertOk();
+        self::assertSame([ConnectAccount::NEEDS_AUTHORITY, $why], $stands());
+        $say('post', 'right', ['secrets' => ['token' => self::NEW_KEY]])->assertOk()->assertJsonPath('stopped.code', $why);
+        self::assertSame([ConnectAccount::NEEDS_AUTHORITY, $why], $stands());
+        self::assertArrayNotHasKey('orders', $this->played, 'nothing is read with a right nobody agreed to');
+        self::assertSame(['read_orders', 'read_products'], $this->again($account)->rights_allowed);
+
+        // Made narrower at the provider, the same key holds again.
+        $this->provider($this->shape('shape_shop'), ['granted' => [$rights('read_orders', 'read_products')]]);
+        $say('post', 'right', ['secrets' => ['token' => self::NEW_KEY]])->assertOk()->assertJsonPath('stopped', null)->assertJsonPath('data.state', ConnectAccount::ACTIVE);
+    }
+
+    /** Some providers say how far a right reaches only when they give it, and never again. */
+    #[Test]
+    public function how_far_a_right_reaches_holds_as_it_was_told_with_it(): void
+    {
+        [$account] = $this->shopThatIsRead();
+        $next = $this->aNewerVersion(static function (array $told): array {
+            unset($told['auth']['granted'], $told['asks']['granted']);
+
+            return $told;
+        });
+        $account->forceFill(['manifest_version' => 2, 'rights_allowed' => ['read_orders', 'read_products']])->save();
+        ConnectSecret::query()->withoutLegalEntityScope()->where('connect_account_id', $account->id)->update(['scopes' => json_encode(['read_orders', 'read_products', 'read_customers'])]);
+        $this->provider($next);
+        $this->say('post', "accounts/{$account->id}/sources")->assertOk();
+        self::assertSame([ConnectAccount::NEEDS_AUTHORITY, 'right_beyond'], [$this->again($account)->state, $this->again($account)->state_why]);
+        self::assertSame(['read_customers'], $this->say('get', "accounts/{$account->id}/life")->json('data.rights_beyond'));
+    }
+
+    /** A worker still waits for an answer to the old key while a person puts another in its place. */
+    #[Test]
+    public function what_is_said_of_a_key_that_was_replaced_meanwhile_ends_nothing_and_the_reading_goes_on_with_the_new_one(): void
+    {
+        [$account, , $stream] = $this->shopThatIsRead();
+        $keys = [];
+        $this->provider($this->shape('shape_shop'), ['orders' => [function (Request $request) use (&$keys, $account) {
+            $keys[] = $request->header('X-Shop-Token')[0];
+
+            if (count($keys) === 1) {
+                $this->say('put', "accounts/{$account->id}/right", ['secrets' => ['token' => self::NEW_KEY], 'lock_version' => $this->again($account)->lock_version])->assertOk()->assertJsonPath('data.state', ConnectAccount::ACTIVE);
+
+                return Http::response(['errors' => ['code' => 'token_revoked']]);
+            }
+
+            return self::fromFile(base_path('tests/Fixtures/connect/_shape/shape_shop'), 'orders', 2);
+        }]]);
+        $run = $this->readNow($stream);
+        self::assertSame(ConnectRun::WHOLE, $run->state);
+        self::assertNotSame(self::NEW_KEY, $keys[0]);
+        self::assertSame(self::NEW_KEY, last($keys));
+        $now = $this->again($account);
+        self::assertSame([ConnectAccount::ACTIVE, null, null], [$now->state, $now->failing_since, $now->failing_why]);
+        self::assertNotContains('right_ended', $this->linesOf($account));
+        self::assertSame(0, FabricEvent::query()->withoutLegalEntityScope()->where('type', EventType::AUTHORITY_ENDED)->count());
+    }
+
+    #[Test]
+    public function a_new_right_lets_nothing_go_on_that_somebody_had_paused(): void
+    {
+        [$account, , $stream] = $this->shopThatIsRead();
+        $this->provider($this->shape('shape_shop'));
+        $say = fn (string $how, string $what, array $with = []) => $this->say($how, "accounts/{$account->id}/{$what}", $with + ['lock_version' => $this->again($account)->lock_version])->assertOk();
+        $say('post', 'pause', ['why' => 'The books are being closed']);
+        $say('delete', 'secrets');
+        $say('post', 'right', ['secrets' => ['token' => self::NEW_KEY]])->assertJsonPath('data.state', ConnectAccount::PAUSED)->assertJsonPath('stopped.code', 'paused_now');
+        self::assertNotNull($this->again($account)->proven_at, 'the new right was tried all the same');
+        self::assertTrue(ConnectStream::query()->withoutLegalEntityScope()->findOrFail($stream->id)->next_at->isFuture());
+        $say('post', 'resume')->assertJsonPath('data.state', ConnectAccount::ACTIVE);
+        // Let go on by a person, it is read as before with the next right too.
+        $say('delete', 'secrets');
+        $say('post', 'right', ['secrets' => ['token' => 'shp_invented_third_11aa']])->assertJsonPath('data.state', ConnectAccount::ACTIVE);
     }
 
     private function covered(int $source): Covered

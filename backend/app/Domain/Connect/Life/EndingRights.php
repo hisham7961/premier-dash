@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Connect\Contracts\SourceNews;
 use App\Domain\Connect\Runs\Ending;
 use App\Domain\Connect\Runs\EndOfARight;
+use App\Domain\Connect\Way\Signing;
 use App\Models\ConnectAccount;
 use App\Models\ConnectSecret;
 use Illuminate\Support\Facades\DB;
@@ -47,8 +48,15 @@ final readonly class EndingRights
             return null;
         }
 
+        // While others were looked at somebody may have put another in its place.
+        $held = Signing::rightOf($account);
+
+        if (! in_array((int) $right->id, $held, true)) {
+            return null;
+        }
+
         if ($right->ends_at->isPast()) {
-            $this->ended->of($account);
+            $this->ended->of($account, $held);
 
             return $account->refresh()->state === ConnectAccount::NEEDS_AUTHORITY ? 'ended' : null;
         }

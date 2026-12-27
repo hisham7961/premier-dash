@@ -560,9 +560,11 @@
    "a_reading_under_way_ends_and_one_that_asks_otherwise_begins_its_list_anew",
    "a_version_without_a_proof_of_just_this_text_is_not_gone_over_to",
    "a_new_word_of_a_connector_written_here_becomes_a_proposal_and_changes_nothing_by_itself",
-   "a_word_nobody_described_is_said_once_and_the_reading_goes_on"
+   "a_word_nobody_described_is_said_once_and_the_reading_goes_on",
+   "one_step_back_goes_on_only_where_that_version_had_read_with_this_right",
+   "what_the_version_before_needs_and_the_account_has_no_more_is_named"
   ],
-  "commit": "8523993c"
+  "commit": "c565e468"
  },
  "D01.13": {
   "state": "TESTED",
@@ -588,9 +590,12 @@
    "what_was_read_too_long_ago_or_came_empty_proves_nothing",
    "a_version_that_would_change_what_was_read_says_so_first_and_can_be_gone_back_from",
    "a_diagnosis_holds_no_secret_no_mark_of_one_no_address_and_no_name",
-   "an_account_is_described_given_its_right_tried_and_switched_on"
+   "an_account_is_described_given_its_right_tried_and_switched_on",
+   "a_page_of_a_trial_proves_a_trial_and_none_is_proof_once_the_account_is_another",
+   "only_whoever_had_a_page_brought_and_saw_its_rows_says_that_it_is_right",
+   "a_report_that_is_not_ready_proves_nothing_and_is_asked_for_again_where_it_stands"
   ],
-  "commit": "8523993c"
+  "commit": "c565e468"
  },
  "D01.16": {
   "state": "TESTED",
@@ -2296,6 +2301,215 @@
   ],
   "commit": "b0297ee1"
  },
+ "D03.01": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/Views/CampaignsView.php backend/app/Domain/Enterprise/Marketing/Views/Overview.php",
+  "tests": [
+   "three_currencies_stand_each_for_itself",
+   "a_budget_that_was_halved_and_set_back_is_compared_and_no_cause_is_named",
+   "marketing_of_one_company_never_shows_another",
+   "a_month_ends_by_the_clock_of_the_business"
+  ],
+  "commit": "65ca9dc5"
+ },
+ "D03.02": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/Views/CreativesView.php backend/app/Domain/Enterprise/Marketing/ThemeDesk.php",
+  "tests": [
+   "a_creative_that_ran_two_days_is_not_compared",
+   "a_theme_is_said_by_a_person_and_moves_the_page"
+  ],
+  "commit": "65ca9dc5"
+ },
+ "D03.03": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/Views/BudgetView.php backend/app/Domain/Enterprise/Marketing/Pace.php backend/app/Domain/Enterprise/Marketing/MonthOfMoney.php",
+  "tests": [
+   "the_pace_of_a_month_is_told_against_an_even_spending"
+  ],
+  "remaining": "Allocation, pace and plan stand. What another allocation would bring, with its limits and range, is the model marketing_budget of the piece whatif; the view leads to it.",
+  "commit": "65ca9dc5"
+ },
+ "D03.04": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/Disruption.php backend/app/Domain/Enterprise/Marketing/ChangedBudgets.php backend/app/Domain/Enterprise/Marketing/WhatElse.php",
+  "tests": [
+   "a_budget_that_was_halved_and_set_back_is_compared_and_no_cause_is_named",
+   "a_cut_from_fifty_to_twenty_five_thousand_and_back_is_held_against_its_ground",
+   "a_few_claims_say_nothing_and_four_small_steps_are_one_sharp_change",
+   "days_without_a_single_order_in_the_shop_are_named_beside_a_change"
+  ],
+  "commit": "65ca9dc5"
+ },
+ "D03.05": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/Views/ClaimsView.php backend/app/Domain/Enterprise/Marketing/PaidElsewhere.php",
+  "tests": [
+   "an_order_two_platforms_claim_is_two_claims_and_one_sale"
+  ],
+  "commit": "65ca9dc5"
+ },
+ "D03.07": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/Views/Overview.php backend/app/Domain/Enterprise/Marketing/Leftover.php",
+  "tests": [
+   "what_is_left_after_advertising_takes_every_cost_once"
+  ],
+  "commit": "65ca9dc5"
+ },
+ "D03.08": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/Views/CustomersView.php backend/app/Domain/Enterprise/Marketing/CustomersBegan.php",
+  "tests": [
+   "customers_are_followed_from_the_month_they_began",
+   "a_group_of_a_few_people_is_not_told"
+  ],
+  "commit": "65ca9dc5"
+ },
+ "D03.09": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/Fatigue.php backend/app/Domain/Enterprise/Marketing/Tiredness.php backend/app/Domain/Enterprise/Marketing/Views/CreativesView.php",
+  "tests": [
+   "people_tire_only_where_they_see_it_more_and_click_less_and_nothing_else_explains_it",
+   "a_creative_that_ran_two_days_is_not_compared"
+  ],
+  "commit": "65ca9dc5"
+ },
+ "D03.10": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/Views/FunnelView.php",
+  "tests": [
+   "a_share_of_the_way_is_only_told_within_one_who_measured_it"
+  ],
+  "commit": "65ca9dc5"
+ },
+ "D03.11": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/ExperimentDesk.php backend/app/Domain/Enterprise/Marketing/ExperimentReading.php backend/resources/js/pages/enterprise/marketing/ExperimentPage.vue mobile/lib/ui/screens/enterprise/marketing/experiment_screen.dart",
+  "tests": [
+   "an_experiment_goes_from_its_question_to_the_board",
+   "without_a_drawn_control_nothing_is_called_an_experiment_by_chance",
+   "only_a_draw_that_held_is_called_randomised",
+   "groups_of_unlike_size_are_compared_by_their_rates",
+   "a_few_people_or_results_say_nothing",
+   "an_experiment_is_of_one_company_and_is_written_by_who_may"
+  ],
+  "commit": "65ca9dc5"
+ },
+ "D03.12": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/Views/Overview.php backend/app/Domain/Enterprise/Marketing/Views/BudgetView.php",
+  "tests": [
+   "what_is_left_after_advertising_takes_every_cost_once"
+  ],
+  "remaining": "The return at which nothing is left and the most an order may cost stand beside the return there is. The advice where another amount would bring most, with saturation, limits and risk, is ScalingAdvice over Intelligence\\Response of the piece whatif.",
+  "commit": "65ca9dc5"
+ },
+ "D03.13": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/ExperimentDesk.php",
+  "tests": [
+   "an_experiment_goes_from_its_question_to_the_board"
+  ],
+  "commit": "65ca9dc5"
+ },
+ "D03.14": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/Views/SeasonsView.php backend/app/Domain/Intelligence/Seasons/Seasons.php",
+  "tests": [
+   "a_season_is_told_for_the_places_that_are_sold_to_and_beside_the_weeks_before"
+  ],
+  "commit": "65ca9dc5"
+ },
+ "S6.1.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/AdFigures.php backend/app/Domain/Enterprise/Marketing/Views/Overview.php backend/app/Domain/Enterprise/Marketing/Views/CustomersView.php backend/app/Domain/Intelligence/Metrics/OfAdvertising.php",
+  "tests": [
+   "what_is_left_after_advertising_takes_every_cost_once",
+   "customers_are_followed_from_the_month_they_began",
+   "an_order_two_platforms_claim_is_two_claims_and_one_sale"
+  ],
+  "commit": "65ca9dc5"
+ },
+ "S6.1.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/Pooled.php",
+  "tests": [
+   "a_share_of_several_comes_from_their_sums_and_nothing_is_divided_by_nought",
+   "an_order_two_platforms_claim_is_two_claims_and_one_sale"
+  ],
+  "commit": "65ca9dc5"
+ },
+ "X6.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/Views/ClaimsView.php",
+  "tests": [
+   "an_order_two_platforms_claim_is_two_claims_and_one_sale"
+  ],
+  "commit": "65ca9dc5"
+ },
+ "X6.3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Marketing/Disruption.php backend/app/Domain/Enterprise/Marketing/Views/CampaignsView.php",
+  "tests": [
+   "a_budget_that_was_halved_and_set_back_is_compared_and_no_cause_is_named",
+   "a_cut_from_fifty_to_twenty_five_thousand_and_back_is_held_against_its_ground",
+   "a_few_claims_say_nothing_and_four_small_steps_are_one_sharp_change",
+   "days_without_a_single_order_in_the_shop_are_named_beside_a_change"
+  ],
+  "commit": "65ca9dc5"
+ },
  "D05.01": {
   "state": "TESTED",
   "flags": [
@@ -2639,9 +2853,12 @@
    "a_right_whose_day_is_known_is_told_a_month_a_week_and_a_day_before_and_then_stops",
    "without_a_sum_nothing_that_costs_is_asked_and_with_one_each_question_is_counted_before_it_leaves",
    "before_a_stop_is_lifted_it_is_told_what_ended_and_what_waits",
-   "an_account_of_another_owner_is_not_there_and_whoever_may_only_look_moves_nothing"
+   "an_account_of_another_owner_is_not_there_and_whoever_may_only_look_moves_nothing",
+   "an_account_that_goes_on_stands_as_it_stood_before_the_pause",
+   "an_account_that_waits_for_a_right_is_counted_once_before_a_stop_is_lifted",
+   "a_new_right_lets_nothing_go_on_that_somebody_had_paused"
   ],
-  "commit": "8523993c"
+  "commit": "c565e468"
  },
  "D11.08.a": {
   "state": "TESTED",
@@ -2652,9 +2869,11 @@
   "tests": [
    "every_move_leaves_a_line_with_who_did_it_and_no_secret",
    "a_new_word_of_a_connector_written_here_becomes_a_proposal_and_changes_nothing_by_itself",
-   "a_right_that_reaches_further_than_agreed_waits_for_whoever_approves_connectors"
+   "a_right_that_reaches_further_than_agreed_waits_for_whoever_approves_connectors",
+   "a_right_that_was_stopped_for_how_far_it_reaches_is_looked_into_again_when_the_same_key_is_given",
+   "what_is_said_of_a_key_that_was_replaced_meanwhile_ends_nothing_and_the_reading_goes_on_with_the_new_one"
   ],
-  "commit": "8523993c"
+  "commit": "c565e468"
  },
  "D11.08.b": {
   "state": "TESTED",
@@ -2669,9 +2888,11 @@
    "a_version_that_would_change_what_was_read_says_so_first_and_can_be_gone_back_from",
    "four_hundred_readings_in_the_line_end_at_once_and_none_of_them_asks_anything",
    "an_account_that_is_ended_forgets_its_right_and_keeps_what_it_brought",
-   "a_shop_that_is_connected_again_goes_on_where_it_ended_and_no_order_is_there_twice"
+   "a_shop_that_is_connected_again_goes_on_where_it_ended_and_no_order_is_there_twice",
+   "a_right_that_was_stopped_for_how_far_it_reaches_is_looked_into_again_when_the_same_key_is_given",
+   "what_is_said_of_a_key_that_was_replaced_meanwhile_ends_nothing_and_the_reading_goes_on_with_the_new_one"
   ],
-  "commit": "8523993c"
+  "commit": "c565e468"
  },
  "S15.1.1": {
   "state": "TESTED",

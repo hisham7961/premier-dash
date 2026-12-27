@@ -9,6 +9,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Enterprise\Center\EnterpriseSwitch;
 use App\Domain\Enterprise\Center\OpenCompanies;
 use App\Domain\Enterprise\Trust\TrustMoved;
+use App\Domain\Enterprise\Views\Kept\WhatMoved;
 use App\Domain\Fabric\Contracts\SaysWhatAgrees;
 use App\Domain\Fabric\Trust\Trust;
 use App\Domain\Fabric\Trust\TrustRead;
@@ -41,7 +42,7 @@ final readonly class WhatSourcesLack implements SourceReadiness
 
     public function fingerprint(): string
     {
-        return md5((new TrustMoved)->mark(DB::table('connect_sources')->whereNotNull('legal_entity_id')->distinct()->orderBy('legal_entity_id')->pluck('legal_entity_id')->map(intval(...))->all(), [])
+        return md5(WhatMoved::said((new TrustMoved)->mark(DB::table('connect_sources')->whereNotNull('legal_entity_id')->distinct()->orderBy('legal_entity_id')->pluck('legal_entity_id')->map(intval(...))->all(), []))
             .DB::table('connect_sources')->selectRaw("concat(count(*), '/', max(updated_at), '/', (select max(updated_at) from connect_streams), '/', (select concat(count(*), max(updated_at)) from connect_refused where state = 'open')) as mark")->value('mark'));
     }
 
