@@ -2741,6 +2741,267 @@
   "remaining": "Figures were worked out by hand on invented records. No address pays, moves, borrows, invests or disputes.",
   "commit": "99b2dace"
  },
+ "D06.01": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Supply/Views/SuppliersView.php backend/app/Domain/Enterprise/Supply/Suppliers.php",
+  "tests": [
+   "a_supplier_is_judged_by_what_came_when_it_was_promised_and_at_which_price",
+   "what_was_cheaper_for_the_same_quantity_is_told_with_its_day_and_what_it_would_have_saved",
+   "two_companies_with_the_same_numbers_never_mean_each_other",
+   "without_the_right_to_prices_no_price_is_told_anywhere_and_the_closed_part_is_named"
+  ],
+  "commit": "87bfb32e"
+ },
+ "D06.02": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Supply/Views/Buying.php backend/app/Domain/Intelligence/Supply/SupplierPart.php",
+  "tests": [
+   "what_was_cheaper_for_the_same_quantity_is_told_with_its_day_and_what_it_would_have_saved",
+   "a_lower_price_is_asked_for_only_where_the_same_quantity_had_it",
+   "an_order_that_came_in_part_is_late_once",
+   "an_amount_without_a_rate_is_no_nought_and_nobody_adds_it"
+  ],
+  "commit": "87bfb32e"
+ },
+ "D06.03": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Supply/Views/ConsignmentsView.php backend/app/Domain/Enterprise/Supply/Consignments.php",
+  "tests": [
+   "a_consignment_costs_what_was_paid_for_it_and_its_way_and_each_article_bears_its_weight",
+   "a_late_bill_of_the_forwarder_changes_the_cost_and_says_since_when",
+   "the_way_of_goods_says_what_is_late_and_what_is_gone_before_the_next_ones_come"
+  ],
+  "commit": "87bfb32e"
+ },
+ "D06.04": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Supply/Views/ConsignmentsView.php",
+  "tests": [
+   "a_term_says_which_bills_the_seller_bears_and_an_unknown_one_says_none",
+   "a_tax_that_comes_back_is_no_cost_and_one_nobody_said_it_of_is_named",
+   "a_consignment_costs_what_was_paid_for_it_and_its_way_and_each_article_bears_its_weight"
+  ],
+  "commit": "87bfb32e"
+ },
+ "D06.05": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Supply/Views/Landed.php backend/app/Domain/Intelligence/Supply/CostOfTheWay.php",
+  "tests": [
+   "a_thousand_pieces_at_four_with_three_bills_come_to_5350_and_535_each",
+   "two_articles_share_a_bill_by_weight_and_by_value_to_the_last_digit",
+   "what_the_books_hold_already_is_told_apart_and_never_added_again",
+   "what_the_books_hold_is_not_added_again_and_tax_that_comes_back_is_no_cost",
+   "another_way_to_share_out_a_bill_counts_once_a_second_person_said_yes",
+   "shares_are_approved_for_one_consignment_and_name_each_article_of_it"
+  ],
+  "commit": "87bfb32e"
+ },
+ "D06.06": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Supply/Views/StoresView.php backend/app/Domain/Enterprise/Supply/StockDifferences.php",
+  "tests": [
+   "what_a_store_holds_is_told_by_store_and_a_proposal_names_both_and_moves_nothing",
+   "what_a_store_holds_is_said_at_once_and_makes_a_proposal_possible",
+   "a_difference_between_the_count_and_the_books_is_looked_at_and_asked_about_again_once_it_changed"
+  ],
+  "commit": "87bfb32e"
+ },
+ "D06.07": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Intelligence/Supply/WhereToKeep.php backend/app/Domain/Enterprise/Supply/Views/StoresView.php",
+  "tests": [
+   "a_store_gives_only_what_it_does_not_need_itself_and_the_way_there_is_counted",
+   "what_a_store_holds_is_told_by_store_and_a_proposal_names_both_and_moves_nothing",
+   "what_a_store_holds_is_said_at_once_and_makes_a_proposal_possible"
+  ],
+  "commit": "87bfb32e"
+ },
+ "D06.08": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Supply/Lots.php backend/app/Domain/Intelligence/Supply/Expiry.php",
+  "tests": [
+   "the_lot_that_ends_first_goes_first_and_what_the_days_do_not_carry_is_left",
+   "on_its_last_day_a_lot_is_still_good_and_without_a_pace_nothing_is_said_of_what_is_left",
+   "a_lot_that_will_not_be_sold_in_time_says_how_many_pieces_are_left",
+   "an_article_that_is_gone_before_the_next_ones_come_is_named_and_so_is_a_lot_that_stays",
+   "a_faulty_lot_is_held_says_where_its_pieces_can_have_gone_and_leads_to_a_case_nobody_opened_yet"
+  ],
+  "commit": "87bfb32e"
+ },
+ "D06.09": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Supply/Views/Delivery.php backend/app/Domain/Enterprise/Supply/Deliveries.php",
+  "tests": [
+   "carriers_are_told_by_what_came_to_an_end_and_nine_parcels_are_not_laid_beside_forty",
+   "two_carriers_with_enough_of_the_same_kind_are_laid_beside_each_other",
+   "a_parcel_of_the_night_before_the_month_in_kuwait_is_of_the_month_before",
+   "a_month_with_three_hundred_thousand_parcels_is_told_in_time"
+  ],
+  "commit": "87bfb32e"
+ },
+ "D06.10": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Supply/Views/Delivery.php",
+  "tests": [
+   "how_long_the_own_store_takes_and_what_a_carrier_bills_beside_the_way_are_told_apart",
+   "what_a_store_holds_is_told_by_store_and_a_proposal_names_both_and_moves_nothing"
+  ],
+  "commit": "87bfb32e"
+ },
+ "D06.11": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Supply/Views/ReturnsView.php",
+  "tests": [
+   "what_came_back_is_told_by_piece_and_what_nobody_said_is_no_nought",
+   "each_kind_counts_alike_on_both_sides_and_what_came_back_was_paid_for_too"
+  ],
+  "commit": "87bfb32e"
+ },
+ "D06.12": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Supply/Suppliers.php backend/app/Domain/Enterprise/Supply/Views/SuppliersView.php",
+  "tests": [
+   "a_supplier_is_judged_by_what_came_when_it_was_promised_and_at_which_price",
+   "an_order_that_came_in_part_is_late_once"
+  ],
+  "commit": "87bfb32e"
+ },
+ "D06.13": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Supply/Views/WayOfGoods.php backend/app/Domain/Enterprise/Supply/Watch/HangsOnOne.php backend/app/Domain/Enterprise/Supply/Watch/RunsOutFirst.php",
+  "tests": [
+   "the_way_of_goods_says_what_is_late_and_what_is_gone_before_the_next_ones_come",
+   "what_hangs_on_one_needs_enough_orders_and_a_known_worth",
+   "an_order_is_late_once_it_passed_its_day_and_not_because_a_part_came",
+   "an_article_that_is_gone_before_the_next_ones_come_is_named_and_so_is_a_lot_that_stays"
+  ],
+  "remaining": "the link to the page of continuity: D11.06 (piece keep) has no page in this tree yet; the figures it needs stand ready",
+  "commit": "87bfb32e"
+ },
+ "D06.16": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Intelligence/Supply/SupplierScore.php backend/app/Domain/Enterprise/Supply/SupplyRules.php",
+  "tests": [
+   "a_score_rests_on_enough_cases_and_says_which_part_it_does_not_know",
+   "a_supplier_is_judged_by_what_came_when_it_was_promised_and_at_which_price",
+   "other_weights_of_the_score_are_the_companys_and_no_other_ones"
+  ],
+  "commit": "87bfb32e"
+ },
+ "D06.17": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Supply/Views/ReturnsView.php backend/app/Domain/Enterprise/Supply/Views/LotsAndDays.php",
+  "tests": [
+   "what_came_back_is_told_by_piece_and_what_nobody_said_is_no_nought",
+   "a_faulty_lot_is_held_says_where_its_pieces_can_have_gone_and_leads_to_a_case_nobody_opened_yet"
+  ],
+  "commit": "87bfb32e"
+ },
+ "S9.1.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Intelligence/Supply/CostOfTheWay.php backend/app/Domain/Enterprise/Supply/Consignments.php",
+  "tests": [
+   "a_thousand_pieces_at_four_with_three_bills_come_to_5350_and_535_each",
+   "two_articles_share_a_bill_by_weight_and_by_value_to_the_last_digit",
+   "a_tax_that_comes_back_is_no_cost_and_one_nobody_said_it_of_is_named",
+   "what_the_books_hold_already_is_told_apart_and_never_added_again",
+   "what_was_lost_on_the_way_is_borne_by_what_came_and_what_may_still_come_by_nobody",
+   "a_bill_nobody_said_how_to_divide_is_in_the_whole_and_in_no_article",
+   "an_article_without_a_price_makes_the_whole_unknown_and_not_cheap",
+   "a_term_says_which_bills_the_seller_bears_and_an_unknown_one_says_none",
+   "a_late_bill_of_the_forwarder_changes_the_cost_and_says_since_when",
+   "shares_are_approved_for_one_consignment_and_name_each_article_of_it"
+  ],
+  "commit": "87bfb32e"
+ },
+ "S9.1.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Supply/Lots.php backend/app/Domain/Intelligence/Supply/Expiry.php backend/app/Domain/Enterprise/Supply/Views/LotsAndDays.php",
+  "tests": [
+   "the_lot_that_ends_first_goes_first_and_what_the_days_do_not_carry_is_left",
+   "on_its_last_day_a_lot_is_still_good_and_without_a_pace_nothing_is_said_of_what_is_left",
+   "a_lot_that_will_not_be_sold_in_time_says_how_many_pieces_are_left",
+   "a_faulty_lot_is_held_says_where_its_pieces_can_have_gone_and_leads_to_a_case_nobody_opened_yet"
+  ],
+  "commit": "87bfb32e"
+ },
+ "S9.1.3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Intelligence/Supply/CarrierCompare.php backend/app/Domain/Enterprise/Supply/Views/Delivery.php",
+  "tests": [
+   "a_carrier_with_nine_parcels_is_not_laid_beside_one_with_nine_thousand",
+   "each_kind_counts_alike_on_both_sides_and_what_came_back_was_paid_for_too",
+   "two_carriers_with_enough_of_the_same_kind_are_laid_beside_each_other",
+   "carriers_are_told_by_what_came_to_an_end_and_nine_parcels_are_not_laid_beside_forty",
+   "a_carrier_does_worse_only_beside_another_with_enough_of_the_same_parcels"
+  ],
+  "commit": "87bfb32e"
+ },
+ "X9.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Intelligence/Supply/CostOfTheWay.php",
+  "tests": [
+   "a_thousand_pieces_at_four_with_three_bills_come_to_5350_and_535_each"
+  ],
+  "commit": "87bfb32e"
+ },
  "D11.04": {
   "state": "TESTED",
   "evidence": "backend/app/Domain/Fabric/Events/EventType.php backend/app/Domain/Fabric/Events/EventDraft.php backend/app/Domain/Fabric/Events/Hub.php backend/app/Domain/Fabric/Events/FromFacts.php backend/app/Models/FabricEvent.php docs/v7/data/hub.md backend/app/Domain/Connect/Hooks/Door.php backend/app/Domain/Connect/Hooks/Signature.php backend/app/Domain/Fabric/Events/Turns.php backend/app/Domain/Fabric/Events/WhatFollows.php backend/app/Domain/Fabric/Events/Again.php backend/app/Providers/Enterprise/HubProvider.php backend/resources/js/pages/enterprise/hub/EventsPage.vue backend/resources/js/pages/enterprise/hub/EventPage.vue backend/resources/js/pages/enterprise/hub/MessagesPage.vue backend/resources/js/pages/enterprise/hub/FollowsPage.vue mobile/lib/ui/screens/enterprise/hub/events_screen.dart mobile/lib/ui/screens/enterprise/hub/messages_screen.dart",

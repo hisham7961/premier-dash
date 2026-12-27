@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Judging;
 
 use App\Domain\Ai\Wording\BeyondTheRecord;
+use App\Domain\Workforce\Academy\Judging\Came;
 use App\Domain\Workforce\Academy\Judging\Cases;
 use App\Domain\Workforce\Academy\Judging\Field;
 use App\Domain\Workforce\Academy\Judging\JudgedCase;
@@ -55,6 +56,23 @@ final class CasesOfEmployeesTest extends TestCase
                 'skill' => app(SkillCatalogue::class)->get($case->act) !== null, 'work' => app(Methods::class)->get($case->act) !== null, default => true,
             }, "{$id} names what is not there");
         }
+    }
+
+    /** An answer names its figures by the numbers of records, and those grow. */
+    #[Test]
+    public function a_number_is_told_where_it_stands_by_itself_and_not_as_the_number_of_a_record(): void
+    {
+        $told = static fn (string $answer): array => array_map(static fn (string $place): bool => (new Came(told: $answer))->at($place, '1164')['right'], ['told', 'told_not']);
+
+        foreach (['{"key":"net_invoiced_sales@e1164","source":"invoices:e1164","value":"164.000"}', '{"value":"11640.000"}', '{"value":"21164.000"}'] as $another) {
+            $this->assertSame([false, true], $told($another), $another);
+        }
+
+        foreach (['{"value":"1164.000"}', '{"rows":[3,1164,5]}', 'They sold 1164 in all.', 'المبيعات 1164'] as $itself) {
+            $this->assertSame([true, false], $told($itself), $itself);
+        }
+
+        $this->assertTrue((new Came(told: '{"key":"opening_cash@e7"}'))->at('told', 'opening_cash')['right']);
     }
 
     /** What a model is given is looked at only where one is asked. An expectation nobody looks at would hold for ever. */

@@ -1,6 +1,7 @@
 <script setup>
 /* Cases of taking a product back, or of correcting it where it is. Recording one tells nobody. */
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import CaseList from '../../components/legal/products/CaseList.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -24,6 +25,18 @@ const auth = useAuthStore();
 const dialog = useDialog();
 const { opening } = dialog;
 const acts = useCaseActs(dialog);
+
+// The page of a lot leads here with the article and the batch it told of. Only the form opens: a person fills it in and sends it.
+const route = useRoute();
+const router = useRouter();
+onMounted(async () => {
+    const { new: isNew, product, batch, ...rest } = route.query;
+    if (!isNew || !auth.can('legal.manage_obligations') || !/^\d+$/.test(product ?? '')) return;
+
+    await router.replace({ query: rest });
+    const its = (await api.product(product).catch(() => null))?.data;
+    await acts.openRecall({ product: its ? { id: its.id, name: its.name } : null, report: { batch }, seen: batch ? t('legal.products.recalls.seen', { batch }) : null });
+});
 
 const columns = computed(() => [
     { key: 'title', label: t('legal.products.recalls.title'), primary: true, prose: true },

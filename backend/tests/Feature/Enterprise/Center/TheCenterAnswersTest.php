@@ -14,6 +14,7 @@ use App\Domain\Navigation\PageRegistry;
 use App\Domain\Strategy\Said;
 use App\Models\ConnectAccount;
 use App\Models\User;
+use Illuminate\Container\Container;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\Test;
@@ -68,9 +69,12 @@ final class TheCenterAnswersTest extends TestCase
     #[Test]
     public function an_area_without_its_right_is_closed_and_says_which_and_one_without_a_view_is_empty(): void
     {
-        $this->app->bind('a.view', fn (): View => $this->aView('marketing.course', 'marketing', [P::ENTERPRISE_VIEW_MARKETING]));
-        $this->app->bind('a.closed.view', fn (): View => $this->aView('marketing.profit', 'marketing', [P::FINANCE_VIEW_PROFIT]));
-        $this->app->tag(['a.view', 'a.closed.view'], Areas::VIEWS);
+        // Two views and no others, whatever the areas of the center have by now.
+        $only = new Container;
+        $only->bind('a.view', fn (): View => $this->aView('marketing.course', 'marketing', [P::ENTERPRISE_VIEW_MARKETING]));
+        $only->bind('a.closed.view', fn (): View => $this->aView('marketing.profit', 'marketing', [P::FINANCE_VIEW_PROFIT]));
+        $only->tag(['a.view', 'a.closed.view'], Areas::VIEWS);
+        $this->app->instance(Areas::class, new Areas($only));
 
         $before = array_column($this->told($this->insider)['areas'], null, 'key');
         self::assertSame(['empty', 'closed'], [$before['tower']['state'], $before['marketing']['state']]);

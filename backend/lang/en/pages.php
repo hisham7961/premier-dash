@@ -57,7 +57,7 @@ return [
             'analyses' => ['prepare' => 'Writing plans and saying how they go'],
             'analysis' => ['prepare' => 'Writing plans and saying how they go'],
         ],
-        'enterprise' => ['settings' => ['turn' => 'Turning the center on and off'], 'events' => ['again' => 'Playing events again'], 'follows' => ['choose' => 'Choosing what follows'], 'experiments' => ['write' => 'Writing down an experiment'], 'experiment' => ['write' => 'Writing down an experiment'], 'creative_themes' => ['write' => 'Saying what a creative is about'], 'connectors' => ['write' => 'Writing connectors'], 'messages' => ['connect' => 'Making addresses for messages']],
+        'enterprise' => ['supply_rules' => ['rules' => 'Saying how supply is reckoned', 'looks' => 'Writing down what a difference in stock was'], 'settings' => ['turn' => 'Turning the center on and off'], 'events' => ['again' => 'Playing events again'], 'follows' => ['choose' => 'Choosing what follows'], 'experiments' => ['write' => 'Writing down an experiment'], 'experiment' => ['write' => 'Writing down an experiment'], 'creative_themes' => ['write' => 'Saying what a creative is about'], 'connectors' => ['write' => 'Writing connectors'], 'messages' => ['connect' => 'Making addresses for messages']],
         'workforce' => [
             'office' => ['arrange' => 'Arranging the office', 'give' => 'Giving work', 'costs' => 'What the work cost'],
             'studio' => [

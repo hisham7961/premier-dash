@@ -28,6 +28,7 @@ use App\Models\ConsolidationStructure;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\CrossBorderDetermination;
+use App\Models\EnterpriseSupplyRule;
 use App\Models\ExpansionStudy;
 use App\Models\ExpenseKindClassification;
 use App\Models\FabricCase;
@@ -290,6 +291,7 @@ final class RecordPage
             $record instanceof StrategyOpportunityMove => '/strategy/pipeline/'.$record->opportunity_id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyPaper => '/strategy/papers/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof ConnectBudget => '/enterprise/integrations?companies='.$record->legal_entity_id,
+            $record instanceof EnterpriseSupplyRule => '/enterprise/supply/rules?entity='.$record->legal_entity_id,
             $record instanceof ConnectManifest => '/enterprise/connectors/written/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof FabricCase => '/enterprise/cases/'.$record->id.'?entity='.$record->legal_entity_id,
             // Whether two records belong together, and what may pass, is answered where all such requests wait.

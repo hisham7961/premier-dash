@@ -29,6 +29,7 @@ final readonly class LifeOfAnAccount
     public function of(ConnectAccount $account, User $reader): array
     {
         $manifest = $this->manifestOf($account);
+        $retired = $this->desk->retired($account);
         $mayConnect = CompanyAuthority::holdsForEntity($reader, Permissions::ENTERPRISE_CONNECT, (int) $account->legal_entity_id);
         $mayAllow = CompanyAuthority::holdsForEntity($reader, Permissions::ENTERPRISE_APPROVE_CONNECTORS, (int) $account->legal_entity_id);
         $newer = $account->isOver() ? null : $this->versions->newer($account);
@@ -42,7 +43,7 @@ final readonly class LifeOfAnAccount
             'rights_beyond' => $mayConnect ? $this->moves->beyond($account) : [],
             'tested' => $tested === null ? null : ['change' => (int) $tested->id, 'at' => $tested->at, 'dataset' => $tested->facts['dataset'], 'rows' => $tested->facts['rows']],
             'proofs' => $proofs->map(static fn (ConnectEvidence $one): array => ['kind' => $one->kind, 'dataset' => $one->dataset, 'version' => $one->manifest_version, 'rows' => $one->rows, 'at' => $one->seen_at, 'by' => $one->confirmer?->name, 'is_of_this_version' => $one->manifest_digest === $manifest?->digest()])->all(),
-            'connector_retired' => $manifest?->whyRetired() === null ? null : ['why' => $manifest->told['retired']['en'], 'why_ar' => $manifest->told['retired']['ar'], 'goes_on_with' => $manifest->leadsTo()],
+            'connector_retired' => $retired === null ? null : ['why' => $retired->told['retired']['en'], 'why_ar' => $retired->told['retired']['ar'], 'goes_on_with' => $retired->leadsTo()],
             'budget' => $manifest === null ? null : $this->budget($account),
             'at_the_provider' => $this->whatIsLeftToDoThere($account),
             'may' => array_keys(array_filter([

@@ -113,6 +113,7 @@ class LegalApprovalController extends Controller
         ApprovalOperation::ENTERPRISE_CASE_ACCEPT => 'enterprise_ties',
         ApprovalOperation::ENTERPRISE_TIE_DECIDE => 'enterprise_ties',
         ApprovalOperation::ENTERPRISE_TOLERANCE_CHANGE => 'enterprise_ties',
+        ApprovalOperation::ENTERPRISE_SUPPLY_RULE_CHANGE => 'enterprise_supply',
     ];
 
     /** The requests that say who something goes to, who is paid or whom somebody deals with. A note beside one does too. */

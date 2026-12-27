@@ -167,3 +167,28 @@ test('and an instant is still shown in the business zone', () => {
     // 02:00 UTC is the previous evening in New York, which is what naming the zone is for.
     assert.equal(westward.formatDate('2026-06-12T02:00:00Z', 'en'), 'Jun 11, 2026');
 });
+
+test('a day, a moment and a list are given the word of the language and no bag of options', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const root = new URL('../', import.meta.url);
+    const given = (code, from) => {
+        const all = [''];
+
+        for (let at = from, deep = 0; at < code.length; at++) {
+            if (deep === 0 && code[at] === ')') break;
+            if ('([{'.includes(code[at])) deep++;
+            if (')]}'.includes(code[at])) deep--;
+            if (deep === 0 && code[at] === ',') all.push('');
+            else all[all.length - 1] += code[at];
+        }
+
+        return all.map((one) => one.trim());
+    };
+    const wrong = (code) => [...code.matchAll(/\bformat(?:Date|DateTime|Time|DateRange|MonthRange|Facts|List|Choice)\(/g)]
+        .map((found) => given(code, found.index + found[0].length)).filter((all) => all.slice(1).some((one) => one.startsWith('{')));
+
+    // `Intl` takes an object for no language at all and writes in that of the browser: Arabic pages told days in English.
+    assert.deepEqual(wrong('formatDate(one.day, { locale: locale.value }) formatDate(one.day, locale.value) formatList([{ a: 1 }], locale)'), [['one.day', '{ locale: locale.value }']]);
+    assert.deepEqual(readdirSync(root, { recursive: true }).filter((file) => /\.(vue|js)$/.test(file))
+        .flatMap((file) => wrong(readFileSync(new URL(file, root), 'utf8')).map((all) => `${file}: ${all.join(', ')}`)), []);
+});

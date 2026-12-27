@@ -164,8 +164,12 @@ final class DimensionPermissions
         'told_state' => null,
         'told_kind' => null,
         'campaign' => null,
+        'ad_set' => null,
         'advertisement' => null,
         'creative' => null,
+        // What an order says of the way it came: a site, an advertisement, a letter. Never who.
+        'came_from' => null,
+        'came_by' => null,
         'carrier' => null,
         'stock_place' => null,
         'service' => null,
