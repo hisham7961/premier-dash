@@ -14,6 +14,7 @@ const enterpriseAddresses = <String, String>{
   'enterprise.supply': '/enterprise/supply',
   'enterprise.technology': '/enterprise/technology',
   'enterprise.excellence': '/enterprise/excellence',
+  'enterprise.price_rules': '/enterprise/commerce/price-rules',
   'enterprise.events': '/enterprise/events',
   'enterprise.event': '/enterprise/events/:event',
   'enterprise.follows': '/enterprise/events/follows',

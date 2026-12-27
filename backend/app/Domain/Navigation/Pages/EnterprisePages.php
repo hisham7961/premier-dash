@@ -44,6 +44,8 @@ final class EnterprisePages
             new Page('enterprise.tolerances', '/enterprise/cases/tolerances', [P::ENTERPRISE_VIEW, P::ENTERPRISE_RECONCILE], ['enterprise.companies.cases.tolerances']),
             new Page('enterprise.money', '/enterprise/money', [P::ENTERPRISE_VIEW], ['enterprise.companies.money.agreed']),
             new Page('enterprise.money.way', '/enterprise/money/:kind/:origin/:key', [P::ENTERPRISE_VIEW], ['enterprise.companies.money.way']),
+            // The least an article is sold for, and why a store has another price.
+            new Page('enterprise.price_rules', '/enterprise/commerce/price-rules', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_COMMERCE], ['enterprise.companies.price_rules.index'], parts: ['propose' => [P::ENTERPRISE_KEEP_TERMS]]),
             // What happened at the sources with its trace, what follows of each kind, and what providers told by themselves.
             new Page('enterprise.events', '/enterprise/events', [P::ENTERPRISE_VIEW], ['enterprise.companies.events.index'], parts: ['again' => [P::ENTERPRISE_REPROCESS]]),
             new Page('enterprise.event', '/enterprise/events/:event', [P::ENTERPRISE_VIEW], ['enterprise.companies.events.show']),

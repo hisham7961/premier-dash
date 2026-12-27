@@ -16,6 +16,7 @@ import '../center/center.dart';
 import '../strategy/strategy_modules.dart' show About;
 import 'pages/base.dart';
 import 'pages/builder.dart';
+import 'pages/commerce.dart';
 import 'pages/files.dart';
 import 'pages/hub.dart';
 import 'pages/links.dart';
@@ -95,6 +96,7 @@ List<EnterpriseModule>? enterprisePagesOfATest;
 const _pages = <EnterpriseModule>[
   ...basePages,
   ...builderPages,
+  ...commercePages,
   ...filesPages,
   ...hubPages,
   ...linksPages,

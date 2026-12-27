@@ -1,0 +1,61 @@
+/* What a company says of its prices: what holds, what waits, how one is proposed and ended, and who may. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openPage } from '../../../testing/openPage.mjs';
+import { enterpriseCenter } from '../../../testing/enterprise.mjs';
+import { plain } from '../../../testing/enterpriseViews.mjs';
+
+const said = (text) => ({ key: 'x', text, text_ar: `ع ${text}` });
+const word = (value, title) => ({ value, title: said(title) });
+const at = '/enterprise/companies/7/price-rules';
+const rule = (id, over = {}) => ({
+    id, kind: word('floor', 'Least price'), state: word('holds', 'Holds'), version: 1, article: { id: 4, name: 'Rose soap' }, store: null, amount: { state: 'ok', value: '4.500', currency: 'KWD', decimals: 3 }, percent: null,
+    reason: word('cost', 'Cost'), why: 'Below it nothing is left', until: null, proposed_by: 'First Person', proposed_at: '2026-12-01T08:00:00Z', decided_by: 'Second Person', decided_at: '2026-12-02T08:00:00Z', approval_id: null, ...over,
+});
+const meta = { may_propose: true, currency: 'KWD', kinds: [word('floor', 'Least price'), word('differs', 'Another price')], reasons: [word('cost', 'Cost'), word('country', 'The country')], stores: [{ value: 9, title: 'Second store' }] };
+const open = (answers, rest = {}) => openPage('/enterprise/commerce/price-rules?entity=7', { answers: { '/enterprise/center': enterpriseCenter(), ...answers }, ...rest });
+const read = (page) => plain(page.text());
+
+test('what waits, what holds and what held stand apart, each with its reason and who answered', async () => {
+    const page = await open({ [at]: { data: [
+        rule(1, { state: word('proposed', 'Waits for a second person'), decided_by: null, decided_at: null, approval_id: 5 }), rule(2), rule(3, { kind: word('differs', 'Another price on purpose'), state: word('ended', 'Ended'), article: null, amount: null, percent: '12.5', store: { id: 9, name: 'Second store' } }),
+    ], meta } });
+    const text = read(page);
+    for (const words of ['Waits for a second person', '4.500', 'Not below', 'Second Person', 'Every article', 'Second store', 'Up to 12.5%', 'No longer in force', 'Below it nothing is left', 'Open the audit of selling']) assert.ok(text.includes(words), words);
+    page.close();
+});
+
+test('a difference that is meant is proposed with a reason, and it says that a second person answers', async () => {
+    const sent = [];
+    const page = await open({ [at]: { data: [], meta }, [`POST ${at}`]: ({ body }) => { sent.push(body); return { data: rule(4) }; } });
+    assert.match(read(page), /Nothing was said about prices yet/);
+    await page.click('Another price on purpose');
+    assert.match(read(page), /once somebody else has approved it/);
+    await page.fill('Up to this much of the price', '10');
+    await page.fill('Store', 9);
+    await page.fill('Reason', 'country');
+    await page.fill('Why', 'Delivery costs more there');
+    await page.click('Propose');
+    page.close();
+    assert.deepEqual(sent.map(({ kind, percent, reason, why }) => ({ kind, percent, reason, why })), [{ kind: 'differs', percent: '10', reason: 'country', why: 'Delivery costs more there' }]);
+    assert.equal(Number(sent[0].store), 9);
+});
+
+test('one that holds is ended by one person, and whoever only reads is offered neither', async () => {
+    const sent = [];
+    const page = await open({ [at]: { data: [rule(2)], meta }, [`POST ${at}/2/end`]: () => { sent.push(2); return { data: rule(2) }; } });
+    await page.click('End it');
+    await page.click('End it', 1);
+    page.close();
+    assert.deepEqual(sent, [2]);
+
+    const reader = await open({ [at]: { data: [rule(2)], meta: { ...meta, may_propose: false } } });
+    for (const words of ['End it', 'Another price on purpose']) assert.ok(!read(reader).includes(words), words);
+    reader.close();
+});
+
+test('the page speaks Arabic too', async () => {
+    const page = await open({ [at]: { data: [rule(2)], meta } }, { locale: 'ar' });
+    for (const words of ['المقصود في الأسعار', 'لا يقل عن', 'ع Cost']) assert.ok(read(page).includes(words), words);
+    page.close();
+});
