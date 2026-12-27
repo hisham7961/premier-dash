@@ -151,6 +151,8 @@ return [
         'secret_missing' => 'That version reads with a right this account does not have. Give it first.',
         'read_already' => 'This is read already through another account. A second one would count everything twice.',
         'looks_like_one' => 'One of the same name is read already. If it is another one, say so and give it again.',
+        'was_read_before' => 'A source like this one was read before, through an account that is over. Say whether it is the same one: then it goes on from there and nothing is counted twice.',
+        'look_for_sources_first' => 'Look at what stands in the account first. Its source has not been seen again since the account was changed.',
     ],
     'connector' => [
         'state' => [

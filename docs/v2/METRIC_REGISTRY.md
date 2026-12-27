@@ -137,7 +137,7 @@ Can be cut by: `currency`, `business`, `source`, `told_state`, `told_kind`
 
 > المدفوعات كما يذكرها من استلمها، مقيسة على يوم كل منها. لا تدخل فيها المدفوعات التجريبية.
 
-Can be cut by: `customer`, `currency`, `business`, `source`, `payment_method`, `told_state`
+Can be cut by: `customer`, `currency`, `business`, `source`, `payment_method`, `payment_failure`, `told_state`
 
 **`charge_refunds`** — Refunds of payments as whoever paid them back tells them, measured on the day of the refund.
 
@@ -445,10 +445,14 @@ Recomputed as `operating_expenses` ÷ `invoiced_revenue` × 100.
 | `payment_fees` — Fees of taking payments | رسوم تحصيل المدفوعات | money | `additive` | payment_date | `none` | `enterprise.view_treasury`, `enterprise.view` |
 | `payment_fee_rate` — Fees out of what was taken | نسبة الرسوم من المحصّل | percent | `ratio` | payment_date | `none` | `enterprise.view_treasury`, `enterprise.view` |
 | `payments_not_settled` — Taken and in no payout yet | محصّل لم يدخل في أي تحويل بعد | money | `additive` | payment_date | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `payments_only_held` — Held on cards and not taken | محجوز على البطاقات ولم يُسحب | money | `additive` | payment_date | `gross` | `enterprise.view_treasury`, `enterprise.view` |
 | `payments_refunded` — Given back to customers | المعاد إلى العملاء | money | `additive` | day_told | `gross` | `enterprise.view_treasury`, `enterprise.view` |
 | `payment_refunds` — Refunds paid | عدد المبالغ المعادة | count | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
 | `disputes_opened` — Payments disputed | مدفوعات مُعترض عليها | count | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
 | `disputed_amount` — Amount disputed | قيمة المدفوعات المعترض عليها | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `disputes_waiting` — Still disputed | اعتراضات لم تُحسم | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `disputes_recovered` — Came back from disputes | المسترد من الاعتراضات | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `dispute_fees` — Fees of disputes | رسوم الاعتراضات | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
 | `disputes_lost` — Lost to disputes | خسائر الاعتراضات | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
 
 **`captured`** · What the payment companies say they took from customers, before what was given back and before their fees. It has not reached the bank by that.
@@ -471,6 +475,8 @@ Recomputed as `payment_fees` ÷ `captured` × 100.
 
 **`payments_not_settled`** · What was taken in these days and stands in no payout the payment company told of, after what was given back and after fees where they are told. A payment of which nobody says whether it was paid out is not in it.
 
+**`payments_only_held`** · Payments that were only allowed. Nothing was taken yet, and what is not taken in time is released.
+
 **`payments_refunded`** · What the payment companies paid back, on the day they did. The payment itself is mostly of an earlier day.
 
 **`payment_refunds`** · How many refunds the payment companies paid.
@@ -478,6 +484,12 @@ Recomputed as `payment_fees` ÷ `captured` × 100.
 **`disputes_opened`** · Payments a customer disputed with their bank, however it ended.
 
 **`disputed_amount`** · What the disputed payments come to, won and lost ones alike.
+
+**`disputes_waiting`** · What the disputes come to that nobody decided yet. The payment company mostly keeps this money back until then.
+
+**`disputes_recovered`** · What came back to the company of disputed payments, where the payment company tells it.
+
+**`dispute_fees`** · What the payment companies charge for each dispute, won or lost.
 
 **`disputes_lost`** · What was lost with the disputes the company lost, less what came back of it, and with their fees where they are told.
 
@@ -1052,6 +1064,7 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 | `listing` — Article in the store | الصنف في المتجر | catalogue | yes | `store_lines`, `stock_elsewhere` |
 | `store_category` — Category in the store | الفئة في المتجر | catalogue | yes | `store_lines` |
 | `payment_method` — Way of paying | طريقة الدفع | finance | yes | `store_orders`, `store_lines`, `charges` |
+| `payment_failure` — Why a payment failed | سبب فشل الدفع | finance | yes | `charges` |
 | `told_payment` — Payment, as the store says | السداد كما يذكره المتجر | status | yes | `store_orders` |
 | `told_state` — State, as the source says | الحالة كما يذكرها المصدر | status | yes | `store_orders`, `store_lines`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `parcels`, `parcel_cash`, `subscriptions_elsewhere` |
 | `told_kind` — Kind, as the source says | النوع كما يذكره المصدر | status | yes | `store_returns`, `payout_items`, `movements`, `cost_lines`, `stock_elsewhere` |
@@ -1077,4 +1090,4 @@ filter that silently returns nothing.
 
 ---
 
-195 metrics across 18 groups, 62 dimensions, 34 record sets, 4 aggregation classes.
+199 metrics across 18 groups, 63 dimensions, 34 record sets, 4 aggregation classes.

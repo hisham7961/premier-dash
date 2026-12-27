@@ -45,7 +45,7 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
     private const STAYS = ['audit_logs', 'ai_spend', 'ai_budgets', 'app_settings', 'work_turns', 'users', 'legal_entities', 'companies'];
 
     /** Tables no piece of V7 has put a word in. A piece that brings the first takes its own out. The list is empty when the last one is there. */
-    private const NOTHING_NEW_YET = ['tasks'];
+    private const NOTHING_NEW_YET = [];
 
     private WorkforceDeployment $layla;
 

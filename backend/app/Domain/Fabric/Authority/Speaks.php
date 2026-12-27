@@ -32,6 +32,12 @@ final readonly class Speaks
         return $this->version !== null;
     }
 
+    /** The same decision for some of its days. */
+    public function between(?string $from, ?string $to): self
+    {
+        return new self($this->company, $this->fact, $from, $to, $this->sources, $this->accounts, $this->version, $this->approvedBy, $this->approvedAt, $this->authority);
+    }
+
     public function holdsOn(string $day): bool
     {
         return ($this->from === null || $this->from <= $day) && ($this->to === null || $day <= $this->to);

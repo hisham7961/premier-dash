@@ -72,6 +72,13 @@ final class DocumentsOfV7Test extends TestCase
         }
     }
 
+    /** What a connector tells, asks for and is proven by is written out of its manifest, and nobody edited it to say more. */
+    #[Test]
+    public function the_page_about_the_connectors_is_the_one_their_manifests_write(): void
+    {
+        $this->artisan('premier:connectors-doc --check')->assertSuccessful();
+    }
+
     #[Test]
     public function what_is_not_there_is_found(): void
     {

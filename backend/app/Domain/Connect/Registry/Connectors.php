@@ -120,8 +120,8 @@ final readonly class Connectors
         return config('premier.connect.proof')."/{$key}.json";
     }
 
-    /** @return array<string, array{names: array{en: string, ar: string}, area: string, why?: array{en: string, ar: string}, blocked?: array{en: string, ar: string}, by_file?: list<string>}> */
-    private function known(): array
+    /** Those the catalogue names and nobody has built. @return array<string, array{names: array{en: string, ar: string}, area: string, why?: array{en: string, ar: string}, blocked?: array{en: string, ar: string}, by_file?: list<string>}> */
+    public function known(): array
     {
         $file = $this->shipped->folder.'/'.ShippedManifests::CATALOGUE.'.php';
 

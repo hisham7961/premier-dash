@@ -154,6 +154,33 @@ final class HowFarItCanBeTrustedTest extends TestCase
         $this->getJson($this->address('conflicts'))->assertForbidden();
     }
 
+    /** Of two orders that two shops tell one is told the same. What one shop says twice of others is not in the whole. */
+    #[Test]
+    public function agreement_is_measured_among_what_two_tell_and_nothing_else(): void
+    {
+        $this->sold('store', ['1' => ['2026-05-04', '12'], '2' => ['2026-05-06', '21'], '77' => ['2026-05-10', '10'], '78' => ['2026-05-10', '10']]);
+        $this->sold('storeTwo', ['A77' => ['2026-05-10', '10'], 'A78' => ['2026-05-10', '10']]);
+        $this->tied('77', 'A77');
+        $this->tied('78', 'A78');
+        $this->assertSame([2, 2], [DB::table('fabric_conflicts')->where('kind', 'itself')->count(), $this->trust('orders')->limits['conflicts']]);
+        $this->assertSame([2, 2], [$this->trust('orders')->consistency->part, $this->trust('orders')->consistency->whole]);
+
+        $this->sold('storeTwo', ['A78' => ['2026-05-10', '15', ['seen_at' => '2026-05-11T10:00:00Z']]]);
+        $this->lookAround();
+        $this->assertSame([1, 2], [$this->trust('orders')->consistency->part, $this->trust('orders')->consistency->whole]);
+    }
+
+    #[Test]
+    public function what_tells_two_facts_waits_until_somebody_is_approved_for_both(): void
+    {
+        $this->takeIn($this->at['gateway'], 'payouts', [['key' => 'p1', 'state' => 'paid', 'made_on' => '2026-05-10', 'amount' => '194', 'currency' => 'KWD']]);
+        $this->assertSame(2, $this->trust('payouts')->limits['usual_not_approved']);
+        $this->believed('processor_fee', 'gateway');
+        $this->assertSame(1, $this->trust('payouts')->limits['usual_not_approved']);
+        $this->believed('settlement', 'gateway');
+        $this->assertArrayNotHasKey('usual_not_approved', $this->trust('payouts')->limits);
+    }
+
     /** What is expected is asked for by one and approved by another, like everything else that changes a figure. */
     #[Test]
     public function what_is_expected_is_proposed_and_approved(): void
@@ -188,12 +215,6 @@ final class HowFarItCanBeTrustedTest extends TestCase
     private function expected(array $what): void
     {
         DB::table('fabric_trust_targets')->insert($what + ['legal_entity_id' => $this->ours->id, 'dataset' => 'orders', 'version' => 1, 'state' => 'stands', 'because' => 'Agreed by two people', 'proposed_by' => $this->insider->id, 'decided_by' => $this->owner->id, 'decided_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
-    }
-
-    private function believed(string $fact, string $source): void
-    {
-        $id = DB::table('fabric_authorities')->insertGetId(['legal_entity_id' => $this->ours->id, 'fact' => $fact, 'version' => 1, 'from_day' => '2026-01-01', 'is_usual' => false, 'state' => 'stands', 'because' => 'Agreed by two people', 'proposed_by' => $this->insider->id, 'decided_by' => $this->owner->id, 'decided_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
-        DB::table('fabric_authority_voices')->insert(['legal_entity_id' => $this->ours->id, 'fabric_authority_id' => $id, 'connect_source_id' => $this->at[$source]->id]);
     }
 
     private function agreesOn(int $tied, int $of): void

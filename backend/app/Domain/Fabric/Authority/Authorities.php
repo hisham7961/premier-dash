@@ -7,6 +7,7 @@ namespace App\Domain\Fabric\Authority;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Fabric\Contracts\AsksForApproval;
 use App\Domain\Fabric\Contracts\SaysWhatIsClosed;
+use App\Domain\Fabric\Contracts\TellsHowFarASourceGoes;
 use App\Domain\Support\ReadOnce;
 use App\Domain\Support\TellsAny;
 use App\Models\ConnectSource;
@@ -26,7 +27,7 @@ use stdClass;
  */
 final readonly class Authorities
 {
-    public function __construct(private AsksForApproval $approval, private SaysWhatIsClosed $closed, private AuditLogger $audit) {}
+    public function __construct(private AsksForApproval $approval, private SaysWhatIsClosed $closed, private AuditLogger $audit, private UsualOnes $usual, private TellsHowFarASourceGoes $reach) {}
 
     public function for(int $company, string $fact, string $on): ?Speaks
     {
@@ -44,15 +45,18 @@ final readonly class Authorities
      */
     public function over(array $companies, string $fact, ?Speaks $asIf = null): array
     {
-        return $asIf !== null ? $this->divided($companies, $fact, $asIf)
-            : ReadOnce::of('whose days they are for '.$fact.' of '.implode(',', $companies), fn (): array => $this->divided($companies, $fact, null));
+        return $asIf !== null ? $this->withTheUsual($companies, $fact, $asIf)
+            : ReadOnce::of('whose days they are for '.$fact.' of '.implode(',', $companies), fn (): array => $this->withTheUsual($companies, $fact, null));
     }
 
     /**
+     * The days of each company by what was decided. A window that is not approved names nobody: there the usual ones speak.
+     * What was decided for sources ends with the last of them, because nobody decided who comes after.
+     *
      * @param  list<int>  $companies
      * @return array<int, list<Speaks>>
      */
-    private function divided(array $companies, string $fact, ?Speaks $asIf): array
+    public function decided(array $companies, string $fact, ?Speaks $asIf = null): array
     {
         $rows = self::standing($companies, $fact);
         $found = [];
@@ -64,11 +68,49 @@ final readonly class Authorities
                 $decided[] = ['from' => $asIf->from, 'to' => $asIf->to, 'what' => $asIf->origins() === [] ? null : $asIf];
             }
 
-            $found[$company] = array_map(fn (array $part): Speaks => match (true) {
-                $part['what'] === null => new Speaks($company, $fact, $part['from'], $part['to'], $this->usual($company, $fact, $part['from'], $part['to']), Facts::datasetsOf($fact) === [] ? self::booksOf($company) : []),
-                $part['what'] instanceof Speaks => new Speaks($company, $fact, $part['from'], $part['to'], $part['what']->sources, $part['what']->accounts, $part['what']->version),
-                default => self::said($part['what'], $part['from'], $part['to']),
-            }, WhichHolds::divided($decided));
+            $parts = [];
+
+            foreach (WhichHolds::divided($decided) as $part) {
+                $its = match (true) {
+                    $part['what'] === null => new Speaks($company, $fact, $part['from'], $part['to'], []),
+                    $part['what'] instanceof Speaks => new Speaks($company, $fact, $part['from'], $part['to'], $part['what']->sources, $part['what']->accounts, $part['what']->version),
+                    default => self::said($part['what'], $part['from'], $part['to']),
+                };
+                $over = $its->sources === [] || $its->accounts !== [] ? [] : array_intersect_key(self::ended($company), array_flip($its->sources));
+
+                if ($over === [] || count($over) < count($its->sources) || ($its->to !== null && $its->to < max($over))) {
+                    $parts[] = $its;
+
+                    continue;
+                }
+
+                // The day a source ended on is the first it owes nothing of.
+                $end = max($over);
+                ($its->from === null || $its->from < $end) && $parts[] = $its->between($its->from, WhichHolds::beside($end, -1));
+                $parts[] = new Speaks($company, $fact, WhichHolds::later($its->from, $end), $its->to, []);
+            }
+
+            $found[$company] = [];
+
+            foreach ($parts as $one) {
+                $last = array_last($found[$company]);
+                $last !== null && ! $last->isApproved() && ! $one->isApproved() ? $found[$company][count($found[$company]) - 1] = $last->between($last->from, $one->to) : $found[$company][] = $one;
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * @param  list<int>  $companies
+     * @return array<int, list<Speaks>>
+     */
+    private function withTheUsual(array $companies, string $fact, ?Speaks $asIf): array
+    {
+        $found = [];
+
+        foreach ($this->decided($companies, $fact, $asIf) as $company => $windows) {
+            $found[$company] = array_merge(...array_map(fn (Speaks $one): array => $one->isApproved() ? [$one] : $this->usualWithin($one), $windows));
         }
 
         return $found;
@@ -96,19 +138,66 @@ final readonly class Authorities
         return $found;
     }
 
-    /** @return list<int> sources that speak on any of these days where nobody decided, of those that tell of it at all */
-    public function usual(int $company, string $fact, ?string $from = null, ?string $to = null): array
+    /** @return non-empty-list<Speaks> the days of a window nobody decided about, by who speaks on them */
+    private function usualWithin(Speaks $window): array
     {
-        $ended = ReadOnce::of('sources that ended in '.$company, static fn (): array => DB::table('connect_sources')->where('legal_entity_id', $company)->whereNotNull('ended_at')->pluck('ended_at', 'id')
-            ->map(static fn (string $one): string => CarbonImmutable::parse($one)->setTimezone((string) config('premier.business_timezone'))->toDateString())->all());
-        $found = [];
+        [$company, $fact, $ended] = [$window->company, $window->fact, self::ended($window->company)];
 
-        foreach (Facts::datasetsOf($fact) as $dataset) {
-            $speaks = Facts::usual($dataset, self::telling($company, $dataset), $ended);
-            $found = [...$found, ...array_keys(array_filter($speaks, static fn (?string $since, int $one): bool => ($to === null || ($since ?? $to) <= $to) && ($from === null || ($ended[$one] ?? $from) >= $from), ARRAY_FILTER_USE_BOTH))];
+        if (Facts::datasetsOf($fact) === []) {
+            return [new Speaks($company, $fact, $window->from, $window->to, [], self::booksOf($company))];
         }
 
-        return array_values(array_unique($found));
+        $speak = ReadOnce::of("the usual ones for {$fact} of {$company}", function () use ($company, $fact, $ended): array {
+            $found = [];
+
+            foreach (Facts::datasetsOf($fact) as $dataset) {
+                $kinds = self::telling($company, $dataset);
+                $read = count($kinds) < 2 ? [] : $this->readSince($company, $dataset);
+
+                foreach ($this->usual->of($company, $fact, $dataset, $kinds, $read, $ended) as $one) {
+                    $found[] = [$one['source'], $one['from'], WhichHolds::earlier($one['to'], $ended[$one['source']] ?? null)];
+                }
+            }
+
+            return $found;
+        });
+        $first = [];
+
+        foreach ($speak as [, $from, $to]) {
+            $first = [...$first, ...array_filter([$from, $to === null ? null : WhichHolds::beside($to, 1)], static fn (?string $day): bool => $day !== null && $day > ($window->from ?? '') && ($window->to === null || $day <= $window->to))];
+        }
+
+        $first = [$window->from, ...array_values(array_unique($first))];
+        sort($first);
+        $found = [];
+
+        foreach ($first as $at => $from) {
+            $to = isset($first[$at + 1]) ? WhichHolds::beside($first[$at + 1], -1) : $window->to;
+            $its = array_values(array_unique(array_column(array_filter($speak, static fn (array $one): bool => ($one[1] === null || ($to ?? '9999-12-31') >= $one[1]) && ($one[2] === null || ($from ?? '') <= $one[2])), 0)));
+            $last = array_last($found);
+            $last !== null && $last->sources === $its ? $found[count($found) - 1] = $last->between($last->from, $to) : $found[] = new Speaks($company, $fact, $from, $to, $its);
+        }
+
+        return $found;
+    }
+
+    /** @return array<int, string> the first day a source is read whole from, of those that are not from their beginning */
+    private function readSince(int $company, string $dataset): array
+    {
+        $found = [];
+
+        foreach ($this->reach->among([$company], $dataset) as $one) {
+            $one->to === null || $one->from === null || $found[$one->source] = $one->from->setTimezone((string) config('premier.business_timezone'))->toDateString();
+        }
+
+        return $found;
+    }
+
+    /** @return array<int, string> the day the sources of a company ended here that did, by their number */
+    private static function ended(int $company): array
+    {
+        return ReadOnce::of('sources that ended in '.$company, static fn (): array => DB::table('connect_sources')->where('legal_entity_id', $company)->whereNotNull('ended_at')->pluck('ended_at', 'id')
+            ->map(static fn (string $one): string => CarbonImmutable::parse($one)->setTimezone((string) config('premier.business_timezone'))->toDateString())->all());
     }
 
     /**

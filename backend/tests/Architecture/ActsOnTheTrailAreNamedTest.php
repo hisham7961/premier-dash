@@ -9,7 +9,9 @@ use App\Domain\Access\SwitchOfACenter;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Connect\Life\HookDesk;
 use App\Domain\Connect\Life\HostDesk;
+use App\Domain\Connect\Life\Moves;
 use App\Domain\Connect\Life\SourceDesk;
+use App\Domain\Connect\Life\Versions;
 use App\Domain\Connect\Runs\Stops;
 use App\Domain\Enterprise\Marketing\ExperimentDesk;
 use App\Domain\Fabric\Identity\Things;
@@ -92,6 +94,9 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         HostDesk::class => ['enterprise.host.approved', 'enterprise.host.refused', 'enterprise.host.taken_back'],
         // One act, on the trail of each company it touches.
         SourceDesk::class => ['enterprise.source.given', 'enterprise.source.given_back'],
+        // How an account ended, and which way it went between two versions.
+        Moves::class => ['enterprise.account.disconnected', 'enterprise.account.retired'],
+        Versions::class => ['enterprise.account.version_moved', 'enterprise.account.version_back'],
         // An address for the messages of a provider, by what was done with it.
         HookDesk::class => ['enterprise.hub.door_made', 'enterprise.hub.door_secret_changed', 'enterprise.hub.door_paused', 'enterprise.hub.door_opened', 'enterprise.hub.door_closed'],
         // An experiment, by the step it took.
