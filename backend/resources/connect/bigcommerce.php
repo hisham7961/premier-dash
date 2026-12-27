@@ -32,12 +32,14 @@ return [
     'datasets' => [
         'orders' => [
             'ask' => ['path' => '/stores/{store}/v2/orders', 'query' => ['min_date_modified' => '{since}', 'sort' => 'date_modified:asc', 'include' => 'consignments,fees', 'consignment_structure' => 'object', 'page' => '{page}', 'limit' => '{size}'], 'size' => 100, 'nothing' => 204],
-            'pages' => ['kind' => 'number', 'from' => 1], 'rows' => '',
+            'pages' => ['kind' => 'number', 'from' => 1, 'sorted_by' => ['date_modified', $told]], 'rows' => '',
+            // At the checkout and not through it: nobody ordered yet. Once somebody did, it has another state and comes.
+            'keep_if' => ['status_id' => ['not' => [0, 1]]],
             'by' => ['kind' => 'changed', 'overlap_minutes' => 10, 'as' => 'iso'], 'days' => ['back' => 3650], 'every_minutes' => ['least' => 15, 'usual' => 60], 'zone' => 'UTC',
-            'then' => ['lines' => ['path' => '/stores/{store}/v2/orders/{key}/products', 'query' => ['limit' => '250'], 'rows' => '', 'nothing' => 204]],
+            'then' => ['lines' => ['path' => '/stores/{store}/v2/orders/{key}/products', 'query' => ['limit' => '{size}', 'page' => '{page}'], 'size' => 250, 'rows' => '', 'nothing' => 204, 'pages' => ['kind' => 'number', 'from' => 1]]],
             'map' => [
                 'key' => 'id', 'seen_at' => ['date_modified', $told], 'number' => 'id', 'placed_at' => ['date_created', $told],
-                'state' => ['status_id', 'one_of' => ['0' => 'unknown', '1' => 'placed', '2' => 'shipped', '3' => 'processing', '4' => 'returned', '5' => 'cancelled', '6' => 'cancelled', '7' => 'placed', '8' => 'processing', '9' => 'processing', '10' => 'completed', '11' => 'confirmed', '12' => 'placed', '13' => 'confirmed', '14' => 'completed'], 'else' => 'unknown'],
+                'state' => ['status_id', 'one_of' => ['2' => 'shipped', '3' => 'processing', '4' => 'returned', '5' => 'cancelled', '6' => 'cancelled', '7' => 'placed', '8' => 'processing', '9' => 'processing', '10' => 'completed', '11' => 'confirmed', '12' => 'placed', '13' => 'confirmed', '14' => 'completed'], 'else' => 'unknown'],
                 'said_state' => 'status',
                 'payment_state' => ['payment_status', 'one_of' => ['authorized' => 'authorised', 'capture pending' => 'authorised', 'captured' => 'paid', 'paid' => 'paid', 'partially refunded' => 'partly_refunded', 'refunded' => 'refunded', 'pending' => 'unpaid', 'held for review' => 'unpaid', 'additional action required' => 'unpaid', 'declined' => 'failed', 'void' => 'failed', 'void pending' => 'failed'], 'else' => 'unknown'],
                 'pay_way' => ['payment_method', 'one_of' => ['Cash on Delivery' => 'cod', 'Credit Card' => 'card', 'Bank Deposit' => 'bank', 'cash' => 'other'], 'else' => 'unknown'],
@@ -51,20 +53,20 @@ return [
                 'reduction' => ['sum_of' => ['applied_discounts[*].amount'], 'money'], 'tax' => ['total_tax', 'money'], 'total' => ['sum_of' => ['total_ex_tax', '-applied_discounts[*].amount'], 'money'],
             ]]],
             'one' => ['path' => '/stores/{store}/v2/orders/{key}', 'query' => ['include' => 'consignments,fees', 'consignment_structure' => 'object'], 'rows' => '', 'one_row' => true],
-            'gaps' => ['pay_way' => 'The name the store gave the way to pay; only the usual ones are known.', 'is_test' => 'Only the name of the test payment method tells one.', 'coupon' => 'Stands on the lines of the order at BigCommerce, by line.', 'total' => 'Before a gift certificate or a credit of the store was used.'],
+            'gaps' => ['state' => 'A checkout that was begun and left (Incomplete, Pending) is no order and is not taken.', 'pay_way' => 'The name the store gave the way to pay; only the usual ones are known.', 'is_test' => 'Only the name of the test payment method tells one.', 'coupon' => 'Stands on the lines of the order at BigCommerce, by line.', 'total' => 'Before a gift certificate or a credit of the store was used.'],
         ],
         'returns' => [
             // A refund does not say its currency and its order does, so the orders that gave money back are asked for theirs.
             'ask' => ['path' => '/stores/{store}/v2/orders', 'query' => ['min_date_modified' => '{since}', 'sort' => 'date_modified:asc', 'page' => '{page}', 'limit' => '{size}'], 'size' => 100, 'nothing' => 204],
-            'pages' => ['kind' => 'number', 'from' => 1], 'rows' => '', 'keep_if' => ['payment_status' => ['refunded', 'partially refunded']],
+            'pages' => ['kind' => 'number', 'from' => 1, 'sorted_by' => ['date_modified', $told]], 'rows' => '', 'keep_if' => ['payment_status' => ['refunded', 'partially refunded']],
             'by' => ['kind' => 'changed', 'overlap_minutes' => 60, 'as' => 'iso'], 'days' => ['back' => 3650], 'every_minutes' => ['least' => 60, 'usual' => 360], 'zone' => 'UTC',
             'then' => ['refunds' => ['path' => '/stores/{store}/v3/orders/{key}/payment_actions/refunds', 'rows' => 'data']], 'shape' => 'bigcommerce_refunds',
             'map' => [
                 'key' => 'id', 'order_key' => 'of.id', 'kind' => ['is' => 'refund'], 'stage' => ['payments[0].is_declined', 'one_of' => ['true' => 'refused', 'false' => 'refunded'], 'else' => 'unknown'],
-                'reason' => 'reason', 'currency' => ['first_of' => ['of.default_currency_code', 'default_currency_code']], 'amount' => ['total_amount', 'money'], 'made_at' => 'created',
+                'currency' => ['first_of' => ['of.default_currency_code', 'default_currency_code']], 'amount' => ['total_amount', 'money'], 'made_at' => 'created',
             ],
             'with' => ['return_lines' => ['rows' => 'items', 'map' => ['key' => ['join' => ['item_type', 'item_id']], 'line_key' => 'item_id', 'quantity' => 'quantity', 'amount' => ['requested_amount', 'money']]]],
-            'gaps' => ['stage' => 'By its first payment.'],
+            'gaps' => ['stage' => 'By its first payment.', 'reason' => 'A note in free words, which is not taken.'],
         ],
         'listings' => [
             'ask' => ['path' => '/stores/{store}/v3/catalog/products', 'query' => ['include' => 'variants', 'include_fields' => 'name,type,is_visible,price,sale_price,inventory_level', 'page' => '{page}', 'limit' => '{size}'], 'size' => 100],

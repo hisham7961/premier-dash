@@ -6,6 +6,7 @@ namespace Tests\Unit\Enterprise\Connect;
 
 use App\Domain\Connect\Adapters\AmazonSeller;
 use App\Domain\Connect\Adapters\NoonOrder;
+use App\Domain\Connect\Adapters\ShopifyPayout;
 use App\Domain\Connect\Adapters\WooCommerceOrder;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -50,6 +51,34 @@ final class WhatAStoreMeansTest extends TestCase
         $refund = (new AmazonSeller)->shape('returns', $of('Refund', '-36', $part('Sales', '-42', $part('ProductCharges', '-40'), $part('Tax', '-2')), $part('AmazonFees', '6', $part('Commission', '6'))))[0];
         self::assertSame('42', $refund['@given_back'], 'what the customer got, and not what it cost the seller');
         self::assertArrayNotHasKey('@given_back', (new AmazonSeller)->shape('returns', $of('Refund', '-36', $part('Sales', '-42')))[0]);
+    }
+
+    /** What is held back is in no payout, what was let go is there under its new number, and what nothing explains is told. */
+    #[Test]
+    public function the_parts_of_a_payout_come_to_what_was_paid(): void
+    {
+        $of = static fn (string $id, string $status, string $amount): array => ['transactionId' => $id, 'transactionType' => 'Shipment', 'transactionStatus' => $status, 'totalAmount' => ['currencyAmount' => $amount, 'currencyCode' => 'AED'], 'breakdowns' => [['breakdownType' => 'Sales', 'breakdownAmount' => ['currencyAmount' => $amount], 'breakdowns' => []]]];
+        $parts = static fn (string $state, string $whole): array => array_map(static fn (array $one): array => [$one['key'], $one['kind'], $one['amount']], (new AmazonSeller)->shape('payouts', ['ProcessingStatus' => $state, 'OriginalTotal' => ['CurrencyAmount' => $whole, 'CurrencyCode' => 'AED'], '@movements' => [$of('t-1', 'DEFERRED_RELEASED', '100'), $of('t-2', 'RELEASED', '100'), $of('t-3', 'DEFERRED', '40')]])[0]['@items']);
+
+        self::assertSame([['t-2|0', 'charge', '100']], $parts('Closed', '100'));
+        self::assertSame([['t-2|0', 'charge', '100'], ['unexplained', 'not_explained', '-12.5']], $parts('Closed', '87.5'));
+        self::assertSame([['t-2|0', 'charge', '100']], $parts('Open', '87.5'), 'an open one is not at its end');
+
+        $payout = static fn (?string $way, string $amount, string $net): array => (new ShopifyPayout)->shape('payouts', ['transactionType' => $way, 'net' => ['amount' => $amount, 'currencyCode' => 'AED'], '@items' => [['net' => ['amount' => $net]]]])[0];
+        self::assertSame(['76.40', 1], [$payout('DEPOSIT', '76.40', '76.4')['net']['amount'], count($payout('DEPOSIT', '76.40', '76.4')['@items'])]);
+        self::assertSame(['-20.00', '-20.00'], [$payout('WITHDRAWAL', '20.00', '-20')['net']['amount'], $payout('WITHDRAWAL', '-20.00', '-20')['net']['amount']], 'taken from the bank, whichever sign it is told with');
+        self::assertNull($payout(null, '20.00', '-20')['net']['amount'], 'without a direction nobody knows');
+        self::assertSame(['1.60', 'not_explained'], [($last = array_last($payout('DEPOSIT', '76.40', '74.80')['@items']))['net']['amount'], $last['type']]);
+    }
+
+    /** Two pieces of 100 less 20: the store tells a price of 90, which is already less by its share of the 20. */
+    #[Test]
+    public function the_price_of_a_piece_stands_before_the_reduction_beside_it(): void
+    {
+        $piece = static fn (array $line): mixed => (new WooCommerceOrder)->shape('orders', ['line_items' => [$line]])[0]['line_items'][0]['@piece'];
+        self::assertSame('100', $piece(['subtotal' => '200.00', 'total' => '180.00', 'quantity' => 2, 'price' => 90]));
+        self::assertSame('33.333333', $piece(['subtotal' => '100.00', 'quantity' => 3]));
+        self::assertNull($piece(['subtotal' => '100.00', 'quantity' => 0]));
     }
 
     #[Test]

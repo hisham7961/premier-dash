@@ -15,7 +15,7 @@ use Brick\Math\Exception\MathException;
 final readonly class TrendyolSeller implements ShapesARow
 {
     /** What was asked for by one question each, because the names of the kinds in the answer are words in Turkish. */
-    private const MOVED = ['sold' => 'charge', 'back' => 'refund', 'off' => 'adjustment', 'commission' => 'commission', 'withheld' => 'tax', 'billed' => 'fee', 'rest' => 'other'];
+    private const MOVED = ['sold' => 'charge', 'back' => 'refund', 'off' => 'adjustment', 'commission' => 'commission', 'delivery' => 'shipping', 'withheld' => 'tax', 'billed' => 'fee', 'rest' => 'other'];
 
     public function shape(string $dataset, array $told): array
     {
@@ -117,6 +117,12 @@ final readonly class TrendyolSeller implements ShapesARow
                     $told['@items'][] = ['@kind' => 'commission', '@amount' => (string) ($moved->isNegative() ? $kept : $kept->negated()), '@key' => ($one['id'] ?? '').'-commission'] + $one;
                 }
             }
+        }
+
+        $rest = Unexplained::of($told['amount'] ?? null, array_column($told['@items'], '@amount'));
+
+        if ($rest !== null) {
+            $told['@items'][] = ['@kind' => Unexplained::WORD, '@amount' => $rest, '@key' => Unexplained::KEY];
         }
 
         return $told;

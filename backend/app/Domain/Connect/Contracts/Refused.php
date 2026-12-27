@@ -49,7 +49,7 @@ final class Refused extends RuntimeException
      */
     public static function mayBeAStumble(string $why, ?string $detail): bool
     {
-        return $why === self::NOT_AN_ANSWER && in_array($detail, ['page', 'sign_in_page', 'empty', 'cut_off'], true);
+        return $why === self::NOT_AN_ANSWER && in_array($detail, ['page', 'sign_in_page', 'empty', 'cut_off', 'list_moves'], true);
     }
 
     /** Whether asking the same thing later can help. */

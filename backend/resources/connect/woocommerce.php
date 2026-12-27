@@ -35,7 +35,7 @@ return [
     'datasets' => [
         'orders' => [
             'ask' => ['path' => '/wp-json/wc/v3/orders', 'query' => ['modified_after' => '{since}', 'dates_are_gmt' => 'true', 'orderby' => 'modified', 'order' => 'asc', 'per_page' => '{size}', 'page' => '{page}'], 'size' => 50],
-            'pages' => ['kind' => 'number', 'from' => 1], 'rows' => '',
+            'pages' => ['kind' => 'number', 'from' => 1, 'sorted_by' => 'date_modified_gmt'], 'rows' => '',
             'by' => ['kind' => 'changed', 'overlap_minutes' => 10, 'as' => 'Y-m-d\TH:i:s'], 'days' => ['back' => 3650], 'every_minutes' => ['least' => 15, 'usual' => 60], 'zone' => 'UTC',
             'shape' => 'woocommerce_order',
             'map' => [
@@ -48,7 +48,7 @@ return [
                 'came_source' => 'meta_data[key=_wc_order_attribution_utm_source].value', 'came_medium' => 'meta_data[key=_wc_order_attribution_utm_medium].value', 'came_campaign' => 'meta_data[key=_wc_order_attribution_utm_campaign].value',
             ],
             'with' => ['order_lines' => ['rows' => 'line_items', 'map' => [
-                'key' => 'id', 'product_key' => 'product_id', 'variant_key' => 'variation_id', 'sku' => 'sku', 'name' => 'name', 'quantity' => 'quantity', 'unit_price' => ['price', 'money'],
+                'key' => 'id', 'product_key' => 'product_id', 'variant_key' => 'variation_id', 'sku' => 'sku', 'name' => 'name', 'quantity' => 'quantity', 'unit_price' => ['@piece', 'money'],
                 'reduction' => ['sum_of' => ['subtotal', '-total'], 'money'], 'tax' => ['total_tax', 'money'], 'total' => ['total', 'money'],
             ]]],
             'one' => ['path' => '/wp-json/wc/v3/orders/{key}', 'rows' => '', 'one_row' => true],
@@ -56,12 +56,12 @@ return [
         ],
         'returns' => [
             'ask' => ['path' => '/wp-json/wc/v3/refunds', 'query' => ['after' => '{since}', 'order' => 'asc', 'per_page' => '{size}', 'page' => '{page}'], 'size' => 50],
-            'pages' => ['kind' => 'number', 'from' => 1], 'rows' => '',
-            // Here the store reads a moment by its own clock, which may be fourteen hours away.
+            // Here the store reads a moment by its own clock, which may be fourteen hours away, and sorts by it.
+            'pages' => ['kind' => 'number', 'from' => 1, 'sorted_by' => 'date_created'], 'rows' => '',
             'by' => ['kind' => 'changed', 'overlap_minutes' => 1440, 'as' => 'Y-m-d\TH:i:s'], 'days' => ['back' => 3650], 'every_minutes' => ['least' => 15, 'usual' => 180], 'zone' => 'UTC',
-            'map' => ['key' => 'id', 'order_key' => 'parent_id', 'kind' => ['is' => 'refund'], 'stage' => ['is' => 'refunded'], 'reason' => 'reason', 'currency' => ['source'], 'amount' => ['amount', 'money'], 'made_at' => 'date_created_gmt'],
+            'map' => ['key' => 'id', 'order_key' => 'parent_id', 'kind' => ['is' => 'refund'], 'stage' => ['is' => 'refunded'], 'currency' => ['source'], 'amount' => ['amount', 'money'], 'made_at' => 'date_created_gmt'],
             'with' => ['return_lines' => ['rows' => 'line_items', 'map' => ['key' => 'id', 'sku' => 'sku', 'quantity' => ['quantity', 'minus'], 'amount' => ['total', 'money', 'minus']]]],
-            'gaps' => ['currency' => 'That of the store: a refund does not say its own.', 'stage' => 'Written down in the store. Whether the payment company paid it back is told by that company.'],
+            'gaps' => ['reason' => 'A note in free words, which is not taken.', 'currency' => 'That of the store: a refund does not say its own.', 'stage' => 'Written down in the store. Whether the payment company paid it back is told by that company.'],
         ],
         'listings' => [
             'ask' => ['path' => '/wp-json/wc/v3/products', 'query' => ['status' => 'any', 'orderby' => 'id', 'order' => 'asc', 'per_page' => '{size}', 'page' => '{page}'], 'size' => 100],
