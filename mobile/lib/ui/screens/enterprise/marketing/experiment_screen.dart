@@ -102,7 +102,8 @@ class _Experiment extends StatelessWidget {
                   _ => 'resultMeans.${one['result']}',
                 }),
               ),
-              if (measured?['draw_held'] == false && measured?['why_observed'] != 'written_late') ProseText(t('drawDidNotHold')),
+              if (measured?['draw_held'] == false && measured?['why_observed'] != 'written_late')
+                ProseText(t('drawDidNotHold')),
               if (compared) ...[
                 FactRow(
                   t('difference'),

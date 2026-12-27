@@ -48,8 +48,7 @@ const Map<String, String> marketingEn = {
   'enterprise.marketing.results.randomised': 'By chance',
   'enterprise.marketing.results.observed': 'Observed only',
   'enterprise.marketing.resultMeans.randomised': 'Chance decided who was left out, so a difference can be put down to what was changed, as far as its span allows.',
-  'enterprise.marketing.resultMeans.observed':
-      'Nobody was left out by chance. This is what was observed, and something else may explain it.',
+  'enterprise.marketing.resultMeans.observed': 'Nobody was left out by chance. This is what was observed, and something else may explain it.',
   'enterprise.marketing.verdicts.more': 'More among those who saw it',
   'enterprise.marketing.verdicts.less': 'Less among those who saw it',
   'enterprise.marketing.verdicts.no_difference': 'No difference beyond chance',
@@ -199,7 +198,8 @@ const Map<String, String> marketingAr = {
   'enterprise.marketing.results.observed': 'مشاهدة فقط',
   'enterprise.marketing.resultMeans.randomised':
       'حددت المصادفة من استُبعد، لذلك يمكن نسبة الفرق إلى ما تغيّر بقدر ما يسمح به مداه.',
-  'enterprise.marketing.resultMeans.observed': 'لم يُستبعد أحد بالمصادفة. هذا ما شوهد، وقد يفسّره أمر آخر.',
+  'enterprise.marketing.resultMeans.observed':
+      'لم يُستبعد أحد بالمصادفة. هذا ما شوهد، وقد يفسّره أمر آخر.',
   'enterprise.marketing.verdicts.more': 'أكثر لدى من شاهدوا',
   'enterprise.marketing.verdicts.less': 'أقل لدى من شاهدوا',
   'enterprise.marketing.verdicts.no_difference': 'لا فرق يتجاوز المصادفة',

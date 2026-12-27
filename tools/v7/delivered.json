@@ -2313,7 +2313,7 @@
    "marketing_of_one_company_never_shows_another",
    "a_month_ends_by_the_clock_of_the_business"
   ],
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "D03.02": {
   "state": "TESTED",
@@ -2325,7 +2325,7 @@
    "a_creative_that_ran_two_days_is_not_compared",
    "a_theme_is_said_by_a_person_and_moves_the_page"
   ],
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "D03.03": {
   "state": "PARTIAL",
@@ -2334,10 +2334,13 @@
   ],
   "evidence": "backend/app/Domain/Enterprise/Marketing/Views/BudgetView.php backend/app/Domain/Enterprise/Marketing/Pace.php backend/app/Domain/Enterprise/Marketing/MonthOfMoney.php",
   "tests": [
-   "the_pace_of_a_month_is_told_against_an_even_spending"
+   "the_pace_of_a_month_is_told_against_an_even_spending",
+   "a_plan_is_held_against_what_its_own_companies_spent",
+   "an_account_that_is_down_is_no_month_that_spent_too_little",
+   "too_little_is_only_said_of_a_month_whose_spending_is_known"
   ],
   "remaining": "Allocation, pace and plan stand. What another allocation would bring, with its limits and range, is the model marketing_budget of the piece whatif; the view leads to it.",
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "D03.04": {
   "state": "TESTED",
@@ -2349,20 +2352,25 @@
    "a_budget_that_was_halved_and_set_back_is_compared_and_no_cause_is_named",
    "a_cut_from_fifty_to_twenty_five_thousand_and_back_is_held_against_its_ground",
    "a_few_claims_say_nothing_and_four_small_steps_are_one_sharp_change",
-   "days_without_a_single_order_in_the_shop_are_named_beside_a_change"
+   "days_without_a_single_order_in_the_shop_are_named_beside_a_change",
+   "the_budget_that_moved_most_money_is_looked_at_first_and_the_rest_are_counted",
+   "what_rests_on_orders_stock_or_plans_is_told_to_who_may_read_these"
   ],
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "D03.05": {
   "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Enterprise/Marketing/Views/ClaimsView.php backend/app/Domain/Enterprise/Marketing/PaidElsewhere.php",
+  "evidence": "backend/app/Domain/Enterprise/Marketing/Views/ClaimsView.php backend/app/Domain/Enterprise/Marketing/PaidElsewhere.php backend/app/Domain/Enterprise/Marketing/ClaimsAndOrders.php",
   "tests": [
-   "an_order_two_platforms_claim_is_two_claims_and_one_sale"
+   "an_order_two_platforms_claim_is_two_claims_and_one_sale",
+   "an_account_whose_claims_have_no_rate_leaves_the_whole_open",
+   "claims_are_held_against_the_shops_over_the_days_both_are_known",
+   "what_is_asked_of_one_account_is_told_of_that_one"
   ],
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "D03.07": {
   "state": "TESTED",
@@ -2371,9 +2379,10 @@
   ],
   "evidence": "backend/app/Domain/Enterprise/Marketing/Views/Overview.php backend/app/Domain/Enterprise/Marketing/Leftover.php",
   "tests": [
-   "what_is_left_after_advertising_takes_every_cost_once"
+   "what_is_left_after_advertising_takes_every_cost_once",
+   "an_account_whose_campaigns_wait_for_their_orders_is_not_called_unconnected"
   ],
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "D03.08": {
   "state": "TESTED",
@@ -2383,9 +2392,12 @@
   "evidence": "backend/app/Domain/Enterprise/Marketing/Views/CustomersView.php backend/app/Domain/Enterprise/Marketing/CustomersBegan.php",
   "tests": [
    "customers_are_followed_from_the_month_they_began",
-   "a_group_of_a_few_people_is_not_told"
+   "a_group_of_a_few_people_is_not_told",
+   "who_bought_in_another_shop_of_the_company_before_is_no_new_customer",
+   "a_part_of_a_few_people_is_not_told_and_cannot_be_worked_out",
+   "a_small_country_never_stands_alone_nor_is_what_is_left_of_the_whole"
   ],
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "D03.09": {
   "state": "TESTED",
@@ -2397,7 +2409,7 @@
    "people_tire_only_where_they_see_it_more_and_click_less_and_nothing_else_explains_it",
    "a_creative_that_ran_two_days_is_not_compared"
   ],
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "D03.10": {
   "state": "TESTED",
@@ -2406,9 +2418,10 @@
   ],
   "evidence": "backend/app/Domain/Enterprise/Marketing/Views/FunnelView.php",
   "tests": [
-   "a_share_of_the_way_is_only_told_within_one_who_measured_it"
+   "a_share_of_the_way_is_only_told_within_one_who_measured_it",
+   "what_is_asked_of_one_account_is_told_of_that_one"
   ],
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "D03.11": {
   "state": "TESTED",
@@ -2422,9 +2435,10 @@
    "only_a_draw_that_held_is_called_randomised",
    "groups_of_unlike_size_are_compared_by_their_rates",
    "a_few_people_or_results_say_nothing",
-   "an_experiment_is_of_one_company_and_is_written_by_who_may"
+   "an_experiment_is_of_one_company_and_is_written_by_who_may",
+   "chance_is_only_told_of_a_plan_that_stood_before_its_first_day_and_said_how_many"
   ],
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "D03.12": {
   "state": "PARTIAL",
@@ -2436,7 +2450,7 @@
    "what_is_left_after_advertising_takes_every_cost_once"
   ],
   "remaining": "The return at which nothing is left and the most an order may cost stand beside the return there is. The advice where another amount would bring most, with saturation, limits and risk, is ScalingAdvice over Intelligence\\Response of the piece whatif.",
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "D03.13": {
   "state": "TESTED",
@@ -2447,7 +2461,7 @@
   "tests": [
    "an_experiment_goes_from_its_question_to_the_board"
   ],
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "D03.14": {
   "state": "TESTED",
@@ -2456,9 +2470,10 @@
   ],
   "evidence": "backend/app/Domain/Enterprise/Marketing/Views/SeasonsView.php backend/app/Domain/Intelligence/Seasons/Seasons.php",
   "tests": [
-   "a_season_is_told_for_the_places_that_are_sold_to_and_beside_the_weeks_before"
+   "a_season_is_told_for_the_places_that_are_sold_to_and_beside_the_weeks_before",
+   "a_season_is_held_against_the_weeks_before_over_the_same_shops"
   ],
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "S6.1.1": {
   "state": "TESTED",
@@ -2469,9 +2484,10 @@
   "tests": [
    "what_is_left_after_advertising_takes_every_cost_once",
    "customers_are_followed_from_the_month_they_began",
-   "an_order_two_platforms_claim_is_two_claims_and_one_sale"
+   "an_order_two_platforms_claim_is_two_claims_and_one_sale",
+   "who_bought_in_another_shop_of_the_company_before_is_no_new_customer"
   ],
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "S6.1.2": {
   "state": "TESTED",
@@ -2481,9 +2497,10 @@
   "evidence": "backend/app/Domain/Enterprise/Marketing/Pooled.php",
   "tests": [
    "a_share_of_several_comes_from_their_sums_and_nothing_is_divided_by_nought",
-   "an_order_two_platforms_claim_is_two_claims_and_one_sale"
+   "an_order_two_platforms_claim_is_two_claims_and_one_sale",
+   "claims_are_held_against_the_shops_over_the_days_both_are_known"
   ],
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "X6.2": {
   "state": "TESTED",
@@ -2494,7 +2511,7 @@
   "tests": [
    "an_order_two_platforms_claim_is_two_claims_and_one_sale"
   ],
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "X6.3": {
   "state": "TESTED",
@@ -2508,7 +2525,7 @@
    "a_few_claims_say_nothing_and_four_small_steps_are_one_sharp_change",
    "days_without_a_single_order_in_the_shop_are_named_beside_a_change"
   ],
-  "commit": "65ca9dc5"
+  "commit": "40c25113"
  },
  "D04.01": {
   "state": "TESTED",
