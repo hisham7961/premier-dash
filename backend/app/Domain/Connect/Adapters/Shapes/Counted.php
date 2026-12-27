@@ -7,11 +7,11 @@ namespace App\Domain\Connect\Adapters\Shapes;
 use App\Domain\Connect\Contracts\ShapesARow;
 
 /**
- * What a model was used for stands with every provider as one row of many numbers, each under its own name. Here each number
- * is a row of its own and called the same everywhere: what was read anew, what came out of the cache and what was written
- * into it stand apart, so nothing is counted twice.
+ * What was used of something stands with every provider as one row of many numbers, each under its own name. Here each number
+ * is a row of its own and called the same everywhere. For a model, what was read anew, what came out of the cache and what
+ * was written into it stand apart, so nothing is counted twice.
  */
-final readonly class AiUse implements ShapesARow
+final readonly class Counted implements ShapesARow
 {
     /**
      * @param  array<string, array{0: list<string>, 1: string}>  $measures  our name => [where it stands, added up where it stands in several places, its unit]

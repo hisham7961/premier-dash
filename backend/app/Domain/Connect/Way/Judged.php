@@ -48,14 +48,18 @@ final class Judged
         $isGood = $status >= 200 && $status < 300;
         $body = $raw->body;
 
-        if ($isGood && $asked->isPacked) {
-            // The last four bytes say how long it is once opened: a small file can be a huge one.
-            if ((unpack('V', str_pad(substr($body, -4), 4, "\0"))[1] ?? 0) > $asked->ceiling) {
-                throw new Refused(Refused::NOT_AN_ANSWER, 'too_large', $status);
+        // What does not begin as a packed file is none: a sign-in page in its place is told as what it is.
+        if ($isGood && $asked->isPacked && str_starts_with($body, "\x1f\x8b")) {
+            $opened = @gzdecode($body, $asked->ceiling);
+
+            if ($opened === false) {
+                // Its last four bytes say how long it would be: a small file can be a huge one. One that was cut off ends anywhere.
+                $isCut = (int) ($raw->headers['content-length'] ?? 0) > strlen($body);
+
+                throw new Refused(Refused::NOT_AN_ANSWER, ! $isCut && (unpack('V', str_pad(substr($body, -4), 4, "\0"))[1] ?? 0) > $asked->ceiling ? 'too_large' : 'cut_off', $status);
             }
 
-            $body = @gzdecode($body, $asked->ceiling);
-            $body = $body === false ? throw new Refused(Refused::NOT_AN_ANSWER, 'cut_off', $status) : $body;
+            $body = $opened;
         }
 
         if ($isGood && self::isAPage($raw, $body)) {

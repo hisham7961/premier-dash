@@ -58,7 +58,6 @@ return [
 
     'gitlab' => ['names' => ['en' => 'GitLab', 'ar' => 'جيت لاب'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
     'google_play' => ['names' => ['en' => 'Google Play', 'ar' => 'جوجل بلاي'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
-    'app_store_connect' => ['names' => ['en' => 'App Store Connect', 'ar' => 'آب ستور كونكت'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
     'sentry' => ['names' => ['en' => 'Sentry', 'ar' => 'سنتري'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
     'grafana' => ['names' => ['en' => 'Grafana', 'ar' => 'جرافانا'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
     'uptime_kuma' => ['names' => ['en' => 'Uptime Kuma', 'ar' => 'أب تايم كوما'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],

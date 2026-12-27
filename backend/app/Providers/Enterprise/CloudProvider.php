@@ -12,7 +12,7 @@ use Illuminate\Support\ServiceProvider;
 final class CloudProvider extends ServiceProvider
 {
     private const SHAPES = [
-        'github' => Shapes\GitHub::class, 'aws' => Shapes\Aws::class, 'hetzner' => Shapes\Hetzner::class, 'digitalocean' => Shapes\DigitalOcean::class, 'google_cloud' => Shapes\GoogleCloud::class, 'azure' => Shapes\Azure::class, 'litellm' => Shapes\LiteLlm::class,
+        'github' => Shapes\GitHub::class, 'aws' => Shapes\Aws::class, 'hetzner' => Shapes\Hetzner::class, 'digitalocean' => Shapes\DigitalOcean::class, 'google_cloud' => Shapes\GoogleCloud::class, 'azure' => Shapes\Azure::class, 'litellm' => Shapes\LiteLlm::class, 'app_store_connect' => Shapes\AppSales::class,
     ];
 
     /** Where a cloud names the service it charges for, the unit, and all that tells one line from another. */
@@ -20,8 +20,15 @@ final class CloudProvider extends ServiceProvider
         'cloudflare' => [['ServiceFamilyName', 'ServiceName'], ['ConsumedUnit', 'PricingUnit'], ['ServiceName', 'ConsumedUnit', 'PricingUnit', 'ChargeDescription', 'SubscriptionId', 'ZoneId']],
     ];
 
-    /** What a provider of models counts and where, what names a charge, and all that tells one row from another. */
-    private const AI = [
+    /** What a provider counts and where it stands, what names a charge, and all that tells one row from another. */
+    private const COUNTED = [
+        'google_play' => [
+            [
+                'installs' => [['Daily Device Installs'], 'devices'], 'uninstalls' => [['Daily Device Uninstalls'], 'devices'], 'updates' => [['Daily Device Upgrades'], 'devices'],
+                'crashes' => [['Daily Crashes'], 'crashes'], 'not_answering' => [['Daily ANRs'], 'crashes'],
+            ],
+            [], ['Package Name', 'Country', 'App Version Code'],
+        ],
         'openai' => [
             [
                 'input_tokens' => [['input_uncached_tokens'], 'tokens'], 'cache_read_tokens' => [['input_cached_tokens'], 'tokens'], 'cache_write_tokens' => [['input_cache_write_tokens'], 'tokens'], 'output_tokens' => [['output_tokens'], 'tokens'],
@@ -50,8 +57,8 @@ final class CloudProvider extends ServiceProvider
             $this->app->bind(Known::SHAPE.$key, static fn (): Shapes\Charge => new Shapes\Charge(...$how));
         }
 
-        foreach (self::AI as $key => $how) {
-            $this->app->bind(Known::SHAPE.$key, static fn (): Shapes\AiUse => new Shapes\AiUse(...$how));
+        foreach (self::COUNTED as $key => $how) {
+            $this->app->bind(Known::SHAPE.$key, static fn (): Shapes\Counted => new Shapes\Counted(...$how));
         }
     }
 }

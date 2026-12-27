@@ -675,6 +675,12 @@ final class ManifestCheck
             $this->no("{$at}.by.next", 'not_a_place');
         }
 
+        $atOnce = $told['days']['at_once'] ?? null;
+
+        if ($atOnce !== null && ! (is_int($atOnce) && $atOnce > 0) && ! ($atOnce === 'month' && ($by['kind'] ?? null) === 'day')) {
+            $this->no("{$at}.days.at_once", 'unknown_word');
+        }
+
         if (($told['pages']['kind'] ?? null) === 'days' && ($by['kind'] ?? null) !== 'day') {
             $this->no("{$at}.by.kind", 'days_without_days');
         }

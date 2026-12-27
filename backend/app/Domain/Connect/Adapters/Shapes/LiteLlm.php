@@ -9,11 +9,11 @@ use App\Domain\Connect\Contracts\ShapesARow;
 /** LiteLLM tells of a day all its models at once, each under its own name. Which key and which person stands there too and is left where it is. */
 final readonly class LiteLlm implements ShapesARow
 {
-    private AiUse $use;
+    private Counted $use;
 
     public function __construct()
     {
-        $this->use = new AiUse([
+        $this->use = new Counted([
             'prompt_tokens' => [['prompt_tokens'], 'tokens'], 'cache_read_tokens' => [['cache_read_input_tokens'], 'tokens'], 'cache_write_tokens' => [['cache_creation_input_tokens'], 'tokens'],
             'output_tokens' => [['completion_tokens'], 'tokens'], 'requests' => [['api_requests'], 'requests'], 'failed_requests' => [['failed_requests'], 'requests'],
         ], ['name'], ['name']);
