@@ -39,6 +39,7 @@ class ViewBar extends StatefulWidget {
     required this.group,
     this.choices,
     this.saved,
+    this.asks,
   });
 
   /// Whom the page is about, and which filters it follows.
@@ -56,6 +57,9 @@ class ViewBar extends StatefulWidget {
 
   /// The sheet with the views somebody kept, in a center that keeps them.
   final Widget Function(int company, {required bool several})? saved;
+
+  /// What a page asks for in a sheet of its own, in place of what it is shown for.
+  final List<ChoiceCell> Function(BuildContext context)? asks;
   final AuthController auth;
   final FiltersController filters;
 
@@ -249,7 +253,9 @@ class _ViewBarState extends State<ViewBar> with Acts {
         },
         onTap: _view.companies.length > 1 || widget.company == null ? _chooseCompany : null,
       ),
-      if (_takes.isNotEmpty && (_isSeveral || _open != null))
+      if (widget.asks case final asks? when _isSeveral || _open != null)
+        ...asks(context)
+      else if (_takes.isNotEmpty && (_isSeveral || _open != null))
         ChoiceCell(
           label: strings('strategy.web.view.shownFor'),
           value: together(strings, _words(strings)),

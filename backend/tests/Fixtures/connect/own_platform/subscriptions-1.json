@@ -1,0 +1,44 @@
+{
+ "subscriptions": [
+  {
+   "id": "s-501",
+   "changed_at": "2026-12-22T18:05:00Z",
+   "customer": "member-7001",
+   "plan": "pro",
+   "project": "web",
+   "state": "active",
+   "started_at": "2026-11-22T09:00:00+03:00",
+   "trial_ends_at": null,
+   "from": "2026-12-22T09:00:00+03:00",
+   "to": "2027-01-22T09:00:00+03:00",
+   "ends_at": null,
+   "ended_at": null,
+   "end_reason": null,
+   "seats": 3,
+   "price": "57.00",
+   "currency": "USD",
+   "every": "month",
+   "every_count": 1,
+   "reduction": "7.00",
+   "is_tax_inside": false
+  },
+  {
+   "id": "s-502",
+   "changed_at": "2026-12-21T08:00:00Z",
+   "customer": "member-7002",
+   "plan": "pro",
+   "project": "web",
+   "state": "ended",
+   "started_at": "2026-10-01T09:00:00+03:00",
+   "ended_at": "2026-12-21T11:00:00+03:00",
+   "end_reason": "too_expensive",
+   "seats": 1,
+   "price": "19.00",
+   "currency": "USD",
+   "every": "month",
+   "every_count": 1
+  }
+ ],
+ "more": false,
+ "next": null
+}

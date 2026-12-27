@@ -138,6 +138,7 @@ final readonly class RequestsInAList
         ApprovalOperation::RESEARCH_BUDGET_APPROVE => self::OF_STRATEGY,
         ApprovalOperation::WORKFORCE_BUDGET_RAISE => self::OF_STRATEGY,
         ApprovalOperation::ENTERPRISE_AUTHORITY_APPROVE => [['what', 'code', 'fact', 'enterprise_trust.facts'], ['what', 'code', 'dataset', 'enterprise_facts.datasets'], ['from', 'day', 'from'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_CONNECTOR_APPROVE => [['what', 'named', 'names'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_CASE_ACCEPT => [['what', 'code', 'title', 'enterprise_ties.kinds'], ['amount', 'money', 'difference', 'currency']],
         ApprovalOperation::ENTERPRISE_TIE_DECIDE => [['what', 'code', 'title', 'enterprise_ties.pairs'], ['amount', 'money', 'amount', 'currency']],
         ApprovalOperation::ENTERPRISE_PRICE_RULE_CHANGE => [['what', 'code', 'kind', 'enterprise_commerce.rules.kinds'], ['version', 'typed', 'version']],
@@ -282,11 +283,12 @@ final readonly class RequestsInAList
                 'days' => is_string($value) && is_string($with) ? ['from' => substr($value, 0, 10), 'to' => substr($with, 0, 10)] : null,
                 'code' => is_string($value) ? ['text' => self::called((string) $fact[3], $value)] : null,
                 'measured' => ($measured = AboutPlans::measured($value, $with)) === null ? null : ['text' => self::typed($measured)],
+                'named' => is_string($value['en'] ?? null) && is_string($value['ar'] ?? null) ? ['text' => ['en' => self::typed($value['en'])['en'], 'ar' => self::typed($value['ar'])['ar']]] : null,
                 default => is_scalar($value) && trim((string) $value) !== '' ? ['text' => self::typed((string) $value)] : null,
             };
 
             if ($written !== null) {
-                $facts[] = ['what' => $word, 'kind' => $how, ...$written];
+                $facts[] = ['what' => $word, 'kind' => $how === 'named' ? 'typed' : $how, ...$written];
             }
         }
 

@@ -173,6 +173,9 @@ final class ApprovalOperation
     /** Whom a company believes for a fact from a day on, and what it expects of a source. */
     public const ENTERPRISE_AUTHORITY_APPROVE = 'enterprise.authority.approve';
 
+    /** One version of a connector written here: which servers are asked, for what, with which right, and how it is read. */
+    public const ENTERPRISE_CONNECTOR_APPROVE = 'enterprise.connector.approve';
+
     /**
      * What an office of the workforce asks for. One of a company is about that company as one, and is there for
      * whoever may enter its office; one of a group is about the office itself.
@@ -1105,6 +1108,7 @@ final class ApprovalOperation
             self::WORKFORCE_LESSON_ADOPT => self::ofAnEmployee(Permissions::WORKFORCE_KNOWLEDGE),
             self::WORKFORCE_DELIVERABLE_ACCEPT => self::ofAnEmployee(Permissions::WORKFORCE_REVIEW),
             self::ENTERPRISE_AUTHORITY_APPROVE => ['permission' => Permissions::ENTERPRISE_SET_AUTHORITY, 'second_person' => true, 'single_use' => true, 'ttl_minutes' => 60 * 24 * 14, 'qualified_reviewer' => false],
+            self::ENTERPRISE_CONNECTOR_APPROVE => ['permission' => Permissions::ENTERPRISE_APPROVE_CONNECTORS, 'second_person' => true, 'single_use' => true, 'ttl_minutes' => 60 * 24 * 14, 'qualified_reviewer' => false],
             self::STRATEGY_GUARDIAN_CHANGE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
             self::STRATEGY_REMEDY_APPROVE => self::ofStrategy(Permissions::STRATEGY_APPROVE),
         ];

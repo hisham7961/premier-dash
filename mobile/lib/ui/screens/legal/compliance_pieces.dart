@@ -452,7 +452,8 @@ class RowsCard extends StatelessWidget {
     this.most,
   });
 
-  final String title;
+  /// Null inside a frame that has said it already.
+  final String? title;
   final String? note;
 
   /// One thing to do about the whole list, at the end of its heading.
@@ -487,17 +488,18 @@ class RowsCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(title, style: theme.textTheme.titleMedium),
+                if (title case final title?)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(title, style: theme.textTheme.titleMedium),
+                        ),
                       ),
-                    ),
-                    if (action case (final words, final onTap)?) _EndButton(words, onTap),
-                  ],
-                ),
+                      if (action case (final words, final onTap)?) _EndButton(words, onTap),
+                    ],
+                  ),
                 if (note case final words? when words.isNotEmpty)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(top: 2, end: 8),
@@ -666,7 +668,11 @@ class RowTile extends StatelessWidget {
         ? body
         : Semantics(
             button: true,
-            child: InkWell(onTap: onTap, child: body),
+            child: InkWell(
+              onTap: onTap,
+              // A row of one line is as high as a finger needs it.
+              child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: body),
+            ),
           );
   }
 }

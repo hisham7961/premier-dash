@@ -29,5 +29,8 @@ const enterpriseAddresses = <String, String>{
   'enterprise.questions': '/enterprise/questions',
   'enterprise.conflict': '/enterprise/questions/conflicts/:conflict',
   'enterprise.authority': '/enterprise/authority',
+  'enterprise.connectors': '/enterprise/connectors/written',
+  'enterprise.connector.version': '/enterprise/connectors/written/:version',
+  'enterprise.connector.writing': '/enterprise/connectors/writing/:proposal',
   'enterprise.settings': '/enterprise/settings',
 };

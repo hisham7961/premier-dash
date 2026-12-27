@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/api_client.dart';
 import '../../../data/enterprise/enterprise_desk.dart';
 import '../../../theme/app_theme.dart';
 import '../../../l10n/strings.dart';
@@ -16,6 +17,7 @@ import '../../widgets/metrics.dart' show Notice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../center/center_frame.dart';
+import '../legal/legal_view.dart' show ChoiceCell;
 import '../strategy/closed_center.dart';
 import '../strategy/view_bar.dart';
 import 'enterprise_modules.dart';
@@ -50,6 +52,7 @@ class EnterprisePage extends StatefulWidget {
     this.actions = const [],
     this.floatingAction,
     this.foot,
+    this.asks,
   });
 
   /// Its id. Whom it is about and what it takes stand in its row (`pages/<piece>.dart`).
@@ -66,6 +69,10 @@ class EnterprisePage extends StatefulWidget {
   final List<Widget> actions;
   final Widget? floatingAction;
   final Widget? foot;
+
+  /// What stands beneath the company in place of the usual choice of days, on a page that has more to choose
+  /// and keeps it in one sheet.
+  final List<ChoiceCell> Function(BuildContext context)? asks;
 
   @override
   State<EnterprisePage> createState() => _EnterprisePageState();
@@ -111,7 +118,17 @@ class _EnterprisePageState extends State<EnterprisePage> {
   }
 
   Future<Map<String, dynamic>> _center() async {
-    final answer = await EnterpriseCenterRepository(widget.auth.api).center();
+    final last = _view.directory;
+    final Map<String, dynamic> answer;
+    try {
+      answer = await EnterpriseCenterRepository(widget.auth.api).center();
+    } on ApiException catch (cause) {
+      // Out of reach a page opens on what was open last. What it shows then says itself how old it is.
+      if (!cause.isOffline || last == null) rethrow;
+      widget.filters.bringIntoView(_view.remember(last));
+
+      return last;
+    }
     // A link can name a company none of whose books is on the screen.
     widget.filters.bringIntoView(_view.remember(answer));
 
@@ -178,6 +195,7 @@ class _EnterprisePageState extends State<EnterprisePage> {
           filters: widget.filters,
           company: company,
           group: group,
+          asks: widget.asks,
         ),
         if (group.isNotEmpty)
           _of(context, center, _view.asked, [

@@ -13,6 +13,20 @@ $notBuilt = ['en' => 'Its reader is not built yet.', 'ar' => 'قارئه لم ي
 
 return [
 
+    // Systems of the company itself. Each is read by the contract for its kind once it answers, and by file until then.
+    'lynomia' => ['names' => ['en' => 'Lynomia', 'ar' => 'لينوميا'], 'area' => 'own', 'why' => [
+        'en' => 'It does not answer questions yet. Its contract is ready: "A platform of one\'s own" (own_platform), version v1, in docs/v7/OWN_SYSTEMS_CONTRACT.md, with an example of every answer. Bring its subscriptions and costs in as files until then.',
+        'ar' => 'لا يجيب عن الأسئلة بعد. عقده جاهز: «منصة خاصة بك» (own_platform) بالإصدار v1 في docs/v7/OWN_SYSTEMS_CONTRACT.md مع مثال لكل إجابة. استورد اشتراكاته وتكاليفه ملفات حتى ذلك الحين.',
+    ], 'by_file' => ['subscriptions', 'cost_lines']],
+    'store_syria' => ['names' => ['en' => 'Store Syria', 'ar' => 'متجر سوريا'], 'area' => 'own', 'why' => [
+        'en' => 'It does not answer questions yet. Its contract is ready: "A shop or interface of one\'s own" (own_shop), version v1, in docs/v7/OWN_SYSTEMS_CONTRACT.md, with an example of every answer. Bring its orders in as a file until then.',
+        'ar' => 'لا يجيب عن الأسئلة بعد. عقده جاهز: «متجر أو واجهة خاصة بك» (own_shop) بالإصدار v1 في docs/v7/OWN_SYSTEMS_CONTRACT.md مع مثال لكل إجابة. استورد طلباته ملفًا حتى ذلك الحين.',
+    ], 'by_file' => ['orders', 'stock', 'payouts']],
+    'delivery_syria' => ['names' => ['en' => 'Delivery Syria', 'ar' => 'توصيل سوريا'], 'area' => 'own', 'why' => [
+        'en' => 'It does not answer questions yet. Its contract is ready: "A delivery system of one\'s own" (own_logistics), version v1, in docs/v7/OWN_SYSTEMS_CONTRACT.md, with an example of every answer. Bring its parcels and settlements in as files until then.',
+        'ar' => 'لا يجيب عن الأسئلة بعد. عقده جاهز: «نظام توصيل خاص بك» (own_logistics) بالإصدار v1 في docs/v7/OWN_SYSTEMS_CONTRACT.md مع مثال لكل إجابة. استورد شحناته وتسوياته ملفات حتى ذلك الحين.',
+    ], 'by_file' => ['parcels', 'payouts']],
+
     'tiktok_ads' => ['names' => ['en' => 'TikTok Ads', 'ar' => 'إعلانات تيك توك'], 'area' => 'marketing', 'why' => [
         'en' => 'Its reader is not built yet. TikTok shows the documentation of what it answers only inside its developer portal, so the reader would have been guessed. Bring in the report of the Ads Manager as a file until then.',
         'ar' => 'قارئه لم يُبنَ بعد. لا تعرض تيك توك توثيق إجاباتها إلا داخل بوابة المطورين، ولا نبني على التخمين. استورد تقرير مدير الإعلانات ملفًا حتى ذلك الحين.',

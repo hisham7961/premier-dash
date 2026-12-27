@@ -35,6 +35,7 @@ Future<void> Function()? enterpriseLink(
     view.askAgain();
     view.readAddress(address);
     filters.follow({...said}..remove('companies'));
+    _takeTheMoney(filters, said);
 
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -45,4 +46,18 @@ Future<void> Function()? enterpriseLink(
 
   // Out of a list of several companies only what the link opens is of the one it names.
   return entity != null && view.group.isNotEmpty ? () => view.reading(entity, open) : open;
+}
+
+/// The currency and the tax a link names are the whole app's, like its days. `own` is every amount in the currency it
+/// is in; a link that says nothing of it leaves it to its reader.
+void _takeTheMoney(FiltersController filters, Map<String, String> said) {
+  final currency = said['currency'];
+  if (currency != null && RegExp(r'^([A-Z]{3}|own)$').hasMatch(currency)) {
+    final chosen = currency == 'own' ? null : currency;
+    if (chosen != filters.currency) filters.setCurrency(chosen);
+  }
+  final tax = said['tax_basis'];
+  if (const {'excluding_tax', 'including_tax'}.contains(tax) && tax != filters.taxBasis) {
+    filters.setTaxBasis(tax!);
+  }
 }

@@ -57,7 +57,7 @@ return [
             'analyses' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها'],
             'analysis' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها'],
         ],
-        'enterprise' => ['settings' => ['turn' => 'تشغيل المركز وإيقافه'], 'events' => ['again' => 'إعادة التبليغ بالأحداث'], 'follows' => ['choose' => 'اختيار ما يترتب'], 'messages' => ['connect' => 'إنشاء عناوين للرسائل']],
+        'enterprise' => ['settings' => ['turn' => 'تشغيل المركز وإيقافه'], 'events' => ['again' => 'إعادة التبليغ بالأحداث'], 'follows' => ['choose' => 'اختيار ما يترتب'], 'connectors' => ['write' => 'كتابة الموصلات'], 'messages' => ['connect' => 'إنشاء عناوين للرسائل']],
         'workforce' => [
             'office' => ['arrange' => 'ترتيب المكتب', 'give' => 'إسناد العمل', 'costs' => 'تكلفة العمل'],
             'studio' => [
