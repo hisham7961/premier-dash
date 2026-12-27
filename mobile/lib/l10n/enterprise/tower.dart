@@ -17,7 +17,8 @@ const Map<String, String> towerEn = {
   'enterprise.tower.read': 'As of {when}',
   'enterprise.tower.openThere': 'Open where it stands',
   'enterprise.tower.whyHere': 'Why it stands where it does',
-  'enterprise.tower.alwaysFirst': 'It is critical, so it stands before everything else whatever the score.',
+  'enterprise.tower.alwaysFirst':
+      'It is critical, so it stands before everything else whatever the score.',
   'enterprise.tower.take': 'I look after it',
   'enterprise.tower.putOff': 'Put off',
   'enterprise.tower.wake': 'Bring it back',
@@ -27,7 +28,8 @@ const Map<String, String> towerEn = {
   'enterprise.tower.untilHint': 'At the latest on {day}.',
   'enterprise.tower.putOffMeans': 'It goes from what matters today and comes back on that day. If it gets worse before, it comes back at once.',
   'enterprise.tower.putOffStays': 'A matter that is critical stays in sight while it is put off.',
-  'enterprise.tower.closeMeans': 'It goes from the list. If the same thing is seen again, it opens again.',
+  'enterprise.tower.closeMeans':
+      'It goes from the list. If the same thing is seen again, it opens again.',
   'enterprise.tower.verdict': 'What was it?',
   'enterprise.tower.done.take': 'You look after it now.',
   'enterprise.tower.done.putOff': 'It is put off.',
@@ -47,7 +49,8 @@ const Map<String, String> towerEn = {
   'enterprise.tower.proposed': 'It waits for approval.',
   'enterprise.tower.waits': '{by} proposed other weights. They wait for approval.',
   'enterprise.tower.openRequest': 'Open the request',
-  'enterprise.tower.proposeMeans': 'Only their proportion to each other counts. A part with the weight 0 counts for nothing.',
+  'enterprise.tower.proposeMeans':
+      'Only their proportion to each other counts. A part with the weight 0 counts for nothing.',
   'enterprise.tower.noScores': 'There is no score with weights here.',
 };
 
@@ -75,7 +78,8 @@ const Map<String, String> towerAr = {
   'enterprise.tower.why': 'السبب',
   'enterprise.tower.until': 'حتى',
   'enterprise.tower.untilHint': 'في {day} على الأكثر.',
-  'enterprise.tower.putOffMeans': 'تغيب عما يهم اليوم وتعود في ذلك اليوم. وإن ساءت قبله عادت في الحال.',
+  'enterprise.tower.putOffMeans':
+      'تغيب عما يهم اليوم وتعود في ذلك اليوم. وإن ساءت قبله عادت في الحال.',
   'enterprise.tower.putOffStays': 'المسألة الحرجة تبقى ظاهرة وهي مؤجلة.',
   'enterprise.tower.closeMeans': 'تخرج من القائمة. وإن ظهر الأمر نفسه من جديد فُتحت من جديد.',
   'enterprise.tower.verdict': 'ماذا كانت؟',

@@ -44,6 +44,9 @@ use Tests\TestCase;
  */
 final class LegalScenarioReplayTest extends TestCase
 {
+    /** What the table holds for the questions of the business, and for no legal one. */
+    private const array OF_A_MODEL = ['model', 'model_version', 'companies', 'currency', 'needs', 'starts_on', 'ends_on', 'ground_from', 'ground_to', 'ground', 'assumed', 'result', 'digest', 'follows_id', 'came', 'came_at'];
+
     use RefreshDatabase, SupersedesAnApprovedRule;
 
     private const AS_OF = '2026-06-15';
@@ -195,8 +198,21 @@ final class LegalScenarioReplayTest extends TestCase
             'id', 'user_id', 'name', 'description', 'definition', 'definition_version', 'shared',
             'last_run_at', 'created_at', 'updated_at', 'legal_scenario_type', 'legal_definition',
             'legal_definition_version', 'legal_entity_id', 'planning_status',
-            'planning_approval_id', 'pinned_rule_versions', 'pinned_treaty_versions',
+            'planning_approval_id', 'pinned_rule_versions', 'pinned_treaty_versions', ...self::OF_A_MODEL,
         ], $columns);
+
+        // The questions of the business keep what was read and answered in the same table. A legal one has nothing in any of it,
+        // and the table itself takes neither a figure nor a model for it.
+        self::assertSame([], array_filter((array) DB::table('what_if_scenarios')->where('id', $scenario->id)->first(self::OF_A_MODEL), static fn (mixed $one): bool => $one !== null));
+
+        foreach (['result' => '{}', 'ground' => '{}', 'came' => '{}', 'model' => 'commerce'] as $column => $value) {
+            try {
+                DB::transaction(static fn () => DB::table('what_if_scenarios')->where('id', $scenario->id)->update([$column => $value]));
+                self::fail("a legal question took {$column}");
+            } catch (QueryException) {
+                self::assertNull(DB::table('what_if_scenarios')->where('id', $scenario->id)->value($column));
+            }
+        }
     }
 
     #[Test]

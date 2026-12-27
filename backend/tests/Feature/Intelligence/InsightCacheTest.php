@@ -307,6 +307,8 @@ final class InsightCacheTest extends TestCase
             action: ['en' => 'action-en', 'ar' => 'action-ar'],
             report: ['id' => 'sales_by_customer', 'query' => ['limit' => 5]],
             limitations: [['en' => 'limit-en', 'ar' => 'limit-ar']],
+            named: ['Invented customer'],
+            happened: [['id' => 'payout:7', 'on' => '2026-01-12']],
         );
 
         $back = Insight::fromCacheArray(json_decode((string) json_encode($insight->toCacheArray()), true));
@@ -349,11 +351,11 @@ final class InsightCacheTest extends TestCase
         $fingerprint = substr(hash('sha256', $shape(Insight::class).'|'.$shape(Unavailable::class)), 0, 16);
 
         self::assertSame(
-            '6028882de00b71a3',
+            'ee8ca76c622d967f',
             $fingerprint,
             'Insight or Unavailable changed shape. Bump InsightCache::SHAPE, then this hash.',
         );
-        self::assertSame(3, InsightCache::SHAPE);
+        self::assertSame(4, InsightCache::SHAPE);
     }
 
     /** @param list<int> $companyIds */

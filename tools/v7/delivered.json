@@ -440,18 +440,18 @@
   "commit": "269f1f9b"
  },
  "D01.02": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Connect/Reading/Reader.php backend/app/Domain/Connect/Contracts/ReadsASource.php backend/app/Domain/Connect/Adapters/Known.php",
+  "evidence": "backend/app/Domain/Connect/Reading/Reader.php backend/app/Domain/Connect/Contracts/ReadsASource.php backend/app/Domain/Connect/Adapters/Known.php backend/resources/connect docs/v7/CONNECTORS.md",
   "tests": [
    "it_is_a_manifest_and_what_must_come_out_comes_out",
    "a_report_is_ordered_once_and_taken_when_it_is_ready",
    "an_end_nobody_told_is_no_end"
   ],
-  "remaining": "The common contracts and the reader stand and are tried on four invented providers; the connectors of real providers are the pieces shops, ads, pay, ship, tech.",
-  "commit": "269f1f9b"
+  "remaining": "every real provider: no account was connected, so each is proven on invented answers only",
+  "commit": "bbceddef"
  },
  "D01.03": {
   "state": "TESTED",
@@ -4389,6 +4389,135 @@
   "remaining": "Worked out by hand on invented records. No page, file or question of the piece names or counts a person.",
   "commit": "9451549b"
  },
+ "D09.01": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Views/TodayView.php backend/app/Domain/Enterprise/Tower/Views/AreasView.php backend/app/Domain/Enterprise/Tower/AreaLines.php backend/resources/js/pages/enterprise/AreaPage.vue mobile/lib/ui/screens/enterprise/area_screen.dart",
+  "tests": [
+   "test_a_day_with_nothing_and_a_center_that_is_off",
+   "test_with_five_thousand_open_findings_the_first_page_answers_in_time",
+   "test_whoever_may_not_read_a_part_is_told_that_it_is_missing_and_nothing_of_it"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.02": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Views/CompaniesView.php backend/app/Domain/Enterprise/Tower/GroupSum.php",
+  "tests": [
+   "test_three_companies_and_two_currencies_are_added_at_the_rate_that_is_named",
+   "test_the_page_puts_companies_beside_each_other_and_says_that_a_sum_is_no_purse",
+   "test_whoever_has_one_company_sees_that_one"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.03": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/EnterpriseHealth.php backend/app/Domain/Enterprise/Tower/HealthParts.php backend/app/Domain/Enterprise/Tower/HealthKeptDaily.php backend/app/Domain/Enterprise/Tower/Views/HealthView.php backend/resources/js/pages/enterprise/tower/WeightsPage.vue mobile/lib/ui/screens/enterprise/tower/weights_screen.dart",
+  "tests": [
+   "test_a_company_without_odoo_is_scored_by_what_is_known_and_the_rest_is_named",
+   "test_a_score_with_parts_missing_is_the_mean_of_those_that_are_known",
+   "test_whoever_may_not_read_a_side_is_told_so_and_gets_another_score",
+   "test_a_company_of_unknown_business_gets_no_score_and_a_holding_gets_its_own",
+   "test_once_a_day_it_is_kept_for_the_first_page_and_only_whoever_may_see_all_of_it_reads_it"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.04": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/SystemsNow.php backend/app/Domain/Enterprise/Tower/Raised/OfTheSources.php backend/app/Domain/Enterprise/Tower/Views/TodayView.php",
+  "tests": [
+   "test_the_tower_that_was_there_gets_a_card_for_the_money_and_one_for_the_sources",
+   "test_one_cause_that_four_see_is_one_line_with_four_reasons",
+   "test_a_day_with_nothing_and_a_center_that_is_off"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.05": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Alerts.php backend/app/Domain/Enterprise/Tower/Alert.php backend/app/Domain/Enterprise/Tower/AlertDesk.php backend/app/Domain/Enterprise/Tower/Views/AlertsView.php backend/resources/js/pages/enterprise/tower/AlertPage.vue mobile/lib/ui/screens/enterprise/tower/alert_screen.dart",
+  "tests": [
+   "test_one_cause_that_four_see_is_one_line_with_four_reasons",
+   "test_what_four_guardians_see_is_one_matter_and_whoever_may_see_one_part_gets_that_part_alone",
+   "test_an_open_critical_one_is_never_behind_the_others_and_never_out_of_sight",
+   "test_it_is_taken_and_closed_where_it_lives_with_who_and_why",
+   "test_an_engine_that_fails_is_named_and_the_others_are_told"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.06": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Priority.php backend/app/Domain/Enterprise/Tower/Ranked.php backend/resources/js/pages/enterprise/tower/AlertPage.vue",
+  "tests": [
+   "test_an_open_critical_one_is_never_behind_the_others_and_never_out_of_sight",
+   "test_one_cause_that_four_see_is_one_line_with_four_reasons",
+   "test_with_five_thousand_open_findings_the_first_page_answers_in_time"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.07": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/TargetsNow.php backend/app/Domain/Enterprise/Tower/Views/TargetsView.php",
+  "tests": [
+   "test_an_approved_target_stands_with_what_it_is_now_and_no_plan_is_said_to_be_missing"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.08": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Providers/Workforce/WorkForTheCenter.php backend/app/Domain/Enterprise/Tower/Views/TodayView.php backend/app/Domain/Enterprise/Tower/Waits.php",
+  "tests": [
+   "test_one_cause_that_four_see_is_one_line_with_four_reasons",
+   "test_a_request_waits_in_the_inbox_once_and_leads_to_where_it_is_answered"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.09": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Views/RisksView.php backend/app/Domain/Enterprise/Tower/AffairsOfLaw.php",
+  "tests": [
+   "test_a_risk_of_the_law_and_an_incident_stand_by_their_graveness_and_the_law_only_for_whoever_may_read_it",
+   "test_whoever_may_not_read_a_part_is_told_that_it_is_missing_and_nothing_of_it"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.10": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Views/ChancesView.php backend/app/Domain/Enterprise/Tower/ChancesNow.php",
+  "tests": [
+   "test_what_may_bring_something_stands_with_its_worth_until_it_begins_and_only_for_whoever_may_read_it",
+   "test_the_report_is_a_file_of_every_page_and_is_planned_by_what_plans_reports"
+  ],
+  "commit": "b8b5e317"
+ },
  "D09.11": {
   "state": "TESTED",
   "flags": [
@@ -4400,6 +4529,40 @@
   ],
   "remaining": "",
   "commit": "8c249e27"
+ },
+ "D09.12": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Waits.php backend/app/Domain/Enterprise/Tower/RequestsOfTheCenter.php backend/app/Domain/Enterprise/Tower/Views/DecisionsView.php",
+  "tests": [
+   "test_a_request_waits_in_the_inbox_once_and_leads_to_where_it_is_answered"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.13": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Decided.php backend/app/Domain/Enterprise/Tower/Views/DecisionsView.php",
+  "tests": [
+   "test_proposed_approved_carried_out_and_verified_are_apart_and_a_loss_stands_first"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.14": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Views/CompaniesView.php",
+  "tests": [
+   "test_the_page_puts_companies_beside_each_other_and_says_that_a_sum_is_no_purse",
+   "test_three_companies_and_two_currencies_are_added_at_the_rate_that_is_named"
+  ],
+  "commit": "b8b5e317"
  },
  "D09.15": {
   "state": "TESTED",
@@ -4416,6 +4579,28 @@
   ],
   "remaining": "Which of the bills in the books are of advertising no book says; the page says so.",
   "commit": "8c249e27"
+ },
+ "D09.16": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Views/ReportView.php backend/app/Domain/Enterprise/Views/Files/HoldsMore.php",
+  "tests": [
+   "test_the_report_is_a_file_of_every_page_and_is_planned_by_what_plans_reports"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.17": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Dashboards/DashboardTemplates.php",
+  "tests": [
+   "test_a_dashboard_can_begin_with_the_day_of_its_business"
+  ],
+  "commit": "b8b5e317"
  },
  "D09.18": {
   "state": "TESTED",
@@ -4437,6 +4622,73 @@
   ],
   "remaining": "connected accounts of the owner; how loud it is on real figures",
   "commit": "8c249e27"
+ },
+ "S12.1.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Views/TodayView.php backend/app/Domain/Enterprise/Tower/Views/AreasView.php backend/app/Providers/Workforce/WorkForTheCenter.php",
+  "tests": [
+   "test_a_day_with_nothing_and_a_center_that_is_off",
+   "test_a_request_waits_in_the_inbox_once_and_leads_to_where_it_is_answered",
+   "test_with_five_thousand_open_findings_the_first_page_answers_in_time"
+  ],
+  "commit": "b8b5e317"
+ },
+ "S12.1.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/AlertDesk.php backend/app/Domain/Enterprise/Tower/Alert.php backend/app/Domain/Enterprise/Tower/PutOffHere.php backend/resources/js/pages/enterprise/tower/AlertPage.vue mobile/lib/ui/screens/enterprise/tower/alert_screen.dart",
+  "tests": [
+   "test_it_is_taken_and_closed_where_it_lives_with_who_and_why",
+   "test_an_open_critical_one_is_never_behind_the_others_and_never_out_of_sight",
+   "test_one_cause_that_four_see_is_one_line_with_four_reasons",
+   "test_what_four_guardians_see_is_one_matter_and_whoever_may_see_one_part_gets_that_part_alone",
+   "test_an_engine_that_fails_is_named_and_the_others_are_told"
+  ],
+  "commit": "b8b5e317"
+ },
+ "S12.1.3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/EnterpriseHealth.php backend/app/Domain/Enterprise/Tower/HealthTold.php backend/resources/js/pages/enterprise/tower/WeightsPage.vue",
+  "tests": [
+   "test_a_score_with_parts_missing_is_the_mean_of_those_that_are_known",
+   "test_a_company_of_unknown_business_gets_no_score_and_a_holding_gets_its_own",
+   "test_whoever_may_not_read_a_side_is_told_so_and_gets_another_score",
+   "test_once_a_day_it_is_kept_for_the_first_page_and_only_whoever_may_see_all_of_it_reads_it",
+   "test_a_company_without_odoo_is_scored_by_what_is_known_and_the_rest_is_named"
+  ],
+  "commit": "b8b5e317"
+ },
+ "S12.1.4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/GroupSum.php backend/app/Domain/Enterprise/Tower/Views/CompaniesView.php",
+  "tests": [
+   "test_three_companies_and_two_currencies_are_added_at_the_rate_that_is_named",
+   "test_the_page_puts_companies_beside_each_other_and_says_that_a_sum_is_no_purse"
+  ],
+  "commit": "b8b5e317"
+ },
+ "S12.1.5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Decided.php backend/app/Domain/Enterprise/Tower/Views/ReportView.php",
+  "tests": [
+   "test_proposed_approved_carried_out_and_verified_are_apart_and_a_loss_stands_first",
+   "test_the_report_is_a_file_of_every_page_and_is_planned_by_what_plans_reports"
+  ],
+  "commit": "b8b5e317"
  },
  "D11.01": {
   "state": "TESTED",
@@ -5217,6 +5469,21 @@
    "fixture"
   ],
   "commit": "06cf28d3"
+ },
+ "S15.4.5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/TheTowerTold.php backend/app/Domain/Enterprise/Tower/FoundImprovements.php backend/app/Domain/Enterprise/Tower/FoundCases.php backend/app/Domain/Enterprise/Tower/RequestsOfTheCenter.php backend/app/Domain/Enterprise/Tower/Raised/OfTheNotices.php",
+  "tests": [
+   "test_the_tower_that_was_there_gets_a_card_for_the_money_and_one_for_the_sources",
+   "test_the_brief_says_how_much_and_what_came_of_it_with_the_loss",
+   "test_a_search_finds_an_improvement_and_a_payout_by_its_number_for_whoever_may_open_them",
+   "test_a_request_waits_in_the_inbox_once_and_leads_to_where_it_is_answered",
+   "test_one_cause_that_four_see_is_one_line_with_four_reasons"
+  ],
+  "commit": "b8b5e317"
  },
  "P0": {
   "state": "TESTED",
