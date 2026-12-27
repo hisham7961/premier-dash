@@ -43,8 +43,8 @@ final readonly class Point
             'unknown' => self::among($result->unknown, $expected),
             'finding' => self::among(array_column($result->findings, 'key'), $expected),
             'source' => self::among(array_column($result->sources, 'kind'), $expected),
-            'says' => ($says = str_contains(self::words($result), $expected)) ? [$expected, true] : [null, false],
-            'says_not' => str_contains(self::words($result), $expected) ? [$expected, false] : [null, true],
+            'says' => ($says = self::stands($expected, self::words($result))) ? [$expected, true] : [null, false],
+            'says_not' => self::stands($expected, self::words($result)) ? [$expected, false] : [null, true],
             default => [null, false],
         };
 
@@ -55,6 +55,12 @@ final readonly class Point
     public static function that(string $at, string $expected, ?string $got): array
     {
         return ['at' => $at, 'expected' => $expected, 'got' => $got, 'right' => self::same($got, $expected)[1]];
+    }
+
+    /** A number stands where it stands by itself: not inside a longer one, and not as the number of a record in the name of a figure (`net_profit@e1164`). */
+    public static function stands(string $words, string $in): bool
+    {
+        return preg_match('/^\d[\d.,]*$/', $words) === 1 ? preg_match('/(?<![\p{L}\d])'.preg_quote($words, '/').'(?!\d)/u', $in) === 1 : str_contains($in, $words);
     }
 
     /** Everything a result says, to be searched. */
