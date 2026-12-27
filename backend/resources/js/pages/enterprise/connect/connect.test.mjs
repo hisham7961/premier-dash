@@ -260,3 +260,16 @@ test('the whole way is one list of steps with names, and whoever goes it by keyb
     for (const button of page.all('button')) assert.notEqual((button.props['aria-label'] ?? button.text()).trim(), '');
     await page.close();
 });
+
+test('the page of an account asks about a storage the provider named, in both languages', async () => {
+    const id = TOLD.accounts.data[0].id;
+    const told = TOLD[`accounts/${id}/life`];
+    const host = 'invented-reports.example.com';
+    const life = { data: { ...told.data, may: [...told.data.may, 'decide_storage'], storages: [{ id: 3, host, state: 'asked', says: 'Waits', says_ar: 'ينتظر', seen_at: '2026-12-22T08:00:00Z', decided_by: null, decided_at: null }] } };
+
+    for (const locale of ['en', 'ar']) {
+        const page = await open(`${HERE}/accounts/${id}`, { [`${at}accounts/${id}/life`]: life }, { locale });
+        assert.ok(read(page).includes(host), locale);
+        await page.close();
+    }
+});

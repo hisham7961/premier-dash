@@ -50,14 +50,11 @@ The first pipeline over that tree showed what else was red, and all of it is men
 
 - `commerce`: S7.1.3 is PARTIAL. `SellingAudit::over` waits for `guard`, `BreakEvenPrice::of` for `whatif`, `CommercialAudit::fees` for `terms`.
 - `marketing`: five detectors wait for `guard`, D03.03 and D03.12 for `whatif`. The page about customers is near its time limit at 300,000 orders.
-- `supply`: its questions wait for `guard`. The tile about returned parcels counts those still on their way back, the table of carriers does not: say one of the two.
+- `supply`: its questions wait for `guard`.
 - `treasury`: its detectors wait for `guard`. `cloud`: costs without a budget wait for `guard`.
-- `tech`: D07.14 waits for the promises of `terms` (`SaysWhatWasPromised`). A year has 52 weeks for what is subscribed, and `BillingPeriod` of V2 counts otherwise: settle which one is meant.
-- `center`: two datasets carry the same Arabic name («أرصدة الحسابات») beside each other, and `integrations.sources_today` tells much of what the overview tells now.
-- `reports`: the two parts about where a report is stored (`StorageOfAnAccount` on the web, `StorageOfAccount` on the phone) are not placed on the page of an account yet; `docs/v7/data/reports.md` says how.
-- `keep`: `supply.suppliers` can lead to `/enterprise/excellence/hangs-on?entity=` now.
+- `tech`: D07.14 waits for the promises of `terms` (`SaysWhatWasPromised`).
+- `center`: `integrations.sources_today` tells much of what the overview tells now.
 - `ties`: without rates a case in another currency stays without enough evidence. `life`: nothing compares the two pasts of a retired connector and its successor of another provider.
-- The phone colours a changed tile without a direction as if up were good (`ChangeBadge`).
 - No page of the center was looked at in a browser since `builder`, `hub`, `treasury`, `life`, `marketing`, `commerce`, `supply`, `ops`, `keep`, `center`, `tech` and `reports` were joined.
 - Promised to the owner: the slowest pages of V4 to V6 are measured again with the database's default setting (the compiler of queries on), and the last report says that they were measured with it off.
 

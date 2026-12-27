@@ -22,6 +22,7 @@ import '../enterprise_page.dart';
 import 'account_acts.dart';
 import 'connect_parts.dart';
 import 'reading_parts.dart';
+import 'storage_of_account.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen(this.id, {super.key, required this.auth, required this.filters, this.part});
@@ -86,6 +87,7 @@ class _AccountScreenState extends State<AccountScreen> {
               tried: (seen) => setState(() => _seen = seen),
             ),
             companiesOpen(subject),
+            StorageOfAccount(desk: subject.desk, account: widget.id, life: mapOf(now['life'])),
           ),
         ),
       ];
@@ -95,7 +97,13 @@ class _AccountScreenState extends State<AccountScreen> {
   VoidCallback? _open(String to) =>
       enterpriseLink(context, to, auth: widget.auth, filters: widget.filters);
 
-  Widget _told(BuildContext context, Json now, AccountActs its, List<Json> companies) {
+  Widget _told(
+    BuildContext context,
+    Json now,
+    AccountActs its,
+    List<Json> companies,
+    Widget storages,
+  ) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final colors = PremierColors.of(context);
@@ -172,6 +180,7 @@ class _AccountScreenState extends State<AccountScreen> {
             title: t('leaveThere'),
             body: told(strings, its.life['at_the_provider']),
           ),
+        if (rowsOf(its.life['storages']).isNotEmpty) storages,
         if (_seen case final seen?) SeenPage(mapOf(seen['page'])),
         ChoiceField(
           label: t('partsLabel'),

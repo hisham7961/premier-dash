@@ -51,9 +51,9 @@ test('a page of its own stands beside the views of its area, also where there is
         return links;
     };
 
-    assert.deepEqual(await beside(['enterprise.view', 'enterprise.connect']), [['Connectors of your own', '/enterprise/connectors/written'], ['Connect a system', '/enterprise/integrations/catalogue'], ['Servers of our own', '/enterprise/integrations/hosts'], ['Statements and tables', '/enterprise/integrations/files'], ['Messages of providers', '/enterprise/messages']]);
+    assert.deepEqual(await beside(['enterprise.view', 'enterprise.connect']), [['Connectors of your own', '/enterprise/connectors/written'], ['Connect a system', '/enterprise/integrations/catalogue'], ['Servers of our own', '/enterprise/integrations/hosts'], ['Statements and tables', '/enterprise/integrations/files'], ['What happened', '/enterprise/events'], ['Messages of providers', '/enterprise/messages']]);
     // Whoever looks at the center sees which messages came and which connectors were written here, and only who connects sources brings files.
-    assert.deepEqual(await beside(['enterprise.view']), [['Connectors of your own', '/enterprise/connectors/written'], ['Connect a system', '/enterprise/integrations/catalogue'], ['Servers of our own', '/enterprise/integrations/hosts'], ['Messages of providers', '/enterprise/messages']]);
+    assert.deepEqual(await beside(['enterprise.view']), [['Connectors of your own', '/enterprise/connectors/written'], ['Connect a system', '/enterprise/integrations/catalogue'], ['Servers of our own', '/enterprise/integrations/hosts'], ['What happened', '/enterprise/events'], ['Messages of providers', '/enterprise/messages']]);
 });
 
 test('what a page was narrowed to is not taken to another page, and the days are', async () => {

@@ -286,6 +286,7 @@ class ChangeBadge extends StatelessWidget {
     this.inverted = false,
     this.points,
     this.favourable,
+    this.unjudged = false,
     this.said,
   });
 
@@ -313,6 +314,9 @@ class ChangeBadge extends StatelessWidget {
   /// each caller, and `ranking.dart` named two metric ids where the registry declares seven.
   final bool? favourable;
 
+  /// Nobody said which way is better: the movement is told and not judged.
+  final bool unjudged;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -334,7 +338,7 @@ class ChangeBadge extends StatelessWidget {
     final moved = direction ?? figure.direction ?? (decimal.negative ? 'down' : 'up');
     final good = switch (moved) {
       // Lines that may be costs beside sales: the figure can have moved because they were read again.
-      _ when figure.mayHoldCosts => null,
+      _ when unjudged || figure.mayHoldCosts => null,
       // The server's verdict where there is one: it was read off the metric registry, which is
       // the only register that knows, and it ends the drift between the two clients' own lists.
       _ when favourable != null && moved != 'flat' => favourable,

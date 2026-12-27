@@ -15,7 +15,7 @@ const hubPages = [
     'enterprise.events',
     piece: 'hub',
     name: 'events',
-    group: EnterpriseGroup.inside,
+    behind: 'enterprise.integrations',
     about: About.company,
     opens: _events,
   ),
