@@ -244,3 +244,14 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A manifest says `sources.is_one_everywhere`. Say true only where the documentation says that the key is one for all accounts.
 - A move that can be raced takes `lock_version` and answers 409 `changed_meanwhile`; one that asks the provider answers `stopped` with the reason where the right was kept and the account waits.
 - Tests: `Tests\Support\LivesWithAnAccount` (`openTheLife, shopThatIsRead, aNewerVersion, readNow, workOffReadings, say`).
+
+## What we hang on, and how things are done (`keep`, `../data/keep.md`)
+- `Enterprise\Continuity\Depends::of(companies)` gives the things of a company with their `Web` (`hangsOn(id)`, `single()`, `shared(id)`, `circles()`, `chains()`); `Weak::in($depends)` what is weak in it, `Outages` what is down or not known. Only what a person confirmed counts.
+- An outage comes from `fabric_incidents` and from checks that go on. Watching that ended is `not_known` and never down: do not make an outage out of silence.
+- `Enterprise\Procedures\InForce` is the one way to a procedure: `meeting(reader, companies, words, most, year)`, `on(reader, company, id, day)`, `version(...)`. It asks for the rights of the reader. A skill or an audit that quotes how something is done names `number` and `version` from there.
+- An employee finds procedures as knowledge of the kind `procedure` (`Providers\Enterprise\Keep\ProceduresForEmployees`): `9` is what holds today, `9.3` is version 3 for a case of its time and is told as moved on.
+- A source of cases for conformance implements `Contracts\TellsHowCasesWent` under the tag `enterprise.cases`. Facts of `case_events` are read already.
+- Something of the center that the search of the platform should find implements `Contracts\CanBeFound` under the tag `enterprise.found`.
+- Both kinds of versions share `Written\Versions` (ask, begin, end, one a day); the database holds that days do not overlap. Whoever wrote any of a version never says yes to it (`writers`).
+- `premier:keep-look` runs at night: it asks about what was found, and takes away words that were kept long enough.
+- Tests: `Tests\Support\KeepWorld` (`openTheKeep, on, seen, thing, tie, planFor, procedure, approve, isWatched, isReportedDown`), `WritesProcedures::holds` for one that holds since an earlier day.

@@ -604,7 +604,20 @@ Nothing here leaves money out of a figure. What is not tied is told as not tied.
 | Days around those looked at in which the amounts of a decision are worked out again | 180 days | `Shares::DAYS_AROUND` | They are worked out again when something of those days comes in |
 | How far back the nightly look goes | 120 days | `Reconciling::NIGHTLY_DAYS` | Older days are gone over when something of them comes in |
 
-## 17. What has no ceiling
+## 17. What a company hangs on, and how things are done
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Days over which a share is worked out | 90 days | `HowMuch::DAYS` | A company with fewer days of figures has no share, and the page says so |
+| Things whose amounts are worked out on one page | 50 | `HowMuch::MOST` | The heaviest come first |
+| Share of the purchases from which a supplier is asked about | 5% | `Proposals::LEAST_OF_THE_PURCHASES` | Somebody can add a smaller one |
+| Share by one of them that is called too much | 50% | `Weak::TOO_MUCH` | It is named as a weakness, and nothing is changed |
+| Cases a procedure is held against | 5,000, the newest | `Conformance::CASES` | The page says that not all are counted |
+| Steps read of one case | 500 | `CasesTold::STEPS_OF_ONE` | Later ones are not looked at |
+| Letters of one passage of a procedure or its paper | 1,200 | `PartsOfAText::LETTERS` | A longer paragraph is cut at a sentence |
+| Papers to choose from in a form | 200, the newest | `Papers::TO_CHOOSE` | Older ones are named in the archive |
+
+## 18. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in
