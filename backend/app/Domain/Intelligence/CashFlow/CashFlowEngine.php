@@ -72,6 +72,8 @@ final class CashFlowEngine
         private readonly SupposedCashSchedule $supposed,
         private readonly TaxLiabilitySchedule $taxes,
         private readonly LegalPaymentSchedule $legalCosts,
+        private readonly ToldMoneySchedule $told,
+        private readonly ToldMoneySource $toldMoney,
         private readonly CashRestsOn $rests,
     ) {}
 
@@ -100,7 +102,7 @@ final class CashFlowEngine
         }
 
         [$kept, $at] = KeptAnswer::of('cash-flow', implode('|', [
-            $this->rests->of($context), $context->fingerprint(),
+            $this->rests->of($context), $this->toldMoney->mark($context), $context->fingerprint(),
             $horizon->from->toIso8601String(), $horizon->days, $horizon->grain, BusinessTime::zone(), $basis, $scenario,
         ]), fn (): array => $this->workOut($context, $horizon, $basis, $scenario)->toKept());
 
@@ -160,6 +162,9 @@ final class CashFlowEngine
         // beside the plans and not among the bills.
         $legalCosts = $this->legalCosts->schedule($context, $horizon);
 
+        // Payouts, cash of carriers and renewals that stand on no invoice, and what may not be used of the cash.
+        $told = $this->told->schedule($context, $horizon);
+
         // What a legal scenario would have the business pay, where the reader asked to see one.
         $supposed = $this->supposed->schedule($context, $horizon, $supposing);
 
@@ -177,8 +182,10 @@ final class CashFlowEngine
             taxFiled: $taxes['filed'],
             taxWorkedOut: $taxes['worked_out'],
             legalCosts: $legalCosts['outflows'],
+            toldIn: $told['inflows'],
             hasAssumptions: $supposing !== null
                 || $legalCosts['counted'] > 0
+                || $told['counted'] > 0
                 || $recurring['series'] !== []
                 || $planned['items'] !== []
                 || $taxes['counted']['worked_out'] > 0
@@ -189,6 +196,7 @@ final class CashFlowEngine
                 ...$this->warnings($context, $basis, $delays, $shift, $receivables, $commitments, $recurring, $planned),
                 ...TaxLiabilitySchedule::warnings($taxes),
                 ...LegalPaymentSchedule::warnings($legalCosts),
+                ...ToldMoneySchedule::warnings($told),
                 ...$this->supposedWarnings($supposing, $supposed),
             ],
             inputs: [
@@ -229,6 +237,18 @@ final class CashFlowEngine
                     'items' => $legalCosts['items'],
                     'converted_on' => $horizon->from->toDateString(),
                     'stratum' => Stratum::ASSUMED,
+                ],
+                'told_money' => [
+                    'in_window' => $told['total'],
+                    'count' => $told['counted'],
+                    'items' => $told['items'],
+                    'converted_on' => $horizon->from->toDateString(),
+                    'stratum' => Stratum::ASSUMED,
+                ],
+                // Null where no bank and nobody told of any: that is not the same as none.
+                'restricted_money' => [
+                    'at_the_banks' => $told['restricted'],
+                    'items' => $told['held'],
                 ],
                 'collection_delay' => [
                     'applied' => $shift,

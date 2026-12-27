@@ -2033,6 +2033,7 @@ final class ReportCatalogue
                     ReportColumn::money('closing', 'Closing', 'رصيد الإقفال', currencyFrom: 'currency'),
                     ReportColumn::money('tax_worked_out', 'Tax worked out, not filed', 'ضريبة محتسبة لم يُقدَّم إقرارها', currencyFrom: 'currency'),
                     ReportColumn::money('legal_costs_agreed', 'Legal costs and fines to pay, on no bill', 'تكاليف قانونية وغرامات تُسدَّد بلا فاتورة', currencyFrom: 'currency'),
+                    ReportColumn::money('told_inflow', 'On its way, on no invoice', 'أموال قادمة بلا فاتورة', currencyFrom: 'currency'),
                     ReportColumn::money('closing_with_assumptions', 'Closing with assumptions', 'الإقفال مع الافتراضات', currencyFrom: 'currency'),
                 ],
                 requires: ['receivables'],

@@ -80,6 +80,19 @@ final class Liquidity
         return new Together($free, $short, $short !== [] && $due !== null && $free->money() !== null && $free->money()->compareTo($due) >= 0);
     }
 
+    /** What is left of an amount without another. Where one of them is not known, or is in another currency, nothing is. */
+    public static function less(Metric $whole, Metric $part): Metric
+    {
+        [$from, $of] = [$whole->money(), $part->money()];
+
+        return match (true) {
+            $from === null => Metric::missingAs($whole),
+            $of === null => Metric::missingAs($part),
+            $from->currency !== $of->currency => Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE),
+            default => Metric::ok($from->minus($of))->asSureAs($whole, $part),
+        };
+    }
+
     /**
      * What came in and went out without what only moved between accounts of the same company.
      *

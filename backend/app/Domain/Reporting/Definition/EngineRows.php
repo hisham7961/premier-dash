@@ -600,9 +600,10 @@ final class EngineRows
                 'outflow' => $this->amount($bucket['outflow'] ?? null),
                 'tax_in_outflow' => $this->amount($bucket['tax_in_outflow'] ?? null),
                 'closing' => $this->amount($bucket['closing'] ?? null),
-                // The titles of these three say that they are worked out, so an estimate is what belongs there.
+                // The titles of these four say that they are worked out, so an estimate is what belongs there.
                 'tax_worked_out' => $this->amount($bucket['tax_worked_out'] ?? null, self::STATED),
                 'legal_costs_agreed' => $this->amount($bucket['legal_costs_agreed'] ?? null, self::STATED),
+                'told_inflow' => $this->amount($bucket['told_inflow'] ?? null, self::STATED),
                 'closing_with_assumptions' => $this->amount($bucket['closing_with_assumptions'] ?? null, self::STATED),
                 'currency' => $context->reportingCurrency,
             ];

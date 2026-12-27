@@ -53,7 +53,8 @@ final class GatewaysView implements View
     {
         $said = [];
 
-        foreach ($companies as $id => $company) {
+        // Of several companies each is looked at on its own page.
+        foreach ($ask->isAboutOne() ? $companies : [] as $id => $company) {
             $names = ConnectSource::query()->where('legal_entity_id', $id)->pluck('name', 'id');
 
             foreach ($this->standsOut->atThePayers($company, $ask->days, now()->toDateString()) as $one) {

@@ -58,7 +58,7 @@ final class FeesView implements View
     /**
      * @param  array<int, LegalEntity>  $companies
      * @param  array<int, object>  $banks
-     * @return array<int, array{rate: Metric, total: Metric, parts: array<string, array{amount: Metric, is_counted: bool}>}>
+     * @return array<int, array{rate: ?Metric, total: Metric, parts: array<string, array{amount: Metric, is_counted: bool}>}>
      */
     private function costs(Ask $ask, array $companies, array $banks): array
     {
@@ -69,11 +69,11 @@ final class FeesView implements View
         }
 
         return array_combine(array_keys($companies), array_map(static function (int $id, LegalEntity $company) use ($ask, $spreads): array {
-            $told = self::figures($ask, $company, [...array_values(self::FIGURES), 'payment_fee_rate']);
+            $told = self::figures($ask, $company, [...array_values(self::FIGURES), ...$ask->isAboutOne() ? ['payment_fee_rate'] : []]);
             $currency = self::currency($ask, $company);
 
             // A fee nobody told of is not nought, and a cost of exchanging that was not worked out is not either.
-            return ['rate' => $told['payment_fee_rate']] + MoneyCosts::of(array_map(static fn (string $one): Metric => $told[$one], self::FIGURES) + ['exchange' => ($spreads[$id] ?? []) === [] ? Metric::unavailable(Unavailable::NO_ACTIVITY) : Liquidity::total($spreads[$id], $currency)], $currency);
+            return ['rate' => $told['payment_fee_rate'] ?? null] + MoneyCosts::of(array_map(static fn (string $one): Metric => $told[$one], self::FIGURES) + ['exchange' => ($spreads[$id] ?? []) === [] ? Metric::unavailable(Unavailable::NO_ACTIVITY) : Liquidity::total($spreads[$id], $currency)], $currency);
         }, array_keys($companies), $companies));
     }
 
