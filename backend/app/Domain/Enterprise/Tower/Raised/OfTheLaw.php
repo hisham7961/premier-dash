@@ -15,6 +15,7 @@ use App\Domain\Legal\ControlTower;
 use App\Domain\Legal\Obligations\LicenceRenewals;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Tower\TowerWords;
+use App\Domain\Legal\Tower\WhichOnes;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Said;
 use App\Models\User;
@@ -53,10 +54,10 @@ final readonly class OfTheLaw implements RaisesAlerts
         }
 
         foreach ($told['attention'] as $row) {
-            foreach ($this->each($row, $reader, $open) as $company => [$count, $link]) {
+            foreach ($this->each($row, $told['which'], $reader, $open) as $company => [$count, $link, $which]) {
                 $said = TowerWords::count('attention.'.$row['key'], $count, ['days' => LicenceRenewals::AHEAD_DAYS]);
                 $signals[] = self::signal($row['key'], $company, $company, $row['pressing'] === 'late' ? Severity::HIGH : Severity::MEDIUM,
-                    Said::of('enterprise_tower.as_told', ['what' => ['en' => $said['en'], 'ar' => $said['ar']]]), $link, $told['as_of'], $off);
+                    Said::of('enterprise_tower.as_told', ['what' => ['en' => $said['en'], 'ar' => $said['ar']]]), $link, $told['as_of'], $off, since: $which === null ? null : self::firstOf($which), holds: ['n' => $count, 'ids' => $which === null ? null : array_column($which, 'id')]);
             }
         }
 
@@ -64,40 +65,54 @@ final readonly class OfTheLaw implements RaisesAlerts
     }
 
     /**
-     * How many of it each company has. What is told without a company beside it is asked again of each, which is seldom.
+     * How many of it each company has, and which where all of them are named. What is told without a company beside it is
+     * asked again of each, which is seldom.
      *
      * @param  array<string, mixed>  $row
+     * @param  array<string, array<int, list<array{id: int|string, on: ?string}>>>  $which
      * @param  non-empty-list<int>  $companies
-     * @return array<int, array{0: int, 1: string}>
+     * @return array<int, array{0: int, 1: string, 2: list<array{id: int|string, on: ?string}>|null}>
      */
-    private function each(array $row, User $reader, array $companies): array
+    private function each(array $row, array $which, User $reader, array $companies): array
     {
+        $named = static fn (int $count, array $of, int $company): ?array => count($its = $of[$row['key']][$company] ?? $of[$row['key']][WhichOnes::OF_ALL] ?? []) === $count ? $its : null;
+
         if ($row['companies'] !== []) {
-            return array_map(static fn (array $one): array => [$one['count'], $one['link']], array_column($row['companies'], null, 'id'));
+            return array_map(static fn (array $one): array => [$one['count'], $one['link'], $named($one['count'], $which, (int) $one['id'])], array_column($row['companies'], null, 'id'));
         }
 
         if (count($companies) === 1) {
-            return [$companies[0] => [$row['count'], $row['link'] ?? ControlTower::PAGE]];
+            return [$companies[0] => [$row['count'], $row['link'] ?? ControlTower::PAGE, $named($row['count'], $which, $companies[0])]];
         }
 
         $its = [];
 
         foreach ($companies as $company) {
-            foreach ($this->law->wants($reader, [$company])['attention'] as $one) {
-                $one['key'] === $row['key'] && $its[$company] = [$one['count'], $one['link'] ?? ControlTower::PAGE];
+            $told = $this->law->wants($reader, [$company]);
+
+            foreach ($told['attention'] as $one) {
+                $one['key'] === $row['key'] && $its[$company] = [$one['count'], $one['link'] ?? ControlTower::PAGE, $named($one['count'], $told['which'], $company)];
             }
         }
 
         return $its;
     }
 
-    private static function signal(string $what, int $record, int $company, string $severity, Said $words, string $link, string $asOf, PutOffHere $off, ?string $due = null, ?string $since = null): Signal
+    /** The day the oldest of them waits since, where each of them has one. @param  list<array{id: int|string, on: ?string}>  $which */
+    private static function firstOf(array $which): ?string
     {
-        $until = $off->until($company, self::KIND.$what, $record, $severity);
+        $days = array_column($which, 'on');
+
+        return $days === [] || in_array(null, $days, true) ? null : min($days);
+    }
+
+    private static function signal(string $what, int $record, int $company, string $severity, Said $words, string $link, string $asOf, PutOffHere $off, ?string $due = null, ?string $since = null, ?array $holds = null): Signal
+    {
+        $until = $off->until($company, self::KIND.$what, $record, $severity, $holds);
 
         return new Signal(
-            'law', self::KIND.$what, $record, $company, $severity, $until === null ? Signal::OPEN : Signal::PUT_OFF, substr($since ?? $asOf, 0, 10), static fn (): array => ['title' => $words, 'says' => null],
-            $link, areas: ['law'], due: $due, sure: 'high', asOf: $asOf, isLaw: true, until: $until,
+            'law', self::KIND.$what, $record, $company, $severity, $until === null ? Signal::OPEN : Signal::PUT_OFF, $since === null ? null : substr($since, 0, 10), static fn (): array => ['title' => $words, 'says' => null],
+            $link, areas: ['law'], due: $due, sure: 'high', asOf: $asOf, isLaw: true, until: $until, holds: $holds,
         );
     }
 }

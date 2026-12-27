@@ -2,7 +2,7 @@ import '../../models/json.dart';
 import '../../models/papers.dart' show Json;
 import 'enterprise_desk.dart';
 
-/// One matter of the alerts with everybody who saw it, and the weights behind the scores of the tower.
+/// One matter of the alerts with everybody who saw it, one request that waits, and the weights behind the scores of the tower.
 class TowerRepository {
   const TowerRepository(this._desk);
 
@@ -15,6 +15,13 @@ class TowerRepository {
   /// `take`, `put-off`, `wake` or `close`.
   Future<void> act(String alert, String act, [Json said = const {}]) =>
       _desk.post('tower/alerts/$alert/$act', said);
+
+  /// One request of the center that waits, or waited, for an answer.
+  Future<Json> request(int request) async =>
+      mapOf((await _desk.read('tower/requests/$request'))['data']);
+
+  /// Where the requests of this company are read and answered.
+  String get requests => '/enterprise/companies/${_desk.companies.single}/tower/requests';
 
   /// They are kept where all scores of a company are, so they are read there.
   Future<List<Json>> weights() async => [

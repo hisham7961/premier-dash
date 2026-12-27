@@ -11,7 +11,6 @@ use App\Domain\Enterprise\Tower\Alerts;
 use App\Domain\Enterprise\Tower\EnterpriseHealth;
 use App\Domain\Enterprise\Tower\Priority;
 use App\Domain\Enterprise\Tower\TowerMoved;
-use App\Domain\Enterprise\Tower\TowerPages;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Blocks\Block;
@@ -49,7 +48,7 @@ final class RisksView implements View
         $standing = $told->standing();
 
         return Building::for($ask)
-            ->block('by_area', self::say('blocks.by_area'), static fn (): ?Table => self::byArea($standing))
+            ->block('by_area', self::say('blocks.by_area'), static fn (): ?Table => self::byArea($ask, $standing))
             ->block('by_company', self::say('blocks.by_company'), static fn (): ?Table => count($companies) < 2 ? null : self::byCompany($standing, $companies))
             ->block('law', self::say('blocks.law_risks'), static fn (): Table|Sentences => self::ofTheLaw($ask, $companies) ?? new Sentences('law', self::say('blocks.law_risks'), [['said' => self::say('risks.no_law_risk')]]), P::LEGAL_VIEW)
             ->block('grave', self::say('blocks.grave'), static fn (): ?Table => self::grave($ask, $standing, $companies))
@@ -57,7 +56,7 @@ final class RisksView implements View
     }
 
     /** @param  list<Alert>  $standing */
-    private static function byArea(array $standing): ?Table
+    private static function byArea(Ask $ask, array $standing): ?Table
     {
         $rows = [];
 
@@ -65,7 +64,7 @@ final class RisksView implements View
             $its = array_values(array_filter($standing, static fn (Alert $one): bool => in_array($area, $one->areas(), true)));
             $its === [] || $rows[] = self::row($area, [
                 'dimension' => self::say('areas.'.$area), 'critical' => Metric::ok(self::many($its, Severity::CRITICAL)), 'high' => Metric::ok(self::many($its, Severity::HIGH)), 'medium' => Metric::ok(self::many($its, Severity::MEDIUM)), 'all' => Metric::ok(count($its)),
-            ], TowerPages::HOME.'?'.http_build_query(['view' => AlertsView::KEY, 'state' => $area]));
+            ], self::view('alerts', $ask->companies, ['state' => $area]));
         }
 
         return self::whole('by_area', [self::column('dimension', isMain: true), self::figures('critical', true), self::figures('high', true), self::figures('medium'), self::figures('all')], $rows, self::say('risks.by_area_says'));
@@ -106,7 +105,7 @@ final class RisksView implements View
     {
         $grave = array_values(array_filter($standing, static fn (Alert $one): bool => Severity::rank($one->severity()) <= Severity::rank(Severity::HIGH)));
 
-        return self::whole('grave', [self::column('what', isMain: true), self::column('severity', Column::STATE, true), self::ofWhom($ask), self::column('areas'), self::column('sure'), self::column('who'), self::column('since', Column::DAY)],
+        return self::whole('grave', [self::column('what', isMain: true), self::column('severity', Column::STATE, true), self::ofWhom($ask), ...self::stateOf($grave), self::column('areas'), self::column('sure'), self::column('who'), self::column('since', Column::DAY)],
             self::alertRows(array_slice(app(Priority::class)->of($grave, $ask->reader), 0, self::MOST), $companies), self::say('today.of_all', ['n' => min(self::MOST, count($grave)), 'all' => count($grave)]));
     }
 }

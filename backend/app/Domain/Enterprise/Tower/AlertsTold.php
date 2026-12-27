@@ -17,10 +17,31 @@ final readonly class AlertsTold
      */
     public function __construct(public array $all, public array $gaps, public array $silent, public int $behind) {}
 
-    /** @return list<Alert> nobody put them off */
+    /** @return list<Alert> nobody put them off, or they are critical: those stay in sight with the day they are put off until */
     public function standing(): array
     {
-        return array_values(array_filter($this->all, static fn (Alert $one): bool => $one->state() !== Signal::PUT_OFF));
+        return array_values(array_filter($this->all, static fn (Alert $one): bool => $one->isCritical() || $one->state() !== Signal::PUT_OFF));
+    }
+
+    /** @return list<Alert> */
+    public function putOff(): array
+    {
+        return array_values(array_filter($this->all, static fn (Alert $one): bool => $one->state() === Signal::PUT_OFF));
+    }
+
+    /** What is said where nothing stands. It is good news only where everybody was asked and nothing was put off. */
+    public function nothing(): Said
+    {
+        return match (true) {
+            ! $this->isWhole() => Said::of('enterprise_tower.today.nothing_told'),
+            $this->all !== [] => Said::of('enterprise_tower.today.nothing_but', ['n' => count($this->putOff())]),
+            default => Said::of('enterprise_tower.today.nothing'),
+        };
+    }
+
+    public function isGoodNews(): bool
+    {
+        return $this->all === [] && $this->isWhole();
     }
 
     public function find(string $key): ?Alert

@@ -12,7 +12,7 @@ use App\Models\LegalEntity;
 final readonly class HealthTold
 {
     /**
-     * @param  array<string, array{score: ?Score, link: string, as_of: ?string, coverage: ?string}>  $dimensions  the ones that fit this kind of business
+     * @param  array<string, array{score: ?Score, link: string, as_of: ?string, coverage: ?string, doubts: array<string, Said>}>  $dimensions  the ones that fit this kind of business, and what is said beside a part that is not sure
      * @param  list<string>  $out  the ones that do not fit it
      * @param  list<Said>  $twice  what counts in more than one of them
      * @param  list<string>  $needs  rights that stand behind what is in it

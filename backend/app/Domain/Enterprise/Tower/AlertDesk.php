@@ -92,7 +92,7 @@ final readonly class AlertDesk
 
             foreach ($problems === [] ? $its->signals : [] as $one) {
                 if ($one->kind !== OfTheGuardians::KIND) {
-                    $mark = StrategyInboxMark::query()->updateOrCreate(['legal_entity_id' => $company->id, 'user_id' => $by->id, 'kind' => $one->kind, 'record_id' => $one->record], ['seen_at' => now(), 'put_off_until' => $until, 'severity' => $one->severity, 'note' => $why]);
+                    $mark = StrategyInboxMark::query()->updateOrCreate(['legal_entity_id' => $company->id, 'user_id' => $by->id, 'kind' => $one->kind, 'record_id' => $one->record], ['seen_at' => now(), 'put_off_until' => $until, 'severity' => $one->severity, 'holds' => $one->holds, 'note' => $why]);
                     $this->audit->log('strategy.inbox.marked', $mark, [], ['kind' => $one->kind, 'put_off_until' => $until], actor: $by);
                 }
             }
@@ -106,9 +106,9 @@ final readonly class AlertDesk
     {
         return $this->on($company, $by, $key, 'wake', function (Alert $its) use ($company, $by): array {
             foreach ($its->signals as $one) {
-                $mark = $one->kind === OfTheGuardians::KIND ? null : StrategyInboxMark::query()->where(['legal_entity_id' => $company->id, 'user_id' => $by->id, 'kind' => $one->kind, 'record_id' => $one->record])->whereNotNull('put_off_until')->first();
+                $marks = $one->kind === OfTheGuardians::KIND ? [] : StrategyInboxMark::query()->where(['legal_entity_id' => $company->id, 'user_id' => $by->id, 'kind' => $one->kind])->whereIn('record_id', [$one->record, ...$one->earlier])->whereNotNull('put_off_until')->get();
 
-                if ($mark !== null) {
+                foreach ($marks as $mark) {
                     $mark->update(['put_off_until' => null]);
                     $this->audit->log('strategy.inbox.marked', $mark, [], ['kind' => $one->kind, 'put_off_until' => null], actor: $by);
                 }

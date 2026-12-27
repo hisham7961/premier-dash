@@ -33,6 +33,7 @@ use App\Domain\Legal\Tower\TowerScope;
 use App\Domain\Legal\Tower\TowerWords;
 use App\Domain\Legal\Tower\WaitingToday;
 use App\Domain\Legal\Tower\WantsAttention;
+use App\Domain\Legal\Tower\WhichOnes;
 use App\Domain\Legal\Tower\WorkInScope;
 use App\Domain\Legal\Work\Inbox;
 use App\Models\Approval;
@@ -111,7 +112,7 @@ final readonly class ControlTower
      * counts of what is late or soon, by the same rules as the whole page. Requests, tasks and pages of law to read again
      * have their own places and are not asked for.
      *
-     * @return array{as_of: string, confirmed_critical: array<string, mixed>, attention: list<array<string, mixed>>}
+     * @return array{as_of: string, confirmed_critical: array<string, mixed>, attention: list<array<string, mixed>>, which: array<string, array<int, list<array{id: int|string, on: ?string}>>>}
      */
     public function wants(User $reader): array
     {
@@ -122,6 +123,8 @@ final readonly class ControlTower
         $watched = $this->keptBy('monitoring', $scope, fn (TowerScope $on): array => ['changes' => $this->changes->of($on)]);
         $critical = new ConfirmedCritical;
         $notAsked = Metric::unavailable(Unavailable::NOT_YET_MEASURED)->withMeta(['yours_to_decide' => 0]);
+        $risks = $this->keptBy('risks', $scope, fn (TowerScope $on): array => ['critical' => $this->suspected($on)])['critical'];
+        $crossings = $this->keptBy('crossBorder', $scope, fn (TowerScope $on): array => ['open' => $this->crossBorderToReview($on)])['open'];
 
         return [
             'as_of' => $scope->now->toIso8601String(),
@@ -130,15 +133,16 @@ final readonly class ControlTower
                 'obligations_overdue' => $duties->figure($duties->isLate(...), StandingOfEach::ASKS['overdue']),
                 'licences_to_renew' => $licences['figure'],
                 'cases_open' => $cases['figure'],
-                'critical_legal_risks' => $this->keptBy('risks', $scope, fn (TowerScope $on): array => ['critical' => $this->suspected($on)])['critical'],
+                'critical_legal_risks' => $risks,
                 'regulatory_changes' => $watched['changes'],
                 'source_changes_to_review' => $notAsked,
-                'cross_border_to_review' => $this->keptBy('crossBorder', $scope, fn (TowerScope $on): array => ['open' => $this->crossBorderToReview($on)])['open'],
+                'cross_border_to_review' => $crossings,
                 'approvals_pending' => $notAsked,
                 'tasks_blocked' => $notAsked,
             ], (new StandingOfEach($scope, $duties))->companies([], ['licences' => $licences['companies'], 'cases' => $cases['companies']], array_keys(array_filter(
                 $scope->everyone->all(), static fn (int $id): bool => ($cases['companies'][$id]['open'] ?? 0) > 0 || $licences['companies'][$id]['on_record'] > 0, ARRAY_FILTER_USE_KEY,
             ))), 0)['rows'],
+            'which' => WhichOnes::of($duties, $licences['figure'], $cases['figure'], $risks, $watched['changes'], $crossings),
         ];
     }
 
@@ -531,6 +535,7 @@ final readonly class ControlTower
 
         return Metric::ok($open->count(), [
             ...self::defined('cross_border'),
+            'ids' => $open->pluck('id')->map(intval(...))->all(),
             'references' => References::of([
                 References::JURISDICTIONS => $open->pluck('jurisdiction_id')->filter()->all(),
                 References::RULE_VERSIONS => $open->pluck('rule_version_ids')->flatten()->filter()->all(),
@@ -582,9 +587,12 @@ final readonly class ControlTower
     private function suspected(TowerScope $scope): Metric
     {
         $by = $scope->narrow(LegalRisk::query())->where('severity', RiskVocabulary::CRITICAL)->stillOpen()->authoritative()->where('determination', RiskVocabulary::POSSIBLE)
-            ->toBase()->selectRaw('legal_entity_id as id, count(*) as count')->groupBy('legal_entity_id')->get();
+            ->toBase()->orderBy('id')->get(['id', 'legal_entity_id', 'detected_on'])->groupBy('legal_entity_id');
 
-        return Metric::ok(0, ['modelled' => array_sum(array_map(intval(...), $by->pluck('count')->all())), 'suspected_by_company' => $by->map(static fn (object $row): array => ['id' => (int) $row->id, 'count' => (int) $row->count])->all()]);
+        return Metric::ok(0, [
+            'modelled' => $by->flatten(1)->count(), 'suspected_by_company' => $by->map(static fn (Collection $its, int $id): array => ['id' => $id, 'count' => $its->count()])->values()->all(),
+            'suspected' => $by->map(static fn (Collection $its): array => $its->map(static fn (object $row): array => ['id' => (int) $row->id, 'on' => $row->detected_on])->values()->all())->all(),
+        ]);
     }
 
     /**

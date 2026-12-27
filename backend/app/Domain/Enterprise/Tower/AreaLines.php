@@ -57,7 +57,7 @@ final readonly class AreaLines
                 $its = MetricRegistry::get($figure);
                 $lines[] = [
                     'area' => $area, 'title' => Said::of('enterprise_tower.lines.of', ['area' => Said::of('enterprise_tower.lines.'.$area), 'figure' => ['en' => $its->label, 'ar' => $its->labelAr]]),
-                    'value' => $now[$figure], 'before' => $before[$figure], 'isMoreBetter' => $its->higherIsBetter, 'link' => self::AREAS[$area][1].(str_starts_with(self::AREAS[$area][1], TowerPages::HOME) ? '?entity='.$ask->companies[0] : ''),
+                    'value' => $now[$figure], 'before' => $before[$figure], 'isMoreBetter' => $its->higherIsBetter, 'link' => self::AREAS[$area][1].(str_starts_with(self::AREAS[$area][1], TowerPages::HOME) ? '?'.TowerPages::of($ask->companies) : ''),
                 ];
             }
 

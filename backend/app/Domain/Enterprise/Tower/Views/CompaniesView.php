@@ -162,7 +162,7 @@ final class CompaniesView implements View
 
         foreach (count($companies) < 2 ? [] : array_keys(reset($told) ?: []) as $figure) {
             foreach (app(GroupSum::class)->of($figure, array_map(static fn (array $its): Metric => $its[$figure], $told), $companies, $currency, $ask->days->startDate(), $ask->days->endDate(), false)['rates'] as $one) {
-                $all[$one['from']] = $one;
+                $all[$one['from'].$one['to']] = $one;
             }
         }
 

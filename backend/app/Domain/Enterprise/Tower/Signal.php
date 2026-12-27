@@ -25,20 +25,22 @@ final readonly class Signal
     /** Whoever only passes on what another found. It never opens a matter again that was put off where it lives. */
     public const NOTICES = 'notices';
 
+    /** Before the name of a guardian, which speaks for itself: four of them who see one matter are four. */
+    public const GUARDIAN = 'guardian.';
+
     /**
      * @param  string  $kind  `<piece>.<what>`, as what waits is named in the inbox
      * @param  string  $severity  one of `Severity::ALL`
-     * @param  string  $since  the day it was first told
+     * @param  string|null  $since  the day it began, or was first told on, null where nobody said
      * @param  Closure(): array{title: Said, says: ?Said}  $words  read only of what is shown: there may be thousands
      * @param  list<string>  $causes  what it is about, `payout:12:po-7`. Two that share one tell of the same thing
      * @param  list<string>  $areas  of `EnterpriseHealth::DIMENSIONS`
      * @param  Metric|null  $worth  what hangs on it, where that is an amount
      * @param  string|null  $sure  high, medium or low, null where nobody said
      * @param  string|null  $asOf  how old what it rests on is
+     * @param  array{n: int, ids: list<int|string>|null}|null  $holds  of a line that counts several things how many they are, and which where all of them are known
+     * @param  list<int>  $earlier  other records of this kind that told of the same matter before
      */
-    /** Before the name of a guardian, which speaks for itself: four of them who see one matter are four. */
-    public const GUARDIAN = 'guardian.';
-
     public function __construct(
         public string $from,
         public string $kind,
@@ -46,7 +48,7 @@ final readonly class Signal
         public int $company,
         public string $severity,
         public string $state,
-        public string $since,
+        public ?string $since,
         public Closure $words,
         public ?string $link,
         public array $causes = [],
@@ -59,6 +61,8 @@ final readonly class Signal
         public bool $isLaw = false,
         public ?string $effort = null,
         public ?string $until = null,
+        public ?array $holds = null,
+        public array $earlier = [],
     ) {}
 
     public function key(): string
