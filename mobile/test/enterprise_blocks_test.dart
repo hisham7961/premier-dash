@@ -241,6 +241,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'who cannot see a part, or not its colours, is told all of it, ${brightness.name}',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        final answer = viewTold('figures');
+        partsOf(answer).clear();
+        for (final kind in _kinds) {
+          partsOf(answer).add({...partOf(viewTold(kind)), 'key': kind});
+        }
+        await openView(tester, answer, brightness: brightness, size: const Size(390, 12000));
+
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        // The mark of a sentence is a shape with a word, and not a colour alone.
+        expect(find.bySemanticsLabel(RegExp('Needs somebody|Worth watching')), findsWidgets);
+        semantics.dispose();
+      },
+    );
+  }
+
   testWidgets('every step of a course is told to who cannot see it', (tester) async {
     final semantics = tester.ensureSemantics();
     final screen = await openView(tester, viewTold('course'));

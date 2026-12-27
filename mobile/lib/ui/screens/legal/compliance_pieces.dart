@@ -668,7 +668,11 @@ class RowTile extends StatelessWidget {
         ? body
         : Semantics(
             button: true,
-            child: InkWell(onTap: onTap, child: body),
+            child: InkWell(
+              onTap: onTap,
+              // A row of one line is as high as a finger needs it.
+              child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: body),
+            ),
           );
   }
 }
