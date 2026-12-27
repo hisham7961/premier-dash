@@ -100,7 +100,7 @@ final class HealthView implements View
                 $its = $one->dimensions[$part->key] ?? ['link' => null, 'as_of' => null, 'coverage' => null];
                 $rows[] = self::row($part->key.'-'.$id, [
                     'dimension' => self::say('areas.'.$part->key), 'company' => self::whose($one->company), 'value' => self::value($part->value), 'weight' => Metric::ok(BigDecimal::of($part->weight)), 'missing' => $part->missing,
-                    'known' => $its['coverage'] === null ? null : self::say('health.covered', ['coverage' => self::rounded($its['coverage'])]), 'day' => $its['as_of'] === null ? null : substr($its['as_of'], 0, 10),
+                    'known' => self::sentence([...$its['coverage'] === null ? [] : [self::say('health.covered', ['coverage' => self::rounded($its['coverage'])])], ...($its['doubts'] ?? []) === [] ? [] : [self::say('health.some_estimated')]]), 'day' => $its['as_of'] === null ? null : substr($its['as_of'], 0, 10),
                 ], $its['link'] === null ? null : $its['link'].(str_contains($its['link'], '?') ? '&' : '?').'entity='.$id);
             }
 
@@ -133,12 +133,12 @@ final class HealthView implements View
             foreach ($its['score'] === null ? [] : $its['score']->parts as $part) {
                 $rows[] = self::row($dimension.'-'.$part->key, array_filter([
                     'part' => $dimension === EnterpriseHealth::OPERATIONS ? Said::of('enterprise_ops.score.parts.'.$part->key) : self::say('health.parts.'.$dimension.'.'.$part->key), 'dimension' => self::say('areas.'.$dimension), 'value' => self::value($part->value),
-                    'weight' => Metric::ok(BigDecimal::of($part->weight)), 'missing' => $part->missing,
+                    'weight' => Metric::ok(BigDecimal::of($part->weight)), 'known' => $its['doubts'][$part->key] ?? null, 'missing' => $part->missing,
                 ], static fn (mixed $cell): bool => $cell !== null));
             }
         }
 
-        return self::whole('parts', [self::column('part', isMain: true), self::column('dimension'), self::figures('value', true), self::figures('weight'), self::column('missing')], $rows, self::say('health.parts_say'));
+        return self::whole('parts', [self::column('part', isMain: true), self::column('dimension'), self::figures('value', true), self::figures('weight'), self::column('known'), self::column('missing')], $rows, self::say('health.parts_say'));
     }
 
     /** @param  array<int, HealthTold>  $known */

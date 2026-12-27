@@ -3,6 +3,7 @@ library;
 
 const Map<String, String> towerEn = {
   'enterprise.tower.pages.alert': 'What wants a hand',
+  'enterprise.tower.pages.request': 'Request',
   'enterprise.tower.pages.weights': 'Weights of the scores',
   'enterprise.tower.areas': 'Touches',
   'enterprise.tower.since': 'Since',
@@ -38,6 +39,8 @@ const Map<String, String> towerEn = {
   'enterprise.tower.endsElsewhere': 'It ends where it is kept, once what caused it is put right.',
   'enterprise.tower.gone': 'It no longer wants a hand.',
   'enterprise.tower.toAll': 'All that wants a hand',
+  'enterprise.tower.answered': 'It no longer waits.',
+  'enterprise.tower.toWaiting': 'All that waits',
   'enterprise.tower.weightsSay': 'How much each part counts in a score. Other weights hold once another person has approved them, and what was scored before stays as it was.',
   'enterprise.tower.version': 'Version {version}',
   'enterprise.tower.least': 'A score is told when at least {percent} of its weights are known.',
@@ -56,6 +59,7 @@ const Map<String, String> towerEn = {
 
 const Map<String, String> towerAr = {
   'enterprise.tower.pages.alert': 'ما يحتاج إلى تدخل',
+  'enterprise.tower.pages.request': 'طلب',
   'enterprise.tower.pages.weights': 'أوزان الدرجات',
   'enterprise.tower.areas': 'تمس',
   'enterprise.tower.since': 'منذ',
@@ -90,6 +94,8 @@ const Map<String, String> towerAr = {
   'enterprise.tower.endsElsewhere': 'تنتهي حيث هي محفوظة، حين يُصلح ما سببها.',
   'enterprise.tower.gone': 'لم تعد تحتاج إلى تدخل.',
   'enterprise.tower.toAll': 'كل ما يحتاج إلى تدخل',
+  'enterprise.tower.answered': 'لم يعد ينتظر جواباً.',
+  'enterprise.tower.toWaiting': 'كل ما ينتظر',
   'enterprise.tower.weightsSay': 'كم يُحسب كل جزء في الدرجة. تسري أوزان أخرى حين يوافق عليها شخص آخر، ويبقى ما حُسب قبلها كما كان.',
   'enterprise.tower.version': 'الإصدار {version}',
   'enterprise.tower.least': 'تقال الدرجة حين يُعرف {percent} من أوزانها على الأقل.',

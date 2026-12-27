@@ -17,6 +17,7 @@ use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Scoring\ScoreModel;
 use App\Models\LegalEntity;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 
 /**
  * The dimensions that had no score of their own: money, advertising, selling and the machines. Each part is one figure
@@ -66,12 +67,14 @@ final readonly class HealthParts
     }
 
     /**
-     * @return array{inputs: array<string, string|Said>, figures: list<string>, needs: list<string>, hidden: bool}
+     * @return array{inputs: array<string, string|Said>, doubts: array<string, Said>, figures: list<string>, needs: list<string>, hidden: bool}
      */
     public function of(string $model, LegalEntity $company, DateRange $days, User $reader): array
     {
-        [$inputs, $used, $hidden] = [[], [], false];
-        $before = $days->previous();
+        [$inputs, $used, $doubts, $hidden] = [[], [], [], false];
+        // A day that is still running is no whole day, and is not held against one.
+        $yesterday = $this->clock->today($company)->subDay()->toDateString();
+        $days = $days->endDate() > $yesterday && $days->startDate() <= $yesterday ? DateRange::of($days->startDate(), $yesterday, $days->preset) : $days;
         $currency = FigureNow::currencyOf($company);
 
         foreach (self::FIGURES[$model] as $part => $asked) {
@@ -81,19 +84,15 @@ final readonly class HealthParts
             $inputs[$part] = self::say($open === [] ? 'health.closed' : 'health.not_told');
 
             foreach ($open as $figure) {
-                $now = $this->figures->of((int) $company->id, [$figure], $days->startDate(), $days->endDate(), $currency)[$figure];
-                $grade = match ($rule) {
-                    self::SHARE => self::within($now->decimal()),
-                    self::WHAT_IS_LEFT => $now->decimal() === null ? null : self::within(bcsub('100', $now->decimal(), 4)),
-                    self::HELD => self::held($now, $this->figures->of((int) $company->id, [$figure], $before->startDate(), $before->endDate(), $currency)[$figure]),
-                };
+                [$grade, $doubt] = $this->grade($rule, $figure, (int) $company->id, $days, $currency);
 
-                if ($grade !== null && ! $now->isRange()) {
-                    $inputs[$part] = $grade;
-                    $used[$part] = $figure;
+                if ($grade !== null) {
+                    [$inputs[$part], $used[$part], $doubts[$part]] = [$grade, $figure, $doubt];
 
                     break;
                 }
+
+                $inputs[$part] = $doubt ?? $inputs[$part];
             }
         }
 
@@ -105,9 +104,78 @@ final readonly class HealthParts
         $model === self::TECHNOLOGY && $inputs['sources_read'] = $this->sourcesRead((int) $company->id);
 
         return [
-            'inputs' => array_replace(array_intersect_key(self::WEIGHTS[$model], $inputs), $inputs), 'figures' => array_values($used), 'hidden' => $hidden,
+            'inputs' => array_replace(array_intersect_key(self::WEIGHTS[$model], $inputs), $inputs), 'doubts' => array_filter($doubts), 'figures' => array_values($used), 'hidden' => $hidden,
             'needs' => MetricRegistry::permissionsBehind(array_values($used)),
         ];
+    }
+
+    /**
+     * The grade of one figure over the days it is known for, and what has to be said beside it, or why there is none. Where
+     * it was not read for all of them, only days that are known on both sides are held against each other, and where those
+     * are fewer than half there is no grade: sales nobody read are not sales that fell.
+     *
+     * @return array{?string, ?Said}
+     */
+    private function grade(string $rule, string $figure, int $company, DateRange $days, string $currency): array
+    {
+        $ask = fn (DateRange $over): Metric => $this->figures->of($company, [$figure], $over->startDate(), $over->endDate(), $currency)[$figure];
+        $before = $rule === self::HELD ? $days->previous() : null;
+        [$now, $then, $all] = [$ask($days), $before === null ? null : $ask($before), $days->days()];
+        [$first, $last] = self::knownOf($now, $days);
+        [$first, $last] = $then === null ? [$first, $last] : [max($first, self::knownOf($then, $before)[0]), min($last, self::knownOf($then, $before)[1])];
+        $known = max(0, $last - $first + 1);
+        $doubt = null;
+
+        if ($known < $all) {
+            $doubt = Said::of('enterprise_tower.health.'.($known * 2 < $all ? 'days_missing' : 'fewer_days'), ['known' => $known, 'all' => $all]);
+
+            if ($known * 2 < $all) {
+                return [null, $doubt];
+            }
+
+            [$now, $then] = [$ask(self::some($days, $first, $last)), $before === null ? null : $ask(self::some($before, $first, $last))];
+        }
+
+        $grade = $now->isRange() || $then?->isRange() ? null : match ($rule) {
+            self::SHARE => self::within($now->decimal()),
+            self::WHAT_IS_LEFT => $now->decimal() === null ? null : self::within(bcsub('100', $now->decimal(), 4)),
+            self::HELD => self::held($now, $then),
+        };
+
+        return [$grade, match (true) {
+            $grade === null => null,
+            $doubt === null && ($now->isEstimated() || $then?->isEstimated()) => self::say('health.estimated'),
+            default => $doubt,
+        }];
+    }
+
+    /** What has to be said beside a figure that is no more than an estimate, or is not known for all of these days. */
+    public static function doubtOf(Metric $figure, DateRange $days): ?Said
+    {
+        [$first, $last] = self::knownOf($figure, $days);
+        $known = max(0, $last - $first + 1);
+
+        return match (true) {
+            ! $figure->isAvailable() => null,
+            $known < $days->days() => Said::of('enterprise_tower.health.fewer_days', ['known' => $known, 'all' => $days->days()]),
+            $figure->isEstimated() => self::say('health.estimated'),
+            default => null,
+        };
+    }
+
+    /** From which of these days to which a figure is known, counted from nought. @return array{int, int} */
+    private static function knownOf(Metric $figure, DateRange $days): array
+    {
+        $at = static fn (?string $day, int $else): int => $day === null ? $else : (int) CarbonImmutable::parse($days->startDate())->diffInDays(CarbonImmutable::parse($day), false);
+
+        return [max(0, $at($figure->meta['known_from'] ?? null, 0)), min($days->days() - 1, $at($figure->meta['known_to'] ?? null, $days->days() - 1))];
+    }
+
+    private static function some(DateRange $days, int $first, int $last): DateRange
+    {
+        $start = CarbonImmutable::parse($days->startDate());
+
+        return DateRange::of($start->addDays($first)->toDateString(), min($start->addDays($last)->toDateString(), $days->endDate()));
     }
 
     /** What an amount is beside the days before: as much or more is a hundred, and out of nothing no share can be told. */

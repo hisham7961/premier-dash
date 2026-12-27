@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Tower;
 
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\Permissions as P;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRules;
@@ -33,7 +35,7 @@ final readonly class RequestsOfTheCenter implements SaysWhatWaits
     {
         $all = Approval::query()->where('legal_entity_id', $company->id)->whereIn('operation', self::operations())->where('status', Approval::PENDING)
             ->where(static fn ($any) => $any->whereNull('expires_at')->orWhere('expires_at', '>', now()))->lazyById(self::AT_MOST)
-            ->map(function (Approval $one) use ($company, $reader): ?Waiting {
+            ->map(function (Approval $one) use ($reader): ?Waiting {
                 $rule = $this->rules->toldOnlyToSome((string) $one->operation);
                 $isTheirs = $this->gate->mayAnswer($reader, $one);
 
@@ -43,11 +45,28 @@ final readonly class RequestsOfTheCenter implements SaysWhatWaits
 
                 return new Waiting(
                     self::KIND, (int) $one->id, Said::of('enterprise_tower.waits.'.($isTheirs ? 'request' : 'your_request'), ['what' => RequestsWaiting::operation((string) $one->operation)]), Severity::MEDIUM, $one->requested_at->toDateString(),
-                    '/legal/approvals?request='.$one->id.'&entity='.$company->id, isTheirs: $isTheirs,
+                    self::page($one, $reader), isTheirs: $isTheirs,
                 );
             })->filter()->remember();
 
         return Waiting::atMost(self::AT_MOST, $all, $putOff);
+    }
+
+    /** One of them, waiting or answered, for whoever may read what it asks. */
+    public function one(int $id, LegalEntity $company, User $reader): ?Approval
+    {
+        $one = Approval::query()->where('legal_entity_id', $company->id)->whereIn('operation', self::operations())->find($id);
+
+        return $one !== null && ((int) $one->requested_by === (int) $reader->id || $this->gate->mayDecideThis($reader, $one))
+            && $this->rules->toldOnlyToSome((string) $one->operation)?->isKeptFrom($one, $reader) !== true ? $one : null;
+    }
+
+    /** Where it is read and answered: among all requests for whoever may open that page, and else on a page of its own here. */
+    private static function page(Approval $one, User $reader): string
+    {
+        $company = (int) $one->legal_entity_id;
+
+        return CompanyAuthority::holdsForEntity($reader, P::LEGAL_VIEW, $company) ? '/legal/approvals?request='.$one->id.'&entity='.$company : TowerPages::request((int) $one->id, $company);
     }
 
     /** @return list<string> */

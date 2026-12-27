@@ -19,7 +19,7 @@ final readonly class AffairsOfLaw
      * What wants somebody at these companies, asked once for all of them.
      *
      * @param  non-empty-list<int>  $companies
-     * @return array{as_of: string, confirmed_critical: array<string, mixed>, attention: list<array<string, mixed>>}
+     * @return array{as_of: string, confirmed_critical: array<string, mixed>, attention: list<array<string, mixed>>, which: array<string, array<int, list<array{id: int|string, on: ?string}>>>}
      */
     public function wants(User $reader, array $companies): array
     {

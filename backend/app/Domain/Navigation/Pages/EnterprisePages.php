@@ -33,6 +33,7 @@ final class EnterprisePages
             $area('excellence'),
             // One matter with everybody who saw it, and the weights the scores are made with.
             new Page('enterprise.alert', '/enterprise/tower/alerts/:alert', [P::ENTERPRISE_VIEW], ['enterprise.companies.tower.alerts.show']),
+            new Page('enterprise.request', '/enterprise/tower/requests/:request', [P::ENTERPRISE_VIEW], ['enterprise.companies.tower.requests.show']),
             new Page('enterprise.weights', '/enterprise/tower/weights', [P::ENTERPRISE_VIEW, P::STRATEGY_VIEW], ['strategy.companies.score_models.index'], parts: ['propose' => [P::STRATEGY_ADMINISTER]]),
             // What can be connected, the way through it, one account with all that hangs on it, and a source out of an account of another company.
             new Page('enterprise.catalogue', '/enterprise/integrations/catalogue', [P::ENTERPRISE_VIEW], ['enterprise.companies.connectors.index', 'enterprise.companies.accounts.index'], parts: ['connect' => [P::ENTERPRISE_CONNECT]]),

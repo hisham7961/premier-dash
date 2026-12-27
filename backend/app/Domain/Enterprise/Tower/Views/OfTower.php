@@ -89,13 +89,22 @@ trait OfTower
 
             return self::row($its->key().'-'.$its->company(), [
                 'what' => $its->title(), 'severity' => self::severity($its->severity()), 'company' => self::whose($companies[$its->company()]), 'why' => self::sentence($one->why(3)), 'since' => $its->since(), 'due' => $its->due(),
-                'who' => $its->holder() === null ? self::say('nobody') : ($names[$its->holder()] ?? self::say('somebody')), 'state' => Column::state(self::say('states.'.$state), $state === Signal::OPEN ? Block::WATCH : Block::GOOD),
+                'who' => $its->holder() === null ? self::say('nobody') : ($names[$its->holder()] ?? self::say('somebody')), 'state' => match (true) {
+                    $state === Signal::OPEN => Column::state(self::say('states.open'), Block::WATCH),
+                    $state === Signal::PUT_OFF && $its->until() !== null => Column::state(self::say('states.put_off_until', ['day' => $its->until()]), Block::UNKNOWN),
+                    default => Column::state(self::say('states.'.$state), $state === Signal::TAKEN ? Block::GOOD : Block::UNKNOWN),
+                },
                 'sure' => $its->sure() === null ? self::say('sure.unknown') : self::say('sure.'.$its->sure()), 'areas' => self::areas($its->areas()), 'from' => self::tellers($its->from()), 'worth' => $its->worth(),
             ], TowerPages::alert($its->key(), $its->company()), self::toneOf($its->severity()));
         }, $ranked);
     }
 
-    /** @return list<Said> */
+    /** How each stands, where one that was put off stands among them. @param  list<Alert>  $some @return list<Column> */
+    private static function stateOf(array $some): array
+    {
+        return array_any($some, static fn (Alert $one): bool => $one->state() === Signal::PUT_OFF) ? [self::column('state', Column::STATE)] : [];
+    }
+
     /** @return list<int> the companies something else than their books is connected for */
     private static function withSources(Ask $ask): array
     {
@@ -140,9 +149,10 @@ trait OfTower
             : new Covered((int) $one->id, 'connect', null, self::whose($one), Covered::PARTIAL, seenAt: now()->toImmutable(), why: self::say('sources.only_books')), self::companies($ask)));
     }
 
-    private static function view(string $key, int $company, array $with = []): string
+    /** @param  int|non-empty-list<int>  $companies */
+    private static function view(string $key, int|array $companies, array $with = []): string
     {
-        return TowerPages::view($key, $company, $with);
+        return TowerPages::view($key, $companies, $with);
     }
 
     /** @param  list<Alert>  $some */

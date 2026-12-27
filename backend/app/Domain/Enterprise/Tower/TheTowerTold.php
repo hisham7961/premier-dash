@@ -95,8 +95,9 @@ final readonly class TheTowerTold implements AddsToABrief, TellsTheTower
         /** @var RaisesAlerts $one */
         $one = $this->container->make($engine);
         $heard = $one->heard($reader, [(int) $company->id]);
-        $open = array_filter($heard->signals, static fn (Signal $its): bool => $its->state !== Signal::PUT_OFF);
-        $high = count(array_filter($open, static fn (Signal $its): bool => Severity::rank($its->severity) <= Severity::rank(Severity::HIGH)));
+        // What tells of one cause is one line on the page this leads to, and is counted once here.
+        $open = (new AlertsTold(Alerts::together($heard->signals), [], [], 0))->standing();
+        $high = count(array_filter($open, static fn (Alert $its): bool => Severity::rank($its->severity()) <= Severity::rank(Severity::HIGH)));
         $all = count($open) + $heard->behind;
 
         return new TowerCard('enterprise.'.$key, Said::of('enterprise_tower.cards.'.$key), match (true) {
