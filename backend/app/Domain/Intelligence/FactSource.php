@@ -17,6 +17,7 @@ use App\Domain\Intelligence\Told\Telling;
 use App\Domain\Intelligence\Told\ToldSource;
 use App\Domain\Intelligence\Told\ToldSources;
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Support\LastCounted;
 use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
@@ -769,7 +770,7 @@ final class FactSource
         }
 
         foreach ($told->where as $condition) {
-            $query->whereRaw('('.str_replace(ToldSource::READ_ON, $telling->readOn(), $condition).')');
+            $query->whereRaw('('.str_replace(ToldSource::LAST_COUNTED, LastCounted::holds($telling->companies, $telling->wholeOn()), $condition).')');
         }
 
         if ($telling->voices !== []) {

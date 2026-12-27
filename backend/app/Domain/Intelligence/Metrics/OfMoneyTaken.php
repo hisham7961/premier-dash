@@ -65,10 +65,14 @@ final class OfMoneyTaken implements MetricsOfAnArea
                 'en' => 'What the payment companies keep of each payment, with the tax on their fee.',
                 'ar' => 'ما تحتفظ به شركات الدفع من كل دفعة، مع الضريبة على رسومها.',
             ], $charges, ValueType::MONEY, "sum(f.fee + coalesce(f.fee_tax, 0)) filter (where {$taken})", $noFee + ['higherIsBetter' => false]),
+            self::read('captured_with_fee', ['en' => 'Taken where the fee is told', 'ar' => 'محصّل ذُكرت رسومه'], [
+                'en' => 'What was taken by payments of which the payment company says what it kept.',
+                'ar' => 'ما سُحب بمدفوعات تذكر شركة الدفع ما احتفظت به منها.',
+            ], $charges, ValueType::MONEY, "coalesce(sum({$amount}) filter (where {$taken} and f.fee is not null), 0)", $noAmount + ['taxBasis' => 'gross']),
             self::ratio('payment_fee_rate', ['en' => 'Fees out of what was taken', 'ar' => 'نسبة الرسوم من المحصّل'], [
-                'en' => 'What the payment companies keep of every hundred they take.',
-                'ar' => 'ما تحتفظ به شركات الدفع من كل مئة تسحبها.',
-            ], $charges, ValueType::PERCENT, ['payment_fees', 'captured'], ['higherIsBetter' => false]),
+                'en' => 'What the payment companies keep of every hundred they take, over payments whose fee is told.',
+                'ar' => 'ما تحتفظ به شركات الدفع من كل مئة تسحبها، على المدفوعات التي ذُكرت رسومها.',
+            ], $charges, ValueType::PERCENT, ['payment_fees', 'captured_with_fee'], ['higherIsBetter' => false]),
             self::read('payments_not_settled', ['en' => 'Taken and in no payout yet', 'ar' => 'محصّل لم يدخل في أي تحويل بعد'], [
                 'en' => 'What was taken in these days and stands in no payout the payment company told of, after what was given back and after fees where they are told. A payment of which nobody says whether it was paid out is not in it.',
                 'ar' => 'ما سُحب في هذه الأيام ولم يُذكر في أي تحويل من شركة الدفع، بعد ما أُعيد وبعد الرسوم حيث ذُكرت. ولا تدخل فيه دفعة لا يذكر أحد هل حُوّلت.',

@@ -261,11 +261,22 @@ final class WhatPeopleDecideTest extends TestCase
     public function with_rows_in_them_the_tables_go_and_come_back(): void
     {
         $this->twoAlike();
-        $step = require glob(database_path('migrations/2027_08_05_090000_*.php'))[0];
-        $step->down();
+        // Later steps of this release have tables that lean on these, and an older release takes those away first.
+        $steps = array_map(static fn (string $file): object => require $file, array_values(array_filter(glob(database_path('migrations/2027_08_*.php')) ?: [],
+            static fn (string $file): bool => strcmp(basename($file), '2027_08_05_090000') >= 0 && str_contains((string) file_get_contents($file), 'fabric_entities'))));
+        $this->assertNotSame([], $steps);
+
+        foreach (array_reverse($steps) as $step) {
+            $step->down();
+        }
+
         $this->assertFalse(Schema::hasTable('fabric_entities'));
         $this->assertGreaterThan(0, DB::table('fabric_listings')->count(), 'what the sources said is untouched');
-        $step->up();
+
+        foreach ($steps as $step) {
+            $step->up();
+        }
+
         $this->assertSame(2, $this->look($this->ours, 'product')->linked);
         $this->assertCount(1, $this->questions($this->ours));
     }

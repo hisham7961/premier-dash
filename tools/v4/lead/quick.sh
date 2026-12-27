@@ -23,7 +23,7 @@ rows()  { cd $W; { python3 tools/v4/record.py --all; python3 tools/v5/matrix.py 
 # What two pieces break in each other without a conflict: a name without a value, a relation, a module, an address.
 guard() { cd $W/backend; TEST_SCHEMA_KEPT=1 timeout 500 php vendor/bin/phpunit --no-progress --colors=never "$@" 2>&1 | grep -E '^[0-9]+\) |^OK|^Tests:|^app/|answers [0-9]+|^\+    [0-9]+ =>' | cut -c1-260 | head -30 | sed 's/^/guards: /'; }
 guards()  { guard tests/Architecture/{EveryNameHasAValue,EagerLoadColumn,ModuleBoundary,WorkforceBoundary,EnterpriseBoundary,OpenApiResponseContract,ReleaseBefore}Test.php; }
-guards2() { export DB_DATABASE=${D}_g; guard tests/Architecture/{DesignDocuments,DocumentsOfV7,EveryTableIsIsolated,SecurityTestMatrix,SchemaColumnUse,PageRegistry,EveryStateHasWords,DeadClass,WireBoundary,LimitsTable,QueueName}Test.php; guard --filter 'every_scoped_model_is_in_this_data_set' tests/Feature/Legal/LegalEntityIsolationTest.php; }
+guards2() { export DB_DATABASE=${D}_g; guard tests/Architecture/{DesignDocuments,DocumentsOfV7,EveryTableIsIsolated,SecurityTestMatrix,SchemaColumnUse,PageRegistry,EveryStateHasWords,DeadClass,WireBoundary,LimitsTable,QueueName}Test.php; guard --filter 'reads_nothing|only_filter|in_this_data_set' tests/Feature/Legal/LegalEntityIsolationTest.php; }
 # As many beside each other as there are processors: others work on the same machine. The long ones begin.
 for n in guards callsapp build guards2 callstests rows uses vue dart pint fresh callsrest api; do
   while [ "$(jobs -rp | wc -l)" -ge "${QUICK_JOBS:-4}" ]; do wait -n; done

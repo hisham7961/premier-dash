@@ -13,11 +13,11 @@ use App\Domain\Intelligence\Told\Reach;
 use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Products\ProductSafetyVocabulary;
+use App\Domain\Support\LastCounted;
 use App\Domain\Support\ReadOnce;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -235,18 +235,16 @@ final readonly class Stock
     }
 
     /**
-     * The last day each store was counted, by the last reading of its source that came to its end. Where none did yet, what
-     * is there is told, and the coverage says that nothing was read whole.
+     * The day whose count holds for each store, by the last reading of its source that came to its end. Where none did yet,
+     * what is there is told, and the coverage says that nothing was read whole.
      *
      * @param  non-empty-list<int>  $companies
      */
     private function lastCounts(array $companies): Builder
     {
         $read = array_filter($this->reach->of($companies, 'stock'), static fn (Reach $one): bool => $one->readOn !== null);
-        $whole = $read === [] ? "date 'infinity'" : '(case connect_source_id '.implode(' ', array_map(static fn (Reach $one): string => "when {$one->source} then date '".CarbonImmutable::parse((string) $one->readOn)->toDateString()."'", $read))." else date 'infinity' end)";
 
-        return DB::table('fabric_stock')->whereIn('legal_entity_id', $companies)->whereNull('gone_at')->where('on_day', '<=', BusinessTime::today()->toDateString())->groupBy('legal_entity_id', 'connect_source_id', 'place_key')
-            ->selectRaw("legal_entity_id, connect_source_id, place_key, coalesce(max(on_day) filter (where on_day <= {$whole}), max(on_day)) as on_day");
+        return DB::query()->selectRaw('*')->fromRaw('('.LastCounted::sql($companies, array_column(array_map(static fn (Reach $one): array => ['source' => $one->source, 'on' => (string) $one->readOn], $read), 'on', 'source')).') as counts');
     }
 
     private static function link(object $on): object
