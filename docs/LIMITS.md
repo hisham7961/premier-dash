@@ -661,6 +661,18 @@ A limit here says from when something is told. No figure is changed by it. Befor
 | Plans of projects on their page | 200 | `ProjectPlansController::MOST` | Those that wait and hold come first |
 | Rules about whose a cost is on their page | 200 | `CostRulesController::MOST` | Those that wait and hold come first |
 
+### Improvements, and money that seems to be missing
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| How long a bill or an order may stay unpaid before it can be suspected, where no day was agreed | 30 days | `WhatIsMissing::DAYS_UNTIL_PAID` | It is told as not late yet |
+| How long after its period something may stay unbilled before it can be suspected | 7 days | `WhatIsMissing::DAYS_UNTIL_BILLED` | It is told as not late yet |
+| How far back what is usually billed is read | 180 days | `WhatIsMissing::LOOKS_BACK` | Older bills say nothing of what is usual |
+| How far back missing money is looked for each night | 120 days | `Leaks::LOOKS_BACK` | What was found before stays and is followed |
+| Steps of one improvement on its page | 60 | `ImprovementTold::STEPS` | The latest are shown |
+| Lessons on one page | 300 | `LearnedView::AT_MOST` | The latest are shown |
+| What the center saw and nobody follows, for one company | 15 | `ImprovementsView::IDEAS` | The first are shown |
+
 ## 21. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which

@@ -124,3 +124,12 @@ test('the pages speak Arabic too', async () => {
     for (const words of ['المتوقع', 'ما خُصم', 'اقبل الفرق', 'ع Fees']) assert.ok(read(page).includes(words), words);
     page.close();
 });
+
+test('a difference is followed by one improvement until the money is back', async () => {
+    const sent = [];
+    const page = await open('/enterprise/cases/5?entity=7', { [`${at}/cases/5`]: { data: one() }, [`POST ${at}/leaks/follow`]: ({ body }) => { sent.push(body); return { data: { id: 3 } }; }, [`${at}/improvements/3`]: () => { throw new Error('read'); } });
+    await page.click('Follow it');
+    await page.click('Follow it');
+    page.close();
+    assert.deepEqual(sent, [{ kind: 'case', id: 5, area: 'treasury' }]);
+});

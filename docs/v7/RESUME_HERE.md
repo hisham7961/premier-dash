@@ -11,7 +11,7 @@ The owner stopped the work in the middle of waves D and E, because the account r
 | Piece | Built | Read by somebody who did not build it | Its findings |
 |---|---|---|---|
 | Waves A, B and C; `treasury`, `supply`, `marketing`, `commerce`, `ops`, `keep`, `tech`, `reports` | yes | yes | mended |
-| `assure` | begun: one migration and five models in `docs/v7/handoff/open/assure-begun.patch`, not in the tree | | |
+| `assure` | built in its own tree, with its page `docs/v7/data/assure.md` | | |
 | `terms`, `plan`, `tower`, `guard`, `crew`, `whatif` | no | | |
 | The gate: `scenes`, `walls`, `speed`, `upgrade`, and the rows of `lead` | no | | |
 

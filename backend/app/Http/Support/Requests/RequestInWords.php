@@ -114,6 +114,8 @@ final readonly class RequestInWords
         ApprovalOperation::ENTERPRISE_PROCEDURE_APPROVE => AboutWhatIsWritten::class,
         ApprovalOperation::ENTERPRISE_ASKING_BUDGET => AboutWhatAskingCosts::class,
         ApprovalOperation::ENTERPRISE_PROCESS_AGREE => AboutHowWorkRuns::class,
+        ApprovalOperation::ENTERPRISE_IMPROVEMENT_APPROVE => AboutWhatIsImproved::class,
+        ApprovalOperation::ENTERPRISE_LEAK_ACCEPT => AboutWhatIsImproved::class,
         ApprovalOperation::ENTERPRISE_PROJECT_PLAN_APPROVE => AboutAPlanOfAProject::class,
         ApprovalOperation::ENTERPRISE_COST_RULE_CHANGE => AboutWhoseACostIs::class,
         ApprovalOperation::ENTERPRISE_CASE_ACCEPT => AboutWhatAgrees::class,

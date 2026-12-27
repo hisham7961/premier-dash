@@ -17,7 +17,9 @@ use App\Domain\Fabric\Intake\Persons;
 use App\Jobs\Enterprise\LookForWhatIsOne;
 use App\Jobs\Enterprise\TieWhatFollows;
 use App\Models\ConnectAccount;
+use App\Models\EnterpriseImprovement;
 use App\Models\EnterpriseTarget;
+use App\Models\EnterpriseValue;
 use App\Models\LegalEntity;
 use App\Models\Permission;
 use App\Models\User;
@@ -293,6 +295,15 @@ final class EveryViewKeepsTheContractTest extends TestCase
         $here = "/api/v1/enterprise/companies/{$company->id}/";
         $this->actingAs($this->owner)->postJson($here.'continuity/things', ['kind' => 'payer', 'name' => 'Invented Pay', 'weight' => 'critical'])->assertCreated();
         $this->actingAs($this->owner)->postJson($here.'procedures', ['kind' => 'procedure', 'needs' => [], 'owner_id' => $this->owner->id, 'title' => 'Take back an order', 'text' => 'Pay back within 3 days.', 'because' => 'The first one.', 'steps' => []])->assertCreated();
+        // And two things are improved: one is under way, and what was learned of the other one is kept.
+        $begin = fn (string $what): int => $this->actingAs($this->owner)->postJson($here.'improvements', ['kind' => 'saving', 'cause' => 'paid_without_use', 'about' => $what, 'area' => 'technology', 'title' => $what, 'from_day' => $day(30), 'until_day' => $day(0), 'worth' => ['from' => '10', 'to' => '12', 'currency' => 'KWD']])->assertCreated()->json('data.id');
+        $begin('Invented seats');
+        $learned = $begin('Invented servers');
+        $this->unattended($company, function () use ($learned, $day): void {
+            [$by, $other] = [$this->owner->id, $this->insider->id];
+            EnterpriseValue::query()->create(['legal_entity_id' => EnterpriseImprovement::query()->findOrFail($learned)->legal_entity_id, 'enterprise_improvement_id' => $learned, 'kind' => 'verified', 'version' => 1, 'amount_from' => '8', 'amount_to' => '8', 'currency' => 'KWD', 'from_day' => $day(20), 'until_day' => $day(1), 'ground' => ['by' => 'person'], 'beside' => 'Nothing else', 'note' => 'The bill says so', 'written_by' => $other, 'written_at' => now()]);
+            DB::table('enterprise_improvements')->where('id', $learned)->update(['stage' => 'learned', 'asked_by' => $by, 'approved_by' => $other, 'approved_at' => now(), 'done_on' => $day(20), 'done_by' => $by, 'outcome' => 'won', 'lesson' => 'Ask who uses it', 'lesson_language' => 'en', 'lesson_state' => 'approved', 'lesson_by' => $by, 'lesson_read_by' => $other, 'lesson_read_at' => now(), 'ended_at' => now()]);
+        });
         $this->app->forgetScopedInstances();
     }
 

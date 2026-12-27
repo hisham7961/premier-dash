@@ -28,6 +28,8 @@ use App\Models\ConsolidationStructure;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\CrossBorderDetermination;
+use App\Models\EnterpriseImprovement;
+use App\Models\EnterpriseLeak;
 use App\Models\EnterprisePriceRule;
 use App\Models\EnterpriseSupplyRule;
 use App\Models\ExpansionStudy;
@@ -295,6 +297,8 @@ final class RecordPage
             $record instanceof EnterpriseSupplyRule => '/enterprise/supply/rules?entity='.$record->legal_entity_id,
             $record instanceof ConnectManifest => '/enterprise/connectors/written/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof EnterprisePriceRule => '/enterprise/commerce/price-rules?entity='.$record->legal_entity_id,
+            $record instanceof EnterpriseImprovement => '/enterprise/excellence/improvements/'.$record->id.'?entity='.$record->legal_entity_id,
+            $record instanceof EnterpriseLeak => '/enterprise/leaks/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof FabricCase => '/enterprise/cases/'.$record->id.'?entity='.$record->legal_entity_id,
             // Whether two records belong together, and what may pass, is answered where all such requests wait.
             $record instanceof FabricTie, $record instanceof FabricCaseRule => '/enterprise/cases/tolerances?entity='.$record->legal_entity_id,

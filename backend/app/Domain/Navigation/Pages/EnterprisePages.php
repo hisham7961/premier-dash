@@ -60,6 +60,9 @@ final class EnterprisePages
             new Page('enterprise.procedure.new', '/enterprise/excellence/procedures/new', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS, P::ENTERPRISE_KEEP_PROCEDURES], ['enterprise.companies.procedures.choices']),
             new Page('enterprise.procedure.writing', '/enterprise/excellence/procedures/:procedure/writing', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS, P::ENTERPRISE_KEEP_PROCEDURES], ['enterprise.companies.procedures.choices', 'enterprise.companies.procedures.show']),
             // What is agreed on how work runs, what it should come to, and what could be behind what stands out.
+            new Page('enterprise.improvement', '/enterprise/excellence/improvements/:improvement', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS], ['enterprise.companies.improvements.show'], parts: ['improve' => [P::ENTERPRISE_IMPROVE], 'verify' => [P::ENTERPRISE_VERIFY_VALUE]]),
+            new Page('enterprise.improvement.new', '/enterprise/excellence/improvements/new', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS, P::ENTERPRISE_IMPROVE], ['enterprise.companies.improvements.choices']),
+            new Page('enterprise.leak', '/enterprise/leaks/:leak', [P::ENTERPRISE_VIEW], ['enterprise.companies.leaks.show']),
             new Page('enterprise.processes', '/enterprise/excellence/processes', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS], ['enterprise.companies.operations.agreements', 'enterprise.companies.operations.hypotheses']),
             new Page('enterprise.supply_rules', '/enterprise/supply/rules', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_SUPPLY], ['enterprise.companies.supply.rules'], parts: ['rules' => [P::ENTERPRISE_KEEP_TERMS], 'looks' => [P::INVENTORY_VIEW, P::ENTERPRISE_RECONCILE]]),
             // Where money does not agree, one such case, what may pass, and the way from an order to its money.
