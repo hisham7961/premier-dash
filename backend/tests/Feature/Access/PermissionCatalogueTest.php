@@ -139,13 +139,11 @@ final class PermissionCatalogueTest extends TestCase
      * named. A piece takes out its own. The list is empty when the last one is there.
      */
     private const ITS_PIECE_COMES = [
-        Permissions::ENTERPRISE_VIEW_MARKETING => 'marketing',
         Permissions::ENTERPRISE_VIEW_COMMERCE => 'commerce',
         Permissions::ENTERPRISE_VIEW_CUSTOMERS => 'commerce',
         Permissions::ENTERPRISE_VIEW_SUPPLY => 'supply',
         Permissions::ENTERPRISE_VIEW_OPERATIONS => 'ops',
         Permissions::ENTERPRISE_SIMULATE => 'whatif',
-        Permissions::ENTERPRISE_IMPROVE => 'assure',
         Permissions::ENTERPRISE_VERIFY_VALUE => 'assure',
         Permissions::ENTERPRISE_KEEP_TERMS => 'terms',
         Permissions::ENTERPRISE_KEEP_PROCEDURES => 'keep',

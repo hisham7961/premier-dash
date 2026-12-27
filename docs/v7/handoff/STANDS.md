@@ -228,6 +228,15 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Idle and rented things, empty seats, warnings: `IdleResources`, `Rentals`, `Troubles`. A finder of savings takes them from there.
 - In tests `Tests\Support\TechnologyWorld` (`teller`, `tells`, `subscribes`, `projectsOf`, `look`), and `ToldOfTechnology::everythingOfTechnology` gives one of each. A new block needs a row there or the contract test never runs it.
 
+## What advertising brings (`marketing`, `../data/marketing.md`)
+- Ask for a figure of an area as `Marketing\AdFigures` does (`for($ask)`, `within($context, $reader)`, `->during()`, `->in(currency)`, `totals, rows, course`): one currency for the page, totals without a filter read the orders once for all blocks.
+- `Marketing\Pooled::{sum, ratio, moved}` puts `Metric`s together without losing how sure they are. A share over several comes from their sums.
+- `Intelligence\Seasons\Seasons::between(from, to, countries)`: Ramadan, both feasts, national and sales days of any year. `Marketing\CountriesSoldTo::in(companies)` gives the countries.
+- `Marketing\WhatElse` says what else went on in a span: season, promotion, stock, learning, audience, days without an order. Use it before you call two things that moved together a finding.
+- `Marketing\Watch\Questions` holds the five detectors for the guardian of marketing; `guard` puts them behind its tag.
+- `Tests\Support\AdvertisingOfTheWorld`: `advertised, campaign, sold, page, tiles` make days of an account and orders of a shop, and read a view.
+- A page that reads 300,000 orders is quick only if they are read once: three totals in three blocks were three seconds.
+
 ## Money at the banks (`treasury`, `../data/treasury.md`)
 - Ten views `treasury.*`: position, payouts, movements, gateways, cod, refunds, fees, currencies, working_capital, ahead. The page to act on is `/enterprise/treasury/accounts` (`?account=`, `&movement=`), web and phone.
 - `Enterprise\Treasury\Holdings::of(companies)` gives every account with its `Position` (booked, on its way, held back, restricted, credit, free, missing). Never add `free` of two companies and call it money to use: `Intelligence\Liquidity::together` says who is short behind the sum.

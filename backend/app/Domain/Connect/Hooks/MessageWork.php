@@ -239,6 +239,8 @@ final readonly class MessageWork
 
     private function wentWrong(ConnectDelivery $one, ConnectAccount $account, Refused $refused): void
     {
+        // An ended right is said of the whole account at once: until somebody gave a new one nothing is asked for this or any other message.
+        $refused = $this->rights->heard($account, $refused);
         $detail = $refused->detail === null ? null : Refusals::code($refused->detail);
 
         if ($refused->why === Refused::GONE) {
@@ -248,8 +250,6 @@ final readonly class MessageWork
             // Told to wait is no failure, and it is not asked in vain meanwhile.
             $this->end($one, ['state' => ConnectDelivery::HELD_BACK, 'why' => $refused->why, 'detail' => $detail, 'due_at' => now()->addSeconds(Pause::after(1, (int) $refused->againAfter))]);
         } elseif ($refused->why === Refused::AUTHORITY_ENDED) {
-            // Said of the whole account at once: until somebody gave a new right nothing is asked for this or any other.
-            $this->rights->of($account);
             $this->end($one, ['state' => ConnectDelivery::HELD_BACK, 'why' => $refused->why, 'due_at' => now()->addSeconds(Pause::after(4))]);
         } elseif ($refused->mayPass() || Refused::mayBeAStumble($refused->why, $refused->detail)) {
             $this->tryAgain($one, $refused->why, $detail);

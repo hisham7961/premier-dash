@@ -13,12 +13,12 @@ Beside these an account carries `proven_at` (a page came with this right, these 
 
 | Move | Holds only when | What comes of it |
 |---|---|---|
-| `test` | the account has a right and a source with a company | One page, shown and kept nowhere. The account is `tested` |
-| `confirm` | that page came in the last 24 hours by this very version, with rows | Proof of the kind `sandbox` or `live`. An account whose settings say that it is a trial is never `live` |
+| `test` | the account has a right and a source with a company | One page, shown and kept nowhere. The account is `tested`. A report the provider is still writing is no page: nothing is proven, and the next try asks for the same report |
+| `confirm` | that page came in the last 24 hours by this very version, with these settings and this right, with rows; whoever says it had it brought and saw the rows | Proof of the kind `sandbox` or `live`. A page of an account whose settings said that it was a trial is never `live` |
 | `activate` | a page came, and a source is some company's | Read by its rhythm |
-| `pause`, `resume` | a reason; the right still holds | Where the right ended meanwhile it stands at `needs_authority` |
-| `rotate`, `renew` | a password | The new right is looked into and tried at once. `stopped` says why the account waits instead. What was missed is read from where it broke off |
-| `allow` | the right to approve connectors, a password, the very list that was shown | A right that reaches further than agreed holds from then on |
+| `pause`, `resume` | a reason; the right still holds | It stands as it stood before the pause, and is read only if it was read. Where the right ended meanwhile it stands at `needs_authority`, and where no source is a company's any more at `tested` |
+| `rotate`, `renew` | a password | The new right is looked into and tried at once. `stopped` says why the account waits instead. What was missed is read from where it broke off. An account somebody had paused stands paused again |
+| `allow` | the right to approve connectors, a password, the very list that was shown | A right that reaches further than agreed holds from then on. Without that, the same key given again is looked into first and stops again |
 | `move_version`, `back_version` | the digest of what was shown; a page comes by that version | See below |
 | `disconnect`, `retire` | a password, a reason; for `retire` a connector that is not kept up | Secrets are destroyed, waiting readings end, messages are read no more, sources end. The answer says how to end the right at the provider as well |
 
@@ -28,9 +28,13 @@ Beside these an account carries `proven_at` (a page came with this right, these 
 
 A right whose last day is known is told thirty days, seven days and one day before, once each (`premier:connect-rights`). When it has ended the account stops, one incident and one piece of work (`enterprise.renew_right`) are opened however many readings met it, and what rests on the source says how far it was read. The new right closes both.
 
+What a provider says of a key that was replaced while it was asked is said of that key only: the account stays as it is, and the reading or the message asks again with the new one (`right_replaced`).
+
 ## From one version to the next
 
 Nobody goes over by itself. What it would mean is shown first: the contract held now over the invented answers of the connector, every difference, what is asked otherwise, and which of the kept records would be read otherwise. Moving changes no record. What was read before is read again only by the replay of `runs`, on a person's word, and nothing is there twice. A reading under way ends as `version_changed`; a list that is asked otherwise begins anew.
+
+One step back keeps an account going only where a page had come by that version with these settings and this right. Otherwise it is `authorised` until somebody tries it.
 
 A word nobody described is set aside, told once, and offered with what it could mean. For a connector written here a person takes it into the next version, which somebody else approves.
 
@@ -54,6 +58,11 @@ Words of ours, days, versions and counts, in JSON. No secret and no mark of one,
 
 | What | Test |
 |---|---|
+| The same key given again after a stop for its reach | `ARightThatEndsAndComesBackTest::a_right_that_was_stopped_for_how_far_it_reaches_is_looked_into_again_when_the_same_key_is_given` |
+| A late answer to a key that was replaced | `ARightThatEndsAndComesBackTest::what_is_said_of_a_key_that_was_replaced_meanwhile_ends_nothing_and_the_reading_goes_on_with_the_new_one` |
+| A pause outlives a new right | `ARightThatEndsAndComesBackTest::a_new_right_lets_nothing_go_on_that_somebody_had_paused` |
+| What a page proves, and by whose word | `FromTheFirstPageToTheLastDayTest::a_page_of_a_trial_proves_a_trial_and_none_is_proof_once_the_account_is_another`, `FromTheFirstPageToTheLastDayTest::only_whoever_had_a_page_brought_and_saw_its_rows_says_that_it_is_right` |
+| One step back without a page by that version | `FromOneVersionToTheNextTest::one_step_back_goes_on_only_where_that_version_had_read_with_this_right` |
 | An account of another company is not there, and whoever may only look moves nothing | `FromTheFirstPageToTheLastDayTest::an_account_of_another_owner_is_not_there_and_whoever_may_only_look_moves_nothing` |
 | A token that ends between two pages; renewed without doubles; one incident, one task | `ARightThatEndsAndComesBackTest::a_token_that_ends_between_two_pages_stops_all_of_it_and_a_new_one_restores_it_without_doubles` |
 | Two who renew at once; more scopes than agreed | `ARightThatEndsAndComesBackTest::of_two_people_who_renew_at_the_same_moment_one_is_told_that_somebody_was_faster`, `ARightThatEndsAndComesBackTest::a_right_that_reaches_further_than_agreed_waits_for_whoever_approves_connectors` |

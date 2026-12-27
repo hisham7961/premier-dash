@@ -35,8 +35,18 @@ final class Refused extends RuntimeException
     /** An answer that says success and carries an error. */
     public const ERROR_INSIDE = 'error_inside';
 
+    /** Another right took the place of the one it was asked with, so what was said of that one says nothing of the account. */
+    public const RIGHT_REPLACED = 'right_replaced';
+
     /** Not asked at all: a stop, a pause, a host that is not approved, a limit or a budget. */
     public const NOT_ASKED = 'not_asked';
+
+    /**
+     * With which right it was asked: the numbers of its rows, and never what stands in them. Null where nobody knows.
+     *
+     * @var list<int>|null
+     */
+    public ?array $right = null;
 
     public function __construct(public readonly string $why, public readonly ?string $detail = null, public readonly ?int $status = null, public readonly ?int $againAfter = null)
     {
@@ -55,6 +65,6 @@ final class Refused extends RuntimeException
     /** Whether asking the same thing later can help. */
     public function mayPass(): bool
     {
-        return in_array($this->why, [self::TOO_FAST, self::THEIR_FAULT], true);
+        return in_array($this->why, [self::TOO_FAST, self::THEIR_FAULT, self::RIGHT_REPLACED], true);
     }
 }

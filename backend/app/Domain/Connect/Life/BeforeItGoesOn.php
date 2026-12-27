@@ -33,8 +33,10 @@ final readonly class BeforeItGoesOn
             ->when($stop->provider !== null, static fn (Builder $its): Builder => $its->where('provider', $stop->provider))->get();
         $ids = $accounts->pluck('id')->all();
         $sources = ConnectSource::query()->whereIn('connect_account_id', $ids)->pluck('id')->all();
+        // One whose last day has passed stands with those that wait already, or will as soon as it is asked: each counts once.
+        $over = ConnectSecret::query()->whereIn('connect_account_id', $ids)->whereNull('ended_at')->where('key', '<>', ConnectSecret::SHORT)->where('ends_at', '<=', now())->pluck('connect_account_id')->all();
         $told = [
-            'rights_over' => [ConnectSecret::query()->whereIn('connect_account_id', $ids)->whereNull('ended_at')->where('key', '<>', ConnectSecret::SHORT)->where('ends_at', '<=', now())->distinct()->count('connect_account_id') + $accounts->where('state', ConnectAccount::NEEDS_AUTHORITY)->count(), true],
+            'rights_over' => [$accounts->filter(static fn (ConnectAccount $one): bool => $one->state === ConnectAccount::NEEDS_AUTHORITY || in_array($one->id, $over, true))->count(), true],
             'accounts_failing' => [$accounts->whereNotNull('failing_since')->count(), true],
             'connector_gone' => [$accounts->filter(fn (ConnectAccount $one): bool => $this->isGone($one))->count(), true],
             'words_nobody_described' => [FabricDrift::query()->whereIn('connect_source_id', $sources)->where('state', FabricDrift::OPEN)->count(), true],
