@@ -33,6 +33,8 @@ return new class extends Migration
             // `[{name, says}]`, and which of them is recommended.
             $table->jsonb('options')->default('[]');
             $table->unsignedSmallInteger('recommended')->nullable();
+            // One currency for all its amounts, taken from the first of them.
+            $table->char('currency', 3)->nullable();
             // The figure it is judged by, over which days, what it was and how it was read.
             $table->jsonb('measure')->nullable();
             $table->foreignId('owner_id')->nullable()->constrained('users')->restrictOnDelete();
@@ -77,7 +79,7 @@ return new class extends Migration
             ADD CONSTRAINT enterprise_improvements_kind_known CHECK (kind IN ('saving', 'revenue', 'leak')),
             ADD CONSTRAINT enterprise_improvements_stage_known CHECK (stage IN ".self::STAGES."),
             ADD CONSTRAINT enterprise_improvements_key_fits CHECK (cause_key = cause || '|' || about AND until_day >= from_day),
-            ADD CONSTRAINT enterprise_improvements_named CHECK ((titled IS NULL) <> (title IS NULL)),
+            ADD CONSTRAINT enterprise_improvements_named CHECK ((titled IS NULL) <> (title IS NULL) AND (currency IS NULL OR currency ~ '^[A-Z]{3}$')),
             ADD CONSTRAINT enterprise_improvements_shaped CHECK (jsonb_typeof(areas) = 'array' AND jsonb_typeof(options) = 'array' AND jsonb_typeof(needs) = 'array' AND (measure IS NULL OR jsonb_typeof(measure) = 'object')),
             ADD CONSTRAINT enterprise_improvements_approved_by_another CHECK ((approved_at IS NULL) = (approved_by IS NULL) AND (approved_by IS NULL OR asked_by IS NULL OR approved_by <> asked_by)),
             ADD CONSTRAINT enterprise_improvements_done_whole CHECK ((done_on IS NULL) = (done_by IS NULL) AND (done_on IS NULL OR approved_at IS NOT NULL)),
@@ -108,7 +110,7 @@ return new class extends Migration
         Schema::create('enterprise_improvement_steps', static function (Blueprint $table): void {
             $table->id();
             self::ofAnImprovement($table, 'enterprise_improvement_steps');
-            $table->string('what', 16);
+            $table->string('what', 32);
             $table->string('stage', 12);
             $table->foreignId('made_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->string('why', 1000)->nullable();
@@ -162,7 +164,7 @@ return new class extends Migration
             $table->date('until_day');
             // Which figure, over which days, what it said and in which version; or that a person says it.
             $table->jsonb('ground');
-            // What else happened in these days.
+            // What else happened in these days. Empty where nobody has said, and then nobody can verify it.
             $table->string('beside', 1000)->nullable();
             $table->string('note', 1000)->nullable();
             $table->foreignId('written_by')->nullable()->constrained('users')->restrictOnDelete();
@@ -179,7 +181,7 @@ return new class extends Migration
             ADD CONSTRAINT enterprise_values_kind_known CHECK (kind IN ('estimated', 'approved', 'carried_out', 'measured', 'verified')),
             ADD CONSTRAINT enterprise_values_amount_fits CHECK (amount_to >= amount_from AND currency ~ '^[A-Z]{3}$' AND (cost IS NULL OR cost >= 0) AND until_day >= from_day),
             ADD CONSTRAINT enterprise_values_shaped CHECK (jsonb_typeof(ground) = 'object' AND (moved_at IS NULL) = (moved_to IS NULL)),
-            ADD CONSTRAINT enterprise_values_a_result_says_what_else CHECK (kind NOT IN ('measured', 'verified') OR beside IS NOT NULL),
+            ADD CONSTRAINT enterprise_values_a_result_says_what_else CHECK (kind <> 'verified' OR beside IS NOT NULL),
             ADD CONSTRAINT enterprise_values_verified_by_somebody CHECK (kind <> 'verified' OR written_by IS NOT NULL)");
         DB::statement('CREATE UNIQUE INDEX enterprise_values_one_stands ON enterprise_values (enterprise_improvement_id, kind) WHERE ended_at IS NULL');
     }

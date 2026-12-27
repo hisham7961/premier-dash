@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\LegalEntityScoped;
+use App\Models\Concerns\ReadWithItsNeeds;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class EnterpriseImprovement extends Model
 {
     use LegalEntityScoped;
+    use ReadWithItsNeeds;
 
     public const DISCOVERED = 'discovered';
 
@@ -55,21 +57,33 @@ class EnterpriseImprovement extends Model
     protected function casts(): array
     {
         return [
-            'areas' => 'array', 'titled' => 'array', 'options' => 'array', 'recommended' => 'integer', 'measure' => 'array', 'needs' => 'array', 'lock_version' => 'integer', 'from_day' => 'immutable_date', 'until_day' => 'immutable_date',
+            'areas' => 'array', 'titled' => 'array', 'options' => 'array', 'recommended' => 'integer', 'measure' => 'array', 'lock_version' => 'integer', 'from_day' => 'immutable_date', 'until_day' => 'immutable_date',
             'done_on' => 'immutable_date', 'look_on' => 'immutable_date', 'approved_at' => 'immutable_datetime', 'lesson_read_at' => 'immutable_datetime', 'ended_at' => 'immutable_datetime',
         ];
     }
 
-    /** Whether it has come at least as far as this stage. */
+    /** One that is over: nothing of it changes any more, but what is found out about its amount. */
+    public function isOver(): bool
+    {
+        return $this->ended_at !== null;
+    }
+
+    /** Whether it has come at least as far as this stage. One that was dropped came as far as nothing. */
     public function isPast(string $stage): bool
     {
-        return array_search($this->stage, self::STAGES, true) >= array_search($stage, self::STAGES, true);
+        return $this->stage !== self::DROPPED && array_search($this->stage, self::STAGES, true) >= array_search($stage, self::STAGES, true);
     }
 
     /** Somebody was asked for a yes and has not answered. */
     public function isAsked(): bool
     {
         return $this->stage === self::RECOMMENDED && $this->asked_by !== null;
+    }
+
+    /** @return BelongsTo<LegalEntity, $this> */
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class);
     }
 
     /** @return HasMany<EnterpriseValue, $this> */

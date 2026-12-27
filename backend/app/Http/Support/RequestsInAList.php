@@ -145,6 +145,8 @@ final readonly class RequestsInAList
         ApprovalOperation::ENTERPRISE_PROCESS_AGREE => [['what', 'code', 'process', 'enterprise_ops.processes'], ['what', 'typed', 'name'], ['measure', 'code', 'measure', 'enterprise_ops.measures'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_PROJECT_PLAN_APPROVE => [['what', 'typed', 'project_name'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_COST_RULE_CHANGE => [['what', 'code', 'kind', 'enterprise_tech.rules.kinds'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_IMPROVEMENT_APPROVE => [['what', 'code', 'cause', 'enterprise_assure.causes'], ['what', 'typed', 'title'], ['amount', 'money', 'to', 'currency']],
+        ApprovalOperation::ENTERPRISE_LEAK_ACCEPT => [['what', 'code', 'title', 'enterprise_assure.kinds'], ['amount', 'money', 'exposure', 'currency']],
         ApprovalOperation::ENTERPRISE_CASE_ACCEPT => [['what', 'code', 'title', 'enterprise_ties.kinds'], ['amount', 'money', 'difference', 'currency']],
         ApprovalOperation::ENTERPRISE_TIE_DECIDE => [['what', 'code', 'title', 'enterprise_ties.pairs'], ['amount', 'money', 'amount', 'currency']],
         ApprovalOperation::ENTERPRISE_PRICE_RULE_CHANGE => [['what', 'code', 'kind', 'enterprise_commerce.rules.kinds'], ['version', 'typed', 'version']],
