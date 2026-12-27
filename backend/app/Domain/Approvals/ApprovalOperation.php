@@ -173,6 +173,12 @@ final class ApprovalOperation
     /** One version of a connector written here: which servers are asked, for what, with which right, and how it is read. */
     public const ENTERPRISE_CONNECTOR_APPROVE = 'enterprise.connector.approve';
 
+    /** What a project is to become, item by item, with what would show each. Whoever wrote it does not approve it. */
+    public const ENTERPRISE_PROJECT_PLAN_APPROVE = 'enterprise.project_plan.approve';
+
+    /** Whose a cost of a service is, and by what shared ones are divided. Whoever proposed it does not approve it. */
+    public const ENTERPRISE_COST_RULE_CHANGE = 'enterprise.cost_rule.change';
+
     /** What asking an account of a provider may cost in a month. */
     public const ENTERPRISE_ASKING_BUDGET = 'enterprise.asking.budget';
 
@@ -1098,6 +1104,8 @@ final class ApprovalOperation
             self::ENTERPRISE_CASE_ACCEPT => self::ofTwoPeople(Permissions::ENTERPRISE_RECONCILE),
             self::ENTERPRISE_TIE_DECIDE => self::ofTwoPeople(Permissions::ENTERPRISE_RECONCILE),
             self::ENTERPRISE_TOLERANCE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
+            self::ENTERPRISE_PROJECT_PLAN_APPROVE => self::ofTwoPeople(Permissions::ENTERPRISE_PLAN_BUDGETS),
+            self::ENTERPRISE_COST_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_PLAN_BUDGETS),
             self::ENTERPRISE_ASKING_BUDGET => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
             self::WORKFORCE_BUDGET_RAISE => self::ofStrategy(Permissions::WORKFORCE_MANAGE_BUDGETS),
             self::WORKFORCE_VERSION_APPROVE => self::ofAnEmployee(Permissions::WORKFORCE_APPOINT),
