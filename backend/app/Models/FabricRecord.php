@@ -45,10 +45,4 @@ class FabricRecord extends Model
     {
         return $this->belongsTo(ConnectSource::class, 'connect_source_id');
     }
-
-    /** @return BelongsTo<User, $this> who brought it, where a person did */
-    public function takenBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'taken_by')->withTrashed();
-    }
 }

@@ -43,6 +43,9 @@ final class Shaper
     /** @var array<string, array<string, list<string>>> the headings each field is read from, by which columns they are and by field */
     private array $headings = [];
 
+    /** @var array<string, array{0: mixed, 1: ?string}> what the shape itself says of every line, by field and by what it says */
+    private array $fixed = [];
+
     /** The currency of what the parts belong to, for those that have no place for one of their own. */
     private ?string $above = null;
 
@@ -317,7 +320,8 @@ final class Shaper
     {
         try {
             if (array_key_exists('is', $told)) {
-                return $this->fixed($field, $told['is']);
+                // Two costs of one shipment are told by the same field, each with a word of its own.
+                return $this->fixed[$before.$field->key.'='.json_encode($told['is'])] ??= $this->fixed($field, $told['is']);
             }
 
             if (($told['asked'] ?? false) === true) {

@@ -59,6 +59,9 @@ globalThis.Document = class {};
 globalThis.ShadowRoot = class {};
 globalThis.__PREMIER__ = { apiBase: '/api/v1', locale: 'ar', timezone: 'Asia/Kuwait', demoMode: false };
 globalThis.window = globalThis;
+// The libraries lay every application they serve here, for a tool of the browser that never comes. Kept, each page that was
+// ever opened would stay in memory with all it had drawn: three gigabytes for a test that opens all of them.
+globalThis.__VUE_DEVTOOLS_PLUGINS__ = { push() {} };
 globalThis.document = {
     ...deaf,
     activeElement: null,

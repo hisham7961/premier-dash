@@ -22,5 +22,5 @@ final readonly class Taking
     public const MESSAGE = 'message';
 
     /** @param  ?Span  $whole  everything the source has of these days is in the rows, so what is missing is gone there */
-    public function __construct(public string $mode, public string $readBy, public int $version, public ?int $run = null, public ?Span $whole = null, public ?int $byUser = null) {}
+    public function __construct(public string $mode, public string $readBy, public int $version, public ?int $run = null, public ?Span $whole = null) {}
 }

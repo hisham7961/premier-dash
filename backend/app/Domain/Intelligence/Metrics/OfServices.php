@@ -27,6 +27,7 @@ final class OfServices implements MetricsOfAnArea
         'calls', 'failed_calls', 'tokens_in', 'tokens_out', 'prompt_tokens', 'embedded_tokens', 'cache_read_tokens', 'cache_write_tokens', 'images', 'spoken_characters', 'heard_seconds', 'web_searches',
         'installs', 'removals', 'updates', 'downloads', 'redownloads', 'restored', 'in_app_purchases', 'other_units', 'refunds', 'bundle_credits', 'proceeds', 'crashes', 'not_answering',
         'accepted', 'filtered', 'rate_limited', 'invalid', 'abuse', 'client_discard', 'cardinality_limited',
+        'documents',
     ];
 
     /** How something stands on a day: the last that was told holds. */

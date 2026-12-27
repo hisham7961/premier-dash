@@ -88,7 +88,9 @@ final class Numbered
             $key === $row->key || $this->are[$row->key] = $key;
             $before = $found->takesBack === null ? [] : ['reverses_key' => $this->are[$found->takesBack] ?? $found->takesBack];
 
-            yield $found->with(new Row($key, $row->seenAt, [...$row->values, ...$before], $row->children, $row->isGone));
+            $isTheSame = $key === $row->key && $before === [];
+
+            yield $found->with($isTheSame ? $row : new Row($key, $row->seenAt, [...$row->values, ...$before], $row->children, $row->isGone), $found->otherwise !== null, $stands[$key] ?? null);
         }
     }
 

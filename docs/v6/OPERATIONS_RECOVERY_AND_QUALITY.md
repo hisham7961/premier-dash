@@ -141,5 +141,5 @@ the page is looked at.
 
 A phone without a connection shows the last answer it had of the tower, a list behind a number, the day, the schedules
 and the health, with the time it came and how long ago that is by the clock of the phone (`LastAnswers`,
-`mobile/lib/data/workforce/last_answers.dart`). It is kept in memory only, forgotten when somebody else signs in or the
+`mobile/lib/data/last_answers.dart`). It is kept in memory only, forgotten when somebody else signs in or the
 server refuses it, and no act is offered on it. The web keeps no answer: it says that it could not read.

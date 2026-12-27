@@ -174,10 +174,14 @@ final class Stands
         } while (count($ids) === 500);
     }
 
-    /** Until it counts by itself, the database looks through a table line by line that was nearly empty a minute ago. */
+    /**
+     * Until it counts by itself, the database looks through a table line by line that was nearly empty a minute ago.
+     * Counted is what is looked by here; the rest of a row is long, and is counted when the database gets to it.
+     */
     public function countAnew(string $dataset): void
     {
-        DB::statement('ANALYZE fabric_records, connect_import_rows, '.Datasets::get($dataset)->table());
+        DB::statement('ANALYZE fabric_records (legal_entity_id, connect_source_id, dataset, key, revision, is_last), connect_import_rows (legal_entity_id, connect_import_id, connect_source_id, dataset, key, was), '
+            .Datasets::get($dataset)->table().' (legal_entity_id, connect_source_id, key)');
     }
 
     private function of(ConnectSource $source, string $dataset): Builder
