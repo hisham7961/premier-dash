@@ -19,7 +19,7 @@ class StrategyInboxMark extends Model
 
     protected function casts(): array
     {
-        return ['seen_at' => 'immutable_datetime', 'put_off_until' => 'immutable_date'];
+        return ['seen_at' => 'immutable_datetime', 'put_off_until' => 'immutable_date', 'holds' => 'array'];
     }
 
     /** @return BelongsTo<User, $this> */

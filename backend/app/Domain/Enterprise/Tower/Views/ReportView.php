@@ -41,7 +41,7 @@ final class ReportView implements HoldsMore, View
 
     public function answer(Ask $ask): Answer
     {
-        $parts = array_map(static fn (string $one): array => ['said' => app($one)->definition()->title, 'tone' => null, 'link' => self::view(substr($one::KEY, strlen('tower.')), $ask->companies[0])], array_keys(self::PARTS));
+        $parts = array_map(static fn (string $one): array => ['said' => app($one)->definition()->title, 'tone' => null, 'link' => self::view(substr($one::KEY, strlen('tower.')), $ask->companies)], array_keys(self::PARTS));
         $holds = new Sentences('holds', self::say('blocks.holds'), $parts);
         $now = self::partsOf(TodayView::class, ['now'], $ask);
 

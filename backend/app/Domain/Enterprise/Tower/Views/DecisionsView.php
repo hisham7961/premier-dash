@@ -25,7 +25,7 @@ final class DecisionsView implements View
 
     public const KEY = 'tower.decisions';
 
-    private const TONES = ['won' => Block::GOOD, 'reached' => Block::GOOD, 'partly' => Block::WATCH, 'nothing' => Block::WATCH, 'missed' => Block::WATCH, 'unknown' => Block::UNKNOWN, 'measured' => Block::UNKNOWN];
+    private const TONES = ['won' => Block::GOOD, 'reached' => Block::GOOD, 'partly' => Block::WATCH, 'nothing' => Block::WATCH, 'missed' => Block::WATCH, 'unknown' => Block::UNKNOWN, 'better' => Block::GOOD, 'as_expected' => Block::GOOD];
 
     public function definition(): ViewDefinition
     {
@@ -46,7 +46,7 @@ final class DecisionsView implements View
                 'request' => $one['title'], 'severity' => self::severity($one['severity']), 'company' => self::whose($companies[$one['company']]), 'yours' => Column::state(self::say($one['theirs'] ? 'waits.yours' : 'waits.anothers'), $one['theirs'] ? Block::ACT : Block::UNKNOWN), 'since' => $one['since'], 'due' => $one['due'],
             ], $one['link']), $waits['list']), $waits['more'] ? self::say('waits.more') : null))
             ->block('steps', self::say('blocks.steps'), static fn (): ?Table => self::whole('steps', [self::column('by', isMain: true), ...array_map(static fn (string $one): Column => self::figures($one, in_array($one, ['proposed', 'verified'], true)), Decided::STEPS)],
-                array_map(static fn (string $by, array $counts): array => self::row($by, ['by' => self::say('decisions.by.'.$by), ...array_map(static fn (int $many): Metric => Metric::ok($many), $counts)]), array_keys($steps['steps']), $steps['steps']), self::say('decisions.steps_say')))
+                array_map(static fn (string $by, array $counts): array => self::row($by, ['by' => self::say('decisions.by.'.$by), ...array_map(static fn (int $many): Metric => Metric::ok($many), $counts)]), array_keys($steps['steps']), $steps['steps']), array_sum($steps['beside']) === 0 ? self::say('decisions.steps_say') : self::say('decisions.steps_and_beside', $steps['beside'])))
             ->block('outcomes', self::say('blocks.outcomes'), static fn (): Table|Sentences => $came === [] ? new Sentences('outcomes', self::say('blocks.outcomes'), [['said' => self::say('decisions.no_outcome'), 'tone' => Block::UNKNOWN, 'link' => null]]) : self::table($ask, 'outcomes', [
                 self::column('what', isMain: true), self::ofWhom($ask), self::column('outcome', Column::STATE, true), self::column('by'), self::column('day', Column::DAY),
             ], array_map(static fn (array $one): array => self::row($one['key'], ['what' => $one['title'], 'company' => self::whose($companies[$one['company']]), 'outcome' => Column::state($one['said'], self::TONES[$one['outcome']] ?? Block::ACT), 'by' => self::say('decisions.by.'.$one['from']), 'day' => $one['on']], $one['link'], self::TONES[$one['outcome']] ?? Block::ACT), $came), self::say('decisions.bad_first')))

@@ -81,6 +81,9 @@ final class WhereAndWhatIsSoldTest extends TestCase
 
         $this->assertSame(['~77.000', '60.000'], [self::short($asked['left'][$shop]), self::short($asked['left'][$market])]);
         $this->assertSame(['~64.17', '30.00'], [self::short($asked['left_share'][$shop]), self::short($asked['left_share'][$market])]);
+        // The marketplace sold more, 200 against 120. What the shop left is estimated, so that nobody is told that it left more.
+        $better = array_column($this->block($told, 'beside')['questions'], 'better', 'key');
+        $this->assertSame([(string) $market, null, null], [$better['store_sales'], $better['left'], $better['left_share']]);
         $costs = $this->rows($told, 'taken_by_costs');
         $this->assertSame(['33.33', '55.00', '12.00'], [$costs['store-'.$shop]['goods'], $costs['store-'.$market]['goods'], $costs['store-'.$market]['marketplace_fee']]);
         // What nobody told of the shop is named, and not taken for nought.

@@ -82,7 +82,7 @@ trait FillsEveryCompany
         DB::table('strategy_guardians')->insertOrIgnore($its + ['cadence' => 'daily', 'hour' => 7, 'look_back_days' => 28, 'horizon_days' => 90, 'rest_hours' => 6, 'quiet_days' => 14, 'created_at' => now(), 'updated_at' => now()]);
         DB::table('strategy_incidents')->insert($its + [
             'guardian_id' => DB::table('strategy_guardians')->where($its)->value('id'), 'cause' => 'invented', 'key' => str_repeat('a', 64), 'severity' => 'high', 'first_severity' => 'high', 'urgency' => 'soon', 'direction' => 'down', 'state' => 'open',
-            'titled' => '{"en":"Invented","ar":"مختلق"}', 'told' => '{"en":"Invented","ar":"مختلق"}', 'confidence' => '{"level":"high","because":[]}', 'detectors' => '["invented"]', 'digest' => str_repeat('a', 64), 'on_day' => now()->toDateString(), 'needs' => '[]',
+            'titled' => '{"key":"enterprise_assure.as_told","with":{"what":"Invented"}}', 'told' => '{"key":"enterprise_assure.as_told","with":{"what":"Invented"}}', 'confidence' => '{"level":"high","because":[]}', 'detectors' => '["invented"]', 'digest' => str_repeat('a', 64), 'on_day' => now()->toDateString(), 'needs' => '[]',
             'opened_at' => now(), 'last_seen_at' => now(), 'last_changed_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
 

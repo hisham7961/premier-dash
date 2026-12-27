@@ -125,7 +125,7 @@ final readonly class EnterpriseHealth
                     default => $this->ownPart(self::OWN[$one], $company, $days, $reader),
                 };
                 $inputs[$one] = $told['value'];
-                $dimensions[$one] = ['score' => $told['score'] ?? null, 'link' => $told['link'] ?? self::PAGES[$one], 'as_of' => $told['as_of'] ?? null, 'coverage' => $told['coverage'] ?? null];
+                $dimensions[$one] = ['score' => $told['score'] ?? null, 'link' => $told['link'] ?? self::PAGES[$one], 'as_of' => $told['as_of'] ?? null, 'coverage' => $told['coverage'] ?? null, 'doubts' => $told['doubts'] ?? []];
                 $needs = [...$needs, ...$told['needs']];
                 $isWhole = $isWhole && ! ($told['hidden'] ?? false);
             }
@@ -135,13 +135,13 @@ final readonly class EnterpriseHealth
         });
     }
 
-    /** @return array{value: string|Said, score?: Score, needs: list<string>, hidden: bool, coverage?: string} */
+    /** @return array{value: string|Said, score?: Score, needs: list<string>, hidden: bool, coverage?: string, doubts: array<string, Said>} */
     private function ownPart(string $model, LegalEntity $company, DateRange $days, User $reader): array
     {
         $told = $this->parts->of($model, $company, $days, $reader);
         $score = $this->desk->work($model, $told['inputs'], $company);
 
-        return ['value' => $score->value ?? $score->whyNone, 'score' => $score, 'needs' => $told['needs'], 'hidden' => $told['hidden'], 'coverage' => $score->coverage];
+        return ['value' => $score->value ?? $score->whyNone, 'score' => $score, 'needs' => $told['needs'], 'hidden' => $told['hidden'], 'coverage' => $score->coverage, 'doubts' => $told['doubts']];
     }
 
     /** @return array<string, mixed> */
@@ -195,7 +195,8 @@ final readonly class EnterpriseHealth
         $told = $this->operations->of($company, $days, $reader);
 
         return $told === null ? ['value' => self::say('health.no_kind'), 'needs' => []]
-            : ['value' => $told['score']->value ?? $told['score']->whyNone, 'score' => $told['score'], 'needs' => [P::ENTERPRISE_VIEW_OPERATIONS], 'coverage' => $told['score']->coverage];
+            : ['value' => $told['score']->value ?? $told['score']->whyNone, 'score' => $told['score'], 'needs' => [P::ENTERPRISE_VIEW_OPERATIONS], 'coverage' => $told['score']->coverage,
+                'doubts' => array_filter(array_map(static fn (Metric $one): ?Said => HealthParts::doubtOf($one, $days), $told['figures']))];
     }
 
     /**

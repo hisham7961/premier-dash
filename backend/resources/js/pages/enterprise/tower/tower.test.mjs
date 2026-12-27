@@ -80,6 +80,25 @@ test('other weights are proposed with why, and one that waits is not proposed ov
 
     const waits = await open('tower/weights', { [models]: { data: [model({ proposal: { approval_id: 12, by: 'Second Person' } })] } });
     has(waits, ['Second Person proposed other weights.']);
+    assert.ok(waits.all('a').some((link) => link.props.href === '/strategy/decisions/requests/12?entity=7'), 'It opens where whoever reads this page may read it.');
     hasNot(waits, ['Propose other weights']);
     waits.close();
+});
+
+test('a request is read and answered by whoever is asked, at the address of its company', async () => {
+    const where = '/enterprise/companies/7/tower/requests/12';
+    const line = { id: 12, operation_label: { en: 'An improvement', ar: 'تحسين' }, status: 'pending', summary: [{ kind: 'words', label: { en: 'What', ar: 'ما هو' }, en: 'Help desk seats', ar: 'مقاعد' }], request_note: 'Nobody uses them', requested_by: 'First Person', requested_at: '2026-05-10T08:00:00Z', may_decide: true, is_mine: false };
+    const request = (over = {}) => ({ waiting: over.status === 'approved' ? [] : [line], data: {
+        id: 12, operation: 'enterprise.improvement', operation_label: 'An improvement', status: 'pending', summary: line.summary, request_note: 'Nobody uses them', payload_digest: 'd'.repeat(64),
+        requested_by: 'First Person', requested_at: '2026-05-10T08:00:00Z', may_decide: true, is_mine: false, may_take_back: false, events: [], payload: {}, why_not_yours: null, ...over,
+    } });
+    const sent = [];
+    let status = 'pending';
+    const page = await open('tower/requests/12', { [where]: () => request({ status, may_decide: status === 'pending' }), [`POST ${where}/approval`]: ({ body }) => { sent.push(body); status = 'approved'; return request({ status }); } });
+    has(page, ['An improvement', 'Nobody uses them']);
+    await page.click('Read and decide: An improvement');
+    await page.click('Approve');
+    has(page, ['It no longer waits.', 'All that waits']);
+    page.close();
+    assert.equal(sent[0].seen_digest, 'd'.repeat(64));
 });

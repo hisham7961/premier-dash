@@ -65,6 +65,7 @@ final class AlertsView implements OffersItsOwn, View
         $companies = self::companies($ask);
         $told = app(Alerts::class)->of($ask->reader, $ask->companies);
         $standing = $told->standing();
+        $open = array_filter($standing, static fn (Alert $one): bool => $one->state() !== Signal::PUT_OFF);
         $found = self::narrowed($told->all, $ask);
         $ranked = self::sorted(app(Priority::class)->of($found, $ask->reader), $ask);
 
@@ -72,12 +73,12 @@ final class AlertsView implements OffersItsOwn, View
             ->block('counts', self::say('blocks.counts'), static fn (): Figures => new Figures('counts', self::say('blocks.counts'), [
                 new Tile('critical', self::say('tiles.critical'), Metric::ok(self::many($standing, Severity::CRITICAL)), isMoreBetter: false),
                 new Tile('high', self::say('tiles.high'), Metric::ok(self::many($standing, Severity::HIGH)), isMoreBetter: false),
-                new Tile('open', self::say('tiles.open'), Metric::ok(count($standing)), isMoreBetter: false, says: self::say('tiles.open_says', ['n' => array_sum(array_map(static fn (Alert $one): int => count($one->signals), $standing))])),
+                new Tile('open', self::say('tiles.open'), Metric::ok(count($open)), isMoreBetter: false, says: self::say('tiles.open_says', ['n' => array_sum(array_map(static fn (Alert $one): int => count($one->signals), $open))])),
                 new Tile('nobody', self::say('tiles.nobody'), Metric::ok(count(array_filter($standing, static fn (Alert $one): bool => $one->holder() === null && $one->state() === Signal::OPEN)))),
-                new Tile('put_off', self::say('tiles.put_off'), Metric::ok(count($told->all) - count($standing))),
+                new Tile('put_off', self::say('tiles.put_off'), Metric::ok(count($told->putOff()))),
             ]))
             ->block('alerts', self::say('blocks.alerts'), static fn (): Table|Sentences => $ranked === [] ? new Sentences('alerts', self::say('blocks.alerts'), [[
-                'said' => self::say($told->all !== [] ? 'alerts.none_of_these' : ($told->isWhole() ? 'today.nothing' : 'today.nothing_told')), 'tone' => $told->all === [] && $told->isWhole() ? Block::GOOD : Block::UNKNOWN, 'link' => null,
+                'said' => $told->all !== [] && ($ask->only(Filter::STATE) ?? $ask->only(Filter::SEARCH)) !== null ? self::say('alerts.none_of_these') : $told->nothing(), 'tone' => $told->isGoodNews() ? Block::GOOD : Block::UNKNOWN, 'link' => null,
             ]]) : self::listed($ask, $ranked, $companies))
             ->answer(self::asked($ask), [...self::onlyBooks($ask), ...self::gapsOf($told)], self::say('alerts.method'), now()->toImmutable());
     }
@@ -104,7 +105,7 @@ final class AlertsView implements OffersItsOwn, View
     }
 
     /**
-     * What was put off is there for whoever asks for it, and otherwise not.
+     * What was put off is there for whoever asks for it, and otherwise only where it is critical.
      *
      * @param  list<Alert>  $all
      * @return list<Alert>
@@ -117,7 +118,7 @@ final class AlertsView implements OffersItsOwn, View
             $state = $one->state();
             $is = match (true) {
                 in_array($to, self::STATES, true) => $state === $to,
-                $state === Signal::PUT_OFF => false,
+                $state === Signal::PUT_OFF && ! $one->isCritical() => false,
                 in_array($to, Severity::ALL, true) => $one->severity() === $to,
                 $to !== null => in_array($to, $one->areas(), true),
                 default => true,

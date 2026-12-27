@@ -122,6 +122,17 @@ final class DutiesInScope
         return $this->those($entityId)->filter($which)->count();
     }
 
+    /**
+     * Which duties are so, by company, each with its day.
+     *
+     * @param  \Closure(object): bool  $which
+     * @return array<int, list<array{id: int, on: ?string}>>
+     */
+    public function which(\Closure $which): array
+    {
+        return $this->rows->filter($which)->groupBy('legal_entity_id')->map(static fn (Collection $its): array => $its->map(static fn (object $row): array => ['id' => (int) $row->id, 'on' => $row->due_on])->values()->all())->all();
+    }
+
     /** @return list<int> the companies with a duty on the register, those no longer running among them */
     public function entityIds(): array
     {

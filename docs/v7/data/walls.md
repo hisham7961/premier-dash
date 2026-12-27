@@ -2,9 +2,7 @@
 
 This piece holds no record of its own. It walks over what the others bring: the addresses out of the router, the views, figures, questions of guardians and tools out of their registers, the kinds of work out of their folder and the connectors out of theirs. What is added there is tried without a line here.
 
-| What | Tables |
-|---|---|
-| Reading that is stopped for one area, beside an account, a provider and a company | `connect_stops` |
+It let reading be stopped for one area too, beside an account, a provider and a company: `connect_stops`, whose row stands in `runs.md`.
 
 ## The world it walks in
 

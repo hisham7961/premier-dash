@@ -6,9 +6,11 @@ namespace App\Domain\Enterprise\Tower\Views;
 
 use App\Domain\Enterprise\Connecting\ConnectedSystem;
 use App\Domain\Enterprise\Contracts\TellsOfEmployees;
+use App\Domain\Enterprise\Tower\Alert;
 use App\Domain\Enterprise\Tower\Alerts;
 use App\Domain\Enterprise\Tower\AlertsTold;
 use App\Domain\Enterprise\Tower\Priority;
+use App\Domain\Enterprise\Tower\Signal;
 use App\Domain\Enterprise\Tower\SystemsNow;
 use App\Domain\Enterprise\Tower\TowerMoved;
 use App\Domain\Enterprise\Tower\Waits;
@@ -61,7 +63,7 @@ final class TodayView implements View
             ->block('waits', self::say('blocks.waits'), static fn (): ?Table => self::waits($ask, $companies))
             ->block('sources', self::say('blocks.sources'), static fn (): Sentences => self::sources($ask))
             ->block('employees', self::say('blocks.employees'), static fn (): ?Table => self::employees($ask, $companies))
-            ->answer(self::asked($ask), [...self::onlyBooks($ask), ...self::gapsOf($told), ...count($standing) > self::NOW ? [self::say('today.more', ['n' => count($standing) - self::NOW])] : []], self::say('today.method'), now()->toImmutable());
+            ->answer(self::asked($ask), [...self::onlyBooks($ask), ...self::gapsOf($told), ...count($standing) > ($shown = self::shown($standing)) ? [self::say('today.more', ['n' => count($standing) - $shown])] : []], self::say('today.method'), now()->toImmutable());
     }
 
     /** @param  array<int, LegalEntity>  $companies */
@@ -70,17 +72,23 @@ final class TodayView implements View
         $standing = $told->standing();
 
         if ($standing === []) {
-            // Nothing found is no good news where somebody did not answer.
-            return new Sentences('now', self::say('blocks.now'), [['said' => self::say($told->isWhole() ? 'today.nothing' : 'today.nothing_told'), 'tone' => $told->isWhole() ? Block::GOOD : Block::UNKNOWN, 'link' => null]]);
+            return new Sentences('now', self::say('blocks.now'), [['said' => $told->nothing(), 'tone' => $told->isGoodNews() ? Block::GOOD : Block::UNKNOWN, 'link' => null]]);
         }
 
-        // The critical ones are not cut off at seven: as many as a page holds are told here.
-        $critical = self::many($standing, Severity::CRITICAL);
-        $first = array_slice(app(Priority::class)->of($standing, $ask->reader), 0, max(self::NOW, min($critical, 25)));
+        $first = array_slice(app(Priority::class)->of($standing, $ask->reader), 0, self::shown($standing));
 
         return self::whole('now', [
-            self::column('what', isMain: true), self::column('severity', Column::STATE, true), self::ofWhom($ask), self::column('why'), self::column('sure'), self::column('since', Column::DAY), self::column('areas'), self::column('who'), self::column('from'),
+            self::column('what', isMain: true), self::column('severity', Column::STATE, true), self::ofWhom($ask), ...self::stateOf($standing), self::column('why'), self::column('sure'), self::column('since', Column::DAY), self::column('areas'), self::column('who'), self::column('from'),
         ], self::alertRows($first, $companies), self::say('today.of_all', ['n' => count($first), 'all' => count($standing)])) ?? new Sentences('now', self::say('blocks.now'), []);
+    }
+
+    /** The critical ones are not cut off at seven: as many as a page holds are told here. Those put off take no place of the others. @param  list<Alert>  $standing */
+    private static function shown(array $standing): int
+    {
+        $off = count(array_filter($standing, static fn (Alert $one): bool => $one->state() === Signal::PUT_OFF));
+        $open = count($standing) - $off;
+
+        return min($open, max(self::NOW, min(self::many($standing, Severity::CRITICAL) - $off, 25))) + min($off, 25);
     }
 
     /** @param  array<int, LegalEntity>  $companies */
@@ -96,12 +104,13 @@ final class TodayView implements View
     private static function sources(Ask $ask): Sentences
     {
         $all = array_filter(app(SystemsNow::class)->of($ask->companies), static fn (ConnectedSystem $one): bool => ! in_array($one->state, [ConnectedSystem::ENDED, ConnectedSystem::NOT_HERE], true));
-        $bad = count(array_filter($all, static fn (ConnectedSystem $one): bool => $one->needsSomebody()));
+        $bad = count($wanting = array_filter($all, static fn (ConnectedSystem $one): bool => $one->needsSomebody()));
         $well = count(array_filter($all, static fn (ConnectedSystem $one): bool => $one->isWell()));
 
         return new Sentences('sources', self::say('blocks.sources'), [[
             'said' => self::say($all === [] ? 'sources.none' : ($bad === 0 ? 'sources.well' : 'sources.bad'), ['all' => count($all), 'well' => $well, 'bad' => $bad]), 'tone' => $all === [] ? Block::UNKNOWN : ($bad === 0 ? ($well === count($all) ? Block::GOOD : Block::UNKNOWN) : Block::WATCH),
-            'link' => '/enterprise/integrations?entity='.$ask->companies[0],
+            // That page is of one company: the first that has one which wants somebody, else one that has any.
+            'link' => '/enterprise/integrations?entity='.((array_first($wanting) ?? array_first($all))?->company->id ?? $ask->companies[0]),
         ]]);
     }
 

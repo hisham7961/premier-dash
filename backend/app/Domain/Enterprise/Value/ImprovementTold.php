@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Assurance\LeakTold;
+use App\Domain\Enterprise\Tower\RequestsOfTheCenter;
 use App\Domain\Enterprise\Trust\FigureNow;
 use App\Domain\Enterprise\Written\People;
 use App\Domain\Fabric\Identity\DecisionRefused;
@@ -54,7 +55,7 @@ final readonly class ImprovementTold
         return [
             'id' => (int) $its->id, 'kind' => $its->kind, 'cause' => $its->cause, 'about' => $its->about, 'title' => self::title($its), 'stage' => $its->stage, 'areas' => $its->areas, 'from_day' => $its->from_day->toDateString(), 'until_day' => $its->until_day->toDateString(),
             'found' => $its->found, 'options' => $its->options, 'recommended' => $its->recommended, 'measure' => $this->measure($its), 'currency' => $its->currency === null ? null : trim($its->currency),
-            'owner' => self::person($its->owner), 'assignee' => self::person($its->assignee), 'asked' => ! $its->isAsked() ? null : ['where' => $its->approval_id === null ? 'board' : 'approvals', 'link' => $its->approval_id === null ? $this->decisionOf($its) : '/legal/approvals?request='.$its->approval_id],
+            'owner' => self::person($its->owner), 'assignee' => self::person($its->assignee), 'asked' => ! $its->isAsked() ? null : ['where' => $its->approval_id === null ? 'board' : 'approvals', 'link' => $its->approval_id === null ? $this->decisionOf($its) : RequestsOfTheCenter::page((int) $its->approval_id, (int) $company->id, $reader)],
             'approved_by' => $its->approver?->name, 'approved_at' => $its->approved_at?->toIso8601ZuluString(), 'done_on' => $its->done_on?->toDateString(), 'done_by' => $its->doer?->name, 'done_note' => $its->done_note, 'look_on' => $its->look_on?->toDateString(), 'outcome' => $its->outcome,
             'values' => array_map(fn (string $kind): array => ['kind' => $kind] + ($standing->has($kind) ? self::value($standing[$kind]) : ['amount' => null]), EnterpriseValue::KINDS),
             'earlier' => $its->values->whereNotNull('ended_at')->sortByDesc('id')->take(10)->map(static fn (EnterpriseValue $one): array => ['kind' => $one->kind] + self::value($one))->values()->all(),

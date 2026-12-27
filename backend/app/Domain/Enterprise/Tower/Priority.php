@@ -26,7 +26,7 @@ use Carbon\CarbonImmutable;
  * how sure it is, how little it costs to settle and how many engines tell of it. The weights are those of the company,
  * changed by proposal and approval like every score of the center.
  *
- * What is critical and open stands before everything, whatever its score. What is not known takes its weight out and is
+ * What is critical and open stands before everything, whatever its score, and behind it what is critical and put off. What is not known takes its weight out and is
  * named, and of an alert of which too little is known there is no score: it stands by its severity after the others of it.
  */
 final readonly class Priority
@@ -78,7 +78,7 @@ final readonly class Priority
             [$inputs, $because] = $this->inputs($one, $company, $today[$company->id], $reader);
             // Thousands of them are alike in what is weighed, and the same is worked out once.
             $score = $scores[$company->id.'|'.implode('|', array_map(static fn (string|Said $part): string => $part instanceof Said ? $part->key : $part, $inputs))] ??= $this->desk->work(self::MODEL, $inputs, $company);
-            $ranked[] = [new Ranked($one, $score, $because), $one->isCritical() && $one->state() !== Signal::PUT_OFF ? 0 : 1, self::placeOf($score->value, $one->severity()), Severity::rank($one->severity()), $one->since(), $one->key()];
+            $ranked[] = [new Ranked($one, $score, $because), ! $one->isCritical() ? 2 : ($one->state() !== Signal::PUT_OFF ? 0 : 1), self::placeOf($score->value, $one->severity()), Severity::rank($one->severity()), $one->since() ?? Alert::NO_DAY, $one->key()];
         }
 
         usort($ranked, static fn (array $one, array $other): int => [$one[1], $one[2], $one[3], $one[4], $one[5]] <=> [$other[1], $other[2], $other[3], $other[4], $other[5]]);
