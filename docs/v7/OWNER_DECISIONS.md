@@ -15,8 +15,13 @@ Open, none of them stops the work:
 | 7 | Protecting `main` on GitHub, so that nobody can rewrite or delete it by mistake (Settings, Branches) | It is not protected there. The rules here forbid it |
 | 8 | Whether a provider that gives no key for reading alone may be connected at all. Wise, Tabby, Tamara, Trendyol and LogesTechs give one key that could do more; at Amazon and Magento single rights could; noon does not tell. At Apple Ads, Google Ads, Snapchat, Azure and OpenAI the role given there decides, and the page says which one only reads | The page says so before the key is typed (`docs/v7/CONNECTORS.md`, "Its key can do more than read"). Whatever the key could do, the platform has no way to ask for anything but reading: only the readings a connector names leave it. For Wise, Tabby, Tamara and LogesTechs their files can be brought in instead |
 | 9 | After another key was given for Stripe, MyFatoorah, Tabby or Tamara a person says once more whose the account is, because these four do not tell it themselves | Nothing is read from it until somebody has said so |
+| 10 | Whether a model may read the words of contracts to propose their terms. A person reads and enters them now, and a second one verifies them | No: nothing of a contract goes to a model |
+| 11 | Whether a budget approved in the center may be changed on the older page of budgets while the center is off | No: it is shown there and changed in the center |
 
 Settled by us within what is approved, and open to a word of the owner at any time:
 
 | What | How it stands |
 |---|---|
+| What is one article | Within one company an article whose verified code (SKU or bar code) stands once in each of two sources is taken as one, and a person can part it again. Over two companies nothing is linked, and an order number links nothing anywhere |
+| What a guardian says of a contract | That something was bought beside it, and how often. Neither the contract nor an amount is named to whoever may not read it, and a privileged contract is left out altogether |
+| An approved budget two guardians could tell of | It is told once: by the guardian of profit where the older page knows it, otherwise by that of the money |
