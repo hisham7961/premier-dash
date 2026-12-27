@@ -9,7 +9,6 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Fabric\Datasets\Read;
 use App\Domain\Intelligence\Economics\Allocation;
-use App\Domain\Intelligence\Economics\Shares;
 use App\Domain\Intelligence\Technology\ModelledMonth;
 use App\Domain\Money\Money;
 use App\Models\EnterpriseCostRule;
@@ -40,19 +39,29 @@ final readonly class PlansOfAMonth
     public function model(LegalEntity $company, DateRange $month, string $currency, ?int $project): array
     {
         $told = $this->subscribed->figures($company, $month, $currency, $project);
-        $all = $this->costs->of($company, $month, $currency);
-        $its = $all === null || $project === null ? $all : array_filter($all, static fn (CostPart $one): bool => $one->project === $project);
-        $of = static fn (string $grows): Metric => CostFigures::sum($its === null ? null : array_filter($its, static fn (CostPart $one): bool => $one->grows === $grows), $currency);
+        ['grows' => $grows, 'anyway' => $anyway] = $this->costsOf($company, $month, $currency, $project);
+        $cost = self::each($grows, $told['subscribers']);
+
+        return ['model' => ModelledMonth::of($told['subscribers'], $told['per_subscriber'], $cost, $anyway, $told['monthly']), 'subscribers' => $told['subscribers'], 'price' => $told['per_subscriber'], 'cost' => $cost, 'anyway' => $anyway, 'told' => $told];
+    }
+
+    /**
+     * What grows with use, and what comes anyway: for a project with what it bears of the costs that several share.
+     *
+     * @return array{grows: Metric, anyway: Metric}
+     */
+    private function costsOf(LegalEntity $company, DateRange $days, string $currency, ?int $project): array
+    {
+        $all = $this->costs->of($company, $days, $currency);
+        $of = static fn (string $grows): Metric => CostFigures::sum($all === null ? null : array_filter($all, static fn (CostPart $one): bool => ($project === null || $one->project === $project) && $one->grows === $grows), $currency);
         $anyway = $of('fixed');
 
         if ($project !== null && $anyway->isAvailable()) {
-            $borne = $this->shared->among($company, $month, $currency)['projects'][$project] ?? null;
+            $borne = $this->shared->among($company, $days, $currency)['projects'][$project] ?? null;
             $anyway = $borne?->money() === null ? $anyway : Metric::ok($anyway->money()->plus($borne->money()))->asSureAs($anyway, $borne);
         }
 
-        $cost = self::each($of('variable'), $told['subscribers']);
-
-        return ['model' => ModelledMonth::of($told['subscribers'], $told['per_subscriber'], $cost, $anyway), 'subscribers' => $told['subscribers'], 'price' => $told['per_subscriber'], 'cost' => $cost, 'anyway' => $anyway, 'told' => $told];
+        return ['grows' => $of('variable'), 'anyway' => $anyway];
     }
 
     /**
@@ -83,21 +92,16 @@ final readonly class PlansOfAMonth
         }
 
         $names = Read::of('plans', [(int) $company->id])->toBase()->select([])->selectRaw("connect_source_id || ':' || key as id, name")->pluck('name', 'id')->all();
-        $drivers = array_values(array_filter(CostRules::drivers((int) $company->id, $month->endDate()), static fn (EnterpriseCostRule $one): bool => $one->service === null && $one->category === null && in_array($one->divided_by, ['subscribers', 'revenue'], true)));
+        $parts = array_map(static fn (array $part): array => [$part[0], array_find($part[1], static fn (EnterpriseCostRule $one): bool => $one->service === null && $one->category === null && in_array($one->divided_by, ['subscribers', 'revenue'], true))], CostRules::driversIn((int) $company->id, $month));
         $rows = [];
 
         foreach (array_unique(array_column($found, 'project')) as $of) {
             $its = array_filter($found, static fn (array $one): bool => $one['project'] === $of);
-            $whole = $this->ofTheProject($company, $month, $currency, $of);
-            // One plan bears all of its project. Several divide it by the way that was agreed on for shared costs, or not at all.
-            $driver = count($its) === 1 ? 'one' : ($drivers === [] ? null : $drivers[0]->divided_by.' v'.$drivers[0]->version);
-            $weights = array_map(static fn (array $one): BigDecimal|int => $driver === 'one' ? 1 : ($drivers !== [] && $drivers[0]->divided_by === 'revenue' ? $one['worth'] : count($one['people'])), $its);
-            $divided = array_map(static fn (Metric $one): ?Shares => $one->money() === null ? null : Allocation::of($one->money(), $weights, $driver), $whole);
+            $bears = $this->borneByPlans($company, $month, $currency, $of, $its, $parts);
 
             foreach ($its as $key => $one) {
-                $bears = static fn (string $what): Metric => $driver === 'one' || $whole[$what]->money() === null ? $whole[$what] : ($divided[$what]?->isAllocated() ?? false ? $divided[$what]->of($key)->asSureAs($whole[$what]) : Metric::missing(Unavailable::NOBODY_RECORDED_IT, ...self::said('no_driver')));
                 $rows[] = ['key' => $key, 'project' => $of, 'name' => $one['plan'] === null ? null : ($names[$one['plan']] ?? substr($one['plan'], strpos($one['plan'], ':') + 1)), 'subscribers' => count($one['people']),
-                    'monthly' => $one['unknown'] > 0 ? Metric::missing(Unavailable::RECURRING_AMOUNT_NOT_RECORDED, ...self::said('without_a_price', ['n' => $one['unknown']])) : Metric::ok(Money::of($one['worth'], $currency)), 'grows' => $bears('grows'), 'anyway' => $bears('anyway')];
+                    'monthly' => $one['unknown'] > 0 ? Metric::missing(Unavailable::RECURRING_AMOUNT_NOT_RECORDED, ...self::said('without_a_price', ['n' => $one['unknown']])) : Metric::ok(Money::of($one['worth'], $currency)), 'grows' => $bears['grows'][$key], 'anyway' => $bears['anyway'][$key]];
             }
         }
 
@@ -106,19 +110,50 @@ final readonly class PlansOfAMonth
         return $rows;
     }
 
-    /** @return array{grows: Metric, anyway: Metric} */
-    private function ofTheProject(LegalEntity $company, DateRange $month, string $currency, ?int $project): array
+    /**
+     * What each plan bears of the costs of its project. One plan bears all of them. Several divide what came on each day by
+     * the way that was agreed on for shared costs and held on that day, and what came on a day without one is with none.
+     *
+     * @param  array<string, array{people: array<string, true>, worth: BigDecimal}>  $plans
+     * @param  non-empty-list<array{0: DateRange, 1: ?EnterpriseCostRule}>  $parts
+     * @return array{grows: array<string, Metric>, anyway: array<string, Metric>}
+     */
+    private function borneByPlans(LegalEntity $company, DateRange $month, string $currency, ?int $project, array $plans, array $parts): array
     {
         if ($project === null) {
-            $none = Metric::missing(Unavailable::NOBODY_RECORDED_IT, ...self::said('no_project'));
+            $none = array_fill_keys(array_keys($plans), Metric::missing(Unavailable::NOBODY_RECORDED_IT, ...self::said('no_project')));
 
             return ['grows' => $none, 'anyway' => $none];
         }
 
-        $its = $this->model($company, $month, $currency, $project);
-        $all = $this->costs->of($company, $month, $currency);
+        if (count($plans) === 1) {
+            return array_map(static fn (Metric $whole): array => [array_key_first($plans) => $whole], $this->costsOf($company, $month, $currency, $project));
+        }
 
-        return ['grows' => CostFigures::sum($all === null ? null : array_filter($all, static fn (CostPart $one): bool => $one->project === $project && $one->grows === 'variable'), $currency), 'anyway' => $its['anyway']];
+        $borne = ['grows' => [], 'anyway' => []];
+
+        foreach ($parts as [$days, $rule]) {
+            $weights = $rule === null ? [] : array_map(static fn (array $one): BigDecimal|int => $rule->divided_by === 'revenue' ? $one['worth'] : count($one['people']), $plans);
+
+            foreach ($this->costsOf($company, $days, $currency, $project) as $what => $whole) {
+                $shares = $whole->money() === null || $rule === null ? null : Allocation::of($whole->money(), $weights, $rule->divided_by.' v'.$rule->version);
+
+                foreach (array_keys($plans) as $key) {
+                    $borne[$what][$key][] = match (true) {
+                        $whole->money() === null => $whole,
+                        $shares?->isAllocated() ?? false => $shares->of($key)->asSureAs($whole),
+                        // Nothing came on these days, so there is nothing to divide.
+                        $whole->money()->isZero() && count($parts) > 1 => $whole,
+                        default => Metric::missing(Unavailable::NOBODY_RECORDED_IT, ...self::said('no_driver')),
+                    };
+                }
+            }
+        }
+
+        $sum = static fn (array $its): Metric => array_find($its, static fn (Metric $one): bool => $one->money() === null)
+            ?? Metric::ok(array_reduce(array_slice($its, 1), static fn (Money $all, Metric $one): Money => $all->plus($one->money()), $its[0]->money()))->asSureAs(...$its);
+
+        return array_map(static fn (array $of): array => array_map($sum, $of), $borne);
     }
 
     private static function each(Metric $whole, Metric $people): Metric

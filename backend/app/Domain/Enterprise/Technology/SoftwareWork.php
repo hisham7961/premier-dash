@@ -8,6 +8,8 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Fabric\Datasets\Read;
 use App\Domain\Intelligence\Technology\PlannedItem;
 use App\Domain\Intelligence\Technology\ProjectProgress;
+use App\Domain\Intelligence\Told\Reach;
+use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
 use App\Domain\Support\ReadOnce;
 use App\Models\EnterpriseProjectPlan;
 use App\Models\EnterpriseProjectPlanItem;
@@ -22,7 +24,10 @@ use Illuminate\Support\Collection;
  */
 final readonly class SoftwareWork
 {
-    public function __construct(private SubscribedFigures $clock) {}
+    /** So many days without a newer word, and what is not found may be there by now. */
+    private const int FRESH_DAYS = 3;
+
+    public function __construct(private SubscribedFigures $clock, private SaysHowFarItIsRead $read) {}
 
     /**
      * What happened in each project in some days, and what is open now.
@@ -62,50 +67,61 @@ final readonly class SoftwareWork
     /**
      * How far each project with a plan is. What is not read is not told: it is never taken for undone.
      *
-     * @param  array<int, EnterpriseProjectPlan>  $plans  by project, with their items
+     * @param  array<int, EnterpriseProjectPlan>  $plans  by whatever they are asked for under, with their items
      * @return array<int, ProjectProgress>
      */
     public function progress(LegalEntity $company, array $plans): array
     {
-        $calls = Projects::of((int) $company->id)->calls();
+        $projects = Projects::of((int) $company->id);
+        $calls = $projects->calls();
 
-        return array_map(function (EnterpriseProjectPlan $plan) use ($company, $calls): ProjectProgress {
-            $its = $calls[$plan->fabric_entity_id] ?? [];
-            $work = $this->shown((int) $company->id, $its, $plan->items->pluck('shown_by')->flatten()->all());
+        return array_map(function (EnterpriseProjectPlan $plan) use ($company, $projects, $calls): ProjectProgress {
+            $its = $calls[$projects->now((int) $plan->fabric_entity_id)] ?? [];
+            $work = $this->shown((int) $company->id, $its, $plan->items->pluck('shown_by')->flatten()->all()) + ['read_since' => $this->readSince((int) $company->id)];
 
             return ProjectProgress::of($plan->items->map(static fn (EnterpriseProjectPlanItem $one): PlannedItem => self::item($one, $work))->values()->all());
         }, $plans);
     }
 
     /**
-     * What the project's own sources tell of what its plan names.
+     * What the project's own sources tell of what its plan names. A number belongs to one repository and that of a run to one
+     * workflow, so there may be several under one number.
      *
      * @param  list<array{source: int, key: ?string}>  $calls
      * @param  list<string>  $named
-     * @return array{is_read: bool, tells_runs: bool, change: Collection<string, FabricWorkItem>, run: Collection<string, FabricWorkItem>, release: Collection<string, FabricWorkItem>, runs_of: Collection<string, FabricWorkItem>, releases: Collection<int, FabricWorkItem>, features: list<string>}
+     * @return array{change: array<string, list<FabricWorkItem>>, run: array<string, list<FabricWorkItem>>, release: array<string, list<FabricWorkItem>>, runs_of: array<string, array<string, FabricWorkItem>>, releases: Collection<int, FabricWorkItem>, features: list<string>}
      */
     private function shown(int $company, array $calls, array $named): array
     {
-        $none = new Collection;
         $of = static fn (string $kind): array => array_values(array_map(static fn (string $one): string => substr($one, strlen($kind) + 1), array_filter($named, static fn (string $one): bool => str_starts_with($one, $kind.':'))));
         $its = static fn (string $dataset) => Read::of($dataset, [$company])->where(static function ($any) use ($calls): void {
             foreach ($calls as $call) {
                 $any->orWhere(static fn ($one) => $one->where('connect_source_id', $call['source'])->when($call['key'] !== null, static fn ($its) => $its->where('project_key', $call['key'])));
             }
         });
+        $find = static fn (string $kind, string $by): array => $calls === [] || $of($kind) === [] ? [] : $its('work_items')->where('kind', $kind)->whereIn($by, $of($kind))->orderBy('made_at')->orderBy('id')->get()->groupBy($by)->map(static fn (Collection $same): array => $same->all())->all();
+        $changes = $find('change', 'number');
+        $runs = [];
 
-        if ($calls === [] || ! $its('work_items')->exists()) {
-            return ['is_read' => false, 'tells_runs' => false, 'change' => $none, 'run' => $none, 'release' => $none, 'runs_of' => $none, 'releases' => $none, 'features' => $this->used($its, $calls, $of('feature'))];
+        // The last run of each workflow has the word, and only for a change of its own repository.
+        foreach ($changes === [] ? [] : $its('work_items')->where('kind', 'run')->whereIn('parent_key', array_map(static fn (FabricWorkItem $one): string => $one->key, array_merge(...array_values($changes))))->orderBy('made_at')->orderBy('id')->get() as $one) {
+            $runs[$one->connect_source_id.'|'.$one->parent_key][(string) $one->title] = $one;
         }
 
-        $find = static fn (string $kind, string $by): Collection => $of($kind) === [] ? new Collection : $its('work_items')->where('kind', $kind)->whereIn($by, $of($kind))->orderBy('made_at')->get()->keyBy($by);
-        $changes = $find('change', 'number');
-        $runs = $changes->isEmpty() ? $none : $its('work_items')->where('kind', 'run')->whereIn('parent_key', $changes->pluck('key'))->orderBy('made_at')->orderBy('id')->get()->keyBy('parent_key');
-
         return [
-            'is_read' => true, 'tells_runs' => $runs->isNotEmpty() || $its('work_items')->where('kind', 'run')->whereNotNull('parent_key')->exists(), 'change' => $changes, 'run' => $find('run', 'number'), 'release' => $find('release', 'version'), 'runs_of' => $runs,
-            'releases' => $its('work_items')->where('kind', 'release')->where('state', 'published')->whereRaw('is_prerelease is not true')->orderBy('made_at')->get(), 'features' => $this->used($its, $calls, $of('feature')),
+            'change' => $changes, 'run' => $find('run', 'number'), 'release' => $find('release', 'version'), 'runs_of' => $runs,
+            'releases' => $changes === [] ? new Collection : $its('work_items')->where('kind', 'release')->where('state', 'published')->whereRaw('is_prerelease is not true')->orderBy('made_at')->get(), 'features' => $this->used($its, $calls, $of('feature')),
         ];
+    }
+
+    /**
+     * From which day on everything a source did was read: only what lies behind it and is not found is not there.
+     *
+     * @return array<int, string> by source, without those that were not asked lately
+     */
+    private function readSince(int $company): array
+    {
+        return array_column(array_filter($this->read->of([$company], 'work_items'), static fn (Reach $one): bool => ! $one->isNothingYet() && $one->to >= now()->subDays(self::FRESH_DAYS)->toDateString()), 'from', 'source');
     }
 
     /**
@@ -131,26 +147,29 @@ final readonly class SoftwareWork
 
         $steps = array_fill_keys(PlannedItem::STEPS, null);
         $inferred = [];
-        $changes = array_map(static fn (string $one): ?FabricWorkItem => $work['change'][$one] ?? null, $named['change']);
+        $told = static fn (string $kind, callable $is): ?bool => self::all(array_map(static fn (string $one): ?bool => self::agreed($work[$kind][$one] ?? [], $is), $named[$kind]));
 
-        if ($changes !== [] && $work['is_read']) {
-            $steps['committed'] = array_all($changes, static fn (?FabricWorkItem $one): bool => $one !== null && ! ($one->state !== 'merged' && in_array($one->state, ['closed', 'cancelled'], true)));
-            $steps['merged'] = array_all($changes, static fn (?FabricWorkItem $one): bool => $one?->state === 'merged');
-            $runs = array_map(static fn (?FabricWorkItem $one): ?string => $one === null ? null : ($work['runs_of'][$one->key] ?? null)?->state, $changes);
-            // Where no run says what it was for, whether a change was tested is not told. The last run of each has the word.
-            $steps['tested'] = $work['tells_runs'] ? array_all($runs, static fn (?string $one): bool => $one === 'passed') : null;
+        if ($named['change'] !== []) {
+            $steps['committed'] = $told('change', static fn (FabricWorkItem $one): bool => ! in_array($one->state, ['closed', 'cancelled'], true));
+            $steps['merged'] = $told('change', static fn (FabricWorkItem $one): bool => $one->state === 'merged');
+            // Where no run says that it was for this change, whether it was tested is not told.
+            $steps['tested'] = $told('change', static fn (FabricWorkItem $one): ?bool => ($runs = $work['runs_of'][$one->connect_source_id.'|'.$one->key] ?? []) === [] ? null : array_all($runs, static fn (FabricWorkItem $run): bool => $run->state === 'passed'));
         }
 
-        if ($named['run'] !== [] && $work['is_read']) {
-            $steps['tested'] = array_all($named['run'], static fn (string $one): bool => ($work['run'][$one] ?? null)?->state === 'passed');
+        if ($named['run'] !== []) {
+            $steps['tested'] = $told('run', static fn (FabricWorkItem $one): bool => $one->state === 'passed');
         }
 
-        if ($named['release'] !== [] && $work['is_read']) {
-            $steps['released'] = array_all($named['release'], static fn (string $one): bool => ($its = $work['release'][$one] ?? null) !== null && $its->state === 'published' && $its->is_prerelease !== true);
-        } elseif ($steps['merged'] !== null) {
-            // A release that came after everything was merged most likely carries it. Nobody says so.
-            $merged = $steps['merged'] ? max(array_map(static fn (?FabricWorkItem $one) => $one?->merged_at ?? $one?->closed_at, $changes)) : null;
-            $steps['released'] = $merged !== null && $work['releases']->contains(static fn (FabricWorkItem $one): bool => $one->made_at >= $merged);
+        if ($named['release'] !== []) {
+            // One that is not found may come yet, or be older than what was read.
+            $steps['released'] = $told('release', static fn (FabricWorkItem $one): bool => $one->state === 'published' && $one->is_prerelease !== true);
+        } elseif ($named['change'] !== []) {
+            // A release of the same repository that came after a change was merged most likely carries it. Nobody says so.
+            $steps['released'] = $told('change', static fn (FabricWorkItem $one): ?bool => match (true) {
+                $one->state !== 'merged' => false,
+                $work['releases']->contains(static fn (FabricWorkItem $its): bool => $its->connect_source_id === $one->connect_source_id && $its->project_key === $one->project_key && $its->made_at >= self::mergedAt($one)) => true,
+                default => ($work['read_since'][$one->connect_source_id] ?? '9999') <= (string) self::mergedAt($one)?->toDateString() ? false : null,
+            });
             $steps['released'] && $inferred[] = 'released';
         }
 
@@ -164,5 +183,29 @@ final readonly class SoftwareWork
         }
 
         return new PlannedItem($item->code, $item->title, $item->weight, $item->needs, $steps, $inferred);
+    }
+
+    /**
+     * What is true of whatever stands under one number. Several that differ leave it open which of them is meant.
+     *
+     * @param  list<FabricWorkItem>  $found
+     * @param  callable(FabricWorkItem): ?bool  $is
+     */
+    private static function agreed(array $found, callable $is): ?bool
+    {
+        $said = array_map($is, $found);
+
+        return $said === [] || array_any($said, static fn (?bool $one): bool => $one !== $said[0]) ? null : $said[0];
+    }
+
+    /** @param  list<?bool>  $said  one that is not so is enough for no, and one that is not told leaves a yes open */
+    private static function all(array $said): ?bool
+    {
+        return in_array(false, $said, true) ? false : (in_array(null, $said, true) ? null : true);
+    }
+
+    private static function mergedAt(FabricWorkItem $one): ?CarbonImmutable
+    {
+        return $one->merged_at ?? $one->closed_at ?? $one->made_at;
     }
 }

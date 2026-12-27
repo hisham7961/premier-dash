@@ -4,18 +4,24 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Center;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Connect\Runs\Stops;
 use App\Domain\Enterprise\Connecting\Views\ConnectedView;
+use App\Domain\Sync\MapperRegistry;
 use App\Models\Company;
 use App\Models\ConnectAccount;
 use App\Models\ConnectHost;
+use App\Models\ConnectImport;
 use App\Models\ConnectRefused;
 use App\Models\ConnectSecret;
+use App\Models\ConnectSource;
+use App\Models\ConnectStream;
 use App\Models\LegalEntity;
 use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\LivesWithAnAccount;
@@ -152,6 +158,164 @@ final class WhatIsConnectedTest extends TestCase
         $this->travel(6)->minutes();
         $read(now()->toDateTimeString(), 'quants');
         self::assertStringNotContainsString('stock', (string) ($cells()['missing']['text'] ?? ''));
+    }
+
+    #[Test]
+    public function what_nobody_lets_us_read_is_never_called_well_however_well_it_was_read_before(): void
+    {
+        [$account, , $stream] = $this->shopThatIsRead($this->ours, $this->ownBooks);
+        $this->readNow($stream);
+        self::assertSame('Healthy', $this->cell($this->told($this->ownBooks), 'connected', $account, 'state', $this->ownBooks)['said']['text']);
+        app(LegalEntityContext::class)->runOnly((int) $this->ownBooks->id, fn () => app(Stops::class)->stop($this->ownBooks, null, 'The shop is counted', null, $this->owner));
+        $this->travel(9)->days();
+        $told = $this->told($this->ownBooks);
+        self::assertSame(['Not being read', '1 kind of data is not being read'], [$this->cell($told, 'connected', $account, 'state', $this->ownBooks)['said']['text'], $this->cell($told, 'connected', $account, 'missing', $this->ownBooks)['text']]);
+        // It stopped this itself, so it is the one that lets it go on.
+        self::assertSame('Decide that reading goes on.', $this->cell($told, 'to_do', $account, 'next', $this->ownBooks)['text']);
+        self::assertSame([0, 1], [self::tile($told, 'well'), self::tile($told, 'silent')]);
+
+        [$held, $source, $orders] = $this->shopThatIsRead();
+        $this->readNow($orders);
+        $source->update(['held_back_at' => now(), 'held_back_why' => ConnectSource::NOT_SEEN_AGAIN]);
+        $this->travel(6)->minutes();
+        self::assertSame('Look at what stands in the account again.', $this->cell($this->told(), 'to_do', $held, 'next')['text']);
+        self::assertSame('halted', collect($this->say('get', 'accounts')->json('data'))->firstWhere('id', $held->id)['stands']['code']);
+        $this->say('get', "accounts/{$held->id}/health")->assertJsonPath('data.state.code', 'halted')->assertJsonPath('data.why.code', 'source_held_back')->assertJsonPath('data.evidence.halted', 1);
+
+        // Beside one that is read, it is a part that is missing.
+        $beside = $this->giveSource($held, $this->ours, key: '9002');
+        $this->readNow(ConnectStream::query()->withoutLegalEntityScope()->create([...$orders->only(['legal_entity_id', 'dataset', 'is_on', 'every_minutes', 'on_since', 'mark_at', 'next_at']), 'connect_source_id' => $beside->id])->refresh());
+        $this->say('get', "accounts/{$held->id}/health")->assertJsonPath('data.state.code', 'degraded')->assertJsonPath('data.why.code', 'source_held_back')->assertJsonPath('data.evidence.well', 1);
+    }
+
+    #[Test]
+    public function an_account_whose_sources_belong_to_other_companies_waits_for_nothing_here_and_counts_nothing_of_theirs(): void
+    {
+        [$account, , $stream] = $this->shopThatIsRead($this->ours, $this->ownBooks);
+        $this->readNow($stream);
+        $reader = $this->onlyConnects();
+        $told = $this->told(as: $reader);
+        self::assertSame('Not read for this company', $this->cell($told, 'connected', $account, 'state')['said']['text']);
+        self::assertSame(0, self::tile($told, 'to_do'));
+        $this->say('get', "accounts/{$account->id}/health", as: $reader)->assertJsonPath('data.state.code', 'unknown')->assertJsonPath('data.why.code', 'not_here')->assertJsonPath('data.next', null)->assertJsonPath('data.evidence.streams', 0);
+        $chosen = fn (): array => collect($this->say('get', "accounts/{$account->id}/life", as: $reader)->json('data.steps'))->firstWhere('key', 'chosen');
+        self::assertSame(['done', 'No source of it belongs to this company. What is read is chosen where each one belongs.'], [$chosen()['state'], $chosen()['says']['en']]);
+
+        // Its right is still for this company to renew: the others read by it.
+        ConnectSecret::query()->withoutLegalEntityScope()->where('connect_account_id', $account->id)->update(['ends_at' => now()->addDays(5)]);
+        $this->travel(6)->minutes();
+        self::assertSame('Give the right to read again.', $this->cell($this->told(), 'to_do', $account, 'next')['text']);
+
+        // With one of its own there is something to choose here, and only that is counted.
+        $own = $this->giveSource($account, $this->ours, key: '9002');
+        self::assertSame('now', $chosen()['state']);
+        ConnectStream::query()->withoutLegalEntityScope()->create([...$stream->only(['dataset', 'is_on', 'every_minutes', 'on_since', 'mark_at', 'next_at']), 'legal_entity_id' => $this->ours->id, 'connect_source_id' => $own->id]);
+        self::assertSame(['done', '1 kind of data was chosen for this company. For its other sources that is done where they belong.'], [$chosen()['state'], $chosen()['says']['en']]);
+    }
+
+    #[Test]
+    public function what_only_the_holder_of_an_account_can_put_right_is_asked_of_nobody_else_and_its_right_is_not_spoken_of(): void
+    {
+        [$account, $source, $stream] = $this->shopThatIsRead($this->ours, $this->ownBooks);
+        $this->readNow($stream);
+        ConnectSecret::query()->withoutLegalEntityScope()->where('connect_account_id', $account->id)->update(['ends_at' => now()->addDays(5)]);
+        $this->travel(6)->minutes();
+        $told = $this->told($this->ownBooks);
+        self::assertSame(['Healthy', 0], [$this->cell($told, 'connected', $account, 'state', $this->ownBooks)['said']['text'], self::tile($told, 'to_do')]);
+        self::assertStringNotContainsString('right to read', json_encode($told['blocks']));
+
+        $stop = app(Stops::class)->stop($this->ours, $account, 'The shop is counted', null, $this->owner);
+        $this->travel(6)->minutes();
+        $told = $this->told($this->ownBooks);
+        self::assertSame(['Not being read', '1 kind of data is not being read, only the company that holds the account can put this right', 0], [
+            $this->cell($told, 'connected', $account, 'state', $this->ownBooks)['said']['text'], $this->cell($told, 'connected', $account, 'missing', $this->ownBooks)['text'], self::tile($told, 'to_do'),
+        ]);
+        self::assertSame('Decide that reading goes on.', $this->cell($this->told(), 'to_do', $account, 'next')['text']);
+
+        app(LegalEntityContext::class)->runOnly((int) $this->ours->id, fn () => $stop->update(['lifted_at' => now(), 'lifted_by' => $this->owner->id]));
+        $this->again($account)->forceFill(['failing_since' => now(), 'failing_why' => 'authority_ended'])->save();
+        $this->travel(6)->minutes();
+        $told = $this->told($this->ownBooks);
+        self::assertSame(['Failing', 0], [$this->cell($told, 'connected', $account, 'state', $this->ownBooks)['said']['text'], self::tile($told, 'to_do')]);
+        self::assertStringNotContainsString('right to read', json_encode($told['blocks']));
+        self::assertSame('Give the right to read again.', $this->cell($this->told(), 'to_do', $account, 'next')['text']);
+
+        $this->again($account)->forceFill(['state' => ConnectAccount::NEEDS_AUTHORITY, 'failing_since' => null, 'failing_why' => null])->save();
+        $this->say('get', "sources/{$source->id}/streams", company: $this->ownBooks)->assertOk()->assertJsonPath('why_not.code', 'its_holder_does_not_read')->assertJsonPath('data.0.coverage.why.code', 'its_holder_does_not_read');
+    }
+
+    #[Test]
+    public function the_day_a_system_goes_back_to_is_told_by_the_clock_of_its_source(): void
+    {
+        [$account, $source, $stream] = $this->shopThatIsRead();
+        // The first of December begins in Kuwait at nine in the evening before, in universal time, and in New York at five in the morning.
+        foreach (['Asia/Kuwait' => '2026-11-30T21:00:00Z', 'America/New_York' => '2026-12-01T05:00:00Z'] as $zone => $begins) {
+            $source->update(['zone' => $zone]);
+            $stream->update(['from_day' => '2026-12-01', 'covers' => [[$begins, '2026-12-23T04:30:00Z']], 'whole_at' => now()]);
+            $this->travel(6)->minutes();
+            self::assertSame('1 December 2026', $this->cell($this->told(), 'connected', $account, 'since')['text'], $zone);
+            $this->say('get', "sources/{$source->id}/streams")->assertJsonPath('data.0.coverage.first_day', '2026-12-01')->assertJsonPath('data.0.coverage.last_day', $zone === 'Asia/Kuwait' ? '2026-12-23' : '2026-12-22');
+        }
+    }
+
+    #[Test]
+    public function days_no_file_covers_are_said_to_be_missing_with_the_step_that_brings_them(): void
+    {
+        $account = $this->accountOf($this->ours, 'file', ['name' => 'Files', 'origin' => ConnectAccount::FILE]);
+        $source = $this->giveSource($account, $this->ours, 'bank_account', 'b-1');
+        $told = $this->told();
+        self::assertSame(['Brought by file', 'Bring in the first file.'], [$this->cell($told, 'connected', $account, 'state')['said']['text'], $this->cell($told, 'to_do', $account, 'next')['text']]);
+
+        $bring = function (?string $from, ?string $to, string $dataset = 'bank_movements') use ($source): void {
+            ConnectImport::query()->withoutLegalEntityScope()->forceCreate([
+                'legal_entity_id' => $this->ours->id, 'connect_source_id' => $source->id, 'file_name' => 'x.csv', 'file_sha256' => hash('sha256', $dataset.$from), 'file_bytes' => 1, 'format' => 'csv', 'kind' => 'bank', 'dataset' => $dataset, 'state' => ConnectImport::TAKEN,
+                'covers_from' => $from, 'covers_to' => $to, 'taken_at' => now(), 'taken_by' => $this->owner->id, 'looked_by' => $this->owner->id, 'looked_at' => now(),
+            ]);
+            $this->travel(6)->minutes();
+        };
+        $bring(null, null, 'products');
+        self::assertNull($this->row($this->told(), 'to_do', $account), 'A table without days is there, and lacks none.');
+        $bring('2026-09-01', '2026-09-30');
+        $bring('2026-12-01', '2026-12-20');
+        $told = $this->told();
+        self::assertSame(['1 September 2026', '1 span of days', 'Bring in the file of the missing days.'], [$this->cell($told, 'connected', $account, 'since')['text'], $this->cell($told, 'connected', $account, 'missing')['text'], $this->cell($told, 'to_do', $account, 'next')['text']]);
+        $bring('2026-10-01', '2026-11-30');
+        $told = $this->told();
+        self::assertNull($this->row($told, 'to_do', $account));
+        self::assertNull($this->cell($told, 'connected', $account, 'missing'));
+    }
+
+    #[Test]
+    public function books_in_odoo_that_are_late_or_no_longer_read_are_never_called_well(): void
+    {
+        $odoo = OdooConnection::query()->findOrFail(Company::query()->withoutGlobalScopes()->findOrFail($this->books['ours']->id)->odoo_connection_id);
+        $odoo->forceFill(['health_state' => 'healthy', 'last_error_code' => null, 'is_active' => true])->save();
+        $read = static function (string $step, ?CarbonImmutable $at, int $failures = 0) use ($odoo): void {
+            SyncCheckpoint::query()->updateOrCreate(['odoo_connection_id' => $odoo->id, 'step_key' => $step], ['model' => 'x.'.$step, 'last_success_at' => $at, 'cursor_write_date' => $at, 'backfill_complete' => $at !== null, 'consecutive_failures' => $failures]);
+        };
+        $all = function (string $but, ?CarbonImmutable $at, int $failures = 0) use ($read): array {
+            // An answer is kept for five minutes.
+            $this->travel(6)->minutes();
+            array_map(static fn (array $one) => $read($one['key'], CarbonImmutable::now()), MapperRegistry::steps());
+            $read($but, $at, $failures);
+
+            return $this->told();
+        };
+        $seen = function (array $told) use ($odoo): array {
+            $its = collect(self::block($told, 'connected')['rows'])->firstWhere('key', "odoo-{$odoo->id}-{$this->ours->id}")['cells'];
+
+            return [$its['state']['said']['text'], $its['missing']['text'] ?? null, self::tile($told, 'well'), self::tile($told, 'to_do')];
+        };
+
+        self::assertSame(['Healthy', 'Nothing', 1, 0], $seen($all('invoices', CarbonImmutable::now())));
+        self::assertSame(['Reads with gaps', 'Late: Invoices and bills', 0, 1], $seen($all('invoices', CarbonImmutable::now()->subDays(9))));
+        self::assertSame(['Failing', 'Late: Payments', 0, 1], $seen($all('payments', CarbonImmutable::now(), 3)));
+        self::assertSame(['Not known yet', 'Not read whole yet: Journal entries', 0, 0], $seen($all('accounting_entries', null)));
+
+        $all('invoices', CarbonImmutable::now());
+        $this->callAs($this->owner, 'PATCH', "/api/v1/admin/odoo/{$odoo->id}", ['is_active' => false], true)->assertOk();
+        $this->travel(30)->days();
+        self::assertSame(['Not being read', null, 0, 1], $seen($this->told()));
     }
 
     #[Test]

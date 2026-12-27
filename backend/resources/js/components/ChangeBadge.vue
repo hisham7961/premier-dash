@@ -33,6 +33,8 @@ const props = defineProps({
     favourable: { default: null },
     /** For figures where a rise is bad, and no definition is to hand to say so. */
     inverted: { type: Boolean, default: false },
+    /** Nobody said which way is better: the movement is told and not judged. */
+    unjudged: { type: Boolean, default: false },
     /** The movement of `percent` in words, where it is counted in another unit: an amount, or a number of things. */
     said: { type: String, default: null },
     onDark: { type: Boolean, default: false },
@@ -47,6 +49,7 @@ const tone = computed(() => changeTone(channel.value?.metric, {
     inverted: props.inverted,
     direction: props.direction,
     favourable: props.favourable,
+    unjudged: props.unjudged,
 }));
 /*
  * Both producers now state the direction beside the percentage, the dashboard headline

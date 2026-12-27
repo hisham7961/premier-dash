@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Technology;
 
+use App\Domain\Business\Subscriptions\BillingPeriod;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -12,7 +13,7 @@ use Carbon\CarbonImmutable;
  * What a source said of one subscription at one moment.
  *
  * A trial is not paid for. A failed card and an end that is only announced are not the end: both still count as paid
- * for, as in the figure `subscriber_revenue_monthly`, whose months these are too (a week is counted 52 times a year).
+ * for, as in the figure `subscriber_revenue_monthly`, whose months these are too (a month has the days `BillingPeriod` gives it).
  */
 final readonly class Terms
 {
@@ -33,19 +34,20 @@ final readonly class Terms
     /** What a month of it is worth at this moment, without a reduction that has run out by then. Null where no price was told. */
     public function monthly(CarbonImmutable $at): ?BigDecimal
     {
-        $perYear = ['day' => 365, 'week' => 52, 'month' => 12, 'year' => 1][$this->every] ?? null;
+        // How often it is due in a month, as a number and what it is divided by.
+        [$times, $by] = ['day' => [BillingPeriod::DAYS_PER_MONTH, 1], 'week' => [BillingPeriod::DAYS_PER_MONTH, 7], 'month' => ['1', 1], 'year' => ['1', 12]][$this->every] ?? [null, 1];
 
-        if ($this->price === null || $this->currency === null || $perYear === null || $this->everyCount < 1) {
+        if ($this->price === null || $this->currency === null || $times === null || $this->everyCount < 1) {
             return null;
         }
 
-        return $this->due($at)?->multipliedBy($perYear)->dividedBy(12 * $this->everyCount, self::SCALE, RoundingMode::HalfUp);
+        return $this->due($at)?->multipliedBy($times)->dividedBy($by * $this->everyCount, self::SCALE, RoundingMode::HalfUp);
     }
 
-    /** What one whole period of it costs at a moment. */
+    /** What one whole period of it costs at a moment. A reduction above the price makes it free, and nobody is paid for subscribing. */
     public function due(CarbonImmutable $at): ?BigDecimal
     {
-        return $this->price === null ? null : BigDecimal::of($this->price)->minus($this->isReduced($at) ? $this->reduction : 0);
+        return $this->price === null ? null : BigDecimal::max(BigDecimal::zero(), BigDecimal::of($this->price)->minus($this->isReduced($at) ? $this->reduction : 0));
     }
 
     public function isReduced(CarbonImmutable $at): bool

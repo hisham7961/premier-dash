@@ -45,15 +45,16 @@ final readonly class Storehouse
         return ManifestCheck::isAName($host) ? $host : null;
     }
 
-    /** One that nobody has spoken about yet is written down whole, so that somebody can. The last one that was met waits, and no heap of them. */
+    /** One that nobody has spoken about yet is written down whole, so that somebody can. The last one that was met waits,
+     *  in the place of the one before it: whoever says yes to that one is told that the name is another. */
     private function isSaidYesTo(ConnectAccount $account, string $host): bool
     {
         $state = ConnectStorage::query()->where('connect_account_id', $account->id)->where('host', $host)->value('state');
 
         if ($state === null) {
             DB::transaction(static function () use ($account, $host): void {
-                ConnectStorage::query()->where('connect_account_id', $account->id)->where('state', ConnectStorage::ASKED)->delete();
-                ConnectStorage::query()->insertOrIgnore(['legal_entity_id' => $account->legal_entity_id, 'connect_account_id' => $account->id, 'host' => $host, 'state' => ConnectStorage::ASKED, 'seen_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+                ConnectStorage::query()->where('connect_account_id', $account->id)->where('state', ConnectStorage::ASKED)->update(['host' => $host, 'seen_at' => now()]) > 0
+                    || ConnectStorage::query()->insertOrIgnore(['legal_entity_id' => $account->legal_entity_id, 'connect_account_id' => $account->id, 'host' => $host, 'state' => ConnectStorage::ASKED, 'seen_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
             });
         }
 

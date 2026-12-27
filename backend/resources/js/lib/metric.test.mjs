@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyText } from './metric.js';
+import { changeTone, emptyText } from './metric.js';
 
 const words = {
     'metric.reason.never_synced': 'Nothing has been synchronised yet',
@@ -28,4 +28,9 @@ test('over stock that was read, or an answer that does not say, the list speaks 
     assert.equal(emptyText({ state: 'ok', value: 0 }, NOTHING_LOW, t, 'en'), NOTHING_LOW);
     assert.equal(emptyText({ state: 'estimated', value: 0 }, NOTHING_LOW, t, 'en'), NOTHING_LOW);
     assert.equal(emptyText(null, NOTHING_LOW, t, 'en'), NOTHING_LOW);
+});
+
+test('a movement nobody judges is told without a colour', () => {
+    assert.equal(changeTone({ state: 'available', value: '12' }, { unjudged: true }), 'neutral');
+    assert.equal(changeTone({ state: 'available', value: '12' }, { favourable: true }), 'positive');
 });

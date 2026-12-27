@@ -22,6 +22,7 @@ import '../enterprise_page.dart';
 import 'account_acts.dart';
 import 'connect_parts.dart';
 import 'reading_parts.dart';
+import 'storage_of_account.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen(this.id, {super.key, required this.auth, required this.filters, this.part});
@@ -45,6 +46,8 @@ class _AccountScreenState extends State<AccountScreen> {
     'renew_the_right': ['renew', 'rotate'],
     'widen_the_right': ['allow_rights', 'rotate', 'renew'],
     'resume': ['resume'],
+    'set_budget': ['set_budget'],
+    'look_into_the_account': ['find_sources'],
   };
   static const _partOf = {'look_at_the_run': 'runs', 'look_at_what_was_refused': 'refused'};
 
@@ -86,6 +89,7 @@ class _AccountScreenState extends State<AccountScreen> {
               tried: (seen) => setState(() => _seen = seen),
             ),
             companiesOpen(subject),
+            StorageOfAccount(desk: subject.desk, account: widget.id, life: mapOf(now['life'])),
           ),
         ),
       ];
@@ -95,7 +99,13 @@ class _AccountScreenState extends State<AccountScreen> {
   VoidCallback? _open(String to) =>
       enterpriseLink(context, to, auth: widget.auth, filters: widget.filters);
 
-  Widget _told(BuildContext context, Json now, AccountActs its, List<Json> companies) {
+  Widget _told(
+    BuildContext context,
+    Json now,
+    AccountActs its,
+    List<Json> companies,
+    Widget storages,
+  ) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final colors = PremierColors.of(context);
@@ -172,6 +182,7 @@ class _AccountScreenState extends State<AccountScreen> {
             title: t('leaveThere'),
             body: told(strings, its.life['at_the_provider']),
           ),
+        if (rowsOf(its.life['storages']).isNotEmpty) storages,
         if (_seen case final seen?) SeenPage(mapOf(seen['page'])),
         ChoiceField(
           label: t('partsLabel'),
@@ -224,7 +235,9 @@ class _AccountScreenState extends State<AccountScreen> {
 
     return [
       FactRow(t('answered'), value: at('answered_at') ?? t('never')),
-      FactRow(t('whole'), value: at('whole_at') ?? t('never')),
+      // Whether what belongs to other companies was read, is not known here.
+      if (its['is_elsewhere'] != true || its['whole_at'] != null)
+        FactRow(t('whole'), value: at('whole_at') ?? t('never')),
       if (its['right_ends_at'] != null)
         FactRow(t('rightEnds'), value: isolated(formats.date('${its['right_ends_at']}'))),
       if (at('failing_since') case final since?) FactRow(t('failing'), value: since),

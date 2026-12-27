@@ -5,7 +5,7 @@
         "mobile/lib/l10n/strings.dart"
     ],
     "count": 33169,
-    "web_count": 30565,
+    "web_count": 30566,
     "handset_count": 21749,
     "keys": [
         "abc.bandCount",
@@ -4489,7 +4489,6 @@
         "enterprise.center.phone.consent",
         "enterprise.center.phone.diagnosis",
         "enterprise.center.phone.forgotten",
-        "enterprise.center.phone.fromTheStart",
         "enterprise.center.phone.given",
         "enterprise.center.phone.looked",
         "enterprise.center.phone.noRow",
@@ -4567,6 +4566,7 @@
         "enterprise.center.reading.fromDay",
         "enterprise.center.reading.fromHint.all",
         "enterprise.center.reading.fromHint.reach",
+        "enterprise.center.reading.fromTheStart",
         "enterprise.center.reading.isOn",
         "enterprise.center.reading.kind",
         "enterprise.center.reading.lag",

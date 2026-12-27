@@ -39,8 +39,26 @@ final readonly class SharedOut
             return ['projects' => [], 'left' => $left, 'said' => []];
         }
 
-        [$projects, $said, $rules] = [[], [], CostRules::drivers((int) $company->id, $days->endDate())];
+        [$projects, $said, $undivided] = [[], [], []];
 
+        foreach (CostRules::driversIn((int) $company->id, $days) as [$part, $rules]) {
+            $isAll = $part->key() === $days->key();
+            $rest = $isAll ? $shared : array_filter($this->costs->of($company, $part, $currency) ?? [], static fn (CostPart $one): bool => $one->project === null);
+            $undivided = [...$undivided, ...$this->divide($company, $part, $currency, $rules, $rest, $projects, $said)];
+        }
+
+        return ['projects' => array_map(Metric::ok(...), $projects), 'left' => CostFigures::sum($undivided, $currency), 'said' => $said];
+    }
+
+    /**
+     * @param  list<EnterpriseCostRule>  $rules  those that hold on every one of these days
+     * @param  array<CostPart>  $shared
+     * @param  array<int, Money>  $projects  what each bears so far
+     * @param  list<array{rule: EnterpriseCostRule, amount: Money, why: ?string, why_ar: ?string}>  $said
+     * @return array<CostPart> what none of the rules divides
+     */
+    private function divide(LegalEntity $company, DateRange $days, string $currency, array $rules, array $shared, array &$projects, array &$said): array
+    {
         foreach ($rules as $rule) {
             [$its, $shared] = [array_filter($shared, static fn (CostPart $one): bool => self::isOf($rule, $one)), array_filter($shared, static fn (CostPart $one): bool => ! self::isOf($rule, $one))];
             $pool = CostFigures::sum($its, $currency)->money();
@@ -63,14 +81,23 @@ final readonly class SharedOut
             }
         }
 
-        return ['projects' => array_map(Metric::ok(...), $projects), 'left' => CostFigures::sum($shared, $currency), 'said' => $said];
+        return $shared;
     }
 
     /** @return array<int, BigDecimal|string|int|null> how much of what costs are divided by each project has */
     private function weights(LegalEntity $company, DateRange $days, string $currency, EnterpriseCostRule $rule): array
     {
         if ($rule->divided_by === 'named') {
-            return $rule->shares ?? [];
+            $projects = Projects::of((int) $company->id);
+            $weights = [];
+
+            foreach ($rule->shares ?? [] as $project => $weight) {
+                // Two that were joined since bear what both of them were to bear.
+                $project = $projects->now((int) $project);
+                $weights[$project] = isset($weights[$project]) ? BigDecimal::of($weights[$project])->plus($weight) : $weight;
+            }
+
+            return $weights;
         }
 
         $weights = [];

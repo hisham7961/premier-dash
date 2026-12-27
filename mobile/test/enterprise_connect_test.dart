@@ -235,6 +235,66 @@ void main() {
     expect(asked.body, {'mode': 'backfill', 'from': hole['first_day'], 'to': hole['last_day']});
   });
 
+  testWidgets(
+    'days are those of the source, and what is handed out whole each time is all there is',
+    (tester) async {
+      final streams = _copy(_told['sources/12/streams']);
+      // Three days in New York, whatever clock the business keeps.
+      ((streams['data'] as List).first['coverage'] as Map<String, dynamic>).addAll({
+        'state': {'code': 'holes', 'en': 'Days are missing', 'ar': 'تنقصه أيام'},
+        'from': '2026-12-01T05:00:00Z',
+        'to': '2026-12-23T04:59:59Z',
+        'first_day': '2026-12-01',
+        'last_day': '2026-12-22',
+        'to_there': '2026-12-22T23:59:59-05:00',
+        'holes': [
+          {
+            'from': '2026-12-02T05:00:00Z',
+            'to': '2026-12-05T04:59:59Z',
+            'first_day': '2026-12-02',
+            'last_day': '2026-12-04',
+          },
+        ],
+      });
+      await openEnterprise(
+        tester,
+        page: (auth, filters) => SourceScreen(12, auth: auth, filters: filters),
+        permissions: _all,
+        size: const Size(390, 5000),
+        answers: _answers(over: {'$_at/sources/12/streams': streams}),
+      );
+      final said = _words(tester);
+      for (final day in const ['1 Dec 2026', '22 Dec 2026, 23:59', '2 Dec 2026', '4 Dec 2026']) {
+        expect(said, contains(day));
+      }
+      expect(said, isNot(contains('5 Dec 2026')));
+      expect(said, isNot(contains('23 Dec 2026, 07:59')));
+      expect(said, contains('Everything there is was read.'));
+    },
+  );
+
+  testWidgets('an account whose sources belong to other companies is not told as never read', (
+    tester,
+  ) async {
+    final health = _copy(_told['accounts/9/health']);
+    (health['data'] as Map<String, dynamic>).addAll({
+      'why': {'code': 'not_here', 'en': 'No source of it is here.', 'ar': 'لا مصدر منه هنا.'},
+      'next': null,
+    });
+    (health['data']['evidence'] as Map<String, dynamic>).addAll({
+      'whole_at': null,
+      'is_elsewhere': true,
+    });
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(9, auth, filters),
+      permissions: _all,
+      answers: _answers(over: {'$_at/accounts/9/health': health}),
+    );
+    expect(_words(tester), contains('No source of it is here.'));
+    expect(_words(tester), isNot(contains('Last reading that came to its end')));
+  });
+
   testWidgets('a source that was read before goes on from there when a person says so', (
     tester,
   ) async {
