@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Enterprise\Tower;
+
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Strategy\Said;
+use Closure;
+
+/**
+ * One engine telling of one thing. Several of one cause are one alert, and each stays readable in it with where it
+ * is from, how old it is and where it stands.
+ */
+final readonly class Signal
+{
+    public const OPEN = 'open';
+
+    public const TAKEN = 'taken';
+
+    public const PUT_OFF = 'put_off';
+
+    public const STATES = [self::OPEN, self::TAKEN, self::PUT_OFF];
+
+    /** Whoever only passes on what another found. It never opens a matter again that was put off where it lives. */
+    public const NOTICES = 'notices';
+
+    /**
+     * @param  string  $kind  `<piece>.<what>`, as what waits is named in the inbox
+     * @param  string  $severity  one of `Severity::ALL`
+     * @param  string  $since  the day it was first told
+     * @param  Closure(): array{title: Said, says: ?Said}  $words  read only of what is shown: there may be thousands
+     * @param  list<string>  $causes  what it is about, `payout:12:po-7`. Two that share one tell of the same thing
+     * @param  list<string>  $areas  of `EnterpriseHealth::DIMENSIONS`
+     * @param  Metric|null  $worth  what hangs on it, where that is an amount
+     * @param  string|null  $sure  high, medium or low, null where nobody said
+     * @param  string|null  $asOf  how old what it rests on is
+     */
+    public function __construct(
+        public string $from,
+        public string $kind,
+        public int $record,
+        public int $company,
+        public string $severity,
+        public string $state,
+        public string $since,
+        public Closure $words,
+        public ?string $link,
+        public array $causes = [],
+        public array $areas = [],
+        public ?string $due = null,
+        public ?int $holder = null,
+        public ?Metric $worth = null,
+        public ?string $sure = null,
+        public ?string $asOf = null,
+        public bool $isLaw = false,
+        public ?string $effort = null,
+        public ?string $until = null,
+    ) {}
+
+    public function key(): string
+    {
+        return $this->kind.':'.$this->record;
+    }
+}

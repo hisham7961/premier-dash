@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers\Workforce;
 
+use App\Domain\Enterprise\Contracts\RaisesAlerts;
+use App\Domain\Enterprise\Contracts\TellsOfEmployees;
 use App\Domain\Strategy\Contracts\HearsOfAChange;
 use App\Domain\Workforce\Contracts\Recovery;
 use App\Domain\Workforce\Contracts\Schedules;
@@ -19,6 +21,7 @@ use App\Domain\Workforce\Tower\ProjectsInTheTower;
 use App\Domain\Workforce\Tower\QualityInTheTower;
 use App\Domain\Workforce\Tower\TellsTheTower;
 use App\Domain\Workforce\Tower\Tower;
+use App\Domain\Workforce\Tower\WorkForTheCenter;
 use Illuminate\Support\ServiceProvider;
 
 /** What comes again, what is heard, what is done when something fails, and what is seen of all of it. */
@@ -32,6 +35,8 @@ final class OpsProvider extends ServiceProvider
         $this->app->tag([ProposesASchedule::class], AnswersASkill::class);
         $this->app->tag([HearsForTheWorkforce::class], HearsOfAChange::class);
         $this->app->tag([ProjectsInTheTower::class, QualityInTheTower::class], TellsTheTower::class);
+        $this->app->tag(WorkForTheCenter::class, RaisesAlerts::TAG);
+        $this->app->tag(WorkForTheCenter::class, TellsOfEmployees::class);
         $this->app->when(Tower::class)->needs('$others')->giveTagged(TellsTheTower::class);
     }
 

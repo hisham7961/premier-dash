@@ -574,6 +574,11 @@ class DashboardBuilderController extends Controller
         $out = [];
 
         foreach (DashboardTemplates::catalogue() as $key => $spec) {
+            // A beginning out of a center that is closed to this reader, or off, would be a page of refusals.
+            if (isset($spec['permission']) && request()->user()?->hasPermission($spec['permission']) !== true) {
+                continue;
+            }
+
             $out[] = [
                 'key' => $key,
                 'label' => $spec['label'],
