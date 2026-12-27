@@ -14,6 +14,7 @@ use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
 use App\Domain\Intelligence\Told\SaysWhoSpeaks;
 use App\Domain\Intelligence\Told\Voice;
 use App\Domain\Money\Money;
+use App\Domain\Support\ReadOnce;
 use App\Models\ConnectSource;
 use App\Models\EnterpriseRestriction;
 use App\Models\LegalEntity;
@@ -153,6 +154,16 @@ final readonly class Holdings
      * @return array<int, object>
      */
     private function sources(array $companies): array
+    {
+        // One page adds up cash, the days ahead and what is left, and each of them begins with the same accounts.
+        return ReadOnce::of('accounts that hold money of '.implode(',', $companies), fn (): array => $this->lookedUp($companies));
+    }
+
+    /**
+     * @param  non-empty-list<int>  $companies
+     * @return array<int, object>
+     */
+    private function lookedUp(array $companies): array
     {
         $tells = static fn (string $what) => static fn ($told) => $told->selectRaw('1')->from('fabric_'.$what.' as t')->whereColumn('t.connect_source_id', 's.id');
         $rows = DB::table('connect_sources as s')->join('connect_accounts as a', 'a.id', '=', 's.connect_account_id')->whereIn('s.legal_entity_id', $companies)->where('s.state', ConnectSource::GIVEN)
