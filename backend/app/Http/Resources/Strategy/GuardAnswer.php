@@ -15,7 +15,9 @@ use App\Domain\Strategy\Guard\ChangeOfAGuardian;
 use App\Domain\Strategy\Guard\Connected;
 use App\Domain\Strategy\Guard\CostOfAWay;
 use App\Domain\Strategy\Guard\Due;
+use App\Domain\Strategy\Guard\Guardians;
 use App\Domain\Strategy\Guard\GuardWords;
+use App\Domain\Strategy\Guard\InPart;
 use App\Domain\Strategy\Guard\Questions;
 use App\Domain\Strategy\Guard\Watching;
 use App\Domain\Strategy\Planning\PlanLinks;
@@ -44,7 +46,7 @@ final class GuardAnswer
     {
         return [
             'key' => $one->guardian, 'name' => GuardWords::guardian($one->guardian), 'objective' => Said::of("strategy_guard.guardians.{$one->guardian}.objective"),
-            'version' => $one->version, 'is_on' => $one->is_on, 'priority' => $one->priority, 'cadence' => $one->cadence,
+            'is_connected' => Guardians::isConnected($one->guardian), 'version' => $one->version, 'is_on' => $one->is_on, 'priority' => $one->priority, 'cadence' => $one->cadence,
             'looked_at' => $one->looked_at?->toIso8601String(), 'next_look_at' => Due::next($one, $now)?->toIso8601String(),
             'is_waiting_to_look' => $one->asked_at !== null, 'heard_since' => $one->heard_since?->toIso8601String(), 'is_late' => Due::isLate($one, $now),
             'last_run' => $last === null ? null : self::run($last, false, $reader, $questions),
@@ -160,6 +162,8 @@ final class GuardAnswer
             'objective' => $one->objective === null ? null : Said::fromKept($one->objective),
             'about' => ['of' => $one->impact['of'] ?? null, 'key' => $one->impact['key'] ?? null, 'book' => $one->impact['book'] ?? null, 'figures' => (object) ($one->impact['figures'] ?? [])],
             'missing' => array_map(self::two(...), $one->missing),
+            'also_seen_by' => self::alsoSeenBy($one, $reader), 'parts_withheld' => max(0, count($one->parts ?? []) - 1 - count(InPart::besides($one, $reader))),
+            'closes' => Said::of('strategy_guard.closes.'.(count($one->parts ?? []) > 1 ? 'shared' : 'alone')),
             'diagnosis' => ['note' => Said::of('strategy_guard.not_a_cause'), 'withheld' => count($one->diagnosis) - count($clues), 'clues' => array_map(self::clue(...), $clues)],
             'findings' => $one->findings()->orderByDesc('id')->limit(20)->get()->map(self::finding(...))->values()->all(),
             'connected' => array_map(static fn (array $other): array => [
@@ -239,6 +243,53 @@ final class GuardAnswer
         ];
     }
 
+    /**
+     * What is open in the words of one guardian, for whoever may see its figures and not all the others.
+     *
+     * @param  array{incident: StrategyIncident, guardian: string, part: array<string, mixed>}  $seen
+     * @return array<string, mixed>
+     */
+    public static function inPart(array $seen): array
+    {
+        return ['id' => (int) $seen['incident']->id, ...self::part($seen['guardian'], $seen['part'])];
+    }
+
+    /**
+     * What to begin with: matters that may be one, and why this one of them stands first.
+     *
+     * @param  list<array{lead: StrategyIncident, with: list<StrategyIncident>, because: string, guardians: int}>  $matters
+     * @return list<array<string, mixed>>
+     */
+    public static function together(array $matters): array
+    {
+        $short = static fn (StrategyIncident $one): array => ['id' => (int) $one->id, 'title' => self::two($one->titled), 'severity' => $one->severity];
+
+        return array_map(static fn (array $one): array => [
+            ...$short($one['lead']), 'because' => $one['because'], 'because_said' => Said::of('strategy_guard.begin.'.$one['because']), 'guardians' => $one['guardians'],
+            'with' => array_map($short, $one['with']),
+        ], $matters);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function alsoSeenBy(StrategyIncident $one, User $reader): array
+    {
+        $parts = InPart::besides($one, $reader);
+
+        return array_map(self::part(...), array_keys($parts), array_values($parts));
+    }
+
+    /**
+     * @param  array<string, mixed>  $part
+     * @return array<string, mixed>
+     */
+    private static function part(string $guardian, array $part): array
+    {
+        return [
+            'guardian' => $guardian, 'guardian_name' => GuardWords::guardian($guardian), 'title' => self::two($part['titled']), 'said' => self::two($part['told']),
+            'severity' => $part['severity'], 'severity_said' => Said::of('strategy_guard.severity.'.$part['severity']), 'at' => $part['at'],
+        ];
+    }
+
     /** @return array<string, mixed> */
     private static function finding(StrategyFinding $one): array
     {
@@ -257,6 +308,11 @@ final class GuardAnswer
      */
     private static function clue(array $clue): array
     {
+        // One that is no figure is told in a sentence, and there is nothing to lay beside the days before.
+        if ($clue['metric'] === null) {
+            return [...array_diff_key($clue, ['needs' => true]), 'kind' => null, 'name' => Said::of("strategy_guard.besides.{$clue['key']}"), 'role_said' => Said::of('strategy_guard.clues.'.$clue['role']), 'said' => Said::fromKept($clue['said'])];
+        }
+
         $line = match ($clue['role']) {
             'supports', 'alternative' => 'for',
             'contradicts' => 'against',

@@ -66,10 +66,10 @@ final class Processes
         })();
     }
 
-    /** @return array<string, MakesCases> those whose records the reader may see */
-    public function openTo(User $reader, LegalEntity $company): array
+    /** @return array<string, MakesCases> those whose records the reader may see: all where nobody reads and whoever is told is asked there */
+    public function openTo(?User $reader, LegalEntity $company): array
     {
-        return array_filter($this->of($company), static fn (MakesCases $one): bool => array_all($one->needs(), $reader->hasPermission(...)));
+        return array_filter($this->of($company), static fn (MakesCases $one): bool => $reader === null || array_all($one->needs(), $reader->hasPermission(...)));
     }
 
     public function get(LegalEntity $company, string $process): ?MakesCases

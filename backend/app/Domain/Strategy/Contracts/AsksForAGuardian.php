@@ -9,6 +9,7 @@ use App\Domain\Intelligence\Insights\AnswersNobody;
 use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\Watch\SourceStanding;
 use App\Domain\Strategy\Guard\Question;
+use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 
 /**
@@ -34,4 +35,12 @@ interface AsksForAGuardian
      * @return array<string, SourceStanding>
      */
     public function standing(LegalEntity $company, array $sources, DateRange $days): array;
+
+    /**
+     * What else could explain that a figure of these days is not as in the days before: a season, an offer, an empty
+     * shelf, a change at the source. Each is a sentence and none is a cause.
+     *
+     * @return list<array{key: string, said: Said, needs: list<string>}>
+     */
+    public function besides(Question $question, LegalEntity $company, DateRange $days): array;
 }

@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
+use App\Domain\Intelligence\Insights\Watch\Clue;
 use App\Domain\Intelligence\Insights\Watch\OwnBooksMonths;
 use App\Domain\Intelligence\Insights\Watch\RestsOnWhatWasSet;
 use App\Domain\Intelligence\Insights\Watch\SaysWhatItCouldNotCompare;
@@ -465,9 +466,9 @@ final class LookEngine
 
             $part = array_values(array_filter($over, static fn (array $one): bool => $one['id'] === $first->bookId))[0] ?? null;
             $hasBooks = $part !== null && $part['companies'] !== [] && $first->question->key !== Questions::OUTSIDE;
-            $doubtful = ! $hasBooks || $first->question->why === null ? [] : $this->doubtful($first->question->why, array_merge(...array_column($over, 'companies')));
-            $clues = ! $hasBooks || $first->question->why === null ? []
-                : $this->once('clues.'.$first->question->why.'.'.$first->bookId.'.'.$days->key(), fn (): array => $this->beside($part, $days, fn (MetricContext $context): array => $this->diagnosis->of($first->question, $context, $doubtful)) ?? []);
+            $doubtful = $first->question->isConnected || ! $hasBooks || $first->question->why === null ? [] : $this->doubtful($first->question->why, array_merge(...array_column($over, 'companies')));
+            $clues = $first->question->isConnected ? $this->besides($who, $first->question, $days) : (! $hasBooks || $first->question->why === null ? []
+                : $this->once('clues.'.$first->question->why.'.'.$first->bookId.'.'.$days->key(), fn (): array => $this->beside($part, $days, fn (MetricContext $context): array => $this->diagnosis->of($first->question, $context, $doubtful)) ?? []));
             $books = $hasBooks && ! $first->question->isConnected ? $this->once('whatif.'.$first->bookId.'.'.$days->key(), fn (): ?array => $this->beside($part, $days, fn (MetricContext $context): array => $this->ways->books($context))) : null;
             $ready[] = [$its, $clues, $books];
         }
@@ -477,7 +478,11 @@ final class LookEngine
 
             foreach ($ready as [$its, $clues, $books]) {
                 [$incident, $what] = $this->incidents->record($who, $guardian, $run, $its, $clues);
-                $this->ways->offer($incident, $its[0], $books, $what !== IncidentBook::SAME);
+                // What can be done is laid beside it by whoever found it first: another part of the same matter does not change it each day.
+                if ($incident->guardian_id === $guardian->id) {
+                    $this->ways->offer($incident, $its[0], $books, $what !== IncidentBook::SAME);
+                }
+
                 $told[] = ['incident' => $incident, 'what' => $what];
             }
 
@@ -552,6 +557,29 @@ final class LookEngine
     private function over(array $part, DateRange $days, Closure $ask): mixed
     {
         return $this->companies->runOver($part['companies'], fn (): mixed => $ask(MetricContext::from($this->companies, $days, $part['currency'])));
+    }
+
+    /**
+     * What else could explain it, as whoever brought the question knows. That nobody can tell now keeps no finding back.
+     *
+     * @return list<array<string, mixed>> as {@see Diagnosis::of()} gives them, with a sentence in place of a figure
+     */
+    private function besides(Knowledge $who, Question $question, DateRange $days): array
+    {
+        $by = $question->why === null ? null : $this->questions->broughtBy($question->key);
+
+        return $by === null ? [] : $this->once('besides.'.$question->why.'.'.$days->key(), static function () use ($by, $question, $who, $days): array {
+            try {
+                return array_map(static fn (array $one): array => [
+                    'key' => $one['key'], 'role' => Clue::ALTERNATIVE, 'metric' => null, 'said' => $one['said']->toKept(), 'now' => null, 'before' => null, 'change' => null, 'in_points' => false,
+                    'days' => [$days->startDate(), $days->endDate()], 'days_before' => [$days->previous()->startDate(), $days->previous()->endDate()], 'needs' => $one['needs'],
+                ], $by->besides($question, $who->company, $days));
+            } catch (Throwable $e) {
+                report($e);
+
+                return [];
+            }
+        });
     }
 
     /**

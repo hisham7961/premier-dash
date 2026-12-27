@@ -34,6 +34,9 @@ final class SetGuardianRequest extends FormRequest
             'told_to.*' => ['integer', 'distinct', 'min:1'],
             'quiet_days' => ['sometimes', 'required', 'integer', 'between:0,90'],
             'priority' => ['sometimes', 'required', 'integer', 'between:1,3'],
+            // Empty is no limit of its own.
+            'minutes_a_day' => ['sometimes', 'nullable', 'integer', 'between:1,240'],
+            'tasks_a_day' => ['sometimes', 'nullable', 'integer', 'between:0,50'],
             'because' => ['required', 'string', 'min:3', 'max:1000'],
         ];
     }
@@ -48,6 +51,7 @@ final class SetGuardianRequest extends FormRequest
                 in_array($name, ['is_on', 'hears_changes', 'opens_tasks'], true) => (bool) $value,
                 $name === 'told_to' => array_values(array_map(intval(...), $value)),
                 in_array($name, ['cadence', 'tells_from'], true) => (string) $value,
+                $value === null => null,
                 default => (int) $value,
             };
         }
