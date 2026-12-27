@@ -104,14 +104,6 @@ Both pieces are built and joined. On 27 December 2026 the mending of these findi
 
 ## `keep`
 
-### keep-2 (high): What was kept from a replaced version is told as if it still held, even after its words were taken away
-
-- **Where:** backend/app/Providers/Enterprise/Keep/ProceduresForEmployees.php:49-69 (stands with '9.1', atSource)
-- **What happens:** Asked about 2020, an employee gets version 1 (14 days), marked as no longer holding, and keeps an observation from it. Asked today without a year, it is told version 2 (3 days) and beside it the kept 14 days, with no sign that it is out of date. The mark of an old version never changes, so its check always passes. The kept words also stay after Keeping took that version's words away.
-- **What was promised:** D11.07 acceptance: a superseded SOP does not govern a current recommendation. Brief: an old version is named as such, in kept answers alike; words are kept only as long as was said.
-- **How it was shown:** True
-- **What would mend it:** AtSource should say that a version no longer holds, so Bearings returns MOVED_ON for any id 'procedure.version' that is not in force today. A version whose forgotten_at is set is not answered by stands(), so what was kept from it is gone too.
-
 ### keep-3 (high): An outage from a file brought in once is still "Down" months later
 
 - **Where:** backend/app/Domain/Enterprise/Continuity/Outages.php:63; same reading at Continuity/Views/ContinuityView.php:278
@@ -175,13 +167,5 @@ Both pieces are built and joined. On 27 December 2026 the mending of these findi
 - **What was promised:** RULES and D11.07: scope and permissions belong to the approved SOP; content changed after approval needs approval again. The report names only ending a procedure as a one-person act, not this.
 - **How it was shown:** True
 - **What would mend it:** Taking a right out of `needs` once a version was approved goes through the same approval; asking for more rights may stay a one-person act. If the owner wants it as it is, say so in the report and to the approver.
-
-### keep-11 (low): A version that has not begun is told as one that was held and is over
-
-- **Where:** backend/app/Domain/Enterprise/Procedures/InForce.php:41 and FoundBySearch.php:43; ProceduresForEmployees::known uses the same
-- **What happens:** The year asked for may be the current one, and versions of the year are taken without asking whether they have begun. On 1 March, with a version to come in April and another in May, a search with "2026" shows the April version as "held from 1 April 2026 to 30 April 2026 and not today". An employee would get it marked as moved on (read in code, not run).
-- **What was promised:** FoundBySearch and InForce: "with a year that is over, also what held in it". A version to come is told as to come.
-- **How it was shown:** True
-- **What would mend it:** In the clause for the year, also ask from_day <= today of the company, or word such a version as "holds from". One place in InForce serves the search and the employee.
 
 **Not tried by the reading:** Two workers truly at the same moment: the test database runs each case in one transaction, so locks were only read · An adviser from outside with an engagement: not set up; only the shared company check was read · Screens in a picture, narrow width, dark theme and Arabic, on web and phone: no server or browser was started; only the web procedure page was read, and the phone screens were not · Behaviour of V1 to V6 with the center off: the whole suite was not run, only the new probes on pd_keep · The incidents file by the real upload way: the import rows were written straight into connect_imports · The route from a skill's result to an order and a deliverable for finding keep-1: read in code only, the kept item was run · The probes stay uncommitted in /tmp/premier-v4/wt/keep/backend/tests/Feature/Zz/ (KeepProbeTest.php, KeepEmployeeProbeTest.php); they print and mostly assert nothing, so they must not be committed as tests

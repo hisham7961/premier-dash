@@ -67,7 +67,7 @@ final readonly class WhatItRestsOn
 
     private static function beside(WorkforceKnowledge $item, ?AtSource $now): Bearings
     {
-        return $now === null ? new Bearings(isGone: true) : new Bearings(outOfDate: $item->source_mark !== null && $item->source_mark !== $now->mark ? Known::MOVED_ON : null, source: $now);
+        return $now === null ? new Bearings(isGone: true) : new Bearings(outOfDate: ! $now->holds || ($item->source_mark !== null && $item->source_mark !== $now->mark) ? Known::MOVED_ON : null, source: $now);
     }
 
     private static function besideKept(?WorkforceKnowledge $on, ?Bearings $its, string $today): Bearings

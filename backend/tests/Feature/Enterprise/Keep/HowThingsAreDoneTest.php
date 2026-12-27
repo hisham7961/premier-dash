@@ -75,6 +75,19 @@ final class HowThingsAreDoneTest extends TestCase
         $this->assertStringContainsString("on_day={$year}-01-01", $found[1]['to']);
     }
 
+    /** On the first of March, with one to come in April and another in May. */
+    #[Test]
+    public function one_that_has_not_begun_is_not_told_as_one_that_held_this_year(): void
+    {
+        $this->travelTo('2026-03-01 09:00:00');
+        $id = $this->holds($this->ours, 'Returned parcels', 'Pay back within 14 days.', '2026-01-01', '2026-02-10');
+        $this->holds($this->ours, 'Returned parcels', 'Pay back within 9 days.', '2026-02-11', '2026-03-31', of: $id);
+        $this->holds($this->ours, 'Returned parcels', 'Pay back within 7 days.', '2026-04-01', '2026-04-30', of: $id);
+        $this->holds($this->ours, 'Returned parcels', 'Pay back within 3 days.', '2026-05-01', of: $id);
+        $this->assertSame(['Number 1, version 2, in force', 'Number 1, version 1, held from 1 January 2026 to 10 February 2026 and not today'], array_map(static fn (array $one): string => explode(', ', $one['subtitle'], 2)[1], $this->found('parcels 2026')));
+        $this->assertSame([true, true, false], $this->inside(fn (InForce $its): array => array_map(fn (int $version): bool => $its->version($this->insider, [$this->ours], $id, $version) !== null, [1, 2, 3])));
+    }
+
     #[Test]
     public function two_versions_whose_days_overlap_cannot_be(): void
     {

@@ -80,6 +80,29 @@ final class HowThingsAreDoneIsToldTest extends TestCase
         $this->assertSame([], $this->told($this->me($this->member), 'count soap'));
     }
 
+    #[Test]
+    public function what_was_kept_from_a_version_is_out_of_date_once_another_holds_and_goes_with_its_words(): void
+    {
+        $its = $this->holds($this->ours, 'Returned parcels', 'A returned parcel is paid back within 14 days.', '2025-01-01', '2026-03-31');
+        $new = $this->holds($this->ours, 'Returned parcels', 'A returned parcel is paid back within 3 days.', '2026-04-01', of: $its);
+        $me = $this->me($this->insider);
+        $of = static fn (array $known, string $words): ?Known => array_find($known, static fn (Known $one): bool => str_contains($one->text, $words));
+        $this->kept($me, new ToKeep('observation', 'Returned parcel then', 'The parcel is paid after 14 days', $of($this->recalled($me, 'returned parcel paid in 2025'), '14 days')->source));
+        $this->kept($me, new ToKeep('observation', 'Returned parcel now', 'The parcel is paid after 3 days', $of($this->recalled($me, 'returned parcel paid'), '3 days')->source));
+
+        $known = $this->recalled($me, 'returned parcel paid');
+        $this->assertSame([Known::MOVED_ON, null], [$of($known, 'after 14 days')->outOfDate, $of($known, 'after 3 days')->outOfDate]);
+
+        // The words of the old version are taken away, and what was kept of them is not told any more.
+        DB::table('enterprise_procedure_versions')->where('version', 1)->update(['text' => null, 'folded' => null, 'forgotten_at' => now()]);
+        $this->assertStringNotContainsString('14 days', implode(' ', $this->told($me, 'returned parcel paid in 2025')));
+
+        // The one that holds today ends with nothing in its place.
+        DB::table('enterprise_procedure_versions')->where('enterprise_procedure_id', $new)->where('version', 2)->update(['to_day' => '2026-07-05']);
+        $this->app->forgetScopedInstances();
+        $this->assertSame(Known::MOVED_ON, $of($this->recalled($me, 'returned parcel paid'), 'after 3 days')->outOfDate);
+    }
+
     /** The paper names a party. What was read there and kept is for whoever may open it there, and nobody else learns that it was. */
     #[Test]
     public function a_passage_of_a_paper_and_what_was_kept_from_it_are_there_for_whoever_may_open_that_paper(): void

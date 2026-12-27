@@ -45,13 +45,13 @@ final readonly class ProceduresForEmployees implements Source
         $stands = [];
 
         foreach ($this->inForce->now($ask->acting->user, $ask->companies, array_map(intval(...), array_filter($ids, static fn (string $one): bool => ctype_digit($one)))) as $id => $one) {
-            self::isOpen($one, $ask) && $stands[(string) $id] = $this->atSource($one);
+            self::isOpen($one, $ask) && $stands[(string) $id] = $this->atSource($one, $ask);
         }
 
-        // One that was told for its time is asked about as itself, and is what it was: `9.3` is version 3 of the procedure 9.
+        // What is told is told by its version, `9.3` for version 3 of the procedure 9, and is asked about as that: it may hold no more, and its words may be gone.
         foreach (array_filter($ids, static fn (string $one): bool => preg_match('/^\d+\.\d+$/', $one) === 1) as $id) {
             $one = $this->inForce->version($ask->acting->user, $ask->companies, ...array_map(intval(...), explode('.', $id)));
-            $one !== null && self::isOpen($one, $ask) && $stands[$id] = $this->atSource($one);
+            $one !== null && self::isOpen($one, $ask) && $stands[$id] = $this->atSource($one, $ask);
         }
 
         return $stands;
@@ -66,16 +66,18 @@ final readonly class ProceduresForEmployees implements Source
     private function known(Found $found): Known
     {
         $one = $found->version;
-        $id = $found->holdsToday ? (string) $one->enterprise_procedure_id : $one->enterprise_procedure_id.'.'.$one->version;
+        $id = $one->enterprise_procedure_id.'.'.$one->version;
 
         return new Known('company', $found->passage, ['kind' => $this->key(), 'id' => $id, 'title' => self::title($one)], Standing::OWNER_STATED, $one->from_day->toDateString(), self::needs($one),
             key: 'procedure:'.$id, about: self::title($one).($found->heading === null ? '' : ', '.$found->heading), kind: 'fact', appliesTo: self::days($one, $found->holdsToday), until: $one->to_day?->toDateString(),
             outOfDate: $found->holdsToday ? null : Known::MOVED_ON, companyId: (int) $one->legal_entity_id, link: self::link($one, $found->holdsToday));
     }
 
-    private function atSource(EnterpriseProcedureVersion $one): AtSource
+    private function atSource(EnterpriseProcedureVersion $one, SourceAsk $ask): AtSource
     {
-        return new AtSource(AtSource::markOf((int) $one->id, $one->text_sha256), self::title($one), (string) $one->version, $one->from_day->toDateString(), self::needs($one), self::link($one, $one->to_day === null));
+        $holds = $this->inForce->holdsToday($ask->company((int) $one->legal_entity_id), $one);
+
+        return new AtSource(AtSource::markOf((int) $one->id, $one->text_sha256), self::title($one), (string) $one->version, $one->from_day->toDateString(), self::needs($one), self::link($one, $holds), $holds);
     }
 
     private static function title(EnterpriseProcedureVersion $one): string
