@@ -60,7 +60,7 @@
     return `<span class="gauge ${bad ? 'bad' : ''} ${o.cls || ''}" dir="ltr"><svg viewBox="0 0 200 112" role="img" aria-label="${L('الجودة', 'Quality')} ${Math.round(a.quality * 100)}%، ${L('الهدف', 'goal')} ${Math.round(a.goal * 100)}%">${marks}${line(62, R, th, 'aim')}<path class="goaltip" transform="translate(${gx.toFixed(1)} ${gy.toFixed(1)}) rotate(${deg.toFixed(1)})" d="M-5 -6L5 -6L0 3Z"/></svg><b>${fmt.share(a.quality, 0)}</b></span>`; };
 
   /** The age of what is owed: one bar in four, from quiet to late. */
-  const aging = (list, o = {}) => { const all = list.reduce((s, x) => s + x, 0) || 1; return `<span class="aging ${o.cls || ''}" aria-hidden="true">${list.map((v, i) => `<i class="g${i}" style="flex-grow:${(v / all).toFixed(4)}"></i>`).join('')}</span>`; };
+  const aging = (list, o = {}) => { const all = list.reduce((s, x) => s + x, 0) || 1; return `<span class="aging ${o.cls || ''}" aria-hidden="true">${list.map((v, i) => (v ? `<i class="g${i}" style="flex-grow:${(v / all).toFixed(4)}"></i>` : '')).join('')}</span>`; };
 
   let uid = 0;
   const hatch = () => { const id = `h${++uid}`; return [id, `<defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="hatchline" d="M0 0V6"/></pattern></defs>`]; };
