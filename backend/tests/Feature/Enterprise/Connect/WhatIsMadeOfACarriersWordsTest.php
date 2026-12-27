@@ -108,11 +108,11 @@ final class WhatIsMadeOfACarriersWordsTest extends TestCase
     {
         [$run, $account] = $this->withLogesTechs(['PS0001', 'PS0002'], ['parcels' => [Http::response(['message' => 'no'], 403)], 'probe' => [Http::response(['message' => 'no'], 403)]]);
         self::assertSame([ConnectRun::FAILED, Refused::NOT_ALLOWED, null], [$run->state, $run->why, $run->told['not_there'] ?? null]);
-        self::assertSame(Refused::NOT_ALLOWED, DB::table('connect_accounts')->where('id', $account)->value('failing_why'));
+        self::assertSame([Refused::NOT_ALLOWED, null], array_values((array) DB::table('connect_accounts')->where('id', $account)->first(['failing_why', 'answered_at'])));
 
         // The harmless question is open to it and not one of the parcels: that is no reading either.
-        [$run] = $this->withLogesTechs(['PS0003', 'PS0004'], ['parcels' => [Http::response(['message' => 'no'], 403)]], 'second');
-        self::assertSame([ConnectRun::FAILED, Refused::NOT_ALLOWED], [$run->state, $run->why]);
+        [$run] = $this->withLogesTechs(['PS0011', 'PS0012', 'PS0013', 'PS0014', 'PS0015', 'PS0016', 'PS0017'], ['parcels' => [Http::response(['message' => 'no'], 403)]], 'second');
+        self::assertSame([ConnectRun::FAILED, Refused::NOT_ALLOWED, 5], [$run->state, $run->why, count($this->sent)]);
     }
 
     #[Test]
