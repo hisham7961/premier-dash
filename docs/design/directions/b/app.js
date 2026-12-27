@@ -22,7 +22,8 @@
     $$('[data-x]', root).forEach((el) => { const h = texts[el.dataset.x](); if (el._h !== h) { el._h = h; el.innerHTML = h; } });
     $$('[data-p]', root).forEach((el) => parts[el.dataset.p](el));
   };
-  let queued = 0; const repaint = () => { queued ||= requestAnimationFrame(() => { queued = 0; paint(); }); };
+  /* A finger on a chart concerns its own tile only: the rest of the page is left alone. */
+  let queued = 0, near = null; const repaint = (el) => { const box = el?.closest?.('.tile,dialog') || document; near = !queued || near === box ? box : document; queued ||= requestAnimationFrame(() => { queued = 0; paint(near); }); };
   const sized = new ResizeObserver((all) => all.forEach(({ target: el }) => { if (el.isConnected && el._w !== el.clientWidth) { el._w = el.clientWidth; parts[el.dataset.p]?.(el); } }));
   const watch = (el) => { if (!el._seen) { el._seen = 1; el._w = el.clientWidth; sized.observe(el); } };
 
@@ -38,7 +39,7 @@
     if (state.scope === 'all') { const l = PD.companies.filter((c) => !f.now.missing.includes(c.id)).map((c) => PD.figures(c.id, state.period)); return ['now', 'before'].map((w) => l.reduce((a, x) => a + val(x[w], k), 0)); }
     const n = period().months, c = PD.course(state.scope), known = c.map((m, i) => i).filter((i) => i >= 24 - n && c[i].net !== null), read = (i) => ({ net: c[i].net, cost: c[i].cost, expenses: c[i].expenses, gross: c[i].cost === null ? null : c[i].revenue - c[i].cost, knownRevenue: c[i].revenue })[k];
     return known.length && read(known[0]) !== undefined ? [known.reduce((a, i) => a + read(i), 0), known.reduce((a, i) => a + read(i - n), 0)] : [null, null]; };
-  const lackSay = () => (state.scope !== 'all' ? L('بدون ديسمبر: تكاليفه لم تصل', 'Without December: its costs have not arrived') : state.period === 'month' ? L('دانة خارج الربح والمقارنة: تكاليف ديسمبر لم تصل', 'Dana is on neither side: its December costs are missing') : L('ينقصه ديسمبر دانة، والمقارنة بدون دانة', 'It lacks December of Dana; the comparison leaves Dana out'));
+  const lackSay = () => (state.scope !== 'all' ? L('بدون ديسمبر: تكاليفه لم تصل', 'Without December: its costs have not arrived') : state.period === 'month' ? L('دانة خارج الربح والمقارنة: تكاليف ديسمبر لم تصل', phone ? 'Dana left out on both sides: costs missing' : 'Dana is on neither side: its December costs are missing') : L('ينقصه ديسمبر دانة، والمقارنة بدون دانة', phone ? 'Lacks December of Dana, compared without it' : 'It lacks December of Dana; the comparison leaves Dana out'));
   /** A change too small to be seen is no change, and has no direction. */
   const ch = (c, good = 1) => (c !== null && Math.abs(c) < 0.0005 ? `<span class="ch">${fmt.run('0.0%')}</span>` : fmt.change(c, good));
   const lacks = () => now().now.missing.length > 0;
@@ -61,8 +62,8 @@
     const go = (i) => { if (i !== null && i !== el._s.at) { if (down) kit.buzz(4); el._s.pick(i); } };
     el.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, far: false }; if (e.pointerType !== 'mouse') { el.setPointerCapture(e.pointerId); go(hit(e)); } });
     el.addEventListener('pointermove', (e) => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 7) down.far = true; if (e.pointerType === 'mouse' || down) go(hit(e)); });
-    el.addEventListener('pointerup', (e) => { const tap = down && !down.far; down = null; const i = hit(e); if (tap && i !== null) el._s.open?.(i); });
-    el.addEventListener('pointercancel', () => { down = null; });
+    el.addEventListener('pointerup', (e) => { const tap = down && !down.far; down = null; const i = hit(e); if (tap && i !== null) el._s.open?.(i); if (e.pointerType !== 'mouse') el._s.pick(null); });
+    el.addEventListener('pointercancel', () => { down = null; el._s.pick(null); });
     el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && document.activeElement !== el) el._s.pick(null); });
     el.addEventListener('blur', () => el._s.pick(null));
     el.addEventListener('keydown', (e) => { const s = el._s, step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
@@ -73,24 +74,24 @@
   const layer = (kind, html, o = {}) => {
     const d = document.createElement('dialog'); d.className = `lay ${phone ? 'sheet' : kind} ${o.cls || ''}`; d.setAttribute('aria-label', o.name || '');
     d.innerHTML = `${phone ? '<div class="grab" aria-hidden="true"><i></i></div>' : ''}<div class="lay-in">${html}</div>`;
-    const back = document.activeElement; document.body.append(d); d.showModal(); paint(d); o.ready?.(d);
-    const off = () => { if (d._off) return; d._off = 1; d.classList.add('leaving'); const end = () => { d.close(); d.remove(); back?.isConnected && back.focus({ preventScroll: true }); o.gone?.(); };
-      kit.still() ? end() : setTimeout(end, 170); };
+    const back = document.activeElement; document.body.append(d); d.showModal(); paint(d); marks(); o.ready?.(d);
+    const off = () => { if (d._off) return; d._off = 1; d.classList.add('leaving'); d.sink?.(); const end = () => { d.close(); d.remove(); (back?.isConnected ? back : $('#who'))?.focus({ preventScroll: true }); o.gone?.(); };
+      kit.still() ? end() : setTimeout(end, phone ? 210 : 170); };
     d.addEventListener('cancel', (e) => { e.preventDefault(); off(); });
-    d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) off(); });
+    let out = false; const beside = (e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right); };
+    d.addEventListener('pointerdown', (e) => { out = beside(e); }); d.addEventListener('click', (e) => { if ((out && beside(e)) || e.target.closest('[data-close]')) off(); });
     if (phone) stops(d, off, o.tall); d.off = off; return d;
   };
-  /** A sheet stands at a half or at its full height; it follows the finger and goes to the nearest stop. */
+  /** A sheet stands at a half or at its full height; it follows the finger and goes to the nearest stop, or away. */
   const stops = (d, off, tall) => {
-    const h = d.offsetHeight, half = Math.max(0, h - innerHeight * 0.56), list = half > 60 ? [0, half] : [0]; let at = tall ? 0 : list.at(-1), from = null, y = at, last = [0, 0];
+    const h = d.offsetHeight, half = Math.max(0, h - innerHeight * 0.56), list = half > 60 ? [0, half] : [0]; let at = tall ? 0 : list.at(-1), from = null, y = at, last = [0, 0, 0];
     const put = (v, ms) => { y = v; d.style.transition = ms && !kit.still() ? `transform ${ms}ms ${spring}` : 'none'; d.style.transform = `translateY(${v}px)`; d.classList.toggle('halfway', v > 0); };
-    put(at); const g = $('.grab', d), head = $('.lay-head', d);
-    [g, head].filter(Boolean).forEach((x) => { x.style.touchAction = 'none';
-      x.addEventListener('pointerdown', (e) => { if (e.target.closest('button,a,input')) return; from = { y: e.clientY, at: y }; last = [e.clientY, e.timeStamp, 0]; x.setPointerCapture(e.pointerId); });
-      x.addEventListener('pointermove', (e) => { if (!from) return; last = [e.clientY, e.timeStamp, (e.clientY - last[0]) / Math.max(1, e.timeStamp - last[1])]; put(Math.max(-12, from.at + e.clientY - from.y)); });
-      const up = () => { if (!from) return; const aim = y + last[2] * 160; from = null; if (aim > (list.at(-1) + h) / 2) return off(); at = list.reduce((a, b) => (Math.abs(b - aim) < Math.abs(a - aim) ? b : a)); put(at, 280); kit.buzz(4); };
-      x.addEventListener('pointerup', up); x.addEventListener('pointercancel', up); });
-    g.addEventListener('dblclick', () => put(at = at ? 0 : list.at(-1), 280)); d.toFull = () => put(at = 0, 280);
+    put(at); move(d, [{ transform: `translateY(${h}px)` }, { transform: `translateY(${at}px)` }], 320); d.sink = () => put(h + 20, 200); d.toFull = () => put(at = 0, 280);
+    const start = (e) => { const bar = e.target.closest('.grab,.lay-head'); if (e.target.closest('button,a,input') || !(bar || d.classList.contains('halfway'))) return; from = { y: e.clientY, at: y }; last = [e.clientY, e.timeStamp, 0]; d.setPointerCapture(e.pointerId); };
+    const up = () => { if (!from) return; const aim = y + last[2] * 160; from = null; if (aim > (list.at(-1) + h) / 2) return off(); at = list.reduce((a, b) => (Math.abs(b - aim) < Math.abs(a - aim) ? b : a)); put(at, 280); kit.buzz(4); };
+    d.addEventListener('pointerdown', start); d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up);
+    d.addEventListener('pointermove', (e) => { if (!from) return; last = [e.clientY, e.timeStamp, (e.clientY - last[0]) / Math.max(1, e.timeStamp - last[1])]; put(Math.max(-10, from.at + e.clientY - from.y)); });
+    d.addEventListener('focusin', (e) => { if (at && e.target.matches('.lay-body *') && e.target.matches(':focus-visible')) d.toFull(); });
   };
   const head = (title, sub = '') => `<header class="lay-head"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div><button class="round" data-close aria-label="${L('إغلاق', 'Close')}">${icon('x')}</button></header>`;
 
@@ -106,11 +107,11 @@
   const actOf = (a) => ({ approval: L('راجع وقرّر', 'Review and decide'), risk: L('افتح أرقام مرسى', 'Open the figures of Marsa'), deadline: L('راجع المسودة', 'Review the draft'), data: L('أعد طلب البيانات', 'Ask for the data again') })[a.kind];
   /** What it rests on, and what will happen. Only what the books know. */
   const evidence = (a) => {
-    if (a.id === 'pay') return { what: L('يرسل سالم رسالة إلى كل عميل من هؤلاء. لا يتغيّر رصيد أحد، ولا تُرسل نسخة إلى غيرهم.', 'Salem sends one message to each of these customers. No balance changes, and nobody else gets a copy.'),
+    if (a.id === 'pay') return { what: L('يرسل سالم رسالة إلى كل عميل من هؤلاء. لا يتغيّر رصيد أحد، ولا تُرسل نسخة إلى غيرهم.', 'Salem sends one message to each of these customers. No balance changes, and nobody else gets a copy.'), not: L('لا تُرسل أي رسالة، ويعلم سالم أنك رفضت.', 'No message is sent, and Salem learns that you refused.'),
       rows: PD.lateAll.map((c) => [t(c.name), `${L('أقدم فاتورة متأخرة', 'Oldest invoice late by')} ${fmt.count(c.days)} ${L('يومًا', 'days')}`, c.aging[3]]), sum: a.amount };
-    if (a.id === 'bill') return { what: L('تُعتمد الدفعة ويأخذها عمر إلى التنفيذ غدًا من حساب نخيل.', 'The payment is approved and Omar takes it to execution tomorrow, from the account of Nakheel.'),
+    if (a.id === 'bill') return { what: L('تُعتمد الدفعة ويأخذها عمر إلى التنفيذ غدًا من حساب نخيل.', 'The payment is approved and Omar takes it to execution tomorrow, from the account of Nakheel.'), not: L('لا تُنفَّذ الدفعة، ويعلم عمر أنك رفضت.', 'The payment is not executed, and Omar learns that you refused.'),
       rows: [[L('النقد في نخيل اليوم', 'Cash at Nakheel today'), L('قبل الدفعة', 'Before the payment'), PD.figures('nakheel', 'month').cash], [L('يبقى بعدها', 'What stays after it'), L('إن لم يتغيّر غيرها', 'If nothing else changes'), PD.figures('nakheel', 'month').cash - a.amount]] };
-    if (a.id === 'tax') return { what: L('يُسجَّل أنك راجعت المسودة. لا يُقدَّم الإقرار من هنا.', 'It is recorded that you reviewed the draft. The return is not filed from here.'),
+    if (a.id === 'tax') return { what: L('يُسجَّل أنك راجعت المسودة. لا يُقدَّم الإقرار من هنا.', 'It is recorded that you reviewed the draft. The return is not filed from here.'), not: L('تعود المسودة إلى هدى، ولا يُسجَّل أنك راجعتها.', 'The draft goes back to Huda, and no review is recorded.'),
       rows: [[L('الضريبة المستحقة في المسودة', 'Tax due in the draft'), `${L('الموعد', 'Due')} ${fmt.day(new Date(PD.today.getTime() + 9 * 864e5))}`, a.amount]] };
     return { what: L('تبقى المسألة في السجل، وتعود إن تغيّرت أرقامها.', 'The matter stays in the record and comes back if its figures change.'), rows: [] };
   };
@@ -126,7 +127,7 @@
     if (a.kind === 'data') { gone?.(); return sources(); }
     const yes = a.kind === 'deadline' ? L('راجعتها', 'I have reviewed it') : L('أوافق', 'Approve'), no = a.kind === 'deadline' ? L('أعدها إلى هدى', 'Send it back to Huda') : L('أرفض', 'Refuse');
     let settled = false;
-    const d = layer('box', `${head(t(a.title), `${t(a.why)}${L('.', '.')} ${L('أعدّها', 'Prepared by')} ${t(PD.agent(a.who).name)}.`)}<div class="lay-body">${proof(a)}<h3>${L('ماذا سيحدث', 'What will happen')}</h3><p>${evidence(a).what}</p></div>
+    const d = layer('box', `${head(t(a.title), `${t(a.why)}${L('.', '.')} ${L('أعدّها', 'Prepared by')} ${t(PD.agent(a.who).name)}.`)}<div class="lay-body">${proof(a)}<h3>${L('ماذا سيحدث', 'What will happen')}</h3><dl class="fates">${(lean === 'no' ? ['no', 'yes'] : ['yes', 'no']).map((k) => `<div><dt>${k === 'yes' ? yes : no}</dt><dd>${k === 'yes' ? evidence(a).what : evidence(a).not}</dd></div>`).join('')}</dl></div>
       <footer class="acts"><button class="btn ${lean === 'no' ? 'main' : ''}" data-say="no">${no}</button><button class="btn ${lean === 'no' ? '' : 'main'}" data-say="yes">${yes}</button></footer>`,
       { name: t(a.title), tall: true, gone: () => { if (!settled) gone?.(); }, ready: (x) => $('.btn.main', x)?.focus() });
     $$('[data-say]', d).forEach((b) => b.addEventListener('click', () => { settled = true; kit.buzz(12); d.off(); settle(a, b.dataset.say); })); };
@@ -139,7 +140,7 @@
   const sourceRows = () => PD.companies.map((c) => { const bad = c.id === 'dana', busy = bad && ui.dana === 'trying';
     return `<li class="${bad ? 'bad' : ''}">${icon(bad ? (busy ? 'refresh-cw' : 'plug') : 'check', { size: 18 })}<span>${t(c.name)}<small>${bad ? (busy ? L('نطلبها الآن', 'Asking now') : `${L('تكاليف ديسمبر لم تصل، منذ يومين', 'The December costs have not arrived, for two days')}${ui.tried ? `. ${L('آخر محاولة', 'Last try')} ${fmt.run(ui.tried)}، ${L('بلا رد', 'no answer')}`.replace('، no', ', no') : ''}`) : `${L('وصلت', 'Arrived')} ${fmt.run(ui.at)}`}</small></span>${bad ? `<button class="btn small" data-retry ${busy ? 'disabled' : ''}>${busy ? L('ننتظر الرد', 'Waiting') : L('أعد المحاولة', 'Try again')}</button>` : ''}</li>`; }).join('');
   texts.sources = sourceRows;
-  const sources = () => layer('box', `${head(L('مصادر الأرقام', 'Where the figures come from'), L('ثلاثة مصادر وصلت، وواحد لم يصل', 'Three have arrived, one has not'))}<div class="lay-body">${X('sources', 'ul', 'sources')}<p class="note">${L('ربح المجموعة محسوب بدون دانة حتى تصل تكاليفها. لا يُكتب مكانها صفر.', 'The profit of the group is worked out without Dana until her costs arrive. No zero stands in their place.')}</p></div>`, { name: L('مصادر الأرقام', 'Where the figures come from'), tall: true });
+  const sources = () => layer('box', `${head(L('مصادر الأرقام', 'Where the figures come from'), L('ثلاثة مصادر وصلت، وواحد لم يصل', 'Three have arrived, one has not'))}<div class="lay-body">${X('sources', 'ul', 'sources')}<p class="note">${L('ربح المجموعة محسوب بدون دانة حتى تصل تكاليفها. لا يُكتب مكانها صفر.', 'The profit of the group is worked out without Dana until the costs of Dana arrive. No zero stands in their place.')}</p></div>`, { name: L('مصادر الأرقام', 'Where the figures come from'), tall: true });
   const retry = () => { if (ui.dana === 'trying') return; ui.dana = 'trying'; paint(); setTimeout(() => { ui.dana = 'failed'; ui.tried = clock(); paint(); toast(L('لم يردّ مصدر دانة. بقيت الأرقام كما كانت', 'The source of Dana did not answer. The figures stand as they were')); }, 1500); };
   const refresh = () => { if (ui.busy) return; ui.busy = true; document.body.classList.add('loading'); $('#page').setAttribute('aria-busy', 'true');
     setTimeout(() => { ui.busy = false; ui.at = clock(); document.body.classList.remove('loading'); $('#page').removeAttribute('aria-busy'); paint(); toast(L(`حُدِّثت الأرقام ${ui.at}، ودانة لم تصل`, `Figures refreshed at ${ui.at}; Dana has not arrived`)); }, 900); };
@@ -155,16 +156,19 @@
     if (kind === 'day') { const d = PD.cashOf(state.scope, 30)[arg]; title = fmt.day(d.day, { weekday: 'long', day: 'numeric', month: 'long' }); sub = L('حركة النقد في اليوم، بالدينار الكويتي', 'Cash moved on the day, in KWD'); cols = [n, L('دخل', 'In'), L('خرج', 'Out'), L('الرصيد آخر اليوم', 'Balance at the end')];
       rows = ids().map((id) => { const x = PD.cashOf(id, 30)[arg]; return [scopeName(id), x.in, x.out, x.balance]; }); if (rows.length > 1) add = [L('المجموع', 'Total'), d.in, d.out, d.balance]; }
     const cell = (v, i) => (i ? `<td class="num">${fmt.money(v, 'KWD', true)}</td>` : `<th scope="row">${v}</th>`);
-    layer('side', `${head(title, sub)}<div class="lay-body"><div class="scroll"><table class="tab"><thead><tr>${cols.map((c, i) => `<th scope="col" class="${i ? 'num' : ''}">${c}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map(cell).join('')}</tr>`).join('')}</tbody>${add ? `<tfoot><tr>${add.map(cell).join('')}</tr></tfoot>` : ''}</table></div>${rows.some((r) => r.includes(null)) ? `<p class="note">${L('ما كُتب أمامه «غير متاح» لم تصل تكاليفه، وليس في المجموع.', 'Where it says “Not available” the costs have not arrived; they are not in the total.')}</p>` : ''}</div>`, { name: title, cls: 'wide' }); };
+    /* On the phone the name stands above its figures; where there are four, the last and most important stands beside the name. */
+    const four = cols.length > 4, rest = (r) => r.slice(1, four ? 4 : undefined), top = (h, last) => `${h}${four ? last : ''}`, tall = (r) => `<tbody><tr>${top(`<th scope="rowgroup" colspan="${four ? 2 : 3}">${r[0]}</th>`, cell(r[4], 1))}</tr><tr>${rest(r).map((v) => cell(v, 1)).join('')}</tr></tbody>`;
+    const col = (c, i) => `<th scope="col" class="${i ? 'num' : ''}">${c}</th>`, names = phone ? `${four ? `<tr><th scope="col" colspan="2">${cols[0]}</th>${col(cols[4], 1)}</tr>` : ''}<tr>${rest(cols).map((c) => col(c, 1)).join('')}</tr>` : `<tr>${cols.map(col).join('')}</tr>`;
+    layer('side', `${head(title, sub)}<div class="lay-body"><div class="scroll"><table class="tab ${phone ? 'stacked' : ''}"><thead>${names}</thead>${phone ? [...rows, ...(add ? [add] : [])].map(tall).join('') : `<tbody>${rows.map((r) => `<tr>${r.map(cell).join('')}</tr>`).join('')}</tbody>${add ? `<tfoot><tr>${add.map(cell).join('')}</tr></tfoot>` : ''}`}</table></div>${rows.some((r) => r.includes(null)) ? `<p class="note">${L('ما كُتب أمامه «غير متاح» لم تصل تكاليفه، وليس في المجموع.', 'Where it says “Not available” the costs have not arrived; they are not in the total.')}</p>` : ''}</div>`, { name: title, cls: 'wide' }); };
 
   /* ---------- search, notices, the person ---------- */
-  const pages = { home: ['القيادة', 'Command', 'house'], finance: ['المالية', 'Finance', 'chart-column'], customers: ['العملاء', 'Customers', 'users'], agents: ['الوكلاء', 'Agents', 'waypoints'] };
+  const pages = { home: ['القيادة', 'Home', 'house'], finance: ['المالية', 'Finance', 'chart-column'], customers: ['العملاء', 'Customers', 'users'], agents: ['الوكلاء', 'Agents', 'waypoints'] };
   const search = () => { const bare = (s) => s.toLowerCase().replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
     const all = [...Object.entries(pages).map(([id, p]) => ({ g: L('صفحات', 'Pages'), i: p[2], n: L(p[0], p[1]), k: `${p[0]} ${p[1]}`, s: '', go: () => go(id) })),
       ...PD.companies.map((c) => ({ g: L('شركات', 'Companies'), i: 'building', n: t(c.name), k: `${c.name.ar} ${c.name.en}`, s: t(c.place), go: () => kit.set({ scope: c.id }) })),
       ...PD.customers.map((c) => ({ g: L('عملاء', 'Customers'), i: 'user-round', n: t(c.name), k: `${c.name.ar} ${c.name.en} ${c.id}`, s: fmt.run(c.id), go: () => openCustomer(c.id) }))];
     let hits = [], at = 0;
-    const d = layer('palette', `<div class="lay-head find">${icon('search')}<input type="text" id="find" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="hits" aria-label="${L('ابحث', 'Search')}" placeholder="${L('صفحة أو شركة أو عميل', 'A page, a company or a customer')}"><button class="round" data-close aria-label="${L('إغلاق', 'Close')}">${icon('x')}</button></div><div class="lay-body" id="hits" role="listbox"></div>`, { name: L('البحث', 'Search'), tall: true });
+    const d = layer('palette', `<div class="lay-head find">${icon('search')}<input type="text" id="find" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="hits" aria-label="${L('ابحث', 'Search')}" placeholder="${L('صفحة أو شركة أو عميل', 'A page, a company or a customer')}"><button class="round" data-close aria-label="${L('إغلاق', 'Close')}">${icon('x')}</button></div><div class="lay-body" id="hits" role="listbox"></div>`, { name: L('البحث', 'Search'), tall: true, cls: 'high' });
     const input = $('#find', d), box = $('#hits', d);
     const list = () => { const q = bare(input.value.trim()); hits = all.filter((x) => (q ? bare(x.k).includes(q) : x.i !== 'user-round')).slice(0, 12); at = clamp(at, 0, Math.max(0, hits.length - 1)); let g = '';
       box.innerHTML = hits.length ? hits.map((x, i) => `${x.g !== g ? `<h3>${(g = x.g)}</h3>` : ''}<button class="hit" role="option" id="hit${i}" data-hit="${i}" aria-selected="${i === at}" tabindex="-1">${icon(x.i, { size: 18 })}<span>${x.n}</span><small>${x.s}</small></button>`).join('') : `<p class="none">${L('لا شيء بهذا الاسم. جرّب جزءًا منه أو رقم العميل.', 'Nothing by that name. Try a part of it, or the number of the customer.')}</p>`;

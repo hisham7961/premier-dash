@@ -49,15 +49,15 @@ small{font-size:var(--f0)}[hidden]{display:none!important}
 [dir=rtl] .notch::before,[dir=rtl] .notch::after{transform:scaleX(-1)}
 .notch button,.round{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--tile);color:var(--tx);transition:background-color var(--d1),color var(--d1)}
 .notch button{position:absolute;inset-block-start:0;inset-inline-end:0}
-.notch button:hover,.round:hover{background:var(--bone);color:var(--bone-ink)}
+@media(hover:hover){.notch button:hover,.round:hover{background:var(--bone);color:var(--bone-ink)}}
 .round{background:var(--up);width:40px;height:40px;flex:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:44px;padding:0 20px;border-radius:var(--pill);background:var(--up);font-size:var(--f1);font-weight:500;white-space:nowrap;transition:background-color var(--d1),color var(--d1)}
-.btn:hover{background:var(--body)}.btn.main{background:var(--sig);color:var(--sig-ink)}.btn.bone{background:var(--bone);color:var(--bone-ink)}.btn.bone:hover{background:var(--tx2)}.btn.small{min-height:36px;padding:0 14px}.btn:disabled{opacity:.6;cursor:default}
+@media(hover:hover){.btn:hover{background:var(--body)}}.btn.main{background:var(--sig);color:var(--sig-ink)}.btn.bone{background:var(--bone);color:var(--bone-ink)}@media(hover:hover){.btn.bone:hover{background:var(--tx2)}}.btn.small{min-height:36px;padding:0 14px}.btn:disabled{opacity:.6;cursor:default}
 .btn:active,.round:active,.notch button:active{transform:scale(.96)}
 /* a row of choices: the chosen one is bone, never the signal */
 .seg{position:relative;display:inline-flex;background:var(--tile);border-radius:var(--pill);padding:var(--s1);isolation:isolate}
 .seg button{position:relative;z-index:1;min-height:40px;padding:0 14px;border-radius:var(--pill);color:var(--tx2);white-space:nowrap;transition:color var(--d1)}
-.seg button:hover{color:var(--tx)}.seg [aria-pressed=true] .q{color:inherit}.seg button[aria-pressed=true]{color:var(--bone-ink);font-weight:500}
+@media(hover:hover){.seg button:hover{color:var(--tx)}}.seg [aria-pressed=true] .q{color:inherit}.seg button[aria-pressed=true]{color:var(--bone-ink);font-weight:500}
 .mark{position:absolute;inset:0 auto auto 0;border-radius:var(--pill);background:var(--bone);z-index:0;transform-origin:0 0}
 /* textures: hatching is what has not happened or is not known, grooves are what is under the finger */
 .want,.col.unknown .bar,.col .goal,.step.unknown .bar,.key.hatched{background:repeating-linear-gradient(135deg,var(--edge) 0 1.5px,transparent 1.5px 6px);box-shadow:inset 0 0 0 1px var(--edge)}
@@ -72,7 +72,7 @@ small{font-size:var(--f0)}[hidden]{display:none!important}
 .col.on .bar{background:var(--bone);border-color:var(--bone)}.col.neg.on .bar{background:var(--clay);border-color:var(--clay)}
 .col.at:not(.unknown) .bar{background-image:repeating-linear-gradient(0deg,var(--groove) 0 1px,transparent 1px 5px)}.col.at:not(.on) .bar{background-color:var(--tx3);border-color:var(--tx)}
 .col.unknown .bar{background-color:transparent;border:0;border-radius:14px 14px 5px 5px}
-.col .goal{inset-inline:4%;border-radius:16px 16px 5px 5px;opacity:.75}.col .goal.part{inset-inline:12%;border-radius:14px 14px 0 0;opacity:1}
+.col .goal{inset-inline:4%;border-radius:16px 16px 5px 5px;opacity:.75}.col .goal.passed{inset-inline:0;z-index:1;border-radius:2px;background:var(--tx);box-shadow:0 0 0 2px var(--tile);opacity:1}.col .goal.part{inset-inline:12%;border-radius:14px 14px 0 0;opacity:1}
 .ticks{display:grid;grid-template-columns:repeat(var(--n),1fr);text-align:center;font-size:var(--f0);color:var(--tx3);padding-top:var(--s2);line-height:1.5}.ticks .on{color:var(--tx)}.ticks .at{font-weight:600;color:var(--tx)}
 .bub{position:absolute;top:0;left:0;background:var(--bone);color:var(--bone-ink);border-radius:var(--pill);padding:3px 11px;font-size:var(--f1);font-weight:500;white-space:nowrap;transition:transform var(--d1) var(--spring);pointer-events:none;z-index:2}.bub .na{color:inherit}
 /* lines drawn in SVG */
@@ -100,11 +100,11 @@ small{font-size:var(--f0)}[hidden]{display:none!important}
 .note{color:var(--tx2);margin-top:var(--s4)}
 .proof{display:grid;grid-template-columns:1fr auto}.proof li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;column-gap:var(--s4);padding:10px 0;border-top:1px solid var(--line)}.proof li:first-child{border:0}.proof small,.sources small,.asks small{display:block;color:var(--tx3)}.proof li>.n{font-size:var(--f2)}[dir=rtl] .proof li>.n{justify-self:start}[dir=ltr] .proof li>.n{justify-self:end}.proof .sum{font-weight:500}
 .sources li{display:flex;align-items:center;gap:var(--s3);padding:12px 0;border-top:1px solid var(--line);color:var(--tx)}.sources li>span{flex:1}.sources li>.i{color:var(--tx3)}.sources li:first-child{border:0}.sources .bad>.i{color:var(--clay)}
-.asks button{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:var(--s4);padding:12px 0;border-top:1px solid var(--line)}.asks li:first-child button{border:0}.asks em{font-style:normal;color:var(--tx2);white-space:nowrap}.asks button:hover span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.asks button{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:var(--s4);padding:12px 0;border-top:1px solid var(--line)}.asks li:first-child button{border:0}.asks em{font-style:normal;color:var(--tx2);white-space:nowrap}@media(hover:hover){.asks button:hover span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}}
 .log li{display:grid;grid-template-columns:48px 1fr;gap:var(--s3);padding:10px 0;border-top:1px solid var(--line)}.log li:first-child{border:0}.log time{color:var(--tx3)}.log b{font-weight:500}.log span{color:var(--tx2)}.log b{color:var(--tx)}
 .find{align-items:center;border-bottom:1px solid var(--line);padding-block:14px}.find input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:var(--f2);height:40px}.find input::placeholder{color:var(--tx3)}
-.hit{display:flex;width:100%;align-items:center;gap:var(--s3);min-height:44px;padding:0 12px;margin-inline:-12px;width:calc(100% + 24px);border-radius:var(--r2)}.hit .i{color:var(--tx3)}.hit span{flex:1}.hit small{color:var(--tx3)}.hit:hover{background:var(--up)}.hit[aria-selected=true]{background:var(--bone);color:var(--bone-ink)}.hit[aria-selected=true] :is(.i,small){color:inherit}.none{padding:var(--s5) 0;color:var(--tx2)}
-.pairs>div{display:flex;align-items:center;justify-content:space-between;padding:8px 0}.pairs .seg{background:var(--up)}
+.hit{display:flex;width:100%;align-items:center;gap:var(--s3);min-height:44px;padding:0 12px;margin-inline:-12px;width:calc(100% + 24px);border-radius:var(--r2)}.hit .i{color:var(--tx3)}.hit span{flex:1}.hit small{color:var(--tx3)}@media(hover:hover){.hit:hover{background:var(--up)}}.hit[aria-selected=true]{background:var(--bone);color:var(--bone-ink)}.hit[aria-selected=true] :is(.i,small){color:inherit}.none{padding:var(--s5) 0;color:var(--tx2)}
+.fates{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}.fates div{display:contents}.fates dt{max-width:120px;font-weight:500}.fates dd{margin:0;color:var(--tx2)}.pairs>div{display:flex;align-items:center;justify-content:space-between;padding:8px 0}.pairs .seg{background:var(--up)}
 .scroll{overflow-x:auto}.tab{border-collapse:collapse;width:100%}.tab th,.tab td{padding:11px 0 11px;border-top:1px solid var(--line);text-align:start;font-weight:400;white-space:nowrap}.tab thead th{border:0;color:var(--tx3);font-size:var(--f0);vertical-align:middle}.tab tfoot :is(th,td){font-weight:500;border-top-color:var(--edge)}
 /* Amounts stand on their decimal point in both languages: the run of digits always ends at the right of its column. */
 [dir=ltr] .tab .num{text-align:end}[dir=rtl] .tab .num{text-align:start;padding-inline-start:20px}[dir=ltr] .tab .num{padding-inline-start:20px}
@@ -115,5 +115,5 @@ small{font-size:var(--f0)}[hidden]{display:none!important}
 .loading #page :is(.bar,.have,.want,.d,.aging i,.goal){background:var(--up)!important;border-color:transparent!important;box-shadow:none!important;animation:breathe 1s ease-in-out infinite}.loading #page .chart svg{opacity:.18}.loading #page :is(.bub,.guide){visibility:hidden}
 @keyframes turn{to{transform:rotate(360deg)}}.loading [data-open=refresh] .i{animation:turn .9s linear infinite}
 ::view-transition-group(*){animation-duration:320ms;animation-timing-function:var(--spring)}::view-transition-old(root){animation-duration:120ms}::view-transition-new(root){animation-duration:240ms}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,*::backdrop,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
 @media (forced-colors:active){.bar,.have,.aging i,.dots .d{forced-color-adjust:none}}
