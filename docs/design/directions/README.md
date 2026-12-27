@@ -7,3 +7,5 @@
 - `c/` The Current: one flow drawing leads each page, the finding as its headline.
 
 Advice given: **b** as the identity, with the statements, registers and papers of **a** and the flow drawings and headlines of **c**. The owner's answer is written here when it comes.
+
+Shown to the owner on 27 December 2026.
