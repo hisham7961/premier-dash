@@ -435,7 +435,6 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Fabric/Reconcile/Tying.php::fabric_ties' => 'Ends and writes the ties of the company it was given, by {c} or by the numbers of those it has just read.',
         'app/Domain/Enterprise/Commerce/Countries.php::fabric_orders' => 'One statement, over the companies in view that are handed to it. Each order is read for the company of the row it stands in.',
         'app/Domain/Intelligence/Commerce/LeftOfOrders.php::fabric_campaigns' => 'One statement over orders that were read in their scope: it is handed the company of each, and joins by it.',
-        'app/Domain/Intelligence/Commerce/LeftOfOrders.php::fabric_orders' => 'The same.',
         'app/Domain/Intelligence/Commerce/LeftOfOrders.php::fabric_ad_days' => 'The same.',
         'app/Domain/Intelligence/FactSource.php::fabric_orders' => 'The order a line belongs to, joined by its own number to a row that names the company, and the order that a return names, of the company and the source of that return.',
         'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_ties' => 'Cases of one company are looked for from its own facts and ties, chosen by {c}. What stands beside them is joined by its source and key, by the row it is a part of, or by a tie of that company.',

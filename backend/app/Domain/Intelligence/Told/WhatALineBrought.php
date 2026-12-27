@@ -32,21 +32,21 @@ final class WhatALineBrought
 
         return <<<SQL
             with whole as materialized (
-                select l.parent_id, bool_or(l.untaxed) as untaxed, sum(l.amount) filter (where l.kind = 'given_back') as given, sum(l.amount) filter (where l.kind = 'sale') = 0 and count(*) filter (where l.kind = 'given_back') > 0 as is_all_back,
+                select l.parent_id, l.legal_entity_id, bool_or(l.untaxed) as untaxed, sum(l.amount) filter (where l.kind = 'given_back') as given, sum(l.amount) filter (where l.kind = 'sale') = 0 and count(*) filter (where l.kind = 'given_back') > 0 as is_all_back,
                     coalesce(sum(l.amount) filter (where l.kind = 'goods') = 0, false) as is_in_stock
-                from {$left} as l where l.kind in ('sale', 'given_back', 'goods') group by l.parent_id
+                from {$left} as l where l.kind in ('sale', 'given_back', 'goods') group by l.parent_id, l.legal_entity_id
             ), taken_out as materialized (
-                select w.parent_id, round(coalesce(w.given, 0) * case when h.total > coalesce(h.tax, 0) then h.total / (h.total - coalesce(h.tax, 0)) else 1 end, 6) as given from whole w join fabric_orders h on h.id = w.parent_id
+                select w.parent_id, round(coalesce(w.given, 0) * case when h.total > coalesce(h.tax, 0) then h.total / (h.total - coalesce(h.tax, 0)) else 1 end, 6) as given from whole w join fabric_orders h on h.id = w.parent_id and h.legal_entity_id = w.legal_entity_id
             ), {$back}, taxed as materialized (
                 select f.id, case when h.is_tax_inside and f.tax is null and h.tax > 0 then f.total * least(h.tax / nullif(h.total, 0), greatest(h.tax - coalesce(sum(f.tax) over its, 0), 0) / nullif(sum(f.total) filter (where f.tax is null) over its, 0)) end as part
-                from whole w join fabric_orders h on h.id = w.parent_id join fabric_order_lines f on f.parent_id = h.id window its as (partition by f.parent_id)
+                from whole w join fabric_orders h on h.id = w.parent_id and h.legal_entity_id = w.legal_entity_id join fabric_order_lines f on f.parent_id = h.id window its as (partition by f.parent_id)
             ), lines as materialized (
                 select f.*, h.currency, w.untaxed or h.is_tax_inside is null and coalesce(h.tax, 0) <> 0 as untaxed, taxed.part is not null as is_tax_shared, w.is_all_back, coalesce(f.total - case when h.is_tax_inside then coalesce(f.tax, taxed.part, 0) else 0 end, case when f.is_gift then 0 end) as net,
                     case when w.is_all_back then f.quantity else least(f.quantity, greatest(coalesce(f.returned_quantity, 0), coalesce(back.pieces, 0))) end as pieces_back, coalesce(back.out, 0) as pieces_out,
                     case when w.is_all_back and w.is_in_stock then f.quantity else coalesce(back.in_stock, 0) end as in_stock,
                     h.total - coalesce(h.shipping, 0) - coalesce(h.other_charges, 0) - case when h.is_tax_inside then 0 else coalesce(h.tax, 0) end as of_goods,
                     sum(f.total) over (partition by f.parent_id) as of_lines, coalesce({$own}, b.cost) as piece_cost, {$own} is null as is_of_books, case when {$own} is null then b.currency else h.currency end as cost_currency
-                from whole w join fabric_orders h on h.id = w.parent_id join fabric_order_lines f on f.parent_id = h.id join taxed on taxed.id = f.id left join back on back.id = f.id {$article}
+                from whole w join fabric_orders h on h.id = w.parent_id and h.legal_entity_id = w.legal_entity_id join fabric_order_lines f on f.parent_id = h.id join taxed on taxed.id = f.id left join back on back.id = f.id {$article}
                 left join lateral (select nullif(p.standard_price, 0) as cost, p.currency_code as currency from products p where {$own} is null and p.id = {$book} and p.currency_code is not null) as b on true
             ), told as (
                 select l.id, l.legal_entity_id, l.connect_source_id, l.parent_id, l.key, l.product_key, l.variant_key, l.sku, l.barcode, l.name, l.category, l.is_gift, l.quantity as pieces, l.pieces_back, l.untaxed, l.piece_cost is not null as costed,

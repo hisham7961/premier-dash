@@ -78,7 +78,7 @@ trait OfCommerce
         $asked = ['metrics' => $metrics, 'limit' => AnalyticsQuery::MAX_LIMIT, ...$more, 'filters' => [...array_map(static fn (mixed $one): array => is_array($one) ? $one : [$one], $filters), ...$more['filters'] ?? []]];
 
         // Two parts of a page rest on the same figures.
-        return ReadOnce::of('selling '.$context->range->key().' '.$context->reportingCurrency.' '.json_encode($asked, JSON_THROW_ON_ERROR), static fn (): QueryResult => app(QueryEngine::class)->run(AnalyticsQuery::fromArray($asked, $ask->reader, $context->range), $context));
+        return ReadOnce::of('selling '.implode(',', $ask->companies).' '.$context->range->key().' '.$context->reportingCurrency.' '.json_encode($asked, JSON_THROW_ON_ERROR), static fn (): QueryResult => app(QueryEngine::class)->run(AnalyticsQuery::fromArray($asked, $ask->reader, $context->range), $context));
     }
 
     /** @return list<int>|null the stores that were chosen */

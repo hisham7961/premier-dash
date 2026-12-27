@@ -91,7 +91,7 @@ final readonly class Products implements OffersItsOwn, View
         $stores = self::stores($ask);
         $query = AnalyticsQuery::fromArray(['metrics' => ['store_article_sales'], 'dimensions' => ['article'], 'limit' => AnalyticsQuery::MAX_LIMIT, 'filters' => $stores === null ? [] : ['source' => array_map(strval(...), $stores)]], $ask->reader, $context->range);
 
-        return ReadOnce::of('the articles by their classes '.$context->range->key().json_encode($stores), fn (): array => $this->abc->run($query, $context, AbcThresholds::default()));
+        return ReadOnce::of('the articles by their classes '.$context->range->key().json_encode([$context->entityIds, $context->reportingCurrency, $stores]), fn (): array => $this->abc->run($query, $context, AbcThresholds::default()));
     }
 
     private function figures(Ask $ask, array $basket): Figures

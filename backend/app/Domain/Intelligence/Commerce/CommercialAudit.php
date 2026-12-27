@@ -93,7 +93,7 @@ final readonly class CommercialAudit
             AnalyticsQuery::fromArray(['metrics' => $metrics, 'dimensions' => $by, 'filters' => $filters + ($stores === null ? [] : ['source' => $stores])], $reader, ($of ?? $context)->range)->overWholeSet(), $of ?? $context,
         );
         // Two questions rest on it, and it is asked once.
-        $articles = static fn (bool $withProfit): QueryResult => ReadOnce::of('the audit asks of articles '.$context->range->key().json_encode([$stores, $withProfit]), static fn (): QueryResult => $ask([
+        $articles = static fn (bool $withProfit): QueryResult => ReadOnce::of('the audit asks of articles '.$context->range->key().json_encode([$context->entityIds, $context->reportingCurrency, $stores, $withProfit]), static fn (): QueryResult => $ask([
             'store_article_sales', 'store_article_pieces', 'store_article_pieces_back', 'store_article_back_rate', ...$withProfit ? ['store_article_sales_with_cost', 'store_article_profit', 'store_article_margin'] : [],
         ], ['business', 'article']));
         $ofEach = static fn (QueryResult $told): array => count($context->entityIds) === 1 ? [$context->entityIds[0] => $told->totals] : self::byCompany($ask(array_keys($told->totals), ['business']));
