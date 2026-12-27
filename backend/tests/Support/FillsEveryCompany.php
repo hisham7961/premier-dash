@@ -77,6 +77,15 @@ trait FillsEveryCompany
             ]);
         }
 
+        // What a guardian saw, by which an alert of the control tower goes.
+        $its = ['legal_entity_id' => $company->id, 'guardian' => 'finance'];
+        DB::table('strategy_guardians')->insertOrIgnore($its + ['cadence' => 'daily', 'hour' => 7, 'look_back_days' => 28, 'horizon_days' => 90, 'rest_hours' => 6, 'quiet_days' => 14, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('strategy_incidents')->insert($its + [
+            'guardian_id' => DB::table('strategy_guardians')->where($its)->value('id'), 'cause' => 'invented', 'key' => str_repeat('a', 64), 'severity' => 'high', 'first_severity' => 'high', 'urgency' => 'soon', 'direction' => 'down', 'state' => 'open',
+            'titled' => '{"en":"Invented","ar":"مختلق"}', 'told' => '{"en":"Invented","ar":"مختلق"}', 'confidence' => '{"level":"high","because":[]}', 'detectors' => '["invented"]', 'digest' => str_repeat('a', 64), 'on_day' => now()->toDateString(), 'needs' => '[]',
+            'opened_at' => now(), 'last_seen_at' => now(), 'last_changed_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
         // A question of what-if is told whose it is by the companies it is about, and shared with whoever may see them.
         DB::table('what_if_scenarios')->insert([
             'user_id' => ['ours' => $this->insider, 'ownBooks' => $by, 'theirs' => $this->stranger][$which]->id, 'name' => 'Invented', 'definition' => '{}', 'shared' => true, 'model' => 'commerce', 'model_version' => 1, 'companies' => json_encode([(int) $company->id]), 'currency' => 'KWD', 'needs' => '[]',
@@ -91,7 +100,7 @@ trait FillsEveryCompany
 
         return $tables ??= array_values(array_filter(
             Schema::getTableListing(Schema::getCurrentSchemaName(), schemaQualified: false),
-            static fn (string $table): bool => (preg_match('/^(?:connect|fabric|enterprise|budget)_/', $table) === 1 || in_array($table, ['tasks', 'approvals', 'legal_documents', 'legal_document_extractions', 'what_if_scenarios', 'report_exports'], true))
+            static fn (string $table): bool => (preg_match('/^(?:connect|fabric|enterprise|budget)_/', $table) === 1 || in_array($table, ['tasks', 'approvals', 'strategy_incidents', 'legal_documents', 'legal_document_extractions', 'what_if_scenarios', 'report_exports'], true))
                 && Schema::hasColumn($table, 'id') && ! in_array(Schema::getColumnType($table, 'id'), ['uuid', 'varchar'], true)
                 && DB::scalar('select pg_get_serial_sequence(?, ?)', [$table, 'id']) !== null,
         ));

@@ -43,6 +43,9 @@ trait FillsTheCenter
     private const WORDS_OF_AN_OFFICE = ['role' => 'financial_analyst', 'count' => 'work.running', 'skill' => 'profitability', 'template' => 'financial_analyst', 'who' => 'd1', 'advice' => 'aaaaaaaaaaaaaaaaaaaa'];
 
     /** The words in the addresses of the connected companies, by the beginning of the address where one name means several things. */
+    /** A word with the number of a record in it, and what stands before that number. */
+    private const NUMBER_IN_A_WORD = ['origin' => 'source:', 'alert' => 'guard.incident-'];
+
     private const WORDS_OF_WHAT_IS_CONNECTED = [
         'step' => 'system', 'type' => 'order.placed', 'dataset' => 'orders', 'provider' => 'stripe', 'view' => 'integrations.connected', 'figure' => 'store_sales', 'model' => 'commerce', 'key' => '1001',
         'files/kinds/{kind}' => 'shop_orders', 'money/way/{kind}' => 'order', 'door' => 'aNameOfADoorThatNobodyHas0000000',
@@ -123,8 +126,7 @@ trait FillsTheCenter
                 $named = $route->wheres[$parameter->getName()] ?? '';
                 $name = $parameter->getName();
                 $words[$name] = match (true) {
-                    // Which source and what number there, in one word: it is the number of a record.
-                    $connected !== null && $name === 'origin' => null,
+                    $connected !== null && isset(self::NUMBER_IN_A_WORD[$name]) => null,
                     $connected !== null => self::WORDS_OF_WHAT_IS_CONNECTED[$name] ?? self::WORDS_OF_WHAT_IS_CONNECTED[explode('}', $connected)[0].'}']
                         ?? self::fail($route->uri()." takes a word, {$name}, that no walk knows. Add one that means something."),
                     $ofAnOffice && isset(self::WORDS_OF_AN_OFFICE[$parameter->getName()]) => self::WORDS_OF_AN_OFFICE[$parameter->getName()],
@@ -143,7 +145,7 @@ trait FillsTheCenter
     /** @param  array<string, int|string>  $numbers */
     private static function at(RoutingRoute $route, array $numbers): string
     {
-        return '/'.preg_replace_callback('/\{(\w+)\??\}/', static fn (array $in): string => ($in[1] === 'origin' ? 'source:' : '').($numbers[$in[1]] ?? self::wordsIn($route)[$in[1]]), $route->uri());
+        return '/'.preg_replace_callback('/\{(\w+)\??\}/', static fn (array $in): string => (self::NUMBER_IN_A_WORD[$in[1]] ?? '').($numbers[$in[1]] ?? self::wordsIn($route)[$in[1]]), $route->uri());
     }
 
     private const GROWS_BY_ITSELF = [

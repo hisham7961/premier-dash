@@ -380,7 +380,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 
 ## The walls (`walls`, `../data/walls.md`)
 - Every address, view, figure, question of a guardian, tool, kind of work and connector is walked over out of its register. A piece that adds one has nothing to register, and tells the walk only what it cannot guess:
-- a new word in an address (`{word}` that is no number): one line in `FillsTheCenter::WORDS_OF_WHAT_IS_CONNECTED`; without it the walk is red and names it.
+- a new word in an address (`{word}` that is no number): one line in `FillsTheCenter::WORDS_OF_WHAT_IS_CONNECTED`, or in `NUMBER_IN_A_WORD` where a number of a record stands in the word (`guard.incident-7`); without it the walk is red and names it.
 - a table with a column that may hold only certain words: the row for it in `EnterpriseRecords::says()`. Facts a view needs to have something to say: a line in `EverythingOfACompany::everything()`, which stood in `EveryViewKeepsTheContractTest` before.
 - a page that takes more than a row to open: `EveryWayInTest::MORE_THAN_A_ROW`, with the test that opens it.
 - a kind of work with a new argument: `WhatWaitsInTheQueueTest::jobOf()`. One that is given a person has to ask again whether they may, with `is_active`, and be tried there.
