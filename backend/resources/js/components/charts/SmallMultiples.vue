@@ -44,7 +44,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
     <p class="many__at">{{ isolateFigures(steps[shown]?.name ?? '') }}</p>
     <ul class="many">
       <li v-for="item in items" :key="item.key">
-        <p><component :is="opens(item.to) ? 'router-link' : 'span'" class="many__name" :to="opens(item.to) ?? undefined"><bdi>{{ item.name }}</bdi></component><span class="many__figure">{{ told(item) }}<slot name="note" :item="item" /></span></p>
+        <p><component :is="opens(item.to) ? 'router-link' : 'span'" class="many__name" :to="opens(item.to) ?? undefined"><bdi>{{ item.name }}</bdi></component><span class="many__figure">{{ told(item) }}<slot name="note" :item="item" :index="shown" /></span></p>
         <div aria-hidden="true" @pointermove="point" @pointerleave="near = null"><Spark :values="item.values" width="100%" :height="height" :scale="scale" :colour="item.colour ?? 'var(--text)'" :at="near" /><i class="many__foot" /></div>
       </li>
     </ul>

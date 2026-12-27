@@ -49,6 +49,13 @@ const props = defineProps({
     pastName: { type: String, default: null },
     aheadName: { type: String, default: null },
     rangeName: { type: String, default: null },
+    /** Instead of the name of a line, for a place that is an estimate. */
+    unsureName: { type: String, default: null },
+    /** `(line, index) => string` and `(index) => string`: a figure of a line and one of the band, where a page writes them its own way. */
+    tell: { type: Function, default: null },
+    tellBand: { type: Function, default: null },
+    /** The page around it has the names of the lines and a table of its own. */
+    bare: { type: Boolean, default: false },
 });
 const at = defineModel('at', { type: Number, default: null });
 const compare = defineModel('compare', { type: Boolean, default: false });
@@ -59,6 +66,7 @@ const all = computed(() => [...props.steps, ...props.ahead]);
 const { span, isLong, cut, from } = useSpan(() => all.value.length, { canZoom: () => props.zoom });
 const drawn = computed(() => cut(all.value));
 const here = within(at, from, () => drawn.value.length);
+const told = (line, index) => props.tell?.(line, index) ?? say.full(line.values[index]);
 const isAlone = computed(() => props.lines.length === 1);
 const past = computed(() => props.steps.length);
 const aheadBlank = computed(() => props.ahead.map(() => null));
@@ -134,10 +142,10 @@ function read(index) {
 
     return { name: step.name, note: notes.filter(Boolean).join(' '), lines: [
         ...props.lines.flatMap((line, order) => [
-            { key: line.key, name: line.unsure?.includes(place) ? `${line.name} (${t('metric.estimate')})` : isAlone.value && props.pastName ? props.pastName : line.name, text: say.full(line.values[place]), look: isAlone.value ? null : line.look === 'dashed' ? 'dashed' : 'line', colour: colourOf(line, order) },
+            { key: line.key, name: line.unsure?.includes(place) ? props.unsureName ?? `${line.name} (${t('metric.estimate')})` : isAlone.value && props.pastName ? props.pastName : line.name, text: told(line, place), look: isAlone.value ? null : line.look === 'dashed' ? 'dashed' : 'line', colour: colourOf(line, order) },
             ...(compare.value && line.before ? [{ key: `${line.key}-before`, name: t('chart.kit.before'), text: say.full(line.before[place]), look: 'dashed', colour: colourOf(line, order) }] : []),
         ]),
-        ...(expects && known(expects.low) !== null && known(expects.high) !== null ? [{ key: 'band', name: props.bandName ?? t('chart.kit.plan'), text: `${say.short(expects.low)} – ${say.short(expects.high)}`, look: 'hatched' }] : []),
+        ...(expects && known(expects.low) !== null && known(expects.high) !== null ? [{ key: 'band', name: props.bandName ?? t('chart.kit.plan'), text: props.tellBand?.(place) ?? `${say.short(expects.low)} – ${say.short(expects.high)}`, look: 'hatched' }] : []),
     ] };
 }
 
@@ -153,7 +161,7 @@ const said = computed(() => [...(scale.value.low > 0 || scale.value.high < 0 ? [
 const table = computed(() => props.table ?? {
     head: [t('chart.table.period'), ...props.lines.flatMap((line) => [line.name || t('chart.table.value'), ...(line.before ? [t('chart.kit.before')] : [])]), ...(props.ahead.length > 0 ? [t('chart.kit.low'), t('chart.kit.high')] : [])],
     rows: [
-        ...props.steps.map((step, index) => ({ key: step.key, cells: [step.name, ...props.lines.flatMap((line) => [say.full(line.values[index]), ...(line.before ? [say.full(line.before[index])] : [])]), ...(props.ahead.length > 0 ? ['', ''] : [])] })),
+        ...props.steps.map((step, index) => ({ key: step.key, cells: [step.name, ...props.lines.flatMap((line) => [told(line, index), ...(line.before ? [say.full(line.before[index])] : [])]), ...(props.ahead.length > 0 ? ['', ''] : [])] })),
         ...props.ahead.map((one) => ({ key: one.key, cells: [`${one.name} (${props.aheadName ?? t('chart.kit.forecast')})`, ...props.lines.flatMap((line, index) => [index === 0 ? say.full(one.middle) : '', ...(line.before ? [''] : [])]), say.full(one.low), say.full(one.high)] })),
     ],
 });
@@ -167,7 +175,7 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
 </script>
 
 <template>
-  <ChartFrame v-bind="frameOf(props)" v-model:compare="compare" :legend="legend" :notes="said" :table="table" :can-compare="hasBefore" :height="height" :state="state === 'ready' && all.length === 0 ? 'empty' : state">
+  <ChartFrame v-bind="frameOf(props)" v-model:compare="compare" :bare="bare" :legend="bare ? [] : legend" :notes="said" :table="table" :can-compare="hasBefore" :height="height" :state="state === 'ready' && all.length === 0 ? 'empty' : state">
     <Plot v-model:at="here" :count="drawn.length" :height="height" :scale="scale" :tick="axis ? say.tick : null" :names="drawn.map((one) => one.short ?? one.name)" :read="read" :to="(index) => drawn[index]?.to ?? null" :label="label || title || ''" band>
       <template #default="{ at: under }">
         <svg ref="picture" class="course" :viewBox="`0 0 ${FIELD} ${FIELD}`" preserveAspectRatio="none">

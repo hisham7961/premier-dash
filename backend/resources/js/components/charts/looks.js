@@ -14,7 +14,7 @@ export const REST = 'var(--text-3)';
 export const hueOf = (position) => {
     const at = ((position % 8) + 8) % 8;
 
-    return at < 4 ? `var(${HUES[at]})` : `color-mix(in oklab, var(${HUES[at - 4]}) 52%, var(--behind))`;
+    return at < 4 ? `var(${HUES[at]})` : `color-mix(in oklab, var(${HUES[at - 4]}) 70%, var(--behind))`;
 };
 export const dashOf = (position) => DASHES[((position % 8) + 8) % 8];
 /** A mark of its own for each line: round, square, on its corner, and the same three empty. */

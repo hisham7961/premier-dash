@@ -17,6 +17,7 @@ import {
     seriesWash,
 } from './chartPalette.js';
 import { MAX_SERIES } from './series.js';
+import { REST, hueOf } from '../components/charts/looks.js';
 
 test('the ramp covers every series a chart will draw', () => {
     assert.ok(SERIES.length >= MAX_SERIES, 'no series falls back to a repeated colour');
@@ -34,7 +35,7 @@ test('no two series share a colour in either theme', () => {
 
 test('a theme never reuses the other theme value', () => {
     for (const tone of [...SERIES, REMAINDER]) {
-        assert.notEqual(tone.light, tone.dark, 'a mid tone that works on white disappears on #0B1120');
+        assert.notEqual(tone.light, tone.dark, 'a mid tone that works on white disappears on a dark tile');
         assert.match(tone.light, /^#[0-9a-f]{6}$/);
         assert.match(tone.dark, /^#[0-9a-f]{6}$/);
     }
@@ -169,6 +170,17 @@ test('the dark fill is not the light fill', () => {
 });
 
 test('a wash is the series colour at the alpha asked for', () => {
-    assert.equal(seriesWash(0, false, 0.16), 'rgba(79,70,229,0.16)');
-    assert.equal(seriesWash(0, true, 0.16), 'rgba(129,140,248,0.16)');
+    assert.equal(seriesWash(0, false, 0.16), 'rgba(20,101,146,0.16)');
+    assert.equal(seriesWash(0, true, 0.16), 'rgba(108,176,224,0.16)');
+});
+
+test('the hues are the ones of the design, and the drawings take them in the same order', () => {
+    const { colour } = JSON.parse(readFileSync(new URL('../../../../design/tokens.json', import.meta.url), 'utf8'));
+    ['in', 'out', 'third', 'fourth'].forEach((name, position) => {
+        assert.deepEqual(SERIES[position], { light: colour[name].light, dark: colour[name].dark }, `--${name}`);
+        assert.equal(hueOf(position), `var(--${name})`);
+        assert.match(hueOf(position + 4), new RegExp(`^color-mix\\(in oklab, var\\(--${name}\\)`), 'the four after them are the same ones, thinner');
+    });
+    assert.deepEqual(REMAINDER, { light: colour['text-3'].light, dark: colour['text-3'].dark });
+    assert.equal(REST, 'var(--text-3)');
 });

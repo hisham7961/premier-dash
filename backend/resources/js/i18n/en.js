@@ -12129,6 +12129,8 @@ export default {
             begins: 'Begins',
             ends: 'Ends',
             parts: 'What is in {name}',
+            showAll: 'Show all {n}',
+            showFewer: 'Show fewer',
         },
         table: {
             period: 'Period',

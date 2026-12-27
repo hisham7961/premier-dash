@@ -53,6 +53,8 @@ const toneOf = (step) => (step.span === null ? 'unknown' : !step.sign ? (step.to
 const signed = (step) => (step.value === null || step.value === undefined ? step.value : step.sign ? `${step.sign > 0 ? '+' : '-'}${String(step.value).replace(/^[-−+]/, '')}` : step.value);
 const full = (step) => { const value = signed(step); return String(value ?? '').startsWith('+') ? say.full(String(value).slice(1)).replace(/(?=[\d٠-٩])/, '+') : say.full(value); };
 const short = (step) => { const value = signed(step); return String(value ?? '').startsWith('+') ? say.short(String(value).slice(1)).replace(/(?=[\d٠-٩])/, '+') : say.short(value); };
+/** A step says what it moved, and where that left the running figure. */
+const spelled = (step) => (step.sign && step.to !== null ? `${full(step)} = ${say.full(Number(step.to.toFixed(props.decimals)))}` : full(step));
 const placed = computed(() => parts.value.runs.map(({ steps, scale }) => ({
     scale,
     steps: steps.map((step, index) => ({ ...step, tone: toneOf(step), mark: step.span === null ? null : stretch(step.from, step.to, scale, 3 / props.height), end: step.to === null ? null : down(step.to, scale), isLast: index === steps.length - 1 })),
@@ -91,7 +93,7 @@ const across = (step, scale) => ({ insetInlineStart: percent(1 - down(Math.max(s
           <div v-if="part === 1" class="fall__glass" :title="t('chart.kit.enlarged', { n: many })" aria-hidden="true"><i :style="{ '--lens': lens, clipPath: lens }" /><span>×{{ many }}</span></div>
           <ol class="fall__run" :style="{ '--steps': run.steps.length, flexGrow: run.steps.length }">
             <li v-for="step in run.steps" :key="step.key" :class="[`is-${step.tone}`, { 'is-at': step.key === chosen }]">
-              <component :is="opens(step.link) || step.mark ? 'button' : 'span'" :type="opens(step.link) || step.mark ? 'button' : undefined" class="fall__step" :aria-pressed="step.mark ? step.key === chosen : undefined" :aria-label="`${step.name}: ${full(step)}`" :title="full(step)" @click="press(step)">
+              <component :is="opens(step.link) || step.mark ? 'button' : 'span'" :type="opens(step.link) || step.mark ? 'button' : undefined" class="fall__step" :aria-pressed="step.mark ? step.key === chosen : undefined" :aria-label="`${step.name}: ${spelled(step)}`" :title="spelled(step)" @click="press(step)">
                 <span class="fall__shaft" aria-hidden="true">
                   <i v-if="step.mark" class="fall__bar" :data-bar="step.key" :data-run="part" :style="{ insetBlockStart: percent(step.mark.at), blockSize: percent(step.mark.length) }" />
                   <i v-else class="fall__none" />

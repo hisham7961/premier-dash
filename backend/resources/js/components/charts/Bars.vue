@@ -9,6 +9,7 @@
  */
 import { computed, nextTick, ref, watch } from 'vue';
 import ChartFrame from './ChartFrame.vue';
+import { isolateFigures } from '../figureText.js';
 import { hueOf } from './looks.js';
 import { useOpening } from './pointer.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
@@ -28,6 +29,8 @@ const props = defineProps({
     whole: { type: Boolean, default: false },
     /** The largest there may be, where the bars do not measure each other. */
     most: { type: [Number, String], default: null },
+    /** So many at first, and the others by a button. */
+    first: { type: Number, default: null },
     height: { type: Number, default: 200 },
     bare: { type: Boolean, default: false },
 });
@@ -47,6 +50,10 @@ const lines = computed(() => props.items.map((item, index) => {
     return { item, index, value, begins: Math.min(one, other), length: Math.abs(other - one), was: known(item.before) === null ? null : 1 - down(item.before, scale.value), share: item.share ?? (value === null || all.value === 0 || value < 0 ? null : value / all.value), colour: item.colour ?? (props.whole ? (item.isRest ? 'var(--text-3)' : hueOf(index)) : null) };
 }));
 const legend = computed(() => (has('before') ? [{ key: 'before', name: t('chart.kit.before'), look: 'line', colour: 'var(--third)' }] : []));
+const isAll = ref(false);
+/** One or two more are shown rather than hidden behind a button. */
+const isCut = computed(() => props.first !== null && props.items.length > props.first + 2);
+const shown = computed(() => (isCut.value && !isAll.value ? lines.value.slice(0, props.first) : lines.value));
 const strip = computed(() => (props.whole ? lines.value.filter(({ value }) => value > 0) : []));
 const table = computed(() => props.table ?? {
     head: [t('chart.kit.name'), t('chart.kit.amount'), ...(props.shares ? [t('chart.kit.share')] : []), ...(has('before') ? [t('chart.kit.before')] : [])],
@@ -73,7 +80,7 @@ watch(lines, () => {
     <div class="bars">
       <div v-if="strip.length > 1" class="bars__strip" aria-hidden="true"><i v-for="one in strip" :key="one.item.key" :class="{ 'is-unsure': one.item.isUnsure, 'is-away': at !== null && at !== one.item.key }" :style="{ flexGrow: one.share, '--of': one.colour }" /></div>
       <ol ref="list" class="bars__list" :class="{ 'is-ranked': ranked, 'is-parts': whole }">
-        <li v-for="one in lines" :key="one.item.key" class="bars__row" :class="{ 'is-at': at === one.item.key }" @pointerenter="at = one.item.key" @pointerleave="at = null">
+        <li v-for="one in shown" :key="one.item.key" class="bars__row" :class="{ 'is-at': at === one.item.key }" @pointerenter="at = one.item.key" @pointerleave="at = null">
           <span v-if="ranked || whole" class="bars__mark" aria-hidden="true"><i v-if="whole" :class="{ 'is-unsure': one.item.isUnsure }" :style="{ '--of': one.colour }" /><slot v-else name="mark" :item="one.item" :index="one.index">{{ one.index + 1 }}</slot></span>
           <span class="bars__name">
             <slot name="name" :item="one.item" :index="one.index"><component :is="opens(one.item.to) ? 'router-link' : 'span'" :to="opens(one.item.to) ?? undefined" @focus="at = one.item.key" @blur="at = null"><bdi>{{ one.item.name }}</bdi></component></slot>
@@ -88,6 +95,7 @@ watch(lines, () => {
           </span>
         </li>
       </ol>
+      <button v-if="isCut" type="button" class="bars__more" @click="isAll = !isAll">{{ isAll ? t('chart.kit.showFewer') : isolateFigures(t('chart.kit.showAll', { n: say.count(items.length) })) }}</button>
     </div>
   </ChartFrame>
 </template>
@@ -118,6 +126,8 @@ watch(lines, () => {
 .bars__none { position: absolute; inset: 0; border-radius: 11px; background: var(--hatching); opacity: 0.4; }
 .bars__nought { position: absolute; inset-block: -11px; inline-size: 1px; background: var(--edge); }
 .bars__was { position: absolute; inset-block: -4px; inline-size: 2px; margin-inline-start: -1px; border-radius: 1px; background: var(--third); }
+.bars__more { min-block-size: 44px; padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--type-0); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.bars__more:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 4px; }
 .bars__strip { display: flex; gap: 2px; block-size: 36px; margin-block-end: var(--space-3); }
 .bars__strip i { flex: 1 1 0; min-inline-size: 3px; border-radius: 6px; background: var(--of); transition: opacity var(--time-quick); }
 .bars__strip i:first-child { border-start-start-radius: 14px; border-end-start-radius: 14px; }
