@@ -143,6 +143,7 @@ final readonly class RequestsInAList
         ApprovalOperation::ENTERPRISE_CASE_ACCEPT => [['what', 'code', 'title', 'enterprise_ties.kinds'], ['amount', 'money', 'difference', 'currency']],
         ApprovalOperation::ENTERPRISE_TIE_DECIDE => [['what', 'code', 'title', 'enterprise_ties.pairs'], ['amount', 'money', 'amount', 'currency']],
         ApprovalOperation::ENTERPRISE_TOLERANCE_CHANGE => [['what', 'code', 'title', 'enterprise_ties.kinds'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_SUPPLY_RULE_CHANGE => [['what', 'code', 'kind', 'enterprise_supply.rules.kinds'], ['version', 'typed', 'version']],
         ApprovalOperation::WORKFORCE_VERSION_APPROVE => [['version', 'typed', 'version']],
         ApprovalOperation::WORKFORCE_GRANT_GIVE => [['what', 'typed', 'purpose'], ['until', 'day', 'ends_at']],
         ApprovalOperation::WORKFORCE_WORK_APPROVE => [['version', 'typed', 'plan']],

@@ -244,3 +244,13 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A manifest says `sources.is_one_everywhere`. Say true only where the documentation says that the key is one for all accounts.
 - A move that can be raced takes `lock_version` and answers 409 `changed_meanwhile`; one that asks the provider answers `stopped` with the reason where the right was kept and the account waits.
 - Tests: `Tests\Support\LivesWithAnAccount` (`openTheLife, shopThatIsRead, aNewerVersion, readNow, workOffReadings, say`).
+
+## Supply (`supply`, `../data/supply.md`)
+- Engines without a database in `Intelligence\Supply`: `CostOfTheWay` (landed cost, X9.1), `Expiry` (which lot first, what is left), `WhereToKeep`, `CarrierCompare`, `SupplierScore`, `Concentration`. Use them; no second landed cost.
+- Read by company in `Enterprise\Supply`: `Consignments::of(companies)` (each with its `cost`), `Lots::of(companies, withBooks)`, `Purchases::of(companies, from, to, withBooks)`, `Suppliers::of`, `Stock::of`, `Deliveries::of`, `RunningOut::of`. `withBooks` is the right to purchases or to the stock and is asked by whoever calls.
+- `Consignments::once()` leaves out what two sources told of one consignment. Whoever adds up needs it.
+- What a company says: `SupplyRules::say(company, {kind, about, says, why}, person)`, answered after a second person with `ApprovalOperation::ENTERPRISE_SUPPLY_RULE_CHANGE`. `SupplyRules::dividing()` says whose word holds for a bill.
+- `StockDifferences::of` and `look` alone write that a difference was looked at.
+- For `guard`: `Enterprise\Supply\Watch\Questions::ALL` and `detector(key)`, six questions with `usual()` and `scales()`. For `keep`: `Concentration` over `Suppliers::of` is how much hangs on one supplier; the page of continuity is linked from `supply.suppliers` once it is there.
+- `/legal/products/recalls?new=1&entity=&product=&batch=` opens the form of a new recall filled in; nothing is sent by it.
+- Tests: `Tests\Support\GoodsOfTheWorld` (`shipped, ordered, counted, wentOut, page, cells, linked`) over `EnterpriseWorld`.
