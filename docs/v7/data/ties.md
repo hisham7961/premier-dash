@@ -22,7 +22,7 @@ Held by the database: a pair stands once; an equal amount is never tied without 
 | payout | bank movement | its reference in the reference or the words of the bank; a reference that is part of another needs amount and days |
 | purchase order | arrival, invoice | its key or number |
 
-An equal amount within ten days is asked and never tied, and only where there is exactly one on each side. `Fabric\Reconcile\Tying::work` is the only writer; it writes what differs, so that a page told twice, in another order or by two workers comes to the same. What a person decided is never touched by a rule.
+An equal amount within ten days is asked and never tied, and only where there is exactly one on each side. `work` of `Fabric\Reconcile\Tying` is the only writer; it writes what differs, so that a page told twice, in another order or by two workers comes to the same. What a person decided is never touched by a rule.
 
 ## Cases
 
@@ -36,10 +36,20 @@ Tied and compared every ten minutes for the days something came in for, and ever
 
 | Class | Answers |
 |---|---|
-| `Fabric\Reconcile\OneSale::of(company, order): ?Sale` | one sale with six words: ordered, invoiced, paid, given back, paid out (expected or seen at the bank), claimed. None is added to another |
+| `Fabric\Reconcile\OneSale`, `of(company, order): ?Sale` | one sale with six words: ordered, invoiced, paid, given back, paid out (expected or seen at the bank), claimed. None is added to another |
 | `Fabric\Reconcile\SameSale` | which orders are one sale and which of them is counted; the figures leave out by it as well |
-| `Fabric\Reconcile\Agreed::of(company, dataset, Span)` | how much is tied by number and amount in each currency, and what cannot be |
+| `Fabric\Reconcile\Agreed`, `of(company, dataset, Span)` | how much is tied by number and amount in each currency, and what cannot be |
 | `Fabric\Reconcile\ByHand` | tie, untie, accept. Above the limit of `by_hand`, or without one, a second person over the gate: `enterprise.tie.decide`, `enterprise.case.accept`, `enterprise.tolerance.change` |
 | `Fabric\Reconcile\CaseMoved` | the event `case.opened` and `case.settled` with the numbers of the cases |
 
 A claim of a platform is told of the whole campaign on that day. It is never money and never part of an amount.
+
+## Held by
+
+| What | Test |
+|---|---|
+| A number that two companies have ties nothing across them | `WhatFollowsFromWhatTest::an_order_number_that_two_stores_have_ties_nothing_and_one_of_another_company_is_never_seen` |
+| The work goes company by company, and only where the center is on | `ManyAtOnceTest::the_work_goes_company_by_company_and_only_where_the_center_is_on` |
+| How much agrees is told for each company by itself | `WhatIsTiedIsToldTest::how_much_agrees_is_told_once_somebody_looked_and_for_each_company_by_itself` |
+| A case that moves makes old the answers of its own company alone | `WhatRestsOnATieTest::an_answer_that_rests_on_the_cases_is_old_once_one_of_them_moves_and_that_of_another_company_is_not` |
+| Nobody approves the difference they proposed | `APersonDecidesTest::what_difference_may_pass_is_approved_by_another_and_an_earlier_version_ends` |
