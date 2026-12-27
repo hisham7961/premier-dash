@@ -66,7 +66,7 @@ export default {
     then: 'سيبلغ عندها',
     restsOn: 'ما يستند إليه: {n}',
     leftOut: '{why}: {n}',
-    order: 'الطلب',
+    order: 'الطلب أو الفاتورة',
     day: 'اليوم',
     article: 'الصنف',
     piecesTitle: 'القطع',

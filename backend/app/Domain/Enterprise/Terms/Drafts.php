@@ -128,7 +128,7 @@ final readonly class Drafts implements DecisionRule, HearsWhenDropped, NamesWhoP
     /**
      * What a person says of a draft.
      *
-     * @param  array{body: array<string, mixed>, supplier: ?int, source: ?int, service: ?string, partner: ?string, owes: ?string, from: ?string, to: ?string, notice_days: ?int, claim_days: ?int, replaces: ?int, table: ?int}  $said  `table` is a list of prices brought in; without it the one that was taken stays
+     * @param  array{body: array<string, mixed>, supplier: int|string|null, source: ?int, service: ?string, partner: ?string, owes: ?string, from: ?string, to: ?string, notice_days: ?int, claim_days: ?int, replaces: ?int, table: ?int}  $said  `table` is a list of prices brought in; without it the one that was taken stays
      */
     public function change(EnterpriseTerm $term, array $said, int $seen, User $by): EnterpriseTerm
     {
@@ -136,10 +136,13 @@ final readonly class Drafts implements DecisionRule, HearsWhenDropped, NamesWhoP
             $held = $this->draft($term, $seen);
             [$body, $wrong] = Body::clean($held->kind, $said['body']);
             $company = (int) $held->legal_entity_id;
+            // Whoever may not see who the books buy from cannot name one of them, and leaves the one that is there.
+            $isOfBooks = is_string($said['supplier']);
+            $inBooks = ! $isOfBooks ? null : ($by->hasPermission(Permissions::PURCHASES_VIEW) || $said['supplier'] === $held->supplier_key ? SuppliersInTheBooks::nameOf($company, $said['supplier']) : null);
             $its = static fn (string $what, bool $isThere): array => $isThere ? [] : [$what];
             $problems = [
                 ...$wrong,
-                ...$its('no_such_supplier', $said['supplier'] === null || FabricEntity::query()->where('legal_entity_id', $company)->where('kind', 'supplier')->whereNull('joined_into_id')->whereKey($said['supplier'])->exists()),
+                ...$its('no_such_supplier', $said['supplier'] === null || $inBooks !== null || FabricEntity::query()->where('legal_entity_id', $company)->where('kind', 'supplier')->whereNull('joined_into_id')->whereKey((int) $said['supplier'])->exists()),
                 ...$its('no_such_source', $said['source'] === null || ConnectSource::query()->where('legal_entity_id', $company)->whereKey($said['source'])->exists()),
                 ...$its('one_partner', $said['supplier'] === null || $said['source'] === null),
                 ...$its('no_such_article', self::articlesAreThere($company, [...$body['articles'] ?? [], ...$body['not_articles'] ?? []])),
@@ -148,7 +151,7 @@ final readonly class Drafts implements DecisionRule, HearsWhenDropped, NamesWhoP
             ];
             $problems === [] || throw new NotAgreed($problems);
             $held->update([
-                'body' => (object) $body, 'fabric_entity_id' => $said['supplier'], 'connect_source_id' => $said['source'], 'service_key' => $said['source'] === null ? null : $said['service'], 'partner' => $said['supplier'] === null && $said['source'] === null ? $said['partner'] : null,
+                'body' => (object) $body, 'fabric_entity_id' => $isOfBooks ? null : $said['supplier'], 'supplier_key' => $isOfBooks ? $said['supplier'] : null, 'connect_source_id' => $said['source'], 'service_key' => $said['source'] === null ? null : $said['service'], 'partner' => $inBooks ?? ($said['supplier'] === null && $said['source'] === null ? $said['partner'] : null),
                 'owes' => $said['owes'], 'holds_from' => $said['from'], 'holds_to' => $said['to'], 'notice_days' => $said['notice_days'], 'claim_days' => $said['claim_days'], 'replaces_id' => $said['replaces'],
                 'writers' => array_values(array_unique([...array_map(intval(...), $held->writers), (int) $by->id])), 'changed_by' => $by->id, 'changed_at' => now(), 'lock_version' => $held->lock_version + 1, 'approval_id' => null,
             ]);
@@ -246,7 +249,7 @@ final readonly class Drafts implements DecisionRule, HearsWhenDropped, NamesWhoP
     public static function asked(EnterpriseTerm $term): array
     {
         return ['term' => (int) $term->id, 'version' => $term->lock_version, 'words' => hash('sha256', json_encode([
-            $term->kind, $term->body, $term->legal_document_id, $term->legal_document_extraction_id, $term->passage_at, trim($term->passage_sha256), $term->fabric_entity_id, $term->connect_source_id, $term->service_key, $term->partner, $term->owes,
+            $term->kind, $term->body, $term->legal_document_id, $term->legal_document_extraction_id, $term->passage_at, trim($term->passage_sha256), $term->fabric_entity_id, $term->supplier_key, $term->connect_source_id, $term->service_key, $term->partner, $term->owes,
             $term->holds_from?->toDateString(), $term->holds_to?->toDateString(), $term->notice_days, $term->claim_days, $term->replaces_id, PriceTable::markOf($term),
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE))];
     }

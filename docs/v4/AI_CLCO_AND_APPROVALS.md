@@ -354,6 +354,7 @@ for their own permission as well.
 | `enterprise.tie.decide` | Say whether two records of money belong together | `enterprise.reconcile` | yes | once | 14 days | no |
 | `enterprise.tolerance.change` | Change what difference may pass | `enterprise.administer` | yes | once | 14 days | no |
 | `enterprise.price_rule.change` | Say something of a price | `enterprise.keep_terms` | yes | once | 14 days | no |
+| `enterprise.term.verify` | Verify what a contract promises in numbers | `enterprise.keep_terms` | yes | once | 14 days | no |
 | `enterprise.supply_rule.change` | Change how supply is reckoned | `enterprise.keep_terms` | yes | once | 14 days | no |
 | `enterprise.project_plan.approve` | Approve what a project is measured against | `enterprise.plan_budgets` | yes | once | 14 days | no |
 | `enterprise.cost_rule.change` | Say whose a cost of a service is | `enterprise.plan_budgets` | yes | once | 14 days | no |

@@ -22,8 +22,8 @@ final readonly class Period
      * @param  ?Money  $earned  worked out, never told by anybody; null where nothing follows from steps
      * @param  Money|null  $open  worked out and not credited, never below nought
      * @param  Money|null  $beyond  credited above what was worked out, where it was
-     * @param  list<array{line: Traded, amount: ?string, pieces: ?string}>  $rests  what it rests on; what went back stands with a minus
-     * @param  list<array{line: Traded, why: string}>  $out  what was left out, and why
+     * @param  list<array{line: Dealt, amount: ?string, pieces: ?string}>  $rests  what it rests on; what went back stands with a minus
+     * @param  list<array{line: Dealt, why: string}>  $out  what was left out, and why
      * @param  list<Credited>  $credits
      * @param  list<string>  $because  what keeps it from being sure
      * @param  ?BigDecimal  $short  how much is missing to the least that was agreed; nought where it is reached

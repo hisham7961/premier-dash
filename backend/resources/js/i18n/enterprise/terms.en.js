@@ -66,7 +66,7 @@ export default {
     then: 'It would come to',
     restsOn: 'What it rests on: {n}',
     leftOut: '{why}: {n}',
-    order: 'Order',
+    order: 'Order or bill',
     day: 'Day',
     article: 'Article',
     piecesTitle: 'Pieces',

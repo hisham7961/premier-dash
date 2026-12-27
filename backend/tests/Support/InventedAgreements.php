@@ -17,7 +17,7 @@ final class InventedAgreements
     public static function inForce(LegalEntity $company, User $writer, User $second, string $kind, string $words, array $body, array $as = []): EnterpriseTerm
     {
         $digest = hash('sha256', $words);
-        $paper = LegalDocument::query()->withoutGlobalScopes()->create(['legal_entity_id' => $company->id, 'classification' => 'contract', 'title' => 'Invented supply agreement'])->refresh();
+        $paper = LegalDocument::query()->withoutGlobalScopes()->create(['legal_entity_id' => $company->id, 'classification' => 'contract', 'title' => 'Invented supply agreement', 'title_ar' => 'اتفاق توريد مختلق'])->refresh();
         $reading = LegalDocumentExtraction::query()->withoutGlobalScopes()->create([
             'legal_entity_id' => $company->id, 'legal_document_id' => $paper->id, 'version' => 1, 'state' => 'extracted', 'reader' => 'fixture', 'reader_version' => '1', 'pages' => 1, 'paged' => false, 'characters' => mb_strlen($words),
             'text' => $words, 'text_sha256' => $digest, 'source_sha256' => $digest, 'flags' => [], 'read_at' => now(),

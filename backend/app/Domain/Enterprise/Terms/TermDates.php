@@ -23,6 +23,9 @@ use Carbon\CarbonImmutable;
  */
 final readonly class TermDates implements DatedRecords
 {
+    /** Days ahead in which a last day is worth a line on a page. The calendar has the later ones. */
+    public const AHEAD = 120;
+
     public const string KIND = 'agreed_term';
 
     /** What a day is for that no other record in the calendar has. */

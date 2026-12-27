@@ -35,10 +35,10 @@ final class Agreed implements SaysWhatWasPromised, WhatWasAgreed
         return $rates;
     }
 
-    public function priceOf(int $company, int $supplier, string $article, string $pieces, string $on, ?User $reader): ?AgreedPrice
+    public function priceOf(int $company, string $supplier, string $article, string $pieces, string $on, ?User $reader): ?AgreedPrice
     {
         foreach (Terms::speaking([$company], $reader, $on, $on, [EnterpriseTerm::PRICE_LIST]) as $one) {
-            $price = $one->fabric_entity_id !== null && Bought::supplierOf($one) === $supplier ? PriceTable::priceOf($one, $article, $pieces) : null;
+            $price = Bought::supplierOf($one) === $supplier ? PriceTable::priceOf($one, $article, $pieces) : null;
 
             if ($price !== null) {
                 return new AgreedPrice((int) $one->id, $price, $one->body['currency'], $one->body['tax'] === 'net', self::where($one), RecordPage::about($one->paper));

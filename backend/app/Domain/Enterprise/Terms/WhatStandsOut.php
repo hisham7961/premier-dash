@@ -17,7 +17,7 @@ use App\Domain\Enterprise\Technology\Watched;
 use App\Domain\Fabric\Contracts\Span;
 use App\Domain\Fabric\Identity\Keys;
 use App\Domain\Intelligence\Agreements\Bargain;
-use App\Domain\Intelligence\Agreements\Lateness;
+use App\Domain\Intelligence\Agreements\HowLate;
 use App\Domain\Intelligence\Agreements\Period;
 use App\Domain\Intelligence\Commerce\Charged;
 use App\Domain\Intelligence\Commerce\CommercialAudit;
@@ -178,15 +178,15 @@ final readonly class WhatStandsOut
                 continue;
             }
 
-            $lastDay = Lateness::lastDay($order->orderedOn, $term->body['days'], $term->body['of_work'] ?? true);
-            $late = Lateness::days($lastDay, $order->receivedOn, $today) ?? 0;
+            $lastDay = HowLate::lastDay($order->orderedOn, $term->body['days'], $term->body['of_work'] ?? true);
+            $late = HowLate::days($lastDay, $order->receivedOn, $today) ?? 0;
 
             if ($late > 0) {
                 $credit = self::creditFor('late_delivery', $term, $reader, $order->orderedOn);
                 $worth = $order->worth();
                 $found[] = new Aside(
                     Aside::CAME_LATE, "{$term->id}-{$order->origin}-{$order->key}", $term, $order->receivedOn ?? $today, $order->number, ['days' => $late, 'last' => $lastDay, 'here' => $order->receivedOn === null ? 0 : 1],
-                    $credit === null || $worth === null || $order->currency === null ? null : Lateness::credit(Money::of($worth, $order->currency), $credit->body['percent'], $credit->body['per'], $late, $credit->body['is_begun'] ?? false, $credit->body['most_percent'] ?? null), $order->link, $credit,
+                    $credit === null || $worth === null || $order->currency === null ? null : HowLate::credit(Money::of($worth, $order->currency), $credit->body['percent'], $credit->body['per'], $late, $credit->body['is_begun'] ?? false, $credit->body['most_percent'] ?? null), $order->link, $credit,
                 );
             }
         }
@@ -198,7 +198,7 @@ final readonly class WhatStandsOut
     private function bills(EnterpriseTerm $term, User $reader, string $from, string $to): array|string
     {
         $why = match (true) {
-            $term->fabric_entity_id === null => 'no_supplier', Stock::booksOf((int) $term->legal_entity_id) === [] => 'no_bills', ! $reader->hasPermission(P::FINANCE_VIEW_PAYABLES) => 'without_bills',
+            Bought::supplierOf($term) === null => 'no_supplier', Stock::booksOf((int) $term->legal_entity_id) === [] => 'no_bills', ! $reader->hasPermission(P::FINANCE_VIEW_PAYABLES) => 'without_bills',
             $term->body['from'] === 'delivery' => 'counts_from_delivery', default => null,
         };
 
@@ -208,7 +208,7 @@ final readonly class WhatStandsOut
 
         $found = [];
 
-        foreach (Bought::bills((int) $term->legal_entity_id, Bought::supplierOf($term), ...self::within($term, $from, $to)) as $bill) {
+        foreach (Bought::bills((int) $term->legal_entity_id, (string) Bought::supplierOf($term), ...self::within($term, $from, $to)) as $bill) {
             $start = CarbonImmutable::parse($bill->on_day);
             $agreed = ($term->body['from'] === 'month_end' ? $start->endOfMonth() : $start)->addDays($term->body['days'])->toDateString();
             $days = $bill->due === null ? 0 : (int) CarbonImmutable::parse($bill->due)->diffInDays(CarbonImmutable::parse($agreed), false);
@@ -325,7 +325,7 @@ final readonly class WhatStandsOut
     /** The term that says what follows, of the same supplier and the same day. */
     private static function creditFor(string $for, EnterpriseTerm $term, User $reader, string $day): ?EnterpriseTerm
     {
-        return array_find(Terms::speaking([(int) $term->legal_entity_id], $reader, $day, $day, [EnterpriseTerm::CREDIT]), static fn (EnterpriseTerm $one): bool => $one->body['for'] === $for && $one->fabric_entity_id !== null && Bought::supplierOf($one) === Bought::supplierOf($term));
+        return array_find(Terms::speaking([(int) $term->legal_entity_id], $reader, $day, $day, [EnterpriseTerm::CREDIT]), static fn (EnterpriseTerm $one): bool => $one->body['for'] === $for && Bought::supplierOf($one) !== null && Bought::supplierOf($one) === Bought::supplierOf($term));
     }
 
     /** @return list<Purchase> what was really ordered while the term spoke */
@@ -333,7 +333,7 @@ final readonly class WhatStandsOut
     {
         [$first, $last] = self::within($term, $from, $to);
 
-        return array_values(array_filter(Bought::orders((int) $term->legal_entity_id, Bought::supplierOf($term), $first, $last), static fn (Purchase $one): bool => in_array($one->state, ['ordered', 'partly_received', 'received'], true)));
+        return array_values(array_filter(Bought::orders((int) $term->legal_entity_id, (string) Bought::supplierOf($term), $first, $last), static fn (Purchase $one): bool => in_array($one->state, ['ordered', 'partly_received', 'received'], true)));
     }
 
     /** @return array{0: string, 1: string} */

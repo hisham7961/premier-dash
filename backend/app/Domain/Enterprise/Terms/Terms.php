@@ -80,6 +80,12 @@ final class Terms
         });
     }
 
+    /** The supplier as it stands now, or the name where there is none. */
+    private static function isWith(EnterpriseTerm $term): string
+    {
+        return Bought::supplierOf($term) ?? mb_strtolower((string) $term->partner);
+    }
+
     /**
      * Another verified one that says the same thing of the same days: with both, one purchase would count twice.
      *
@@ -91,13 +97,12 @@ final class Terms
 
         return EnterpriseTerm::query()->withoutGlobalScopes()->speaks()->where('legal_entity_id', $term->legal_entity_id)->where('kind', $term->kind)->whereKeyNot($term->id)
             ->when($term->replaces_id !== null, static fn (Builder $its): Builder => $its->whereKeyNot($term->replaces_id))
-            ->where('fabric_entity_id', $term->fabric_entity_id)->where('connect_source_id', $term->connect_source_id)->where('service_key', $term->service_key)
-            ->whereRaw('lower(coalesce(partner, \'\')) = ?', [mb_strtolower((string) $term->partner)])
+            ->where('connect_source_id', $term->connect_source_id)->where('service_key', $term->service_key)
             ->with(self::WITH)->orderBy('id')->get()
             ->first(static function (EnterpriseTerm $one) use ($term, $from, $to): bool {
                 $last = self::lastDay($one);
 
-                return ($to === null || $one->holds_from->toDateString() <= $to) && ($last === null || $last >= $from) && self::isAbout($one) === self::isAbout($term) && ($term->kind !== EnterpriseTerm::PRICE_LIST || self::haveAnArticleInCommon($one, $term));
+                return self::isWith($one) === self::isWith($term) && ($to === null || $one->holds_from->toDateString() <= $to) && ($last === null || $last >= $from) && self::isAbout($one) === self::isAbout($term) && ($term->kind !== EnterpriseTerm::PRICE_LIST || self::haveAnArticleInCommon($one, $term));
             });
     }
 

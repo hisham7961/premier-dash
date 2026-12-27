@@ -54,7 +54,7 @@ final class Reckon
     private const array NOT_KNOWN = [self::ARTICLE_UNKNOWN, self::COUNTRY_UNKNOWN, self::AMOUNT_UNKNOWN, self::TAX_UNKNOWN, self::PIECES_UNKNOWN];
 
     /**
-     * @param  iterable<Traded>  $lines  all that is known of the days of `Stretch::of`, and more where there is more
+     * @param  iterable<Dealt>  $lines  all that is known of the days of `Stretch::of`, and more where there is more
      * @param  list<Credited>  $credits
      */
     public static function of(Bargain $its, iterable $lines, array $credits, string $from, string $to, string $today): Reckoned
@@ -87,7 +87,7 @@ final class Reckon
     }
 
     /** Why a line counts for nothing here, or null where it counts. */
-    public static function whyNot(Bargain $its, Traded $line): ?string
+    public static function whyNot(Bargain $its, Dealt $line): ?string
     {
         $needsAmount = $its->measure === Bargain::AMOUNT || array_any($its->steps, static fn (Step $one): bool => $one->percent !== null);
         $needsPieces = $its->measure === Bargain::PIECES || array_any($its->steps, static fn (Step $one): bool => $one->each !== null);
@@ -95,8 +95,8 @@ final class Reckon
 
         return match (true) {
             $line->creditOf !== null => self::IS_THE_CREDIT,
-            $line->state === Traded::CANCELLED => self::CANCELLED,
-            $line->state === Traded::WAITS => self::WAITS,
+            $line->state === Dealt::CANCELLED => self::CANCELLED,
+            $line->state === Dealt::WAITS => self::WAITS,
             $line->article === null && ($its->articles !== null || $its->notArticles !== []) => self::ARTICLE_UNKNOWN,
             ($its->articles !== null && ! $among($line->article, $its->articles)) || $among($line->article, $its->notArticles) => self::ANOTHER_ARTICLE,
             $its->countries !== null && $line->country === null => self::COUNTRY_UNKNOWN,
@@ -111,19 +111,19 @@ final class Reckon
         };
     }
 
-    private static function inItsCurrency(Bargain $its, Traded $line): bool
+    private static function inItsCurrency(Bargain $its, Dealt $line): bool
     {
         return $its->currency !== null && $line->currency === $its->currency;
     }
 
-    private static function amount(Bargain $its, Traded $line): ?string
+    private static function amount(Bargain $its, Dealt $line): ?string
     {
         return $its->tax === Bargain::GROSS ? $line->gross : $line->net;
     }
 
     /**
-     * @param  list<array{line: Traded, amount: ?string, pieces: ?string}>  $rests
-     * @param  list<array{line: Traded, why: string}>  $out
+     * @param  list<array{line: Dealt, amount: ?string, pieces: ?string}>  $rests
+     * @param  list<array{line: Dealt, why: string}>  $out
      * @param  list<Credited>  $credits
      */
     private static function period(Bargain $its, Stretch $stretch, array $rests, array $out, array $credits): Period

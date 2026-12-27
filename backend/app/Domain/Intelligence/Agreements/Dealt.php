@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Agreements;
 
 /** One line of an order, a bill or a sale, or of what went back, as far as it can count for something that was agreed. */
-final readonly class Traded
+final readonly class Dealt
 {
     public const string STANDS = 'stands';
 

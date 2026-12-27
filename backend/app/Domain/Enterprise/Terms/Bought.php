@@ -10,7 +10,7 @@ use App\Domain\Analytics\Support\UnitBasis;
 use App\Domain\Enterprise\Supply\Purchase;
 use App\Domain\Enterprise\Supply\Purchases;
 use App\Domain\Enterprise\Supply\Stock;
-use App\Domain\Intelligence\Agreements\Traded;
+use App\Domain\Intelligence\Agreements\Dealt;
 use App\Domain\Support\ReadOnce;
 use App\Models\EnterpriseTerm;
 use App\Models\Invoice;
@@ -19,6 +19,7 @@ use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * What was bought from one supplier, line by line, as an agreement counts it: when it was ordered, when it was here, or when
@@ -36,7 +37,7 @@ final class Bought
         $counts = $term->body['counts'] ?? 'ordered';
 
         return match (true) {
-            $term->fabric_entity_id === null => 'no_supplier',
+            self::supplierOf($term) === null => 'no_supplier',
             $counts === 'invoiced' && ! $hasBooks => 'no_bills',
             // Without the orders in the books the rest would look like all of it.
             $hasBooks && $reader?->hasPermission(P::PURCHASES_VIEW) === false => 'without_books',
@@ -46,26 +47,40 @@ final class Bought
         };
     }
 
-    /** @return list<Traded> */
+    /** @return list<Dealt> */
     public static function of(EnterpriseTerm $term, string $from, string $to): array
     {
         $company = (int) $term->legal_entity_id;
-        $supplier = self::supplierOf($term);
+        $supplier = (string) self::supplierOf($term);
         $counts = $term->body['counts'] ?? 'ordered';
 
         return ReadOnce::of("bought by {$company} of {$supplier} {$counts} {$from} {$to}", static fn (): array => $counts === 'invoiced' ? self::billed($company, $supplier, $from, $to) : self::ordered($company, $supplier, $from, $to, $counts === 'received'));
     }
 
-    /** The supplier as it stands now, also where it was found to be one with another since. */
-    public static function supplierOf(EnterpriseTerm $term): int
+    /** The supplier as an order names it ({@see Purchase}), as it stands now: also where it was found to be one with another since. */
+    public static function supplierOf(EnterpriseTerm $term): ?string
     {
-        return (int) ($term->supplier?->joined_into_id ?? $term->fabric_entity_id);
+        if ($term->supplier_key === null) {
+            return $term->fabric_entity_id === null ? null : 'thing:'.($term->supplier?->joined_into_id ?? $term->fabric_entity_id);
+        }
+
+        return ReadOnce::of("supplier {$term->supplier_key} of {$term->legal_entity_id}", static function () use ($term): string {
+            $thing = self::links((int) $term->legal_entity_id)->whereRaw("origin || ':' || key = ?", [$term->supplier_key])->value('fabric_entity_id');
+
+            return $thing === null ? $term->supplier_key : 'thing:'.$thing;
+        });
+    }
+
+    /** Which suppliers of the books are known to be which. */
+    private static function links(int $company): Builder
+    {
+        return DB::table('fabric_entity_links')->where('legal_entity_id', $company)->where('kind', 'supplier')->whereNull('connect_source_id')->where('state', 'linked')->whereNull('valid_to')->where('origin', 'like', 'odoo:%');
     }
 
     /** @return list<Purchase> all orders to it in these days, however many the company placed */
-    public static function orders(int $company, int $supplier, string $from, string $to): array
+    public static function orders(int $company, string $supplier, string $from, string $to): array
     {
-        return array_values(array_filter(self::whole($company, $from, $to), static fn (Purchase $one): bool => $one->supplier === 'thing:'.$supplier && $one->orderedOn >= $from && $one->orderedOn <= $to));
+        return array_values(array_filter(self::whole($company, $from, $to), static fn (Purchase $one): bool => $one->supplier === $supplier && $one->orderedOn >= $from && $one->orderedOn <= $to));
     }
 
     /**
@@ -93,8 +108,8 @@ final class Bought
         return array_values($all);
     }
 
-    /** @return list<Traded> */
-    private static function ordered(int $company, int $supplier, string $from, string $to, bool $received): array
+    /** @return list<Dealt> */
+    private static function ordered(int $company, string $supplier, string $from, string $to, bool $received): array
     {
         $lines = [];
 
@@ -106,16 +121,16 @@ final class Bought
             }
 
             $state = match (true) {
-                $order->state === 'cancelled' => Traded::CANCELLED,
-                $received ? $order->receivedOn === null : ! in_array($order->state, ['ordered', 'partly_received', 'received'], true) => Traded::WAITS,
-                default => Traded::STANDS,
+                $order->state === 'cancelled' => Dealt::CANCELLED,
+                $received ? $order->receivedOn === null : ! in_array($order->state, ['ordered', 'partly_received', 'received'], true) => Dealt::WAITS,
+                default => Dealt::STANDS,
             };
 
             foreach ($order->lines as $line) {
-                $told = static function (?string $pieces, bool $isBack) use ($order, $line, $on, $state): Traded {
+                $told = static function (?string $pieces, bool $isBack) use ($order, $line, $on, $state): Dealt {
                     $net = $line['price'] === null || $pieces === null ? null : (string) BigDecimal::of($line['price'])->multipliedBy($pieces);
 
-                    return new Traded($order->origin.':'.$order->key, $order->number, $on, str_starts_with($line['article'], 'thing:') ? $line['article'] : null, $line['name'], $pieces, $net, null, $order->currency, $isBack, $state, link: $order->link);
+                    return new Dealt($order->origin.':'.$order->key, $order->number, $on, str_starts_with($line['article'], 'thing:') ? $line['article'] : null, $line['name'], $pieces, $net, null, $order->currency, $isBack, $state, link: $order->link);
                 };
                 $lines[] = $told($received ? $line['received'] ?? $line['ordered'] : $line['ordered'], false);
 
@@ -130,16 +145,17 @@ final class Bought
     }
 
     /** @return list<object{id: int, number: ?string, on_day: string, due: ?string, move_type: string, total: string, currency: ?string, account: int, odoo_id: int}> what the supplier billed and what he took back, posted */
-    public static function bills(int $company, int $supplier, string $from, string $to, string $type = 'in_invoice'): array
+    public static function bills(int $company, string $supplier, string $from, string $to, string $type = 'in_invoice'): array
     {
         return self::heads($company, $supplier, $from, $to)?->where('h.state', 'posted')->where('h.move_type', $type)->orderByRaw('coalesce(h.invoice_date, h.date) desc')->orderByDesc('h.id')
             ->selectRaw('h.id, coalesce(h.name, h.ref) as number, coalesce(h.invoice_date, h.date)::text as on_day, h.invoice_date_due::text as due, abs(h.amount_total)::text as total, trim(h.currency_code) as currency, h.odoo_connection_id as account, h.odoo_id')->get()->all() ?? [];
     }
 
     /** The bills of the partners in the books that are this supplier; null where none of them is. */
-    private static function heads(int $company, int $supplier, string $from, string $to): ?Builder
+    private static function heads(int $company, string $supplier, string $from, string $to): ?Builder
     {
-        $partners = DB::table('fabric_entity_links')->where('legal_entity_id', $company)->where('fabric_entity_id', $supplier)->whereNull('connect_source_id')->where('state', 'linked')->whereNull('valid_to')->where('origin', 'like', 'odoo:%')->get(['origin', 'key']);
+        $partners = str_starts_with($supplier, 'thing:') ? self::links($company)->where('fabric_entity_id', (int) substr($supplier, 6))->get(['origin', 'key'])
+            : collect([(object) ['origin' => Str::beforeLast($supplier, ':'), 'key' => Str::afterLast($supplier, ':')]]);
 
         return $partners->isEmpty() ? null : DB::table('invoices as h')->whereIn('h.company_id', Stock::booksOf($company))->whereNull('h.removed_at')->whereIn('h.move_type', Invoice::SUPPLIER_TYPES)->whereBetween(DB::raw('coalesce(h.invoice_date, h.date)'), [$from, $to])
             ->where(static function (Builder $any) use ($partners): void {
@@ -149,8 +165,8 @@ final class Bought
             });
     }
 
-    /** @return list<Traded> */
-    private static function billed(int $company, int $supplier, string $from, string $to): array
+    /** @return list<Dealt> */
+    private static function billed(int $company, string $supplier, string $from, string $to): array
     {
         $heads = self::heads($company, $supplier, $from, $to);
 
@@ -169,13 +185,13 @@ final class Bought
             ->where('l.kind', 'product')->whereNull('l.connect_source_id')->where('l.state', 'linked')->whereNull('l.valid_to')->whereIn('p.id', $products)->pluck('l.fabric_entity_id', 'p.id')->all();
         $plain = static fn (mixed $much): ?string => $much === null ? null : (string) BigDecimal::of($much)->abs();
 
-        return $rows->map(static function (object $one) use ($units, $things, $plain): Traded {
+        return $rows->map(static function (object $one) use ($units, $things, $plain): Dealt {
             $unit = $one->product_id === null ? null : $units[(int) $one->product_id] ?? null;
 
-            return new Traded('odoo:'.$one->account.':'.$one->odoo_id, (string) ($one->number ?? $one->ref ?? $one->odoo_id), $one->on_day, isset($things[$one->product_id]) ? 'thing:'.$things[$one->product_id] : null, (string) $one->name,
+            return new Dealt('odoo:'.$one->account.':'.$one->odoo_id, (string) ($one->number ?? $one->ref ?? $one->odoo_id), $one->on_day, isset($things[$one->product_id]) ? 'thing:'.$things[$one->product_id] : null, (string) $one->name,
                 $unit === null || $one->pieces === null ? null : (string) $unit->fromReference(BigDecimal::of($one->pieces)->abs()), $plain($one->price_subtotal), $plain($one->price_total), $one->currency_code === null ? null : trim($one->currency_code),
                 $one->move_type === 'in_refund', match ($one->state) {
-                    'posted' => Traded::STANDS, 'cancel' => Traded::CANCELLED, default => Traded::WAITS
+                    'posted' => Dealt::STANDS, 'cancel' => Dealt::CANCELLED, default => Dealt::WAITS
                 }, link: '/invoices/'.$one->id, creditOf: $one->credit_of === null ? null : (int) $one->credit_of);
         })->all();
     }

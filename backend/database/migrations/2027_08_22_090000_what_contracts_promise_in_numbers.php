@@ -26,9 +26,10 @@ return new class extends Migration
             // One clause read twice is one term.
             $table->char('clause_key', 64);
             $table->string('kind', 16);
-            // With whom: a supplier, a source (a store, a payment company), or a name where neither is on record.
+            // With whom: a supplier, one that only the books know (`odoo:1:77`), a source (a store, a payment company), or a name.
             $table->unsignedBigInteger('fabric_entity_id')->nullable();
             $table->string('thing', 8)->default('supplier');
+            $table->string('supplier_key', 60)->nullable();
             $table->unsignedBigInteger('connect_source_id')->nullable();
             $table->string('service_key', 190)->nullable();
             $table->string('partner', 200)->nullable();
@@ -78,9 +79,9 @@ return new class extends Migration
             ADD CONSTRAINT enterprise_terms_read_how_known CHECK (read_how IN ('rules', 'model', 'person')),
             ADD CONSTRAINT enterprise_terms_owes_known CHECK (owes IN ('they', 'we')),
             ADD CONSTRAINT enterprise_terms_days_follow CHECK (holds_to IS NULL OR (holds_from IS NOT NULL AND holds_to >= holds_from)),
-            ADD CONSTRAINT enterprise_terms_with_one CHECK (num_nonnulls(fabric_entity_id, connect_source_id) <= 1 AND (service_key IS NULL OR connect_source_id IS NOT NULL)),
+            ADD CONSTRAINT enterprise_terms_with_one CHECK (num_nonnulls(fabric_entity_id, supplier_key, connect_source_id) <= 1 AND (supplier_key IS NULL OR supplier_key ~ '^odoo:[1-9][0-9]*:[1-9][0-9]*$') AND (service_key IS NULL OR connect_source_id IS NOT NULL)),
             ADD CONSTRAINT enterprise_terms_has_a_body CHECK (jsonb_typeof(body) = 'object' AND jsonb_typeof(writers) = 'array'),
-            ADD CONSTRAINT enterprise_terms_whole_before_it_counts CHECK (state IN ('draft', 'dropped') OR (holds_from IS NOT NULL AND owes IS NOT NULL AND num_nonnulls(fabric_entity_id, connect_source_id, partner) > 0 AND verified_by IS NOT NULL AND verified_at IS NOT NULL)),
+            ADD CONSTRAINT enterprise_terms_whole_before_it_counts CHECK (state IN ('draft', 'dropped') OR (holds_from IS NOT NULL AND owes IS NOT NULL AND num_nonnulls(fabric_entity_id, supplier_key, connect_source_id, partner) > 0 AND verified_by IS NOT NULL AND verified_at IS NOT NULL)),
             ADD CONSTRAINT enterprise_terms_two_people CHECK (verified_by IS NULL OR NOT (writers @> to_jsonb(verified_by))),
             ADD CONSTRAINT enterprise_terms_ended_by_somebody CHECK ((state = 'ended') <= (ended_by IS NOT NULL AND ended_at IS NOT NULL))");
         DB::statement("CREATE UNIQUE INDEX enterprise_terms_replaced_once ON enterprise_terms (replaces_id) WHERE replaces_id IS NOT NULL AND state NOT IN ('draft', 'dropped')");
@@ -89,8 +90,8 @@ return new class extends Migration
             CREATE OR REPLACE FUNCTION enterprise_terms_stay_as_verified() RETURNS trigger LANGUAGE plpgsql AS $$
             BEGIN
                 IF OLD.state IN ('verified', 'replaced', 'ended') AND (
-                    ROW(NEW.legal_entity_id, NEW.legal_document_id, NEW.legal_document_extraction_id, NEW.passage_at, NEW.passage_long, NEW.kind, NEW.fabric_entity_id, NEW.connect_source_id, NEW.service_key, NEW.partner, NEW.owes, NEW.body, NEW.holds_from, NEW.claim_days, NEW.writers, NEW.verified_by)
-                    IS DISTINCT FROM ROW(OLD.legal_entity_id, OLD.legal_document_id, OLD.legal_document_extraction_id, OLD.passage_at, OLD.passage_long, OLD.kind, OLD.fabric_entity_id, OLD.connect_source_id, OLD.service_key, OLD.partner, OLD.owes, OLD.body, OLD.holds_from, OLD.claim_days, OLD.writers, OLD.verified_by)
+                    ROW(NEW.legal_entity_id, NEW.legal_document_id, NEW.legal_document_extraction_id, NEW.passage_at, NEW.passage_long, NEW.kind, NEW.fabric_entity_id, NEW.supplier_key, NEW.connect_source_id, NEW.service_key, NEW.partner, NEW.owes, NEW.body, NEW.holds_from, NEW.claim_days, NEW.writers, NEW.verified_by)
+                    IS DISTINCT FROM ROW(OLD.legal_entity_id, OLD.legal_document_id, OLD.legal_document_extraction_id, OLD.passage_at, OLD.passage_long, OLD.kind, OLD.fabric_entity_id, OLD.supplier_key, OLD.connect_source_id, OLD.service_key, OLD.partner, OLD.owes, OLD.body, OLD.holds_from, OLD.claim_days, OLD.writers, OLD.verified_by)
                     OR coalesce(NEW.holds_to, 'infinity') > coalesce(OLD.holds_to, 'infinity') OR NEW.state IN ('draft', 'dropped')) THEN
                     RAISE EXCEPTION 'A verified term is replaced or ended and never written again.';
                 END IF;

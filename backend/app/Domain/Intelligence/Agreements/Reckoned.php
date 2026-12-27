@@ -9,7 +9,7 @@ final readonly class Reckoned
 {
     /**
      * @param  list<Period>  $periods  none where the term says nothing of these days
-     * @param  list<array{line: Traded, why: string}>  $outside  on days it does not speak for
+     * @param  list<array{line: Dealt, why: string}>  $outside  on days it does not speak for
      */
     public function __construct(public Bargain $bargain, public array $periods, public array $outside) {}
 }

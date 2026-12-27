@@ -28,7 +28,7 @@ final readonly class Credits
      */
     public static function open(EnterpriseTerm $term, User $reader): array
     {
-        if ($term->fabric_entity_id === null || ! $reader->hasPermission(Permissions::FINANCE_VIEW_PAYABLES)) {
+        if (Bought::supplierOf($term) === null || ! $reader->hasPermission(Permissions::FINANCE_VIEW_PAYABLES)) {
             return [];
         }
 
@@ -36,7 +36,7 @@ final readonly class Credits
 
         return array_values(array_filter(array_map(static fn (object $one): array => [
             'origin' => 'odoo:'.$one->account, 'key' => (string) $one->odoo_id, 'number' => (string) $one->number, 'on' => $one->on_day, 'amount' => Money::fromDatabase($one->total, trim((string) $one->currency))->rounded()->toDecimalString(), 'currency' => trim((string) $one->currency), 'link' => '/invoices/'.$one->id,
-        ], Bought::bills((int) $term->legal_entity_id, Bought::supplierOf($term), $term->holds_from->toDateString(), '9999-12-31', 'in_refund')), static fn (array $one): bool => ! in_array($one['origin'].'|'.$one['key'], $known, true)));
+        ], Bought::bills((int) $term->legal_entity_id, (string) Bought::supplierOf($term), $term->holds_from->toDateString(), '9999-12-31', 'in_refund')), static fn (array $one): bool => ! in_array($one['origin'].'|'.$one['key'], $known, true)));
     }
 
     /**

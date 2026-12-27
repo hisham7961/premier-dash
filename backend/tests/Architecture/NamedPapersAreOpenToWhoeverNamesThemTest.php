@@ -25,6 +25,7 @@ final class NamedPapersAreOpenToWhoeverNamesThemTest extends TestCase
     /** Fields that name a paper and show nothing with it, and what they are for. */
     private const NO_PROOF = [
         'app/Http/Requests/Enterprise/Keep/PlanRequest.php papers' => 'papers beside a plan of the connectivity center; `Papers::mustBeSeen()` asks of each whether the person could open it',
+        'app/Http/Controllers/Api/V1/Enterprise/Terms/TermsController.php paper' => 'narrows the terms to those of one contract; the terms of one the reader may not open are not there with it or without',
         'app/Http/Controllers/Api/V1/Enterprise/Keep/PlansController.php papers' => 'papers beside a trial of a plan, asked of by `Papers::mustBeSeen()` as well',
         'app/Http/Requests/Enterprise/Keep/ProcedureRequest.php legal_document_id' => 'the paper that says how something is done, asked of by `Papers::mustBeSeen()` as well',
         'app/Http/Requests/Workforce/Board/OrderActRequest.php document_id' => 'a paper beside work of an office, which has no form of the centre; `WorkInHandController::wrong()` asks of it whether the person could open it, and says it is not there where they could not',

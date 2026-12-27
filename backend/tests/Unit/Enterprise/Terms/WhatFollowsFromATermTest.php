@@ -7,13 +7,13 @@ namespace Tests\Unit\Enterprise\Terms;
 use App\Domain\Intelligence\Agreements\Bargain;
 use App\Domain\Intelligence\Agreements\Charge;
 use App\Domain\Intelligence\Agreements\Credited;
-use App\Domain\Intelligence\Agreements\Lateness;
+use App\Domain\Intelligence\Agreements\Dealt;
+use App\Domain\Intelligence\Agreements\HowLate;
 use App\Domain\Intelligence\Agreements\Period;
 use App\Domain\Intelligence\Agreements\Reckon;
 use App\Domain\Intelligence\Agreements\Reckoned;
 use App\Domain\Intelligence\Agreements\Step;
 use App\Domain\Intelligence\Agreements\Tariff;
-use App\Domain\Intelligence\Agreements\Traded;
 use App\Domain\Money\Money;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -55,8 +55,8 @@ final class WhatFollowsFromATermTest extends TestCase
         // 60,000 + 50,000 - 8,000 = 102,000, and 5 % of it 5,100. All others would bring it to 5,100 and more.
         $lines = [
             self::line('A', '2026-02-10', '60000'), self::line('B', '2026-05-04', '50000'), self::line('R', '2026-07-01', '8000', isBack: true),
-            self::line('C', '2026-06-01', '20000', currency: 'EUR'), self::line('D', '2026-06-02', '15000', article: 'sample'), self::line('E', '2026-06-03', '9000', state: Traded::CANCELLED),
-            self::line('F', '2026-06-04', '7000', country: 'AE'), self::line('G', '2026-06-05', null), self::line('H', '2026-06-06', '3000', state: Traded::WAITS), self::line('I', '2025-12-31', '40000'), self::line('J', '2026-08-01', '5100', creditOf: 7),
+            self::line('C', '2026-06-01', '20000', currency: 'EUR'), self::line('D', '2026-06-02', '15000', article: 'sample'), self::line('E', '2026-06-03', '9000', state: Dealt::CANCELLED),
+            self::line('F', '2026-06-04', '7000', country: 'AE'), self::line('G', '2026-06-05', null), self::line('H', '2026-06-06', '3000', state: Dealt::WAITS), self::line('I', '2025-12-31', '40000'), self::line('J', '2026-08-01', '5100', creditOf: 7),
         ];
         $told = self::reckoned($its, $lines, [new Credited(1, '2027-01-10', '2026-12-31', '3000', 'USD'), new Credited(2, '2026-01-10', '2025-12-31', '900', 'USD'), new Credited(3, '2027-01-10', '2026-12-31', '50', 'EUR')]);
         $year = $told->periods[0];
@@ -140,29 +140,29 @@ final class WhatFollowsFromATermTest extends TestCase
 
     public function test_days_agreed_and_what_is_credited_for_too_many(): void
     {
-        $this->assertSame('2026-05-31', Lateness::lastDay('2026-05-01', 30));
+        $this->assertSame('2026-05-31', HowLate::lastDay('2026-05-01', 30));
         // From Thursday 7 May five days of work, without Friday and Saturday: 10, 11, 12, 13, 14.
-        $this->assertSame('2026-05-14', Lateness::lastDay('2026-05-07', 5, true));
-        $this->assertSame([0, 9, null, 1], [Lateness::days('2026-05-14', '2026-05-14', '2026-06-30'), Lateness::days('2026-05-14', '2026-05-23', '2026-06-30'), Lateness::days('2026-05-14', null, '2026-05-14'), Lateness::days('2026-05-14', null, '2026-05-15')]);
+        $this->assertSame('2026-05-14', HowLate::lastDay('2026-05-07', 5, true));
+        $this->assertSame([0, 9, null, 1], [HowLate::days('2026-05-14', '2026-05-14', '2026-06-30'), HowLate::days('2026-05-14', '2026-05-23', '2026-06-30'), HowLate::days('2026-05-14', null, '2026-05-14'), HowLate::days('2026-05-14', null, '2026-05-15')]);
         // Nine days late, 2 % a week of 1,000: one whole week, two that have begun, and never above 3 %.
         $of = Money::of('1000', 'USD');
         $this->assertSame(['20.00', '40.00', '30.00', '20.00'], [
-            (string) Lateness::credit($of, '2', 'week', 9, false, null)->amount, (string) Lateness::credit($of, '2', 'week', 9, true, null)->amount, (string) Lateness::credit($of, '2', 'week', 9, true, '3')->amount, (string) Lateness::credit($of, '2', 'once', 9, false, null)->amount,
+            (string) HowLate::credit($of, '2', 'week', 9, false, null)->amount, (string) HowLate::credit($of, '2', 'week', 9, true, null)->amount, (string) HowLate::credit($of, '2', 'week', 9, true, '3')->amount, (string) HowLate::credit($of, '2', 'once', 9, false, null)->amount,
         ]);
     }
 
-    /** @param  list<Traded>  $lines  @param  list<Credited>  $credits */
+    /** @param  list<Dealt>  $lines  @param  list<Credited>  $credits */
     private static function reckoned(Bargain $its, array $lines, array $credits = []): Reckoned
     {
         return Reckon::of($its, $lines, $credits, '2026-01-01', '2026-12-31', '2027-02-01');
     }
 
-    private static function line(string $number, string $on, ?string $net, string $article = 'lamp', ?string $pieces = null, string $currency = 'USD', bool $isBack = false, string $state = Traded::STANDS, ?string $country = 'KW', ?int $creditOf = null): Traded
+    private static function line(string $number, string $on, ?string $net, string $article = 'lamp', ?string $pieces = null, string $currency = 'USD', bool $isBack = false, string $state = Dealt::STANDS, ?string $country = 'KW', ?int $creditOf = null): Dealt
     {
-        return new Traded($number, $number, $on, $article, 'Invented', $pieces, $net, null, $currency, $isBack, $state, $country, creditOf: $creditOf);
+        return new Dealt($number, $number, $on, $article, 'Invented', $pieces, $net, null, $currency, $isBack, $state, $country, creditOf: $creditOf);
     }
 
-    /** @param  list<array{line: Traded, why: string}>  $out  @return array<string, string> */
+    /** @param  list<array{line: Dealt, why: string}>  $out  @return array<string, string> */
     private static function why(array $out): array
     {
         return array_combine(array_map(static fn (array $one): string => $one['line']->number, $out), array_column($out, 'why'));

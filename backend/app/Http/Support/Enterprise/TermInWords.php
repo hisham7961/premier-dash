@@ -50,8 +50,8 @@ final class TermInWords
         $words = Passaged::wordsOf($one);
 
         return [
-            ...self::short($one), 'supplier' => $one->supplier === null ? null : ['value' => (int) $one->supplier->id, 'title' => $one->supplier->name], 'source' => $one->connectSource === null ? null : ['value' => (int) $one->connectSource->id, 'title' => $one->connectSource->name, 'services' => self::servicesOf($one->connectSource)],
-            'service' => $one->service_key, 'partner_name' => $one->partner, 'owes' => $one->owes === null ? null : self::word('owes', $one->owes), 'to' => $one->holds_to?->toDateString(), 'notice_days' => $one->notice_days, 'claim_days' => $one->claim_days,
+            ...self::short($one), 'supplier' => $one->supplier === null ? ($one->supplier_key === null ? null : ['value' => $one->supplier_key, 'title' => $one->partner]) : ['value' => (int) $one->supplier->id, 'title' => $one->supplier->name], 'source' => $one->connectSource === null ? null : ['value' => (int) $one->connectSource->id, 'title' => $one->connectSource->name, 'services' => self::servicesOf($one->connectSource)],
+            'service' => $one->service_key, 'partner_name' => $one->supplier_key === null ? $one->partner : null, 'owes' => $one->owes === null ? null : self::word('owes', $one->owes), 'to' => $one->holds_to?->toDateString(), 'notice_days' => $one->notice_days, 'claim_days' => $one->claim_days,
             'fields' => self::forms([$one->kind])[$one->kind], 'passage' => ['words' => $words, 'line' => $one->cited_line, 'page' => $one->cited_page, 'section' => $one->cited_section],
             'not_in_passage' => Drafts::notInThePassage($one) ?? [], 'open' => array_map(self::field(...), Body::open($one->kind, $one->body)), 'prices' => $one->kind === EnterpriseTerm::PRICE_LIST ? $one->prices()->count() : null,
             'read_by' => $one->readBy?->name, 'read_at' => $one->read_at?->toIso8601String(), 'verified_by' => $one->verifiedBy?->name, 'verified_at' => $one->verified_at?->toIso8601String(),

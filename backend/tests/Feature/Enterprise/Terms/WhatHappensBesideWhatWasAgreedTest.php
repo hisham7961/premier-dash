@@ -14,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AgreementsOfTheWorld;
+use Tests\Support\MirroredBooks;
 use Tests\TestCase;
 
 final class WhatHappensBesideWhatWasAgreedTest extends TestCase
@@ -120,7 +121,7 @@ final class WhatHappensBesideWhatWasAgreedTest extends TestCase
 
         // Another list at the source is no other agreement.
         $this->takeIn($lists, 'listings', [['key' => 'k4321', 'product_key' => 'k4321', 'sku' => 'SKU-4321', 'name' => 'Article 4321', 'state' => 'live', 'price' => '1.300', 'currency' => 'KWD']]);
-        $this->assertSame('1.200000', (string) app(WhatWasAgreed::class)->priceOf($this->ours->id, $this->supplier(), '9:s:sku-4321', '1', '2026-05-10', null)?->price);
+        $this->assertSame('1.200000', (string) app(WhatWasAgreed::class)->priceOf($this->ours->id, 'thing:'.$this->supplier(), '9:s:sku-4321', '1', '2026-05-10', null)?->price);
     }
 
     /** Ordered on the first, due after 15 days, here after 30: 15 days late is two whole weeks and a begun one, 2 % each. */
@@ -195,6 +196,55 @@ final class WhatHappensBesideWhatWasAgreedTest extends TestCase
         $this->assertStringContainsString('2 orders went to Qatar', $its['beside'][0]['said']['text']);
         $this->assertSame(['For 1 orders nobody says the country.'], array_column($its['gaps'], 'text'));
         $this->assertSame(['What the other side sells there is told by nobody here.'], array_column($this->on('GET', "terms/{$ours->id}")->json('data.gaps'), 'text'));
+    }
+
+    /** 90,000 and 30,000 were billed and 10,000 went back: 5 % of 110,000. The note that pays the rebate is no return and counts once, as credited. */
+    #[Test]
+    public function what_is_counted_by_the_bill_comes_out_of_the_books_and_so_does_the_note_that_credits_it(): void
+    {
+        $books = new MirroredBooks($this->books['ours'], 7000);
+        $mill = $books->partner('Invented works');
+        $of = static fn (string $untaxed): array => ['partner' => $mill, 'untaxed' => $untaxed, 'tax' => '50.000'];
+        $books->bill('BILL-1', '2026-02-10', $of('90000.000'));
+        $late = $books->bill('BILL-2', '2026-04-10', $of('30000.000'));
+        $books->bill('BILL-3', '2026-04-11', $of('500.000') + ['state' => 'draft']);
+        $books->document('in_refund', 'RBILL-1', '2026-05-01', $of('10000.000'));
+        $books->document('in_refund', 'RBILL-2', '2026-05-20', $of('2000.000'));
+        DB::table('invoices')->update(['invoice_date_due' => DB::raw('invoice_date + 30')]);
+        DB::table('invoices')->where('id', $late->id)->update(['invoice_date_due' => '2026-04-20']);
+        $this->linked();
+        $offered = $this->on('GET', 'terms/partners?search=works')->assertOk()->json('data.suppliers');
+        $this->assertSame([['value' => 'odoo:'.$this->books['ours']->odoo_connection_id.':'.$mill, 'title' => 'Invented works']], $offered, 'nobody but the books knows this supplier');
+        $with = ['supplier' => $offered[0]['value']];
+        $term = $this->agreed(self::REBATE, 'rebate', $with + ['body' => self::rebate(['counts' => 'invoiced'])]);
+
+        $its = $this->on('GET', "terms/{$term->id}")->assertOk()->json('data');
+        $this->assertSame([108000.0, 5400.0], [(float) $its['reckoning']['periods'][0]['amount']['value'], (float) $its['reckoning']['periods'][0]['worked_out']['value']]);
+        $this->assertSame(['RBILL-2', 'RBILL-1'], array_column($its['credit_notes'], 'number'));
+        $note = $its['credit_notes'][0];
+        $its = $this->on('POST', "terms/{$term->id}/credits", ['for' => '2026-06-01', 'origin' => $note['origin'], 'key' => $note['key']])->assertOk()->json('data');
+        $now = $its['reckoning']['periods'][0];
+        $this->assertSame([110000.0, 5500.0, 2050.0], [(float) $now['amount']['value'], (float) $now['worked_out']['value'], (float) $now['credited']['value']]);
+        $this->assertSame(['RBILL-1'], array_column($its['credit_notes'], 'number'));
+
+        $payment = $this->agreed('5. Invoices are payable within thirty (30) days of the invoice date.', 'payment', $with + ['owes' => 'we', 'body' => ['days' => '30', 'from' => 'invoice']]);
+        $beside = $this->on('GET', "terms/{$payment->id}")->assertOk()->json('data.beside');
+        $this->assertSame([['due_earlier', '2026-04-10']], array_map(static fn (array $one): array => [$one['kind']['value'], $one['on']], $beside));
+        $this->assertStringContainsString('BILL-2', $beside[0]['said']['text']);
+    }
+
+    /** 600 of the 1,000 pieces of a quarter that is over; the one that runs is told and asked of nobody. */
+    #[Test]
+    public function what_was_bought_below_the_least_is_told_for_the_quarter_that_is_over(): void
+    {
+        $this->bought('PO-1', '2026-02-10', 600);
+        $this->bought('PO-2', '2026-05-10', 100);
+        $this->linked();
+        $term = $this->agreed('6. The Buyer purchases not less than 1,000 pieces in each quarter.', 'least_quantity', ['supplier' => $this->supplier(), 'owes' => 'we', 'body' => ['least' => '1000', 'measure' => 'pieces', 'by' => 'quarter', 'counts' => 'ordered']]);
+
+        $its = $this->on('GET', "terms/{$term->id}")->assertOk()->json('data');
+        $this->assertSame([['2026-04-01', '900'], ['2026-01-01', '400']], array_map(static fn (array $one): array => [$one['from'], $one['short_pieces']], $its['reckoning']['periods']));
+        $this->assertSame([['below_least', '2026-03-31', null]], array_map(static fn (array $one): array => [$one['kind']['value'], $one['on'], $one['worth']], $its['beside']));
     }
 
     /** @param  array<string, mixed>  $question  @return array<string, mixed> */

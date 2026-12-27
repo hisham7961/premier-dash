@@ -19,6 +19,7 @@ use App\Domain\Enterprise\Terms\PriceTable;
 use App\Domain\Enterprise\Terms\Reading\Passaged;
 use App\Domain\Enterprise\Terms\Reading\Place;
 use App\Domain\Enterprise\Terms\Reckoning;
+use App\Domain\Enterprise\Terms\SuppliersInTheBooks;
 use App\Domain\Enterprise\Terms\Terms;
 use App\Domain\Enterprise\Terms\WhatStandsOut;
 use App\Domain\Enterprise\Trust\FigureNow;
@@ -51,13 +52,13 @@ final class TermsController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $asked = $request->validate(['state' => ['nullable', 'array'], 'state.*' => [Rule::in(EnterpriseTerm::STATES)], 'paper' => ['nullable', 'integer', 'min:1'], 'supplier' => ['nullable', 'integer', 'min:1'], 'source' => ['nullable', 'integer', 'min:1']]);
+        $asked = $request->validate(['state' => ['nullable', 'array'], 'state.*' => [Rule::in(EnterpriseTerm::STATES)], 'paper' => ['nullable', 'integer', 'min:1'], 'supplier' => ['nullable', 'regex:'.ChangeTermRequest::SUPPLIER], 'source' => ['nullable', 'integer', 'min:1']]);
         $company = $this->scope->company();
         $keeps = CompanyAuthority::holdsForEntity($request->user(), Permissions::ENTERPRISE_KEEP_TERMS, (int) $company->id);
         $terms = EnterpriseTerm::query()->where('legal_entity_id', $company->id)->with([...Terms::WITH, 'approval', 'readBy:id,name', 'verifiedBy:id,name'])
             // A draft is no term yet, and only whoever keeps the terms is told of it.
             ->whereIn('state', array_values(array_intersect($asked['state'] ?? EnterpriseTerm::STATES, $keeps ? EnterpriseTerm::STATES : EnterpriseTerm::SPEAK)))
-            ->when($asked['paper'] ?? null, static fn (object $its, mixed $id): object => $its->where('legal_document_id', (int) $id))->when($asked['supplier'] ?? null, static fn (object $its, mixed $id): object => $its->where('fabric_entity_id', (int) $id))->when($asked['source'] ?? null, static fn (object $its, mixed $id): object => $its->where('connect_source_id', (int) $id))
+            ->when($asked['paper'] ?? null, static fn (object $its, mixed $id): object => $its->where('legal_document_id', (int) $id))->when($asked['supplier'] ?? null, static fn (object $its, mixed $id): object => $its->where(...(is_numeric($id) ? ['fabric_entity_id', (int) $id] : ['supplier_key', $id])))->when($asked['source'] ?? null, static fn (object $its, mixed $id): object => $its->where('connect_source_id', (int) $id))
             ->orderByRaw("case state when 'draft' then 0 when 'verified' then 1 when 'dropped' then 3 else 2 end")->orderBy('legal_document_id')->orderBy('passage_at')->orderBy('id')->limit(self::MOST)->get();
         $isWhole = $terms->count() < self::MOST;
         $terms = $terms->filter(static fn (EnterpriseTerm $one): bool => Terms::isShown($one, $request->user()));
@@ -97,7 +98,8 @@ final class TermsController extends Controller
         $company = $this->scope->company();
 
         return response()->json(['data' => [
-            'suppliers' => FabricEntity::query()->where('legal_entity_id', $company->id)->where('kind', 'supplier')->whereNull('joined_into_id')->where('name', 'ilike', $part)->orderBy('name')->orderBy('id')->limit(20)->get(['id', 'name'])->map(static fn (FabricEntity $one): array => ['value' => (int) $one->id, 'title' => $one->name])->all(),
+            'suppliers' => [...FabricEntity::query()->where('legal_entity_id', $company->id)->where('kind', 'supplier')->whereNull('joined_into_id')->where('name', 'ilike', $part)->orderBy('name')->orderBy('id')->limit(20)->get(['id', 'name'])->map(static fn (FabricEntity $one): array => ['value' => (int) $one->id, 'title' => $one->name])->all(),
+                ...($request->user()->hasPermission(Permissions::PURCHASES_VIEW) ? SuppliersInTheBooks::named((int) $company->id, $part) : [])],
             'sources' => ConnectSource::query()->where('legal_entity_id', $company->id)->where('state', ConnectSource::GIVEN)->where('kind', '<>', 'table')->where('name', 'ilike', $part)->orderBy('name')->limit(50)->get(['id', 'name', 'kind'])
                 ->map(static fn (ConnectSource $one): array => ['value' => (int) $one->id, 'title' => $one->name, 'kind' => $one->kind, 'services' => TermInWords::servicesOf($one)])->all(),
         ]]);
@@ -225,7 +227,7 @@ final class TermsController extends Controller
 
     private function contract(Request $request, int $paper): ?LegalDocument
     {
-        $one = LegalDocument::query()->with(['attachment', 'latestExtraction'])->where('legal_entity_id', $this->scope->company()->id)->find($paper);
+        $one = LegalDocument::query()->with(['attachment', 'latestExtraction'])->openToWhoeverAsks()->where('legal_entity_id', $this->scope->company()->id)->find($paper);
 
         return Papers::mayRead($one, $request->user()) ? $one : null;
     }

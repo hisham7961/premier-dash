@@ -48,9 +48,6 @@ trait OfAgreements
 {
     use OfSupply;
 
-    /** Days ahead in which a last day is worth a line. */
-    private const int AHEAD = 120;
-
     public function __construct(private readonly Reckoning $reckoning, private readonly WhatStandsOut $beside, private readonly TermDates $dates, private readonly SupplyCoverage $coverage, private readonly EntityClock $clock) {}
 
     public function answer(Ask $ask): Answer
@@ -197,7 +194,7 @@ trait OfAgreements
         foreach ($terms as $one) {
             $today = $this->clock->today($one->legalEntity);
 
-            foreach ($one->state === EnterpriseTerm::VERIFIED ? $this->dates->ahead($one, $today->toDateString(), $today->addDays(self::AHEAD)->toDateString()) : [] as [$moment, $day]) {
+            foreach ($one->state === EnterpriseTerm::VERIFIED ? $this->dates->ahead($one, $today->toDateString(), $today->addDays(TermDates::AHEAD)->toDateString()) : [] as [$moment, $day]) {
                 $rows[] = self::row("day-{$one->id}-{$moment}-{$day}", ['day' => $day, 'what' => self::say('view.'.$moment), 'partner' => self::told($one->agreedWith()), 'kind' => self::say('kinds.'.$one->kind)], TermDates::page($one));
             }
         }

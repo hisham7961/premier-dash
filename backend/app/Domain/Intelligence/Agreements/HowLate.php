@@ -9,7 +9,7 @@ use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 
 /** So many days were agreed: how many it took, and what was agreed for each that was too many. */
-final class Lateness
+final class HowLate
 {
     /** The last day something agreed in days is in time. Days of work leave out the days of the week named, and no feast: those are not known here. */
     public static function lastDay(string $from, int $days, bool $ofWork = false, array $daysOff = [5, 6]): string
