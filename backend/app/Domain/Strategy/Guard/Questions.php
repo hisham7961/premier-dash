@@ -12,7 +12,7 @@ use App\Domain\Intelligence\Insights\Detectors;
 use App\Domain\Intelligence\Insights\Watch;
 use App\Domain\Intelligence\Insights\Watch\WhyItMoved as Why;
 use App\Domain\Strategy\Contracts\AsksForAGuardian;
-use App\Models\LegalEntity;
+use App\Domain\Strategy\Profile\Knowledge;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -220,10 +220,10 @@ final class Questions
     }
 
     /** @return list<string> the guardians there are for a company, in their order: those of connected sources only where these may be asked */
-    public function guardiansOf(LegalEntity $company): array
+    public function guardiansOf(Knowledge $who): array
     {
         foreach ($this->askers as $asker) {
-            if ($asker->isOpenFor($company)) {
+            if ($asker->isOpenFor($who->company)) {
                 return Guardians::EVERY;
             }
         }

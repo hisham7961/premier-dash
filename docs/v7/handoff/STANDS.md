@@ -315,3 +315,15 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Web parts: `components/enterprise/connect/` (`DaysLine, StreamList, RunList, RefusedList, SourcesFound, RightAndLimits, WhatItAsks`); a form field of the type `secret` is covered and kept nowhere. Phone: `lib/ui/screens/enterprise/connect/` (`DaysLine, SecretField, StreamsOf, RunsOf, RefusedOf, SourcesFound, AccountActs`).
 - `Connect\Way\Breakers::of($account)` asks whether an account rests without holding the way out; no view may reach `Gate`.
 - Answers for tests: `resources/js/testing/enterpriseConnect.json`, read by web and phone.
+
+## The guardians of the connected areas (`guard`, `../data/guard.md`)
+- One autopilot, eight guardians more, all off: `sources, marketing, commerce, treasury, supply, technology, excellence, enterprise` (`Guardians::CONNECTED`, `::isConnected($key)`).
+- To bring questions: a class for `Strategy\Contracts\AsksForAGuardian` (`questions, detector, words, besides`), tagged `strategy.guard.questions`. Copy `Enterprise\Guard\Questions` and a class of `Enterprise\Guard\Ask`; `OverACompany` asks inside the company. Words of a question stand in `strategy_guard.questions.<key>` in both languages.
+- Not known is `Unavailable` and never an empty list: an empty list closes the matter. `new Question(joins: [guardian, cause])` makes it a part of a matter of somebody else.
+- A new cause wants a way out in `Ways::OF`, and `Connected::leads($cause, $other)` where another may follow from it. `WhatEachQuestionFindsTest` says what is missing.
+- `StrategyIncident::parts` holds what each guardian saw; `InPart` gives a reader the parts that are theirs. An incident itself opens for whoever may read its gravest part.
+- `Together::of($incidents): list<array{lead, with, because, guardians}>` says what to begin with. Ask it and lay nothing beside each other a second time.
+- `GET strategy/companies/{company}/guard` has `begin_with`, `in_part`, `withheld`; `guard/guardians/{guardian}` has `costs`; its settings take `minutes_a_day` and `tasks_a_day`; a matter closes with `not_worth_it` too.
+- What asks many figures belongs in `ReadOnce::during`: a look of five guardians went from 5,000 questions to the database to 740.
+- Tests: `Tests\Support\WatchedByGuardians` (`watchFrom, only, look, incident, open, checks, sells, spends, keeps, reads`). Whoever changes a limit reads `HalfAYearOfAlertsTest`.
+- A migration of a table the older release reads: its new words go into `WordsOfThisRelease`, as the new guardians did.

@@ -28,7 +28,7 @@ final readonly class GuardianDesk
     public function of(Knowledge $who): Collection
     {
         $its = StrategyGuardian::query()->where('legal_entity_id', $who->company->id)->get()->keyBy('guardian');
-        $there = $this->questions->guardiansOf($who->company);
+        $there = $this->questions->guardiansOf($who);
         $missing = array_diff($there, $its->keys()->all());
 
         if ($missing !== []) {
@@ -53,7 +53,7 @@ final readonly class GuardianDesk
     {
         $its = StrategyGuardian::query()->where('legal_entity_id', $who->company->id)->get()->keyBy('guardian');
 
-        $there = $this->questions->guardiansOf($who->company);
+        $there = $this->questions->guardiansOf($who);
 
         foreach (array_diff($there, $its->keys()->all()) as $one) {
             $its->put($one, (new StrategyGuardian)->forceFill(['legal_entity_id' => $who->company->id, 'guardian' => $one, 'version' => 1, 'on_since' => now(), 'limits' => [], 'struggles' => [], 'heard' => [], ...Guardians::usual($one)]));

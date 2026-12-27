@@ -54,7 +54,7 @@ final readonly class GuardLook implements TakesATurn
     public function dueSlot(LegalEntity $company, CarbonImmutable $now): ?string
     {
         // One of connected sources is not there while the center above is closed, whatever it was set to.
-        $guardians = StrategyGuardian::query()->where('legal_entity_id', $company->id)->whereIn('guardian', $this->questions->guardiansOf($company))->get();
+        $guardians = StrategyGuardian::query()->where('legal_entity_id', $company->id)->whereIn('guardian', $this->questions->guardiansOf(Knowledge::none($company)))->get();
 
         if ($guardians->isEmpty()) {
             return $now->format('Y-m-d').'.first';
@@ -139,7 +139,7 @@ final readonly class GuardLook implements TakesATurn
                 return $found;
             });
 
-            $run->newQuery()->whateverItNeeds()->whereKey($run->id)->increment('worked_ms', (int) round(ADay::now() - $began));
+            $run->newQuery()->whateverItNeeds()->whereKey($run->id)->increment('worked_ms', ADay::now() - $began);
 
             // One guardian that breaks off keeps no other from looking, and nobody from being told.
             if ($found === null) {

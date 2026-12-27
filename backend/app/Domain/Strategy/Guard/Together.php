@@ -21,8 +21,12 @@ final readonly class Together
 
     public const NOBODY_TOOK_IT = 'nobody_took_it';
 
-    /** So long something may stand before somebody else hears of it, by how grave it is. */
-    public const USUAL = [self::NOBODY_TOOK_IT => ['hours' => '48', 'urgent_hours' => '12']];
+    /** So long something may stand before somebody else hears of it, and where it is critical. */
+    private const HOURS = '48';
+
+    private const HOURS_WHERE_CRITICAL = '12';
+
+    public const USUAL = [self::NOBODY_TOOK_IT => ['hours' => self::HOURS, 'urgent_hours' => self::HOURS_WHERE_CRITICAL]];
 
     /** Two matters that began further apart than this are not laid beside each other. */
     private const DAYS_APART = 35;

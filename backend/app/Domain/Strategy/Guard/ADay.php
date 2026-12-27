@@ -24,16 +24,16 @@ final readonly class ADay
 
     public function __construct(private Questions $questions) {}
 
-    /** Whether it may still look today. One without a bound may always. @param  float|null  $since  when the look under way began, by the clock of {@see now} */
-    public static function hasMinutesLeft(StrategyGuardian $guardian, CarbonImmutable $today, ?float $since = null): bool
+    /** Whether it may still look today. One without a bound may always. @param  int|null  $since  when the look under way began, by the clock of {@see now} */
+    public static function hasMinutesLeft(StrategyGuardian $guardian, CarbonImmutable $today, ?int $since = null): bool
     {
         return $guardian->minutes_a_day === null || self::worked($guardian, $today) + ($since === null ? 0 : self::now() - $since) < $guardian->minutes_a_day * 60_000;
     }
 
     /** A clock that only goes forward, in thousandths of a second. */
-    public static function now(): float
+    public static function now(): int
     {
-        return hrtime(true) / 1_000_000;
+        return intdiv(hrtime(true), 1_000_000);
     }
 
     /** How long it worked today, in thousandths of a second. A look that is under way is not in it. */
@@ -59,7 +59,7 @@ final readonly class ADay
         $questions = count((new Watching($guardian, $this->questions))->questions());
         $measured = $guardian->exists ? StrategyGuardRun::query()->whateverItNeeds()->where('guardian_id', $guardian->id)->where('state', StrategyGuardRun::DONE)->where('worked_ms', '>', 0)->orderByDesc('id')->limit(self::MEASURED_OVER)
             ->pluck('worked_ms') : collect();
-        $aLook = $measured->isEmpty() ? bcmul((string) $questions, self::SECONDS_A_QUESTION, 1) : number_format((float) $measured->avg() / 1000, 1, '.', '');
+        $aLook = $measured->isEmpty() ? bcmul((string) $questions, self::SECONDS_A_QUESTION, 1) : bcdiv((string) intdiv((int) $measured->sum() + $measured->count() * 100 - 1, $measured->count() * 100), '10', 1);
         $by = ['daily' => '1', 'weekly' => '0.15', 'monthly' => '0.04', 'quarterly' => '0.02'][$guardian->cadence] ?? '1';
         // After a change it rests, so there are never more looks than fit between two rests, and one by its rhythm.
         $most = ($guardian->cadence === Recurrence::DAILY ? 1 : 0) + ($guardian->hears_changes ? intdiv(24, max(1, $guardian->rest_hours)) : 0);
