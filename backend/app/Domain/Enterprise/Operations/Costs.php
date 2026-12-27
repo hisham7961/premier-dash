@@ -29,18 +29,19 @@ final class Costs
         }
 
         $fixed = $look->agreed?->definition['fixed'] ?? null;
-        $finished = $look->mined->cases('ended_here');
+        // One that was given up came to its end and to no outcome: it is not what the others cost.
+        $finished = $told['through'];
         $costs = [];
 
         if ($told['costs'] !== []) {
-            $costs[] = ['kind' => CostPerOutcome::VARIABLE, 'amount' => self::told($told['costs'], $finished, $look->mined->cases())];
+            $costs[] = ['kind' => CostPerOutcome::VARIABLE, 'amount' => self::told($told['costs_of_finished'], $finished)];
         }
 
         if ($fixed !== null) {
             $costs[] = ['kind' => CostPerOutcome::FIXED, 'amount' => Metric::ok(Money::of((string) self::months($days)->multipliedBy($fixed['amount'])->toScale(6, RoundingMode::HalfUp), $fixed['currency']))];
         }
 
-        $currencies = array_unique(array_filter([...array_keys($told['costs']), $fixed['currency'] ?? null]));
+        $currencies = array_unique(array_filter([...array_keys($told['costs_of_finished']), $fixed['currency'] ?? null]));
 
         return count($currencies) > 1
             ? CostPerOutcome::of([['kind' => CostPerOutcome::VARIABLE, 'amount' => self::inSeveral()], ['kind' => CostPerOutcome::FIXED, 'amount' => self::inSeveral()]], $finished)
@@ -48,21 +49,28 @@ final class Costs
     }
 
     /**
-     * What each case with a cost had, for as many as were finished. Where not every case is told with one, that is said.
+     * What the finished cases cost by themselves. What those under way have cost so far is no part of it, and where not every
+     * finished one is told with a cost, that is said.
      *
      * @param  array<string, array{amount: string, cases: int}>  $costs
      */
-    private static function told(array $costs, int $finished, int $all): Metric
+    private static function told(array $costs, int $finished): Metric
     {
         if (count($costs) > 1) {
             return self::inSeveral();
+        }
+
+        if ($costs === []) {
+            return $finished === 0
+                ? Metric::missing(Unavailable::NO_ACTIVITY, 'No case was finished in these days.', 'لم تنتهِ أي حالة في هذه الأيام.')
+                : Metric::missing(Unavailable::NO_SOURCE_TELLS_IT, 'Of none of the finished cases it is told what it cost.', 'لا يوضح أي مصدر كلفة أي من الحالات المنتهية.');
         }
 
         $currency = array_key_first($costs);
         ['amount' => $amount, 'cases' => $with] = $costs[$currency];
         $sum = Money::fromDatabase((string) BigDecimal::of($amount)->multipliedBy($finished)->dividedBy($with, 6, RoundingMode::HalfUp), $currency);
 
-        return $with === $all ? Metric::ok($sum) : Metric::estimated($sum, "Of {$with} of {$all} cases it is told what they cost.", [], "الكلفة معروفة لعدد {$with} من أصل {$all} حالة.");
+        return $with === $finished ? Metric::ok($sum) : Metric::estimated($sum, "Of {$with} of {$finished} finished cases it is told what they cost.", [], "الكلفة معروفة لعدد {$with} من أصل {$finished} حالة منتهية.");
     }
 
     private static function inSeveral(): Metric

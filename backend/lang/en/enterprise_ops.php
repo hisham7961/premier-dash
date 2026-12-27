@@ -71,6 +71,10 @@ return [
         'channel' => 'Channel',
         'pays' => 'Way of paying',
         'supplier' => 'Supplier',
+        'back' => 'A step was done again',
+        'skipped' => 'Left out',
+        'strange' => 'Not part of it',
+        'out_of_place' => 'Came at another place',
     ],
     'kinds' => [
         'server' => 'Server',
@@ -263,7 +267,7 @@ return [
         'as_meant' => 'Went as it should',
         'as_meant_says' => 'Steps nobody records are not held against a case.',
         'cost_each' => 'Cost of one',
-        'cost_each_says' => 'For each finished case.',
+        'cost_each_says' => 'For each finished case. A cancelled one is not counted.',
         'fixed_each' => 'Of it, paid in any case',
         'fixed_each_says' => 'It falls when more cases are finished.',
         'cost_whole' => 'Together',
@@ -308,7 +312,7 @@ return [
         'tools_closed' => 'What tools cost and how they are used is not open to you.',
         'books' => 'What comes again in the books of :company cannot be told.',
         'too_many' => 'Only the first :n are read.',
-        'teams' => 'Teams under :n people are not shown.',
+        'teams' => 'Teams under :n people are not shown, and neither are others from which theirs could be worked out.',
         'no_target' => 'No target is in force at :company.',
     ],
     'coverage' => [
@@ -327,6 +331,10 @@ return [
         'same_moment' => 'Steps at the same moment, whose order is not known: :n.',
         'unseen' => '“:step” is recorded by nobody. No case is said to have left it out.',
         'teams' => 'Teams that are too small or whose size is not known: :n.',
+        'teams_beside' => 'Teams that are not shown either, because a small one could be worked out from them: :n.',
+        'older_open' => 'Open since long before these days and not among the cases: :n.',
+        'silent' => 'A case nobody told anything of for more than :n days before these days is not looked for.',
+        'may_be_one' => 'Parcels that two sources tell under one number and that may be one: :n.',
     ],
     'against' => [
         'skipped' => '“:step” was left out in :n of :of cases.',
@@ -336,7 +344,7 @@ return [
     'today' => [
         'title' => 'How the work runs',
         'about' => 'What goes through each process, how long it takes and where it waits.',
-        'method' => 'Cases that moved in these days. Records of the 90 days before are read as well, to find where they began. Late is only what passed an agreed and approved time.',
+        'method' => 'Cases that moved in these days. Records of the 90 days before are read as well, to find where they began, and older ones that are still open. Late is only what passed an agreed and approved time.',
         'processes_says' => 'Each number of its own company. Different processes are not compared.',
     ],
     'process' => [
@@ -433,6 +441,7 @@ return [
         'at_least' => 'At least :value',
         'at_most' => 'At most :value',
         'excepted' => ':process, “:measure”, from :from to :until: :why',
+        'over' => ':process, “:measure”: measured from :from to :until, on the days on which the target counts.',
     ],
     'score' => [
         'title' => 'Operational score',
@@ -468,8 +477,9 @@ return [
             'service_up' => 'Checks of the services',
         ],
         'none' => [
+            'not_all' => 'Not every process it is made of is open to you or read.',
             'in_time' => 'No time is agreed on any process.',
-            'right_first' => 'No case is on record in these days.',
+            'right_first' => 'Nobody tells of a finished case whether something was done again.',
             'as_agreed' => 'No process has an approved way.',
             'targets' => 'No approved target has a known value.',
             'at_first_try' => 'No parcel is on record in these days.',

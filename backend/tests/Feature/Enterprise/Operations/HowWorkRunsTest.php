@@ -64,8 +64,8 @@ final class HowWorkRunsTest extends TestCase
         self::assertSame(12, array_sum(array_map(static fn (array $one): int => (int) $one[1], $ways)));
         self::assertSame(['12', '1', '-'], array_values(array_intersect_key(self::tiles($told, 'at_a_glance'), ['cases' => 1, 'open' => 1, 'in_time' => 1])));
         self::assertSame(['in', 'repaired', 'handed_over'], array_column($told['blocks']['map']['activities'], 'key'));
-        // Fourteen repairs at 3 and one receipt at 1 over the eleven cases whose cost is told.
-        self::assertSame('~3.909 KWD', self::tiles($told, 'cost')['cost_each']);
+        // Fourteen repairs at 3 over the ten finished cases whose cost is told. The receipt at 1 is of one under way, and what the eleventh cost nobody tells.
+        self::assertSame('~4.2 KWD', self::tiles($told, 'cost')['cost_each']);
         self::assertContains('Began before the first day on record, so how long they took is not told: 1.', self::sentences($told, 'not_whole'));
     }
 

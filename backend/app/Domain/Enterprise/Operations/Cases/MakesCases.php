@@ -29,19 +29,20 @@ interface MakesCases
     /** SQL that is true where the company has anything it could be made of at all: all processes are asked for together. */
     public function isThere(LegalEntity $company): string;
 
-    /** So many cases at the most, counted no further than asked. */
+    /** So many records at the most, counted no further than asked. */
     public function atMost(LegalEntity $company, string $from, string $until, int $most): int;
 
+    /** What is known before the cases are read, asked together. */
+    public function ahead(LegalEntity $company, Template $template, string $from, string $until): Ahead;
+
     /**
-     * All steps of a case together, with the cases that began or moved from one day until before another.
+     * All steps of a case together, with the cases that began or moved from one day until before another, and the older ones
+     * that are still open.
      *
      * @return iterable<Event>
      */
-    public function steps(LegalEntity $company, string $from, string $until, string $zone): iterable;
+    public function steps(LegalEntity $company, string $from, string $until, string $zone, Ahead $ahead): iterable;
 
     /** One word that is another one as soon as something moved that neither a source nor Odoo tells of. */
     public function mark(LegalEntity $company): string;
-
-    /** @return list<string> the steps anything tells of in these days */
-    public function seen(LegalEntity $company, string $from, string $until): array;
 }

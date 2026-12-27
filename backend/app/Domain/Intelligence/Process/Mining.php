@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Process;
 
+use Closure;
 use LogicException;
 
 /**
@@ -70,8 +71,17 @@ final class Mining
 
     private int $isRough = 0;
 
+    /** Cases that came to their end in the span and were not given up. */
+    private int $through = 0;
+
+    /** @var array{told: int, judged: int, right: int} cases of which it would be known that a step was done again, those of them that came to an end or were, and those that were not */
+    private array $again = ['told' => 0, 'judged' => 0, 'right' => 0];
+
     /** @var array<string, array{amount: string, cases: int}> */
     private array $costs = [];
+
+    /** @var array<string, array{amount: string, cases: int}> the same of those alone that were finished in the span */
+    private array $costsOfFinished = [];
 
     /** @var array<string, int> the bit of each trait */
     private array $traits = [];
@@ -86,9 +96,9 @@ final class Mining
 
     /**
      * @param  int  $from  the span, its end not in it
-     * @param  ?int  $since  when the source began to tell: what is older cannot have been seen
+     * @param  int|(Closure(string): ?int)|null  $since  when the source began to tell, or by the case where several tell: what is older cannot have been seen
      */
-    private function __construct(private readonly Template $template, private readonly DaysOff $off, private readonly int $from, private readonly int $to, private readonly ?int $since)
+    private function __construct(private readonly Template $template, private readonly DaysOff $off, private readonly int $from, private readonly int $to, private readonly int|Closure|null $since)
     {
         $this->ends = $template->endsSeen();
         $this->knowsEnds = $this->ends !== [] || array_diff($template->exits, $template->unseen) !== [];
@@ -97,32 +107,41 @@ final class Mining
     /**
      * @param  iterable<Event>  $events  all of one case together, in the order they were told, up to the end of the span
      */
-    public static function of(iterable $events, Template $template, DaysOff $off, int $from, int $to, ?int $since = null): Mined
+    public static function of(iterable $events, Template $template, DaysOff $off, int $from, int $to, int|Closure|null $since = null): Mined
     {
         $mining = new self($template, $off, $from, $to, $since);
-        [$case, $its, $seen] = [null, [], []];
+        [$case, $its, $seen, $isLater] = [null, [], [], false];
 
         foreach ($events as $event) {
             if ($event->case !== $case) {
-                $its === [] || $mining->take($its);
+                $its === [] || $mining->take($its, $isLater);
                 isset($seen[$event->case]) && throw new LogicException('The steps of a case were not told together.');
-                [$case, $its] = [$event->case, []];
+                [$case, $its, $isLater] = [$event->case, [], false];
                 $seen[$case] = true;
             }
 
             if ($event->at === null || $event->at < $to) {
                 $its[] = $event;
+            } else {
+                $isLater = true;
             }
         }
 
-        $its === [] || $mining->take($its);
+        $its === [] || $mining->take($its, $isLater);
 
         return $mining->told();
     }
 
-    /** @param  non-empty-list<Event>  $told */
-    private function take(array $told): void
+    /**
+     * @param  non-empty-list<Event>  $told
+     * @param  bool  $isLater  something of it happened after the span: with nothing before that, it began later
+     */
+    private function take(array $told, bool $isLater): void
     {
+        if ($isLater && array_all($told, static fn (Event $one): bool => $one->at === null)) {
+            return;
+        }
+
         $noted = ['taken' => count($told), 'doubled' => 0, 'untimed' => 0, 'reordered' => 0, 'same_moment' => 0, 'of_a_day' => 0];
         [$steps, $last, $isRough] = [[], null, false];
 
@@ -183,6 +202,7 @@ final class Mining
         // One that was done before the span and in which something happened since is of the span, and its time is of the one before.
         $isHere = $end !== null && $end['at'] >= $this->from;
         $isHere && $this->cases['ended_here']++;
+        $isHere && ! $isExit && $this->through++;
         $took = null;
 
         if ($isHere && ! $isExit && ! $isCut) {
@@ -195,9 +215,12 @@ final class Mining
         }
 
         $this->variant($path, $state === 'ended', $took);
-        [$wentBack, $strays] = [$this->walk($path, $state === 'open'), $this->strays($path, $end, $isCut)];
+        // A failure of which nobody knows the hour is one all the same.
+        $hasFailed = array_any($told, fn (Event $one): bool => $one->at === null && in_array($one->activity, $this->template->fails, true));
+        [$wentBack, $strays] = [$this->walk($path, $state === 'open', $hasFailed), $this->strays($path, $end, $isCut)];
+        $this->againOf($told, $wentBack, $state === 'open' || $isExit);
         $this->agreedOn($path, $end, $isCut, $state === 'open');
-        $this->paid($path);
+        $this->paid($path, $isHere && ! $isExit && ! $isCut);
         $took === null || $this->marks($path, $took, $wentBack, $strays);
     }
 
@@ -266,7 +289,7 @@ final class Mining
      */
     private function endOf(array $path): ?array
     {
-        $first = [];
+        [$first, $isGoingOn] = [[], array_any($path, static fn (Event $one): bool => $one->isStillGoing)];
 
         foreach ($path as $one) {
             $first[$one->activity] ??= $one->at;
@@ -275,7 +298,7 @@ final class Mining
                 return ['at' => $one->at, 'is_exit' => true];
             }
 
-            if ($one->isEnd === true || array_any($this->ends, static fn (array $end): bool => array_all($end, static fn (string $step): bool => isset($first[$step])))) {
+            if ($one->isEnd === true || ! $isGoingOn && array_any($this->ends, static fn (array $end): bool => array_all($end, static fn (string $step): bool => isset($first[$step])))) {
                 return ['at' => max($one->at, $path[0]->at), 'is_exit' => false];
             }
         }
@@ -288,7 +311,13 @@ final class Mining
     {
         $starts = array_diff($this->template->starts, $this->template->unseen);
 
-        return $starts !== [] ? ! in_array($first->activity, $starts, true) : $this->since !== null && $first->at < $this->since + 86_400;
+        if ($starts !== []) {
+            return ! in_array($first->activity, $starts, true);
+        }
+
+        $since = $this->since instanceof Closure ? ($this->since)($first->case) : $this->since;
+
+        return $since !== null && $first->at < $since + 86_400;
     }
 
     /** @param  list<Event>  $path */
@@ -307,11 +336,12 @@ final class Mining
      * What passed between two steps that followed each other, and what an open case waits after.
      *
      * @param  list<Event>  $path
+     * @param  bool  $wentBack  whether that something was done again is known already
      * @return bool whether something was done again
      */
-    private function walk(array $path, bool $isOpen): bool
+    private function walk(array $path, bool $isOpen, bool $wentBack): bool
     {
-        [$seen, $wentBack, $before] = [[], false, null];
+        [$seen, $before] = [[], null];
 
         foreach ($path as $one) {
             $this->activities[$one->activity] ??= ['number' => 0, 'cases' => 0, 'cost' => [], 'queue' => []];
@@ -344,6 +374,23 @@ final class Mining
         $isOpen && $before !== null && $this->activities[$before->activity]['queue'][] = $this->to - $before->at;
 
         return $wentBack;
+    }
+
+    /**
+     * Whether everything of the case was right the first time, where whoever tells it would have said if not. Of one that is
+     * under way, or was given up, only that something failed is known.
+     *
+     * @param  non-empty-list<Event>  $told
+     */
+    private function againOf(array $told, bool $wentBack, bool $isUnfinished): void
+    {
+        if (! $wentBack && ! array_all($told, static fn (Event $one): bool => $one->showsAgain)) {
+            return;
+        }
+
+        $this->again['told']++;
+        $wentBack || ! $isUnfinished && $this->again['right']++;
+        ($wentBack || ! $isUnfinished) && $this->again['judged']++;
     }
 
     /**
@@ -434,7 +481,7 @@ final class Mining
     }
 
     /** @param  list<Event>  $path */
-    private function paid(array $path): void
+    private function paid(array $path, bool $isFinished): void
     {
         $its = [];
 
@@ -451,10 +498,15 @@ final class Mining
 
         foreach ($its as $currency => $amount) {
             $this->costs[$currency] = ['amount' => bcadd($this->costs[$currency]['amount'] ?? '0', $amount, 6), 'cases' => ($this->costs[$currency]['cases'] ?? 0) + 1];
+            // What one under way has cost so far is not what a finished one costs, nor is the end of one whose beginning nobody saw.
+            $isFinished && $this->costsOfFinished[$currency] = ['amount' => bcadd($this->costsOfFinished[$currency]['amount'] ?? '0', $amount, 6), 'cases' => ($this->costsOfFinished[$currency]['cases'] ?? 0) + 1];
         }
     }
 
     /**
+     * What is true of a case beside how long it took. Which team had it is not among it: whoever is told what the others took
+     * is told what a team took that is too small to be shown.
+     *
      * @param  list<Event>  $path
      * @param  list<string>  $strays
      */
@@ -464,7 +516,6 @@ final class Mining
 
         foreach ($path as $one) {
             array_push($has, ...$one->traits);
-            $one->team !== null && $this->template->mayShow($one->team) && $has[] = 'team:'.$one->team;
         }
 
         $marks = 0;
@@ -493,6 +544,7 @@ final class Mining
         return new Mined([
             'events' => $this->events,
             'cases' => $this->cases,
+            'through' => $this->through,
             'time' => [
                 'number' => count($this->done), 'median' => Middle::of($this->done), 'most' => Middle::mostlyUnder($this->done), 'shortest' => $this->done === [] ? null : min($this->done), 'longest' => $this->done === [] ? null : max($this->done),
                 'working' => count($this->doneWorking) === count($this->done) ? Middle::of($this->doneWorking) : null, 'with_the_open' => Middle::withTheOpen($this->done, $this->stillOpen),
@@ -504,11 +556,14 @@ final class Mining
             'ways' => $this->waysTold(),
             'agreed' => array_map(fn (int $i, array $one): array => ['from' => $this->template->agreed[$i]['from'], 'to' => $this->template->agreed[$i]['to'], 'hours' => $this->template->agreed[$i]['hours'], 'in' => $this->template->agreed[$i]['in'], ...array_diff_key($one, ['times' => 0]), 'median' => Middle::of($one['times'])], array_keys($this->agreed), $this->agreed),
             'back' => $this->backCases,
+            'again' => $this->again,
             'meant' => ['is_known' => $this->template->steps !== [], 'judged' => $this->judged, 'as_meant' => $this->asMeant, ...$this->strays],
             'unseen' => $this->template->unseen,
             'costs' => $this->costs,
+            'costs_of_finished' => $this->costsOfFinished,
             'teams' => array_map(static fn (string $key, array $one): array => ['key' => $key, 'number' => $one['number'], 'median' => Middle::of($one['steps'])], array_keys($whole), $whole),
             'teams_not_shown' => count($this->teams) - count($whole),
+            'people_not_shown' => array_sum(array_map(fn (string|int $one): int => $this->template->teams[$one] ?? 0, array_keys(array_diff_key($this->teams, $whole)))),
             'suspects' => Causes::among($this->marked, array_flip($this->traits)),
         ]);
     }

@@ -7,6 +7,7 @@ namespace Tests\Feature\Enterprise\Operations;
 use App\Domain\Enterprise\Operations\LookedAt;
 use App\Domain\Enterprise\Operations\Processes;
 use App\Models\ConnectSource;
+use App\Models\Jurisdiction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\WorkThatRuns;
@@ -104,6 +105,21 @@ final class CasesOfRecordsThatExistTest extends TestCase
         $this->bought($of, 502, '2026-05-04 08:00', null);
 
         self::assertSame(['asked' => 1, 'asked approved' => 1], self::ways($this->lookedAt($this->ours, 'procure_to_pay')));
+    }
+
+    /** The last evening of the span is the next day by the clock of the database, and is of the span all the same. */
+    public function test_a_day_ends_at_midnight_where_the_company_is(): void
+    {
+        $place = Jurisdiction::query()->create(['code' => 'ZZ', 'country_code' => 'ZZ', 'level' => 'country', 'name' => 'Invented place']);
+        $place->forceFill(['timezone' => 'America/Los_Angeles'])->save();
+        $this->ours->forceFill(['jurisdiction_id' => $place->id])->save();
+        $of = ['odoo_connection_id' => $this->books['ours']->odoo_connection_id, 'company_id' => $this->books['ours']->id];
+        $this->bought($of, 501, '2026-05-16 03:00', null);
+        $this->bought($of, 502, '2026-05-16 07:30', null);
+
+        $look = $this->lookedAt($this->ours->fresh(), 'procure_to_pay');
+
+        self::assertSame([['asked' => 1], 0], [self::ways($look), $look->mined->cases('untimed')], 'The second was asked for half an hour after midnight.');
     }
 
     /** The same keys in two companies are two cases, and nobody of the one finds the other's. */

@@ -13,6 +13,8 @@ final readonly class Event
      * @param  ?string  $cost  what this step cost, a decimal, with its currency
      * @param  ?bool  $isEnd  the source says that nothing follows any more
      * @param  list<string>  $traits  what is known of the case besides, `carrier:invented_post`: only ever compared, never told as a reason
+     * @param  bool  $showsAgain  whoever tells the case would have told if a step was done again or had failed. Where not, that nothing was is not known
+     * @param  bool  $isStillGoing  the record itself says that something of the case is to come: it has not ended, whatever steps it has
      */
     public function __construct(
         public string $case,
@@ -24,5 +26,7 @@ final readonly class Event
         public ?string $currency = null,
         public ?bool $isEnd = null,
         public array $traits = [],
+        public bool $showsAgain = true,
+        public bool $isStillGoing = false,
     ) {}
 }

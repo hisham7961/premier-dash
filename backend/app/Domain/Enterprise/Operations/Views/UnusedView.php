@@ -17,7 +17,6 @@ use App\Domain\Enterprise\Views\Blocks\Tile;
 use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
-use App\Domain\Money\Money;
 
 /** What is paid while its use is not seen, from every place that finds such a thing, each once. */
 final class UnusedView implements View
@@ -36,7 +35,7 @@ final class UnusedView implements View
         $found = PaidWithoutUse::of($ask->companies, $ask->reader);
 
         return Building::for($ask)
-            ->block('sums', self::say('blocks.unused_sums'), static fn (): ?Figures => ($sums = PaidWithoutUse::sums($found)) === [] ? null : new Figures('sums', self::say('blocks.unused_sums'), array_values(array_map(static fn (Money $one): Tile => new Tile('unused_'.strtolower($one->currency), self::say('tiles.unused_a_month', ['currency' => $one->currency]), Metric::ok($one), says: self::say('tiles.unused_a_month_says')), $sums))))
+            ->block('sums', self::say('blocks.unused_sums'), static fn (): ?Figures => ($sums = PaidWithoutUse::sums($found)) === [] ? null : new Figures('sums', self::say('blocks.unused_sums'), array_map(static fn (string $currency, Metric $one): Tile => new Tile('unused_'.strtolower($currency), self::say('tiles.unused_a_month', ['currency' => $currency]), $one, says: self::say('tiles.unused_a_month_says')), array_keys($sums), $sums)))
             ->block('unused', self::say('blocks.unused'), static fn (): Block => self::rows($ask, $found) ?? self::nothing('unused'))
             ->answer(self::coverage($ask, ['resources']), self::toolsUntold($ask), self::say('unused.method'));
     }

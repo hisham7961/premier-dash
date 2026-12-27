@@ -34,7 +34,7 @@ final readonly class WhatStandsOut
             $target = $one['target'];
 
             if ($one['state'] === Targets::MISSED) {
-                $found[] = $this->one(Standing::TARGET_MISSED, $company, $target->process, $target->measure, $this->looks->one($company, $target->process, $days)->mined->cases(), null, [
+                $found[] = $this->one(Standing::TARGET_MISSED, $company, $target->process, $target->measure, $one['cases'], null, [
                     'measure' => self::word('measures.'.$target->measure), 'now' => self::figure($one['now']->money() === null ? (string) $one['now']->decimal() : null, $one['now']->money()), 'target' => self::plain((string) $target->value), 'who' => (string) $target->owner?->name,
                 ]);
             }
@@ -60,7 +60,7 @@ final readonly class WhatStandsOut
             $waits = array_values(array_filter($told['activities'], static fn (array $one): bool => $one['waiting'] >= self::LEAST && $all * self::WORTH <= $one['waiting'] * 100));
             usort($waits, static fn (array $one, array $other): int => $other['waiting'] <=> $one['waiting']);
             $waits === [] || $found[] = $this->one(Standing::WAITING, $company, $process, $waits[0]['key'], $waits[0]['waiting'], $all, ['step' => Processes::step($process, $waits[0]['key']), 'days' => intdiv($waits[0]['waiting_median'], 86_400)]);
-            $all * self::WORTH <= $told['back'] * 100 && $found[] = $this->one(Standing::DONE_AGAIN, $company, $process, 'back', $told['back'], $all, []);
+            $told['again']['told'] >= self::LEAST && $told['again']['told'] * self::WORTH <= $told['back'] * 100 && $found[] = $this->one(Standing::DONE_AGAIN, $company, $process, 'back', $told['back'], $told['again']['told'], []);
             $strange = $told['meant']['judged'] - $told['meant']['as_meant'];
             $look->agreed !== null && $told['meant']['judged'] >= self::LEAST && $strange * 100 >= $told['meant']['judged'] * self::WORTH && $found[] = $this->one(Standing::ANOTHER_WAY, $company, $process, 'ways', $strange, $told['meant']['judged'], []);
         }

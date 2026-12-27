@@ -19,7 +19,7 @@ use Brick\Math\RoundingMode;
 final readonly class Mined
 {
     /** The shape of what is kept: one of another shape is worked out again. */
-    public const SHAPE = 1;
+    public const SHAPE = 2;
 
     /** Fewer than so many cases say what they were and not what is usual. */
     public const FEW = 5;
@@ -90,10 +90,46 @@ final readonly class Mined
             : self::share($kept, $judged);
     }
 
-    /** Out of 100 cases, those in which something was done again. Of a process whose steps are told once each it is a nought. */
+    /** Out of 100 cases, those in which something was done again, of those alone of which somebody would have told it. */
     public function doneAgain(): Metric
     {
-        return self::share($this->told['back'], $this->cases());
+        return $this->ofThoseTold($this->told['back'], $this->told['again']['told']);
+    }
+
+    /** Out of 100 cases that came to an end, those in which nothing had failed or was done again. One under way is not right yet. */
+    public function rightFirst(): Metric
+    {
+        return $this->ofThoseTold($this->told['again']['right'], $this->told['again']['judged']);
+    }
+
+    private function ofThoseTold(int $part, int $of): Metric
+    {
+        [$told, $all] = [$this->told['again']['told'], $this->cases()];
+
+        return $all > 0 && $told === 0
+            ? Metric::missing(Unavailable::NO_SOURCE_TELLS_IT, 'No source says whether a step of this process failed or was done again.', 'لا يوضح أي مصدر إن كانت خطوة من هذه العملية قد فشلت أو أُعيدت.')
+            : self::shareOfTold($part, $of, $told, $all);
+    }
+
+    /** A share of cases, of which it is told for only so many of all whether something was done again. */
+    public static function shareOfTold(int $part, int $of, int $told, int $all): Metric
+    {
+        $share = self::share($part, $of);
+
+        return $told < $all && $share->isAvailable()
+            ? Metric::estimated(BigDecimal::of((string) $share->decimal()), "Of {$told} of {$all} cases it is told whether something was done again.", ['unit' => 'percent', 'of' => $of], "لا يُعرف ذلك إلا عن {$told} من أصل {$all} حالة.")
+            : $share;
+    }
+
+    /**
+     * The teams as far as they may be shown. Beside one that is too small the others are not shown either: what they leave
+     * of the whole would be its own.
+     *
+     * @return list<array{key: string, number: int, median: ?int}>
+     */
+    public function teams(): array
+    {
+        return $this->told['teams_not_shown'] === 0 || $this->told['people_not_shown'] >= Template::LEAST_PEOPLE ? $this->told['teams'] : [];
     }
 
     /** Out of 100 cases that could be judged, those that went as the process is meant to go. */

@@ -18,6 +18,7 @@ use App\Domain\Enterprise\Views\Blocks\Table;
 use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
+use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
 use Brick\Math\BigRational;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -99,12 +100,20 @@ final readonly class RecurringView implements View
     private static function byService(Ask $ask, CarbonImmutable $today): ?Table
     {
         $companies = self::companies($ask);
-        $rows = array_map(static function (object $one) use ($companies): array {
+        $reaches = app(SaysHowFarItIsRead::class)->of($ask->companies, 'cost_lines');
+        $rows = array_map(static function (object $one) use ($companies, $reaches, $today): array {
             [$now, $before] = [self::money($one->now, $one->currency), self::money($one->before, $one->currency)];
-            $grew = bccomp((string) $one->before, '0', 6) <= 0 ? Metric::unavailable(Unavailable::NEW_ACTIVITY) : Metric::ok(BigRational::of($one->now)->minus($one->before)->multipliedBy(100)->dividedBy($one->before)->toScale(1, RoundingMode::HalfUp), ['unit' => 'percent']);
+            $sources = json_decode($one->sources, true);
+            [$isWhole, $wasWhole] = [PaidAgain::isWhole($reaches, $sources, $today->startOfMonth()->subMonth()), PaidAgain::isWhole($reaches, $sources, $today->startOfMonth()->subMonths(2))];
+            $part = static fn (Metric $of): Metric => Metric::estimated($of->money(), 'Not every day of this month was read.', [], 'لم تُقرأ كل أيام هذا الشهر.');
+            $grew = match (true) {
+                ! $isWhole || ! $wasWhole => Metric::missing(Unavailable::INSUFFICIENT_HISTORY, 'Not every day of both months was read, so they are not compared.', 'لم تُقرأ كل أيام الشهرين، فلا يُقارن بينهما.'),
+                bccomp((string) $one->before, '0', 6) <= 0 => Metric::unavailable(Unavailable::NEW_ACTIVITY),
+                default => Metric::ok(BigRational::of($one->now)->minus($one->before)->multipliedBy(100)->dividedBy($one->before)->toScale(1, RoundingMode::HalfUp), ['unit' => 'percent']),
+            };
 
             return self::row($one->legal_entity_id.'|'.$one->service.'|'.trim($one->currency), [
-                'service' => self::plain($one->service), 'company' => self::whose($companies[(int) $one->legal_entity_id]), 'last_month' => $one->is_estimate ? Metric::estimated($now->money(), 'The service still counts this month.', [], 'ما زالت الخدمة تحسب هذا الشهر.') : $now, 'month_before' => $before, 'grew' => $grew,
+                'service' => self::plain($one->service), 'company' => self::whose($companies[(int) $one->legal_entity_id]), 'last_month' => ! $isWhole ? $part($now) : ($one->is_estimate ? Metric::estimated($now->money(), 'The service still counts this month.', [], 'ما زالت الخدمة تحسب هذا الشهر.') : $now), 'month_before' => $wasWhole ? $before : $part($before), 'grew' => $grew,
             ]);
         }, PaidAgain::byService($ask->companies, $today));
 

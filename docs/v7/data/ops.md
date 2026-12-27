@@ -20,7 +20,10 @@ Steps are not copied. They are read from `fabric_case_events` where a system tel
 - moments of several zones are one clock; that a log has several is told
 - a case that began before the first day on record has no length; one whose end nobody can know is neither open nor finished
 - a step of which only the day is known makes a time that is told as about right
-- a step nobody ever records (`unseen`) is named, and no case is told to have left it out
+- a step nobody records (`unseen`) is named, and no case is told to have left it out. It is one only where others went past it without a word, or no source of the company tells of it: a step that happened to nobody yet is not, and the cases that wait for it are open
+- whether something was done again is told only of cases whose source would have said so. A process that cannot show it says that it is not known
+- one finished case costs what the finished ones cost: neither what those under way have cost so far nor a cancelled one is in it
+- each log begins on its own first day
 - the ways add up to all cases: what is rare is one line with its number
 - waiting is what somebody said is waiting; else it is the time between two steps
 - working days are used only where every day of the span is known by the calendar of the country
@@ -32,7 +35,7 @@ Steps are not copied. They are read from `fabric_case_events` where a system tel
 |---|---|---|
 | `order_to_cash` | an order of a shop, by its ties to the payment, the parcel, the invoice and the payout | `enterprise.view_commerce` |
 | `order_in_the_books` | a sale in Odoo that no shop tells | sales and finance |
-| `fulfilment` | a parcel to a customer, once where shop and carrier both tell it | `enterprise.view_supply` |
+| `fulfilment` | a parcel to a customer, once where shop and carrier both tell it: by its order and carrier (`OneParcel`), never by its number. Two of one number that no order tells apart both stand, and that is said | `enterprise.view_supply` |
 | `procure_to_pay` | a purchase in Odoo | purchases and payables |
 | `supplier_orders`, `import_to_stock` | an order to a supplier, a shipment | `enterprise.view_supply` |
 | `close_of_month` | a month of the closings | `legal.view` |
@@ -40,11 +43,13 @@ Steps are not copied. They are read from `fabric_case_events` where a system tel
 | `approval` | a request | none: what was asked and by whom is not told |
 | `told:<name>` | whatever a log tells | none |
 
+An order is paid with the part that completes its total and delivered with its last parcel; an order in Odoo is through once nothing of it is to come or to be billed.
+
 A company has the processes its records show. A process of whose records the reader may not see is counted as closed and not named.
 
 ## How it is read
 
-`Looks` reads the 90 days before a span as well, to find where cases began. Up to 4,000 records a page are read while somebody waits. More go to the job `LookAtAProcess` (queue `strategy`), and the last answer is shown with its day meanwhile. An answer is kept until something it rests on moves; a long log is read again at most every half hour.
+`Looks` reads the 90 days before a span as well, to find where cases began, and with them what is older and still open or moved since. Of more than 5,000 such old ones only the number is told. A log is not looked through for what fell silent before those days, which is said on the page. Up to 4,000 records a page are read while somebody waits. More go to the job `LookAtAProcess` (queue `strategy`), and the last answer is shown with its day meanwhile. An answer is kept until something it rests on moves; a long log is read again at most every half hour.
 
 ## What is agreed
 
@@ -60,7 +65,7 @@ Of a process known from records only the times, the teams, what is waiting, what
 
 ## The score (`OperationalScore`)
 
-Four models of `Strategy\Scoring` by kind of business: `operations.goods`, `operations.software`, `operations.services`, `operations.mixed`. Parts: in the agreed time, without doing it again, as agreed, targets met, delivered at the first try, service up. What does not fit a kind is no part of it. An unknown part takes its weight out of what is covered; under half there is no score. Weights change through the score models of the center. It is kept of no person, and companies stand in the order they were asked for.
+Four models of `Strategy\Scoring` by kind of business: `operations.goods`, `operations.software`, `operations.services`, `operations.mixed`. Parts: in the agreed time, without doing it again, as agreed, targets met, delivered at the first try, service up. What does not fit a kind is no part of it. An unknown part takes its weight out of what is covered; under half there is no score. A part made of several processes is not known to a reader to whom one of them is closed, or while one is being read. Weights change through the score models of the center. It is kept of no person, and companies stand in the order they were asked for.
 
 ## The views (area `excellence`)
 
@@ -83,4 +88,8 @@ Four models of `Strategy\Scoring` by kind of business: `operations.goods`, `oper
 - `of(companies, User)` of `PaidWithoutUse`, `of(companies)` of `Rented`, and `ThereTwice`: the same for money and things.
 - `Looks->one(LegalEntity, process, DateRange): LookedAt`; whose records a process is made of is asked by `Processes->openTo(User, LegalEntity)`.
 
-Teams under five people, or of unknown size, are not shown and only counted. Nothing is told by person.
+A target is judged on the days on which it counts and that are not excepted, each stretch by itself; the page names them. It is excepted only where no day is left.
+
+A month of costs is compared with another only where both were read whole. What two sources tell of under one name is a range in what is paid and not used.
+
+Teams under five people, or of unknown size, are not shown and only counted. The others are not shown either while those left out have fewer than five people together, and no team stands among what goes with a long time. Nothing is told by person.

@@ -28,6 +28,7 @@ use App\Domain\Enterprise\Views\Filter;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
 use App\Domain\Intelligence\Process\Mined;
+use App\Domain\Strategy\Said;
 use App\Models\EnterpriseHypothesis;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -209,26 +210,27 @@ final readonly class ProcessView implements OffersItsOwn, View
             [$what, $is] = [...explode(':', $one['trait'], 2), ''];
 
             return self::row($one['trait'], [
-                'trait' => $is === '' ? self::plain($what) : self::say('trait', ['what' => self::say('traits.'.$what), 'is' => self::namedTrait($look, $what, $is)]), 'with' => self::count($one['with']), 'median_with' => $look->mined->hours($one['median_with'], $one['with']), 'median_without' => $look->mined->hours($one['median_without'], $one['without']),
+                'trait' => $is === '' ? self::say('traits.'.$what) : self::say('trait', ['what' => self::say('traits.'.$what), 'is' => self::namedTrait($look, $what, $is)]), 'with' => self::count($one['with']), 'median_with' => $look->mined->hours($one['median_with'], $one['with']), 'median_without' => $look->mined->hours($one['median_without'], $one['without']),
             ]);
         }, array_slice($look->mined->told['suspects'], 0, 8));
 
         return self::whole('goes_with', [self::column('trait', isMain: true), self::figures('with'), self::figures('median_with', true), self::figures('median_without', true)], $rows, self::say('process.goes_with_says'));
     }
 
-    /** A source and a supplier are told by their names, and not by the keys records have for them. */
-    private static function namedTrait(LookedAt $look, string $what, string $is): string
+    /** A source, a supplier and a step are told by their names, and not by the keys records have for them. */
+    private static function namedTrait(LookedAt $look, string $what, string $is): string|Said
     {
         return match ($what) {
             'source' => (string) (DB::table('connect_sources')->where('legal_entity_id', $look->company->id)->where('id', (int) $is)->value('name') ?? $is),
             'supplier' => (string) (DB::table('fabric_supplies')->where('legal_entity_id', $look->company->id)->where('supplier_key', $is)->whereNotNull('supplier_name')->value('supplier_name') ?? $is),
+            'skipped', 'strange', 'out_of_place' => Processes::step($look->process, $is),
             default => str_replace('_', ' ', $is),
         };
     }
 
     private static function teams(LookedAt $look): ?Table
     {
-        $rows = array_map(static fn (array $one): array => self::row($one['key'], ['team' => self::plain(str_replace(['_', '-'], ' ', $one['key'])), 'steps' => self::count($one['number']), 'usual' => $one['median'] === null ? null : $look->mined->hours($one['median'], $one['number'])]), $look->mined->told['teams']);
+        $rows = array_map(static fn (array $one): array => self::row($one['key'], ['team' => self::plain(str_replace(['_', '-'], ' ', $one['key'])), 'steps' => self::count($one['number']), 'usual' => $one['median'] === null ? null : $look->mined->hours($one['median'], $one['number'])]), $look->mined->teams());
         usort($rows, static fn (array $one, array $other): int => $one['key'] <=> $other['key']);
 
         return self::whole('teams', [self::column('team', isMain: true), self::figures('steps', true), self::figures('usual', true)], $rows, self::say('process.teams_says'));
@@ -243,7 +245,7 @@ final readonly class ProcessView implements OffersItsOwn, View
         }
 
         $tile = static fn (string $key, Metric $value): Tile => new Tile($key, self::say('tiles.'.$key), $value, says: self::say('tiles.'.$key.'_says'));
-        $half = intdiv(max(2, $look->mined->cases('ended_here')), 2);
+        $half = intdiv(max(2, $look->mined->told['through']), 2);
 
         return new Figures('cost', self::say('blocks.cost'), [
             $tile('cost_each', $its->each), $tile('fixed_each', $its->fixedEach ?? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT)), $tile('cost_whole', $its->whole),
@@ -265,11 +267,16 @@ final readonly class ProcessView implements OffersItsOwn, View
             ($told['events'][$one] ?? 0) === 0 || $said[] = self::say('not_whole.'.$one, ['n' => $told['events'][$one]]);
         }
 
+        foreach ($told['besides'] as $one => $many) {
+            $said[] = self::say('not_whole.'.$one, ['n' => $many]);
+        }
+
         foreach ($told['unseen'] as $one) {
             $said[] = self::say('not_whole.unseen', ['step' => Processes::step($look->process, $one)]);
         }
 
         $told['teams_not_shown'] === 0 || $said[] = self::say('not_whole.teams', ['n' => $told['teams_not_shown']]);
+        $told['teams'] === [] || $look->mined->teams() !== [] || $said[] = self::say('not_whole.teams_beside', ['n' => count($told['teams'])]);
 
         return $said === [] ? null : new Sentences('not_whole', self::say('blocks.not_whole'), array_map(static fn ($one): array => ['said' => $one, 'tone' => Block::UNKNOWN, 'link' => null], $said));
     }

@@ -33,12 +33,27 @@ final class SoftwareDelivery extends FromRecords
         return ['work_items'];
     }
 
-    protected function its(int $company, string $from, string $until): string
+    protected function began(): string
     {
-        return "select f.id from fabric_work_items f where f.legal_entity_id = {$company} and f.on_day >= {$from} and f.on_day < {$until} and f.gone_at is null and f.kind in ('change', 'issue')";
+        return 'f.on_day';
     }
 
-    protected function lines(int $company, string $from, string $until): string
+    protected function olderOnes(int $company, string $from): array
+    {
+        return ['moved' => "f.closed_at >= {$from} or f.merged_at >= {$from}", 'open' => "f.closed_at is null and f.merged_at is null and f.state not in ('merged', 'closed', 'cancelled')"];
+    }
+
+    protected function tells(int $company): array
+    {
+        return ['opened' => true, 'merged' => true, 'closed' => true];
+    }
+
+    protected function its(int $company): string
+    {
+        return "select f.id from fabric_work_items f where f.legal_entity_id = {$company} and f.gone_at is null and f.kind in ('change', 'issue')";
+    }
+
+    protected function lines(int $company, string $its): string
     {
         // A change that was closed and not merged came to nothing; an issue that was closed is done.
         $steps = self::values([
@@ -46,6 +61,6 @@ final class SoftwareDelivery extends FromRecords
             'dropped' => ["case when o.kind = 'change' and o.merged_at is null then o.closed_at end"],
         ]);
 
-        return "select o.connect_source_id || ':' || o.key as c, step.*, ".self::traits(['kind' => 'o.kind', 'project' => 'o.project_key'])." as traits from ({$this->its($company, $from, $until)}) its join fabric_work_items o on o.id = its.id cross join lateral {$steps}";
+        return "select o.connect_source_id || ':' || o.key as c, step.*, ".self::traits(['kind' => 'o.kind', 'project' => 'o.project_key'])." as traits from ({$its}) its join fabric_work_items o on o.id = its.id cross join lateral {$steps}";
     }
 }
