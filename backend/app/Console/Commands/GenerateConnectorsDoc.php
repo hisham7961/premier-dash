@@ -105,7 +105,7 @@ final class GenerateConnectorsDoc extends Command
                 isset($auth['how']['en']) ? "**To connect it.** {$auth['how']['en']}" : null,
                 self::asked($manifest),
                 '**What it may read.** '.self::rights($auth),
-                isset($auth['wide']) ? '**Its key can do more than read.** '.self::said($auth['wide']).' This platform has no way to use that: it asks what the manifest names and nothing else.' : null,
+                isset($auth['wide']) ? '**Its key can do more than read.** '.self::said($auth['wide']) : null,
                 '**Where it asks.** '.implode(', ', array_map(static fn (string $host): string => "`{$host}`", $manifest->hosts)).'. '.self::pace($manifest->limits),
                 isset($manifest->told['messages']) ? '**It can send word** that something changed. A message is only a hint: what changed is asked for afterwards.' : null,
                 $manifest->costs() === null ? null : '**Asking may cost money.** Nothing is asked before a budget for this account was released.',

@@ -28,7 +28,7 @@ trait SaysWhyNot
 
         return $entities->runUnscoped(static fn () => ConnectSource::query()->whereKey($ids)->with('legalEntity')->get())
             ->filter(static fn (ConnectSource $one): bool => OpenCompanies::whyNot($reader, (int) $one->legal_entity_id) === null && OpenCompanies::whyNot($reader, (int) $one->held_by) === null)
-            ->map(static fn (ConnectSource $one): array => ['id' => (int) $one->id, 'name' => $one->name, 'currency' => $one->currency, 'account_id' => (int) $one->connect_account_id, 'held_by' => (int) $one->held_by, 'company' => ['id' => (int) $one->legal_entity_id, 'name' => $one->legalEntity?->displayName('en'), 'name_ar' => $one->legalEntity?->displayName('ar')]])->values()->all();
+            ->map(static fn (ConnectSource $one): array => ['id' => (int) $one->id, 'name' => $one->name, 'currency' => $one->currency, 'ended_at' => $one->ended_at, 'account_id' => (int) $one->connect_account_id, 'held_by' => (int) $one->held_by, 'company' => ['id' => (int) $one->legal_entity_id, 'name' => $one->legalEntity?->displayName('en'), 'name_ar' => $one->legalEntity?->displayName('ar')]])->values()->all();
     }
 
     /** @param  Closure(): JsonResponse  $does */

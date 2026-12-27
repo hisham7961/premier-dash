@@ -34,19 +34,13 @@ final readonly class Coverage implements TellsHowFarASourceGoes
 
     public function among(array $companies, ?string $dataset = null): array
     {
-        // A page asks it for itself and for each figure on it.
-        return ReadOnce::of('how far '.($dataset ?? 'everything').' goes for '.implode(',', $companies), fn (): array => $this->over($companies, $dataset));
-    }
+        // A page asks about several datasets of the same companies, and their sources and accounts are the same each time.
+        [$sources, $accounts] = ReadOnce::of('sources and accounts of '.implode(',', $companies), function () use ($companies): array {
+            $sources = ConnectSource::query()->whereIn('legal_entity_id', $companies)->whereNotNull('given_at')->orderBy('id')->get();
 
-    /**
-     * @param  list<int>  $companies
-     * @return list<Covered>
-     */
-    private function over(array $companies, ?string $dataset): array
-    {
-        $sources = ConnectSource::query()->whereIn('legal_entity_id', $companies)->whereNotNull('given_at')->orderBy('id')->get();
+            return [$sources, $this->its->accounts($sources)];
+        });
         $streams = ConnectStream::query()->whereIn('connect_source_id', $sources->pluck('id'))->when($dataset !== null, static fn ($query) => $query->where('dataset', $dataset))->orderBy('dataset')->get()->groupBy('connect_source_id');
-        $accounts = $this->its->accounts($sources);
         $told = [];
 
         foreach ($sources as $source) {

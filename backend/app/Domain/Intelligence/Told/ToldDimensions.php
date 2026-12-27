@@ -126,6 +126,7 @@ final class ToldDimensions
                 'card' => ['Card', 'بطاقة'], 'cod' => ['Cash at the door', 'نقداً عند التسليم'], 'bank' => ['Bank transfer', 'تحويل بنكي'], 'wallet' => ['Wallet', 'محفظة إلكترونية'],
                 'later' => ['Pay later', 'الدفع لاحقاً'], 'other' => ['Another way', 'طريقة أخرى'], 'unknown' => ['Not told', 'غير مذكورة'],
             ]),
+            self::one('payment_failure', 'Why a payment failed', 'سبب فشل الدفع', 'finance', [ToldSources::CHARGES => self::plain('f.failure')]),
             self::one('told_payment', 'Payment, as the store says', 'السداد كما يذكره المتجر', 'status', [ToldSources::STORE_ORDERS => self::plain('f.payment_state')], [
                 'unpaid' => ['Not paid', 'غير مدفوع'], 'authorised' => ['Held and not taken', 'محجوز ولم يُسحب'], 'paid' => ['Paid', 'مدفوع'], 'partly_paid' => ['Paid in part', 'مدفوع جزئياً'],
                 'refunded' => ['Given back', 'أُعيد'], 'partly_refunded' => ['Given back in part', 'أُعيد جزئياً'], 'failed' => ['Failed', 'فشل'], 'unknown' => ['Not told', 'غير مذكور'],

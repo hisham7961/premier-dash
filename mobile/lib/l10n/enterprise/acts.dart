@@ -2,6 +2,14 @@
 library;
 
 const Map<String, String> actsEn = {
+  'admin.audit.actions.enterprise.restriction.recorded': 'Amount at a bank restricted',
+  'admin.audit.actions.enterprise.restriction.ended': 'Restriction of an amount ended',
+  'admin.audit.actions.enterprise.movement.said': 'Said what a bank movement was',
+  'admin.audit.actions.enterprise.movement.taken_back': 'Word about a bank movement taken back',
+  'admin.audit.actions.enterprise.bank_account.journal_said':
+      'Bank account connected to a journal of the books',
+  'admin.audit.actions.enterprise.bank_account.journal_ended':
+      'Bank account no longer connected to a journal',
   'admin.audit.actions.enterprise.case.accepted': 'Difference between two sides accepted',
   'admin.audit.actions.enterprise.tie.tied': 'Two records of money tied',
   'admin.audit.actions.enterprise.tie.untied': 'Two records of money taken apart',
@@ -75,6 +83,26 @@ const Map<String, String> actsEn = {
   'admin.audit.actions.enterprise.account.right_ended': 'Right to read an account ended',
   'admin.audit.actions.enterprise.account.right_too_wide':
       'Account stopped, its right could change things',
+  'admin.audit.actions.enterprise.account.tested': 'A page of an account read as a trial',
+  'admin.audit.actions.enterprise.account.proof_confirmed':
+      'What an account told confirmed as right',
+  'admin.audit.actions.enterprise.account.activated': 'Reading of an account switched on',
+  'admin.audit.actions.enterprise.account.paused': 'Reading of an account paused',
+  'admin.audit.actions.enterprise.account.resumed': 'Reading of a paused account let go on',
+  'admin.audit.actions.enterprise.account.right_renewed': 'Right to read an account renewed',
+  'admin.audit.actions.enterprise.account.right_beyond':
+      'Account stopped, its right reaches further than agreed',
+  'admin.audit.actions.enterprise.account.rights_allowed': 'Wider right of an account agreed to',
+  'admin.audit.actions.enterprise.account.version_moved':
+      'Account moved to another version of its connector',
+  'admin.audit.actions.enterprise.account.version_back':
+      'Account moved back to the version of before',
+  'admin.audit.actions.enterprise.account.budget_approved': 'Sum for asking an account approved',
+  'admin.audit.actions.enterprise.account.budget_ended': 'Sum for asking an account ended',
+  'admin.audit.actions.enterprise.account.diagnosed': 'Diagnosis of an account taken as a file',
+  'admin.audit.actions.enterprise.account.disconnected': 'Account of a provider disconnected',
+  'admin.audit.actions.enterprise.account.retired':
+      'Account ended because its connector is not kept up',
   'admin.audit.actions.enterprise.runs.stream_chosen': 'Choice of what is read of a source changed',
   'admin.audit.actions.enterprise.runs.asked': 'Reading of a source asked for',
   'admin.audit.actions.enterprise.runs.halted': 'Reading of a source halted',
@@ -87,6 +115,7 @@ const Map<String, String> actsEn = {
   'admin.audit.actions.enterprise.runs.let_go_on_everywhere': 'Reading let go on for every company',
   'admin.audit.actions.enterprise.source.given': 'Source given to a company',
   'admin.audit.actions.enterprise.source.given_back': 'Source taken back from a company',
+  'admin.audit.actions.enterprise.source.gone': 'Source no longer read, its account ended',
   'admin.audit.actions.enterprise.host.asked': 'Server of our own named',
   'admin.audit.actions.enterprise.host.approved': 'Server of our own approved',
   'admin.audit.actions.enterprise.host.refused': 'Server of our own refused',
@@ -99,6 +128,13 @@ const Map<String, String> actsEn = {
 };
 
 const Map<String, String> actsAr = {
+  'admin.audit.actions.enterprise.restriction.recorded': 'قُيِّد استخدام مبلغ لدى بنك',
+  'admin.audit.actions.enterprise.restriction.ended': 'أُنهي تقييد استخدام مبلغ',
+  'admin.audit.actions.enterprise.movement.said': 'قيل ماذا كانت حركة بنكية',
+  'admin.audit.actions.enterprise.movement.taken_back': 'تُراجع عما قيل عن حركة بنكية',
+  'admin.audit.actions.enterprise.bank_account.journal_said': 'رُبط حساب بنكي بدفتر يومية',
+  'admin.audit.actions.enterprise.bank_account.journal_ended':
+      'لم يعد الحساب البنكي مرتبطاً بدفتر يومية',
   'admin.audit.actions.enterprise.case.accepted': 'قُبل فرق بين طرفين',
   'admin.audit.actions.enterprise.tie.tied': 'رُبط سجلان ماليان',
   'admin.audit.actions.enterprise.tie.untied': 'فُصل بين سجلين ماليين',
@@ -166,6 +202,22 @@ const Map<String, String> actsAr = {
   'admin.audit.actions.enterprise.account.looked_into': 'البحث في حساب لدى مزود',
   'admin.audit.actions.enterprise.account.right_ended': 'انتهاء صلاحية قراءة حساب',
   'admin.audit.actions.enterprise.account.right_too_wide': 'إيقاف حساب لأن صلاحيته تسمح بالتغيير',
+  'admin.audit.actions.enterprise.account.tested': 'قراءة صفحة من حساب للتجربة',
+  'admin.audit.actions.enterprise.account.proof_confirmed': 'تأكيد صحة ما قدّمه حساب',
+  'admin.audit.actions.enterprise.account.activated': 'تشغيل قراءة حساب',
+  'admin.audit.actions.enterprise.account.paused': 'إيقاف قراءة حساب مؤقتًا',
+  'admin.audit.actions.enterprise.account.resumed': 'استئناف قراءة حساب موقوف مؤقتًا',
+  'admin.audit.actions.enterprise.account.right_renewed': 'تجديد صلاحية قراءة حساب',
+  'admin.audit.actions.enterprise.account.right_beyond':
+      'إيقاف حساب لأن صلاحيته أوسع مما اتُّفق عليه',
+  'admin.audit.actions.enterprise.account.rights_allowed': 'الموافقة على صلاحية أوسع لحساب',
+  'admin.audit.actions.enterprise.account.version_moved': 'نقل حساب إلى نسخة أخرى من موصله',
+  'admin.audit.actions.enterprise.account.version_back': 'إعادة حساب إلى النسخة السابقة من موصله',
+  'admin.audit.actions.enterprise.account.budget_approved': 'اعتماد مبلغ لقراءة حساب',
+  'admin.audit.actions.enterprise.account.budget_ended': 'إنهاء مبلغ مخصص لقراءة حساب',
+  'admin.audit.actions.enterprise.account.diagnosed': 'استخراج تشخيص حساب في ملف',
+  'admin.audit.actions.enterprise.account.disconnected': 'فصل حساب لدى مزود',
+  'admin.audit.actions.enterprise.account.retired': 'إنهاء حساب لأن موصله لم يعد مدعومًا',
   'admin.audit.actions.enterprise.runs.stream_chosen': 'تغيّر اختيار ما يُقرأ من مصدر',
   'admin.audit.actions.enterprise.runs.asked': 'طُلبت قراءة مصدر',
   'admin.audit.actions.enterprise.runs.halted': 'أُوقفت قراءة مصدر',
@@ -177,6 +229,7 @@ const Map<String, String> actsAr = {
   'admin.audit.actions.enterprise.runs.let_go_on_everywhere': 'استُؤنفت القراءة لكل الشركات',
   'admin.audit.actions.enterprise.source.given': 'إسناد مصدر إلى شركة',
   'admin.audit.actions.enterprise.source.given_back': 'سحب مصدر من شركة',
+  'admin.audit.actions.enterprise.source.gone': 'توقف قراءة مصدر بعد انتهاء حسابه',
   'admin.audit.actions.enterprise.host.asked': 'تسمية خادم خاص بنا',
   'admin.audit.actions.enterprise.host.approved': 'اعتماد خادم خاص بنا',
   'admin.audit.actions.enterprise.host.refused': 'رفض خادم خاص بنا',

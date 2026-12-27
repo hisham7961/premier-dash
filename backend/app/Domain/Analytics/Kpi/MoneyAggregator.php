@@ -150,10 +150,10 @@ class MoneyAggregator
         // upper(btrim(coalesce(...))) rather than a plain inequality, so that the three things
         // PHP's loop used to fold together stay folded together: casing, padding, and a null or
         // empty code — which is foreign, not free.
-        $others = (clone $query)->whereRaw("upper(btrim(coalesce({$currencyColumn}, ''))) <> ?", [$reporting]);
+        $foreign = (clone $query)->whereRaw("upper(btrim(coalesce({$currencyColumn}, ''))) <> ?", [$reporting]);
 
-        // The rows of a table and their total stand on the same amounts, and so do the parts of one page.
-        return ReadOnce::of('another currency '.md5($others->toRawSql()), static fn (): bool => $others->exists());
+        // A page that cuts the same days by several dimensions asks this of the same rows each time.
+        return ReadOnce::of('foreign money among '.$foreign->toRawSql(), static fn (): bool => $foreign->exists());
     }
 
     /**

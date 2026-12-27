@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 return [
     'label' => [
+        'reason' => 'Reason',
+        'what' => 'For what',
         'expense_account' => 'Expense account',
         'about' => 'About',
         'for_whom' => 'For',

@@ -557,6 +557,8 @@ One account is asked by one reading at a time, and what is new goes before what 
 | Rows that may be missing from a long list before it is doubted | 25 | `Gone::FEW` | The same, where they are more than a fifth of what came |
 | Between two readings of everything that were made for a new mark | 12 hours | `Ending::FRESH_HOURS` | The stream stands until somebody looks |
 | Between two such comparisons | 7 days | `premier.connect.compare_every_days` | The next one is due |
+| Hours after a page came in which a person can say that it was right | 24 | `Proof::HOURS` | A page is asked for once more |
+| Readings and moves told in a diagnosis | 10 | `Diagnosis::LAST` | The latest are told |
 | Readings put into the line in one minute | 200 | `Due::AT_ONCE` | The rest is put there in the next, the longest waiting first |
 | Refused rows kept of one page | 200 | `Refusals::OF_A_PAGE` | The others are counted and not kept one by one |
 | Refused rows asked for again at once | 100 | `PlayRefusedRequest::MOST_ROWS` | Refused with 422 |
