@@ -36,7 +36,7 @@ final class Liquidity
 
         [$free, $missing] = self::free($told, $day);
 
-        return new Position($told->currency, $day, $metric($only('booked')), $metric($only('pending')), $metric($only('reserved')), self::restricted($told), $metric($only('credit_line')), $free, $missing);
+        return new Position($told->currency, $day, $metric($only('booked')), $metric($only('pending') ?? self::sum($told->waiting, $told->currency)), $metric($only('reserved')), self::restricted($told), $metric($only('credit_line')), $free, $missing);
     }
 
     /**
@@ -96,6 +96,31 @@ final class Liquidity
         };
 
         return ['in' => $less($in), 'out' => $less($out)];
+    }
+
+    /**
+     * From what is booked to what may be used, over several accounts in one currency: what is held, what is restricted,
+     * and what the bank takes off without saying what it is. Nothing where one of them does not say what is booked.
+     *
+     * @param  non-empty-list<Position>  $accounts
+     * @return ?array{booked: Metric, held: Metric, restricted: Metric, other: Metric, free: Metric}
+     */
+    public static function steps(array $accounts): ?array
+    {
+        $currency = $accounts[0]->currency;
+        $sum = static fn (string $part): Money => array_reduce($accounts, static fn (Money $sum, Position $one): Money => $sum->plus($one->{$part}->money() ?? Money::zero($one->currency)), Money::zero($currency));
+
+        if (array_any($accounts, static fn (Position $one): bool => $one->booked->money() === null || $one->free->money() === null || $one->currency !== $currency)) {
+            return null;
+        }
+
+        [$booked, $held, $restricted, $free] = [$sum('booked'), $sum('heldBack')->abs(), $sum('restricted'), $sum('free')];
+        $sure = array_column($accounts, 'free');
+
+        return [
+            'booked' => Metric::ok($booked), 'held' => Metric::ok($held->negated()), 'restricted' => Metric::ok($restricted->negated()),
+            'other' => Metric::ok($free->minus($booked)->plus($held)->plus($restricted))->asSureAs(...$sure), 'free' => Metric::ok($free)->asSureAs(...$sure),
+        ];
     }
 
     /** @return array{0: Metric, 1: Metric} what may be used, and how far it is below nought */
