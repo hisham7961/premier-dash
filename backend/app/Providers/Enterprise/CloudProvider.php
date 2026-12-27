@@ -15,10 +15,19 @@ final class CloudProvider extends ServiceProvider
         'github' => Shapes\GitHub::class, 'aws' => Shapes\Aws::class,
     ];
 
+    /** Where a cloud names the service it charges for, the unit, and all that tells one line from another. */
+    private const CHARGES = [
+        'cloudflare' => [['ServiceFamilyName', 'ServiceName'], ['ConsumedUnit', 'PricingUnit'], ['ServiceName', 'ConsumedUnit', 'PricingUnit', 'ChargeDescription', 'SubscriptionId', 'ZoneId']],
+    ];
+
     public function register(): void
     {
         foreach (self::SHAPES as $key => $shape) {
             $this->app->bind(Known::SHAPE.$key, $shape);
+        }
+
+        foreach (self::CHARGES as $key => $how) {
+            $this->app->bind(Known::SHAPE.$key, static fn (): Shapes\Charge => new Shapes\Charge(...$how));
         }
     }
 }

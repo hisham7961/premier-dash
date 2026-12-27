@@ -57,7 +57,6 @@ return [
     'smsa' => ['names' => ['en' => 'SMSA', 'ar' => 'سمسا'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
 
     'gitlab' => ['names' => ['en' => 'GitLab', 'ar' => 'جيت لاب'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
-    'cloudflare' => ['names' => ['en' => 'Cloudflare', 'ar' => 'كلاودفلير'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
     'hetzner' => ['names' => ['en' => 'Hetzner', 'ar' => 'هتزنر'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
     'digitalocean' => ['names' => ['en' => 'DigitalOcean', 'ar' => 'ديجيتال أوشن'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
     'google_cloud' => ['names' => ['en' => 'Google Cloud', 'ar' => 'جوجل كلاود'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],

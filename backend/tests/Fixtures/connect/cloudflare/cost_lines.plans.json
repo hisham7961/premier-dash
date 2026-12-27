@@ -1,0 +1,44 @@
+{
+ "errors": [],
+ "messages": [],
+ "success": true,
+ "result": [
+  {
+   "id": "sub1",
+   "currency": "USD",
+   "current_period_start": "2026-12-03T12:20:00Z",
+   "current_period_end": "2027-01-03T12:20:00Z",
+   "frequency": "monthly",
+   "price": 25,
+   "state": "Paid",
+   "rate_plan": {
+    "id": "pro",
+    "public_name": "Pro Plan"
+   },
+   "zone": {
+    "id": "z1",
+    "name": "till.example"
+   }
+  },
+  {
+   "id": "sub2",
+   "currency": "USD",
+   "current_period_start": "2026-12-03T12:20:00Z",
+   "current_period_end": "2027-01-03T12:20:00Z",
+   "frequency": "monthly",
+   "price": 5,
+   "state": "Trial",
+   "rate_plan": {
+    "id": "pro",
+    "public_name": "Images"
+   },
+   "zone": ""
+  }
+ ],
+ "result_info": {
+  "count": 2,
+  "page": 1,
+  "per_page": 20,
+  "total_count": 2
+ }
+}
