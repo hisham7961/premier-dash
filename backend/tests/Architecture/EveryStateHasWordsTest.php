@@ -36,6 +36,8 @@ final class EveryStateHasWordsTest extends TestCase
         'books_audit_units.state' => 'Counted in columns with headings of their own. What was not looked at gives its reason in words.',
         'company_mailboxes.state' => 'The list holds the ones authorised, each with who and since when. One withdrawn is not on it.',
         'compliance_record_deadlines.state' => 'A date, or a sentence of `RecordVocabulary::clockWords` that says why there is none.',
+        'enterprise_dependencies.state' => 'What was found stands under a heading that asks about it, what was confirmed under one of its own, and what was dropped is not shown.',
+        'enterprise_essentials.state' => 'As its ties: by the heading it stands under, and not shown once it was dropped.',
         'fabric_entities.state' => 'One that became part of another says so in a sentence and leads to that one. One that stands needs no word.',
         'jurisdictions.coverage_status' => 'The pages say what `PlaceCoverage` counts. This column is worked out from the packs and shown to nobody.',
         'legal_audit_periods.state' => 'Counted in columns with headings of their own.',

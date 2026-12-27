@@ -147,8 +147,6 @@ final class PermissionCatalogueTest extends TestCase
         Permissions::ENTERPRISE_VERIFY_VALUE => 'assure',
         Permissions::ENTERPRISE_PLAN_BUDGETS => 'plan',
         Permissions::ENTERPRISE_KEEP_TERMS => 'terms',
-        Permissions::ENTERPRISE_KEEP_PROCEDURES => 'keep',
-        Permissions::ENTERPRISE_KEEP_CONTINUITY => 'keep',
     ];
 
     #[Test]

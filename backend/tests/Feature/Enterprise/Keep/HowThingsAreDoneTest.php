@@ -1,0 +1,204 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Enterprise\Keep;
+
+use App\Domain\Access\Permissions as P;
+use App\Domain\Enterprise\Procedures\InForce;
+use App\Domain\Enterprise\Procedures\Keeping;
+use App\Models\LegalDocumentExtraction;
+use App\Models\LegalEntity;
+use App\Models\User;
+use Closure;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\AsksForFigures;
+use Tests\Support\EnterpriseWorld;
+use Tests\Support\KeepWorld;
+use Tests\Support\RecordsALegalEntity;
+use Tests\Support\WritesProcedures;
+use Tests\TestCase;
+
+/** What rules today is what somebody else said yes to, one version on each day, read by whoever may, and never forgotten for a case of its time. */
+final class HowThingsAreDoneTest extends TestCase
+{
+    use AsksForFigures;
+    use EnterpriseWorld;
+    use KeepWorld;
+    use RecordsALegalEntity;
+    use RefreshDatabase;
+    use WritesProcedures;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->openTheKeep([P::LEGAL_APPROVE_ACTIONS, P::FINANCE_VIEW_PROFIT]);
+    }
+
+    #[Test]
+    public function a_draft_rules_nothing_and_whoever_wrote_it_does_not_say_yes(): void
+    {
+        $its = $this->on('POST', 'procedures', $this->procedureSays())->assertCreated()->json('data');
+        $this->assertSame([null, 'draft'], [$its['holds'], $its['versions'][0]['standing']]);
+        $this->assertSame([], $this->found('parcel'));
+        $this->on('POST', "procedures/{$its['id']}/approval", ['lock_version' => 1, 'from' => self::day(1), 'review_on' => self::day(-90)])->assertUnprocessable()->assertJsonPath('problems.0', 'begins_in_the_past');
+        $this->on('POST', "procedures/{$its['id']}/approval", ['lock_version' => 1, 'from' => self::day(), 'review_on' => self::day()])->assertUnprocessable()->assertJsonPath('problems.0', 'review_after_it_begins');
+        $this->on('POST', "procedures/{$its['id']}/approval", ['lock_version' => 1, 'from' => self::day(), 'review_on' => self::day(-90)])->assertOk();
+        // What waits is not changed under the eyes of whoever reads it.
+        $this->on('PUT', "procedures/{$its['id']}/draft", ['lock_version' => 2] + $this->procedureSays())->assertStatus(409);
+        $this->approve($this->insider)->assertUnprocessable();
+        $this->assertSame([], $this->found('parcel'));
+        $this->approve($this->owner)->assertOk();
+        $this->assertCount(1, $this->found('parcel'));
+    }
+
+    #[Test]
+    public function a_replaced_one_rules_nothing_today_and_is_found_for_a_case_of_last_year(): void
+    {
+        $year = (int) self::day() - 1;
+        $id = $this->holds($this->ours, 'Returned parcels', 'Pay back within 14 days.', $year.'-01-01', self::day(10));
+        $this->holds($this->ours, 'Returned parcels', 'Pay back within 3 days.', self::day(9), of: $id);
+
+        $now = $this->on('GET', 'procedures/'.$id)->assertOk()->json('data');
+        $held = $this->on('GET', "procedures/{$id}?on_day={$year}-06-01")->assertOk()->json('data');
+        $text = static fn (array $its): ?string => array_column($its['versions'], 'text', 'id')[$its['holds']] ?? null;
+        $this->assertSame(['Pay back within 3 days.', 'Pay back within 14 days.', null], [$text($now), $text($held), $text($this->on('GET', "procedures/{$id}?on_day=2020-01-01")->json('data'))]);
+
+        // The search finds what holds. Asked about a year that is over it finds what held then, and says so.
+        $this->assertCount(1, $this->found('parcels'));
+        $found = $this->found("parcels {$year}");
+        $this->assertCount(2, $found);
+        $this->assertStringContainsString('in force', $found[0]['subtitle']);
+        $this->assertStringContainsString('held from', $found[1]['subtitle']);
+        $this->assertStringContainsString("on_day={$year}-01-01", $found[1]['to']);
+    }
+
+    #[Test]
+    public function two_versions_whose_days_overlap_cannot_be(): void
+    {
+        $id = $this->holds($this->ours, 'Returned parcels', 'Pay back within 14 days.', self::day(100));
+        $held = (array) DB::table('enterprise_procedure_versions')->where('enterprise_procedure_id', $id)->first();
+        $this->assertThrows(fn () => DB::transaction(fn () => DB::table('enterprise_procedure_versions')->insert(['version' => 2, 'from_day' => self::day(5)] + array_diff_key($held, ['id' => true]))));
+        $this->assertThrows(fn () => DB::transaction(fn () => DB::table('enterprise_procedure_versions')->insert(['version' => 2, 'from_day' => self::day(200), 'to_day' => self::day(100)] + array_diff_key($held, ['id' => true]))));
+
+        // A new one ends the one before it on the day before.
+        $this->on('POST', "procedures/{$id}/versions", $this->procedureSays(['text' => 'Pay back within 3 days.']), $this->owner)->assertCreated();
+        $draft = $this->on('GET', 'procedures/'.$id, by: $this->owner)->json('data.versions.0');
+        $this->on('POST', "procedures/{$id}/approval", ['lock_version' => $draft['lock_version'], 'from' => self::day(-3), 'review_on' => self::day(-90)], $this->owner)->assertOk();
+        $this->approve($this->insider)->assertOk();
+        $this->assertSame([[1, self::day(100), self::day(-2)], [2, self::day(-3), null]], DB::table('enterprise_procedure_versions')->where('enterprise_procedure_id', $id)->orderBy('version')->get()->map(static fn (object $one): array => [$one->version, $one->from_day, $one->to_day])->all());
+    }
+
+    #[Test]
+    public function a_reader_of_one_company_finds_nothing_of_another_by_any_way(): void
+    {
+        $id = $this->holds($this->theirs, 'Their returned parcels', 'Their secret parcels.', self::day(5));
+        $this->on('GET', 'procedures/'.$id)->assertNotFound();
+        $this->on('GET', 'procedures/'.$id, company: $this->theirs)->assertNotFound();
+
+        foreach ([['POST', '/versions'], ['PUT', '/draft'], ['PUT', '/about'], ['POST', '/approval'], ['POST', '/end']] as [$method, $what]) {
+            $this->on($method, 'procedures/'.$id.$what, $this->procedureSays(['lock_version' => 1, 'from' => self::day(), 'review_on' => self::day(-9), 'last_day' => self::day()]))->assertNotFound();
+        }
+
+        $this->assertSame([], $this->found('parcels'));
+        $this->assertCount(1, $this->found('parcels', $this->stranger));
+        $this->assertStringNotContainsString('Their', json_encode($this->seen('procedures')['blocks']));
+        $this->assertNull($this->inside(fn (InForce $its) => $its->on($this->insider, $this->theirs, $id, self::day())));
+        $this->assertNull($this->inside(fn (InForce $its) => $its->version($this->insider, [$this->ours, $this->theirs], $id, 1)));
+    }
+
+    #[Test]
+    public function one_that_asks_for_a_right_is_not_there_for_whoever_lacks_it(): void
+    {
+        $id = $this->procedure(['title' => 'Which discount is given', 'text' => 'Up to the cost of a parcel.', 'needs' => [P::FINANCE_VIEW_PROFIT]]);
+        $this->assertCount(1, $this->found('discount'));
+        $this->assertCount(1, self::block($this->seen('procedures'), 'procedures')['rows']);
+
+        $reader = $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS, P::ENTERPRISE_KEEP_PROCEDURES], [$this->books['ours']->id]);
+        $this->on('GET', 'procedures/'.$id, by: $reader)->assertNotFound();
+        $this->on('POST', "procedures/{$id}/versions", $this->procedureSays(), $reader)->assertNotFound();
+        $this->assertSame([], $this->found('discount', $reader));
+        $this->assertStringNotContainsString('discount', strtolower(json_encode($this->seen('procedures', $reader)['blocks'])));
+        // Nor does somebody write one they could not read themselves.
+        $this->on('POST', 'procedures', $this->procedureSays(['needs' => [P::FINANCE_VIEW_PROFIT]]), $reader)->assertUnprocessable()->assertJsonPath('problems.0', 'you_would_not_read_it');
+        $this->on('POST', 'procedures', $this->procedureSays(['needs' => ['no.such_right']]))->assertUnprocessable();
+    }
+
+    /** Two hundred pages, and the answer stands on one of them. */
+    #[Test]
+    public function of_a_paper_of_two_hundred_pages_the_passage_that_answers_is_told(): void
+    {
+        $pages = implode("\n", array_map(static fn (int $page): string => "{$page}. Section {$page}\n".str_repeat("The rules of section {$page} are kept by everybody who works there. ", 30).($page === 143 ? "\nA broken bottle is written down and paid back at once." : ''), range(1, 200)));
+        $paper = $this->unattended($this->ours, fn (): int => (int) $this->paperOf($this->ours, 'product_certificate', 'Invented handbook')->id);
+        $this->unattended($this->ours, fn () => LegalDocumentExtraction::query()->forceCreate([
+            'legal_entity_id' => $this->ours->id, 'legal_document_id' => $paper, 'version' => 1, 'state' => 'extracted', 'reader' => 'fixture', 'reader_version' => '1', 'paged' => true, 'flags' => [], 'characters' => mb_strlen($pages), 'pages' => 200, 'text' => $pages, 'text_sha256' => hash('sha256', $pages), 'source_sha256' => str_repeat('a', 64), 'read_at' => now(),
+        ]));
+        $id = $this->holds($this->ours, 'Handbook of the shop', '', self::day(5), paper: $paper);
+
+        $started = microtime(true);
+        $found = $this->inside(fn (InForce $its) => $its->meeting($this->insider, [$this->ours], ['broken', 'bottle'], 5));
+        $this->assertLessThan(3.0, microtime(true) - $started);
+        $this->assertStringContainsString('A broken bottle is written down', $found[0]->passage);
+        $this->assertSame('143. Section 143', $found[0]->heading);
+        $this->assertLessThan(1_500, mb_strlen($found[0]->passage));
+        $this->assertCount(1, $this->found('broken bottle'));
+        $this->assertTrue($this->on('GET', 'procedures/'.$id)->json('data.versions.0.paper_has_words'));
+
+        // Whoever may not open the paper in the archive does not read it here either.
+        $reader = $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS], [$this->books['ours']->id]);
+        $this->assertSame([], $this->found('broken bottle', $reader));
+        $this->assertNull($this->on('GET', 'procedures/'.$id, by: $reader)->assertOk()->json('data.versions.0.paper.title'));
+    }
+
+    #[Test]
+    public function words_are_kept_as_long_as_was_said_and_that_it_was_there_for_ever(): void
+    {
+        $id = $this->holds($this->ours, 'Returned parcels', 'The old secret way.', self::day(900), self::day(400));
+        $this->holds($this->ours, 'Returned parcels', 'The new way.', self::day(399), of: $id);
+        $work = fn (): int => $this->unattended($this->ours, fn (): int => app(Keeping::class)->work($this->ours->refresh()));
+        $this->assertSame(0, $work());
+        $this->on('PUT', "procedures/{$id}/about", ['needs' => [], 'owner_id' => $this->insider->id, 'keeps_months' => 6])->assertOk();
+        $this->assertSame([1, 0], [$work(), $work()]);
+        $old = $this->on('GET', 'procedures/'.$id)->json('data.versions.1');
+        $this->assertSame([null, 'replaced', 'Returned parcels'], [$old['text'], $old['standing'], $old['title']]);
+        $this->assertNotNull($old['forgotten_on']);
+        $this->assertStringNotContainsString('old secret', json_encode(DB::table('enterprise_procedure_versions')->get()));
+        $this->assertNotNull(DB::table('enterprise_procedure_versions')->where('version', 1)->value('text_sha256'));
+    }
+
+    #[Test]
+    public function the_list_says_what_is_due_and_finds_by_words_and_state(): void
+    {
+        $due = $this->procedure();
+        DB::table('enterprise_procedure_versions')->where('enterprise_procedure_id', $due)->update(['from_day' => self::day(100), 'review_on' => self::day(1)]);
+        $this->procedure(['title' => 'Greet a customer', 'text' => 'Say good morning.']);
+        $this->on('POST', 'procedures', $this->procedureSays(['title' => 'Close the shop', 'text' => 'Turn the key.']))->assertCreated();
+        $told = $this->seen('procedures');
+        $this->assertSame(['due' => '1', 'in_force' => '2', 'waiting' => '0', 'draft' => '1'], self::tiles($told));
+        $states = array_map(static fn (array $one): string => $one['state'], self::cells($told, 'procedures'));
+        ksort($states);
+        $this->assertSame(['Close the shop' => 'Has a draft', 'Greet a customer' => 'In force', 'Take back an order' => 'Due for review'], $states);
+        $this->assertSame(['Greet a customer'], array_keys(self::cells($this->seen('procedures', with: ['search' => 'morning']), 'procedures')));
+        $this->assertSame(['Close the shop'], array_keys(self::cells($this->seen('procedures', with: ['state' => 'draft']), 'procedures')));
+    }
+
+    /** @return list<array<string, mixed>> what the search of the platform finds of procedures */
+    private function found(string $words, ?User $by = null): array
+    {
+        $groups = $this->actingAs($by ?? $this->insider)->getJson('/api/v1/search?'.http_build_query(['q' => $words]))->assertOk()->json('data.groups');
+
+        return array_column($groups, 'results', 'type')['enterprise.procedures'] ?? [];
+    }
+
+    private function inside(Closure $does): mixed
+    {
+        return $this->unattended($this->ours, static fn (): mixed => $does(app(InForce::class)));
+    }
+
+    private function inCompanyAsOwner(LegalEntity $company, Closure $does): mixed
+    {
+        return $this->inCompany($company, $this->owner, $does);
+    }
+}

@@ -606,7 +606,6 @@ Nothing here leaves money out of a figure. What is not tied is told as not tied.
 
 ## 17. How work runs
 
-| What | Limit | Set by | When it is reached |
 |---|---|---|---|
 | Records a page reads by itself to go through the steps of a process | 4,000 | `Looks::AT_ONCE` | The process is read in the background, and the last answer is shown with its day |
 | Minutes before a long log that moved is read again | 30 minutes | `Looks::REST` | The last answer is shown with its day meanwhile |
@@ -623,7 +622,6 @@ Nothing here leaves money out of a figure. What is not tied is told as not tied.
 
 A limit here says from when something is told. No figure is changed by it. Before the audit of selling finds anything it needs 1 to 20 orders, payments or pieces, by the kind of finding; the page says how many. A pair of articles is advised from 20 orders and 5 with both on. Prices up to 5% apart count as the same, and a fee is told once it rose by 0.2 points.
 
-| What | Limit | Set by | When it is reached |
 |---|---|---|---|
 | How old a count of stock may be | 14 days | `CommercialAudit::STOCK_DAYS` | An older one is told as unknown |
 | Customers of a month before their share is told | 10 | `ReturningCustomers::LEAST` | The share is left out, and the reason stands there |
@@ -631,7 +629,20 @@ A limit here says from when something is told. No figure is changed by it. Befor
 | Articles among which pairs are looked for | 60 | `Basket::AMONG` | Those in most orders are taken: a rarer one never comes to enough |
 | Orders before another country or store is proposed | 20 | `SoldElsewhere::LEAST_ORDERS` | Nothing is proposed |
 
-## 19. What has no ceiling
+## 19. What a company hangs on, and how things are done
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Days over which a share is worked out | 90 days | `HowMuch::DAYS` | A company with fewer days of figures has no share, and the page says so |
+| Things whose amounts are worked out on one page | 50 | `HowMuch::MOST` | The heaviest come first |
+| Share of the purchases from which a supplier is asked about | 5 percent | `Proposals::LEAST_OF_THE_PURCHASES` | Somebody can add a smaller one |
+| Share by one of them that is called too much | 50 percent | `Weak::TOO_MUCH` | It is named as a weakness, and nothing is changed |
+| Cases a procedure is held against | 5,000, the newest | `Conformance::CASES` | The page says that not all are counted |
+| Steps read of one case | 500 | `CasesTold::STEPS_OF_ONE` | Later ones are not looked at |
+| Letters of one passage of a procedure or its paper | 1,200 | `PartsOfAText::LETTERS` | A longer paragraph is cut at a sentence |
+| Papers to choose from in a form | 200, the newest | `Papers::TO_CHOOSE` | Older ones are named in the archive |
+
+## 20. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

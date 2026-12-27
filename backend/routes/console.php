@@ -750,3 +750,13 @@ Schedule::command('premier:ties-work --all')
     ->withoutOverlapping(60)
     ->onOneServer()
     ->description('Go over the ties and cases of the last months again');
+
+// What each company hangs on, as its sources and its figures show it by now, is put as questions, and the words of versions
+// that were kept long enough are taken away. After the ties, for a share is read from them.
+Schedule::command('premier:keep-look')
+    ->dailyAt('05:35')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('keep-look')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Find what each company hangs on, and take away the words of old versions');

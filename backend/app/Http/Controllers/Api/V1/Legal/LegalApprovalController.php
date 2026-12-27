@@ -109,6 +109,8 @@ class LegalApprovalController extends Controller
         ApprovalOperation::WORKFORCE_DELIVERABLE_ACCEPT => 'workforce_chief',
         ApprovalOperation::ENTERPRISE_AUTHORITY_APPROVE => 'enterprise_trust',
         ApprovalOperation::ENTERPRISE_CONNECTOR_APPROVE => 'enterprise_builder',
+        ApprovalOperation::ENTERPRISE_PLAN_APPROVE => 'enterprise_keep',
+        ApprovalOperation::ENTERPRISE_PROCEDURE_APPROVE => 'enterprise_keep',
         ApprovalOperation::ENTERPRISE_ASKING_BUDGET => 'enterprise_life',
         ApprovalOperation::ENTERPRISE_PROCESS_AGREE => 'enterprise_ops',
         ApprovalOperation::ENTERPRISE_CASE_ACCEPT => 'enterprise_ties',

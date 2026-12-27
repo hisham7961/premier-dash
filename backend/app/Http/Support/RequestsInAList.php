@@ -138,6 +138,8 @@ final readonly class RequestsInAList
         ApprovalOperation::RESEARCH_BUDGET_APPROVE => self::OF_STRATEGY,
         ApprovalOperation::WORKFORCE_BUDGET_RAISE => self::OF_STRATEGY,
         ApprovalOperation::ENTERPRISE_AUTHORITY_APPROVE => [['what', 'code', 'fact', 'enterprise_trust.facts'], ['what', 'code', 'dataset', 'enterprise_facts.datasets'], ['from', 'day', 'from'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_PLAN_APPROVE => [['what', 'typed', 'name'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_PROCEDURE_APPROVE => [['what', 'code', 'kind', 'enterprise_keep.kinds_of_procedure'], ['number', 'typed', 'number'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_CONNECTOR_APPROVE => [['what', 'named', 'names'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_ASKING_BUDGET => [['what', 'typed', 'title'], ['amount', 'money', 'amount', 'currency']],
         ApprovalOperation::ENTERPRISE_PROCESS_AGREE => [['what', 'code', 'process', 'enterprise_ops.processes'], ['what', 'typed', 'name'], ['measure', 'code', 'measure', 'enterprise_ops.measures'], ['version', 'typed', 'version']],

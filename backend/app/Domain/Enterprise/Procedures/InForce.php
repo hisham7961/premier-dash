@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Enterprise\Procedures;
+
+use App\Domain\Access\EntityClock;
+use App\Domain\Access\Permissions;
+use App\Domain\Enterprise\Center\OpenCompanies;
+use App\Models\EnterpriseProcedureVersion;
+use App\Models\LegalEntity;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * What holds, for whoever asks: a page, a search, an employee, a job. The right of the reader is asked here and at this
+ * moment, by company and by procedure, and what they may not read is not there: it is neither counted nor hinted at.
+ */
+final readonly class InForce
+{
+    private const AT_ONCE = 50;
+
+    public function __construct(private EntityClock $clock) {}
+
+    /**
+     * What holds today and meets what is asked. With a year that is over, also what held in it and does not today.
+     *
+     * @param  list<LegalEntity>  $companies
+     * @param  list<string>  $words  folded
+     * @return list<Found> best first
+     */
+    public function meeting(User $reader, array $companies, array $words, int $most, ?int $year = null): array
+    {
+        $found = [];
+        $enough = max(1, intdiv(count($words) + 2, 3));
+
+        foreach ($words === [] ? [] : $this->open($reader, $companies) as $company) {
+            $today = $this->clock->today($company)->toDateString();
+            $its = $this->ofACompany($company)->with(['legalDocument.latestExtraction', 'procedure' => static fn ($query) => $query->whateverItNeeds()])
+                ->where(static fn (Builder $any): Builder => $any->where(static fn (Builder $now): Builder => $now->inForceOn($today))
+                    ->when($year !== null, static fn (Builder $or): Builder => $or->orWhere(static fn (Builder $then): Builder => $then->where('state', EnterpriseProcedureVersion::APPROVED)->where('from_day', '<=', $year.'-12-31')->where('to_day', '>=', $year.'-01-01'))))
+                // The words of a paper stand in the archive: what it says is met there or not.
+                ->where(static function (Builder $any) use ($words): void {
+                    $any->whereNotNull('legal_document_id');
+
+                    foreach ($words as $word) {
+                        $any->orWhere('folded', 'like', '%'.addcslashes($word, '%_\\').'%');
+                    }
+                });
+
+            foreach ($its->lazyById(self::AT_ONCE) as $one) {
+                $found[] = $one->mayBeReadBy($reader) ? self::meets($reader, $one, $words, $enough, $today) : null;
+            }
+        }
+
+        $found = array_values(array_filter($found));
+        usort($found, static fn (Found $a, Found $b): int => [$b->holdsToday, $b->met, $b->version->from_day, $b->version->id] <=> [$a->holdsToday, $a->met, $a->version->from_day, $a->version->id]);
+
+        return array_slice($found, 0, $most);
+    }
+
+    /**
+     * Those of these procedures that hold on the day of their company, as this reader may know of them.
+     *
+     * @param  list<LegalEntity>  $companies
+     * @param  list<int>  $procedures
+     * @return array<int, EnterpriseProcedureVersion> by procedure
+     */
+    public function now(User $reader, array $companies, array $procedures): array
+    {
+        $its = [];
+
+        foreach ($procedures === [] ? [] : $this->open($reader, $companies) as $company) {
+            foreach ($this->ofACompany($company)->inForceOn($this->clock->today($company)->toDateString())->whereIn('enterprise_procedure_id', $procedures)->with(['procedure' => static fn ($query) => $query->whateverItNeeds()])->get() as $one) {
+                if ($one->mayBeReadBy($reader)) {
+                    $its[(int) $one->enterprise_procedure_id] = $one;
+                }
+            }
+        }
+
+        return $its;
+    }
+
+    /** What held on a day, for a case of that day. */
+    public function on(User $reader, LegalEntity $company, int $procedure, string $day): ?EnterpriseProcedureVersion
+    {
+        $its = $this->open($reader, [$company]) === [] ? null : $this->ofACompany($company)->where('enterprise_procedure_id', $procedure)->inForceOn($day)->first();
+
+        return $its?->mayBeReadBy($reader) === true ? $its : null;
+    }
+
+    /**
+     * One version by its number, whenever it held. A draft is none.
+     *
+     * @param  list<LegalEntity>  $companies
+     */
+    public function version(User $reader, array $companies, int $procedure, int $version): ?EnterpriseProcedureVersion
+    {
+        $ids = array_map(static fn (LegalEntity $one): int => (int) $one->id, $this->open($reader, $companies));
+        $its = $ids === [] ? null : EnterpriseProcedureVersion::query()->whateverItNeeds()->whereIn('legal_entity_id', $ids)->where('enterprise_procedure_id', $procedure)->where('version', $version)
+            ->where('state', EnterpriseProcedureVersion::APPROVED)->with(['procedure' => static fn ($query) => $query->whateverItNeeds()])->first();
+
+        return $its?->mayBeReadBy($reader) === true ? $its : null;
+    }
+
+    /**
+     * @param  list<LegalEntity>  $companies
+     * @return list<LegalEntity>
+     */
+    private function open(User $reader, array $companies): array
+    {
+        return array_values(array_filter($companies, static fn (LegalEntity $one): bool => OpenCompanies::whyNot($reader, (int) $one->id, Permissions::ENTERPRISE_VIEW_OPERATIONS) === null));
+    }
+
+    /**
+     * Whose reader this is, is asked of each by name and not of whoever stands behind the request: a job works for somebody without being them.
+     *
+     * @return Builder<EnterpriseProcedureVersion>
+     */
+    private function ofACompany(LegalEntity $company): Builder
+    {
+        return EnterpriseProcedureVersion::query()->whateverItNeeds()->where('legal_entity_id', $company->id);
+    }
+
+    /** @param  list<string>  $words */
+    private static function meets(User $reader, EnterpriseProcedureVersion $one, array $words, int $enough, string $today): ?Found
+    {
+        $name = PartsOfAText::folded($one->title.' '.$one->summary);
+        $inName = PartsOfAText::met($words, $name);
+        $body = $one->text ?? Words::ofThePaper($reader, $one);
+        $best = PartsOfAText::meeting(Words::of('', $one->summary, $body, $one->steps), $words)[0] ?? null;
+        // What is met only in the name and what is met in a passage are one answer.
+        $met = $best === null ? $inName : PartsOfAText::met($words, $name.PartsOfAText::folded($best['heading'].' '.$best['text']));
+
+        return $met < $enough ? null : new Found($one, $best['text'] ?? $one->title, $best['heading'] ?? null, $met, $one->standingOn($today) === EnterpriseProcedureVersion::IN_FORCE);
+    }
+}

@@ -522,6 +522,8 @@ return [
         'workforce.plan.start' => 'Begin the plan of a project',
         'workforce.lesson.adopt' => 'Adopt a lesson the workforce learned',
         'workforce.deliverable.accept' => 'Accept a result of an AI employee',
+        'enterprise.plan.approve' => 'Agree to a plan for the day something is gone',
+        'enterprise.procedure.approve' => 'Agree to how something is done here',
         'enterprise.authority.approve' => 'Decide which source is believed, or what is expected of it',
         'enterprise.connector.approve' => 'Approve a version of a connector written here',
         'enterprise.asking.budget' => 'Let asking a provider cost up to a sum in a month',
