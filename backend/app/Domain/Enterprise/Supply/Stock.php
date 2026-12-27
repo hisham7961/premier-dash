@@ -97,22 +97,30 @@ final readonly class Stock
 
         return $rows->map(static fn (object $one): Lying => new Lying(
             (int) $one->company, 'source:'.$one->source, (string) $one->source_name, 'source:'.$one->source.'/'.$one->place_key, (string) ($one->place_name ?? $one->place_key), $one->place_kind ?? 'own',
-            $one->thing === null ? $one->source.':'.$one->called : 'thing:'.$one->thing, $one->thing === null ? null : (int) $one->thing, $books[$one->thing] ?? null,
+            $one->thing === null ? $one->source.':'.$one->called : 'thing:'.$one->thing, $one->thing === null ? null : (int) $one->thing, isset($books[$one->thing]) ? (int) $books[$one->thing]->book : null,
             (string) ($names[$one->thing] ?? $one->sku ?? $one->product_key ?? $one->barcode), $one->sku, $one->lot, $one->expires_on, (string) $one->on_hand, $one->free === null ? null : (string) $one->free,
             $one->reserved === null ? null : (string) $one->reserved, $one->damaged === null ? null : (string) $one->damaged, $one->coming === null ? null : (string) $one->coming, $one->unit,
-            $one->unit_value === null ? null : (string) $one->unit_value, $one->currency === null ? null : trim($one->currency), (string) $one->on_day,
+            ...self::worth($one, $books[$one->thing] ?? null), ...['on' => (string) $one->on_day],
         ))->filter(static fn (Lying $one): bool => $one->onHand !== '')->values()->all();
+    }
+
+    /** @return array{value: ?string, currency: ?string} what the store says a piece is worth, else what the same article costs in the books */
+    private static function worth(object $told, ?object $book): array
+    {
+        [$value, $currency] = $told->unit_value === null || $told->currency === null ? [$book?->value, $book?->currency] : [$told->unit_value, $told->currency];
+
+        return ['value' => $value === null || $currency === null ? null : (string) $value, 'currency' => $currency === null ? null : trim((string) $currency)];
     }
 
     /**
      * @param  non-empty-list<int>  $companies
      * @param  list<int>  $things
-     * @return array<int, int> the article of the books, by the thing
+     * @return array<int, object> the article of the books by the thing, with what a piece costs there where it is one article
      */
     private static function booksOfThings(array $companies, array $things): array
     {
         return $things === [] ? [] : DB::table('fabric_entity_links as b')->join('products as p', static fn (object $on): object => $on->whereRaw("b.origin = 'odoo:' || p.odoo_connection_id")->whereRaw('b.key = p.odoo_id::text')->whereNull('p.removed_at'))
-            ->whereIn('b.legal_entity_id', $companies)->whereIn('b.fabric_entity_id', $things)->whereNull('b.connect_source_id')->where('b.state', 'linked')->whereNull('b.valid_to')->groupBy('b.fabric_entity_id')->selectRaw('b.fabric_entity_id as thing, min(p.id) as book')->pluck('book', 'thing')->map(intval(...))->all();
+            ->whereIn('b.legal_entity_id', $companies)->whereIn('b.fabric_entity_id', $things)->whereNull('b.connect_source_id')->where('b.state', 'linked')->whereNull('b.valid_to')->groupBy('b.fabric_entity_id')->selectRaw('b.fabric_entity_id as thing, min(p.id) as book, case when count(*) = 1 then max(nullif(p.standard_price, 0))::text end as value, max(p.currency_code) as currency')->get()->keyBy('thing')->all();
     }
 
     /** @return list<Lying> */

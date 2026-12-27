@@ -139,8 +139,8 @@ final readonly class Consignments
         foreach ($costs as $its => $one) {
             $rule = $this->rules->dividing($company, $one['kind'], $source, $key);
             $by = self::DIVIDED_BY[$one['by'] ?? ''] ?? null;
-            // What the bill itself says counts. Where it is silent, or names shares it does not give, the company's own rule does.
-            [$by, $shares] = $by === null || $by === BroughtIn::BY_SHARE ? [$rule['by'] ?? null, $rule['shares'] ?? []] : [$by, []];
+            // What was approved for this very consignment counts first, then what the bill says itself. Where it is silent, or names shares it does not give, the company's rule for all of its kind does.
+            [$by, $shares] = ($rule['is_of_one'] ?? false) || $by === null || $by === BroughtIn::BY_SHARE ? [$rule['by'] ?? null, $rule['shares'] ?? []] : [$by, []];
             $bills[] = new WayCost($its, $one['kind'], self::word($one['kind'], 'en'), self::word($one['kind'], 'ar'), $this->rates->turned($company, self::text($one['amount'] ?? null), $one['currency'] ?? null, $to, $day),
                 $one['is_recoverable'] ?? null, $one['is_in_stock_value'] ?? null, $by, $shares);
         }

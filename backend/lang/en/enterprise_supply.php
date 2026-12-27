@@ -384,7 +384,7 @@ return [
         'to_move' => 'Better elsewhere',
         'to_move_how' => 'Articles short in one store and plenty in another.',
         'value' => 'Value',
-        'value_how' => 'At the value of a piece in stock, not at its price.',
+        'value_how' => 'At what a piece costs where it lies, or else in the books; never at its price.',
         'stores_how' => 'How full and what it costs is known only where somebody said what the store holds and costs.',
         'second' => 'Counted elsewhere as well, not added',
         'move' => 'Move :n pieces of :name from :from to :to, where they last :days more days.',

@@ -42,14 +42,15 @@ final readonly class SupplyRules implements DecisionRule, HearsWhenDropped, Name
     /**
      * How a kind of bill is shared out here: what was said of this one consignment before what holds for all of them.
      *
-     * @return ?array{by: string, shares: array<string, string>, version: int}
+     * @return ?array{by: string, shares: array<string, string>, version: int, is_of_one: bool}
      */
     public function dividing(int $company, string $bill, int $source, string $consignment): ?array
     {
         $its = $this->holding($company, EnterpriseSupplyRule::DIVIDING);
-        $rule = $its[self::ofOne($bill, $source, $consignment)] ?? $its[$bill] ?? null;
+        $ofOne = $its[self::ofOne($bill, $source, $consignment)] ?? null;
+        $rule = $ofOne ?? $its[$bill] ?? null;
 
-        return $rule === null ? null : ['by' => (string) $rule['says']['by'], 'shares' => (array) ($rule['says']['shares'] ?? []), 'version' => $rule['version']];
+        return $rule === null ? null : ['by' => (string) $rule['says']['by'], 'shares' => (array) ($rule['says']['shares'] ?? []), 'version' => $rule['version'], 'is_of_one' => $ofOne !== null];
     }
 
     public static function ofOne(string $bill, int $source, string $consignment): string
