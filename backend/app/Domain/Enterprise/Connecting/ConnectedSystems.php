@@ -60,7 +60,7 @@ final readonly class ConnectedSystems
         $sources = $given->groupBy('connect_account_id');
         // One a source came from can be held by another company: how it does is said of the source alone, and the account is not named.
         $accounts = ConnectAccount::query()->where('legal_entity_id', $company->id)->get()->concat($this->its->accounts($given->where('held_by', '<>', $company->id)))->sortBy([['name', 'asc'], ['id', 'asc']]);
-        $does = $this->health->ofAll($accounts->where('origin', '<>', ConnectAccount::FILE), $given->whereIn('connect_account_id', $accounts->where('origin', '<>', ConnectAccount::FILE)->modelKeys()));
+        $does = $this->health->ofAll($accounts->where('origin', '<>', ConnectAccount::FILE), $given->whereIn('connect_account_id', $accounts->where('origin', '<>', ConnectAccount::FILE)->modelKeys()), (int) $company->id);
 
         return $accounts->map(fn (ConnectAccount $account): ConnectedSystem => $this->told($company, $account, $does[$account->id] ?? null, $its = $sources[$account->id] ?? new Collection, collect($does[$account->id]->covered ?? $its->flatMap(fn (ConnectSource $one): array => $this->coverage->brought($one))->all())))->values()->all();
     }
@@ -76,9 +76,13 @@ final readonly class ConnectedSystems
         $name = $isOurs && $account->origin !== ConnectAccount::FILE ? $account->name : $sources->pluck('name')->implode(', ');
         $read = $covered->whereNotIn('state', [Covered::NOT_READ]);
         $reached = $read->whereNotNull('to');
+        $last = $reached->sortByDesc('from')->first();
+        // Another company holds the account, and only it can put this right. Of the account and its right nothing is told but that.
+        $isTheirs = ! $isOurs && $does?->isOfTheAccount === true;
         $its = [
             'company' => $company, 'key' => "account-{$account->id}-{$company->id}", 'name' => $name === '' ? $account->name : $name, 'provider' => $names, 'area' => $area,
-            'since' => $reached->max('from'), 'until' => $reached->count() === $read->count() ? $reached->min('to') : null,
+            // A day is a day by the clock of the source.
+            'since' => $last?->from?->setTimezone($sources->firstWhere('id', $last->source)->zone ?? 'UTC'), 'until' => $reached->count() === $read->count() ? $reached->min('to') : null,
             'link' => match (true) {
                 $account->origin === ConnectAccount::FILE => '/enterprise/integrations/files',
                 $isOurs => "/enterprise/integrations/accounts/{$account->id}",
@@ -87,7 +91,14 @@ final readonly class ConnectedSystems
         ];
 
         if ($account->origin === ConnectAccount::FILE) {
-            return new ConnectedSystem(...$its, state: ConnectedSystem::BY_FILE, why: $reached->isEmpty() ? self::word('no_file_yet') : null, next: $reached->isEmpty() ? self::word('bring_a_file') : null, missing: [], rightEndsAt: null);
+            // Nobody reads it, so nothing of it is on its way: a table without days has none that are missing.
+            $said = match (true) {
+                $covered->isEmpty() => ['no_file_yet', 'bring_a_file'],
+                $read->contains('state', Covered::HOLES) => ['days_without_a_file', 'bring_the_missing_days'],
+                default => null,
+            };
+
+            return new ConnectedSystem(...$its, state: ConnectedSystem::BY_FILE, why: $said === null ? null : self::word($said[0]), next: $said === null ? null : self::word($said[1]), missing: self::missing($reached), rightEndsAt: null);
         }
 
         if ($does === null || $account->isOver()) {
@@ -95,8 +106,8 @@ final readonly class ConnectedSystems
         }
 
         return new ConnectedSystem(
-            ...$its, state: $does->state, why: InWords::why($does->why), next: $does->next === null ? null : InWords::of('next', $does->next),
-            missing: self::missing($read), rightEndsAt: $isOurs ? $does->evidence['right_ends_at'] : null,
+            ...$its, state: $does->why === ConnectedSystem::NOT_HERE ? ConnectedSystem::NOT_HERE : $does->state, why: $isTheirs ? self::word('the_holder_acts') : InWords::why($does->why), next: $isTheirs || $does->next === null ? null : InWords::of('next', $does->next),
+            missing: [...self::missing($read), ...($isTheirs ? [InWords::both('enterprise_center.connected.waits_for_the_holder')] : [])], rightEndsAt: $does->evidence['right_ends_at'],
         );
     }
 
@@ -110,6 +121,7 @@ final readonly class ConnectedSystems
             'never' => $read->where('state', Covered::NEVER)->count(),
             'holes' => $read->sum(static fn (Covered $one): int => count($one->holes)),
             'late' => $read->where('state', Covered::LATE)->count(),
+            'halted' => $read->where('state', Covered::HALTED)->count(),
             'kept_aside' => (int) $read->sum('keptAside'),
         ];
 
@@ -150,35 +162,72 @@ final readonly class ConnectedSystems
             $now = $this->odoo->freshness($its->pluck('id')->map(intval(...))->values()->all());
             $at = $now['data_as_of'] ?? null;
             $trouble = AccountInWords::trouble($account);
-            // Called healthy because it let somebody in, and nothing was read yet: nobody can say.
-            $state = $at === null && $account->health_state === 'healthy' ? 'unknown' : (string) $account->health_state;
+            $read = self::howOdooIsRead($now);
+            $said = in_array($account->health_state, ConnectedSystem::STATES, true) ? (string) $account->health_state : 'unknown';
+            $order = array_flip(ConnectedSystem::STATES);
+            // That it let somebody in says nothing of its books: the worse of the two is told, and of one that is switched off that it is.
+            $state = $account->is_active ? ($order[$read] < $order[$said] ? $read : $said) : 'halted';
 
             return new ConnectedSystem(
-                "odoo-{$account->id}-{$company->id}", $company, $account->name, ['en' => 'Odoo', 'ar' => 'Odoo'], 'books', in_array($state, ConnectedSystem::STATES, true) ? $state : 'unknown',
-                $trouble === null ? ($at === null ? self::word('nothing_mirrored') : null) : ['code' => 'odoo'] + $trouble['title'], match (true) {
-                    $trouble === null => null,
+                "odoo-{$account->id}-{$company->id}", $company, $account->name, ['en' => 'Odoo', 'ar' => 'Odoo'], 'books', $state,
+                match (true) {
+                    $trouble !== null => ['code' => 'odoo'] + $trouble['title'],
+                    $at === null => self::word('nothing_mirrored'),
+                    default => match ($read) {
+                        'failing' => self::word('odoo_fails'), 'degraded' => self::word('odoo_is_late'), 'unknown' => self::word('odoo_in_part'), default => null,
+                    },
+                }, match (true) {
+                    // What was never read is on its way.
+                    $trouble === null => $at !== null && in_array($read, ['failing', 'degraded'], true) ? self::word('look_at_odoo') : null,
                     // Its words lead to what stands beside them on its own page, which is not here.
                     ($trouble['category'] ?? null) === 'unknown' => self::word('look_at_odoo'),
                     default => ['code' => 'odoo'] + $trouble['fix'],
                 },
-                null, $at === null ? null : CarbonImmutable::parse($at), $at === null ? [] : self::stockMissing($now), null, '/admin/odoo',
+                null, $at === null ? null : CarbonImmutable::parse($at), $at === null ? [] : self::missingInOdoo($now), null, '/admin/odoo',
             );
         })->values()->all();
     }
 
     /**
-     * The stock is read on its own rhythm beside the books, so its own delay is said by its name.
+     * How its books are read, as one of the states of a system: what fails before what is late, and that before what was never read.
+     *
+     * @param  array{data_as_of?: ?string, stale_models?: list<string>, failing_models?: list<string>, never_synced_models?: list<string>}|null  $now
+     */
+    private static function howOdooIsRead(?array $now): string
+    {
+        return match (true) {
+            ($now['data_as_of'] ?? null) === null => 'unknown',
+            $now['failing_models'] !== [] => 'failing',
+            $now['stale_models'] !== [] => 'degraded',
+            $now['never_synced_models'] !== [] => 'unknown',
+            default => 'healthy',
+        };
+    }
+
+    /**
+     * The stock is read on its own rhythm beside the books, so its own delay is said by its name, and that of the books by theirs.
      *
      * @param  array{stale_models: list<string>, failing_models: list<string>, never_synced_models: list<string>}  $now
      * @return list<array{en: string, ar: string}>
      */
-    private static function stockMissing(array $now): array
+    private static function missingInOdoo(array $now): array
     {
-        return match (true) {
-            array_intersect($now['never_synced_models'], self::STOCK) !== [] => [InWords::both('enterprise_center.connected.stock.never')],
-            array_intersect([...$now['stale_models'], ...$now['failing_models']], self::STOCK) !== [] => [InWords::both('enterprise_center.connected.stock.late')],
-            default => [],
+        $late = [...$now['stale_models'], ...$now['failing_models']];
+        $named = static function (string $what, array $steps): array {
+            $books = AccountInWords::datasets(array_values($steps));
+
+            return ['en' => (string) __("enterprise_center.connected.books.{$what}", ['books' => $books['en']], 'en'), 'ar' => (string) __("enterprise_center.connected.books.{$what}", ['books' => $books['ar']], 'ar')];
         };
+        $said = [
+            ...match (true) {
+                array_intersect($now['never_synced_models'], self::STOCK) !== [] => [InWords::both('enterprise_center.connected.stock.never')],
+                array_intersect($late, self::STOCK) !== [] => [InWords::both('enterprise_center.connected.stock.late')],
+                default => [],
+            },
+            ...(($books = array_diff($late, self::STOCK)) === [] ? [] : [$named('late', $books)]),
+        ];
+
+        return $said !== [] || $now['never_synced_models'] === [] ? $said : [$named('never', $now['never_synced_models'])];
     }
 
     /** @return array{code: string, en: string, ar: string} */

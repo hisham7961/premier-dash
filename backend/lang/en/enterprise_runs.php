@@ -16,6 +16,8 @@ return [
         'turned_off' => 'Reading of this is turned off. What was read stays.',
         'missing_not_believed' => 'Everything was read, and far more is missing than usually goes. Nothing was marked as gone. Look whether the right became narrower, then read these days again and confirm it.',
         'missing_not_known' => 'Everything was read, and some rows had no number that can be read. So nobody can say which are missing.',
+        'its_holder_does_not_read' => 'The account this source stands in is not read now. Only the company that holds the account can change that.',
+        'not_here' => 'No source of this account belongs to this company. How each one is read is told where it belongs.',
         'nothing_chosen' => 'Nobody chose yet what is read from this account.',
         'partial' => 'The last reading did not come to its end, so a part is missing.',
         'never' => 'It is on, and no reading has come to its end yet.',
@@ -106,6 +108,7 @@ return [
         'halted' => 'Not being read',
     ],
     'next' => [
+        'look_into_the_account' => 'Look at what stands in the account again.',
         'turn_on' => 'Turn the center on for this company.',
         'let_go_on' => 'Decide that reading goes on.',
         'renew_the_right' => 'Give the right to read again.',

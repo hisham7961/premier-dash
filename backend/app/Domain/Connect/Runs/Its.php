@@ -77,6 +77,12 @@ final readonly class Its
         };
     }
 
+    /** Whether the stop is one for every company, which none of them set and none can lift alone. */
+    public function isStoppedForAll(ConnectAccount $account): bool
+    {
+        return array_intersect_key($this->stops->everywhere(), [Stops::EVERYTHING => true, $account->provider => true]) !== [];
+    }
+
     /**
      * A code of `enterprise_runs.why`, or null where it may be read.
      *
@@ -89,7 +95,12 @@ final readonly class Its
             $source->state !== ConnectSource::GIVEN => 'source_of_no_company',
             $source->held_back_at !== null => 'source_held_back',
             default => ($halts ?? $this->halts([(int) $source->legal_entity_id, (int) $source->held_by]))($account, (int) $source->legal_entity_id)
-                ?? ($account->state === ConnectAccount::ACTIVE ? null : 'state_'.$account->state),
+                ?? match (true) {
+                    $account->state === ConnectAccount::ACTIVE => null,
+                    // How an account of another company stands is not told to the one a source of it was given to.
+                    (int) $source->legal_entity_id !== (int) $account->legal_entity_id => 'its_holder_does_not_read',
+                    default => 'state_'.$account->state,
+                },
         };
     }
 }
