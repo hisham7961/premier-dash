@@ -17,6 +17,7 @@ use App\Domain\Intelligence\Told\Telling;
 use App\Domain\Intelligence\Told\ToldSource;
 use App\Domain\Intelligence\Told\ToldSources;
 use App\Domain\Intelligence\Told\Voice;
+use App\Domain\Strategy\Said;
 use App\Domain\Support\ReadOnce;
 use App\Models\ConnectRefused;
 use App\Models\FabricDrift;
@@ -172,7 +173,11 @@ final readonly class DoubtsOfAFigure implements SaysWhatIsDoubted
      */
     private static function doubt(string $why, array $with, array $meta, bool $isNothingLeft = false): Doubt
     {
-        $in = static fn (string $locale): string => trans_choice('enterprise_trust.doubt.'.$why, (int) ($with['count'] ?? 1), [...$with, ...(isset($with['field']) ? ['field' => FieldNames::of((string) $with['field'], $locale)] : [])], $locale);
+        $in = static fn (string $locale): string => Said::daysInWords(trans_choice('enterprise_trust.doubt.'.$why, (int) ($with['count'] ?? 1), [
+            ...$with, ...(isset($with['field']) ? ['field' => FieldNames::of((string) $with['field'], $locale)] : []),
+            // A name in Latin letters keeps its own order within an Arabic sentence.
+            ...($locale === 'ar' && isset($with['source']) ? ['source' => "\u{2068}{$with['source']}\u{2069}"] : []),
+        ], $locale), $locale);
 
         return new Doubt($in('en'), $in('ar'), $meta, $isNothingLeft);
     }

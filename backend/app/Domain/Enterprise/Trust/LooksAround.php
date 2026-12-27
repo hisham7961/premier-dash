@@ -35,7 +35,7 @@ final readonly class LooksAround
 
     private function tell(int $company, int $source, FabricDrift $first): void
     {
-        $name = (string) DB::table('connect_sources')->where('id', $source)->value('name');
+        $name = (string) DB::table('connect_sources')->where('legal_entity_id', $company)->where('id', $source)->value('name');
         $said = static fn (string $key, string $language): string => (string) __('enterprise_trust.notice.'.$key, ['source' => $name, 'field' => FieldNames::of($first->field, $language)], $language);
         $body = $first->kind === FabricDrift::FIELD ? 'shape_field' : 'shape_word';
         $people = User::query()->where('is_active', true)->with(['role.permissions', 'permissionOverrides', 'companyAccess'])->orderBy('id')->get()
