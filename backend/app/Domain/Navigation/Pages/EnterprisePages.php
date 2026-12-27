@@ -38,6 +38,10 @@ final class EnterprisePages
             new Page('enterprise.matches', '/enterprise/matches', [P::ENTERPRISE_VIEW, P::ENTERPRISE_MATCH], ['enterprise.companies.matches.index']),
             new Page('enterprise.match', '/enterprise/matches/:match', [P::ENTERPRISE_VIEW, P::ENTERPRISE_MATCH], ['enterprise.companies.matches.show']),
             new Page('enterprise.thing', '/enterprise/things/:thing', [P::ENTERPRISE_VIEW, P::ENTERPRISE_MATCH], ['enterprise.companies.things.show']),
+            // What was tried in advertising, and what its creatives are about.
+            new Page('enterprise.experiments', '/enterprise/marketing/experiments', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_MARKETING], ['enterprise.companies.experiments.index'], parts: ['write' => [P::ENTERPRISE_IMPROVE]]),
+            new Page('enterprise.experiment', '/enterprise/marketing/experiments/:experiment', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_MARKETING], ['enterprise.companies.experiments.show'], parts: ['write' => [P::ENTERPRISE_IMPROVE]]),
+            new Page('enterprise.creative_themes', '/enterprise/marketing/themes', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_MARKETING], ['enterprise.companies.creative_themes.index'], parts: ['write' => [P::ENTERPRISE_IMPROVE]]),
             // The accounts of a company at its banks, what a person restricted there, and what each movement was.
             new Page('enterprise.accounts', '/enterprise/treasury/accounts', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_TREASURY, P::FINANCE_VIEW_BANK_BALANCES], ['enterprise.companies.treasury.accounts', 'enterprise.companies.treasury.movements']),
             new Page('enterprise.supply_rules', '/enterprise/supply/rules', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_SUPPLY], ['enterprise.companies.supply.rules'], parts: ['rules' => [P::ENTERPRISE_KEEP_TERMS], 'looks' => [P::INVENTORY_VIEW, P::ENTERPRISE_RECONCILE]]),

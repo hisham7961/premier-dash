@@ -243,6 +243,12 @@ final class Signing
         });
     }
 
+    /** @return list<int> the rows of the lasting right an account holds now. A short one that is got with it is no other right */
+    public static function rightOf(ConnectAccount $account): array
+    {
+        return ConnectSecret::query()->where('connect_account_id', $account->id)->whereNull('ended_at')->where('key', '<>', ConnectSecret::SHORT)->orderBy('id')->pluck('id')->map(intval(...))->all();
+    }
+
     private static function usable(?ConnectSecret $short, ?string $spent): ?string
     {
         return $short === null || $short->sealed === $spent || $short->ends_at === null || $short->ends_at->lessThan(now()->addSeconds(self::SPARE_SECONDS)) ? null : $short->sealed;

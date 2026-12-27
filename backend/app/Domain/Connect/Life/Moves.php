@@ -19,6 +19,7 @@ use App\Models\ConnectSource;
 use App\Models\ConnectStream;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -60,18 +61,18 @@ final readonly class Moves
             $page = $this->proof->onePage($asked, $source, $dataset);
         } catch (Refused $refused) {
             // The provider says that the right is over. That is so for the whole account, whoever asked.
-            $refused->why === Refused::AUTHORITY_ENDED && $this->rights->of($asked);
-
-            throw NotSo::of($refused);
+            throw NotSo::of($this->rights->heard($asked, $refused));
         }
 
         $page['taken'] > 0 || $page['refused_all'] === 0 || throw NotSo::because('nothing_fits');
         $change = null;
-        $now = $this->desk->move($asked, $asked->lock_version, function (ConnectAccount $now) use ($page, $by, &$change): void {
+        // Of which kind the account was and who saw the rows is written down now. Later nobody could say it of this page.
+        $how = ['is_trial' => Proof::isATrial($asked), 'is_shown' => $this->proof->isShownTo($by, $asked, $page['source'], $page['dataset'])];
+        $now = $this->desk->move($asked, $asked->lock_version, function (ConnectAccount $now) use ($page, $by, $how, &$change): void {
             $before = $now->state;
             $now->proven_at = now();
-            $now->state === ConnectAccount::AUTHORISED && $this->desk->into($now, ConnectAccount::TESTED, null, $by);
-            $change = $this->desk->written($now, 'tested', $before, $by, ['dataset' => $page['dataset'], 'source' => $page['source'], 'rows' => $page['taken'], 'refused' => $page['refused_all'], 'version' => $now->manifest_version, 'manifest' => $this->desk->manifestOf($now)->digest()]);
+            ($now->state !== ConnectAccount::ACTIVE && ($now->state !== ConnectAccount::TESTED || $now->state_why !== null)) && $this->desk->into($now, ConnectAccount::TESTED, null, $by);
+            $change = $this->desk->written($now, 'tested', $before, $by, ['dataset' => $page['dataset'], 'source' => $page['source'], 'rows' => $page['taken'], 'refused' => $page['refused_all'], 'version' => $now->manifest_version, 'manifest' => $this->desk->manifestOf($now)->digest()] + $how);
             $this->audit->log('enterprise.account.tested', $now, context: ['dataset' => $page['dataset'], 'rows' => $page['taken']], actor: $by);
         });
 
@@ -84,7 +85,7 @@ final readonly class Moves
         return $this->desk->move($account, $seen, function (ConnectAccount $now) use ($by): void {
             $now->state === ConnectAccount::ACTIVE && throw NotSo::because('active_already');
             $now->state === ConnectAccount::TESTED && $now->proven_at !== null || throw NotSo::because(in_array($now->state, self::ASKED_IN, true) ? 'test_first' : self::whyNotAsked($now));
-            $this->desk->sourcesOf($now, static fn (Builder $all): bool => $all->where('state', ConnectSource::GIVEN)->whereNull('held_back_at')->exists()) || throw NotSo::because('needs_a_source');
+            $this->hasASource($now) || throw NotSo::because('needs_a_source');
             $this->goesOn($now, 'activated', $by);
         });
     }
@@ -103,7 +104,11 @@ final readonly class Moves
         });
     }
 
-    /** Where its right ended meanwhile, or is another than the one that was tried, it stands where that has to be put right first. */
+    /**
+     * As it stood before the pause: one that nobody had switched on is not switched on by this. Where its right ended
+     * meanwhile, or is another than the one that was tried, or no source is any company's now, it stands where that has to
+     * be put right first.
+     */
     public function resume(ConnectAccount $account, int $seen, User $by): ConnectAccount
     {
         return $this->desk->move($account, $seen, function (ConnectAccount $now) use ($by): void {
@@ -115,6 +120,9 @@ final readonly class Moves
                 $this->desk->written($now, 'resumed', ConnectAccount::PAUSED, $by);
             } elseif ($now->proven_at === null) {
                 $this->desk->into($now, ConnectAccount::AUTHORISED, 'test_first', $by);
+                $this->desk->written($now, 'resumed', ConnectAccount::PAUSED, $by);
+            } elseif ($this->beforeThePause($now) !== ConnectAccount::ACTIVE || ! $this->hasASource($now)) {
+                $this->desk->into($now, ConnectAccount::TESTED, $this->hasASource($now) ? null : 'needs_a_source', $by);
                 $this->desk->written($now, 'resumed', ConnectAccount::PAUSED, $by);
             } else {
                 $this->goesOn($now, 'resumed', $by);
@@ -135,10 +143,12 @@ final readonly class Moves
     {
         $now = $this->fresh($account);
         in_array($now->state, [...self::ASKED_IN, ConnectAccount::PAUSED], true) || throw NotSo::because($now->state === ConnectAccount::NEEDS_AUTHORITY ? 'renew_instead' : self::whyNotAsked($now));
-        $wasActive = $now->state === ConnectAccount::ACTIVE || ($now->state === ConnectAccount::AUTHORISED && $this->wasActive($now));
+        $goesTo = match ($now->state) {
+            ConnectAccount::ACTIVE => ConnectAccount::ACTIVE, ConnectAccount::AUTHORISED => $this->asItWent($now), default => ConnectAccount::TESTED
+        };
         $given = $this->desk->giveSecrets($now, $secrets, $endsAt, $seen, $by);
 
-        return $this->takenUp($given, $wasActive, $by);
+        return $this->takenUp($given, $goesTo, $by);
     }
 
     /**
@@ -152,7 +162,7 @@ final readonly class Moves
     {
         $now = $this->fresh($account);
         in_array($now->state, [ConnectAccount::NEEDS_AUTHORITY, ConnectAccount::AUTHORISED], true) || throw NotSo::because($now->isOver() ? 'account_is_over' : 'right_holds');
-        $wasActive = $this->wasActive($now);
+        $goesTo = $this->asItWent($now);
 
         if ($secrets !== null) {
             $now = $this->desk->giveSecrets($now, $secrets, $endsAt, $seen, $by);
@@ -161,7 +171,7 @@ final readonly class Moves
             $now->state === ConnectAccount::AUTHORISED || throw NotSo::because($now->state_why === 'right_beyond' ? 'right_beyond' : 'not_before_a_right');
         }
 
-        return $this->takenUp($now, $wasActive, $by);
+        return $this->takenUp($now, $goesTo, $by);
     }
 
     /**
@@ -254,11 +264,12 @@ final readonly class Moves
 
     /**
      * The right is there. How far it reaches, what stands in the account, one page, and it goes on as it went before. Where
-     * one of these does not hold, the right stays and the account waits there, with the reason.
+     * one of these does not hold, the right stays and the account waits there, with the reason. One that somebody had
+     * paused stands paused again: a new right is no word that it may go on.
      *
      * @return array{account: ConnectAccount, stopped: ?string, page: array<string, mixed>|null}
      */
-    private function takenUp(ConnectAccount $account, bool $wasActive, User $by): array
+    private function takenUp(ConnectAccount $account, string $goesTo, User $by): array
     {
         if ($account->state === ConnectAccount::PAUSED) {
             return ['account' => $account, 'stopped' => 'paused_now', 'page' => null];
@@ -283,20 +294,22 @@ final readonly class Moves
 
             ['account' => $account, 'page' => $page] = $this->test($account, null, null, $by);
 
-            if ($wasActive) {
+            if ($goesTo === ConnectAccount::ACTIVE) {
                 $account = $this->activate($account, $account->lock_version, $by);
             }
         } catch (NotSo $not) {
             return ['account' => $this->fresh($account), 'stopped' => $not->problems[0], 'page' => $page];
         }
 
-        $account = $this->desk->move($account, null, function (ConnectAccount $now) use ($by): void {
-            $this->desk->written($now, 'right_renewed', $now->state, $by);
+        $account = $this->desk->move($account, null, function (ConnectAccount $now) use ($goesTo, $by): void {
+            $before = $now->state;
+            $goesTo === ConnectAccount::PAUSED && $this->desk->into($now, ConnectAccount::PAUSED, null, $by);
+            $this->desk->written($now, 'right_renewed', $before, $by);
             $this->audit->log('enterprise.account.right_renewed', $now, actor: $by);
             $this->ending->say(new SourceNews(SourceNews::AUTHORITY_GIVEN, (int) $now->legal_entity_id, (int) $now->id, facts: ['by' => (int) $by->id]));
         });
 
-        return ['account' => $account, 'stopped' => null, 'page' => $page];
+        return ['account' => $account, 'stopped' => $goesTo === ConnectAccount::PAUSED ? 'paused_now' : null, 'page' => $page];
     }
 
     /** What is new is asked for at the next minute, and what was missed with it. */
@@ -312,18 +325,43 @@ final readonly class Moves
         }
     }
 
-    /** Somebody switched it on once and nobody holds it now: a person who gives it a right wants it read as before. */
-    private function wasActive(ConnectAccount $account): bool
+    /** Whether anything of it may be read: a source that is some company's and is not held back. */
+    private function hasASource(ConnectAccount $account): bool
     {
-        return $this->entities->runOnly((int) $account->legal_entity_id, static fn (): bool => ConnectChange::query()->where('connect_account_id', $account->id)
-            ->where(static fn (Builder $either): Builder => $either->where('state_before', ConnectAccount::ACTIVE)->orWhere('state_after', ConnectAccount::ACTIVE))->exists());
+        return $this->desk->sourcesOf($account, static fn (Builder $all): bool => $all->where('state', ConnectSource::GIVEN)->whereNull('held_back_at')->exists());
+    }
+
+    /**
+     * Where a person who gives it a right wants it: read, where somebody had switched it on; paused, where the last word
+     * about it was a pause; and otherwise tried, until somebody switches it on.
+     */
+    private function asItWent(ConnectAccount $account): string
+    {
+        $last = $this->lineOf($account, static fn (Builder $its): Builder => $its->whereIn('what', ['paused', 'resumed'])->orWhere('state_before', ConnectAccount::ACTIVE)->orWhere('state_after', ConnectAccount::ACTIVE));
+
+        return match ($last?->what) {
+            null => ConnectAccount::TESTED, 'paused' => ConnectAccount::PAUSED, 'resumed' => $this->beforeThePause($account), default => ConnectAccount::ACTIVE
+        };
+    }
+
+    private function beforeThePause(ConnectAccount $account): string
+    {
+        return $this->lineOf($account, static fn (Builder $its): Builder => $its->where('what', 'paused'))->state_before ?? ConnectAccount::TESTED;
+    }
+
+    /** @param  Closure(Builder<ConnectChange>): Builder<ConnectChange>  $which */
+    private function lineOf(ConnectAccount $account, Closure $which): ?ConnectChange
+    {
+        return $this->entities->runOnly((int) $account->legal_entity_id, static fn (): ?ConnectChange => ConnectChange::query()->where('connect_account_id', $account->id)->where($which)->orderByDesc('id')->first());
     }
 
     /** Said by the connector, or there is no such connector any more. */
     private function isRetired(ConnectAccount $now): bool
     {
         try {
-            return $this->desk->manifestOf($now)->whyRetired() !== null;
+            $this->desk->manifestOf($now);
+
+            return $this->desk->retired($now) !== null;
         } catch (NotSo) {
             return true;
         }

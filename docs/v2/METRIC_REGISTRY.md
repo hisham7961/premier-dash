@@ -119,7 +119,7 @@ Can be cut by: `company`, `connection`
 
 > طلبات المتاجر والأسواق المتصلة، مقيسة على يوم الطلب. لا تدخل فيها الطلبات التجريبية ولا ما لم يعد موجوداً في المتجر، والطلب الذي يذكره مصدران يُعدّ مرة واحدة.
 
-Can be cut by: `customer`, `country`, `city`, `currency`, `business`, `source`, `store_channel`, `payment_method`, `told_payment`, `told_state`
+Can be cut by: `customer`, `country`, `city`, `currency`, `business`, `source`, `store_channel`, `came_from`, `came_by`, `payment_method`, `told_payment`, `told_state`, `campaign`
 
 **`store_lines`** — Lines of the orders of connected stores that were neither cancelled nor failed, measured on the day of the order.
 
@@ -185,13 +185,13 @@ Can be cut by: `country`, `city`, `currency`, `business`, `source`, `told_state`
 
 > ما تذكره منصات الإعلان عن كل يوم: الإنفاق ومرات الظهور والنقرات. وقد تصحّح المنصة أيامها الأخيرة.
 
-Can be cut by: `country`, `currency`, `business`, `source`, `campaign`, `advertisement`, `creative`
+Can be cut by: `country`, `currency`, `business`, `source`, `campaign`, `ad_set`, `advertisement`, `creative`
 
 **`ad_claims`** — What advertising platforms claim to have brought. Two platforms may claim the same order, so this is a signal and no sale.
 
 > ما تنسبه منصات الإعلان إلى نفسها. وقد تنسب منصتان الطلب نفسه إلى نفسيهما، فهو مؤشر وليس مبيعات.
 
-Can be cut by: `country`, `currency`, `business`, `source`, `campaign`, `advertisement`, `creative`
+Can be cut by: `country`, `currency`, `business`, `source`, `campaign`, `ad_set`, `advertisement`, `creative`
 
 **`cost_lines`** — What platforms and services charge, line by line, measured on the first day a line covers.
 
@@ -232,6 +232,9 @@ Can be cut by: `product`, `currency`, `expiry_window`, `business`, `source`, `li
 | `ad_spend` — Spent on advertising | الإنفاق على الإعلانات | money | `additive` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
 | `ad_impressions` — Times shown | مرات الظهور | count | `additive` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
 | `ad_clicks` — Clicks on advertisements | نقرات الإعلانات | count | `additive` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_reached` — People reached, each day counted anew | من وصلهم الإعلان، كل يوم على حدة | count | `additive` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_frequency` — Times a person saw it in a day | مرات رؤية الشخص للإعلان في اليوم | decimal | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_days_shown` — Days it was shown | أيام الظهور | count | `non_additive` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
 | `ad_click_rate` — Clicks per hundred times shown | معدل النقر | percent | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
 | `ad_cost_per_click` — Cost of a click | تكلفة النقرة | money | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
 | `ad_cost_per_thousand` — Cost of being shown a thousand times | تكلفة ألف ظهور | money | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
@@ -239,6 +242,7 @@ Can be cut by: `product`, `currency`, `expiry_window`, `business`, `source`, `li
 | `attributed_orders` — Orders the platforms claim | طلبات تنسبها المنصات إلى نفسها | decimal | `additive` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
 | `platform_roas` — Return the platforms claim | العائد الذي تذكره المنصات | decimal | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
 | `ad_cost_per_claimed_order` — Cost of an order the platforms claim | تكلفة الطلب المنسوب للمنصات | money | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_claims_per_click` — Claimed orders per hundred clicks | الطلبات المنسوبة لكل مئة نقرة | percent | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
 | `marketing_efficiency` — Ordered for each unit spent on advertising | المبيعات لكل وحدة إنفاق إعلاني | decimal | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
 | `ad_share_of_sales` — Advertising out of what was ordered | نسبة الإعلان من مبيعات المتاجر | percent | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
 | `ad_cost_per_new_customer` — Advertising for each new customer | الإنفاق الإعلاني لكل عميل جديد | money | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
@@ -248,6 +252,14 @@ Can be cut by: `product`, `currency`, `expiry_window`, `business`, `source`, `li
 **`ad_impressions`** · How often advertisements were shown.
 
 **`ad_clicks`** · Every click a platform counts, those on the picture or the profile among them.
+
+**`ad_reached`** · How many people a platform says it reached, day by day. Whoever saw it on two days, in two advertisements or on two platforms is in it more than once, so it is no number of people.
+
+**`ad_frequency`** · Times shown for each person reached, within one day. Over a longer time a person sees it more often than this says, and nobody but the platform can tell how often.
+
+Recomputed as `ad_impressions` ÷ `ad_reached`.
+
+**`ad_days_shown`** · On how many days at least one advertisement was shown.
 
 **`ad_click_rate`** · Out of every hundred times shown, how often it was clicked.
 
@@ -272,6 +284,10 @@ Recomputed as `attributed_revenue` ÷ `ad_spend`.
 **`ad_cost_per_claimed_order`** · What was spent for each purchase the platforms claim.
 
 Recomputed as `ad_spend` ÷ `attributed_orders`.
+
+**`ad_claims_per_click`** · Out of every hundred clicks, how many purchases the platforms claim. Some of them claim one after a mere look, without a click.
+
+Recomputed as `attributed_orders` ÷ `ad_clicks` × 100.
 
 **`marketing_efficiency`** · All that was ordered in the stores against all that was spent on advertising, whoever claims the order. It does not say that the one brought the other.
 
@@ -1043,6 +1059,8 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 | `business` — Company of the group | شركة المجموعة | business | yes | `store_orders`, `store_lines`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `payout_items`, `movements`, `parcels`, `parcel_cash`, `ad_days`, `ad_claims`, `cost_lines`, `usage_days`, `service_checks`, `subscriptions_elsewhere`, `stock_elsewhere` |
 | `source` — Told by | المصدر | business | yes | `store_orders`, `store_lines`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `payout_items`, `movements`, `parcels`, `parcel_cash`, `ad_days`, `ad_claims`, `cost_lines`, `usage_days`, `service_checks`, `subscriptions_elsewhere`, `stock_elsewhere` |
 | `store_channel` — Where it was ordered | قناة الطلب | business | yes | `store_orders`, `store_lines` |
+| `came_from` — Where the order says it came from | المصدر الذي يذكره الطلب | business | yes | `store_orders` |
+| `came_by` — How the order says it came | الوسيلة التي يذكرها الطلب | business | yes | `store_orders` |
 | `listing` — Article in the store | الصنف في المتجر | catalogue | yes | `store_lines`, `stock_elsewhere` |
 | `store_category` — Category in the store | الفئة في المتجر | catalogue | yes | `store_lines` |
 | `payment_method` — Way of paying | طريقة الدفع | finance | yes | `store_orders`, `store_lines`, `charges` |
@@ -1050,7 +1068,8 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 | `told_payment` — Payment, as the store says | السداد كما يذكره المتجر | status | yes | `store_orders` |
 | `told_state` — State, as the source says | الحالة كما يذكرها المصدر | status | yes | `store_orders`, `store_lines`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `parcels`, `parcel_cash`, `subscriptions_elsewhere` |
 | `told_kind` — Kind, as the source says | النوع كما يذكره المصدر | status | yes | `store_returns`, `payout_items`, `movements`, `cost_lines`, `stock_elsewhere` |
-| `campaign` — Campaign | الحملة | business | yes | `ad_days`, `ad_claims` |
+| `campaign` — Campaign | الحملة | business | yes | `ad_days`, `ad_claims`, `store_orders` |
+| `ad_set` — Group of advertisements | المجموعة الإعلانية | business | yes | `ad_days`, `ad_claims` |
 | `advertisement` — Advertisement | الإعلان | business | yes | `ad_days`, `ad_claims` |
 | `creative` — Creative | المادة الإعلانية | business | yes | `ad_days`, `ad_claims` |
 | `carrier` — Carrier | شركة التوصيل | operations | yes | `parcels`, `parcel_cash` |
@@ -1071,4 +1090,4 @@ filter that silently returns nothing.
 
 ---
 
-195 metrics across 18 groups, 60 dimensions, 34 record sets, 4 aggregation classes.
+199 metrics across 18 groups, 63 dimensions, 34 record sets, 4 aggregation classes.

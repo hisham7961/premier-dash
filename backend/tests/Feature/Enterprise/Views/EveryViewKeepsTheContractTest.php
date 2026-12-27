@@ -53,7 +53,8 @@ final class EveryViewKeepsTheContractTest extends TestCase
         parent::setUp();
         Http::preventStrayRequests();
         $needed = array_merge(...array_map(static fn (object $view): array => Views::permissionsOf($view->definition()), array_values(app(Views::class)->all())));
-        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT]), [P::ENTERPRISE_VIEW])));
+        // Profit is needed by parts of a page alone, so no view names it.
+        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT, P::FINANCE_VIEW_PROFIT]), [P::ENTERPRISE_VIEW])));
         $this->everybody = $this->ofOne;
     }
 
@@ -219,8 +220,16 @@ final class EveryViewKeepsTheContractTest extends TestCase
             'currency' => 'KWD', 'goods' => '10', 'total' => '10', 'children' => ['order_lines' => [['key' => 'a', 'sku' => 'ABC', 'quantity' => 2, 'unit_price' => '5', 'total' => '10']]],
         ];
         $somebody = $this->unattended($company, fn (): string => app(Persons::class)->digest((int) $company->id, 'customer', 'somebody@example.test'));
-        $this->takeIn($sources['store'], 'orders', [[...$order('1001', 2), 'customer' => $somebody], $order('1002', 9), $order('1003', 40)]);
+        $this->takeIn($sources['store'], 'orders', [[...$order('1001', 2), 'customer' => $somebody], $order('1002', 9), $order('1003', 40),
+            // And some that a platform nobody connected was paid for.
+            ...array_map(static fn (int $one): array => [...$order((string) (2000 + $one), 3), 'came_source' => 'elsewhere', 'came_medium' => 'cpc'], range(1, 5))]);
         $this->takeIn($sources['gateway'], 'charges', [['key' => 'ch1', 'order_number' => '1001', 'made_at' => now()->subDay()->toIso8601ZuluString(), 'state' => 'captured', 'currency' => 'KWD', 'amount' => '10', 'captured' => '10']]);
+        $this->takeIn($sources['ads'], 'campaigns', [['key' => 'c-1', 'seen_at' => now()->subDays(60)->toIso8601ZuluString(), 'level' => 'campaign', 'name' => 'Invented campaign', 'state' => 'on', 'currency' => 'KWD', 'budget_day' => '5']]);
+        $this->takeIn($sources['ads'], 'creatives', [['key' => 'cr-1', 'seen_at' => now()->subDays(60)->toIso8601ZuluString(), 'campaign_key' => 'c-1', 'ad_key' => 'ad-1', 'format' => 'image', 'headline' => 'Invented picture']]);
+        $this->takeIn($sources['ads'], 'ad_days', array_map(static fn (int $ago): array => [
+            'key' => 'c-1/'.$ago, 'on_day' => now()->subDays($ago)->toDateString(), 'campaign_key' => 'c-1', 'ad_key' => 'ad-1', 'creative_key' => 'cr-1', 'currency' => 'KWD', 'spend' => '5', 'shown' => 1000, 'clicks' => 20, 'is_final' => true,
+            'children' => ['ad_claims' => [['key' => 'a', 'action' => 'purchase', 'window' => '7d_click', 'model' => 'last_click', 'is_counted' => true, 'number' => '1', 'value' => '10']]],
+        ], range(1, 40)));
         $this->takeIn($sources['table'], 'supplies', [['key' => 'P-1', 'number' => 'P-1', 'supplier_key' => 's-1', 'supplier_name' => 'Invented mill', 'state' => 'received', 'ordered_on' => now()->subDays(20)->toDateString(), 'promised_on' => now()->subDays(9)->toDateString(),
             'received_on' => now()->subDays(8)->toDateString(), 'currency' => 'KWD', 'children' => ['supply_lines' => [['key' => 'a', 'sku' => 'ABC', 'quantity' => 100, 'received' => 100, 'unit_price' => '1']]]]]);
         $this->takeIn($sources['table'], 'freights', [['key' => 'F-1', 'mode' => 'sea', 'state' => 'arrived', 'booked_on' => now()->subDays(12)->toDateString(), 'arrived_on' => now()->subDays(2)->toDateString(), 'children' => [

@@ -51,7 +51,7 @@ final readonly class SourceDesk
             throw NotSo::because('company_out_of_reach');
         }
 
-        return DB::transaction(function () use ($source, $to, $zone, $currency, $by, $brand, $isAnother, $goesOnFrom): ConnectSource {
+        $given = DB::transaction(function () use ($source, $to, $zone, $currency, $by, $brand, $isAnother, $goesOnFrom): ConnectSource {
             $now = $this->held($source);
             $isGiven = $now->state === ConnectSource::GIVEN;
             $isSaidAgain = $now->held_back_why === ConnectSource::WHOSE_NOT_TOLD;
@@ -87,6 +87,10 @@ final readonly class SourceDesk
 
             return $row;
         });
+        // An account that waited for just this waits no more. Said once the source is let go: whoever changes an account holds it first and its sources after it.
+        $this->entities->runOnly((int) $given->held_by, static fn (): int => ConnectAccount::query()->whereKey($given->connect_account_id)->where('state_why', 'needs_a_source')->update(['state_why' => null]));
+
+        return $given;
     }
 
     /**

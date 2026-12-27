@@ -12277,6 +12277,9 @@ export default {
         told_state: 'State, as the source says',
         told_kind: 'Kind, as the source says',
         campaign: 'Campaign',
+        came_from: 'Where the order says it came from',
+        came_by: 'How the order says it came',
+        ad_set: 'Group of advertisements',
         advertisement: 'Advertisement',
         creative: 'Creative',
         carrier: 'Carrier',
@@ -15429,6 +15432,17 @@ export default {
                     },
                     stock_difference: {
                         looked: 'What a difference in stock was',
+                    },
+                    experiment: {
+                        written: 'Experiment written',
+                        changed: 'Experiment changed',
+                        begun: 'Experiment begun',
+                        ended: 'Experiment ended',
+                        read: 'Experiment read',
+                        asked: 'Experiment brought before the board',
+                    },
+                    creative: {
+                        themed: 'Creatives given a theme',
                     },
                     tolerance: {
                         changed: 'Difference that may pass changed',
