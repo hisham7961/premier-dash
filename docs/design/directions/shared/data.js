@@ -100,12 +100,12 @@
     const all = sum(parts, (x) => x), aging = parts.map((p) => r3(owed * p / all));
     aging[0] = r3(owed - aging[1] - aging[2] - aging[3]);
     const late = r3(aging[1] + aging[2] + aging[3]);
-    return { id: `C-${1042 + i * 7}`, name: T(ar, en), company, bought, course, owed, aging, late, days: { fine: 18, watch: 57, late: 112 }[state], state, last: new Date(today - Math.round(between(1, 40)) * 864e5) };
+    return { id: `C-${1042 + i * 7}`, name: T(ar, en), company, bought, course, owed, aging, late, days: { fine: 18, watch: 57, late: 112 }[state] + (i * 7) % 13, state, last: new Date(today - Math.round(between(1, 40)) * 864e5) };
   });
   const agingNames = [T('لم يحن موعده', 'Not due yet'), T('حتى 30 يومًا', 'Up to 30 days'), T('31 إلى 90 يومًا', '31 to 90 days'), T('أكثر من 90 يومًا', 'Over 90 days')];
   const agingOf = (scope) => { const l = customers.filter((c) => scope === 'all' || c.company === scope); return agingNames.map((name, i) => ({ name, value: r3(sum(l, (c) => c.aging[i])) })); };
   const invoicesOf = (customer) => { let s = +customer.id.slice(2); const rr = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-    return customer.aging.map((a, i) => ({ no: `INV/2026/${String(4100 + Math.floor(rr() * 5000)).padStart(5, '0')}`, value: a, due: new Date(today + [11, -18, -57, -112][i] * 864e5), late: [0, 18, 57, 112][i] })).filter((x) => x.value > 0); };
+    return customer.aging.map((a, i) => ({ no: `INV/2026/${String(4100 + Math.floor(rr() * 5000)).padStart(5, '0')}`, value: a, due: new Date(today + (i ? -([0, 18, 57, 112][i] + (customer.id.slice(2) - 1042) % 13) : 11) * 864e5), late: i ? [0, 18, 57, 112][i] + (customer.id.slice(2) - 1042) % 13 : 0 })).filter((x) => x.value > 0); };
 
   const agents = [
     { id: 'rania', name: T('رانيا', 'Rania'), job: T('محللة مالية', 'Financial analyst'), state: 'working', now: T('تطابق كشوف البنك مع القيود', 'Matching bank statements to entries'), done: 41, of: 46, quality: 0.97, goal: 0.95, hue: 1 },

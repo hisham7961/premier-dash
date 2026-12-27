@@ -9,8 +9,12 @@ calendar calendar-days calendar-clock clock clock-alert history timer hourglass 
 eye eye-off lock key plug plug-zap database server cloud link unlink activity gauge zap play pause square layers folder download upload share-2 copy bookmark star pin table table-2 rows-3 columns-3 square-check hand-coins handshake briefcase scan-line fingerprint percent calculator waypoints radar circle-gauge badge-check smartphone monitor split'''.split()
 sprite = (here / 'vendor/lucide.svg').read_text()
 out, gone = {}, []
+def drawing(name):
+    m = re.search(r'<symbol id="%s"[^>]*>(.*?)</symbol>' % re.escape(name), sprite, re.S)
+    other = m and re.search(r'<use href="#([^"]+)"', m[1])  # an earlier name of the same icon
+    return drawing(other[1]) if other else m
 for n in names:
-    m = re.search(r'<symbol id="%s"[^>]*>(.*?)</symbol>' % re.escape(n), sprite, re.S)
+    m = drawing(n)
     if m: out[n] = re.sub(r'\s+', ' ', m[1]).strip()
     else: gone.append(n)
 (here / 'shared/icons.js').write_text('/* Lucide 1.96.0, ISC License, (c) Lucide Icons and Contributors; parts from Feather, MIT License, (c) Cole Bemis. */\nwindow.PD_ICONS = ' + json.dumps(out, indent=0) + ';\n')
