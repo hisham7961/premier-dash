@@ -255,7 +255,7 @@ final class Mining
     /** @param  list<Event>  $told */
     private function canEnd(array $told): bool
     {
-        return $this->knowsEnds || array_any($told, static fn (Event $one): bool => $one->isEnd !== null);
+        return $this->knowsEnds || $this->template->tellsEnd || array_any($told, static fn (Event $one): bool => $one->isEnd !== null);
     }
 
     /**

@@ -94,7 +94,7 @@ final readonly class WhatStandsOut
         return $money === null ? self::plain((string) $number) : (string) Figures::money($money->amount, $money->currency);
     }
 
-    private static function plain(string $number): string
+    public static function plain(string $number): string
     {
         return str_contains($number, '.') ? rtrim(rtrim($number, '0'), '.') : $number;
     }

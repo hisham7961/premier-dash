@@ -45,7 +45,7 @@ final class OrderInTheBooks extends FromRecords
         $steps = self::values(['ordered' => ['o.date_order'], 'shipped' => ['sent.at'], 'invoiced' => [null, 'billed.day'], 'paid' => [null, 'billed.paid_on']]);
 
         // An invoice belongs to the order it names as its origin in Odoo, and is paid on the day its last part was matched there.
-        return "select 'odoo:' || o.id as c, step.*, ".self::traits(['team' => 'o.team_odoo_id'])." as traits
+        return "select 'odoo:' || o.id as c, step.*, null::text[] as traits
             from ({$this->its($company, $from, $until)}) its join sales_orders o on o.id = its.id
             left join lateral (select max(s.date_done) as at from shipments s where s.odoo_connection_id = o.odoo_connection_id and s.sale_order_odoo_id = o.odoo_id and s.picking_type_code = 'outgoing' and s.state = 'done' and s.removed_at is null) sent on true
             left join lateral (

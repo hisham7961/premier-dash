@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Operations;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Operations\Cases\Fulfilment;
@@ -82,7 +83,7 @@ final readonly class OperationalScore
         };
     }
 
-    /** @return array{score: Score, version: int, figures: array<string, Metric>}|null the parts as the figures they are, beside the score made of them */
+    /** @return array{name: string, score: Score, version: int, figures: array<string, Metric>}|null the parts as the figures they are, beside the score made of them */
     public function of(LegalEntity $company, DateRange $days, User $reader): ?array
     {
         $model = $this->modelOf($company);
@@ -94,7 +95,7 @@ final readonly class OperationalScore
         $figures = array_intersect_key($this->figures($company, $days, $reader), array_flip(self::PARTS[$model]));
         $score = $this->desk->work($model, array_map(static fn (Metric $one): string|Said => ! $one->isAvailable() || $one->isRange() || bccomp((string) $one->decimal(), '100', 4) > 0 ? Said::of('enterprise_ops.score.not_known', ['why' => $one->explained()]) : (string) $one->decimal(), $figures), $company);
 
-        return ['score' => $score, 'version' => $this->desk->inForce($model, $company)[1], 'figures' => $figures];
+        return ['name' => 'score.names.'.substr($model, strlen('operations.')), 'score' => $score, 'version' => $this->desk->inForce($model, $company)[1], 'figures' => $figures];
     }
 
     /** @return array<string, Metric> */
@@ -127,7 +128,7 @@ final readonly class OperationalScore
             'as_agreed' => $asked === 0 ? $none('as_agreed') : Mined::share($meant, $asked),
             'targets' => ($known = ($targets[Targets::KEPT] ?? 0) + ($targets[Targets::MISSED] ?? 0)) === 0 ? $none('targets') : Mined::share($targets[Targets::KEPT] ?? 0, $known),
             'at_first_try' => $parcels === null || $parcels->mined->cases() === 0 ? $none('at_first_try') : Mined::share($parcels->mined->cases() - $parcels->mined->told['back'], $parcels->mined->cases()),
-            'service_up' => $reader->hasPermission('enterprise.view_technology') ? app(FigureNow::class)->of((int) $company->id, ['service_uptime'], $days->startDate(), $days->endDate(), FigureNow::currencyOf($company))['service_uptime'] : $none('service_up'),
+            'service_up' => $reader->hasPermission(Permissions::ENTERPRISE_VIEW_TECHNOLOGY) ? app(FigureNow::class)->of((int) $company->id, ['service_uptime'], $days->startDate(), $days->endDate(), FigureNow::currencyOf($company))['service_uptime'] : $none('service_up'),
         ];
     }
 }

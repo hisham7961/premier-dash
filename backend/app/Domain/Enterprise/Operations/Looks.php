@@ -146,14 +146,14 @@ final class Looks
         $begins = CarbonImmutable::parse($days->startDate(), $off->zone)->getTimestamp();
         $since = $cases instanceof EventsTold ? $cases->since($company) : null;
 
-        $told = Mining::of($cases->steps($company, $from, $until, $off->zone), $this->withUnseen($template, $unseen), $off, $begins, max($begins, $this->edge($days, $off->zone)), $since === null ? null : CarbonImmutable::parse($since, $off->zone)->getTimestamp());
+        $told = Mining::of($cases->steps($company, $from, $until, $off->zone), $this->withUnseen($template, $unseen)->with(tellsEnd: $cases instanceof EventsTold && $cases->tellsEnd($company, $from, $until)), $off, $begins, max($begins, $this->edge($days, $off->zone)), $since === null ? null : CarbonImmutable::parse($since, $off->zone)->getTimestamp());
 
         return new Mined([...$told->told, 'zones' => $cases instanceof EventsTold ? $cases->zones($company, $from, $until) : [], 'days_off_known' => $off->isKnown]);
     }
 
     private function withUnseen(Template $template, array $unseen): Template
     {
-        return new Template($template->key, $template->steps, $template->starts, $template->ends, $template->exits, $template->loose, $template->optional, $template->repeats, array_values(array_intersect($unseen, $template->steps)), $template->is, $template->agreed, $template->teams, $template->fails);
+        return $template->with(unseen: array_values(array_intersect($unseen, $template->steps)));
     }
 
     /** The end of the span, or this hour where it is not over: an open case is as old as it is now. */

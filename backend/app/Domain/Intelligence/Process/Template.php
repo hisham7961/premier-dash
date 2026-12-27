@@ -45,6 +45,7 @@ final readonly class Template
      * @param  list<array{from: string, to: string, hours: string, in: self::HOURS|self::WORKING_HOURS}>  $agreed  only what somebody agreed
      * @param  array<string, ?int>  $teams  how many people each has
      * @param  list<string>  $fails  steps that say that something did not work the first time, as a failed delivery does
+     * @param  bool  $tellsEnd  whoever tells the steps says at some of them that it was the last one, so a case without such a step is open
      */
     public function __construct(
         public string $key,
@@ -60,6 +61,7 @@ final readonly class Template
         public array $agreed = [],
         public array $teams = [],
         public array $fails = [],
+        public bool $tellsEnd = false,
     ) {
         $strange = array_diff([...$starts, ...array_merge([], ...$ends), ...$exits, ...$loose, ...$optional, ...$repeats, ...$fails, ...$unseen, ...array_diff(array_merge(array_column($agreed, 'from'), array_column($agreed, 'to')), [self::WHOLE])], $steps);
 
@@ -68,6 +70,12 @@ final readonly class Template
         }
 
         $this->places = array_flip($steps);
+    }
+
+    /** The same one with something of it said otherwise. */
+    public function with(mixed ...$changed): self
+    {
+        return new self(...[...array_diff_key(get_object_vars($this), ['places' => 1]), ...$changed]);
     }
 
     /** The ends as far as they can be seen here. An end of which one half has no source is that of the other half. */

@@ -51,6 +51,12 @@ final class EventsTold extends FromRecords
         return DB::scalar('select min(on_day)::text from fabric_case_events where legal_entity_id = ? and process = ?', [(int) $company->id, $this->process]);
     }
 
+    /** Whether the log says of steps that they were the last: then a case without such a one is open, and else nobody knows. */
+    public function tellsEnd(LegalEntity $company, string $from, string $until): bool
+    {
+        return (bool) DB::scalar('select exists (select 1 from fabric_case_events where legal_entity_id = ? and process = ? and on_day >= ? and on_day < ? and is_end and gone_at is null)', [(int) $company->id, $this->process, $from, $until]);
+    }
+
     /** @return list<string> the zones the moments were told in, as the source wrote them */
     public function zones(LegalEntity $company, string $from, string $until): array
     {

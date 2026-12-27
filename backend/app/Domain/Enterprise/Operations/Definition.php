@@ -27,11 +27,8 @@ final class Definition
     public static function over(Template $usual, ?array $said, array $unseen = []): Template
     {
         $said ??= [];
-        $steps = $said['steps'] ?? $usual->steps;
-        $kept = static fn (string $what, array $else): array => $said[$what] ?? $else;
 
-        return new Template($usual->key, $steps, $kept('starts', $usual->starts), $kept('ends', $usual->ends), $kept('exits', $usual->exits), $kept('loose', $usual->loose), $kept('optional', $usual->optional), $kept('repeats', $usual->repeats),
-            array_values(array_intersect($unseen, $steps)), $kept('is', $usual->is), $kept('agreed', []), $kept('teams', []), $kept('fails', $usual->fails));
+        return $usual->with(...[...array_diff_key($said, ['fixed' => 1]), 'unseen' => array_values(array_intersect($unseen, $said['steps'] ?? $usual->steps))]);
     }
 
     /**
