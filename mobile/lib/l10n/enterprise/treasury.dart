@@ -34,24 +34,29 @@ const Map<String, String> treasuryEn = {
   'enterprise.treasury.kept': 'Kept.',
   'enterprise.treasury.restrict.act': 'Restrict an amount',
   'enterprise.treasury.restrict.title': 'Restrict an amount at {account}',
-  'enterprise.treasury.restrict.means': 'It is taken off what is free to use from its first day on. The money stays where it is.',
+  'enterprise.treasury.restrict.means':
+      'It is taken off what is free to use from its first day on. The money stays where it is.',
   'enterprise.treasury.restrict.amount': 'Amount',
   'enterprise.treasury.restrict.reason': 'Reason',
   'enterprise.treasury.restrict.about': 'What it is for',
   'enterprise.treasury.restrict.paper': 'The paper it stands in',
-  'enterprise.treasury.restrict.paperHint': 'A letter of the bank, a contract, a decision. By its name.',
+  'enterprise.treasury.restrict.paperHint':
+      'A letter of the bank, a contract, a decision. By its name.',
   'enterprise.treasury.restrict.from': 'First day',
   'enterprise.treasury.restrict.until': 'Last day',
   'enterprise.treasury.restrict.untilHint': 'Leave it out where none is known.',
-  'enterprise.treasury.restrict.isLeftOut': 'Does the bank already leave it out of what it calls available?',
+  'enterprise.treasury.restrict.isLeftOut':
+      'Does the bank already leave it out of what it calls available?',
   'enterprise.treasury.restrict.isLeftOutHint': 'Then it is not taken off a second time.',
   'enterprise.treasury.release.act': 'End it',
   'enterprise.treasury.release.title': 'End this restriction',
-  'enterprise.treasury.release.means': 'The amount counts as free to use again. The record stays, with who ended it.',
+  'enterprise.treasury.release.means':
+      'The amount counts as free to use again. The record stays, with who ended it.',
   'enterprise.treasury.journal.act': 'Connect a journal',
   'enterprise.treasury.journal.change': 'Change the journal',
   'enterprise.treasury.journal.title': 'Which journal of the books is {account}?',
-  'enterprise.treasury.journal.means': 'A journal belongs to one account. Nothing is written in Odoo.',
+  'enterprise.treasury.journal.means':
+      'A journal belongs to one account. Nothing is written in Odoo.',
   'enterprise.treasury.journal.field': 'Journal',
   'enterprise.treasury.journal.noneOfThem': 'None of them',
   'enterprise.treasury.movements': 'What was it?',
@@ -72,10 +77,12 @@ const Map<String, String> treasuryEn = {
   'enterprise.treasury.wordsClosed': 'The words of the bank need the right to bank details.',
   'enterprise.treasury.say.act': 'Say what it was',
   'enterprise.treasury.say.title': 'What was this movement?',
-  'enterprise.treasury.say.means': 'It is told as explained from now on. What was said before stays in the record.',
+  'enterprise.treasury.say.means':
+      'It is told as explained from now on. What was said before stays in the record.',
   'enterprise.treasury.say.field': 'It was',
   'enterprise.treasury.say.side': 'The other side',
-  'enterprise.treasury.say.sideHint': 'With both sides said, the money is neither in nor out for the company.',
+  'enterprise.treasury.say.sideHint':
+      'With both sides said, the money is neither in nor out for the company.',
   'enterprise.treasury.say.notSeen': 'Not seen',
   'enterprise.treasury.say.about': 'A word about it',
   'enterprise.treasury.undo.act': 'Take it back',
@@ -86,7 +93,8 @@ const Map<String, String> treasuryEn = {
 const Map<String, String> treasuryAr = {
   'enterprise.treasury.pages.accounts': 'الحسابات لدى البنوك',
   'enterprise.treasury.subtitle': 'حدّد ما لا يجوز استخدامه، وأي دفتر يومية يقابل كل حساب، وما كانت عليه كل حركة. لا يُنقل أي مال، ولا يتغير شيء لدى البنك أو في أودو.',
-  'enterprise.treasury.none': 'لا يوجد حساب بنكي مرتبط بهذه الشركة. اربط حساباً، أو أدخل كشف حساب كملف.',
+  'enterprise.treasury.none':
+      'لا يوجد حساب بنكي مرتبط بهذه الشركة. اربط حساباً، أو أدخل كشف حساب كملف.',
   'enterprise.treasury.bring': 'أدخل كشف حساب',
   'enterprise.treasury.currency': 'العملة',
   'enterprise.treasury.day': 'بتاريخ',
@@ -120,7 +128,8 @@ const Map<String, String> treasuryAr = {
   'enterprise.treasury.kept': 'حُفظ.',
   'enterprise.treasury.restrict.act': 'قيّد استخدام مبلغ',
   'enterprise.treasury.restrict.title': 'تقييد استخدام مبلغ في {account}',
-  'enterprise.treasury.restrict.means': 'يُخصم من المتاح للاستخدام ابتداءً من يومه الأول. ويبقى المال في مكانه.',
+  'enterprise.treasury.restrict.means':
+      'يُخصم من المتاح للاستخدام ابتداءً من يومه الأول. ويبقى المال في مكانه.',
   'enterprise.treasury.restrict.amount': 'المبلغ',
   'enterprise.treasury.restrict.reason': 'السبب',
   'enterprise.treasury.restrict.about': 'الغرض منه',
@@ -141,7 +150,8 @@ const Map<String, String> treasuryAr = {
   'enterprise.treasury.journal.field': 'دفتر اليومية',
   'enterprise.treasury.journal.noneOfThem': 'لا شيء منها',
   'enterprise.treasury.movements': 'ماذا كانت؟',
-  'enterprise.treasury.movementsSay': 'حركات قيّدها البنك ولا يفسّرها شيء بعد. ما تقوله نوع للحركة وليس قيداً في الدفاتر.',
+  'enterprise.treasury.movementsSay':
+      'حركات قيّدها البنك ولا يفسّرها شيء بعد. ما تقوله نوع للحركة وليس قيداً في الدفاتر.',
   'enterprise.treasury.account': 'الحساب',
   'enterprise.treasury.everyAccount': 'كل الحسابات',
   'enterprise.treasury.show': 'اعرض',

@@ -6,8 +6,10 @@ const Map<String, String> actsEn = {
   'admin.audit.actions.enterprise.restriction.ended': 'Restriction of an amount ended',
   'admin.audit.actions.enterprise.movement.said': 'Said what a bank movement was',
   'admin.audit.actions.enterprise.movement.taken_back': 'Word about a bank movement taken back',
-  'admin.audit.actions.enterprise.bank_account.journal_said': 'Bank account connected to a journal of the books',
-  'admin.audit.actions.enterprise.bank_account.journal_ended': 'Bank account no longer connected to a journal',
+  'admin.audit.actions.enterprise.bank_account.journal_said':
+      'Bank account connected to a journal of the books',
+  'admin.audit.actions.enterprise.bank_account.journal_ended':
+      'Bank account no longer connected to a journal',
   'admin.audit.actions.enterprise.case.accepted': 'Difference between two sides accepted',
   'admin.audit.actions.enterprise.tie.tied': 'Two records of money tied',
   'admin.audit.actions.enterprise.tie.untied': 'Two records of money taken apart',
@@ -18,8 +20,10 @@ const Map<String, String> actsEn = {
   'admin.audit.actions.enterprise.files.taken': 'A file was taken in',
   'admin.audit.actions.enterprise.files.undone': 'A file was taken back',
   'admin.audit.actions.enterprise.files.let_go': 'A file was let go',
-  'admin.audit.actions.enterprise.files.shape_confirmed': 'What the columns of a table mean was confirmed',
-  'admin.audit.actions.enterprise.files.shape_ended': 'What the columns of a table mean no longer holds',
+  'admin.audit.actions.enterprise.files.shape_confirmed':
+      'What the columns of a table mean was confirmed',
+  'admin.audit.actions.enterprise.files.shape_ended':
+      'What the columns of a table mean no longer holds',
   'admin.audit.actions.enterprise.facts.keeping_chosen': 'How long source data is kept was chosen',
   'admin.audit.actions.enterprise.facts.cleared': 'Source data past its time taken away',
   'admin.audit.actions.enterprise.facts.person_forgotten': 'Person forgotten in source data',
@@ -39,7 +43,8 @@ const Map<String, String> actsEn = {
   'admin.audit.actions.enterprise.identity.join': 'Two records made one by hand',
   'admin.audit.actions.enterprise.identity.undo': 'Decision about records taken back',
   'admin.audit.actions.enterprise.hub.door_made': 'Address for messages of a provider made',
-  'admin.audit.actions.enterprise.hub.door_secret_changed': 'Secret of an address for messages changed',
+  'admin.audit.actions.enterprise.hub.door_secret_changed':
+      'Secret of an address for messages changed',
   'admin.audit.actions.enterprise.hub.door_paused': 'Address for messages paused',
   'admin.audit.actions.enterprise.hub.door_opened': 'Address for messages opened again',
   'admin.audit.actions.enterprise.hub.door_closed': 'Address for messages closed for good',
@@ -48,9 +53,11 @@ const Map<String, String> actsEn = {
   'admin.audit.actions.enterprise.hub.message_again': 'Message of a provider worked off once more',
   'admin.audit.actions.enterprise.connector.begun': 'Connector of our own begun',
   'admin.audit.actions.enterprise.connector.written_in': 'Step of a connector written',
-  'admin.audit.actions.enterprise.connector.lines_answered': 'Proposed lines of a connector answered',
+  'admin.audit.actions.enterprise.connector.lines_answered':
+      'Proposed lines of a connector answered',
   'admin.audit.actions.enterprise.connector.described': 'Description of an interface read',
-  'admin.audit.actions.enterprise.connector.pages_asked': 'Documentation pages asked for a connector',
+  'admin.audit.actions.enterprise.connector.pages_asked':
+      'Documentation pages asked for a connector',
   'admin.audit.actions.enterprise.connector.pages_came': 'Documentation pages of a connector read',
   'admin.audit.actions.enterprise.connector.matched': 'Fields of an example matched',
   'admin.audit.actions.enterprise.connector.tried': 'Connector tried on an example',
@@ -70,13 +77,15 @@ const Map<String, String> actsEn = {
   'admin.audit.actions.enterprise.account.secret_taken_back': 'Right to read an account taken back',
   'admin.audit.actions.enterprise.account.looked_into': 'Account of a provider looked into',
   'admin.audit.actions.enterprise.account.right_ended': 'Right to read an account ended',
-  'admin.audit.actions.enterprise.account.right_too_wide': 'Account stopped, its right could change things',
+  'admin.audit.actions.enterprise.account.right_too_wide':
+      'Account stopped, its right could change things',
   'admin.audit.actions.enterprise.runs.stream_chosen': 'Choice of what is read of a source changed',
   'admin.audit.actions.enterprise.runs.asked': 'Reading of a source asked for',
   'admin.audit.actions.enterprise.runs.halted': 'Reading of a source halted',
   'admin.audit.actions.enterprise.runs.went_on': 'Halted reading let go on',
   'admin.audit.actions.enterprise.runs.given_up': 'Refused row left out on purpose',
-  'admin.audit.actions.enterprise.runs.stopped': 'Reading stopped for an account, a provider or a company',
+  'admin.audit.actions.enterprise.runs.stopped':
+      'Reading stopped for an account, a provider or a company',
   'admin.audit.actions.enterprise.runs.let_go_on': 'Stopped reading let go on',
   'admin.audit.actions.enterprise.runs.stopped_everywhere': 'Reading stopped for every company',
   'admin.audit.actions.enterprise.runs.let_go_on_everywhere': 'Reading let go on for every company',
@@ -89,7 +98,8 @@ const Map<String, String> actsEn = {
   'admin.audit.actions.enterprise.center.turned_on': 'Connectivity center turned on',
   'admin.audit.actions.enterprise.center.turned_off': 'Connectivity center turned off',
   'admin.audit.actions.enterprise.company.turned_on': 'Connectivity center turned on for a company',
-  'admin.audit.actions.enterprise.company.turned_off': 'Connectivity center turned off for a company',
+  'admin.audit.actions.enterprise.company.turned_off':
+      'Connectivity center turned off for a company',
 };
 
 const Map<String, String> actsAr = {
@@ -98,7 +108,8 @@ const Map<String, String> actsAr = {
   'admin.audit.actions.enterprise.movement.said': 'قيل ماذا كانت حركة بنكية',
   'admin.audit.actions.enterprise.movement.taken_back': 'تُراجع عما قيل عن حركة بنكية',
   'admin.audit.actions.enterprise.bank_account.journal_said': 'رُبط حساب بنكي بدفتر يومية',
-  'admin.audit.actions.enterprise.bank_account.journal_ended': 'لم يعد الحساب البنكي مرتبطاً بدفتر يومية',
+  'admin.audit.actions.enterprise.bank_account.journal_ended':
+      'لم يعد الحساب البنكي مرتبطاً بدفتر يومية',
   'admin.audit.actions.enterprise.case.accepted': 'قُبل فرق بين طرفين',
   'admin.audit.actions.enterprise.tie.tied': 'رُبط سجلان ماليان',
   'admin.audit.actions.enterprise.tie.untied': 'فُصل بين سجلين ماليين',
@@ -180,5 +191,6 @@ const Map<String, String> actsAr = {
   'admin.audit.actions.enterprise.center.turned_on': 'شُغّل مركز التكاملات والذكاء التشغيلي',
   'admin.audit.actions.enterprise.center.turned_off': 'أُوقف مركز التكاملات والذكاء التشغيلي',
   'admin.audit.actions.enterprise.company.turned_on': 'شُغّل مركز التكاملات والذكاء التشغيلي لشركة',
-  'admin.audit.actions.enterprise.company.turned_off': 'أُوقف مركز التكاملات والذكاء التشغيلي عن شركة',
+  'admin.audit.actions.enterprise.company.turned_off':
+      'أُوقف مركز التكاملات والذكاء التشغيلي عن شركة',
 };
