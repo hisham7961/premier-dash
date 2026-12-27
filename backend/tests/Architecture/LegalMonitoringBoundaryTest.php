@@ -131,6 +131,7 @@ final class LegalMonitoringBoundaryTest extends TestCase
         'Providers/Legal/LegalCostsInCash.php' => 'The legal costs in a plan of cash, of the entities the reader was given and no other. Without the legal permissions only the day comes out.',
         'Providers/Audit/ProductFilesOnRecord.php' => 'The files a company keeps of its products, for the audit of that company\'s books. What the audit finds is given only to whoever may read both.',
         'Providers/Consolidation/RegistersOfCompanies.php' => 'Asks one entity when its financial year ends, for whoever holds the company whose books are being read. Only the day comes out.',
+        'Providers/Enterprise/Treasury/ToldToTheForecast.php' => 'What payers and banks told of the companies whose books a reader of the forecast of cash was given, for no more than their rights there open.',
         'Domain/Connect/Files/Imports.php' => 'One step of a file that somebody who was let into its company looks at, or that the clock lets go of, written down in that company.',
         'Domain/Connect/Files/Takes.php' => 'Carries out what a person decided about a file, in the company the file was brought to. Nothing comes out.',
         'Domain/Connect/Build/Builder.php' => 'One step of a connector that somebody who was let into its company writes, hands in or takes back, written down in that company.',

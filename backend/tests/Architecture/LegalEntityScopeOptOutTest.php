@@ -241,6 +241,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'How many pages the companies under one ceiling read this month, to know whether one of them may read '
                 .'another. One number comes out, and the run is told yes or no.',
         ],
+        'Providers/Enterprise/Treasury/ToldToTheForecast.php::mark' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A kept forecast of cash asks whether anything moved that it was told of the companies whose books its '
+                .'reader was given. Counts and moments go into one closed sign, and nothing of a row comes out.',
+        ],
         'Domain/Enterprise/Center/EnterpriseSwitch.php::among' => [
             'kinds' => ['enumerates'],
             'why' => 'The door of the connectivity center, a job and a kept answer ask for which of the companies that were '

@@ -15,6 +15,7 @@ use App\Domain\Enterprise\Views\Views;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Intake\Persons;
 use App\Jobs\Enterprise\LookForWhatIsOne;
+use App\Jobs\Enterprise\TieWhatFollows;
 use App\Models\ConnectAccount;
 use App\Models\LegalEntity;
 use App\Models\Permission;
@@ -220,8 +221,23 @@ final class EveryViewKeepsTheContractTest extends TestCase
         $somebody = $this->unattended($company, fn (): string => app(Persons::class)->digest((int) $company->id, 'customer', 'somebody@example.test'));
         $this->takeIn($sources['store'], 'orders', [[...$order('1001', 2), 'customer' => $somebody], $order('1002', 9), $order('1003', 40)]);
         $this->takeIn($sources['gateway'], 'charges', [['key' => 'ch1', 'order_number' => '1001', 'made_at' => now()->subDay()->toIso8601ZuluString(), 'state' => 'captured', 'currency' => 'KWD', 'amount' => '10', 'captured' => '10']]);
+        // What stands at the bank, what a payer owes and sent, and cash a carrier took at a door.
+        $day = static fn (int $ago): string => now()->subDays($ago)->toDateString();
+        $this->takeIn($sources['bank'], 'balances', array_map(static fn (string $kind, string $amount): array => ['key' => $kind, 'at' => now()->subHour()->toIso8601ZuluString(), 'seen_at' => now()->subHour()->toIso8601ZuluString(), 'kind' => $kind, 'amount' => $amount, 'currency' => 'KWD'], ['booked', 'available', 'restricted'], ['500', '400', '100']));
+        $this->takeIn($sources['bank'], 'movements', [
+            ['key' => 'm1', 'state' => 'booked', 'booked_on' => $day(1), 'seen_at' => now()->subDay()->toIso8601ZuluString(), 'amount' => '9.8', 'currency' => 'KWD', 'kind' => 'payout', 'reference' => 'po1'],
+            ['key' => 'm2', 'state' => 'booked', 'booked_on' => $day(1), 'seen_at' => now()->subDay()->toIso8601ZuluString(), 'amount' => '-2', 'currency' => 'KWD', 'kind' => 'fee'],
+        ]);
+        $this->takeIn($sources['gateway'], 'payouts', [
+            ['key' => 'po1', 'reference' => 'po1', 'state' => 'paid', 'made_on' => $day(2), 'seen_at' => now()->subDay()->toIso8601ZuluString(), 'amount' => '9.8', 'gross' => '10', 'fees' => '0.2', 'currency' => 'KWD', 'children' => ['payout_items' => [['key' => 'a', 'kind' => 'charge', 'for_kind' => 'charge', 'for_key' => 'ch1', 'amount' => '10', 'fee' => '0.2', 'net' => '9.8']]]],
+            ['key' => 'po2', 'state' => 'failed', 'made_on' => $day(3), 'seen_at' => now()->subDay()->toIso8601ZuluString(), 'amount' => '20', 'currency' => 'KWD'],
+        ]);
+        $this->takeIn($sources['carrier'], 'payouts', [['key' => 'co1', 'reference' => 'co1', 'state' => 'paid', 'made_on' => $day(4), 'seen_at' => now()->subDay()->toIso8601ZuluString(), 'amount' => '9', 'gross' => '10', 'fees' => '1', 'currency' => 'KWD']]);
+        $this->takeIn($sources['gateway'], 'disputes', [['key' => 'd1', 'charge_key' => 'ch1', 'opened_at' => now()->subDay()->toIso8601ZuluString(), 'seen_at' => now()->subDay()->toIso8601ZuluString(), 'state' => 'open', 'amount' => '10', 'currency' => 'KWD', 'answer_by' => now()->addDays(5)->toIso8601ZuluString()]]);
+        $this->takeIn($sources['carrier'], 'parcels', [['key' => 'pa1', 'direction' => 'out', 'order_number' => '1002', 'state' => 'delivered', 'made_at' => now()->subDays(8)->toIso8601ZuluString(), 'delivered_at' => now()->subDays(6)->toIso8601ZuluString(), 'cod_collected_at' => now()->subDays(6)->toIso8601ZuluString(), 'seen_at' => now()->subDay()->toIso8601ZuluString(), 'cod_amount' => '10', 'cod_currency' => 'KWD', 'currency' => 'KWD']]);
         // Which of them are one thing is found by the rules, as every night.
         LookForWhatIsOne::dispatchSync((int) $company->id);
+        TieWhatFollows::dispatchSync((int) $company->id);
         // And a report was made of its figures, which can be laid beside what they come to now.
         Storage::fake('local');
         $this->actingAs($this->owner)->postJson('/api/v1/enterprise/views/data.figure_origin/file?companies='.$company->id, ['format' => 'csv', 'figure' => 'store_sales'])->assertSuccessful();

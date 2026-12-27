@@ -75,6 +75,10 @@ final class OfMoneyTaken implements MetricsOfAnArea
             ], $charges, ValueType::MONEY, "sum({$amount} - {$givenBack} - coalesce(f.fee, 0) - coalesce(f.fee_tax, 0)) filter (where {$isWaiting})", self::unlessUntold('fee', "count(*) filter (where {$isWaiting} and f.fee is null)", "count(*) filter (where {$isOpen})", [
                 'settled' => "count(*) filter (where {$isOpen} and {$isUnclear})",
             ], ['given_back' => "count(*) filter (where {$isWaiting} and {$isBackUntold})"]) + ['higherIsBetter' => false]),
+            self::read('payments_only_held', ['en' => 'Held on cards and not taken', 'ar' => 'محجوز على البطاقات ولم يُسحب'], [
+                'en' => 'Payments that were only allowed. Nothing was taken yet, and what is not taken in time is released.',
+                'ar' => 'مدفوعات سُمح بها فقط. لم يُسحب منها شيء بعد، وما لا يُسحب في وقته يُلغى حجزه.',
+            ], $charges, ValueType::MONEY, "sum(f.amount) filter (where f.state = 'authorised')", ['taxBasis' => 'gross']),
             self::read('payments_refunded', ['en' => 'Given back to customers', 'ar' => 'المعاد إلى العملاء'], [
                 'en' => 'What the payment companies paid back, on the day they did. The payment itself is mostly of an earlier day.',
                 'ar' => 'ما أعادته شركات الدفع إلى العملاء، بيوم الإعادة. أما الدفعة نفسها فغالباً من يوم سابق.',
@@ -91,6 +95,18 @@ final class OfMoneyTaken implements MetricsOfAnArea
                 'en' => 'What the disputed payments come to, won and lost ones alike.',
                 'ar' => 'ما تبلغه المدفوعات المعترض عليها، ما كُسب منها وما خُسر.',
             ], ToldSources::DISPUTES, ValueType::MONEY, 'sum(f.amount)', ['higherIsBetter' => false]),
+            self::read('disputes_waiting', ['en' => 'Still disputed', 'ar' => 'اعتراضات لم تُحسم'], [
+                'en' => 'What the disputes come to that nobody decided yet. The payment company mostly keeps this money back until then.',
+                'ar' => 'قيمة الاعتراضات التي لم يُبتّ فيها بعد. وتحتجز شركة الدفع هذا المبلغ غالباً حتى ذلك الحين.',
+            ], ToldSources::DISPUTES, ValueType::MONEY, "sum(f.amount) filter (where f.state in ('open','in_review'))", ['higherIsBetter' => false]),
+            self::read('disputes_recovered', ['en' => 'Came back from disputes', 'ar' => 'المسترد من الاعتراضات'], [
+                'en' => 'What came back to the company of disputed payments, where the payment company tells it.',
+                'ar' => 'ما عاد إلى الشركة من المدفوعات المعترض عليها، حيث تذكره شركة الدفع.',
+            ], ToldSources::DISPUTES, ValueType::MONEY, 'sum(f.recovered)', self::unlessUntold('recovered', "count(*) filter (where f.recovered is null and f.state in ('won','lost'))", "count(*) filter (where f.state in ('won','lost'))")),
+            self::read('dispute_fees', ['en' => 'Fees of disputes', 'ar' => 'رسوم الاعتراضات'], [
+                'en' => 'What the payment companies charge for each dispute, won or lost.',
+                'ar' => 'ما تتقاضاه شركات الدفع عن كل اعتراض، كُسب أم خُسر.',
+            ], ToldSources::DISPUTES, ValueType::MONEY, 'sum(f.fee)', self::unlessUntold('fee', 'count(*) filter (where f.fee is null)', 'count(*)') + ['higherIsBetter' => false]),
             self::read('disputes_lost', ['en' => 'Lost to disputes', 'ar' => 'خسائر الاعتراضات'], [
                 'en' => 'What was lost with the disputes the company lost, less what came back of it, and with their fees where they are told.',
                 'ar' => 'ما خسرته الشركة في الاعتراضات التي لم تكسبها، بعد خصم ما استُرد، ومع رسومها حيث ذُكرت.',
