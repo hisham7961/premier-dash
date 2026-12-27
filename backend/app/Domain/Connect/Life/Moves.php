@@ -359,7 +359,9 @@ final readonly class Moves
     private function isRetired(ConnectAccount $now): bool
     {
         try {
-            return $this->desk->manifestOf($now)->whyRetired() !== null;
+            $this->desk->manifestOf($now);
+
+            return $this->desk->retired($now) !== null;
         } catch (NotSo) {
             return true;
         }

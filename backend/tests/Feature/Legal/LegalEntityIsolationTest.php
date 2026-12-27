@@ -245,6 +245,7 @@ use App\Models\TransferPricingWorkpaper;
 use App\Models\User;
 use App\Models\WhatIfScenarioRun;
 use App\Providers\Legal\TaxWorkingRecords;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -459,6 +460,22 @@ final class LegalEntityIsolationTest extends TestCase
         yield from EnterpriseRecords::models();
     }
 
+    /**
+     * The same, forty at a time.
+     *
+     * Each is asked by itself, over the same rows as before. What is no longer done once for each is the writing of them:
+     * one of everything there is, for hundreds of kinds, was written again for every single question, and took a third of
+     * an hour of every round.
+     *
+     * @return iterable<string, array{array<string, array{class-string, string}>}>
+     */
+    public static function scopedModelsByForty(): iterable
+    {
+        foreach (array_chunk(iterator_to_array(self::scopedModels()), 40, true) as $group) {
+            yield array_key_first($group).' to '.array_key_last($group) => [$group];
+        }
+    }
+
     #[Test]
     public function every_scoped_model_is_in_this_data_set(): void
     {
@@ -495,27 +512,31 @@ final class LegalEntityIsolationTest extends TestCase
         );
     }
 
+    /** @param  array<string, array{class-string, string}>  $group */
     #[Test]
-    #[DataProvider('scopedModels')]
-    public function a_caller_with_no_legal_entities_reads_nothing(string $model, string $column): void
+    #[DataProvider('scopedModelsByForty')]
+    public function a_caller_with_no_legal_entities_reads_nothing(array $group): void
     {
         $this->seedPermissions();
         [, $first] = $this->seedCompanies();
 
         $this->oneOfEachFor($this->entityLinkedTo($first), $first);
-        $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
+        $written = array_map(fn (array $one): int => $this->unscopedCount($one[0]), $group);
+        $this->assertSame([], array_keys($written, 0, true), 'the fixture wrote no rows of these');
 
         // A user with no company access and no direct grant. Not an anonymous caller: the
         // dangerous case is a real, authenticated member of staff whose grants reach nothing here.
         $stranger = $this->userWith([]);
         $this->resolveFor($stranger);
 
-        $this->assertSame(0, $model::query()->count(), $model.' answered a caller with no grants');
+        $told = array_map(static fn (array $one): int => $one[0]::query()->count(), $group);
+        $this->assertSame([], array_filter($told), 'these answered a caller with no grants');
     }
 
+    /** @param  array<string, array{class-string, string}>  $group */
     #[Test]
-    #[DataProvider('scopedModels')]
-    public function the_scope_is_the_only_filter_the_query_needs(string $model, string $column): void
+    #[DataProvider('scopedModelsByForty')]
+    public function the_scope_is_the_only_filter_the_query_needs(array $group): void
     {
         $this->seedPermissions();
         [, $first, $second] = $this->seedCompanies();
@@ -529,17 +550,11 @@ final class LegalEntityIsolationTest extends TestCase
         $reader = $this->userWith([], [$first->id]);
         $this->resolveFor($reader);
 
-        $rows = $model::query()->get();
+        // Whose the rows are that come back, for each kind: those of the one entity, and never none at all.
+        $whose = array_map(static fn (array $one): array => $one[0]::query()->get()
+            ->map(static fn (Model $row): int => (int) $row->{$one[1]})->unique()->values()->all(), $group);
 
-        $this->assertGreaterThan(0, $rows->count(), $model.' returned nothing for a granted reader');
-
-        foreach ($rows as $row) {
-            $this->assertSame(
-                $mine->id,
-                (int) $row->{$column},
-                $model.' returned a row belonging to an entity the reader does not hold',
-            );
-        }
+        $this->assertSame(array_fill_keys(array_keys($group), [$mine->id]), $whose, 'these returned nothing for a granted reader, or a row belonging to an entity the reader does not hold');
     }
 
     /**

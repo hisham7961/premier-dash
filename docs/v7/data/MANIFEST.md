@@ -142,6 +142,8 @@ Its fixtures are `<dataset>.asks.json`, `<dataset>.waits.json` (`-1`, `-2` where
 
 **A list that moves.** While pages are turned by `number` or `offset`, a thing that changes leaves its place and everything behind it moves up by one. For `by.kind` `changed` the manifest therefore says how that is seen: `sorted_by`, the place of the moment the list is sorted by, oldest first (`'sorted_by' => ['date_modified', 'moment:unix']`), or `of`. With `sorted_by` the next question begins at the last moment of the page and not at the next number; only where more things than a page holds changed in one second is the number turned. A comparison whose question has an end (`{until}`) asks once more for what changed since. Without it, a list that has fewer things than its first page told is read again, three times at the most.
 
+**How goods stand.** `stock` is told whole each time it is asked, or day by day: the last day of a source that was read to its end is how its stores stand, and an article it does not name there lies there no more. A manifest that would ask only for what moved since (`by.kind` `changed`) is refused.
+
 A page that repeats the one before, a cursor that does not move, more pages than `Reader::MOST_PAGES` and an answer over the ceiling end the run as `partial` with the reason. A number told by the provider for the whole is compared with what came.
 What a manifest names has to be told: an answer without the number at `of`, without a plain yes or no at `more`, or with `more` and no `next`, is another shape, and an empty page before the last of `of` pages does not fit. Name `more` and `of` only where they stand in every answer. The list of sources is read to its end or not at all: at most 50 questions and 1,000 sources.
 

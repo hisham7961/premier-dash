@@ -7,7 +7,9 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Approvals\DecisionRules;
 use App\Domain\Legal\Documents\DocumentCategory;
+use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
 use App\Http\Support\Requests\RequestInWords;
 use App\Models\Approval;
 use App\Models\LegalDataRoom;
@@ -49,6 +51,30 @@ final class RequestsSaidInWordsTest extends TestCase
 
             self::assertIsList(app(RequestInWords::class)->of($request, [], $owner), $operation);
         }
+    }
+
+    /** Whoever says yes to something that has changed since is stopped, and an empty refusal would not say why. */
+    #[Test]
+    public function whoever_decides_about_what_has_changed_since_is_told_so_in_both_languages(): void
+    {
+        $inWords = new \ReflectionMethod(LegalApprovalController::class, 'inWords');
+        $rules = app(DecisionRules::class);
+        $asked = [];
+
+        foreach (ApprovalOperation::keys() as $operation) {
+            $rule = $rules->for($operation);
+
+            if ($rule === null || ! str_contains((string) file_get_contents((string) (new \ReflectionObject($rule))->getFileName()), "'state_moved'")) {
+                continue;
+            }
+
+            $asked[] = $operation;
+            $said = $inWords->invoke(null, (new Approval)->forceFill(['operation' => $operation]), ['state_moved']);
+            self::assertNotSame(['', ''], [(string) ($said[0]['en'] ?? ''), (string) ($said[0]['ar'] ?? '')], $operation);
+            self::assertMatchesRegularExpression('/\p{Arabic}/u', (string) ($said[0]['ar'] ?? ''), $operation);
+        }
+
+        self::assertGreaterThan(10, count($asked));
     }
 
     #[Test]

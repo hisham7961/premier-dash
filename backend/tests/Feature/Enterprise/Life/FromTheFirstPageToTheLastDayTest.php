@@ -230,10 +230,11 @@ final class FromTheFirstPageToTheLastDayTest extends TestCase
         [$other] = $this->connected($this->shape('shape_ads'), $this->ours);
         $this->say('post', "accounts/{$account->id}/retire", ['lock_version' => $account->lock_version])->assertStatus(422)->assertJsonPath('problems', ['connector_is_kept_up']);
         $this->aNewerVersion(static fn (array $told): array => ['retired' => ['en' => 'The shop closed its interface.', 'ar' => 'أغلق المتجر واجهته.', 'to' => 'shape_ads']] + $told);
-        $account->forceFill(['manifest_version' => 2])->save();
-        $account->refresh();
 
+        // The account runs on the version before, and hears of it all the same.
+        $this->assertSame(1, $account->manifest_version);
         $this->say('get', "accounts/{$account->id}/life")->assertOk()->assertJsonPath('data.connector_retired.goes_on_with', 'shape_ads');
+        $this->say('get', "accounts/{$account->id}/diagnosis")->assertOk()->assertJsonPath('data.connector.is_retired', true);
         $this->say('post', "accounts/{$account->id}/retire", ['lock_version' => $account->lock_version, 'goes_on_with' => $account->id])->assertStatus(422)->assertJsonPath('problems', ['goes_on_with_none']);
         $this->say('post', "accounts/{$account->id}/retire", ['lock_version' => $account->lock_version, 'goes_on_with' => $other->id])->assertOk()->assertJsonPath('data.state', ConnectAccount::RETIRED);
         self::assertSame('retired', last($this->linesOf($account)));

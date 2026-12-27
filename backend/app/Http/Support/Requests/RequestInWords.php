@@ -114,6 +114,7 @@ final readonly class RequestInWords
         ApprovalOperation::ENTERPRISE_CASE_ACCEPT => AboutWhatAgrees::class,
         ApprovalOperation::ENTERPRISE_TIE_DECIDE => AboutWhatAgrees::class,
         ApprovalOperation::ENTERPRISE_TOLERANCE_CHANGE => AboutWhatAgrees::class,
+        ApprovalOperation::ENTERPRISE_SUPPLY_RULE_CHANGE => AboutASupplyRule::class,
         ApprovalOperation::WORKFORCE_VERSION_APPROVE => AboutAnEmployee::class,
         ApprovalOperation::WORKFORCE_GRANT_GIVE => AboutAnEmployee::class,
         ApprovalOperation::WORKFORCE_WORK_APPROVE => AboutAnEmployee::class,

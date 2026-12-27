@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Fabric\Identity;
 
+use App\Domain\Support\LastCounted;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -22,7 +23,7 @@ final class Worth
         'campaign' => [['ad_days', 'fabric_ad_days f', 'f.spend', 'f.currency', 'f.gone_at is null'], ['orders', 'fabric_orders f', 'f.total', 'f.currency', 'f.gone_at is null and f.is_test is not true']],
         'project' => [['cost_lines', 'fabric_cost_lines f', 'f.amount', 'f.currency', 'f.gone_at is null']],
         'supplier' => [['supplies', 'fabric_supplies f', 'f.total', 'f.currency', 'f.gone_at is null']],
-        'place' => [['stock', 'fabric_stock f', 'f.on_hand * f.unit_value', 'f.currency', 'f.gone_at is null and f.on_day = (select max(n.on_day) from fabric_stock n where n.connect_source_id = f.connect_source_id)']],
+        'place' => [['stock', 'fabric_stock f', 'f.on_hand * f.unit_value', 'f.currency', 'f.gone_at is null and {last_counted}']],
     ];
 
     /**
@@ -32,7 +33,7 @@ final class Worth
     {
         $told = implode(' union all ', array_map(static fn (array $of): string => sprintf(
             'select f.connect_source_id as source, %s as key, %s as amount, %s as currency from %s where f.legal_entity_id = :company and %s and f.connect_source_id in (select source from hangs)',
-            Keys::sql($kind, $of[0], 'f'), $of[2], $of[3], $of[1], $of[4],
+            Keys::sql($kind, $of[0], 'f'), $of[2], $of[3], $of[1], self::counted($of[4], $company),
         ), self::MONEY[$kind]));
 
         DB::update(...Told::numbered(<<<SQL
@@ -64,6 +65,7 @@ final class Worth
 
         foreach (self::MONEY[$kind] as [$dataset, $from, $amount, $currency, $counts]) {
             $key = Keys::sql($kind, $dataset, 'f');
+            $counts = self::counted($counts, $company);
             $all = [...$all, ...array_map(static fn (object $one): array => ['dataset' => $dataset, 'currency' => (string) $one->currency, 'amount' => (string) $one->amount, 'rows' => (int) $one->rows], DB::select(<<<SQL
                 select {$currency} as currency, sum({$amount}) as amount, count(*) as rows from {$from}
                 join fabric_entity_links l on l.id = any(?::bigint[]) and l.legal_entity_id = f.legal_entity_id and l.connect_source_id = f.connect_source_id and l.key = {$key}
@@ -72,5 +74,11 @@ final class Worth
         }
 
         return $all;
+    }
+
+    /** What counts of goods is the last count of each store. */
+    private static function counted(string $counts, int $company): string
+    {
+        return str_replace('{last_counted}', LastCounted::holds([$company]), $counts);
     }
 }

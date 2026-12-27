@@ -25,6 +25,7 @@ const enterpriseAddresses = <String, String>{
   'enterprise.experiment': '/enterprise/marketing/experiments/:experiment',
   'enterprise.creative_themes': '/enterprise/marketing/themes',
   'enterprise.accounts': '/enterprise/treasury/accounts',
+  'enterprise.supply_rules': '/enterprise/supply/rules',
   'enterprise.cases': '/enterprise/cases',
   'enterprise.case': '/enterprise/cases/:case',
   'enterprise.tolerances': '/enterprise/cases/tolerances',

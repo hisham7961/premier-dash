@@ -748,6 +748,11 @@ final class ManifestCheck
             $this->no("{$at}.keeps", 'not_whole');
         }
 
+        // How goods stand is what the last day names. Told only what moved since, every article nobody touched would be gone.
+        if ($dataset->key === 'stock' && ($by['kind'] ?? null) === 'changed') {
+            $this->no("{$at}.by.kind", 'not_whole');
+        }
+
         $zone = $told['zone'] ?? 'source';
 
         if ($zone !== 'source' && ! in_array($zone, timezone_identifiers_list(), true)) {

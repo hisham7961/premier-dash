@@ -70,9 +70,12 @@ final class OfParcels implements MetricsOfAnArea
             self::read('parcel_cost', ['en' => 'Charged by the carriers', 'ar' => 'ما تتقاضاه شركات التوصيل'], [
                 'en' => 'What the carriers charge for these parcels. What the customer paid for delivery is another figure.', 'ar' => 'ما تتقاضاه شركات التوصيل عن هذه الطرود. أما ما دفعه العميل مقابل التوصيل فرقم آخر.',
             ], $parcels, ValueType::MONEY, 'sum(f.price)', self::unlessUntold('price', 'count(*) filter (where f.price is null)', 'count(*)') + $worse),
+            self::read('parcels_priced', ['en' => 'Parcels whose price is told', 'ar' => 'طرود ذُكر سعر توصيلها'], [
+                'en' => 'Parcels of which the carrier says what it charges.', 'ar' => 'الطرود التي تذكر شركة التوصيل ما تتقاضاه عنها.',
+            ], $parcels, ValueType::COUNT, 'count(f.price)'),
             self::ratio('average_parcel_cost', ['en' => 'Cost of a parcel', 'ar' => 'تكلفة الطرد'], [
-                'en' => 'What the carriers charge for one parcel.', 'ar' => 'ما تتقاضاه شركات التوصيل عن الطرد الواحد.',
-            ], $parcels, ValueType::MONEY, ['parcel_cost', 'parcels_sent'], $worse),
+                'en' => 'What the carriers charge for one parcel, over those whose price is told.', 'ar' => 'ما تتقاضاه شركات التوصيل عن الطرد الواحد، على الطرود التي ذُكر سعرها.',
+            ], $parcels, ValueType::MONEY, ['parcel_cost', 'parcels_priced'], $worse),
             self::read('cod_to_collect', ['en' => 'Cash due at the door', 'ar' => 'نقد مستحق عند التسليم'], [
                 'en' => 'Cash the parcels of these days are to bring. Those that came back or were lost bring none and are not in it.', 'ar' => 'النقد الذي على طرود هذه الأيام تحصيله. ولا يدخل فيه ما عاد أو فُقد لأنه لا يجلب شيئاً.',
             ], ToldSources::PARCEL_CASH, ValueType::MONEY, "sum(f.cod_amount) filter (where f.state not in ('returning','returned','lost'))", $cash),

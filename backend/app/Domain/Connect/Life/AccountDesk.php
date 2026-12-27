@@ -505,6 +505,12 @@ final readonly class AccountDesk
         return ConnectChange::query()->create(['legal_entity_id' => $account->legal_entity_id, 'connect_account_id' => $account->id, 'what' => $what, 'state_before' => $before, 'state_after' => $account->state, 'facts' => (object) $facts, 'by' => $by?->id, 'at' => now()]);
     }
 
+    /** What says that its connector is not kept up any more, or null. */
+    public function retired(ConnectAccount $account): ?Manifest
+    {
+        return $this->manifests->retired($account);
+    }
+
     public function manifestOf(ConnectAccount $account): Manifest
     {
         try {

@@ -81,6 +81,7 @@ final class WhatAManifestMaySayTest extends TestCase
             'only the new, and nowhere since when' => ['datasets.orders.by', ['datasets.orders.ask.query.updated_at_min' => null], 'since_nowhere'],
             'pages whose words are not named' => ['datasets.orders.pages.words', ['datasets.orders.pages.words' => null], 'missing'],
             'everything, and only what changed' => ['datasets.orders.whole', ['datasets.orders.whole' => true], 'not_whole'],
+            'how goods stand, and only those that moved' => ['datasets.stock.by.kind', ['datasets.stock' => ['by' => ['kind' => 'changed', 'overlap_minutes' => 10], 'ask' => ['path' => '/stock.json', 'query' => ['since' => '{since}']]]], 'not_whole'],
             'no rows and another answer alike' => ['datasets.returns.must', ['datasets.returns.must' => null, 'datasets.returns.rows_may_miss' => true], 'missing'],
             'a field that is none' => ['datasets.orders.map.profit', ['datasets.orders.map.profit' => 'profit'], 'unknown_field'],
             'an amount without its currency' => ['datasets.orders.map.currency', ['datasets.orders.map.currency' => null], 'currency_nowhere'],

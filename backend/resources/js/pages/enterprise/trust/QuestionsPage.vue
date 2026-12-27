@@ -24,7 +24,7 @@ import { useI18n } from '../../../i18n/index.js';
 const { t, locale } = useI18n();
 const word = (key, values) => t(`enterprise.trust.${key}`, values);
 const say = (one) => sentenceOf(one, locale.value);
-const day = (value) => formatDate(value, { locale: locale.value });
+const day = (value) => formatDate(value, locale.value);
 const api = useEnterpriseApi();
 const over = listOver(useEnterpriseView, useEnterpriseResource);
 const list = over((ask, { per_page: size, ...own }) => ask('/trust/conflicts', { ...own, ...(size ? { size } : {}) }), ['state', 'dataset']);
