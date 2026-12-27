@@ -155,6 +155,7 @@ return [
     ],
     // What stands in the way of the work itself is said as the board of work says it.
     'problems' => [
+        'state_moved' => 'What this request was about has changed since. Look at it as it is now.',
         'needs_the_right_to_decide' => 'A strategic result is decided by somebody who may approve strategy. A legal one is decided by somebody who may approve legal matters and did not ask for it.',
         'risk_is_put_too_low' => 'A step is of a kind that always carries more risk than this.',
         'not_yours_to_do' => 'This is for whoever asked for it, answers for it or may begin plans here.',
