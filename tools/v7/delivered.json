@@ -75,7 +75,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "9d0f1783"
+  "commit": "b0297ee1"
  },
  "S2.1": {
   "state": "TESTED",
@@ -1879,19 +1879,22 @@
  },
  "D02.04": {
   "state": "TESTED",
-  "evidence": "backend/app/Domain/Fabric/Authority/Authorities.php backend/app/Domain/Fabric/Authority/Facts.php backend/app/Domain/Enterprise/Trust/Approving.php backend/app/Domain/Enterprise/Trust/ApprovedVoices.php backend/app/Domain/Enterprise/Trust/WhatItWouldChange.php backend/app/Models/FabricAuthority.php backend/app/Models/FabricAuthorityVoice.php backend/resources/js/pages/enterprise/trust/AuthorityPage.vue mobile/lib/ui/screens/enterprise/trust/authority_screen.dart docs/v7/data/trust.md",
+  "evidence": "backend/app/Domain/Fabric/Authority/Authorities.php backend/app/Domain/Fabric/Authority/Facts.php backend/app/Domain/Enterprise/Trust/Approving.php backend/app/Domain/Enterprise/Trust/ApprovedVoices.php backend/app/Domain/Enterprise/Trust/WhatItWouldChange.php backend/app/Models/FabricAuthority.php backend/app/Models/FabricAuthorityVoice.php backend/resources/js/pages/enterprise/trust/AuthorityPage.vue mobile/lib/ui/screens/enterprise/trust/authority_screen.dart docs/v7/data/trust.md backend/app/Domain/Fabric/Authority/UsualOnes.php",
   "tests": [
    "a_change_in_the_middle_of_a_month_counts_from_its_day_on",
    "nobody_approves_what_they_proposed_themselves",
    "a_closed_month_is_never_touched",
    "two_facts_with_different_speakers",
-   "the_older_answer_stays_in_the_history_and_the_usual_can_be_asked_for_again"
+   "the_older_answer_stays_in_the_history_and_the_usual_can_be_asked_for_again",
+   "an_approved_shop_is_believed_as_long_as_it_is_here_and_the_usual_ones_after_it",
+   "a_shop_that_came_after_the_decision_is_named_and_one_that_was_passed_over_is_not",
+   "the_figures_of_a_closed_month_stay_whoever_joins_later"
   ],
   "remaining": "Seen with invented sources only; no provider was asked.",
   "flags": [
    "fixture"
   ],
-  "commit": "9d0f1783"
+  "commit": "b0297ee1"
  },
  "D02.05": {
   "state": "TESTED",
@@ -1921,13 +1924,14 @@
   "tests": [
    "a_figure_leads_to_its_rule_its_sources_and_its_records",
    "whoever_may_not_read_the_figure_is_told_no_origin_and_no_company_reaches_another",
-   "the_same_stands_as_a_page_of_blocks"
+   "the_same_stands_as_a_page_of_blocks",
+   "each_window_of_an_authority_counts_the_records_of_its_own_days"
   ],
   "remaining": "Figures of the books keep the way to their documents that they had; the trace is for figures over connected sources.",
   "flags": [
    "fixture"
   ],
-  "commit": "9d0f1783"
+  "commit": "b0297ee1"
  },
  "D02.07": {
   "state": "TESTED",
@@ -1936,13 +1940,17 @@
    "one_source_that_says_two_things_for_one_moment_is_kept_with_both",
    "only_the_figures_that_use_it_are_lowered_and_only_for_its_day",
    "two_shops_that_tell_one_order_otherwise_are_found_and_end_by_agreeing",
-   "found_wrong_the_figure_stays_marked_until_the_source_tells_it_right"
+   "found_wrong_the_figure_stays_marked_until_the_source_tells_it_right",
+   "what_is_let_pass_today_is_asked_of_what_was_found_before",
+   "the_same_two_words_for_a_later_moment_are_asked_about_anew",
+   "an_answer_stays_with_the_shop_it_was_given_for_when_another_one_is_believed",
+   "every_pair_is_looked_at_and_one_stays_open_however_many_there_are"
   ],
   "remaining": "Two sources are compared where links has tied their records: orders, payments and messages with a pair in common.",
   "flags": [
    "fixture"
   ],
-  "commit": "9d0f1783"
+  "commit": "b0297ee1"
  },
  "D02.08": {
   "state": "TESTED",
@@ -1952,13 +1960,14 @@
    "a_share_is_no_surer_than_its_count",
    "without_a_whole_no_share_is_told",
    "what_is_expected_is_proposed_and_approved",
-   "the_pages_answer_within_two_seconds"
+   "the_pages_answer_within_two_seconds",
+   "agreement_is_measured_among_what_two_tell_and_nothing_else"
   ],
   "remaining": "Seen with invented sources only; no provider was asked.",
   "flags": [
    "fixture"
   ],
-  "commit": "9d0f1783"
+  "commit": "b0297ee1"
  },
  "D02.09": {
   "state": "PARTIAL",
@@ -2081,27 +2090,30 @@
   "tests": [
    "each_lack_is_counted_with_whose_it_is_and_the_way_to_mend_it",
    "a_report_stays_as_it_was_and_says_what_it_would_be_after_a_replay",
-   "a_changed_shape_is_told_once_to_whoever_may_see_it"
+   "a_changed_shape_is_told_once_to_whoever_may_see_it",
+   "a_report_is_held_to_what_its_file_was_told_and_not_to_what_came_after",
+   "what_tells_two_facts_waits_until_somebody_is_approved_for_both"
   ],
   "remaining": "Seen with invented sources only; no provider was asked.",
   "flags": [
    "fixture"
   ],
-  "commit": "9d0f1783"
+  "commit": "b0297ee1"
  },
  "S5.1.1": {
   "state": "TESTED",
-  "evidence": "backend/app/Domain/Fabric/Authority/Authorities.php backend/app/Domain/Fabric/Authority/Facts.php backend/app/Domain/Enterprise/Trust/Approving.php backend/app/Domain/Enterprise/Trust/ApprovedVoices.php backend/app/Domain/Enterprise/Trust/WhatItWouldChange.php backend/app/Models/FabricAuthority.php backend/app/Models/FabricAuthorityVoice.php backend/resources/js/pages/enterprise/trust/AuthorityPage.vue mobile/lib/ui/screens/enterprise/trust/authority_screen.dart docs/v7/data/trust.md",
+  "evidence": "backend/app/Domain/Fabric/Authority/Authorities.php backend/app/Domain/Fabric/Authority/Facts.php backend/app/Domain/Enterprise/Trust/Approving.php backend/app/Domain/Enterprise/Trust/ApprovedVoices.php backend/app/Domain/Enterprise/Trust/WhatItWouldChange.php backend/app/Models/FabricAuthority.php backend/app/Models/FabricAuthorityVoice.php backend/resources/js/pages/enterprise/trust/AuthorityPage.vue mobile/lib/ui/screens/enterprise/trust/authority_screen.dart docs/v7/data/trust.md backend/app/Domain/Fabric/Authority/UsualOnes.php",
   "tests": [
    "until_somebody_decides_the_usual_ones_speak_and_are_told_as_such",
    "only_a_source_of_this_company_that_tells_of_it_can_be_chosen",
-   "the_books_can_be_believed_and_not_together_with_a_source"
+   "the_books_can_be_believed_and_not_together_with_a_source",
+   "a_payment_account_takes_the_word_from_its_first_day_on_and_leaves_the_days_before_to_the_shop"
   ],
   "remaining": "Seen with invented sources only; no provider was asked.",
   "flags": [
    "fixture"
   ],
-  "commit": "9d0f1783"
+  "commit": "b0297ee1"
  },
  "S5.1.2": {
   "state": "TESTED",
@@ -2220,13 +2232,14 @@
   "tests": [
    "a_field_that_vanished_lowers_what_uses_it_and_nothing_else",
    "where_nothing_of_it_is_told_any_more_there_is_no_figure_and_never_a_nought",
-   "looking_does_not_bring_a_field_back_and_telling_it_again_does"
+   "looking_does_not_bring_a_field_back_and_telling_it_again_does",
+   "older_months_do_not_bring_a_field_back"
   ],
   "remaining": "Seen with invented sources only; no provider was asked.",
   "flags": [
    "fixture"
   ],
-  "commit": "9d0f1783"
+  "commit": "b0297ee1"
  },
  "D05.03": {
   "state": "TESTED",
@@ -2327,7 +2340,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "9d0f1783"
+  "commit": "b0297ee1"
  },
  "D11.05.a": {
   "state": "TESTED",
@@ -2341,7 +2354,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "9d0f1783"
+  "commit": "b0297ee1"
  },
  "D11.05.b": {
   "state": "TESTED",
@@ -2356,7 +2369,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "9d0f1783"
+  "commit": "b0297ee1"
  },
  "S15.1.1": {
   "state": "TESTED",
@@ -2526,7 +2539,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "9d0f1783"
+  "commit": "b0297ee1"
  },
  "S15.2.6": {
   "state": "PARTIAL",
