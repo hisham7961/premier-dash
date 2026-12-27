@@ -214,12 +214,16 @@ $insert = static function (string $table, array $record) use ($pdo, $seal): ?str
     }
 };
 
-/** One record another may be tied to: the values of the columns asked for, or null where there is none. */
-$one = static function (string $table, array $of) use ($all): ?array {
+/**
+ * One record another may be tied to: the values of the columns asked for, or null where there is none. In a database in
+ * use the first best is seldom of the company the record beside it is of, so one that says `$as` is taken where there is one.
+ */
+$one = static function (string $table, array $of, array $as = []) use ($all, $pdo): ?array {
     $list = implode(', ', array_map(static fn (string $c): string => "\"{$c}\"", $of));
     $from = "select {$list} from \"{$table}\" it where ".(TIED_TO[$table] ?? 'true');
+    $such = implode('', array_map(static fn (string $c, mixed $value): string => " and \"{$c}\" = ".$pdo->quote((string) $value), array_keys($as), $as));
 
-    return $all($from.' offset '.mt_rand(0, 3).' limit 1')[0] ?? $all($from.' limit 1')[0] ?? null;
+    return $all($from.$such.' offset '.mt_rand(0, 3).' limit 1')[0] ?? $all($from.$such.' limit 1')[0] ?? ($such === '' ? null : $all($from.' limit 1')[0] ?? null);
 };
 
 /** What says once more what stands beside it: whom something is from, whose a connector is, what an improvement is about. */
@@ -241,8 +245,11 @@ $fits = static function (string $table, array $record) use ($checks): array {
 
 $refusals = [];
 
-/** @param list<string> $also columns that have to say something, beside those the database asks for */
-$make = static function (string $table, int $deep = 0, array $also = []) use (&$make, &$refusals, $columns, $keys, $about, $plain, $guess, $fits, $insert, $one, $count): bool {
+/**
+ * @param  list<string>  $also  columns that have to say something, beside those the database asks for
+ * @param  ?int  $company  whose it shall be, where that matters
+ */
+$make = static function (string $table, int $deep = 0, array $also = [], ?int $company = null) use (&$make, &$refusals, $columns, $keys, $about, $plain, $guess, $fits, $insert, $one, $count): bool {
     if ($deep > 6) {
         return false;
     }
@@ -262,22 +269,35 @@ $make = static function (string $table, int $deep = 0, array $also = []) use (&$
         }
     }
 
-    $start = static function () use ($table, $must, $keys, $plain, $one, $also): ?array {
+    // What the database writes by itself where nothing is said, such as the kind of thing a record is about.
+    $itself = [];
+
+    foreach ($columns[$table] as $name => $c) {
+        if (! isset($must[$name]) && preg_match("/^'([^']*)'::/", (string) $c['column_default'], $said) === 1) {
+            $itself[$name] = $said[1];
+        }
+    }
+
+    $start = static function () use ($table, $company, $must, $itself, $keys, $plain, $one, $also): ?array {
         $record = [];
+        $known = $itself + ($company === null ? [] : ['legal_entity_id' => $company]);
 
         foreach ($must as $name => $c) {
             $record[$name] = $plain($table, $name, $c);
         }
 
         foreach ($keys[$table] ?? [] as $key) {
-            if (array_diff($key['cols'], array_keys($must)) !== []) {
+            if (array_diff($key['cols'], array_keys($must), array_keys($itself)) !== []) {
                 continue;
             }
 
-            if (($found = $one($key['to'], $key['their'])) === null) {
+            $as = array_filter(array_combine($key['their'], array_map(static fn (string $c): mixed => $known[$c] ?? null, $key['cols'])), static fn (mixed $value): bool => $value !== null);
+
+            if (($found = $one($key['to'], $key['their'], $as)) === null) {
                 return null;
             }
 
+            $known = array_combine($key['cols'], array_values($found)) + $known;
             $record = array_combine($key['cols'], array_values($found)) + $record;
         }
 
@@ -319,7 +339,21 @@ $make = static function (string $table, int $deep = 0, array $also = []) use (&$
             if (! isset($must[$name]) && array_key_exists($name, $record) && mt_rand(0, 2) === 0) {
                 unset($record[$name]);
             } elseif (isset($tied[$name])) {
-                $found = $one($tied[$name]['to'], $tied[$name]['their']);
+                $key = $tied[$name];
+                $at = $name === 'legal_entity_id' ? false : array_search('legal_entity_id', $key['cols'], true);
+                $as = $at === false || ! isset($record['legal_entity_id']) ? [] : [$key['their'][$at] => $record['legal_entity_id']];
+
+                // Another one, or half the time another of the same company, which is made where that has none.
+                if ($as !== [] && mt_rand(0, 1) === 0) {
+                    $found = $one($key['to'], $key['their'], $as);
+
+                    if ($found !== null && $found[key($as)] != current($as) && $make($key['to'], $deep + 1, [], (int) current($as))) {
+                        $found = $one($key['to'], $key['their'], $as);
+                    }
+                } else {
+                    $found = $one($key['to'], $key['their']);
+                }
+
                 $record = $found === null ? $record : array_combine($tied[$name]['cols'], array_values($found)) + $record;
             } else {
                 $record[$name] = mt_rand(0, 3) === 0 ? $plain($table, $name, $free[$name]) : $guess($table, $name, $free[$name]);

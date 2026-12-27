@@ -21,12 +21,14 @@
 # BUSINESS puts this release to use before anything else is tried: the invented business of tools/v7/world in the
 # companies of an invented world that tools/screens/demo/legal.php of the older release made in FROM, with its file of
 # tokens, and guardians that look at it. The older release is asked every address it has, records in them and all, as the
-# owner and as two who hold less, before the upgrade and after the way back, and has to answer word for word the same.
+# owner and as two who hold less, and has to answer word for word the same: before the upgrade and on the schema it
+# brought, and after the use with that work set aside and on a copy where the schema was taken back and nothing of it is left.
+# What may differ stands in older_again.json, with the reason.
 #
-# It takes some ten minutes, seven of them for the demonstration of the older release, which FROM spares. It
-# needs git and psql. PGHOST, PGPORT, PGUSER and PGPASSWORD name an
+# It takes some ten minutes, seven of them for the demonstration of the older release, which FROM spares, and
+# with BUSINESS some twenty. It needs git and psql. PGHOST, PGPORT, PGUSER and PGPASSWORD name an
 # account that may create databases: `postgres` at 127.0.0.1 where nothing is said. The one database it
-# makes is called premier_rehearsal, with BUSINESS pd_rehearsal, and is gone afterwards. REHEARSAL_DB gives it another name with that word
+# makes is called premier_rehearsal, with BUSINESS pd_rehearsal and a copy of it, and is gone afterwards. REHEARSAL_DB gives it another name with that word
 # in it, so that two people can rehearse on one server. KEEP=1 leaves it, and the folder with the logs.
 #
 # It can be run beside an installation people work with. Nothing is sent to anybody, no Odoo is asked, the
@@ -65,7 +67,7 @@ fi
 # shellcheck disable=SC2329 # called by the trap
 tidy() {
     [ "${KEEP:-}" = 1 ] && { echo "Left: the database $DB and $WORK"; return; }
-    psql -d postgres -qc "drop database if exists $DB with (force)" >/dev/null 2>&1 || true
+    psql -d postgres -qc "drop database if exists $DB with (force)" -c "drop database if exists ${DB}_bare with (force)" >/dev/null 2>&1 || true
     rm -rf "$WORK"
 }
 trap tidy EXIT
@@ -88,9 +90,13 @@ new() { (cd "$ROOT/backend" && php artisan "$@"); }
 columns() { ask "select table_name || '.' || column_name from information_schema.columns join pg_tables on tablename = table_name and schemaname = table_schema where table_schema = 'public' order by 1"; }
 rows() { php "$ROOT/tools/upgrade/rows.php" "$DB" "$WORK/${1:-rows}.json"; }
 schema() { php "$ROOT/tools/upgrade/schema.php" "$DB" "$WORK/schema.json"; }
-# Every address with the records it names, asked of the older release at one moment of the clock.
-asked() { php -d memory_limit=2G "$ROOT/tools/release/ask.php" --backend="$WAS" --database="$DB" --offers="$WORK/offers.json" --as="$READERS" --at="$MOMENT" --out="$WORK/$1.json" "${@:2}"; }
-same() { python3 "$ROOT/tools/release/compare.py" "$WORK/asked.json" "$WORK/$1.json" --exact "$ROOT/tools/upgrade/older_again.json"; }
+# Every address with the records it names, asked of the older release at one moment of the clock: asked DATABASE NAME [AS-WAS-ASKED]
+asked() { php -d memory_limit=2G "$ROOT/tools/release/ask.php" --backend="$WAS" --database="$1" --offers="$WORK/offers.json" --as="$READERS" --at="$MOMENT" --out="$WORK/$2.json" ${3:+--same="$WORK/$3.json"}; }
+same() {
+    python3 "$ROOT/tools/release/compare.py" "$WORK/$1.json" "$WORK/$2.json" --exact "$ROOT/tools/upgrade/older_again.json" >"$WORK/$2.log" && { head -1 "$WORK/$2.log" | sed 's/^/   /'; return; }
+    grep -vE '^$' "$WORK/$2.log" | cut -c1-260 | head -60
+    exit 1
+}
 
 step "The release at $OLD, set up and filled"
 older_release "$OLD" "$WORK"
@@ -119,12 +125,15 @@ php "$ROOT/tools/upgrade/addresses.php" "$WAS" "$DB" "$WORK/addresses.json"
 schema
 columns >"$WORK/columns.before"
 
+# What an upgrade works out again anyway is worked out first, so that it is no difference afterwards.
 if [ -n "${BUSINESS:-}" ]; then
+    must its-own-first old premier:upgrade
+    rows
     php "$ROOT/tools/release/offers.php" "$WAS" >"$WORK/offers.json"
     MOMENT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     READERS="$(ask "select string_agg(id::text, ',') from (select id from users where is_active and deleted_at is null and is_owner order by id limit 1) o") $(ask "select string_agg(u.id::text, ',') from (select distinct on (role_id) id from users where is_active and deleted_at is null and not is_owner order by role_id, id limit 2) u")"
     READERS="${READERS/ /,}"
-    asked asked
+    asked "$DB" before
 fi
 
 step 'premier:upgrade --dry-run, which may change nothing'
@@ -149,6 +158,12 @@ must again new premier:upgrade
 [ "$(ask 'select max(batch) from migrations')" = "$BATCH" ] || { echo '   it ran migrations a second time'; exit 1; }
 
 if [ -n "${BUSINESS:-}" ]; then
+    step "The release at $OLD beside it, before anybody uses the center"
+    must aside-unused new premier:before-older-release --write --to="$(older_is "$OLD")"
+    asked "$DB" unused before
+    same before unused
+    must returned-unused new premier:upgrade
+
     step 'The invented business goes through it, and its guardians look'
     must business env DEMO_TOKENS="$BUSINESS" php "$ROOT/tools/v7/world/Make.php" small
     tail -12 "$WORK/business.log" | grep -aE '^small|rows|guard' || true
@@ -156,11 +171,14 @@ if [ -n "${BUSINESS:-}" ]; then
     cat "$WORK/watched.log"
     rows used
 
-    step "The release at $OLD beside it, asked everything it was asked before"
+    step "The release at $OLD beside it, and where the schema was taken back"
+    psql -d postgres -qc 'set client_min_messages to warning' -c "drop database if exists ${DB}_bare with (force)" -c "create database ${DB}_bare template \"$DB\""
+    must bare env DB_DATABASE="${DB}_bare" php "$ROOT/backend/artisan" migrate:rollback --batch="$BATCH" --force
     must aside-in-use new premier:before-older-release --write --to="$(older_is "$OLD")"
     grep -E '^Set aside|^  ' "$WORK/aside-in-use.log"
-    asked beside --same="$WORK/asked.json"
-    same beside
+    asked "${DB}_bare" bare
+    asked "$DB" beside bare
+    same bare beside
     must returned-in-use new premier:upgrade
     rows used
 fi

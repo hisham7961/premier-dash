@@ -1,1 +1,25 @@
-{}
+{
+    "GET v1/admin/audit-log": {
+        "body.data": "The trail holds what each way back wrote into it, and the pages move by those lines.",
+        "body.meta.total": "The trail holds what each way back wrote into it, and the pages move by those lines.",
+        "body.meta.actions": "The trail names the kinds of entries it holds, and an upgrade and a way back are two more."
+    },
+    "GET v1/admin/reconciliation/export": {
+        "body.guardrail.decision_id": "A number the asking itself drew, by asking.",
+        "body.guardrail.release.approval_id": "A number the asking itself drew, by asking."
+    },
+    "GET v1/legal/simulations/{scenario}/outcome": {
+        "body.meta.run.id": "A number the asking itself drew, by asking."
+    },
+    "GET v1/legal/monitoring/runs": {
+        "body.data": "An upgrade works out again what each company owes, and says when."
+    },
+    "GET v1/legal/discovery": {
+        "body.data.companies[].pass.started_at": "An upgrade works out again what each company owes, and says when.",
+        "body.data.companies[].pass.finished_at": "An upgrade works out again what each company owes, and says when."
+    },
+    "GET v1/legal/discovery/{legalEntity}": {
+        "body.data.pass.started_at": "An upgrade works out again what each company owes, and says when.",
+        "body.data.pass.finished_at": "An upgrade works out again what each company owes, and says when."
+    }
+}

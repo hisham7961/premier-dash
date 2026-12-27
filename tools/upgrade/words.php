@@ -58,7 +58,8 @@ DB::transaction(static function () use ($app, $owner, $entity, $times, $ofEntity
     foreach ($about as $kind => $named) {
         $class = Relation::getMorphedModel($named) ?? $named;
         $record = DB::table((new $class)->getTable())->min((new $class)->getKeyName());
-        DB::table('tasks')->insert(['kind' => $kind, 'title' => 'Invented', 'subject_type' => $record === null ? null : $named, 'subject_id' => $record, 'state' => 'open', 'origin' => 'person'] + $ofEntity + $times);
+        // In a database in use there may be such a piece of work already.
+        DB::table('tasks')->insertOrIgnore(['kind' => $kind, 'title' => 'Invented', 'subject_type' => $record === null ? null : $named, 'subject_id' => $record, 'state' => 'open', 'origin' => 'person'] + $ofEntity + $times);
     }
 
     foreach (NotificationTypes::keys() as $type) {
@@ -87,7 +88,8 @@ DB::transaction(static function () use ($app, $owner, $entity, $times, $ofEntity
 
     foreach (Guardians::CONNECTED as $guardian) {
         $watch = ['guardian' => $guardian, 'legal_entity_id' => $matter->legal_entity_id];
-        $of = ['guardian_id' => $like('strategy_guardians', $watch)] + $watch;
+        // In a database in use it may stand there already.
+        $of = ['guardian_id' => DB::table('strategy_guardians')->where($watch)->value('id') ?? $like('strategy_guardians', $watch)] + $watch;
         $run = $like('strategy_guard_runs', ['slot' => 'words-'.$guardian] + $of);
         $its = $like('strategy_incidents', ['key' => hash('sha256', $guardian), 'verdict' => 'not_worth_it'] + $of, (int) $matter->id);
         $like('strategy_findings', ['incident_id' => $its, 'run_id' => $run, 'legal_entity_id' => $matter->legal_entity_id]);
@@ -109,7 +111,7 @@ DB::transaction(static function () use ($app, $owner, $entity, $times, $ofEntity
 
     foreach (['{"metrics": ["store_sales"], "range": "last_30_days"}' => 'analysis', '{"report": "enterprise_view", "range": "last_30_days"}' => 'report'] as $definition => $kind) {
         $saved = DB::table('saved_analyses')->insertGetId(['user_id' => $owner, 'name' => 'Invented', 'kind' => $kind, 'definition' => $definition, 'definition_version' => 1] + $times);
-        DB::table('report_schedules')->insert(['user_id' => $owner, 'name' => 'Invented', 'saved_report_id' => $saved, 'definition' => $definition, 'definition_version' => 1, 'format' => 'pdf', 'cadence' => 'daily', 'hour' => 7] + $times);
+        DB::table('report_schedules')->insert(['user_id' => $owner, 'name' => 'Invented '.$kind, 'saved_report_id' => $saved, 'definition' => $definition, 'definition_version' => 1, 'format' => 'pdf', 'cadence' => 'daily', 'hour' => 7] + $times);
     }
 
     $wrote = ['questions' => count(ApprovalOperation::keys()), 'kinds of work' => count($about), 'notices' => count(NotificationTypes::keys()),
