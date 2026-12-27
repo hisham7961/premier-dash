@@ -79,7 +79,7 @@ final readonly class ViewFile
             'companies' => $named->map(static fn (LegalEntity $one): string => $one->displayName($locale))->implode($locale === 'ar' ? '، ' : ', '),
             ...($is->isOfDays ? [] : ['period' => null]),
         ], function () use ($ask, $key, $view, $is, $format, $locale, $in, $leftOut, $relies): array {
-            $answer = $this->views->of($ask, $key);
+            $answer = $this->views->inAFile($ask, $key);
             $tables = (new ViewTables($locale))->of($answer->blocks);
 
             return [

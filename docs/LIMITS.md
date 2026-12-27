@@ -732,3 +732,26 @@ Told on the pages called "What may come" and on the what-if page. The engines ar
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in
 [`docs/v4/PERFORMANCE_RESULTS.md`](v4/PERFORMANCE_RESULTS.md).
+
+## 24. The tower
+
+Told on the first page of the center. The engines are in `Enterprise\Tower`, what the workforce adds in `Providers\Workforce`. Whatever is left out of a list, a critical matter never is: the critical ones are counted before anything is cut.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Matters on the first page | 7 | `TodayView::NOW` | The rest is counted and stands on the page of alerts |
+| Requests that wait, on the first page | 4 | `TodayView::OTHERS` | The rest stands on the page of decisions |
+| Chances beside the areas | 4 | `AreasView::OTHERS` | The rest stands on the page of opportunities |
+| Differences of money, and missing money, of one company | 200 each, the largest | `OfTheMoney::AT_MOST` | The rest is counted and named as left out |
+| Notices looked through | 300, the latest | `OfTheNotices::AT_MOST` | It is said that there are more |
+| Days of notices looked through | 30 | `OfTheNotices::DAYS` | Older ones stand among the notices |
+| Matters of which somebody reads one part | 200, the latest | `OfTheGuardians::PARTS` | They stay counted among what is closed to the reader |
+| Work of employees that waits or came to nothing | 100 | `WorkForTheCenter::AT_MOST` | The rest stands in the office |
+| Requests of the center in the inbox | 100 | `RequestsOfTheCenter::AT_MOST` | The rest stands on the page of approvals |
+| Days a matter can be put off | 90 | `AlertDesk::DAYS` | A later day is refused with the reason |
+| Risks of the law, and gravest matters, on the page of risks | 25 | `RisksView::MOST` | The rest is counted |
+| Opportunities and improvements on their page | 25 each | `ChancesView::MOST` | The rest is counted |
+| Companies laid beside each other in one figure | 5 | `CompaniesView::BESIDE` | The others are in the table |
+| Days a strategic health score holds in the score of a company | 45 | `EnterpriseHealth::STRATEGY_HOLDS_DAYS` | That side is told as not known |
+| Days one score a day is worked out over | 30 | `HealthKeptDaily::DAYS` | - |
+| Days of scores the course goes back | 365 | `HealthView::TREND_DAYS` | Older ones are kept and not drawn |

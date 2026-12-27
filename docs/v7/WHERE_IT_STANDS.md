@@ -44,7 +44,7 @@ Written by `python3 tools/v7/where.py` out of the code. How the parts belong tog
 | Enterprise | Commerce | 16 |
 | Enterprise | Connecting | 7 |
 | Enterprise | Continuity | 14 |
-| Enterprise | Contracts | 12 |
+| Enterprise | Contracts | 14 |
 | Enterprise | Guard | 28 |
 | Enterprise | Marketing | 39 |
 | Enterprise | Metrics | 11 |
@@ -57,10 +57,11 @@ Written by `python3 tools/v7/where.py` out of the code. How the parts belong tog
 | Enterprise | Technology | 36 |
 | Enterprise | Terms | 25 |
 | Enterprise | Things | 13 |
+| Enterprise | Tower | 44 |
 | Enterprise | Treasury | 26 |
 | Enterprise | Trust | 19 |
 | Enterprise | Value | 24 |
-| Enterprise | Views | 52 |
+| Enterprise | Views | 53 |
 | Enterprise | WhatIf | 37 |
 | Enterprise | Written | 7 |
 
@@ -135,7 +136,7 @@ Each belongs to one legal entity unless the page about it says why not.
 
 ## Addresses
 
-285 ways in under `/api/v1/enterprise`, each with its permission in `docs/openapi.json`. By the first word after the company:
+290 ways in under `/api/v1/enterprise`, each with its permission in `docs/openapi.json`. By the first word after the company:
 
 | Word | Reading | Changing something here |
 |---|---|---|
@@ -176,6 +177,7 @@ Each belongs to one legal entity unless the page about it says why not.
 | switch | 0 | 1 |
 | terms | 6 | 9 |
 | things | 2 | 3 |
+| tower | 1 | 4 |
 | treasury | 2 | 5 |
 | trust | 5 | 5 |
 | views | 10 | 6 |
@@ -192,7 +194,7 @@ Each belongs to one legal entity unless the page about it says why not.
 | data | 4 | data.figure_origin, data.figures, data.report_made, data.trust |
 | supply | 11 | supply.agreements, supply.ahead, supply.buying, supply.consignments, supply.delivery, supply.landed, supply.lots, supply.overview, supply.returns, supply.stores, supply.suppliers |
 | technology | 13 | technology.ahead, technology.clouds, technology.interfaces, technology.licences, technology.models, technology.plans, technology.product, technology.projects, technology.recurring, technology.risks, technology.services, technology.staying, technology.work |
-| tower | 1 | tower.ahead |
+| tower | 11 | tower.ahead, tower.alerts, tower.areas, tower.chances, tower.companies, tower.decisions, tower.health, tower.report, tower.risks, tower.targets, tower.today |
 
 ## Pages of their own on the web
 
@@ -253,6 +255,8 @@ The phone has the same under `mobile/lib/ui/screens/enterprise`; `docs/v7/data/p
 | /enterprise/technology/plans | enterprise/tech/PlansPage.vue | tech |
 | /enterprise/technology/plans/:plan(\\d+) | enterprise/tech/PlanPage.vue | tech |
 | /enterprise/things/:thing(\\d+) | enterprise/links/ThingPage.vue | links |
+| /enterprise/tower/alerts/:alert([a-z][a-z._]*-\\d+) | enterprise/tower/AlertPage.vue | tower |
+| /enterprise/tower/weights | enterprise/tower/WeightsPage.vue | tower |
 | /enterprise/treasury/accounts | enterprise/treasury/AccountsPage.vue | treasury |
 
 ## What is described where
@@ -292,6 +296,7 @@ The phone has the same under `mobile/lib/ui/screens/enterprise`; `docs/v7/data/p
 - [What software brings, costs and holds](data/tech.md)
 - [What contracts promise in numbers](data/terms.md)
 - [What follows from what, and where it does not agree](data/ties.md)
+- [The tower: what wants a hand, how each company does, and the pages that lead to the rest](data/tower.md)
 - [Money that is there, on its way, held back and owed](data/treasury.md)
 - [How far the data can be trusted](data/trust.md)
 - [What if, and what may come](data/whatif.md)

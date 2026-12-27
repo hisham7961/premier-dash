@@ -19,15 +19,15 @@ use Illuminate\Validation\Rule;
 /** The pages of the center as the server tells them: which there are, one of them, and a file of it. */
 final class ViewController extends Controller
 {
-    public function __construct(private readonly Views $views, private readonly EnterpriseScope $scope) {}
+    public function __construct(private readonly Views $views) {}
 
     public function index(Request $request): JsonResponse
     {
         $area = $request->validate(['area' => ['sometimes', 'string', Rule::in(array_column(Areas::all(), 'key'))]])['area'] ?? null;
 
         return response()->json(['data' => [
-            'views' => array_map(static fn (array $one): array => [...$one['view']->jsonSerialize(), 'fits' => $one['fits']], $this->views->offered($request->user(), $this->scope->ids(), $area)),
-            ...$this->scope->told(),
+            'views' => array_map(static fn (array $one): array => [...$one['view']->jsonSerialize(), 'fits' => $one['fits']], $this->views->offered($request->user(), self::scope()->ids(), $area)),
+            ...self::scope()->told(),
         ]]);
     }
 
@@ -36,7 +36,7 @@ final class ViewController extends Controller
         $given = $request->except(['companies']);
 
         return response()->json(['data' => $this->views->told(
-            $this->views->ask($view, $request->user(), $this->scope->ids(), $given), $view, $given, $this->scope->told()['left_out'],
+            $this->views->ask($view, $request->user(), self::scope()->ids(), $given), $view, $given, self::scope()->told()['left_out'],
         )]);
     }
 
@@ -49,12 +49,18 @@ final class ViewController extends Controller
         }
 
         $made = $file->make(
-            $request->user(), $view, $this->scope->ids(), $request->except(['companies', 'format', 'locale']), $format, $request->validated('locale') ?? app()->getLocale(), $this->scope->told()['left_out'],
+            $request->user(), $view, self::scope()->ids(), $request->except(['companies', 'format', 'locale']), $format, $request->validated('locale') ?? app()->getLocale(), self::scope()->told()['left_out'],
         );
 
         return response()->json(['data' => [
             'id' => $made->id, 'format' => $made->format, 'status' => $made->status, 'row_count' => $made->row_count, 'file_size' => $made->file_size, 'expires_at' => $made->expires_at?->toIso8601String(),
             'download_url' => $made->status === 'completed' ? url('/api/v1/exports/download/'.$made->download_token) : null,
         ]], 201);
+    }
+
+    /** Asked for at each request and not kept: a controller may outlive the question it answered. */
+    private static function scope(): EnterpriseScope
+    {
+        return app(EnterpriseScope::class);
     }
 }

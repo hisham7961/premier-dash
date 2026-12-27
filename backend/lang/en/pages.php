@@ -70,6 +70,7 @@ return [
             'plans' => ['keep' => 'Writing plans'],
             'plan' => ['keep' => 'Writing plans'],
             'improvement' => ['improve' => 'Working on an improvement', 'verify' => 'Verifying what came of it'],
+            'weights' => ['propose' => 'Proposing other weights for a score'],
             'procedure' => ['keep' => 'Writing procedures'],
             'supply_rules' => ['rules' => 'Saying how supply is reckoned', 'looks' => 'Writing down what a difference in stock was'],
             'agreements' => ['keep' => 'Reading contracts, writing terms and asking for a second look'],
