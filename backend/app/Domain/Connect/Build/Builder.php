@@ -56,7 +56,9 @@ final readonly class Builder
     /** The next version, beginning as this one is. @throws NotBuilt */
     public function goOnFrom(ConnectManifest $version, User $by): ConnectProposal
     {
-        return $this->inside($version->legal_entity_id, fn (): ConnectProposal => $this->opened(LegalEntity::query()->findOrFail($version->legal_entity_id), $version->key, ConnectProposal::FROM_A_VERSION, $version->told, $version, $by));
+        return $this->inside($version->legal_entity_id, fn (): ConnectProposal => $this->opened(LegalEntity::query()->findOrFail($version->legal_entity_id), $version->key, ConnectProposal::FROM_A_VERSION, $version->told, $version, $by,
+            // Nobody has said yes to these words yet, so whoever wrote them is among those who wrote the next.
+            in_array($version->state, [ConnectManifest::WAITING, ConnectManifest::REFUSED, ConnectManifest::WITHDRAWN], true) ? $version->authors : []));
     }
 
     /** One step as it is now. It may have faults: they are told with it, and only handing in asks for none. @param array<array-key, mixed> $part */
@@ -70,6 +72,7 @@ final readonly class Builder
             }
 
             $now->told = $told;
+            $now->lines = Lines::after($now->lines, $told);
             self::wroteIn($now, $by);
             $this->audit->log('enterprise.connector.written_in', $now, context: ['connector' => $now->key, 'step' => $step], actor: $by);
         });
@@ -97,7 +100,7 @@ final readonly class Builder
             }
 
             Steps::hold($told);
-            [$now->told, $now->lines] = [$told, $lines];
+            [$now->told, $now->lines] = [$told, Lines::after($lines, $told)];
             self::wroteIn($now, $by);
             $this->audit->log('enterprise.connector.lines_answered', $now, context: ['connector' => $now->key, 'taken' => $taken], actor: $by);
         });
@@ -216,7 +219,7 @@ final readonly class Builder
             // Changed meanwhile, it says nothing of what stands now.
             if ($now->isOpen() && Steps::digestOf($now->told, $dataset) === Steps::digestOf($proposal->told, $dataset)) {
                 $now->proven = [$dataset => [
-                    'digest' => Steps::digestOf($now->told, $dataset), 'answer' => hash('sha256', $example['body']), 'came' => $seen['came'], 'taken' => $seen['taken'], 'refused' => $seen['refused_all'], 'at' => now()->toIso8601String(),
+                    'digest' => Steps::digestOf($now->told, $dataset), 'answer' => hash('sha256', $example['body']), 'came' => $seen['came'], 'taken' => $seen['taken'], 'refused' => $seen['refused_all'], 'without' => $seen['without'], 'at' => now()->toIso8601String(),
                 ]] + $now->proven;
                 $now->save();
                 $this->audit->log('enterprise.connector.tried', $now, context: ['connector' => $now->key, 'dataset' => $dataset, 'taken' => $seen['taken'], 'refused' => $seen['refused_all']], actor: $by);
@@ -308,9 +311,10 @@ final readonly class Builder
             $now?->state === ConnectManifest::IN_FORCE || throw NotBuilt::because('not_in_force');
             $before = $all->first(static fn (ConnectManifest $one): bool => $one->version < $now->version && $one->state === ConnectManifest::REPLACED) ?? throw NotBuilt::because('nothing_before_it');
             app(WrittenManifests::class)->isAsApproved($before) || throw NotBuilt::because('not_as_approved');
+            $wasShared = $now->shared_at !== null;
             $now->update(['state' => ConnectManifest::LEFT]);
             $before->update(['state' => ConnectManifest::IN_FORCE]);
-            $this->audit->log('enterprise.connector.gone_back', $before, context: Approving::named($before) + ['from' => $now->version], actor: $by);
+            $this->audit->log('enterprise.connector.gone_back', $before, context: Approving::named($before) + ['from' => $now->version, 'was_shared' => $wasShared], actor: $by);
 
             return $before;
         });
@@ -373,7 +377,8 @@ final readonly class Builder
             $stands = Arr::get($told, $line['at']);
 
             if ($stands == $line['value']) {
-                $line['state'] = Lines::TAKEN;
+                // A person wrote it so, or it went in by itself before.
+                $line['state'] = array_any($now->lines, static fn (array $its): bool => $its['at'] === $line['at'] && $its['state'] === Lines::STOOD) ? Lines::STOOD : Lines::TAKEN;
             } elseif (! $line['needs'] && ($stands === null || $stands === [])) {
                 $told = Lines::put($told, $line);
             } else {
@@ -396,13 +401,13 @@ final readonly class Builder
         ];
     }
 
-    /** @param  array<string, mixed>  $told */
-    private function opened(LegalEntity $company, string $key, string $from, array $told, ?ConnectManifest $follows, User $by): ConnectProposal
+    /** @param  array<string, mixed>  $told  @param  list<int>  $wrote  whose words they are already */
+    private function opened(LegalEntity $company, string $key, string $from, array $told, ?ConnectManifest $follows, User $by, array $wrote = []): ConnectProposal
     {
         ConnectProposal::query()->where('key', $key)->whereIn('state', [ConnectProposal::OPEN, ConnectProposal::READING])->exists() && throw NotBuilt::because('one_open_already');
         ConnectProposal::query()->whereIn('state', [ConnectProposal::OPEN, ConnectProposal::READING])->count() < self::MOST_OPEN || throw NotBuilt::because('too_many_open');
         Steps::hold($told);
-        $row = ConnectProposal::query()->create(['legal_entity_id' => $company->id, 'key' => $key, 'came_from' => $from, 'told' => $told, 'authors' => [$by->id], 'follows_id' => $follows?->id, 'created_by' => $by->id])->refresh();
+        $row = ConnectProposal::query()->create(['legal_entity_id' => $company->id, 'key' => $key, 'came_from' => $from, 'told' => $told, 'authors' => array_values(array_unique([...array_map(intval(...), $wrote), $by->id])), 'follows_id' => $follows?->id, 'created_by' => $by->id])->refresh();
         $this->audit->log('enterprise.connector.begun', $row, context: ['connector' => $key, 'from' => $from], actor: $by);
 
         return $row;

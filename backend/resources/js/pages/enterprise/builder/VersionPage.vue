@@ -46,8 +46,8 @@ const sure = (act) => dialog.ask({ title: word(`${act}.title`), body: word(`${ac
 
 const written = (value) => (value === null || value === undefined ? null : typeof value === 'string' ? value : JSON.stringify(value));
 const FIRST = ['host', 'question', 'right', 'meaning', 'field', 'rest'];
-const difference = computed(() => [...one.value.difference].sort((a, b) => FIRST.indexOf(a.what) - FIRST.indexOf(b.what)).map((its) => ({ key: its.at + its.change, name: say(its.where), its, about: [say(its.what_label)], state: say(its.change_label), tone: ['host', 'question', 'right'].includes(its.what) ? 'warning' : 'neutral' })));
-const proven = computed(() => one.value.proven.map((its) => ({ key: its.dataset, name: say(its.label), about: [word('provenLine', { came: number(its.came), taken: number(its.taken), refused: number(its.refused), day: formatDate(its.at, locale.value) })], state: its.still_holds ? null : word('provenOld'), tone: 'warning' })));
+const difference = computed(() => [...one.value.difference].sort((a, b) => FIRST.indexOf(a.what) - FIRST.indexOf(b.what)).map((its) => ({ key: its.at + its.change, name: say(its.where), its, about: [say(its.what_label), its.is_part ? word('isPart') : null], state: say(its.change_label), tone: ['host', 'question', 'right'].includes(its.what) ? 'warning' : 'neutral' })));
+const proven = computed(() => one.value.proven.map((its) => ({ key: its.dataset, name: say(its.label), about: [word('provenLine', { came: number(its.came), taken: number(its.taken), refused: number(its.refused), day: formatDate(its.at, locale.value) }), (its.without ?? []).length > 0 ? word('provenWithout', { what: its.without.map(({ label }) => say(label)).join(locale.value === 'ar' ? '، ' : ', ') }) : null], state: its.still_holds ? null : word('provenOld'), tone: 'warning' })));
 const facts = computed(() => [
     ['state', null], ['writtenBy', one.value.written_by ? `${one.value.written_by}, ${formatDate(one.value.written_at, locale.value)}` : null], ['decidedBy', one.value.decided_by ? `${one.value.decided_by}, ${formatDate(one.value.decided_at, locale.value)}` : null], ['because', one.value.because],
 ].filter(([key, value]) => key === 'state' || value));
@@ -63,6 +63,7 @@ const facts = computed(() => [
     </template>
     <AlertBanner v-if="refusals.length > 0" tone="danger"><p v-for="line in refusals" :key="line" class="line">{{ line }}</p></AlertBanner>
     <AlertBanner v-if="one.state === 'waiting'" tone="info">{{ word('waits') }} <ApprovalsLink /></AlertBanner>
+    <AlertBanner v-if="one.shared_says" tone="warning" :body="say(one.shared_says)" />
     <AlertBanner v-if="!one.is_own" tone="info" :body="word('ofAnother')" />
 
     <dl class="facts">
@@ -77,6 +78,7 @@ const facts = computed(() => [
       <RowList v-else :rows="difference">
         <template #within="{ row }"><p v-if="written(row.its.before) !== null" class="change"><span>{{ word('before') }}</span> <code dir="ltr">{{ written(row.its.before) }}</code></p><p v-if="written(row.its.now) !== null" class="change"><span>{{ word('now') }}</span> <code dir="ltr">{{ written(row.its.now) }}</code></p></template>
       </RowList>
+      <p v-if="one.not_shown > 0" class="line">{{ word('notShown', { n: number(one.not_shown) }) }}</p>
     </PageSection>
     <PageSection :title="word('proven')">
       <NothingYet v-if="proven.length === 0" :text="word('notProven')" />

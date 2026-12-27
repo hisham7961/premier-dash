@@ -12,6 +12,7 @@ use App\Domain\Connect\Contracts\Wanted;
 use App\Domain\Connect\Life\WhatWasTyped;
 use App\Domain\Connect\Manifest\Blanks;
 use App\Domain\Connect\Manifest\Manifest;
+use App\Domain\Connect\Manifest\ManifestCheck;
 use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Reading\FixturePlayer;
 use App\Domain\Connect\Reading\Reader;
@@ -21,6 +22,7 @@ use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Intake\Broken;
 use App\Domain\Fabric\Intake\Reads as Intake;
 use App\Models\ConnectAccount;
+use App\Models\ConnectManifest;
 use App\Models\ConnectSecret;
 use App\Models\ConnectSource;
 use App\Models\LegalEntity;
@@ -72,7 +74,7 @@ final readonly class Preview
         $type = ['json' => 'application/json', 'csv' => 'text/csv', 'text' => 'text/plain'][$example['kind']] ?? throw NotBuilt::because('kind_unknown');
         $player = new FixturePlayer($manifest, [$dataset => [new Raw(200, ['content-type' => $type], $example['body'], 0)]]);
 
-        return $this->looked($company, $manifest, $dataset, $player, self::settingsFor($manifest), [], $of) + ['asked' => false];
+        return $this->looked($company, $manifest, $dataset, $player, self::settingsFor($manifest), [], $of) + ['asked' => false, 'without' => self::leftOut($told, $dataset)];
     }
 
     /**
@@ -92,6 +94,7 @@ final readonly class Preview
         $manifest = self::only($told, $dataset, isAsked: true);
         $problems = [...WhatWasTyped::unfit($manifest, $settings), ...WhatWasTyped::missing($manifest, $settings)];
         $problems === [] || throw new NotBuilt($problems, 'enterprise_wire');
+        $this->mayBeAsked($company, $manifest, $dataset, $settings);
         in_array($manifest->auth['kind'], self::TRIED_WITH, true) || throw NotBuilt::because('right_is_exchanged');
         $needed = array_column(array_filter($manifest->auth['secrets'] ?? [], static fn (array $one): bool => ! ($one['optional'] ?? false)), 'key');
         $given = array_filter(array_map(trim(...), array_intersect_key($secrets, array_flip($manifest->secrets()))), static fn (string $one): bool => $one !== '');
@@ -103,7 +106,40 @@ final readonly class Preview
 
         $gate = $this->app->make(Gate::class, ['manifests' => Trial::of($manifest->told)]);
 
-        return $this->looked($company, $manifest, $dataset, $gate, $settings, $given, $of, $by) + ['asked' => true];
+        return $this->looked($company, $manifest, $dataset, $gate, $settings, $given, $of, $by) + ['asked' => true, 'without' => self::leftOut($told, $dataset)];
+    }
+
+    /**
+     * One person alone asks only what cannot change anything: by GET, at an address that names no deed once it is filled
+     * in, or a graph whose text is a query. Anything else by POST waits until somebody else has said yes to that very
+     * question at that very server.
+     *
+     * @param  array<string, string>  $settings
+     *
+     * @throws NotBuilt
+     */
+    private function mayBeAsked(LegalEntity $company, Manifest $manifest, string $dataset, array $settings): void
+    {
+        $ask = $manifest->told['datasets'][$dataset]['ask'];
+
+        foreach (Blanks::in($ask['path']) as $word) {
+            ManifestCheck::isADeed('/'.($settings[$word] ?? '').'/') && throw NotBuilt::because("fault:datasets.{$dataset}.ask.path:path_changes");
+        }
+
+        if (strtoupper($ask['method'] ?? 'GET') === 'GET' || $manifest->dataset($dataset)->ask->isGraph()) {
+            return;
+        }
+
+        $at = static fn (array $told): array => [$told['datasets'][$dataset]['ask'] ?? null, $told['datasets'][$dataset]['ask']['host'] ?? $told['hosts'][0] ?? null];
+        $written = $this->app->make(WrittenManifests::class);
+        $approved = $this->entities->runOnly((int) $company->id, static fn () => ConnectManifest::query()->where('legal_entity_id', $company->id)->where('key', $manifest->key)->whereIn('state', ConnectManifest::USED)->get());
+        $approved->contains(static fn (ConnectManifest $one): bool => $at($one->told) == $at($manifest->told) && $written->isAsApproved($one)) || throw NotBuilt::because('post_waits_for_a_yes');
+    }
+
+    /** What a try does not ask, though the description names it: whoever reads the proof has to know. @param array<string, mixed> $told @return list<string> */
+    private static function leftOut(array $told, string $dataset): array
+    {
+        return array_values(array_filter(self::FURTHER, static fn (string $one): bool => (array) ($told['datasets'][$dataset][$one] ?? []) !== []));
     }
 
     /**
@@ -309,7 +345,9 @@ final readonly class Preview
         $told = array_intersect_key($told, ['key' => 1, 'version' => 1, 'datasets' => 1]) + $whole;
 
         foreach ($told['datasets'] as $name => $one) {
-            unset($told['datasets'][$name]['ask']['host']);
+            if (is_array($one['ask'] ?? null)) {
+                unset($told['datasets'][$name]['ask']['host']);
+            }
         }
 
         return $told;

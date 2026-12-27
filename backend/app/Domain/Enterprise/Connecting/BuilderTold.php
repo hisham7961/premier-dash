@@ -76,7 +76,7 @@ final readonly class BuilderTold
 
         return [
             'id' => $one->id, 'key' => $one->key, 'names' => self::names($one->told, $one->key), 'version' => $one->version, 'state' => $one->state, 'state_label' => self::word("version_states.{$one->state}"), 'datasets' => self::datasets($one->told),
-            'is_own' => $isOwn, 'is_shared' => $one->shared_at !== null, 'because' => $isOwn ? $one->because : null, 'written_by' => $isOwn ? $one->writer?->name : null, 'written_at' => $one->written_at,
+            'is_own' => $isOwn, 'is_shared' => $one->shared_at !== null, 'shared_says' => $isOwn && $one->shared_at !== null && $one->state !== ConnectManifest::IN_FORCE ? self::word('shared_not_in_force') : null, 'because' => $isOwn ? $one->because : null, 'written_by' => $isOwn ? $one->writer?->name : null, 'written_at' => $one->written_at,
             'decided_by' => $isOwn ? $one->decider?->name : null, 'decided_at' => $one->decided_at, 'approval_id' => $isOwn ? $one->approval_id : null,
             'may' => array_keys(array_filter([
                 'withdraw' => $one->state === ConnectManifest::WAITING && $holds(Permissions::ENTERPRISE_BUILD_CONNECTORS) && $one->written_by === $reader->id,
@@ -99,7 +99,8 @@ final readonly class BuilderTold
             'asks' => Difference::inShort($one->told),
             'follows' => $before?->version,
             'counts' => (object) array_count_values(array_column($difference, 'what')),
-            'difference' => array_map(static fn (array $its): array => ['what' => $its['what'], 'what_label' => self::word("difference.{$its['what']}"), 'change' => $its['change'], 'change_label' => self::word("changes.{$its['change']}"), 'at' => $its['at'], 'where' => self::place($its['at']), 'before' => $its['before'], 'now' => $its['now']], array_slice($difference, 0, self::MOST_SHOWN)),
+            'difference' => array_map(static fn (array $its): array => ['what' => $its['what'], 'what_label' => self::word("difference.{$its['what']}"), 'change' => $its['change'], 'change_label' => self::word("changes.{$its['change']}"), 'at' => $its['at'], 'where' => self::place($its['at']), 'before' => $its['before'], 'now' => $its['now'], 'is_part' => $its['is_part']], array_slice($difference, 0, self::MOST_SHOWN)),
+            'not_shown' => max(0, count($difference) - self::MOST_SHOWN),
             'proven' => self::proven($one->proven, $one->told),
         ];
     }
@@ -118,6 +119,7 @@ final readonly class BuilderTold
             'refused' => array_map(static fn (array $its): array => ['key' => $its['key'], 'field' => $its['field'], 'why' => $its['why'], 'label' => $its['field'] === null ? null : $field($its['field']), 'says' => self::refused($its['why'])], $seen['refused']),
             'missing' => array_values((array) $seen['missing']),
             'unknown_words' => array_map(static fn (int|string $word, int $times): array => ['word' => (string) $word, 'times' => $times], array_keys($seen['unknown_words']), array_values($seen['unknown_words'])),
+            'without' => self::without($seen['without'] ?? []),
             'untold' => array_map(static fn (string $one): array => ['field' => $one, 'label' => $field($one)], array_values($seen['untold'])),
         ] + $seen;
     }
@@ -130,8 +132,16 @@ final readonly class BuilderTold
 
         return [
             'fields' => $counted($told['fields']), 'not_known' => $counted($told['not_known']), 'months' => array_map(static fn (string $month, int $times): array => ['month' => $month, 'times' => $times], array_map(strval(...), array_keys($told['months'])), array_values($told['months'])),
-            'money' => $sees ? array_map(static fn (array $its): array => ['label' => self::named('fields', $its['field']), 'decimals' => CurrencyPrecision::for((string) $its['currency'])] + $its, $told['money']) : [], 'money_is_hidden' => ! $sees && $told['money'] !== [],
+            'money' => $sees ? array_map(static fn (array $its): array => ['label' => self::amount($its['field']), 'decimals' => CurrencyPrecision::for((string) $its['currency'])] + $its, $told['money']) : [], 'money_is_hidden' => ! $sees && $told['money'] !== [],
         ] + $told;
+    }
+
+    /** An amount of a row, or of the rows inside it. */
+    private static function amount(string $field): Said
+    {
+        [$part, $its] = str_contains($field, '.') ? explode('.', $field, 2) : [null, $field];
+
+        return $part === null ? self::named('fields', $its) : self::word('place_2', ['a' => self::named('datasets', $part), 'b' => self::named('fields', $its)]);
     }
 
     /** @param  array<string, array<string, mixed>>  $contracts  @return list<array<string, mixed>> */
@@ -216,7 +226,13 @@ final readonly class BuilderTold
     /** @param  array<string, mixed>  $proven  @param  array<string, mixed>  $told  @return list<array<string, mixed>> */
     private static function proven(array $proven, array $told): array
     {
-        return array_values(array_map(static fn (array $one, string $dataset): array => ['dataset' => $dataset, 'label' => self::named('datasets', $dataset), 'came' => $one['came'], 'taken' => $one['taken'], 'refused' => $one['refused'], 'at' => $one['at'], 'still_holds' => $one['digest'] === Steps::digestOf($told, $dataset)], $proven, array_keys($proven)));
+        return array_values(array_map(static fn (array $one, string $dataset): array => ['dataset' => $dataset, 'label' => self::named('datasets', $dataset), 'came' => $one['came'], 'taken' => $one['taken'], 'refused' => $one['refused'], 'at' => $one['at'], 'still_holds' => $one['digest'] === Steps::digestOf($told, $dataset), 'without' => self::without($one['without'] ?? [])], $proven, array_keys($proven)));
+    }
+
+    /** What a try left out, in words. @param list<string> $words @return list<array{key: string, label: Said}> */
+    private static function without(array $words): array
+    {
+        return array_map(static fn (string $one): array => ['key' => $one, 'label' => self::word("words.{$one}")], $words);
     }
 
     /** @param  array<string, mixed>  $told  @return list<array{key: string, label: Said}> */

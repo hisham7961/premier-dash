@@ -17,7 +17,7 @@ const value = (one) => readable(one, word('yes'), word('no'), word('closed'));
 const refused = computed(() => props.seen.refused.map((one, nth) => ({ key: `${one.key}-${nth}`, name: one.key ?? word('noNumber'), about: [one.label ? `${say(one.label)}: ${say(one.says)}` : say(one.says)] })));
 const notes = computed(() => [
     [word('unknownWords'), list(props.seen.unknown_words.map((one) => `${one.word} (${number(one.times)})`))], [word('missing'), list(props.seen.missing)],
-    [word('undescribed'), list(props.seen.undescribed.map(({ place }) => place))], [word('untold'), list(props.seen.untold.map(({ label }) => say(label)))],
+    [word('undescribed'), list(props.seen.undescribed.map(({ place }) => place))], [word('untold'), list(props.seen.untold.map(({ label }) => say(label)))], [word('without'), list((props.seen.without ?? []).map(({ label }) => say(label)))],
 ].filter(([, text]) => text !== ''));
 </script>
 

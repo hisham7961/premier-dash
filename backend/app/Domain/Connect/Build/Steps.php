@@ -75,6 +75,7 @@ final class Steps
         ],
         'auth.consent' => ['address' => self::TEXT, 'client' => self::TEXT, 'client_as' => self::TEXT, 'words' => self::TEXT, 'between' => self::TEXT, 'harmless' => self::TEXT, 'ask' => self::TEXT, 'gives' => self::TEXT],
         'exchange' => ['host' => self::TEXT, 'path' => self::TEXT, 'method' => self::TEXT, 'body' => self::TEXT, 'body_as' => self::TEXT, 'query' => self::TEXT, 'basic' => self::TEXT, 'headers' => self::TEXT],
+        'sources' => ['kind' => self::FIELD, 'is_one_everywhere' => self::TEXT, 'one' => self::FIELD, 'list' => self::TEXT],
         'limits' => ['every_ms' => self::FIELD, 'left' => self::TEXT, 'again_after' => self::FIELD, 'a_day' => self::FIELD],
         'dataset' => [
             'ask' => self::FIELD, 'pages' => self::FIELD, 'rows' => self::FIELD, 'rows_may_miss' => self::TEXT, 'one_row' => self::FIELD, 'must' => self::FIELD, 'by' => self::FIELD, 'days' => self::FIELD, 'every_minutes' => self::FIELD, 'whole' => self::FIELD,
@@ -152,6 +153,13 @@ final class Steps
 
         self::hold($told);
 
+        // What cannot be read as this step is not kept: nobody could open the page again on which it is mended.
+        try {
+            ManifestCheck::problems(['key' => 'own1_step', 'version' => 1] + $told);
+        } catch (\TypeError|\ErrorException) {
+            throw NotBuilt::because("not_read_as:{$step}");
+        }
+
         return $told;
     }
 
@@ -200,7 +208,7 @@ final class Steps
             throw NotBuilt::because('too_much');
         }
 
-        $key = LooksLikeAKey::in($told);
+        $key = LooksLikeAKey::in($told) ?? LooksLikeAKey::inQuestions($told);
         $key === null || throw NotBuilt::because("key_written_down:{$key}");
 
         foreach (array_filter((array) ($told['settings'] ?? []), is_array(...)) as $nth => $setting) {
@@ -256,7 +264,11 @@ final class Steps
      */
     public static function problems(array $told): array
     {
-        return array_map(static fn (array $one): array => $one + ['step' => self::of($one['at'])], ManifestCheck::problems($told));
+        try {
+            return array_map(static fn (array $one): array => $one + ['step' => self::of($one['at'])], ManifestCheck::problems($told));
+        } catch (\TypeError|\ErrorException) {
+            return [['at' => self::SYSTEM, 'why' => 'not_read_as', 'step' => null]];
+        }
     }
 
     /** In which step a place is written. The name and the version are given and belong to none. */

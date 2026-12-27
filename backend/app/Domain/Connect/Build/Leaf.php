@@ -10,8 +10,9 @@ final readonly class Leaf
     /**
      * @param  string  $kind  `text`, `amount`, `number`, `flag`, `moment`, `day`, `unix`, `ms`, `currency`, `address`, `list` or `nothing`
      * @param  list<string>  $words  what it may be, where a description lists that
+     * @param  ?string  $says  the words it stands in
      */
-    public function __construct(public string $place, public string $kind, public ?string $example = null, public array $words = [], public ?string $source = null) {}
+    public function __construct(public string $place, public string $kind, public ?string $example = null, public array $words = [], public ?string $source = null, public ?string $says = null) {}
 
     public function name(): string
     {

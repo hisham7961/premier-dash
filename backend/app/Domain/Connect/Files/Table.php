@@ -109,8 +109,12 @@ final readonly class Table
      */
     private function wrongWith(array $cells, int $wide, string $separator): ?string
     {
-        if (array_any(array_slice($cells, $wide), static fn (string $cell): bool => $cell !== '')) {
+        if (count($cells) > $wide && implode('', array_slice($cells, $wide)) !== '') {
             return 'more_cells_than_columns';
+        }
+
+        if (! str_contains(implode('', $cells), "\n")) {
+            return null;
         }
 
         $isALine = static fn (string $said): bool => $wide > 1 && substr_count($said, $separator) >= max(1, $wide - 2);

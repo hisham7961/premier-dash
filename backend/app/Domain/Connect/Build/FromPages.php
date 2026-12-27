@@ -34,7 +34,7 @@ final readonly class FromPages
     public static function read(array $pages): Described
     {
         $out = new Described;
-        [$questions, $current] = [[], null];
+        [$questions, $changing] = [[], []];
 
         foreach ($pages as $page) {
             if ($page->text === null) {
@@ -42,11 +42,14 @@ final readonly class FromPages
             }
 
             $out->title ??= $page->title;
-            $text = substr($page->text, 0, self::MOST_TEXT);
+            // Cut between two letters, and what stands behind the cut is told as not looked at.
+            strlen($page->text) <= self::MOST_TEXT || $out->without('too_much');
+            $lines = preg_split('/\R/u', mb_scrub(mb_strcut($page->text, 0, self::MOST_TEXT, 'UTF-8'), 'UTF-8'));
+            $lines === false && $out->without('not_read');
             $current = null;
             $about = [];
 
-            foreach (preg_split('/\R/u', $text) ?: [] as $line) {
+            foreach ($lines ?: [] as $line) {
                 $line = trim($line);
 
                 if ($line === '') {
@@ -66,12 +69,32 @@ final readonly class FromPages
             }
 
             foreach ($about as $of => $said) {
+                if (isset($changing[$of])) {
+                    continue;
+                }
+
+                // The line itself and what follows it at once: further down the page speaks of something else.
+                if ($questions[$of]['method'] === 'POST' && ! Question::mayRead($questions[$of]['path'], mb_substr($said, 0, 400))) {
+                    $out->without('changes_something');
+                    $changing[$of] = true;
+
+                    continue;
+                }
+
                 self::answered($questions[$of], $said);
             }
         }
 
-        foreach ($questions as $one) {
-            $out->questions[] = new Question($one['method'], $one['path'], $one['path'], $one['source'], $one['says'], $one['takes'], [], $one['rows'], $one['fields'], $one['around'], array_keys($out->rights));
+        foreach (array_diff_key($questions, $changing) as $one) {
+            if ($one['host'] !== null) {
+                self::host($one['host'], '', $one['says'], $one['source'], $out);
+
+                if (! ManifestCheck::isAName($one['host'])) {
+                    continue;
+                }
+            }
+
+            $out->questions[] = new Question($one['method'], $one['path'], $one['path'], $one['source'], $one['says'], $one['takes'], [], $one['rows'], $one['fields'], $one['around'], array_keys($out->rights), $one['host']);
         }
 
         return $out;
@@ -128,7 +151,6 @@ final readonly class FromPages
         [, $method, $server, $path] = $found;
         // A part to fill in is written in several ways: `:id`, `<id>`, `{id}`.
         $path = rtrim((string) preg_replace(['~:([A-Za-z_]\w*)~', '~<([A-Za-z_]\w*)>~'], '{$1}', $path), '/.');
-        $last = strtolower((string) array_last(array_filter(explode('/', $path), static fn (string $one): bool => $one !== '' && ! str_contains($one, '{')) ?: ['']));
 
         if ($path === '' || preg_match('~^/[A-Za-z0-9._{}/$-]*$~D', $path) !== 1 || str_contains($path, '..')) {
             $out->without('not_read');
@@ -136,13 +158,14 @@ final readonly class FromPages
             return null;
         }
 
-        if ($method !== 'GET' && ($method !== 'POST' || ! in_array($last, array_diff(ManifestCheck::READING_WORDS, ['token']), true))) {
-            $out->without('changes_something');
+        if (! in_array($method, ['GET', 'POST'], true) || ManifestCheck::isADeed($path)) {
+            $out->without($method === 'GET' ? 'says_it_changes' : 'changes_something');
 
             return null;
         }
 
-        $server === '' || self::host(substr($server, 8), '', mb_substr($line, 0, 300), $address, $out);
+        $host = $server === '' ? null : strtolower(rtrim(substr($server, 8), '.'));
+
         $takes = [];
         parse_str(ltrim($found[4] ?? '', '?'), $asked);
 
@@ -150,7 +173,7 @@ final readonly class FromPages
             $takes[(string) $name] = ['required' => false, 'kind' => is_string($value) ? Leaves::kindOf($value) : null, 'example' => is_string($value) ? $value : null, 'words' => []];
         }
 
-        return ['method' => $method, 'path' => $path, 'says' => mb_substr($line, 0, 300), 'source' => $address, 'takes' => $takes, 'rows' => null, 'fields' => [], 'around' => []];
+        return ['method' => $method, 'path' => $path, 'says' => mb_substr($line, 0, 300), 'source' => $address, 'takes' => $takes, 'rows' => null, 'fields' => [], 'around' => [], 'host' => $host];
     }
 
     /** What stands under a question until the next one: what it takes, and an example of its answer. @param array<string, mixed> $question */
@@ -163,7 +186,7 @@ final readonly class FromPages
             }
         }
 
-        foreach (self::examples($said) as $answer) {
+        foreach (self::examples($said) as [$answer, $its]) {
             $rows = Leaves::rowsIn($answer);
 
             if ($rows === null) {
@@ -173,13 +196,13 @@ final readonly class FromPages
             $list = $rows === '' ? $answer : (Place::read($rows)->in($answer)[1] ?? []);
             $beside = is_array($answer) && ! array_is_list($answer) ? array_filter($answer, static fn (mixed $one): bool => ! is_array($one) || ! array_is_list($one)) : [];
             $source = $question['source'];
-            [$question['rows'], $question['fields'], $question['around']] = [$rows, array_map(static fn (Leaf $one): Leaf => new Leaf($one->place, $one->kind, $one->example, $one->words, $source), Leaves::of(is_array($list) ? array_values($list) : [])), array_map(static fn (Leaf $one): string => $one->kind, Leaves::of([$beside]))];
+            [$question['rows'], $question['fields'], $question['around']] = [$rows, array_map(static fn (Leaf $one): Leaf => new Leaf($one->place, $one->kind, $one->example, $one->words, $source, self::passageOf($one, $its)), Leaves::of(is_array($list) ? array_values($list) : [])), array_map(static fn (Leaf $one): string => $one->kind, Leaves::of([$beside]))];
 
             return;
         }
     }
 
-    /** What is JSON in a text. @return list<mixed> */
+    /** What is JSON in a text, read and as it stands there. @return list<array{0: mixed, 1: string}> */
     private static function examples(string $text): array
     {
         $found = [];
@@ -212,7 +235,7 @@ final readonly class FromPages
             $its = substr($text, $from, $end - $from);
 
             try {
-                LooksLikeAKey::inText($its) || $found[] = Steps::json($its);
+                LooksLikeAKey::inText($its) || $found[] = [Steps::json($its), $its];
                 $at = $end;
             } catch (NotBuilt) {
                 $at = $from + 1;
@@ -220,6 +243,14 @@ final readonly class FromPages
         }
 
         return $found;
+    }
+
+    /** The words of an example in which a place stands. */
+    private static function passageOf(Leaf $leaf, string $example): ?string
+    {
+        $at = strpos($example, '"'.$leaf->name().'"');
+
+        return $at === false ? null : trim(self::plain(mb_strcut($example, $at, 120, 'UTF-8')));
     }
 
     /**
@@ -244,6 +275,12 @@ final readonly class FromPages
 
         foreach (array_slice($proposed, 0, 400) as $one) {
             $at = is_string($one['at'] ?? null) ? $one['at'] : '';
+
+            // That a question changes nothing is the word of a person, and no proposal brings it along.
+            if (str_ends_with($at, '.ask') && is_array($one['value'] ?? null)) {
+                unset($one['value']['reading']);
+            }
+
             $says = is_string($one['passage'] ?? null) ? self::plain($one['passage']) : '';
             $stands = mb_strlen($says) >= 4 && isset($texts[$one['address'] ?? '']) && str_contains($texts[$one['address']], $says);
 
@@ -287,7 +324,7 @@ final readonly class FromPages
     /** @param  array<string, mixed>  $told */
     private static function holds(array $told, string $at, mixed $value): bool
     {
-        $faults = static fn (array $its): array => array_filter(Steps::problems($its), static fn (array $one): bool => str_starts_with($one['at'], $at) && ! in_array($one['why'], ['missing', 'required_field', 'since_nowhere', 'end_unknown', 'moves_unseen', 'currency_nowhere', 'blank_unknown', 'words_missing'], true));
+        $faults = static fn (array $its): array => array_filter(Steps::problems($its), static fn (array $one): bool => str_starts_with($one['at'], $at) && ! in_array($one['why'], ['missing', 'required_field', 'since_nowhere', 'end_unknown', 'moves_unseen', 'currency_nowhere', 'blank_unknown', 'words_missing', 'post_without_proof'], true));
 
         try {
             $its = Lines::put($told, ['at' => $at, 'value' => $value]);
