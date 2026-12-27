@@ -47,7 +47,7 @@ return [
         ],
     ],
     'probe' => [...array_diff_key($ask('SELECT customer.id, customer.descriptive_name FROM customer', '/v26/customers/{account}/googleAds:search'), ['size' => 1]), 'body' => ['query' => 'SELECT customer.id, customer.descriptive_name FROM customer'], 'must' => ['results[0].customer.id'], 'name' => 'results[0].customer.descriptiveName'],
-    'sources' => ['kind' => 'ad_account', 'list' => [
+    'sources' => ['kind' => 'ad_account', 'is_one_everywhere' => true, 'list' => [
         'ask' => $ask('SELECT customer_client.id, customer_client.descriptive_name, customer_client.currency_code, customer_client.time_zone FROM customer_client WHERE customer_client.manager = FALSE AND customer_client.test_account = FALSE', '/v26/customers/{account}/googleAds:search'),
         ...$pages, 'key' => 'customerClient.id', 'name' => 'customerClient.descriptiveName', 'currency' => 'customerClient.currencyCode', 'zone' => 'customerClient.timeZone',
     ]],

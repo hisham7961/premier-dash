@@ -29,7 +29,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/api/0/organizations/{organization}/projects/', 'query' => ['per_page' => '1'], 'must' => ['[0].id']],
-    'sources' => ['kind' => 'system', 'one' => ['key' => ['setting' => 'organization'], 'name' => ['setting' => 'organization'], 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'system', 'is_one_everywhere' => true, 'one' => ['key' => ['setting' => 'organization'], 'name' => ['setting' => 'organization'], 'zone' => ['is' => 'UTC']]],
     'limits' => ['every_ms' => 500, 'left' => ['header' => 'X-Sentry-Rate-Limit-Remaining', 'as' => 'left', 'resets' => 'X-Sentry-Rate-Limit-Reset', 'resets_as' => 'unix'], 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'detail', 'is' => 'error_inside', 'says' => 'detail.code']]],
     'datasets' => [

@@ -30,7 +30,7 @@ return [
         ],
     ],
     'probe' => $ask('{parcel}') + ['must' => ['shipments']],
-    'sources' => ['kind' => 'carrier', 'one' => ['key' => ['setting' => 'name'], 'name' => ['setting' => 'name']]],
+    'sources' => ['kind' => 'carrier', 'is_one_everywhere' => false, 'one' => ['key' => ['setting' => 'name'], 'name' => ['setting' => 'name']]],
     'limits' => ['every_ms' => 5_000, 'a_day' => 250, 'again_after' => 'Retry-After'],
     'errors' => ['status' => []],
     'datasets' => ['parcels' => [

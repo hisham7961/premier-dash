@@ -33,7 +33,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/api/v4/groups/{group}', 'query' => ['with_projects' => 'false'], 'must' => ['id', 'full_path'], 'name' => 'full_path'],
-    'sources' => ['kind' => 'project', 'list' => [
+    'sources' => ['kind' => 'project', 'is_one_everywhere' => true, 'list' => [
         'ask' => ['path' => '/api/v4/groups/{group}/projects', 'query' => ['include_subgroups' => 'true', 'simple' => 'true', 'order_by' => 'id', 'sort' => 'asc', 'per_page' => '{size}', 'page' => '{page}'], 'size' => 100],
         'pages' => $pages, 'rows' => '', 'key' => 'id', 'name' => 'path_with_namespace', 'zone' => ['is' => 'UTC'],
     ]],

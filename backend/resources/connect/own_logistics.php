@@ -26,7 +26,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/premier/v1/carrier', 'must' => ['carrier.id', 'carrier.currency', 'carrier.zone'], 'name' => 'carrier.name'],
-    'sources' => ['kind' => 'carrier', 'one' => ['key' => 'carrier.id', 'name' => 'carrier.name', 'currency' => 'carrier.currency', 'zone' => 'carrier.zone']],
+    'sources' => ['kind' => 'carrier', 'is_one_everywhere' => false, 'one' => ['key' => 'carrier.id', 'name' => 'carrier.name', 'currency' => 'carrier.currency', 'zone' => 'carrier.zone']],
     'limits' => ['every_ms' => 500, 'again_after' => 'Retry-After', 'a_day' => null],
     'errors' => ['body' => [['when' => 'error', 'is' => 'error_inside', 'says' => 'error', 'words' => ['key' => 'authority_ended', 'not_allowed' => 'not_allowed', 'slower' => 'too_fast', 'question' => 'bad_question', 'later' => 'their_fault']]]],
     'datasets' => [

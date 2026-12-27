@@ -30,7 +30,7 @@ return [
     ],
     // The first day of 2026: any day answers, and one without costs answers too.
     'probe' => ['path' => '/v1/organization/costs', 'query' => ['start_time' => '1767225600', 'end_time' => '1767312000', 'limit' => '1'], 'must' => ['object', 'data']],
-    'sources' => ['kind' => 'system', 'one' => ['key' => ['setting' => 'organization'], 'name' => ['setting' => 'organization'], 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'system', 'is_one_everywhere' => false, 'one' => ['key' => ['setting' => 'organization'], 'name' => ['setting' => 'organization'], 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
     'limits' => ['every_ms' => 1_000, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'error.type', 'is' => 'error_inside', 'says' => 'error.code', 'words' => ['invalid_api_key' => 'authority_ended', 'insufficient_permissions' => 'not_allowed', 'slow_down' => 'too_fast', 'rate_limit_exceeded' => 'too_fast', 'server_error' => 'their_fault']]]],
     'datasets' => [

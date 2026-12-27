@@ -34,7 +34,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v1beta/properties/{property}', 'must' => ['name', 'timeZone', 'currencyCode'], 'name' => 'displayName'],
-    'sources' => ['kind' => 'web_property', 'one' => ['key' => ['setting' => 'property'], 'name' => 'displayName', 'currency' => 'currencyCode', 'zone' => 'timeZone']],
+    'sources' => ['kind' => 'web_property', 'is_one_everywhere' => true, 'one' => ['key' => ['setting' => 'property'], 'name' => 'displayName', 'currency' => 'currencyCode', 'zone' => 'timeZone']],
     'limits' => ['every_ms' => 500, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'error', 'is' => 'error_inside', 'says' => 'error.status', 'words' => [
         'UNAUTHENTICATED' => 'authority_ended', 'PERMISSION_DENIED' => 'not_allowed', 'RESOURCE_EXHAUSTED' => 'too_fast', 'INVALID_ARGUMENT' => 'bad_question', 'NOT_FOUND' => 'gone', 'INTERNAL' => 'their_fault', 'UNAVAILABLE' => 'their_fault',

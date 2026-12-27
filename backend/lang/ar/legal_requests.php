@@ -214,6 +214,7 @@ return [
         'reaches' => 'نطاقه',
         'to_know' => 'ما قاله المجلس',
         'budget' => 'الميزانية',
+        'budget_of_a_month' => 'أقصى ما يمكن أن يكلّفه في الشهر',
         'autonomy' => 'مستوى الاستقلالية',
         'permissions_asked' => 'الصلاحيات',
         'acts_asked' => 'ما يجوز له فعله',

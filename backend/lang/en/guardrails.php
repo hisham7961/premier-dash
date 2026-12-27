@@ -125,6 +125,7 @@ return [
         'workforce_costs' => 'Costs of the AI employees of a month',
         'workforce_result' => 'Result of an AI employee',
         'enterprise_view' => 'Page of the connectivity center',
+        'enterprise_diagnosis' => 'Diagnosis of a connected account',
         'strategy_brief' => 'Brief of the strategic center',
         'strategy_research' => 'Findings of the research',
         'transfer_pricing_workpaper' => 'Transfer pricing file',

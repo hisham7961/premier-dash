@@ -31,7 +31,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/client/v4/accounts/{account}', 'must' => ['result.id'], 'name' => 'result.name'],
-    'sources' => ['kind' => 'system', 'one' => ['key' => 'result.id', 'name' => 'result.name', 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'system', 'is_one_everywhere' => true, 'one' => ['key' => 'result.id', 'name' => 'result.name', 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
     // 1,200 in five minutes for a user, over everything asked in that name.
     'limits' => ['every_ms' => 500, 'again_after' => 'retry-after'],
     'errors' => ['body' => [['when' => 'success', 'in' => [false], 'is' => 'error_inside', 'says' => 'errors[0].code', 'words' => ['10000' => 'authority_ended', '9109' => 'not_allowed']]]],

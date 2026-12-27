@@ -10,8 +10,11 @@ use DomainException;
 /** Something a person wanted to do with an account and cannot. Each code has its sentence in `enterprise_wire.problems`. */
 final class NotSo extends DomainException
 {
-    /** @param  non-empty-list<string>  $problems  what follows a colon names the field */
-    public function __construct(public readonly array $problems)
+    /**
+     * @param  non-empty-list<string>  $problems  what follows a colon names the field
+     * @param  list<int>  $sources  those it is about. Of each it is asked whether the reader may see it before it is named
+     */
+    public function __construct(public readonly array $problems, public readonly array $sources = [])
     {
         parent::__construct(implode(', ', $problems));
     }

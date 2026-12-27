@@ -37,7 +37,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/sellers/v1/marketplaceParticipations', 'must' => ['payload[0].marketplace.id'], 'name' => 'payload[0].storeName'],
-    'sources' => ['kind' => 'marketplace', 'list' => ['ask' => ['path' => '/sellers/v1/marketplaceParticipations'], 'pages' => ['kind' => 'none'], 'rows' => 'payload', 'key' => 'marketplace.id', 'name' => 'marketplace.name', 'currency' => 'marketplace.defaultCurrencyCode']],
+    'sources' => ['kind' => 'marketplace', 'is_one_everywhere' => false, 'list' => ['ask' => ['path' => '/sellers/v1/marketplaceParticipations'], 'pages' => ['kind' => 'none'], 'rows' => 'payload', 'key' => 'marketplace.id', 'name' => 'marketplace.name', 'currency' => 'marketplace.defaultCurrencyCode']],
     // A search for orders may be repeated twenty times at once and then every three minutes. The rest allows one in two seconds.
     'limits' => ['every_ms' => 2_000, 'again_after' => 'Retry-After', 'a_day' => null],
     'errors' => ['body' => [['when' => 'errors[0].code', 'is' => 'error_inside', 'says' => 'errors[0].code', 'words' => ['unauthorized' => 'not_allowed', 'accessdenied' => 'not_allowed', 'quotaexceeded' => 'too_fast', 'invalidinput' => 'bad_question', 'notfound' => 'gone', 'internalfailure' => 'their_fault', 'serviceunavailable' => 'their_fault']]]],

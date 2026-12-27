@@ -29,7 +29,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v1/pricing', 'must' => ['pricing.currency']],
-    'sources' => ['kind' => 'project', 'one' => ['key' => ['setting' => 'project'], 'name' => ['setting' => 'project'], 'currency' => 'pricing.currency', 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'project', 'is_one_everywhere' => false, 'one' => ['key' => ['setting' => 'project'], 'name' => ['setting' => 'project'], 'currency' => 'pricing.currency', 'zone' => ['is' => 'UTC']]],
     // 3,600 an hour for a project, one more each second.
     'limits' => ['every_ms' => 1_000, 'left' => ['header' => 'RateLimit-Remaining', 'as' => 'left', 'resets' => 'RateLimit-Reset', 'resets_as' => 'unix'], 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'error.code', 'is' => 'error_inside', 'says' => 'error.code', 'words' => ['unauthorized' => 'authority_ended', 'forbidden' => 'not_allowed', 'rate_limit_exceeded' => 'too_fast', 'not_found' => 'gone', 'invalid_input' => 'bad_question', 'service_error' => 'their_fault', 'server_error' => 'their_fault', 'unavailable' => 'their_fault', 'timeout' => 'their_fault']]]],

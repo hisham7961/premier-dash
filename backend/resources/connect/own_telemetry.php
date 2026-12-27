@@ -31,7 +31,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/api/v1/query', 'query' => ['query' => 'count(up)'], 'must' => ['status', 'data.resultType']],
-    'sources' => ['kind' => 'system', 'one' => ['key' => ['setting' => 'server'], 'name' => ['setting' => 'server'], 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'system', 'is_one_everywhere' => true, 'one' => ['key' => ['setting' => 'server'], 'name' => ['setting' => 'server'], 'zone' => ['is' => 'UTC']]],
     'limits' => ['every_ms' => 1_000, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'errorType', 'is' => 'error_inside', 'says' => 'errorType', 'words' => ['bad_data' => 'bad_question', 'timeout' => 'their_fault', 'canceled' => 'their_fault', 'execution' => 'their_fault', 'internal' => 'their_fault', 'unavailable' => 'their_fault']]]],
     'datasets' => [

@@ -38,14 +38,16 @@ final class Rights
     }
 
     /**
-     * What came beside what was asked for. Whoever asks through the page of the provider gets what they asked for or nothing.
+     * What came beside what was asked for, or beside what somebody agreed to. Whoever asks through the page of the provider
+     * gets what they asked for or nothing.
      *
      * @param  list<string>|null  $told
+     * @param  list<string>|null  $allowed  what somebody agreed to for this account; null for what the manifest asks for
      * @return list<string>
      */
-    public static function beyond(Manifest $manifest, ?array $told): array
+    public static function beyond(Manifest $manifest, ?array $told, ?array $allowed = null): array
     {
-        return array_values(array_diff($told ?? [], $manifest->auth['reads'], (array) ($manifest->auth['consent']['harmless'] ?? [])));
+        return array_values(array_diff($told ?? [], $allowed ?? $manifest->auth['reads'], (array) ($manifest->auth['consent']['harmless'] ?? [])));
     }
 
     /**

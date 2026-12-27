@@ -214,6 +214,7 @@ return [
         'reaches' => 'How far it reaches',
         'to_know' => 'What the board said',
         'budget' => 'Budget',
+        'budget_of_a_month' => 'Most it may cost in a month',
         'autonomy' => 'Level of autonomy',
         'permissions_asked' => 'Permissions',
         'acts_asked' => 'What it may do',

@@ -29,7 +29,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/user/daily/activity/aggregated', 'query' => ['start_date' => '{lately}', 'end_date' => '{lately}'], 'must' => ['results', 'metadata']],
-    'sources' => ['kind' => 'system', 'one' => ['key' => ['setting' => 'server'], 'name' => ['setting' => 'server'], 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'system', 'is_one_everywhere' => true, 'one' => ['key' => ['setting' => 'server'], 'name' => ['setting' => 'server'], 'currency' => ['is' => 'USD'], 'zone' => ['is' => 'UTC']]],
     'limits' => ['every_ms' => 1_000, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'error', 'is' => 'error_inside', 'says' => 'error.type', 'words' => ['auth_error' => 'authority_ended', 'expired_key' => 'authority_ended', 'no_db_connection' => 'their_fault']], ['when' => 'metadata.has_more', 'in' => [true], 'is' => 'error_inside']]],
     'datasets' => [

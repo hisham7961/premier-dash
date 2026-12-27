@@ -36,6 +36,10 @@ return [
         'setting_unfit' => 'One of the settings of the account does not fit.',
         'ended_without_an_end' => 'The provider stopped answering before the last page.',
         'other' => 'The reason has no words of its own yet.',
+        'version_changed' => 'The account went over to another version of its connector. What is missing is read by that one.',
+        'account_is_over' => 'The account was ended.',
+        'costs_used_up' => 'What asking may cost this month is used up. It goes on next month, or once a larger sum is approved.',
+        'costs_without_a_price' => 'What this question costs is not known here, so it is not asked.',
     ],
     'problems' => [
         'unknown_mode' => 'There is no such way to read.',

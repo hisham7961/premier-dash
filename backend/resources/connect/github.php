@@ -33,7 +33,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/user', 'headers' => $as, 'must' => ['id', 'login']],
-    'sources' => ['kind' => 'project', 'list' => [
+    'sources' => ['kind' => 'project', 'is_one_everywhere' => false, 'list' => [
         'ask' => ['path' => '/search/repositories', 'headers' => $as, 'query' => ['q' => 'user:{owner} fork:true', 'per_page' => '{size}', 'page' => '{page}'], 'size' => 100],
         'pages' => ['kind' => 'number', 'param' => 'page', 'from' => 1, 'of' => 'total_count', 'of_is' => 'rows'], 'rows' => 'items', 'key' => 'name', 'name' => 'full_name', 'zone' => ['is' => 'UTC'],
     ]],

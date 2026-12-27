@@ -33,7 +33,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/claim-management/partner/v1/claims', 'query' => ['page' => 1, 'limit' => 1], 'must' => ['total']],
-    'sources' => ['kind' => 'payment_account', 'one' => ['key' => ['setting' => 'name'], 'name' => ['setting' => 'name']]],
+    'sources' => ['kind' => 'payment_account', 'is_one_everywhere' => false, 'one' => ['key' => ['setting' => 'name'], 'name' => ['setting' => 'name']]],
     'limits' => ['every_ms' => 500, 'again_after' => 'Retry-After'],
     'errors' => ['status' => []],
     'datasets' => [

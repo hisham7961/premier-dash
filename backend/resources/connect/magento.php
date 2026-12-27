@@ -40,7 +40,7 @@ return [
     ],
     'probe' => ['path' => '/rest/V1/orders', 'query' => ['searchCriteria[pageSize]' => '1', 'fields' => 'total_count'], 'must' => ['total_count']],
     // Each store view keeps its own language, clock and orders.
-    'sources' => ['kind' => 'store', 'list' => ['ask' => ['path' => '/rest/V1/store/storeConfigs', 'query' => ['fields' => 'id,code,base_currency_code,timezone']], 'rows' => '', 'key' => 'id', 'name' => 'code', 'currency' => 'base_currency_code', 'zone' => 'timezone']],
+    'sources' => ['kind' => 'store', 'is_one_everywhere' => false, 'list' => ['ask' => ['path' => '/rest/V1/store/storeConfigs', 'query' => ['fields' => 'id,code,base_currency_code,timezone']], 'rows' => '', 'key' => 'id', 'name' => 'code', 'currency' => 'base_currency_code', 'zone' => 'timezone']],
     'limits' => ['every_ms' => 700, 'again_after' => 'Retry-After', 'a_day' => null],
     'errors' => [],
     'datasets' => [

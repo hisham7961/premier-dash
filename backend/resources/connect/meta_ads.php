@@ -60,7 +60,7 @@ return [
         ],
     ],
     'probe' => ['path' => "{$version}/me", 'query' => ['fields' => 'id,name'], 'must' => ['id'], 'name' => 'name'],
-    'sources' => ['kind' => 'ad_account', 'list' => [
+    'sources' => ['kind' => 'ad_account', 'is_one_everywhere' => true, 'list' => [
         'ask' => ['path' => "{$version}/me/adaccounts", 'query' => ['fields' => 'account_id,name,currency,timezone_name', 'limit' => '{size}', 'after' => '{cursor}'], 'size' => 100],
         'pages' => ['kind' => 'cursor', 'param' => 'after', 'next' => 'paging.cursors.after'], 'rows' => 'data', 'key' => 'account_id', 'name' => 'name', 'currency' => 'currency', 'zone' => 'timezone_name',
     ]],

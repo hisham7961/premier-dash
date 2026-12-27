@@ -35,7 +35,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v1/subscriptions', 'query' => ['limit' => '1', 'status' => 'all'], 'headers' => $version, 'must' => ['object', 'data']],
-    'sources' => ['kind' => 'app', 'one' => ['key' => ['setting' => 'account'], 'name' => ['setting' => 'account'], 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'app', 'is_one_everywhere' => false, 'one' => ['key' => ['setting' => 'account'], 'name' => ['setting' => 'account'], 'zone' => ['is' => 'UTC']]],
     'limits' => ['every_ms' => 100, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'error', 'is' => 'error_inside', 'says' => 'error.type', 'words' => ['invalid_request_error' => 'bad_question', 'api_error' => 'their_fault']]]],
     'datasets' => [
