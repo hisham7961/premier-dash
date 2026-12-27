@@ -366,3 +366,14 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `Strategy\Contracts\CountsWhatCame` lets another area count what came of its words: kinds with a colon (`forecast:orders`, `whatif:commerce`) go through it into `Calibrations`.
 - A kept one can be laid before the board (`POST …/scenarios/{id}/board`): it becomes evidence of a decision and is shared by that.
 - `premier:whatif-look` at 05:50 does the nightly part, on the queue `strategy`.
+
+## The tower (`tower`, `../data/tower.md`)
+- Does yours find something that wants a hand: answer `Enterprise\Contracts\RaisesAlerts` (tag `RaisesAlerts::TAG`) with `Signal`s. A cause two of them share makes one alert of them (`case:12`); name yours the way others do.
+- `app(Alerts::class)->of($reader, [$ids])` is everything open, each once; `->standing()`, `->find($key)`. Do not count another way.
+- `EnterpriseHealth::of(company, days, reader)` works a score out, the task `enterprise.tower.health` keeps one a day. Its parts are lines in `HealthParts`; weights are models of the score desk called `tower.*`.
+- `GroupSum::of(...)` adds money of several companies with rates, what is left out, and what was between them.
+- `TheseCompanies::of($ids)` and `ReadOnce` keep a view under its 90 questions; the first page is close to it.
+- A page about one alert: `TowerPages::alert($key, $company)`. In an address the colon of a key is a hyphen.
+- A view whose file holds more than its page implements `Views\Files\HoldsMore`.
+- Every view of the tower begins its `datasets` with `TowerMoved::DATASETS`: that is how a kept page of it is recognised as old.
+- In a test: `Tests\Support\TowerOfTheWorld` (`openTheTower`, `page`, `found`, `anotherEngine`, `signal`).

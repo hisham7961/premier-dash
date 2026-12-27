@@ -36,7 +36,7 @@ final class ChancesView implements View
         $companies = self::companies($ask);
         $chances = app(ChancesNow::class);
         $opportunities = $chances->opportunities($ask->companies, $ask->reader, self::MOST);
-        $improvements = $chances->improvements($ask->companies, self::MOST);
+        $improvements = $chances->improvements($ask->companies, $ask->reader, self::MOST);
 
         return Building::for($ask)
             ->block('opportunities', self::say('blocks.opportunities'), static fn (): ?Table => self::whole('opportunities', [self::column('chance', isMain: true), self::ofWhom($ask), self::column('stage', isMain: true), self::figures('score'), self::column('since', Column::DAY)],
@@ -46,6 +46,6 @@ final class ChancesView implements View
                 array_map(static fn (array $one): array => self::row($one['key'], ['chance' => $one['title'], 'company' => self::whose($companies[$one['company']]), 'stage' => $one['stage'], 'worth' => $one['worth'], 'since' => $one['since']], $one['link']), $improvements['list']),
                 self::say('today.of_all', ['n' => count($improvements['list']), 'all' => $improvements['all']])))
             ->block('none', self::say('blocks.opportunities'), static fn (): ?Sentences => $opportunities['list'] !== [] || $improvements['list'] !== [] ? null : new Sentences('none', self::say('blocks.opportunities'), [['said' => self::say('chances.none')]]))
-            ->answer(self::asked($ask), [...self::onlyBooks($ask), ...$opportunities['closed'] === 0 ? [] : [self::say('risks.closed', ['n' => $opportunities['closed']])]], self::say('chances.method'), now()->toImmutable());
+            ->answer(self::asked($ask), [...self::onlyBooks($ask), ...$opportunities['closed'] === 0 ? [] : [self::say('risks.closed', ['n' => $opportunities['closed']])], ...$improvements['closed'] === 0 ? [] : [self::say('gaps.improvements', ['n' => $improvements['closed']])]], self::say('chances.method'), now()->toImmutable());
     }
 }

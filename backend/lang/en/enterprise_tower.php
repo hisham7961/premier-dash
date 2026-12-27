@@ -17,6 +17,7 @@ return [
         'too_far_away' => 'Choose a day within the next 90 days.',
     ],
     'gaps' => [
+        'improvements' => 'Companies whose improvements you may not open: :n',
         'only_books' => 'No shop, bank, advertising account or carrier is connected here, so nothing of them is on this page: :who',
         'guardians' => 'Companies where the guardians are off or closed to you: :n',
         'closed' => 'Alerts that rest on what you may not see: :n',

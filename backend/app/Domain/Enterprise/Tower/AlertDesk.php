@@ -54,7 +54,7 @@ final readonly class AlertDesk
                 $words = ($one->words)();
 
                 return [
-                    'key' => $one->key(), 'from' => Said::of('enterprise_tower.from.'.$one->from), 'title' => $words['title'], 'says' => $words['says'], 'severity' => $one->severity, 'severity_said' => Said::of('strategy_guard.severity.'.$one->severity),
+                    'key' => $one->key(), 'from' => Signal::nameOf($one->from), 'title' => $words['title'], 'says' => $words['says'], 'severity' => $one->severity, 'severity_said' => Said::of('strategy_guard.severity.'.$one->severity),
                     'state' => $one->state, 'state_said' => Said::of('enterprise_tower.states.'.$one->state), 'since' => $one->since, 'due' => $one->due, 'as_of' => $one->asOf, 'until' => $one->until, 'worth' => $one->worth, 'who' => $names[$one->holder] ?? null, 'link' => $one->link,
                 ];
             }, $its->signals),
@@ -176,8 +176,9 @@ final readonly class AlertDesk
     /** @param  Closure(StrategyIncident): list<string>  $do @return list<string> */
     private function eachIncident(Alert $its, Closure $do): array
     {
-        foreach ($its->signals as $signal) {
-            $one = $signal->kind === OfTheGuardians::KIND ? StrategyIncident::query()->find($signal->record) : null;
+        // Several guardians may see one incident, and what is done is done to it once.
+        foreach (array_unique(array_map(static fn (Signal $one): ?int => $one->kind === OfTheGuardians::KIND ? $one->record : null, $its->signals)) as $id) {
+            $one = $id === null ? null : StrategyIncident::query()->find($id);
             $problems = $one === null ? [] : $do($one);
 
             if ($problems !== []) {

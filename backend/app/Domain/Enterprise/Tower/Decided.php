@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Tower;
 
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Enterprise\Tower\Raised\OfTheGuardians;
 use App\Domain\Enterprise\Value\Improvements;
 use App\Domain\Enterprise\Value\ImprovementTold;
@@ -45,7 +46,7 @@ final readonly class Decided
 
     /**
      * @param  non-empty-list<int>  $companies
-     * @return array{steps: array<string, array<string, int>>, closed: int} how many stand at each step, by who proposed them
+     * @return array{steps: array<string, array<string, int>>, closed: int, improvements_closed: int} how many stand at each step, by who proposed them
      */
     public function steps(array $companies, User $reader): array
     {
@@ -59,14 +60,20 @@ final readonly class Decided
             $steps['guardians'] = $under(self::OF_THE_GUARDIANS, $count(StrategyRemedy::query()->whereIn('legal_entity_id', $open), 'state'));
         }
 
-        $steps['improvements'] = $under(self::OF_IMPROVEMENTS, $count(EnterpriseImprovement::query()->whereIn('legal_entity_id', $companies)->whereNull('joined_to_id'), 'stage'));
+        $atWork = ChancesNow::improvementsOpenTo($reader, $companies);
+
+        if ($atWork === []) {
+            return ['steps' => $steps, 'closed' => count($companies) - count($open), 'improvements_closed' => count($companies)];
+        }
+
+        $steps['improvements'] = $under(self::OF_IMPROVEMENTS, $count(EnterpriseImprovement::query()->whereIn('legal_entity_id', $atWork)->whereNull('joined_to_id'), 'stage'));
         // A source has seen something of one that nobody verified: it is told as seen, and no longer as only carried out.
-        $seen = EnterpriseImprovement::query()->whereIn('legal_entity_id', $companies)->where('stage', EnterpriseImprovement::CARRIED_OUT)->whereNull('joined_to_id')
+        $seen = EnterpriseImprovement::query()->whereIn('legal_entity_id', $atWork)->where('stage', EnterpriseImprovement::CARRIED_OUT)->whereNull('joined_to_id')
             ->whereExists(static fn ($its) => $its->selectRaw('1')->from('enterprise_values')->whereColumn('enterprise_improvement_id', 'enterprise_improvements.id')->where('kind', EnterpriseValue::MEASURED)->whereNull('ended_at'))->count();
         $steps['improvements']['seen'] = $seen;
         $steps['improvements']['carried_out'] -= $seen;
 
-        return ['steps' => $steps, 'closed' => count($companies) - count($open)];
+        return ['steps' => $steps, 'closed' => count($companies) - count($open), 'improvements_closed' => count($companies) - count($atWork)];
     }
 
     /**
@@ -79,9 +86,12 @@ final readonly class Decided
     {
         $open = OfTheGuardians::openTo($reader, $companies, $this->switch);
         $told = [];
+        $days = DateRange::of($from, $until);
+        // The day of a result is the day somebody else than whoever did it wrote it down. It ends later, with what was learned.
+        $said = static fn ($its) => $its->where('kind', EnterpriseValue::VERIFIED)->whereNull('ended_at')->where('written_at', '>=', $days->utcStart())->where('written_at', '<', $days->utcEndExclusive());
         $asTold = static fn (?array $what): Said => Said::of('enterprise_tower.as_told', ['what' => ['en' => (string) ($what['en'] ?? ''), 'ar' => (string) ($what['ar'] ?? $what['en'] ?? '')]]);
 
-        foreach ($open === [] ? [] : StrategyRemedy::query()->with('incident')->whereIn('legal_entity_id', $open)->where('state', StrategyRemedy::MEASURED)->whereBetween('measured_at', [$from.' 00:00:00', $until.' 23:59:59'])->orderByDesc('measured_at')->limit($most)->get() as $one) {
+        foreach ($open === [] ? [] : StrategyRemedy::query()->with('incident')->whereIn('legal_entity_id', $open)->where('state', StrategyRemedy::MEASURED)->where('measured_at', '>=', $days->utcStart())->where('measured_at', '<', $days->utcEndExclusive())->orderByDesc('measured_at')->limit($most)->get() as $one) {
             $outcome = (string) ($one->outcome ?? 'unknown');
             $one->incident === null || $told[] = [
                 'key' => 'remedy-'.$one->id, 'company' => (int) $one->legal_entity_id, 'title' => $asTold($one->titled), 'from' => 'guardians', 'outcome' => $outcome, 'said' => Said::of('strategy_guard.outcomes.'.$outcome),
@@ -89,11 +99,11 @@ final readonly class Decided
             ];
         }
 
-        foreach (EnterpriseImprovement::query()->whereIn('legal_entity_id', $companies)->whereNotNull('outcome')->whereNull('joined_to_id')->whereBetween('ended_at', [$from.' 00:00:00', $until.' 23:59:59'])->orderByDesc('ended_at')->limit($most)->get() as $one) {
-            $told[] = ['key' => 'improvement-'.$one->id, 'company' => (int) $one->legal_entity_id, 'title' => ImprovementTold::title($one), 'from' => 'improvements', 'outcome' => $one->outcome, 'said' => Said::of('enterprise_assure.outcomes.'.$one->outcome), 'on' => $one->ended_at->toDateString(), 'link' => Improvements::page($one)];
+        foreach (EnterpriseImprovement::query()->whereIn('legal_entity_id', ChancesNow::improvementsOpenTo($reader, $companies))->whereNotNull('outcome')->whereNull('joined_to_id')->whereHas('values', $said)->with(['values' => $said])->orderByDesc('id')->limit($most)->get() as $one) {
+            $told[] = ['key' => 'improvement-'.$one->id, 'company' => (int) $one->legal_entity_id, 'title' => ImprovementTold::title($one), 'from' => 'improvements', 'outcome' => $one->outcome, 'said' => Said::of('enterprise_assure.outcomes.'.$one->outcome), 'on' => $one->values->first()->written_at->toDateString(), 'link' => Improvements::page($one)];
         }
 
-        foreach ($open === [] ? [] : StrategyDecision::query()->whereIn('legal_entity_id', $open)->where('state', StrategyDecision::OUTCOME_MEASURED)->whereBetween('updated_at', [$from.' 00:00:00', $until.' 23:59:59'])->orderByDesc('updated_at')->limit($most)->get() as $one) {
+        foreach ($open === [] ? [] : StrategyDecision::query()->whereIn('legal_entity_id', $open)->where('state', StrategyDecision::OUTCOME_MEASURED)->where('updated_at', '>=', $days->utcStart())->where('updated_at', '<', $days->utcEndExclusive())->orderByDesc('updated_at')->limit($most)->get() as $one) {
             $told[] = ['key' => 'decision-'.$one->id, 'company' => (int) $one->legal_entity_id, 'title' => $asTold(['en' => $one->question, 'ar' => $one->question]), 'from' => 'board', 'outcome' => 'measured', 'said' => Said::of('strategy_board.states.outcome_measured'), 'on' => $one->updated_at->toDateString(), 'link' => BoardPages::decision($one)];
         }
 

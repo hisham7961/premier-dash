@@ -63,7 +63,7 @@ trait OfTower
     /** @param  list<string>  $from */
     private static function tellers(array $from): Said
     {
-        return self::sentence(array_map(static fn (string $one): Said => self::say('from.'.$one), $from)) ?? self::say('nothing');
+        return self::sentence(array_map(Signal::nameOf(...), $from)) ?? self::say('nothing');
     }
 
     /** @return array<string, string> the names of those who have something in hand, asked at once */
@@ -105,15 +105,16 @@ trait OfTower
     /** @return list<Said> the companies that speak through their books alone, by name */
     private static function onlyBooks(Ask $ask): array
     {
-        $names = array_map(self::whose(...), array_values(array_diff_key(self::companies($ask), array_flip(self::withSources($ask)))));
+        $some = array_values(array_diff_key(self::companies($ask), array_flip(self::withSources($ask))));
+        $names = static fn (string $in): array => array_map(static fn (LegalEntity $one): string => $one->displayName($in), $some);
 
-        return $names === [] ? [] : [self::say('gaps.only_books', ['who' => ['en' => implode(', ', array_column($names, 'en')), 'ar' => implode('، ', array_column($names, 'ar'))]])];
+        return $some === [] ? [] : [self::say('gaps.only_books', ['who' => ['en' => implode(', ', $names('en')), 'ar' => implode('، ', $names('ar'))]])];
     }
 
     private static function gapsOf(AlertsTold $told): array
     {
         return [
-            ...$told->gaps, ...array_map(static fn (string $one): Said => self::say('gaps.silent', ['who' => self::say('from.'.$one)]), $told->silent),
+            ...$told->gaps, ...array_map(static fn (string $one): Said => self::say('gaps.silent', ['who' => Signal::nameOf($one)]), $told->silent),
             ...$told->behind > 0 ? [self::say('gaps.behind', ['n' => $told->behind])] : [],
         ];
     }

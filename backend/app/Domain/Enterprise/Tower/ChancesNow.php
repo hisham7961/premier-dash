@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Tower;
 
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Tower\Raised\OfTheGuardians;
 use App\Domain\Enterprise\Value\Improvements;
@@ -53,17 +55,29 @@ final readonly class ChancesNow
      * @param  non-empty-list<int>  $companies
      * @return array{list: list<array<string, mixed>>, all: int}
      */
-    public function improvements(array $companies, int $most): array
+    public function improvements(array $companies, User $reader, int $most): array
     {
-        $query = EnterpriseImprovement::query()->whereIn('legal_entity_id', $companies)->whereIn('stage', self::NOT_BEGUN)->whereNull('ended_at')->whereNull('joined_to_id');
-        $all = $query->clone()->count();
+        $open = self::improvementsOpenTo($reader, $companies);
+        $query = EnterpriseImprovement::query()->whereIn('legal_entity_id', $open)->whereIn('stage', self::NOT_BEGUN)->whereNull('ended_at')->whereNull('joined_to_id');
+        $all = $open === [] ? 0 : $query->clone()->count();
         // The largest within a currency; two currencies are not held against each other.
         $rows = $all === 0 ? collect() : $query->with(['values' => static fn ($its) => $its->whereNull('ended_at')])
             ->orderByRaw('(select max(v.amount_to) from enterprise_values v where v.enterprise_improvement_id = enterprise_improvements.id and v.ended_at is null and v.kind = ?) desc nulls last', [EnterpriseValue::ESTIMATED])->orderBy('id')->limit($most)->get();
 
-        return ['all' => $all, 'list' => $rows->map(static fn (EnterpriseImprovement $one): array => [
+        return ['closed' => count($companies) - count($open), 'all' => $all, 'list' => $rows->map(static fn (EnterpriseImprovement $one): array => [
             'key' => 'improvement-'.$one->id, 'company' => (int) $one->legal_entity_id, 'title' => ImprovementTold::title($one), 'stage' => Said::of('enterprise_assure.stages.'.$one->stage),
             'worth' => Ledger::amount($one->values->firstWhere('kind', EnterpriseValue::ESTIMATED)), 'since' => $one->created_at->toDateString(), 'owner' => $one->owner_id === null ? null : (int) $one->owner_id, 'link' => Improvements::page($one),
         ])->values()->all()];
+    }
+
+    /**
+     * Improvements are read where the work of a company is, with the right to it.
+     *
+     * @param  list<int>  $companies
+     * @return list<int>
+     */
+    public static function improvementsOpenTo(User $reader, array $companies): array
+    {
+        return array_values(array_filter($companies, static fn (int $one): bool => CompanyAuthority::holdsForEntity($reader, P::ENTERPRISE_VIEW_OPERATIONS, $one)));
     }
 }

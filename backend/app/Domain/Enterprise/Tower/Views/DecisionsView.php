@@ -50,6 +50,6 @@ final class DecisionsView implements View
             ->block('outcomes', self::say('blocks.outcomes'), static fn (): Table|Sentences => $came === [] ? new Sentences('outcomes', self::say('blocks.outcomes'), [['said' => self::say('decisions.no_outcome'), 'tone' => Block::UNKNOWN, 'link' => null]]) : self::table($ask, 'outcomes', [
                 self::column('what', isMain: true), self::ofWhom($ask), self::column('outcome', Column::STATE, true), self::column('by'), self::column('day', Column::DAY),
             ], array_map(static fn (array $one): array => self::row($one['key'], ['what' => $one['title'], 'company' => self::whose($companies[$one['company']]), 'outcome' => Column::state($one['said'], self::TONES[$one['outcome']] ?? Block::ACT), 'by' => self::say('decisions.by.'.$one['from']), 'day' => $one['on']], $one['link'], self::TONES[$one['outcome']] ?? Block::ACT), $came), self::say('decisions.bad_first')))
-            ->answer(self::asked($ask), [...self::onlyBooks($ask), ...$steps['closed'] === 0 ? [] : [self::say('risks.closed', ['n' => $steps['closed']])]], self::say('decisions.method'), now()->toImmutable());
+            ->answer(self::asked($ask), [...self::onlyBooks($ask), ...$steps['closed'] === 0 ? [] : [self::say('risks.closed', ['n' => $steps['closed']])], ...$steps['improvements_closed'] === 0 ? [] : [self::say('gaps.improvements', ['n' => $steps['improvements_closed']])]], self::say('decisions.method'), now()->toImmutable());
     }
 }

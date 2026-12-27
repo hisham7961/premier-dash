@@ -36,6 +36,9 @@ final readonly class Signal
      * @param  string|null  $sure  high, medium or low, null where nobody said
      * @param  string|null  $asOf  how old what it rests on is
      */
+    /** Before the name of a guardian, which speaks for itself: four of them who see one matter are four. */
+    public const GUARDIAN = 'guardian.';
+
     public function __construct(
         public string $from,
         public string $kind,
@@ -61,5 +64,11 @@ final readonly class Signal
     public function key(): string
     {
         return $this->kind.':'.$this->record;
+    }
+
+    /** What whoever told of it is called. */
+    public static function nameOf(string $from): Said
+    {
+        return str_starts_with($from, self::GUARDIAN) ? Said::of('strategy_guard.guardians.'.substr($from, strlen(self::GUARDIAN)).'.name') : Said::of('enterprise_tower.from.'.$from);
     }
 }

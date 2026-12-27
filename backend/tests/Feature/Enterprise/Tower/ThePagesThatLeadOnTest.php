@@ -54,6 +54,7 @@ final class ThePagesThatLeadOnTest extends TestCase
         $this->measured($won, '90');
         $this->verified($won, '90')->assertOk()->assertJsonPath('data.outcome', 'won');
         $only = $this->begin('Parcel boxes', worth: '30')['id'];
+        DB::table('enterprise_values')->update(['written_at' => '2026-05-15 10:00:00']);
         $told = $this->page('decisions', $this->ownBooks);
         $steps = array_values(array_filter($told['blocks']['steps']['rows'], static fn (array $one): bool => str_contains(json_encode($one), 'mprovement')));
         self::assertCount(1, $steps);
@@ -74,10 +75,26 @@ final class ThePagesThatLeadOnTest extends TestCase
         ]);
         $told = $this->page('risks', $this->ownBooks);
         self::assertSame('/legal/risks/'.$risk->id.'?entity='.$this->ownBooks->id, $told['blocks']['law']['rows'][0]['link']);
-        $blind = $this->letInto($this->userWith(array_values(array_diff(self::SEES_THE_TOWER, [P::LEGAL_VIEW])), []), $this->ownBooks);
+        $blind = $this->letInto($this->userWith(array_values(array_diff([P::ENTERPRISE_VIEW, ...self::SEES_THE_TOWER], [P::LEGAL_VIEW])), []), $this->ownBooks);
         $told = $this->page('risks', $this->ownBooks, by: $blind);
         self::assertStringNotContainsString('An invented licence', json_encode($told));
         self::assertContains('law', array_column($told['withheld'], 'block'));
+    }
+
+    public function test_what_may_bring_something_stands_with_its_worth_until_it_begins_and_only_for_whoever_may_read_it(): void
+    {
+        self::assertStringContainsString('No opportunity and no improvement', json_encode($this->page('chances', $this->ownBooks)['blocks']['none']));
+        $small = $this->begin('Parcel boxes', worth: '30')['id'];
+        $large = $this->begin('Help desk seats', worth: '90')['id'];
+        $begun = $this->begin('Campaign tool', 'marketing', '120')['id'];
+        $this->carriedOut($begun, '120');
+        $rows = $this->askAgain('chances', $this->ownBooks)->assertOk()->json('data.blocks');
+        $rows = array_column($rows, null, 'key')['improvements']['rows'];
+        self::assertSame(['improvement-'.$large, 'improvement-'.$small], array_column($rows, 'key'), 'The largest first, and what was carried out is no chance any more.');
+        self::assertStringContainsString('90 KWD', self::cell($rows[0]['cells']['worth']));
+
+        $blind = $this->letInto($this->userWith([P::ENTERPRISE_VIEW, P::STRATEGY_VIEW], []), $this->ownBooks);
+        self::assertStringNotContainsString('Help desk seats', json_encode($this->page('chances', $this->ownBooks, by: $blind)));
     }
 
     /** 5,000 of them, of three kinds of graveness: worked out in two seconds, and told from what is kept in one. */
@@ -99,12 +116,13 @@ final class ThePagesThatLeadOnTest extends TestCase
             $began = microtime(true);
             $told = $this->ask($page, $this->ownBooks)->assertOk()->json('data');
             $first = microtime(true) - $began;
+            $this->travel(20)->seconds();
             $began = microtime(true);
-            $again = $this->ask($page, $this->ownBooks)->assertOk()->json('data');
+            $again = $this->askAgain($page, $this->ownBooks)->assertOk()->json('data');
             $kept = microtime(true) - $began;
             self::assertLessThan(2.0, $first, $page.' worked out');
             self::assertLessThan(1.0, $kept, $page.' kept');
-            self::assertSame($told['made_at'], $again['made_at'], 'It says from when it is.');
+            self::assertSame($told['as_of'], $again['as_of'], 'It says from when it is.');
         }
 
         self::assertSame('1666', self::tiles($this->page('alerts', $this->ownBooks), 'counts')['critical']);
@@ -117,7 +135,7 @@ final class ThePagesThatLeadOnTest extends TestCase
             $plan = StrategyPlan::query()->create($its + ['name' => 'Invented plan of '.$name, 'started_by' => $this->insider->id]);
             $version = StrategyPlanVersion::query()->create($its + ['strategy_plan_id' => $plan->id, 'version' => 1, 'origin' => 'person', 'name' => 'Invented plan', 'language' => 'en', 'made_by' => $this->insider->id, 'writers' => [(int) $this->insider->id]]);
             StrategyObjective::query()->create($its + ['strategy_plan_version_id' => $version->id, 'key' => 'one', 'name' => 'Invented', 'position' => 0]);
-            StrategyKeyResult::query()->create($its + ['strategy_plan_version_id' => $version->id, 'key' => 'two', 'objective_key' => 'one', 'name' => $name, 'position' => 0, 'measure' => 'counted', 'over' => 'day', 'better' => 'up', 'unit' => 'shops', 'baseline' => '0', 'baseline_on' => '2026-01-01', 'target' => '4', 'target_on' => '2026-12-31']);
+            StrategyKeyResult::query()->create($its + ['strategy_plan_version_id' => $version->id, 'key' => 'two', 'objective_key' => 'one', 'name' => $name, 'position' => 0, 'measure' => 'counted', 'over' => 'day', 'better' => 'up', 'unit' => 'shops', 'baseline' => Metric::ok(0)->toKept(), 'baseline_on' => '2026-01-01', 'target' => '4', 'target_on' => '2026-12-31']);
             StrategyPlanReading::query()->create($its + ['strategy_plan_id' => $plan->id, 'key_result_key' => 'two', 'measured' => 'counted:shops:', 'on_day' => '2026-05-10', 'figure' => Metric::ok(3)->toKept(), 'noted_by' => $this->insider->id, 'created_at' => now()]);
             $plan->forceFill(['state' => $state, 'in_force_version_id' => $state === StrategyPlan::IN_FORCE ? $version->id : null])->saveQuietly();
         });

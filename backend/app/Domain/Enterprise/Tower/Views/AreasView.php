@@ -83,7 +83,7 @@ final class AreasView implements View
     {
         $chances = app(ChancesNow::class);
         ['list' => $strategic, 'all' => $many] = $chances->opportunities($ask->companies, $ask->reader, self::OTHERS);
-        ['list' => $ours, 'all' => $others] = $chances->improvements($ask->companies, self::OTHERS);
+        ['list' => $ours, 'all' => $others] = $chances->improvements($ask->companies, $ask->reader, self::OTHERS);
         $list = array_slice([...array_slice($strategic, 0, count($ours) === 0 ? self::OTHERS : 2), ...$ours], 0, self::OTHERS);
 
         return self::whole('chances', [self::column('chance', isMain: true), self::ofWhom($ask), self::column('stage'), self::figures('worth', true)],

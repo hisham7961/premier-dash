@@ -12,6 +12,7 @@ use App\Models\StrategyInboxMark;
 use App\Models\StrategyIncident;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\TowerOfTheWorld;
 use Tests\TestCase;
 
@@ -50,6 +51,28 @@ final class EachCauseIsToldOnceTest extends TestCase
         $this->found($this->ours);
         self::assertCount(2, $this->standing($this->ownBooks));
         self::assertCount(3, $this->standing([$this->ownBooks, $this->ours], $this->other));
+    }
+
+    public function test_what_four_guardians_see_is_one_matter_and_whoever_may_see_one_part_gets_that_part_alone(): void
+    {
+        $part = static fn (string $says, array $needs, string $severity = 'medium'): array => ['titled' => ['en' => $says, 'ar' => $says], 'told' => ['en' => 'Seen by one', 'ar' => 'رآه واحد'], 'severity' => $severity, 'needs' => $needs, 'confidence' => ['level' => 'high'], 'at' => now()->toIso8601String(), 'data_as_of' => null];
+        $one = $this->found($this->ownBooks, 'high', [
+            'titled' => ['en' => 'Money is late', 'ar' => 'تأخر المال'], 'told' => ['en' => 'Seen by one', 'ar' => 'رآه واحد'], 'needs' => [P::ENTERPRISE_VIEW_TREASURY, P::ENTERPRISE_VIEW_MARKETING],
+            'parts' => ['treasury' => $part('Money is late', [P::ENTERPRISE_VIEW_TREASURY], 'high'), 'marketing' => $part('Advertising stopped', [P::ENTERPRISE_VIEW_MARKETING]), 'commerce' => $part('Orders fell', [P::ENTERPRISE_VIEW_TREASURY]), 'supply' => ['gone' => true, ...$part('It is over there', [])]],
+        ], 'treasury');
+        $told = $this->alertsAt('guard.incident-'.$one->id, $this->ownBooks)->assertOk()->json('data');
+        self::assertSame(['Treasury guardian', 'Commerce guardian', 'Marketing guardian'], array_column(array_column($told['told'], 'from'), 'text'));
+        self::assertCount(1, $this->standing($this->ownBooks));
+        $this->alertsAt('guard.incident-'.$one->id, $this->ownBooks, 'take')->assertOk();
+        self::assertSame(1, DB::table('audit_logs')->where('action', 'like', 'strategy.incident.%')->count(), 'Taken once, however many see it.');
+
+        $some = $this->letInto($this->userWith(array_values(array_diff([P::ENTERPRISE_VIEW, P::STRATEGY_VIEW, ...self::SEES_THE_TOWER], [P::ENTERPRISE_VIEW_TREASURY])), []), $this->ownBooks);
+        $page = $this->page('alerts', $this->ownBooks, by: $some);
+        self::assertStringContainsString('Advertising stopped', json_encode($page));
+        self::assertStringNotContainsString('Money is late', json_encode($page));
+        self::assertStringNotContainsString('Orders fell', json_encode($page));
+        self::assertStringContainsString('is on this page: '.$this->ownBooks->displayName('en'), json_encode($page['gaps']));
+        self::assertFalse($this->alertsAt('guard.part-'.$one->id, $this->ownBooks, by: $some)->assertOk()->json('data.may.close'));
     }
 
     public function test_an_open_critical_one_is_never_behind_the_others_and_never_out_of_sight(): void
