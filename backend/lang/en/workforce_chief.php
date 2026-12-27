@@ -94,6 +94,7 @@ return [
         'sign' => 'It signs nothing.',
         'file_with_government' => 'It files nothing with an authority.',
         'write_odoo' => 'It changes nothing in Odoo.',
+        'change_account' => 'It changes nothing in a platform, a cloud or any other account outside, and gives no key to anybody.',
         'change_rights' => 'It gives nobody more permissions or budget.',
     ],
     'priority' => [

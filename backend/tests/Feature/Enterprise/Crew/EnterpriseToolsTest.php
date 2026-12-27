@@ -38,11 +38,13 @@ final class EnterpriseToolsTest extends TestCase
         'enterprise_terms' => [[], [P::ENTERPRISE_VIEW, P::LEGAL_VIEW, P::LEGAL_VIEW_FINANCIAL_EXPOSURE]],
         'enterprise_procedures' => [['search' => 'returns'], [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS]],
         'enterprise_sources' => [[], [P::ENTERPRISE_VIEW]],
+        'enterprise_scenario' => [[], [P::ENTERPRISE_VIEW, P::ENTERPRISE_SIMULATE]],
     ];
 
     /** All a tool can be told. Nothing here names a host, an address, a call of a source, a secret or an act. */
     private const array MAY_BE_TOLD = [
         'view', 'area', 'blocks', 'against', 'product', 'customer', 'order', 'payment', 'campaign', 'process', 'place', 'supplier', 'report', 'source', 'project', 'currency', 'search', 'figure', 'kind', 'state', 'type', 'severity', 'range', 'start', 'end',
+        'question', 'suppose',
     ];
 
     #[Test]
