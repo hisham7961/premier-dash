@@ -54,6 +54,16 @@ final class Papers
         return $paper !== null && array_all(self::needs($paper), static fn (string $right): bool => CompanyAuthority::holdsForEntity($reader, $right, (int) $paper->legal_entity_id)) && DocumentDisclosure::visibleTo($reader)->showsWordsOf($paper);
     }
 
+    /**
+     * Whether they may open every one of these: whoever says yes to what rests on them has read them.
+     *
+     * @param  list<int>  $ids
+     */
+    public static function mayReadAll(int $company, array $ids, User $reader): bool
+    {
+        return array_all(self::named($company, $ids, $reader), static fn (array $one): bool => $one['link'] !== null);
+    }
+
     /** @return list<string> what a reader of it has to hold, which goes along with whatever is told of it elsewhere */
     public static function needs(LegalDocument $paper): array
     {

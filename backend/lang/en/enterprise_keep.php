@@ -56,6 +56,8 @@ return [
         'no_cases' => 'No source tells of cases of this process.',
         'no_step_told' => 'None of its steps is a step that a source tells of.',
     ],
+    'nothing_more' => 'Only to see how the company works',
+    'asks_less' => 'Fewer rights are needed to read it.',
     'found' => [
         'now' => 'Number :number, version :version, in force', 'then' => 'Number :number, version :version, held from :from to :to and not today',
         'titled' => ':title (procedure :number, version :version)', 'holds_since' => 'In force today, since :from', 'held_then' => 'Held from :from to :to. It does not hold today',

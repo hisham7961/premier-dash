@@ -77,7 +77,7 @@ final readonly class ProceduresForEmployees implements Source
     {
         $holds = $this->inForce->holdsToday($ask->company((int) $one->legal_entity_id), $one);
 
-        return new AtSource(AtSource::markOf((int) $one->id, $one->text_sha256), self::title($one), (string) $one->version, $one->from_day->toDateString(), self::needs($one), self::link($one, $holds), $holds);
+        return new AtSource(AtSource::markOf((int) $one->id, $one->text_sha256, $one->legal_document_extraction_id), self::title($one), (string) $one->version, $one->from_day->toDateString(), self::needs($one), self::link($one, $holds), $holds);
     }
 
     private static function title(EnterpriseProcedureVersion $one): string

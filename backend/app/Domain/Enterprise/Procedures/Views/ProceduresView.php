@@ -61,7 +61,8 @@ final class ProceduresView implements OffersItsOwn, View
         $today = array_map(fn (LegalEntity $one): string => $this->clock->today($one)->toDateString(), $companies);
         $words = array_values(array_filter(explode(' ', trim(PartsOfAText::folded((string) $ask->only(Filter::SEARCH))))));
         // What its reader may not read is left out twice: by the scope of the question, and by the right of whoever the page is for.
-        $all = EnterpriseProcedure::query()->whereIn('legal_entity_id', $ask->companies)->with(['owner:id,name', 'versions'])->orderBy('legal_entity_id')->orderBy('number')->get()->filter(static fn (EnterpriseProcedure $one): bool => $one->mayBeReadBy($ask->reader));
+        $all = EnterpriseProcedure::query()->whereIn('legal_entity_id', $ask->companies)->with(['owner:id,name', 'versions'])->orderBy('legal_entity_id')->orderBy('number')->get()->filter(static fn (EnterpriseProcedure $one): bool => $one->mayBeReadBy($ask->reader))
+            ->each(static fn (EnterpriseProcedure $one) => $one->setRelation('versions', $one->versions->filter(static fn (EnterpriseProcedureVersion $its): bool => $its->mayBeReadBy($ask->reader))->values()));
         $its = $all->map(static function (EnterpriseProcedure $one) use ($today): array {
             $day = $today[(int) $one->legal_entity_id];
             $now = $one->versions->first(static fn (EnterpriseProcedureVersion $its): bool => $its->standingOn($day) === EnterpriseProcedureVersion::IN_FORCE);

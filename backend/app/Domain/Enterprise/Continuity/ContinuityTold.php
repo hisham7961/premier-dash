@@ -9,6 +9,7 @@ use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Enterprise\Written\Papers;
+use App\Domain\Enterprise\Written\Versions;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Strategy\Said;
 use App\Models\EnterpriseDependency;
@@ -83,7 +84,7 @@ final readonly class ContinuityTold
                 'id' => (int) $one->id, 'version' => $one->version, 'lock_version' => $one->lock_version, 'standing' => $one->standingOn($today), 'standing_title' => self::say('standing.'.$one->standingOn($today)),
                 'says' => $one->says, 'steps' => $one->steps, 'papers' => Papers::named((int) $one->legal_entity_id, $one->papers, $reader), 'because' => $one->because, 'back_within_minutes' => $one->back_within_minutes, 'loses_at_most_minutes' => $one->loses_at_most_minutes,
                 'from' => $one->from_day?->toDateString(), 'to' => $one->to_day?->toDateString(), 'review_on' => $one->review_on?->toDateString(), 'written_by' => $one->writtenBy?->name, 'decided_by' => $one->decidedBy?->name,
-                'approval' => $one->state === $one::WAITING && $one->approval !== null ? ['id' => (int) $one->approval_id, 'may_decide' => app(ApprovalGate::class)->mayAnswer($reader, $one->approval)] : null,
+                'approval' => $one->state === $one::WAITING && $one->approval !== null ? ['id' => (int) $one->approval_id, 'may_decide' => Versions::isReadBy($one, $reader) && app(ApprovalGate::class)->mayAnswer($reader, $one->approval)] : null,
             ])->all(),
             'exercises' => $its->versions->flatMap(static fn (EnterpriseRecoveryPlanVersion $one) => $one->exercises->map(static fn (EnterpriseExercise $played): array => self::exercise($played, $one, $its, $reader)))->sortByDesc('on_day')->values()->all(),
         ];

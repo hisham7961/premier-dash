@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Enterprise\Keep;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Enterprise\Procedures\Found;
 use App\Domain\Enterprise\Procedures\InForce;
 use App\Domain\Enterprise\Procedures\Keeping;
 use App\Models\LegalDocumentExtraction;
@@ -13,6 +14,7 @@ use App\Models\User;
 use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksForFigures;
 use Tests\Support\EnterpriseWorld;
@@ -144,10 +146,7 @@ final class HowThingsAreDoneTest extends TestCase
     public function of_a_paper_of_two_hundred_pages_the_passage_that_answers_is_told(): void
     {
         $pages = implode("\n", array_map(static fn (int $page): string => "{$page}. Section {$page}\n".str_repeat("The rules of section {$page} are kept by everybody who works there. ", 30).($page === 143 ? "\nA broken bottle is written down and paid back at once." : ''), range(1, 200)));
-        $paper = $this->unattended($this->ours, fn (): int => (int) $this->paperOf($this->ours, 'product_certificate', 'Invented handbook')->id);
-        $this->unattended($this->ours, fn () => LegalDocumentExtraction::query()->forceCreate([
-            'legal_entity_id' => $this->ours->id, 'legal_document_id' => $paper, 'version' => 1, 'state' => 'extracted', 'reader' => 'fixture', 'reader_version' => '1', 'paged' => true, 'flags' => [], 'characters' => mb_strlen($pages), 'pages' => 200, 'text' => $pages, 'text_sha256' => hash('sha256', $pages), 'source_sha256' => str_repeat('a', 64), 'read_at' => now(),
-        ]));
+        $paper = $this->paperThatSays($pages);
         $id = $this->holds($this->ours, 'Handbook of the shop', '', self::day(5), paper: $paper);
 
         $started = microtime(true);
@@ -163,6 +162,77 @@ final class HowThingsAreDoneTest extends TestCase
         $reader = $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS], [$this->books['ours']->id]);
         $this->assertSame([], $this->found('broken bottle', $reader));
         $this->assertNull($this->on('GET', 'procedures/'.$id, by: $reader)->assertOk()->json('data.versions.0.paper.title'));
+    }
+
+    /** The archive reads the same file once more and finds other words in it. Nobody agreed to those. */
+    #[Test]
+    public function a_paper_that_is_read_again_changes_nothing_of_what_was_agreed(): void
+    {
+        $paper = $this->paperThatSays('A broken bottle is paid back within 14 days.');
+        $id = $this->on('POST', 'procedures', $this->procedureSays(['title' => 'Handbook', 'summary' => null, 'text' => null, 'legal_document_id' => $paper]))->assertCreated()->json('data.id');
+        $this->agreeOn('procedures/'.$id);
+        $says = fn (): array => array_map(static fn (Found $one): string => $one->passage, $this->inside(fn (InForce $its) => $its->meeting($this->insider, [$this->ours], ['broken', 'bottle'], 5)));
+        $told = fn (): array => array_intersect_key($this->on('GET', 'procedures/'.$id)->json('data.versions.0'), ['paper_has_words' => 1, 'paper_says_otherwise' => 1]);
+        $this->assertSame(['paper_has_words' => true, 'paper_says_otherwise' => false], $told());
+
+        $this->paperThatSays('A broken bottle is paid back within 14 days.', 2, $paper);
+        $this->assertFalse($told()['paper_says_otherwise']);
+        $this->paperThatSays('A broken bottle is never paid back.', 3, $paper);
+        $this->assertSame(['A broken bottle is paid back within 14 days.'], $says());
+        $this->assertTrue($told()['paper_says_otherwise']);
+
+        // What it says now holds once somebody else said yes to another version of it.
+        $this->on('POST', "procedures/{$id}/versions", $this->procedureSays(['title' => 'Handbook', 'summary' => null, 'text' => null, 'legal_document_id' => $paper]))->assertCreated();
+        $this->agreeOn('procedures/'.$id, self::day(-1));
+        $this->travel(1)->days();
+        $this->assertSame(['A broken bottle is never paid back.'], $says());
+        $this->assertFalse($told()['paper_says_otherwise']);
+    }
+
+    #[Test]
+    public function nobody_says_yes_to_one_whose_paper_they_may_not_open(): void
+    {
+        $paper = $this->paperThatSays('The maker is paid within 40 days.', kind: 'contract');
+        $id = $this->on('POST', 'procedures', $this->procedureSays(['text' => null, 'legal_document_id' => $paper]), $this->owner)->assertCreated()->json('data.id');
+        $this->on('POST', "procedures/{$id}/approval", ['lock_version' => 1, 'from' => self::day(), 'review_on' => self::day(-90)], $this->owner)->assertOk();
+        $this->assertFalse($this->on('GET', 'procedures/'.$id)->json('data.versions.0.approval.may_decide'));
+        $this->approve($this->insider)->assertForbidden();
+        $this->assertNull($this->on('GET', 'procedures/'.$id)->json('data.holds'));
+    }
+
+    #[Test]
+    public function one_person_asks_more_of_its_readers_and_less_only_with_the_yes_of_somebody_else(): void
+    {
+        $id = $this->procedure(['title' => 'Which discount is given', 'text' => 'Up to the cost of a parcel.', 'needs' => [P::FINANCE_VIEW_PROFIT]]);
+        $about = fn (array $needs): TestResponse => $this->on('PUT', "procedures/{$id}/about", ['needs' => $needs, 'owner_id' => $this->owner->id, 'keeps_months' => null]);
+        $values = static fn (?array $its): ?array => $its === null ? null : array_column($its, 'value');
+        $reader = $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS], [$this->books['ours']->id]);
+
+        $its = $about([])->assertOk()->json('data');
+        $this->assertSame([[P::FINANCE_VIEW_PROFIT], []], [$values($its['needs']), $values($its['needs_then'])]);
+        $this->assertSame([[2, 'draft', 'Up to the cost of a parcel.'], [1, 'in_force', 'Up to the cost of a parcel.']], array_map(static fn (array $one): array => [$one['version'], $one['standing'], $one['text']], $its['versions']));
+        $this->on('GET', 'procedures/'.$id, by: $reader)->assertNotFound();
+        $this->assertSame([], $this->found('discount', $reader));
+
+        // Taken back by asking for the same again, and asked for once more beside another right, which holds at once.
+        $this->assertNull($about([P::FINANCE_VIEW_PROFIT])->json('data.needs_then'));
+        $its = $about([P::LEGAL_VIEW])->assertOk()->json('data');
+        $this->assertEqualsCanonicalizing([P::FINANCE_VIEW_PROFIT, P::LEGAL_VIEW], $values($its['needs']));
+        $about([])->assertOk();
+
+        $draft = $this->on('GET', 'procedures/'.$id)->json('data.versions.0');
+        $this->on('POST', "procedures/{$id}/approval", ['lock_version' => $draft['lock_version'], 'from' => self::day(-1), 'review_on' => self::day(-90)])->assertOk();
+        $this->assertSame([], json_decode((string) DB::table('approvals')->orderByDesc('id')->value('payload'), true)['needs_then']);
+        $this->approve($this->insider)->assertUnprocessable();
+        $this->on('GET', 'procedures/'.$id, by: $reader)->assertNotFound();
+        $this->approve($this->owner)->assertOk();
+
+        // It is open now, and the version before it, about which nobody was asked, is not.
+        $its = $this->on('GET', 'procedures/'.$id, by: $reader)->assertOk()->json('data');
+        $this->assertSame([[], [2], null, true], [$its['needs'], array_column($its['versions'], 'version'), $its['holds'], $its['is_withheld']]);
+        $this->travel(1)->days();
+        $this->assertCount(1, $this->found('discount', $reader));
+        $this->assertFalse($this->on('GET', 'procedures/'.$id, by: $reader)->json('data.is_withheld'));
     }
 
     #[Test]
@@ -203,6 +273,18 @@ final class HowThingsAreDoneTest extends TestCase
         $groups = $this->actingAs($by ?? $this->insider)->getJson('/api/v1/search?'.http_build_query(['q' => $words]))->assertOk()->json('data.groups');
 
         return array_column($groups, 'results', 'type')['enterprise.procedures'] ?? [];
+    }
+
+    private function paperThatSays(string $words, int $version = 1, ?int $paper = null, string $kind = 'product_certificate'): int
+    {
+        return $this->unattended($this->ours, function () use ($words, $version, $paper, $kind): int {
+            $paper ??= (int) $this->paperOf($this->ours, $kind, 'Invented handbook')->id;
+            LegalDocumentExtraction::query()->forceCreate([
+                'legal_entity_id' => $this->ours->id, 'legal_document_id' => $paper, 'version' => $version, 'state' => 'extracted', 'reader' => 'fixture', 'reader_version' => '1', 'paged' => true, 'flags' => [], 'characters' => mb_strlen($words), 'pages' => 200, 'text' => $words, 'text_sha256' => hash('sha256', $words), 'source_sha256' => str_repeat('a', 64), 'read_at' => now(),
+            ]);
+
+            return $paper;
+        });
     }
 
     private function inside(Closure $does): mixed

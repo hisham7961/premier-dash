@@ -120,22 +120,6 @@ Both pieces are built and joined. On 27 December 2026 the mending of these findi
 - **How it was shown:** True
 - **What would mend it:** Add whereIn('i.state', ['open','watched']), the open states Datasets already names for incidents. State 'unknown' becomes Outage::UNKNOWN. Look for other readers of fabric_incidents that ask closed_at alone.
 
-### keep-5 (high): Somebody can approve a procedure whose paper they may not open
-
-- **Where:** backend/app/Domain/Enterprise/Written/Versions.php:100 (objections)
-- **What happens:** The rule says nobody approves what they may not read, but it asks only the rights in `needs` and never the paper. An approver who lacks the right to sensitive parties opens the page, sees neither title nor words of the paper, and their approval puts it in force. The same test is missing for the papers of a recovery plan (read in code, not run).
-- **What was promised:** The code's own rule, "Nobody says yes to what they may not read", and D11.07: human approval before a draft becomes authoritative.
-- **How it was shown:** True
-- **What would mend it:** In objections(), for a version with legal_document_id, return not_permitted unless Papers::mayRead($one->legalDocument, $by). Do the same for every paper of a plan version, and show may_decide accordingly.
-
-### keep-6 (medium): The words of an approved paper can change after approval, without a new version and unnoticed
-
-- **Where:** backend/app/Domain/Enterprise/Procedures/Words.php:28; Written/Versions.php:67; ProceduresForEmployees.php:69
-- **What happens:** A version of a paper keeps only its document number. What it says is always the latest reading of that document, and text_sha256 stays empty. A second reading with other words rules at once as the same approved version. Neither the approval digest nor the mark for kept knowledge moves, so an older kept statement also stands as current.
-- **What was promised:** What stands is never changed: a change is another version, a draft until somebody else approves it (Writing). D11.07: a historical audit can recover the version then in force.
-- **How it was shown:** True
-- **What would mend it:** Keep the number or text_sha256 of the extraction on the version when it is asked for, put it into asked() and markOf(), and read that extraction. If a newer reading differs, show "the paper was read anew" and ask for a new version.
-
 ### keep-7 (medium): A reader without the right to a figure is told that one payer carries more than half of it
 
 - **Where:** backend/app/Domain/Enterprise/Continuity/Weak.php:57, shown in Continuity/Views/HangsOnView.php (weak, glance); ContinuityTold::things uses the same
@@ -159,13 +143,5 @@ Both pieces are built and joined. On 27 December 2026 the mending of these findi
 - **What was promised:** Brief: 'down' and 'not watched' are told apart. The code's own rule: of a source that goes on telling something, one kind of rows that is late is no sign of anything.
 - **How it was shown:** True
 - **What would mend it:** List the services only where service_checks itself is lost. Where only incidents are late, say one line for the source: outages are not told at the moment, checks go on.
-
-### keep-10 (medium): One person opens an approved, restricted procedure to everybody, with nobody else's yes
-
-- **Where:** backend/app/Domain/Enterprise/Procedures/Writing.php:101 (about)
-- **What happens:** Who may read is part of what the approver agrees to: `needs` is in the approval digest. Afterwards any single keeper can change it for every version at once. A procedure approved for holders of the profit right was opened to all readers of operations by one request. A reader who got 404 now gets the text, and no approval was asked.
-- **What was promised:** RULES and D11.07: scope and permissions belong to the approved SOP; content changed after approval needs approval again. The report names only ending a procedure as a one-person act, not this.
-- **How it was shown:** True
-- **What would mend it:** Taking a right out of `needs` once a version was approved goes through the same approval; asking for more rights may stay a one-person act. If the owner wants it as it is, say so in the report and to the approver.
 
 **Not tried by the reading:** Two workers truly at the same moment: the test database runs each case in one transaction, so locks were only read · An adviser from outside with an engagement: not set up; only the shared company check was read · Screens in a picture, narrow width, dark theme and Arabic, on web and phone: no server or browser was started; only the web procedure page was read, and the phone screens were not · Behaviour of V1 to V6 with the center off: the whole suite was not run, only the new probes on pd_keep · The incidents file by the real upload way: the import rows were written straight into connect_imports · The route from a skill's result to an order and a deliverable for finding keep-1: read in code only, the kept item was run · The probes stay uncommitted in /tmp/premier-v4/wt/keep/backend/tests/Feature/Zz/ (KeepProbeTest.php, KeepEmployeeProbeTest.php); they print and mostly assert nothing, so they must not be committed as tests

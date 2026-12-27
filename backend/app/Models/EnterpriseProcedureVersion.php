@@ -30,7 +30,7 @@ class EnterpriseProcedureVersion extends Model
     protected function casts(): array
     {
         return [
-            'version' => 'integer', 'steps' => 'array', 'writers' => 'array', 'from_day' => 'immutable_date', 'to_day' => 'immutable_date', 'review_on' => 'immutable_date', 'decided_at' => 'immutable_datetime', 'forgotten_at' => 'immutable_datetime', 'lock_version' => 'integer',
+            'version' => 'integer', 'steps' => 'array', 'needs_then' => 'array', 'writers' => 'array', 'from_day' => 'immutable_date', 'to_day' => 'immutable_date', 'review_on' => 'immutable_date', 'decided_at' => 'immutable_datetime', 'forgotten_at' => 'immutable_datetime', 'lock_version' => 'integer',
         ];
     }
 
@@ -38,6 +38,12 @@ class EnterpriseProcedureVersion extends Model
     public function procedure(): BelongsTo
     {
         return $this->belongsTo(EnterpriseProcedure::class, 'enterprise_procedure_id');
+    }
+
+    /** @return BelongsTo<LegalDocumentExtraction, $this> what its paper was read as when it was asked for */
+    public function reading(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocumentExtraction::class, 'legal_document_extraction_id');
     }
 
     /** @return BelongsTo<LegalDocument, $this> */

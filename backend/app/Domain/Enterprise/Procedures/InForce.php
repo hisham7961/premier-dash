@@ -136,7 +136,7 @@ final readonly class InForce
     /** @return array<int|string, mixed> */
     private static function itsPaperAndHead(): array
     {
-        return ['legalDocument.latestExtraction', 'procedure' => static fn ($query) => $query->whateverItNeeds()];
+        return ['legalDocument.latestExtraction', 'reading', 'procedure' => static fn ($query) => $query->whateverItNeeds()];
     }
 
     /** @param  list<string>  $words */

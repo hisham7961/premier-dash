@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksForFigures;
 use Tests\Support\EnterpriseWorld;
 use Tests\Support\KeepWorld;
+use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
 
 /** What is down is what a watching that works says is down; what hangs on it is laid out for a person, and a plan is worth what trying it showed. */
@@ -20,6 +21,7 @@ final class WhenSomethingIsGoneTest extends TestCase
     use AsksForFigures;
     use EnterpriseWorld;
     use KeepWorld;
+    use RecordsALegalEntity;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -131,6 +133,17 @@ final class WhenSomethingIsGoneTest extends TestCase
         $this->on('PUT', "continuity/plans/{$plan}/draft", ['lock_version' => $draft['lock_version']] + self::planSays(['because' => 'The owner changed it.']), $this->owner)->assertOk();
         $this->on('POST', "continuity/plans/{$plan}/approval", ['lock_version' => $draft['lock_version'] + 1, 'from' => self::day(-1), 'review_on' => self::day(-90)])->assertOk();
         $this->approve($this->owner)->assertUnprocessable();
+    }
+
+    #[Test]
+    public function nobody_says_yes_to_a_plan_that_rests_on_a_paper_they_may_not_open(): void
+    {
+        $paper = $this->unattended($this->ours, fn (): int => (int) $this->paperOf($this->ours, 'contract', 'Invented carrier')->id);
+        $plan = $this->on('POST', 'continuity/plans', ['name' => 'Without the carrier', 'essential_id' => $this->thing('Carrier', 'carrier'), 'owner_id' => $this->owner->id] + self::planSays(['papers' => [$paper]]), $this->owner)->assertCreated()->json('data.id');
+        $this->on('POST', "continuity/plans/{$plan}/approval", ['lock_version' => 1, 'from' => self::day(), 'review_on' => self::day(-90)], $this->owner)->assertOk();
+        $this->assertFalse($this->on('GET', 'continuity/plans/'.$plan)->json('data.versions.0.approval.may_decide'));
+        $this->approve($this->insider)->assertForbidden();
+        $this->assertSame('waiting', $this->on('GET', 'continuity/plans/'.$plan)->json('data.versions.0.standing'));
     }
 
     #[Test]

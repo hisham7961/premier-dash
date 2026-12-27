@@ -166,7 +166,8 @@ class ProcedureForm {
   }
 
   PageAct change(Json procedure) {
-    final needs = rowsOf(procedure['needs']);
+    // What was asked for last is what is changed.
+    final needs = rowsOf(procedure['needs_then'] ?? procedure['needs']);
     final held = <String, dynamic>{
       if (procedure['owner_id'] != null) 'owner_id': '${procedure['owner_id']}',
       for (final key in ['area', 'process'])

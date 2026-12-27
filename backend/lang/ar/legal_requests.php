@@ -256,6 +256,7 @@ return [
         'back_within' => 'العودة خلال',
         'loses_at_most' => 'أقصى ما يُفقد',
         'reader_needs' => 'ما يحتاجه القارئ',
+        'reader_needs_then' => 'ما يحتاجه القارئ بعد الموافقة',
         'supply_bill' => 'نوع الفاتورة',
         'supply_shared_by' => 'تُقسم حسب',
         'supply_shares' => 'حصة كل صنف',

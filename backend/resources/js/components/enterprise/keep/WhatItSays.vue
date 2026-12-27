@@ -17,6 +17,7 @@ const word = (key, values) => t(`enterprise.keep.${key}`, values);
     <p v-if="version.forgotten_on" class="quiet">{{ word('forgotten', { day: formatDate(version.forgotten_on, locale) }) }}</p>
     <p v-if="version.summary" class="summary"><bdi>{{ version.summary }}</bdi></p>
     <p v-if="version.paper" class="quiet"><template v-if="version.paper.title === null">{{ word('paperClosed') }}</template><OpenableLink v-else :to="version.paper.link"><bdi>{{ version.paper.title }}</bdi></OpenableLink> <template v-if="version.paper_has_words === false">{{ word('paperUnread') }}</template></p>
+    <p v-if="version.paper_says_otherwise" class="quiet">{{ word('paperReadAnew') }}</p>
     <StepsOf v-if="version.steps.length > 0" :steps="version.steps" />
     <p v-if="version.text" class="text" :dir="directionOf(version.text, locale)">{{ version.text }}</p>
   </div>
