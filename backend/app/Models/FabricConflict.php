@@ -36,7 +36,10 @@ class FabricConflict extends Model
     /** One of the two is not there any more. */
     public const GONE = 'gone';
 
-    public const STATES = [self::OPEN, self::DECIDED, self::AGREED, self::OVERTAKEN, self::GONE];
+    /** They are not about one thing, as was thought. */
+    public const APART = 'apart';
+
+    public const STATES = [self::OPEN, self::DECIDED, self::AGREED, self::OVERTAKEN, self::GONE, self::APART];
 
     /** What counts is right. */
     public const COUNTS = 'counts';

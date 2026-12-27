@@ -67,6 +67,15 @@ final readonly class Drifts
         FabricDrift::query()->whereKey($drift->id)->where('state', '<>', FabricDrift::MENDED)->update(['state' => FabricDrift::MENDED, 'ended_at' => $at]);
     }
 
+    /** Whether a reading brought the field again in anything of the days it was gone. */
+    public function isToldAgain(FabricDrift $drift, int $run): bool
+    {
+        $has = self::has($drift->dataset, $drift->field);
+
+        return $has !== null && DB::table('fabric_'.$drift->dataset.' as t')->where('t.legal_entity_id', $drift->legal_entity_id)->where('t.connect_source_id', $drift->connect_source_id)->whereNull('t.gone_at')->where('t.on_day', '>=', $drift->from_day->toDateString())->whereRaw($has)
+            ->whereExists(static fn ($new) => $new->from('fabric_records as r')->where('r.legal_entity_id', $drift->legal_entity_id)->whereColumn('r.connect_source_id', 't.connect_source_id')->whereColumn('r.key', 't.key')->where('r.dataset', $drift->dataset)->where('r.run', $run)->where('r.is_last', true))->exists();
+    }
+
     /** @throws NotSettled */
     public function looked(FabricDrift $drift, string $why, User $by): FabricDrift
     {
@@ -117,6 +126,25 @@ final readonly class Drifts
     /** Whether what came before this reading usually had it. A coupon that nobody used is not a field that vanished. */
     private function wasUsual(int $company, int $source, string $dataset, string $field, int $run): bool
     {
+        $has = self::has($dataset, $field);
+
+        if ($has === null) {
+            return false;
+        }
+
+        // Since it vanished last its absence is what is usual, and says nothing.
+        $last = FabricDrift::query()->where('legal_entity_id', $company)->where('connect_source_id', $source)->where('dataset', $dataset)->where('kind', FabricDrift::FIELD)->where('field', $field)->max('from_day');
+        $before = DB::table('fabric_'.$dataset.' as t')->where('t.legal_entity_id', $company)->where('t.connect_source_id', $source)->whereNull('t.gone_at')->when($last !== null, static fn ($them) => $them->where('t.on_day', '<', $last))
+            ->whereNotExists(static fn ($new) => $new->from('fabric_records as r')->where('r.legal_entity_id', $company)->whereColumn('r.connect_source_id', 't.connect_source_id')->whereColumn('r.key', 't.key')->where('r.dataset', $dataset)->where('r.run', $run)->where('r.revision', 1))
+            ->orderByDesc('t.on_day')->limit(self::LOOKED_BACK);
+        $counted = DB::query()->fromSub($before->selectRaw("({$has}) as has_it"), 'before')->selectRaw('count(*) as all_of, count(*) filter (where has_it) as had')->first();
+
+        return (int) $counted->all_of > 0 && 100 * (int) $counted->had >= self::USUALLY * (int) $counted->all_of;
+    }
+
+    /** SQL: whether a fact `t` has the field, or null where the dataset knows no such field. */
+    private static function has(string $dataset, string $field): ?string
+    {
         [$part, $name] = str_contains($field, '.') ? explode('.', $field, 2) : [null, $field];
         $set = Datasets::get($dataset);
 
@@ -127,20 +155,14 @@ final readonly class Drifts
         $of = $part === null ? $set : ($set->children[$part] ?? null);
 
         if ($of === null || ($name !== null && ! isset($of->fields[$name]))) {
-            return false;
+            return null;
         }
 
-        $before = DB::table('fabric_'.$dataset.' as t')->where('t.legal_entity_id', $company)->where('t.connect_source_id', $source)->whereNull('t.gone_at')
-            ->whereNotExists(static fn ($new) => $new->from('fabric_records as r')->where('r.legal_entity_id', $company)->whereColumn('r.connect_source_id', 't.connect_source_id')->whereColumn('r.key', 't.key')->where('r.dataset', $dataset)->where('r.run', $run)->where('r.revision', 1))
-            ->orderByDesc('t.on_day')->limit(self::LOOKED_BACK);
-        $has = match (true) {
+        return match (true) {
             $part === null => "t.{$name} is not null",
             $name === null => "exists (select 1 from fabric_{$part} p where p.parent_id = t.id)",
             default => "exists (select 1 from fabric_{$part} p where p.parent_id = t.id and p.{$name} is not null)",
         };
-        $counted = DB::query()->fromSub($before->selectRaw("({$has}) as has_it"), 'before')->selectRaw('count(*) as all_of, count(*) filter (where has_it) as had')->first();
-
-        return (int) $counted->all_of > 0 && 100 * (int) $counted->had >= self::USUALLY * (int) $counted->all_of;
     }
 
     private static function typeOf(string $dataset, string $field): ?string

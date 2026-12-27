@@ -8,6 +8,7 @@ return [
         'days' => 'Known from :from to :to only. What was outside of these days is not in it.',
         'companies' => ':without of the :of companies asked about have no source that tells it, so they are not in it.',
         'also' => 'Also told by :names, which is not counted, because nobody has decided which of them is believed.',
+        'later' => 'Also told by :names. It came after these days were decided or closed, so what it tells of them is not counted.',
         'some_days' => 'Not known for all of these days: :names. What they had outside of the days in brackets is not in it.',
         'unread' => 'Not read to its end yet and not in it: :names.',
         'parts' => 'Not in it, because they tell the whole and not its parts: :names.',

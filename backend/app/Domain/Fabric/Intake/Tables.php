@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class Tables
 {
-    private const RECORD = ['legal_entity_id', 'connect_source_id', 'dataset', 'key', 'revision', 'seen_at', 'taken_at', 'digest', 'body', 'is_gone', 'is_ours', 'is_last', 'person', 'read_by', 'version', 'run', 'mode', 'taken_by'];
+    private const RECORD = ['legal_entity_id', 'connect_source_id', 'dataset', 'key', 'revision', 'seen_at', 'taken_at', 'digest', 'body', 'is_gone', 'is_ours', 'is_last', 'person', 'read_by', 'version', 'run', 'mode'];
 
     private const COMMON = ['legal_entity_id', 'connect_source_id', 'key', 'revision', 'fabric_record_id', 'seen_at', 'taken_at', 'gone_at', 'on_day'];
 
@@ -153,14 +153,17 @@ final readonly class Tables
      *
      * @param  list<array<string, mixed>>  $facts
      * @param  array<string, array<array-key, list<array<string, mixed>>>>  $parts  by dataset of the part and key of the fact
+     * @param  bool  $isNew  none of them stands here, asked since whoever else brings some waits. To look out for one that does costs a fifth of the writing
      * @return array<array-key, int> their numbers by key
      */
-    public function write(Dataset $set, SourceScope $source, array $facts, array $parts): array
+    public function write(Dataset $set, SourceScope $source, array $facts, array $parts, bool $isNew): array
     {
         $columns = array_values(array_unique([...self::COMMON, ...array_keys($set->fields)]));
         $ids = [];
 
-        foreach (DB::select(self::insert($set->table(), $columns).' on conflict (connect_source_id, key) do update set '.self::fromNew($columns, ['connect_source_id', 'key', 'legal_entity_id']).' returning id, key', [self::json($facts)]) as $row) {
+        $over = $isNew ? '' : ' on conflict (connect_source_id, key) do update set '.self::fromNew($columns, ['connect_source_id', 'key', 'legal_entity_id']);
+
+        foreach (DB::select(self::insert($set->table(), $columns).$over.' returning id, key', [self::json($facts)]) as $row) {
             $ids[$row->key] = (int) $row->id;
         }
 
@@ -236,7 +239,7 @@ final readonly class Tables
     {
         $list = '"'.implode('", "', $columns).'"';
 
-        return "insert into {$table} ({$list}) select {$list} from jsonb_populate_recordset(null::{$table}, ?::jsonb)";
+        return "insert into {$table} ({$list}) select {$list} from json_populate_recordset(null::{$table}, ?::json)";
     }
 
     /**

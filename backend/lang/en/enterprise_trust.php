@@ -160,6 +160,7 @@ return [
         'agreed' => 'They agree again',
         'overtaken' => 'A later state came',
         'gone' => 'The record is gone',
+        'apart' => 'They are two different orders',
     ],
     'believed' => [
         'counts' => 'The one that counts is right',
@@ -275,6 +276,7 @@ return [
         'none' => 'No report has been made of figures of connected sources yet.',
         'same' => 'Unchanged',
         'restated' => 'Restated',
+        'after' => 'The file told several companies together. What each of them came to was worked out once the file stood, and not taken from it.',
         'not_open' => 'Some figures of this report need permissions you do not have.',
         'why' => [
             'rule' => 'The rule of the figure has a new version.',

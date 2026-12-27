@@ -17,7 +17,9 @@ use App\Domain\Enterprise\Trust\TrustMoved;
 use App\Domain\Enterprise\Trust\Views\FigureOriginView;
 use App\Domain\Enterprise\Trust\Views\ReportMadeView;
 use App\Domain\Enterprise\Trust\Views\TrustView;
+use App\Domain\Enterprise\Trust\WhoWasBelieved;
 use App\Domain\Enterprise\Views\Kept\SaysWhatMoved;
+use App\Domain\Fabric\Authority\SomebodySpeaks;
 use App\Domain\Fabric\Contracts\AsksForApproval;
 use App\Domain\Fabric\Contracts\KnowsFigures;
 use App\Domain\Fabric\Contracts\NotesAConflict;
@@ -25,10 +27,12 @@ use App\Domain\Fabric\Contracts\SaysWhatAgrees;
 use App\Domain\Fabric\Contracts\SaysWhatIsClosed;
 use App\Domain\Fabric\Reconcile\HowMuchIsTied;
 use App\Domain\Fabric\Trust\Conflicts;
+use App\Domain\Intelligence\Told\RemembersWhatItRestsOn;
 use App\Domain\Intelligence\Told\SaysWhatIsDoubted;
 use App\Domain\Intelligence\Told\SaysWhoSpeaks;
 use App\Domain\Quality\SourceReadiness;
 use App\Domain\Reporting\AReportWasMade;
+use App\Jobs\Enterprise\LookForWhatDisagrees;
 use App\Providers\Enterprise\Trust\ClosedDays;
 use App\Providers\Enterprise\Trust\HearsOfAChange;
 use App\Providers\Enterprise\Trust\WhatSourcesLack;
@@ -43,6 +47,7 @@ final class TrustProvider extends ServiceProvider
         $this->app->bind(SaysWhatIsClosed::class, ClosedDays::class);
         $this->app->bind(NotesAConflict::class, Conflicts::class);
         $this->app->bind(SaysWhoSpeaks::class, ApprovedVoices::class);
+        $this->app->bind(RemembersWhatItRestsOn::class, WhoWasBelieved::class);
         $this->app->bind(SaysWhatIsDoubted::class, DoubtsOfAFigure::class);
         $this->app->bind(KnowsFigures::class, FiguresKnown::class);
         $this->app->bind(AsksForApproval::class, Approving::class);
@@ -58,6 +63,8 @@ final class TrustProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Whoever is believed now, or whatever is let pass now, is held against what was found before.
+        Event::listen(SomebodySpeaks::class, static fn (SomebodySpeaks $change): mixed => LookForWhatDisagrees::dispatch($change->company));
         Event::listen(AReportWasMade::class, KeepsWhatWasReported::class);
     }
 }

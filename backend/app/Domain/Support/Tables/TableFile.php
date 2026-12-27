@@ -9,8 +9,6 @@ use DateTimeInterface;
 use Generator;
 use OpenSpout\Common\Entity\Cell\FormulaCell;
 use OpenSpout\Common\Entity\Row;
-use OpenSpout\Reader\CSV\Options as CsvOptions;
-use OpenSpout\Reader\CSV\Reader as CsvReader;
 use OpenSpout\Reader\XLSX\Options as XlsxOptions;
 use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 use Throwable;
@@ -50,26 +48,29 @@ final class TableFile
             throw new NotATable;
         }
 
-        $reader = $format === 'csv' ? self::csv($path) : self::xlsx();
-        $unworked = $format === 'csv' ? [] : UnworkedFormulas::in($path);
+        if ($format === 'csv') {
+            foreach (self::lines($path) as $line => $cells) {
+                if (self::saysSomething($cells)) {
+                    yield ['sheet' => 1, 'line' => $line, 'cells' => $cells];
+                }
+            }
+
+            return;
+        }
+
+        $reader = self::xlsx();
+        $unworked = UnworkedFormulas::in($path);
 
         try {
             $reader->open($path);
 
             foreach ($reader->getSheetIterator() as $at => $sheet) {
                 foreach ($sheet->getRowIterator() as $line => $row) {
-                    $cells = self::cells($row, $withTimes, $format === 'csv' ? null : ($unworked[(int) $at][(int) $line] ?? []));
-                    $said = implode('', $cells);
+                    $cells = self::cells($row, $withTimes, $unworked[(int) $at][(int) $line] ?? []);
 
-                    if ($said === '') {
-                        continue;
+                    if (self::saysSomething($cells)) {
+                        yield ['sheet' => (int) $at, 'line' => (int) $line, 'cells' => $cells];
                     }
-
-                    if (! mb_check_encoding($said, 'UTF-8')) {
-                        throw new NotATable(NotATable::LETTERS);
-                    }
-
-                    yield ['sheet' => (int) $at, 'line' => (int) $line, 'cells' => $cells];
                 }
             }
         } catch (NotATable $known) {
@@ -79,6 +80,41 @@ final class TableFile
         } finally {
             $reader->close();
         }
+    }
+
+    /**
+     * The lines of plain text. Whatever stands in a cell is what somebody wrote, a formula too. A blank line is still a
+     * line to whoever counts them on a screen.
+     *
+     * @return Generator<int, list<string>> by line, counted from one
+     */
+    private static function lines(string $path): Generator
+    {
+        $file = @fopen($path, 'rb') ?: throw new NotATable;
+
+        try {
+            // The mark some programs put before the first word is none of it.
+            fread($file, 3) === "\u{FEFF}" || rewind($file);
+            $between = self::separator($path);
+
+            for ($line = 1; ($cells = fgetcsv($file, null, $between, '"', '')) !== false; $line++) {
+                yield $line => $cells === [null] ? [''] : array_map(trim(...), $cells);
+            }
+        } finally {
+            fclose($file);
+        }
+    }
+
+    /**
+     * @param  list<string>  $cells
+     *
+     * @throws NotATable
+     */
+    private static function saysSomething(array $cells): bool
+    {
+        $said = implode('', $cells);
+
+        return $said !== '' && (mb_check_encoding($said, 'UTF-8') ?: throw new NotATable(NotATable::LETTERS));
     }
 
     /**
@@ -117,19 +153,10 @@ final class TableFile
         return mb_strtolower(trim($said));
     }
 
-    private static function csv(string $path): CsvReader
-    {
-        $options = new CsvOptions;
-        // A blank row is still a row to whoever counts them on a screen.
-        $options->SHOULD_PRESERVE_EMPTY_ROWS = true;
-        $options->FIELD_DELIMITER = self::separator($path);
-
-        return new CsvReader($options);
-    }
-
     private static function xlsx(): XlsxReader
     {
         $options = new XlsxOptions;
+        // A blank row is still a row to whoever counts them on a screen.
         $options->SHOULD_PRESERVE_EMPTY_ROWS = true;
 
         return new XlsxReader($options);
@@ -158,10 +185,10 @@ final class TableFile
     }
 
     /**
-     * @param  ?array<int, true>  $unworked  the columns whose formula has no result in the file. Null for a file of plain text, where a formula is what somebody wrote
+     * @param  array<int, true>  $unworked  the columns whose formula has no result in the file
      * @return list<string>
      */
-    private static function cells(Row $row, bool $withTimes, ?array $unworked): array
+    private static function cells(Row $row, bool $withTimes, array $unworked): array
     {
         $cells = array_values($row->getCells());
 
@@ -172,7 +199,7 @@ final class TableFile
             }
 
             // A formula is never worked out here: what the spreadsheet last wrote beside it is read.
-            $value = $cell instanceof FormulaCell && $unworked !== null ? $cell->getComputedValue() : $cell->getValue();
+            $value = $cell instanceof FormulaCell ? $cell->getComputedValue() : $cell->getValue();
 
             return match (true) {
                 $value === null => '',

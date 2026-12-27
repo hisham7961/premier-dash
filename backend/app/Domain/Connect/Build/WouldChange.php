@@ -8,8 +8,10 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Manifest\Manifest;
 use App\Domain\Connect\Manifest\Manifests;
+use App\Domain\Connect\Manifest\Reads;
 use App\Domain\Connect\Reading\Unread;
 use App\Domain\Connect\Runs\Retold;
+use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Datasets\Read;
 use App\Domain\Fabric\Intake\Persons;
@@ -48,7 +50,6 @@ final readonly class WouldChange
             $account = $this->entities->runOnly((int) $source->held_by, static fn (): ?ConnectAccount => ConnectAccount::query()->find($source->connect_account_id)) ?? throw NotBuilt::because('nothing_read_yet');
             $facts = static fn () => Read::of($dataset, [(int) $company->id], withTests: true)->where('connect_source_id', $source->id);
             $told = ['looked_at' => 0, 'all' => $facts()->count(), 'changed' => 0, 'refused' => 0, 'fields' => [], 'months' => [], 'money' => [], 'not_known' => []];
-            $money = array_keys(array_filter($set->fields, static fn ($field): bool => $field->type === 'money'));
             [$sums, $readers, $before] = [[], [], null];
 
             while ($told['looked_at'] < self::MOST) {
@@ -65,8 +66,9 @@ final readonly class WouldChange
                     $told['looked_at']++;
                     $record = $records[$fact->getAttribute('fabric_record_id')] ?? null;
                     $reader = $record === null || $record->is_gone || $record->read_by !== $account->provider ? null : $readers[$record->version] ??= $this->reader($account, (int) $record->version, $dataset, $now, $source);
+                    [$reader, $old] = $reader ?: [null, null];
 
-                    if (! $reader instanceof Retold || $reader->isTheSame()) {
+                    if ($reader === null || $reader->isTheSame()) {
                         continue;
                     }
 
@@ -93,15 +95,19 @@ final readonly class WouldChange
                         $told['fields'][$field] = ($told['fields'][$field] ?? 0) + 1;
                     }
 
-                    foreach (array_intersect($money, $fields) as $field) {
-                        // An amount in another currency is another amount: both sides are told in their own.
-                        self::add($sums, $field, $record->body['currency'] ?? $source->currency, $record->body[$field] ?? null, 0);
-                        self::add($sums, $field, $values['currency'] ?? $source->currency, $values[$field], 1);
+                    $was = $record->body['currency'] ?? $source->currency;
+                    $is = $values['currency'] ?? $source->currency;
+                    self::addChanged($sums, $set, '', [$old->map, $now->map], $record->body, $values, $was, $is);
+
+                    foreach ($parts as $part => $rows) {
+                        foreach ($rows as $nth => $row) {
+                            self::addChanged($sums, $set->children[$part], "{$part}.", [(array) ($old->with[$part]['map'] ?? []), (array) ($now->with[$part]['map'] ?? [])], $record->body[$part][$nth] ?? [], $row, $was, $is);
+                        }
                     }
                 }
             }
 
-            foreach (array_filter($readers, static fn (mixed $one): bool => $one instanceof Retold) as $reader) {
+            foreach (array_column(array_filter($readers), 0) as $reader) {
                 foreach ($reader->left() as $field => $times) {
                     $told['not_known'][$field] = ($told['not_known'][$field] ?? 0) + $times;
                 }
@@ -116,12 +122,41 @@ final readonly class WouldChange
         });
     }
 
-    private function reader(ConnectAccount $account, int $version, string $dataset, mixed $now, ConnectSource $source): Retold|false
+    /** @return array{0: Retold, 1: Reads}|false with how it was read then */
+    private function reader(ConnectAccount $account, int $version, string $dataset, mixed $now, ConnectSource $source): array|false
     {
         try {
-            return new Retold($this->manifests->of($account->replicate()->forceFill(['manifest_version' => $version]))->dataset($dataset), $now, $source, $this->persons);
+            $then = $this->manifests->of($account->replicate()->forceFill(['manifest_version' => $version]))->dataset($dataset);
+
+            return [new Retold($then, $now, $source, $this->persons), $then];
         } catch (Refused) {
             return false;
+        }
+    }
+
+    /**
+     * The amounts of one row that are others than before. One in another currency is another amount, though its number
+     * is the same: both sides are told in their own.
+     *
+     * @param  array<string, array{0: BigDecimal, 1: BigDecimal, 2: string, 3: string}>  $sums
+     * @param  array{0: array<string, mixed>, 1: array<string, mixed>}  $maps  how it was read and how it would be
+     * @param  array<string, mixed>  $before
+     * @param  array<string, mixed>  $now
+     */
+    private static function addChanged(array &$sums, Dataset $set, string $of, array $maps, array $before, array $now, ?string $was, ?string $is): void
+    {
+        foreach ($set->fields as $field => $its) {
+            if ($its->type !== 'money') {
+                continue;
+            }
+
+            // Some amounts have a currency of their own beside that of the row.
+            [$first, $then] = [$before[$maps[0][$field]['of'] ?? 'currency'] ?? $was, $now[$maps[1][$field]['of'] ?? 'currency'] ?? $is];
+
+            if ($first !== $then || self::isAnother($now[$field] ?? null, $before[$field] ?? null)) {
+                self::add($sums, $of.$field, $first, $before[$field] ?? null, 0);
+                self::add($sums, $of.$field, $then, $now[$field] ?? null, 1);
+            }
         }
     }
 

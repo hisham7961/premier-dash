@@ -106,12 +106,12 @@ final readonly class Connectors
         return null;
     }
 
-    /** One written here is tried when an example was read by every one of its datasets as they were approved. @return array{manifest: string, answers: int}|null */
+    /** One written here is tried when an example was read by every one of its datasets as they were approved, with nothing they ask left out. @return array{manifest: string, answers: int}|null */
     private function triedHere(?int $company, Manifest $manifest): ?array
     {
         $proven = $this->written->among($company, static fn (Builder $its): ?array => $its->where('key', $manifest->key)->where('version', $manifest->version)->first(['id', 'proven'])?->proven) ?? [];
 
-        return array_diff_key($manifest->datasets, array_filter((array) $proven, static fn (array $one): bool => $one['taken'] > 0)) === [] ? ['manifest' => $manifest->digest(), 'answers' => count((array) $proven)] : null;
+        return array_diff_key($manifest->datasets, array_filter((array) $proven, static fn (array $one): bool => $one['taken'] > 0 && ($one['without'] ?? []) === [])) === [] ? ['manifest' => $manifest->digest(), 'answers' => count((array) $proven)] : null;
     }
 
     /** Where it is written that the invented answers of a manifest passed, by the test that plays them. */
@@ -120,8 +120,8 @@ final readonly class Connectors
         return config('premier.connect.proof')."/{$key}.json";
     }
 
-    /** @return array<string, array{names: array{en: string, ar: string}, area: string, why?: array{en: string, ar: string}, blocked?: array{en: string, ar: string}, by_file?: list<string>}> */
-    private function known(): array
+    /** Those the catalogue names and nobody has built. @return array<string, array{names: array{en: string, ar: string}, area: string, why?: array{en: string, ar: string}, blocked?: array{en: string, ar: string}, by_file?: list<string>}> */
+    public function known(): array
     {
         $file = $this->shipped->folder.'/'.ShippedManifests::CATALOGUE.'.php';
 
