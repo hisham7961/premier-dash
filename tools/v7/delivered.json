@@ -42,7 +42,7 @@
    "three_workers_over_the_same_days_leave_one_tie_and_one_case_of_each"
   ],
   "remaining": "A sale, its payment and its payout are counted once on invented records. Costs that two sources tell are compared for fees and freight; other costs come with the pieces that read them.",
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "O4.3": {
   "state": "TESTED",
@@ -72,7 +72,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "S2.1": {
   "state": "TESTED",
@@ -342,7 +342,7 @@
    "cases_come_with_the_largest_difference_first_and_their_currencies_are_never_added"
   ],
   "remaining": "Every case carries all that is asked for. Shown on invented records only.",
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "S3.4.6": {
   "state": "TESTED",
@@ -593,7 +593,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.shopify": {
   "state": "TESTED",
@@ -608,7 +608,7 @@
    "what_is_written_of_its_proof_is_true",
    "the_parts_of_a_payout_come_to_what_was_paid"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.woocommerce": {
   "state": "TESTED",
@@ -626,7 +626,7 @@
    "the_price_of_a_piece_stands_before_the_reduction_beside_it",
    "what_was_typed_about_a_customer_is_not_taken_in"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.salla": {
   "state": "TESTED",
@@ -640,7 +640,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.magento": {
   "state": "TESTED",
@@ -654,7 +654,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.bigcommerce": {
   "state": "TESTED",
@@ -672,7 +672,7 @@
    "an_order_comes_with_all_of_its_lines",
    "what_was_typed_about_a_customer_is_not_taken_in"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.amazon": {
   "state": "TESTED",
@@ -689,7 +689,7 @@
    "a_refund_amazon_held_back_and_let_go_is_one_refund",
    "the_parts_of_a_payout_come_to_what_was_paid"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.noon": {
   "state": "PARTIAL",
@@ -706,7 +706,7 @@
    "a_session_is_carried_by_its_cookies_and_by_nothing_else_that_was_set_with_them"
   ],
   "remaining": "Only orders the seller sends from his own warehouse. noon's public documentation describes no returns, no payouts and no list of offers; its exports are named without their columns, so those come by file.",
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.trendyol": {
   "state": "TESTED",
@@ -727,7 +727,7 @@
    "a_list_that_became_shorter_while_it_was_read_is_read_again",
    "a_way_to_pay_is_named_or_unknown"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.own-shop": {
   "state": "TESTED",
@@ -744,7 +744,7 @@
    "the_example_of_a_shop_is_data_and_nothing_but_data",
    "what_was_typed_about_a_customer_is_not_taken_in"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.meta-ads": {
   "state": "TESTED",
@@ -967,7 +967,7 @@
    "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
    "the_balance_of_yesterday_stays_when_that_of_today_is_read"
   ],
-  "commit": "52e1530a"
+  "commit": "b2a47e92"
  },
  "K.relay": {
   "state": "EXTERNAL_BLOCKED",
@@ -975,7 +975,7 @@
   "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
   "tests": [],
   "remaining": "Relay offers no public interface (its help page of 11 August 2026): the owner exports the transactions and can ask Relay for access. Until then by file.",
-  "commit": "52e1530a"
+  "commit": "b2a47e92"
  },
  "K.payoneer": {
   "state": "EXTERNAL_BLOCKED",
@@ -983,7 +983,7 @@
   "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
   "tests": [],
   "remaining": "Payoneer gives an application only to those it accepts and its documentation refuses to be read: the owner asks the account manager for one that reads balances and transactions. Until then by file.",
-  "commit": "52e1530a"
+  "commit": "b2a47e92"
  },
  "K.wise": {
   "state": "TESTED",
@@ -999,7 +999,7 @@
    "the_statement_of_a_balance_is_asked_for_in_its_own_currency",
    "a_balance_that_is_not_told_is_no_nought"
   ],
-  "commit": "52e1530a"
+  "commit": "b2a47e92"
  },
  "K.mashreq": {
   "state": "EXTERNAL_BLOCKED",
@@ -1007,7 +1007,7 @@
   "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
   "tests": [],
   "remaining": "The bank gives client ID, secret and address by contract: the owner asks for Account Statement and Account Balance without payments. Until then by file, best MT940.",
-  "commit": "52e1530a"
+  "commit": "b2a47e92"
  },
  "K.wio": {
   "state": "EXTERNAL_BLOCKED",
@@ -1015,7 +1015,7 @@
   "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
   "tests": [],
   "remaining": "Wio publishes no documentation of an interface for businesses: the owner asks its support. Until then by file.",
-  "commit": "52e1530a"
+  "commit": "b2a47e92"
  },
  "K.local-banks": {
   "state": "EXTERNAL_BLOCKED",
@@ -1023,7 +1023,7 @@
   "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
   "tests": [],
   "remaining": "Each bank gives an interface by its own contract: the owner asks the bank for a daily statement as MT940, CAMT.053, OFX, Excel or CSV, or for the documents of a reading interface.",
-  "commit": "52e1530a"
+  "commit": "b2a47e92"
  },
  "K.myfatoorah": {
   "state": "TESTED",
@@ -1036,9 +1036,10 @@
    "what_is_no_answer_is_never_data",
    "what_is_written_of_its_proof_is_true",
    "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
-   "a_customer_of_whom_only_the_code_of_the_country_is_told_is_nobody"
+   "a_customer_of_whom_only_the_code_of_the_country_is_told_is_nobody",
+   "a_deposit_of_which_fewer_payments_came_than_it_counts_has_no_items"
   ],
-  "commit": "52e1530a"
+  "commit": "b2a47e92"
  },
  "K.tabby": {
   "state": "TESTED",
@@ -1052,9 +1053,10 @@
    "what_is_written_of_its_proof_is_true",
    "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
    "an_order_that_was_only_authorised_is_no_money",
-   "what_a_payment_provider_paid_out_holds_its_payments_its_refunds_and_its_own_fee_and_the_total_is_no_line_of_it"
+   "what_a_payment_provider_paid_out_holds_its_payments_its_refunds_and_its_own_fee_and_the_total_is_no_line_of_it",
+   "a_source_whose_provider_never_says_whose_it_is_is_read_on_only_once_a_person_gave_it_again"
   ],
-  "commit": "52e1530a"
+  "commit": "b2a47e92"
  },
  "K.tamara": {
   "state": "PARTIAL",
@@ -1068,10 +1070,11 @@
    "what_is_written_of_its_proof_is_true",
    "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
    "a_claim_that_was_settled_in_part_goes_on",
-   "what_a_payment_provider_paid_out_holds_its_payments_its_refunds_and_its_own_fee_and_the_total_is_no_line_of_it"
+   "what_a_payment_provider_paid_out_holds_its_payments_its_refunds_and_its_own_fee_and_the_total_is_no_line_of_it",
+   "a_source_whose_provider_never_says_whose_it_is_is_read_on_only_once_a_person_gave_it_again"
   ],
   "remaining": "Tamara lists claims alone: payments, refunds and settlements come by its settlement report, whose columns are not published, so the names of its columns are confirmed by a person with the first file.",
-  "commit": "52e1530a"
+  "commit": "b2a47e92"
  },
  "K.stripe": {
   "state": "TESTED",
@@ -1085,9 +1088,12 @@
    "what_is_written_of_its_proof_is_true",
    "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
    "what_went_into_a_payout_is_read_to_its_end_or_the_payout_is_not_taken_at_all",
-   "an_application_that_may_also_send_money_is_too_wide"
+   "an_application_that_may_also_send_money_is_too_wide",
+   "the_payouts_of_a_busy_shop_come_in_parts_and_a_reading_goes_on_behind_the_last_one_that_was_kept",
+   "what_becomes_of_a_payout_and_a_dispute_days_later_is_read",
+   "a_source_whose_provider_never_says_whose_it_is_is_read_on_only_once_a_person_gave_it_again"
   ],
-  "commit": "52e1530a"
+  "commit": "b2a47e92"
  },
  "K.paypal": {
   "state": "TESTED",
@@ -1100,9 +1106,10 @@
    "what_is_no_answer_is_never_data",
    "what_is_written_of_its_proof_is_true",
    "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
-   "an_application_that_may_also_send_money_is_too_wide"
+   "an_application_that_may_also_send_money_is_too_wide",
+   "a_transaction_paypal_does_not_name_is_not_taken_as_gone"
   ],
-  "commit": "52e1530a"
+  "commit": "b2a47e92"
  },
  "K.settlements": {
   "state": "TESTED",
@@ -1113,9 +1120,11 @@
   "tests": [
    "the_settlement_of_a_marketplace_is_taken_apart_into_what_each_order_brought_and_cost",
    "what_a_payment_provider_paid_out_holds_its_payments_its_refunds_and_its_own_fee_and_the_total_is_no_line_of_it",
-   "a_settlement_whose_total_does_not_fit_its_lines_is_not_taken"
+   "a_settlement_whose_total_does_not_fit_its_lines_is_not_taken",
+   "a_line_of_a_settlement_names_its_payment_and_keeps_the_number_of_the_order_beside_it",
+   "what_is_kept_back_of_a_payment_is_a_line_of_its_own_and_the_payment_comes_to_what_it_brought"
   ],
-  "commit": "52e1530a"
+  "commit": "b2a47e92"
  },
  "K.cod": {
   "state": "TESTED",
@@ -1126,7 +1135,7 @@
   "tests": [
    "what_a_carrier_paid_out_is_one_payout_whose_amount_is_the_sum_of_its_lines"
   ],
-  "commit": "52e1530a"
+  "commit": "b2a47e92"
  },
  "F.csv": {
   "state": "TESTED",
@@ -1207,7 +1216,7 @@
    "the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about"
   ],
   "remaining": "M5AZN publishes no interface: the owner asks its support for one that only reads parcels, stock and settlements. Until then by file (carrier_parcels, stock_count, cod_statement).",
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.logestechs": {
   "state": "TESTED",
@@ -1223,7 +1232,7 @@
    "a_carrier_is_asked_only_about_his_own_parcels_that_are_open_or_only_just_over",
    "nothing_of_a_person_comes_out_of_a_carrier"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.torod": {
   "state": "EXTERNAL_BLOCKED",
@@ -1233,7 +1242,7 @@
    "the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about"
   ],
   "remaining": "The documentation of Torod shows no content from here: the owner asks for its tracking questions and a key that cannot create. Until then by file (carrier_parcels, cod_statement).",
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.dhl": {
   "state": "TESTED",
@@ -1250,7 +1259,7 @@
    "nothing_of_a_person_comes_out_of_a_carrier",
    "an_answer_about_another_parcel_or_about_two_is_laid_aside"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.fedex": {
   "state": "TESTED",
@@ -1267,7 +1276,7 @@
    "nothing_of_a_person_comes_out_of_a_carrier",
    "many_go_into_one_question_and_what_is_not_there_is_counted_and_told"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.aramex": {
   "state": "EXTERNAL_BLOCKED",
@@ -1277,7 +1286,7 @@
    "the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about"
   ],
   "remaining": "Aramex describes its codes to customers only and refuses its pages: the owner asks for the tracking manual. Until then by file (carrier_parcels, cod_statement).",
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.ups": {
   "state": "PARTIAL",
@@ -1295,7 +1304,7 @@
    "the_number_an_order_names_is_taken_only_where_its_form_says_whose_it_is"
   ],
   "remaining": "The list of codes of UPS stands behind a sign-in: every code but out for delivery and delivered is read as unknown until its owner brings the list.",
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.smsa": {
   "state": "EXTERNAL_BLOCKED",
@@ -1305,7 +1314,7 @@
    "the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about"
   ],
   "remaining": "SMSA describes its questions to customers only: the owner asks for the manual of its interface with its codes. Until then by file (carrier_parcels, cod_statement).",
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.amazon-fba": {
   "state": "TESTED",
@@ -1319,7 +1328,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.noon-fulfilment": {
   "state": "EXTERNAL_BLOCKED",
@@ -1329,7 +1338,7 @@
    "a_count_of_the_store_is_asked_for_its_day_and_an_order_to_a_supplier_keeps_its_lines_together"
   ],
   "remaining": "noon describes no question for what lies in its own warehouses: the owner exports its stock report or asks noon. Until then by file (stock_count, carrier_parcels).",
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.warehouse": {
   "state": "TESTED",
@@ -1347,7 +1356,7 @@
    "what_lay_in_store_yesterday_stays_beside_what_lies_there_today",
    "a_count_of_the_store_is_asked_for_its_day_and_an_order_to_a_supplier_keeps_its_lines_together"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.supplier-portal": {
   "state": "TESTED",
@@ -1364,7 +1373,7 @@
    "the_page_shows_the_answers_that_are_read_and_no_others",
    "a_count_of_the_store_is_asked_for_its_day_and_an_order_to_a_supplier_keeps_its_lines_together"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "K.own-logistics": {
   "state": "TESTED",
@@ -1382,7 +1391,7 @@
    "the_cash_of_a_parcel_and_the_settlement_it_came_in_meet_by_their_numbers",
    "the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about"
   ],
-  "commit": "8cb613be"
+  "commit": "b2a47e92"
  },
  "D02.01": {
   "state": "TESTED",
@@ -1448,7 +1457,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "D02.05": {
   "state": "TESTED",
@@ -1465,7 +1474,7 @@
    "an_order_paid_in_two_parts_agrees_one_paid_twice_does_not_and_a_claim_that_never_becomes_money_is_none"
   ],
   "remaining": "A supply order is compared with its arrivals in pieces; what a place holds is not yet laid next to the stock in Odoo.",
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "D02.06": {
   "state": "TESTED",
@@ -1479,7 +1488,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "D02.07": {
   "state": "TESTED",
@@ -1494,7 +1503,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "D02.08": {
   "state": "TESTED",
@@ -1510,7 +1519,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "D02.09": {
   "state": "PARTIAL",
@@ -1625,7 +1634,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "S5.1.1": {
   "state": "TESTED",
@@ -1639,7 +1648,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "S5.1.2": {
   "state": "TESTED",
@@ -1675,7 +1684,7 @@
    "what_was_not_read_that_far_or_is_not_connected_is_not_called_wrong"
   ],
   "remaining": "Rules hold on invented records; how real references of a bank are written shows only with a real statement.",
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "S5.1.4": {
   "state": "TESTED",
@@ -1690,7 +1699,7 @@
    "a_yes_to_a_case_that_moved_since_is_no_yes"
   ],
   "remaining": "No decision writes anything outside. No live source was connected.",
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "S5.1.5": {
   "state": "TESTED",
@@ -1714,7 +1723,7 @@
    "an_order_an_invoice_a_payment_and_a_claim_of_300_are_one_sale_of_300"
   ],
   "remaining": "A claim is told for the campaign's day, because platforms do not name the order it is about.",
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "X5.2": {
   "state": "TESTED",
@@ -1756,7 +1765,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "D05.03": {
   "state": "TESTED",
@@ -1771,7 +1780,7 @@
    "an_invoice_of_the_books_is_laid_next_to_its_order_and_what_came_in_next_to_what_the_books_say_was_paid"
   ],
   "remaining": "Runs every ten minutes and over the last weeks at night. Which decisions go to which roles in the approved matrix of the owner is his to set.",
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "S8.1.2": {
   "state": "TESTED",
@@ -1855,7 +1864,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "D11.05.a": {
   "state": "TESTED",
@@ -1869,7 +1878,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "D11.05.b": {
   "state": "TESTED",
@@ -1884,7 +1893,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "S15.1.1": {
   "state": "TESTED",
@@ -2054,7 +2063,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "988aaf39"
+  "commit": "b2a47e92"
  },
  "S15.2.6": {
   "state": "PARTIAL",
