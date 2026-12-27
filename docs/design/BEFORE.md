@@ -6,6 +6,8 @@ The name says it all: `page__language-theme-width.png`, the phone with `phone-` 
 
 **How to repeat them.** Fill a database of its own with the invented world (`tools/screens/README.md`, `tools/v7/world/Make.php`), start the server on it, then `tools/screens/tour.mjs` for the web and `tools/screens/tour-phone.mjs --pictures` for the phone. The phone tour is fixed at a width of 390 and single density; for these pictures a copy of it outside the repository was set to 375 and double.
 
+On an empty database the two scripts of the invented world did not run through as they stand on this day: `demo/legal.php` asks for a company that a later part makes, and `Make.php` stops at a second source that looks like the first. A corrected copy outside the repository was used.
+
 **What the pictures do not show truly.** The phone is drawn by the test engine of Flutter and not by a device: shadows come out as black lines, and the plan of the Virtual Office stays empty. On the web the Virtual Office shows its flat plan, because the browser without a screen has no 3D. The three web fonts were served from the machine itself. In the invented business the order book has one very large day.
 
 ## Web
