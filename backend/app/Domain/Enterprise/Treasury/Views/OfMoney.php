@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Enterprise\Center\NamedCompanies;
 use App\Domain\Enterprise\Treasury\Holding;
 use App\Domain\Enterprise\Treasury\Holdings;
 use App\Domain\Enterprise\Trust\FigureNow;
@@ -31,7 +32,6 @@ use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
 use App\Domain\Money\Money;
 use App\Domain\Strategy\Said;
 use App\Domain\Support\Figures as InFigures;
-use App\Domain\Support\ReadOnce;
 use App\Models\LegalEntity;
 
 /** What the views about money have in common: whose it is, the figures of the registry for one company, and how far the sources go. */
@@ -54,11 +54,9 @@ trait OfMoney
     /** @return array<int, LegalEntity> by their number, in the order they were asked for */
     private static function companies(Ask $ask): array
     {
-        return ReadOnce::of('companies asked about '.implode(',', $ask->companies), static function () use ($ask): array {
-            $found = LegalEntity::query()->whereKey($ask->companies)->get()->keyBy('id');
+        $found = NamedCompanies::of($ask->companies);
 
-            return array_filter(array_combine($ask->companies, array_map(static fn (int $one): ?LegalEntity => $found->get($one), $ask->companies)));
-        });
+        return array_filter(array_combine($ask->companies, array_map(static fn (int $one): ?LegalEntity => $found->get($one), $ask->companies)));
     }
 
     private static function whose(LegalEntity $company): Said

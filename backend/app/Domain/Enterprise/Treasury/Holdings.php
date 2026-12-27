@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Enterprise\Treasury;
 
 use App\Domain\Access\EntityClock;
+use App\Domain\Enterprise\Center\NamedCompanies;
 use App\Domain\Intelligence\Liquidity\AccountTold;
 use App\Domain\Intelligence\Liquidity\Liquidity;
 use App\Domain\Intelligence\Liquidity\Marked;
@@ -142,7 +143,7 @@ final readonly class Holdings
      */
     public function today(array $companies): array
     {
-        return LegalEntity::query()->whereKey($companies)->get()->mapWithKeys(fn (LegalEntity $one): array => [(int) $one->id => $this->clock->today($one)->toDateString()])->all();
+        return NamedCompanies::of($companies)->mapWithKeys(fn (LegalEntity $one): array => [(int) $one->id => $this->clock->today($one)->toDateString()])->all();
     }
 
     /**

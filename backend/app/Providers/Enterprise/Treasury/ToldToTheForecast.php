@@ -9,12 +9,13 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Center\EnterpriseSwitch;
+use App\Domain\Enterprise\Center\NamedCompanies;
 use App\Domain\Enterprise\Treasury\Holdings;
 use App\Domain\Enterprise\Treasury\InTheBooks;
 use App\Domain\Enterprise\Treasury\OpenCases;
 use App\Domain\Enterprise\Treasury\Payout;
 use App\Domain\Enterprise\Treasury\Payouts;
-use App\Domain\Enterprise\Views\Kept\SaysWhatMoved;
+use App\Domain\Enterprise\Views\Kept\WhatMoved;
 use App\Domain\Intelligence\CashFlow\Horizon;
 use App\Domain\Intelligence\CashFlow\ToldMoneySource;
 use App\Domain\Intelligence\CashFlow\ToldReceipt;
@@ -22,17 +23,14 @@ use App\Domain\Intelligence\Told\SaysWhoSpeaks;
 use App\Domain\Intelligence\Told\ToBeBilled;
 use App\Domain\Intelligence\Told\Voice;
 use App\Domain\Legal\EntityBooks;
-use App\Models\ConnectSource;
-use App\Models\LegalEntity;
-use Illuminate\Contracts\Container\Container;
-use Illuminate\Support\Facades\DB;
+use App\Domain\Support\ReadOnce;
 
 /** What the cash statement is told by payers, carriers, banks and people of the companies whose books stand in it. */
 final readonly class ToldToTheForecast implements ToldMoneySource
 {
     private const DATASETS = ['payouts', 'charges', 'parcels', 'movements', 'balances', 'subscriptions'];
 
-    public function __construct(private LegalEntityContext $entities, private EnterpriseSwitch $center, private Payouts $payouts, private Holdings $holdings, private SaysWhoSpeaks $speaks, private Container $container) {}
+    public function __construct(private LegalEntityContext $entities, private EnterpriseSwitch $center, private Payouts $payouts, private Holdings $holdings, private SaysWhoSpeaks $speaks, private WhatMoved $moved) {}
 
     public function onItsWay(MetricContext $context, Horizon $horizon): array
     {
@@ -66,7 +64,7 @@ final readonly class ToldToTheForecast implements ToldMoneySource
 
         foreach ($this->booksOf($context) as $id => $books) {
             array_push($held, ...$this->entities->runOnly($id, function () use ($id, $books, $context): array {
-                $entity = LegalEntity::query()->findOrFail($id);
+                $entity = NamedCompanies::of([$id])[$id];
                 $found = [];
 
                 foreach ($this->holdings->of([$id]) as $one) {
@@ -94,9 +92,8 @@ final readonly class ToldToTheForecast implements ToldMoneySource
         }
 
         return $this->entities->runUnscoped(fn (): string => md5(json_encode([
-            array_map(static fn (SaysWhatMoved $one): string => $one->mark($companies, self::DATASETS), iterator_to_array($this->container->tagged(SaysWhatMoved::TAG), false)),
-            DB::table('fabric_cases')->whereIn('legal_entity_id', $companies)->max('moved_at'),
-            DB::table('enterprise_restrictions')->whereIn('legal_entity_id', $companies)->selectRaw('count(*) as n, max(updated_at) as at')->first(),
+            // What a person marked at a bank is none of what a view rests on by its datasets.
+            $this->moved->of($companies, self::DATASETS, [["select concat(count(*), '/', max(r.updated_at)) from enterprise_restrictions r where r.legal_entity_id = any(?::bigint[])", ['{'.implode(',', $companies).'}']]]),
             self::sees($context, P::ENTERPRISE_VIEW_TREASURY, P::FINANCE_VIEW_BANK_BALANCES),
         ], JSON_THROW_ON_ERROR)));
     }
@@ -107,7 +104,7 @@ final readonly class ToldToTheForecast implements ToldMoneySource
      */
     private function of(int $id, array $books, MetricContext $context, Horizon $horizon): array
     {
-        $entity = LegalEntity::query()->findOrFail($id);
+        $entity = NamedCompanies::of([$id])[$id];
         $from = $horizon->from->toDateString();
         $to = $horizon->to()->toDateString();
         $isWhole = array_diff($books, $context->companyIds) === [];
@@ -127,13 +124,13 @@ final readonly class ToldToTheForecast implements ToldMoneySource
         $payouts = array_values(array_filter($this->payouts->of([$id], $from, $to), static fn (Payout $one): bool => in_array($one->state, [Payout::ON_ITS_WAY, Payout::LATE, Payout::NOT_KNOWN], true) && $one->settled->link === null && $one->settled->expected->isAvailable() && $soon($one->due)));
         $inBooks = InTheBooks::payouts($id, $payouts);
         $found = array_map(static fn (Payout $one): ToldReceipt => $say('payout:'.$one->id, ToldReceipt::PAYOUT, $one->payer, 1, $one->settled->expected, $one->due, $inBooks[$one->id], '/enterprise/money/payout/'.rawurlencode('source:'.$one->source).'/'.rawurlencode($one->key).'?entity='.$id), $payouts);
-        $names = ConnectSource::query()->where('legal_entity_id', $id)->pluck('name', 'id');
+        $open = OpenCases::ofKinds([$id], ['cod', 'payment_payout'], areOfDays: true);
 
         foreach (['cod' => ['parcel', ToldReceipt::CASH_OF_A_CARRIER], 'payment_payout' => ['charge', ToldReceipt::PAYMENTS]] as $case => [$thing, $kind]) {
             // Only whole days that wait. One that was handed over or paid out in part is a payout above or a case to look at.
-            $days = array_values(array_filter(OpenCases::of([$id], $case, areOfDays: true), static fn (array $one): bool => $one['day'] !== null && $one['observed']->money() === null && $one['expected']->isAvailable() && $soon($one['due'])));
+            $days = array_values(array_filter($open[$case], static fn (array $one): bool => $one['day'] !== null && $one['observed']->money() === null && $one['expected']->isAvailable() && $soon($one['due'])));
             $of = InTheBooks::days($id, $thing, array_map(static fn (array $one): array => ['id' => $one['id'], 'source' => $one['source'], 'day' => $one['day']], $days));
-            array_push($found, ...array_map(static fn (array $one): ToldReceipt => $say($case.':'.$one['id'], $kind, (string) ($names[$one['source']] ?? ''), (int) $one['counted'], $one['expected'], $one['due'], $of[$one['id']], '/enterprise/cases/'.$one['id'].'?entity='.$id), $days));
+            array_push($found, ...array_map(static fn (array $one): ToldReceipt => $say($case.':'.$one['id'], $kind, $one['from'], (int) $one['counted'], $one['expected'], $one['due'], $of[$one['id']], '/enterprise/cases/'.$one['id'].'?entity='.$id), $days));
         }
 
         // Whoever is believed for the figures of subscriptions is believed here.
@@ -153,16 +150,10 @@ final readonly class ToldToTheForecast implements ToldMoneySource
             return [];
         }
 
-        $verified = static fn () => DB::table('legal_entity_companies')->where('link_state', 'verified');
-        $books = [];
+        $reader = $context->user;
 
-        foreach ($verified()->whereIn('legal_entity_id', $verified()->whereIn('company_id', $context->companyIds)->select('legal_entity_id'))->orderBy('legal_entity_id')->orderBy('company_id')->distinct()->get(['legal_entity_id', 'company_id']) as $link) {
-            $books[(int) $link->legal_entity_id][] = (int) $link->company_id;
-        }
-
-        $books = $context->user === null ? $books : array_intersect_key($books, array_flip(LegalEntityContext::grantedTo($context->user)));
-
-        return array_filter($books, $this->center->worksFor(...), ARRAY_FILTER_USE_KEY);
+        // The statement asks what is on its way, what is held back and whether anything moved: the same companies each time.
+        return ReadOnce::of('the companies the forecast is told of to '.($reader?->id ?? 'nobody').' over '.implode(',', $context->companyIds), fn (): array => array_filter(EntityBooks::ofThoseWhoHold($context->companyIds, $reader), $this->center->worksFor(...), ARRAY_FILTER_USE_KEY));
     }
 
     private static function sees(MetricContext $context, string ...$needs): bool

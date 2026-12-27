@@ -12,7 +12,6 @@ use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\ViewDefinition;
-use Illuminate\Contracts\Container\Container;
 
 /**
  * Everything one answer rests on, as one text that is another one as soon as any of it is: who asks with which rights,
@@ -23,7 +22,7 @@ final readonly class WhatItRestsOn
     /** Another one as soon as an answer is kept in another shape. */
     private const SHAPE = 2;
 
-    public function __construct(private Container $container) {}
+    public function __construct(private WhatMoved $moved) {}
 
     public function of(ViewDefinition $view, Ask $ask): string
     {
@@ -36,7 +35,7 @@ final readonly class WhatItRestsOn
             BusinessTime::today()->toDateString(),
             LastOnTheTrail::of($ask->companies),
             KpiCacheVersion::ofCompanies(array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $ask->companies))))),
-            array_map(static fn (SaysWhatMoved $one): string => $one->mark($ask->companies, $view->datasets), iterator_to_array($this->container->tagged(SaysWhatMoved::TAG), false)),
+            $this->moved->of($ask->companies, $view->datasets),
         ], JSON_THROW_ON_ERROR);
     }
 }
