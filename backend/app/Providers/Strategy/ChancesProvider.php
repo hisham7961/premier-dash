@@ -13,6 +13,7 @@ use App\Domain\Strategy\Chances\ChanceScore;
 use App\Domain\Strategy\Chances\ChancesHear;
 use App\Domain\Strategy\Chances\ChancesTold;
 use App\Domain\Strategy\Chances\Finders\AmongTheParties;
+use App\Domain\Strategy\Chances\Finders\Finder;
 use App\Domain\Strategy\Chances\Finders\InOurFigures;
 use App\Domain\Strategy\Chances\Finders\WhatThePartsFound;
 use App\Domain\Strategy\Chances\Finders\WhereWePlanToBe;
@@ -51,7 +52,7 @@ final class ChancesProvider extends ServiceProvider
     {
         $this->app->bind(WhatThePartsFound::class, static fn (Application $app): WhatThePartsFound => new WhatThePartsFound($app->tagged(SpeaksInABrief::class)));
         $this->app->bind(LookForChances::class, static fn (Application $app): LookForChances => new LookForChances(
-            array_map($app->make(...), [InOurFigures::class, WhereWePlanToBe::class, AmongTheParties::class, WhatThePartsFound::class]), $app->make(ChanceBook::class), $app->make(ChanceScore::class),
+            [...array_map($app->make(...), [InOurFigures::class, WhereWePlanToBe::class, AmongTheParties::class, WhatThePartsFound::class]), ...$app->tagged(Finder::class)], $app->make(ChanceBook::class), $app->make(ChanceScore::class),
         ));
         $this->app->bind(ChanceScore::class, static fn (Application $app): ChanceScore => new ChanceScore(
             $app->make(ScoreDesk::class), $app->make(LawOfThePlace::class), $app->make(EvidenceDesk::class), static fn (int $company) => WorkOutChancesAgain::dispatch($company, Auth::id()),

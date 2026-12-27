@@ -11,8 +11,10 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Commerce\ShopsRead;
+use App\Domain\Enterprise\Things\Views\Product360;
 use App\Domain\Enterprise\Trust\FigureNow;
 use App\Domain\Enterprise\Views\Ask;
+use App\Domain\Enterprise\Views\Blocks\Course;
 use App\Domain\Enterprise\Views\Blocks\Leads;
 use App\Domain\Enterprise\Views\Blocks\Tile;
 use App\Domain\Enterprise\Views\Covered;
@@ -34,6 +36,7 @@ use App\Domain\Support\ReadOnce;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
 
 /** What the views of selling have in common: how they ask for figures, and how they say from where. */
 trait OfCommerce
@@ -186,7 +189,7 @@ trait OfCommerce
         $definition = MetricRegistry::get($figure);
         $was = $before?->totals[$figure] ?? null;
 
-        return new Tile($figure, self::say($title ?? 'tiles.'.$figure), $definition->valueType === 'percent' ? self::percent($value) : $value, $was, $was === null ? null : self::moved($value, $was, $figure), $definition->higherIsBetter, link: $link, says: $says);
+        return new Tile($figure, self::say($title ?? 'tiles.'.$figure), self::shown($figure, $value), $was, $was === null ? null : self::moved($value, $was, $figure), $definition->higherIsBetter, link: $link, says: $says);
     }
 
     /** By how much out of a hundred it moved, or by how many points where it is a percentage itself. */
@@ -216,10 +219,82 @@ trait OfCommerce
         return '/enterprise/'.strstr($view, '.', true).'?'.http_build_query(['view' => $view, ...$only, ...$company === null ? [] : ['entity' => $company]]);
     }
 
+    private static function wordsOf(string $view): string
+    {
+        return $view === 'commerce.prices' ? 'price_list' : substr($view, 9);
+    }
+
     /** @param  list<string>  $views */
     private static function leads(array $views, string ...$more): Leads
     {
-        return new Leads('ways', self::say('blocks.ways'), array_map(static fn (string $one): array => ['key' => $one, 'title' => self::say(substr($one, 9).'.title'), 'says' => self::say(substr($one, 9).'.about'), 'link' => self::to('commerce.'.substr($one, 9))], $views));
+        return new Leads('ways', self::say('blocks.ways'), array_map(static fn (string $one): array => ['key' => $one, 'title' => self::say(self::wordsOf($one).'.title'), 'says' => self::say(self::wordsOf($one).'.about'), 'link' => self::to('commerce.'.substr($one, 9))], $views));
+    }
+
+    /**
+     * The course of one or more figures over the days, a step for each day, week or month from the first that is told to the last.
+     *
+     * @param  list<string>  $figures
+     */
+    private static function course(Ask $ask, string $title, array $figures, ?Said $says = null): ?Course
+    {
+        $grain = self::grain($ask->days);
+        $by = [];
+
+        foreach (self::ask($ask, $figures, ['grain' => $grain])->rows as $one) {
+            if ($one->bucket !== null) {
+                $by[substr((string) $one->bucket, 0, 10)] = $one->metrics;
+            }
+        }
+
+        if (count($by) < 2) {
+            return null;
+        }
+
+        ksort($by);
+        [$steps, $last] = [[], (string) array_key_last($by)];
+
+        for ($day = CarbonImmutable::parse((string) array_key_first($by)); $day->toDateString() <= $last; $day = $day->add(1, $grain)) {
+            $steps[] = $day->toDateString();
+        }
+
+        return new Course($title, self::say('blocks.'.$title), $grain, $steps, array_map(static fn (string $figure): array => [
+            'key' => $figure, 'title' => self::say('tiles.'.$figure), 'values' => array_map(static fn (string $step): Metric => isset($by[$step]) ? self::shown($figure, $by[$step][$figure]) : Metric::unavailable(Unavailable::NO_ACTIVITY), $steps),
+        ], $figures), says: $says);
+    }
+
+    /** A figure of the registry with its unit. */
+    private static function shown(string $figure, Metric $value): Metric
+    {
+        return MetricRegistry::get($figure)->valueType === 'percent' ? self::percent($value) : $value;
+    }
+
+    /**
+     * Rows of a grouping by its key.
+     *
+     * @param  list<string>  $figures
+     * @param  array<string, mixed>  $more
+     * @return array<string, ResultRow>
+     */
+    private static function by(Ask $ask, string $dimension, array $figures, array $more = [], ?DateRange $days = null): array
+    {
+        $found = [];
+
+        foreach (self::ask($ask, $figures, ['dimensions' => [$dimension], ...$more], $days)->rows as $one) {
+            $found[(string) ($one->keys[$dimension] ?? '')] = $one;
+        }
+
+        return $found;
+    }
+
+    private static function whole(int $number): Metric
+    {
+        return Metric::ok($number);
+    }
+
+    /** Where a thing is told from all sides. */
+    private static function toArticle(?int $article, ?int $company): ?string
+    {
+        return $article === null ? null : self::to(Product360::KEY, $company, ['product' => $article]);
     }
 
     /** Not named for whom who may not read profit. */

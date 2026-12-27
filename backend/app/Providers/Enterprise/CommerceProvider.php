@@ -16,7 +16,7 @@ final class CommerceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->tag([Views\OrdersLeft::class, Views\AuditOfSelling::class], Areas::VIEWS);
+        $this->app->tag([Views\Selling::class, Views\OrdersLeft::class, Views\AuditOfSelling::class, Views\Channels::class, Views\Marketplaces::class, Views\Products::class, Views\Prices::class, Views\Returns::class, Views\Customers::class, Views\Catalogue::class], Areas::VIEWS);
         $this->app->afterResolving(DecisionRules::class, static function (DecisionRules $rules): void {
             $rules->register(ApprovalOperation::ENTERPRISE_PRICE_RULE_CHANGE, PriceRules::class);
         });

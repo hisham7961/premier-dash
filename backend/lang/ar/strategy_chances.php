@@ -94,7 +94,7 @@ return [
     'looks' => ['running' => 'يُبحث الآن', 'done' => 'انتهى', 'partly' => 'يكمل في الدور القادم'],
     'answers' => ['found' => 'وُجد شيء', 'nothing' => 'لم يوجد شيء', 'held' => 'ينتظر قراءة الدفاتر', 'unavailable' => 'لا يمكن الإجابة بعد', 'does_not_apply' => 'ليس من هذا العمل', 'failed' => 'أخفق وتُعاد محاولته', 'withheld' => 'لا يظهر لك'],
     'questions' => [
-        'growing_product' => 'أي المنتجات ينمو؟', 'growing_category' => 'أي الفئات تنمو؟', 'growing_country' => 'في أي الدول تنمو المبيعات؟', 'bought_together' => 'ما الذي يُشترى معاً؟', 'upcoming_renewals' => 'من اقترب تجديده؟',
+        'article_in_another_store' => 'أي الأصناف يُباع في متجر ولا يوجد في متجر آخر؟', 'country_that_orders' => 'أي الدول تزيد طلباتها من المتاجر المتصلة؟', 'growing_product' => 'أي المنتجات ينمو؟', 'growing_category' => 'أي الفئات تنمو؟', 'growing_country' => 'في أي الدول تنمو المبيعات؟', 'bought_together' => 'ما الذي يُشترى معاً؟', 'upcoming_renewals' => 'من اقترب تجديده؟',
         'customer_inactivity' => 'من توقف عن الشراء؟', 'important_customers_buy_less' => 'أي العملاء المهمين قلّت مشترياته؟', 'excess_inventory' => 'ما الذي يطول بقاؤه في المخزون؟', 'one_supplier' => 'هل يعتمد الكثير على مورد واحد؟',
         'supplier_price_increase' => 'أي الموردين رفع أسعاره؟', 'creeping_supplier_prices' => 'أسعار من ترتفع تدريجياً؟', 'late_supply' => 'من يتأخر في التسليم؟', 'creeping_cost' => 'هل ترتفع التكاليف المباشرة تدريجياً؟', 'planned_markets' => 'أي الأسواق مخطط لها؟',
         'confirmed_parties' => 'مع من يمكننا العمل؟', 'outside_markets' => 'ماذا تُظهر الأسواق؟', 'outside_rivals' => 'ماذا غيّر المنافسون؟', 'outside_presence' => 'كيف نظهر على الإنترنت؟', 'outside_look' => 'ماذا تغيّر في الصفحات التي نتابعها؟',
