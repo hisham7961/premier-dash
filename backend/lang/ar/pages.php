@@ -57,7 +57,7 @@ return [
             'analyses' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها'],
             'analysis' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها'],
         ],
-        'enterprise' => ['settings' => ['turn' => 'تشغيل المركز وإيقافه'], 'events' => ['again' => 'إعادة التبليغ بالأحداث'], 'follows' => ['choose' => 'اختيار ما يترتب'], 'connectors' => ['write' => 'كتابة الموصلات'], 'messages' => ['connect' => 'إنشاء عناوين للرسائل'], 'things_we_need' => ['keep' => 'الكتابة عمّا نعتمد عليه'], 'plans' => ['keep' => 'كتابة الخطط'], 'plan' => ['keep' => 'كتابة الخطط'], 'procedure' => ['keep' => 'كتابة الإجراءات']],
+        'enterprise' => ['settings' => ['turn' => 'تشغيل المركز وإيقافه'], 'events' => ['again' => 'إعادة التبليغ بالأحداث'], 'follows' => ['choose' => 'اختيار ما يترتب'], 'experiments' => ['write' => 'كتابة تجربة'], 'experiment' => ['write' => 'كتابة تجربة'], 'creative_themes' => ['write' => 'تحديد موضوع الإعلان'], 'connectors' => ['write' => 'كتابة الموصلات'], 'messages' => ['connect' => 'إنشاء عناوين للرسائل'], 'things_we_need' => ['keep' => 'الكتابة عمّا نعتمد عليه'], 'plans' => ['keep' => 'كتابة الخطط'], 'plan' => ['keep' => 'كتابة الخطط'], 'procedure' => ['keep' => 'كتابة الإجراءات']],
         'workforce' => [
             'office' => ['arrange' => 'ترتيب المكتب', 'give' => 'إسناد العمل', 'costs' => 'تكلفة العمل'],
             'studio' => [

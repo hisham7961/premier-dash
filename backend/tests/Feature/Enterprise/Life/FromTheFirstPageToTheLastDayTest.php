@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Life;
 
+use App\Domain\Connect\Contracts\Page;
+use App\Domain\Connect\Contracts\ReadsASource;
+use App\Domain\Connect\Contracts\Wanted;
 use App\Models\ConnectAccount;
 use App\Models\ConnectEvidence;
 use App\Models\ConnectSecret;
 use App\Models\ConnectSource;
 use App\Models\ConnectStream;
 use App\Models\FabricRecord;
+use Generator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Test;
@@ -78,6 +82,105 @@ final class FromTheFirstPageToTheLastDayTest extends TestCase
     }
 
     #[Test]
+    public function a_page_of_a_trial_proves_a_trial_and_none_is_proof_once_the_account_is_another(): void
+    {
+        [$account] = $this->shopThatIsRead();
+        $account->forceFill(['settings' => ['shop' => 'sandbox']])->save();
+        // The last page of the list: the first one leads on to the address of the real shop.
+        $this->provider($this->shape('shape_shop'), ['orders' => [self::fromFile(base_path('tests/Fixtures/connect/_shape/shape_shop'), 'orders', 2)]]);
+        $at = "accounts/{$account->id}";
+        $change = $this->say('post', "{$at}/test")->assertOk()->json('change');
+        $this->say('post', "{$at}/proof", ['change' => $change, 'is_trial' => false])->assertOk();
+        self::assertSame(ConnectEvidence::SANDBOX, ConnectEvidence::query()->withoutLegalEntityScope()->sole()->kind);
+
+        $this->say('patch', $at, ['settings' => ['shop' => 'my-shop'], 'lock_version' => $this->lock($account->id)])->assertOk();
+        $this->say('post', "{$at}/proof", ['change' => $change, 'is_trial' => false])->assertStatus(422)->assertJsonPath('problems', ['changed_since_it_came']);
+        $life = $this->say('get', "{$at}/life")->assertOk()->json('data');
+        self::assertNull($life['tested']);
+        self::assertNotContains('confirm_proof', $life['may']);
+
+        // The same with another right.
+        $this->provider($this->shape('shape_shop'));
+        [$second] = $this->shopThatIsRead($this->theirs);
+        $of = fn (string $how, string $what, array $with = []) => $this->say($how, "accounts/{$second->id}/{$what}", $with, as: $this->stranger, company: $this->theirs);
+        $change = $of('post', 'test')->assertOk()->json('change');
+        $of('put', 'secrets', ['secrets' => ['token' => self::NEW_KEY], 'lock_version' => $this->lock($second->id)])->assertOk();
+        $of('post', 'proof', ['change' => $change, 'is_trial' => false])->assertStatus(422)->assertJsonPath('problems', ['changed_since_it_came']);
+        self::assertSame(1, ConnectEvidence::query()->withoutLegalEntityScope()->count());
+    }
+
+    #[Test]
+    public function only_whoever_had_a_page_brought_and_saw_its_rows_says_that_it_is_right(): void
+    {
+        [$account] = $this->shopThatIsRead();
+        $at = "accounts/{$account->id}";
+        $who = $this->onlyConnects();
+        $unseen = $this->say('post', "{$at}/test", as: $who)->assertOk()->assertJsonPath('page.rows_not_shown', true)->json('change');
+        self::assertNotContains('confirm_proof', $this->say('get', "{$at}/life", as: $who)->json('data.may'));
+        $this->say('post', "{$at}/proof", ['change' => $unseen, 'is_trial' => false], as: $who)->assertStatus(422)->assertJsonPath('problems', ['page_not_seen']);
+
+        $seen = $this->say('post', "{$at}/test")->assertOk()->json('change');
+        $this->say('post', "{$at}/proof", ['change' => $seen, 'is_trial' => false], as: $who)->assertStatus(422)->assertJsonPath('problems', ['page_not_seen']);
+        self::assertNotContains('confirm_proof', $this->say('get', "{$at}/life", as: $who)->json('data.may'));
+        self::assertContains('confirm_proof', $this->say('get', "{$at}/life")->json('data.may'));
+        $this->say('post', "{$at}/proof", ['change' => $seen, 'is_trial' => false])->assertOk();
+        self::assertSame((int) $this->owner->id, (int) ConnectEvidence::query()->withoutLegalEntityScope()->sole()->confirmed_by);
+    }
+
+    /** Some providers write a report first. That it was ordered shows nothing, and whoever tries again orders no second. */
+    #[Test]
+    public function a_report_that_is_not_ready_proves_nothing_and_is_asked_for_again_where_it_stands(): void
+    {
+        [$account] = $this->shopThatIsRead();
+        $account->forceFill(['state' => ConnectAccount::AUTHORISED, 'proven_at' => null])->save();
+        $reader = new class implements ReadsASource
+        {
+            /** @var list<array<string, mixed>|null> */
+            public array $from = [];
+
+            public function pages(ConnectSource $source, string $dataset, Wanted $wanted): Generator
+            {
+                $this->from[] = $wanted->cursor;
+
+                yield count($this->from) < 3 ? new Page([], [], ['at' => ['report' => 'r1']], false, isWaiting: true) : new Page([], [], null, true);
+            }
+        };
+        $this->app->instance(ReadsASource::class, $reader);
+
+        for ($try = 0; $try < 2; $try++) {
+            $this->say('post', "accounts/{$account->id}/test")->assertStatus(422)->assertJsonPath('problems', ['report_not_ready']);
+            self::assertSame([ConnectAccount::AUTHORISED, null], [$this->again($account)->state, $this->again($account)->proven_at]);
+        }
+
+        $this->say('post', "accounts/{$account->id}/activate", ['lock_version' => $this->lock($account->id)])->assertStatus(422)->assertJsonPath('problems', ['test_first']);
+        $this->say('post', "accounts/{$account->id}/test")->assertOk()->assertJsonPath('data.state', ConnectAccount::TESTED);
+        $this->say('post', "accounts/{$account->id}/test")->assertOk();
+        self::assertSame([null, ['at' => ['report' => 'r1']], ['at' => ['report' => 'r1']], null], $reader->from);
+    }
+
+    #[Test]
+    public function an_account_that_goes_on_stands_as_it_stood_before_the_pause(): void
+    {
+        [$account, $source] = $this->shopThatIsRead();
+        $say = fn (string $what, array $with = []) => $this->say('post', "accounts/{$account->id}/{$what}", $with + ['lock_version' => $this->lock($account->id)]);
+        $account->forceFill(['state' => ConnectAccount::TESTED])->save();
+        $say('pause', ['why' => 'The shop is moving'])->assertOk();
+        $say('resume')->assertOk()->assertJsonPath('data.state', ConnectAccount::TESTED)->assertJsonPath('data.state_why', null);
+        $say('activate')->assertOk();
+
+        // It was read, and meanwhile what it read was taken back from its company.
+        $say('pause', ['why' => 'The shop is moving'])->assertOk();
+        $this->say('delete', "sources/{$source->id}/company")->assertOk();
+        $say('resume')->assertOk()->assertJsonPath('data.state', ConnectAccount::TESTED);
+        self::assertSame('needs_a_source', $this->again($account)->state_why);
+        $say('activate')->assertStatus(422)->assertJsonPath('problems', ['needs_a_source']);
+        $found = ConnectSource::query()->withoutLegalEntityScope()->where('connect_account_id', $account->id)->where('state', ConnectSource::FOUND)->sole();
+        $this->say('put', "sources/{$found->id}/company", ['company_id' => $this->ours->id, 'zone' => 'Asia/Kuwait'])->assertOk();
+        self::assertNull($this->again($account)->state_why);
+        $say('activate')->assertOk()->assertJsonPath('data.state', ConnectAccount::ACTIVE);
+    }
+
+    #[Test]
     public function a_paused_account_asks_nothing_and_goes_on_only_while_its_right_holds(): void
     {
         [$account, , $stream] = $this->shopThatIsRead();
@@ -127,10 +230,11 @@ final class FromTheFirstPageToTheLastDayTest extends TestCase
         [$other] = $this->connected($this->shape('shape_ads'), $this->ours);
         $this->say('post', "accounts/{$account->id}/retire", ['lock_version' => $account->lock_version])->assertStatus(422)->assertJsonPath('problems', ['connector_is_kept_up']);
         $this->aNewerVersion(static fn (array $told): array => ['retired' => ['en' => 'The shop closed its interface.', 'ar' => 'أغلق المتجر واجهته.', 'to' => 'shape_ads']] + $told);
-        $account->forceFill(['manifest_version' => 2])->save();
-        $account->refresh();
 
+        // The account runs on the version before, and hears of it all the same.
+        $this->assertSame(1, $account->manifest_version);
         $this->say('get', "accounts/{$account->id}/life")->assertOk()->assertJsonPath('data.connector_retired.goes_on_with', 'shape_ads');
+        $this->say('get', "accounts/{$account->id}/diagnosis")->assertOk()->assertJsonPath('data.connector.is_retired', true);
         $this->say('post', "accounts/{$account->id}/retire", ['lock_version' => $account->lock_version, 'goes_on_with' => $account->id])->assertStatus(422)->assertJsonPath('problems', ['goes_on_with_none']);
         $this->say('post', "accounts/{$account->id}/retire", ['lock_version' => $account->lock_version, 'goes_on_with' => $other->id])->assertOk()->assertJsonPath('data.state', ConnectAccount::RETIRED);
         self::assertSame('retired', last($this->linesOf($account)));

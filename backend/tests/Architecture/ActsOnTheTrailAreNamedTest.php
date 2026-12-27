@@ -13,6 +13,7 @@ use App\Domain\Connect\Life\Moves;
 use App\Domain\Connect\Life\SourceDesk;
 use App\Domain\Connect\Life\Versions;
 use App\Domain\Connect\Runs\Stops;
+use App\Domain\Enterprise\Marketing\ExperimentDesk;
 use App\Domain\Enterprise\Written\Versions as WrittenVersions;
 use App\Domain\Fabric\Identity\Things;
 use App\Domain\Legal\Advisers\AdviceRequests;
@@ -101,6 +102,8 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         Versions::class => ['enterprise.account.version_moved', 'enterprise.account.version_back'],
         // An address for the messages of a provider, by what was done with it.
         HookDesk::class => ['enterprise.hub.door_made', 'enterprise.hub.door_secret_changed', 'enterprise.hub.door_paused', 'enterprise.hub.door_opened', 'enterprise.hub.door_closed'],
+        // An experiment, by the step it took.
+        ExperimentDesk::class => ['enterprise.experiment.changed', 'enterprise.experiment.begun', 'enterprise.experiment.ended', 'enterprise.experiment.read', 'enterprise.experiment.asked'],
         // What was decided about things that may be one.
         Things::class => ['enterprise.identity.link', 'enterprise.identity.reject', 'enterprise.identity.split', 'enterprise.identity.join', 'enterprise.identity.undo'],
         // A stop of the reading for every company, and its end.

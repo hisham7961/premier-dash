@@ -1037,6 +1037,28 @@
             "available": true
         },
         {
+            "id": "came_from",
+            "label": "Where the order says it came from",
+            "label_ar": "\u0627\u0644\u0645\u0635\u062f\u0631 \u0627\u0644\u0630\u064a \u064a\u0630\u0643\u0631\u0647 \u0627\u0644\u0637\u0644\u0628",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "store_orders"
+            ],
+            "available": true
+        },
+        {
+            "id": "came_by",
+            "label": "How the order says it came",
+            "label_ar": "\u0627\u0644\u0648\u0633\u064a\u0644\u0629 \u0627\u0644\u062a\u064a \u064a\u0630\u0643\u0631\u0647\u0627 \u0627\u0644\u0637\u0644\u0628",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "store_orders"
+            ],
+            "available": true
+        },
+        {
             "id": "listing",
             "label": "Article in the store",
             "label_ar": "\u0627\u0644\u0635\u0646\u0641 \u0641\u064a \u0627\u0644\u0645\u062a\u062c\u0631",
@@ -1497,6 +1519,19 @@
             "multi_select": true,
             "sources": [
                 "ad_days",
+                "ad_claims",
+                "store_orders"
+            ],
+            "available": true
+        },
+        {
+            "id": "ad_set",
+            "label": "Group of advertisements",
+            "label_ar": "\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629 \u0627\u0644\u0625\u0639\u0644\u0627\u0646\u064a\u0629",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "ad_days",
                 "ad_claims"
             ],
             "available": true
@@ -1825,9 +1860,12 @@
                 "business",
                 "source",
                 "store_channel",
+                "came_from",
+                "came_by",
                 "payment_method",
                 "told_payment",
-                "told_state"
+                "told_state",
+                "campaign"
             ],
             "store_lines": [
                 "product",
@@ -1913,6 +1951,7 @@
                 "business",
                 "source",
                 "campaign",
+                "ad_set",
                 "advertisement",
                 "creative"
             ],
@@ -1922,6 +1961,7 @@
                 "business",
                 "source",
                 "campaign",
+                "ad_set",
                 "advertisement",
                 "creative"
             ],

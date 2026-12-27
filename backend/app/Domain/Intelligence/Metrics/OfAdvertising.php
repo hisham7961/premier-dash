@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Metrics;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Intelligence\Aggregation;
 use App\Domain\Intelligence\Told\ToldSources;
 use App\Domain\Intelligence\ValueType;
 
@@ -39,6 +40,17 @@ final class OfAdvertising implements MetricsOfAnArea
             self::read('ad_clicks', ['en' => 'Clicks on advertisements', 'ar' => 'نقرات الإعلانات'], [
                 'en' => 'Every click a platform counts, those on the picture or the profile among them.', 'ar' => 'كل نقرة تعدّها المنصة، بما فيها النقر على الصورة أو الحساب.',
             ], $days, ValueType::COUNT, 'sum(f.clicks)', self::unlessUntold('clicks', 'count(*) filter (where f.clicks is null)', 'count(*)')),
+            self::read('ad_reached', ['en' => 'People reached, each day counted anew', 'ar' => 'من وصلهم الإعلان، كل يوم على حدة'], [
+                'en' => 'How many people a platform says it reached, day by day. Whoever saw it on two days, in two advertisements or on two platforms is in it more than once, so it is no number of people.',
+                'ar' => 'عدد من تذكر المنصة أن الإعلان وصلهم، يوماً بيوم. ومن رآه في يومين أو في إعلانين أو على منصتين يدخل أكثر من مرة، فهو ليس عدد أشخاص.',
+            ], $days, ValueType::COUNT, 'sum(f.reached)', self::unlessUntold('reached', 'count(*) filter (where f.reached is null)', 'count(*)')),
+            self::ratio('ad_frequency', ['en' => 'Times a person saw it in a day', 'ar' => 'مرات رؤية الشخص للإعلان في اليوم'], [
+                'en' => 'Times shown for each person reached, within one day. Over a longer time a person sees it more often than this says, and nobody but the platform can tell how often.',
+                'ar' => 'مرات الظهور لكل شخص وصله الإعلان خلال يوم واحد. ويراه الشخص في مدة أطول أكثر من ذلك، ولا يعرف العدد إلا المنصة نفسها.',
+            ], $days, ValueType::DECIMAL, ['ad_impressions', 'ad_reached']),
+            self::read('ad_days_shown', ['en' => 'Days it was shown', 'ar' => 'أيام الظهور'], [
+                'en' => 'On how many days at least one advertisement was shown.', 'ar' => 'عدد الأيام التي ظهر فيها إعلان واحد على الأقل.',
+            ], $days, ValueType::COUNT, 'count(distinct f.on_day) filter (where f.shown > 0)', ['aggregation' => Aggregation::NON_ADDITIVE]),
             self::ratio('ad_click_rate', ['en' => 'Clicks per hundred times shown', 'ar' => 'معدل النقر'], [
                 'en' => 'Out of every hundred times shown, how often it was clicked.', 'ar' => 'كم نقرة من كل مئة ظهور.',
             ], $days, ValueType::PERCENT, ['ad_clicks', 'ad_impressions']),
@@ -63,6 +75,10 @@ final class OfAdvertising implements MetricsOfAnArea
             self::ratio('ad_cost_per_claimed_order', ['en' => 'Cost of an order the platforms claim', 'ar' => 'تكلفة الطلب المنسوب للمنصات'], [
                 'en' => 'What was spent for each purchase the platforms claim.', 'ar' => 'ما أُنفق مقابل كل عملية شراء تنسبها المنصات إلى نفسها.',
             ], $days, ValueType::MONEY, ['ad_spend', 'attributed_orders'], $worse),
+            self::ratio('ad_claims_per_click', ['en' => 'Claimed orders per hundred clicks', 'ar' => 'الطلبات المنسوبة لكل مئة نقرة'], [
+                'en' => 'Out of every hundred clicks, how many purchases the platforms claim. Some of them claim one after a mere look, without a click.',
+                'ar' => 'كم عملية شراء تنسبها المنصات إلى نفسها من كل مئة نقرة. وبعضها ينسب الشراء بعد المشاهدة وحدها دون نقر.',
+            ], $claims, ValueType::PERCENT, ['attributed_orders', 'ad_clicks']),
             self::ratio('marketing_efficiency', ['en' => 'Ordered for each unit spent on advertising', 'ar' => 'المبيعات لكل وحدة إنفاق إعلاني'], [
                 'en' => 'All that was ordered in the stores against all that was spent on advertising, whoever claims the order. It does not say that the one brought the other.',
                 'ar' => 'كل ما طُلب في المتاجر مقابل كل ما أُنفق على الإعلانات، أياً كان من ينسب الطلب إلى نفسه. ولا يعني أن أحدهما جلب الآخر.',

@@ -267,6 +267,29 @@ final class OneChangeIsOneEventTest extends TestCase
         self::assertSame([ConnectDelivery::DONE => 5], $this->messagesOf($this->ours)->countBy('state')->all());
     }
 
+    /** A key was replaced while the provider was asked for what a message is about: the answer was to the old one. */
+    #[Test]
+    public function what_is_said_of_a_key_that_was_replaced_meanwhile_ends_no_right_and_the_message_is_asked_for_again(): void
+    {
+        [$source, $door, $secret] = $this->doorOf($this->ours);
+        $account = ConnectAccount::query()->withoutLegalEntityScope()->findOrFail($source->connect_account_id);
+        $account->update(['state' => ConnectAccount::ACTIVE]);
+        $this->answers = self::refused(Refused::AUTHORITY_ENDED);
+        $this->answers->right = [0];
+        $this->knock($door, $secret, '{"id":1001}', ['X-Shop-Message' => 'm-1'])->assertOk();
+        $this->workOff($this->ours);
+
+        self::assertSame([ConnectDelivery::WAITING, Refused::RIGHT_REPLACED, 1], array_values($this->messagesOf($this->ours)->sole()->only(['state', 'why', 'tries'])));
+        self::assertSame(ConnectAccount::ACTIVE, $account->refresh()->state);
+        self::assertCount(0, $this->eventsOf($this->ours, EventType::AUTHORITY_ENDED));
+
+        $this->answers = null;
+        $this->shop = ['1001' => self::order('1001', '2026-12-26T09:00:00Z')];
+        $this->travel(1)->hours();
+        $this->workOff($this->ours);
+        self::assertSame(ConnectDelivery::DONE, $this->messagesOf($this->ours)->sole()->state);
+    }
+
     #[Test]
     public function one_that_breaks_the_worker_holds_up_no_other(): void
     {

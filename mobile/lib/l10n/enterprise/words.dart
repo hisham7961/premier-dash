@@ -18,6 +18,7 @@ import 'hub_phone.dart';
 import 'keep.dart';
 import 'keep_phone.dart';
 import 'links.dart';
+import 'marketing.dart';
 import 'ties.dart';
 import 'treasury.dart';
 import 'trust.dart';
@@ -36,6 +37,7 @@ const Map<String, String> enterpriseEn = {
   ...keepEn,
   ...keepPhoneEn,
   ...linksEn,
+  ...marketingEn,
   ...tiesEn,
   ...treasuryEn,
   ...trustEn,
@@ -55,6 +57,7 @@ const Map<String, String> enterpriseAr = {
   ...keepAr,
   ...keepPhoneAr,
   ...linksAr,
+  ...marketingAr,
   ...tiesAr,
   ...treasuryAr,
   ...trustAr,
