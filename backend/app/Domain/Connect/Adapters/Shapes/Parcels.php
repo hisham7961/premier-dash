@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Connect\Adapters\Shapes;
 
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonTimeZone;
 use DateTimeZone;
@@ -77,10 +79,10 @@ final class Parcels
 
     public static function grams(mixed $weight, mixed $unit): ?int
     {
-        $grams = ['KG' => 1000.0, 'KGS' => 1000.0, 'G' => 1.0, 'LB' => 453.59237, 'LBS' => 453.59237][is_string($unit) ? strtoupper(trim($unit)) : ''] ?? null;
+        $grams = ['kg' => '1000', 'kgs' => '1000', 'g' => '1', 'lb' => '453.59237', 'lbs' => '453.59237'][is_string($unit) ? strtolower(trim($unit)) : ''] ?? null;
 
         // A weight of nought is one nobody took.
-        return $grams === null || ! is_numeric($weight) || (float) $weight <= 0 ? null : (int) round((float) $weight * $grams);
+        return $grams === null || ! is_numeric($weight) || $weight <= 0 ? null : BigDecimal::of((string) $weight)->multipliedBy($grams)->toScale(0, RoundingMode::HalfUp)->toInt();
     }
 
     /**

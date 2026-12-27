@@ -53,6 +53,14 @@ final class NoHardcodedCountryRuleTest extends TestCase
      * @var array<string, array{0: list<string>, 1: string}>
      */
     private const NAMES_A_PLACE = [
+        'app/Domain/Connect/Adapters/Shapes/FedEx.php' => [
+            [self::NAMED],
+            'Codes of FedEx for what happened to a parcel, given up and turned round among them, some of which look like a country. No place is asked for.',
+        ],
+        'app/Domain/Connect/Adapters/Shapes/Parcels.php' => [
+            [self::NAMED],
+            'China keeps one clock although the list of zones holds two of it: which hour a carrier meant who tells it without a zone.',
+        ],
         'app/Domain/Connect/Files/Kinds/Kinds.php' => [
             [self::NAMED, self::NUMBERED],
             'The invented line of a table somebody fills in: a country in its column, beside an amount and a number in theirs. Nothing asks for it.',
