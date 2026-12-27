@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Marketing\AdAccounts;
 use App\Domain\Enterprise\Marketing\AdFigures;
+use App\Domain\Enterprise\Marketing\ClaimsAndOrders;
 use App\Domain\Enterprise\Marketing\PaidElsewhere;
 use App\Domain\Enterprise\Marketing\Pooled;
 use App\Domain\Enterprise\Views\Answer;
@@ -57,7 +58,7 @@ final readonly class ClaimsView implements View
         $rows = $figures->rows(['attributed_revenue', 'attributed_orders', 'platform_roas'], ['source'], self::filters($ask));
 
         return Building::for($ask)
-            ->block('beside', self::say('claims.beside'), static fn (): Figures => self::beside(self::claimed($rows, $figures), $figures), P::ENTERPRISE_VIEW_COMMERCE)
+            ->block('beside', self::say('claims.beside'), static fn (): Figures => self::beside(self::claimed($rows, $figures), $figures, self::filters($ask) !== []), P::ENTERPRISE_VIEW_COMMERCE)
             ->block('warning', self::say('claims.overlap'), static fn (): ?Sentences => self::warning($ask, $rows, $figures))
             ->block('platforms', self::say('claims.platforms'), static fn (): Table => new Table('platforms', self::say('claims.platforms'), [
                 new Column('name', self::say('columns.account'), Column::WORDS, true), ...self::columns(['attributed_orders', 'attributed_revenue', 'platform_roas'], 'attributed_orders', 'attributed_revenue'),
@@ -67,28 +68,49 @@ final readonly class ClaimsView implements View
             ->answer($this->accounts->coverage($ask->companies, 'ad_days', ...($ask->has(P::ENTERPRISE_VIEW_COMMERCE) ? ['orders'] : [])), method: self::say('claims.method'));
     }
 
-    /** @param  list<ResultRow>  $rows */
-    public static function claimed(array $rows, AdFigures $figures): Claimed
+    /**
+     * An account that claims orders whose worth nobody can tell in this currency is no account that claims nothing: what is
+     * claimed is then at least the rest, and what follows from all of them is not known.
+     *
+     * @param  list<ResultRow>  $rows
+     */
+    private static function claimed(array $rows, AdFigures $figures): Claimed
     {
-        $claims = [];
+        $claims = $values = $untold = [];
 
         foreach ($rows as $one) {
-            $value = $one->metrics['attributed_revenue']->money();
+            $told = $one->metrics['attributed_revenue'];
+            $value = $told->money();
 
             if ($value !== null) {
+                $values[] = $told;
                 $claims[] = new Claim('source-'.$one->keys['source'], $value, (int) BigDecimal::of($one->metrics['attributed_orders']->decimal() ?? '0')->toScale(0, RoundingMode::HalfUp)->toInt());
+            } elseif (BigDecimal::of($one->metrics['attributed_orders']->decimal() ?? '0')->isPositive()) {
+                $untold[(string) $one->labels['source']] = $told->reason;
             }
         }
 
-        return Attribution::of($claims, $figures->totals(['store_sales'])['store_sales']);
+        $its = Attribution::of($claims, $figures->totals(['store_sales'])['store_sales']);
+
+        if ($untold === []) {
+            return new Claimed($its->claimed->asSureAs(...$values), $its->sold->asSureAs(...$values), $its->overlap->asSureAs(...$values), $its->by, $its->unclaimed->asSureAs(...$values), $its->isOverlapKnown);
+        }
+
+        $names = ['names' => implode(', ', array_keys($untold))];
+        [$least, $why] = [self::say('claims.at_least', $names), self::say('claims.not_known', $names)];
+        $not = Metric::missing((string) reset($untold), $why->in('en'), $why->in('ar'));
+
+        return new Claimed($claims === [] ? $not : $its->claimed->asSureAs(...$values)->doubted($least->in('en'), $least->in('ar')), $not, $not, $its->by, $not, false);
     }
 
-    private static function beside(Claimed $its, AdFigures $figures): Figures
+    private static function beside(Claimed $its, AdFigures $figures, bool $isOfOne): Figures
     {
+        // What another account claims as well, and what nobody claims, can only be told over all of them.
         return new Figures('beside', self::say('claims.beside'), [
             new Tile('sold', self::nameOf('store_sales'), $figures->totals(['store_sales'])['store_sales'], says: self::say('claims.sold_how')),
-            new Tile('claimed', self::say('claims.claimed'), $its->claimed, says: self::say('claims.claimed_how')), new Tile('really', self::say('claims.really'), $its->sold, says: self::say('claims.really_how')),
-            new Tile('overlap', self::say('claims.twice'), $its->overlap, says: self::say($its->isOverlapKnown ? 'claims.twice_known' : 'claims.twice_unknown')), new Tile('unclaimed', self::say('claims.unclaimed'), $its->unclaimed),
+            new Tile('claimed', self::say('claims.claimed'), $its->claimed, says: self::say('claims.claimed_how')),
+            new Tile('really', self::say('claims.really'), $its->sold, says: self::say('claims.really_how')),
+            ...($isOfOne ? [] : [new Tile('overlap', self::say('claims.twice'), $its->overlap, says: self::say($its->isOverlapKnown ? 'claims.twice_known' : 'claims.twice_unknown')), new Tile('unclaimed', self::say('claims.unclaimed'), $its->unclaimed)]),
         ], self::inOneCurrency($figures));
     }
 
@@ -99,11 +121,10 @@ final readonly class ClaimsView implements View
         $these = count($claiming) < 2 ? [] : [['said' => self::say('claims.may_overlap', ['n' => count($claiming)]), 'tone' => Block::WATCH, 'link' => null]];
 
         if ($ask->has(P::ENTERPRISE_VIEW_COMMERCE) && $claiming !== []) {
-            $orders = $figures->totals(['store_order_count'])['store_order_count'];
-            $all = Pooled::sum(array_map(static fn (ResultRow $one): Metric => $one->metrics['attributed_orders'], $claiming));
+            $its = ClaimsAndOrders::of($figures, self::filters($ask));
 
-            if ($orders->isAvailable() && BigDecimal::of((string) $all->decimal())->isGreaterThan((string) $orders->decimal())) {
-                $these[] = ['said' => self::say('claims.more_than_sold', ['claimed' => self::amount((string) $all->decimal()), 'orders' => (string) $orders->decimal()]), 'tone' => Block::ACT, 'link' => null];
+            if ($its !== null && BigDecimal::of((string) $its->claimed->decimal())->isGreaterThan((string) $its->orders->decimal())) {
+                $these[] = ['said' => self::say($its->isPart ? 'claims.more_than_sold_within' : 'claims.more_than_sold', ['claimed' => self::amount((string) $its->claimed->decimal()), 'orders' => (string) $its->orders->decimal(), ...($its->isPart ? ['from' => $its->from, 'to' => $its->to] : [])]), 'tone' => Block::ACT, 'link' => null];
             }
         }
 
@@ -136,17 +157,22 @@ final readonly class ClaimsView implements View
     private function observed(Ask $ask, AdFigures $figures): ?Table
     {
         $paid = PaidElsewhere::in($figures);
+        $chosen = self::filters($ask)['source'] ?? null;
         $accounts = $this->accounts->of($ask->companies);
         $by = [];
 
         foreach ($paid['by_campaign'] as $campaign => $one) {
-            $by[AdAccounts::apart($campaign)[0]][] = $one;
+            $source = AdAccounts::apart($campaign)[0];
+
+            if ($chosen === null || in_array($source, $chosen, true)) {
+                $by[$source][] = $one;
+            }
         }
 
         $rows = array_map(static fn (int $source, array $these): array => self::row('observed-'.$source, ['name' => $accounts[$source]->name ?? (string) $source, 'orders' => Pooled::sum(array_column($these, 'orders')), 'sales' => Pooled::sum(array_column($these, 'sales'))]), array_keys($by), $by);
 
-        foreach ($paid['elsewhere'] as $one) {
-            $rows[] = self::row('elsewhere-'.$one['key'], ['name' => self::say('claims.not_connected', ['name' => $one['key']]), 'orders' => $one['orders'], 'sales' => $one['sales']]);
+        foreach ($chosen !== null ? [] : [...array_map(static fn (array $one): array => $one + ['is' => 'not_connected'], $paid['elsewhere']), ...array_map(static fn (array $one): array => $one + ['is' => 'not_matched'], $paid['waiting'])] as $one) {
+            $rows[] = self::row('elsewhere-'.$one['key'], ['name' => self::say('claims.'.$one['is'], ['name' => $one['key']]), 'orders' => $one['orders'], 'sales' => $one['sales']]);
         }
 
         return $rows === [] ? null : new Table('observed', self::say('claims.observed'), [

@@ -74,6 +74,18 @@ final class BudgetsAndTirednessTest extends TestCase
         $this->assertSame([10, 31], [$one->gone, $one->of]);
     }
 
+    /** Of money that may be more than was told, only that it is too much can be said. */
+    #[Test]
+    public function too_little_is_only_said_of_a_month_whose_spending_is_known(): void
+    {
+        $on = static fn (Money|Metric $planned, string $spent): Pace => Pace::of($planned, Metric::ok(Money::of($spent, 'KWD'))->doubted('One account is read to the fifth.', 'حساب مقروء حتى الخامس.'), Metric::ok(Money::of('100', 'KWD')), '2026-05-01', '2026-05-31', '2026-05-10');
+        $plan = Money::of('3100', 'KWD');
+
+        $this->assertSame([Pace::UNKNOWN, Pace::UNKNOWN, Pace::AHEAD, Pace::SPENT], array_map(static fn (string $spent): string => $on($plan, $spent)->state, ['800', '1050', '1200', '3100']));
+        $this->assertStringContainsString('One account is read to the fifth.', $on($plan, '800')->whyUnknown()->in('en'));
+        $this->assertSame([Pace::NO_RATE, Pace::KEPT], [$on(Metric::unavailable('missing_exchange_rate'), '800')->state, $on(Metric::unavailable('not_permitted'), '800')->state]);
+    }
+
     #[Test]
     public function a_share_of_several_comes_from_their_sums_and_nothing_is_divided_by_nought(): void
     {

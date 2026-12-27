@@ -52,14 +52,17 @@ final readonly class FunnelView implements View
         $asked = $ask->only(Filter::SOURCE);
         $site = array_find($sites, static fn (stdClass $one): bool => (int) $one->id === (int) $asked) ?? $sites[0] ?? null;
         $mayCompare = $ask->has(P::ENTERPRISE_VIEW_COMMERCE);
-        $hasAccounts = $this->accounts->of($ask->companies) !== [];
+        $accounts = $this->accounts->of($ask->companies);
+        $hasAccounts = $accounts !== [];
+        // A property that counts visits can be chosen too, and has no advertisements of its own.
+        $filters = isset($accounts[(int) $asked]) ? self::filters($ask) : [];
 
         if (! $hasAccounts && $site === null) {
             return Overview::nothingYet($ask, $this->accounts);
         }
 
         return Building::for($ask)
-            ->block('ads', self::say('funnel.on_ads'), static fn (): ?Funnel => $hasAccounts ? self::ofAds($figures) : null)
+            ->block('ads', self::say('funnel.on_ads'), static fn (): ?Funnel => $hasAccounts ? self::ofAds($figures, $filters) : null)
             ->block('site', self::say('funnel.on_site'), static fn (): ?Funnel => $site === null ? null : self::ofSite($site))
             ->block('orders', self::say('funnel.in_shops'), static fn (): Figures => new Figures('orders', self::say('funnel.in_shops'), [self::tile('store_order_count', $figures->totals(['store_order_count']))], self::say('funnel.in_shops_how')), P::ENTERPRISE_VIEW_COMMERCE)
             ->block('says', self::say('funnel.says'), static fn (): Sentences => self::says($site, count($sites), $mayCompare ? $figures->totals(['store_order_count'])['store_order_count'] : null))
@@ -67,9 +70,10 @@ final readonly class FunnelView implements View
             ->answer($this->accounts->coverage($ask->companies, 'web_days', 'ad_days', ...($mayCompare ? ['orders'] : [])), $site === null ? [self::say('funnel.no_web')] : [], self::say('funnel.method'));
     }
 
-    private static function ofAds(AdFigures $figures): Funnel
+    /** @param  array<string, list<scalar>>  $filters */
+    private static function ofAds(AdFigures $figures, array $filters): Funnel
     {
-        $all = $figures->totals(['ad_impressions', 'ad_clicks', 'ad_click_rate']);
+        $all = $figures->totals(['ad_impressions', 'ad_clicks', 'ad_click_rate'], $filters);
 
         return new Funnel('ads', self::say('funnel.on_ads'), [
             ['key' => 'shown', 'title' => self::nameOf('ad_impressions'), 'value' => $all['ad_impressions'], 'of_before' => null, 'link' => self::way('campaigns')],

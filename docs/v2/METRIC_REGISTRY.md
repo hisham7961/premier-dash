@@ -906,7 +906,7 @@ Recomputed as `store_sales` ÷ `store_order_count`.
 
 **`store_customers`** · Different customers who ordered. Each company counts its own: nobody is recognised from one company in another. An order that does not say whose it is, is not counted.
 
-**`store_new_customers`** · Customers whose order the store itself calls their first.
+**`store_new_customers`** · Customers whose order the store itself calls their first, and who had not ordered in another store of the same company before.
 
 **`store_items_sold`** · Pieces on the lines of store orders, as the store counts them, gifts among them.
 

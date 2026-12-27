@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Marketing\AdAccounts;
 use App\Domain\Enterprise\Marketing\AdFigures;
+use App\Domain\Enterprise\Marketing\Attention;
 use App\Domain\Enterprise\Marketing\ChangedBudgets;
 use App\Domain\Enterprise\Marketing\CountriesSoldTo;
 use App\Domain\Enterprise\Marketing\MonthOfMoney;
@@ -55,6 +56,7 @@ final readonly class BudgetView implements View
         $figures = AdFigures::for($ask);
         $month = $this->month->of($figures);
         $changed = $this->budgets->in($figures);
+        $gaps = [...($month['pace']->state === Pace::NO_PLAN ? [self::say('budget.no_plan')] : []), ...($month['without'] === null ? [] : [self::say('budget.without', ['names' => $month['without']])]), ...($changed['left'] === 0 ? [] : [Attention::notLookedAt($changed['left'])])];
 
         return Building::for($ask)
             ->block('pace', self::say('budget.pace'), static fn (): Figures => self::pace($month))
@@ -65,10 +67,10 @@ final readonly class BudgetView implements View
             ->block('compared', self::say('changes.compared'), static fn () => self::compared($changed['found']))
             ->block('else', self::say('else.title'), static fn () => self::elseOf($changed['found']))
             ->block('ways', self::say('budget.ways'), static fn (): Leads => new Leads('ways', self::say('budget.ways'), [
-                ['key' => 'plan', 'title' => self::say('budget.plan'), 'says' => self::say('budget.plan_how'), 'link' => '/budgets'],
+                ...($month['pace']->state === Pace::KEPT ? [] : [['key' => 'plan', 'title' => self::say('budget.plan'), 'says' => self::say('budget.plan_how'), 'link' => '/budgets']]),
                 ['key' => 'try', 'title' => self::say('budget.try'), 'says' => self::say('budget.try_how'), 'link' => '/what-if'],
             ]))
-            ->answer($this->accounts->coverage($ask->companies, 'ad_days', 'campaigns'), $month['plans'] === [] ? [self::say('budget.no_plan')] : [], self::say('changes.method'));
+            ->answer($this->accounts->coverage($ask->companies, 'ad_days', 'campaigns'), $gaps, self::say('changes.method'));
     }
 
     /** @param  array<string, mixed>  $month */
@@ -88,9 +90,10 @@ final readonly class BudgetView implements View
     private static function says(Ask $ask, array $month): Sentences
     {
         $pace = $month['pace'];
-        $these = [['said' => self::say('budget.states.'.$pace->state), 'tone' => match ($pace->state) {
+        $these = [['said' => $pace->state === Pace::UNKNOWN ? $pace->whyUnknown() : self::say('budget.states.'.$pace->state), 'tone' => match ($pace->state) {
             Pace::ON_PLAN => Block::GOOD, Pace::SPENT, Pace::AHEAD => Block::ACT, Pace::BEHIND => Block::WATCH, default => Block::UNKNOWN
         }, 'link' => null]];
+        $month['without'] === null || $these[] = ['said' => self::say('budget.without', ['names' => $month['without']]), 'tone' => Block::UNKNOWN, 'link' => null];
         $from = max($month['on'] ?? $month['first'], $month['first']);
 
         foreach (Seasons::between(CarbonImmutable::parse($from)->addDay()->toDateString(), $month['last'], CountriesSoldTo::in($ask->companies)) as $one) {

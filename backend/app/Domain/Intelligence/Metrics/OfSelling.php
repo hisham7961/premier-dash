@@ -30,6 +30,8 @@ final class OfSelling implements MetricsOfAnArea
         $count = "count(*) filter (where {$sold})";
         $noTax = self::unlessUntold('tax', "count(*) filter (where {$sold} and f.tax is null)", $count);
         $gross = ['taxBasis' => 'gross'];
+        // A store knows its own customers. Who ordered in another one of the company before is no new customer of it.
+        $isNobodys = 'not exists (select 1 from fabric_orders as earlier where earlier.legal_entity_id = f.legal_entity_id and earlier.customer = f.customer and earlier.on_day < f.on_day and earlier.gone_at is null and earlier.is_test is not true and earlier.state not in '.ToldSources::SOLD.')';
         // Whether the tax is out of a line, or can be taken out of it.
         $isOut = 'coalesce(not h.is_tax_inside or f.tax = 0 or h.tax = 0 or (h.is_tax_inside and f.tax is not null), false)';
 
@@ -87,9 +89,9 @@ final class OfSelling implements MetricsOfAnArea
                 'ar' => 'عدد العملاء المختلفين الذين طلبوا. تعدّ كل شركة عملاءها، ولا يُتعرّف على عميل شركة في شركة أخرى. والطلب الذي لا يذكر صاحبه لا يُعدّ.',
             ], $orders, ValueType::COUNT, "count(distinct f.legal_entity_id || ':' || f.customer) filter (where {$sold})", self::unlessUntold('customer', "count(*) filter (where {$sold} and f.customer is null)", $count) + ['aggregation' => Aggregation::NON_ADDITIVE]),
             self::read('store_new_customers', ['en' => 'New customers of the stores', 'ar' => 'عملاء المتاجر الجدد'], [
-                'en' => 'Customers whose order the store itself calls their first.',
-                'ar' => 'العملاء الذين يذكر المتجر نفسه أن طلبهم هو الأول.',
-            ], $orders, ValueType::COUNT, "count(distinct f.legal_entity_id || ':' || coalesce(f.customer, 'order ' || f.connect_source_id || ' ' || f.key)) filter (where {$sold} and f.is_first_order)", self::unlessUntold('first', "count(*) filter (where {$sold} and f.is_first_order is null)", $count) + ['aggregation' => Aggregation::NON_ADDITIVE]),
+                'en' => 'Customers whose order the store itself calls their first, and who had not ordered in another store of the same company before.',
+                'ar' => 'العملاء الذين يذكر المتجر نفسه أن طلبهم هو الأول، ولم يطلبوا قبله من متجر آخر للشركة نفسها.',
+            ], $orders, ValueType::COUNT, "count(distinct f.legal_entity_id || ':' || coalesce(f.customer, 'order ' || f.connect_source_id || ' ' || f.key)) filter (where {$sold} and f.is_first_order and {$isNobodys})", self::unlessUntold('first', "count(*) filter (where {$sold} and f.is_first_order is null)", $count) + ['aggregation' => Aggregation::NON_ADDITIVE]),
             self::read('store_items_sold', ['en' => 'Pieces sold in stores', 'ar' => 'القطع المباعة في المتاجر'], [
                 'en' => 'Pieces on the lines of store orders, as the store counts them, gifts among them.',
                 'ar' => 'القطع في بنود طلبات المتاجر كما يعدّها المتجر، بما فيها الهدايا.',

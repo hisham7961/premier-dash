@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Intelligence\Told\Reach;
+use App\Domain\Intelligence\Told\ReadAsFarAsItTells;
+use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
 use App\Models\ConnectSource;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -60,6 +64,29 @@ trait AdvertisingOfTheWorld
         foreach (array_chunk($rows, 200) as $some) {
             $this->takeIn($shop, 'orders', $some);
         }
+    }
+
+    /**
+     * How far each source is read, by its number. The others are read whole.
+     *
+     * @param  array<int, array{0: string, 1: string}>  $spans
+     */
+    private function readAs(array $spans): void
+    {
+        $this->app->bind(SaysHowFarItIsRead::class, static fn (): SaysHowFarItIsRead => new readonly class($spans) implements SaysHowFarItIsRead
+        {
+            /** @param  array<int, array{0: string, 1: string}>  $spans */
+            public function __construct(private array $spans) {}
+
+            public function of(array $companies, string $dataset): array
+            {
+                return array_map(function (Reach $one): Reach {
+                    [$from, $to] = $this->spans[$one->source] ?? ['2026-01-01', BusinessTime::today()->toDateString()];
+
+                    return new Reach($one->company, $one->source, $one->name, $from, $to);
+                }, (new ReadAsFarAsItTells)->of($companies, $dataset));
+            }
+        });
     }
 
     /**

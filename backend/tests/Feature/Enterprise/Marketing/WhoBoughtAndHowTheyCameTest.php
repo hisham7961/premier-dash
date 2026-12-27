@@ -68,6 +68,7 @@ final class WhoBoughtAndHowTheyCameTest extends TestCase
         $this->bought($at['store'], 'april', 20, '2026-04-15', '40');
         $this->bought($at['store'], 'before', 30, '2026-02-15', '10');
         $this->bought($at['store'], 'few', 3, '2026-05-20', '10');
+        $this->bought($at['store'], 'before', 20, '2026-05-05', '10', isFirst: false);
         $this->advertised($at['ads'], 'c-1', '2026-04-01', '2026-04-01', ['spend' => '400']);
         $told = $this->page('customers', ['start' => '2026-04-01', 'end' => '2026-05-31'], $this->owner);
         $rows = array_column($told['blocks']['worth']['rows'], null, 'began');
@@ -81,7 +82,7 @@ final class WhoBoughtAndHowTheyCameTest extends TestCase
         $this->assertContains('enterprise_marketing.customers.few', array_column($told['gaps'], 'key'));
 
         $who = self::tiles($told['blocks']['who']);
-        $this->assertSame(['23', '5'], [$who['new'], $who['again']]);
+        $this->assertSame(['23', '25'], [$who['new'], $who['again']]);
         $this->assertSame('17.391', $who['cost'], '400 for 23 new customers, whoever brought them');
         $this->assertStringNotContainsString($this->mark('march', 1), (string) json_encode($told), 'no mark of a person leaves the engine');
     }
@@ -120,6 +121,74 @@ final class WhoBoughtAndHowTheyCameTest extends TestCase
         $this->assertArrayNotHasKey('countries', $told['blocks']);
     }
 
+    /** 24 people of April come back in May, and one is new. */
+    #[Test]
+    public function a_part_of_a_few_people_is_not_told_and_cannot_be_worked_out(): void
+    {
+        $at = $this->sources($this->ours);
+        $this->bought($at['store'], 'april', 24, '2026-04-10', '10');
+        $this->bought($at['store'], 'april', 24, '2026-05-10', '10', isFirst: false);
+        $this->bought($at['store'], 'solo', 1, '2026-05-12', '10');
+        $this->advertised($at['ads'], 'c-1', '2026-05-01', '2026-05-31');
+        $who = $this->page('customers', by: $this->owner)['blocks']['who'];
+
+        $this->assertSame(['new', 'again', 'cost'], array_keys(array_filter(self::tiles($who), static fn (?string $one): bool => str_starts_with((string) $one, 'none'))));
+        $this->assertStringContainsString('could be worked out', (string) json_encode($who));
+        $this->assertStringStartsWith('none', (string) self::tiles($this->page('overview')['blocks']['beside'])['ad_cost_per_new_customer'], 'what was spent beside it would tell how many they were');
+    }
+
+    /** 40 in one country, 25 in another and one person in a third: the one stands with the 25. */
+    #[Test]
+    public function a_small_country_never_stands_alone_nor_is_what_is_left_of_the_whole(): void
+    {
+        $at = $this->sources($this->ours);
+
+        foreach (['KW' => 40, 'SA' => 25, 'BH' => 1] as $country => $number) {
+            $this->bought($at['store'], $country, $number, '2026-05-10', '10', country: $country);
+        }
+
+        $rows = array_column($this->page('customers')['blocks']['countries']['rows'], 'cells', 'key');
+        $this->assertSame(['country-KW', 'others'], array_keys($rows));
+        $this->assertSame(['40', null, '26'], [self::short($rows['country-KW']['store_customers']), $rows['others']['store_customers'], self::short($rows['others']['store_order_count'])]);
+    }
+
+    /** Ten who bought in one shop in April buy in the other one in May, which has never seen them. One person is new to the company, and twenty more. */
+    #[Test]
+    public function who_bought_in_another_shop_of_the_company_before_is_no_new_customer(): void
+    {
+        $at = $this->sources($this->ours);
+        $this->bought($at['store'], 'april', 24, '2026-04-10', '10');
+        $this->bought($at['storeTwo'], 'april', 24, '2026-05-15', '10');
+        $this->bought($at['store'], 'may', 21, '2026-05-12', '10');
+        // New on the twelfth, and new to the second shop two weeks later: one new customer and not two.
+        $this->bought($at['storeTwo'], 'may', 21, '2026-05-26', '10');
+        $this->advertised($at['ads'], 'c-1', '2026-05-01', '2026-05-31', ['spend' => '21']);
+        $who = self::tiles($this->page('customers', by: $this->owner)['blocks']['who']);
+
+        $this->assertSame(['21', '24', '31.000'], [$who['new'], $who['again'], $who['cost']], '31 days of 21 for 21 people');
+        $this->assertSame('21', $this->said('store_new_customers', $this->ours));
+        $theirs = $this->sources($this->theirs);
+        $this->bought($theirs['store'], 'april', 24, '2026-05-15', '10');
+        $this->assertSame('24', self::tiles($this->page('customers', ['companies' => (string) $this->theirs->id], $this->owner)['blocks']['who'])['new'], 'a company knows nothing of the customers of another');
+    }
+
+    /** One shop sells five a day all along. The other does too, and is read since six days before the feast. */
+    #[Test]
+    public function a_season_is_held_against_the_weeks_before_over_the_same_shops(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-06-20 09:00', 'Asia/Kuwait'));
+        $at = $this->sources($this->ours);
+        $this->sold($at['store'], '2026-04-01', '2026-06-19', 5, '40', ['country' => 'KW']);
+        $this->sold($at['storeTwo'], '2026-05-20', '2026-06-19', 5, '40', ['country' => 'KW', 'number_ends' => 'x']);
+        $this->readAs([$at['store']->id => ['2026-04-01', '2026-06-20'], $at['storeTwo']->id => ['2026-05-20', '2026-06-20']]);
+        $told = $this->page('seasons', ['start' => '2026-05-01', 'end' => '2026-06-19'])['blocks'];
+        $adha = collect($told['past']['rows'])->firstWhere('key', 'adha-2026-05-26')['cells'];
+
+        $this->assertSame(['10', '0', 'estimated'], [self::plain($adha['orders']), self::plain($adha['against']), $adha['against']['state']]);
+        $this->assertStringContainsString($at['storeTwo']->name, $adha['against']['basis']);
+        $this->assertSame(['5'], array_values(array_unique(array_map(static fn (array $row): ?string => self::plain($row['cells']['orders']), $told['weekdays']['rows']))));
+    }
+
     #[Test]
     public function a_season_is_told_for_the_places_that_are_sold_to_and_beside_the_weeks_before(): void
     {
@@ -141,11 +210,11 @@ final class WhoBoughtAndHowTheyCameTest extends TestCase
         $this->assertSame('1', self::plain($told['blocks']['weekdays']['rows'][4]['cells']['orders']));
     }
 
-    private function bought(ConnectSource $shop, string $who, int $number, string $day, string $total, bool $isFirst = true): void
+    private function bought(ConnectSource $shop, string $who, int $number, string $day, string $total, bool $isFirst = true, string $country = 'KW'): void
     {
         $this->takeIn($shop, 'orders', array_map(fn (int $one): array => [
             'key' => "{$who}-{$day}-{$one}", 'number' => "{$who}-{$day}-{$one}", 'seen_at' => $day.'T10:00:00Z', 'placed_at' => $day.'T10:00:00Z', 'state' => 'completed', 'currency' => $shop->currency, 'goods' => $total, 'total' => $total, 'tax' => '0', 'is_tax_inside' => false,
-            'customer' => $this->mark($who, $one), 'is_first_order' => $isFirst, 'country' => 'KW',
+            'customer' => $this->mark($who, $one), 'is_first_order' => $isFirst, 'country' => $country,
         ], range(1, $number)));
     }
 

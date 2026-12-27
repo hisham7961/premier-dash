@@ -100,13 +100,17 @@ final readonly class SeasonsView implements View
         foreach ($was as $one) {
             $from = CarbonImmutable::parse($one->from);
             [$first, $last] = [$from->subDays(self::BEFORE), $from->subDay()];
-            $hasBefore = $first->toDateString() >= $since;
+            // A shop that is read since later only would look like a rise: before and during are told of the same shops.
+            [$shops, $later] = $figures->shopsKnown($first->toDateString(), $one->to);
+            $hasBefore = $first->toDateString() >= $since && $shops !== [];
             $during = self::aDay($by, $one->from, $one->to, (int) $from->diffInDays($one->to) + 1);
-            $before = $hasBefore ? self::aDay($by, $first->toDateString(), $last->toDateString(), self::BEFORE) : [];
-            $moved = $hasBefore ? Pooled::moved($before['store_order_count'], $during['store_order_count']) : null;
+            $of = $hasBefore && $later !== [] ? self::byDay($figures, $first->toDateString(), $one->to, ['source' => $shops]) : $by;
+            $before = $hasBefore ? self::aDay($of, $first->toDateString(), $last->toDateString(), self::BEFORE)['store_order_count'] : null;
+            $then = $later === [] ? $during['store_order_count'] : self::aDay($of, $one->from, $one->to, (int) $from->diffInDays($one->to) + 1)['store_order_count'];
+            $moved = $hasBefore ? Pooled::moved($before, $then) : null;
             $rows[] = self::row($one->key.'-'.$one->from, [
                 'name' => self::say('seasons.'.$one->key), 'from' => $one->from, 'to' => $one->to, 'orders' => $during['store_order_count'], 'sales' => $during['store_sales'], 'spend' => $during['ad_spend'],
-                'against' => $moved !== null ? Unit::on(Metric::ok($moved), Unit::PERCENT) : ($hasBefore ? Metric::unavailable(Unavailable::NO_ACTIVITY) : Metric::missing(Unavailable::INSUFFICIENT_HISTORY, self::say('seasons.too_short')->in('en'), self::say('seasons.too_short')->in('ar'))),
+                'against' => $moved !== null ? Unit::on(self::onlyOver(Metric::ok($moved)->asSureAs($before, $then), $later), Unit::PERCENT) : ($hasBefore ? Metric::unavailable(Unavailable::NO_ACTIVITY) : Metric::missing(Unavailable::INSUFFICIENT_HISTORY, self::say('seasons.too_short')->in('en'), self::say('seasons.too_short')->in('ar'))),
             ]);
         }
 
@@ -116,14 +120,25 @@ final readonly class SeasonsView implements View
         ], $rows, all: count($rows), says: self::say('seasons.past_how'));
     }
 
-    /** @return array<string, array<string, Metric>> */
-    private static function byDay(AdFigures $figures, string $from, string $to): array
+    /** @param  list<string>  $without  shops that are not known over all of these days */
+    private static function onlyOver(Metric $figure, array $without): Metric
+    {
+        $said = self::say('seasons.only_over', ['names' => implode(', ', $without)]);
+
+        return $without === [] ? $figure : $figure->doubted($said->in('en'), $said->in('ar'));
+    }
+
+    /**
+     * @param  array<string, list<scalar>>  $shops  a filter by some of them; what was spent belongs to none
+     * @return array<string, array<string, Metric>>
+     */
+    private static function byDay(AdFigures $figures, string $from, string $to, array $shops = []): array
     {
         $by = [];
 
         // An answer has so many lines and no more.
         for ($first = CarbonImmutable::parse($from); $first->toDateString() <= $to; $first = $first->addDays(self::AT_ONCE)) {
-            $by += $figures->during($first->toDateString(), min($to, $first->addDays(self::AT_ONCE - 1)->toDateString()))->course([...self::SOLD, 'ad_spend']);
+            $by += $figures->during($first->toDateString(), min($to, $first->addDays(self::AT_ONCE - 1)->toDateString()))->course($shops === [] ? [...self::SOLD, 'ad_spend'] : self::SOLD, 'day', $shops);
         }
 
         return $by;
@@ -151,12 +166,19 @@ final readonly class SeasonsView implements View
             return null;
         }
 
-        $by = $figures->during($last->subDays($weeks * 7 - 1)->toDateString(), $last->toDateString())->course(self::SOLD);
+        $first = $last->subDays($weeks * 7 - 1);
+        [$shops, $later] = $figures->shopsKnown($first->toDateString(), $last->toDateString());
+
+        if ($shops === []) {
+            return null;
+        }
+
+        $by = $figures->during($first->toDateString(), $last->toDateString())->course(self::SOLD, 'day', $later === [] ? [] : ['source' => $shops]);
         $rows = [];
 
         foreach (range(1, 7) as $weekday) {
             $these = array_filter($by, static fn (string $day): bool => CarbonImmutable::parse($day)->isoWeekday() === $weekday, ARRAY_FILTER_USE_KEY);
-            $middle = static fn (string $one): Metric => $these === [] ? Metric::unavailable(Unavailable::NO_ACTIVITY) : Pooled::ratio(Pooled::sum(array_map(static fn (array $of): Metric => $of[$one], array_values($these))), Metric::ok($weeks));
+            $middle = static fn (string $one): Metric => $these === [] ? Metric::unavailable(Unavailable::NO_ACTIVITY) : self::onlyOver(Pooled::ratio(Pooled::sum(array_map(static fn (array $of): Metric => $of[$one], array_values($these))), Metric::ok($weeks)), $later);
             $rows[] = self::row('weekday-'.$weekday, ['name' => self::say('weekdays.'.$weekday), 'orders' => $middle('store_order_count'), 'sales' => $middle('store_sales')]);
         }
 

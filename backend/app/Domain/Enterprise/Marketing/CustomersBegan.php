@@ -12,6 +12,7 @@ use App\Domain\Legal\EntityBooks;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Money\Money;
+use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -111,6 +112,45 @@ final readonly class CustomersBegan
         ];
     }
 
+    /**
+     * Who bought, part by part. A part of a few people is not told, and one more is held back with it where it stands
+     * alone: whoever knows the sum would have it by taking the others away.
+     *
+     * @param  array{new: int, again: int, unknown: int, unnamed: int}  $who
+     * @return array{new: Metric, again: Metric, unknown: Metric}
+     */
+    public static function inGroups(array $who): array
+    {
+        $parts = array_diff_key($who, ['unnamed' => 0]);
+        $isAll = array_sum($parts) < self::LEAST;
+        $few = array_filter($parts, static fn (int $one): bool => $isAll || ($one > 0 && $one < self::LEAST));
+        $rest = array_filter(array_diff_key($parts, $few));
+        $beside = count($few) === 1 && $rest !== [] ? array_search(min($rest), $rest, true) : null;
+
+        return array_combine(array_keys($parts), array_map(static fn (string $of, int $one): Metric => match (true) {
+            isset($few[$of]) => self::kept('few'), $of === $beside => self::kept('beside_few'), default => Metric::ok($one)
+        }, array_keys($parts), $parts));
+    }
+
+    /**
+     * What was spent on one new customer, for no fewer of them than are a group: beside what was spent it would tell how many.
+     *
+     * @param  array<string, Metric>  $totals  `store_new_customers` among them
+     */
+    public static function costOfOne(array $totals): Metric
+    {
+        $new = (int) ($totals['store_new_customers']->decimal() ?? 0);
+
+        return $new > 0 && $new < self::LEAST ? self::kept('few') : $totals['ad_cost_per_new_customer'];
+    }
+
+    private static function kept(string $why): Metric
+    {
+        $said = Said::of('enterprise_marketing.customers.'.$why, ['n' => self::LEAST]);
+
+        return Metric::missing(Unavailable::INSUFFICIENT_HISTORY, $said->in('en'), $said->in('ar'));
+    }
+
     private function unnamed(Telling $telling, AdFigures $figures): int
     {
         return DB::table('fabric_orders as f')->whereIn('f.legal_entity_id', $figures->companies())->whereBetween('f.on_day', [$figures->days()->startDate(), $figures->days()->endDate()])->whereNull('f.customer')
@@ -131,7 +171,7 @@ final readonly class CustomersBegan
                 from fabric_orders as f where f.legal_entity_id in ({$companies}) and f.on_day <= date '{$far}' and {$isOne}
             ), whose as materialized (
                 select legal_entity_id, customer, min(on_day) as began, min(on_day) filter (where is_first_order) as said, min(on_day) filter (where not is_first_order) as denied, count(*) as orders,
-                    max(on_day) as last_day, coalesce(bool_or(is_first_order) filter (where on_day >= date '{$from}'), false) as is_new
+                    max(on_day) as last_day, coalesce(min(on_day) >= date '{$from}' and min(on_day) = min(on_day) filter (where is_first_order), false) as is_new
                 from bought group by legal_entity_id, customer
             ), begun as materialized (
                 select legal_entity_id, customer, date_trunc('month', began)::date as began, orders from whose
@@ -163,7 +203,7 @@ final readonly class CustomersBegan
 
         try {
             foreach ($by as $one) {
-                $sum = $sum->plus($one['amount']->currency === $currency ? $one['amount'] : $this->rates->convertRaw($one['amount']->toDecimalString(), $one['amount']->currency, $currency, CarbonImmutable::parse($one['day']), ...$this->bookOf($one['company'])));
+                $sum = $sum->plus($one['amount']->currency === $currency ? $one['amount'] : $this->rates->convertRaw($one['amount']->toDecimalString(), $one['amount']->currency, $currency, CarbonImmutable::parse($one['day']), ...self::bookOf($one['company'])));
             }
         } catch (MissingExchangeRateException) {
             return null;
@@ -173,7 +213,7 @@ final readonly class CustomersBegan
     }
 
     /** The rates are those of the first book of the company, as everywhere else. @return array{0: ?int, 1: ?int} */
-    private function bookOf(int $company): array
+    public static function bookOf(int $company): array
     {
         $entity = LegalEntity::query()->find($company);
         $books = $entity === null ? [] : EntityBooks::verifiedCompanies($entity);

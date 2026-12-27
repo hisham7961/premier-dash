@@ -21,20 +21,28 @@ final readonly class Attention
 
     /**
      * @param  array<string, list<scalar>>  $filters
-     * @return array{told: list<array{kind: string, said: Said, tone: string, view: string, campaign: ?string}>, changed: list<array<string, mixed>>}
+     * @return array{told: list<array{kind: string, said: Said, tone: string, view: string, campaign: ?string}>, changed: list<array<string, mixed>>, left: int} with how many sharply changed budgets nobody looked at
      */
     public function of(AdFigures $figures, array $filters = []): array
     {
-        $changed = $this->budgets->in($figures)['found'];
+        ['found' => $changed, 'left' => $left] = $this->budgets->in($figures, within: $filters['source'] ?? null);
         $of = static fn (array $these): array => array_slice(array_map(static fn (array $one): array => array_diff_key($one, ['of' => 0]), $these), 0, self::EACH);
 
-        return ['told' => [...$of(self::moved($changed)), ...$of($this->tired($figures, $filters)), ...$of($this->pace($figures))], 'changed' => $changed];
+        return ['told' => [...$of(self::moved($changed)), ...$of($this->tired($figures, $filters)), ...($filters === [] ? $of($this->pace($figures)) : [])], 'changed' => $changed, 'left' => $left];
     }
 
-    /** @return list<array{kind: string, said: Said, tone: string, view: string, campaign: ?string, of: array<string, mixed>}> */
+    /** @return array{told: list<array{kind: string, said: Said, tone: string, view: string, campaign: ?string, of: array<string, mixed>}>, left: int} */
     public function budgets(AdFigures $figures): array
     {
-        return self::moved($this->budgets->in($figures)['found']);
+        ['found' => $changed, 'left' => $left] = $this->budgets->in($figures);
+
+        return ['told' => self::moved($changed), 'left' => $left];
+    }
+
+    /** That some were not looked at is another thing than that nothing was found. */
+    public static function notLookedAt(int $left): Said
+    {
+        return self::say('not_looked', ['n' => $left]);
     }
 
     /**
@@ -51,11 +59,22 @@ final readonly class Attention
     /** @return list<array{kind: string, said: Said, tone: string, view: string, campaign: ?string, of: array<string, mixed>}> none or one */
     public function pace(AdFigures $figures): array
     {
-        $pace = $this->month->of($figures)['pace'];
+        ['pace' => $pace, 'without' => $without] = $this->month->of($figures);
+        $said = match ($pace->state) {
+            Pace::AHEAD, Pace::BEHIND, Pace::SPENT => self::say('pace_'.$pace->state, ['gone' => $pace->gone, 'of' => $pace->of, 'spent' => self::words($pace->spent), 'planned' => self::words($pace->planned)]),
+            Pace::UNKNOWN, Pace::NO_RATE => $pace->whyUnknown(),
+            default => null,
+        };
 
-        return in_array($pace->state, [Pace::AHEAD, Pace::BEHIND, Pace::SPENT], true)
-            ? [self::it('pace', self::say('pace_'.$pace->state, ['gone' => $pace->gone, 'of' => $pace->of, 'spent' => self::words($pace->spent), 'planned' => self::words($pace->planned)]), $pace->state === Pace::BEHIND ? Block::WATCH : Block::ACT, 'budget') + ['of' => ['pace' => $pace]]]
-            : [];
+        if ($said === null) {
+            return [];
+        }
+
+        $tone = match ($pace->state) {
+            Pace::AHEAD, Pace::SPENT => Block::ACT, Pace::BEHIND => Block::WATCH, default => Block::UNKNOWN
+        };
+
+        return [self::it('pace', $without === null ? $said : self::say('pace_without', ['pace' => $said, 'names' => $without]), $tone, 'budget') + ['of' => ['pace' => $pace]]];
     }
 
     /**
@@ -71,7 +90,7 @@ final readonly class Attention
             return self::it('budget', self::say('budget_'.($one['its']->isBack() ? 'back' : ($one['its']->isRepeated() ? 'again' : 'once')), [
                 'name' => $one['name'], 'first' => $one['its']->first(), 'last' => $one['its']->last(), 'n' => count($one['its']->changes),
                 'orders' => self::say('moved', ['by' => (string) ($span['moved']['attributed_orders'] ?? '?')]), 'cost' => $cost === null ? self::say('cost_unknown') : self::say('cost_moved', ['by' => (string) $cost]),
-                'else' => $one['else']['found'] === [] ? self::say('nothing_else') : self::say('something_else', ['n' => count($one['else']['found'])]),
+                'else' => $one['else']['found'] === [] ? self::say($one['else']['unseen'] === [] ? 'nothing_else' : 'nothing_else_seen') : self::say('something_else', ['n' => count($one['else']['found'])]),
             ]), $cost?->isPositive() === true ? Block::WATCH : Block::UNKNOWN, 'campaigns', $one['source'].':'.$one['campaign']) + ['of' => $one + ['moved' => $span['moved']]];
         }, array_values(array_filter($changed, static fn (array $one): bool => $one['its']->verdict() === Disruption::WENT_TOGETHER)));
     }

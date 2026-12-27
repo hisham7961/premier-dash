@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Enterprise\Marketing;
 
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Strategy\Said;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 
 /** The budgets that were changed sharply or again and again in the days asked about, each beside what its days brought and what else happened. */
@@ -14,13 +17,14 @@ final readonly class ChangedBudgets
     /** Each is a question of its own to the engine. The ones left out are told by their number. */
     public const MOST = 8;
 
-    public function __construct(private AdAccounts $accounts) {}
+    public function __construct(private AdAccounts $accounts, private CurrencyConverter $rates) {}
 
     /**
      * @param  list<string>|null  $only  campaigns as the figures name them, `source:key`
-     * @return array{found: list<array{source: int, key: string, name: string, level: string, campaign: string, currency: ?string, its: Disrupted, else: array{found: list<array{kind: string, said: Said}>, unseen: list<Said>}}>, left: int}
+     * @param  list<int>|null  $within  accounts; what else happened is looked for beside all of them
+     * @return array{found: list<array{source: int, key: string, name: string, level: string, campaign: string, currency: ?string, its: Disrupted, else: array{found: list<array{kind: string, said: Said}>, unseen: list<Said>}}>, left: int} with how many were changed as sharply and were not looked at
      */
-    public function in(AdFigures $figures, ?array $only = null): array
+    public function in(AdFigures $figures, ?array $only = null, ?array $within = null): array
     {
         $accounts = $this->accounts->of($figures->companies());
         $days = $figures->days();
@@ -30,28 +34,22 @@ final readonly class ChangedBudgets
         foreach (WhatElse::steps($figures->companies(), $days->start->subDays(Disruption::LONGEST)->toDateString(), $days->endDate()) as $one) {
             $campaign = $one['level'] === 'campaign' ? $one['key'] : (string) $one['campaign'];
 
-            if ($one['field'] !== 'budget_day' || $one['level'] === 'ad' || ! isset($accounts[$one['source']]) || ($only !== null && ! in_array($one['source'].':'.$campaign, $only, true))) {
+            if ($one['field'] !== 'budget_day' || $one['level'] === 'ad' || ! isset($accounts[$one['source']]) || ($within !== null && ! in_array($one['source'], $within, true)) || ($only !== null && ! in_array($one['source'].':'.$campaign, $only, true))) {
                 continue;
             }
 
             $of = $one['source'].':'.$one['key'];
-            $things[$of] ??= ['source' => $one['source'], 'key' => $one['key'], 'name' => $one['name'], 'level' => $one['level'], 'campaign' => $campaign, 'currency' => $accounts[$one['source']]->currency, 'changes' => []];
+            $things[$of] ??= ['source' => $one['source'], 'key' => $one['key'], 'name' => $one['name'], 'level' => $one['level'], 'campaign' => $campaign, 'company' => $accounts[$one['source']]->company, 'currency' => $accounts[$one['source']]->currency, 'changes' => []];
             $things[$of]['changes'] = self::withTheLastOfADay($things[$of]['changes'], ['day' => $one['day'], 'was' => (string) $one['was'], 'is' => (string) $one['is']]);
         }
 
-        // The widest swing first: that is where money was moved.
         $things = array_values(array_filter($things, static fn (array $one): bool => array_any($one['changes'], static fn (array $its): bool => $its['day'] >= $days->startDate()) && Disruption::of($one['changes'], [], $days->endDate()) !== []));
-        usort($things, static fn (array $one, array $other): int => count($other['changes']) <=> count($one['changes']) ?: strcmp($one['source'].$one['key'], $other['source'].$other['key']));
+        $looked = array_slice($this->widestFirst(array_values(array_filter($things, static fn (array $one): bool => $accounts[$one['source']]->final !== null)), $figures), 0, self::MOST);
         $found = [];
-        $told = $this->told($figures, array_slice($things, 0, self::MOST), $accounts);
+        $told = $this->told($figures, $looked, $accounts);
 
-        foreach (array_slice($things, 0, self::MOST) as $one) {
+        foreach ($looked as $one) {
             $account = $accounts[$one['source']];
-
-            if ($account->final === null) {
-                continue;
-            }
-
             $until = min($account->final, $days->end->addDays(Disruption::LONGEST)->toDateString());
 
             foreach (Disruption::of($one['changes'], $this->days($figures, $one, $told[$one['source'].':'.$one['key']] ?? [], $account->from, $until), $until) as $its) {
@@ -60,12 +58,53 @@ final readonly class ChangedBudgets
                 }
 
                 $since = [CarbonImmutable::parse($its->first())->addDay()->toDateString(), $its->spans['after']['to'] ?? $its->spans['during']['to'] ?? $until];
-                $found[] = array_diff_key($one, ['changes' => true]) + ['its' => $its, 'else' => $its->ground === null || $since[0] > $since[1] ? ['found' => [], 'unseen' => []]
-                    : WhatElse::between([$account->company], $its->ground, $since, [$one['source'], $one['campaign']])];
+                $found[] = array_diff_key($one, ['changes' => true, 'company' => true]) + ['its' => $its, 'else' => $its->ground === null || $since[0] > $since[1] ? ['found' => [], 'unseen' => []]
+                    : WhatElse::between($figures->ofCompanies([$account->company]), $its->ground, $since, [$one['source'], $one['campaign']])];
             }
         }
 
-        return ['found' => $found, 'left' => max(0, count($things) - self::MOST)];
+        return ['found' => $found, 'left' => count($things) - count($looked)];
+    }
+
+    /**
+     * Where most money a day was moved comes first, and only then what was moved more often. Amounts are held against
+     * each other in one currency. One without a rate can be held against its own alone, so each such currency takes its turn.
+     *
+     * @param  list<array<string, mixed>>  $things
+     * @return list<array<string, mixed>>
+     */
+    private function widestFirst(array $things, AdFigures $figures): array
+    {
+        $by = [];
+
+        foreach ($things as $one) {
+            $steps = array_map(static fn (array $its): BigDecimal => BigDecimal::of($its['is'])->minus($its['was'])->abs(), array_values(array_filter($one['changes'], static fn (array $its): bool => $its['day'] >= $figures->days()->startDate())));
+            $amount = BigDecimal::max(...$steps);
+            $in = (string) $one['currency'];
+
+            try {
+                [$amount, $in] = $in === '' || $in === $figures->currency() ? [$amount, $in] : [$this->rates->convertRaw((string) $amount, $in, $figures->currency(), $figures->days()->end, ...CustomersBegan::bookOf($one['company']))->amount, $figures->currency()];
+            } catch (MissingExchangeRateException) {
+                // It stands in the row of its own currency.
+            }
+
+            $by[$in][] = ['amount' => $amount, 'one' => $one];
+        }
+
+        $turns = [];
+
+        foreach ($by as $in => $these) {
+            usort($these, static fn (array $one, array $other): int => $other['amount']->compareTo($one['amount']) ?: count($other['one']['changes']) <=> count($one['one']['changes'])
+                ?: strcmp($one['one']['source'].$one['one']['key'], $other['one']['source'].$other['one']['key']));
+
+            foreach ($these as $turn => $its) {
+                $turns[] = [$turn, $in === $figures->currency() ? '' : $in, $its['one']];
+            }
+        }
+
+        usort($turns, static fn (array $one, array $other): int => [$one[0], $one[1]] <=> [$other[0], $other[1]]);
+
+        return array_column($turns, 2);
     }
 
     /**
@@ -77,8 +116,6 @@ final readonly class ChangedBudgets
      */
     private function told(AdFigures $figures, array $things, array $accounts): array
     {
-        $things = array_values(array_filter($things, static fn (array $one): bool => $accounts[$one['source']]->final !== null));
-
         if ($things === []) {
             return [];
         }

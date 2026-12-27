@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Marketing;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Fabric\Contracts\Span;
 use App\Domain\Fabric\History\Changes;
 use App\Domain\Intelligence\Seasons\Season;
@@ -30,14 +31,20 @@ final class WhatElse
     private const LEAST_ORDERS = 20;
 
     /**
-     * @param  list<int>  $companies
+     * What rests on the orders of the shops or on their stock is told to who may read these, and named as not looked at to
+     * who may not.
+     *
      * @param  array{0: string, 1: string}  $before
      * @param  array{0: string, 1: string}  $since
      * @param  ?array{0: int, 1: string}  $campaign  source and key; what changed there is told, and it is not among the others
      * @return array{found: list<array{kind: string, said: Said}>, unseen: list<Said>}
      */
-    public static function between(array $companies, array $before, array $since, ?array $campaign = null): array
+    public static function between(AdFigures $figures, array $before, array $since, ?array $campaign = null): array
     {
+        $companies = $figures->companies();
+        $maySell = $figures->mayRead(Permissions::ENTERPRISE_VIEW_COMMERCE);
+        // Out of stock is said of articles that sold before: it is told by both.
+        $mayStock = $maySell && $figures->mayRead(Permissions::ENTERPRISE_VIEW_SUPPLY);
         $found = [];
         $unseen = [];
 
@@ -45,18 +52,18 @@ final class WhatElse
             $found[] = ['kind' => 'season', 'said' => $said];
         }
 
-        $orders = self::sold($companies, $before, $since);
+        $orders = $maySell ? self::sold($companies, $before, $since) : null;
 
         if ($orders === null) {
-            $unseen[] = self::say('unseen.orders');
+            $unseen[] = self::say($maySell ? 'unseen.orders' : 'unseen.orders_kept');
         } else {
             array_push($found, ...$orders);
         }
 
-        $gone = self::gone($companies, $before, $since);
+        $gone = $mayStock ? self::gone($companies, $before, $since) : null;
 
         if ($gone === null) {
-            $unseen[] = self::say('unseen.stock');
+            $unseen[] = self::say($mayStock ? 'unseen.stock' : 'unseen.stock_kept');
         } elseif ($gone > 0) {
             $found[] = ['kind' => 'stock', 'said' => self::say('found.stock', ['n' => $gone])];
         }

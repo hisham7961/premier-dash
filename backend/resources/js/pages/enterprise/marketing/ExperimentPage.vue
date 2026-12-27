@@ -42,6 +42,9 @@ const seen = computed(() => {
         ['lift', its.lift === null ? word('noLift') : word('ofAHundredMore', { by: number(its.lift, 1) })], ['extra', number(its.extra, 1)],
     ].map(([key, value]) => ({ key, label: word(key), value, sentence: true }));
 });
+// A plan written late, or without a share, may have been a draw: then it is not said that nobody was left out by chance.
+const NOT_SHOWN_TO_BE_DRAWN = { written_late: 'writtenLate', no_share: 'noShare' };
+const means = computed(() => word(NOT_SHOWN_TO_BE_DRAWN[one.value?.measured?.why_observed] ?? `resultMeans.${one.value?.result}`));
 const told = computed(() => ['conclusion', 'limits'].map((key) => ({ key, label: word(key), value: one.value[key], sentence: true })));
 </script>
 
@@ -56,7 +59,7 @@ const told = computed(() => ['conclusion', 'limits'].map((key) => ({ key, label:
         </p>
         <PageSection v-if="one.state === 'read'" :title="word('seen')">
           <p class="verdict">{{ word(`verdicts.${one.verdict}`) }}</p>
-          <p class="how">{{ word(`resultMeans.${one.result}`) }}<template v-if="one.measured?.draw_held === false"> {{ word('drawDidNotHold') }}</template></p>
+          <p class="how">{{ means }}<template v-if="one.measured?.draw_held === false && one.measured?.why_observed !== 'written_late'"> {{ word('drawDidNotHold') }}</template></p>
           <DataTable :columns="columns()" :rows="groups" framed>
             <template #cell-name="{ row }"><bdi>{{ row.name }}</bdi></template>
             <template #cell-people="{ row }">{{ number(row.people) }}</template>

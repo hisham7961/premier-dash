@@ -31,27 +31,32 @@ final readonly class ExperimentReading
      * @param  'more'|'less'|'no_difference'|'too_little'|'not_compared'  $verdict
      * @param  ?array{rate_shown: string, rate_left_out: string, difference: string, from: string, to: string, lift: ?string, extra: string}  $measured  rates and differences out of a hundred people, `lift` out of a hundred of what those left out did, `extra` the results beyond what those shown it would have had at the other rate
      */
-    private function __construct(public string $result, public string $verdict, public ?array $measured, public bool $drawHeld) {}
+    private function __construct(public string $result, public string $verdict, public ?array $measured, public ?bool $drawHeld, public ?string $whyObserved) {}
 
     /**
      * @param  list<array{key: string, name: string, people: int, results: int}>  $groups  `shown`, and `left_out` where there is one
-     * @param  ?int  $leftOutPercent  how many of a hundred were to be left out
+     * @param  ?int  $leftOutPercent  how many of a hundred were to be left out; without it nobody can tell whether the groups are as drawn
+     * @param  bool  $wasWrittenBefore  whether the plan stood when its first day came
      */
-    public static function of(array $groups, string $control, ?int $leftOutPercent): self
+    public static function of(array $groups, string $control, ?int $leftOutPercent, bool $wasWrittenBefore): self
     {
         $by = array_column($groups, null, 'key');
         [$shown, $out] = [$by['shown'], $by['left_out'] ?? null];
-        $held = $out === null || $control !== EnterpriseExperiment::CHANCE || $leftOutPercent === null || self::isAsDrawn($shown['people'], $out['people'], $leftOutPercent);
-        $result = $control === EnterpriseExperiment::CHANCE && $out !== null && $held ? EnterpriseExperiment::RANDOMISED : EnterpriseExperiment::OBSERVED;
+        $isDrawn = $control === EnterpriseExperiment::CHANCE && $out !== null;
+        $held = $isDrawn && $leftOutPercent === null ? null : (! $isDrawn || self::isAsDrawn($shown['people'], $out['people'], $leftOutPercent));
+        $why = match (true) {
+            ! $isDrawn => null, ! $wasWrittenBefore => 'written_late', $held === null => 'no_share', ! $held => 'draw', default => null
+        };
+        $result = $isDrawn && $why === null ? EnterpriseExperiment::RANDOMISED : EnterpriseExperiment::OBSERVED;
 
         if ($out === null) {
-            return new self($result, 'not_compared', null, $held);
+            return new self($result, 'not_compared', null, $held, $why);
         }
 
         $isEnough = array_all([$shown, $out], static fn (array $one): bool => $one['people'] >= self::LEAST_PEOPLE && $one['results'] >= self::LEAST_RESULTS && $one['people'] - $one['results'] >= self::LEAST_RESULTS);
 
         if ($shown['people'] === 0 || $out['people'] === 0) {
-            return new self($result, 'too_little', null, $held);
+            return new self($result, 'too_little', null, $held, $why);
         }
 
         [$with, $without] = [$shown['results'] / $shown['people'], $out['results'] / $out['people']];
@@ -65,7 +70,7 @@ final readonly class ExperimentReading
 
         return new self($result, match (true) {
             ! $isEnough => 'too_little', $apart - $off > 0 => 'more', $apart + $off < 0 => 'less', default => 'no_difference',
-        }, $measured, $held);
+        }, $measured, $held, $why);
     }
 
     /** Whether the groups are as large as a draw of this kind makes them. */

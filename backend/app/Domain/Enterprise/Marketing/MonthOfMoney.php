@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Marketing;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -16,22 +17,32 @@ use App\Models\Budget;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 
-/** The month in which the days asked about end, against the budget for advertising that stands in the budgets of the product. */
+/**
+ * The month in which the days asked about end, against the budget for advertising that stands in the budgets of the product.
+ *
+ * What is held against a plan is what the companies of that plan spent. Those that advertise and have none are left out of
+ * it and named.
+ */
 final readonly class MonthOfMoney
 {
     public const MEASURE = 'ad_spend';
 
     public function __construct(private AdAccounts $accounts, private CurrencyConverter $rates) {}
 
-    /** @return array{pace: Pace, first: string, last: string, on: ?string, plans: list<Budget>, by_day: array<string, array<string, Metric>>} */
+    /** @return array{pace: Pace, first: string, last: string, on: ?string, plans: list<Budget>, by_day: array<string, array<string, Metric>>, without: ?array{en: string, ar: string}} */
     public function of(AdFigures $figures): array
     {
         $end = $figures->days()->end;
         [$first, $last] = [$end->startOfMonth()->toDateString(), $end->endOfMonth()->toDateString()];
+        $isKept = $figures->isKeptFrom(Permissions::TARGETS_VIEW);
+        $plans = $isKept ? [] : $this->plans($figures->companies(), $first, $last);
+        $all = $figures->companies();
+        $figures = $plans === [] ? $figures : $figures->ofCompanies(array_values(array_intersect($all, array_keys($plans))));
+        $advertise = array_column($this->accounts->of($all), 'company');
+        $without = array_values(array_intersect(array_diff($all, $figures->companies()), $advertise));
         $told = array_filter(array_column($this->accounts->of($figures->companies()), 'to'));
         // What the last day told counts too, though it may still be corrected: money that is spent is spent.
         $on = $told === [] ? null : min(max($told), $last);
-        $plans = $this->plans($figures->companies(), $first, $last);
         $isBegun = $on !== null && $on >= $first;
         $none = Metric::unavailable($told === [] ? Unavailable::NO_SOURCE_TELLS_IT : Unavailable::DATA_NOT_AVAILABLE);
         // The last seven days may begin in the month before: both are read as one row of days and put together from it.
@@ -43,8 +54,8 @@ final readonly class MonthOfMoney
         $lately = $isBegun ? Pooled::ratio($sum($since($week)), Metric::ok(7)) : $none;
 
         return [
-            'pace' => Pace::of($this->together($plans, $figures->currency(), $first), $spent, $lately, $first, $last, $on ?? BusinessTime::today()->subDay()->toDateString()),
-            'first' => $first, 'last' => $last, 'on' => $isBegun ? $on : null, 'plans' => $plans, 'by_day' => $isBegun ? $since($first) : [],
+            'pace' => Pace::of($isKept ? Metric::unavailable(Unavailable::NOT_PERMITTED) : $this->together($plans = array_merge(...array_values($plans)), $figures->currency(), $first), $spent, $lately, $first, $last, $on ?? BusinessTime::today()->subDay()->toDateString()),
+            'first' => $first, 'last' => $last, 'on' => $isBegun ? $on : null, 'plans' => $plans, 'by_day' => $isBegun ? $since($first) : [], 'without' => $without === [] ? null : array_map(static fn (string $locale): string => NamedCompanies::of($without)->map(static fn (LegalEntity $one): string => $one->displayName($locale))->implode($locale === 'ar' ? '، ' : ', '), ['en' => 'en', 'ar' => 'ar']),
         ];
     }
 
@@ -68,18 +79,20 @@ final readonly class MonthOfMoney
      * month, and one for a part is no plan for the whole.
      *
      * @param  list<int>  $companies
-     * @return list<Budget>
+     * @return array<int, list<Budget>> by the company
      */
     private function plans(array $companies, string $first, string $last): array
     {
-        $books = array_merge([], ...NamedCompanies::of($companies)->map(static fn (LegalEntity $one): array => EntityBooks::verifiedCompanies($one))->all());
-
-        return $books === [] ? [] : Budget::query()->whereIn('company_id', $books)->where('measure', self::MEASURE)->where('scope', 'company')->where('period_type', 'month')
+        $books = NamedCompanies::of($companies)->map(static fn (LegalEntity $one): array => EntityBooks::verifiedCompanies($one))->all();
+        $all = array_merge([], ...array_values($books));
+        $plans = $all === [] ? [] : Budget::query()->whereIn('company_id', $all)->where('measure', self::MEASURE)->where('scope', 'company')->where('period_type', 'month')
             ->where('period_start', '>=', $first)->where('period_end', '<=', $last)->orderBy('company_id')->orderBy('id')->get()->all();
+
+        return array_filter(array_map(static fn (array $its): array => array_values(array_filter($plans, static fn (Budget $one): bool => in_array((int) $one->company_id, $its, true))), $books));
     }
 
     /** @param  list<Budget>  $plans */
-    private function together(array $plans, string $currency, string $on): ?Money
+    private function together(array $plans, string $currency, string $on): Money|Metric
     {
         $sum = null;
 
@@ -89,12 +102,12 @@ final readonly class MonthOfMoney
             try {
                 $amount = $amount->currency === $currency ? $amount : $this->rates->convert($amount, $currency, CarbonImmutable::parse($on), (int) $one->company_id);
             } catch (MissingExchangeRateException) {
-                return null;
+                return Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE);
             }
 
             $sum = $sum === null ? $amount : $sum->plus($amount);
         }
 
-        return $sum;
+        return $sum ?? Metric::unavailable(Unavailable::NO_TARGET_SET);
     }
 }

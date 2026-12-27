@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Marketing\AdAccounts;
 use App\Domain\Enterprise\Marketing\AdFigures;
+use App\Domain\Enterprise\Marketing\Attention;
 use App\Domain\Enterprise\Marketing\ChangedBudgets;
 use App\Domain\Enterprise\Marketing\CountriesSoldTo;
 use App\Domain\Enterprise\Marketing\PaidElsewhere;
@@ -74,6 +75,8 @@ final readonly class CampaignsView implements OffersItsOwn, View
 
     private function all(Ask $ask, AdFigures $figures): Answer
     {
+        $changed = $this->budgets->in($figures, within: self::filters($ask)['source'] ?? null);
+
         return Building::for($ask)
             ->block('campaigns', self::say('campaigns.table'), function () use ($ask, $figures): Table {
                 $its = $this->campaigns($ask->companies);
@@ -97,8 +100,8 @@ final readonly class CampaignsView implements OffersItsOwn, View
                     ], isset($things[$key]) ? self::way('campaigns', ['campaign' => $things[$key]]) : null);
                 }, array_values($rows)), self::inOneCurrency($figures));
             })
-            ->block('changed', self::say('changes.title'), fn (): ?Table => $this->changed($ask, $this->budgets->in($figures)))
-            ->answer($this->accounts->coverage($ask->companies, 'ad_days', 'campaigns'), method: self::say('campaigns.method'));
+            ->block('changed', self::say('changes.title'), fn (): ?Table => $this->changed($ask, $changed))
+            ->answer($this->accounts->coverage($ask->companies, 'ad_days', 'campaigns'), $changed['left'] === 0 ? [] : [Attention::notLookedAt($changed['left'])], self::say('campaigns.method'));
     }
 
     /** @param  list<string>  $chosen */

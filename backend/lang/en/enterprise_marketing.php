@@ -127,12 +127,17 @@ return [
             'others' => 'Other campaigns whose budget was moved sharply in the same days: :n.',
         ],
         'unseen' => [
+            'orders_kept' => 'Promotions and days without an order were not looked at: your permissions do not open the orders of the shops.',
+            'stock_kept' => 'Articles out of stock were not looked at: your permissions do not open orders and stock together.',
             'orders' => 'Whether there was a promotion or an outage was not looked at: no shop is connected.',
             'stock' => 'Whether an article was out of stock was not looked at: nobody tells the stock of these days.',
         ],
     ],
 
     'look' => [
+        'not_looked' => 'Budgets that were changed as sharply and were not looked at here: :n. The ones where most money was moved come first.',
+        'nothing_else_seen' => 'Nothing else was found in these days, as far as it could be looked at.',
+        'pace_without' => ':pace Not in it, because no budget is set for them: :names.',
         'title' => 'What to look at first',
         'how' => 'Found by fixed rules out of the figures below. Each is a question to look into and no judgement.',
         'nothing' => 'Nothing stands out in these days: no budget was moved sharply with something else moving too, and no advertisement tires as far as it can be told.',
@@ -151,6 +156,7 @@ return [
     ],
 
     'elsewhere' => [
+        'waiting' => 'Orders say they came by a paid way of an account that is connected, and nobody has matched its campaigns to them yet: :names (orders: :n). What was spent there is in the figures here. Look at the proposed matches.',
         'gap' => 'Orders say they came by a paid way that no connected account knows: :names (orders: :n). What was spent there is in no figure here.',
         'at_least' => 'At least this much: money spent at :names is not connected.',
         'at_most' => 'At most this much: money spent at :names is not connected.',
@@ -181,6 +187,7 @@ return [
     ],
 
     'budget' => [
+        'without' => 'Companies that advertise and have no budget for it are not in this comparison: :names.',
         'title' => 'Budget and pace',
         'about' => 'The money of the month against its plan, where it went, and which budgets were moved sharply.',
         'pace' => 'This month',
@@ -198,7 +205,9 @@ return [
         'states' => [
             'no_plan' => 'There is no budget for advertising this month, so nothing can be said of its pace.',
             'too_early' => 'The month has only begun. The pace is told from its third day on.',
-            'unknown' => 'What was spent is not known, so nothing can be said of the pace.',
+            'unknown' => 'What was spent is not known for the whole month so far, so it cannot be said whether it goes as planned. :why',
+            'no_rate' => 'There is a budget for advertising this month, in a currency without an exchange rate here. So nothing can be said of its pace.',
+            'kept' => 'The budget of the month is not shown, because your permissions do not open targets.',
             'behind' => 'Less was spent than an even spending would have come to.',
             'on_plan' => 'It goes as planned.',
             'ahead' => 'More was spent than an even spending would have come to.',
@@ -218,6 +227,10 @@ return [
     ],
 
     'claims' => [
+        'at_least' => 'At least this much: :names claims orders too, and what they come to cannot be told in this currency.',
+        'not_known' => 'Not known: :names claims orders whose worth cannot be told in this currency.',
+        'more_than_sold_within' => 'From :from to :to, the days all shops are known for, the accounts claim :claimed orders together, and the shops had :orders. So some orders are claimed more than once, or are claimed that no shop here knows.',
+        'not_matched' => ':name, connected and not matched yet',
         'title' => 'What platforms claim',
         'about' => 'What each platform says it sold, beside each other and beside what was really ordered.',
         'beside' => 'Claimed and sold',
@@ -272,6 +285,7 @@ return [
     ],
 
     'customers' => [
+        'beside_few' => 'Not shown: with it, the number of a group of fewer than :n people could be worked out.',
         'first_leaves' => 'What the first month leaves',
         'first_leaves_how' => 'Of the orders of a customer in the month of the beginning, before advertising',
         'month_leaves' => 'What each month after leaves',
@@ -293,8 +307,8 @@ return [
         'came_back' => 'How many ordered again',
         'came_back_how' => 'Out of a hundred who began in that month.',
         'countries' => 'By country',
-        'countries_how' => 'Where the orders went. Countries with fewer than :n customers are together in the last row.',
-        'others' => 'Countries with few customers', 'no_country' => 'Not told',
+        'countries_how' => 'Where the orders went. Countries with fewer than :n customers stand together in the last row, with the next larger one where they would be too few.',
+        'others' => 'Other countries', 'no_country' => 'Not told',
         'few' => 'Fewer than :n people: not shown, so that nobody can be made out.',
         'method' => 'A customer is known by a sealed mark of one company alone. The mark is never shown, never matched between companies, and nothing about a person is guessed from it.',
         'nobody' => 'Nothing was ordered in these days.',
@@ -302,6 +316,7 @@ return [
     ],
 
     'seasons' => [
+        'only_over' => 'Told of the shops that are known for all of these days. Without: :names.',
         'title' => 'Seasons',
         'about' => 'What is coming, what sold in earlier seasons, and which day of the week sells.',
         'coming' => 'What is coming',
@@ -339,8 +354,8 @@ return [
     ],
 
     'found' => [
-        'budget' => 'A budget was moved sharply', 'fatigue' => 'People may have seen an advertisement enough', 'pace' => 'The advertising budget of the month goes off its plan', 'claims' => ['title' => 'Platforms claim more orders than there were', 'body' => 'The accounts claim :claimed orders together, and the shops had :orders. Some are claimed more than once, or are orders no shop here knows.'],
-        'cost' => ['title' => 'More is spent for each new customer', 'body' => 'Advertising for each new customer went from :was to :now, :by of a hundred more. All new customers are counted, also those who came without an advertisement.'],
+        'budget' => 'A budget was moved sharply', 'fatigue' => 'People may have seen an advertisement enough', 'pace' => 'The advertising budget of the month goes off its plan', 'claims' => ['days' => 'Compared over the days all shops are known for: :from to :to.', 'title' => 'Platforms claim more orders than there were', 'body' => 'The accounts claim :claimed orders together, and the shops had :orders. Some are claimed more than once, or are orders no shop here knows.'],
+        'cost' => ['days' => 'Some of the days, or of those before, are not known of every shop and account. So it cannot be said whether a new customer costs more.', 'title' => 'More is spent for each new customer', 'body' => 'Advertising for each new customer went from :was to :now, :by of a hundred more. All new customers are counted, also those who came without an advertisement.'],
         'method' => 'Worked out from what the platforms and the shops told, by the same rules as the pages. What a platform still corrects is left out where days are compared.',
     ],
 
