@@ -34,7 +34,7 @@ final readonly class Targets
     /**
      * @return list<array{target: EnterpriseTarget, now: Metric, state: string, exception: ?EnterpriseTargetException, over: ?DateRange, cases: int}> of processes the reader may see: `over` are the days it was measured on, where these are not all
      */
-    public function of(LegalEntity $company, DateRange $days, User $reader): array
+    public function of(LegalEntity $company, DateRange $days, ?User $reader): array
     {
         $open = $this->processes->openTo($reader, $company);
 

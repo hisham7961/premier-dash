@@ -685,7 +685,49 @@ A limit here says from when something is told. No figure is changed by it. Befor
 | Orders written out under one figure | 200, the latest | `TermInWords::LINES` | How many there are is told beside them, and all of them count |
 | Terms on their page | 300 | `TermsController::MOST` | Drafts and what holds come first |
 
-## 22. What has no ceiling
+## 22. The guardians of the connected areas
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Minutes a guardian may work in a day | 10, from 1 to 240 | `Guardians::MINUTES_A_DAY`, each company on the page of the guardian | It goes on the next day where it stood, and the page says so |
+| Tasks it may open by itself in a day | 3, from 0 to 50 | `Guardians::TASKS_A_DAY`, the same way | The next one has its turn on one of the next seven days (`GuardLook::TASK_WAITS_DAYS`) |
+| Hours nobody takes a matter before somebody else hears of it | 48 | `Together::HOURS`, each company on the page of the guardian over all | It is told once for each time the matter opens |
+| The same, where it is critical | 12 | `Together::HOURS_WHERE_CRITICAL`, the same way | The same |
+| Days between two matters that are laid beside each other | 35 | `Together::DAYS_APART` | They stand apart |
+| Looks out of which it is told what a day costs | 10, the latest | `ADay::MEASURED_OVER` | Before the first it is told with `ADay::SECONDS_A_QUESTION`, 0.2 seconds a question |
+| Matters of which somebody reads one part | 200, the latest | `InPart::AT_MOST` | Older ones are not in that list |
+| Matters laid beside each other on the page | 200, the longest open | `GuardiansController::OPEN_AT_MOST` | The rest stands in the list of matters |
+| Matters to begin with | 3 | `GuardiansController::BEGIN_WITH` | The rest stands in the list of matters |
+| Days before it out of which a usual week is known | 63 days | `SalesFell::USUAL_OVER` | Older days are not asked |
+| Days alike that a day needs to be judged | 3 | `SalesFell::ALIKE` | It is told as not known |
+| Things of one matter that are judged each by itself: payouts, movements, warnings | 300 | `OverACompany::NAMED_AT_MOST` | It is judged as a sum, and is back once there is twice as much (`IncidentBook::ANOTHER_FROM`) |
+| Days the fall of sales rests on, however few are looked at | 42 | `SalesFell::RESTS_ON` | A store that was not read for all of them holds the question |
+
+## 23. What may come, and what if
+
+Told on the pages called "What may come" and on the what-if page. The engines are in `Intelligence\Forecast`, `Intelligence\Response` and `Intelligence\WhatIf\Models`, what they are asked over in `Enterprise\WhatIf`.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Parts of one question: channels, articles, plans or suppliers | 12 | `Checked::MOST_PARTS` | It is refused with the reason |
+| Levers whose weight is told beside each other | 8 | `Tried::MOST_LEVERS` | Those that move the most are told |
+| Articles a question about the shop begins with | 30 | `CommerceGround::ARTICLES` | Those that sold the most are offered |
+| Articles a question about supply begins with | 30 | `SupplyGround::ARTICLES` | Those that sold the most are offered |
+| Kept scenarios on the page | 100 | `Desk::MOST` | One's own come first, then the latest |
+| Weeks before an effect of advertising is learned | 13 | `Response::LEAST_WEEKS` | It is told as not known, with the weeks there are |
+| How far the spend must have moved before | 30 in a hundred | `Response::LEAST_CHANGE` | It is told that the spend never changed |
+| How much better than "no effect" it must be | 10 in a hundred | `Response::BETTER_BY` | No effect is told |
+| Ups and downs of a spend that must be its own | 50 in a hundred | `Response::LEAST_OF_ITS_OWN` | It is told that it cannot be told apart from the others |
+| What all that was learned may say of what was sold | 105 in a hundred | `WeeksOfAdvertising::MOST_OF_WHAT_WAS_SOLD` | None of it is taken |
+| How far above the most and below the least that was ever spent it speaks | 25 in a hundred | `ScalingAdvice::BEYOND` | Nothing is said of more or of less than that |
+| Weeks of advertising read | 52 | `WeeksOfAdvertising::WEEKS` | Older ones are left out |
+| How much better than the simple method a forecast must be | 5 in a hundred | `Ahead::BETTER_BY` | No forecast is offered, and the page says so |
+| Days waited before what came is counted | 3 | `WhatCame::DAYS_AFTER` | It is looked at the next night |
+| How far what was done may be from what a scenario supposed | 10 in a hundred | `WhatCame::AS_GOOD_AS` | It is told beside what came and not counted |
+| Forecasts counted for how often it was right | 26 | `WhatCame::LAST` | The latest are counted |
+| Processes on the page of excellence that look ahead | 3 | `ExcellenceAhead::MOST` | The first ones that anything is known of are told |
+
+## 24. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

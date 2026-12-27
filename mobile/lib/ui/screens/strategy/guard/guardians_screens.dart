@@ -76,10 +76,29 @@ class _Standing extends StatelessWidget {
             lines: [say(context, 'guardians.lateBody')],
           ),
         _now(context),
+        if (_begins) _beginWith(context),
+        if (rowsOf(now['in_part']) case final seen when seen.isNotEmpty)
+          RowsCard(
+            title: say(context, 'guardians.inPart'),
+            note: say(context, 'guardians.inPartNote'),
+            rows: [for (final one in seen) PartTile(one)],
+          ),
         RowsCard(
           title: say(context, 'guardians.list'),
-          rows: [for (final one in _gravestFirst(now['guardians'])) _guardian(context, one)],
+          rows: [
+            for (final one in _gravestFirst(now['guardians']))
+              if (one['is_connected'] != true) _guardian(context, one),
+          ],
         ),
+        if (rowsOf(now['guardians']).any((one) => one['is_connected'] == true))
+          RowsCard(
+            title: say(context, 'guardians.connected'),
+            note: say(context, 'guardians.connectedNote'),
+            rows: [
+              for (final one in _gravestFirst(now['guardians']))
+                if (one['is_connected'] == true) _guardian(context, one),
+            ],
+          ),
         SourcesCard(
           rowsOf(now['sources']),
           title: say(context, 'guardians.sources'),
@@ -88,6 +107,31 @@ class _Standing extends StatelessWidget {
       ],
     );
   }
+
+  bool get _begins {
+    final all = rowsOf(now['begin_with']);
+
+    return all.length > 1 || all.any((one) => rowsOf(one['with']).isNotEmpty);
+  }
+
+  /// What to begin with, and what may belong to it.
+  Widget _beginWith(BuildContext context) => RowsCard(
+    title: say(context, 'guardians.begin'),
+    note: say(context, 'guardians.beginNote'),
+    rows: [
+      for (final one in rowsOf(now['begin_with']))
+        RowTile(
+          title: isolated(sentence(context, one['title']) ?? ''),
+          chips: [SeverityChip('${one['severity']}')],
+          lines: [
+            sentence(context, one['because_said']),
+            if (rowsOf(one['with']) case final others when others.isNotEmpty)
+              '${say(context, 'guardians.with')}: ${together(Strings.of(context), [for (final other in others) isolated(sentence(context, other['title']) ?? '')])}',
+          ],
+          onTap: desk.tap(context, '/strategy/incidents/${one['id']}'),
+        ),
+    ],
+  );
 
   Widget _now(BuildContext context) {
     final theme = Theme.of(context).textTheme;
@@ -179,6 +223,22 @@ class _Standing extends StatelessWidget {
       onTap: desk.tap(context, '/strategy/guardians/${one['key']}'),
     );
   }
+}
+
+/// A matter as one guardian sees it, in its own words.
+class PartTile extends StatelessWidget {
+  const PartTile(this.part, {super.key, this.onTap});
+
+  final Json part;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => RowTile(
+    title: isolated(sentence(context, part['title']) ?? ''),
+    chips: [SeverityChip('${part['severity']}')],
+    lines: [sentence(context, part['said']), sentence(context, part['guardian_name'])],
+    onTap: onTap,
+  );
 }
 
 /// When it looks again. Nothing for one that is off.
@@ -286,7 +346,10 @@ class _Guardian extends StatelessWidget {
         lines: [sentence(context, one['objective'])],
       ),
       if (!_isOn)
-        NoteBox(tone: Urgency.warning, lines: [_t(context, 'offBody')])
+        NoteBox(
+          tone: Urgency.warning,
+          lines: [_t(context, 'offBody'), ?costOfADay(context, one['costs'])],
+        )
       else if (one['is_late'] == true)
         NoteBox(
           tone: Urgency.warning,
@@ -440,6 +503,10 @@ class _Guardian extends StatelessWidget {
             FactRow(_t(context, 'rightShare'), value: shareIn(context, learned['right_percent'])),
             FactRow(_t(context, 'falseAlarms'), value: countOf(context, learned['false_alarms'])),
             FactRow(_t(context, 'known'), value: countOf(context, learned['known'])),
+            FactRow(
+              _t(context, 'notWorthIt'),
+              value: countOf(context, learned['not_worth_it'] ?? 0),
+            ),
           ],
           FactRow(
             _t(context, 'came'),
@@ -512,6 +579,17 @@ class _Guardian extends StatelessWidget {
     );
   }
 
+  String _budget(BuildContext context, Json set) {
+    final said = [
+      if (set['minutes_a_day'] case final minutes?)
+        sayMany(context, 'guardian.minutesADay', minutes),
+      if (set['opens_tasks'] == true)
+        if (set['tasks_a_day'] case final tasks?) sayMany(context, 'guardian.tasksAtMost', tasks),
+    ];
+
+    return said.isEmpty ? _t(context, 'noBudget') : said.join(' ');
+  }
+
   Widget _watches(BuildContext context) {
     final set = _settings;
     final told = [for (final person in rowsOf(one['told_to'])) named(person['name'])];
@@ -532,6 +610,7 @@ class _Guardian extends StatelessWidget {
             ('tells', gravity(context, '${set['tells_from']}')),
             ('told', told.isEmpty ? _t(context, 'toldAll') : together(Strings.of(context), told)),
             ('tasks', _t(context, set['opens_tasks'] == true ? 'tasksYes' : 'tasksNo')),
+            ('aDay', _budget(context, set)),
             ('quiet', sayMany(context, 'guardian.quietDays', set['quiet_days'])),
             ('sensitivity', say(context, 'sensitivities.${set['sensitivity']}')),
             ('back', countOf(context, set['look_back_days'])),
@@ -539,6 +618,8 @@ class _Guardian extends StatelessWidget {
             ('priority', say(context, 'priorities.${set['priority']}')),
           ])
             FactRow(_t(context, label), value: value),
+          if (costOfADay(context, one['costs']) case final cost?)
+            ProseText(cost, style: Theme.of(context).textTheme.bodySmall),
           if (desk.mayAdminister) ...[
             const SizedBox(height: 6),
             ActBar(firm: false, first: watchingAct(context, one, desk: desk)),

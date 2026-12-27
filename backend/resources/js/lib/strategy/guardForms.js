@@ -24,6 +24,8 @@ export function watchingFields({ word, t, people }) {
         { key: 'told_to', type: 'several', label: word('people'), hint: word('peopleHint'), options: people },
         { key: 'opens_tasks', type: 'yes_no', label: word('tasksYes'), required: true },
         { key: 'quiet_days', type: 'number', label: word('quietField'), required: true },
+        { key: 'minutes_a_day', type: 'number', label: word('minutes'), hint: word('minutesHint') },
+        { key: 'tasks_a_day', type: 'number', label: word('tasksADay'), hint: word('tasksADayHint'), when: ({ opens_tasks: opens }) => opens === 'yes' },
         { key: 'priority', type: 'choice', label: word('priority'), required: true, options: choicesOf([1, 2, 3], (one) => t(`strategy.guard.priorities.${one}`)) },
         because(word),
     ];

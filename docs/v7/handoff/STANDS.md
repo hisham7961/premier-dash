@@ -316,6 +316,19 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `Connect\Way\Breakers::of($account)` asks whether an account rests without holding the way out; no view may reach `Gate`.
 - Answers for tests: `resources/js/testing/enterpriseConnect.json`, read by web and phone.
 
+## The guardians of the connected areas (`guard`, `../data/guard.md`)
+- One autopilot, eight guardians more, all off: `sources, marketing, commerce, treasury, supply, technology, excellence, enterprise` (`Guardians::CONNECTED`, `::isConnected($key)`).
+- `Tests\Support\AsksLikeAGuardian::ask(question)` asks one the way the guardian does, for the tests of any area.
+- To bring questions: a class for `Strategy\Contracts\AsksForAGuardian` (`questions, detector, words, besides`), tagged `strategy.guard.questions`. Copy `Enterprise\Guard\Questions` and a class of `Enterprise\Guard\Ask`; `OverACompany` asks inside the company. Words of a question stand in `strategy_guard.questions.<key>` in both languages.
+- Not known is `Unavailable` and never an empty list: an empty list closes the matter. Of single subjects nobody can say anything of now, `OverACompany::leftUnknown(...)`; what stood before the look is in `stands()`. What comes more than once in one matter goes into `Insight::happened`, so that a judgement of one is none of the next. `Question::tellsTheWhole`, `isHeldAgainstBefore` and `restsOnDays` say what they are called; `standing()` takes how many days at least. The sentence of a matter is read through `LastSeen`, never from `told` alone. `new Question(joins: [guardian, cause])` makes it a part of a matter of somebody else.
+- A new cause wants a way out in `Ways::OF`, and `Connected::leads($cause, $other)` where another may follow from it. `WhatEachQuestionFindsTest` says what is missing.
+- `StrategyIncident::parts` holds what each guardian saw; `InPart` gives a reader the parts that are theirs. An incident itself opens for whoever may read its gravest part.
+- `Together::of($incidents): list<array{lead, with, because, guardians}>` says what to begin with. Ask it and lay nothing beside each other a second time.
+- `GET strategy/companies/{company}/guard` has `begin_with`, `in_part`, `withheld`; `guard/guardians/{guardian}` has `costs`; its settings take `minutes_a_day` and `tasks_a_day`; a matter closes with `not_worth_it` too.
+- What asks many figures belongs in `ReadOnce::during`: a look of five guardians went from 5,000 questions to the database to 740.
+- Tests: `Tests\Support\WatchedByGuardians` (`watchFrom, only, look, incident, open, checks, sells, spends, keeps, reads`). Whoever changes a limit reads `HalfAYearOfAlertsTest`.
+- A migration of a table the older release reads: its new words go into `WordsOfThisRelease`, as the new guardians did.
+
 ## What is improved, and money that seems to be missing (`assure`, `../data/assure.md`)
 - To open an improvement out of your own page: a link to `/enterprise/excellence/improvements/new?entity=&cause=&about=&area=&title=` (`Value\Causes::ALL`, `::AREAS`), or on the server `Value\Improvements::open(LegalEntity, ImprovementDraft, User)`. The same cause of the same thing is one improvement whoever saw it: `open` answers with the one there is.
 - `Value\Ledger::of(array $companies, string $from, string $until)` reads the ledger, `Value\Worth` adds what may be added: only one word at a time, what two share once (`CountedOnce`), a currency for itself. Never add the five words, and add no amounts of improvements yourself.
@@ -343,3 +356,13 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Views `treasury.plan`, `treasury.committed`, `treasury.due`, `treasury.outlook`, `excellence.plans`. Pages `/enterprise/budgets` and `/enterprise/budgets/{id}?entity=`.
 - An approved version is written onto `budgets` for what the release before knows. `premier:budgets-look` puts it right after that release has changed one; it runs in the upgrade and every night.
 - Tests: `Tests\Support\PlansOfTheWorld` (`planned(...)`, `advertisesDaily(...)`).
+
+## What if and what may come (`whatif`, `../data/whatif.md`)
+- Seven models in `Intelligence\WhatIf\Models`, listed in `ScenarioLibrary`; a new one is a pure class there and a ground in `Enterprise\WhatIf\Grounds` that reads its levers. V3 `margins` and `cash` are untouched.
+- To lead to a question from a view: `ToAQuestion::of(model, $ask)` (null without `enterprise.simulate`), or `ToAQuestion::ahead(area, $ask)` for what may come. The address is `/what-if?model=&companies=` on web and phone.
+- `Response::of($weeks)` tells an effect of money spent only when it foretells unseen weeks better than "no effect"; `ScalingAdvice` speaks of the next step and stops a quarter beyond what was ever spent.
+- `Ahead::of` offers a forecast only when it beat the simple method on days it had not seen. A new figure is one line in `ForecastFigure::all()`; it is kept, looked at and calibrated by itself.
+- What a group spends beside its advertising and services comes from its approved budgets: `Planning\WhatIsSpentBeside` behind `WhatIf\TellsTheOutlookOfBudgets`, "not known" where it cannot be told apart.
+- `Strategy\Contracts\CountsWhatCame` lets another area count what came of its words: kinds with a colon (`forecast:orders`, `whatif:commerce`) go through it into `Calibrations`.
+- A kept one can be laid before the board (`POST …/scenarios/{id}/board`): it becomes evidence of a decision and is shared by that.
+- `premier:whatif-look` at 05:50 does the nightly part, on the queue `strategy`.

@@ -19,7 +19,7 @@ class StrategyGuardian extends Model
 
     protected function casts(): array
     {
-        return ['is_on' => 'boolean', 'limits' => 'array', 'left_out' => 'array', 'told_to' => 'array', 'heard' => 'array', 'struggles' => 'array', 'hour' => 'integer', 'weekday' => 'integer', 'month_day' => 'integer', 'look_back_days' => 'integer', 'horizon_days' => 'integer', 'rest_hours' => 'integer', 'quiet_days' => 'integer', 'priority' => 'integer', 'version' => 'integer', 'hears_changes' => 'boolean', 'opens_tasks' => 'boolean', 'on_since' => 'immutable_datetime', 'looked_at' => 'immutable_datetime', 'heard_since' => 'immutable_datetime', 'heard_last' => 'immutable_datetime', 'asked_at' => 'immutable_datetime'];
+        return ['is_on' => 'boolean', 'limits' => 'array', 'left_out' => 'array', 'told_to' => 'array', 'heard' => 'array', 'struggles' => 'array', 'hour' => 'integer', 'weekday' => 'integer', 'month_day' => 'integer', 'look_back_days' => 'integer', 'horizon_days' => 'integer', 'rest_hours' => 'integer', 'quiet_days' => 'integer', 'priority' => 'integer', 'minutes_a_day' => 'integer', 'tasks_a_day' => 'integer', 'version' => 'integer', 'hears_changes' => 'boolean', 'opens_tasks' => 'boolean', 'on_since' => 'immutable_datetime', 'looked_at' => 'immutable_datetime', 'heard_since' => 'immutable_datetime', 'heard_last' => 'immutable_datetime', 'asked_at' => 'immutable_datetime'];
     }
 
     /** @return HasMany<StrategyGuardRun, $this> */

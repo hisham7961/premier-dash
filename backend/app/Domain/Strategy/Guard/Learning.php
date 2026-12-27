@@ -35,7 +35,7 @@ final readonly class Learning
     /**
      * What whoever asks may know of it.
      *
-     * @return array{judged: int, right: int, false_alarms: int, known: int, right_percent: string|null, remedies: array<string, int>, questions: list<array<string, mixed>>}
+     * @return array{judged: int, right: int, false_alarms: int, known: int, not_worth_it: int, right_percent: string|null, remedies: array<string, int>, questions: list<array<string, mixed>>}
      */
     public function scoreOf(StrategyGuardian $guardian): array
     {
@@ -67,7 +67,7 @@ final readonly class Learning
                 $its = self::rate($judged->filter(static fn (array $one): bool => in_array($question->key, $one['detectors'], true)));
                 $scales = $this->questions->detector($question->key)?->scales() ?? [];
 
-                if ($its['judged'] < self::JUDGED_AT_LEAST || $scales === [] || bccomp(bcdiv(bcmul((string) $its['false_alarms'], '100'), (string) $its['judged'], 2), self::FALSE_FROM_PERCENT, 2) < 0
+                if ($its['judged'] < self::JUDGED_AT_LEAST || $scales === [] || bccomp(bcdiv(bcmul((string) ($its['false_alarms'] + $its['not_worth_it']), '100'), (string) $its['judged'], 2), self::FALSE_FROM_PERCENT, 2) < 0
                     || $this->wasAnswered($guardian, $question->key, $its['judged'])) {
                     continue;
                 }
@@ -108,7 +108,7 @@ final readonly class Learning
     {
         $since = now()->toImmutable()->subDays(self::DAYS);
 
-        return StrategyIncident::query()->when(! $forReader, static fn ($all) => $all->whateverItNeeds())->where('guardian_id', $guardian->id)
+        return StrategyIncident::query()->when(! $forReader, static fn ($all) => $all->whateverItNeeds())->where('legal_entity_id', $guardian->legal_entity_id)->seenBy($guardian)
             ->where(static fn ($either) => $either->whereNotNull('verdict')->orWhereJsonLength('judged_before', '>', 0))
             ->get(['id', 'detectors', 'verdict', 'verdict_at', 'judged_before', 'legal_entity_id'])->toBase()
             ->flatMap(static fn (StrategyIncident $one): array => [
@@ -118,16 +118,18 @@ final readonly class Learning
 
     /**
      * @param  Collection<int, array{verdict: string, detectors: list<string>}>  $judged
-     * @return array{judged: int, right: int, false_alarms: int, known: int, right_percent: string|null}
+     * @return array{judged: int, right: int, false_alarms: int, known: int, not_worth_it: int, right_percent: string|null}
      */
     private static function rate(Collection $judged): array
     {
         $count = static fn (string $verdict): int => $judged->where('verdict', $verdict)->count();
         $all = $judged->count();
         $right = $count(StrategyIncident::RIGHT) + $count(StrategyIncident::KNOWN);
+        // It was so, and nobody wanted to hear it. For a limit that is as good as wrong, and it is told apart.
+        $notWorth = $count(StrategyIncident::NOT_WORTH_IT);
 
         return [
-            'judged' => $all, 'right' => $count(StrategyIncident::RIGHT), 'false_alarms' => $count(StrategyIncident::FALSE_ALARM), 'known' => $count(StrategyIncident::KNOWN),
+            'judged' => $all, 'right' => $count(StrategyIncident::RIGHT), 'false_alarms' => $count(StrategyIncident::FALSE_ALARM), 'known' => $count(StrategyIncident::KNOWN), 'not_worth_it' => $notWorth,
             'right_percent' => $all < self::JUDGED_AT_LEAST ? null : bcdiv(bcmul((string) $right, '100'), (string) $all, 1),
         ];
     }

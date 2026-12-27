@@ -129,6 +129,8 @@ final class OrderToCash extends FromRecords
             left join lateral (
                 select min(coalesce(r.closed_at, r.made_at)) as at from fabric_returns r where r.legal_entity_id = o.legal_entity_id and r.connect_source_id = o.connect_source_id and r.order_key = o.key and r.gone_at is null and r.kind in ('return', 'exchange') and r.stage in ('received', 'refunded')
             ) back on true
-            cross join lateral {$steps}";
+            cross join lateral {$steps}
+            -- A step of failure without a moment would be told as one that happened.
+            where step.a <> 'returned' or step.at is not null";
     }
 }

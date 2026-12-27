@@ -26,7 +26,7 @@ final readonly class WhatStandsOut
     public function __construct(private Looks $looks, private Targets $targets, private Processes $processes) {}
 
     /** @return list<Standing> the most pressing first */
-    public function in(LegalEntity $company, DateRange $days, User $reader): array
+    public function in(LegalEntity $company, DateRange $days, ?User $reader): array
     {
         $found = [];
 

@@ -11,7 +11,8 @@ const levers = {
     meta: { limit_percent: 500, requires_volume: ['selling_price'], requires_volume_because: 'Say how the volume moves.', requires_volume_because_ar: 'اذكر كيف يتغيّر الحجم.' },
 };
 
-const answers = (over = {}) => ({ '/analytics/what-if/levers': levers, ...over });
+/** The enterprise center is off, so its questions are not offered. */
+const answers = (over = {}) => ({ '/analytics/what-if/levers': levers, '/enterprise/center': { data: { on: false, companies: [], areas: [] } }, ...over });
 
 test('a refusal is what the server said, and the limit counted is the number of levers', async () => {
     const refused = () => new Response(JSON.stringify({ message: 'The given data was invalid.', errors: { assumptions: ['A simulation needs at least one assumption.'] } }), { status: 422 });

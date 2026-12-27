@@ -1,6 +1,6 @@
 # V7: where the work stands, for whoever goes on
 
-> **للمالك باختصار:** لم يكتمل V7 بعد. كل ما بُني منه موجود في هذا الفرع وحده، و`main` لم يُمس ويبقى على V6. من بين 454 متطلبًا: 279 مُختبر، و25 منجز جزئيًا، و10 يمنعها سبب خارجي، و140 لم يبدأ. يبدأ الحساب الثاني من القسم «Start here» أدناه.
+> **للمالك باختصار:** لم يكتمل V7 بعد. كل ما بُني منه موجود في هذا الفرع وحده، و`main` لم يُمس ويبقى على V6. من بين 454 متطلبًا: 309 مُختبر، و22 منجز جزئيًا، و10 يمنعها سبب خارجي، و113 لم يبدأ. يبدأ الحساب الثاني من القسم «Start here» أدناه.
 
 Read this first. Everything needed to go on from another account or machine is in the repository; nothing here depends on a conversation.
 
@@ -10,8 +10,8 @@ The owner stopped the work in the middle of waves D and E, because the account r
 
 | Piece | Built | Read by somebody who did not build it | Its findings |
 |---|---|---|---|
-| Waves A, B and C; `treasury`, `supply`, `marketing`, `commerce`, `ops`, `keep`, `tech`, `reports`, `assure`, `terms`, `plan` | yes | yes | mended |
-| `guard`, `whatif`, `tower`, `crew` | being built, each in its own tree | | |
+| Waves A, B and C; `treasury`, `supply`, `marketing`, `commerce`, `ops`, `keep`, `tech`, `reports`, `assure`, `terms`, `plan`, `guard`, `whatif` | yes | yes | mended |
+| `tower`, `crew` | being built, each in its own tree | | |
 | The gate: `scenes`, `walls`, `speed`, `upgrade`, and the rows of `lead` | no | | |
 
 `python3 tools/v7/matrix.py --count` and `--list <piece> --open` say what is missing.
@@ -28,7 +28,7 @@ The owner stopped the work in the middle of waves D and E, because the account r
 2. **The pipeline** of the last push, on pull request 10. Mend what is red before anything new. What was checked before that push and what was not stands below.
 3. **The findings** of `ops` and `keep`: done, all 23, each with a test that was red before.
 4. **An independent reading** of `center`, `tech` and `reports`: done, 25 findings, all mended.
-5. **`assure`, `terms`, `plan`**: joined. Then **`guard`, `whatif`, `tower`, `crew`**. The briefs are in `docs/v7/handoff/briefs/`. `tools/v7/lead/pieces.js` leads several pieces at once (built, read, mended), and its arguments lie ready in `tools/v7/lead/set/begin/wave-d.json` and `wave-e.json`.
+5. **`assure`, `terms`, `plan`, `guard`, `whatif`**: joined. Then **`tower`, `crew`**. The briefs are in `docs/v7/handoff/briefs/`. `tools/v7/lead/pieces.js` leads several pieces at once (built, read, mended), and its arguments lie ready in `tools/v7/lead/set/begin/wave-d.json` and `wave-e.json`.
 6. **The gate:** `scenes`, `walls` and `upgrade` beside each other, `speed` alone on a quiet machine.
 7. **The rows of `lead`:** the ten documents of §18, one independent review (§19) and no second one, a look at every page of the center on web and phone in both languages, the classification of §17.1, the report in Arabic. Then ask the owner whether V7 goes into `main`.
 
@@ -46,10 +46,9 @@ The first pipeline over that tree showed what else was red, and all of it is men
 
 ### What finished pieces left to others
 
-- `commerce`: S7.1.3 is PARTIAL. `SellingAudit::over` waits for `guard`, `BreakEvenPrice::of` for `whatif`.
-- `marketing`: five detectors wait for `guard`, D03.03 and D03.12 for `whatif`. The page about customers is near its time limit at 300,000 orders.
-- `supply`: its questions wait for `guard`.
-- `treasury`: its detectors wait for `guard`. `cloud`: costs without a budget wait for `guard`.
+- `commerce`: S7.1.3 is PARTIAL.
+- `marketing`: the page about customers is near its time limit at 300,000 orders.
+- `tools/v7/matrix.py`: 22 rows are PARTIAL. Several name a piece that has joined since: read what `remaining` says of each, try it, and record it anew.
 - `terms`: `ProposesTerms` stays without anybody behind it until the owner says whether a model may read the words of a contract.
 - `plan`: with the center off, a budget that was approved in versions cannot be changed on the older page: it says so. A bill dated the month before its service is not matched with it.
 - `center`: `integrations.sources_today` tells much of what the overview tells now.

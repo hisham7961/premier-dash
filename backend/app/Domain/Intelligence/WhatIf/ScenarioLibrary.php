@@ -31,8 +31,8 @@ final class ScenarioLibrary
     /**
      * Whether a name is taken by a question of the other kind.
      *
-     * The legal simulator keeps its scenarios in the same table, and a name is one slot across
-     * both. Saving a financial supposition over a legal one would change what an approved plan says
+     * The legal simulator and the models of the business keep their scenarios in the same table, and a
+     * name is one slot across all. Saving a financial supposition over a legal one would change what an approved plan says
      * without touching the approval, so the name is refused and nothing is overwritten.
      */
     public function nameIsTaken(User $author, string $name): bool
@@ -40,7 +40,7 @@ final class ScenarioLibrary
         return WhatIfScenario::query()
             ->where('user_id', $author->id)
             ->where('name', $name)
-            ->whereNotNull('legal_scenario_type')
+            ->where(static fn ($other) => $other->whereNotNull('legal_scenario_type')->orWhereNotNull('model'))
             ->exists();
     }
 
@@ -71,8 +71,8 @@ final class ScenarioLibrary
     {
         return WhatIfScenario::query()
             ->with(['user:id,name'])
-            // A legal question is opened where its legal half can be read, not in this list.
-            ->whereNull('legal_scenario_type')
+            // A legal question is opened where its legal half can be read, and one of a model where its companies are.
+            ->whereNull('legal_scenario_type')->whereNull('model')
             ->where(fn ($query) => $query->where('user_id', $reader->id)->orWhere('shared', true))
             ->orderByRaw('(user_id = ?) desc', [$reader->id])
             ->orderByDesc('updated_at')
@@ -82,7 +82,7 @@ final class ScenarioLibrary
     /** One scenario this reader may run, or null — a scenario they may not see is not found. */
     public function find(int $id, User $reader): ?WhatIfScenario
     {
-        $scenario = WhatIfScenario::query()->with(['user:id,name'])->whereNull('legal_scenario_type')->find($id);
+        $scenario = WhatIfScenario::query()->with(['user:id,name'])->whereNull('legal_scenario_type')->whereNull('model')->find($id);
 
         return $scenario !== null && $scenario->isVisibleTo($reader) ? $scenario : null;
     }
@@ -97,7 +97,7 @@ final class ScenarioLibrary
     {
         $found = WhatIfScenario::query()
             ->with(['user:id,name'])
-            ->whereNull('legal_scenario_type')
+            ->whereNull('legal_scenario_type')->whereNull('model')
             ->whereIn('id', $ids)
             ->get()
             ->filter(static fn (WhatIfScenario $s): bool => $s->isVisibleTo($reader))

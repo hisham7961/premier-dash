@@ -357,7 +357,7 @@ final class AiConversationTest extends TestCase
         $this->assertSame(2, $response->json('meta.withheld'));
 
         // And the figure is nowhere in the response, by any route.
-        $this->assertStringNotContainsString('9,400', $response->getContent());
+        self::assertFigureNowhere('9,400', $response->getContent());
         self::assertFigureNowhere('9400', $response->getContent());
 
         // The stored row is untouched: the reader may regain access tomorrow.

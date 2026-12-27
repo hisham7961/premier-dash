@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Intelligence\Insights\Watch\Ahead;
 use App\Domain\Strategy\Approval\ApprovedRecords;
 use App\Domain\Strategy\Contracts\AnswersForItself;
+use App\Domain\Strategy\Contracts\AsksForAGuardian;
 use App\Domain\Strategy\Contracts\HearsOfAChange;
 use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
@@ -25,6 +26,7 @@ use App\Domain\Strategy\Guard\GuardLook;
 use App\Domain\Strategy\Guard\HowTheGuardiansDid;
 use App\Domain\Strategy\Guard\IncidentOnAPlan;
 use App\Domain\Strategy\Guard\OtherParts;
+use App\Domain\Strategy\Guard\Questions;
 use App\Domain\Strategy\Guard\RemedyDesk;
 use App\Domain\Strategy\Guard\WhatTheGuardiansTell;
 use App\Domain\Strategy\Planning\HangsOnAPlan;
@@ -40,6 +42,7 @@ final class GuardProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(Ahead::class);
+        $this->app->when(Questions::class)->needs('$askers')->giveTagged(AsksForAGuardian::TAG);
         $this->app->bind(OtherParts::class, static fn (Application $app): OtherParts => new OtherParts($app->tagged(SpeaksInABrief::class), $app->tagged(TellsWhatStands::class)));
 
         $this->app->tag([GuardLook::class, GuardFollow::class], TakesATurn::class);

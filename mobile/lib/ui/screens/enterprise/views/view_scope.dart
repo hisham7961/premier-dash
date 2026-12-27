@@ -11,6 +11,7 @@ import '../../legal/act_sheet.dart' show openPage;
 import '../../legal/legal_links.dart';
 import '../../notice_pieces.dart' show followNotice;
 import '../../reports_screen.dart';
+import '../whatif/business_questions.dart' show questionAt;
 
 /// Asks for other rows of a page, or for the same ones in another order.
 typedef AskForRows = void Function({int? page, String? sort});
@@ -60,6 +61,9 @@ Future<void> Function()? opensAt(
 }) {
   if (link == null) return null;
   if (legalLink(context, link, auth: auth, filters: filters) case final open?) return open;
+  if (questionAt(Uri.tryParse(link) ?? Uri(), auth, filters) case final question?) {
+    return () => openPage<void>(context, question);
+  }
   if (Uri.tryParse(link)?.path == '/reports' && auth.opensPage('reports')) {
     return () => openPage<void>(context, ReportsScreen(auth: auth, filters: filters));
   }
