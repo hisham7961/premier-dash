@@ -64,6 +64,39 @@ final class FromAreasTest extends TestCase
         self::assertSame([3], $told['left_out']);
     }
 
+    #[Test]
+    public function the_bills_of_the_services_are_in_the_costs_of_the_books_and_count_once(): void
+    {
+        $cash = ['opening' => 10000, 'restricted' => 0, 'receipts' => 0, 'receipts_share' => 100, 'operations' => 15000, 'suppliers' => 0, 'debt_and_tax' => 0, 'other' => 0, 'funding' => 0, 'from_others' => 0, 'to_others' => 0, 'kept_least' => 0];
+        $books = self::area('treasury', ['days' => 30], ['c1' => $cash]);
+        $plans = self::area('saas', ['fixed' => 4000, 'months' => 1, 'churn' => 0, 'new_each_month' => 0, 'use_price' => 0], ['p' => ['subscribers' => 1000, 'price' => 29, 'cost_each' => 8, 'use_each' => 0]]);
+        $told = FromAreas::of([$plans, $books]);
+
+        // 8,000 and 4,000 of the services are among the 15,000 of the books: 29,000 less 15,000 are left, and not 2,000.
+        self::assertSame(['12000', '3000'], [$told['parts']['c1']['service_costs'], $told['parts']['c1']['fixed']]);
+        self::assertSame([['service_costs', '12000.000000', '15000.000000', '12000.000000', true]], array_map(static fn (array $one): array => [$one['lever'], $one['value'], $one['said'], $one['taken'], $one['agrees']], $told['twice']));
+        $nothing = array_fill_keys(['spend', 'return', 'other_sales', 'goods', 'delivery', 'fees', 'returns', 'comes_later', 'paid_later'], 0);
+        self::assertSame('14000.00', ScenarioModels::find('group')->run(Supposed::plain(['days' => 30], ['c1' => [...$nothing, 'order_value' => 1, ...$told['parts']['c1']]]))->lines['result']->told(2));
+
+        // The same where only the figures and the books of the company speak, or one of them beside a scenario.
+        self::assertSame(['c1' => ['fixed' => '3000']], FromAreas::of([], ['c1' => ['service_costs' => '12000', 'fixed' => '15000']])['parts']);
+        self::assertSame('3000', FromAreas::of([$books], ['c1' => ['service_costs' => '12000', 'fixed' => '1']])['parts']['c1']['fixed']);
+        self::assertSame('0', FromAreas::of([$plans], ['c1' => ['service_costs' => '1', 'fixed' => '2000']])['parts']['c1']['fixed']);
+        // What an area of hands costs is no bill of a service, and one company says nothing of another.
+        $hands = self::area('operations', ['arriving' => 1, 'minutes' => 60, 'people' => 1, 'hours' => 1, 'again' => 0, 'days' => 10, 'waiting' => 0, 'hour_price' => 2, 'other_each' => 0]);
+        self::assertSame([], FromAreas::of([$hands, $plans])['twice']);
+        self::assertSame([], FromAreas::of([$books], ['c2' => ['service_costs' => '12000', 'fixed' => null]])['twice']);
+    }
+
+    #[Test]
+    public function money_nobody_told_to_be_restricted_is_not_handed_on_as_nought(): void
+    {
+        $area = self::area('treasury', ['days' => 30], ['c1' => ['opening' => 100, 'receipts' => 0, 'receipts_share' => 100, 'operations' => 0, 'suppliers' => 0, 'debt_and_tax' => 0, 'other' => 0, 'funding' => 0, 'from_others' => 0, 'to_others' => 0, 'kept_least' => 0]]);
+        $area['in'] = $area['in']->with('restricted', '0', 'c1', Supposed::USUAL);
+
+        self::assertArrayNotHasKey('restricted', FromAreas::of([$area])['parts']['c1']);
+    }
+
     /** @return array{model: string, company: string, in: Supposed, out: mixed} */
     private static function area(string $model, array $whole, array $parts = []): array
     {

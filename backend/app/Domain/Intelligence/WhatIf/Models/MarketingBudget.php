@@ -22,7 +22,7 @@ final readonly class MarketingBudget implements ScenarioModel
 
     public function version(): int
     {
-        return 1;
+        return 2;
     }
 
     public function levers(): array
@@ -32,6 +32,8 @@ final readonly class MarketingBudget implements ScenarioModel
             new ModelLever('order_value', Unit::MONEY, '0.001', '100000000', isNeeded: false),
             new ModelLever('new_share', Unit::PERCENT, '0', '100', isNeeded: false),
             new ModelLever('weeks', Unit::NUMBER, '1', '52', usual: '4'),
+            // In a week, beside what the parts bring: without any advertising, or over accounts that are not among them.
+            new ModelLever('anyway', Unit::MONEY, '0', '1000000000000', isNeeded: false, usual: '0'),
             new ModelLever('beside', Unit::MONEY, '0', '1000000000', isNeeded: false, usual: '0'),
             new ModelLever('stock_orders', Unit::NUMBER, '0', '100000000', isNeeded: false),
             new ModelLever('cash', Unit::MONEY, '0', '1000000000000', isNeeded: false),
@@ -81,7 +83,9 @@ final readonly class MarketingBudget implements ScenarioModel
 
             if (! self::isLearned($in, (string) $key)) {
                 $limits[] = Outcome::limit('return_is_assumed', (string) $key, ['return' => $its['next_brings']]);
-            } elseif ($in->of((string) $key, 'spend')->over($in->number('weeks'))->isAbove($in->of((string) $key, 'seen_most'))) {
+            }
+
+            if ($in->of((string) $key, 'spend')->over($in->number('weeks'))->isAbove($in->of((string) $key, 'seen_most'))) {
                 $limits[] = Outcome::limit('beyond_what_was_seen', (string) $key, ['most' => $in->of((string) $key, 'seen_most')]);
             }
 
@@ -95,8 +99,11 @@ final readonly class MarketingBudget implements ScenarioModel
         $before = $sales->times($margin->part());
         $orders = $sales->over($in->number('order_value'));
 
-        if ($orders->isAbove($in->number('stock_orders'))) {
-            $limits[] = Outcome::limit('more_than_stock', null, ['orders' => $orders, 'most' => $in->number('stock_orders')], 'act');
+        // The stock serves everything that is sold, and not only what these bring.
+        $all = $in->number('anyway')->isKnown() ? $sales->plus($in->number('anyway')->times($in->number('weeks')))->over($in->number('order_value')) : $orders;
+
+        if ($all->isAbove($in->number('stock_orders'))) {
+            $limits[] = Outcome::limit('more_than_stock', null, ['orders' => $all, 'most' => $in->number('stock_orders')], 'act');
         }
 
         if ($spend->isAbove($in->number('cash'))) {
@@ -114,7 +121,7 @@ final readonly class MarketingBudget implements ScenarioModel
     {
         $spend = $in->of($key, 'spend');
 
-        if (! self::isLearned($in, $key)) {
+        if (! self::isBent($in, $key)) {
             $sales = $spend->times($in->of($key, 'return'));
 
             return ['spend' => $spend, 'sales' => $sales, 'return' => $sales->over($spend, 'nothing_spent'), 'next_brings' => $in->of($key, 'return')];
@@ -128,7 +135,13 @@ final readonly class MarketingBudget implements ScenarioModel
         return ['spend' => $spend, 'sales' => $sales, 'return' => $sales->over($spend, 'nothing_spent'), 'next_brings' => $top->times($half)->over($all->times($all))];
     }
 
+    /** Whether the past showed it: with a bend, or as so much for each amount as long as nobody says another return. */
     private static function isLearned(Supposed $in, string $key): bool
+    {
+        return self::isBent($in, $key) || ($in->parts[$key]['is_learned'] ?? false);
+    }
+
+    private static function isBent(Supposed $in, string $key): bool
     {
         return $in->of($key, 'top')->isKnown() && $in->of($key, 'half')->isKnown();
     }

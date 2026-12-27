@@ -77,14 +77,12 @@ final readonly class TreasuryGround implements TellsAGround
         $whyNot = $books === [] ? EntityBooks::whyNotOnOdoo($company) : EntityBooks::whyKeptApart($books);
 
         if ($whyNot !== null) {
-            $why = ['en' => (string) __('enterprise_whatif.ground.no_books', [], 'en'), 'ar' => (string) __('enterprise_whatif.ground.no_books', [], 'ar')];
-
-            return array_fill_keys(['opening', 'receipts', 'operations', 'suppliers'], Present::unknown($why));
+            return array_fill_keys(['opening', 'receipts', 'operations', 'suppliers'], self::unknown('no_books'));
         }
 
         $told = $this->cash->statement($ask->reader, $company, $books, $ask->currency, $days);
         $restricted = $told->inputs['restricted_money']['at_the_banks'] ?? null;
-        $values = ['opening' => Present::of($told->opening, Unit::MONEY, null, ...self::NEEDS), 'restricted' => $restricted instanceof Metric ? Present::of($restricted, Unit::MONEY, null, ...self::NEEDS) : Present::told('0')];
+        $values = ['opening' => Present::of($told->opening, Unit::MONEY, null, ...self::NEEDS), 'restricted' => $restricted instanceof Metric ? Present::of($restricted, Unit::MONEY, null, ...self::NEEDS) : self::unknown('restricted_not_told')];
 
         foreach (self::PARTS as $lever => $of) {
             $these = array_values(array_filter(array_map(static fn (string $at): mixed => data_get($told->inputs, $at), $of), static fn (mixed $one): bool => $one instanceof Metric));
@@ -92,5 +90,10 @@ final readonly class TreasuryGround implements TellsAGround
         }
 
         return $values;
+    }
+
+    private static function unknown(string $why): Present
+    {
+        return Present::unknown(['en' => (string) __('enterprise_whatif.ground.'.$why, [], 'en'), 'ar' => (string) __('enterprise_whatif.ground.'.$why, [], 'ar')]);
     }
 }

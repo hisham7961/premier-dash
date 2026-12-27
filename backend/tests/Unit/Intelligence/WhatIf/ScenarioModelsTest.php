@@ -11,6 +11,7 @@ use App\Domain\Intelligence\Supply\WayCost;
 use App\Domain\Intelligence\Supply\WayLine;
 use App\Domain\Intelligence\Technology\ModelledMonth;
 use App\Domain\Intelligence\WhatIf\Models\Checked;
+use App\Domain\Intelligence\WhatIf\Models\MarketingBudget;
 use App\Domain\Intelligence\WhatIf\Models\Number;
 use App\Domain\Intelligence\WhatIf\Models\Outcome;
 use App\Domain\Intelligence\WhatIf\Models\ScenarioModels;
@@ -50,6 +51,68 @@ final class ScenarioModelsTest extends TestCase
         self::told(['sales' => '2666.67'], $two->parts['a'], 'marketing_budget', true);
         self::assertSame(['below_break_even'], array_column($one->limits, 'key'));
         self::assertSame(['beyond_what_was_seen', 'below_break_even'], array_column($two->limits, 'key'));
+    }
+
+    #[Test]
+    public function a_slope_that_was_learned_is_no_assumption_and_ends_where_the_weeks_end(): void
+    {
+        $whole = ['margin' => 45, 'weeks' => 4, 'beside' => 0];
+        $values = ['spend' => 40000, 'return' => 4, 'seen_most' => 12000];
+        $learned = (new Supposed(Supposed::plain($whole)->whole, ['a' => [...Supposed::plain([], ['a' => $values])->parts['a'], 'is_learned' => true]]))->asItStands();
+        $far = $learned->with('spend', '500000', 'a');
+        $limits = static fn (Supposed $in): array => array_column((new MarketingBudget)->run($in)->limits, 'key');
+
+        // 10,000 a week were seen, 125,000 never were; and one nobody learned anything of says both.
+        self::assertSame([], $limits($learned));
+        self::assertSame(['beyond_what_was_seen'], $limits($far));
+        self::assertSame(['return_is_assumed', 'beyond_what_was_seen'], array_column(self::worked('marketing_budget', $whole, ['a' => [...$values, 'spend' => 500000]])->limits, 'key'));
+
+        // Whoever says another return assumes it.
+        $told = Checked::of(new MarketingBudget, $learned, ['parts' => [['key' => 'a', 'values' => ['return' => '6']]]]);
+        self::assertSame(['return_is_assumed'], $limits($told->middle));
+        self::assertSame([], $limits(Checked::of(new MarketingBudget, $learned, ['parts' => [['key' => 'a', 'values' => ['spend' => '44000']]]])->middle));
+    }
+
+    #[Test]
+    public function the_stock_serves_what_is_sold_anyway_too(): void
+    {
+        // 4,000 over advertising and 4 weeks of 1,500 beside it are 100 orders of 100.
+        $of = static fn (int $stock): array => self::worked('marketing_budget', ['margin' => 45, 'weeks' => 4, 'beside' => 0, 'anyway' => 1500, 'order_value' => 100, 'stock_orders' => $stock], ['a' => ['spend' => 1000, 'return' => 4]])->limits;
+
+        self::assertSame(['return_is_assumed'], array_column($of(100), 'key'));
+        self::assertSame(['return_is_assumed', 'more_than_stock'], array_column($of(99), 'key'));
+        self::assertSame('100', $of(99)[1]['with']['orders']->told(0));
+    }
+
+    #[Test]
+    public function an_outer_case_is_asked_the_same_as_the_middle_one(): void
+    {
+        $read = static fn (array $of): array => array_map(static fn (string $one): array => Supposed::value($one, Supposed::READ, $one), $of);
+        $sale = new Supposed($read(['price' => '100', 'pieces' => '1000', 'piece_cost' => '50']));
+        $why = static fn (string $model, Supposed $told, array $asked): array => array_map(static fn (array $one): array => [$one['why'], $one['case']], Checked::of(ScenarioModels::find($model), $told, $asked)->problems);
+
+        self::assertSame([['demand_not_said', 'hopeful']], $why('commerce', $sale, ['hopeful' => ['whole' => ['price' => '300']]]));
+        self::assertSame([], $why('commerce', $sale, ['hopeful' => ['whole' => ['price' => '300', 'demand' => '-60']]]));
+        // A reduction is another price, also where no record ever knew of one.
+        self::assertSame([['demand_not_said', null]], $why('commerce', $sale, ['whole' => ['reduction' => '15']]));
+        self::assertSame([], $why('commerce', $sale, ['whole' => ['reduction' => '0']]));
+        // What was said of the demand at 120 says nothing of the demand at 300.
+        self::assertSame([['demand_not_said', 'careful']], $why('commerce', $sale, ['whole' => ['price' => '120', 'demand' => '-5'], 'careful' => ['whole' => ['price' => '300']], 'hopeful' => ['whole' => ['piece_cost' => '40']]]));
+
+        $plans = new Supposed($read(['fixed' => '4000']), ['p' => ['name' => 'p', 'values' => $read(['subscribers' => '1000', 'price' => '29', 'cost_each' => '8'])]]);
+        self::assertSame([['whole_months', 'careful']], $why('saas', $plans, ['careful' => ['whole' => ['months' => '1.5']]]));
+        // Nor is a tenth more of a month tried to see what moves the result.
+        $moves = Tried::of(ScenarioModels::find('saas'), Checked::of(ScenarioModels::find('saas'), $plans, ['whole' => ['months' => '3']])->middle, [], 'result_in_all')->sensitivity;
+        self::assertSame(['price', 'subscribers', 'cost_each', 'fixed'], array_column($moves, 'lever'));
+    }
+
+    #[Test]
+    public function money_nobody_told_to_be_restricted_or_free_is_told_as_that(): void
+    {
+        $in = Supposed::plain(['days' => 30], ['a' => [...self::cash(), 'opening' => 1000, 'operations' => 0, 'receipts' => 0]]);
+        $limits = static fn (string $by): array => array_column(ScenarioModels::find('treasury')->run($in->with('restricted', '0', 'a', $by))->limits, 'key');
+
+        self::assertSame([['restricted_not_told'], [], []], array_map($limits, [Supposed::USUAL, Supposed::READ, Supposed::SAID]));
     }
 
     #[Test]
@@ -130,9 +193,10 @@ final class ScenarioModelsTest extends TestCase
             'air' => ['pieces' => 200, 'piece_price' => 2, 'rate' => '3.75', 'shipping' => 900, 'duty' => 5, 'other' => 0, 'days' => 5, 'days_late' => 0, 'terms_days' => 0],
         ]);
 
-        self::told(['landed' => '9500.00', 'each' => '9.50', 'days_empty' => '35.0', 'missed' => '3675.00', 'keeping' => '156.16', 'left' => '6668.84', 'lasts' => '100.0', 'days_tied' => '65.0', 'left_a_day' => '49.40'], $told->parts['sea'], 'supply', true);
+        self::told(['landed' => '9500.00', 'each' => '9.50', 'days_empty' => '35.0', 'missed' => '3675.00', 'keeping' => '156.16', 'left' => '10343.84', 'lasts' => '100.0', 'days_tied' => '65.0', 'left_a_day' => '76.62'], $told->parts['sea'], 'supply', true);
         self::told(['landed' => '2475.00', 'each' => '12.38', 'days_empty' => '0.0', 'left' => '1516.86', 'left_a_day' => '75.84'], $told->parts['air'], 'supply', true);
-        self::told(['best_a_day' => '75.84', 'lowest_each' => '9.50'], $told->lines, 'supply');
+        // The 35 empty days are among the 135 the first is held against, so the 3,675 missed on them are not taken off as well.
+        self::told(['best_a_day' => '76.62', 'lowest_each' => '9.50'], $told->lines, 'supply');
         self::assertSame([['store_runs_empty', 'sea'], ['expires_before_sold', 'sea'], ['rate_is_assumed', 'sea'], ['rate_is_assumed', 'air']], array_map(static fn (array $one): array => [$one['key'], $one['part']], $told->limits));
 
         $landed = CostOfTheWay::of([new WayLine('x', '1000', Money::of('7500', 'SAR'))], array_map(static fn (string $amount): WayCost => new WayCost($amount, 'freight', 'x', 'x', Money::of($amount, 'SAR'), false, false, 'quantity'), ['1500', '375', '125']), 'SAR', true);

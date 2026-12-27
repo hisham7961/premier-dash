@@ -675,10 +675,13 @@ Told on the pages called "What may come" and on the what-if page. The engines ar
 | Weeks before an effect of advertising is learned | 13 | `Response::LEAST_WEEKS` | It is told as not known, with the weeks there are |
 | How far the spend must have moved before | 30 in a hundred | `Response::LEAST_CHANGE` | It is told that the spend never changed |
 | How much better than "no effect" it must be | 10 in a hundred | `Response::BETTER_BY` | No effect is told |
-| How far beyond what was ever spent it speaks | 25 in a hundred | `ScalingAdvice::BEYOND` | Nothing is said of more than that |
+| Ups and downs of a spend that must be its own | 50 in a hundred | `Response::LEAST_OF_ITS_OWN` | It is told that it cannot be told apart from the others |
+| What all that was learned may say of what was sold | 105 in a hundred | `WeeksOfAdvertising::MOST_OF_WHAT_WAS_SOLD` | None of it is taken |
+| How far above the most and below the least that was ever spent it speaks | 25 in a hundred | `ScalingAdvice::BEYOND` | Nothing is said of more or of less than that |
 | Weeks of advertising read | 52 | `WeeksOfAdvertising::WEEKS` | Older ones are left out |
 | How much better than the simple method a forecast must be | 5 in a hundred | `Ahead::BETTER_BY` | No forecast is offered, and the page says so |
 | Days waited before what came is counted | 3 | `WhatCame::DAYS_AFTER` | It is looked at the next night |
+| How far what was done may be from what a scenario supposed | 10 in a hundred | `WhatCame::AS_GOOD_AS` | It is told beside what came and not counted |
 | Forecasts counted for how often it was right | 26 | `WhatCame::LAST` | The latest are counted |
 | Processes on the page of excellence that look ahead | 3 | `ExcellenceAhead::MOST` | The first ones that anything is known of are told |
 

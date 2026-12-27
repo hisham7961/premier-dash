@@ -11,16 +11,16 @@ use App\Domain\Intelligence\WhatIf\Models\Number;
  *
  * The sum goes step by step to wherever the next step brings most, for as long as it brings more than it costs. What
  * the past does not show stays as it is and says so. It is told as a range, from the curves at their lowest and at
- * their highest, and never goes far beyond what was ever spent. It is advice: somebody else changes a budget, elsewhere.
+ * their highest, and never goes far beyond what was ever spent, neither above the most nor below the least of it. It is advice: somebody else changes a budget, elsewhere.
  */
 final readonly class ScalingAdvice
 {
-    public const int VERSION = 1;
+    public const int VERSION = 2;
 
     /** The sum is given out in so many steps. */
     private const int STEPS = 100;
 
-    /** How far beyond the most that was seen it may go, out of a hundred. */
+    /** How far above the most and below the least that was seen it may go, out of a hundred. */
     public const int BEYOND = 25;
 
     public const string MORE = 'more';
@@ -54,10 +54,11 @@ final readonly class ScalingAdvice
         }
 
         $now = Number::sum(array_map(static fn (Channel $one): Number => $one->now, $channels));
-        $left = ($sum ?? $now)->minus(Number::sum(array_map(static fn (Channel $one): Number => $one->curve === null ? $one->now : ($one->least ?? Number::of(0)), $channels)));
+        $over = static fn (callable $least): Number => ($sum ?? $now)->minus(Number::sum(array_map(static fn (Channel $one): Number => $one->curve === null ? $one->now : $least($one), $channels)));
+        $left = $over(self::least(...));
 
         if ($left->isBelow(0)) {
-            return new self([], null, null, null, 'sum_does_not_reach');
+            return new self([], null, null, null, $over(static fn (Channel $one): Number => $one->least ?? Number::of(0))->isBelow(0) ? 'sum_does_not_reach' : 'never_so_little');
         }
 
         $part = $margin->part();
@@ -75,13 +76,23 @@ final readonly class ScalingAdvice
                     $most->isBelow($one->now->times(95)->over(100)) => self::LESS,
                     default => self::AS_IT_IS,
                 },
-                'brings_now' => $one->curve?->brings($one->now), 'brings_then' => $one->curve?->brings($to), 'held_by' => $tried['top']['held'][$one->key] ?? null,
+                'brings_now' => $one->curve?->brings($one->now), 'brings_then' => $one->curve?->brings($to), 'held_by' => $tried['top']['held'][$one->key] ?? ($one->curve !== null && $to->isAbove($one->least ?? 0) && ! $to->isAbove(self::least($one)) ? 'never_less' : null),
             ];
         }
 
         $more = array_map(static fn (string $top): Number => self::leaves($learned, $tried[$top]['amounts'], $part, $top)->minus(self::leaves($learned, array_column(array_map(static fn (Channel $one): array => ['key' => $one->key, 'now' => $one->now], $learned), 'now', 'key'), $part, $top)), ['topLeast', 'top', 'topMost']);
 
         return new self($told, $more[1], $more[0]->atMost($more[1])->atMost($more[2]), $more[0]->atLeast($more[1])->atLeast($more[2]), null, $tried['top']['stopped']);
+    }
+
+    /** Where the advice begins for one: at what a person set, and never far below the least that was ever spent. */
+    private static function least(Channel $one): Number
+    {
+        $least = $one->least ?? Number::of(0);
+        $seen = $one->seenLeast?->times(100 - self::BEYOND)->over(100)->atMost($one->now);
+        $seen = $seen === null || $one->most === null ? $seen : $seen->atMost($one->most);
+
+        return $seen === null ? $least : $least->atLeast($seen);
     }
 
     /**
@@ -94,7 +105,7 @@ final readonly class ScalingAdvice
         $step = $left->over(self::STEPS);
 
         foreach ($channels as $one) {
-            $amounts[$one->key] = $one->least ?? Number::of(0);
+            $amounts[$one->key] = self::least($one);
         }
 
         for ($at = 0; $at < self::STEPS && $step->isAbove(0); $at++) {

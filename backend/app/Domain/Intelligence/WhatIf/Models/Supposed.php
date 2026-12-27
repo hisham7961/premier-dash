@@ -22,7 +22,7 @@ final readonly class Supposed
 
     /**
      * @param  array<string, Value>  $whole
-     * @param  array<string, array{name: string, values: array<string, Value>}>  $parts
+     * @param  array<string, array{name: string, values: array<string, Value>, is_learned?: true}>  $parts  `is_learned` where the past showed how it works
      */
     public function __construct(public array $whole, public array $parts = []) {}
 
@@ -62,11 +62,19 @@ final readonly class Supposed
     }
 
     /** Whether a person moved it away from what the facts tell. */
-    public function isMoved(string $lever): bool
+    public function isMoved(string $lever, ?string $part = null): bool
     {
-        $one = $this->whole[$lever] ?? null;
+        $one = ($part === null ? $this->whole : ($this->parts[$part]['values'] ?? []))[$lever] ?? null;
 
         return $one !== null && $one['by'] === self::SAID && $one['was'] !== null && $one['value'] !== null && ! Number::of($one['value'])->minus($one['was'])->value?->isZero();
+    }
+
+    /** The same values as what stands, so that whatever is laid over them counts as moved away from them. */
+    public function asItStands(): self
+    {
+        $as = static fn (array $values): array => array_map(static fn (array $one): array => self::value($one['value'], self::READ, $one['value']), $values);
+
+        return new self($as($this->whole), array_map(static fn (array $part): array => [...$part, 'values' => $as($part['values'])], $this->parts));
     }
 
     /** @param  ?string  $part  of the whole where it is null */

@@ -51,6 +51,7 @@ final readonly class Desk
     {
         [$model, $ground] = $this->question($key, $ask);
         $told = $ground->of($ask);
+        $of = $told->days === null ? $ask : $ask->over($told->days);
         $checked = Checked::of($model, $told->supposed(), $said);
         $checked->problems === [] || throw new Refused(array_map(static fn (array $one): array => self::problem($model, $one), $checked->problems));
         $tried = Tried::of($model, $checked->middle, $checked->cases, $said['by'] ?? null);
@@ -66,7 +67,7 @@ final readonly class Desk
         $needs = array_values(array_unique([...$ground->permissions(), ...$told->needs()]));
         sort($needs);
 
-        return new TriedOut($model, $model->version(), $ask, $assumed, $result, $kept, $needs, $told->digest(), Kept::digest($model->key(), $model->version(), $assumed, $result), $starts, self::ends($checked->middle, $model, $starts, $ask));
+        return new TriedOut($model, $model->version(), $of, $assumed, $result, $kept, $needs, $told->digest(), Kept::digest($model->key(), $model->version(), $assumed, $result), $starts, self::ends($checked->middle, $model, $starts, $of));
     }
 
     /** @return array{0: ScenarioModel, 1: TellsAGround} */
@@ -197,13 +198,13 @@ final readonly class Desk
 
     /**
      * @param  array{why: string, lever: ?string, part: ?string, case: ?string, least: ?string, most: ?string}  $one
-     * @return array{field: string, said: Said}
+     * @return array{field: string, said: Said, case: ?Said}
      */
     private static function problem(ScenarioModel $model, array $one): array
     {
         $isKnown = $one['why'] !== 'no_such_lever' && $one['lever'] !== null;
 
-        return ['field' => implode('.', array_filter([$one['case'], $one['part'], $one['lever']])) ?: 'scenario', 'said' => Page::word('refused.'.$one['why'], [
+        return ['field' => implode('.', array_filter([$one['case'], $one['part'], $one['lever']])) ?: 'scenario', 'case' => $one['case'] === null ? null : Page::word('cases.'.$one['case']), 'said' => Page::word('refused.'.$one['why'], [
             ...($isKnown ? ['what' => Page::word('levers.'.$model->key().'.'.$one['lever'])] : []), ...($one['least'] === null ? [] : ['least' => $one['least']]), ...($one['most'] === null ? [] : ['most' => $one['most']]),
         ])];
     }

@@ -38,10 +38,10 @@ final readonly class Checked
 
             foreach (array_slice($wanted, 0, self::MOST_PARTS) as $one) {
                 $known = $told->parts[$one['key']] ?? null;
-                $parts[$one['key']] = [
-                    'name' => $known['name'] ?? (string) ($one['name'] ?? $one['key']),
-                    'values' => self::values($model->leversOfAPart(), $known['values'] ?? [], $one['values'] ?? [], (string) $one['key'], null, $problems),
-                ];
+                $values = self::values($model->leversOfAPart(), $known['values'] ?? [], $one['values'] ?? [], (string) $one['key'], null, $problems);
+                // What was learned holds as long as a person moves only what they decide, and not what comes of it.
+                $isLearned = ($known['is_learned'] ?? false) && ! array_any($model->leversOfAPart(), static fn (ModelLever $lever): bool => $lever->sways !== 0 && ($values[$lever->key]['by'] ?? null) === Supposed::SAID);
+                $parts[$one['key']] = ['name' => $known['name'] ?? (string) ($one['name'] ?? $one['key']), 'values' => $values, ...($isLearned ? ['is_learned' => true] : [])];
             }
         } elseif (($asked['parts'] ?? []) !== []) {
             $problems[] = self::problem('no_parts_here');
@@ -70,8 +70,13 @@ final readonly class Checked
             }
         }
 
-        foreach ($model->problems($middle) as $why) {
-            $problems[] = self::problem($why);
+        $of = $model->problems($middle);
+        array_push($problems, ...array_map(self::problem(...), $of));
+
+        // An outer case is asked the same, as a step away from the middle one: whoever moves the price there says there what the demand does.
+        foreach ($cases as $case => $moved) {
+            $its = array_reduce($moved, static fn (Supposed $in, array $one): Supposed => $in->with($one['lever'], $one['value'], $one['part']), $middle->asItStands());
+            array_push($problems, ...array_map(static fn (string $why): array => self::problem($why, case: $case), array_diff($model->problems($its), $of)));
         }
 
         return new self($middle, $cases, $problems);

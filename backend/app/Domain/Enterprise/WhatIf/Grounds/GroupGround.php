@@ -19,6 +19,7 @@ use App\Domain\Intelligence\WhatIf\Models\GroupChain;
 use App\Domain\Intelligence\WhatIf\Models\MarketingBudget;
 use App\Domain\Intelligence\WhatIf\Models\Number;
 use App\Domain\Intelligence\WhatIf\Models\Outcome;
+use App\Domain\Intelligence\WhatIf\Models\ScenarioModels;
 use App\Domain\Intelligence\WhatIf\Models\Supposed;
 use App\Domain\Intelligence\WhatIf\Models\Unit;
 use App\Domain\Strategy\Said;
@@ -60,15 +61,21 @@ final readonly class GroupGround implements TellsAGround
         $figures = new FiguresOfTheGround($ask);
         $seesCash = $ask->has(...$this->treasury->permissions());
         $cash = $seesCash ? $this->treasury->parts($ask, $days) : [];
-        $parts = [];
+        $parts = $books = [];
 
         foreach ($ask->named() as $id => $company) {
             $parts['c'.$id] = ['name' => $company->displayName(app()->getLocale()), 'values' => [...$this->sold($figures, $id), ...$this->money($ask, $company, $days, $cash['c'.$id]['values'] ?? null)]];
+            $its = $parts['c'.$id]['values'];
+            // Where the outlook of the budgets speaks, it speaks of what comes beside bills and advertising.
+            $books['c'.$id] = ['service_costs' => $its['service_costs']->value, 'fixed' => ($its['fixed'] ?? null) === ($cash['c'.$id]['values']['operations'] ?? null) ? ($its['fixed'] ?? null)?->value : null];
         }
 
-        [$parts, $twice, $leftOut] = $this->withAreas($ask, $parts, $areas, $figures);
+        [$parts, $twice, $leftOut] = $this->withAreas($ask, $parts, $areas, $figures, $books);
+        // Which of the bills that come again and again are of a platform, the books do not say.
+        $isAbove = static fn (array $values, string $lever): bool => Number::of(($values[$lever] ?? null)?->value)->isAbove(0);
+        $isAdvertised = array_any($parts, static fn (array $one, string $key): bool => $isAbove($one['values'], 'spend') && $isAbove($one['values'], 'fixed') && ($books[$key]['fixed'] !== null || array_any($areas, static fn (array $of): bool => isset($of['in']->parts[$key]))));
 
-        return new GroundTold(['days' => Present::told((string) $days)], $parts, [Said::of('enterprise_whatif.ground.group', ['n' => $days]), ...($leftOut === 0 ? [] : [Said::of('enterprise_whatif.ground.areas_left_out', ['n' => $leftOut])])], twice: $twice);
+        return new GroundTold(['days' => Present::told((string) $days)], $parts, [Said::of('enterprise_whatif.ground.group', ['n' => $days]), ...($isAdvertised ? [Said::of('enterprise_whatif.ground.advertising_in_the_books')] : []), ...($leftOut === 0 ? [] : [Said::of('enterprise_whatif.ground.areas_left_out', ['n' => $leftOut])])], twice: $twice);
     }
 
     /** @return array<string, Present> */
@@ -115,7 +122,7 @@ final readonly class GroupGround implements TellsAGround
 
     /**
      * The scenarios that were asked for and fit: of these companies, in this currency, over as many days as the first of
-     * them, and resting on nothing this reader may not see.
+     * them, by the model as it stands, and resting on nothing this reader may not see.
      *
      * @return array{0: list<array{name: string, needs: list<string>, model: string, company: string, in: Supposed, out: Outcome}>, 1: int}
      */
@@ -128,7 +135,7 @@ final readonly class GroupGround implements TellsAGround
             $one = $kept->get($id);
             $lasts = $one === null ? null : (int) $one->starts_on->diffInDays($one->ends_on) + 1;
 
-            if ($one === null || ! $one->isVisibleTo($ask->reader) || ! $ask->has(...$one->needs) || $one->currency !== $ask->currency || ($days !== null && $lasts !== $days) || (count($one->companies) > 1 && $one->model !== $this->treasury->model())) {
+            if ($one === null || ! $one->isVisibleTo($ask->reader) || ! $ask->has(...$one->needs) || $one->currency !== $ask->currency || $one->model_version !== ScenarioModels::find($one->model)?->version() || ($days !== null && $lasts !== $days) || (count($one->companies) > 1 && $one->model !== $this->treasury->model())) {
                 continue;
             }
 
@@ -143,11 +150,13 @@ final readonly class GroupGround implements TellsAGround
     /**
      * @param  array<string, array{name: string, values: array<string, Present>}>  $parts
      * @param  list<array{name: string, needs: list<string>, model: string, company: string, in: Supposed, out: Outcome}>  $areas
+     * @param  array<string, array{service_costs: ?string, fixed: ?string}>  $books  what the figures say of the services, and the books of what comes again and again
      * @return array{0: array<string, array{name: string, values: array<string, Present>}>, 1: list<array<string, mixed>>, 2: int}
      */
-    private function withAreas(Asked $ask, array $parts, array $areas, FiguresOfTheGround $figures): array
+    private function withAreas(Asked $ask, array $parts, array $areas, FiguresOfTheGround $figures, array $books): array
     {
-        $told = FromAreas::of($areas);
+        $told = FromAreas::of($areas, $books);
+        $lessServices = array_column(array_filter($told['twice'], static fn (array $one): bool => ($one['says'] ?? null) === 'services'), 'company', 'company');
 
         foreach ($told['parts'] as $company => $levers) {
             if (! isset($parts[$company])) {
@@ -159,14 +168,16 @@ final readonly class GroupGround implements TellsAGround
             $said = static fn (string $key): array => ['en' => (string) __($key, ['names' => implode(', ', array_column($of, 'name'))], 'en'), 'ar' => (string) __($key, ['names' => implode(', ', array_column($of, 'name'))], 'ar')];
 
             foreach ($levers as $lever => $value) {
-                $parts[$company]['values'][$lever] = Present::told($value, $said('enterprise_whatif.ground.of_areas'), null, ...$needs);
+                $isLess = $lever === 'fixed' && isset($lessServices[$company]);
+                $rests = $isLess ? array_values(array_unique([...$needs, ...($parts[$company]['values']['fixed']->needs ?? []), ...$parts[$company]['values']['service_costs']->needs])) : $needs;
+                $parts[$company]['values'][$lever] = Present::told($value, $said('enterprise_whatif.ground.'.($isLess ? 'without_the_services' : 'of_areas')), null, ...$rests);
             }
 
             // What the facts say of sales and what an area says are two words for one thing: only the word of the area stays.
             if (isset($levers['other_sales']) && ! isset($levers['return'])) {
                 $parts[$company]['values']['return'] = Present::told('0', $said('enterprise_whatif.ground.sales_of_areas'), null, ...$needs);
             } elseif (isset($levers['return']) && ! isset($levers['other_sales'])) {
-                $parts[$company]['values']['other_sales'] = $this->soldWithout($figures, (int) substr($company, 1), array_find($of, static fn (array $one): bool => $one['model'] === MarketingBudget::KEY)['in'], $said('enterprise_whatif.ground.sales_without'), $needs);
+                $parts[$company]['values']['other_sales'] = $this->soldBeside($figures, (int) substr($company, 1), array_find($of, static fn (array $one): bool => $one['model'] === MarketingBudget::KEY)['in'], $ask->days->days(), $said('enterprise_whatif.ground.sales_without'), $needs);
             }
         }
 
@@ -174,18 +185,17 @@ final readonly class GroupGround implements TellsAGround
     }
 
     /**
-     * What the shops sell without the advertising a scenario is of: all they sold less what the spend of today brings by it.
+     * What the shops sell beside what the advertising of a scenario brings: as much in a week as the scenario itself says,
+     * over the days of the group. Where all that is sold stands in its return, there is nothing beside it.
      *
      * @param  array{en: string, ar: string}  $why
      * @param  list<string>  $needs
      */
-    private function soldWithout(FiguresOfTheGround $figures, int $company, Supposed $in, array $why, array $needs): Present
+    private function soldBeside(FiguresOfTheGround $figures, int $company, Supposed $in, int $days, array $why, array $needs): Present
     {
-        $now = static fn (array $values): array => array_map(static fn (array $one): array => Supposed::value($one['was'] ?? $one['value'], Supposed::READ), $values);
-        $brings = (new MarketingBudget)->run(new Supposed($now($in->whole), array_map(static fn (array $part): array => ['name' => $part['name'], 'values' => $now($part['values'])], $in->parts)))->lines['sales'];
         $sold = $figures->totals(['store_sales_net'], [], $figures->ofCompany($company))['store_sales_net'];
-        $without = Number::of($sold->decimal())->minus($brings)->atLeast(0);
+        $beside = $in->number('anyway')->isKnown() ? $in->number('anyway')->times($days)->over(7)->told(2) : '0';
 
-        return Present::told($sold->isAvailable() && $without->isKnown() ? $without->told(2) : null, $why, null, ...[...$needs, ...FiguresOfTheGround::needsOf('store_sales_net')]);
+        return Present::told($sold->isAvailable() ? $beside : null, $why, null, ...[...$needs, ...FiguresOfTheGround::needsOf('store_sales_net')]);
     }
 }

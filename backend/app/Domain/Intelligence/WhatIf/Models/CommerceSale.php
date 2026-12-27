@@ -25,7 +25,7 @@ final readonly class CommerceSale implements ScenarioModel
 
     public function version(): int
     {
-        return 1;
+        return 2;
     }
 
     public function levers(): array
@@ -70,7 +70,7 @@ final readonly class CommerceSale implements ScenarioModel
 
     public function problems(Supposed $in): array
     {
-        return ($in->isMoved('price') || $in->isMoved('reduction')) && ($in->whole['demand']['by'] ?? null) !== Supposed::SAID ? ['demand_not_said'] : [];
+        return self::isAnotherPrice($in) && ($in->whole['demand']['by'] ?? null) !== Supposed::SAID ? ['demand_not_said'] : [];
     }
 
     public function run(Supposed $in): Outcome
@@ -102,7 +102,7 @@ final readonly class CommerceSale implements ScenarioModel
             $limits[] = Outcome::limit('more_than_in_stock', null, ['sold' => $sold, 'most' => $in->number('stock')], 'act');
         }
 
-        if ($in->isMoved('price') || $in->isMoved('reduction')) {
+        if (self::isAnotherPrice($in)) {
             $limits[] = Outcome::limit('demand_is_assumed', null, ['demand' => $in->number('demand')]);
         }
 
@@ -110,6 +110,14 @@ final readonly class CommerceSale implements ScenarioModel
             'left' => $left, 'sold' => $sold, 'sales' => $sales, 'refunds' => $refunds, 'net' => $net, 'goods' => $goods, 'delivery' => $delivery, 'fees' => $fees, 'lost' => $lost, 'ads' => $in->number('ads'),
             'margin' => $left->over($net, 'nothing_sold')->times(100), 'break_even' => $breakEven, 'most_reduction' => Number::of(1)->minus($breakEven->over($in->number('price')))->times(100)->atLeast(0),
         ], [], $limits);
+    }
+
+    /** Another than the one of today: also by a reduction no record knows of, which is none until somebody says it. */
+    public static function isAnotherPrice(Supposed $in): bool
+    {
+        $one = $in->whole['reduction'] ?? null;
+
+        return $in->isMoved('price') || $in->isMoved('reduction') || ($one !== null && $one['by'] === Supposed::SAID && $one['was'] === null && ($in->whole['price']['was'] ?? null) !== null && $in->number('reduction')->isAbove(0));
     }
 
     /** The price a customer has to pay, without tax, that everything is paid for: 67 of costs at a commission of 15% are 78.8235. */

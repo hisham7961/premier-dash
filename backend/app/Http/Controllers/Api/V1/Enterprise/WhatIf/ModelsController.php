@@ -40,7 +40,7 @@ final class ModelsController extends Controller
         $told = $ground->of($ask);
 
         return response()->json(['data' => [
-            ...self::told($its, $ground), 'currency' => $ask->currency, 'days' => $ask->days->jsonSerialize(), 'ground' => $told->digest(),
+            ...self::told($its, $ground), 'currency' => $ask->currency, 'days' => ($told->days ?? $ask->days)->jsonSerialize(), 'ground' => $told->digest(),
             'levers' => self::levers($its->levers(), $its, $told->whole), 'levers_of_a_part' => self::levers($its->leversOfAPart(), $its, []), 'lines' => array_map(static fn (ModelLine $one): array => ['key' => $one->key, 'title' => Page::word('lines.'.$its->key().'.'.$one->key)], $its->lines()),
             'parts' => array_map(static fn (int|string $key, array $part): array => ['key' => (string) $key, 'name' => $part['name'], 'values' => (object) $part['values']], array_keys($told->parts), $told->parts),
             'choices' => array_map(static fn (array $one): array => [...$one, 'title' => Page::word('choices.'.$one['key'])], $told->choices), 'notes' => $told->notes, ...$this->scope->told(),

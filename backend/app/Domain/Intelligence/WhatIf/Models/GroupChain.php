@@ -21,7 +21,7 @@ final readonly class GroupChain implements ScenarioModel
 
     public function version(): int
     {
-        return 1;
+        return 2;
     }
 
     public function levers(): array
@@ -91,6 +91,10 @@ final readonly class GroupChain implements ScenarioModel
 
             if ($usable->isBelow(0)) {
                 $limits[] = Outcome::limit('cash_short', (string) $key, ['short' => Number::of(0)->minus($usable), 'usable' => $usable], 'act');
+            }
+
+            if ($usable->isKnown() && ($in->parts[$key]['values']['restricted']['by'] ?? null) === Supposed::USUAL) {
+                $limits[] = Outcome::limit('restricted_not_told', (string) $key);
             }
         }
 

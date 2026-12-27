@@ -7,7 +7,7 @@ namespace App\Domain\Intelligence\WhatIf\Models;
 /**
  * Ways to get the same article here, beside each other: how much at once, how, on what terms and in which currency.
  *
- * What a cheaper way costs beside its bills is in it: the pieces that cannot be sold while the store is empty, the money
+ * What a cheaper way costs beside its bills is in it: the days on which the store is empty and earns nothing, the money
  * that lies in the store, and the days between paying and selling.
  */
 final readonly class SupplyWays implements ScenarioModel
@@ -21,7 +21,7 @@ final readonly class SupplyWays implements ScenarioModel
 
     public function version(): int
     {
-        return 1;
+        return 2;
     }
 
     public function levers(): array
@@ -79,8 +79,9 @@ final readonly class SupplyWays implements ScenarioModel
             $lasts = $of('pieces')->over($aDay, 'nothing_sold');
             // On the way of being sold, half of it lies there on average.
             $keeping = $landed->times($in->number('keeping')->part())->times($lasts->over(2))->over(365);
-            $left = $of('pieces')->times($price->minus($each))->minus($keeping)->minus($missed);
-            // A large consignment is no better for being large: each way is held against the days it lasts from now on.
+            $left = $of('pieces')->times($price->minus($each))->minus($keeping);
+            // A large consignment is no better for being large: each way is held against the days it lasts once the store would
+            // be empty. The empty ones are among them, so what is missed on them is told beside it and not taken off as well.
             $aDayLeft = $left->over($empty->plus($lasts));
             $parts[$key] = [
                 'left_a_day' => $aDayLeft, 'left' => $left, 'landed' => $landed, 'each' => $each, 'days_empty' => $empty, 'missed' => $missed, 'keeping' => $keeping, 'lasts' => $lasts,

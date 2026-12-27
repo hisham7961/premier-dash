@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\WhatIf;
 
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\WhatIf\Models\Supposed;
 use App\Domain\Strategy\Said;
 
@@ -16,14 +17,15 @@ final readonly class GroundTold
      * @param  list<Said>  $notes
      * @param  list<array{key: string, options: list<array{value: string, title: Said|string}>, value: ?string}>  $choices
      * @param  list<array<string, mixed>>  $twice  amounts two areas told of, of `FromAreas`
+     * @param  ?DateRange  $days  the days its figures are of, where they are not those that were asked for
      */
-    public function __construct(public array $whole, public array $parts = [], public array $notes = [], public array $choices = [], public array $twice = []) {}
+    public function __construct(public array $whole, public array $parts = [], public array $notes = [], public array $choices = [], public array $twice = [], public ?DateRange $days = null) {}
 
     public function supposed(): Supposed
     {
         $as = static fn (array $of): array => array_map(static fn (Present $one): array => Supposed::value($one->value, Supposed::READ, $one->value), array_filter($of, static fn (Present $one): bool => $one->value !== null));
 
-        return new Supposed($as($this->whole), array_map(static fn (array $part): array => ['name' => $part['name'], 'values' => $as($part['values'])], $this->parts));
+        return new Supposed($as($this->whole), array_map(static fn (array $part): array => ['name' => $part['name'], 'values' => $as($part['values']), ...(($part['is_learned'] ?? false) ? ['is_learned' => true] : [])], $this->parts));
     }
 
     /** @return list<string> every right that something in it rests on, for whoever reads it later */

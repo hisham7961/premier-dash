@@ -13,6 +13,12 @@ final readonly class ResponseTold
 
     public const string SPEND_NEVER_CHANGED = 'spend_never_changed';
 
+    /** Its ups and downs are mostly those of the other advertising, so nobody can say which of them sold. */
+    public const string MOVES_WITH_THE_OTHERS = 'moves_with_the_others';
+
+    /** All that was learned together would bring more than was sold at all. */
+    public const string MORE_THAN_WAS_SOLD = 'more_than_was_sold';
+
     public const string NO_BETTER = 'no_better_than_no_effect';
 
     /**

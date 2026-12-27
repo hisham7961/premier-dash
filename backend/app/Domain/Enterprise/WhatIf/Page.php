@@ -87,12 +87,12 @@ final readonly class Page
         ]], array_keys($parts), $parts));
     }
 
-    /** What speaks against it, with the case in which it does where that is not the middle one. */
+    /** What speaks against it, with the outer case in which it does where that is not so in the middle one. */
     private function against(): ?Sentences
     {
         $found = [];
 
-        foreach (['middle', 'careful'] as $case) {
+        foreach (['middle', 'careful', 'hopeful'] as $case) {
             foreach ($this->result['cases'][$case]['limits'] as $one) {
                 $key = $one['key'].'|'.$one['part'];
 
@@ -101,7 +101,7 @@ final readonly class Page
                 }
 
                 $said = self::word('limits.'.$this->model->key().'.'.$one['key'], [...array_map(fn (array $number): string => $this->inWords($number['value'], in_array($one['key'], self::OF_MONEY, true)), $one['with']), ...($one['part'] === null ? [] : ['part' => $this->part($one['part'])])]);
-                $found[$key] = ['said' => $case === 'middle' ? $said : self::word('limits.in_the_careful_case', ['what' => $said]), 'tone' => $one['tone'], 'link' => null];
+                $found[$key] = ['said' => $case === 'middle' ? $said : self::word('limits.in_the_'.$case.'_case', ['what' => $said]), 'tone' => $one['tone'], 'link' => null];
             }
         }
 
@@ -175,8 +175,8 @@ final readonly class Page
             $units[$one->key] ??= $one->unit;
         }
 
-        return $told === [] ? null : new Sentences('twice', self::word('blocks.twice'), array_map(fn (array $one): array => ['said' => self::word('twice.says', [
-            'who' => self::word('questions.'.$one['counted']), 'other' => self::word('questions.'.$one['other']), 'what' => self::word(($one['lever'] === 'sales' ? 'of_a_part.' : 'levers.').$this->model->key().'.'.$one['lever']),
+        return $told === [] ? null : new Sentences('twice', self::word('blocks.twice'), array_map(fn (array $one): array => ['said' => self::word('twice.'.($one['says'] ?? 'says'), [
+            ...(isset($one['taken']) ? ['taken' => $this->inWords($one['taken'], true)] : []), 'who' => self::word('questions.'.$one['counted']), 'other' => self::word('questions.'.$one['other']), 'what' => self::word(($one['lever'] === 'sales' ? 'of_a_part.' : 'levers.').$this->model->key().'.'.$one['lever']),
             'value' => $this->inWords($one['value'], $units[$one['lever']] === Unit::MONEY), 'said' => $this->inWords($one['said'], $units[$one['lever']] === Unit::MONEY),
         ]), 'tone' => $one['agrees'] ? null : 'watch', 'link' => null], $told));
     }
@@ -206,7 +206,7 @@ final readonly class Page
         ], array_map(static fn (array $one): array => ['key' => (string) $one['key'], 'link' => null, 'tone' => null, 'cells' => array_filter([
             'channel' => $one['name'], 'advice' => Column::state(self::word('advice.'.$one['state'])), 'now' => $money($one['now']),
             'to' => $one['state'] === 'not_known' ? $money(null) : ($one['least'] === $one['most'] ? $money($one['to']) : Metric::range($money($one['least'])->money(), $money($one['most'])->money(), (string) __('enterprise_whatif.estimated', locale: 'en'), basisAr: (string) __('enterprise_whatif.estimated', locale: 'ar'))),
-            'brings_now' => $money($one['brings_now']), 'brings_then' => $money($one['brings_then']), 'held' => $one['held_by'] === null ? null : self::word('advice.held_by_'.$one['held_by']),
+            'brings_now' => $money($one['brings_now']), 'brings_then' => $money($one['brings_then']), 'held' => $one['held_by'] === null ? null : self::word('advice.held_by_'.$one['held_by'], ['part' => ['en' => $one['name'], 'ar' => $one['name']]]),
         ])], $advice['channels']), says: self::word('advice.in_all', [
             'more' => self::word('advice.brings_more', ['least' => (string) InWords::money($advice['more_least'], $currency), 'most' => (string) InWords::money($advice['more_most'], $currency)]),
             'why' => self::word('advice.'.($advice['stopped_by'][0] ?? 'sum_given_out')), 'says' => self::word('advice.says'),

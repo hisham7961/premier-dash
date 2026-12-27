@@ -74,7 +74,7 @@ final class EveryQuestionStandsOnItsGroundTest extends TestCase
         DB::listen(static function (object $query) use (&$wrote): void {
             preg_match('/^\s*(?:insert into|update|delete from)\s+"?([a-z_]+)/i', $query->sql, $found) === 1 && $wrote[] = $found[1];
         });
-        $body = ['start' => '2026-05-01', 'end' => '2026-05-31', 'starts_on' => '2026-06-03', 'whole' => ['reduction' => '15']];
+        $body = ['start' => '2026-05-01', 'end' => '2026-05-31', 'starts_on' => '2026-06-03', 'whole' => ['reduction' => '15', 'demand' => '0']];
 
         foreach (['marketing_budget', 'commerce', 'treasury', 'operations', 'group'] as $model) {
             $this->ask('POST', "/models/{$model}/run", ['whole' => []] + $body)->assertOk();

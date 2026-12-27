@@ -118,7 +118,7 @@ final class AQuestionIsTriedAndKeptTest extends TestCase
         $one = WhatIfScenario::query()->withoutGlobalScopes()->findOrFail($id);
         $one->update(['name' => 'Called otherwise', 'shared' => true]);
 
-        foreach (['result' => ['cases' => []], 'model_version' => 2, 'companies' => [1, 2], 'digest' => str_repeat('0', 64), 'ends_on' => '2027-01-01'] as $column => $value) {
+        foreach (['result' => ['cases' => []], 'model_version' => 99, 'companies' => [1, 2], 'digest' => str_repeat('0', 64), 'ends_on' => '2027-01-01'] as $column => $value) {
             try {
                 WhatIfScenario::query()->withoutGlobalScopes()->getConnection()->transaction(static fn () => WhatIfScenario::query()->withoutGlobalScopes()->findOrFail($id)->update([$column => $value]));
                 $this->fail("{$column} could be changed");

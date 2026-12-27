@@ -9,9 +9,10 @@ namespace App\Domain\Intelligence\WhatIf\Models;
  *
  * Two areas can speak of the same money: advertising is a cost of selling, what is sold over advertising is in all that
  * is sold, a bill of a supplier is in what the treasury pays. Each such amount is taken from one of them, in a fixed
- * order, and every other one is told with what it said, whether it agrees or not.
+ * order, and every other one is told with what it said, whether it agrees or not. What the books show to come again and
+ * again holds the bills of the services as well, so what the services cost is taken off it.
  *
- * @phpstan-type Twice array{company: string, lever: string, counted: string, value: ?string, other: string, said: ?string, agrees: bool}
+ * @phpstan-type Twice array{company: string, lever: string, counted: string, value: ?string, other: string, said: ?string, agrees: bool, says?: string, taken?: ?string}
  */
 final class FromAreas
 {
@@ -23,9 +24,10 @@ final class FromAreas
 
     /**
      * @param  list<array{model: string, company: string, in: Supposed, out: Outcome}>  $areas  one of each model for a company; a further one is left out and told
+     * @param  array<string, array{service_costs?: ?string, fixed?: ?string}>  $ground  what holds for a company where no area speaks: the cost of its services, and what its books show to come again and again
      * @return array{parts: array<string, array<string, ?string>>, twice: list<Twice>, left_out: list<int>}
      */
-    public static function of(array $areas): array
+    public static function of(array $areas, array $ground = []): array
     {
         [$by, $leftOut] = [[], []];
 
@@ -39,7 +41,7 @@ final class FromAreas
             }
         }
 
-        [$parts, $twice] = [[], []];
+        [$parts, $twice, $spoke] = [[], [], []];
 
         foreach ($by as $company => $its) {
             $said = [];
@@ -53,6 +55,7 @@ final class FromAreas
             foreach ($said as $lever => $of) {
                 $order = array_values(array_intersect(self::SPEAKS[$lever] ?? array_keys($of), array_keys($of)));
                 $speaks = array_find($order, static fn (string $model): bool => $of[$model]->isKnown()) ?? $order[0];
+                $spoke[$company][$lever] = $speaks;
                 $parts[$company][$lever] = $of[$speaks]->isKnown() ? ModelLever::plain($of[$speaks]->atLeast($lever === 'opening' ? $of[$speaks] : 0)) : null;
 
                 foreach (array_diff($order, [$speaks]) as $other) {
@@ -64,6 +67,20 @@ final class FromAreas
             }
 
             $twice = [...$twice, ...self::soldTwice((string) $company, $its)];
+        }
+
+        foreach (array_keys($by + $ground) as $company) {
+            $isOfTheBooks = isset($parts[$company]['fixed']) ? $spoke[$company]['fixed'] === TreasuryAhead::KEY : isset($ground[$company]['fixed']);
+            [$services, $fixed] = array_map(static fn (string $lever): Number => Number::of($parts[$company][$lever] ?? $ground[$company][$lever] ?? null), ['service_costs', 'fixed']);
+
+            if ($isOfTheBooks && $services->isAbove(0) && $fixed->isAbove(0)) {
+                $taken = $services->atMost($fixed);
+                $parts[$company]['fixed'] = ModelLever::plain($fixed->minus($taken));
+                $twice[] = [
+                    'company' => (string) $company, 'lever' => 'service_costs', 'counted' => SaasMonth::KEY, 'value' => $services->told(6), 'other' => TreasuryAhead::KEY, 'said' => $fixed->told(6),
+                    'agrees' => ! $services->isAbove($fixed), 'says' => 'services', 'taken' => $taken->told(6),
+                ];
+            }
         }
 
         return ['parts' => $parts, 'twice' => $twice, 'left_out' => array_values(array_unique($leftOut))];
@@ -81,7 +98,10 @@ final class FromAreas
             MarketingBudget::KEY => ['spend' => $lines['spend'], 'return' => $lines['return_in_all'], ...($in->number('order_value')->isKnown() ? ['order_value' => $in->number('order_value')] : [])],
             CommerceSale::KEY => self::ofSelling($in, $lines, $beside[MarketingBudget::KEY] ?? null),
             TreasuryAhead::KEY => [
-                'opening' => $in->of($company, 'opening'), 'restricted' => $in->of($company, 'restricted'), 'fixed' => $in->of($company, 'operations'),
+                'opening' => $in->of($company, 'opening'),
+                // One nobody told of is not told to be nought.
+                ...(($in->parts[$company]['values']['restricted']['by'] ?? null) === Supposed::USUAL ? [] : ['restricted' => $in->of($company, 'restricted')]),
+                'fixed' => $in->of($company, 'operations'),
                 'owed_to_us' => $out->parts[$company]['comes_in'], 'we_owe' => $out->parts[$company]['goes_out']->minus($in->of($company, 'operations')),
             ],
             SaasMonth::KEY => ['recurring' => $lines['revenue_in_all'], 'service_costs' => $lines['revenue_in_all']->minus($lines['result_in_all'])],

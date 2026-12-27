@@ -22,7 +22,7 @@ final readonly class TreasuryAhead implements ScenarioModel
 
     public function version(): int
     {
-        return 1;
+        return 2;
     }
 
     public function levers(): array
@@ -76,6 +76,8 @@ final readonly class TreasuryAhead implements ScenarioModel
 
             if ($of('restricted')->isAbove(0)) {
                 $limits[] = Outcome::limit('restricted_is_left_out', (string) $key, ['amount' => $of('restricted')]);
+            } elseif (($in->parts[$key]['values']['restricted']['by'] ?? null) === Supposed::USUAL) {
+                $limits[] = Outcome::limit('restricted_not_told', (string) $key);
             }
         }
 

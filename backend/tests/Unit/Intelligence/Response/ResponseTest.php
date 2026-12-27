@@ -114,6 +114,46 @@ final class ResponseTest extends TestCase
         self::assertSame('no_margin', ScalingAdvice::of($one(), Number::of(null, 'margin'))->why);
     }
 
+    #[Test]
+    public function two_that_are_always_spent_alike_are_told_as_not_known_apart(): void
+    {
+        // Each spends the same as the other, and a week sells 1,000 and 8 for each of the two amounts together.
+        $weeks = array_map(static fn (int $at, int $spend): Week => new Week(self::week($at), (string) $spend, (string) (1000 + 8 * $spend), (string) $spend), array_keys(self::SPENDS), self::SPENDS);
+        $told = Response::of($weeks);
+
+        self::assertSame([ResponseTold::MOVES_WITH_THE_OTHERS, null, '1500'], [$told->state, $told->curve, $told->seenMost]);
+    }
+
+    #[Test]
+    public function what_the_others_sold_is_never_credited_to_this_one(): void
+    {
+        // A week sells 1,000 anyway, 3 for each amount here and 5 for each amount elsewhere, where the spend goes partly along.
+        $beside = static fn (int $at): int => 200 + intdiv(self::SPENDS[$at], 5) + [0, 500, 100, 700, 300][$at % 5];
+        $told = Response::of(array_map(static fn (int $at): Week => new Week(self::week($at), (string) self::SPENDS[$at], (string) (1000 + 3 * self::SPENDS[$at] + 5 * $beside($at)), (string) $beside($at)), array_keys(self::SPENDS)));
+
+        self::assertSame([ResponseTold::LEARNED, '3.000', '1000.00', null], [$told->state, $told->curve?->top->told(3), $told->curve?->base->told(2), $told->curve?->half]);
+
+        // Where only the others sell, nothing is learned of this one, however well the two go together.
+        $only = Response::of(array_map(static fn (int $at): Week => new Week(self::week($at), (string) self::SPENDS[$at], (string) (1000 + 5 * $beside($at)), (string) $beside($at)), array_keys(self::SPENDS)));
+        self::assertSame(ResponseTold::NO_BETTER, $only->state);
+    }
+
+    #[Test]
+    public function the_advice_stays_near_the_least_that_was_ever_spent(): void
+    {
+        // Each amount brings 1.5 and leaves 0.675, so less would always be better. The least week ever cost 8,000: a quarter below it is 6,000.
+        $curve = new Curve(Number::of(50000), Number::of('1.5'), null, Number::of('1.4'), Number::of('1.6'));
+        $one = static fn (?string $least = null): array => [new Channel('a', 'A', Number::of(10000), $curve, Number::of(12800), Number::of($least), null, Number::of(8000))];
+        $advice = ScalingAdvice::of([new Channel('a', 'A', Number::of(10000), $curve, Number::of(12800), null, null, Number::of(8000))], Number::of(45));
+
+        self::assertSame(['less', '6000', 'never_less'], [$advice->channels[0]['state'], $advice->channels[0]['to']->told(0), $advice->channels[0]['held_by']]);
+        // 4,000 less at a loss of 0.325 each.
+        self::assertSame('1300', $advice->more?->told(0));
+        // Less than that in all can be divided by nobody, and what a person set above it stands.
+        self::assertSame('never_so_little', ScalingAdvice::of([new Channel('a', 'A', Number::of(10000), $curve, null, null, null, Number::of(8000))], Number::of(45), Number::of(3000))->why);
+        self::assertSame(['9000', null], [ScalingAdvice::of($one('9000'), Number::of(45))->channels[0]['to']->told(0), ScalingAdvice::of($one('9000'), Number::of(45))->channels[0]['held_by']]);
+    }
+
     /** @return list<Week> */
     private static function weeks(callable $sales): array
     {

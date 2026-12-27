@@ -66,11 +66,14 @@ final readonly class Tried
                 continue;
             }
 
-            [$less, $more] = array_map(static function (int $percent) use ($model, $middle, $lever, $part, $value, $by): Number {
-                $moved = Number::of($value)->times(Number::of(100 + $percent)->part())->atLeast($lever->least)->atMost($lever->most);
+            $moved = array_map(static fn (int $percent): Supposed => $middle->with($lever->key, ModelLever::plain(Number::of($value)->times(Number::of(100 + $percent)->part())->atLeast($lever->least)->atMost($lever->most)), $part, Supposed::USUAL), [-self::A_TENTH, self::A_TENTH]);
 
-                return $model->run($middle->with($lever->key, ModelLever::plain($moved), $part))->lines[$by];
-            }, [-self::A_TENTH, self::A_TENTH]);
+            // A tenth of a month is none: what the model cannot be asked is not tried.
+            if (array_any($moved, static fn (Supposed $in): bool => $model->problems($in) !== [])) {
+                continue;
+            }
+
+            [$less, $more] = array_map(static fn (Supposed $in): Number => $model->run($in)->lines[$by], $moved);
 
             $moves = $more->isKnown() && $less->isKnown() ? $more->minus($less) : Number::of(0);
 
