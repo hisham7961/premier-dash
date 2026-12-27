@@ -81,37 +81,32 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                padding: const EdgeInsets.fromLTRB(24, 36, 24, 32),
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Tone.brand, Tone.brandDeep],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                margin: const EdgeInsets.fromLTRB(Space.three, Space.three, Space.three, 0),
+                padding: const EdgeInsets.fromLTRB(Space.five, Space.six, Space.five, Space.five),
+                decoration: BoxDecoration(
+                  color: Shades.dark.tile,
+                  borderRadius: BorderRadius.circular(Corner.tile),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      height: 46,
-                      width: 46,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(Icons.insights_rounded, color: Colors.white, size: 24),
+                      height: 48,
+                      width: 48,
+                      decoration: BoxDecoration(color: Shades.dark.signal, shape: BoxShape.circle),
+                      child: Icon(Icons.insights_rounded, color: Shades.dark.onSignal, size: 24),
                     ),
                     const SizedBox(height: 18),
                     Text(
                       strings('app.name'),
                       style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(color: Colors.white),
+                          ?.copyWith(color: Shades.dark.text),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       strings('auth.lead'),
                       style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: Colors.white.withValues(alpha: 0.86)),
+                          ?.copyWith(color: Shades.dark.text2),
                     ),
                   ],
                 ),

@@ -294,14 +294,6 @@ class _Hero extends StatelessWidget {
 
     return Card(
       child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            begin: AlignmentDirectional.topStart,
-            end: AlignmentDirectional.bottomEnd,
-            colors: [Tone.brand.withValues(alpha: 0.14), Tone.brandDeep.withValues(alpha: 0.04)],
-          ),
-        ),
         padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

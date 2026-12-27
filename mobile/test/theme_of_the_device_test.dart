@@ -1,4 +1,4 @@
-/// Light, dark, or as the device is: the app follows the device until somebody chooses.
+/// Dark until somebody chooses; light, dark or as the device is from then on.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -33,10 +33,24 @@ void main() {
     return () => now;
   }
 
-  testWidgets('who chose nothing sees the app go dark with the device, and back', (tester) async {
+  testWidgets('who chose nothing sees the app dark, whatever the device does', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final settings = SettingsController();
     await settings.load();
+    final now = await drawn(tester, settings);
+    for (final its in [Brightness.dark, Brightness.light]) {
+      tester.platformDispatcher.platformBrightnessTestValue = its;
+      await tester.pumpAndSettle();
+      expect(now(), Brightness.dark);
+    }
+  });
+
+  testWidgets('who chose the device sees the app go dark with it, and back', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await SettingsController().setThemeMode(ThemeMode.system);
+    final settings = SettingsController();
+    await settings.load();
+    expect(settings.themeMode, ThemeMode.system);
     final now = await drawn(tester, settings);
     for (final its in [Brightness.dark, Brightness.light]) {
       tester.platformDispatcher.platformBrightnessTestValue = its;
@@ -52,13 +66,13 @@ void main() {
     final settings = SettingsController();
     await settings.load();
     final now = await drawn(tester, settings);
-    await settings.setThemeMode(ThemeMode.dark);
-    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    await settings.setThemeMode(ThemeMode.light);
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     await tester.pumpAndSettle();
-    expect(now(), Brightness.dark);
+    expect(now(), Brightness.light);
 
     final later = SettingsController();
     await later.load();
-    expect(later.themeMode, ThemeMode.dark);
+    expect(later.themeMode, ThemeMode.light);
   });
 }

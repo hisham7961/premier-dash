@@ -3,8 +3,8 @@
 /// `flutter test` ships no fonts: every glyph draws as a filled box of a fixed width, which
 /// is both unreadable in a picture and *wider* than real text, so a layout that fits on a
 /// phone reports an overflow that does not exist. Both the picture harness and the layout
-/// tests load DejaVu — it covers Latin and Arabic, which is the whole of what this app
-/// renders — and the icon font the SDK ships, and then say so on the theme.
+/// tests load the app's own typeface out of `assets/fonts`, which covers Latin and Arabic, and
+/// the icon fonts the app draws with.
 library;
 
 import 'dart:io';
@@ -65,24 +65,35 @@ String? flutterRootFromPath() {
 }
 
 Future<void> loadTestFonts() async {
-  // DejaVu covers Latin and Arabic, which is the whole of what this app renders. Without a
-  // real font the test runner draws every glyph as a filled box and the pictures are useless.
   final icons = materialIcons();
+  final lucide = lucideIcons();
   final faces = {
-    'DejaVu': ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'],
+    testFont: ['assets/fonts/Alexandria.ttf'],
     'DejaVuMono': ['/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'],
     if (icons != null) 'MaterialIcons': [icons],
+    if (lucide != null) 'packages/lucide_icons_flutter/Lucide': [lucide],
   };
 
   for (final face in faces.entries) {
     await _load(face.key, face.value);
   }
 
-  if (icons == null) {
+  if (icons == null || lucide == null) {
     // Said out loud rather than discovered later in a picture.
     // ignore: avoid_print
-    print('WARNING: MaterialIcons-Regular.otf was not found; icons will photograph as boxes.');
+    print('WARNING: an icon font was not found; icons will photograph as boxes.');
   }
+}
+
+/// The icons the app draws with, out of the package that brings them.
+String? lucideIcons() {
+  final packages = File('.dart_tool/package_config.json');
+  if (!packages.existsSync()) return null;
+  final root = RegExp(r'"rootUri":\s*"file://([^"]*lucide_icons_flutter[^"]*)"')
+      .firstMatch(packages.readAsStringSync())
+      ?.group(1);
+  final font = File('$root/assets/lucide.ttf');
+  return font.existsSync() ? font.path : null;
 }
 
 /// The letters an Android handset is drawn with, for whoever measures what a reader would see there.
@@ -106,15 +117,11 @@ Future<void> _load(String family, Iterable<String> files) async {
   await loader.load();
 }
 
-/// The test runner ships no fonts, so anything left on the default family draws as empty
-/// boxes. `textTheme.apply` reaches the body text but not the styles the theme spells out
-/// itself — the app bar title, the button label, the navigation bar label — so those are
-/// re-stated here. On a real device all of them inherit the platform font and none of this
-/// applies; it is the photograph that needs the help, not the app.
-///
-/// In another [font], what that one has no letters for is drawn in [testFont].
+/// The theme as it is drawn, or, in another [font], with every style of it drawn in that one.
+/// What that one has no letters for is drawn in [testFont].
 ThemeData withTestFont(ThemeData base, {String font = testFont}) {
-  final others = font == testFont ? null : const [testFont];
+  if (font == testFont) return base;
+  const others = [testFont];
   TextStyle? named(TextStyle? style) =>
       style?.copyWith(fontFamily: font, fontFamilyFallback: others);
 
@@ -124,11 +131,6 @@ ThemeData withTestFont(ThemeData base, {String font = testFont}) {
     appBarTheme: base.appBarTheme.copyWith(
       titleTextStyle: named(base.appBarTheme.titleTextStyle),
       toolbarTextStyle: named(base.appBarTheme.toolbarTextStyle),
-    ),
-    navigationBarTheme: base.navigationBarTheme.copyWith(
-      labelTextStyle: WidgetStatePropertyAll(
-        named(base.navigationBarTheme.labelTextStyle?.resolve({})),
-      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: (base.filledButtonTheme.style ?? const ButtonStyle()).copyWith(
@@ -140,7 +142,8 @@ ThemeData withTestFont(ThemeData base, {String font = testFont}) {
   );
 }
 
-const testFont = 'DejaVu';
+/// The app's own typeface.
+const testFont = 'Alexandria';
 
 /// What an Android handset draws Latin letters and figures with. The SDK keeps it beside the icons.
 const handsetFont = 'Roboto';
