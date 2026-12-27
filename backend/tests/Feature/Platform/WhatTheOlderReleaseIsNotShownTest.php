@@ -6,6 +6,7 @@ namespace Tests\Feature\Platform;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\Work\TaskSubjects;
 use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Platform\Upgrade\WordsOfThisRelease;
@@ -190,23 +191,29 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
         $rules = WordsOfThisRelease::in($to);
         $subjects = app(TaskSubjects::class);
         $kinds = array_keys((new \ReflectionProperty(TaskSubjects::class, 'about'))->getValue($subjects));
+        $figures = array_values(array_diff(array_keys(MetricRegistry::all()), array_keys($read('release_before')['server']['metrics'])));
+        // A figure that comes later is among them only once it is named there.
+        $this->assertEqualsCanonicalizing($figures, WordsOfThisRelease::figures());
+        $this->assertFalse(DB::selectOne("select ({$rules['saved_analyses']}) as yes from (select '{\"metrics\": [\"net_sales\"], \"names\": {\"received\": 1}}'::jsonb as definition) saved_analyses")->yes);
         $new = [
             'permissions' => ['key', array_diff(array_keys(P::catalogue()), $before['permissions'])],
             'approvals' => ['operation', array_diff(ApprovalOperation::keys(), $before['approvals'])],
             'notifications' => ['type', array_diff(NotificationTypes::keys(), $before['notices'])],
             'report_exports' => ['report_key', [...array_diff(ReportCatalogue::ids(), $before['reports']), 'enterprise_view', ...($to === WorkSetAside::TO_V6 ? [] : ['workforce_result', 'workforce_costs'])]],
             'report_schedules' => ['definition', ['{"report": "enterprise_view"}']],
+            'budget_plans' => ['measure', $figures], 'budgets' => ['measure', $figures], 'sales_targets' => ['metric', $figures],
+            'saved_analyses' => ['definition', ['{"report": "enterprise_view"}', ...array_map(static fn (string $figure): string => json_encode(['metrics' => ['net_sales', $figure]], JSON_THROW_ON_ERROR), $figures)]],
             'tasks' => ['kind', array_filter($kinds, static fn (string $kind): bool => str_contains($kind, '.') && ! Str::startsWith($kind, $older))],
         ];
 
         foreach ($new as $table => [$column, $words]) {
             $this->assertSame(in_array($table, $nothingNew, true), $words === [], $table);
             // Asked of the condition itself, over a row that says nothing but that word.
-            $names = ['key' => null, 'operation' => null, 'type' => null, 'report_key' => null, 'kind' => null, 'scope_kind' => 'legal_entity', 'deep_link' => null];
+            $names = ['key' => null, 'measure' => null, 'metric' => null, 'definition' => null, 'saved_report_id' => null, 'operation' => null, 'type' => null, 'report_key' => null, 'kind' => null, 'scope_kind' => 'legal_entity', 'deep_link' => null, 'subject_type' => null, 'subject_id' => null];
 
             foreach ($words as $word) {
                 $row = [$column => $word] + $names;
-                $found = DB::selectOne("select ({$rules[$table]}) as yes from (select ".implode(', ', array_map(static fn (string $name): string => '?::'.($name === 'definition' ? 'jsonb' : 'text')." as \"{$name}\"", array_keys($row))).') one', array_values($row));
+                $found = DB::selectOne("select ({$rules[$table]}) as yes from (select ".implode(', ', array_map(static fn (string $name): string => '?::'.(['definition' => 'jsonb', 'subject_id' => 'bigint'][$name] ?? 'text')." as \"{$name}\"", array_keys($row))).") {$table}", array_values($row));
                 $this->assertTrue($found->yes, "{$table}: {$word}");
             }
         }

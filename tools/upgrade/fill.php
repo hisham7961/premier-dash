@@ -358,8 +358,12 @@ foreach (array_filter(explode(',', (string) getenv('COLUMNS'))) as $place) {
         continue;
     }
 
-    // A key of two columns says something only with both.
-    $with = $table === 'ai_budgets' ? ['workforce_office_id', 'workforce_budget_id', $column] : [$column];
+    // A key of two columns says something only with both, and a scenario of the business has all of it or none.
+    $with = match ($table) {
+        'ai_budgets' => ['workforce_office_id', 'workforce_budget_id', $column],
+        'what_if_scenarios' => ['model', 'model_version', 'companies', 'currency', 'needs', 'starts_on', 'ends_on', 'ground_from', 'ground_to', 'ground', 'assumed', 'result', 'digest', 'came', 'came_at', $column],
+        default => [$column],
+    };
 
     foreach ($keys[$table] ?? [] as $key) {
         in_array($column, $key['cols'], true) && array_push($with, ...$key['cols']);

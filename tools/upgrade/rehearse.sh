@@ -2,9 +2,10 @@
 #
 # The way from an older release to this one, back, and forward again, on a scratch database.
 #
-#   bash tools/upgrade/rehearse.sh             from main before this release, d52fdb57 (V5)
-#   bash tools/upgrade/rehearse.sh COMMIT
+#   bash tools/upgrade/rehearse.sh             from main before this release, fe8ed395 (V6)
+#   bash tools/upgrade/rehearse.sh COMMIT      from another one, such as d52fdb57 (V5)
 #   FROM=DATABASE bash tools/upgrade/rehearse.sh [COMMIT]
+#   FROM=DATABASE BUSINESS=TOKENS bash tools/upgrade/rehearse.sh [COMMIT]
 #
 # The older release is set up beside this one and filled with a year of its own demonstration, and with
 # invented records in the tables that leaves empty. Then `premier:upgrade` of this checkout runs, the
@@ -17,10 +18,15 @@
 # your own, restored from a backup under another name. Only a copy of that one is written to. It then needs
 # the APP_KEY that database was written with, in backend/.env.
 #
+# BUSINESS puts this release to use before anything else is tried: the invented business of tools/v7/world in the
+# companies of an invented world that tools/screens/demo/legal.php of the older release made in FROM, with its file of
+# tokens, and guardians that look at it. The older release is asked every address it has, records in them and all, as the
+# owner and as two who hold less, before the upgrade and after the way back, and has to answer word for word the same.
+#
 # It takes some ten minutes, seven of them for the demonstration of the older release, which FROM spares. It
 # needs git and psql. PGHOST, PGPORT, PGUSER and PGPASSWORD name an
 # account that may create databases: `postgres` at 127.0.0.1 where nothing is said. The one database it
-# makes is called premier_rehearsal and is gone afterwards. REHEARSAL_DB gives it another name with that word
+# makes is called premier_rehearsal, with BUSINESS pd_rehearsal, and is gone afterwards. REHEARSAL_DB gives it another name with that word
 # in it, so that two people can rehearse on one server. KEEP=1 leaves it, and the folder with the logs.
 #
 # It can be run beside an installation people work with. Nothing is sent to anybody, no Odoo is asked, the
@@ -31,8 +37,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-OLD="${1:-d52fdb57}"
-DB="${REHEARSAL_DB:-premier_rehearsal}"
+OLD="${1:-fe8ed395}"
+# The invented business goes into no database whose name does not begin with pd_.
+DB="${REHEARSAL_DB:-$([ -n "${BUSINESS:-}" ] && echo pd_rehearsal || echo premier_rehearsal)}"
 WORK="$(mktemp -d)"
 WAS="$WORK/backend"
 
@@ -81,6 +88,9 @@ new() { (cd "$ROOT/backend" && php artisan "$@"); }
 columns() { ask "select table_name || '.' || column_name from information_schema.columns join pg_tables on tablename = table_name and schemaname = table_schema where table_schema = 'public' order by 1"; }
 rows() { php "$ROOT/tools/upgrade/rows.php" "$DB" "$WORK/${1:-rows}.json"; }
 schema() { php "$ROOT/tools/upgrade/schema.php" "$DB" "$WORK/schema.json"; }
+# Every address with the records it names, asked of the older release at one moment of the clock.
+asked() { php -d memory_limit=2G "$ROOT/tools/release/ask.php" --backend="$WAS" --database="$DB" --offers="$WORK/offers.json" --as="$READERS" --at="$MOMENT" --out="$WORK/$1.json" "${@:2}"; }
+same() { python3 "$ROOT/tools/release/compare.py" "$WORK/asked.json" "$WORK/$1.json" --exact "$ROOT/tools/upgrade/older_again.json"; }
 
 step "The release at $OLD, set up and filled"
 older_release "$OLD" "$WORK"
@@ -103,6 +113,14 @@ if [ -z "${FROM:-}" ]; then
     must old-sync old odoo:sync --mode=initial
 fi
 
+if [ -n "${BUSINESS:-}" ]; then
+    php "$ROOT/tools/release/offers.php" "$WAS" >"$WORK/offers.json"
+    MOMENT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    READERS="$(ask "select string_agg(id::text, ',') from (select id from users where is_active and deleted_at is null and is_owner order by id limit 1) o") $(ask "select string_agg(u.id::text, ',') from (select distinct on (role_id) id from users where is_active and deleted_at is null and not is_owner order by role_id, id limit 2) u")"
+    READERS="${READERS/ /,}"
+    asked asked
+fi
+
 php "$ROOT/tools/upgrade/fill.php" "$DB"
 rows
 php "$ROOT/tools/upgrade/addresses.php" "$WAS" "$DB" "$WORK/addresses.json"
@@ -122,6 +140,23 @@ BATCH="$(ask 'select max(batch) from migrations')"
 step 'premier:upgrade again, which finds nothing to do'
 must again new premier:upgrade
 [ "$(ask 'select max(batch) from migrations')" = "$BATCH" ] || { echo '   it ran migrations a second time'; exit 1; }
+
+if [ -n "${BUSINESS:-}" ]; then
+    step 'The invented business goes through it, and its guardians look'
+    must business env DEMO_TOKENS="$BUSINESS" php "$ROOT/tools/v7/world/Make.php" small
+    tail -12 "$WORK/business.log" | grep -aE '^small|rows|guard' || true
+    must watched php "$ROOT/tools/upgrade/used.php" "$DB"
+    cat "$WORK/watched.log"
+    rows used
+
+    step "The release at $OLD beside it, asked everything it was asked before"
+    must aside-in-use new premier:before-older-release --write --to="$(older_is "$OLD")"
+    grep -E '^Set aside|^  ' "$WORK/aside-in-use.log"
+    asked beside --same="$WORK/asked.json"
+    same beside
+    must returned-in-use new premier:upgrade
+    rows used
+fi
 
 step 'Records in the tables that are new, and in the new columns of the others'
 cut -d. -f1 "$WORK/columns.before" | sort -u >"$WORK/tables.before"

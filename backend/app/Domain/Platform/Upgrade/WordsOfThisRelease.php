@@ -37,6 +37,20 @@ final class WordsOfThisRelease
     /** What the history of a matter says since several guardians share one. */
     private const STEPS = "('part_new', 'part_over', 'told_somebody_else')";
 
+    /** The figures of the connected companies, by the names a budget, a goal and a saved analysis keep them under. */
+    private const FIGURES = 'ad_claims_per_click ad_click_rate ad_clicks ad_cost_per_claimed_order ad_cost_per_click ad_cost_per_new_customer ad_cost_per_thousand ad_days_shown ad_frequency ad_impressions ad_reached
+        ad_share_of_sales ad_spend attributed_orders attributed_revenue average_parcel_cost average_parcel_days average_store_order average_subscriber_months average_subscriber_revenue bank_fees
+        bank_net captured captured_with_fee cod_collected cod_handed_over cod_to_collect cod_with_carriers dispute_fees disputed_amount disputes_lost disputes_opened disputes_recovered
+        disputes_waiting marketing_efficiency paid_from_bank parcel_cost parcel_days parcel_delivery_rate parcel_first_try_rate parcel_return_rate parcels_delivered parcels_first_try parcels_lost
+        parcels_priced parcels_returned parcels_sent parcels_timed parcels_tries_told payment_failure_rate payment_fee_rate payment_fees payment_refunds payments_failed payments_not_settled
+        payments_only_held payments_refunded payments_taken payments_tried payout_fees payout_parts payouts_coming payouts_held payouts_paid platform_roas received received_from_payouts
+        service_calls service_cost service_error_rate service_errors service_seconds_up service_seconds_watched service_uptime service_use settled stock_with_others stock_with_others_damaged
+        stock_with_others_free stock_with_others_value store_article_back_rate store_article_cost store_article_margin store_article_pieces store_article_pieces_back store_article_profit
+        store_article_sales store_article_sales_with_cost store_cancel_rate store_cost_of_goods store_customers store_delivery_cost store_given_back_of_orders store_goods_cost store_items_sold
+        store_line_sales store_marketplace_fees store_new_customers store_order_count store_orders_cancelled store_orders_placed store_orders_unpaid store_orders_with_cost store_payment_fees
+        store_reductions store_refunded store_return_rate store_returns store_sales store_sales_kept store_sales_net store_sales_unpaid store_shipping_charged store_tax store_way_back_cost
+        subscriber_months subscriber_revenue_monthly subscribers subscribers_leaving subscribers_on_trial subscribers_overdue';
+
     /** Records without a number of their own. They go with what they stand between. */
     public const BETWEEN = ['ai_message_attachments'];
 
@@ -81,6 +95,10 @@ final class WordsOfThisRelease
         $needs = "coalesce(to_jsonb(notifications) ->> 'also_requires', '') ~ '\"(".self::NEW_TO[$to].")[.]'";
         $notice = "({$notice} or {$needs} or coalesce({$led}, false) or coalesce(deep_link ~ '^/strategy/guardians/(".implode('|', explode("', '", trim(self::GUARDIANS, "()'"))).")([?]|$)', false))";
 
+        // A figure somebody planned, aimed at or saved a question about. The older release would name it bare, and refuse the question.
+        $figure = "in ('".implode("', '", self::figures())."')";
+        $figures = "(jsonb_exists_any(coalesce(definition -> 'metrics', '[]'), array['".implode("', '", self::figures())."']) or coalesce(definition ->> 'report', '') {$code})";
+
         return [
             'permissions' => "key {$key}",
             'permission_role' => $permission,
@@ -99,8 +117,12 @@ final class WordsOfThisRelease
             // One of a model of the business. Asked of the whole row, because the schema of an older release has no such column.
             'what_if_scenarios' => "(to_jsonb(what_if_scenarios) ->> 'model') is not null",
             'report_exports' => "report_key {$code}",
+            'budget_plans' => "measure {$figure}",
+            'budgets' => "measure {$figure}",
+            'sales_targets' => "metric {$figure}",
+            'saved_analyses' => $figures,
             // One that is planned names what it makes inside its question.
-            'report_schedules' => "(definition ->> 'report' {$code})",
+            'report_schedules' => $figures,
             'ai_conversations' => $talk,
             'ai_attachments' => $talks,
             'ai_messages' => "({$talks} or {$said})",
@@ -117,6 +139,12 @@ final class WordsOfThisRelease
             'strategy_incident_steps' => "({$matter} or step in ".self::STEPS." or needs::text ~ '\"enterprise[.]')",
             'strategy_remedies' => $way,
         ];
+    }
+
+    /** @return list<string> */
+    public static function figures(): array
+    {
+        return (array) preg_split('/\s+/', self::FIGURES);
     }
 
     /** A matter none of the guardians of before has a part in. Asked of the whole row, because an older schema keeps no parts. */
@@ -148,6 +176,7 @@ final class WordsOfThisRelease
             'tasks' => 'pieces of work', 'approvals' => 'requests for approval', 'approval_events' => 'what happened to them',
             'legal_guardrail_decisions' => 'guardrail decisions about them', 'legal_guardrail_releases' => 'releases of those',
             'notifications' => 'notices', 'notification_deliveries' => 'ways they were sent', 'notification_rules' => 'rules for them', 'what_if_scenarios' => 'scenarios of the business', 'report_exports' => 'files that were made of them', 'report_schedules' => 'files that are planned of them',
+            'budget_plans' => 'plans of figures they brought', 'budgets' => 'budgets of those', 'sales_targets' => 'goals for those', 'saved_analyses' => 'questions somebody saved about them',
             'ai_conversations' => 'talks about them', 'ai_attachments' => 'files in them', 'ai_messages' => 'messages', 'ai_message_sources' => 'what those rest on',
             'ai_message_attachments' => 'files on a message',
             'strategy_guardians' => 'guardians of the connected areas', 'strategy_guardian_versions' => 'how they were set', 'strategy_guardian_proposals' => 'what they proposed',
