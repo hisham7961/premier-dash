@@ -14,7 +14,7 @@ import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
     account: { type: Object, required: true }, life: { type: Object, required: true }, health: { type: Object, default: null }, connector: { type: Object, default: null },
-    /** What may be done with it now, of `useAccountActs`. */
+    /** What may be done with it now, of `useConnectedAccountActs`. */
     acts: { type: Array, required: true },
 });
 const { t, locale } = useI18n();

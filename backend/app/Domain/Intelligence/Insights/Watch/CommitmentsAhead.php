@@ -34,7 +34,7 @@ final class CommitmentsAhead extends MonthByMonth
 
     private const PAID = ['outflow', 'assumed_outflow', 'planned_outflow', 'tax_worked_out', 'legal_costs_agreed'];
 
-    private const RECEIVED = ['inflow', 'planned_inflow'];
+    private const RECEIVED = ['inflow', 'planned_inflow', 'told_inflow'];
 
     public function __construct(QueryEngine $engine, Reading $reading, private readonly CashFlowEngine $cash)
     {

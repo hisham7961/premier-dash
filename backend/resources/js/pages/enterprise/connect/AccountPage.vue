@@ -27,7 +27,7 @@ import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { inLanguage } from '../../../lib/legalWords.js';
 import { say } from '../../../lib/enterprise/hub.js';
-import { useAccountActs } from '../../../composables/useAccountActs.js';
+import { useConnectedAccountActs } from '../../../composables/useConnectedAccountActs.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -53,7 +53,7 @@ const connector = computed(() => told.data.value?.connector ?? null);
 
 const seen = ref(null);
 const dialog = useDialog(() => told.load());
-const { acts, isOver } = useAccountActs({ account, life, connector, dialog, done: () => told.load(), tried: (answer) => { seen.value = answer; } });
+const { acts, isOver } = useConnectedAccountActs({ account, life, connector, dialog, done: () => told.load(), tried: (answer) => { seen.value = answer; } });
 
 const PARTS = ['reading', 'runs', 'refused', 'right', 'changes'];
 const part = computed(() => (PARTS.includes(route.query.part) ? route.query.part : 'reading'));
