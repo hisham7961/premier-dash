@@ -469,6 +469,8 @@ return [
         'workforce.plan.start' => 'بدء خطة مشروع',
         'workforce.lesson.adopt' => 'اعتماد درس تعلمته القوى العاملة',
         'workforce.deliverable.accept' => 'قبول نتيجة موظف ذكاء اصطناعي',
+        'enterprise.plan.approve' => 'اعتماد خطة ليوم الانقطاع',
+        'enterprise.procedure.approve' => 'اعتماد طريقة العمل في أمر ما',
         'enterprise.authority.approve' => 'تحديد المصدر المعتمد أو المنتظر منه',
         'enterprise.connector.approve' => 'اعتماد نسخة من موصل كُتب هنا',
         'enterprise.asking.budget' => 'السماح بأن تكلّف أسئلة مزوّد حتى مبلغ في الشهر',

@@ -354,6 +354,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'to be scoped by. It reads their ids and puts one job in line for each, and the job is held to its '
                 .'one company.',
         ],
+        'Console/Commands/LookWhatCompaniesHangOn.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which companies the center is on for or keep procedures, and has '
+                .'no reader to be scoped by. It reads their ids and puts one job in line for each, held to that company.',
+        ],
         'Console/Commands/MatchThings.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The schedule has to learn which companies the connectivity center is on for, and has no reader '

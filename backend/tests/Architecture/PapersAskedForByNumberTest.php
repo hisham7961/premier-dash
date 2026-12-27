@@ -28,6 +28,8 @@ final class PapersAskedForByNumberTest extends TestCase
      */
     private const ASKED_ELSEWHERE = [
         'Domain/Ai/Chat/Conversations.php speaksOfAPrivilegedPaper' => 'Asks of the papers behind an answer whether one is privileged, and tells nobody which.',
+        'Domain/Enterprise/Written/Papers.php mustBeSeen' => 'Asks the same of each with `mayRead()`, for a person who need not be the one signed in, and turns down whoever names one they could not open.',
+        'Domain/Enterprise/Written/Papers.php named' => 'The papers a plan or a procedure names already. One the reader could not open is told without its title.',
         'Domain/Legal/Advisers/AssignmentDesk.php problems' => 'Whether one that is to be given is privileged. The controller of an assignment lets through only what its giver may open.',
         'Domain/Legal/Documents/Contracts/ContractTexts.php end' => 'The papers of a draft that is put aside or came back signed: its own versions name them.',
         'Domain/Legal/Documents/Correspondence/Exchange.php lettersWith' => 'The letters before and after one that was opened. The page of a letter asks of each.',

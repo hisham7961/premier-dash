@@ -13,6 +13,7 @@ use App\Domain\Connect\Life\Moves;
 use App\Domain\Connect\Life\SourceDesk;
 use App\Domain\Connect\Life\Versions;
 use App\Domain\Connect\Runs\Stops;
+use App\Domain\Enterprise\Written\Versions as WrittenVersions;
 use App\Domain\Fabric\Identity\Things;
 use App\Domain\Legal\Advisers\AdviceRequests;
 use App\Domain\Legal\Advisers\EngagementDecision;
@@ -89,6 +90,8 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
      * @var array<class-string, list<string>>
      */
     private const PUT_TOGETHER = [
+        // What became of a version of a plan or of a procedure, which are asked for and decided alike.
+        WrittenVersions::class => ['enterprise.plan.approved', 'enterprise.plan.refused', 'enterprise.plan.withdrawn', 'enterprise.procedure.approved', 'enterprise.procedure.refused', 'enterprise.procedure.withdrawn'],
         // A server a person named, by the state it was brought into.
         HostDesk::class => ['enterprise.host.approved', 'enterprise.host.refused', 'enterprise.host.taken_back'],
         // One act, on the trail of each company it touches.

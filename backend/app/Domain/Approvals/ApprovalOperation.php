@@ -173,6 +173,12 @@ final class ApprovalOperation
     /** One version of a connector written here: which servers are asked, for what, with which right, and how it is read. */
     public const ENTERPRISE_CONNECTOR_APPROVE = 'enterprise.connector.approve';
 
+    /** One version of what is done the day something is gone, with its aims and the day it begins. */
+    public const ENTERPRISE_PLAN_APPROVE = 'enterprise.plan.approve';
+
+    /** One version of a procedure, policy, rule, lesson or guide, and the day from which it is in force. */
+    public const ENTERPRISE_PROCEDURE_APPROVE = 'enterprise.procedure.approve';
+
     /** What asking an account of a provider may cost in a month. */
     public const ENTERPRISE_ASKING_BUDGET = 'enterprise.asking.budget';
 
@@ -1109,6 +1115,8 @@ final class ApprovalOperation
             self::WORKFORCE_DELIVERABLE_ACCEPT => self::ofAnEmployee(Permissions::WORKFORCE_REVIEW),
             self::ENTERPRISE_AUTHORITY_APPROVE => ['permission' => Permissions::ENTERPRISE_SET_AUTHORITY, 'second_person' => true, 'single_use' => true, 'ttl_minutes' => 60 * 24 * 14, 'qualified_reviewer' => false],
             self::ENTERPRISE_CONNECTOR_APPROVE => ['permission' => Permissions::ENTERPRISE_APPROVE_CONNECTORS, 'second_person' => true, 'single_use' => true, 'ttl_minutes' => 60 * 24 * 14, 'qualified_reviewer' => false],
+            self::ENTERPRISE_PLAN_APPROVE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_CONTINUITY),
+            self::ENTERPRISE_PROCEDURE_APPROVE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_PROCEDURES),
             self::STRATEGY_GUARDIAN_CHANGE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
             self::STRATEGY_REMEDY_APPROVE => self::ofStrategy(Permissions::STRATEGY_APPROVE),
         ];
