@@ -1,0 +1,758 @@
+/// One part of a page told by the server, by its kind. The kinds are a closed list on both sides; one this app does
+/// not know says so, with its rows where it has some, and one it cannot read harms itself alone.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../l10n/strings.dart';
+import '../../../../models/compliance.dart' show Signal;
+import '../../../../models/enterprise_view.dart';
+import '../../../../models/metric.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../widgets/primitives.dart';
+import '../../legal/act_sheet.dart' show formatsOf;
+import '../../legal/compliance_pieces.dart';
+import '../../strategy/parts/charts.dart';
+import 'course.dart';
+import 'figures.dart';
+import 'sources.dart';
+import 'table.dart';
+import 'view_scope.dart';
+
+/// What a kind is drawn as: a picture or a figure first, rows beneath it, and what is said of them at the end.
+typedef Drawn = ({List<Widget> head, List<Widget> rows, List<Widget> foot, int? most});
+
+Drawn drawn({
+  List<Widget> head = const [],
+  List<Widget> rows = const [],
+  List<Widget> foot = const [],
+  int? most,
+}) => (head: head, rows: rows, foot: foot, most: most);
+
+class ViewBlockCard extends StatelessWidget {
+  const ViewBlockCard(this.block, {super.key});
+
+  final ViewBlock block;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final block = this.block;
+    final parts = switch (block) {
+      UnknownBlock(:final table?) => tableDrawn(
+        context,
+        table,
+        note: phoneSay(strings, 'unknownTable'),
+      ),
+      UnknownBlock() => _only(phoneSay(strings, 'unknownKind')),
+      UnreadBlock() => _only(phoneSay(strings, 'unreadPart')),
+      _ when block.holdsNothing => _only(groundSay(strings, 'nothingHere')),
+      FiguresBlock() => _figures(context, block),
+      CourseBlock() => drawn(head: [CoursePart(block)], foot: courseFoot(context, block)),
+      BarsBlock() => _bars(context, block),
+      SharesBlock() => _shares(context, block),
+      StepsBlock() => _steps(context, block),
+      FunnelBlock() => _funnel(context, block),
+      TableBlock() => tableDrawn(context, block),
+      CohortsBlock() => _cohorts(context, block),
+      PointsBlock() => _points(context, block),
+      PathsBlock() => _paths(context, block),
+      BesideBlock() => _beside(context, block),
+      TimelineBlock() => _timeline(context, block),
+      FoundBlock() => _found(context, block),
+      SaidBlock() => drawn(rows: [for (final one in block.sentences) _Sentence(one)]),
+      TrustBlock() => drawn(rows: [for (final one in block.sources) SourceRow(one)]),
+      LeadsBlock() => _leads(context, block),
+    };
+
+    return RowsCard(
+      title: ViewScope.of(context).quiet ? null : block.title.of(strings),
+      note: block.says?.of(strings),
+      head: parts.head,
+      rows: parts.rows,
+      foot: parts.foot,
+      most: parts.most,
+    );
+  }
+
+  static Drawn _only(String words) => drawn(head: [ProseText(words)]);
+}
+
+// ─── Figures ───
+
+Drawn _figures(BuildContext context, FiguresBlock block) {
+  final strings = Strings.of(context);
+  // One leads where there are enough to need it: with two they are read beside one another.
+  final hasLead = block.tiles.length > 2;
+  final first = block.tiles.first;
+  final small = Theme.of(context).textTheme.bodySmall;
+
+  return drawn(
+    head: [
+      if (hasLead)
+        _Openable(
+          open: context.opens(first.link),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 4,
+            children: [
+              ProseText(first.title.of(strings), style: small),
+              ViewFigure(
+                first.value,
+                style: Theme.of(context).textTheme.displaySmall
+                    ?.copyWith(fontSize: 28, fontWeight: FontWeight.w700),
+              ),
+              ..._aroundTile(context, first),
+            ],
+          ),
+        ),
+    ],
+    rows: [
+      for (final tile in block.tiles.skip(hasLead ? 1 : 0))
+        RowTile(
+          title: tile.title.of(strings),
+          figure: ViewFigure(tile.value),
+          onTap: context.opens(tile.link),
+          children: _aroundTile(context, tile),
+        ),
+    ],
+    foot: whyMissing(context, [
+      for (final tile in block.tiles) (tile.title.of(strings), tile.value),
+    ]),
+  );
+}
+
+/// What a figure was before, whether that is good news, and how it went lately.
+List<Widget> _aroundTile(BuildContext context, TileOf tile) {
+  final strings = Strings.of(context);
+  final small = Theme.of(context).textTheme.bodySmall;
+  final change = tile.change;
+  final isInPoints = change?.meta['unit'] == 'percentage_points';
+  final before = tile.before;
+
+  return [
+    if ((change?.isAvailable ?? false) || (before?.isAvailable ?? false))
+      Wrap(
+        spacing: 10,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (change != null && change.isAvailable)
+            ChangeBadge(
+              isInPoints ? Metric.missing : change,
+              points: isInPoints ? change : null,
+              favourable: tile.isWelcome,
+              direction: switch (change.decimal) {
+                final moved? when moved.isZero => 'flat',
+                final moved? => moved.negative ? 'down' : 'up',
+                null => null,
+              },
+            ),
+          if (before != null && before.isAvailable)
+            Text(
+              groundSay(strings, 'before', {'value': figureSaid(strings, before)}),
+              style: small,
+            ),
+        ],
+      ),
+    if (tile.says?.of(strings) case final words? when words.isNotEmpty)
+      ProseText(words, style: small),
+    if (tile.course.nonNulls.length > 1)
+      CourseLately(
+        tile.course,
+        label: groundSay(strings, 'course', {'title': tile.title.of(strings)}),
+      ),
+  ];
+}
+
+/// Something that leads on, with the mark of it, or the same without either.
+class _Openable extends StatelessWidget {
+  const _Openable({required this.open, required this.child});
+
+  final VoidCallback? open;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => open == null
+      ? child
+      : Semantics(
+          button: true,
+          child: InkWell(
+            onTap: open,
+            child: Row(
+              children: [
+                Expanded(child: child),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: PremierColors.of(context).subtle,
+                ),
+              ],
+            ),
+          ),
+        );
+}
+
+// ─── Lengths ───
+
+Drawn _bars(BuildContext context, BarsBlock block) {
+  final strings = Strings.of(context);
+  final small = Theme.of(context).textTheme.bodySmall;
+  final longest = longestOf([for (final bar in block.bars) bar.value]);
+  final second = block.second?.of(strings);
+
+  return drawn(
+    head: [if (block.measure?.of(strings) case final measure?) ProseText(measure, style: small)],
+    rows: [
+      for (final bar in block.bars)
+        RowTile(
+          title: _nameOf(strings, bar.title),
+          figure: ViewFigure(bar.value),
+          onTap: context.opens(bar.link),
+          children: [
+            LengthBar.of(
+              bar.value,
+              longest,
+              // Below nought is told by its sign as well.
+              color: (placeOf(bar.value) ?? 0) < 0 ? PremierColors.of(context).negative : null,
+            ),
+            if (second != null && bar.beside != null)
+              ProseText('$second: ${figureSaid(strings, bar.beside)}', style: small),
+          ],
+        ),
+    ],
+    foot: [
+      if (block.rest?.of(strings) case final rest?) ProseText(rest, style: small),
+      ...whyMissing(context, [
+        for (final bar in block.bars) ...[
+          (bar.title.of(strings), bar.value),
+          if (second != null && bar.beside != null)
+            ('${bar.title.of(strings)}, $second', bar.beside),
+        ],
+      ]),
+    ],
+  );
+}
+
+/// A name somebody gave keeps its own direction.
+String _nameOf(Strings strings, Told title) =>
+    title.isName ? isolated(title.of(strings)) : title.of(strings);
+
+const _notKnown = {'unknown', 'not_known', 'rest', 'other'};
+
+Drawn _shares(BuildContext context, SharesBlock block) {
+  final strings = Strings.of(context);
+  final colors = PremierColors.of(context);
+  final inks = [colors.brand, colors.info, colors.warning, colors.positive];
+  Color? inkOf(int at) => _notKnown.contains(block.parts[at].key)
+      ? null
+      : at < inks.length
+      ? inks[at]
+      : colors.subtle;
+  final widths = [for (final part in block.parts) double.tryParse(part.share ?? '') ?? 0];
+
+  return drawn(
+    head: [
+      FactRow(
+        groundSay(strings, 'whole'),
+        child: ViewFigure(
+          block.whole,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ),
+      if (widths.any((one) => one > 0))
+        ExcludeSemantics(
+          child: SizedBox(
+            height: 14,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 2,
+              children: [
+                for (final (at, width) in widths.indexed)
+                  if (width > 0)
+                    Expanded(
+                      flex: (width * 100).round().clamp(1, 1 << 30),
+                      child: _Swatch(inkOf(at)),
+                    ),
+              ],
+            ),
+          ),
+        ),
+    ],
+    rows: [
+      for (final (at, part) in block.parts.indexed)
+        RowTile(
+          title: _nameOf(strings, part.title),
+          figure: ViewFigure(part.value),
+          onTap: context.opens(part.link),
+          children: [
+            if (part.share case final share?)
+              Row(
+                spacing: 8,
+                children: [
+                  ExcludeSemantics(
+                    child: SizedBox.square(dimension: 12, child: _Swatch(inkOf(at))),
+                  ),
+                  Text(_percent(strings, share), style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
+          ],
+        ),
+    ],
+    foot: whyMissing(context, [
+      (groundSay(strings, 'whole'), block.whole),
+      for (final part in block.parts) (part.title.of(strings), part.value),
+    ]),
+  );
+}
+
+String _percent(Strings strings, String share) =>
+    valueSaid(strings, share, const Metric(state: MetricState.ok, meta: {'unit': 'percent'}));
+
+/// The colour of a part, and an empty outline for what nobody knows.
+class _Swatch extends StatelessWidget {
+  const _Swatch(this.ink);
+
+  final Color? ink;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: ink,
+      border: ink == null ? Border.all(color: PremierColors.of(context).muted) : null,
+      borderRadius: BorderRadius.circular(3),
+    ),
+  );
+}
+
+Drawn _steps(BuildContext context, StepsBlock block) {
+  final strings = Strings.of(context);
+  final colors = PremierColors.of(context);
+  final places = [for (final line in block.lines) placeOf(line.value)];
+  // A way with a hole in it stands on nothing after the hole, and is not drawn.
+  final bars = places.contains(null) ? null : _between(places.cast<double>());
+
+  return drawn(
+    rows: [
+      for (final (at, line) in block.lines.indexed)
+        RowTile(
+          title: line.title.of(strings),
+          figure: ViewFigure(
+            line.value,
+            signed: !line.isTotal,
+            style: Theme.of(context).textTheme.bodyLarge
+                ?.copyWith(fontWeight: line.isTotal ? FontWeight.w700 : FontWeight.w500),
+          ),
+          onTap: context.opens(line.link),
+          children: [
+            if (bars != null)
+              LengthBar(
+                from: bars[at].$1,
+                to: bars[at].$2,
+                color: line.isTotal
+                    ? colors.brand
+                    : places[at]! < 0
+                    ? colors.negative
+                    : colors.positive,
+              ),
+            if (line.share case final share?)
+              Text(_percent(strings, share), style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+    ],
+    foot: whyMissing(context, [
+      for (final line in block.lines) (line.title.of(strings), line.value),
+    ]),
+  );
+}
+
+/// Where each bar of a way from one amount to another begins and ends, as shares of the picture. The first and the
+/// last stand on nought, and every step hangs where the one before it ended. Only drawn, never told.
+List<(double, double)> _between(List<double> places) {
+  final spans = <(double, double)>[(0, places.first)];
+  var stands = places.first;
+  for (final step in places.sublist(1, places.length - 1)) {
+    spans.add((stands, stands + step));
+    stands += step;
+  }
+  spans.add((0, places.last));
+
+  final all = [
+    for (final span in spans) ...[span.$1, span.$2],
+  ];
+  final low = all.reduce((a, b) => a < b ? a : b);
+  final high = all.reduce((a, b) => a > b ? a : b);
+  double share(double place) => high == low ? 0 : (place - low) / (high - low);
+
+  return [for (final span in spans) (share(span.$1), share(span.$2))];
+}
+
+Drawn _funnel(BuildContext context, FunnelBlock block) {
+  final strings = Strings.of(context);
+  final longest = longestOf([for (final stage in block.stages) stage.value]);
+
+  return drawn(
+    rows: [
+      for (final stage in block.stages)
+        RowTile(
+          title: stage.title.of(strings),
+          figure: ViewFigure(stage.value),
+          onTap: context.opens(stage.link),
+          lines: [
+            if (stage.ofBefore?.isAvailable ?? false)
+              groundSay(strings, 'ofBefore', {'share': figureSaid(strings, stage.ofBefore)}),
+          ],
+          children: [LengthBar.of(stage.value, longest)],
+        ),
+    ],
+    foot: whyMissing(context, [
+      for (final stage in block.stages) (stage.title.of(strings), stage.value),
+    ]),
+  );
+}
+
+// ─── Things beside each other ───
+
+/// Each beginning is a row with what became of it, step by step, in place of a matrix wider than the screen. The shade
+/// repeats the figure in it.
+Drawn _cohorts(BuildContext context, CohortsBlock block) {
+  final strings = Strings.of(context);
+  final formats = formatsOf(context);
+  final small = Theme.of(context).textTheme.bodySmall;
+  // The beginning is all of them, and would leave every other place pale.
+  final most = longestOf([for (final row in block.rows) ...row.values.skip(1)]);
+  String step(int after) => after == 0
+      ? groundSay(strings, 'atFirst')
+      : strings.plural('enterprise.ground.after.${block.every}', after);
+
+  Widget cell(int at, Metric metric) {
+    final place = placeOf(metric)?.abs() ?? 0;
+    final shade = at == 0 || most == 0 ? 0.0 : (place / most * 4).ceil().clamp(0, 4) * 0.045;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: PremierColors.of(context).brand.withValues(alpha: shade),
+        border: Border.all(color: PremierColors.of(context).subtle.withValues(alpha: 0.3)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(step(block.after[at]), style: small),
+            Text(
+              metric.isAvailable ? figureSaid(strings, metric) : groundSay(strings, 'notKnown'),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  return drawn(
+    rows: [
+      for (final row in block.rows)
+        RowTile(
+          title: formats.bucket(row.began, block.every),
+          lines: ['${groundSay(strings, 'howMany')}: ${isolated(formats.count(row.number))}'],
+          children: [
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final (at, metric) in row.values.take(block.after.length).indexed)
+                  if (metric != null) cell(at, metric),
+              ],
+            ),
+          ],
+        ),
+    ],
+    foot: [
+      if (block.rows.any((row) => row.values.contains(null)))
+        ProseText(phoneSay(strings, 'notCome'), style: small),
+      ...whyMissing(context, [
+        for (final row in block.rows)
+          for (final metric in row.values)
+            if (metric != null) (formats.bucket(row.began, block.every), metric),
+      ]),
+    ],
+  );
+}
+
+const _groups = ['good', 'watch', 'act'];
+
+Drawn _points(BuildContext context, PointsBlock block) {
+  final strings = Strings.of(context);
+  final placed = block.points.where(
+    (point) => placeOf(point.across) != null && placeOf(point.up) != null,
+  );
+  final used = {for (final point in placed) point.tone};
+  // One nobody judged would stand with those that were.
+  final isJudged = used.every(_groups.contains);
+  final size = block.size;
+
+  ScatterAxis axis(Told measure, Metric Function(PointOf point) of) {
+    final figures = [for (final point in block.points) of(point)];
+    return ScatterAxis(
+      measure.of(strings),
+      // An end of the axis is one of the figures, and is written from it and not from its place.
+      write: (value) => figureSaid(
+        strings,
+        figures.where((one) => '${one.raw}' == '$value' || placeOf(one) == value).firstOrNull ??
+            Metric.missing,
+      ),
+    );
+  }
+
+  return drawn(
+    head: [
+      ScatterField(
+        points: [
+          for (final point in block.points)
+            ScatterPoint(
+              name: [
+                point.title.of(strings),
+                if (size != null) '${size.of(strings)}: ${figureSaid(strings, point.size)}',
+              ].join(groundSay(strings, 'apart')),
+              across: point.across.isAvailable ? '${point.across.raw}' : null,
+              up: point.up.isAvailable ? '${point.up.raw}' : null,
+              group: point.tone,
+              onTap: context.opens(point.link),
+            ),
+        ],
+        across: axis(block.across, (point) => point.across),
+        up: axis(block.up, (point) => point.up),
+        groups: [
+          if (isJudged)
+            for (final tone in _groups)
+              if (used.contains(tone)) (key: tone, label: groundSay(strings, 'tone.$tone')),
+        ],
+      ),
+    ],
+    foot: whyMissing(context, [
+      for (final point in block.points)
+        for (final metric in [point.across, point.up, ?point.size])
+          (point.title.of(strings), metric),
+    ]),
+  );
+}
+
+/// The activities in their order, and under them every way that was gone, the most gone first.
+Drawn _paths(BuildContext context, PathsBlock block) {
+  final strings = Strings.of(context);
+  final formats = formatsOf(context);
+  final names = {for (final one in block.activities) one.key: one.title.of(strings)};
+  final ways = [...block.ways]..sort((one, other) => other.number.compareTo(one.number));
+  String way(WayOf one) => groundSay(strings, 'fromTo', {
+    'from': names[one.from] ?? one.from,
+    'to': names[one.to] ?? one.to,
+  });
+  String count(int number) =>
+      '${groundSay(strings, 'howOften')}: ${isolated(formats.count(number))}';
+
+  return drawn(
+    rows: [
+      for (final (at, one) in block.activities.indexed)
+        RowTile(
+          title: one.title.of(strings),
+          lines: [
+            [
+              groundSay(strings, 'stepNumber', {'n': isolated(formats.count(at + 1))}),
+              count(one.number),
+              if (one.takes != null)
+                '${groundSay(strings, 'takes')}: ${figureSaid(strings, one.takes)}',
+            ].join(groundSay(strings, 'apart')),
+          ],
+        ),
+      for (final one in ways)
+        RowTile(
+          title: way(one),
+          chips: [
+            switch (one.isPlanned) {
+              true => StateChip(groundSay(strings, 'asPlanned'), Signal.none),
+              false => StateChip(groundSay(strings, 'notPlanned'), Signal.warning),
+              null => StateChip(groundSay(strings, 'notKnown'), Signal.none),
+            },
+          ],
+          lines: [
+            [
+              count(one.number),
+              if (one.waits != null)
+                '${groundSay(strings, 'waits')}: ${figureSaid(strings, one.waits)}',
+            ].join(groundSay(strings, 'apart')),
+          ],
+        ),
+    ],
+    most: block.activities.length + 6,
+    foot: whyMissing(context, [
+      for (final one in block.activities) (one.title.of(strings), one.takes),
+      for (final one in ways) (way(one), one.waits),
+    ]),
+  );
+}
+
+/// One question after the other with the answer of each thing under it, so that what is compared stands together.
+Drawn _beside(BuildContext context, BesideBlock block) {
+  final strings = Strings.of(context);
+  final theme = Theme.of(context);
+
+  return drawn(
+    rows: [
+      for (final question in block.questions)
+        RowTile(
+          title: question.title.of(strings),
+          children: [
+            for (final thing in block.things)
+              MergeSemantics(
+                child: FigureRow(
+                  start: ProseText(_nameOf(strings, thing.title), style: theme.textTheme.bodySmall),
+                  end: Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      ViewFigure(question.values[thing.key]),
+                      if (question.better == thing.key)
+                        StateChip(groundSay(strings, 'better'), Signal.positive),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+    ],
+    foot: [
+      for (final thing in block.things)
+        if (context.opens(thing.link) case final open?)
+          LinkLine(_nameOf(strings, thing.title), open),
+      ...whyMissing(context, [
+        for (final question in block.questions)
+          for (final thing in block.things)
+            (
+              '${question.title.of(strings)}, ${thing.title.of(strings)}',
+              question.values[thing.key],
+            ),
+      ]),
+    ],
+  );
+}
+
+// ─── What happened, and what is to be done ───
+
+Drawn _timeline(BuildContext context, TimelineBlock block) {
+  final strings = Strings.of(context);
+  final formats = formatsOf(context);
+  final days = [for (final entry in block.entries) formats.date(entry.at)];
+
+  return drawn(
+    rows: [
+      for (final (at, entry) in block.entries.indexed)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The day is written once, above the first thing that happened on it.
+            if (at == 0 || days[at - 1] != days[at])
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
+                child: Semantics(
+                  header: true,
+                  child: Text(days[at], style: Theme.of(context).textTheme.labelLarge),
+                ),
+              ),
+            RowTile(
+              title: entry.title.of(strings),
+              onTap: context.opens(entry.link),
+              chips: [
+                if (entry.tone != null) ToneMark(entry.tone),
+                // Of some things only the day is known, and no hour is told of them.
+                if (_isMoment(entry.at))
+                  Text(formats.time(entry.at), style: Theme.of(context).textTheme.bodySmall),
+                if (entry.source?.of(strings) case final source?)
+                  Text(source, style: Theme.of(context).textTheme.bodySmall),
+              ],
+              lines: [entry.says?.of(strings)],
+            ),
+          ],
+        ),
+    ],
+    most: 8,
+  );
+}
+
+bool _isMoment(String at) => at.length > 10;
+
+Drawn _found(BuildContext context, FoundBlock block) {
+  final strings = Strings.of(context);
+  final formats = formatsOf(context);
+  final rest = block.all - block.found.length;
+  if (block.found.isEmpty && rest <= 0) {
+    return drawn(head: [ProseText(groundSay(strings, 'nothingFound'))]);
+  }
+
+  return drawn(
+    rows: [
+      for (final one in block.found)
+        RowTile(
+          title: one.title.of(strings),
+          figure: one.value == null ? null : ViewFigure(one.value),
+          onTap: context.opens(one.link),
+          chips: [
+            StateChip(
+              strings.or('legal.risk.severity.${one.severity}', phoneSay(strings, 'unknownState')),
+              signalOfGravity(one.severity),
+            ),
+          ],
+          lines: [
+            [
+              strings.or('strategy.guard.incidents.states.${one.state}', ''),
+              groundSay(strings, 'since', {'day': formats.date(one.since)}),
+            ].where((words) => words.isNotEmpty).join(groundSay(strings, 'apart')),
+          ],
+        ),
+    ],
+    foot: [
+      if (rest > 0)
+        ProseText(
+          strings.plural('enterprise.ground.moreFound', rest),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+    ],
+  );
+}
+
+class _Sentence extends StatelessWidget {
+  const _Sentence(this.one);
+
+  final SentenceOf one;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    child: _Openable(
+      open: context.opens(one.link),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          if (one.tone != null) ToneMark(one.tone),
+          Expanded(child: ProseText(one.said.of(Strings.of(context)))),
+        ],
+      ),
+    ),
+  );
+}
+
+/// An act is judged on the page it leads to. One whose page is not this reader's is left out.
+Drawn _leads(BuildContext context, LeadsBlock block) {
+  final strings = Strings.of(context);
+  final rows = [
+    for (final lead in block.leads)
+      if (context.opens(lead.link) case final open?)
+        RowTile(title: lead.title.of(strings), lines: [lead.says?.of(strings)], onTap: open),
+  ];
+
+  return rows.isEmpty ? drawn(head: [ProseText(groundSay(strings, 'noLeads'))]) : drawn(rows: rows);
+}

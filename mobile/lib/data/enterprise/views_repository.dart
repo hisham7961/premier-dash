@@ -1,0 +1,127 @@
+/// The pages of the center that the server tells: which there are for this reader, one of them, and a file of it.
+library;
+
+import '../../core/api_client.dart';
+import '../../models/enterprise_view.dart';
+import '../../models/json.dart';
+import '../../models/papers.dart' show Json;
+import '../workforce/last_answers.dart';
+import 'enterprise_desk.dart';
+
+/// What came of asking for a page.
+sealed class Reply {
+  const Reply();
+}
+
+/// An answer, and since when it is the last one this phone had and not what is so now.
+class Answered extends Reply {
+  Answered(this.answer, this.envelope);
+
+  final ViewAnswer answer;
+  final Json envelope;
+
+  DateTime? get heardAt => LastAnswers.heardAt(envelope);
+}
+
+/// It asks for something the page does not have.
+class AskedWrongly extends Reply {
+  const AskedWrongly();
+}
+
+/// The page, or a record it was narrowed to, is not there for this reader. A record of others and one that is no
+/// more are told alike.
+class NotHere extends Reply {
+  const NotHere();
+}
+
+class ViewsRepository {
+  const ViewsRepository(this._desk, this._last);
+
+  final EnterpriseDesk _desk;
+  final LastAnswers _last;
+
+  String _of(String view) => '${_desk.companies.join(',')} $view';
+
+  /// What an area has to read, for these companies, or the whole center where none is named.
+  Future<List<ViewHead>> offered(String? area) async {
+    final answer = await _last.ask(
+      '${_of('area $area')} ',
+      () => _desk.read('views', {'area': ?area}),
+    );
+
+    final views = [for (final one in listOf(mapOf(answer['data'])['views'])) ViewHead(mapOf(one))];
+    if (area != null && LastAnswers.heardAt(answer) == null) {
+      final open = {for (final one in views) '${_of(one.key)}?'};
+      _last.drop((key, _) => key.startsWith('${_of(area)}.') && !open.any(key.startsWith));
+    }
+
+    return views;
+  }
+
+  /// One page, asked as [question] says. Where the phone is out of reach this is what it was told last for the same
+  /// question; what somebody may no longer see is not kept for any.
+  Future<Reply> told(String view, Map<String, String> question) async {
+    final whose = '${_of(view)}?';
+    try {
+      final envelope = await _last.ask(
+        '$whose${{..._desk.view, ...question}}',
+        () => _desk.read('views/$view', question),
+      );
+      final answer = ViewAnswer(mapOf(envelope['data']));
+      final closed = {for (final one in listOf(answer.raw['withheld'])) mapOf(one)['block']}
+          .nonNulls
+          .toSet();
+      if (closed.isNotEmpty) {
+        _last.drop(
+          (key, kept) =>
+              key.startsWith(whose) &&
+              listOf(mapOf(kept['data'])['blocks'])
+                  .any((one) => closed.contains(mapOf(one)['key'])),
+        );
+      }
+
+      return Answered(answer, envelope);
+    } on ApiException catch (cause) {
+      if (cause.status == 422) return const AskedWrongly();
+      if (cause.isForbidden || const {401, 404, 410}.contains(cause.status)) {
+        // Only one that is narrowed to nothing says of the page itself that it is gone.
+        if (cause.status != 404 || !question.keys.any(narrowing.contains)) {
+          _last.drop((key, _) => key.startsWith(whose));
+        }
+        if (cause.status == 404) return const NotHere();
+      }
+      rethrow;
+    }
+  }
+
+  /// A file of the answer to the same question: `{status, format, download_url, …}`.
+  Future<Json> file(String view, Json question) async => mapOf(
+    (await _desk.post('views/$view/file', {
+      ..._desk.view,
+      ...question,
+      'companies': _desk.companies.join(','),
+    }))['data'],
+  );
+}
+
+/// What a page can be narrowed by, one word for one thing on every page, in the order it is offered in: the web's
+/// `FILTERS` (`lib/enterprise/filters.js`).
+const narrowing = [
+  'search',
+  'source',
+  'provider',
+  'brand',
+  'project',
+  'channel',
+  'country',
+  'product',
+  'campaign',
+  'carrier',
+  'place',
+  'supplier',
+  'process',
+  'customer',
+  'order',
+  'payment',
+  'state',
+];
