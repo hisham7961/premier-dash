@@ -44,6 +44,7 @@ final readonly class Template
      * @param  array<string, self::WAIT|self::WORK>  $is  what passes between two steps, by `from>to`. What nobody said is told as neither
      * @param  list<array{from: string, to: string, hours: string, in: self::HOURS|self::WORKING_HOURS}>  $agreed  only what somebody agreed
      * @param  array<string, ?int>  $teams  how many people each has
+     * @param  list<string>  $fails  steps that say that something did not work the first time, as a failed delivery does
      */
     public function __construct(
         public string $key,
@@ -58,8 +59,9 @@ final readonly class Template
         public array $is = [],
         public array $agreed = [],
         public array $teams = [],
+        public array $fails = [],
     ) {
-        $strange = array_diff([...$starts, ...array_merge([], ...$ends), ...$exits, ...$loose, ...$optional, ...$repeats, ...$unseen, ...array_diff(array_merge(array_column($agreed, 'from'), array_column($agreed, 'to')), [self::WHOLE])], $steps);
+        $strange = array_diff([...$starts, ...array_merge([], ...$ends), ...$exits, ...$loose, ...$optional, ...$repeats, ...$fails, ...$unseen, ...array_diff(array_merge(array_column($agreed, 'from'), array_column($agreed, 'to')), [self::WHOLE])], $steps);
 
         if ($steps !== [] && $strange !== []) {
             throw new InvalidArgumentException("The process '{$key}' has no step called ".implode(', ', array_unique($strange)));
@@ -77,7 +79,7 @@ final readonly class Template
     /** @return list<string> */
     public function required(): array
     {
-        return array_values(array_diff($this->steps, $this->optional, $this->exits, $this->unseen));
+        return array_values(array_diff($this->steps, $this->optional, $this->fails, $this->exits, $this->unseen));
     }
 
     public function mayShow(string $team): bool

@@ -319,7 +319,7 @@ final class Mining
             isset($seen[$one->activity]) || $this->activities[$one->activity]['cases']++;
 
             if ($before !== null) {
-                $isBack = isset($seen[$one->activity]) && ! in_array($one->activity, $this->template->repeats, true);
+                $isBack = isset($seen[$one->activity]) && ! in_array($one->activity, $this->template->repeats, true) || in_array($one->activity, $this->template->fails, true);
                 $key = $before->activity.self::THEN.$one->activity.($isBack ? self::THEN : '');
                 $this->ways[$key] ??= ['number' => 0, 'times' => [], 'working' => [], 'of_a_day' => false, 'is_back' => $isBack];
                 $passed = max(0, $one->at - $before->at);
@@ -377,7 +377,7 @@ final class Mining
         foreach (array_keys($first) as $activity) {
             $place = $this->template->places[$activity] ?? null;
 
-            if ($place === null || in_array($activity, $this->template->loose, true) || in_array($activity, $this->template->exits, true)) {
+            if ($place === null || in_array($activity, [...$this->template->loose, ...$this->template->exits, ...$this->template->fails], true)) {
                 continue;
             }
 
@@ -550,6 +550,6 @@ final class Mining
 
         $between = array_slice($this->template->steps, $places[$from] + 1, max(0, $places[$to] - $places[$from] - 1));
 
-        return $places[$to] > $places[$from] && array_diff($between, $this->template->loose, $this->template->exits, $this->template->optional, $this->template->unseen) === [];
+        return $places[$to] > $places[$from] && array_diff($between, $this->template->loose, $this->template->exits, $this->template->optional, $this->template->fails, $this->template->unseen) === [];
     }
 }

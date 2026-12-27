@@ -176,6 +176,9 @@ final class ApprovalOperation
     /** What asking an account of a provider may cost in a month. */
     public const ENTERPRISE_ASKING_BUDGET = 'enterprise.asking.budget';
 
+    /** How a process of a company is meant to go, how long it may take and what it should come to. */
+    public const ENTERPRISE_PROCESS_AGREE = 'enterprise.process.agree';
+
     /**
      * What an office of the workforce asks for. One of a company is about that company as one, and is there for
      * whoever may enter its office; one of a group is about the office itself.
@@ -1099,6 +1102,7 @@ final class ApprovalOperation
             self::ENTERPRISE_TIE_DECIDE => self::ofTwoPeople(Permissions::ENTERPRISE_RECONCILE),
             self::ENTERPRISE_TOLERANCE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
             self::ENTERPRISE_ASKING_BUDGET => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
+            self::ENTERPRISE_PROCESS_AGREE => self::ofTwoPeople(Permissions::ENTERPRISE_IMPROVE),
             self::WORKFORCE_BUDGET_RAISE => self::ofStrategy(Permissions::WORKFORCE_MANAGE_BUDGETS),
             self::WORKFORCE_VERSION_APPROVE => self::ofAnEmployee(Permissions::WORKFORCE_APPOINT),
             self::WORKFORCE_GRANT_GIVE => self::ofAnEmployee(Permissions::WORKFORCE_GOVERN),
