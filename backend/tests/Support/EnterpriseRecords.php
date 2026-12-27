@@ -95,6 +95,10 @@ final class EnterpriseRecords
             'fabric_entities' => ['kind' => 'order'],
             'fabric_entity_links' => ['kind' => 'order', 'origin' => 'odoo:1', 'connect_source_id' => null, 'state' => 'linked'],
             'fabric_entity_changes' => ['kind' => 'order'],
+            'fabric_ties' => ['from_kind' => 'order', 'from_origin' => 'odoo:1', 'from_source_id' => null, 'to_kind' => 'invoice', 'to_origin' => 'odoo:1', 'to_source_id' => null, 'how' => 'reference', 'state' => 'tied'],
+            'fabric_case_rules' => ['kind' => 'by_hand', 'state' => 'proposed'],
+            'fabric_cases' => ['kind' => 'order_invoice', 'about_kind' => 'order', 'about_origin' => 'odoo:1', 'connect_source_id' => null, 'currency' => 'KWD', 'expected' => '3', 'observed' => '2', 'difference' => '1', 'state' => 'open'] + array_fill_keys(['accepted_by', 'closed_at', 'approval_id', 'why'], null),
+            'fabric_case_steps' => ['what' => 'opened', 'state' => 'open'],
             default => [],
         };
     }

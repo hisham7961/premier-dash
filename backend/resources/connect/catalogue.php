@@ -13,15 +13,18 @@ $notBuilt = ['en' => 'Its reader is not built yet.', 'ar' => 'قارئه لم ي
 
 return [
 
-    'meta_ads' => ['names' => ['en' => 'Meta Ads', 'ar' => 'إعلانات ميتا'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
-    'google_ads' => ['names' => ['en' => 'Google Ads', 'ar' => 'إعلانات جوجل'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
-    'snapchat_ads' => ['names' => ['en' => 'Snapchat Ads', 'ar' => 'إعلانات سناب شات'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
-    'tiktok_ads' => ['names' => ['en' => 'TikTok Ads', 'ar' => 'إعلانات تيك توك'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
-    'ga4' => ['names' => ['en' => 'Google Analytics 4', 'ar' => 'تحليلات جوجل 4'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
-    'search_console' => ['names' => ['en' => 'Google Search Console', 'ar' => 'جوجل سيرش كونسول'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
-    'microsoft_ads' => ['names' => ['en' => 'Microsoft Advertising', 'ar' => 'إعلانات مايكروسوفت'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
-    'apple_ads' => ['names' => ['en' => 'Apple Ads', 'ar' => 'إعلانات أبل'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
-    'amazon_ads' => ['names' => ['en' => 'Amazon Ads', 'ar' => 'إعلانات أمازون'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
+    'tiktok_ads' => ['names' => ['en' => 'TikTok Ads', 'ar' => 'إعلانات تيك توك'], 'area' => 'marketing', 'why' => [
+        'en' => 'Its reader is not built yet. TikTok shows the documentation of what it answers only inside its developer portal, so the reader would have been guessed. Bring in the report of the Ads Manager as a file until then.',
+        'ar' => 'قارئه لم يُبنَ بعد. لا تعرض تيك توك توثيق إجاباتها إلا داخل بوابة المطورين، ولا نبني على التخمين. استورد تقرير مدير الإعلانات ملفًا حتى ذلك الحين.',
+    ], 'by_file' => ['ad_days', 'campaigns']],
+    'microsoft_ads' => ['names' => ['en' => 'Microsoft Advertising', 'ar' => 'إعلانات مايكروسوفت'], 'area' => 'marketing', 'why' => [
+        'en' => 'Its reader is not built yet. Microsoft writes the days into a file and does not say in its documentation at which address it lies, and only addresses named beforehand are asked from here. Bring in the report of Microsoft Advertising as a file until then.',
+        'ar' => 'قارئه لم يُبنَ بعد. تكتب مايكروسوفت الأيام في ملف ولا تذكر في توثيقها عنوان المكان الذي تضعه فيه، ونحن لا نسأل إلا عناوين معروفة مسبقًا. استورد تقرير Microsoft Advertising ملفًا حتى ذلك الحين.',
+    ], 'by_file' => ['ad_days', 'campaigns']],
+    'amazon_ads' => ['names' => ['en' => 'Amazon Ads', 'ar' => 'إعلانات أمازون'], 'area' => 'marketing', 'why' => [
+        'en' => 'Its reader is not built yet. Amazon writes the days into a file and does not say in its documentation at which address it lies for Europe and the Middle East, and only addresses named beforehand are asked from here. Bring in the report of Amazon Ads as a file until then.',
+        'ar' => 'قارئه لم يُبنَ بعد. تكتب أمازون الأيام في ملف ولا تذكر في توثيقها عنوان المكان الذي تضعه فيه لأوروبا والشرق الأوسط، ونحن لا نسأل إلا عناوين معروفة مسبقًا. استورد تقرير إعلانات أمازون ملفًا حتى ذلك الحين.',
+    ], 'by_file' => ['ad_days', 'campaigns']],
 
     'relay' => ['names' => ['en' => 'Relay', 'ar' => 'ريلاي'], 'area' => 'banking', 'by_file' => ['movements', 'balances'], 'blocked' => [
         'en' => 'Relay offers no public interface. Its help page of 11 August 2026 says so and asks businesses that need one to tell its Customer Experience team. Until then export the transactions in Relay and bring them in as a file.',

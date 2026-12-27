@@ -132,7 +132,8 @@ final class QualityCache
             .':k'.substr(hash('sha256', implode(',', $checks)), 0, 12)
             .':p'.substr(hash('sha256', implode(',', $permissions)), 0, 12)
             .':t'.($scope->user->mayReadFiguresOf(TaxAgreement::PERMISSION) ? 1 : 0)
-            .($scope->user->hasPermission(LegalReadiness::PERMISSION) ? ':l'.app(LegalReadiness::class)->fingerprint() : '');
+            .($scope->user->hasPermission(LegalReadiness::PERMISSION) ? ':l'.app(LegalReadiness::class)->fingerprint() : '')
+            .($scope->user->hasPermission(SourceReadiness::PERMISSION) ? ':s'.app(SourceReadiness::class)->fingerprint() : '');
     }
 
     /**

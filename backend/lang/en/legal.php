@@ -510,6 +510,9 @@ return [
         'strategy.score_model.change' => 'Change what each part of a score weighs',
         'strategy.officer.mandate' => 'Set what the strategy adviser may do',
         'research.budget.approve' => 'Approve a budget for research',
+        'enterprise.case.accept' => 'Let a difference stand',
+        'enterprise.tie.decide' => 'Say whether two records of money belong together',
+        'enterprise.tolerance.change' => 'Change what difference may pass',
         'workforce.budget.raise' => 'Approve what an office of the workforce may spend',
         'workforce.version.approve' => 'Approve the terms of an AI employee',
         'workforce.grant.give' => 'Give an AI employee more permissions for a time',
@@ -517,6 +520,7 @@ return [
         'workforce.plan.start' => 'Begin the plan of a project',
         'workforce.lesson.adopt' => 'Adopt a lesson the workforce learned',
         'workforce.deliverable.accept' => 'Accept a result of an AI employee',
+        'enterprise.authority.approve' => 'Decide which source is believed, or what is expected of it',
         // The two claims §18 keeps apart, named apart here too: one is what a body here decided,
         // the other is what an authority did about it.
         'legal.governance_act.record' => 'Record a governance decision',

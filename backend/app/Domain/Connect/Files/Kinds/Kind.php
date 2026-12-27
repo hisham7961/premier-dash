@@ -7,6 +7,9 @@ namespace App\Domain\Connect\Files\Kinds;
 /** A kind of table somebody brings: what its lines are, what a person is asked for, and how its columns tend to be called. */
 final readonly class Kind
 {
+    /** Nothing numbers its lines: what they say of themselves together does (`Shape::NATURAL`). */
+    public const TOGETHER = 'together';
+
     /**
      * @param  string  $source  the kind of source it is brought to
      * @param  ?string  $number  the field whose column numbers the whole of it, `line` where each line has a number of its own

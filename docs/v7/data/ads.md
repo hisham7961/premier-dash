@@ -1,0 +1,40 @@
+# Advertising, the web and the search (`ads`)
+
+Read on 2026-12-26 from official pages only. Nothing was called: every connector stands on invented answers (`fixture`). What a provider does not tell stands in `gaps` of its manifest and on the page of the connector.
+
+| Provider | State | Reads | Key | What only the owner can do |
+|---|---|---|---|---|
+| Meta Ads | built | days with countries and purchases, campaigns with sets and ads, creatives | token of a system user with `ads_read` alone | make the app and the system user |
+| Google Ads | built | days by campaign with conversions by category, campaigns with groups and ads, creatives | service account with the role Read only; the scope could also change (`wide`) | Explorer access for the project, invite the account |
+| Snapchat Ads | built | days by campaign with purchases, campaigns with squads and ads, creatives | OAuth by a user with the role Reports; the scope could also change (`wide`) | make the OAuth application |
+| Google Analytics 4 | built | visits by day, source, campaign, country, device | service account as Viewer, `analytics.readonly` | invite the account, enter the property |
+| Search Console | built | clicks by day, page and words | service account as Restricted, `webmasters.readonly` | invite the account |
+| Apple Ads | built on the Apple Ads Platform API v1; the older interface ends on 2027-01-26 | days by campaign with installs, campaigns | role API Account Read Only | invite the user, make the pair of keys |
+| Marketing of one's own | built | campaigns, days, visits by `OWN_MARKETING.md` | reading key made by whoever looks after it | have the four questions answered |
+| TikTok Ads | by file | `ad_report` | - | what it answers is documented only inside the developer portal |
+| Microsoft Advertising, Amazon Ads | by file | `ad_report` | - | a report lies at an address the documentation does not name |
+
+Affiliate and e-mail programmes come as totals: as a campaign of the kind `affiliate` or `email` of one's own marketing, or by the file `ad_report`. No question and no column has a place for a person.
+
+## Rules all of them keep
+- What a platform claims stands in `ad_claims`, apart by window and by model, and is never added to what the shop sold. A figure takes the first way of counting, so clicks stand before views. The same purchase claimed by both is not two.
+- The last days are asked again (`overlap_days`): Meta 29, Google and Apple 31, Snapchat 9, Analytics 4, one's own 29. `is_final` says from which day on nothing changes any more.
+- A day is that of the account. Search Console counts by the clock of California.
+- Reach over several days or countries is no sum and is not made.
+- A budget shared by several campaigns is not written to each of them.
+- Of a landing page only the way is kept (`Shapes\Landing`): what stands behind the question mark names clicks and people.
+- Audiences, targeting and lists of customers are not asked for.
+- Money is in the currency of the account: `money:micro` at Google and Snapchat, `money:minor` with `places` at Meta, as told at Apple.
+
+## Files
+| Kind | For | What it needs |
+|---|---|---|
+| `ad_report` | every ad account, affiliate and e-mail programme | a day and a campaign (its number or its name); purchases and their value become `ad_claims` |
+| `web_report` | every counter of visits | a day and the visits |
+
+The day, campaign, set, ad, country and device number a line together (`'key' => 'together'`), so a report with the same days brought in again changes them instead of adding to them. A total at the end of the file has no day and is refused by its line.
+
+## Words added to the contract
+`parts` (several questions make one dataset), `beside` (a second question gives the children of rows already read), `with.<child>.each`, `older_than`, `places` beside `money:minor`: `MANIFEST.md`. In `files.php`: `'key' => 'together'`.
+
+Tests: `EveryConnectorKeepsTheContractTest`, `WhatSeveralQuestionsTellTest`, `WhatAdvertisingSaysTest`.

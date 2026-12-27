@@ -25,8 +25,8 @@ return [
         'reads' => ['premier.read'],
         'ends' => null,
         'how' => [
-            'en' => 'Give whoever looks after the shop the page "A shop of one\'s own" (docs/v7/data/OWN_SHOP.md). It says which four questions the shop has to answer and shows an answer to each. Then enter the name of the server and the key made for it here.',
-            'ar' => 'سلّم المسؤول عن المتجر صفحة «A shop of one\'s own» (docs/v7/data/OWN_SHOP.md)، ففيها الأسئلة الأربعة التي يجب أن يجيب عنها المتجر مع مثال لكل إجابة. بعدها أدخل هنا اسم الخادم والمفتاح الذي أنشأه.',
+            'en' => 'Give whoever looks after the shop the page "A shop of one\'s own"; it comes with the platform. It says which four questions the shop has to answer and shows an answer to each. Then enter the name of the server and the key made for it here.',
+            'ar' => 'سلّم المسؤول عن المتجر صفحة «A shop of one\'s own» المرفقة مع المنصة، ففيها الأسئلة الأربعة التي يجب أن يجيب عنها المتجر مع مثال لكل إجابة. بعدها أدخل هنا اسم الخادم والمفتاح الذي أنشأه.',
         ],
     ],
     'probe' => ['path' => '/premier/v1/shop', 'must' => ['shop.id', 'shop.currency', 'shop.zone'], 'name' => 'shop.name'],

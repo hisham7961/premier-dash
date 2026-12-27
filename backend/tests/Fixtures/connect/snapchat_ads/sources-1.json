@@ -1,0 +1,1 @@
+{"request_status":"SUCCESS","request_id":"0b1","organizations":[{"sub_request_status":"SUCCESS","organization":{"id":"org-1","name":"Invented group","ad_accounts":[{"id":"acc-1","name":"Invented shop","status":"ACTIVE","currency":"KWD","timezone":"Asia/Kuwait"}]}}]}

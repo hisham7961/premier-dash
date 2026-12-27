@@ -35,10 +35,11 @@ final readonly class Coverage implements TellsHowFarASourceGoes
     {
         $sources = ConnectSource::query()->whereIn('legal_entity_id', $companies)->whereNotNull('given_at')->orderBy('id')->get();
         $streams = ConnectStream::query()->whereIn('connect_source_id', $sources->pluck('id'))->when($dataset !== null, static fn ($query) => $query->where('dataset', $dataset))->orderBy('dataset')->get()->groupBy('connect_source_id');
+        $accounts = $this->its->accounts($sources);
         $told = [];
 
         foreach ($sources as $source) {
-            $account = $this->its->account($source);
+            $account = $accounts[$source->connect_account_id];
             /** @var Collection<int, ConnectStream> $its */
             $its = $streams[$source->id] ?? new Collection;
 

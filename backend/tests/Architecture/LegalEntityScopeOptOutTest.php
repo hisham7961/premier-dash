@@ -241,7 +241,7 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'already found to be somebody\'s it is on. It is given the ids, answers with those of them, and says nothing else.',
         ],
         'Domain/Connect/Hooks/Door.php::knock' => [
-            'kinds' => ['resolves_id'],
+            'kinds' => ['enumerates'],
             'why' => 'A provider knocks with an address and no company. The digest of that address finds the one door it '
                 .'belongs to, and everything after is done in the company of that door.',
         ],
@@ -257,8 +257,13 @@ final class LegalEntityScopeOptOutTest extends TestCase
         ],
         'Domain/Connect/Hooks/HookClock.php::clear' => [
             'kinds' => ['enumerates'],
-            'why' => 'Messages whose time is over go for every company alike, by their age and nothing else. Numbers come out. '
-                .'Nothing of them is answered to anybody.',
+            'why' => 'The nightly round has to learn which companies have an address for messages. It reads their ids, and '
+                .'messages whose time is over go in one of them at a time.',
+        ],
+        'Http/Controllers/Api/V1/Enterprise/Hub/EventsController.php::everywhere' => [
+            'kinds' => ['enumerates'],
+            'why' => 'Whoever administers the center asks whether messages and events are worked off in the whole installation. '
+                .'Numbers and a moment come out, and nothing that says whose they are.',
         ],
         'Domain/Connect/Runs/Due.php::all' => [
             'kinds' => ['enumerates'],

@@ -8,9 +8,10 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Support\ReadOnce;
+use App\Domain\Support\TellsAny;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -81,7 +82,8 @@ final readonly class Telling
         }
 
         $sources = array_map(static fn (Reach $one): int => $one->source, $reaches);
-        $tell = DB::table('connect_sources as s')->whereIn('s.id', $sources)->whereIn('s.legal_entity_id', array_map(static fn (Reach $one): int => $one->company, $reaches))->whereExists(static fn (Builder $any): Builder => $any->from($told->part.' as p')->whereColumn('p.connect_source_id', 's.id'))->pluck('s.id')->all();
+        $tell = DB::table('connect_sources as s')->whereIn('s.id', $sources)->whereIn('s.legal_entity_id', array_map(static fn (Reach $one): int => $one->company, $reaches))
+            ->whereRaw(TellsAny::of($told->part, 's'))->pluck('s.id')->all();
         $doIt = static fn (Voice|Reach $one): bool => in_array($one->source, $tell, true);
         $heard = array_map(static fn (Voice $one): int => $one->source, $voices);
 
@@ -139,38 +141,73 @@ final readonly class Telling
         return array_values(array_diff($this->companies, array_map(static fn (Voice $one): int => $one->company, $this->voices)));
     }
 
-    /** The first day all of those that are counted are known from. One that somebody else had before is asked from its own first day on. */
-    public function from(): ?string
+    /**
+     * The first day all of those that are counted are known from, of those that are heard on any of these days. One that
+     * somebody else had before, or that is believed from a day on, need not be known before that.
+     */
+    public function from(?string $start = null, ?string $end = null): ?string
     {
-        $counted = $this->counted();
-        $days = array_map(static fn (Reach $one): string => $one->from, array_filter($counted, fn (Reach $one): bool => $one->from > ($this->lives->since($one->source) ?? '')));
+        $heard = $this->heardWithin($start, $end);
+        $days = array_filter($heard, fn (array $one): bool => $one[1]->from > $this->owesFrom($one[0]));
 
         return match (true) {
-            $counted === [] => null,
-            $days === [] => min(array_map(static fn (Reach $one): string => $one->from, $counted)),
-            default => max($days),
+            $heard === [] => null,
+            $days === [] => min(array_map(static fn (array $one): string => $one[1]->from, $heard)),
+            default => max(array_map(static fn (array $one): string => $one[1]->from, $days)),
         };
     }
 
-    /** The last day all of them are known to. One that was read to its end is known for good. */
-    public function to(): ?string
+    /** The last day all of them are known to. One that was read to its end, or to the last day it is believed for, is known for good. */
+    public function to(?string $start = null, ?string $end = null): ?string
     {
-        $counted = $this->counted();
-        $days = array_map(static fn (Reach $one): string => $one->to, array_filter($counted, fn (Reach $one): bool => ($last = $this->lastDayOf($one->source)) === null || $one->to < $last));
+        $heard = $this->heardWithin($start, $end);
+        $days = array_filter($heard, fn (array $one): bool => $one[1]->to < ($this->owesTo($one[0]) ?? '9999-12-31'));
 
         return match (true) {
-            $counted === [] => null,
-            $days === [] => max(array_map(static fn (Reach $one): string => $one->to, $counted)),
-            default => min($days),
+            $heard === [] => null,
+            $days === [] => max(array_map(static fn (array $one): string => $one[1]->to, $heard)),
+            default => min(array_map(static fn (array $one): string => $one[1]->to, $days)),
         };
     }
 
-    /** @return list<Reach> */
+    /**
+     * Those that are counted on any of these days, each with how far it is read.
+     *
+     * @return list<array{0: Voice, 1: Reach}>
+     */
+    private function heardWithin(?string $start, ?string $end): array
+    {
+        $found = [];
+
+        foreach ($this->voices as $voice) {
+            $isAsked = ($start === null || ($this->owesTo($voice) ?? $start) >= $start) && ($end === null || $this->owesFrom($voice) <= $end);
+            $reach = $isAsked ? array_find($this->reaches, static fn (Reach $one): bool => $one->source === $voice->source) : null;
+            $reach === null || $found[] = [$voice, $reach];
+        }
+
+        return $found;
+    }
+
+    /** @return list<Reach> how far each of them is read whose word is counted */
     private function counted(): array
     {
         $heard = $this->heard();
 
         return array_values(array_filter($this->reaches, static fn (Reach $one): bool => in_array($one->source, $heard, true)));
+    }
+
+    /** The first day this one is asked for: since it was the company's, and since it is believed. */
+    private function owesFrom(Voice $voice): string
+    {
+        return max($this->lives->since($voice->source) ?? '', $voice->from ?? '');
+    }
+
+    /** And the last, none where neither ends. */
+    private function owesTo(Voice $voice): ?string
+    {
+        $days = array_filter([$this->lastDayOf($voice->source), $voice->to], static fn (?string $one): bool => $one !== null);
+
+        return $days === [] ? null : min($days);
     }
 
     /** Why there is no figure at all, where nobody tells anything of it. */
@@ -206,7 +243,7 @@ final readonly class Telling
         $end = min($end, CarbonImmutable::now(BusinessTime::zone())->toDateString());
 
         return array_values(array_filter($this->counted(), fn (Reach $one): bool => array_any($this->believed($one->source), function (Voice $its) use ($one, $start, $end): bool {
-            [$first, $last] = [max($start, $this->lives->since($one->source) ?? '', $its->from ?? ''), min($end, $this->lastDayOf($one->source) ?? $end, $its->to ?? $end)];
+            [$first, $last] = [max($start, $this->owesFrom($its)), min($end, $this->owesTo($its) ?? $end)];
 
             return $first <= $last && ($first < $one->from || $last > $one->to);
         })));
@@ -228,15 +265,26 @@ final readonly class Telling
      * The figure, no surer than what is known of it: which days are read, who tells the whole and not its parts, which
      * company has nobody to tell it, and that something else tells of the same and nobody decided which of them is believed.
      */
-    public function marked(Metric $figure, string $start, string $end): Metric
+    public function marked(Metric $figure, string $start, string $end, ?MetricDefinition $of = null): Metric
     {
+        $doubts = $of === null ? [] : app(SaysWhatIsDoubted::class)->of($this, $of, $start, $end);
+        $none = array_find($doubts, static fn (Doubt $one): bool => $one->isNothingLeft);
+
+        if ($none !== null) {
+            return Metric::missing(Unavailable::DATA_NOT_AVAILABLE, $none->en, $none->ar, $none->meta);
+        }
+
         if (! $figure->isAvailable()) {
             return $figure;
         }
 
+        foreach ($doubts as $doubt) {
+            $figure = $figure->doubted($doubt->en, $doubt->ar, $doubt->meta);
+        }
+
         if (($short = $this->shortOf($start, $end)) !== []) {
-            $known = ['from' => (string) $this->from(), 'to' => (string) $this->to()];
-            $isAll = count($short) === count($this->counted()) && count(array_unique(array_map(static fn (Reach $one): string => $one->from.$one->to, $short))) === 1;
+            $known = ['from' => (string) $this->from($start, $end), 'to' => (string) $this->to($start, $end)];
+            $isAll = count($short) === count($this->heardWithin($start, $end)) && count(array_unique(array_map(static fn (Reach $one): string => $one->from.$one->to, $short))) === 1;
             $figure = $isAll ? self::doubt($figure, 'days', $known, ['known_from' => $known['from'], 'known_to' => $known['to']])
                 : self::doubt($figure, 'some_days', ['names' => implode(', ', array_map(static fn (Reach $one): string => $one->name.' ('.$one->from.' – '.$one->to.')', $short))], ['known_from' => $known['from'], 'known_to' => $known['to']]);
         }

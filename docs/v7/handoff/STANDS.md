@@ -114,10 +114,19 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 ## Figures (metrics)
 - A figure over connected sources is one line in `Intelligence\Metrics\Of<Area>` (found by its name) over a source of `Told\ToldSources`. Then every older door has it. Words in `lang/{en,ar}/enterprise_metrics.php`; afterwards `premier:metrics-doc`, `premier:metrics-fixture` (also `--dimensions`) and the word of a new dimension or group in web and phone.
 - Ask through `QueryEngine` with a `MetricContext` that has `entityIds`; in a job over one company `CompanyFigures::metric($company, $id, $days)`. Never a sum of your own over `fabric_*` where a figure has that name.
-- How far a figure is known comes from the readings, one sale once and `product`/`customer` from the ties: all three are bound in `MetricsProvider`. `trust` binds `Told\SaysWhoSpeaks`; until then the usual ones speak.
+- How far a figure is known comes from the readings, one sale once and `product`/`customer` from the ties: all three are bound in `MetricsProvider`.
 - A figure of your own beside the registry: implement `Enterprise\Metrics\TellsItsFigures`, tag it `TellsItsFigures::TAG`. Two figures with one name fail at once.
 - Engines (`Intelligence\Economics`) take figures and give figures. Do not work a contribution, a share or a difference out anywhere else.
 - Tests: `Tests\Support\AsksForFigures` (`told`, `said`, `everythingIsReadSince`). Without the last, figures of the first told day are estimated.
+
+## What belongs together and where it does not agree (`ties`)
+- `Fabric\Reconcile\Tying::work(company, Span)` alone writes `fabric_ties`; ask it, or dispatch `Jobs\Enterprise\TieWhatFollows`, and never write a tie yourself. A tie names its two ends as `kind`, `origin` (`source:4`, `odoo:1`) and `key`, and only one with `valid_to` null and state `tied` counts.
+- `Fabric\Reconcile\OneSale::of(company, order)` is one sale with five words (agreed, invoiced, paid, settled, claimed). They are names for the same money: show one, never add two. Of several orders that are one sale it counts the one the figures count (`OneSaleIsLinked`).
+- `Agreed::of(company, Span)` says how much of each kind is tied, and what cannot be with the reason. A figure over money that is not tied says so with it.
+- A case is one thing that does not agree (`fabric_cases`), with a reason: `timing` is told as explained and never as a fault. `CaseMoved` (`case.opened`, `case.settled`) is the event to listen to; it is told after the commit.
+- A page leads to a record by `wayOf(side)` (`lib/enterprise/money.js`, on the phone `money_parts.dart`), `/enterprise/money/<kind>/<origin>/<key>`, and to a case by `/enterprise/cases/<id>`.
+- A decision above the company's limit, or without one, is a request (`enterprise.case.accept`, `enterprise.tie.decide`, `enterprise.tolerance.change`) for a second person. Without an approved limit it is always two people.
+- Tests: `Tests\Support\MoneyOnItsWay` (`ordered`, `charged`, `paidOut`, `moved`, `reconciled`, `ties`, `cases`). Without `allWasRead()` nothing is missing, only not read yet.
 
 ## Payment providers and banks (`pay`)
 - Built: `stripe`, `paypal`, `myfatoorah`, `tabby`, `tamara` (claims only), `wise`, `mercury`. Blocked with whom to ask: `relay`, `payoneer`, `mashreq`, `wio`, `local_banks`. Rules and gaps: `docs/v7/data/pay.md`.
@@ -142,6 +151,24 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A connector whose provider signs messages gets a `messages` block (`docs/v7/data/MANIFEST.md`, 6) and tests with `Tests\Support\KnocksWithMessages`. It never registers itself at the provider.
 - A message that is not the whole row needs `one` in its dataset, the question for one row by its key. `ManifestCheck` refuses `means` without it.
 - New addresses without a session go into `WhoComesInTest` and `FederatedSignInBoundaryTest`, and into nginx where they take less than others.
+
+## Advertising, web and search (`ads`)
+- Read today, by fixture: Meta, Google Ads, Snapchat, GA4, Search Console, Apple Ads, and `own_marketing` for programmes that have no connector (`docs/v7/data/OWN_MARKETING.md`). TikTok, Microsoft and Amazon Ads come by file. What each gives and leaves out: `docs/v7/data/ads.md`.
+- `ad_days.campaign_key` is `campaigns.key` of the same source. From a file it may be the name of the campaign: do not take a missing campaign for an error.
+- `ad_claims` holds what a platform claims, one row for each action, window and model. Never add them over windows, models or platforms.
+- Several questions for one dataset: `parts`; children told by a question of their own: `beside`; a day that is final after some time: `older_than`. All in `MANIFEST.md`.
+- A kind of table whose lines nothing numbers and that has children says `'key' => 'together'` in `files.php`.
+
+## How far the data can be trusted (trust)
+- Who is believed: `Fabric\Authority\Authorities::for($company, $fact, $day)`; figures get it through `SaysWhoSpeaks` (`ApprovedVoices`) by themselves. A new fact is one line in `Authority\Facts` with its dataset and its usual kinds, and a word under `enterprise_trust.facts`.
+- A dataset of yours can be measured at once: `Trust::of($company, 'orders')` or `Trust::over($companies)`. No share without a whole: ask `->percent()`, which is null then, and show what `->of` says.
+- Found two that contradict? `NotesAConflict::note(new Contradiction(...))`. It is never settled by overwriting. Whether a figure is lowered follows from the field it uses.
+- `ties`: implement `Fabric\Contracts\SaysWhatAgrees` (`of`, `withoutEvidence`) and bind it; until then consistency and "cases without evidence" are told as not known.
+- A figure lowered or unavailable says why itself (`Told\SaysWhatIsDoubted`), in every door. Do not ask `fabric_drifts` or `fabric_conflicts` for that.
+- Where a figure comes from: link to `/enterprise/data?view=data.figure_origin&figure=…&start=…&end=…&entity=…`; as data `GET enterprise/views/figures/{figure}/trace`.
+- A report that names figures keeps them by itself (`Told\Overheard` around `ReportRunner`); a view told into a file is worked out anew for that.
+- Company settings that change figures go through `enterprise.authority.approve` and `Fabric\Contracts\AsksForApproval`; `Fabric` itself knows no approval.
+- Tests: `Tests\Support\TrustWorld` (`openTheTrust`, `sold`, `readings`, `lookAround`).
 
 ## The invented business (world)
 - `php tools/v7/world/Make.php small|usual|large` makes it over a copy of a world of `legal.php`; how, and how to add a part of your own, stands in `tools/screens/README.md`. Your part is `tools/screens/demo/sections/e_<piece>.php`: nobody else writes into that file.

@@ -154,7 +154,7 @@ class FederatedSignInBoundaryTest extends TestCase
         ]));
 
         // Said out loud, so a future reader can tell this checked something.
-        $this->assertCount(13, $public);
+        $this->assertCount(14, $public);
     }
 
     #[Test]

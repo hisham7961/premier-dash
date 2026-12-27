@@ -711,9 +711,34 @@ Schedule::command('premier:things-match')
     ->onOneServer()
     ->description('Find which things of the sources are one inside each company');
 
+// What the sources contradict, what changed its shape and what is far from usual. A change that is heard of is looked at at once.
+Schedule::command('premier:trust-look')
+    ->hourlyAt(40)
+    ->name('trust-look')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Find what the sources of each company contradict and what changed at them');
+
 Schedule::command('premier:things-match --new')
     ->hourlyAt(25)
     ->name('things-match-new')
     ->withoutOverlapping(30)
     ->onOneServer()
     ->description('Give new orders and customers of the sources their place');
+
+// What follows from what, after the things are matched: what came in all through the day, everything of the last months
+// each night, so that what a source took back leaves no tie behind.
+Schedule::command('premier:ties-work')
+    ->everyTenMinutes()
+    ->name('ties-work')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Tie the money that came in to what it belongs to');
+
+Schedule::command('premier:ties-work --all')
+    ->dailyAt('04:50')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('ties-work-all')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Go over the ties and cases of the last months again');

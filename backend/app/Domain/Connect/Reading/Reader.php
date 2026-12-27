@@ -72,29 +72,46 @@ final class Reader implements ReadsASource
             return;
         }
 
-        $spans = new Spans($reads, $wanted, $zone);
         $taken = 0;
 
-        foreach ($spans->all() as $nth => $span) {
-            $isLastSpan = $nth === array_key_last($spans->all());
-            $pages = $reads->report === null ? $this->span($one, $source, $reads, $span, $wanted, $spans->mark) : $this->report($one, $source, $reads, $span);
+        // A list told by several questions is whole only with the last of them.
+        foreach ([$reads, ...$reads->parts] as $part => $reads) {
+            if ($part < (int) ($wanted->cursor['part'] ?? 0)) {
+                continue;
+            }
 
-            foreach ($pages as [$page, $mark]) {
-                // While it was on its way the account may have been pointed elsewhere. Then nobody knows whose page this is.
-                $this->standing($source);
-                $isLast = $page->isLast && $isLastSpan;
-                $after = $page->isLast ? ($spans->all()[$nth + 1] ?? null)?->cursor() : $page->cursor;
-                $page = new Page($page->rows, $page->refused, $isLast ? ($mark === null ? null : ['mark' => $mark]) : $after, $isLast, $page->toldTotal, $page->unknownWords, $page->missing, $page->isWaiting);
-                $taken += count($page->rows);
+            $isLastPart = $part === count($manifest->dataset($dataset)->parts);
+            $here = $part === (int) ($wanted->cursor['part'] ?? 0) ? $wanted : new Wanted($wanted->mode, $wanted->since, $wanted->days, mostRows: $wanted->mostRows);
+            $one = $part === 0 ? $one : new ReadingOfOne($this->gate, $account, $asking, $reads, $source->key, $source->currency);
+            $spans = new Spans($reads, $here, $zone);
 
-                if ($wanted->mostRows !== null && $taken >= $wanted->mostRows) {
-                    yield new Page(array_slice($page->rows, 0, count($page->rows) - ($taken - $wanted->mostRows)), $page->refused, $page->cursor, false, $page->toldTotal, $page->unknownWords, $page->missing);
+            foreach ($spans->all() as $nth => $span) {
+                $one->anotherSpan();
+                $isLastSpan = $nth === array_key_last($spans->all());
+                $pages = $reads->report === null ? $this->span($one, $source, $reads, $span, $wanted, $spans->mark) : $this->report($one, $source, $reads, $span);
 
-                    return;
+                foreach ($pages as [$page, $mark]) {
+                    // While it was on its way the account may have been pointed elsewhere. Then nobody knows whose page this is.
+                    $this->standing($source);
+                    $isLast = $page->isLast && $isLastSpan && $isLastPart;
+                    $after = match (true) {
+                        ! $page->isLast => $page->cursor,
+                        ! $isLastSpan => $spans->all()[$nth + 1]->cursor(),
+                        default => $isLastPart ? null : ['part' => $part + 1],
+                    };
+                    $after = $after === null || $part === 0 ? $after : $after + ['part' => $part];
+                    $page = new Page($page->rows, $page->refused, $isLast ? ($mark === null ? null : ['mark' => $mark]) : $after, $isLast, $page->toldTotal, $page->unknownWords, $page->missing, $page->isWaiting);
+                    $taken += count($page->rows);
+
+                    if ($wanted->mostRows !== null && $taken >= $wanted->mostRows) {
+                        yield new Page(array_slice($page->rows, 0, count($page->rows) - ($taken - $wanted->mostRows)), $page->refused, $page->cursor, false, $page->toldTotal, $page->unknownWords, $page->missing);
+
+                        return;
+                    }
+
+                    yield $page;
+                    $this->standing($source);
                 }
-
-                yield $page;
-                $this->standing($source);
             }
         }
     }
@@ -160,7 +177,7 @@ final class Reader implements ReadsASource
             $goesOn = $next === null ? null : $span->withNext($next, $number, $soFar, $these)->cursor();
             $newMark = ($reads->by['kind'] ?? null) === 'cursor' && is_array($reply->body) ? Place::read($reads->by['next'])->in($reply->body, [], $reply->body)[1] : null;
 
-            foreach ($this->sliced($one, $source, $reads, $raws, $reply->body, $next === null && ! $isShort, $goesOn ?? $span->cursor(), $told) as $page) {
+            foreach ($this->sliced($one, $source, $reads, $raws, $reply->body, $next === null && ! $isShort, $goesOn ?? $span->cursor(), $told, $span->words) as $page) {
                 yield [$page, is_scalar($newMark) ? $newMark : null];
             }
 
@@ -232,9 +249,10 @@ final class Reader implements ReadsASource
     /**
      * @param  list<array{0: mixed, 1: list<mixed>}>  $raws
      * @param  array<string, mixed>  $cursor  where to go on after this page; within it, the page is taken again
+     * @param  ?array<string, scalar|null>  $span  what a further question of the same span is asked with
      * @return Generator<int, Page>
      */
-    private function sliced(ReadingOfOne $one, ConnectSource $source, Reads $reads, array $raws, mixed $whole, bool $isLast, array $cursor, ?int $told): Generator
+    private function sliced(ReadingOfOne $one, ConnectSource $source, Reads $reads, array $raws, mixed $whole, bool $isLast, array $cursor, ?int $told, ?array $span = null): Generator
     {
         $slices = $raws === [] ? [[]] : array_chunk($raws, max(self::SLICE, $reads->size));
 
@@ -243,6 +261,7 @@ final class Reader implements ReadsASource
             $slice = self::withTheMoment($slice, $source->zone);
             $slice = array_values(array_filter($slice, static fn (array $raw): bool => $rows->isWanted($raw[0], $raw[1], $whole)));
             $slice = $reads->then === [] ? $slice : $one->further($rows, $slice, $whole);
+            $slice = $reads->beside === [] || $span === null || $slice === [] ? $slice : $one->beside($slice, $whole, $span);
             $slice = $reads->shape === null ? $slice : self::shaped($reads, $slice);
             $read = $rows->of($slice, $whole);
             $isEnd = $nth === array_key_last($slices);
