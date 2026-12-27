@@ -57,7 +57,7 @@ class Shades {
 ${names.map((n) => `    required this.${dartName(n)},`).join('\n')}
   });
 
-${names.map((n) => `  /// ${t.colour[n].says[0].toUpperCase()}${t.colour[n].says.slice(1)}.\n  final Color ${dartName(n)};`).join('\n')}
+${names.map((n) => `  /// ${t.colour[n].says[0].toUpperCase()}${t.colour[n].says.slice(1)}.\n  final Color ${dartName(n)};`).join('\n\n')}
 
 ${['dark', 'light'].map((theme) => `  static const ${theme} = Shades(\n${names.map((n) => `    ${dartName(n)}: Color(${argb(t.colour[n][theme])}),`).join('\n')}\n  );`).join('\n\n')}
 }
