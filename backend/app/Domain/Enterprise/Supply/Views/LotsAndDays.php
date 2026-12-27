@@ -244,7 +244,7 @@ final readonly class LotsAndDays implements OffersItsOwn, View
         foreach (array_slice($lots, 0, 5) as ['lying' => $one]) {
             $leads[$one->article] ??= $one->book === null
                 ? ['key' => 'no_book', 'title' => self::say('lots.recall_no_book', ['name' => $one->name]), 'says' => self::say('lots.recall_no_book_how'), 'link' => '/enterprise/matches?kind=product']
-                : ['key' => 'open-'.$one->book, 'title' => self::say('lots.recall_open', ['name' => $one->name, 'lot' => (string) $one->lot]), 'says' => self::say('lots.recall_how'), 'link' => '/legal/products/recalls?'.http_build_query(['open' => 1, 'entity' => $one->company, 'product' => $one->book, 'batch' => (string) $one->lot])];
+                : ['key' => 'open-'.$one->book, 'title' => self::say('lots.recall_open', ['name' => $one->name, 'lot' => (string) $one->lot]), 'says' => self::say('lots.recall_how'), 'link' => '/legal/products/recalls?'.http_build_query(['new' => 1, 'entity' => $one->company, 'product' => $one->book, 'batch' => (string) $one->lot])];
         }
 
         return $leads === [] ? null : new Leads('recall', self::say('lots.recall'), array_values($leads));

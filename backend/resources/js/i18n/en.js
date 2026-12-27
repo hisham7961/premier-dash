@@ -10348,6 +10348,7 @@ export default {
                     done: 'Done',
                     cancelled: 'Cancelled',
                 },
+                seen: 'Lot {batch}. Where its pieces lie and which orders they went out with stands in the connectivity center under Lots and their last days.',
                 addDo: 'Open it',
                 batchNotInBooks: 'The books hold no batch named {batch} for this product.',
                 widenIntro: 'They are added to the case. Nothing already on it is removed.',
