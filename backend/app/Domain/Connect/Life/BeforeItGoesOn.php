@@ -55,7 +55,9 @@ final readonly class BeforeItGoesOn
         }
 
         try {
-            return $this->manifests->of($account)->whyRetired() !== null;
+            $this->manifests->of($account);
+
+            return $this->manifests->retired($account) !== null;
         } catch (Refused) {
             return true;
         }

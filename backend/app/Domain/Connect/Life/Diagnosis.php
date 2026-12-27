@@ -43,7 +43,7 @@ final readonly class Diagnosis
 
         return Redactor::array([
             'about' => 'premier_dash_connector_diagnosis', 'version' => 1,
-            'connector' => ['key' => $account->provider, 'origin' => $account->origin, 'runs_on' => $account->manifest_version, 'before' => $account->version_before, 'newest' => $this->versions->newer($account)?->version, 'is_retired' => $manifest->whyRetired() !== null, 'way' => $manifest->auth['kind']],
+            'connector' => ['key' => $account->provider, 'origin' => $account->origin, 'runs_on' => $account->manifest_version, 'before' => $account->version_before, 'newest' => $this->versions->newer($account)?->version, 'is_retired' => $this->desk->retired($account) !== null, 'way' => $manifest->auth['kind']],
             'account' => [
                 'number' => (int) $account->id, 'state' => $account->state, 'why' => self::word($account->state_why), 'begun' => self::day($account->created_at), 'proven' => self::day($account->proven_at),
                 'settings_filled' => array_values(array_intersect(array_column($manifest->told['settings'] ?? [], 'key'), array_keys(array_filter((array) $account->settings, static fn (mixed $one): bool => $one !== null && $one !== '')))),
