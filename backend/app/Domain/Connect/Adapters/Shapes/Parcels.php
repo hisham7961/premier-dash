@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Connect\Adapters\Shapes;
 
-use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonTimeZone;
@@ -82,7 +81,14 @@ final class Parcels
         $grams = ['kg' => '1000', 'kgs' => '1000', 'g' => '1', 'lb' => '453.59237', 'lbs' => '453.59237'][is_string($unit) ? strtolower(trim($unit)) : ''] ?? null;
 
         // A weight of nought is one nobody took.
-        return $grams === null || ! is_numeric($weight) || $weight <= 0 ? null : BigDecimal::of((string) $weight)->multipliedBy($grams)->toScale(0, RoundingMode::HalfUp)->toInt();
+        if ($grams === null || (Amounts::sign($weight) ?? 0) <= 0) {
+            return null;
+        }
+
+        $all = Amounts::number($weight)->multipliedBy($grams)->toScale(0, RoundingMode::HalfUp);
+
+        // More than a thousand tons is no parcel but another unit, or a slip.
+        return $all->isGreaterThan(1_000_000_000) ? null : $all->toInt();
     }
 
     /**

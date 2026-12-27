@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Connect\Adapters;
 
+use App\Domain\Connect\Adapters\Shapes\Amounts;
 use App\Domain\Connect\Contracts\ShapesARow;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -167,9 +168,9 @@ final readonly class AmazonSeller implements ShapesARow
         $ends = self::ends(is_array($tree) ? (array) ($tree['breakdowns'] ?? $tree) : [], '');
 
         try {
-            $sum = array_reduce($ends, static fn (BigDecimal $sum, array $one): BigDecimal => $sum->plus($one[1]), BigDecimal::zero());
+            $sum = array_reduce($ends, static fn (BigDecimal $sum, array $one): BigDecimal => $sum->plus(Amounts::number($one[1])), BigDecimal::zero());
 
-            return $ends !== [] && $sum->isEqualTo((string) ($movement['totalAmount']['currencyAmount'] ?? '')) ? $ends : null;
+            return $ends !== [] && $sum->isEqualTo(Amounts::number($movement['totalAmount']['currencyAmount'] ?? null)) ? $ends : null;
         } catch (MathException) {
             return null;
         }
@@ -216,7 +217,7 @@ final readonly class AmazonSeller implements ShapesARow
     private static function added(array $parts, array $types): ?string
     {
         try {
-            return (string) array_reduce($parts, static fn (BigDecimal $sum, mixed $one): BigDecimal => in_array($one['type'] ?? null, $types, true) ? $sum->plus((string) ($one['subtotal']['amount'] ?? '')) : $sum, BigDecimal::zero());
+            return (string) array_reduce($parts, static fn (BigDecimal $sum, mixed $one): BigDecimal => in_array($one['type'] ?? null, $types, true) ? $sum->plus(Amounts::number($one['subtotal']['amount'] ?? null)) : $sum, BigDecimal::zero());
         } catch (MathException) {
             return null;
         }

@@ -7,6 +7,7 @@ namespace App\Domain\Connect\Adapters\Shapes;
 use App\Domain\Connect\Reading\SmallestUnit;
 use App\Domain\Connect\Reading\Words;
 use Brick\Math\BigDecimal;
+use Brick\Math\Exception\NumberFormatException;
 
 /**
  * Amounts of one row that belong together, for a shape. Nothing is rounded, a sum with one part missing is no sum, and
@@ -72,6 +73,16 @@ final class Amounts
         [$one, $other] = [self::read($one), self::read($other)];
 
         return $one === null || $other === null ? null : $one->compareTo($other);
+    }
+
+    /**
+     * An amount to count with. One that is none, or that nobody can mean, is refused as a broken number.
+     *
+     * @throws NumberFormatException
+     */
+    public static function number(mixed $given): BigDecimal
+    {
+        return self::read($given) ?? throw NumberFormatException::invalidFormat(is_scalar($given) ? mb_strimwidth((string) $given, 0, 40) : get_debug_type($given));
     }
 
     private static function read(mixed $given): ?BigDecimal
