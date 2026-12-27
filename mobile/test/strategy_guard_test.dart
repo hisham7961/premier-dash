@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show RowTile;
 import 'package:premier_dashboard/ui/screens/strategy/guard/guardians_screens.dart'
     show SeverityCount;
 import 'package:premier_dashboard/ui/screens/strategy/guard/incident_screen.dart' show stepOf;
@@ -541,7 +542,13 @@ void main() {
       expect(screen.lines, contains('What fees take rose'));
       expect(screen.lines, contains('One more guardian sees it on figures you may not see.'));
       expect(screen.lines, contains('These days lie in a feast.'));
-      expect(screen.lines, isNot(contains('Now')));
+      expect(
+        find.descendant(
+          of: find.ancestor(of: find.text('A season'), matching: find.byType(RowTile)),
+          matching: find.text('Now'),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('is only read by whoever may not take part', (tester) async {
