@@ -72,7 +72,7 @@ final class CompaniesView implements View
             ->block('alike', self::say('blocks.alike'), static fn (): ?Beside => self::alike($told, $companies, $currency))
             ->block('sums', self::say('blocks.sums'), static fn (): ?Table => self::whole('sums', [self::column('figure', isMain: true), self::figures('sum', true), self::column('of'), self::figures('between'), self::column('missing')], $sums, self::say('companies.no_purse')))
             ->block('rates', self::say('blocks.rates'), static fn (): ?Sentences => self::rates($ask, $told, $companies, $currency))
-            ->answer(self::coverageOf($ask, $told, $companies), [], self::say('companies.method', ['currency' => $currency]), now()->toImmutable());
+            ->answer(self::coverageOf($ask, $told, $companies), self::onlyBooks($ask), self::say('companies.method', ['currency' => $currency]), now()->toImmutable());
     }
 
     /** Each in its own currency, as its own page tells it. */

@@ -7,7 +7,6 @@ namespace App\Domain\Enterprise\Tower;
 use App\Domain\Access\EntityClock;
 use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Support\ReadOnce;
-use App\Models\LegalEntity;
 use App\Models\StrategyInboxMark;
 use App\Models\User;
 
@@ -27,7 +26,7 @@ final readonly class PutOffHere
             $by = [];
 
             foreach (StrategyInboxMark::query()->whereIn('legal_entity_id', $companies)->where('user_id', $reader->id)->whereNotNull('put_off_until')->get()->groupBy('legal_entity_id') as $company => $marks) {
-                $today = app(EntityClock::class)->today(LegalEntity::query()->findOrFail($company))->toDateString();
+                $today = app(EntityClock::class)->today(TheseCompanies::of([(int) $company])[(int) $company])->toDateString();
                 $by[(int) $company] = new PutOff($marks->filter(static fn (StrategyInboxMark $one): bool => $one->put_off_until->toDateString() > $today)
                     ->mapWithKeys(static fn (StrategyInboxMark $one): array => [$one->kind.':'.$one->record_id => ['until' => $one->put_off_until->toDateString(), 'severity' => (string) $one->severity]])->all());
             }

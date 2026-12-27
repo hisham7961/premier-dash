@@ -56,7 +56,7 @@ final readonly class OfTheGuardians implements RaisesAlerts
         $hidden = StrategyIncident::query()->whateverItNeeds()->whereIn('legal_entity_id', $open)->whereIn('state', StrategyIncident::LIVE)->count()
             - $found->filter(static fn (object $one): bool => in_array($one->state, StrategyIncident::LIVE, true))->count();
         $hidden > 0 && $gaps[] = Said::of('enterprise_tower.gaps.closed', ['n' => $hidden]);
-        $ways = StrategyRemedy::query()->whereIn('legal_entity_id', $open)->whereIn('state', [StrategyRemedy::OFFERED, StrategyRemedy::WAITING, StrategyRemedy::APPROVED])->whereIn('incident_id', $found->pluck('id'))
+        $ways = $found->isEmpty() ? [] : StrategyRemedy::query()->whereIn('legal_entity_id', $open)->whereIn('state', [StrategyRemedy::OFFERED, StrategyRemedy::WAITING, StrategyRemedy::APPROVED])->whereIn('incident_id', $found->pluck('id'))
             ->orderByDesc('rank')->toBase()->pluck('effort', 'incident_id');
 
         return new Heard($found->map(static fn (object $one): Signal => self::signal($one, $ways[$one->id] ?? null))->values()->all(), $gaps);

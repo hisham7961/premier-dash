@@ -30,6 +30,7 @@ import 'pages/ops.dart';
 import 'pages/supply.dart';
 import 'pages/terms.dart';
 import 'pages/ties.dart';
+import 'pages/tower.dart';
 import 'pages/treasury.dart';
 import 'pages/trust.dart';
 
@@ -120,6 +121,7 @@ const _pages = <EnterpriseModule>[
   ...opsPages,
   ...supplyPages,
   ...tiesPages,
+  ...towerPages,
   ...treasuryPages,
   ...trustPages,
 ];

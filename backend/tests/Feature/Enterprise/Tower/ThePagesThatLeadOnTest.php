@@ -1,0 +1,125 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Enterprise\Tower;
+
+use App\Domain\Access\Permissions as P;
+use App\Domain\Analytics\Support\Metric;
+use App\Models\LegalEntity;
+use App\Models\LegalRisk;
+use App\Models\StrategyIncident;
+use App\Models\StrategyKeyResult;
+use App\Models\StrategyObjective;
+use App\Models\StrategyPlan;
+use App\Models\StrategyPlanReading;
+use App\Models\StrategyPlanVersion;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Tests\Support\TowerOfTheWorld;
+use Tests\TestCase;
+
+final class ThePagesThatLeadOnTest extends TestCase
+{
+    use RefreshDatabase;
+    use TowerOfTheWorld;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->openTheTower();
+    }
+
+    public function test_an_approved_target_stands_with_what_it_is_now_and_no_plan_is_said_to_be_missing(): void
+    {
+        self::assertStringContainsString('no approved plan with a target', json_encode($this->page('targets', $this->ownBooks)['gaps']));
+        $this->plan($this->ownBooks, StrategyPlan::IN_FORCE, 'Shops opened');
+        $this->plan($this->ownBooks, StrategyPlan::DRAFT, 'Shops dreamed of');
+        $told = $this->askAgain('targets', $this->ownBooks)->assertOk()->json('data');
+        $rows = array_column($told['blocks'], null, 'key')['results']['rows'];
+        self::assertCount(1, $rows, 'What nobody approved is no target.');
+        self::assertStringContainsString('Shops opened', json_encode($rows));
+        self::assertStringContainsString('/strategy/plans/', $rows[0]['link']);
+    }
+
+    public function test_proposed_approved_carried_out_and_verified_are_apart_and_a_loss_stands_first(): void
+    {
+        $lost = $this->begin('Campaign tool', 'marketing', '120')['id'];
+        $this->carriedOut($lost, '120');
+        $this->measured($lost, '20', cost: '50');
+        $this->verified($lost, '20', cost: '50')->assertOk();
+        $won = $this->begin('Help desk seats', worth: '90')['id'];
+        $this->carriedOut($won, '90');
+        $this->measured($won, '90');
+        $this->verified($won, '90')->assertOk()->assertJsonPath('data.outcome', 'won');
+        $only = $this->begin('Parcel boxes', worth: '30')['id'];
+        $told = $this->page('decisions', $this->ownBooks);
+        $steps = array_values(array_filter($told['blocks']['steps']['rows'], static fn (array $one): bool => str_contains(json_encode($one), 'mprovement')));
+        self::assertCount(1, $steps);
+        $cells = array_map(static fn (mixed $one): mixed => $one['value'] ?? null, $steps[0]['cells']);
+        self::assertEquals(['proposed' => 1, 'verified' => 2], array_intersect_key($cells, ['proposed' => 1, 'verified' => 1]), json_encode($cells));
+        $came = array_column($told['blocks']['outcomes']['rows'], 'link');
+        self::assertStringContainsString('/improvements/'.$lost, $came[0]);
+        self::assertStringContainsString('/improvements/'.$won, $came[1]);
+        self::assertStringNotContainsString('/improvements/'.$only, json_encode($came));
+    }
+
+    public function test_a_risk_of_the_law_and_an_incident_stand_by_their_graveness_and_the_law_only_for_whoever_may_read_it(): void
+    {
+        $this->found($this->ownBooks, 'critical');
+        $risk = LegalRisk::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->ownBooks->id, 'title' => 'An invented licence is late', 'title_ar' => 'رخصة متأخرة', 'description' => 'Invented.', 'description_ar' => 'مختلق.', 'severity' => 'high', 'likelihood' => 'likely',
+            'provenance' => 'observed', 'determination' => 'possible', 'remediation_state' => 'open', 'detected_on' => '2026-01-01', 'statutory_deadline' => null, 'recorded_at' => now(),
+        ]);
+        $told = $this->page('risks', $this->ownBooks);
+        self::assertSame('/legal/risks/'.$risk->id.'?entity='.$this->ownBooks->id, $told['blocks']['law']['rows'][0]['link']);
+        $blind = $this->letInto($this->userWith(array_values(array_diff(self::SEES_THE_TOWER, [P::LEGAL_VIEW])), []), $this->ownBooks);
+        $told = $this->page('risks', $this->ownBooks, by: $blind);
+        self::assertStringNotContainsString('An invented licence', json_encode($told));
+        self::assertContains('law', array_column($told['withheld'], 'block'));
+    }
+
+    /** 5,000 of them, of three kinds of graveness: worked out in two seconds, and told from what is kept in one. */
+    public function test_with_five_thousand_open_findings_the_first_page_answers_in_time(): void
+    {
+        $like = (array) DB::table('strategy_incidents')->where('id', $this->found($this->ownBooks)->id)->first();
+        unset($like['id']);
+
+        foreach (array_chunk(range(1, 5000), 500) as $some) {
+            DB::table('strategy_incidents')->insert(array_map(static fn (int $n): array => [...$like, 'key' => hash('sha256', 'n'.$n), 'cause' => 'invented_'.$n, 'severity' => ['critical', 'high', 'medium'][$n % 3]], $some));
+        }
+
+        self::assertSame(5001, StrategyIncident::query()->withoutGlobalScopes()->count());
+        DB::statement('ANALYZE strategy_incidents');
+        $this->ask('today', $this->ours)->assertOk();
+
+        foreach (['today', 'alerts', 'risks'] as $page) {
+            Cache::flush();
+            $began = microtime(true);
+            $told = $this->ask($page, $this->ownBooks)->assertOk()->json('data');
+            $first = microtime(true) - $began;
+            $began = microtime(true);
+            $again = $this->ask($page, $this->ownBooks)->assertOk()->json('data');
+            $kept = microtime(true) - $began;
+            self::assertLessThan(2.0, $first, $page.' worked out');
+            self::assertLessThan(1.0, $kept, $page.' kept');
+            self::assertSame($told['made_at'], $again['made_at'], 'It says from when it is.');
+        }
+
+        self::assertSame('1666', self::tiles($this->page('alerts', $this->ownBooks), 'counts')['critical']);
+    }
+
+    private function plan(LegalEntity $company, string $state, string $name): void
+    {
+        $this->unattended($company, function () use ($company, $state, $name): void {
+            $its = ['legal_entity_id' => $company->id];
+            $plan = StrategyPlan::query()->create($its + ['name' => 'Invented plan of '.$name, 'started_by' => $this->insider->id]);
+            $version = StrategyPlanVersion::query()->create($its + ['strategy_plan_id' => $plan->id, 'version' => 1, 'origin' => 'person', 'name' => 'Invented plan', 'language' => 'en', 'made_by' => $this->insider->id, 'writers' => [(int) $this->insider->id]]);
+            StrategyObjective::query()->create($its + ['strategy_plan_version_id' => $version->id, 'key' => 'one', 'name' => 'Invented', 'position' => 0]);
+            StrategyKeyResult::query()->create($its + ['strategy_plan_version_id' => $version->id, 'key' => 'two', 'objective_key' => 'one', 'name' => $name, 'position' => 0, 'measure' => 'counted', 'over' => 'day', 'better' => 'up', 'unit' => 'shops', 'baseline' => '0', 'baseline_on' => '2026-01-01', 'target' => '4', 'target_on' => '2026-12-31']);
+            StrategyPlanReading::query()->create($its + ['strategy_plan_id' => $plan->id, 'key_result_key' => 'two', 'measured' => 'counted:shops:', 'on_day' => '2026-05-10', 'figure' => Metric::ok(3)->toKept(), 'noted_by' => $this->insider->id, 'created_at' => now()]);
+            $plan->forceFill(['state' => $state, 'in_force_version_id' => $state === StrategyPlan::IN_FORCE ? $version->id : null])->saveQuietly();
+        });
+    }
+}

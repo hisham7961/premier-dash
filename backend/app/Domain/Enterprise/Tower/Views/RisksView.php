@@ -6,10 +6,8 @@ namespace App\Domain\Enterprise\Tower\Views;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
-use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Tower\Alert;
 use App\Domain\Enterprise\Tower\Alerts;
-use App\Domain\Enterprise\Tower\ChancesNow;
 use App\Domain\Enterprise\Tower\EnterpriseHealth;
 use App\Domain\Enterprise\Tower\Priority;
 use App\Domain\Enterprise\Tower\TowerMoved;
@@ -18,6 +16,7 @@ use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Blocks\Block;
 use App\Domain\Enterprise\Views\Blocks\Column;
+use App\Domain\Enterprise\Views\Blocks\Sentences;
 use App\Domain\Enterprise\Views\Blocks\Table;
 use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\View;
@@ -28,7 +27,7 @@ use App\Models\LegalEntity;
 use App\Models\LegalRisk;
 use App\Models\User;
 
-/** What could go wrong and what could be won, each out of the register it is kept in, side by side and never set off. */
+/** What could go wrong: the alerts by area and company, and the register of the law as it is kept there. */
 final class RisksView implements View
 {
     use OfTower;
@@ -39,7 +38,7 @@ final class RisksView implements View
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'tower', self::say('risks.title'), self::say('risks.about'), permissions: [], asks: ['D09.09', 'D09.10'], datasets: [...TowerMoved::DATASETS], isOfDays: false);
+        return new ViewDefinition(self::KEY, 'tower', self::say('risks.title'), self::say('risks.about'), permissions: [], asks: ['D09.09'], datasets: [...TowerMoved::DATASETS], isOfDays: false);
     }
 
     public function answer(Ask $ask): Answer
@@ -47,22 +46,13 @@ final class RisksView implements View
         $companies = self::companies($ask);
         $told = app(Alerts::class)->of($ask->reader, $ask->companies);
         $standing = $told->standing();
-        $chances = app(ChancesNow::class);
-        $opportunities = $chances->opportunities($ask->companies, $ask->reader, self::MOST);
-        $improvements = $chances->improvements($ask->companies, self::MOST);
 
         return Building::for($ask)
             ->block('by_area', self::say('blocks.by_area'), static fn (): ?Table => self::byArea($standing))
             ->block('by_company', self::say('blocks.by_company'), static fn (): ?Table => count($companies) < 2 ? null : self::byCompany($standing, $companies))
-            ->block('law', self::say('blocks.law_risks'), static fn (): ?Table => self::ofTheLaw($ask, $companies), P::LEGAL_VIEW)
+            ->block('law', self::say('blocks.law_risks'), static fn (): Table|Sentences => self::ofTheLaw($ask, $companies) ?? new Sentences('law', self::say('blocks.law_risks'), [['said' => self::say('risks.no_law_risk')]]), P::LEGAL_VIEW)
             ->block('grave', self::say('blocks.grave'), static fn (): ?Table => self::grave($ask, $standing, $companies))
-            ->block('opportunities', self::say('blocks.opportunities'), static fn (): ?Table => self::whole('opportunities', [self::column('chance', isMain: true), self::ofWhom($ask), self::column('stage', isMain: true), self::figures('score'), self::column('since', Column::DAY)],
-                array_map(static fn (array $one): array => self::row($one['key'], ['chance' => $one['title'], 'company' => self::whose($companies[$one['company']]), 'stage' => $one['stage'], 'score' => $one['score'] ?? Metric::unavailable(Unavailable::NOT_YET_MEASURED), 'since' => $one['since']], $one['link']), $opportunities['list']),
-                self::say('today.of_all', ['n' => count($opportunities['list']), 'all' => $opportunities['all']])))
-            ->block('improvements', self::say('blocks.improvements'), static fn (): ?Table => self::whole('improvements', [self::column('chance', isMain: true), self::ofWhom($ask), self::column('stage'), self::figures('worth', true), self::column('since', Column::DAY)],
-                array_map(static fn (array $one): array => self::row($one['key'], ['chance' => $one['title'], 'company' => self::whose($companies[$one['company']]), 'stage' => $one['stage'], 'worth' => $one['worth'], 'since' => $one['since']], $one['link']), $improvements['list']),
-                self::say('today.of_all', ['n' => count($improvements['list']), 'all' => $improvements['all']])))
-            ->answer(self::asked($ask), [...self::gapsOf($told), ...$opportunities['closed'] === 0 ? [] : [self::say('risks.closed', ['n' => $opportunities['closed']])]], self::say('risks.method'), now()->toImmutable());
+            ->answer(self::asked($ask), [...self::onlyBooks($ask), ...self::gapsOf($told)], self::say('risks.method'), now()->toImmutable());
     }
 
     /** @param  list<Alert>  $standing */
@@ -99,8 +89,8 @@ final class RisksView implements View
     private static function ofTheLaw(Ask $ask, array $companies): ?Table
     {
         $query = LegalRisk::query()->whereIn('legal_entity_id', $ask->companies)->whereNotIn('remediation_state', RiskVocabulary::CLOSED_STATES);
-        $all = $query->clone()->count();
-        $rows = $query->orderByRaw("array_position(array['critical', 'high', 'medium', 'low', 'none'], severity::text)")->orderBy('id')->limit(self::MOST)->get();
+        $rows = $query->clone()->orderByRaw("array_position(array['critical', 'high', 'medium', 'low', 'none'], severity::text)")->orderBy('id')->limit(self::MOST)->get();
+        $all = $rows->count() < self::MOST ? $rows->count() : $query->count();
         $names = User::query()->whereKey($rows->pluck('responsible_user_id')->filter()->unique()->all())->pluck('name', 'id');
 
         return self::whole('law', [self::column('risk', isMain: true), self::ofWhom($ask), self::column('severity', Column::STATE, true), self::column('sure'), self::column('who'), self::column('due', Column::DAY)], $rows->map(static fn (LegalRisk $one): array => self::row('risk-'.$one->id, [

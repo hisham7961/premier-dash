@@ -23,6 +23,7 @@ use App\Domain\Enterprise\Tower\TheTowerTold;
 use App\Domain\Enterprise\Tower\TowerMoved;
 use App\Domain\Enterprise\Tower\Views\AlertsView;
 use App\Domain\Enterprise\Tower\Views\AreasView;
+use App\Domain\Enterprise\Tower\Views\ChancesView;
 use App\Domain\Enterprise\Tower\Views\CompaniesView;
 use App\Domain\Enterprise\Tower\Views\DecisionsView;
 use App\Domain\Enterprise\Tower\Views\HealthView;
@@ -49,7 +50,7 @@ final class TowerProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->tag([TodayView::class, AreasView::class, AlertsView::class, HealthView::class, TargetsView::class, RisksView::class, DecisionsView::class, CompaniesView::class, ReportView::class], Areas::VIEWS);
+        $this->app->tag([TodayView::class, AreasView::class, AlertsView::class, HealthView::class, TargetsView::class, RisksView::class, ChancesView::class, DecisionsView::class, CompaniesView::class, ReportView::class], Areas::VIEWS);
         // Whoever finds something tells it here by this tag: a new engine needs no word in the tower itself but its name.
         $this->app->tag([OfTheGuardians::class, OfTheLaw::class, OfTheMoney::class, OfTheSources::class, OfTheNotices::class], RaisesAlerts::TAG);
         $this->app->when(Alerts::class)->needs('$engines')->giveTagged(RaisesAlerts::TAG);

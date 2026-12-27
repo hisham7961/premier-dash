@@ -17,6 +17,7 @@ return [
         'too_far_away' => 'Choose a day within the next 90 days.',
     ],
     'gaps' => [
+        'only_books' => 'No shop, bank, advertising account or carrier is connected here, so nothing of them is on this page: :who',
         'guardians' => 'Companies where the guardians are off or closed to you: :n',
         'closed' => 'Alerts that rest on what you may not see: :n',
         'money' => 'Differences in money are not shown, because you may not open them.',
@@ -343,12 +344,19 @@ return [
             'pace' => 'At this pace it will not be enough',
         ],
     ],
+    'chances' => [
+        'title' => 'Opportunities',
+        'about' => 'What may bring something, each on its own page.',
+        'method' => 'Opportunities and improvements that are on record and have not begun. What they are worth is an estimate until it is measured.',
+        'none' => 'No opportunity and no improvement is waiting on record.',
+    ],
     'risks' => [
-        'title' => 'Risks and opportunities',
-        'about' => 'Where the risks are, the gravest of them, and what may bring something, each on its own page.',
-        'method' => 'Risks are the open alerts and the confirmed and possible risks of the law. Opportunities and improvements are those on record.',
+        'title' => 'Risks',
+        'about' => 'Where the risks are and the gravest of them, each on its own page.',
+        'method' => 'Risks are the open alerts and the open risks in the register of the law. One matter seen by several is one risk.',
         'by_area_says' => 'One alert may concern several areas and is counted in each, so the lines do not add up.',
         'closed' => 'What rests on figures you may not see is not listed: :n',
+        'no_law_risk' => 'No risk is open in the register of the law. That is what stands there and no proof that there is none.',
         'no_severity' => 'Not said',
         'determination' => [
             'possible' => 'Possible',

@@ -13,13 +13,13 @@ use App\Domain\Enterprise\Reconciled\MayRead;
 use App\Domain\Enterprise\Tower\Heard;
 use App\Domain\Enterprise\Tower\PutOffHere;
 use App\Domain\Enterprise\Tower\Signal;
+use App\Domain\Enterprise\Tower\TheseCompanies;
 use App\Domain\Money\Money;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Said;
 use App\Models\EnterpriseImprovement;
 use App\Models\EnterpriseLeak;
 use App\Models\FabricCase;
-use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -53,7 +53,7 @@ final readonly class OfTheMoney implements RaisesAlerts
         $off = PutOffHere::of($reader, $companies);
         [$signals, $behind] = [[], 0];
 
-        foreach (LegalEntity::query()->whereKey($companies)->get() as $company) {
+        foreach (TheseCompanies::of($companies) as $company) {
             $today = $this->clock->today($company)->toDateString();
             $asked = [
                 self::CASE => $kinds === [] ? null : FabricCase::query()->where('legal_entity_id', $company->id)->whereIn('state', [FabricCase::OPEN, FabricCase::REOPENED])->where('reason', 'discrepancy')->whereIn('kind', $kinds),

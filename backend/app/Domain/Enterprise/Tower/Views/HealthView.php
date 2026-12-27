@@ -81,7 +81,7 @@ final class HealthView implements View
             ->block('ways', self::say('blocks.ways'), static fn (): ?Leads => count($companies) !== 1 ? null : new Leads('ways', self::say('blocks.ways'), [
                 ['key' => 'weights', 'title' => self::say('health.weights'), 'says' => self::say('health.weights_say'), 'link' => TowerPages::HOME.'/tower/weights?entity='.array_key_first($companies)],
             ]), P::STRATEGY_VIEW)
-            ->answer(self::asked($ask), $gaps, self::say('health.method'), now()->toImmutable());
+            ->answer(self::asked($ask), [...self::onlyBooks($ask), ...$gaps], self::say('health.method'), now()->toImmutable());
     }
 
     private static function tile(HealthTold $one): Tile

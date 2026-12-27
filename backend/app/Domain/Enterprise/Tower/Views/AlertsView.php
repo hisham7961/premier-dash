@@ -77,7 +77,7 @@ final class AlertsView implements OffersItsOwn, View
             ->block('alerts', self::say('blocks.alerts'), static fn (): Table|Sentences => $ranked === [] ? new Sentences('alerts', self::say('blocks.alerts'), [[
                 'said' => self::say($told->all !== [] ? 'alerts.none_of_these' : ($told->isWhole() ? 'today.nothing' : 'today.nothing_told')), 'tone' => $told->all === [] && $told->isWhole() ? Block::GOOD : Block::UNKNOWN, 'link' => null,
             ]]) : self::listed($ask, $ranked, $companies))
-            ->answer(self::asked($ask), self::gapsOf($told), self::say('alerts.method'), now()->toImmutable());
+            ->answer(self::asked($ask), [...self::onlyBooks($ask), ...self::gapsOf($told)], self::say('alerts.method'), now()->toImmutable());
     }
 
     /** @param  list<Ranked>  $ranked */

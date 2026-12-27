@@ -33,7 +33,7 @@ final class TargetsView implements View
     public function definition(): ViewDefinition
     {
         return new ViewDefinition(
-            self::KEY, 'tower', self::say('targets.title'), self::say('targets.about'), permissions: [], asks: ['D09.07'], datasets: [...TowerMoved::DATASETS, 'budgets', 'orders', 'ad_days'], isOfDays: false,
+            self::KEY, 'tower', self::say('targets.title'), self::say('targets.about'), permissions: [], asks: ['D09.07'], datasets: [...TowerMoved::DATASETS, 'orders', 'ad_days'], isOfDays: false,
         );
     }
 
@@ -71,7 +71,7 @@ final class TargetsView implements View
             ], array_map(static fn (array $one): array => self::row($one['key'], [
                 'budget' => self::say('as_told', ['what' => $one['title']]), 'company' => self::whose($companies[$one['company']]), 'limit' => self::limit($one), 'actual' => $one['actual'], 'planned' => $one['planned'], 'share' => Unit::on($one['share'], Unit::PERCENT), 'until' => $one['until'],
             ], $one['link'], $one['passed'] === null ? null : Block::WATCH), $budgets), self::say('targets.budgets_say')))
-            ->answer(self::asked($ask), $gaps, self::say('targets.method'), now()->toImmutable());
+            ->answer(self::asked($ask), [...self::onlyBooks($ask), ...$gaps], self::say('targets.method'), now()->toImmutable());
     }
 
     /** @param  array<string, mixed>  $one */

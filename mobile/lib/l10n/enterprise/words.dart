@@ -31,6 +31,7 @@ import 'ops.dart';
 import 'reports.dart';
 import 'supply.dart';
 import 'ties.dart';
+import 'tower.dart';
 import 'treasury.dart';
 import 'trust.dart';
 
@@ -61,6 +62,7 @@ const Map<String, String> enterpriseEn = {
   ...reportsEn,
   ...supplyEn,
   ...tiesEn,
+  ...towerEn,
   ...treasuryEn,
   ...trustEn,
 };
@@ -92,6 +94,7 @@ const Map<String, String> enterpriseAr = {
   ...reportsAr,
   ...supplyAr,
   ...tiesAr,
+  ...towerAr,
   ...treasuryAr,
   ...trustAr,
 };

@@ -47,7 +47,7 @@ final class AreasView implements View
             ->block('areas', self::say('blocks.areas'), static fn (): ?Figures => self::lines($ask))
             ->block('health', self::say('blocks.health'), static fn (): ?Figures => self::health($companies))
             ->block('chances', self::say('blocks.chances'), static fn (): ?Table => self::chances($ask, $companies))
-            ->answer(self::asked($ask), [], self::say('areas_page.method'), now()->toImmutable());
+            ->answer(self::asked($ask), self::onlyBooks($ask), self::say('areas_page.method'), now()->toImmutable());
     }
 
     private static function lines(Ask $ask): ?Figures

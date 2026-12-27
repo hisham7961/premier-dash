@@ -62,7 +62,7 @@ final readonly class Priority
      */
     public function of(array $alerts, User $reader): array
     {
-        $companies = LegalEntity::query()->whereKey(array_unique(array_map(static fn (Alert $one): int => $one->company(), $alerts)))->get()->keyBy('id');
+        $companies = TheseCompanies::of(array_values(array_unique(array_map(static fn (Alert $one): int => $one->company(), $alerts))));
         [$today, $scores, $ranked] = [[], [], []];
 
         foreach ($alerts as $one) {

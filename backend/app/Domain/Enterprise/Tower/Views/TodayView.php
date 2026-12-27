@@ -61,7 +61,7 @@ final class TodayView implements View
             ->block('waits', self::say('blocks.waits'), static fn (): ?Table => self::waits($ask, $companies))
             ->block('sources', self::say('blocks.sources'), static fn (): Sentences => self::sources($ask))
             ->block('employees', self::say('blocks.employees'), static fn (): ?Table => self::employees($ask, $companies))
-            ->answer(self::asked($ask), [...self::gapsOf($told), ...count($standing) > self::NOW ? [self::say('today.more', ['n' => count($standing) - self::NOW])] : []], self::say('today.method'), now()->toImmutable());
+            ->answer(self::asked($ask), [...self::onlyBooks($ask), ...self::gapsOf($told), ...count($standing) > self::NOW ? [self::say('today.more', ['n' => count($standing) - self::NOW])] : []], self::say('today.method'), now()->toImmutable());
     }
 
     /** @param  array<int, LegalEntity>  $companies */

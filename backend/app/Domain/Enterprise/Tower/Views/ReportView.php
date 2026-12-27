@@ -28,14 +28,14 @@ final class ReportView implements HoldsMore, View
     /** In the order it is read, by the page that tells it. */
     private const PARTS = [
         TodayView::class => ['now', 'waits', 'sources'], AreasView::class => ['areas'], HealthView::class => ['health', 'dimensions', 'to_know'], TargetsView::class => ['counts', 'results', 'budgets'],
-        RisksView::class => ['by_area', 'by_company', 'opportunities', 'improvements'], DecisionsView::class => ['steps', 'outcomes'],
+        RisksView::class => ['by_area', 'by_company'], ChancesView::class => ['opportunities', 'improvements'], DecisionsView::class => ['steps', 'outcomes'],
     ];
 
     public function definition(): ViewDefinition
     {
         return new ViewDefinition(
             self::KEY, 'tower', self::say('report.title'), self::say('report.about'), permissions: [], asks: ['D09.16', 'S12.1.5'],
-            datasets: [...TowerMoved::DATASETS, 'budgets', 'orders', 'ad_days', 'charges', 'movements', 'parcels', 'service_checks', 'case_events'],
+            datasets: [...TowerMoved::DATASETS, 'orders', 'ad_days', 'charges', 'movements', 'parcels', 'service_checks', 'case_events'],
         );
     }
 

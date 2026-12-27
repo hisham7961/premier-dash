@@ -96,6 +96,20 @@ trait OfTower
     }
 
     /** @return list<Said> */
+    /** @return list<int> the companies something else than their books is connected for */
+    private static function withSources(Ask $ask): array
+    {
+        return ReadOnce::of('the companies with a source among '.implode(',', $ask->companies), static fn (): array => ConnectSource::query()->whereIn('legal_entity_id', $ask->companies)->where('state', ConnectSource::GIVEN)->distinct()->pluck('legal_entity_id')->map(intval(...))->all());
+    }
+
+    /** @return list<Said> the companies that speak through their books alone, by name */
+    private static function onlyBooks(Ask $ask): array
+    {
+        $names = array_map(self::whose(...), array_values(array_diff_key(self::companies($ask), array_flip(self::withSources($ask)))));
+
+        return $names === [] ? [] : [self::say('gaps.only_books', ['who' => ['en' => implode(', ', array_column($names, 'en')), 'ar' => implode('، ', array_column($names, 'ar'))]])];
+    }
+
     private static function gapsOf(AlertsTold $told): array
     {
         return [
@@ -118,7 +132,7 @@ trait OfTower
      */
     private static function asked(Ask $ask): array
     {
-        $have = ReadOnce::of('the companies with a source among '.implode(',', $ask->companies), static fn (): array => ConnectSource::query()->whereIn('legal_entity_id', $ask->companies)->where('state', ConnectSource::GIVEN)->distinct()->pluck('legal_entity_id')->map(intval(...))->all());
+        $have = self::withSources($ask);
 
         return array_values(array_map(static fn (LegalEntity $one): Covered => in_array((int) $one->id, $have, true)
             ? new Covered((int) $one->id, 'connect', null, self::whose($one), Covered::COMPLETE, seenAt: now()->toImmutable())
