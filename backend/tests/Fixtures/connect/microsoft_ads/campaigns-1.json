@@ -1,0 +1,61 @@
+{
+  "Campaigns": [
+    {
+      "Id": "901",
+      "Name": "متجر الشتاء",
+      "Status": "Active",
+      "CampaignType": "Search",
+      "SubType": null,
+      "BudgetType": "DailyBudgetStandard",
+      "DailyBudget": 15.5,
+      "BudgetId": null,
+      "StartDate": null,
+      "EndDate": null,
+      "BiddingScheme": {
+        "Type": "EnhancedCpc"
+      },
+      "TimeZone": "KuwaitRiyadh",
+      "Languages": [
+        "Arabic"
+      ]
+    },
+    {
+      "Id": "902",
+      "Name": "Winter shoppers",
+      "Status": "BudgetPaused",
+      "CampaignType": "Shopping",
+      "SubType": null,
+      "BudgetType": "DailyBudgetStandard",
+      "DailyBudget": 20,
+      "BudgetId": "8801",
+      "StartDate": null,
+      "EndDate": null,
+      "BiddingScheme": {
+        "Type": "MaxClicks"
+      },
+      "TimeZone": "KuwaitRiyadh",
+      "Languages": [
+        "Arabic"
+      ]
+    },
+    {
+      "Id": "903",
+      "Name": "Winter film",
+      "Status": "Suspended",
+      "CampaignType": "Audience",
+      "SubType": null,
+      "BudgetType": "LifetimeBudgetStandard",
+      "DailyBudget": 300,
+      "BudgetId": null,
+      "StartDate": null,
+      "EndDate": null,
+      "BiddingScheme": {
+        "Type": "EnhancedCpc"
+      },
+      "TimeZone": "KuwaitRiyadh",
+      "Languages": [
+        "Arabic"
+      ]
+    }
+  ]
+}

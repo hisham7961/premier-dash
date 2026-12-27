@@ -1,0 +1,15 @@
+{
+  "Accounts": [
+    {
+      "Id": "700100",
+      "Name": "Invented shop",
+      "Number": "X0000100",
+      "CurrencyCode": "KWD",
+      "ParentCustomerId": "555000123",
+      "TimeZone": "KuwaitRiyadh",
+      "AccountLifeCycleStatus": "Active",
+      "AccountFinancialStatus": "ClearFinancialStatus",
+      "Language": "English"
+    }
+  ]
+}
