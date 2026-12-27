@@ -1,0 +1,11 @@
+{
+ "account": {
+  "droplet_limit": 25,
+  "status": "active",
+  "uuid": "b6fr",
+  "team": {
+   "name": "Invented Team",
+   "uuid": "5df3e3004a17e242b7c20ca6c9fc25b701a47ece"
+  }
+ }
+}

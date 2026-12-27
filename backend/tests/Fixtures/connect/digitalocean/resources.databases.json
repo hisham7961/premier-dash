@@ -1,0 +1,13 @@
+{
+ "databases": [
+  {
+   "id": "9cc1",
+   "name": "till-books",
+   "engine": "pg",
+   "status": "online",
+   "region": "fra1",
+   "created_at": "2025-01-11T18:37:36Z",
+   "num_nodes": 1
+  }
+ ]
+}
