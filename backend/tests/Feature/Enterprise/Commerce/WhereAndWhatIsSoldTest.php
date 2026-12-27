@@ -184,4 +184,22 @@ final class WhereAndWhatIsSoldTest extends TestCase
         $this->assertSame((int) $this->ours->id, (int) $found[0]->legal_entity_id);
         $this->assertStringContainsString('Rose soap', $found[0]->titled['en']);
     }
+
+    /** Most orders are of Kuwait. Twenty of Saudi Arabia came by themselves in a month, after one in the month before. */
+    #[Test]
+    public function a_country_that_begins_to_order_by_itself_is_told_and_the_usual_one_is_not(): void
+    {
+        $this->sold('before', '5', ['country' => 'SA', 'placed_at' => '2026-04-10T09:00:00Z']);
+
+        foreach (range(1, 40) as $n) {
+            $this->sold('o'.$n, '5', ['country' => $n <= 21 ? 'KW' : 'SA']);
+        }
+
+        $this->assertSame([], $this->rows($this->opens('commerce.channels'), 'elsewhere'), 'Nineteen are not twenty.');
+        $this->sold('o41', '5', ['country' => 'SA']);
+        $ideas = $this->rows($this->opens('commerce.channels'), 'elsewhere');
+
+        $this->assertSame(['Saudi Arabia'], array_column($ideas, 'about'));
+        $this->assertStringContainsString('20', current($ideas)['seen']);
+    }
 }

@@ -81,5 +81,5 @@ const end = (one) => dialog.ask({ title: word('endTitle'), action: word('end'), 
 </template>
 
 <style scoped>
-.least { font-size: 13px; line-height: 1.7; color: var(--text-secondary); }
+.least { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 </style>
