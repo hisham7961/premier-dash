@@ -117,6 +117,8 @@ $plain = static function (string $table, string $name, array $c) use (&$number, 
         // The older release never wrote another, though its database would have taken any word.
         $name === 'format' => 'csv',
         $table === 'ai_budgets' && $name === 'scope' => 'global',
+        // A plan is one of a project, so one of the things has to be that.
+        $table === 'fabric_entities' && $name === 'kind' => $number % 2 === 0 ? 'project' : 'product',
         str_contains($name, 'currency') => 'KWD',
         in_array($name, ['country_code', 'jurisdiction_code', 'jurisdiction'], true) => 'KW',
         preg_match('/hash|sha256|digest|fingerprint/', $name) === 1 => hash('sha256', (string) $number),
@@ -220,10 +222,27 @@ $one = static function (string $table, array $of) use ($all): ?array {
     return $all($from.' offset '.mt_rand(0, 3).' limit 1')[0] ?? $all($from.' limit 1')[0] ?? null;
 };
 
+/** What says once more what stands beside it: whom something is from, whose a connector is, what an improvement is about. */
+$fits = static function (string $table, array $record) use ($checks): array {
+    foreach ($checks[$table] ?? [] as $said) {
+        preg_match_all("/\((\w+) IS NULL\) AND \(\((\w+)\)::text ~ '\^odoo:/", $said, $pairs, PREG_SET_ORDER);
+
+        foreach ($pairs as [, $source, $origin]) {
+            $record[$origin] = isset($record[$source]) ? 'source:'.$record[$source] : 'odoo:1';
+        }
+
+        if (str_contains($said, "'^own'")) {
+            $record['key'] = 'own'.$record['legal_entity_id'].'_'.preg_replace('/^own\d+_/', '', (string) $record['key']);
+        }
+    }
+
+    return isset($record['cause_key']) ? ['cause_key' => "{$record['cause']}|{$record['about']}"] + $record : $record;
+};
+
 $refusals = [];
 
 /** @param list<string> $also columns that have to say something, beside those the database asks for */
-$make = static function (string $table, int $deep = 0, array $also = []) use (&$make, &$refusals, $columns, $keys, $about, $plain, $guess, $insert, $one, $count): bool {
+$make = static function (string $table, int $deep = 0, array $also = []) use (&$make, &$refusals, $columns, $keys, $about, $plain, $guess, $fits, $insert, $one, $count): bool {
     if ($deep > 6) {
         return false;
     }
@@ -276,7 +295,7 @@ $make = static function (string $table, int $deep = 0, array $also = []) use (&$
             return false;
         }
 
-        if (($why = $insert($table, $record)) === null) {
+        if (($why = $insert($table, $record = $fits($table, $record))) === null) {
             unset($refusals[$table]);
 
             return true;

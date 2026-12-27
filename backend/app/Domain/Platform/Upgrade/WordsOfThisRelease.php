@@ -28,7 +28,14 @@ final class WordsOfThisRelease
     ];
 
     /** The guardians that came with the connected companies. An older release has no name for them, nor for what they ask. */
-    private const GUARDIANS = "guardian in ('sources', 'marketing', 'commerce', 'treasury', 'supply', 'technology', 'excellence', 'enterprise')";
+    public const GUARDIANS = "('sources', 'marketing', 'commerce', 'treasury', 'supply', 'technology', 'excellence', 'enterprise')";
+
+    /** What can be done about a matter, as far as it came with them. */
+    private const WAYS = "('go_through_the_campaigns', 'tell_who_advertises', 'check_the_price', 'ask_why_it_comes_back', 'ask_who_has_not_paid', 'ask_the_payer', 'answer_the_dispute', 'look_at_the_service',
+        'give_back_what_is_idle', 'decide_before_it_ends', 'set_a_new_day', 'close_the_warnings', 'look_at_the_step', 'ask_what_was_agreed', 'ask_the_carrier')";
+
+    /** What the history of a matter says since several guardians share one. */
+    private const STEPS = "('part_new', 'part_over', 'told_somebody_else')";
 
     /** Records without a number of their own. They go with what they stand between. */
     public const BETWEEN = ['ai_message_attachments'];
@@ -62,8 +69,17 @@ final class WordsOfThisRelease
         $talks = "ai_conversation_id in (select id from ai_conversations where {$talk})";
         $messages = "ai_message_id in (select id from ai_messages where {$talks} or {$said})";
 
-        $guardian = 'guardian_id in (select id from strategy_guardians where '.self::GUARDIANS.')';
-        $matter = "incident_id in (select id from strategy_incidents where {$guardian})";
+        $guardian = 'guardian_id in (select id from strategy_guardians where guardian in '.self::GUARDIANS.')';
+        $matter = 'incident_id in (select id from strategy_incidents where '.self::matter().')';
+        $way = "({$matter} or way in ".self::WAYS.')';
+        // What was asked and given to somebody about one of these goes with it: the older release opens the record behind each.
+        // A piece of work names its record by the class, a request by the table.
+        $about = "(coalesce(subject_type, '') in ('App\\Models\\StrategyRemedy', 'strategy_remedies') and subject_id in (select id from strategy_remedies where {$way}))";
+        $asked = "({$operation} or {$about} or (coalesce(subject_type, '') = 'strategy_guardian_proposals' and subject_id in (select id from strategy_guardian_proposals where {$guardian})))";
+        $led = "(deep_link ~ '^/strategy/incidents/[0-9]+' and substring(deep_link from '^/strategy/incidents/([0-9]+)')::bigint in (select id from strategy_incidents where ".self::matter().'))';
+        // Whoever reads one has to hold what its sentence rests on. With a right of the center there, it says something of it.
+        $needs = "coalesce(to_jsonb(notifications) ->> 'also_requires', '') ~ '\"(".self::NEW_TO[$to].")[.]'";
+        $notice = "({$notice} or {$needs} or coalesce({$led}, false) or coalesce(deep_link ~ '^/strategy/guardians/(".implode('|', explode("', '", trim(self::GUARDIANS, "()'"))).")([?]|$)', false))";
 
         return [
             'permissions' => "key {$key}",
@@ -72,9 +88,9 @@ final class WordsOfThisRelease
             'user_company_permissions' => $permission,
             'user_entity_permissions' => $permission,
             // The kinds that came after the legal ones carry the name of their module before a dot.
-            'tasks' => $to === WorkSetAside::TO_V4 ? "(kind like '%.%'{$office})" : "(kind {$key}{$office})",
-            'approvals' => $operation,
-            'approval_events' => "approval_id in (select id from approvals where {$operation})",
+            'tasks' => $to === WorkSetAside::TO_V4 ? "(kind like '%.%'{$office})" : "(kind {$key}{$office} or {$about})",
+            'approvals' => $asked,
+            'approval_events' => "approval_id in (select id from approvals where {$asked})",
             'legal_guardrail_decisions' => $decision,
             'legal_guardrail_releases' => "legal_guardrail_decision_id in (select id from legal_guardrail_decisions where {$decision})",
             'notifications' => $notice,
@@ -90,16 +106,29 @@ final class WordsOfThisRelease
             'ai_messages' => "({$talks} or {$said})",
             'ai_message_sources' => $messages,
             'ai_message_attachments' => $messages,
-            'strategy_guardians' => self::GUARDIANS,
+            'strategy_guardians' => 'guardian in '.self::GUARDIANS,
             'strategy_guardian_versions' => $guardian,
             'strategy_guardian_proposals' => $guardian,
             'strategy_guard_runs' => $guardian,
             'strategy_forecasts' => $guardian,
-            'strategy_incidents' => $guardian,
-            'strategy_findings' => $matter,
-            'strategy_incident_steps' => $matter,
-            'strategy_remedies' => $matter,
+            'strategy_incidents' => self::matter(),
+            // One of theirs may stand in a matter of a guardian of before, as may a word of it.
+            'strategy_findings' => "({$matter} or run_id in (select id from strategy_guard_runs where {$guardian}))",
+            'strategy_incident_steps' => "({$matter} or step in ".self::STEPS." or needs::text ~ '\"enterprise[.]')",
+            'strategy_remedies' => $way,
         ];
+    }
+
+    /** A matter none of the guardians of before has a part in. Asked of the whole row, because an older schema keeps no parts. */
+    public static function matter(): string
+    {
+        return '((guardian in '.self::GUARDIANS.' and not '.self::seen('not in').') or (guardian not in '.self::GUARDIANS.' and '.self::seen('in').' and not '.self::seen('not in').'))';
+    }
+
+    /** Whether one of the new guardians has a part in a matter, or one that is not new. */
+    public static function seen(string $in): string
+    {
+        return "exists (select 1 from jsonb_object_keys(coalesce(nullif(to_jsonb(strategy_incidents) -> 'parts', 'null'), '{}')) as seen(by_whom) where seen.by_whom {$in} ".self::GUARDIANS.')';
     }
 
     /** What a job, an event or a record of those modules looks like in the payload of a lane. */
