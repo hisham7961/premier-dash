@@ -4,8 +4,8 @@
 /// say about them: a refusal, or an address that is no longer there, takes its answer away.
 library;
 
-import '../../core/api_client.dart';
-import '../../models/json.dart';
+import '../core/api_client.dart';
+import '../models/json.dart';
 
 class LastAnswers {
   final _kept = <String, ({Map<String, dynamic> answer, DateTime at})>{};

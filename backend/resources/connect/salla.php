@@ -38,7 +38,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/admin/v2/store/info', 'must' => ['data.id'], 'name' => 'data.name'],
-    'sources' => ['kind' => 'store', 'one' => ['key' => 'data.id', 'name' => 'data.name', 'currency' => 'data.currency', 'zone' => ['is' => 'Asia/Riyadh'], 'is_tax_inside' => ['is' => false]]],
+    'sources' => ['kind' => 'store', 'is_one_everywhere' => true, 'one' => ['key' => 'data.id', 'name' => 'data.name', 'currency' => 'data.currency', 'zone' => ['is' => 'Asia/Riyadh'], 'is_tax_inside' => ['is' => false]]],
     // 120 a minute on the smallest plan that has an interface.
     'limits' => ['every_ms' => 550, 'left' => ['header' => 'X-RateLimit-Remaining', 'as' => 'left', 'resets' => 'X-RateLimit-Reset', 'resets_as' => 'unix'], 'again_after' => 'Retry-After', 'a_day' => null],
     'errors' => ['body' => [['when' => 'success', 'in' => [false], 'is' => 'error_inside', 'says' => 'error.code', 'words' => ['unauthorized' => 'authority_ended', 'forbidden' => 'not_allowed', 'too_many_requests' => 'too_fast', 'not_found' => 'gone', 'bad_request' => 'bad_question', 'server_error' => 'their_fault']]]],

@@ -118,6 +118,7 @@ return [
         'workforce_costs' => 'تكاليف الموظفين الأذكياء في شهر',
         'workforce_result' => 'نتيجة موظف ذكاء اصطناعي',
         'enterprise_view' => 'صفحة من مركز التكاملات والذكاء التشغيلي',
+        'enterprise_diagnosis' => 'تشخيص حساب متصل',
         'strategy_brief' => 'موجز المركز الاستراتيجي',
         'strategy_research' => 'نتائج البحث',
         'transfer_pricing_workpaper' => 'ملف تسعير المعاملات',

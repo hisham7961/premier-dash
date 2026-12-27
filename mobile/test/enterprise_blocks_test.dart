@@ -9,6 +9,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/enterprise_view.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/views/figures.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/views/view_block.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/views/view_page.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart';
@@ -262,6 +263,117 @@ void main() {
       },
     );
   }
+
+  testWidgets('a movement is written in its own unit', (tester) async {
+    final answer = viewTold('figures');
+    final tiles = partOf(answer)['tiles'] as List;
+    (tiles[1] as Map)['change'] = {
+      'state': 'ok',
+      'value': '2010.400',
+      'currency': 'KWD',
+      'decimals': 3,
+    };
+    (tiles[2] as Map)['change'] = {'state': 'ok', 'value': 91};
+    final screen = await openView(tester, answer);
+
+    expect(screen.says('+15.09%'), isTrue);
+    expect(screen.says('+0.51 pts'), isTrue);
+    expect(screen.says('+2,010.400 KWD'), isTrue);
+    expect(screen.says('+91'), isTrue);
+    expect(screen.lines.where((line) => line.contains(RegExp('2,010.*%|91.*%'))), isEmpty);
+  });
+
+  testWidgets('a figure that is very small is not written as nought', (tester) async {
+    final answer = viewTold('figures');
+    final tiles = partOf(answer)['tiles'] as List;
+    (tiles[1] as Map)['value'] = {'state': 'ok', 'value': '0'};
+    (tiles[2] as Map)['value'] = {'state': 'ok', 'value': '0.0042'};
+    (tiles[4] as Map)['value'] = {
+      'state': 'ok',
+      'value': '-0.0004',
+      'meta': {'unit': 'percent'},
+    };
+    final screen = await openView(tester, answer);
+
+    expect(screen.lines, containsAll(['0', '0.004', '\u22120.0004%']));
+    expect(screen.lines.where((line) => line.startsWith('0.00') && line != '0.004'), isEmpty);
+  });
+
+  testWidgets('the ends of a course are written as the figures they are', (tester) async {
+    final answer = viewTold('course');
+    final line = (partOf(answer)['lines'] as List).first as Map;
+    final values = line['values'] as List;
+    Map<String, Object> kwd(String value) => {
+      'state': 'ok',
+      'value': value,
+      'currency': 'KWD',
+      'decimals': 3,
+    };
+    partOf(answer)
+      ..['lines'] = [line]
+      ..['band'] = null;
+    values.fillRange(0, values.length, kwd('100.000'));
+    values[0] = kwd('38200.500');
+    values[1] = kwd('-1900.250');
+    final screen = await openView(tester, answer);
+
+    // The step that is read is the last one, so that each of these stands at the edge of the picture alone.
+    expect(screen.lines.where((one) => one == '38,200.500 KWD'), hasLength(1));
+    expect(screen.lines.where((one) => one == '\u22121,900.250 KWD'), hasLength(1));
+    expect(screen.lines.where((one) => one == '0'), hasLength(1));
+  });
+
+  testWidgets('equal figures have bars of one length, also where one of them leads on', (
+    tester,
+  ) async {
+    for (final (kind, rows) in [('bars', 'bars'), ('funnel', 'stages')]) {
+      final answer = viewTold(kind);
+      final all = partOf(answer)[rows] as List;
+      for (final (at, one) in all.indexed) {
+        (one as Map)
+          ..['value'] = (all.first as Map)['value']
+          ..['link'] = at == 0 ? '/enterprise/commerce?view=example.sales' : null;
+      }
+      await openView(tester, answer);
+
+      expect(find.byIcon(Icons.chevron_right_rounded), findsWidgets, reason: kind);
+      final bars = find.byType(LengthBar).evaluate();
+      expect(bars.length, greaterThan(1));
+      expect({for (final one in bars) one.size!.width}, hasLength(1), reason: kind);
+    }
+  });
+
+  testWidgets('activities that follow the same one are the same step', (tester) async {
+    final block =
+        ViewAnswer(viewTold('paths')['data'] as Map<String, dynamic>).blocks.single as PathsBlock;
+    expect(block.steps, {'placed': 0, 'packed': 1, 'called_off': 1, 'sent': 2, 'delivered': 3});
+
+    final screen = await openView(tester, viewTold('paths'));
+    expect(
+      [
+        for (final line in screen.lines)
+          if (line.startsWith('Step ')) line.split(',').first,
+      ],
+      ['Step 1', 'Step 2', 'Step 2', 'Step 3', 'Step 4'],
+    );
+  });
+
+  testWidgets('a table says how many rows there are', (tester) async {
+    final answer = viewTold('table');
+    partOf(answer)
+      ..['all'] = 5173
+      ..['pages'] = 207;
+    final screen = await openView(tester, answer);
+
+    expect(screen.says('5,173 in total'), isTrue);
+  });
+
+  testWidgets('two names beside one another are held apart as Arabic does', (tester) async {
+    final screen = await openView(tester, viewTold('beside'), locale: 'ar');
+
+    expect(screen.lines.where((line) => line.contains('لم يصل، ')), isNotEmpty);
+    expect(screen.lines.where((line) => line.contains(', ')), isEmpty);
+  });
 
   testWidgets('every step of a course is told to who cannot see it', (tester) async {
     final semantics = tester.ensureSemantics();

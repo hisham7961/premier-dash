@@ -60,7 +60,7 @@ final class StripeBilling implements ShapesARow
 
             // The plan is that of the item that costs the most.
             if ($most === null || ($each !== null && $most->isLessThan($each))) {
-                [$most, $told['@plan'], $told['@product']] = [BigDecimal::of($each ?? 0), $price['id'] ?? null, $price['product'] ?? null];
+                [$most, $told['@plan'], $told['@product']] = [Amounts::number($each ?? 0), $price['id'] ?? null, $price['product'] ?? null];
             }
         }
 
@@ -70,15 +70,28 @@ final class StripeBilling implements ShapesARow
     }
 
     /**
+     * What is taken off, as a nought where nothing is, and as not known where it cannot be worked out: what stood here before holds no more.
+     *
      * @param  array<string, mixed>  $told
      * @return array<string, mixed>
      */
     private function reduced(array $told, ?BigDecimal $price): array
     {
-        $discounts = array_values(array_filter((array) ($told['discounts'] ?? []), is_array(...)));
+        $unknown = ['@reduction' => null, '@reduction_ends' => null];
+        $discounts = $told['discounts'] ?? null;
+        $isOfAnItem = array_any((array) ($told['items']['data'] ?? []), static fn (mixed $item): bool => ($item['discounts'] ?? []) !== []);
 
-        if ($discounts === [] || $price === null) {
-            return [];
+        // Of what is taken off one item alone only the number is told.
+        if (! is_array($discounts) || $isOfAnItem || array_any($discounts, static fn (mixed $one): bool => ! is_array($one))) {
+            return $unknown;
+        }
+
+        if ($discounts === []) {
+            return ['@reduction' => '0', '@reduction_ends' => null];
+        }
+
+        if ($price === null) {
+            return $unknown;
         }
 
         [$left, $ends] = [$price, []];
@@ -90,15 +103,16 @@ final class StripeBilling implements ShapesARow
             // One after the other, as they stand: the second takes its share of what the first has left.
             $left = match (true) {
                 $off !== null => $left->minus($off),
-                is_numeric($coupon['percent_off'] ?? null) => $left->multipliedBy(BigDecimal::of(100)->minus((string) $coupon['percent_off']))->dividedByExact(100),
+                Amounts::sign($coupon['percent_off'] ?? null) !== null => $left->multipliedBy(Amounts::number(100)->minus(Amounts::number($coupon['percent_off'])))->dividedByExact(100),
                 default => null,
             };
 
             if ($left === null) {
-                return [];
+                return $unknown;
             }
 
-            $ends[] = $discount['end'] ?? null;
+            // One that is given once is over with the period that runs, and Stripe tells no end of it.
+            $ends[] = $discount['end'] ?? (($coupon['duration'] ?? null) === 'once' ? $told['@to'] : null);
         }
 
         $off = $price->minus($left->isNegative() ? 0 : $left)->strippedOfTrailingZeros();
@@ -133,7 +147,7 @@ final class StripeBilling implements ShapesARow
 
         try {
             // A price can be a fraction of the smallest unit.
-            $all = BigDecimal::of((string) ($price['unit_amount_decimal'] ?? $price['unit_amount'] ?? ''))->multipliedBy($times);
+            $all = Amounts::number($price['unit_amount_decimal'] ?? $price['unit_amount'] ?? null)->multipliedBy($times);
         } catch (MathException) {
             return null;
         }

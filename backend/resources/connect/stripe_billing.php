@@ -35,7 +35,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v1/subscriptions', 'query' => ['limit' => '1', 'status' => 'all'], 'headers' => $version, 'must' => ['object', 'data']],
-    'sources' => ['kind' => 'app', 'one' => ['key' => ['setting' => 'account'], 'name' => ['setting' => 'account'], 'zone' => ['is' => 'UTC']]],
+    'sources' => ['kind' => 'app', 'is_one_everywhere' => false, 'one' => ['key' => ['setting' => 'account'], 'name' => ['setting' => 'account'], 'zone' => ['is' => 'UTC']]],
     'limits' => ['every_ms' => 100, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'error', 'is' => 'error_inside', 'says' => 'error.type', 'words' => ['invalid_request_error' => 'bad_question', 'api_error' => 'their_fault']]]],
     'datasets' => [
@@ -50,7 +50,7 @@ return [
             ],
             'gaps' => [
                 'price' => 'All items together, for one period, before what is taken off. Not told where an item is charged by use or by steps, or where items are charged in different rhythms.', 'plan_key' => 'Where there are several items, that of the one that costs the most.',
-                'reduction' => 'What is taken off each period now. A reduction given to the customer and not to the subscription is not told here.', 'customer' => 'Told with the bills.', 'state' => 'One whose first payment never came is told as unknown until Stripe ends it.',
+                'reduction' => 'What is taken off each period now, a nought where nothing is. One that is given once ends with the period that runs. Not known where a reduction is for one item alone or the price is not told. A reduction given to the customer and not to the subscription is not told here.', 'customer' => 'Told with the bills.', 'state' => 'One whose first payment never came is told as unknown until Stripe ends it.',
             ],
         ] + $all,
         'plans' => [

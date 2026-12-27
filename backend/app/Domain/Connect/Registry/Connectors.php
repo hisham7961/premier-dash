@@ -35,7 +35,7 @@ final readonly class Connectors
         foreach ($this->manifests->all($company) as ['origin' => $origin, 'manifest' => $manifest]) {
             [$state, $why] = $this->stateOf($company, $origin, $manifest, $evidence->get($manifest->key, collect()), $accounts->get($manifest->key, collect()));
             $retired = $manifest->told['retired'] ?? null;
-            $all[$manifest->key] = new Connector($manifest->key, $manifest->names, $manifest->area, $origin, $state, $why, $manifest, is_array($retired) ? $retired : null);
+            $all[$manifest->key] = new Connector($manifest->key, $manifest->names, $manifest->area, $origin, $state, $why, $manifest, is_array($retired) ? array_intersect_key($retired, ['en' => 1, 'ar' => 1]) : null);
         }
 
         foreach ($this->known() as $key => $one) {
@@ -60,8 +60,8 @@ final readonly class Connectors
         $seen = $evidence->where('manifest_digest', $digest);
         $live = $seen->where('kind', ConnectEvidence::LIVE);
         $sandbox = $seen->where('kind', ConnectEvidence::SANDBOX);
-        $proof = $origin === ConnectAccount::WRITTEN ? $this->triedHere($company, $manifest) : (is_file($at = self::proofOf($manifest->key)) ? json_decode((string) file_get_contents($at), true) : null);
-        $isTried = is_array($proof) && ($proof['manifest'] ?? null) === $digest;
+        $proof = $this->triedOn($company, $origin, $manifest);
+        $isTried = $proof !== null;
         // It once read, and now every account of it meets another answer than the manifest tells of: the provider has changed.
         $broken = $accounts->filter(static fn (ConnectAccount $one): bool => $one->failing_since !== null && in_array($one->failing_why, [Refused::BAD_QUESTION, Refused::NOT_AN_ANSWER, Refused::ERROR_INSIDE], true));
 
@@ -83,6 +83,29 @@ final readonly class Connectors
         return ['datasets' => $evidence->pluck('dataset')->unique()->sort()->values()->all(), 'confirmed_at' => $evidence->max('confirmed_at')?->toIso8601String()];
     }
 
+    /**
+     * The proof that exactly this manifest read the answers invented for it, or null where there is none.
+     *
+     * @return array{manifest: string, answers: int}|null
+     */
+    public function triedOn(?int $company, string $origin, Manifest $manifest): ?array
+    {
+        if ($origin === ConnectAccount::WRITTEN) {
+            return $this->triedHere($company, $manifest);
+        }
+
+        // An older version that accounts still run on keeps its proof beside it.
+        foreach ([self::proofOf($manifest->key), self::proofOf("{$manifest->key}.v{$manifest->version}")] as $at) {
+            $proof = is_file($at) ? json_decode((string) file_get_contents($at), true) : null;
+
+            if (is_array($proof) && ($proof['manifest'] ?? null) === $manifest->digest()) {
+                return $proof;
+            }
+        }
+
+        return null;
+    }
+
     /** One written here is tried when an example was read by every one of its datasets as they were approved. @return array{manifest: string, answers: int}|null */
     private function triedHere(?int $company, Manifest $manifest): ?array
     {
@@ -94,7 +117,7 @@ final readonly class Connectors
     /** Where it is written that the invented answers of a manifest passed, by the test that plays them. */
     public static function proofOf(string $key): string
     {
-        return resource_path("connect/proof/{$key}.json");
+        return config('premier.connect.proof')."/{$key}.json";
     }
 
     /** @return array<string, array{names: array{en: string, ar: string}, area: string, why?: array{en: string, ar: string}, blocked?: array{en: string, ar: string}, by_file?: list<string>}> */

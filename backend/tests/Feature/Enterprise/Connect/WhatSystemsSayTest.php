@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Connect;
 
+use App\Domain\Connect\Adapters\Shapes\AppSales;
 use App\Domain\Connect\Adapters\Shapes\Grafana;
 use App\Domain\Connect\Adapters\Shapes\Prometheus;
+use App\Domain\Connect\Adapters\Shapes\StripeBilling;
 use App\Domain\Connect\Contracts\Page;
+use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Contracts\SaysWhetherItMayCost;
 use App\Domain\Connect\Contracts\Wanted;
 use App\Domain\Connect\Manifest\Manifest;
@@ -236,16 +239,163 @@ final class WhatSystemsSayTest extends TestCase
         }
     }
 
+    /** The minutes are counted from the first step. What is told of each: its thing, from when, until when, and how it stands. */
     #[Test]
-    public function a_step_to_no_data_is_no_incident_and_one_lasts_until_nothing_alerts_any_more(): void
+    public function an_incident_lasts_until_its_own_thing_is_seen_well_again_and_no_data_neither_begins_nor_ends_one(): void
     {
-        $step = static fn (int $id, string $was, string $is): array => ['id' => $id, 'alertUID' => 'u', 'alertName' => 'Till', 'time' => 1_797_760_800_000 + $id, 'prevState' => $was, 'newState' => $is];
-        $shape = new Grafana;
+        $step = static fn (int $at, string $thing, string $was, string $is): array => ['id' => $at, 'alertUID' => 'u', 'alertName' => 'Till {all}', 'time' => 1_797_760_800_000 + $at * 60_000, 'prevState' => $was, 'newState' => $is] + ($thing === '' ? [] : ['text' => "Till {all} {alertname=Till, till={$thing}} - B=1"]);
+        $told = static fn (array ...$steps): array => array_map(static fn (array $one): array => [($one['began'] - 1_797_760_800_000) / 60_000, $one['ended'] === null ? null : ($one['ended'] - 1_797_760_800_000) / 60_000, $one['state']], (new Grafana)->shape('incidents', array_reverse($steps)));
+        [$a, $b] = [$step(1, 'a', 'Normal', 'Alerting'), $step(5, 'b', 'Pending', 'Alerting')];
 
-        self::assertSame([], $shape->shape('incidents', [$step(1, 'Normal', 'NoData'), $step(2, 'NoData', 'Alerting (NoData)'), $step(3, 'Alerting (NoData)', 'Normal')]));
-        self::assertSame([], $shape->shape('incidents', [$step(1, 'Alerting', 'Normal')]));
-        $two = $shape->shape('incidents', [$step(4, 'Alerting', 'Normal'), $step(1, 'Normal', 'Alerting'), $step(2, 'Normal', 'Alerting'), $step(3, 'Alerting', 'Error')]);
-        self::assertSame([[1_797_760_800_004, 'closed', 2]], array_map(static fn (array $one): array => [$one['ended'], $one['state'], $one['count']], $two));
+        self::assertSame([], $told($step(1, 'a', 'Normal', 'NoData'), $step(2, 'a', 'NoData', 'Alerting (NoData)'), $step(3, 'a', 'Alerting (NoData)', 'Normal')));
+        self::assertSame([], $told($step(1, 'a', 'Alerting', 'Normal')));
+
+        foreach (['NoData', 'Error', 'Alerting (NoData, KeepLast)', 'Recovering'] as $unseen) {
+            self::assertSame([[1, null, 'open']], $told($a, $step(2, 'a', 'Alerting', $unseen)), $unseen);
+            self::assertSame([[1, 4, 'closed']], $told($a, $step(2, 'a', 'Alerting', $unseen), $step(3, 'a', $unseen, 'Alerting'), $step(4, 'a', 'Alerting', 'Normal')), $unseen);
+        }
+
+        // The thing is no more, or its rule: nobody saw it well.
+        self::assertSame([[1, null, 'unknown']], $told($a, $step(2, 'a', 'Alerting', 'Normal (MissingSeries)')));
+
+        // The one beside it is the same incident whether the beginning of the other still lies in the time asked for or not, and does not end with it.
+        $ofB = static fn (array ...$steps): array => array_values(array_filter((new Grafana)->shape('incidents', $steps), static fn (array $one): bool => $one['began'] === $b['time']));
+        self::assertSame([[1, 9, 'closed'], [5, null, 'open']], $told($a, $b, $step(9, 'a', 'Alerting', 'Normal')));
+        self::assertSame([[5, null, 'open']], $told($b, $step(9, 'a', 'Alerting', 'Normal')));
+        self::assertSame($ofB($a, $b), $ofB($b));
+
+        // Where Grafana does not say which thing it was, as many have to come back as left.
+        [$one, $other] = [$step(1, '', 'Normal', 'Alerting'), $step(2, '', 'Normal', 'Alerting')];
+        self::assertSame([[1, null, 'open']], $told($one, $other, $step(3, '', 'Alerting', 'Error'), $step(4, '', 'Alerting', 'Normal')));
+        self::assertSame([[1, 5, 'closed']], $told($one, $other, $step(4, '', 'Alerting', 'Normal'), $step(5, '', 'Alerting', 'Normal')));
+    }
+
+    /** One of 1,440 minutes was up for 100, the other for all: the one is down for 1,340 minutes of 60 seconds. */
+    #[Test]
+    public function two_things_of_one_name_are_watched_each_for_itself(): void
+    {
+        $told = static fn (string $at, string $what, string $n, string $name = 'Shop', ?string $project = null): array => ['metric' => array_filter(['job' => 'kuma', 'instance' => $at, 'monitor_name' => $name, 'project' => $project, 'told' => $what]), 'value' => [1_797_724_800, $n]];
+        $shape = static fn (array ...$all): array => array_map(static fn (array $one): array => [$one['service'], $one['name'] ?? null, $one['down_seconds'] ?? null], (new Prometheus)->shape('service_checks', ['result' => $all]));
+        [$first, $second] = [[$told('one.example', 'watched', '1440'), $told('one.example', 'up', '100')], [$told('two.example', 'watched', '1440'), $told('two.example', 'up', '1440')]];
+
+        // Its number is the same with and without the other beside it. Only where two bear one name does the name say where.
+        self::assertSame([['kuma Shop one.example', 'kuma Shop', 80_400]], $shape(...$first));
+        self::assertSame([['kuma Shop one.example', 'kuma Shop one.example', 80_400], ['kuma Shop two.example', 'kuma Shop two.example', 0]], $shape(...$first, ...$second));
+        self::assertSame([['kuma Shop one.example a', 'kuma Shop one.example a', 1_440 * 60], ['kuma Shop one.example b', 'kuma Shop one.example b', 0]], $shape($told('one.example', 'watched', '1440', project: 'a'), $told('one.example', 'up', '0', project: 'a'), $told('one.example', 'watched', '1440', project: 'b'), $told('one.example', 'up', '1440', project: 'b')));
+        // Told apart only by what is not kept.
+        self::assertSame([[null, null, null], [null, null, null]], $shape($told('x:y@one.example', 'watched', '1'), $told('z:y@one.example', 'watched', '1')));
+    }
+
+    /** 76.50 a month with a fifth off is 15.30 less. */
+    #[Test]
+    public function what_is_taken_off_a_subscription_is_told_as_it_stands_now(): void
+    {
+        $one = json_decode((string) file_get_contents(base_path('tests/Fixtures/connect/stripe_billing/subscriptions-1.json')), true)['data'][0];
+        $told = static fn (array $as): array => array_values(array_intersect_key((new StripeBilling)->shape('subscriptions', $as + $one)[0], ['@reduction' => 1, '@reduction_ends' => 1]));
+        $coupon = static fn (array $as): array => ['discounts' => [['id' => 'di', 'end' => null, 'source' => ['type' => 'coupon', 'coupon' => $as + ['id' => 'c', 'percent_off' => 20, 'amount_off' => null]]]]];
+        $periodEnds = max(array_map(static fn (array $item): int => $item['current_period_end'], $one['items']['data']));
+        $ofAnItem = $one['items'];
+        $ofAnItem['data'][0]['discounts'] = ['di_of_an_item'];
+
+        self::assertSame(['0', null], $told(['discounts' => []]));
+        self::assertSame(['15.3', null], $told($coupon(['duration' => 'forever'])));
+        self::assertSame(['15.3', $periodEnds], $told($coupon(['duration' => 'once'])));
+        self::assertSame([null, null], $told($coupon(['duration' => 'forever', 'percent_off' => null])));
+        self::assertSame([null, null], $told(['discounts' => [], 'items' => $ofAnItem]));
+        self::assertSame([null, null], $told(['discounts' => ['di_not_told']]));
+    }
+
+    #[Test]
+    public function a_line_of_apple_with_money_and_no_unit_is_laid_aside_aloud_and_a_bundle_is_no_refund(): void
+    {
+        $line = ['SKU' => 'till', 'Units' => '-1', 'Developer Proceeds' => '3.50', 'Customer Price' => '-4.99', 'Currency of Proceeds' => 'USD', 'Product Type Identifier' => '1F', 'Begin Date' => '12/01/2026', 'Country Code' => 'KW', 'CMB' => ''];
+        $told = static fn (array $as): array => array_map(static fn (array $one): array => [$one['@measure'], $one['@value']], (new AppSales)->shape('usage_days', $as + $line));
+
+        self::assertSame([['refunds', '1'], ['proceeds', '-3.50']], $told([]));
+        self::assertSame([['bundle_credits', '1'], ['proceeds', '-3.50']], $told(['CMB' => 'CMB-C']));
+        self::assertSame([['downloads', '0']], $told(['Units' => '0', 'Developer Proceeds' => '0', 'Customer Price' => '0']));
+
+        $page = "Units\tBegin Date\tDeveloper Proceeds\tSKU\tCustomer Price\tCurrency of Proceeds\tProduct Type Identifier\tCountry Code\n0\t12/21/2026\t-3.50\ttill\t-4.99\tUSD\tIAY\tKW\n";
+        $manifest = $this->shipped('app_store_connect');
+        [, $source] = $this->connected($manifest, $this->ours, to: $this->ownBooks, key: '80012345');
+        $this->provider($manifest, ['usage_days' => array_map(static fn (int $nth): mixed => Http::response(gzencode($nth === 0 ? $page : strtok($page, "\n")."\n"), 200, ['Content-Type' => 'application/a-gzip']), range(0, 9))]);
+        $pages = $this->readOut($source, 'usage_days')['pages'];
+
+        self::assertSame(['not_an_amount'], array_column(array_merge(...array_map(static fn (Page $page): array => $page->refused, $pages)), 'why'));
+        self::assertSame([], array_merge(...array_map(static fn (Page $page): array => $page->rows, $pages)));
+    }
+
+    #[Test]
+    public function a_cloud_is_asked_for_the_costs_of_what_was_given_to_the_company_and_of_nothing_beside_it(): void
+    {
+        $this->withABudget();
+        $this->rowsOf('aws', 'cost_lines', '111122220000');
+        self::assertSame(['Dimensions' => ['Key' => 'LINKED_ACCOUNT', 'Values' => ['111122220000']]], $this->sent[0]->data()['Filter']);
+
+        $google = $this->shipped('google_cloud');
+        [, $source] = $this->connected($google, $this->ours, ['project' => 'invented-project', 'export' => 'invented-billing'], to: $this->ownBooks, key: 'invented-project', currency: 'USD');
+        $this->provider($google);
+        $this->readOut($source, 'cost_lines');
+        $asked = array_find($this->sent, static fn (Request $one): bool => str_contains($one->url(), '/queries'));
+        self::assertStringContainsString('/projects/invented-billing/queries', $asked->url());
+        self::assertStringContainsString('WHERE project.id = @project AND ', $asked->data()['query']);
+        self::assertSame(['name' => 'project', 'parameterType' => ['type' => 'STRING'], 'parameterValue' => ['value' => 'invented-project']], $asked->data()['queryParameters'][0]);
+    }
+
+    #[Test]
+    public function too_many_questions_to_the_servers_of_aws_are_waited_for_and_are_no_fault_of_aws(): void
+    {
+        $aws = $this->shipped('aws');
+        $told = function (string $code, int $status) use ($aws): ?string {
+            [, $source] = $this->connected($aws, $this->ours, to: $this->ownBooks, key: '111122220000', currency: 'USD');
+            $this->provider($aws, ['resources' => [Http::response("<Response><Errors><Error><Code>{$code}</Code><Message>x</Message></Error></Errors><RequestID>1</RequestID></Response>", $status, ['Content-Type' => 'text/xml'])]]);
+
+            return $this->readOut($source, 'resources')['refused']?->why;
+        };
+
+        self::assertSame([Refused::TOO_FAST, Refused::NOT_ALLOWED, Refused::AUTHORITY_ENDED], [$told('RequestLimitExceeded', 503), $told('UnauthorizedOperation', 403), $told('AuthFailure', 401)]);
+    }
+
+    /** The last reading was at 10:00 on the 23rd: runs are asked for a week back, what changed an hour. */
+    #[Test]
+    public function each_question_of_a_list_goes_back_as_far_as_it_has_to_and_no_further_than_its_provider(): void
+    {
+        $github = $this->shipped('github');
+        [, $source] = $this->connected($github, $this->ours, to: $this->ownBooks, key: 'till');
+        $asked = fn (string $path, string $word): array => array_values(array_filter(array_map(static fn (Request $one): ?string => str_contains($one->url(), $path) ? $one->data()[$word] ?? null : null, $this->sent)));
+        $this->provider($github);
+        $pages = $this->readOut($source, 'work_items', new Wanted('incremental', since: CarbonImmutable::parse('2026-12-23 10:00:00')))['pages'];
+
+        self::assertSame('2026-12-23T09:00:00Z', $asked('/issues', 'since')[0]);
+        $runs = $asked('/actions/runs', 'created');
+        self::assertSame(['2026-12-16T10:00:00Z..2026-12-17T09:59:59Z', 8], [$runs[0], count($runs)]);
+        self::assertStringEndsWith('..2026-12-23T12:00:00Z', $runs[7]);
+
+        // Cut off and gone on with later: up to the same moment.
+        $this->travel(3)->hours();
+        $first = array_find($pages, static fn (Page $page): bool => ($page->cursor['part'] ?? null) === 1)->cursor;
+        $this->provider($github);
+        $this->readOut($source, 'work_items', new Wanted('incremental', cursor: $first));
+        self::assertSame($runs, $asked('/actions/runs', 'created'));
+
+        // GitHub keeps runs for 400 days: named days before that are refused, and a first reading begins there.
+        $this->provider($github);
+        $days = new Span(CarbonImmutable::parse('2025-06-01', 'UTC'), CarbonImmutable::parse('2025-06-02', 'UTC'));
+        self::assertSame('before_its_history', $this->readOut($source, 'work_items', new Wanted('backfill', days: $days))['refused']?->detail);
+        self::assertSame([], $asked('/actions/runs', 'created'));
+    }
+
+    #[Test]
+    public function costs_are_not_described_without_saying_whether_they_are_an_estimate(): void
+    {
+        $azure = require resource_path('connect/azure.php');
+        unset($azure['datasets']['cost_lines']['map']['is_estimate']);
+        self::assertSame(['datasets.cost_lines.map.is_estimate missing'], $this->whyNot($azure));
+
+        // It would never be read once more as a sure one.
+        $azure = require resource_path('connect/azure.php');
+        $azure['datasets']['cost_lines']['by']['overlap_days'] = 39;
+        self::assertSame(['datasets.cost_lines.map.is_estimate never_said'], $this->whyNot($azure));
     }
 
     #[Test]

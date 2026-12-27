@@ -12,7 +12,7 @@ import WhyMissing from '../WhyMissing.vue';
 import { isolateFigures } from '../../figureText.js';
 import { figureColumns } from '../../../lib/figureNotes.js';
 import { isAvailable, isRange } from '../../../lib/metric.js';
-import { isWelcome, longestPiece, unitOf, written } from '../../../lib/enterprise/figures.js';
+import { isWelcome, longestPiece, written } from '../../../lib/enterprise/figures.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -28,8 +28,8 @@ const tiles = computed(() => props.block.tiles.map((tile, at) => ({
     isLead: at === 0 && props.block.tiles.length > 2,
     isNone: !isAvailable(tile.value) && !isRange(tile.value),
     before: isAvailable(tile.before) ? t('enterprise.ground.before', { value: written(tile.before, reader.value) }) : null,
-    points: unitOf(tile.change) === 'percentage_points' ? tile.change : null,
-    percent: unitOf(tile.change) === 'percent' ? tile.change : null,
+    /** A movement can be an amount or a number of things as well as a share. */
+    moved: isAvailable(tile.change) ? written(tile.change, reader.value, { signed: true }) : null,
     welcome: isWelcome(tile.change, tile.is_more_better),
     hasCourse: tile.course.filter((value) => value !== null).length > 1,
 })));
@@ -45,8 +45,8 @@ const widest = computed(() => Math.max(0, ...tiles.value.filter(({ isLead }) => 
       <div v-for="tile in tiles" :key="tile.key" class="tile" :class="{ 'tile--lead': tile.isLead, 'tile--leads': tile.link }">
         <dt class="tile__label"><OpenableName :to="tile.link" class="tile__link">{{ tile.label }}</OpenableName></dt>
         <dd class="tile__value" :class="{ 'tile__value--none': tile.isNone }" :style="{ '--signs': Math.max(1, tile.signs) }"><ViewFigure :metric="tile.value" /></dd>
-        <dd v-if="tile.before || isAvailable(tile.change)" class="tile__before">
-          <ChangeBadge v-if="isAvailable(tile.change)" :percent="tile.percent" :points="tile.points" :favourable="tile.welcome" />
+        <dd v-if="tile.before || tile.moved" class="tile__before">
+          <ChangeBadge v-if="tile.moved" :percent="tile.change" :said="tile.moved" :favourable="tile.welcome" />
           <span v-if="tile.before" class="figures">{{ tile.before }}</span>
         </dd>
         <dd v-if="tile.note" class="tile__note">{{ isolateFigures(tile.note) }}</dd>

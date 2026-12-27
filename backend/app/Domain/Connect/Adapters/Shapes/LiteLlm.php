@@ -15,7 +15,7 @@ final readonly class LiteLlm implements ShapesARow
     {
         $this->use = new Counted([
             'prompt_tokens' => [['prompt_tokens'], 'tokens'], 'cache_read_tokens' => [['cache_read_input_tokens'], 'tokens'], 'cache_write_tokens' => [['cache_creation_input_tokens'], 'tokens'],
-            'output_tokens' => [['completion_tokens'], 'tokens'], 'requests' => [['api_requests'], 'requests'], 'failed_requests' => [['failed_requests'], 'requests'],
+            'tokens_out' => [['completion_tokens'], 'tokens'], 'calls' => [['api_requests'], 'requests'], 'failed_calls' => [['failed_requests'], 'requests'],
         ], ['name'], ['name']);
     }
 

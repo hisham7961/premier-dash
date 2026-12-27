@@ -139,6 +139,7 @@ final readonly class RequestsInAList
         ApprovalOperation::WORKFORCE_BUDGET_RAISE => self::OF_STRATEGY,
         ApprovalOperation::ENTERPRISE_AUTHORITY_APPROVE => [['what', 'code', 'fact', 'enterprise_trust.facts'], ['what', 'code', 'dataset', 'enterprise_facts.datasets'], ['from', 'day', 'from'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_CONNECTOR_APPROVE => [['what', 'named', 'names'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_ASKING_BUDGET => [['what', 'typed', 'title'], ['amount', 'money', 'amount', 'currency']],
         ApprovalOperation::ENTERPRISE_CASE_ACCEPT => [['what', 'code', 'title', 'enterprise_ties.kinds'], ['amount', 'money', 'difference', 'currency']],
         ApprovalOperation::ENTERPRISE_TIE_DECIDE => [['what', 'code', 'title', 'enterprise_ties.pairs'], ['amount', 'money', 'amount', 'currency']],
         ApprovalOperation::ENTERPRISE_PRICE_RULE_CHANGE => [['what', 'code', 'kind', 'enterprise_commerce.rules.kinds'], ['version', 'typed', 'version']],

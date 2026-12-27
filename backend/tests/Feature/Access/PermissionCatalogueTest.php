@@ -148,8 +148,6 @@ final class PermissionCatalogueTest extends TestCase
         Permissions::ENTERPRISE_VIEW_TECHNOLOGY => 'tech',
         Permissions::ENTERPRISE_VIEW_OPERATIONS => 'ops',
         Permissions::ENTERPRISE_SIMULATE => 'whatif',
-        Permissions::ENTERPRISE_BUILD_CONNECTORS => 'builder',
-        Permissions::ENTERPRISE_APPROVE_CONNECTORS => 'builder',
         Permissions::ENTERPRISE_IMPROVE => 'assure',
         Permissions::ENTERPRISE_VERIFY_VALUE => 'assure',
         Permissions::ENTERPRISE_PLAN_BUDGETS => 'plan',

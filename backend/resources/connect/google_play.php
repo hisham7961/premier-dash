@@ -36,7 +36,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/storage/v1/b/{bucket}/o', 'query' => ['prefix' => 'stats/installs/installs_{package}_', 'maxResults' => '1', 'fields' => 'kind,items(name)'], 'must' => ['items[0].name']],
-    'sources' => ['kind' => 'app', 'one' => ['key' => ['setting' => 'package'], 'name' => ['setting' => 'package'], 'zone' => ['is' => 'America/Los_Angeles']]],
+    'sources' => ['kind' => 'app', 'is_one_everywhere' => true, 'one' => ['key' => ['setting' => 'package'], 'name' => ['setting' => 'package'], 'zone' => ['is' => 'America/Los_Angeles']]],
     'limits' => ['every_ms' => 500, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'error.code', 'is' => 'error_inside', 'says' => 'error.errors[0].reason', 'words' => ['authError' => 'authority_ended', 'forbidden' => 'not_allowed', 'rateLimitExceeded' => 'too_fast', 'userRateLimitExceeded' => 'too_fast', 'notFound' => 'gone', 'backendError' => 'their_fault']]]],
     'datasets' => [

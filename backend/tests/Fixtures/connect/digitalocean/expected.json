@@ -12,7 +12,8 @@
     "category": "compute",
     "kind": "usage",
     "amount": "4.80",
-    "currency": "USD"
+    "currency": "USD",
+    "is_estimate": true
    },
    "children": []
   },
@@ -25,7 +26,8 @@
     "category": "credit",
     "kind": "credit",
     "amount": "-0.30",
-    "currency": "USD"
+    "currency": "USD",
+    "is_estimate": true
    },
    "children": []
   },
@@ -38,7 +40,8 @@
     "category": "credit",
     "kind": "credit",
     "amount": "-1.00",
-    "currency": "USD"
+    "currency": "USD",
+    "is_estimate": true
    },
    "children": []
   },
@@ -51,7 +54,8 @@
     "category": "storage",
     "kind": "usage",
     "amount": "0.16",
-    "currency": "USD"
+    "currency": "USD",
+    "is_estimate": true
    },
    "children": []
   },
@@ -64,7 +68,8 @@
     "category": "database",
     "kind": "usage",
     "amount": "0.50",
-    "currency": "USD"
+    "currency": "USD",
+    "is_estimate": true
    },
    "children": []
   }

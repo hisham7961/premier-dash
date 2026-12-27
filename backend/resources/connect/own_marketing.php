@@ -30,7 +30,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/premier/v1/marketing', 'must' => ['marketing.id', 'marketing.currency', 'marketing.zone'], 'name' => 'marketing.name'],
-    'sources' => ['kind' => 'ad_account', 'one' => ['key' => 'marketing.id', 'name' => 'marketing.name', 'currency' => 'marketing.currency', 'zone' => 'marketing.zone']],
+    'sources' => ['kind' => 'ad_account', 'is_one_everywhere' => false, 'one' => ['key' => 'marketing.id', 'name' => 'marketing.name', 'currency' => 'marketing.currency', 'zone' => 'marketing.zone']],
     'limits' => ['every_ms' => 500, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'error', 'is' => 'error_inside', 'says' => 'error', 'words' => ['key' => 'authority_ended', 'not_allowed' => 'not_allowed', 'slower' => 'too_fast', 'question' => 'bad_question', 'later' => 'their_fault']]]],
     'datasets' => [

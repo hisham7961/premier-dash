@@ -64,12 +64,15 @@ Drawn tableDrawn(BuildContext context, TableBlock block, {String? note}) {
       ]),
       if (block.pages > 1 || block.page > 1)
         if (ask == null)
-          ProseText(groundSay(strings, 'firstOnly'), style: small)
+          ProseText('${groundSay(strings, 'firstOnly')} ${_inTotal(context, block)}', style: small)
         else
           _Pages(block, ask: ask),
     ],
   );
 }
+
+String _inTotal(BuildContext context, TableBlock block) =>
+    phoneSay(Strings.of(context), 'inTotal', {'n': isolated(formatsOf(context).count(block.all))});
 
 /// A row is called by its first cell.
 String _nameOf(BuildContext context, List<ColumnOf> columns, RowOf row) =>
@@ -209,10 +212,13 @@ class _Pages extends StatelessWidget {
         ),
         Expanded(
           child: Text(
-            phoneSay(strings, 'rows', {
-              'page': isolated(formats.count(page)),
-              'pages': isolated(formats.count(block.pages)),
-            }),
+            [
+              phoneSay(strings, 'rows', {
+                'page': isolated(formats.count(page)),
+                'pages': isolated(formats.count(block.pages)),
+              }),
+              _inTotal(context, block),
+            ].join('\n'),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall,
           ),

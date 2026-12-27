@@ -8,14 +8,15 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/api_client.dart';
 import '../../../../data/enterprise/views_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/enterprise_view.dart';
 import '../../../../state/app_state.dart';
+import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart' show ActBar;
-import '../../workforce/ops/ops_parts.dart' show OldNote;
 import 'figures.dart';
 import 'sources.dart';
 import 'view_block.dart';
@@ -38,10 +39,18 @@ class ViewPage extends StatelessWidget {
   final FiltersController filters;
 
   Future<Reply> _ask() async {
-    final reply = await views.told(question.view!, question.asked);
-    if (reply is Answered) question.learn(reply.answer);
+    final asking = question.ask();
+    try {
+      final reply = await views.told(question.view!, question.asked);
+      if (reply is Answered) question.learn(asking, reply.answer);
+      // Where it is narrowed, it may be the record that is not there.
+      if (reply is NotHere && !question.isNarrowed) question.forget(asking);
 
-    return reply;
+      return reply;
+    } on ApiException catch (cause) {
+      if (isClosing(cause)) question.forget(asking);
+      rethrow;
+    }
   }
 
   @override
