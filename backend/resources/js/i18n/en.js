@@ -15424,10 +15424,24 @@ export default {
                         cleared: 'Source data past its time taken away',
                         person_forgotten: 'Person forgotten in source data',
                     },
-                    authority: { proposed: 'Change of who is believed asked for', approved: 'Change of who is believed approved', refused: 'Change of who is believed refused', withdrawn: 'Change of who is believed withdrawn' },
-                    trust_target: { proposed: 'What is expected of data asked for', approved: 'What is expected of data approved', refused: 'What is expected of data refused', withdrawn: 'What is expected of data withdrawn' },
-                    conflict: { decided: 'Contradiction between records settled' },
-                    drift: { looked_at: 'Change at a source looked at' },
+                    authority: {
+                        proposed: 'Change of who is believed asked for',
+                        approved: 'Change of who is believed approved',
+                        refused: 'Change of who is believed refused',
+                        withdrawn: 'Change of who is believed withdrawn',
+                    },
+                    trust_target: {
+                        proposed: 'What is expected of data asked for',
+                        approved: 'What is expected of data approved',
+                        refused: 'What is expected of data refused',
+                        withdrawn: 'What is expected of data withdrawn',
+                    },
+                    conflict: {
+                        decided: 'Contradiction between records settled',
+                    },
+                    drift: {
+                        looked_at: 'Change at a source looked at',
+                    },
                     identity: {
                         link: 'Two records said to be one',
                         reject: 'Two records said to be two',
