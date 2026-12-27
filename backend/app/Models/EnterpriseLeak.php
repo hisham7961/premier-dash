@@ -64,7 +64,7 @@ class EnterpriseLeak extends Model
     {
         return [
             'evidence' => 'array', 'connect_source_id' => 'integer', 'lock_version' => 'integer', 'on_day' => 'immutable_date', 'due_on' => 'immutable_date', 'expected' => 'decimal:6', 'observed' => 'decimal:6', 'exposure' => 'decimal:6',
-            'suspected' => 'decimal:6', 'recovered' => 'decimal:6', 'suspected_at' => 'immutable_datetime', 'opened_at' => 'immutable_datetime', 'moved_at' => 'immutable_datetime', 'closed_at' => 'immutable_datetime',
+            'suspected' => 'decimal:6', 'recovered' => 'decimal:6', 'suspected_at' => 'immutable_datetime', 'opened_at' => 'immutable_datetime', 'moved_at' => 'immutable_datetime', 'closed_at' => 'immutable_datetime', 'recovered_at' => 'immutable_datetime',
         ];
     }
 

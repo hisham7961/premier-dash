@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Assurance;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Models\FabricCase;
 use Illuminate\Support\Facades\DB;
 
@@ -48,7 +49,7 @@ final class Missing
         [$first, $second, $third] = self::AGES;
 
         return DB::select(self::ALL."select company, kind, trim(currency) as currency, reason, is_suspected, case when d.days <= {$first} then 0 when d.days <= {$second} then 1 when d.days <= {$third} then 2 else 3 end as age, count(*) as many, count(followed) as followed, sum(exposure) as exposure
-            from told cross join lateral (select :today::date - since::date as days) d group by 1, 2, 3, 4, 5, 6 order by 1, 2, 3", self::with($companies, $kinds) + ['today' => $today]);
+            from told cross join lateral (select :today::date - (since at time zone :zone)::date as days) d group by 1, 2, 3, 4, 5, 6 order by 1, 2, 3", self::with($companies, $kinds) + ['today' => $today, 'zone' => BusinessTime::zone()]);
     }
 
     /**
@@ -75,11 +76,11 @@ final class Missing
      */
     public static function cameBack(array $companies, array $kinds, string $from, string $until): array
     {
-        $rows = DB::select("select k.legal_entity_id as company, k.kind, trim(k.currency) as currency, sum(k.recovered) as amount from enterprise_leaks k where k.legal_entity_id = any(:companies::bigint[]) and k.kind = any(:kinds::text[]) and k.recovered > 0 and k.moved_at::date between :from and :until group by 1, 2, 3
+        $rows = DB::select("select k.legal_entity_id as company, k.kind, trim(k.currency) as currency, sum(k.recovered) as amount from enterprise_leaks k where k.legal_entity_id = any(:companies::bigint[]) and k.kind = any(:kinds::text[]) and k.recovered > 0 and (k.recovered_at at time zone :zone)::date between :from and :until group by 1, 2, 3
             union all
             select x.legal_entity_id, x.kind, trim(x.currency), sum(least(abs(coalesce(s.expected, 0) - coalesce(s.observed, 0)), greatest(0, case when x.kind = any(:taken::text[]) then coalesce(s.observed, 0) - coalesce(x.observed, 0) else coalesce(x.observed, 0) - coalesce(s.observed, 0) end)))
             from fabric_cases x join lateral (select * from fabric_case_steps s where s.fabric_case_id = x.id and s.reason = 'discrepancy' and s.state in ('open', 'reopened') order by s.id limit 1) s on true
-            where x.legal_entity_id = any(:companies::bigint[]) and x.kind = any(:kinds::text[]) and x.kind = any(:cases::text[]) and x.state = 'settled' and x.moved_at::date between :from and :until group by 1, 2, 3", self::with($companies, $kinds) + ['from' => $from, 'until' => $until]);
+            where x.legal_entity_id = any(:companies::bigint[]) and x.kind = any(:kinds::text[]) and x.kind = any(:cases::text[]) and x.state = 'settled' and (x.moved_at at time zone :zone)::date between :from and :until group by 1, 2, 3", self::with($companies, $kinds) + ['from' => $from, 'until' => $until, 'zone' => BusinessTime::zone()]);
 
         return array_values(array_filter($rows, static fn (object $one): bool => bccomp((string) $one->amount, '0', 6) === 1));
     }

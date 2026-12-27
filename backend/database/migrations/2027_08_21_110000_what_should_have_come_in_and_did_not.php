@@ -39,6 +39,7 @@ return new class extends Migration
             $table->decimal('suspected', 20, 6)->nullable();
             // What of that came in since. Nobody has said yet that it came because of anything.
             $table->decimal('recovered', 20, 6)->nullable();
+            $table->timestampTz('recovered_at', 6)->nullable();
             $table->unsignedInteger('lock_version')->default(1);
             $table->timestampTz('opened_at', 6)->useCurrent();
             $table->timestampTz('moved_at', 6)->useCurrent();
