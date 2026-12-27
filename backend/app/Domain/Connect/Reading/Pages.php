@@ -153,9 +153,9 @@ final readonly class Pages
 
         $parts = is_string($next) ? parse_url($next) : false;
 
-        // Some give the path alone.
+        // Some give the path alone, or write it in other letters. It is compared and never taken: we ask at our own.
         if (! is_array($parts) || (isset($parts['host']) && (strtolower($parts['host']) !== $asked->host || ($parts['scheme'] ?? '') !== 'https'))
-            || isset($parts['port']) || isset($parts['user']) || isset($parts['pass']) || rawurldecode($parts['path'] ?? '') !== rawurldecode($asked->path) || ! isset($parts['query'])) {
+            || isset($parts['port']) || isset($parts['user']) || isset($parts['pass']) || strcasecmp(rawurldecode($parts['path'] ?? ''), rawurldecode($asked->path)) !== 0 || ! isset($parts['query'])) {
             throw new Refused(Refused::NOT_AN_ANSWER, 'next_elsewhere');
         }
 

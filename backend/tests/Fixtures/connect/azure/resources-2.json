@@ -1,0 +1,27 @@
+{
+ "totalRecords": 4,
+ "count": 2,
+ "resultTruncated": "false",
+ "data": [
+  {
+   "id": "/subscriptions/00000000-0000-4000-8000-000000000002/resourcegroups/till/providers/microsoft.network/publicipaddresses/till-ip",
+   "name": "till-ip",
+   "type": "microsoft.network/publicipaddresses",
+   "location": "westeurope",
+   "project": "",
+   "made": "",
+   "gb": null,
+   "state": "used"
+  },
+  {
+   "id": "/subscriptions/00000000-0000-4000-8000-000000000002/resourcegroups/till/providers/microsoft.sql/servers/databases/books",
+   "name": "books",
+   "type": "microsoft.sql/servers/databases",
+   "location": "westeurope",
+   "project": "",
+   "made": "",
+   "gb": null,
+   "state": "Paused"
+  }
+ ]
+}

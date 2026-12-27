@@ -12,7 +12,7 @@ use Illuminate\Support\ServiceProvider;
 final class CloudProvider extends ServiceProvider
 {
     private const SHAPES = [
-        'github' => Shapes\GitHub::class, 'aws' => Shapes\Aws::class, 'hetzner' => Shapes\Hetzner::class, 'digitalocean' => Shapes\DigitalOcean::class, 'google_cloud' => Shapes\GoogleCloud::class,
+        'github' => Shapes\GitHub::class, 'aws' => Shapes\Aws::class, 'hetzner' => Shapes\Hetzner::class, 'digitalocean' => Shapes\DigitalOcean::class, 'google_cloud' => Shapes\GoogleCloud::class, 'azure' => Shapes\Azure::class,
     ];
 
     /** Where a cloud names the service it charges for, the unit, and all that tells one line from another. */

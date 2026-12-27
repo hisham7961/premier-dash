@@ -42,6 +42,7 @@ final class ManifestCheck
      */
     public const READING_POSTS = [
         'aws' => ['/' => 'What is asked stands in the header X-Amz-Target, which is held to the words for reading: GetCostAndUsage answers with costs: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_GetCostAndUsage.html'],
+        'azure' => ['/providers/Microsoft.ResourceGraph/resources' => 'It answers one question about what stands there and has no way to change it: https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview'],
         'google_cloud' => ['/bigquery/v2/projects/{project}/queries' => 'It answers one question that begins with SELECT, with a right that cannot write: https://docs.cloud.google.com/bigquery/docs/reference/rest/v2/jobs/query'],
     ];
 
