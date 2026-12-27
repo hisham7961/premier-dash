@@ -61,13 +61,22 @@ final readonly class Proposing
         $lines = [];
         $open = [];
 
+        [$chosen, $all] = $this->chosen($told->questions);
+
         if ($told->hosts !== []) {
-            $lines[] = Lines::line('hosts', array_values(array_unique(array_column($told->hosts, 'host'))), 'told_there', Lines::LIKELY, $by, $told->hosts[0]['says'], $told->hosts[0]['source']);
+            // One yes takes all of them on, so each stands there with the words that name it.
+            $hosts = [];
+
+            foreach ($told->hosts as $one) {
+                count($hosts) < 20 && $hosts[$one['host']] ??= $one;
+            }
+
+            $hosts = array_values($hosts);
+            $says = count($hosts) === 1 ? $hosts[0]['says'] : implode("\n", array_map(static fn (array $one): string => "{$one['host']}: ".self::around((string) $one['says'], $one['host']), $hosts));
+            $lines[] = Lines::line('hosts', array_column($hosts, 'host'), 'told_there', Lines::LIKELY, $by, $says, implode(' ', array_unique(array_column($hosts, 'source'))));
         } else {
             $open[] = 'host';
         }
-
-        [$chosen, $all] = $this->chosen($told->questions);
 
         if ($told->signsIn !== []) {
             $rights = array_values(array_unique(array_merge([], ...array_values(array_map(static fn (Question $one): array => $one->rights, $chosen)))));
@@ -86,13 +95,14 @@ final readonly class Proposing
         }
 
         $base = $told->hosts[0]['base'] ?? '';
-        $typed = [];
+        [$typed, $within] = [[], []];
 
         foreach ($chosen as $dataset => $question) {
             foreach (self::placesIn($question->path) as $name => $key) {
+                $within[$question->source] ??= $question->says === null || LooksLikeAKey::inText($question->says) ? $question->path : $question->says;
                 $typed[$key] = ['key' => $key, 'pattern' => '/^[A-Za-z0-9_-]{1,80}$/', 'names' => ['en' => $name, 'ar' => $name]];
             }
-            array_push($lines, ...$this->dataset($dataset, $question, $base, $by));
+            array_push($lines, ...$this->dataset($dataset, $question, $base, $told->hosts[0]['host'] ?? null, $by));
             $question->fields === [] && $open[] = "fields:{$dataset}";
             $filled = [...array_keys(self::pages($question)[1]), ...array_keys(self::since($question)[1])];
 
@@ -101,12 +111,18 @@ final readonly class Proposing
             }
         }
 
-        $typed === [] || $lines[] = Lines::line('settings', array_values($typed), 'stands_in_the_path', Lines::LIKELY, $by);
+        $typed === [] || $lines[] = Lines::line('settings', array_values($typed), 'stands_in_the_path', Lines::LIKELY, $by, implode("\n", $within), implode(' ', array_keys($within)));
         $chosen === [] && $open[] = 'questions';
         // What proves that a right works and what the account is called is known only to somebody who knows the system.
         array_push($open, 'probe', 'sources');
 
         return ['lines' => $lines, 'open' => $open, 'questions' => array_slice($all, 0, 300)];
+    }
+
+    /** So much of a passage that the name of the server is in it. */
+    private static function around(string $says, string $host): string
+    {
+        return mb_substr($says, max(0, (int) mb_stripos($says, $host) - 60), 160);
     }
 
     /**
@@ -150,26 +166,29 @@ final readonly class Proposing
     }
 
     /** @return list<array<string, mixed>> */
-    private function dataset(string $dataset, Question $question, string $base, string $by): array
+    private function dataset(string $dataset, Question $question, string $base, ?string $first, string $by): array
     {
         $at = "datasets.{$dataset}";
         [$pages, $words, $size] = self::pages($question);
         [$since, $asked] = self::since($question);
         $query = $words + $asked;
         $places = self::placesIn($question->path);
-        $ask = ['method' => $question->method, 'path' => rtrim($base, '/').str_replace(array_map(static fn (string $one): string => '{'.$one.'}', array_keys($places)), array_map(static fn (string $one): string => '{'.$one.'}', array_values($places)), $question->path)];
+        // One written with its server is whole as it is, and is asked there and nowhere else.
+        $ask = ['method' => $question->method, ...($question->host === null || $question->host === $first ? [] : ['host' => $question->host]), 'path' => ($question->host === null ? rtrim($base, '/') : '').str_replace(array_map(static fn (string $one): string => '{'.$one.'}', array_keys($places)), array_map(static fn (string $one): string => '{'.$one.'}', array_values($places)), $question->path)];
 
         if ($question->method === 'POST') {
-            $ask['reading'] = "{$question->source}: ".mb_substr($question->says ?? $question->name, 0, 200);
+            // That it changes nothing is left open: a person says it, with the page that does.
             $query === [] || $ask['body'] = $query;
         } elseif ($query !== []) {
             $ask['query'] = $query;
         }
 
         $size === null || $ask['size'] = $size;
-        $lines = [Lines::line("{$at}.ask", $ask, 'called_so', Lines::LIKELY, $by, $question->says, $question->source), Lines::line("{$at}.pages", $pages, $pages['kind'] === 'none' ? 'no_pages_told' : 'told_there', $pages['kind'] === 'none' ? Lines::GUESSED : Lines::LIKELY, $by, source: $question->source)];
-        $lines[] = Lines::line("{$at}.rows", $question->rows ?? '', $question->rows === null ? 'answer_not_told' : 'told_there', $question->rows === null ? Lines::GUESSED : Lines::LIKELY, $by, source: $question->source);
-        $lines[] = Lines::line("{$at}.by", $since, $since['kind'] === 'none' ? 'nothing_told_of_changes' : 'told_there', $since['kind'] === 'none' ? Lines::GUESSED : Lines::LIKELY, $by, source: $question->source);
+        // The question itself is left out with a passage that holds a key; what is told beside it only loses the passage.
+        $says = $question->says !== null && LooksLikeAKey::inText($question->says) ? null : $question->says;
+        $lines = [Lines::line("{$at}.ask", $ask, 'called_so', Lines::LIKELY, $by, $question->says, $question->source), Lines::line("{$at}.pages", $pages, $pages['kind'] === 'none' ? 'no_pages_told' : 'told_there', $pages['kind'] === 'none' ? Lines::GUESSED : Lines::LIKELY, $by, $says, $question->source)];
+        $lines[] = Lines::line("{$at}.rows", $question->rows ?? '', $question->rows === null ? 'answer_not_told' : 'told_there', $question->rows === null ? Lines::GUESSED : Lines::LIKELY, $by, $says, $question->source);
+        $lines[] = Lines::line("{$at}.by", $since, $since['kind'] === 'none' ? 'nothing_told_of_changes' : 'told_there', $since['kind'] === 'none' ? Lines::GUESSED : Lines::LIKELY, $by, $says, $question->source);
         $lines[] = Lines::line("{$at}.every_minutes", ['least' => 15, 'usual' => $since['kind'] === 'none' ? 1_440 : 60], 'usual', Lines::GUESSED, $by);
 
         return [...$lines, ...$this->mappings->propose(Datasets::get($dataset), $question->fields, $by)];

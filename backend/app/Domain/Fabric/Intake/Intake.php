@@ -202,7 +202,7 @@ final readonly class Intake implements TakesFactsIn
             $records[$row->key.'#'.$revision] = [
                 'legal_entity_id' => $source->company, 'connect_source_id' => $source->source, 'dataset' => $set->key, 'key' => $row->key, 'revision' => $revision,
                 'seen_at' => $at, 'taken_at' => $now, 'digest' => $digest, 'body' => (object) $row->body, 'is_gone' => $row->isGone, 'is_ours' => $isOurs, 'is_last' => $isLast, 'person' => $person,
-                'read_by' => $how->readBy, 'version' => $how->version, 'run' => $how->run, 'mode' => $how->mode, 'taken_by' => $how->byUser,
+                'read_by' => $how->readBy, 'version' => $how->version, 'run' => $how->run, 'mode' => $how->mode,
             ];
         };
 
@@ -351,7 +351,7 @@ final readonly class Intake implements TakesFactsIn
      */
     private function write(SourceScope $source, Dataset $set, array $standing, array $ids, string $now, string $zone): void
     {
-        [$whole, $later, $parts] = [[], [], []];
+        [$whole, $later, $parts, $isNew] = [[], [], [], true];
         $closed = $this->closed($source, $set, $standing);
 
         foreach ($standing as $key => $stands) {
@@ -360,6 +360,7 @@ final readonly class Intake implements TakesFactsIn
 
             if ($stands->writes === Standing::WHOLE && $stands->values !== null) {
                 $body = array_diff_key($stands->values->body, $set->children);
+                $isNew = $isNew && $stands->fact === null;
                 $whole[] = ['legal_entity_id' => $source->company, 'connect_source_id' => $source->source] + $state
                     + ['taken_at' => $now, 'gone_at' => $stands->goneAt] + $stands->values->sealed + ($closed[$key] ?? []) + $body + ['on_day' => self::day($set, $stands->values, $stands->confirmedAt, $zone)];
 
@@ -374,7 +375,7 @@ final readonly class Intake implements TakesFactsIn
             }
         }
 
-        foreach ($whole === [] ? [] : $this->tables->write($set, $source, $whole, $parts) as $key => $id) {
+        foreach ($whole === [] ? [] : $this->tables->write($set, $source, $whole, $parts, $isNew) as $key => $id) {
             $standing[$key]->fact = $id;
         }
 

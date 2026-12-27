@@ -148,3 +148,27 @@ test('in Arabic every page is in Arabic, and no figure drifts', async () => {
         assert.ok(!/enterprise\.builder/.test(text), 'a key stands where words should');
     }
 });
+
+test('what went in by itself stands open above what was answered, and only a person says that it is right', async () => {
+    const sent = [];
+    const line = (id, state, label) => ({ id, at: `x.${id}`, where: said(`Place ${id}`), step: 'questions', value: `value-${id}`, because: said('It says so.'), sure: 'likely', sure_label: said('Likely'), by: said('From the pages'), passage: `words-${id}`, source: null, needs_a_person: false, state, state_label: said(label) });
+    const lines = [line(1, 'stood', 'Filled in by itself'), line(2, 'stood', 'Filled in by itself'), line(3, 'taken', 'Taken on')];
+    const page = await open('/enterprise/connectors/writing/5?entity=7', writing({ lines, waiting: 0 }, { [`POST ${at}/proposals/5/lines`]: ({ body }) => { sent.push(body); return { data: proposal({ lines: [], lock_version: 5 }) }; } }));
+    const text = read(page);
+    assert.match(text, /Filled in by themselves: 2\. Look at them\./);
+    assert.match(text, /1 answered/);
+    assert.match(text, /words-1/);
+    assert.doesNotMatch(text, /Nothing of this counts/);
+    await page.click('These are right');
+    page.close();
+    assert.deepEqual(sent.map(({ take, leave }) => [take, leave]), [[[1, 2], []]]);
+});
+
+test('a version says what of it was not tried, what is shown in part and that others no longer begin with it', async () => {
+    const told = whole2({ state: 'left', shared_says: said('Still shared, and no longer in force.'), not_shown: 7, proven: [{ dataset: 'orders', label: said('Orders of a store'), came: 2, taken: 2, refused: 0, at: '2026-12-22T08:00:00Z', still_holds: true, without: [{ key: 'parts', label: said('Asked in parts') }] }] });
+    told.difference[0].is_part = true;
+    const page = await open('/enterprise/connectors/written/3?entity=7', { [`${at}/versions/3`]: { data: told } });
+    const text = read(page);
+    page.close();
+    for (const words of [/Not tried: Asked in parts\./, /only the part that differs is shown/, /not listed here: 7/, /Still shared, and no longer in force\./]) assert.match(text, words);
+});

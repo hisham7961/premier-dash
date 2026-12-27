@@ -106,12 +106,12 @@ final readonly class Connectors
         return null;
     }
 
-    /** One written here is tried when an example was read by every one of its datasets as they were approved. @return array{manifest: string, answers: int}|null */
+    /** One written here is tried when an example was read by every one of its datasets as they were approved, with nothing they ask left out. @return array{manifest: string, answers: int}|null */
     private function triedHere(?int $company, Manifest $manifest): ?array
     {
         $proven = $this->written->among($company, static fn (Builder $its): ?array => $its->where('key', $manifest->key)->where('version', $manifest->version)->first(['id', 'proven'])?->proven) ?? [];
 
-        return array_diff_key($manifest->datasets, array_filter((array) $proven, static fn (array $one): bool => $one['taken'] > 0)) === [] ? ['manifest' => $manifest->digest(), 'answers' => count((array) $proven)] : null;
+        return array_diff_key($manifest->datasets, array_filter((array) $proven, static fn (array $one): bool => $one['taken'] > 0 && ($one['without'] ?? []) === [])) === [] ? ['manifest' => $manifest->digest(), 'answers' => count((array) $proven)] : null;
     }
 
     /** Where it is written that the invented answers of a manifest passed, by the test that plays them. */

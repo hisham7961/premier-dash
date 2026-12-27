@@ -1,5 +1,5 @@
 <script setup>
-/* Lines somebody or something proposed: where each would stand, what it rests on, and the yes or no of a person. */
+/* Lines somebody or something proposed, in three kinds: those that wait for a person, those that went in by themselves and were looked at by nobody, and those a person answered. */
 import { computed, ref, watch } from 'vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import RowList from '../../legal/RowList.vue';
@@ -19,7 +19,8 @@ const chosen = ref([]);
 watch(() => props.lines, () => { chosen.value = []; });
 const all = computed({ get: () => waiting.value.length > 0 && chosen.value.length === waiting.value.length, set: (on) => { chosen.value = on ? waiting.value.map(({ id }) => id) : []; } });
 const written = (value) => (typeof value === 'string' ? value : JSON.stringify(value));
-const settled = computed(() => props.lines.filter(({ state }) => state !== 'waiting').map((one) => ({ key: one.id, name: say(one.where), about: [written(one.value), say(one.because)], state: say(one.state_label), tone: one.state === 'taken' ? 'positive' : 'neutral' })));
+const stood = computed(() => props.lines.filter(({ state }) => state === 'stood'));
+const settled = computed(() => props.lines.filter(({ state }) => !['waiting', 'stood'].includes(state)).map((one) => ({ key: one.id, name: say(one.where), about: [written(one.value), say(one.because)], state: say(one.state_label), tone: one.state === 'taken' ? 'positive' : 'neutral' })));
 </script>
 
 <template>
@@ -43,6 +44,22 @@ const settled = computed(() => props.lines.filter(({ state }) => state !== 'wait
         <UiButton :disabled="busy || chosen.length === 0" @click="$emit('answer', { take: [], leave: chosen })">{{ word('leave') }}</UiButton>
       </div>
     </template>
+    <section v-if="stood.length > 0" class="stood">
+      <h3>{{ word('stood', { n: stood.length }) }}</h3>
+      <p class="quiet">{{ word('stoodSays') }}</p>
+      <ul class="waiting">
+        <li v-for="one in stood" :key="one.id">
+          <div>
+            <span class="where">{{ say(one.where) }}</span>
+            <code dir="ltr">{{ written(one.value) }}</code>
+            <p>{{ say(one.because) }} <StatusChip :tone="SURE[one.sure]" :label="say(one.sure_label)" /> <span class="quiet">{{ say(one.by) }}</span></p>
+            <blockquote v-if="one.passage"><bdi>{{ one.passage }}</bdi></blockquote>
+            <p v-if="one.source" class="quiet"><bdi dir="ltr">{{ one.source }}</bdi></p>
+          </div>
+        </li>
+      </ul>
+      <div v-if="mayWrite" class="acts"><UiButton :disabled="busy" @click="$emit('answer', { take: stood.map(({ id }) => id), leave: [] })">{{ word('right') }}</UiButton></div>
+    </section>
     <FoldedPart v-if="settled.length > 0" :label="word('settled', { n: settled.length })"><RowList :rows="settled" bare /></FoldedPart>
   </div>
 </template>
@@ -57,7 +74,10 @@ const settled = computed(() => props.lines.filter(({ state }) => state !== 'wait
 .all { display: flex; gap: 10px; align-items: center; min-block-size: 32px; font-size: 14px; }
 .where { font-weight: 600; font-size: 14px; }
 code { overflow-wrap: anywhere; font-size: 13px; text-align: start; }
-blockquote { margin: 0; padding-inline-start: 10px; border-inline-start: 2px solid var(--border); font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
+blockquote { white-space: pre-line; margin: 0; padding-inline-start: 10px; border-inline-start: 2px solid var(--border); font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
 .quiet { color: var(--text-muted); font-size: 13px; overflow-wrap: anywhere; }
+.stood { display: grid; gap: 8px; }
+.stood h3 { margin: 0; font-size: 15px; }
+.stood > .quiet { margin: 0; }
 .acts { display: flex; flex-wrap: wrap; gap: 10px; }
 </style>

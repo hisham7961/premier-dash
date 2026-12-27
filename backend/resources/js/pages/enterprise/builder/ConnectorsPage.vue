@@ -35,7 +35,7 @@ const writing = useEnterpriseResource((ask) => ask('/builder/proposals'), { read
 
 const row = (one) => ({
     key: one.id, name: word('versionOf', { name: nameOf(one.names), n: one.version }), to: to(`/enterprise/connectors/written/${one.id}`), state: say(one.state_label), tone: TONES[one.state] ?? 'neutral',
-    about: [listed(one.datasets), one.written_by ? word('writtenBy', { name: one.written_by, day: formatDate(one.written_at, locale.value) }) : null, one.is_own ? (one.is_shared ? word('shared') : null) : word('ofAnother')], quote: one.because,
+    about: [listed(one.datasets), one.written_by ? word('writtenBy', { name: one.written_by, day: formatDate(one.written_at, locale.value) }) : null, one.is_own ? (one.shared_says ? { text: say(one.shared_says), tone: 'warning' } : one.is_shared ? word('shared') : null) : word('ofAnother')], quote: one.because,
 });
 const all = computed(() => versions.data.value?.data ?? []);
 const waiting = computed(() => all.value.filter(({ state }) => state === 'waiting').map(row));

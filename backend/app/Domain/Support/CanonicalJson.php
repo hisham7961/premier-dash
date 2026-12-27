@@ -59,7 +59,9 @@ final class CanonicalJson
         $sorted = [];
 
         foreach ($keys as $key) {
-            $sorted[(string) $key] = self::normalise($value[$key]);
+            $one = $value[$key];
+            // Most of them are a word or nothing, and those are as they are.
+            $sorted[(string) $key] = is_string($one) || $one === null ? $one : self::normalise($one);
         }
 
         return $sorted;

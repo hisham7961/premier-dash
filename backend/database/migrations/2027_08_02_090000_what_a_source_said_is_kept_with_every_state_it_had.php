@@ -40,7 +40,6 @@ return new class extends Migration
             $table->unsignedInteger('version');
             $table->unsignedBigInteger('run')->nullable();
             $table->string('mode', 12);
-            $table->foreignId('taken_by')->nullable()->constrained('users')->restrictOnDelete();
 
             $table->foreign(['connect_source_id', 'legal_entity_id'])->references(['id', 'legal_entity_id'])->on('connect_sources')->restrictOnDelete();
             $table->unique(['connect_source_id', 'dataset', 'key', 'revision']);
@@ -49,7 +48,6 @@ return new class extends Migration
         DB::statement('CREATE UNIQUE INDEX fabric_records_one_holds ON fabric_records (connect_source_id, dataset, key) WHERE is_last');
         DB::statement('CREATE INDEX fabric_records_person_index ON fabric_records (legal_entity_id, person) WHERE person IS NOT NULL');
         DB::statement('CREATE INDEX fabric_records_run_index ON fabric_records (run) WHERE run IS NOT NULL');
-        DB::statement('CREATE INDEX fabric_records_taken_by_index ON fabric_records (taken_by) WHERE taken_by IS NOT NULL');
         DB::statement("ALTER TABLE fabric_records
             ADD CONSTRAINT fabric_records_mode_known CHECK (mode IN ('full', 'incremental', 'backfill', 'reconcile', 'replay', 'file', 'message')),
             ADD CONSTRAINT fabric_records_revision_counted CHECK (revision > 0),
