@@ -368,6 +368,8 @@
     {"id":"enterprise.procedure","address":"/enterprise/excellence/procedures/:procedure","all":["enterprise.view","enterprise.view_operations"],"parts":{"keep":["enterprise.keep_procedures"]},"capability":"enterprise"},
     {"id":"enterprise.procedure.new","address":"/enterprise/excellence/procedures/new","all":["enterprise.view","enterprise.view_operations","enterprise.keep_procedures"],"capability":"enterprise"},
     {"id":"enterprise.procedure.writing","address":"/enterprise/excellence/procedures/:procedure/writing","all":["enterprise.view","enterprise.view_operations","enterprise.keep_procedures"],"capability":"enterprise"},
+    {"id":"enterprise.agreements","address":"/enterprise/agreements","all":["enterprise.view"],"any":["enterprise.view_supply","enterprise.view_commerce","enterprise.keep_terms"],"parts":{"keep":["enterprise.keep_terms"]},"capability":"enterprise"},
+    {"id":"enterprise.agreement","address":"/enterprise/agreements/:term","all":["enterprise.view"],"any":["enterprise.view_supply","enterprise.view_commerce","enterprise.keep_terms"],"parts":{"keep":["enterprise.keep_terms"]},"capability":"enterprise"},
     {"id":"enterprise.processes","address":"/enterprise/excellence/processes","all":["enterprise.view","enterprise.view_operations"],"capability":"enterprise"},
     {"id":"enterprise.supply_rules","address":"/enterprise/supply/rules","all":["enterprise.view","enterprise.view_supply"],"parts":{"rules":["enterprise.keep_terms"],"looks":["inventory.view","enterprise.reconcile"]},"capability":"enterprise"},
     {"id":"enterprise.cases","address":"/enterprise/cases","all":["enterprise.view"],"capability":"enterprise"},
