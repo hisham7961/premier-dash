@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 32055,
-    "web_count": 29506,
-    "handset_count": 20670,
+    "count": 32056,
+    "web_count": 29507,
+    "handset_count": 20671,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -5057,6 +5057,7 @@
         "enterprise.supply.lookedBy",
         "enterprise.supply.nobodyLooked",
         "enterprise.supply.none",
+        "enterprise.supply.noneCompared",
         "enterprise.supply.noneMeans",
         "enterprise.supply.openLanded",
         "enterprise.supply.openStores",
