@@ -119,6 +119,15 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Engines (`Intelligence\Economics`) take figures and give figures. Do not work a contribution, a share or a difference out anywhere else.
 - Tests: `Tests\Support\AsksForFigures` (`told`, `said`, `everythingIsReadSince`). Without the last, figures of the first told day are estimated.
 
+## What belongs together and where it does not agree (`ties`)
+- `Fabric\Reconcile\Tying::work(company, Span)` alone writes `fabric_ties`; ask it, or dispatch `Jobs\Enterprise\TieWhatFollows`, and never write a tie yourself. A tie names its two ends as `kind`, `origin` (`source:4`, `odoo:1`) and `key`, and only one with `valid_to` null and state `tied` counts.
+- `Fabric\Reconcile\OneSale::of(company, order)` is one sale with five words (agreed, invoiced, paid, settled, claimed). They are names for the same money: show one, never add two. Of several orders that are one sale it counts the one the figures count (`OneSaleIsLinked`).
+- `Agreed::of(company, Span)` says how much of each kind is tied, and what cannot be with the reason. A figure over money that is not tied says so with it.
+- A case is one thing that does not agree (`fabric_cases`), with a reason: `timing` is told as explained and never as a fault. `CaseMoved` (`case.opened`, `case.settled`) is the event to listen to; it is told after the commit.
+- A page leads to a record by `wayOf(side)` (`lib/enterprise/money.js`, on the phone `money_parts.dart`), `/enterprise/money/<kind>/<origin>/<key>`, and to a case by `/enterprise/cases/<id>`.
+- A decision above the company's limit, or without one, is a request (`enterprise.case.accept`, `enterprise.tie.decide`, `enterprise.tolerance.change`) for a second person. Without an approved limit it is always two people.
+- Tests: `Tests\Support\MoneyOnItsWay` (`ordered`, `charged`, `paidOut`, `moved`, `reconciled`, `ties`, `cases`). Without `allWasRead()` nothing is missing, only not read yet.
+
 ## Payment providers and banks (`pay`)
 - Built: `stripe`, `paypal`, `myfatoorah`, `tabby`, `tamara` (claims only), `wise`, `mercury`. Blocked with whom to ask: `relay`, `payoneer`, `mashreq`, `wio`, `local_banks`. Rules and gaps: `docs/v7/data/pay.md`.
 - A payout names its payments in `payout_items` (`for_kind` `charge`, `for_key`, same source). `charges.payout_key` is mostly empty: never take it alone for "settled".
