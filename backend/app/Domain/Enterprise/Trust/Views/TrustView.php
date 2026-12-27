@@ -24,6 +24,7 @@ use App\Domain\Enterprise\Views\ViewDefinition;
 use App\Domain\Fabric\Trust\Conflicts;
 use App\Domain\Fabric\Trust\Drifts;
 use App\Domain\Fabric\Trust\Measure;
+use App\Domain\Fabric\Trust\Targets;
 use App\Domain\Fabric\Trust\Trust;
 use App\Domain\Fabric\Trust\TrustRead;
 use App\Domain\Strategy\Said;
@@ -41,7 +42,7 @@ final class TrustView implements OffersItsOwn, View
         TrustRead::VERIFIED => Block::GOOD, TrustRead::ESTIMATED => null, TrustRead::INFERRED => null, TrustRead::INCOMPLETE => Block::WATCH, TrustRead::STALE => Block::WATCH, TrustRead::CONFLICTING => Block::ACT, TrustRead::UNAVAILABLE => Block::UNKNOWN,
     ];
 
-    public function __construct(private readonly Trust $trust) {}
+    public function __construct(private readonly Trust $trust, private readonly Targets $targets) {}
 
     public function definition(): ViewDefinition
     {
@@ -68,8 +69,9 @@ final class TrustView implements OffersItsOwn, View
         return Building::for($ask)
             ->block('at_a_glance', self::say('tiles'), static fn (): ?Figures => $read === [] ? null : self::tiles($read, $conflicts, $drifts))
             ->block('matrix', self::say('matrix'), static fn (): ?Table => $read === [] ? null : self::matrix($found, $names, $ask))
+            ->block('wholes', self::say('of_what'), static fn (): ?Sentences => $read === [] ? null : self::wholes($found))
             ->block('open', self::say('open'), static fn (): ?Sentences => $read === [] ? null : self::open($found, $names, $ask))
-            ->block('targets', self::say('targets'), static fn (): ?Table => self::targets($names, $ask))
+            ->block('targets', self::say('targets'), fn (): ?Table => $this->targets($names, $ask))
             ->block('reports', self::say('reports'), static fn (): ?Table => self::reports($ask, $names))
             ->block('leads', self::say('open_how'), static fn (): Leads => self::leads($ask, $conflicts + $drifts))
             ->answer(self::coverage($found, $names), $read === [] ? [self::say('nothing')] : [], method: self::say('method'), asOf: $found === [] ? null : max(array_map(static fn (TrustRead $one): mixed => $one->askedAt, $found)));
@@ -112,19 +114,42 @@ final class TrustView implements OffersItsOwn, View
         ]], array_slice($found, ($ask->page - 1) * $ask->size, $ask->size)), $ask->page, max(1, (int) ceil(count($found) / $ask->size)), count($found));
     }
 
-    /** Its share with what the whole is, or why there is none. */
     private static function measured(Measure $one): Said
     {
-        $says = Said::of('enterprise_trust.of.'.$one->of, ['part' => (string) $one->part, 'whole' => (string) $one->whole]);
+        return $one->isKnown() ? Said::of('enterprise_trust.share', ['percent' => (string) $one->percent(), 'part' => (string) $one->part, 'whole' => (string) $one->whole]) : Said::of('enterprise_trust.no_share');
+    }
 
-        return $one->isKnown() ? Said::of('enterprise_trust.share', ['percent' => (string) $one->percent(), 'says' => $says]) : $says;
+    /**
+     * What each share is a share of, and why some have none: once below the table and not in every cell.
+     *
+     * @param  list<TrustRead>  $found
+     */
+    private static function wholes(array $found): ?Sentences
+    {
+        $said = [];
+
+        foreach (array_keys($found === [] ? [] : $found[0]->measures()) as $measure) {
+            foreach (array_unique(array_map(static fn (TrustRead $one): string => $one->measures()[$measure]->of, $found)) as $of) {
+                $said[] = ['said' => Said::of('enterprise_trust.of_what', ['measure' => Said::of('enterprise_trust.measures.'.$measure), 'says' => Said::of('enterprise_trust.of.'.$of)]), 'tone' => null, 'link' => null];
+            }
+        }
+
+        return $said === [] ? null : new Sentences('wholes', self::say('of_what'), $said);
+    }
+
+    /** One contradiction, two of them, eleven: each as its language counts. */
+    private static function counted(string $what, int $count): Said
+    {
+        $in = static fn (string $locale): string => trans_choice('enterprise_trust.'.$what, $count, ['count' => (string) $count], $locale);
+
+        return Said::of('enterprise_ground.as_told', ['name' => ['en' => $in('en'), 'ar' => $in('ar')]]);
     }
 
     private static function why(TrustRead $one): ?Said
     {
         $first = array_key_first($one->limits);
 
-        return $first === null ? null : Said::of('enterprise_trust.limits.'.$first, ['count' => $one->limits[$first]]);
+        return $first === null ? null : self::counted('limits.'.$first, $one->limits[$first]);
     }
 
     /**
@@ -138,7 +163,7 @@ final class TrustView implements OffersItsOwn, View
         foreach ($found as $one) {
             foreach (array_intersect_key($one->limits, array_flip(['conflicts', 'field_gone', 'unknown_words', 'unusual_days', 'halted', 'refused_rows'])) as $limit => $many) {
                 $said[] = [
-                    'said' => Said::of('enterprise_trust.line', ['what' => Said::of('enterprise_facts.datasets.'.$one->dataset), 'company' => $names[$one->company], 'says' => Said::of('enterprise_trust.limits.'.$limit, ['count' => $many])]),
+                    'said' => Said::of('enterprise_trust.line', ['what' => Said::of('enterprise_facts.datasets.'.$one->dataset), 'company' => $names[$one->company], 'says' => self::counted('limits.'.$limit, $many)]),
                     'tone' => $limit === 'conflicts' ? Block::ACT : Block::WATCH, 'link' => in_array($limit, ['halted', 'refused_rows'], true) ? null : '/enterprise/questions?entity='.$one->company,
                 ];
             }
@@ -148,16 +173,16 @@ final class TrustView implements OffersItsOwn, View
     }
 
     /** @param  array<int, array{en: string, ar: string}>  $names */
-    private static function targets(array $names, Ask $ask): ?Table
+    private function targets(array $names, Ask $ask): ?Table
     {
-        $rows = FabricTrustTarget::query()->whereIn('legal_entity_id', $ask->companies)->where('state', FabricTrustTarget::STANDS)->orderBy('id')->get()->keyBy(static fn (FabricTrustTarget $one): string => $one->legal_entity_id.'-'.$one->dataset)->values();
+        $rows = collect(array_merge(...array_map(array_values(...), array_values($this->targets->standing($ask->companies)))));
 
         return $rows->isEmpty() ? null : new Table('targets', self::say('targets'), array_values(array_filter([
             new Column('dataset', self::column('dataset'), isMain: true), $ask->isAboutOne() ? null : new Column('company', self::column('company'), isMain: true), new Column('whole_from', self::column('whole_from'), Column::DAY, true),
             new Column('percent', self::column('percent')), new Column('fresh', self::column('fresh')), new Column('tolerance', self::column('tolerance')), new Column('version', self::column('version')),
         ])), $rows->map(static fn (FabricTrustTarget $one): array => ['key' => 'target-'.$one->id, 'link' => '/enterprise/authority?entity='.$one->legal_entity_id, 'tone' => null, 'cells' => [
             'dataset' => Said::of('enterprise_facts.datasets.'.$one->dataset), ...($ask->isAboutOne() ? [] : ['company' => self::named($names[(int) $one->legal_entity_id])]), 'whole_from' => $one->whole_from?->toDateString(), 'percent' => self::percent($one->whole_percent),
-            'fresh' => $one->fresh_minutes === null ? null : Said::of('enterprise_trust.minutes', ['count' => (int) $one->fresh_minutes]), 'tolerance' => self::percent($one->tolerance_percent), 'version' => (string) $one->version,
+            'fresh' => $one->fresh_minutes === null ? null : self::counted('minutes', (int) $one->fresh_minutes), 'tolerance' => self::percent($one->tolerance_percent), 'version' => (string) $one->version,
         ]])->all(), says: self::say('targets_how'));
     }
 

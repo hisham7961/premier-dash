@@ -11,6 +11,7 @@ use App\Domain\Money\Money;
 use App\Domain\Strategy\Said;
 use App\Models\FabricTie;
 use App\Models\User;
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
 
 /** The words and amounts a tie, a side and a case are shown with. A side its reader may not see is there and says nothing. */
@@ -29,7 +30,7 @@ final class MoneySaid
     {
         return match (true) {
             $amount === null || $currency === null => null,
-            trim($currency) === 'pcs' => Metric::ok((float) $amount),
+            trim($currency) === 'pcs' => Metric::ok(BigDecimal::of($amount)->strippedOfTrailingZeros()),
             default => Metric::ok(Money::fromDatabase($amount, trim($currency))),
         };
     }

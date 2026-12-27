@@ -7,7 +7,7 @@ namespace App\Domain\Fabric\Authority;
 use Carbon\CarbonImmutable;
 
 /** Which decision holds on which days, where a later one takes some of the days of those before it. */
-final class Days
+final class WhichHolds
 {
     /**
      * @template T

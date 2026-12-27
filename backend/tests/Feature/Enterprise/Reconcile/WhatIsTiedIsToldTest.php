@@ -49,7 +49,7 @@ final class WhatIsTiedIsToldTest extends TestCase
 
         $this->moved($this->at['bank'], 'm-1', '294', '2026-05-18', 'PAY2026');
         $this->look();
-        $this->assertStringContainsString('shows the payout on 2026-05-18', $this->stands());
+        $this->assertStringContainsString('shows the payout on 18 May 2026', $this->stands());
         $this->assertStringNotContainsString('no movement there has been matched', $this->stands());
     }
 
@@ -86,7 +86,7 @@ final class WhatIsTiedIsToldTest extends TestCase
     private function stands(): string
     {
         $payment = FabricCharge::query()->withoutLegalEntityScope()->where('key', 'p-1')->sole();
-        $blocks = array_column($this->actingAs($this->insider)->getJson('/api/v1/enterprise/views/treasury.payment_360?'.http_build_query(['companies' => $this->ours->id, 'payment' => $payment->id]))->assertOk()->json('data.blocks'), null, 'key');
+        $blocks = array_column($this->actingAs($this->owner)->getJson('/api/v1/enterprise/views/treasury.payment_360?'.http_build_query(['companies' => $this->ours->id, 'payment' => $payment->id]))->assertOk()->json('data.blocks'), null, 'key');
 
         return (string) json_encode($blocks['stands']);
     }

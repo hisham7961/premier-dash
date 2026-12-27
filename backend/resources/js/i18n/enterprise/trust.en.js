@@ -20,6 +20,7 @@ export default {
     within: 'Within {one}',
     since: 'Since {day}',
     touches: 'Figures that rest on it',
+    andMore: 'and {n} more',
     noFigure: 'No figure uses it.',
     lookedAt: 'I have looked',
     lookTitle: 'What did you find?',

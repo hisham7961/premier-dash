@@ -11,7 +11,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - The words of their states are in `lang/{en,ar}/enterprise_connect.php`.
 
 ## Facts (`../data/facts.md`)
-- In: `app(TakesFactsIn::class)->take($source->asScope($provider), 'orders', $rows, new Taking(...))`, inside your transaction or none; 500 rows are one transaction. `whole` in it means these rows are everything of the span. Whoever brings pages one by one collects the keys and calls `Fabric\Intake\Intake::missing()` once, at the true end.
+- In: `app(TakesFactsIn::class)->take($source->asScope($provider), 'orders', $rows, new Taking(...))`, inside your transaction or none; 1,000 rows are one transaction. `whole` in it means these rows are everything of the span. Whoever brings pages one by one collects the keys and calls `Fabric\Intake\Intake::missing()` once, at the true end.
 - Out: `Fabric\Datasets\Read::of('orders', $companies, $days)`; gone and test ones only when asked. The words of a bank: `Read::wordsOfTheBank()` with its right. Models are named after the dataset (`FabricOrder`, `->lines`), read only.
 - What a field was: `Fabric\History\Changes::of(Reference::toSource($source, 'campaigns', $key), 'budget_day', $days)`; `atStart` null is not known.
 - A person: `Fabric\Intake\Persons::digest($company, 'customer', $value)` finds out by itself what it was given. The first letter of a digest says how much it proves: only `e`, `t` and `a` join two sources.
@@ -163,7 +163,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Who is believed: `Fabric\Authority\Authorities::for($company, $fact, $day)`; figures get it through `SaysWhoSpeaks` (`ApprovedVoices`) by themselves. A new fact is one line in `Authority\Facts` with its dataset and its usual kinds, and a word under `enterprise_trust.facts`.
 - A dataset of yours can be measured at once: `Trust::of($company, 'orders')` or `Trust::over($companies)`. No share without a whole: ask `->percent()`, which is null then, and show what `->of` says.
 - Found two that contradict? `NotesAConflict::note(new Contradiction(...))`. It is never settled by overwriting. Whether a figure is lowered follows from the field it uses.
-- `ties`: implement `Fabric\Contracts\SaysWhatAgrees` (`of`, `withoutEvidence`) and bind it; until then consistency and "cases without evidence" are told as not known.
+- Consistency and "cases without evidence" are told by `Fabric\Contracts\SaysWhatAgrees`, which the ties answer. Null there is "not known", never nought.
 - A figure lowered or unavailable says why itself (`Told\SaysWhatIsDoubted`), in every door. Do not ask `fabric_drifts` or `fabric_conflicts` for that.
 - Where a figure comes from: link to `/enterprise/data?view=data.figure_origin&figure=…&start=…&end=…&entity=…`; as data `GET enterprise/views/figures/{figure}/trace`.
 - A report that names figures keeps them by itself (`Told\Overheard` around `ReportRunner`); a view told into a file is worked out anew for that.
