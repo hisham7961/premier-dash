@@ -61,13 +61,13 @@ final readonly class Channels implements View
         $values = static fn (string $figure): array => array_map(static fn (ResultRow $one): Metric => self::shown($figure, $one->metrics[$figure]), $rows);
         $left = self::seesProfit($ask) ? array_intersect_key(self::left($ask, 'source'), $rows) : [];
         $none = array_map(static fn (): Metric => Metric::unavailable(Unavailable::NO_COST_BASIS), $rows);
-        $question = static fn (string $key, array $values, ?string $better): array => ['key' => $key, 'title' => self::say('tiles.'.$key), 'values' => $values, 'better' => $better];
+        $question = static fn (string $key, array $values, bool $isMore = true): array => ['key' => $key, 'title' => self::say('tiles.'.$key), 'values' => $values, 'better' => Beside::best($values, $isMore)];
 
         return new Beside('beside', self::say('blocks.beside'), array_map(static fn (int|string $key, ResultRow $one): array => ['key' => (string) $key, 'title' => (string) $one->labels['source'], 'link' => self::to(OrdersLeft::KEY, $ask->isAboutOne() ? $ask->companies[0] : null, ['channel' => (string) $key])], array_keys($rows), $rows), [
-            $question('store_sales', $values('store_sales'), 'more'), ...self::seesProfit($ask) ? [
-                $question('left', array_replace($none, array_map(self::amountOf(...), $left)), 'more'), $question('left_share', array_replace($none, array_map(self::shareOf(...), $left)), 'more'),
+            $question('store_sales', $values('store_sales')), ...self::seesProfit($ask) ? [
+                $question('left', array_replace($none, array_map(self::amountOf(...), $left))), $question('left_share', array_replace($none, array_map(self::shareOf(...), $left))),
             ] : [],
-            $question('store_order_count', $values('store_order_count'), 'more'), $question('average_store_order', $values('average_store_order'), 'more'), $question('store_cancel_rate', $values('store_cancel_rate'), 'less'), $question('store_return_rate', $values('store_return_rate'), 'less'),
+            $question('store_order_count', $values('store_order_count')), $question('average_store_order', $values('average_store_order')), $question('store_cancel_rate', $values('store_cancel_rate'), false), $question('store_return_rate', $values('store_return_rate'), false),
         ], self::say('channels.beside_how'));
     }
 
