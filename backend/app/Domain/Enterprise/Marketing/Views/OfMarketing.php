@@ -134,7 +134,7 @@ trait OfMarketing
     private static function thingsOf(array $companies): array
     {
         return ReadOnce::of('campaigns as things '.implode(',', $companies), static fn (): array => DB::table('fabric_entity_links')->whereIn('legal_entity_id', $companies)->where('kind', 'campaign')->where('state', 'linked')->whereNull('valid_to')
-            ->where('key', 'like', 'c:%')->whereNotNull('connect_source_id')->selectRaw("connect_source_id || ':' || substr(key, 3) as named, fabric_entity_id as thing")->pluck('thing', 'named')->map(intval(...))->all());
+            ->where('key', 'like', 'c:%')->whereNotNull('connect_source_id')->selectRaw("connect_source_id || ':' || substr(key, 3) as named, fabric_entity_id as thing")->pluck('thing', 'named')->map(static fn (mixed $one): int => (int) $one)->all());
     }
 
     /** @return list<string>|null the campaigns the filter names, as the figures name them; null where none was chosen */

@@ -101,8 +101,10 @@ final class WhatElse
      */
     private static function sold(array $companies, array $before, array $since): ?array
     {
-        $days = DB::table('fabric_orders')->whereIn('legal_entity_id', $companies)->whereNull('gone_at')->whereRaw('is_test is not true')->whereBetween('on_day', [$before[0], $since[1]])
-            ->groupBy('on_day')->selectRaw('on_day::text as day, count(*) as orders, count(*) filter (where coalesce(reduction, 0) > 0 or coupon is not null) as cheaper')->get();
+        $frame = self::frame($before[0], $since[1]);
+        $days = ReadOnce::of('orders by day '.implode(',', $companies).implode($frame), static fn () => DB::table('fabric_orders')->whereIn('legal_entity_id', $companies)->whereNull('gone_at')->whereRaw('is_test is not true')->whereBetween('on_day', $frame)
+            ->groupBy('on_day')->selectRaw('on_day::text as day, count(*) as orders, count(*) filter (where coalesce(reduction, 0) > 0 or coupon is not null) as cheaper')->get())
+            ->filter(static fn (stdClass $one): bool => $one->day >= $before[0] && $one->day <= $since[1]);
 
         if ($days->isEmpty()) {
             return null;
@@ -201,23 +203,39 @@ final class WhatElse
      */
     public static function steps(array $companies, string $from, string $to): array
     {
-        return ReadOnce::of('changes of campaigns '.implode(',', $companies).$from.$to, static function () use ($companies, $from, $to): array {
-            $steps = Changes::among($companies, 'campaigns', ['budget_day', 'state', 'learning', 'audience', 'bidding', 'countries'], new Span(CarbonImmutable::parse($from, 'UTC'), CarbonImmutable::parse($to, 'UTC')));
+        [$first, $last] = self::frame($from, $to);
+        $steps = ReadOnce::of('changes of campaigns '.implode(',', $companies).$first.$last, static fn (): array => self::read($companies, $first, $last));
 
-            if ($steps === []) {
-                return [];
-            }
+        return array_values(array_filter($steps, static fn (array $one): bool => $one['day'] >= $from && $one['day'] <= $to));
+    }
 
-            $zones = DB::table('connect_sources')->whereIn('legal_entity_id', $companies)->whereIn('id', array_unique(array_column($steps, 'source')))->pluck('zone', 'id');
-            $names = DB::table('fabric_campaigns')->whereIn('legal_entity_id', $companies)->whereIn('connect_source_id', array_unique(array_column($steps, 'source')))->whereIn('key', array_values(array_unique(array_column($steps, 'key'))))
-                ->get(['connect_source_id', 'key', 'campaign_key', 'level', 'name'])->keyBy(static fn (stdClass $one): string => $one->connect_source_id.':'.$one->key);
+    /** Several campaigns are looked at over spans that nearly are the same: whole quarters are read, and once. @return array{0: string, 1: string} */
+    private static function frame(string $from, string $to): array
+    {
+        return [CarbonImmutable::parse($from)->startOfQuarter()->toDateString(), CarbonImmutable::parse($to)->endOfQuarter()->toDateString()];
+    }
 
-            return array_map(static function (array $one) use ($zones, $names): array {
-                $its = $names[$one['source'].':'.$one['key']] ?? null;
+    /**
+     * @param  list<int>  $companies
+     * @return list<array{source: int, key: string, field: string, day: string, was: mixed, is: mixed, campaign: ?string, level: string, name: string}>
+     */
+    private static function read(array $companies, string $from, string $to): array
+    {
+        $steps = Changes::among($companies, 'campaigns', ['budget_day', 'state', 'learning', 'audience', 'bidding', 'countries'], new Span(CarbonImmutable::parse($from, 'UTC'), CarbonImmutable::parse($to, 'UTC')));
 
-                return array_diff_key($one, ['at' => true]) + ['day' => $one['at']->setTimezone($zones[$one['source']] ?? 'UTC')->toDateString(), 'campaign' => $its?->campaign_key, 'level' => $its->level ?? 'campaign', 'name' => $its->name ?? $one['key']];
-            }, $steps);
-        });
+        if ($steps === []) {
+            return [];
+        }
+
+        $zones = DB::table('connect_sources')->whereIn('legal_entity_id', $companies)->whereIn('id', array_unique(array_column($steps, 'source')))->pluck('zone', 'id');
+        $names = DB::table('fabric_campaigns')->whereIn('legal_entity_id', $companies)->whereIn('connect_source_id', array_unique(array_column($steps, 'source')))->whereIn('key', array_values(array_unique(array_column($steps, 'key'))))
+            ->get(['connect_source_id', 'key', 'campaign_key', 'level', 'name'])->keyBy(static fn (stdClass $one): string => $one->connect_source_id.':'.$one->key);
+
+        return array_map(static function (array $one) use ($zones, $names): array {
+            $its = $names[$one['source'].':'.$one['key']] ?? null;
+
+            return array_diff_key($one, ['at' => true]) + ['day' => $one['at']->setTimezone($zones[$one['source']] ?? 'UTC')->toDateString(), 'campaign' => $its?->campaign_key, 'level' => $its->level ?? 'campaign', 'name' => $its->name ?? $one['key']];
+        }, $steps);
     }
 
     /** @return array{en: string, ar: string} */

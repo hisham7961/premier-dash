@@ -30,6 +30,9 @@ final readonly class AdFigures
     /** What the pages tell of the shops for a whole span. */
     private const OF_ORDERS = ['store_sales', 'store_sales_net', 'store_order_count', 'store_new_customers', 'marketing_efficiency', 'ad_cost_per_new_customer'];
 
+    /** And of the days of the accounts. */
+    private const OF_ADS = ['ad_spend', 'ad_impressions', 'ad_clicks', 'ad_click_rate', 'ad_cost_per_click'];
+
     private function __construct(private MetricContext $context, private ?User $reader) {}
 
     public static function for(Ask $ask, ?string $currency = null): self
@@ -100,21 +103,21 @@ final readonly class AdFigures
      */
     public function totals(array $metrics, array $filters = []): array
     {
-        $ofOrders = $filters === [] ? array_values(array_intersect($metrics, self::OF_ORDERS)) : [];
-        $others = array_values(array_diff($metrics, $ofOrders));
-        $totals = [...($others === [] ? [] : $this->ask($others, ['filters' => $filters])->totals), ...($ofOrders === [] ? [] : $this->ofOrders($ofOrders))];
+        $totals = [];
+        $left = $metrics;
+
+        // The parts of a page each ask for some of these. What was told of the days is gone through once for all of them.
+        $these = $filters === [] ? [...self::OF_ORDERS, ...self::OF_ADS] : self::OF_ADS;
+        $these = $this->reader === null ? $these : MetricRegistry::readableBy($this->reader, $these);
+
+        if (array_intersect($left, $these) !== []) {
+            $totals = $this->ask($these, ['filters' => $filters])->totals;
+            $left = array_values(array_diff($left, array_keys($totals)));
+        }
+
+        $totals += $left === [] ? [] : $this->ask($left, ['filters' => $filters])->totals;
 
         return array_combine($metrics, array_map(static fn (string $one): Metric => $totals[$one] ?? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE), $metrics));
-    }
-
-    /** The parts of a page each ask for some of these. The orders of a month are gone through once for all of them. @param  list<string>  $metrics  @return array<string, Metric> */
-    private function ofOrders(array $metrics): array
-    {
-        $context = $this->context;
-        $all = array_values(array_unique([...$metrics, ...array_filter(self::OF_ORDERS, static fn (string $one): bool => array_all(MetricRegistry::get($one)->needs(), $context->can(...)))]));
-        sort($all);
-
-        return ReadOnce::of('orders beside advertising '.$context->fingerprint(...$all), fn (): array => $this->ask($all, [])->totals);
     }
 
     /**
@@ -149,11 +152,38 @@ final readonly class AdFigures
     }
 
     /**
+     * The days of several things at once, as {@see course} tells those of one.
+     *
+     * @param  list<string>  $metrics
+     * @param  list<string>  $these  as the figures name them
+     * @return array<string, array<string, array<string, Metric>>> by the thing and the day
+     */
+    public function courses(array $metrics, string $by, array $these): array
+    {
+        $found = [];
+
+        // An answer has so many lines and no more, and no thing may lose its last days to that.
+        foreach ($these === [] ? [] : array_chunk($these, max(1, intdiv(AnalyticsQuery::MAX_LIMIT, $this->context->range->days()))) as $some) {
+            foreach ($this->ask($metrics, ['totals' => false, 'dimensions' => [$by], 'grain' => 'day', 'filters' => [$by => $some], 'limit' => AnalyticsQuery::MAX_LIMIT])->rows as $row) {
+                if ($row->bucket !== null) {
+                    $found[(string) $row->keys[$by]][substr($row->bucket, 0, 10)] = $row->metrics;
+                }
+            }
+        }
+
+        return array_map(static function (array $days): array {
+            ksort($days);
+
+            return $days;
+        }, $found);
+    }
+
+    /**
      * @param  list<string>  $metrics
      * @param  array<string, mixed>  $more
      */
     private function ask(array $metrics, array $more): QueryResult
     {
-        return app(QueryEngine::class)->run(AnalyticsQuery::asked(['metrics' => $metrics, ...array_filter($more, static fn (mixed $one): bool => $one !== [])], $this->reader, $this->context), $this->context);
+        return ReadOnce::of('figures of advertising '.$this->context->fingerprint(json_encode([$metrics, $more], JSON_THROW_ON_ERROR)), fn (): QueryResult => app(QueryEngine::class)->run(AnalyticsQuery::asked(['metrics' => $metrics, ...array_filter($more, static fn (mixed $one): bool => $one !== [])], $this->reader, $this->context), $this->context));
     }
 }

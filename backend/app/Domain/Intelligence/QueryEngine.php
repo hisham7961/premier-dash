@@ -18,6 +18,7 @@ use App\Domain\Intelligence\Told\Telling;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\Money;
+use App\Domain\Support\ReadOnce;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -343,7 +344,7 @@ final class QueryEngine
 
         $money = array_filter($definitions, static fn (MetricDefinition $d): bool => $d->isMoney() && ! $d->isDerived());
         $scalar = array_filter($definitions, static fn (MetricDefinition $d): bool => ! $d->isMoney() && ! $d->isDerived());
-        $convert = $money !== [] && $this->needsConversion($base, $source, $context);
+        $convert = $money !== [] && $this->needsConversion($base, $source, $context, $joins, $query->filters !== []);
 
         // Two ceilings, because one of them used to do both jobs and did the first one wrong.
         // MAX_GROUPS is about the answer: how many rows the caller gets back. MAX_FOLD_ROWS is
@@ -739,12 +740,19 @@ final class QueryEngine
      * The rule itself lives on MoneyAggregator, because the customer list asks the same question
      * of its own queries and two copies of "a blank code is not the reporting currency" would be
      * two chances to lose it.
+     *
+     * A page asks one source for the same days several times, each time divided otherwise. What is
+     * joined beside a row leaves the rows as they are, so the answer is the same and is asked once;
+     * a filter, or a join that can take rows away, makes it another question.
+     *
+     * @param  list<array{alias: string, sql: string}>  $joins
      */
-    private function needsConversion(Builder $base, string $source, MetricContext $context): bool
+    private function needsConversion(Builder $base, string $source, MetricContext $context, array $joins, bool $isNarrowed): bool
     {
-        $column = FactSource::currencyColumn($source);
+        $ask = fn (): bool => $this->aggregator->needsConversion($base, FactSource::currencyColumn($source), $context->reportingCurrency);
+        $narrowing = array_column(array_filter($joins, static fn (array $one): bool => ! str_starts_with(strtolower(ltrim($one['sql'])), 'left join')), 'alias');
 
-        return $this->aggregator->needsConversion($base, $column, $context->reportingCurrency);
+        return $isNarrowed || $narrowing !== [] ? $ask() : ReadOnce::of('amounts in another currency in '.$source.' '.$context->fingerprint(), $ask);
     }
 
     /**

@@ -17,6 +17,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 /**
  * Who is believed for a fact of a company, from which day to which, and since which decision.
@@ -83,7 +84,9 @@ final readonly class Authorities
      */
     private static function standing(array $companies, string $fact): array
     {
-        $rows = DB::table('fabric_authorities')->whereIn('legal_entity_id', $companies)->where('fact', $fact)->where('state', FabricAuthority::STANDS)->orderBy('decided_at')->orderBy('id')->get()->all();
+        // They are few, and a page asks for one fact after the other.
+        $rows = ReadOnce::of('what was decided of whose days they are of '.implode(',', $companies), static fn (): array => DB::table('fabric_authorities')->whereIn('legal_entity_id', $companies)->where('state', FabricAuthority::STANDS)->orderBy('decided_at')->orderBy('id')->get()->all());
+        $rows = array_values(array_filter($rows, static fn (stdClass $one): bool => $one->fact === $fact));
         $voices = $rows === [] ? [] : FabricAuthorityVoice::hydrate(DB::table('fabric_authority_voices')->whereIn('legal_entity_id', $companies)->whereIn('fabric_authority_id', array_column($rows, 'id'))->orderBy('id')->get()->all())->groupBy('fabric_authority_id')->all();
         $found = [];
 

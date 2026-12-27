@@ -66,6 +66,7 @@ final class WhatAdvertisingBroughtTest extends TestCase
         foreach (['overview' => ['beside', 'left', 'pays'], 'claims' => ['beside', 'observed']] as $view => $not) {
             $told = $this->page($view, by: $reader);
             $this->assertEqualsCanonicalizing($not, array_column($told['withheld'], 'block'));
+            $this->assertSame([], array_values(array_filter($told['gaps'], static fn (array $one): bool => str_contains((string) json_encode($one), 'block_failed'))), 'What is open to them is worked out.');
             $this->assertStringNotContainsString('store_sales', (string) json_encode($told['blocks']), $view);
             $this->assertNotContains('orders', array_column($told['coverage'], 'dataset'));
         }

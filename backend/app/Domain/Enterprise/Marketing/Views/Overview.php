@@ -173,7 +173,7 @@ final readonly class Overview implements View
     private static function course(Ask $ask, AdFigures $figures, array $filters, array $changed, bool $withSales): Course
     {
         $grain = self::grain($ask);
-        $spent = $figures->course(['ad_spend'], $grain, $filters);
+        $spent = $figures->course(['ad_spend', 'ad_clicks'], $grain, $filters);
         $sold = $withSales ? $figures->course(['store_sales'], $grain) : [];
         $steps = array_values(array_unique([...array_keys($spent), ...array_keys($sold)]));
         sort($steps);

@@ -21,6 +21,14 @@ final readonly class Tiredness
 
     public function __construct(private AdAccounts $accounts) {}
 
+    /** The same figures in the money the accounts were charged in, where that is one: whether people tire does not hang on a rate of exchange. */
+    public function asPaid(AdFigures $figures): AdFigures
+    {
+        $paid = array_values(array_unique(array_filter(array_column($this->accounts->of($figures->companies()), 'currency'))));
+
+        return count($paid) === 1 ? $figures->in($paid[0]) : $figures;
+    }
+
     /**
      * @param  array<string, list<scalar>>  $filters
      * @return array{from: string, middle: string, to: string, rows: list<array{key: string, name: string, days: int, spent: Metric, earlier: array<string, Metric>, later: array<string, Metric>, state: string, signs: list<string>, unknown: list<string>, moved: array<string, ?BigDecimal>}>, else: array{found: list<array{kind: string, said: Said}>, unseen: list<Said>}}|null
@@ -40,36 +48,46 @@ final readonly class Tiredness
         $half = intdiv($many, 14) * 7;
         [$from, $middle] = [$last->subDays(2 * $half - 1)->toDateString(), $last->subDays($half - 1)->toDateString()];
         $end = $last->toDateString();
-        $whole = array_column(array_map(static fn (ResultRow $one): array => [(string) $one->keys[$by], $one], $figures->during($from, $end)->rows(['ad_spend', 'ad_days_shown'], [$by], $filters, self::MOST)), 1, 0);
         $earlier = $this->half($figures->during($from, $last->subDays($half)->toDateString()), $by, $filters);
         $later = $this->half($figures->during($middle, $end), $by, $filters);
-        $else = WhatElse::between($figures->companies(), [$from, $last->subDays($half)->toDateString()], [$middle, $end]);
-        $isExplained = $else['found'] !== [];
+        $else = null;
+        // An advertisement that ran in one half only cannot be compared with itself.
         $rows = [];
 
-        foreach ($whole as $key => $row) {
-            if ($key === '' || ! isset($earlier[$key], $later[$key])) {
+        foreach ($later as $key => $row) {
+            if ($key === '' || ! isset($earlier[$key])) {
                 continue;
             }
 
-            $days = (int) ($row->metrics['ad_days_shown']->decimal() ?? 0);
-            $rows[] = ['key' => (string) $key, 'name' => (string) $row->labels[$by], 'days' => $days, 'spent' => $row->metrics['ad_spend'], 'earlier' => $earlier[$key], 'later' => $later[$key],
-                ...Fatigue::of($earlier[$key], $later[$key], $days, $isExplained)];
+            // The halves share no day, so what is counted in days may be added up here.
+            [$days, $spent] = [array_sum(array_map(static fn (ResultRow $one): int => (int) ($one->metrics['ad_days_shown']->decimal() ?? 0), [$earlier[$key], $row])), Pooled::sum([$earlier[$key]->metrics['ad_spend'], $row->metrics['ad_spend']])];
+            $its = Fatigue::of($earlier[$key]->metrics, $row->metrics, $days, false);
+
+            // What else went on is only looked for where there is something to explain.
+            if ($its['state'] === Fatigue::TIRES) {
+                $else ??= WhatElse::between($figures->companies(), [$from, $last->subDays($half)->toDateString()], [$middle, $end]);
+                $its = Fatigue::of($earlier[$key]->metrics, $row->metrics, $days, $else['found'] !== []);
+            }
+
+            $rows[] = ['key' => (string) $key, 'name' => (string) $row->labels[$by], 'days' => $days, 'spent' => $spent, 'earlier' => $earlier[$key]->metrics, 'later' => $row->metrics, ...$its];
         }
 
-        return ['from' => $from, 'middle' => $middle, 'to' => $end, 'rows' => $rows, 'else' => $else];
+        // The heaviest first.
+        usort($rows, static fn (array $one, array $other): int => BigDecimal::of((string) ($other['spent']->decimal() ?? '0'))->compareTo((string) ($one['spent']->decimal() ?? '0')));
+
+        return ['from' => $from, 'middle' => $middle, 'to' => $end, 'rows' => array_slice($rows, 0, self::MOST), 'else' => $else ?? ['found' => [], 'unseen' => []]];
     }
 
     /**
      * @param  array<string, list<scalar>>  $filters
-     * @return array<string, array<string, Metric>>
+     * @return array<string, ResultRow>
      */
     private function half(AdFigures $figures, string $by, array $filters): array
     {
         $found = [];
 
-        foreach ($figures->rows(self::FIGURES, [$by], $filters) as $row) {
-            $found[(string) $row->keys[$by]] = $row->metrics;
+        foreach ($figures->rows([...self::FIGURES, 'ad_days_shown'], [$by], $filters) as $row) {
+            $found[(string) $row->keys[$by]] = $row;
         }
 
         return $found;

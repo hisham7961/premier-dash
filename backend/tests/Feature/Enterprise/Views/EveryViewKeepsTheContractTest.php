@@ -52,7 +52,8 @@ final class EveryViewKeepsTheContractTest extends TestCase
         parent::setUp();
         Http::preventStrayRequests();
         $needed = array_merge(...array_map(static fn (object $view): array => Views::permissionsOf($view->definition()), array_values(app(Views::class)->all())));
-        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT]), [P::ENTERPRISE_VIEW])));
+        // Profit is needed by parts of a page alone, so no view names it.
+        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT, P::FINANCE_VIEW_PROFIT]), [P::ENTERPRISE_VIEW])));
         $this->everybody = $this->ofOne;
     }
 

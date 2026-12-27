@@ -33,13 +33,17 @@ final readonly class MonthOfMoney
         $plans = $this->plans($figures->companies(), $first, $last);
         $isBegun = $on !== null && $on >= $first;
         $none = Metric::unavailable($told === [] ? Unavailable::NO_SOURCE_TELLS_IT : Unavailable::DATA_NOT_AVAILABLE);
-        $spent = $isBegun ? $figures->during($first, $on)->totals([self::MEASURE])[self::MEASURE] : $none;
+        // The last seven days may begin in the month before: both are read as one row of days and put together from it.
         $week = $isBegun ? CarbonImmutable::parse($on)->subDays(6)->toDateString() : null;
-        $lately = $isBegun ? Pooled::ratio($figures->during($week, $on)->totals([self::MEASURE])[self::MEASURE], Metric::ok(7)) : $none;
+        $days = $isBegun ? $figures->during(min($first, $week), $on)->course([self::MEASURE]) : [];
+        $since = static fn (string $from): array => array_filter($days, static fn (string $day): bool => $day >= $from, ARRAY_FILTER_USE_KEY);
+        $sum = static fn (array $these): Metric => $these === [] ? $none : Pooled::sum(array_column($these, self::MEASURE));
+        $spent = $isBegun ? $sum($since($first)) : $none;
+        $lately = $isBegun ? Pooled::ratio($sum($since($week)), Metric::ok(7)) : $none;
 
         return [
             'pace' => Pace::of($this->together($plans, $figures->currency(), $first), $spent, $lately, $first, $last, $on ?? BusinessTime::today()->subDay()->toDateString()),
-            'first' => $first, 'last' => $last, 'on' => $isBegun ? $on : null, 'plans' => $plans, 'by_day' => $isBegun ? $figures->during($first, $on)->course([self::MEASURE]) : [],
+            'first' => $first, 'last' => $last, 'on' => $isBegun ? $on : null, 'plans' => $plans, 'by_day' => $isBegun ? $since($first) : [],
         ];
     }
 

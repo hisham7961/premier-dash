@@ -77,11 +77,11 @@ final readonly class AdAccounts
      */
     public function coverage(array $companies, string ...$datasets): array
     {
-        $names = DB::table('connect_sources')->whereIn('legal_entity_id', $companies)->get(['id', 'name', 'legal_entity_id'])->keyBy('id');
+        $runs = $this->runs->among($companies);
         $found = [];
 
         foreach ($datasets as $dataset) {
-            $read = array_column(array_map(static fn (Read $one): array => ['source' => $one->source, 'its' => $one], $this->runs->among($companies, $dataset)), 'its', 'source');
+            $read = array_column(array_map(static fn (Read $one): array => ['source' => $one->source, 'its' => $one], array_filter($runs, static fn (Read $one): bool => $one->dataset === $dataset)), 'its', 'source');
             $heard = [];
 
             foreach ($this->reach->of($companies, $dataset) as $one) {
