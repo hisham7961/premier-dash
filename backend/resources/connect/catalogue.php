@@ -56,7 +56,6 @@ return [
     'ups' => ['names' => ['en' => 'UPS', 'ar' => 'يو بي إس'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
     'smsa' => ['names' => ['en' => 'SMSA', 'ar' => 'سمسا'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
 
-    'github' => ['names' => ['en' => 'GitHub', 'ar' => 'جيت هب'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
     'gitlab' => ['names' => ['en' => 'GitLab', 'ar' => 'جيت لاب'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
     'aws' => ['names' => ['en' => 'Amazon Web Services', 'ar' => 'خدمات أمازون السحابية'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
     'cloudflare' => ['names' => ['en' => 'Cloudflare', 'ar' => 'كلاودفلير'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],

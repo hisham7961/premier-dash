@@ -788,8 +788,9 @@ final class ManifestCheck
     }
 
     /**
-     * Further questions whose rows stand in the same list: advertisements beside campaigns. Only of what is read whole
-     * each time, so that the end of one is never taken for the end of all.
+     * Further questions whose rows stand in the same list: advertisements beside campaigns, runs beside changes. The end
+     * of one is never the end of all. Where only what is new is asked for, each asks its own question and says how: one
+     * that borrowed the first would ask the same again.
      *
      * @param  array<array-key, mixed>  $told
      * @param  array<string, array<string, mixed>>  $settings
@@ -798,12 +799,16 @@ final class ManifestCheck
     private function parts(string $at, Dataset $dataset, array $told, array $settings, array $hosts, string $key): void
     {
         foreach ((array) ($told['parts'] ?? []) as $name => $one) {
-            if (! self::namesAQuestion($name) || isset($told['then'][$name]) || isset($told['beside'][$name]) || isset($told['report']) || ($told['by']['kind'] ?? null) !== 'none') {
+            $isWhole = ($told['by']['kind'] ?? null) === 'none';
+
+            if (! self::namesAQuestion($name) || isset($told['then'][$name]) || isset($told['beside'][$name]) || isset($told['report']) || ($told['by']['kind'] ?? null) === 'cursor' || (! $isWhole && ! isset($one['ask']))
+                // A part of a whole list that is itself not whole would make gone what it only left out.
+                || ($isWhole && isset($one['by']) && $one['by']['kind'] !== 'none') || ($one['by']['kind'] ?? null) === 'cursor') {
                 $this->no("{$at}.parts.{$name}", 'not_a_key');
             }
 
             $one = is_array($one) ? $one : [];
-            $this->onlyThese("{$at}.parts.{$name}", $one, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'map', 'keep_if', 'with', 'shape']);
+            $this->onlyThese("{$at}.parts.{$name}", $one, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'map', 'keep_if', 'with', 'shape']);
             $this->dataset("{$at}.parts.{$name}", $dataset, $one + array_diff_key($told, ['parts' => 1, 'keep_if' => 1, 'with' => 1, 'shape' => 1, 'one' => 1, 'then' => 1, 'beside' => 1, 'gaps' => 1]), $settings, $hosts, $key);
         }
     }

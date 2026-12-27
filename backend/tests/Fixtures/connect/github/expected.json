@@ -1,0 +1,170 @@
+{
+ "@settings": {
+  "owner": "invented-company"
+ },
+ "@key": "till",
+ "@zone": "UTC",
+ "work_items": [
+  {
+   "key": "I_41",
+   "seen_at": "2026-12-22T14:00:00Z",
+   "values": {
+    "project_key": "till",
+    "made_at": "2026-12-20T08:00:00Z",
+    "number": "41",
+    "kind": "issue",
+    "parent_key": "MI_one",
+    "state": "open",
+    "labels": [
+     "bug",
+     "till"
+    ],
+    "closed_at": null
+   },
+   "children": []
+  },
+  {
+   "key": "PR_42",
+   "seen_at": "2026-12-22T14:00:00Z",
+   "values": {
+    "project_key": "till",
+    "made_at": "2026-12-20T08:00:00Z",
+    "number": "42",
+    "kind": "change",
+    "state": "merged",
+    "labels": [],
+    "closed_at": "2026-12-22T13:59:00Z",
+    "merged_at": "2026-12-22T13:59:00Z"
+   },
+   "children": []
+  },
+  {
+   "key": "I_43",
+   "seen_at": "2026-12-22T15:00:00Z",
+   "values": {
+    "project_key": "till",
+    "made_at": "2026-12-20T08:00:00Z",
+    "number": "43",
+    "kind": "issue",
+    "state": "cancelled",
+    "labels": [],
+    "closed_at": "2026-12-22T15:00:00Z"
+   },
+   "children": []
+  },
+  {
+   "key": "PR_44",
+   "seen_at": "2026-12-22T16:00:00Z",
+   "values": {
+    "project_key": "till",
+    "made_at": "2026-12-20T08:00:00Z",
+    "number": "44",
+    "kind": "change",
+    "state": "closed",
+    "labels": [],
+    "closed_at": "2026-12-22T16:00:00Z",
+    "merged_at": null
+   },
+   "children": []
+  },
+  {
+   "key": "MI_one",
+   "seen_at": "2026-12-22T13:59:00Z",
+   "values": {
+    "project_key": "till",
+    "number": "3",
+    "title": "Opening of the second shop",
+    "kind": "milestone",
+    "state": "open",
+    "made_at": "2026-11-01T08:00:00Z",
+    "due_on": "2027-01-31",
+    "closed_at": null,
+    "count": 12
+   },
+   "children": []
+  },
+  {
+   "key": "WFR_5001",
+   "seen_at": "2026-12-22T09:12:00Z",
+   "values": {
+    "project_key": "till",
+    "title": "Tests",
+    "kind": "run",
+    "made_at": "2026-12-22T09:00:00Z",
+    "number": "310",
+    "state": "passed"
+   },
+   "children": []
+  },
+  {
+   "key": "WFR_5002",
+   "seen_at": "2026-12-22T09:12:00Z",
+   "values": {
+    "project_key": "till",
+    "title": "Tests",
+    "kind": "run",
+    "made_at": "2026-12-22T09:00:00Z",
+    "number": "311",
+    "state": "failed"
+   },
+   "children": []
+  },
+  {
+   "key": "WFR_5003",
+   "seen_at": "2026-12-22T09:12:00Z",
+   "values": {
+    "project_key": "till",
+    "title": "Tests",
+    "kind": "run",
+    "made_at": "2026-12-22T09:00:00Z",
+    "number": "312",
+    "state": "open"
+   },
+   "children": []
+  },
+  {
+   "key": "RE_61",
+   "seen_at": null,
+   "values": {
+    "project_key": "till",
+    "title": "Second shop",
+    "version": "v2.4.0",
+    "kind": "release",
+    "state": "published",
+    "is_prerelease": false,
+    "made_at": "2026-12-19T10:00:00Z",
+    "closed_at": "2026-12-19T11:00:00Z"
+   },
+   "children": []
+  },
+  {
+   "key": "RE_62",
+   "seen_at": null,
+   "values": {
+    "project_key": "till",
+    "title": "v2.5.0-rc.1",
+    "version": "v2.5.0-rc.1",
+    "kind": "release",
+    "state": "published",
+    "is_prerelease": true,
+    "made_at": "2026-12-21T10:00:00Z",
+    "closed_at": "2026-12-21T11:00:00Z"
+   },
+   "children": []
+  }
+ ],
+ "resources": [
+  {
+   "key": "R_1",
+   "seen_at": "2026-12-22T09:00:00Z",
+   "values": {
+    "kind": "repository",
+    "name": "invented-company/till",
+    "project_key": "till",
+    "state": "on",
+    "made_at": "2024-02-01T08:00:00Z"
+   },
+   "children": []
+  }
+ ]
+}
