@@ -6,6 +6,7 @@ namespace Tests\Feature\Enterprise\Guard;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Fabric\Contracts\Covered;
+use App\Jobs\Enterprise\LookForWhatIsOne;
 use App\Models\ConnectAccount;
 use App\Models\StrategyFinding;
 use App\Models\StrategyIncident;
@@ -154,6 +155,38 @@ final class OneMatterSeenByManyTest extends TestCase
         $this->look();
         self::assertCount(2, $this->open(), 'The next day it is the same matter.');
         Http::assertNothingSent();
+    }
+
+    public function test_cash_that_stays_at_the_door_and_a_lot_that_expires_are_told_each_to_whoever_may_read_it(): void
+    {
+        $this->watchFrom();
+        $parcel = static fn (string $key, string $amount, string $day, array $as = []): array => ['key' => $key, 'direction' => 'out', 'order_number' => 'N-'.$key, 'state' => 'delivered', 'made_at' => $day.'T06:00:00Z', 'delivered_at' => $day.'T08:00:00Z', 'cod_collected_at' => $day.'T08:00:00Z', 'seen_at' => '2026-06-14T08:00:00Z', 'cod_amount' => $amount, 'cod_currency' => 'KWD', 'currency' => 'KWD', ...$as];
+
+        // This carrier hands over after two days. What it took on 20 May it still has.
+        foreach (range(1, 12) as $at) {
+            [$day, $later] = [CarbonImmutable::parse('2026-04-25')->addDays($at)->toDateString(), CarbonImmutable::parse('2026-04-27')->addDays($at)->toDateString()];
+            $this->takeIn($this->of['carrier'], 'parcels', [$parcel('d'.$at, (string) (10 + $at), $day, ['cod_payout_key' => 'cod-'.$at])]);
+            $this->paidOut($this->of['carrier'], 'cod-'.$at, (string) (10 + $at), $later, [['cod', 'd'.$at, (string) (10 + $at), '1']], ['reference' => 'COD-'.$at, 'gross' => (string) (10 + $at), 'fees' => '0', 'expected_on' => $later]);
+            $this->moved($this->of['bank'], 'm-'.$at, (string) (10 + $at), $later, 'COD-'.$at);
+        }
+
+        $this->takeIn($this->of['carrier'], 'parcels', [$parcel('p1', '40', '2026-05-20'), $parcel('p2', '25', '2026-05-20')]);
+        $this->reconciled($this->ours, '2026-04-20', '2026-06-14');
+        $this->everyDay('2026-04-15', '2026-06-13', fn (string $day) => $this->sells($day, 1, line: ['product_key' => 'SKU-1']));
+        $this->takeIn($this->of['table'], 'stock', [['key' => '2026-06-14/OLD', 'on_day' => '2026-06-14', 'place_key' => 'main', 'place_name' => 'Invented store', 'place_kind' => 'own', 'sku' => 'SKU-1', 'product_key' => 'SKU-1', 'lot' => 'OLD', 'expires_on' => '2026-06-25', 'on_hand' => 397, 'free' => 397, 'unit_value' => '2.000', 'currency' => 'KWD']]);
+        LookForWhatIsOne::dispatchSync((int) $this->ours->id);
+        $this->only(['treasury', 'supply']);
+        $this->look();
+        self::assertEqualsCanonicalizing(['cod_overdue', 'lot_expires'], $this->open(), json_encode($this->checks('supply')));
+        self::assertStringContainsString('65.000', json_encode($this->incident('cod_overdue')->only(['titled', 'told'])));
+
+        $may = fn (string ...$rights): User => $this->letInto($this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, ...$rights], [$this->books['ours']->id]));
+        [$treasurer, $keeper] = [$may(P::ENTERPRISE_VIEW_TREASURY), $may(P::ENTERPRISE_VIEW_SUPPLY, P::INVENTORY_VIEW)];
+        [$cash, $lot] = [$this->guardAt('/incidents/'.$this->incident('cod_overdue')->id), $this->guardAt('/incidents/'.$this->incident('lot_expires')->id)];
+        $this->callAs($keeper, 'GET', $lot)->assertOk();
+        $this->callAs($keeper, 'GET', $cash)->assertNotFound();
+        $this->callAs($treasurer, 'GET', $cash)->assertOk();
+        $this->callAs($treasurer, 'GET', $lot)->assertNotFound();
     }
 
     /**
