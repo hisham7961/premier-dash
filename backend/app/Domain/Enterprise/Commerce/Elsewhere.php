@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Enterprise\Things\Views\Product360;
 use App\Domain\Enterprise\Trust\FigureNow;
 use App\Domain\Intelligence\Commerce\SoldElsewhere;
+use App\Domain\Strategy\Center\InsideOneCompany;
 use App\Domain\Strategy\Chances\ChanceType;
 use App\Domain\Strategy\Chances\Finders\Answer;
 use App\Domain\Strategy\Chances\Finders\Finder;
@@ -30,7 +31,7 @@ final readonly class Elsewhere implements Finder
 
     private const array NEEDS = [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_COMMERCE];
 
-    public function __construct(private SoldElsewhere $sold, private CompanyContext $companies) {}
+    public function __construct(private SoldElsewhere $sold, private CompanyContext $companies, private InsideOneCompany $inside) {}
 
     /** @return list<array{key: string, about: Said|string, where: Said, seen: Said, first: Said, link: ?string}> */
     public function ideas(MetricContext $context, int $most): array
@@ -60,7 +61,7 @@ final readonly class Elsewhere implements Finder
         $company = $who->company;
         $days = DateRange::of($today->subDays(self::DAYS)->toDateString(), $today->subDay()->toDateString(), 'custom');
 
-        return $this->companies->runOver([$company->id], function () use ($question, $company, $days, $today): Answer {
+        return $this->inside->run($company, function () use ($question, $company, $days, $today): Answer {
             $context = MetricContext::from($this->companies, $days, FigureNow::currencyOf($company));
 
             return Answer::of($question === 'country_that_orders'

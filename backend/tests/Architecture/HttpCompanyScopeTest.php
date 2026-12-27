@@ -301,8 +301,6 @@ final class HttpCompanyScopeTest extends TestCase
             // The same detectors, asked for what a company could do next. An opportunity is kept with every
             // permission its figures cost as well.
             'Domain/Strategy/Chances/Finders/InOurFigures.php',
-            // The same for stores: over the one company whose opportunities are looked for.
-            'Domain/Enterprise/Commerce/Elsewhere.php',
         ];
 
         $this->assertNotSame([], $callers, 'nothing calls it — this guard is vacuous');

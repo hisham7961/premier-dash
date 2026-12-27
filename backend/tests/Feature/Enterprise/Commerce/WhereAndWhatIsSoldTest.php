@@ -10,6 +10,7 @@ use App\Domain\Strategy\Chances\FindsChances;
 use App\Models\ConnectSource;
 use App\Models\StrategyOpportunity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksForFigures;
 use Tests\Support\EnterpriseWorld;
@@ -197,6 +198,8 @@ final class WhereAndWhatIsSoldTest extends TestCase
 
         $this->assertSame([], $this->rows($this->opens('commerce.channels'), 'elsewhere'), 'Nineteen are not twenty.');
         $this->sold('o41', '5', ['country' => 'SA']);
+        // The clock of a test stands still, and an answer is kept until something came in after it.
+        Cache::flush();
         $ideas = $this->rows($this->opens('commerce.channels'), 'elsewhere');
 
         $this->assertSame(['Saudi Arabia'], array_column($ideas, 'about'));

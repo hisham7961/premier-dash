@@ -63,7 +63,7 @@ final readonly class SoldElsewhere
     public function countries(MetricContext $context, MetricContext $before, int $most = 5): array
     {
         $orders = static fn (MetricContext $of): array => FactSource::query(ToldSources::STORE_ORDERS, $of)->whereRaw('f.country is not null and f.state not in '.ToldSources::SOLD)->groupBy('f.legal_entity_id', 'f.country')
-            ->selectRaw('f.legal_entity_id as company, f.country, count(*) as orders')->get()->groupBy('company')->map(static fn ($its): array => $its->pluck('orders', 'country')->map(intval(...))->all())->all();
+            ->selectRaw('f.legal_entity_id as company, f.country, count(*) as orders')->get()->groupBy('company')->map(static fn ($its): array => $its->pluck('orders', 'country')->map(static fn (mixed $number): int => (int) $number)->all())->all();
         [$now, $was, $found] = [$orders($context), $orders($before), []];
 
         foreach ($now as $company => $countries) {
