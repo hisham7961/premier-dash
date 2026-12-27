@@ -11,6 +11,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/look/look_words.dart' show WhileUnderWay;
@@ -122,9 +123,9 @@ class TrialScreen extends StatelessWidget {
                   runSpacing: 6,
                   children: [
                     for (final (key, count, signal, icon) in const [
-                      ('right', 'right', Signal.positive, Icons.check_rounded),
-                      ('wrong', 'wrong', Signal.danger, Icons.close_rounded),
-                      ('notRun', 'not_run', Signal.none, Icons.question_mark_rounded),
+                      ('right', 'right', Signal.positive, Signs.check),
+                      ('wrong', 'wrong', Signal.danger, Signs.close),
+                      ('notRun', 'not_run', Signal.none, Signs.help),
                     ])
                       SaidMark(
                         '${word(key)}: ${countIn(counts[count])}',
@@ -211,8 +212,8 @@ class _Answer extends StatelessWidget {
                   children: [
                     ProseText(wordOf(strings, point['what']) ?? '', style: theme.titleSmall),
                     point['right'] == true
-                        ? SaidMark(word('isRight'), Signal.positive, Icons.check_rounded)
-                        : SaidMark(word('isWrong'), Signal.danger, Icons.close_rounded),
+                        ? SaidMark(word('isRight'), Signal.positive, Signs.check)
+                        : SaidMark(word('isWrong'), Signal.danger, Signs.close),
                   ],
                 ),
                 FactRow(

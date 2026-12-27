@@ -13,6 +13,7 @@ import '../../../models/compliance.dart' show together;
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../state/workforce_view.dart';
+import '../../kit/signs.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../center/kept_views.dart';
@@ -282,7 +283,7 @@ class _OfficeBarState extends State<OfficeBar> with Acts {
                   IconButton(
                     tooltip: strings('workforce.shell.saved.title'),
                     constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                    icon: const Icon(Icons.bookmark_border_rounded),
+                    icon: const Icon(Signs.bookmark),
                     onPressed: _keptViews,
                   ),
                 ],

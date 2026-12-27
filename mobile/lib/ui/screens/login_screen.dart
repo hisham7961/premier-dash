@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import 'access_pieces.dart';
 import 'legal/act_sheet.dart' show openPage;
 import 'way_back_screens.dart';
@@ -94,7 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       height: 48,
                       width: 48,
                       decoration: BoxDecoration(color: Shades.dark.signal, shape: BoxShape.circle),
-                      child: Icon(Icons.insights_rounded, color: Shades.dark.onSignal, size: 24),
+                      child: Icon(Signs.insight, color: Shades.dark.onSignal, size: 24),
                     ),
                     const SizedBox(height: 18),
                     Text(
@@ -169,11 +170,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 _obscure ? 'auth.showPassword' : 'auth.hidePassword',
                               ),
                               onPressed: () => setState(() => _obscure = !_obscure),
-                              icon: Icon(
-                                _obscure
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
+                              icon: Icon(_obscure ? Signs.eye : Signs.eyeOff),
                             ),
                           ),
                           onSubmitted: (_) => _submit(),
@@ -271,7 +268,7 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.shield_outlined, size: 34, color: PremierColors.of(context).brand),
+                  Icon(Signs.shield, size: 34, color: PremierColors.of(context).brand),
                   const SizedBox(height: 16),
                   Text(strings('auth.twoFactor'), style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 8),

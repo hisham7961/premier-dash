@@ -14,6 +14,7 @@ import '../../../models/duties.dart' show periodName;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/figure_text.dart' show isolateFiguresInProse;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -211,7 +212,7 @@ class _Parts extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Icon(
-                    opened ? Icons.check_rounded : Icons.close_rounded,
+                    opened ? Signs.check : Signs.close,
                     size: 16,
                     color: opened ? colors.positive : colors.muted,
                   ),
@@ -670,7 +671,7 @@ class _LinkOnceState extends State<LinkOnce> {
           ],
           FilledButton.icon(
             onPressed: _copy,
-            icon: Icon(_copied ? Icons.check_rounded : Icons.copy_rounded, size: 18),
+            icon: Icon(_copied ? Signs.check : Signs.copy, size: 18),
             label: Semantics(
               liveRegion: _copied,
               child: Text(strings(_copied ? 'app.copied' : 'legal.link.copy')),

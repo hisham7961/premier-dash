@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/voice.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 
 class RecordingBar extends StatelessWidget {
   const RecordingBar({
@@ -77,11 +78,7 @@ class RecordingBar extends StatelessWidget {
             IconButton(
               tooltip: strings('assistant.recordingStop'),
               onPressed: onStop,
-              icon: Icon(
-                Icons.stop_circle_rounded,
-                size: 26,
-                color: PremierColors.of(context).negative,
-              ),
+              icon: Icon(Signs.stop, size: 26, color: PremierColors.of(context).negative),
             ),
           ],
         ),

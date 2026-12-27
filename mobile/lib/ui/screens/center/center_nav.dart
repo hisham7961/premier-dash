@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import 'center.dart';
 
 class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget {
@@ -87,7 +88,7 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
         children: [
           Flexible(child: Text(strings(center.labelOf(current.group)))),
           const SizedBox(width: 4),
-          Icon(Icons.expand_more_rounded, size: 18, color: PremierColors.of(context).muted),
+          Icon(Signs.down, size: 18, color: PremierColors.of(context).muted),
         ],
       ),
     );
@@ -100,7 +101,7 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
         tooltip: strings(label),
         constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
         color: PremierColors.of(context).muted,
-        icon: const Icon(Icons.search_rounded),
+        icon: const Icon(Signs.search),
       ),
     };
 

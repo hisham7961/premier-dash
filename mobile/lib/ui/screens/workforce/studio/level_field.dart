@@ -8,6 +8,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../parts/asking.dart' show QuietLine;
 import 'step_asks.dart';
@@ -80,7 +81,7 @@ class _Level extends StatelessWidget {
             spacing: 12,
             children: [
               UprightIcon(
-                isChosen ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                isChosen ? Signs.picked : Signs.circle,
                 size: 22,
                 color: isChosen ? colors.brand : colors.muted,
               ),

@@ -18,6 +18,7 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -93,7 +94,7 @@ class EntitiesScreen extends StatelessWidget {
                 if (list != null)
                   TextButton.icon(
                     onPressed: list,
-                    icon: const Icon(Icons.table_rows_rounded, size: 18),
+                    icon: const Icon(Signs.rows, size: 18),
                     label: Text(Strings.of(context)('legal.entities.all')),
                   ),
               ],

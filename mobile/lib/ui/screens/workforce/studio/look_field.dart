@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 
@@ -140,7 +141,7 @@ class _Face extends StatelessWidget {
                   top: 0,
                   start: 0,
                   child: ExcludeSemantics(
-                    child: UprightIcon(Icons.check_circle_rounded, size: 20, color: colors.brand),
+                    child: UprightIcon(Signs.checkCircle, size: 20, color: colors.brand),
                   ),
                 ),
             ],

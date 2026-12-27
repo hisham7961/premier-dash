@@ -22,6 +22,7 @@ import '../../l10n/strings.dart';
 import '../../models/records.dart' hide Page;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
@@ -107,11 +108,8 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
             tooltip: strings('suppliers.awaitingReceipt'),
             isSelected: _awaitingReceipt,
             onPressed: () => setState(() => _awaitingReceipt = !_awaitingReceipt),
-            icon: const Icon(Icons.local_shipping_outlined),
-            selectedIcon: Icon(
-              Icons.local_shipping_rounded,
-              color: PremierColors.of(context).warning,
-            ),
+            icon: const Icon(Signs.truck),
+            selectedIcon: Icon(Signs.truck, color: PremierColors.of(context).warning),
           ),
           FilterButton(filters: widget.filters),
         ],
@@ -133,7 +131,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                 decoration: InputDecoration(
                   hintText: strings('purchases.searchPlaceholder'),
                   hintMaxLines: 4,
-                  prefixIcon: const Icon(Icons.search_rounded),
+                  prefixIcon: const Icon(Signs.search),
                   isDense: true,
                 ),
                 onSubmitted: _onSearch,

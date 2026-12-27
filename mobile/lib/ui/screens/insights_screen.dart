@@ -20,6 +20,7 @@ import '../../l10n/strings.dart';
 import '../../models/insights.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/figure_text.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -347,9 +348,9 @@ class _FindingState extends State<_Finding> {
 
     // A direction is an arrow and a word, never a colour on its own.
     final arrow = switch (insight.direction) {
-      'up' => Icons.arrow_drop_up_rounded,
-      'down' => Icons.arrow_drop_down_rounded,
-      _ => Icons.remove_rounded,
+      'up' => Signs.up,
+      'down' => Signs.down,
+      _ => Signs.remove,
     };
 
     return SectionCard(

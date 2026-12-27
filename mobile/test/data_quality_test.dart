@@ -35,6 +35,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/dashboards_screen.dart';
 import 'package:premier_dashboard/ui/screens/data_quality_screen.dart';
 import 'package:premier_dashboard/ui/screens/shell_screen.dart';
@@ -771,7 +772,7 @@ void main() {
       );
       await settle(tester);
 
-      await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+      await tester.tap(find.byIcon(Signs.more));
       await settle(tester);
     }
 

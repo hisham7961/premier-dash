@@ -10,6 +10,7 @@ import '../../l10n/strings.dart';
 import '../../models/papers.dart' show Json;
 import '../../models/reports.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import 'figure_text.dart';
 import 'primitives.dart';
 
@@ -314,8 +315,7 @@ class _Entry extends StatelessWidget {
               ],
             ),
           ),
-          if (onTap != null)
-            Icon(Icons.chevron_right_rounded, size: 20, color: PremierColors.of(context).subtle),
+          if (onTap != null) Icon(Signs.onward, size: 20, color: PremierColors.of(context).subtle),
         ],
       ),
     );

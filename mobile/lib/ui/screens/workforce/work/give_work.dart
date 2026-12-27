@@ -12,6 +12,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -579,7 +580,7 @@ class _Whom extends StatelessWidget {
                   : QuietLine(inLanguage(strings, held['text'], held['text_ar']) ?? ''),
             ),
           ),
-          if (isChosen) const Icon(Icons.check_rounded, size: 20),
+          if (isChosen) const Icon(Signs.check, size: 20),
         ],
       ),
     );

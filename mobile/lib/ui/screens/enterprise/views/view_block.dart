@@ -9,6 +9,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/enterprise_view.dart';
 import '../../../../models/metric.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
@@ -184,11 +185,7 @@ class _Openable extends StatelessWidget {
               children: [
                 Expanded(child: child),
                 const SizedBox(width: 4),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: PremierColors.of(context).subtle,
-                ),
+                Icon(Signs.onward, size: 20, color: PremierColors.of(context).subtle),
               ],
             ),
           ),

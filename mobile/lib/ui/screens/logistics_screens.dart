@@ -20,6 +20,7 @@ import '../../models/records.dart' hide Page;
 import '../../models/stock_items.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/inventory/stock_item_row.dart';
 import '../widgets/metric_hint.dart';
@@ -123,8 +124,8 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
             tooltip: strings('payments.includeTransfers'),
             isSelected: _withTransfers,
             onPressed: () => setState(() => _withTransfers = !_withTransfers),
-            icon: const Icon(Icons.swap_horiz_outlined),
-            selectedIcon: Icon(Icons.swap_horiz_rounded, color: PremierColors.of(context).warning),
+            icon: const Icon(Signs.swap),
+            selectedIcon: Icon(Signs.swap, color: PremierColors.of(context).warning),
           ),
         ],
       ),
@@ -289,8 +290,8 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
             tooltip: strings('deliveries.lateOnly'),
             isSelected: _lateOnly,
             onPressed: () => setState(() => _lateOnly = !_lateOnly),
-            icon: const Icon(Icons.schedule_outlined),
-            selectedIcon: Icon(Icons.schedule_rounded, color: PremierColors.of(context).negative),
+            icon: const Icon(Signs.clock),
+            selectedIcon: Icon(Signs.clock, color: PremierColors.of(context).negative),
           ),
         ],
       ),
@@ -609,7 +610,7 @@ class _StockScreenState extends State<StockScreen> {
           if (items)
             PopupMenuButton<String>(
               tooltip: strings('stock.sortBy'),
-              icon: const Icon(Icons.swap_vert_rounded),
+              icon: const Icon(Signs.swapDown),
               initialValue: _sort,
               onSelected: (value) => setState(() => _sort = value),
               itemBuilder: (context) => [
@@ -662,7 +663,7 @@ class _StockScreenState extends State<StockScreen> {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: strings(lots ? 'stock.searchLotsHint' : 'stock.searchHint'),
-                prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                prefixIcon: const Icon(Signs.search, size: 20),
                 isDense: true,
               ),
               onSubmitted: (value) => setState(() => _query = value.trim()),

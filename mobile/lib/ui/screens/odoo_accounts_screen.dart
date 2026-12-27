@@ -61,6 +61,7 @@ import '../../models/json.dart';
 import '../../models/odoo_admin.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -364,7 +365,7 @@ class _KeyAttentionNotice extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              UprightIcon(Icons.vpn_key_outlined, size: 18, color: tone),
+              UprightIcon(Signs.key, size: 18, color: tone),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -475,8 +476,7 @@ class _AccountRow extends StatelessWidget {
                           ?.copyWith(fontWeight: selected ? FontWeight.w800 : FontWeight.w600),
                     ),
                   ),
-                  if (selected)
-                    UprightIcon(Icons.check_circle_rounded, size: 17, color: colors.brand),
+                  if (selected) UprightIcon(Signs.checkCircle, size: 17, color: colors.brand),
                 ],
               ),
               const SizedBox(height: 6),
@@ -536,7 +536,7 @@ class _AccountFacts extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               UprightIcon(
-                verified == null ? Icons.help_outline_rounded : Icons.verified_outlined,
+                verified == null ? Signs.help : Signs.verified,
                 size: 16,
                 color: verified == null ? colors.muted : colors.positive,
               ),
@@ -624,7 +624,7 @@ class _HostCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              UprightIcon(Icons.lock_outline_rounded, size: 16, color: colors.muted),
+              UprightIcon(Signs.lock, size: 16, color: colors.muted),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -686,7 +686,7 @@ class _KeyCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              UprightIcon(Icons.lock_outline_rounded, size: 16, color: colors.muted),
+              UprightIcon(Signs.lock, size: 16, color: colors.muted),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

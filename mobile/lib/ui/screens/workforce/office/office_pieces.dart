@@ -9,6 +9,7 @@ import '../../../../models/json.dart';
 import '../../../../models/office/picture.dart';
 import '../../../../models/papers.dart' show Json, inLanguage, rowsOf, together;
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../office/office_session.dart';
 import '../../../office/plan_drawing.dart';
 import '../../../office/sign_mark.dart';
@@ -156,7 +157,7 @@ class ChosenCard extends StatelessWidget {
               if (onClose != null)
                 IconButton(
                   onPressed: onClose,
-                  icon: const Icon(Icons.close_rounded, size: 20),
+                  icon: const Icon(Signs.close, size: 20),
                   tooltip: officeSay(Strings.of(context), 'close'),
                 )
               else
@@ -391,7 +392,7 @@ class FloorsRow extends StatelessWidget {
     }
 
     Widget one(String words, bool isHere, VoidCallback onTap, {bool meets = false}) => ChoiceChip(
-      avatar: meets ? const Icon(Icons.forum_outlined, size: 18) : null,
+      avatar: meets ? const Icon(Signs.talk, size: 18) : null,
       label: Text(words),
       selected: isHere,
       showCheckmark: false,
@@ -498,7 +499,7 @@ class HousesCard extends StatelessWidget {
                         ),
                       ),
                       if (house['id'] == here)
-                        Icon(Icons.check_rounded, size: 20, color: PremierColors.of(context).brand),
+                        Icon(Signs.check, size: 20, color: PremierColors.of(context).brand),
                     ],
                   ),
                 ),

@@ -12,6 +12,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -151,7 +152,7 @@ class _Tower extends StatelessWidget {
       if (needs.isEmpty && stands == null)
         SectionCard(
           title: opsPhone(strings, 'needs'),
-          child: SaidMark(opsPhone(strings, 'calm'), Signal.positive, Icons.check_rounded),
+          child: SaidMark(opsPhone(strings, 'calm'), Signal.positive, Signs.check),
         ),
       if (needs.isNotEmpty) ...[
         _ReadOut(needs, answer: answer, ops: ops, tap: tap),

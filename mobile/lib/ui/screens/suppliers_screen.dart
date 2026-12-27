@@ -22,6 +22,7 @@ import '../../models/records.dart' hide Page;
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/metrics.dart';
 import '../widgets/own_page.dart';
@@ -96,7 +97,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                 decoration: InputDecoration(
                   hintText: strings('suppliers.searchPlaceholder'),
                   hintMaxLines: 2,
-                  prefixIcon: const Icon(Icons.search_rounded),
+                  prefixIcon: const Icon(Signs.search),
                   isDense: true,
                 ),
                 onSubmitted: _onSearch,

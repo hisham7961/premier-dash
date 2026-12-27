@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../legal/act_sheet.dart';
@@ -123,7 +124,7 @@ class _KeptViewsState extends State<KeptViews> with Acts {
               to();
             },
       trailing: IconButton(
-        icon: const Icon(Icons.close_rounded),
+        icon: const Icon(Signs.close),
         tooltip: strings('${widget.words}.drop', {'name': name}),
         onPressed: busy ? null : () => _done(() => widget.drop(idOf(view['id'])), 'dropped'),
       ),

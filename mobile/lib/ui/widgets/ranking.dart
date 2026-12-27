@@ -26,6 +26,7 @@ import '../../models/analysis.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../screens/customers_screen.dart';
 import '../screens/record_detail_screens.dart';
 import 'analysis.dart';
@@ -254,7 +255,7 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
             for (final format in const ['csv', 'xlsx', 'pdf'])
               ListTile(
                 title: Text(format.toUpperCase()),
-                trailing: const Icon(Icons.file_download_outlined),
+                trailing: const Icon(Signs.download),
                 onTap: () => Navigator.of(sheetContext).pop(format),
               ),
             const SizedBox(height: 8),
@@ -600,7 +601,7 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
                     onPressed: () => _backTo(0),
                   ),
                   for (var i = 0; i < _trail.length; i++) ...[
-                    Icon(Icons.chevron_right_rounded, size: 16, color: colors.subtle),
+                    Icon(Signs.onward, size: 16, color: colors.subtle),
                     i == _trail.length - 1
                         ? Chip(label: Text(_trail[i].label))
                         : ActionChip(label: Text(_trail[i].label), onPressed: () => _backTo(i + 1)),
@@ -698,7 +699,7 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
                 child: TextButton.icon(
                   onPressed: _taking == null ? _take : null,
                   icon: _taking == null
-                      ? const Icon(Icons.ios_share_rounded, size: 18)
+                      ? const Icon(Signs.share, size: 18)
                       : const SizedBox(
                           width: 16,
                           height: 16,
@@ -902,7 +903,7 @@ class _Choice extends StatelessWidget {
                         ?.copyWith(fontSize: 13, color: colors.text),
                   ),
                 ),
-                Icon(Icons.expand_more_rounded, size: 18, color: colors.subtle),
+                Icon(Signs.down, size: 18, color: colors.subtle),
               ],
             ),
           ],

@@ -14,6 +14,7 @@ import '../../../../models/office/picture.dart';
 import '../../../../models/papers.dart' show Json, Urgency, inLanguage;
 import '../../../../state/app_state.dart';
 import '../../../../state/workforce_view.dart';
+import '../../../kit/signs.dart';
 import '../../../office/hq_colors.dart';
 import '../../../office/office_session.dart';
 import '../../../office/office_stage.dart';
@@ -458,21 +459,21 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
         child: Wrap(
           alignment: WrapAlignment.spaceBetween,
           children: [
-            one('nearer', Icons.add_rounded, () => step(1)),
-            one('further', Icons.remove_rounded, () => step(-1)),
-            one('whole', Icons.fit_screen_outlined, () {
+            one('nearer', Signs.add, () => step(1)),
+            one('further', Signs.remove, () => step(-1)),
+            one('whole', Signs.grow, () {
               if (session.isPlan) return setState(() => _near = 1);
               stage.currentState?.whole();
             }),
             one(
               'names',
-              Icons.badge_outlined,
+              Signs.badge,
               () => session.change(names: !session.showsNames),
               isOn: session.showsNames,
             ),
             one(
               'round',
-              session.isOnRound ? Icons.pause_rounded : Icons.play_arrow_rounded,
+              session.isOnRound ? Signs.pause : Signs.play,
               session.picture?.round.isEmpty ?? true
                   ? null
                   : () {
@@ -490,13 +491,13 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
             if (!session.isWithoutPictures)
               one(
                 session.isPlan ? 'model' : 'plan',
-                session.isPlan ? Icons.view_in_ar_rounded : Icons.map_outlined,
+                session.isPlan ? Signs.box : Signs.map,
                 () => session.change(plan: !session.isPlan),
               ),
             if (session.isFull)
-              one('leave', Icons.close_fullscreen_rounded, () => Navigator.of(context).maybePop())
+              one('leave', Signs.shrink, () => Navigator.of(context).maybePop())
             else
-              one('full', Icons.open_in_full_rounded, _openFull),
+              one('full', Signs.grow, _openFull),
           ],
         ),
       ),

@@ -11,6 +11,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
@@ -253,7 +254,7 @@ class _Schedule extends StatelessWidget {
               if (who != null)
                 WhoLine(who, size: 36, onTap: tap(who['to'] as String?))
               else if (one['does'] == 'day_end')
-                SaidMark(opsSay(strings, 'coming.summary'), Signal.none, Icons.summarize_outlined)
+                SaidMark(opsSay(strings, 'coming.summary'), Signal.none, Signs.paper)
               else
                 QuietLine(strings('workforce.parts.nobody')),
               if (whose != null) ...[

@@ -18,6 +18,7 @@ import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'choosing.dart' show NothingToAsk;
@@ -464,7 +465,7 @@ class _ChoiceSheetState extends State<_ChoiceSheet> with Acts {
                   onChanged: _type,
                   decoration: InputDecoration(
                     labelText: strings('app.search'),
-                    prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                    prefixIcon: const Icon(Signs.search, size: 20),
                   ),
                 ),
               ),
@@ -505,7 +506,7 @@ class _ChoiceSheetState extends State<_ChoiceSheet> with Acts {
                     selected: on,
                     selectedColor: colors.brand,
                     selectedTileColor: colors.brand.withValues(alpha: 0.10),
-                    trailing: on ? const Icon(Icons.check_rounded, size: 20) : null,
+                    trailing: on ? const Icon(Signs.check, size: 20) : null,
                     onTap: () => Navigator.of(context).pop(choice),
                   );
                 },

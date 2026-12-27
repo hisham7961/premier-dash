@@ -39,6 +39,7 @@ import '../../l10n/strings.dart';
 import '../../models/json.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/legal_links.dart';
@@ -173,7 +174,7 @@ class _DataQualityScreenState extends State<DataQualityScreen> {
         actions: [
           IconButton(
             onPressed: _openFilters,
-            icon: const UprightIcon(Icons.tune_rounded, size: 20),
+            icon: const UprightIcon(Signs.tune, size: 20),
             tooltip: strings('quality.groupLabel'),
           ),
         ],
@@ -569,7 +570,7 @@ class _SelectionBar extends StatelessWidget {
           ),
           end: TextButton.icon(
             onPressed: onFilters,
-            icon: const UprightIcon(Icons.tune_rounded, size: 17),
+            icon: const UprightIcon(Signs.tune, size: 17),
             label: Text(strings('quality.filter')),
             style: TextButton.styleFrom(
               padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),

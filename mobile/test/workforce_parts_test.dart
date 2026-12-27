@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/workforce/academy/lessons_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/cost/cost_parts.dart';
 import 'package:premier_dashboard/ui/screens/workforce/cost/cost_words.dart';
@@ -154,7 +155,7 @@ void main() {
       expect(screen.says('AI employee, Accountant, Finance'), isTrue);
       expect(screen.says('Colleague'), isTrue);
       expect(screen.says(_en('workforce.parts.nobody')), isTrue);
-      final mark = find.byIcon(Icons.auto_awesome_outlined);
+      final mark = find.byIcon(Signs.sparkle);
       expect(find.descendant(of: find.byType(WhoLine).first, matching: mark), findsOneWidget);
       expect(find.descendant(of: find.byType(WhoLine).at(1), matching: mark), findsNothing);
     });

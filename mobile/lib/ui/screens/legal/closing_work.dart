@@ -11,6 +11,7 @@ import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
@@ -134,7 +135,7 @@ class _Step extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 1),
               child: Icon(
-                done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                done ? Signs.checkCircle : Signs.circle,
                 size: 20,
                 color: done ? colors.positive : colors.muted,
               ),

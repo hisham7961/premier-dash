@@ -10,6 +10,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/metrics.dart' show Notice;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
@@ -69,7 +70,7 @@ class StorageOfAccount extends StatelessWidget {
         if (waiting != null) ...[
           Notice(
             tone: PremierColors.of(context).warning,
-            icon: Icons.warning_amber_rounded,
+            icon: Signs.warning,
             title: t('waits'),
             body: t('waitsSays', {'host': isolated('${waiting['host']}')}),
           ),

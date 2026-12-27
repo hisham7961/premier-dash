@@ -16,6 +16,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -344,7 +345,7 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(Signs.close),
                   tooltip: strings('legal.redaction.keep'),
                   onPressed: () {
                     _unmark();

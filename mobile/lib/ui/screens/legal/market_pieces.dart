@@ -12,6 +12,7 @@ import '../../../models/legal_products.dart' show plainDecimal;
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -65,7 +66,7 @@ class _PlainPageState extends State<PlainPage> {
     floatingActionButton: switch (widget.adding) {
       final adding? => FloatingActionButton.extended(
         onPressed: () => _add(adding),
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(Signs.add),
         label: Text(adding.label),
       ),
       null => null,
@@ -154,10 +155,10 @@ class StandingLead extends StatelessWidget {
 }
 
 IconData? markOf(Signal signal) => switch (signal) {
-  Signal.positive => Icons.check_circle_outline_rounded,
-  Signal.danger => Icons.error_outline_rounded,
-  Signal.warning => Icons.warning_amber_rounded,
-  Signal.info => Icons.info_outline_rounded,
+  Signal.positive => Signs.checkCircle,
+  Signal.danger => Signs.alert,
+  Signal.warning => Signs.warning,
+  Signal.info => Signs.info,
   Signal.none => null,
 };
 

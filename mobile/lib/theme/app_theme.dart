@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../ui/kit/passage.dart';
+import '../ui/kit/signs.dart';
 import 'tokens.dart';
 
 export 'tokens.dart';
@@ -196,6 +197,10 @@ class AppTheme {
       focusColor: of.signalInk.withValues(alpha: 0.18),
       pageTransitionsTheme: passages,
       iconTheme: IconThemeData(color: of.text2, size: 22),
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const Icon(Signs.goBack),
+        closeButtonIconBuilder: (_) => const Icon(Signs.close),
+      ),
       appBarTheme: AppBarThemeData(
         backgroundColor: of.page,
         foregroundColor: of.text,

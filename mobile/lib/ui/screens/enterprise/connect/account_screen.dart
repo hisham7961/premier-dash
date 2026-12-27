@@ -12,6 +12,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/metrics.dart' show Notice;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -167,7 +168,7 @@ class _AccountScreenState extends State<AccountScreen> {
         if (soon != null && !its.isOver && codeOf(health['why']) != 'right_ends_soon') ...[
           Notice(
             tone: colors.warning,
-            icon: Icons.schedule_rounded,
+            icon: Signs.clock,
             title: centerSay(strings, 'right.endsOn', {
               'day': isolated(formats.date('${soon['until']}')),
             }),
@@ -178,7 +179,7 @@ class _AccountScreenState extends State<AccountScreen> {
         if (its.isOver && its.life['at_the_provider'] != null)
           Notice(
             tone: colors.info,
-            icon: Icons.info_outline_rounded,
+            icon: Signs.info,
             title: t('leaveThere'),
             body: told(strings, its.life['at_the_provider']),
           ),
@@ -289,7 +290,7 @@ class _AccountScreenState extends State<AccountScreen> {
           if (beyond.isNotEmpty) ...[
             Notice(
               tone: PremierColors.of(context).warning,
-              icon: Icons.warning_amber_rounded,
+              icon: Signs.warning,
               title: t('beyond'),
               body: '${t('beyondSays')} ${isolated(beyond.join(', '))}',
             ),

@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/papers.dart' show Json;
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/legal/change_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
@@ -658,7 +659,7 @@ void main() {
 
     expect(page.says('This copy is no longer what was read'), isTrue);
     expect(page.says('It is a picture of a page, and nothing can be read from it.'), isTrue);
-    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+    expect(find.byIcon(Signs.onward), findsNothing);
   });
 
   testWidgets('a text is accepted by somebody who says what qualifies them, or taken back', (

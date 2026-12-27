@@ -9,6 +9,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/papers.dart' show inLanguage;
 import '../../../state/app_state.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../legal/compliance_pieces.dart';
@@ -119,7 +120,7 @@ class _StrategySettingsScreenState extends State<StrategySettingsScreen> {
           for (final (name, open) in ways)
             ListTile(
               title: Text(t('links.$name')),
-              trailing: const Icon(Icons.chevron_right_rounded),
+              trailing: const Icon(Signs.onward),
               onTap: open,
             ),
         ],

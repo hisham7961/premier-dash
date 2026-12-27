@@ -13,6 +13,7 @@ import '../../../models/guardrails.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'guardrail_pieces.dart';
@@ -259,9 +260,9 @@ class _Step extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = PremierColors.of(context);
     final (icon, color) = switch (said) {
-      'done' => (Icons.check_circle_rounded, colors.positive),
-      'refused' => (Icons.cancel_rounded, colors.negative),
-      _ => (Icons.radio_button_unchecked_rounded, colors.subtle),
+      'done' => (Signs.checkCircle, colors.positive),
+      'refused' => (Signs.cross, colors.negative),
+      _ => (Signs.circle, colors.subtle),
     };
 
     return Row(

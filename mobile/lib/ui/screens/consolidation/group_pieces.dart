@@ -16,6 +16,7 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -504,7 +505,7 @@ class Reasons extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Icon(Icons.chevron_right_rounded, size: 20, color: colors.subtle),
+                      Icon(Signs.onward, size: 20, color: colors.subtle),
                     ],
                   ),
                 ),

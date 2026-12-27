@@ -15,6 +15,7 @@ import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../state/legal_scope.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'form_asks.dart';
@@ -62,7 +63,7 @@ class ChoiceCell extends StatelessWidget {
                   ],
                 ),
               ),
-              if (onTap != null) Icon(Icons.expand_more_rounded, size: 20, color: colors.muted),
+              if (onTap != null) Icon(Signs.down, size: 20, color: colors.muted),
             ],
           ),
         ),
@@ -76,7 +77,7 @@ class ChoiceCell extends StatelessWidget {
               Expanded(child: cell),
               IconButton(
                 onPressed: onClear,
-                icon: const Icon(Icons.close_rounded, size: 20),
+                icon: const Icon(Signs.close, size: 20),
                 tooltip: Strings.of(context)('legal.view.everything'),
               ),
             ],

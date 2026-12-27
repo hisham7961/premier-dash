@@ -8,6 +8,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
@@ -58,10 +59,10 @@ class EvidenceCard extends StatelessWidget {
             FigureRow(
               start: Text(t('test')),
               end: test == null
-                  ? SaidMark(t('untested'), Signal.warning, Icons.help_outline_rounded)
+                  ? SaidMark(t('untested'), Signal.warning, Signs.help)
                   : test['passed'] == true
-                  ? SaidMark(t('passed'), Signal.positive, Icons.check_rounded)
-                  : SaidMark(t('failed'), Signal.danger, Icons.close_rounded),
+                  ? SaidMark(t('passed'), Signal.positive, Signs.check)
+                  : SaidMark(t('failed'), Signal.danger, Signs.close),
             ),
             if (mapOrNull(test?['why']) case final why?)
               ProseText(inLanguage(strings, why['en'], why['ar']) ?? ''),

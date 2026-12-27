@@ -22,7 +22,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
@@ -104,9 +103,8 @@ void main() {
               GlobalCupertinoLocalizations.delegate,
             ],
             builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: TextScaler.linear(double.parse(scale.firstOrNull ?? '1'))),
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(double.parse(scale.firstOrNull ?? '1'))),
               child: child!,
             ),
             home: homeFor(stage: stage, auth: auth, filters: filters, settings: settings),

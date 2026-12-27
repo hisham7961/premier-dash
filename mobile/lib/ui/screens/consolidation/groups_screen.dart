@@ -10,6 +10,7 @@ import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../legal/act_sheet.dart';
@@ -69,7 +70,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
       floatingActionButton: _prepares
           ? FloatingActionButton.extended(
               onPressed: _new,
-              icon: const Icon(Icons.add_rounded),
+              icon: const Icon(Signs.add),
               label: Text(strings('consolidation.groups.new')),
             )
           : null,

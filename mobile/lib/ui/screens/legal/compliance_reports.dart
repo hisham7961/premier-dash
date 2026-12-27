@@ -12,6 +12,7 @@ import '../../../models/exports.dart';
 import '../../../models/forecast.dart' show ForecastCandidate;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
+import '../../kit/signs.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/file_needs.dart';
 import '../../widgets/primitives.dart';
@@ -247,7 +248,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
         PressField(
           label: strings('filters.title'),
           value: _summary(strings, known, report),
-          icon: Icons.tune_rounded,
+          icon: Signs.tune,
           onTap: () => _narrow(context, known, report),
           onClear: _narrowed.values.every((one) => one == null || (one is List && one.isEmpty))
               ? null

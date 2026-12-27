@@ -11,6 +11,7 @@ import 'package:local_auth/local_auth.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key, required this.auth});
@@ -65,7 +66,7 @@ class _LockScreenState extends State<LockScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.fingerprint_rounded, size: 52, color: PremierColors.of(context).brand),
+                Icon(Signs.fingerprint, size: 52, color: PremierColors.of(context).brand),
                 const SizedBox(height: 18),
                 Text(
                   strings('auth.biometricPrompt'),

@@ -41,6 +41,7 @@ import '../../models/papers.dart' show named;
 import '../../models/user_admin.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 
 class UserFormScreen extends StatefulWidget {
@@ -210,7 +211,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.error_outline, size: 18, color: colors.negative),
+                    Icon(Signs.alert, size: 18, color: colors.negative),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -421,7 +422,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.info_outline, size: 15, color: colors.muted),
+                      Icon(Signs.info, size: 15, color: colors.muted),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(

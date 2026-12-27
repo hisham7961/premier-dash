@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 
 class ChoiceMenu<T> extends StatelessWidget {
   const ChoiceMenu({
@@ -97,7 +98,7 @@ Future<T?> showChoiceSheet<T>(
               selected: key == value,
               selectedColor: colors.brand,
               selectedTileColor: colors.brand.withValues(alpha: 0.10),
-              trailing: key == value ? const Icon(Icons.check_rounded, size: 20) : null,
+              trailing: key == value ? const Icon(Signs.check, size: 20) : null,
               onTap: () => Navigator.of(context).pop(key),
             ),
         ],
@@ -154,7 +155,7 @@ class ChooserRow extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.expand_more_rounded, size: 20, color: colors.subtle),
+            Icon(Signs.down, size: 20, color: colors.subtle),
           ],
         ),
       ),

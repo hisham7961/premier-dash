@@ -18,6 +18,7 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart' show titleOf;
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -367,7 +368,7 @@ class AuditRowTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            Icon(Icons.chevron_right_rounded, size: 20, color: PremierColors.of(context).subtle),
+            Icon(Signs.onward, size: 20, color: PremierColors.of(context).subtle),
           ],
         ),
       ),

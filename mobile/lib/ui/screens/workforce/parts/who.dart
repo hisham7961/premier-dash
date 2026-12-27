@@ -7,6 +7,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 
 /// Somebody the server names, in either of the two ways it does: `{id: 'd12', being: 'ai', …, to}` of an
@@ -157,7 +158,7 @@ class WhoFace extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: tone.withValues(alpha: 0.4)),
                   ),
-                  child: Icon(Icons.auto_awesome_outlined, size: size * 0.26, color: tone),
+                  child: Icon(Signs.sparkle, size: size * 0.26, color: tone),
                 ),
               ),
           ],

@@ -8,6 +8,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
@@ -222,7 +223,7 @@ class CheckRows extends StatelessWidget {
         if (checks.isEmpty)
           ProseText(t('none'))
         else if (speaking.isEmpty)
-          SaidMark(t('allHold'), Signal.positive, Icons.check_rounded),
+          SaidMark(t('allHold'), Signal.positive, Signs.check),
         for (final one in speaking) said(one, isMarked: true),
         for (final (state, words) in const [('passed', 'hold'), ('not_applicable', 'apart')])
           if (_of(state) case final many when many.isNotEmpty)

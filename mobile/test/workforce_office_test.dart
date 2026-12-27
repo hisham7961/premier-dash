@@ -11,6 +11,7 @@ import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/office/plan.dart';
 import 'package:premier_dashboard/models/papers.dart' show Json;
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/office/office_kit.dart';
 import 'package:premier_dashboard/ui/office/office_stage.dart';
 import 'package:premier_dashboard/ui/screens/workforce/office/look_screens.dart';
@@ -379,10 +380,7 @@ void main() {
           matching: find.byType(ChoiceChip),
         );
         expect(marked, findsOneWidget);
-        expect(
-          find.descendant(of: marked, matching: find.byIcon(Icons.forum_outlined)),
-          findsOneWidget,
-        );
+        expect(find.descendant(of: marked, matching: find.byIcon(Signs.talk)), findsOneWidget);
         await tester.ensureVisible(marked);
         await tester.pump();
         await tester.tap(marked);

@@ -8,6 +8,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../strategy/parts/words.dart' show countOf;
@@ -21,14 +22,14 @@ String qualitySay(Strings strings, String key, [Map<String, Object?>? args]) =>
 String? saidIn(Strings strings, Object? word) =>
     word is Map ? inLanguage(strings, word['en'], word['ar']) : null;
 
-const _pending = Icons.schedule_rounded;
-const _check = Icons.check_rounded;
-const _close = Icons.close_rounded;
-const _alert = Icons.priority_high_rounded;
-const _again = Icons.sync_rounded;
-const _note = Icons.menu_book_outlined;
-const _free = Icons.circle_outlined;
-const _unknown = Icons.remove_rounded;
+const _pending = Signs.clock;
+const _check = Signs.check;
+const _close = Signs.close;
+const _alert = Signs.alert;
+const _again = Signs.sync;
+const _note = Signs.book;
+const _free = Signs.circle;
+const _unknown = Signs.remove;
 
 const _marks = <String, Map<String, (Signal, IconData)>>{
   'review': {
@@ -62,7 +63,7 @@ const _marks = <String, Map<String, (Signal, IconData)>>{
   },
   'measure': {
     'verified': (Signal.positive, _check),
-    'sampled': (Signal.info, Icons.fact_check_outlined),
+    'sampled': (Signal.info, Signs.checked),
     'self': (Signal.none, _free),
     'pending': (Signal.warning, _pending),
     'unavailable': (Signal.none, _unknown),
@@ -74,11 +75,11 @@ const _marks = <String, Map<String, (Signal, IconData)>>{
   },
   'advice': {
     'train': (Signal.info, _note),
-    'specialise': (Signal.info, Icons.tune_rounded),
+    'specialise': (Signal.info, Signs.tune),
     'join': (Signal.none, _again),
     'move_work': (Signal.warning, _again),
-    'hold': (Signal.danger, Icons.pause_rounded),
-    'retire': (Signal.none, Icons.power_settings_new_rounded),
+    'hold': (Signal.danger, Signs.pause),
+    'retire': (Signal.none, Signs.power),
     'share': (Signal.none, _free),
   },
 };

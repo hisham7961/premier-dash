@@ -11,6 +11,7 @@ import '../../../../models/cross_border.dart' show percentText;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -313,7 +314,7 @@ class PaperField extends StatelessWidget {
     value: paper == null ? null : isolated(paperName(desk.strings, paper!)),
     hint: desk.t('form.paperHint'),
     error: error,
-    icon: Icons.search_rounded,
+    icon: Signs.search,
     onClear: paper == null ? null : () => onChanged(null),
     onTap: () async {
       final chosen = await showSheet<Json>(

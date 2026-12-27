@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show Choice;
@@ -40,21 +41,21 @@ String namedWord(Strings strings, Object? one) => wordOf(strings, mapOf(one)['na
 
 int countIn(Object? raw) => raw is num ? raw.toInt() : 0;
 
-const _check = Icons.check_rounded;
-const _close = Icons.close_rounded;
-const _alert = Icons.priority_high_rounded;
-const _pending = Icons.schedule_rounded;
-const _free = Icons.circle_outlined;
-const _read = Icons.fact_check_outlined;
-const _unknown = Icons.question_mark_rounded;
+const _check = Signs.check;
+const _close = Signs.close;
+const _alert = Signs.alert;
+const _pending = Signs.clock;
+const _free = Signs.circle;
+const _read = Signs.checked;
+const _unknown = Signs.help;
 
 const _marks = <String, Map<String, (Signal, IconData)>>{
   'verdict': {
     'passed': (Signal.positive, _check),
-    'passed_in_part': (Signal.warning, Icons.tune_rounded),
+    'passed_in_part': (Signal.warning, Signs.tune),
     'not_passed': (Signal.danger, _close),
     'asked': (Signal.none, _pending),
-    'running': (Signal.info, Icons.autorenew_rounded),
+    'running': (Signal.info, Signs.sync),
     // What was not run did neither pass nor fail.
     'not_run': (Signal.none, _unknown),
     'some_were_right': (Signal.positive, _check),

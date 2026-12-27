@@ -15,6 +15,7 @@ import '../../models/papers.dart';
 import '../../models/records.dart' show SessionUser;
 import '../../models/recovery.dart';
 import '../../state/app_state.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/act_sheet.dart';
@@ -112,7 +113,7 @@ class _RecoveriesScreenState extends State<RecoveriesScreen> {
         builder: (context, meta, _) => _mayOpen(meta)
             ? FloatingActionButton.extended(
                 onPressed: _open,
-                icon: const Icon(Icons.add_rounded),
+                icon: const Icon(Signs.add),
                 label: Text(strings('recovery.open')),
               )
             : const SizedBox.shrink(),

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/enterprise_view.dart';
 import '../../../../models/json.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/choice_menu.dart' show showChoiceSheet;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show PressField, formatsOf;
@@ -208,7 +209,7 @@ class _Pages extends StatelessWidget {
           // Back from beyond the last page is to the last one.
           onPressed: page <= 1 ? null : () => ask(page: (page - 1).clamp(1, block.pages)),
           tooltip: phoneSay(strings, 'rowsBefore'),
-          icon: const Icon(Icons.chevron_left_rounded),
+          icon: const Icon(Signs.back),
         ),
         Expanded(
           child: Text(
@@ -226,7 +227,7 @@ class _Pages extends StatelessWidget {
         IconButton(
           onPressed: page >= block.pages ? null : () => ask(page: page + 1),
           tooltip: phoneSay(strings, 'rowsAfter'),
-          icon: const Icon(Icons.chevron_right_rounded),
+          icon: const Icon(Signs.onward),
         ),
       ],
     );

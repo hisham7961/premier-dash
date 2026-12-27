@@ -11,6 +11,7 @@ import '../../l10n/strings.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/primitives.dart' show UprightIcon, isolated;
 
@@ -119,7 +120,7 @@ class ScopePill extends StatelessWidget {
             onPressed: () => showFilterSheet(context, filters, section: FilterSection.companies),
             // Upright: the glyph depicts a building, and a mirrored building is a different
             // drawing rather than the same one read from the other side.
-            icon: const UprightIcon(Icons.business_rounded, size: 18),
+            icon: const UprightIcon(Signs.building, size: 18),
             style: TextButton.styleFrom(
               padding: EdgeInsetsDirectional.symmetric(horizontal: compact ? 6 : 8),
               visualDensity: const VisualDensity(horizontal: -2, vertical: -1),
@@ -244,7 +245,7 @@ class _PeriodButton extends StatelessWidget {
 
         return TextButton.icon(
           onPressed: () => showFilterSheet(context, filters),
-          icon: const Icon(Icons.tune_rounded, size: 18),
+          icon: const Icon(Signs.tune, size: 18),
           label: account == null
               // A long one goes on two lines, so that the title beside it can still be read.
               ? FittedBox(
@@ -477,7 +478,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                       onSelected: (_) => setState(() => _preset = preset),
                     ),
                   ActionChip(
-                    avatar: const Icon(Icons.date_range_rounded, size: 16),
+                    avatar: const Icon(Signs.period, size: 16),
                     label: Text(
                       // The dates the reader has just chosen, in their own language and as
                       // one isolated run. Two bare ISO dates around an arrow had their ends

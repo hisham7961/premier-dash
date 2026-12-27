@@ -17,6 +17,7 @@ import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/analysis.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -437,7 +438,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                       ),
                       trailing: question.mine
                           ? IconButton(
-                              icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                              icon: const Icon(Signs.trash, size: 20),
                               tooltip: strings('app.delete'),
                               onPressed: () async {
                                 await widget.auth.intelligence.remove(question.id);
@@ -472,7 +473,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
         actions: [
           IconButton(
             tooltip: strings('explorer.savedTitle'),
-            icon: const Icon(Icons.bookmark_border_rounded),
+            icon: const Icon(Signs.bookmark),
             onPressed: _openSaved,
           ),
           FilterButton(filters: widget.filters),
@@ -619,7 +620,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                     const SizedBox(width: 10),
                     OutlinedButton.icon(
                       onPressed: _save,
-                      icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                      icon: const Icon(Signs.bookmarkAdd, size: 18),
                       label: Text(strings('explorer.save')),
                     ),
                   ],
@@ -702,7 +703,7 @@ class _Chooser extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.expand_more_rounded, size: 20, color: colors.subtle),
+            Icon(Signs.down, size: 20, color: colors.subtle),
           ],
         ),
       ),

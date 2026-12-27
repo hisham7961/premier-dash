@@ -10,6 +10,7 @@ import '../../models/odoo_admin.dart';
 import '../../models/papers.dart';
 import '../../models/records.dart' show SessionUser;
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/metrics.dart' show Notice;
 import '../widgets/primitives.dart';
@@ -199,7 +200,7 @@ class ProtocolCard extends StatelessWidget {
           if (account.protocolProblems.isNotEmpty) ...[
             Notice(
               tone: colors.warning,
-              icon: Icons.info_outline_rounded,
+              icon: Signs.info,
               title: say('warning'),
               body: {for (final problem in account.protocolProblems) inWords(problem)}.join('\n'),
             ),

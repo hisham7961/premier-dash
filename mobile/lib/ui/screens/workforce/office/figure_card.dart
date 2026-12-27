@@ -13,6 +13,7 @@ import '../../../../models/json.dart';
 import '../../../../models/office/picture.dart';
 import '../../../../models/papers.dart' show Json, inLanguage, rowsOf, together;
 import '../../../../state/app_state.dart';
+import '../../../kit/signs.dart';
 import '../../../office/office_session.dart';
 import '../../../office/sign_mark.dart';
 import '../../../widgets/primitives.dart';
@@ -428,16 +429,16 @@ class _Step extends StatelessWidget {
   final Json step;
 
   static const _icons = <String, IconData>{
-    'done': Icons.check_rounded,
-    'kept': Icons.check_rounded,
-    'running': Icons.play_arrow_rounded,
-    'waiting': Icons.schedule_rounded,
-    'skipped': Icons.remove_rounded,
-    'asks': Icons.help_outline_rounded,
-    'needs_approval': Icons.hourglass_empty_rounded,
-    'refused': Icons.block_rounded,
-    'failed': Icons.error_outline_rounded,
-    'stopped': Icons.stop_rounded,
+    'done': Signs.check,
+    'kept': Signs.check,
+    'running': Signs.play,
+    'waiting': Signs.clock,
+    'skipped': Signs.remove,
+    'asks': Signs.help,
+    'needs_approval': Signs.hourglass,
+    'refused': Signs.ban,
+    'failed': Signs.alert,
+    'stopped': Signs.stop,
   };
 
   @override
@@ -451,7 +452,7 @@ class _Step extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,
         children: [
-          UprightIcon(_icons[step['state']] ?? Icons.question_mark_rounded, size: 18),
+          UprightIcon(_icons[step['state']] ?? Signs.help, size: 18),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

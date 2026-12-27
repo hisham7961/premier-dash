@@ -10,6 +10,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart';
@@ -185,11 +186,7 @@ class StandingRow extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: mark != null
                 ? markFor(strings, 'verdict', mark)
-                : SaidMark(
-                    word(trial == null ? 'never' : 'testAgain'),
-                    Signal.none,
-                    Icons.question_mark_rounded,
-                  ),
+                : SaidMark(word(trial == null ? 'never' : 'testAgain'), Signal.none, Signs.help),
           ),
           if (skills == 0)
             QuietLine(word('noSkills'))

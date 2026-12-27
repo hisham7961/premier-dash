@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Puts the pictures of the office and the typeface among the licences of the app. Flutter writes down by
+/// Puts the pictures of the office, the typeface and the icons among the licences of the app. Flutter writes down by
 /// itself what others wrote of its code; where our own files come from only we know, and that has to go with
 /// every copy.
 void registerNotices() {
@@ -12,5 +12,8 @@ void registerNotices() {
     yield LicenseEntryWithLineBreaks(const [
       'Alexandria',
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks(const [
+      'Lucide',
+    ], await rootBundle.loadString('assets/fonts/LUCIDE.txt'));
   });
 }

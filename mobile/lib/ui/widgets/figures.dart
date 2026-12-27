@@ -11,6 +11,7 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import 'metrics.dart';
 import 'primitives.dart';
 
@@ -475,7 +476,7 @@ class _FigureLine extends StatelessWidget {
           children: [
             Expanded(child: line),
             const SizedBox(width: 6),
-            Icon(Icons.chevron_right_rounded, size: 20, color: colors.muted),
+            Icon(Signs.onward, size: 20, color: colors.muted),
           ],
         ),
       ),

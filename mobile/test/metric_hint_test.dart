@@ -25,6 +25,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/definitions.dart';
 import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/widgets/metric_hint.dart';
 import 'package:premier_dashboard/ui/widgets/metrics.dart';
 import 'package:premier_dashboard/ui/widgets/primitives.dart';
@@ -99,7 +100,7 @@ Widget _withDictionary(Widget child, {Set<String> hidden = const {}, String? rea
 void main() {
   setUpAll(loadTestFonts);
 
-  final markers = find.byIcon(Icons.info_outline_rounded);
+  final markers = find.byIcon(Signs.info);
 
   group('the marker', () {
     testWidgets('appears on a tile whose figure the catalogue explains', (tester) async {
@@ -264,7 +265,7 @@ void main() {
         locale: 'ar',
       );
 
-      await tester.tap(find.byIcon(Icons.info_outline_rounded));
+      await tester.tap(find.byIcon(Signs.info));
       await tester.pumpAndSettle();
 
       final row = (_catalogue()['data'] as Map)['net_invoiced_sales'] as Map;

@@ -72,6 +72,10 @@ Future<void> loadTestFonts() async {
     'DejaVuMono': ['/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'],
     if (icons != null) 'MaterialIcons': [icons],
     if (lucide != null) 'packages/lucide_icons_flutter/Lucide': [lucide],
+    if (lucide != null)
+      'packages/lucide_icons_flutter/Lucide300': [
+        '${File(lucide).parent.path}/build_font/LucideVariable-w300.ttf',
+      ],
   };
 
   for (final face in faces.entries) {

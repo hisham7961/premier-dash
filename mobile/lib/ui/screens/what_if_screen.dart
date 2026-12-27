@@ -25,6 +25,7 @@ import '../../models/metric.dart';
 import '../../models/what_if.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/metrics.dart';
 import '../widgets/motion.dart';
 import '../widgets/primitives.dart';
@@ -314,7 +315,7 @@ class _Body extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              UprightIcon(Icons.info_outline_rounded, size: 15, color: colors.subtle),
+              UprightIcon(Signs.info, size: 15, color: colors.subtle),
               const SizedBox(width: 6),
               Expanded(child: Text(catalogue.volumeReason(arabic)!, style: small)),
             ],
@@ -467,7 +468,7 @@ class _Result extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              UprightIcon(Icons.science_outlined, size: 15, color: colors.subtle),
+              UprightIcon(Signs.flask, size: 15, color: colors.subtle),
               const SizedBox(width: 6),
               Expanded(child: Text(notice, style: small)),
             ],

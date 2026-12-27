@@ -18,6 +18,7 @@ import '../../l10n/strings.dart';
 import '../../models/decisions.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/motion.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -115,7 +116,7 @@ class _Body extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              UprightIcon(Icons.history_rounded, size: 15, color: colors.subtle),
+              UprightIcon(Signs.history, size: 15, color: colors.subtle),
               const SizedBox(width: 6),
               Expanded(child: Text(note, style: small)),
             ],

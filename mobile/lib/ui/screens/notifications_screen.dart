@@ -12,6 +12,7 @@ import '../../models/papers.dart';
 import '../../models/records.dart' as api;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart' show ScreenTitle;
 import 'alert_rules_screen.dart';
 import 'legal/act_sheet.dart';
@@ -104,7 +105,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           if (!(widget.auth.fromOutside))
             IconButton(
               tooltip: strings('notifications.rules'),
-              icon: const Icon(Icons.tune_rounded, size: 20),
+              icon: const Icon(Signs.tune, size: 20),
               onPressed: () => openPage<void>(context, AlertRulesScreen(auth: widget.auth)),
             ),
         ],
@@ -177,11 +178,7 @@ class _Notice extends StatelessWidget {
                   spacing: 6,
                   children: [
                     Expanded(child: words),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      size: 20,
-                      color: PremierColors.of(context).subtle,
-                    ),
+                    Icon(Signs.onward, size: 20, color: PremierColors.of(context).subtle),
                   ],
                 ),
               ),

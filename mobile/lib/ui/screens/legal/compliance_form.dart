@@ -17,6 +17,7 @@ import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart' show calledApart;
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -461,7 +462,7 @@ class MomentField extends StatelessWidget {
     value: value == null ? null : formatsOf(context).dateTimeThere('$value:00Z'),
     hint: hint,
     error: error,
-    icon: Icons.schedule_rounded,
+    icon: Signs.clock,
     onTap: () => _choose(context),
     onClear: required ? null : () => onChanged(null),
   );
@@ -559,12 +560,12 @@ class _StepsField extends StatelessWidget {
               ),
               if (index > 0)
                 IconButton(
-                  icon: const Icon(Icons.arrow_upward_rounded, size: 20),
+                  icon: const Icon(Signs.north, size: 20),
                   tooltip: word('earlier'),
                   onPressed: () => _lift(index),
                 ),
               IconButton(
-                icon: const Icon(Icons.close_rounded, size: 20),
+                icon: const Icon(Signs.close, size: 20),
                 tooltip: strings('legal.compliance.form.removeStep'),
                 onPressed: () => onChanged([...steps.take(index), ...steps.skip(index + 1)]),
               ),
@@ -699,7 +700,7 @@ class _PickSheetState extends State<_PickSheet> {
                   onChanged: (written) => setState(() => _search = written),
                   decoration: InputDecoration(
                     labelText: strings('app.search'),
-                    prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                    prefixIcon: const Icon(Signs.search, size: 20),
                   ),
                 ),
               ),
@@ -729,7 +730,7 @@ class _PickSheetState extends State<_PickSheet> {
                     selected: on,
                     selectedColor: colors.brand,
                     selectedTileColor: colors.brand.withValues(alpha: 0.10),
-                    trailing: on ? const Icon(Icons.check_rounded, size: 20) : null,
+                    trailing: on ? const Icon(Signs.check, size: 20) : null,
                     onTap: () => _press(value),
                   );
                 },

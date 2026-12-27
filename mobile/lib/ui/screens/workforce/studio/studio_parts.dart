@@ -9,6 +9,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
@@ -102,9 +103,9 @@ class RoleStands extends StatelessWidget {
     final colors = PremierColors.of(context);
     String word(String key, [Map<String, Object?>? args]) => studioSay(strings, 'role.$key', args);
     Widget line(Object? there, String words) => switch (there) {
-      true => MarkedLine(Icons.check_rounded, words, color: colors.positive),
-      false => MarkedLine(Icons.close_rounded, words, color: colors.warning),
-      _ => MarkedLine(Icons.remove_rounded, words),
+      true => MarkedLine(Signs.check, words, color: colors.positive),
+      false => MarkedLine(Signs.close, words, color: colors.warning),
+      _ => MarkedLine(Signs.remove, words),
     };
     final skills = mapOf(role['skills']);
     final notReady = rowsOf(skills['not_ready']);
@@ -290,14 +291,14 @@ class _Change extends StatelessWidget {
           ),
         for (final said in listOf(one['added']))
           MarkedLine(
-            Icons.add_rounded,
+            Signs.add,
             _says(context, said),
             color: colors.positive,
             means: isFirst ? null : word('added'),
           ),
         for (final said in listOf(one['taken_away']))
           MarkedLine(
-            Icons.remove_rounded,
+            Signs.remove,
             _says(context, said),
             color: colors.negative,
             means: word('takenAway'),

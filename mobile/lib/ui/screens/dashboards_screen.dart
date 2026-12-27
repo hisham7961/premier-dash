@@ -24,6 +24,7 @@ import '../../models/analysis.dart';
 import '../../models/dashboards.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/analysis.dart';
 import '../widgets/metrics.dart';
 import '../widgets/own_page.dart';
@@ -222,7 +223,7 @@ class _Page extends StatelessWidget {
               child: ListTile(
                 title: Text(template.name(strings.isArabic)),
                 subtitle: Text(template.about(strings.isArabic)),
-                trailing: const UprightIcon(Icons.add_rounded),
+                trailing: const UprightIcon(Signs.add),
                 onTap: () => _create(context, template),
               ),
             ),
@@ -261,13 +262,13 @@ class _Page extends StatelessWidget {
             IconButton(
               tooltip: strings('builder.dashboard'),
               onPressed: () => _switchSheet(context),
-              icon: const UprightIcon(Icons.dashboard_customize_outlined),
+              icon: const UprightIcon(Signs.grid),
             ),
             if (dashboard.mine)
               IconButton(
                 tooltip: strings(arranging ? 'builder.done' : 'builder.edit'),
                 onPressed: busy ? null : () => onArrange(!arranging),
-                icon: UprightIcon(arranging ? Icons.check_rounded : Icons.tune_rounded),
+                icon: UprightIcon(arranging ? Signs.check : Signs.tune),
               ),
           ],
         ),
@@ -314,7 +315,7 @@ class _Page extends StatelessWidget {
             onPressed: busy || layout.length >= opening.catalogue.maxWidgets
                 ? null
                 : () => _addSheet(context),
-            icon: const UprightIcon(Icons.add_rounded),
+            icon: const UprightIcon(Signs.add),
             label: Text(strings('builder.addWidget')),
           ),
           const SizedBox(height: 6),
@@ -356,10 +357,7 @@ class _Page extends StatelessWidget {
           children: [
             for (final row in opening.dashboards)
               ListTile(
-                leading: UprightIcon(
-                  row.isDefault ? Icons.push_pin_rounded : Icons.space_dashboard_outlined,
-                  size: 20,
-                ),
+                leading: UprightIcon(row.isDefault ? Signs.pin : Signs.home, size: 20),
                 title: Text(row.title(strings.isArabic)),
                 subtitle: FactsLine([
                   if (!row.mine) strings('builder.sharedBy', {'name': row.owner ?? ''}),
@@ -375,7 +373,7 @@ class _Page extends StatelessWidget {
             for (final template in opening.catalogue.templates)
               ListTile(
                 dense: true,
-                leading: const UprightIcon(Icons.add_rounded, size: 20),
+                leading: const UprightIcon(Signs.add, size: 20),
                 title: Text(template.name(strings.isArabic)),
                 subtitle: Text(template.about(strings.isArabic)),
                 onTap: () {
@@ -676,7 +674,7 @@ class _ArrangingState extends State<_Arranging> {
           child: ListTile(
             leading: ReorderableDragStartListener(
               index: index,
-              child: Icon(Icons.drag_indicator_rounded, color: colors.subtle),
+              child: Icon(Signs.grip, color: colors.subtle),
             ),
             title: Text(_name(stored)),
             subtitle: spec == null ? null : Text(spec.name(strings.isArabic)),
@@ -688,7 +686,7 @@ class _ArrangingState extends State<_Arranging> {
                       setState(() => _order.removeAt(index));
                       widget.onSave([..._order]);
                     },
-              icon: Icon(Icons.close_rounded, color: PremierColors.of(context).negative),
+              icon: Icon(Signs.close, color: PremierColors.of(context).negative),
             ),
           ),
         );

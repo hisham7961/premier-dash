@@ -10,6 +10,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -647,7 +648,7 @@ class _QuestionsState extends State<_Questions> {
                       spacing: 8,
                       children: [
                         Expanded(child: WhoLine(one, size: 40)),
-                        if (one['id'] == _answers['who']) const Icon(Icons.check_rounded, size: 20),
+                        if (one['id'] == _answers['who']) const Icon(Signs.check, size: 20),
                       ],
                     ),
                   ),

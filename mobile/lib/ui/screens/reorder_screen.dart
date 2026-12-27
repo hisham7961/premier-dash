@@ -24,6 +24,7 @@ import '../../l10n/strings.dart';
 import '../../models/planning.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/metric_hint.dart';
 import '../widgets/primitives.dart';
@@ -373,7 +374,7 @@ class _Row extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 UprightIcon(
-                  row.leadTime!.measured ? Icons.straighten_rounded : Icons.edit_note_rounded,
+                  row.leadTime!.measured ? Signs.ruler : Signs.pencil,
                   size: 15,
                   color: colors.subtle,
                 ),

@@ -24,6 +24,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/records.dart' show Company;
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/filter_sheet.dart';
 import 'package:premier_dashboard/ui/widgets/company_chip.dart';
 import 'package:premier_dashboard/ui/widgets/primitives.dart' show ScreenTitle, isolated;
@@ -702,9 +703,9 @@ void main() {
                     appBar: AppBar(
                       title: const ScreenTitle('Dashboard'),
                       actions: [
-                        IconButton(onPressed: () {}, icon: const Icon(Icons.search_rounded)),
+                        IconButton(onPressed: () {}, icon: const Icon(Signs.search)),
                         FilterButton(filters: _granted(three, selected: {1, 3})),
-                        IconButton(onPressed: () {}, icon: const Icon(Icons.auto_awesome)),
+                        IconButton(onPressed: () {}, icon: const Icon(Signs.sparkle)),
                       ],
                     ),
                   ),
@@ -749,7 +750,7 @@ void main() {
                     title: const ScreenTitle('Invoices'),
                     actions: [
                       ScopePill(filters: _granted(three, selected: {1, 3})),
-                      IconButton(onPressed: () {}, icon: const Icon(Icons.schedule_outlined)),
+                      IconButton(onPressed: () {}, icon: const Icon(Signs.clock)),
                     ],
                   ),
                 ),

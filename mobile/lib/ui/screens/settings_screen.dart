@@ -13,6 +13,7 @@ import '../../data/repositories.dart' show AuthRepository;
 import '../../models/platform_errors.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
 import 'errors_screen.dart';
@@ -28,29 +29,11 @@ import 'users_screen.dart';
 /// The server says whose each is, so nobody is offered a page that refuses them.
 List<(IconData, String, String, Widget Function())> administrationPages(AuthController auth) {
   const pages = <(String, IconData, String, String, Widget Function(AuthController))>[
-    ('admin.users', Icons.group_outlined, 'settings.users', 'settings.usersBody', _users),
-    (
-      'admin.recoveries',
-      Icons.lock_reset_rounded,
-      'recovery.title',
-      'recovery.settingsBody',
-      _recoveries,
-    ),
-    (
-      'admin.files',
-      Icons.gpp_maybe_outlined,
-      'filesAside.title',
-      'filesAside.settingsBody',
-      _files,
-    ),
-    (
-      'admin.errors',
-      Icons.error_outline_rounded,
-      'settings.errors',
-      'settings.errorsBody',
-      _errors,
-    ),
-    ('admin.odoo', Icons.hub_outlined, 'settings.odooAccounts', 'settings.odooAccountsBody', _odoo),
+    ('admin.users', Signs.people, 'settings.users', 'settings.usersBody', _users),
+    ('admin.recoveries', Signs.lockReset, 'recovery.title', 'recovery.settingsBody', _recoveries),
+    ('admin.files', Signs.shieldAlert, 'filesAside.title', 'filesAside.settingsBody', _files),
+    ('admin.errors', Signs.alert, 'settings.errors', 'settings.errorsBody', _errors),
+    ('admin.odoo', Signs.network, 'settings.odooAccounts', 'settings.odooAccountsBody', _odoo),
   ];
 
   return [
@@ -412,13 +395,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           color: user.twoFactorEnabled ? null : PremierColors.of(context).warning,
                         ),
                       ),
-                      trailing: const Icon(Icons.phonelink_lock_rounded, size: 18),
+                      trailing: const Icon(Signs.phone, size: 18),
                       onTap: () => _openSecondFactor(),
                     ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(strings('app.signOut')),
-                    trailing: const Icon(Icons.logout_rounded, size: 18),
+                    trailing: const Icon(Signs.leave, size: 18),
                     onTap: () => _confirmSignOut(everywhere: false),
                   ),
                   ListTile(
@@ -431,7 +414,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     trailing: Icon(
-                      Icons.phonelink_erase_rounded,
+                      Signs.phone,
                       size: 18,
                       color: PremierColors.of(context).negative,
                     ),
@@ -544,7 +527,7 @@ class _CopyLine extends StatelessWidget {
             const SizedBox(height: 2),
             Row(
               children: [
-                Icon(Icons.copy_rounded, size: 15, color: Theme.of(context).colorScheme.primary),
+                Icon(Signs.copy, size: 15, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 6),
                 // An address reads left to right whichever way the page runs, and
                 // without this the scheme and the path swap ends in Arabic.

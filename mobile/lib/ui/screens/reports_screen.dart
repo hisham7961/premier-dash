@@ -28,6 +28,7 @@ import '../../models/papers.dart' show Json, inLanguage, rowsOf;
 import '../../models/reports.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/analysis.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/file_needs.dart';
@@ -292,9 +293,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       color: entry.available ? colors.muted : PremierColors.of(context).warning,
                     ),
                   ),
-                  trailing: entry.id == _report?.id
-                      ? const Icon(Icons.check_rounded, size: 18)
-                      : null,
+                  trailing: entry.id == _report?.id ? const Icon(Signs.check, size: 18) : null,
                   onTap: () {
                     Navigator.of(context).pop();
                     _open(entry);
@@ -389,7 +388,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ], style: const TextStyle(fontSize: 11.5)),
                       trailing: setup.mine
                           ? IconButton(
-                              icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                              icon: const Icon(Signs.trash, size: 20),
                               tooltip: strings('app.delete'),
                               onPressed: () async {
                                 await widget.auth.reports.removeSaved(setup.id);
@@ -809,7 +808,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         actions: [
           IconButton(
             tooltip: strings('reports.deliveriesTitle'),
-            icon: const Icon(Icons.schedule_send_outlined),
+            icon: const Icon(Signs.send),
             onPressed: _mayDeliver ? _openSchedules : null,
           ),
           FilterButton(filters: widget.filters),
@@ -849,7 +848,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   const SizedBox(width: 8),
                   IconButton.outlined(
                     tooltip: strings('reports.savedTitle'),
-                    icon: const Icon(Icons.bookmark_border_rounded, size: 20),
+                    icon: const Icon(Signs.bookmark, size: 20),
                     onPressed: () => _openSaved(catalogue.categories),
                   ),
                 ],
@@ -959,13 +958,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   children: [
                     OutlinedButton.icon(
                       onPressed: answer?.available == false ? null : _save,
-                      icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                      icon: const Icon(Signs.bookmarkAdd, size: 18),
                       label: Text(strings('reports.saveSetup')),
                     ),
                     if (_mayDeliver && report.fileNeeds == null)
                       OutlinedButton.icon(
                         onPressed: answer?.available == false ? null : _schedule,
-                        icon: const Icon(Icons.schedule_outlined, size: 18),
+                        icon: const Icon(Signs.clock, size: 18),
                         label: Text(strings('reports.deliver')),
                       ),
                   ],
@@ -1233,8 +1232,7 @@ class _RecordCard extends StatelessWidget {
               children: children,
             ),
           ),
-          if (onTap != null)
-            Icon(Icons.chevron_right_rounded, size: 20, color: PremierColors.of(context).subtle),
+          if (onTap != null) Icon(Signs.onward, size: 20, color: PremierColors.of(context).subtle),
         ],
       ),
     );
@@ -1398,12 +1396,12 @@ class _DeliveryTile extends StatelessWidget {
         children: [
           IconButton(
             tooltip: row.enabled ? strings('reports.pause') : strings('reports.resume'),
-            icon: Icon(row.enabled ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 20),
+            icon: Icon(row.enabled ? Signs.pause : Signs.play, size: 20),
             onPressed: onToggle,
           ),
           IconButton(
             tooltip: strings('app.delete'),
-            icon: const Icon(Icons.delete_outline_rounded, size: 20),
+            icon: const Icon(Signs.trash, size: 20),
             onPressed: onRemove,
           ),
         ],

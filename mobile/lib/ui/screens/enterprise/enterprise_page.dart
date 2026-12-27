@@ -12,6 +12,7 @@ import '../../../models/compliance.dart' show together;
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../state/strategy_view.dart';
+import '../../kit/signs.dart';
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/metrics.dart' show Notice;
 import '../../widgets/primitives.dart';
@@ -258,7 +259,7 @@ class _EnterprisePageState extends State<EnterprisePage> {
         if (stopped.isNotEmpty)
           Notice(
             tone: PremierColors.of(context).warning,
-            icon: Icons.pause_circle_outline_rounded,
+            icon: Signs.pause,
             title: strings('enterprise.base.tower.stopped'),
             body: strings.plural('enterprise.base.area.stopped', stopped.length, {
               'companies': together(strings, stopped),

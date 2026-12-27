@@ -10,6 +10,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/choice_menu.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
@@ -202,7 +203,7 @@ class _Staff extends StatelessWidget {
                     style: theme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   if (measure['reaches'] == false)
-                    SaidMark(t('short'), Signal.warning, Icons.priority_high_rounded),
+                    SaidMark(t('short'), Signal.warning, Signs.alert),
                   QuietLine(
                     together(strings, [
                       if (measure['share'] != null) countsSaid(context, measure),

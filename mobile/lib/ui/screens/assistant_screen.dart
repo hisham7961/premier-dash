@@ -30,6 +30,7 @@ import '../../models/assistant.dart';
 import '../../models/papers.dart' show inLanguage, named;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/file_needs.dart';
 import '../widgets/primitives.dart';
@@ -97,7 +98,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: opening.status.ready ? () => _open(null) : null,
-              icon: const Icon(Icons.add_comment_outlined, size: 18),
+              icon: const Icon(Signs.talkAdd, size: 18),
               label: Text(strings('assistant.new')),
             ),
             if (legalLink(
@@ -143,7 +144,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                         'n': '${conversation.messageCount}',
                       }),
                     ),
-                    trailing: const Icon(Icons.chevron_right_rounded),
+                    trailing: const Icon(Signs.onward),
                     onTap: () => _open(conversation.id),
                   ),
                 ),
@@ -1042,7 +1043,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           if (_id != null)
             IconButton(
               tooltip: strings('assistant.delete'),
-              icon: const Icon(Icons.delete_outline_rounded, size: 20),
+              icon: const Icon(Signs.trash, size: 20),
               onPressed: _sending ? null : _remove,
             ),
         ],
@@ -1223,7 +1224,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                 height: 18,
                                 child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                               )
-                            : const Icon(Icons.attach_file_rounded, size: 20),
+                            : const Icon(Signs.clip, size: 20),
                       ),
                     // Only where the owner's gateway has a model approved to hear confidential
                     // audio. A microphone that is always there and always refuses is worse than
@@ -1242,7 +1243,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                         padding: EdgeInsets.zero,
                         onPressed: _canListen ? _listen : null,
-                        icon: const Icon(Icons.mic_rounded, size: 20),
+                        icon: const Icon(Signs.mic, size: 20),
                       ),
                     Expanded(
                       child: Semantics(
@@ -1452,7 +1453,7 @@ class AnswerTurn extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.attach_file_rounded, size: 13, color: colors.muted),
+                          Icon(Signs.clip, size: 13, color: colors.muted),
                           const SizedBox(width: 2),
                           ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 220),
@@ -1554,7 +1555,7 @@ class AnswerTurn extends StatelessWidget {
                         : strings('assistant.readAloud'),
                     onPressed: onRead,
                     icon: Icon(
-                      reading ? Icons.stop_circle_outlined : Icons.volume_up_rounded,
+                      reading ? Signs.stop : Signs.sound,
                       size: 18,
                       color: reading ? PremierColors.of(context).brand : colors.subtle,
                     ),
@@ -2119,7 +2120,7 @@ class _SourceChip extends StatelessWidget {
     };
 
     return ActionChip(
-      avatar: Icon(open == null ? Icons.description_outlined : Icons.link_rounded, size: 15),
+      avatar: Icon(open == null ? Signs.paper : Signs.link, size: 15),
       label: Text(
         name,
         style: const TextStyle(fontSize: 12),
@@ -2154,7 +2155,7 @@ class AskButton extends StatelessWidget {
     final strings = Strings.of(context);
 
     return IconButton(
-      icon: const Icon(Icons.auto_awesome_outlined),
+      icon: const Icon(Signs.sparkle),
       tooltip: strings('nav.assistant'),
       onPressed: () => Navigator.of(context).push(
         MaterialPageRoute<void>(

@@ -25,6 +25,7 @@ import '../../l10n/strings.dart';
 import '../../models/exports.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/figure_text.dart';
 import '../widgets/primitives.dart';
@@ -429,7 +430,7 @@ class _HistoryRow extends StatelessWidget {
                 IconButton(
                   tooltip: strings('exports.cancel'),
                   onPressed: onCancel,
-                  icon: const Icon(Icons.stop_circle_outlined),
+                  icon: const Icon(Signs.stop),
                 ),
               if (export.isDownloadable)
                 IconButton(
@@ -441,7 +442,7 @@ class _HistoryRow extends StatelessWidget {
                           height: 18,
                           child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                         )
-                      : const Icon(Icons.ios_share_rounded),
+                      : const Icon(Signs.share),
                 ),
             ],
           ),

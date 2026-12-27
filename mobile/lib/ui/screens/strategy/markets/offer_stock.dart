@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' hide valueText;
+import '../../../kit/signs.dart';
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -47,7 +48,7 @@ class _OfferStockState extends State<OfferStock> {
           child: TextButton.icon(
             onPressed: () => setState(() => _isOpen = !_isOpen),
             style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
-            icon: Icon(_isOpen ? Icons.expand_less : Icons.expand_more, size: 20),
+            icon: Icon(_isOpen ? Signs.up : Signs.down, size: 20),
             label: Text(_desk.t('offers.stock')),
           ),
         ),

@@ -19,6 +19,7 @@ import '../../../models/papers.dart';
 import '../../../models/records.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
@@ -585,7 +586,7 @@ class PanelRow extends StatelessWidget {
           ),
           if (onTap != null) ...[
             const SizedBox(width: 6),
-            Icon(Icons.chevron_right_rounded, size: 20, color: PremierColors.of(context).subtle),
+            Icon(Signs.onward, size: 20, color: PremierColors.of(context).subtle),
           ],
         ],
       ),

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/enterprise/enterprise_desk.dart';
 import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../legal/compliance_pieces.dart' show RowTile, RowsCard;
@@ -110,7 +111,7 @@ class _EnterpriseSettingsScreenState extends State<EnterpriseSettingsScreen> {
                 for (final (name, open) in ways)
                   ListTile(
                     title: Text(strings(name)),
-                    trailing: const Icon(Icons.chevron_right_rounded),
+                    trailing: const Icon(Signs.onward),
                     onTap: open,
                   ),
               ],

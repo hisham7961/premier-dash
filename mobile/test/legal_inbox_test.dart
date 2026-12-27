@@ -8,6 +8,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/records.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/legal/inbox_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/market_pieces.dart' show WaysOn;
@@ -214,7 +215,7 @@ Map<String, String> _asked(LegalScreen page, [String path = _inbox]) => {
 Finder _waysIn() => find.byElementPredicate(
   (element) =>
       element.widget is Icon &&
-      (element.widget as Icon).icon == Icons.chevron_right_rounded &&
+      (element.widget as Icon).icon == Signs.onward &&
       element.findAncestorWidgetOfExactType<WaysOn>() == null,
 );
 

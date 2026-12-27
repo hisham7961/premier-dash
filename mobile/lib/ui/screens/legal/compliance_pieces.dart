@@ -15,6 +15,7 @@ import '../../../models/compliance_forms.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -658,13 +659,13 @@ class RowTile extends StatelessWidget {
           ),
           if (onTap != null) ...[
             const SizedBox(width: _beforeMark),
-            Icon(Icons.chevron_right_rounded, size: _mark, color: colors.subtle),
+            Icon(Signs.onward, size: _mark, color: colors.subtle),
           ],
           if (action case (final words, final press)?) _EndButton(words, press),
           if (acts.isNotEmpty)
             IconButton(
               tooltip: Strings.of(context)('legal.compliance.actions'),
-              icon: Icon(Icons.more_vert_rounded, size: 20, color: colors.muted),
+              icon: Icon(Signs.moreDown, size: 20, color: colors.muted),
               onPressed: () async {
                 final chosen = await _chosenOf(context, acts);
                 if (chosen != null && context.mounted) await chosen.form!(context);

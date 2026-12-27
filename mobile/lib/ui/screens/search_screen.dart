@@ -33,6 +33,7 @@ import '../../l10n/strings.dart';
 import '../../models/records.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/reading.dart';
 import '../widgets/states.dart';
@@ -328,7 +329,7 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
             suffixIcon: _field.text.isEmpty
                 ? null
                 : IconButton(
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(Signs.close),
                     tooltip: strings('app.clear'),
                     onPressed: () {
                       _field.clear();
@@ -475,7 +476,7 @@ class SearchButton extends StatelessWidget {
     final strings = Strings.of(context);
 
     return IconButton(
-      icon: const Icon(Icons.search_rounded),
+      icon: const Icon(Signs.search),
       tooltip: strings('search.title'),
       onPressed: () {
         final pages = ShellScreen.pagesAt(context);

@@ -45,6 +45,7 @@ flutter:
   assets:
     - assets/
     - assets/fonts/OFL.txt
+    - assets/fonts/LUCIDE.txt
     - assets/office/
     - assets/office/faces/
     - assets/office/floor/

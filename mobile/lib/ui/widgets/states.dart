@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import 'primitives.dart' show UprightIcon;
 import 'reading.dart';
 
@@ -459,14 +460,10 @@ class StaleNotice extends StatelessWidget {
     final colors = PremierColors.of(context);
 
     final (icon, body, tone) = switch (state) {
-      LoadState.forbidden => (
-        Icons.lock_outline_rounded,
-        'state.notRefreshedForbidden',
-        colors.muted,
-      ),
-      LoadState.off => (Icons.pause_circle_outline_rounded, 'state.offBody', colors.muted),
-      LoadState.offline => (Icons.wifi_off_rounded, 'state.notRefreshedOffline', colors.warning),
-      _ => (Icons.sync_problem_rounded, 'state.notRefreshedError', colors.negative),
+      LoadState.forbidden => (Signs.lock, 'state.notRefreshedForbidden', colors.muted),
+      LoadState.off => (Signs.pause, 'state.offBody', colors.muted),
+      LoadState.offline => (Signs.wifiOff, 'state.notRefreshedOffline', colors.warning),
+      _ => (Signs.syncOff, 'state.notRefreshedError', colors.negative),
     };
 
     return Container(
@@ -528,22 +525,12 @@ class StateBlock extends StatelessWidget {
     final colors = PremierColors.of(context);
 
     final (icon, defaultTitle, defaultBody, retryable) = switch (state) {
-      LoadState.offline => (Icons.wifi_off_rounded, 'state.offline', 'state.offlineBody', true),
-      LoadState.forbidden => (
-        Icons.lock_outline_rounded,
-        'state.forbidden',
-        'state.forbiddenBody',
-        false,
-      ),
-      LoadState.off => (Icons.pause_circle_outline_rounded, 'state.off', 'state.offBody', false),
-      LoadState.empty => (Icons.inbox_outlined, 'state.empty', null, false),
-      LoadState.unknown => (
-        Icons.help_outline_rounded,
-        'state.unknown',
-        'state.unknownBody',
-        false,
-      ),
-      _ => (Icons.error_outline_rounded, 'state.error', 'state.errorBody', true),
+      LoadState.offline => (Signs.wifiOff, 'state.offline', 'state.offlineBody', true),
+      LoadState.forbidden => (Signs.lock, 'state.forbidden', 'state.forbiddenBody', false),
+      LoadState.off => (Signs.pause, 'state.off', 'state.offBody', false),
+      LoadState.empty => (Signs.inbox, 'state.empty', null, false),
+      LoadState.unknown => (Signs.help, 'state.unknown', 'state.unknownBody', false),
+      _ => (Signs.alert, 'state.error', 'state.errorBody', true),
     };
 
     return Column(

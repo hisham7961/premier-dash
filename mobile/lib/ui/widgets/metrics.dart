@@ -12,6 +12,7 @@ import '../../l10n/strings.dart';
 import '../../models/freshness.dart';
 import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import 'figure_text.dart';
 import 'metric_hint.dart';
 import 'motion.dart';
@@ -440,7 +441,7 @@ class FreshnessBanners extends StatelessWidget {
     final (tone, icon, title, body) = switch (warning.trouble) {
       FreshnessTrouble.demo => (
         colors.warning,
-        Icons.science_outlined,
+        Signs.flask,
         strings('freshness.demoTitle'),
         strings(several ? 'freshness.demoOfBody' : 'freshness.demoBody'),
       ),
@@ -450,7 +451,7 @@ class FreshnessBanners extends StatelessWidget {
       // the figures are not blank: they are without what this one holds.
       FreshnessTrouble.neverSynced => (
         colors.negative,
-        Icons.visibility_off_outlined,
+        Signs.eyeOff,
         strings('freshness.neverSyncedTitle'),
         switch (of.neverSyncedCount) {
           null => strings(
@@ -464,19 +465,19 @@ class FreshnessBanners extends StatelessWidget {
       ),
       FreshnessTrouble.failing => (
         colors.negative,
-        Icons.sync_problem_rounded,
+        Signs.syncOff,
         strings('freshness.failingTitle'),
         strings('freshness.failingBody'),
       ),
       FreshnessTrouble.switchedOff => (
         colors.info,
-        Icons.pause_circle_outline_rounded,
+        Signs.pause,
         strings('freshness.switchedOffTitle'),
         strings('freshness.switchedOffBody', age),
       ),
       FreshnessTrouble.stale => (
         colors.info,
-        Icons.schedule_rounded,
+        Signs.clock,
         strings('freshness.staleTitle'),
         strings(several ? 'freshness.staleOfBody' : 'freshness.staleBody', age),
       ),

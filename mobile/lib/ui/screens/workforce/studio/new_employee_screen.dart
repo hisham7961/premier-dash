@@ -8,6 +8,7 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../kit/signs.dart';
 import '../quality/advised.dart';
 import '../../../../data/workforce/studio_repository.dart';
 import '../../../../l10n/strings.dart';
@@ -379,9 +380,7 @@ class _WhatItWillBe extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 6,
-                children: [
-                  for (final line in later) MarkedLine(Icons.radio_button_off_rounded, line),
-                ],
+                children: [for (final line in later) MarkedLine(Signs.circle, line)],
               ),
             ),
           if (mapOrNull(told['approved_by']) case final by?) QuietLine(approvedByLine(strings, by)),

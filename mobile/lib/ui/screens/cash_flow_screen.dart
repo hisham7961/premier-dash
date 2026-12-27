@@ -23,6 +23,7 @@ import '../../models/metric.dart';
 import '../../models/planning.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -643,7 +644,7 @@ class _Caution extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        UprightIcon(Icons.info_outline_rounded, size: 18, color: PremierColors.of(context).warning),
+        UprightIcon(Signs.info, size: 18, color: PremierColors.of(context).warning),
         const SizedBox(width: 10),
         // The server's own sentence, and the one place on this screen most likely to carry
         // a bare percentage inside Arabic prose. See `ProseText`.

@@ -9,6 +9,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
@@ -81,7 +82,7 @@ class Reasons extends StatelessWidget {
             spacing: 8,
             children: [
               Icon(
-                against ? Icons.warning_amber_rounded : Icons.check_rounded,
+                against ? Signs.warning : Signs.check,
                 size: 18,
                 color: tone,
                 semanticLabel: linkSay(strings, against ? 'speaksAgainst' : 'speaksFor'),

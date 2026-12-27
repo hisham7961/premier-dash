@@ -51,6 +51,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../models/definitions.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import 'primitives.dart';
 
 /// The fields of one entry, in the order they answer the reader's questions: what is it made
@@ -205,7 +206,7 @@ class MetricHint extends StatelessWidget {
           // ripple wider than the box so it reads as a control.
           child: Padding(
             padding: const EdgeInsets.all(4),
-            child: Icon(Icons.info_outline_rounded, size: size, color: colors.subtle),
+            child: Icon(Signs.info, size: size, color: colors.subtle),
           ),
         ),
       ),
@@ -250,7 +251,7 @@ class MetricHintGroup extends StatelessWidget {
           radius: size + 6,
           child: Padding(
             padding: const EdgeInsets.all(6),
-            child: Icon(Icons.info_outline_rounded, size: size, color: colors.subtle),
+            child: Icon(Signs.info, size: size, color: colors.subtle),
           ),
         ),
       ),

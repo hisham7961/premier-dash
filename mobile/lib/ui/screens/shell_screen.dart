@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
+import '../kit/signs.dart';
 import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
 import 'account_sync_screen.dart';
@@ -283,25 +284,25 @@ class _ShellScreenState extends State<ShellScreen> {
         'nav.groupAnalytics',
         [
           (
-            Icons.space_dashboard_outlined,
+            Signs.home,
             'nav.dashboards',
             'dashboards',
             () => DashboardsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.query_stats_rounded,
+            Signs.insight,
             'nav.statistics',
             'statistics',
             () => StatisticsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.insights_outlined,
+            Signs.insight,
             'nav.explorer',
             'explorer',
             () => ExplorerScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.trending_up_rounded,
+            Signs.trendUp,
             'nav.outlook',
             'outlook',
             () => OutlookScreen(auth: widget.auth, filters: widget.filters),
@@ -309,32 +310,27 @@ class _ShellScreenState extends State<ShellScreen> {
           // Recurring revenue sits with the overview screens, as it does on the web, and
           // directly after sales: it answers the same question about a different book.
           (
-            Icons.autorenew_rounded,
+            Signs.sync,
             'nav.subscriptions',
             'subscriptions',
             () => SubscriptionsScreen(auth: widget.auth, filters: widget.filters),
           ),
           // Beside the finances of one company, as on the web, where finance itself is a tab here.
           (
-            Icons.account_tree_outlined,
+            Signs.tree,
             'nav.consolidation',
             'consolidation',
             () => GroupsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.flag_outlined,
+            Signs.flag,
             'nav.insights',
             'insights',
             () => InsightsScreen(auth: widget.auth, filters: widget.filters),
           ),
+          (Signs.bookmark, 'nav.decisions', 'decisions', () => DecisionsScreen(auth: widget.auth)),
           (
-            Icons.bookmark_border_rounded,
-            'nav.decisions',
-            'decisions',
-            () => DecisionsScreen(auth: widget.auth),
-          ),
-          (
-            Icons.adjust_rounded,
+            Signs.picked,
             'nav.targets',
             'targets',
             () => TargetsScreen(auth: widget.auth, filters: widget.filters),
@@ -348,7 +344,7 @@ class _ShellScreenState extends State<ShellScreen> {
         'nav.groupCompliance',
         [
           (
-            Icons.balance_rounded,
+            Signs.scale,
             'nav.legal',
             'legal.overview',
             () => ControlTowerScreen(auth: widget.auth, filters: widget.filters),
@@ -360,12 +356,7 @@ class _ShellScreenState extends State<ShellScreen> {
         'nav.groupStrategy',
         [
           if (_strategy case final way?)
-            (
-              Icons.radar_rounded,
-              'nav.strategy',
-              way.page,
-              () => way.screen(widget.auth, widget.filters),
-            ),
+            (Signs.radar, 'nav.strategy', way.page, () => way.screen(widget.auth, widget.filters)),
         ],
       ),
       // And one for who works on all of it: the employees that are not people, and the people beside them.
@@ -373,12 +364,7 @@ class _ShellScreenState extends State<ShellScreen> {
         'nav.groupWorkforce',
         [
           if (_workforce case final way?)
-            (
-              Icons.groups_3_outlined,
-              'nav.workforce',
-              way.page,
-              () => way.screen(widget.auth, widget.filters),
-            ),
+            (Signs.robot, 'nav.workforce', way.page, () => way.screen(widget.auth, widget.filters)),
         ],
       ),
       // One entry for every system the companies work with, and what those tell together.
@@ -387,7 +373,7 @@ class _ShellScreenState extends State<ShellScreen> {
         [
           if (_enterprise case final way?)
             (
-              Icons.hub_outlined,
+              Signs.network,
               'nav.enterprise',
               way.page,
               () => way.screen(widget.auth, widget.filters),
@@ -401,31 +387,31 @@ class _ShellScreenState extends State<ShellScreen> {
         'nav.groupPlanning',
         [
           (
-            Icons.account_balance_wallet_rounded,
+            Signs.wallet,
             'nav.cashFlow',
             'cash-flow',
             () => CashFlowScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.account_balance_wallet_rounded,
+            Signs.wallet,
             'nav.budgets',
             'budgets',
             () => BudgetsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.alt_route_rounded,
+            Signs.fork,
             'nav.whatIf',
             'what-if',
             () => WhatIfScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.inventory_rounded,
+            Signs.stock,
             'nav.reorder',
             'reorder',
             () => ReorderScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.donut_large_rounded,
+            Signs.pie,
             'nav.abc',
             'abc',
             () => ConcentrationScreen(auth: widget.auth, filters: widget.filters),
@@ -436,43 +422,38 @@ class _ShellScreenState extends State<ShellScreen> {
         'nav.groupRecords',
         [
           (
-            Icons.receipt_long_outlined,
+            Signs.receipt,
             'nav.orders',
             'orders',
             () => OrdersScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.people_alt_outlined,
+            Signs.people,
             'nav.customers',
             'customers',
             () => CustomersScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.shopping_cart_outlined,
+            Signs.cart,
             'nav.purchases',
             'purchase-orders',
             () => PurchaseOrdersScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.local_shipping_outlined,
+            Signs.truck,
             'nav.suppliers',
             'suppliers',
             () => SuppliersScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.request_quote_outlined,
+            Signs.quote,
             'nav.invoices',
             'invoices',
             () => InvoicesScreen(auth: widget.auth, filters: widget.filters),
           ),
+          (Signs.wallet, 'nav.payments', 'payments', () => PaymentsScreen(auth: widget.auth)),
           (
-            Icons.account_balance_wallet_outlined,
-            'nav.payments',
-            'payments',
-            () => PaymentsScreen(auth: widget.auth),
-          ),
-          (
-            Icons.inventory_2_outlined,
+            Signs.box,
             'nav.products',
             'products',
             () => ProductsScreen(auth: widget.auth, filters: widget.filters),
@@ -480,14 +461,9 @@ class _ShellScreenState extends State<ShellScreen> {
           // Beside products, because that is what a brand is a grouping of. The web keeps it
           // under administration for permission reasons; §46's exception is for sensitive
           // administration, and a brand is a fact about what the owner sells.
+          (Signs.tag, 'nav.brands', 'admin.brands', () => BrandsScreen(auth: widget.auth)),
           (
-            Icons.label_outline_rounded,
-            'nav.brands',
-            'admin.brands',
-            () => BrandsScreen(auth: widget.auth),
-          ),
-          (
-            Icons.warehouse_outlined,
+            Signs.warehouse,
             'nav.stock',
             'stock',
             // With no filters the screen draws no company label and, worse, sends no
@@ -495,12 +471,7 @@ class _ShellScreenState extends State<ShellScreen> {
             // showed every company's shelves. Both halves of note 2's first complaint.
             () => StockScreen(auth: widget.auth, filters: widget.filters),
           ),
-          (
-            Icons.local_shipping_rounded,
-            'nav.deliveries',
-            'deliveries',
-            () => DeliveriesScreen(auth: widget.auth),
-          ),
+          (Signs.truck, 'nav.deliveries', 'deliveries', () => DeliveriesScreen(auth: widget.auth)),
         ],
       ),
       (
@@ -509,48 +480,43 @@ class _ShellScreenState extends State<ShellScreen> {
           // The assistant stays here as well as in every app bar: a reader looking for it in
           // a menu should find it where the web keeps it, not only where it follows them.
           (
-            Icons.auto_awesome_outlined,
+            Signs.sparkle,
             'nav.assistant',
             'assistant',
             () => AssistantScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.search_rounded,
+            Signs.search,
             'nav.search',
             null,
             () => SearchScreen(auth: widget.auth, filters: widget.filters, pages: _named()),
           ),
           (
-            Icons.summarize_outlined,
+            Signs.paper,
             'nav.reports',
             'reports',
             () => ReportsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.folder_zip_outlined,
+            Signs.archive,
             'nav.exports',
             'exports',
             () => ExportsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.notifications_none_rounded,
+            Signs.bell,
             'nav.notifications',
             'notifications',
             () => NotificationsScreen(auth: widget.auth, filters: widget.filters),
           ),
-          (
-            Icons.functions_rounded,
-            'nav.definitions',
-            'definitions',
-            () => DefinitionsScreen(auth: widget.auth),
-          ),
+          (Signs.sum, 'nav.definitions', 'definitions', () => DefinitionsScreen(auth: widget.auth)),
           // Beside "how figures work", because this is the other half of that question: what
           // in the mirror would make one of those figures wrong, and which figures. §46 names
           // Data Quality in its improve list, and the web-only exception it grants is for
           // sensitive administration — reading the findings writes nothing, starts nothing,
           // and contacts Odoo not at all.
           (
-            Icons.rule_rounded,
+            Signs.rules,
             'nav.dataQuality',
             'admin.dataQuality',
             () => DataQualityScreen(auth: widget.auth, filters: widget.filters),
@@ -558,13 +524,13 @@ class _ShellScreenState extends State<ShellScreen> {
           // How the reading of each Odoo account goes, and whether what is kept here says the same
           // as that Odoo.
           (
-            Icons.sync_rounded,
+            Signs.sync,
             'nav.synchronisation',
             'admin.sync',
             () => AccountSyncScreen(auth: widget.auth),
           ),
           (
-            Icons.compare_arrows_rounded,
+            Signs.swap,
             'reconciliation.title',
             'admin.reconciliation',
             () => ComparisonScreen(auth: widget.auth),
@@ -578,7 +544,7 @@ class _ShellScreenState extends State<ShellScreen> {
           // The screen reads and writes nothing — it cannot even reach the owner's Odoo server — so it is not the
           // sensitive administration §46 keeps off the handset.
           (
-            Icons.hub_outlined,
+            Signs.network,
             'nav.odooAccounts',
             'admin.odoo',
             () => OdooAccountsScreen(auth: widget.auth),
@@ -595,14 +561,9 @@ class _ShellScreenState extends State<ShellScreen> {
            * here reaches outside, and triage is exactly the act somebody performs while standing in
            * a warehouse being told their screen is broken. Configuring a provider stays on the web.
            */
+          (Signs.alert, 'nav.errors', 'admin.errors', () => ErrorsScreen(auth: widget.auth)),
           (
-            Icons.error_outline_rounded,
-            'nav.errors',
-            'admin.errors',
-            () => ErrorsScreen(auth: widget.auth),
-          ),
-          (
-            Icons.settings_outlined,
+            Signs.settings,
             'app.settings',
             'settings',
             () => SettingsScreen(auth: widget.auth, settings: widget.settings),
@@ -640,13 +601,13 @@ class _ShellScreenState extends State<ShellScreen> {
     'nav.groupTools',
     [
       (
-        Icons.notifications_none_rounded,
+        Signs.bell,
         'nav.notifications',
         'notifications',
         () => NotificationsScreen(auth: widget.auth, filters: widget.filters),
       ),
       (
-        Icons.settings_outlined,
+        Signs.settings,
         'app.settings',
         'settings',
         () => SettingsScreen(auth: widget.auth, settings: widget.settings),
@@ -801,34 +762,29 @@ class _ShellScreenState extends State<ShellScreen> {
     // A tab the role cannot open is absent, as a row of the menu is.
     final tabs = <(String, Widget, Widget, Widget)>[
       if (_home() case final Widget home)
-        (
-          'nav.home',
-          home,
-          const Icon(Icons.space_dashboard_outlined),
-          const Icon(Icons.space_dashboard_rounded),
-        ),
+        ('nav.home', home, const Icon(Signs.home), const Icon(Signs.home)),
       if (_isOpen('sales'))
         (
           'nav.sales',
           SalesScreen(auth: widget.auth, filters: widget.filters),
           // Upright: mirrored, a line that rises becomes a line that falls, over a tab
           // that opens charts still plotting time from left to right.
-          const UprightIcon(Icons.trending_up_outlined),
-          const UprightIcon(Icons.trending_up_rounded),
+          const UprightIcon(Signs.trendUp),
+          const UprightIcon(Signs.trendUp),
         ),
       if (_isOpen('finance'))
         (
           'nav.finance',
           FinanceScreen(auth: widget.auth, filters: widget.filters),
-          const Icon(Icons.account_balance_outlined),
-          const Icon(Icons.account_balance_rounded),
+          const Icon(Signs.bank),
+          const Icon(Signs.bank),
         ),
       if (_isOpen('inventory'))
         (
           'nav.inventory',
           InventoryScreen(auth: widget.auth, filters: widget.filters),
-          const Icon(Icons.inventory_outlined),
-          const Icon(Icons.inventory_rounded),
+          const Icon(Signs.stock),
+          const Icon(Signs.stock),
         ),
     ];
 
@@ -856,10 +812,7 @@ class _ShellScreenState extends State<ShellScreen> {
         destinations: [
           for (final (name, _, icon, selected) in tabs)
             NavigationDestination(icon: icon, selectedIcon: selected, label: strings(name)),
-          NavigationDestination(
-            icon: const Icon(Icons.more_horiz_rounded),
-            label: strings('nav.more'),
-          ),
+          NavigationDestination(icon: const Icon(Signs.more), label: strings('nav.more')),
         ],
       ),
     );

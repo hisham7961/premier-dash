@@ -11,6 +11,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/enterprise_view.dart';
 import '../../../../models/metric.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/figure_text.dart' show figureRun, isolateFigure;
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/metrics.dart' show MetricKind, MetricText;
@@ -148,10 +149,10 @@ class ViewFigure extends StatelessWidget {
 
 /// A tone is a shape and a word beside its colour.
 const _tones = {
-  'good': (Icons.check_circle_outline_rounded, Signal.positive),
-  'watch': (Icons.warning_amber_rounded, Signal.warning),
-  'act': (Icons.error_outline_rounded, Signal.danger),
-  'unknown': (Icons.help_outline_rounded, Signal.none),
+  'good': (Signs.checkCircle, Signal.positive),
+  'watch': (Signs.warning, Signal.warning),
+  'act': (Signs.alert, Signal.danger),
+  'unknown': (Signs.help, Signal.none),
 };
 
 /// How well a source carries an answer, as a tone.

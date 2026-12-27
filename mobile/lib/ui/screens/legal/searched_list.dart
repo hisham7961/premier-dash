@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/signs.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -264,11 +265,11 @@ class _SearchFieldState extends State<SearchField> {
         labelText: widget.label,
         hintText: widget.hint,
         hintMaxLines: 2,
-        prefixIcon: const Icon(Icons.search_rounded, size: 20),
+        prefixIcon: const Icon(Signs.search, size: 20),
         suffixIcon: written.text.isEmpty
             ? null
             : IconButton(
-                icon: const Icon(Icons.close_rounded, size: 18),
+                icon: const Icon(Signs.close, size: 18),
                 tooltip: Strings.of(context)('app.clear'),
                 onPressed: () {
                   _words.clear();
@@ -301,7 +302,7 @@ class NarrowedBy extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
         ),
         onPressed: onMore,
-        icon: const Icon(Icons.tune_rounded, size: 18),
+        icon: const Icon(Signs.tune, size: 18),
         label: Text(Strings.of(context)('filters.title')),
       ),
       for (final MapEntry(key: name, value: words) in said.entries)

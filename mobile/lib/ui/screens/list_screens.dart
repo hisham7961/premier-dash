@@ -15,6 +15,7 @@ import '../../models/records.dart' hide Page;
 import '../../models/records.dart' as api show Page;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/primitives.dart';
 import '../widgets/reading.dart';
@@ -537,8 +538,8 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
             tooltip: strings('kpi.overdue'),
             isSelected: _overdueOnly,
             onPressed: () => setState(() => _overdueOnly = !_overdueOnly),
-            icon: const Icon(Icons.schedule_outlined),
-            selectedIcon: Icon(Icons.schedule_rounded, color: PremierColors.of(context).negative),
+            icon: const Icon(Signs.clock),
+            selectedIcon: Icon(Signs.clock, color: PremierColors.of(context).negative),
           ),
         ],
       ),
@@ -753,7 +754,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: strings('app.search'),
-                prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                prefixIcon: const Icon(Signs.search, size: 20),
                 isDense: true,
               ),
               onSubmitted: (value) => setState(() => _query = value.trim()),

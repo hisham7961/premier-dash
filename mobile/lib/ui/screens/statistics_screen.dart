@@ -14,6 +14,7 @@ import '../../models/analysis.dart';
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/analysis.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -186,7 +187,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 children: [
                   TextButton.icon(
                     onPressed: () => _openTaxSheet(centre),
-                    icon: const Icon(Icons.percent_rounded, size: 16),
+                    icon: const Icon(Signs.percent, size: 16),
                     label: Text(
                       strings('taxPresentation.${widget.filters.tax}'),
                       style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
@@ -198,7 +199,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         builder: (_) => ExplorerScreen(auth: widget.auth, filters: widget.filters),
                       ),
                     ),
-                    icon: const Icon(Icons.insights_outlined, size: 16),
+                    icon: const Icon(Signs.insight, size: 16),
                     label: Text(
                       strings('explorer.title'),
                       style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
@@ -308,7 +309,7 @@ class _StatisticsPanelCardState extends State<StatisticsPanelCard> {
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
                 onPressed: () => setState(() => _answer = _load()),
-                icon: const Icon(Icons.refresh_rounded, size: 16),
+                icon: const Icon(Signs.sync, size: 16),
                 label: Text(strings('app.retry')),
               ),
             );

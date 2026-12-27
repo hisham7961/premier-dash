@@ -10,6 +10,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' show Json, inLanguage, rowsOf;
 import '../../../../state/app_state.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -142,7 +143,7 @@ class _BusinessQuestionsState extends State<BusinessQuestions> with Acts {
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                 title: ProseText(saidIn(strings, one['title'])),
                 subtitle: ProseText(saidIn(strings, one['about'])),
-                trailing: const Icon(Icons.chevron_right_rounded),
+                trailing: const Icon(Signs.onward),
                 onTap: () => _open(
                   QuestionScreen(
                     auth: widget.auth,

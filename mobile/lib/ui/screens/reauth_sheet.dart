@@ -46,6 +46,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 
 /// Shows the prompt and reports whether the window reopened.
 ///
@@ -203,7 +204,7 @@ class _ReauthSheetState extends State<ReauthSheet> {
             children: [
               Row(
                 children: [
-                  Icon(Icons.lock_outline, size: 20, color: colors.warning),
+                  Icon(Signs.lock, size: 20, color: colors.warning),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -238,7 +239,7 @@ class _ReauthSheetState extends State<ReauthSheet> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.error_outline, size: 18, color: colors.negative),
+                      Icon(Signs.alert, size: 18, color: colors.negative),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(

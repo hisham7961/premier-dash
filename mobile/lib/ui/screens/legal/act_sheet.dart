@@ -11,6 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/office_time.dart';
@@ -403,7 +404,7 @@ class PressField extends StatelessWidget {
     required this.onTap,
     this.hint,
     this.error,
-    this.icon = Icons.expand_more_rounded,
+    this.icon = Signs.down,
     this.onClear,
   });
 
@@ -450,7 +451,7 @@ class PressField extends StatelessWidget {
             suffixIcon: value == null || onClear == null
                 ? Icon(icon, size: 20)
                 : IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 18),
+                    icon: const Icon(Signs.close, size: 18),
                     tooltip: strings('app.clear'),
                     onPressed: onClear,
                   ),
@@ -528,7 +529,7 @@ class DayField extends StatelessWidget {
     value: value == null ? null : formatsOf(context).date(value),
     hint: hint,
     error: error,
-    icon: Icons.calendar_today_rounded,
+    icon: Signs.calendar,
     onTap: () => _choose(context),
     onClear: required ? null : () => onChanged(null),
   );
@@ -766,13 +767,13 @@ class FileField extends StatelessWidget {
                 OutlinedButton.icon(
                   style: side,
                   onPressed: () => _take(() => FileSource.instance.photograph()),
-                  icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                  icon: const Icon(Signs.camera, size: 18),
                   label: Text(strings('legal.document.upload.camera')),
                 ),
               OutlinedButton.icon(
                 style: side,
                 onPressed: () => _take(() => FileSource.instance.choose(kinds)),
-                icon: const Icon(Icons.folder_open_rounded, size: 18),
+                icon: const Icon(Signs.folder, size: 18),
                 label: Text(strings('legal.document.upload.files')),
               ),
             ],

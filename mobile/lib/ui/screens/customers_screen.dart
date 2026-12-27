@@ -26,6 +26,7 @@ import '../../models/segmentation.dart';
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/customer/customer_products_panel.dart';
 import '../widgets/metrics.dart';
@@ -275,7 +276,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
               decoration: InputDecoration(
                 hintText: strings('customers.searchPlaceholder'),
                 hintMaxLines: 2,
-                prefixIcon: const Icon(Icons.search_rounded),
+                prefixIcon: const Icon(Signs.search),
                 isDense: true,
               ),
               onSubmitted: _onSearch,
@@ -804,7 +805,7 @@ class _Documents extends StatelessWidget {
                                 // own direction of travel, so it is one of the glyphs that should
                                 // be mirrored in an Arabic layout rather than held upright.
                                 Icon(
-                                  Icons.chevron_right_rounded,
+                                  Signs.onward,
                                   size: 18,
                                   color: PremierColors.of(context).subtle,
                                 ),

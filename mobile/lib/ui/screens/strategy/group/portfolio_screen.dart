@@ -12,6 +12,7 @@ import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -453,7 +454,7 @@ class _FactOfOne extends StatelessWidget {
                   spacing: 4,
                   children: [
                     Flexible(child: told_),
-                    const Icon(Icons.chevron_right_rounded, size: 18),
+                    const Icon(Signs.onward, size: 18),
                   ],
                 ),
               ),

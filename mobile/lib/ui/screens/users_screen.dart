@@ -43,6 +43,7 @@ import '../../models/records.dart' show SessionUser;
 import '../../models/user_admin.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'access_pieces.dart';
@@ -156,7 +157,7 @@ class _UsersScreenState extends State<UsersScreen> {
         actions: [
           IconButton(
             tooltip: strings('users.add'),
-            icon: const Icon(Icons.person_add_alt_1_outlined),
+            icon: const Icon(Signs.personAdd),
             onPressed: () => _openForm(null),
           ),
         ],
@@ -170,7 +171,7 @@ class _UsersScreenState extends State<UsersScreen> {
                 controller: _search,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search, size: 18),
+                  prefixIcon: const Icon(Signs.search, size: 18),
                   labelText: strings('users.search'),
                   // The server searches name, e-mail **and** username. Saying so matters:
                   // an account created by hand may have no address at all, and a reader who

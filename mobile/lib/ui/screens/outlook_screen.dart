@@ -21,6 +21,7 @@ import '../../models/analysis.dart';
 import '../../models/forecast.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/forecast.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -606,7 +607,7 @@ class _Anomaly extends StatelessWidget {
             children: [
               // A word as well as a colour: a printed page and a colour-blind reader get the
               // same finding.
-              Icon(low ? Icons.south_rounded : Icons.north_rounded, size: 15, color: tone),
+              Icon(low ? Signs.south : Signs.north, size: 15, color: tone),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(

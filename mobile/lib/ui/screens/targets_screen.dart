@@ -26,6 +26,7 @@ import '../../models/sources.dart' show plainNumber;
 import '../../models/targets.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 
@@ -751,7 +752,7 @@ class _Fab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FloatingActionButton.extended(
     onPressed: onPressed,
-    icon: const Icon(Icons.add_rounded, size: 20),
+    icon: const Icon(Signs.add, size: 20),
     label: Text(label),
   );
 }

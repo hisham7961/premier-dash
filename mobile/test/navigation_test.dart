@@ -27,6 +27,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
 import 'package:premier_dashboard/ui/screens/files_set_aside_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/tax_settings_screen.dart';
@@ -174,7 +175,7 @@ void main() {
   }
 
   Future<void> openMore(WidgetTester tester) async {
-    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+    await tester.tap(find.byIcon(Signs.more));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 80));
     }
@@ -433,7 +434,7 @@ void main() {
 
   group('The search', () {
     Future<void> lookFor(WidgetTester tester, String words) async {
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.search_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.search));
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 80));
       }
@@ -491,13 +492,13 @@ void main() {
     testWidgets('is in the app bar of the tab they are on', (tester) async {
       await open(tester);
 
-      expect(find.widgetWithIcon(IconButton, Icons.auto_awesome_outlined), findsOneWidget);
+      expect(find.widgetWithIcon(IconButton, Signs.sparkle), findsOneWidget);
     });
 
     testWidgets('opens the assistant from there', (tester) async {
       await open(tester);
 
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.auto_awesome_outlined));
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.sparkle));
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 80));
       }
@@ -510,9 +511,9 @@ void main() {
       // product is broken rather than that this part of it is not theirs.
       await open(tester, without: ['ai.use']);
 
-      expect(find.widgetWithIcon(IconButton, Icons.auto_awesome_outlined), findsNothing);
+      expect(find.widgetWithIcon(IconButton, Signs.sparkle), findsNothing);
       // The rest of the app bar is untouched.
-      expect(find.widgetWithIcon(IconButton, Icons.search_rounded), findsOneWidget);
+      expect(find.widgetWithIcon(IconButton, Signs.search), findsOneWidget);
     });
   });
 }

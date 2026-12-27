@@ -28,6 +28,7 @@ import '../../l10n/strings.dart';
 import '../../models/subscriptions.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -264,7 +265,7 @@ class _CoverageBanner extends StatelessWidget {
         children: [
           Row(
             children: [
-              UprightIcon(Icons.history_toggle_off_rounded, size: 18, color: ink),
+              UprightIcon(Signs.history, size: 18, color: ink),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -466,9 +467,7 @@ class _MovementView extends StatelessWidget {
               Row(
                 children: [
                   UprightIcon(
-                    movement.reconciles
-                        ? Icons.check_circle_outline_rounded
-                        : Icons.error_outline_rounded,
+                    movement.reconciles ? Signs.checkCircle : Signs.alert,
                     size: 16,
                     color: movement.reconciles
                         ? PremierColors.of(context).positive

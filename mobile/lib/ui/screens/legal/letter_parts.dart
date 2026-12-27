@@ -11,6 +11,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/work.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
@@ -951,7 +952,7 @@ class _KeptPaperState extends State<_KeptPaper> with Acts {
               IconButton(
                 onPressed: busy ? null : _take,
                 tooltip: '${strings('legal.document.download')}: $name',
-                icon: const Icon(Icons.download_rounded),
+                icon: const Icon(Signs.download),
               ),
           ],
         ),
