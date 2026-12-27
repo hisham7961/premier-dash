@@ -13,7 +13,7 @@ Who is believed for a fact, what contradicts, what changed at a source, how whol
 
 ## Who is believed
 
-`Fabric\Authority\Facts` names the facts and which source is the usual one for each. `Authorities::for` answers for a company, a fact and a day; `ApprovedVoices` hands it to every figure (`Intelligence\Told\SaysWhoSpeaks`). Without a decision the usual one speaks and is told as "usual, not approved".
+`Fabric\Authority\Facts` names the facts and which source is the usual one for each. `for` of `Authorities` answers for a company, a fact and a day; `ApprovedVoices` hands it to every figure (`Intelligence\Told\SaysWhoSpeaks`). Without a decision the usual one speaks and is told as "usual, not approved".
 
 A change is proposed with a reason, waits in the approval center as `enterprise.authority.approve`, and is decided by somebody else. It takes the days it names and leaves the others as they were. A day of a closed month is never among them, neither when it is asked nor when it is approved. What the figures of a chosen month are and would be is worked out before anybody is asked and kept with the proposal; whoever may not see a figure is told how many were left out.
 
@@ -25,7 +25,7 @@ After each reading its shape is compared with what the source told before. A fie
 
 ## How far it can be trusted
 
-`Fabric\Trust\Trust::of(company, dataset)` answers five shares, each with what it is a share of, or with why there is none:
+`Fabric\Trust\Trust`, `of(company, dataset)`, answers five shares, each with what it is a share of, or with why there is none:
 
 | Share | Of |
 |---|---|
@@ -39,7 +39,7 @@ A share is cut off and never rounded up, and has no more digits than its count c
 
 ## Where a figure comes from
 
-`Fabric\Lineage\Lineage::of(FigureReference, reader)` answers the rule and its version, each source with the approval by which it is believed and its holes, and page by page the records: when the source said it, when it was taken in, by what, under which mapping. It is a page (`data.figure_origin`) and an address (`GET views/figures/{figure}/trace`).
+`Fabric\Lineage\Lineage`, `of(FigureReference, reader)`, answers the rule and its version, each source with the approval by which it is believed and its holes, and page by page the records: when the source said it, when it was taken in, by what, under which mapping. It is a page (`data.figure_origin`) and an address (`GET views/figures/{figure}/trace`).
 
 A report that was made keeps what it said. `data.report_made` sets each figure beside what it would be today and says why it is another one: records were read again, came late, another source is believed, or the rule changed.
 

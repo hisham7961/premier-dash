@@ -170,7 +170,7 @@ final class CarriersTest extends TestCase
         self::assertNull(Parcels::moment('2026-12-20T13:42:00', 'US'));
         self::assertNull(Parcels::moment('2026-12-20T13:42:00'));
         self::assertNull(Parcels::moment('2026-12-20', 'KW'));
-        self::assertSame([1134, 1250, 900, null, null], [Parcels::grams('2.5', 'LB'), Parcels::grams(1.25, 'kg'), Parcels::grams('900', 'g'), Parcels::grams('0', 'KG'), Parcels::grams('3', 'stone')]);
+        self::assertSame([1134, 1250, 900, null, null], [Parcels::grams('2.5', 'LB'), Parcels::grams('1.25', 'kg'), Parcels::grams('900', 'g'), Parcels::grams('0', 'KG'), Parcels::grams('3', 'stone')]);
     }
 
     /** Handed over at the sender is not delivered, and nobody but the parcel is told of: no name and no number of a person comes in. */

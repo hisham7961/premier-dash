@@ -35,11 +35,11 @@ final class OneSale
         $counted = $orders[self::ref($same[0])];
         $invoices = self::invoices($company, $same, $orders);
         $charges = self::to($company, 'charge', [...$same, ...array_keys($invoices)]);
-        [$paid, $back, $hasOwn] = self::paid($company, $charges, $invoices);
+        [$paid, $back, $heard] = self::paid($company, $same, $charges, $invoices);
 
         return new Sale($company, $same[0], array_slice($same, 1), $counted->day, self::word(Word::TOLD, [[$counted->currency, $counted->total]], [$same[0]]),
             self::word(Word::TOLD, array_values(array_map(static fn (array $one): array => [$one['currency'], $one['amount']], $invoices)), array_map(self::reference(...), array_keys($invoices))),
-            $paid, $back, self::paidOut($company, $same, $hasOwn ? $charges : collect()), self::claimed($company, $counted));
+            $paid, $back, self::paidOut($company, $same, $heard, $back), self::claimed($company, $counted));
     }
 
     /**
@@ -106,25 +106,27 @@ final class OneSale
     }
 
     /**
-     * What those who take the payments say. Where none of them is connected, what the books say was paid on the invoices:
-     * the same money told by both is one payment.
+     * What those who take the payments say. A shop that passes on what a payment account told is not heard beside it. Where
+     * none of them is connected, what the books say was paid on the invoices: the same money told by both is one payment.
      *
+     * @param  list<Reference>  $same
      * @param  Collection<int, FabricTie>  $ties
      * @param  array<string, array{amount: ?string, currency: ?string, books: ?object}>  $invoices
-     * @return array{0: Word, 1: Word, 2: bool}
+     * @return array{0: Word, 1: Word, 2: list<object>} paid, given back, and the payments that were heard
      */
-    private static function paid(int $company, Collection $ties, array $invoices): array
+    private static function paid(int $company, array $same, Collection $ties, array $invoices): array
     {
-        $refs = $ties->map(static fn (FabricTie $one): Reference => $one->to())->filter(static fn (Reference $one): bool => $one->source() !== null)->unique(self::ref(...));
+        $refs = $ties->map(static fn (FabricTie $one): Reference => $one->to())->filter(static fn (Reference $one): bool => $one->source() !== null)->unique(self::ref(...))->values();
 
         if ($refs->isNotEmpty()) {
-            $rows = $refs->map(static fn (Reference $one): ?object => DB::table('fabric_charges')->where('legal_entity_id', $company)->where('connect_source_id', $one->source())->where('key', $one->key)->whereNull('gone_at')->whereIn('state', ['captured', 'partly_captured'])->first(['currency', 'captured', 'amount', 'refunded', 'state']))->filter();
-            $back = self::to($company, 'refund', $refs->values()->all())->map(static fn (FabricTie $one): ?object => DB::table('fabric_refunds')->where('legal_entity_id', $company)->where('connect_source_id', $one->to_source_id)->where('key', $one->to_key)->where('state', 'done')->whereNull('gone_at')->first(['currency', 'amount']))->filter();
-            $given = $back->isNotEmpty() ? $back->map(static fn (object $one): array => [$one->currency, $one->amount]) : $rows->filter(static fn (object $one): bool => BigDecimal::of($one->refunded ?? '0')->isPositive())->map(static fn (object $one): array => [$one->currency, $one->refunded]);
+            $heard = FirstHand::among($company, 'charges', $refs->map(static fn (Reference $one): ?object => DB::table('fabric_charges')->where('legal_entity_id', $company)->where('connect_source_id', $one->source())->where('key', $one->key)->whereNull('gone_at')->whereIn('state', ['captured', 'partly_captured', 'authorised'])
+                ->selectRaw('connect_source_id, key, on_day::text as on_day, currency, captured, amount, refunded, state, coalesce(net, captured - fee - coalesce(fee_tax, 0)) as net')->first())->filter()->values()->all());
+            $rows = collect($heard)->reject(static fn (object $one): bool => $one->state === 'authorised')->values();
+            $of = $heard === [] ? $refs->all() : array_map(static fn (object $one): Reference => new Reference('charge', 'source:'.$one->connect_source_id, $one->key), $heard);
 
             return [
-                $rows->isEmpty() ? new Word(Word::NONE, [], $refs->values()->all()) : self::word(Word::TOLD, $rows->map(static fn (object $one): array => [$one->currency, $one->captured ?? ($one->state === 'captured' ? $one->amount : null)])->values()->all(), $refs->values()->all()),
-                self::word(Word::TOLD, $given->values()->all(), $back->isEmpty() ? [] : self::to($company, 'refund', $refs->values()->all())->map(static fn (FabricTie $one): Reference => $one->to())->values()->all()), true,
+                $rows->isEmpty() ? new Word(Word::NONE, [], $of) : self::word(Word::TOLD, $rows->map(static fn (object $one): array => [$one->currency, $one->captured ?? ($one->state === 'captured' ? $one->amount : null)])->all(), $of),
+                self::givenBack($company, [...$refs->all(), ...$same], $rows), $rows->all(),
             ];
         }
 
@@ -132,44 +134,81 @@ final class OneSale
 
         return [
             self::word(Word::TOLD, array_values(array_filter(array_map(static fn (array $one): array => [$one['books']->currency_code, (string) BigDecimal::of($one['books']->amount_total)->minus($one['books']->amount_residual)], $books), static fn (array $one): bool => ! BigDecimal::of($one[1])->isZero())), array_map(self::reference(...), array_keys($books))),
-            new Word(Word::NONE), false,
+            self::givenBack($company, $same, collect()), [],
         ];
     }
 
     /**
-     * What comes to the company of it: from the payouts it is tied to, seen where the bank shows each of them, and
-     * otherwise what is still expected of the payments that are in none.
+     * What was given back, whether a refund names the payment or only the order: each once, of whoever is heard first. A
+     * payment that says more was given back of it than the refunds that are known is believed.
+     *
+     * @param  list<Reference>  $from
+     * @param  Collection<int, object>  $paid
+     */
+    private static function givenBack(int $company, array $from, Collection $paid): Word
+    {
+        $refunds = FirstHand::among($company, 'refunds', self::to($company, 'refund', $from)->map(static fn (FabricTie $one): Reference => $one->to())->filter(static fn (Reference $one): bool => $one->source() !== null)->unique(self::ref(...))
+            ->map(static fn (Reference $one): ?object => DB::table('fabric_refunds')->where('legal_entity_id', $company)->where('connect_source_id', $one->source())->where('key', $one->key)->where('state', 'done')->whereNull('gone_at')->selectRaw('connect_source_id, key, on_day::text as on_day, currency, amount')->first())->filter()->values()->all());
+        $told = self::word(Word::TOLD, array_map(static fn (object $one): array => [$one->currency, $one->amount], $refunds), array_map(static fn (object $one): Reference => new Reference('refund', 'source:'.$one->connect_source_id, $one->key), $refunds));
+        $said = self::word(Word::TOLD, $paid->filter(static fn (object $one): bool => BigDecimal::of($one->refunded ?? '0')->isPositive())->map(static fn (object $one): array => [$one->currency, $one->refunded])->values()->all());
+
+        if ($told->state !== Word::TOLD || $said->state !== Word::TOLD) {
+            return $told->state === Word::NONE ? $said : $told;
+        }
+
+        $most = array_column($told->amounts, 'amount', 'currency');
+
+        foreach ($said->amounts as ['currency' => $currency, 'amount' => $amount]) {
+            $most[$currency] = (string) BigDecimal::max($most[$currency] ?? '0', $amount)->toScale(6);
+        }
+
+        return self::word(Word::TOLD, array_map(null, array_keys($most), array_values($most)), $told->of);
+    }
+
+    /**
+     * What comes to the company of it: from the payouts it is tied to, seen where the bank shows the whole of each of them,
+     * and otherwise what is still expected of the payments that are in none. What was given back and was in no payout yet
+     * is still to go off.
      *
      * @param  list<Reference>  $same
-     * @param  Collection<int, FabricTie>  $charges
+     * @param  list<object>  $paid
      */
-    private static function paidOut(int $company, array $same, Collection $charges): Word
+    private static function paidOut(int $company, array $same, array $paid, Word $back): Word
     {
-        $of = $charges->map(static fn (FabricTie $one): Reference => $one->to())->filter(static fn (Reference $one): bool => $one->source() !== null)->unique(self::ref(...))->values();
-        $around = [...$of->all(), ...self::to($company, 'refund', $of->all())->map(static fn (FabricTie $one): Reference => $one->to()), ...self::to($company, 'dispute', $of->all())->map(static fn (FabricTie $one): Reference => $one->to()), ...self::to($company, 'parcel', $same)->map(static fn (FabricTie $one): Reference => $one->to()), ...$same];
+        $charges = array_map(static fn (object $one): Reference => new Reference('charge', 'source:'.$one->connect_source_id, $one->key), $paid);
+        $tied = static fn (string $kind, array $from): array => self::to($company, $kind, $from)->map(static fn (FabricTie $one): Reference => $one->to())->all();
+        $around = [...$charges, ...$tied('refund', [...$charges, ...$same]), ...$tied('dispute', [...$charges, ...$same]), ...$tied('parcel', $same), ...$same];
         $payouts = self::to($company, 'payout', $around)->unique('id');
         $amounts = $payouts->map(static fn (FabricTie $one): array => [$one->to_currency, $one->to_amount])->all();
-        $isIn = $payouts->map(static fn (FabricTie $one): string => self::ref($one->from()))->flip();
+        $isIn = $payouts->keyBy(static fn (FabricTie $one): string => self::ref($one->from()));
+        $owed = array_map(BigDecimal::of(...), array_column($back->amounts, 'amount', 'currency'));
 
-        foreach ($of->reject(static fn (Reference $one): bool => $isIn->has(self::ref($one))) as $one) {
-            $row = DB::table('fabric_charges')->where('legal_entity_id', $company)->where('connect_source_id', $one->source())->where('key', $one->key)->whereNull('gone_at')->whereIn('state', ['captured', 'partly_captured'])->selectRaw('currency, coalesce(net, captured - fee - coalesce(fee_tax, 0)) as net')->first();
+        foreach ($paid as $at => $one) {
+            $tie = $isIn->get(self::ref($charges[$at]));
 
-            if ($row !== null) {
-                $amounts[] = [$row->currency, $row->net];
+            if ($tie === null) {
+                $amounts[] = [$one->currency, $one->net];
+            } elseif ($tie->rule === 'payout_lists_it' && $tie->currency === $one->currency && $tie->amount !== null && $one->captured !== null && isset($owed[$one->currency])) {
+                // A line of the payout that took it back from the payment itself.
+                $owed[$one->currency] = $owed[$one->currency]->minus(BigDecimal::max(BigDecimal::of($one->captured)->minus($tie->amount), BigDecimal::zero()));
             }
         }
 
+        foreach ($payouts->where('from_kind', 'refund') as $tie) {
+            if ($tie->amount !== null && isset($owed[$tie->currency])) {
+                $owed[$tie->currency] = $owed[$tie->currency]->minus(BigDecimal::of($tie->amount)->abs());
+            }
+        }
+
+        foreach ($amounts === [] ? [] : array_filter($owed, static fn (BigDecimal $one): bool => $one->isPositive()) as $currency => $one) {
+            // Taken off in another currency than it comes in, it is not known how much is left.
+            $amounts[] = in_array($currency, array_column($amounts, 0), true) ? [$currency, (string) $one->negated()] : [null, null];
+        }
+
         $refs = $payouts->map(static fn (FabricTie $one): Reference => $one->to())->unique(self::ref(...))->values();
-        $isSeen = $refs->isNotEmpty() && count($amounts) === $payouts->count() && $refs->every(static fn (Reference $one): bool => self::isAtTheBank($company, $one));
+        $isSeen = $refs->isNotEmpty() && count($amounts) === $payouts->count() && $refs->every(static fn (Reference $one): bool => AtTheBank::hasAllOf($company, $one));
 
         return self::word($isSeen ? Word::SEEN : Word::EXPECTED, array_values($amounts), $refs->all());
-    }
-
-    private static function isAtTheBank(int $company, Reference $payout): bool
-    {
-        return DB::table('fabric_ties as t')->join('fabric_movements as m', static fn ($join) => $join->on('m.connect_source_id', 't.to_source_id')->on('m.key', 't.to_key'))->where('t.legal_entity_id', $company)
-            ->where('t.from_kind', 'payout')->where('t.from_origin', $payout->origin)->where('t.from_key', $payout->key)->where('t.to_kind', 'movement')->where('t.state', FabricTie::TIED)->whereNull('t.valid_to')->where('m.state', 'booked')->whereNull('m.gone_at')
-            ->whereRaw("not exists (select 1 from fabric_movements back where back.connect_source_id = m.connect_source_id and back.reverses_key = m.key and back.state = 'booked' and back.gone_at is null)")->exists();
     }
 
     private static function claimed(int $company, object $order): Word
