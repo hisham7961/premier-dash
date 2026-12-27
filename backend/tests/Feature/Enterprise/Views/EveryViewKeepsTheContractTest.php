@@ -220,6 +220,12 @@ final class EveryViewKeepsTheContractTest extends TestCase
         $somebody = $this->unattended($company, fn (): string => app(Persons::class)->digest((int) $company->id, 'customer', 'somebody@example.test'));
         $this->takeIn($sources['store'], 'orders', [[...$order('1001', 2), 'customer' => $somebody], $order('1002', 9), $order('1003', 40)]);
         $this->takeIn($sources['gateway'], 'charges', [['key' => 'ch1', 'order_number' => '1001', 'made_at' => now()->subDay()->toIso8601ZuluString(), 'state' => 'captured', 'currency' => 'KWD', 'amount' => '10', 'captured' => '10']]);
+        $this->takeIn($sources['ads'], 'campaigns', [['key' => 'c-1', 'seen_at' => now()->subDays(60)->toIso8601ZuluString(), 'level' => 'campaign', 'name' => 'Invented campaign', 'state' => 'on', 'currency' => 'KWD', 'budget_day' => '5']]);
+        $this->takeIn($sources['ads'], 'creatives', [['key' => 'cr-1', 'seen_at' => now()->subDays(60)->toIso8601ZuluString(), 'campaign_key' => 'c-1', 'ad_key' => 'ad-1', 'format' => 'image', 'headline' => 'Invented picture']]);
+        $this->takeIn($sources['ads'], 'ad_days', array_map(static fn (int $ago): array => [
+            'key' => 'c-1/'.$ago, 'on_day' => now()->subDays($ago)->toDateString(), 'campaign_key' => 'c-1', 'ad_key' => 'ad-1', 'creative_key' => 'cr-1', 'currency' => 'KWD', 'spend' => '5', 'shown' => 1000, 'clicks' => 20, 'is_final' => true,
+            'children' => ['ad_claims' => [['key' => 'a', 'action' => 'purchase', 'window' => '7d_click', 'model' => 'last_click', 'is_counted' => true, 'number' => '1', 'value' => '10']]],
+        ], range(1, 40)));
         // Which of them are one thing is found by the rules, as every night.
         LookForWhatIsOne::dispatchSync((int) $company->id);
         // And a report was made of its figures, which can be laid beside what they come to now.
