@@ -228,12 +228,13 @@ final class WhatIsMadeOfACarriersWordsTest extends TestCase
     {
         $manifest = self::manifest('fedex');
         [, $source] = $this->connected($manifest, $this->ours);
-        $this->theseNumbers([['000000000101', '000000000102', '000000000103', '000000000104']]);
+        $this->theseNumbers([['000000000101', '000000000102', '000000000103', '000000000104', '000000000105']]);
         $beside = static fn (string $number, string $code): array => ['trackingNumber' => $number, 'trackResults' => [['error' => ['code' => $code, 'message' => 'invented']]]];
+        $givenTwice = ['trackingNumber' => '000000000105', 'trackResults' => [['latestStatusDetail' => ['code' => 'IT']], ['latestStatusDetail' => ['code' => 'DL']]]];
         $answer = static fn (array ...$all) => Http::response(['output' => ['completeTrackResults' => $all]]);
-        $this->provider($manifest, ['parcels' => [$answer($beside('000000000101', 'TRACKING.TRACKINGNUMBER.NOTFOUND'), $beside('000000000102', 'INTERNAL.SERVER.ERROR'), $beside('000000000103', 'TRACKING.DATA.NOTUNIQUE'), $beside('000000000104', 'TRACKING.TRACKINGNUMBER.INVALID'))]]);
+        $this->provider($manifest, ['parcels' => [$answer($beside('000000000101', 'TRACKING.TRACKINGNUMBER.NOTFOUND'), $beside('000000000102', 'INTERNAL.SERVER.ERROR'), $beside('000000000103', 'TRACKING.DATA.NOTUNIQUE'), $beside('000000000104', 'TRACKING.TRACKINGNUMBER.INVALID'), $givenTwice)]]);
         $page = $this->readOut($source, 'parcels')['pages'][0];
-        self::assertSame(['000000000102' => Refused::THEIR_FAULT, '000000000103' => 'number_twice', '000000000104' => 'not_answered'], array_column($page->refused, 'why', 'key'));
+        self::assertSame(['000000000102' => Refused::THEIR_FAULT, '000000000103' => 'number_twice', '000000000104' => 'not_answered', '000000000105' => 'number_twice'], array_column($page->refused, 'why', 'key'));
         self::assertSame(1, $page->notThere);
 
         $this->theseNumbers([['000000000101', '000000000102']]);
