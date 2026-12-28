@@ -5,6 +5,8 @@
  *
  *     <NoneIn :label="t('legal.frame.noneIn')" :rows="[{ key, name, note?, to? }]" @pick="open($event.key)" />
  */
+import OpenableName from '../OpenableName.vue';
+
 defineProps({
     label: { type: String, required: true },
     rows: { type: Array, required: true },
@@ -16,7 +18,7 @@ defineEmits(['pick']);
   <p v-if="rows.length > 0" class="none">
     <span>{{ label }}</span>
     <span v-for="row in rows" :key="row.key">
-      <router-link v-if="row.to" :to="row.to"><bdi>{{ row.name }}</bdi></router-link>
+      <OpenableName v-if="row.to" :to="row.to"><bdi>{{ row.name }}</bdi></OpenableName>
       <button v-else-if="row.picks" type="button" class="none__pick" @click="$emit('pick', row)"><bdi>{{ row.name }}</bdi></button>
       <bdi v-else>{{ row.name }}</bdi>
       <template v-if="row.note"> (<bdi>{{ row.note }}</bdi>)</template>

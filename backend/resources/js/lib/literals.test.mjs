@@ -24,6 +24,7 @@ test('a number becomes the nearest token, and what is a token stays', () => {
     assert.equal(rewrite(after, 'pages/A.vue'), after);
     assert.deepEqual(literalsOf(after, 'pages/A.vue'), []);
     assert.equal(literalsOf(before, 'pages/A.vue').length, 6);
+    assert.equal(rewrite(page('.b { padding: 2px var(--space-3); margin: 0 max(4px, var(--a)) 8px auto; }'), 'pages/B.vue'), page('.b { padding: var(--space-1) var(--space-3); margin: 0 max(4px, var(--a)) var(--space-2) auto; }'), 'beside a token as well');
 });
 
 test('how long something takes is a token, how long it waits is its own, and a sign of waiting keeps its turn', () => {

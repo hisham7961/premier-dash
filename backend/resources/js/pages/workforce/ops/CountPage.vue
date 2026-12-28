@@ -70,6 +70,6 @@ const employeeOf = (row) => ({ ...row, id: `d${row.id}`, being: 'ai', department
 <style scoped>
 .total { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
 .total p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-.total__many { font-size: var(--type-6); line-height: 1; font-weight: 300; }
+.total__many { font-size: var(--type-6); line-height: var(--leading-tight); font-weight: 300; }
 .others { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

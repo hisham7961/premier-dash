@@ -68,7 +68,11 @@ const given = computed(() => (isPanel.value ? { notes: props.subtitle ? [props.s
 
 <style scoped>
 .region { min-width: 0; }
-.region--panel { --box-inset: 0px; --box-ground: transparent; padding: var(--space-5) var(--table-inset); }
+.region--panel {
+    --box-inset: 0px;
+    --box-ground: transparent;
+    padding: var(--space-5) var(--table-inset);
+}
 .region--panel.region--under { padding-block-start: var(--space-2); }
 .region--panel.region--flush { padding: 0 0 var(--space-3); }
 .region--panel:not(.region--flush) > :deep(*) { --table-inset: 0px; }

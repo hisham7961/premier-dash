@@ -144,7 +144,7 @@ const groups = computed(() => props.objectives.map((one) => {
 .goals__does:empty { display: none; }
 .goals__lines { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
 .goals__lines li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-5); }
-.goals__name { display: grid; align-content: start; justify-items: start; gap: 2px; }
+.goals__name { display: grid; align-content: start; justify-items: start; gap: var(--space-1); }
 .goals h4 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; overflow-wrap: anywhere; }
 .goals small { display: block; font-size: var(--type-0); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }
 .goals__label { display: block; font-size: var(--type-0); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }

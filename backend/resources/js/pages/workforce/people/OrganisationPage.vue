@@ -76,5 +76,5 @@ function moved() {
 
 <style scoped>
 .tree { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.gap { margin-block-start: 1px; color: var(--watch); }
+.gap { margin-block-start: var(--space-1); color: var(--watch); }
 </style>

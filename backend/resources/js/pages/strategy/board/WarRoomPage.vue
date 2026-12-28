@@ -70,7 +70,7 @@ const grid = useTellApart(columns, rows, { keep: ['question', 'called'] });
 </template>
 
 <style scoped>
-.what { display: flex; flex-direction: column; gap: 2px; }
+.what { display: flex; flex-direction: column; gap: var(--space-1); }
 .what strong { font-weight: 500; }
 .what span { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); padding-inline: var(--space-3); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }

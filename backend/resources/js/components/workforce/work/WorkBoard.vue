@@ -42,7 +42,7 @@ const columns = computed(() => PARTS.map((key) => props.parts.find(({ part }) =>
 .column__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--space-3); margin-block-end: var(--space-2); }
 .column__head h3 { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
 .column__head a { grid-column: 1; display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); color: var(--text-2); text-decoration-line: underline; }
-.column__many { grid-column: 2; grid-row: 1 / span 2; font-size: var(--type-5); line-height: 1; font-weight: 300; color: var(--text); }
+.column__many { grid-column: 2; grid-row: 1 / span 2; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; color: var(--text); }
 .column--held_up .column__many { color: var(--watch); }
 .column__none { margin: 0; padding-block: var(--space-2) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 @media (max-width: 640px) { .column { padding-inline: var(--space-4); } }

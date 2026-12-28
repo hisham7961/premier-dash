@@ -117,7 +117,7 @@ a.compare__name:hover { text-decoration-color: currentColor; }
 .compare__line { position: sticky; inset-inline-start: 0; z-index: 1; width: 11rem; padding-inline-start: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-2); background: var(--tile); }
 .compare__note { display: block; white-space: pre-line; margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }
 .compare__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
-.compare__chosen { padding: 2px var(--space-3); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); line-height: var(--leading-body); }
+.compare__chosen { padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); line-height: var(--leading-body); }
 .is-chosen { background: var(--up); }
 thead .is-chosen { border-start-start-radius: var(--corner-inner); border-start-end-radius: var(--corner-inner); }
 tbody tr:last-child .is-chosen, .compare__says.is-chosen { border-end-start-radius: var(--corner-inner); border-end-end-radius: var(--corner-inner); }

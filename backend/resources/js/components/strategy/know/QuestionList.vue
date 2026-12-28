@@ -25,7 +25,7 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-.questions { display: grid; gap: 2px; margin: 0 calc(-1 * var(--space-3)); padding: 0; list-style: none; }
+.questions { display: grid; gap: var(--space-1); margin: 0 calc(-1 * var(--space-3)); padding: 0; list-style: none; }
 .question { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); width: 100%; min-height: 40px; margin: 0; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--corner-inner); background: none; font: inherit; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); text-align: start; }
 button.question { cursor: pointer; }
 button.question:hover { background: var(--up); }

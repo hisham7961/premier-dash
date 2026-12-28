@@ -95,7 +95,7 @@ async function send(verdict) {
 .say p { margin: 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .say__words, .say__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .say__word { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: var(--space-2) var(--space-4); font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--text); background: var(--control); border: 0; border-radius: var(--corner-pill); cursor: pointer; }
-.say__word:hover { background: var(--control-hover, var(--up)); }
+.say__word:hover { background: var(--up); }
 .say__word[aria-pressed='true'] { color: var(--on-bone); background: var(--bone); }
 .say__word:disabled { opacity: .6; cursor: default; }
 .say__word:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }

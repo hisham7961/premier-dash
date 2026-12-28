@@ -92,7 +92,7 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
 .mine { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 .first__amount, .first__known { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .first__amount { font-size: var(--type-5); font-weight: 300; line-height: var(--leading-tight); }
-.many { font-size: var(--type-5); line-height: 1; font-weight: 300; }
+.many { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; }
 .more { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
 .narrow { margin-block-end: var(--space-3); }
 .none { padding-inline: 0; background: none; }

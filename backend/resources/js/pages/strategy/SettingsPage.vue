@@ -68,7 +68,7 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
 .rights { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4) var(--space-6); }
 .rights__of { margin: var(--space-6) 0 var(--space-3); font-size: var(--type-3); line-height: var(--leading-head); font-weight: 500; color: var(--text); }
 .rights dt { color: var(--text); font-size: var(--type-2); font-weight: 500; }
-.rights dd { margin: 2px 0 0; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.rights dd { margin: var(--space-1) 0 0; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .links a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-4); border-radius: var(--corner-pill); background: var(--up); color: var(--text); font-size: var(--type-1); font-weight: 500; text-decoration: none; }
 .links a:hover { background: var(--control-lit); }

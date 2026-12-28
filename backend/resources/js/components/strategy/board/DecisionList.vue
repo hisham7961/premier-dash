@@ -61,7 +61,7 @@ const grid = useTellApart(columns, rows, { keep: ['title'] });
 </template>
 
 <style scoped>
-.what { display: flex; flex-direction: column; gap: 2px; }
+.what { display: flex; flex-direction: column; gap: var(--space-1); }
 .what strong { font-weight: 500; }
 .what span { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .what .what__again { color: var(--watch); }

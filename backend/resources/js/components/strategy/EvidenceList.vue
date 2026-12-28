@@ -134,7 +134,7 @@ const because = computed(() => (usualLevel.value === null ? [] : sides.value.fla
 .evidence blockquote:lang(ar), .evidence blockquote[dir='rtl'] { quotes: '«' '»'; }
 .evidence blockquote::before { content: open-quote; }
 .evidence blockquote::after { content: close-quote; }
-.evidence__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.evidence__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .evidence__about a { padding-block: var(--space-1); color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 .evidence__about a:hover { text-decoration-color: currentColor; }
 .evidence__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

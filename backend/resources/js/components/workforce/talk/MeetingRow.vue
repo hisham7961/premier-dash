@@ -55,6 +55,6 @@ const many = computed(() => {
 
 <style scoped>
 .day { display: grid; justify-items: center; align-content: center; inline-size: 48px; min-block-size: 44px; color: var(--text-3); }
-.day strong { font-size: var(--type-4); line-height: 1; font-weight: 300; color: var(--text); }
+.day strong { font-size: var(--type-4); line-height: var(--leading-tight); font-weight: 300; color: var(--text); }
 .day small { font-size: var(--type-0); line-height: var(--leading-body); }
 </style>

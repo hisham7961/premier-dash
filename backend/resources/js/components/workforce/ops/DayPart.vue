@@ -39,7 +39,7 @@ const { t, tn, locale } = useI18n();
 </template>
 
 <style scoped>
-.many { font-size: var(--type-5); line-height: 1; font-weight: 300; }
+.many { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; }
 .rest { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-3); }
 .rest a { color: var(--text-2); }
 </style>

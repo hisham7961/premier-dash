@@ -97,7 +97,7 @@ test('an advice to move work ticks the pieces it means, and another choice is th
         [`${O}/quality/advice/${adviceKey('move_work')}`]: adviceForm('move_work', { to: 'd12', orders }, ['14 open pieces of work here', '1 open there']),
         [`POST ${O}/deployments/13/hand-over`]: { data: { handed: 2, left: [] } }, [`POST ${O}/quality/advice/carried-out`]: { data: { id: 6 } },
     }, { permissions: ['workforce.view', 'workforce.assign'] });
-    assert.match(clean(page.text()), /14 open pieces of work here[\s\S]*Which work[\s\S]*Prices of the rivals[\s\S]*Work that is closed to you/);
+    assert.match(clean(page.text()), /Which work[\s\S]*Prices of the rivals[\s\S]*Work that is closed to you[\s\S]*14 open pieces of work here/, 'what speaks for it stands over the act');
     await page.fire(page.all('button').findLast((piece) => /^Hand/.test(clean(piece.text()))), 'click');
     const [handed, back] = sent(page);
     assert.deepEqual([handed[1], handed[2].to, handed[2].orders], [`${O}/deployments/13/hand-over`, 'd12', [44, 42]]);

@@ -65,7 +65,7 @@ const reviewer = computed(() => props.everybody[props.node.reviewer] ?? null);
 .node__fold span { display: grid; }
 [dir='rtl'] .node__fold span { transform: scaleX(-1); }
 .node__fold .node__turned, [dir='rtl'] .node__fold .node__turned { transform: rotate(90deg); }
-.node__team { display: grid; gap: var(--space-1); margin: 0; padding: 0; padding-inline-start: var(--space-5); margin-inline-start: 18px; border-inline-start: 1px solid var(--edge); list-style: none; }
+.node__team { display: grid; gap: var(--space-1); margin: 0; padding: 0; padding-inline-start: var(--space-5); margin-inline-start: var(--space-4); border-inline-start: 1px solid var(--edge); list-style: none; }
 @media (max-width: 640px) { .node__team { padding-inline-start: var(--space-3); margin-inline-start: var(--space-2); } .node__who { flex-basis: 150px; } }
 @media (pointer: coarse) { .node__fold { width: 44px; height: 44px; } }
 </style>

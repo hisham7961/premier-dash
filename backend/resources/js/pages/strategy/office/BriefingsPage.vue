@@ -70,7 +70,7 @@ const grid = useTellApart(columns, rows, { keep: ['what', 'severity'] });
 </template>
 
 <style scoped>
-.what { display: flex; flex-direction: column; gap: 2px; }
+.what { display: flex; flex-direction: column; gap: var(--space-1); }
 .what strong { font-weight: 500; }
 .what span { font-size: var(--type-1); color: var(--text-3); }
 </style>

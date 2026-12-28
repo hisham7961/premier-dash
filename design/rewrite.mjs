@@ -34,7 +34,7 @@ const px = (n, unit) => Number(n) * (unit === 'rem' ? 16 : 1);
 function lengths(value, give) {
   let depth = 0, out = '', word = '';
   const flush = () => { out += word.replace(LENGTH, (_, sign, n, unit) => give(sign, px(n, unit))); word = ''; };
-  for (const c of value) { if (c === '(') { if (!depth) { out += word; word = ''; } depth++; } if (depth) out += c; else word += c; if (c === ')') depth--; }
+  for (const c of value) { if (c === '(') { if (!depth) flush(); depth++; } if (depth) out += c; else word += c; if (c === ')') depth--; }
   flush();
   return out;
 }

@@ -32,8 +32,8 @@ const says = computed(() => {
 
 <style scoped>
 .steps { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
-.steps__dots { display: inline-flex; flex-wrap: wrap; gap: 3px; }
-.steps__dots i { inline-size: 8px; block-size: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--edge); }
+.steps__dots { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
+.steps__dots i { inline-size: 8px; block-size: 8px; border-radius: var(--corner-pill); box-shadow: inset 0 0 0 1.5px var(--edge); }
 .steps__dots .done { background: var(--text); box-shadow: none; }
 .steps__says { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

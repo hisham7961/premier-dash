@@ -27,7 +27,7 @@ const says = computed(() => t('strategy.plans.list.results', { of: formatList(he
 <style scoped>
 .results { display: grid; gap: var(--space-2); inline-size: 100%; }
 .results p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.results__bar { display: flex; gap: 2px; inline-size: 100%; block-size: 14px; }
+.results__bar { display: flex; gap: var(--space-1); inline-size: 100%; block-size: 14px; }
 .results__bar i { flex: 1 1 0; border-radius: var(--corner-mark); }
 .results__bar i:first-child { border-start-start-radius: var(--corner-pill); border-end-start-radius: var(--corner-pill); }
 .results__bar i:last-child { border-start-end-radius: var(--corner-pill); border-end-end-radius: var(--corner-pill); }

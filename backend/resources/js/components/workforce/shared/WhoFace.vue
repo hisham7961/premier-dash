@@ -21,7 +21,8 @@ const props = defineProps({
 const { locale } = useI18n();
 const isAi = computed(() => props.who.being === 'ai');
 /** The letters are of the scale, as large as two of them have room. */
-const letters = computed(() => `var(--type-${[[90, 5], [60, 4], [44, 2], [34, 1], [0, 0]].find(([from]) => props.size >= from)[1]})`);
+const LETTERS = [[90, 'var(--type-5)'], [60, 'var(--type-4)'], [44, 'var(--type-2)'], [34, 'var(--type-1)'], [0, 'var(--type-0)']];
+const letters = computed(() => LETTERS.find(([from]) => props.size >= from)[1]);
 const picture = computed(() => (isAi.value || props.pictured ? faceOf(props.who.look) : null));
 </script>
 

@@ -51,8 +51,8 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
 </template>
 
 <style scoped>
-.tower { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 2px var(--space-4); min-width: 0; }
-.tower header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-3); min-width: 0; }
+.tower { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: var(--space-1) var(--space-4); min-width: 0; }
+.tower header { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); min-width: 0; }
 .tower h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 400; color: var(--text); }
 .tower h3 a { color: inherit; text-decoration: none; }
 .tower > :deep(.said), .tower footer { grid-column: 1 / -1; }

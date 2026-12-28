@@ -65,7 +65,7 @@ const asks = computed(() => props.lists.prepares.filter((one) => one.asks_first)
 .list__name { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: 500; }
 .list__why, .list__says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .list__told { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
-.list__told li { display: grid; justify-items: start; gap: 2px; }
+.list__told li { display: grid; justify-items: start; gap: var(--space-1); }
 .list__told .list__says { margin: 0; }
 .list__told strong { font-weight: 500; }
 .list__names { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }

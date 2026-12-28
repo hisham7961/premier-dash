@@ -70,7 +70,7 @@ const marked = computed(() => lines.value.filter(({ key }) => key.startsWith('ma
 
 <style scoped>
 .spans { margin-block-end: var(--space-5); }
-.mark { display: grid; justify-items: start; gap: 2px; }
+.mark { display: grid; justify-items: start; gap: var(--space-1); }
 .mark__points { font-size: var(--type-3); line-height: var(--leading-head); font-weight: 500; color: var(--text); }
 .mark p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .mark--stops .mark__points, .mark--stops p:first-of-type { color: var(--critical); }
