@@ -205,7 +205,7 @@ const one = (whole = wholeSource(), answers = {}, options = {}, look_ = undefine
 test('a source says whether it was read on time, what was recorded from it and who has its changes', async () => {
     const text = await one();
 
-    assert.match(text, /\nOfficial sources\nExample Revenue Office: sales tax law\nReading it\nRead on time\nSentence about current\./);
+    assert.match(text, /^Example Revenue Office: sales tax law\n[\s\S]*\nOfficial sources\nReading it\nRead on time\nSentence about current\./);
     assert.match(text, /Read again\nEvery 30 days/);
     assert.match(text, /Example law 7 of 2025\s*A person compared it with the official text\.\nFrom Jan 1, 2026\nAccepted/);
     assert.match(text, /May it be quoted\?\nAccepted as a source\nOver the network\nThis platform may read tax\.example\.gov\nIts changes go to\nNobody/);
@@ -288,7 +288,7 @@ test('a source whose terms allow no copy is recorded by where its text is found'
 test('a source that is not on record says so and leads back', async () => {
     const text = await one(() => refused(404));
 
-    assert.match(text, /\nOfficial sources\n[^\n]+\nThis source is not on record/);
+    assert.match(text, /^Source\n[\s\S]*\nOfficial sources\nThis source is not on record/);
 });
 
 /* ── One changed text ──────────────────────────────────────────────────────────────────── */
@@ -508,7 +508,7 @@ test('a change that was refused leaves nothing to do, and one that is not there 
     assert.match(text, /Refused by Example owner on Dec 22, 2026\nOnly the layout moved\./);
     assert.doesNotMatch(text, /Propose something else|Record the new text\n|Follow\n/);
 
-    assert.match(await opened(() => refused(404)), /Official sources\nChanged text\nThis change is not on record/);
+    assert.match(await opened(() => refused(404)), /^Changed text\n[\s\S]*\nOfficial sources\nThis change is not on record/);
 });
 
 /* ── In Arabic ─────────────────────────────────────────────────────────────────────────── */

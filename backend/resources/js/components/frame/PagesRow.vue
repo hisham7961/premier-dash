@@ -25,8 +25,10 @@ const { t } = useI18n();
 const outer = ref(null);
 const row = ref(null);
 const mark = ref(null);
-/** The places in the list that have no room. */
-const under = ref([]);
+const isApart = computed(() => props.pages.map((page) => Boolean(page.apart) && !page.current));
+const apart = () => isApart.value.flatMap((one, index) => (one ? [index] : []));
+/** The places in the list that have no room, or stand apart. */
+const under = ref(apart());
 
 const keyOf = (page) => page.key ?? page.to;
 const current = computed(() => props.pages.findIndex((page) => page.current));
@@ -38,14 +40,13 @@ const GAP = 4;
 function fit() {
     const all = [...row.value?.querySelectorAll?.('a') ?? []];
     const wide = outer.value?.clientWidth ?? 0;
-    if (wide === 0 || all.length === 0) return;
+    if (wide === 0 || all.length === 0) { under.value = apart(); return; }
 
     const beside = [...outer.value.children].filter((one) => one !== row.value && one.dataset?.more === undefined)
         .reduce((sum, one) => sum + one.offsetWidth + GAP * 2, 0);
     const widths = all.map((one) => one.offsetWidth + GAP);
     const room = wide - beside - GAP * 2;
-    const isApart = props.pages.map((page) => Boolean(page.apart) && !page.current);
-    if (!isApart.includes(true) && widths.reduce((sum, one) => sum + one, 0) <= room) { under.value = []; return; }
+    if (!isApart.value.includes(true) && widths.reduce((sum, one) => sum + one, 0) <= room) { under.value = []; return; }
 
     // What is being read has its place first, and the others take what is left in their order.
     let left = room - MORE - (current.value >= 0 ? widths[current.value] : 0);
@@ -53,7 +54,7 @@ function fit() {
     under.value = widths.flatMap((width, index) => {
         if (index === current.value) return [];
         full ||= width > left;
-        if (full || isApart[index]) return [index];
+        if (full || isApart.value[index]) return [index];
         left -= width;
 
         return [];
@@ -80,7 +81,7 @@ watch(() => props.pages, async () => { await nextTick(); fit(); }, { deep: true 
         v-for="(page, index) in pages" :key="keyOf(page)" :to="page.to" class="pages__page"
         :class="{ 'pages__page--now': page.current, 'pages__page--bare': page.current && !ready, 'pages__page--under': under.includes(index) }"
         :aria-current="page.current ? 'page' : undefined" :tabindex="under.includes(index) ? -1 : undefined"
-      >{{ page.label }}<span v-if="page.rests" class="pages__rests">{{ t('legal.atRest.off') }}</span></router-link>
+      ><span class="pages__name">{{ page.label }}</span><span v-if="page.rests" class="pages__rests">{{ t('legal.atRest.off') }}</span></router-link>
     </nav>
     <span v-if="under.length > 0" data-more class="pages__more">
       <DropMenu side="end">
@@ -130,7 +131,8 @@ watch(() => props.pages, async () => { await nextTick(); fit(); }, { deep: true 
     transition: color var(--time-quick) var(--spring);
 }
 .pages__page:hover { color: var(--text); }
-.pages__page--now, .pages__page--now:hover { color: var(--on-bone); }
+.pages__page--now, .pages__page--now:hover { flex: 0 1 auto; min-width: 0; color: var(--on-bone); }
+.pages__name { overflow: hidden; text-overflow: ellipsis; }
 .pages__page--bare { background: var(--bone); }
 /* It keeps its width, which is what the next measure goes by, and takes no room. */
 .pages__page--under { position: absolute; visibility: hidden; }

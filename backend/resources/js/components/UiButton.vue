@@ -74,16 +74,16 @@ function whileItWaits(event) {
 }
 .btn--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--signal) 86%, var(--bone)); }
 .btn--secondary {
-    background: var(--up);
+    background: var(--control);
     color: var(--text);
 }
-.btn--secondary:hover:not(:disabled) { background: var(--body); }
+.btn--secondary:hover:not(:disabled) { background: var(--control-lit); }
 .btn--ghost {
     background: transparent;
     color: var(--text-2);
 }
 .btn--ghost:hover:not(:disabled) {
-    background: var(--up);
+    background: var(--control);
     color: var(--text);
 }
 .btn--danger {

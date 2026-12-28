@@ -18,6 +18,7 @@
  */
 import { computed } from 'vue';
 import MetricHint from './MetricHint.vue';
+import NoteMark from './ui/NoteMark.vue';
 import { useMetricDictionary } from '../composables/useMetricDictionary.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -44,38 +45,19 @@ const known = computed(() =>
 </script>
 
 <template>
-    <details v-if="known.length" class="notes">
-        <summary class="notes__summary">{{ summary ?? t('hint.cardMore') }}</summary>
-
-        <div class="notes__body">
-            <section v-for="key in known" :key="key" class="notes__item">
-                <h4 class="notes__label" dir="auto">{{ dictionary.label(key, source) }}</h4>
-                <MetricHint :metric="key" :source="source" />
-            </section>
-        </div>
-    </details>
+    <NoteMark v-if="known.length" class="notes" :title="summary ?? t('hint.cardMore')">
+        <section v-for="key in known" :key="key" class="notes__item">
+            <h4 class="notes__label" dir="auto">{{ dictionary.label(key, source) }}</h4>
+            <MetricHint :metric="key" :source="source" />
+        </section>
+    </NoteMark>
 </template>
 
 <style scoped>
-.notes {
-    margin-block-start: var(--space-3);
-    padding-block-start: var(--space-3);
-    border-block-start: 1px solid var(--border);
-}
-.notes__summary {
-    cursor: pointer;
-    color: var(--text-subtle);
-    font-size: var(--type-0);
-}
-.notes__summary:hover { color: var(--text-muted); }
-.notes__body {
-    display: grid;
-    gap: var(--space-4);
-    margin-block-start: var(--space-3);
-}
+.notes { margin-block-start: var(--space-2); }
 .notes__item + .notes__item {
-    padding-block-start: var(--space-4);
-    border-block-start: 1px solid var(--border);
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--line);
 }
 .notes__label {
     margin: 0;

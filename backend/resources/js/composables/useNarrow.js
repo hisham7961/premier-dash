@@ -1,8 +1,17 @@
-/* Whether the window is a small one, where the command bar holds the name of the page and no controls of it. */
+/*
+ * Whether the window is a small one. `useNarrow()` is where the command bar holds the name of the page and no controls of
+ * it; `useNarrow('row')` is where a table is read as a list.
+ */
 import { ref } from 'vue';
 
-const query = globalThis.window?.matchMedia?.('(max-width: 899px)');
-const narrow = ref(query?.matches ?? false);
-query?.addEventListener?.('change', ({ matches }) => { narrow.value = matches; });
+function watched(width) {
+    const query = globalThis.window?.matchMedia?.(`(max-width: ${width}px)`);
+    const narrow = ref(query?.matches ?? false);
+    query?.addEventListener?.('change', ({ matches }) => { narrow.value = matches; });
 
-export const useNarrow = () => narrow;
+    return narrow;
+}
+
+const widths = { bar: watched(899), row: watched(640) };
+
+export const useNarrow = (what = 'bar') => widths[what];

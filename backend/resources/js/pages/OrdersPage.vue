@@ -9,7 +9,9 @@
 import { computed, onMounted } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import FilterBar from '../components/legal/FilterBar.vue';
 import UiCard from '../components/UiCard.vue';
+import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import UiSelect from '../components/UiSelect.vue';
 import DataTable from '../components/DataTable.vue';
@@ -91,20 +93,21 @@ onMounted(load);
     <PageBody>
         <PageHeader :title="terminology.term('orders', t('orders.title'))" />
 
-        <UiCard padded>
-            <div class="filters">
+        <FilterBar>
+            <UiField :label="t('app.search')">
                 <UiInput
                     :model-value="query.search ?? ''"
                     :placeholder="t('app.search')"
                     @update:model-value="setFilter('search', $event)"
+                    type="search"
                 />
-                <UiSelect
-                    :model-value="query.state ?? ''"
-                    :options="stateOptions"
-                    @update:model-value="setFilter('state', $event)"
-                />
-            </div>
-        </UiCard>
+            </UiField>
+            <UiSelect
+                :model-value="query.state ?? ''"
+                :options="stateOptions"
+                @update:model-value="setFilter('state', $event)"
+            />
+        </FilterBar>
 
         <UiCard :padded="false">
             <DataTable
@@ -140,14 +143,3 @@ onMounted(load);
         </UiCard>
     </PageBody>
 </template>
-
-<style scoped>
-.filters {
-    display: grid;
-    gap: var(--space-2);
-    grid-template-columns: 1fr;
-}
-@media (min-width: 720px) {
-    .filters { grid-template-columns: 2fr 1fr; }
-}
-</style>

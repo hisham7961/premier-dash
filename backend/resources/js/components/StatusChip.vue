@@ -1,14 +1,20 @@
 <script setup>
 /*
- * A tinted status chip. The chip always prints the status word — colour is never the only
- * channel, so a chip still reads correctly in monochrome or to a colour-blind reader.
+ * A state in a word. The usual one is plain text: a colour and a shape are for what wants somebody. The word always says
+ * it, so that it reads the same without colour.
  */
+import UiIcon from './UiIcon.vue';
+
 /** More characters than fit on one line of a phone. Such a label may take a second line. */
 const LONG = 36;
+const MARKS = { positive: 'done', warning: 'watch', danger: 'alert' };
 
 defineProps({
     tone: { type: String, default: 'neutral' }, // positive | warning | danger | info | neutral | brand
     label: { type: String, required: true },
+    /** A shape of its own, in the place of the one of its tone. */
+    icon: { type: String, default: null },
+    /** It stands for something going on now. */
     dot: { type: Boolean, default: false },
 });
 </script>
@@ -16,6 +22,7 @@ defineProps({
 <template>
     <span class="chip" :class="[`chip--${tone}`, { 'chip--long': label.length > LONG }]">
         <span v-if="dot" class="chip__dot" aria-hidden="true" />
+        <UiIcon v-else-if="icon ?? MARKS[tone]" :name="icon ?? MARKS[tone]" :size="14" class="chip__mark" />
         {{ label }}
     </span>
 </template>
@@ -24,28 +31,29 @@ defineProps({
 .chip {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--corner-pill);
-    font-size: var(--type-0);
+    gap: var(--space-1);
+    font-size: var(--type-1);
     line-height: var(--leading-head);
-    font-weight: 500;
     white-space: nowrap;
 }
-.chip--long { white-space: normal; border-radius: var(--corner-inner); }
+.chip--long { white-space: normal; }
+.chip__mark { flex: none; }
 .chip__dot {
+    flex: none;
     width: 6px;
     height: 6px;
     border-radius: var(--corner-pill);
     background: currentColor;
 }
-.chip--positive { background: var(--positive-tint); color: var(--positive-text); }
-.chip--warning { background: var(--warning-tint); color: var(--warning-text); }
-.chip--danger { background: var(--danger-tint); color: var(--danger-text); }
-.chip--info { background: var(--info-tint); color: var(--info-text); }
-/* `--neutral-text`, not `--neutral`: the latter is the fill value, and printed as ink it
-   measured 4.34:1 on its own tint in the light theme and 3.01:1 in the dark one, where it
-   was never redefined. All five chip states now follow the one rule. */
-.chip--neutral { background: var(--neutral-tint); color: var(--neutral-text); }
-.chip--brand { background: var(--brand-50); color: var(--brand-ink); }
+.chip--positive { color: var(--good); }
+.chip--warning { color: var(--watch); }
+.chip--danger { font-weight: 500; color: var(--critical); }
+.chip--neutral { color: var(--text-2); }
+.chip--info,
+.chip--brand { color: var(--text); }
+/* In a list what is well is the usual state, row after row. */
+td .chip--positive,
+li .chip--positive { color: var(--text-2); }
+td .chip--positive .chip__mark,
+li .chip--positive .chip__mark { display: none; }
 </style>

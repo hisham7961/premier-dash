@@ -21,7 +21,10 @@ import { computed, onMounted, ref, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
+import FilterBar from '../components/legal/FilterBar.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import UiCard from '../components/UiCard.vue';
+import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import UiSelect from '../components/UiSelect.vue';
 import DataTable from '../components/DataTable.vue';
@@ -170,27 +173,24 @@ watch(() => filters.query, () => load(), { deep: true });
         />
 
         <template v-else>
-        <UiCard padded>
-            <UiInput
-                :model-value="query.search ?? ''"
-                :placeholder="t('customers.searchPlaceholder')"
-                @update:model-value="setFilter('search', $event)"
-            />
+        <FilterBar>
+            <UiField :label="t('app.search')">
+                <UiInput
+                    :model-value="query.search ?? ''"
+                    :placeholder="t('customers.searchPlaceholder')"
+                    @update:model-value="setFilter('search', $event)"
+                    type="search"
+                />
+            </UiField>
             <UiSelect
-                class="view-select"
                 :model-value="currentView"
                 :options="customerViews"
                 :aria-label="t('customers.views.label')"
                 @update:model-value="setFilter('view', $event === 'all' ? null : $event)"
             />
-            <p class="note">{{ t(`customers.viewNotes.${currentView}`) }}</p>
-            <!--
-                A ranking the engine declined to fold. The list is still here, ordered by last
-                order, and saying so is the whole point: a list quietly in a different order
-                from the one the reader clicked for reads as a bug in the sort.
-            -->
-            <p v-if="rankingRefused" class="note note--caution">{{ rankingRefused }}</p>
-        </UiCard>
+        </FilterBar>
+        <!-- A ranking that could not be made is said first: a list quietly in another order than the one asked for reads as a fault in the sort. -->
+        <NoteLine marked :notes="[rankingRefused, t(`customers.viewNotes.${currentView}`)]" />
 
         <UiCard :padded="false">
             <!--
@@ -253,18 +253,6 @@ watch(() => filters.query, () => load(), { deep: true });
 </template>
 
 <style scoped>
-.note {
-    margin: var(--space-2) 0 0;
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-/*
- * The same note, in the tone that says something did not go as asked. The sentence carries the
- * whole meaning on its own — it names the sort requested, the sort applied and why — so the
- * colour only confirms what the words already say, which is the only way a reader who cannot
- * see it loses nothing.
- */
-.note--caution { color: var(--warning-text); }
 .name { font-weight: 500; }
 .name__kind {
     margin-inline-start: var(--space-2);
@@ -275,5 +263,4 @@ watch(() => filters.query, () => load(), { deep: true });
     color: var(--text-muted);
     cursor: help;
 }
-.view-select { margin-top: var(--space-2); max-width: 320px; }
 </style>

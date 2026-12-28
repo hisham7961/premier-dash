@@ -7,6 +7,7 @@
  * met three lines about an exchange rate before learning which figure they were about.
  */
 import { computed } from 'vue';
+import NoteLine from './ui/NoteLine.vue';
 import ChangeBadge from './ChangeBadge.vue';
 import FigureText from './ui/FigureText.vue';
 import { isolateFigures } from './figureText.js';
@@ -58,8 +59,8 @@ const basis = computed(() => {
 </script>
 
 <template>
-    <component :is="way ? 'router-link' : 'div'" :to="way ?? undefined" class="tile" :class="{ 'tile--link': way }">
-        <p class="tile__label">{{ label }}</p>
+    <div class="tile" :class="{ 'tile--link': way }">
+        <p class="tile__label"><router-link v-if="way" :to="way">{{ label }}</router-link><template v-else>{{ label }}</template></p>
 
         <p v-if="available" class="t-metric tile__value">
             <FigureText :metric="metric" :kind="kind" :compact="compact" />
@@ -74,9 +75,8 @@ const basis = computed(() => {
             :favourable="favourable"
             :inverted="inverted"
         />
-        <p v-if="basis" class="tile__note">{{ isolateFigures(basis) }}</p>
-        <p v-if="note" class="tile__note">{{ isolateFigures(note) }}</p>
-    </component>
+        <NoteLine v-if="basis || note" class="tile__note" :notes="[basis, note]" />
+    </div>
 </template>
 
 <style scoped>
@@ -92,7 +92,13 @@ const basis = computed(() => {
     text-decoration: none;
     color: inherit;
 }
-.tile--link { transition: background-color var(--time-quick) var(--spring); }
+@media (max-width: 640px) { .tile { padding-inline: var(--space-4); } }
+.tile--link { position: relative; transition: background-color var(--time-quick) var(--spring); }
+/* The whole tile opens, and what is asked about it stays its own. */
+.tile__label a { color: inherit; text-decoration: none; }
+.tile__label a::after { content: ''; position: absolute; inset: 0; }
+.tile__label a:focus-visible { outline: none; }
+.tile__label a:focus-visible::after { outline: 2px solid var(--signal-ink); outline-offset: -3px; border-radius: var(--corner-inner); }
 .tile--link:hover { background: var(--up); }
 .tile__label {
     margin: 0;
@@ -110,10 +116,5 @@ const basis = computed(() => {
     line-height: var(--leading-body);
     color: var(--text-3);
 }
-.tile__note {
-    margin: 0;
-    font-size: var(--type-0);
-    line-height: var(--leading-body);
-    color: var(--text-3);
-}
+.tile__note { position: relative; font-size: var(--type-0); color: var(--text-3); }
 </style>

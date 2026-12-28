@@ -480,8 +480,8 @@ test('a finding is explained as it was read, and the explanation carries which f
 test('the balances are called the ledger\'s own, and tax recorded stands apart from what the rules give', async () => {
     const text = await visit('/legal/closing/11?view=figures', { [at]: whole(november), ...figures });
 
-    inOrder(text, 'Bank and cash', 'Bank', '120.000KWD', what.en, 'Tax recorded in the books', 'Charged to customers', '89.382KWD', 'What approved rates would give', 'Not available',
-        'Tax working paper', 'VAT 5%', 'On sales', 'On purchases', 'Sales less purchases', '79.382KWD');
+    inOrder(text, 'Bank and cash', 'Bank', '120.000 KWD', what.en, 'Tax recorded in the books', 'Charged to customers', '89.382 KWD', 'What approved rates would give', 'Not available',
+        'Tax working paper', 'VAT 5%', 'On sales', 'On purchases', 'Sales less purchases', '79.382 KWD');
     assert.ok(!text.includes('Difference'), 'there is nothing to take the tax from');
 
     await visit('/legal/closing/11?view=figures', { [at]: whole(november), ...figures }, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), []));
@@ -502,8 +502,8 @@ test('what the bank states stands beside the books, and an account without a sta
 
     inOrder(await visit('/legal/closing/11?view=figures', answers({ state: 'ok', reason: null, reason_ar: null, rows })),
         'The bank statement beside the books', 'At the end of', 'According to the bank', 'In the books', 'Difference', 'Of which arose in that month',
-        'Main account', 'Nov 30, 2026', '70.000KWD', '63.000KWD', '7.000KWD', '2.500KWD',
-        'Second account', 'No statement of this account is entered in Odoo for this period.', 'Nov 30, 2026', '15.000KWD', 'Tax recorded in the books');
+        'Main account', 'Nov 30, 2026', '70.000 KWD', '63.000 KWD', '7.000 KWD', '2.500 KWD',
+        'Second account', 'No statement of this account is entered in Odoo for this period.', 'Nov 30, 2026', '15.000 KWD', 'Tax recorded in the books');
     inOrder(await visit('/legal/closing/11?view=figures', answers({ state: 'ok', reason: null, reason_ar: null, rows }), { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [])),
         'كشف البنك إلى جانب الدفاتر', 'الحساب الثاني', 'لا كشف لهذا الحساب في أودو عن هذه الفترة.');
 
@@ -604,7 +604,7 @@ test('a link to the closing of one company is read with that company in view, wh
 test('a period of a company not being looked at is said not to be here', async () => {
     const text = await visit('/legal/closing/11', { [at]: () => new Response('{}', { status: 404 }) });
 
-    assert.match(text, /\nFinancial closing\n[^\n]+\nThis closing period is not here/);
+    assert.match(text, /^Closing period\n[\s\S]*\nFinancial closing\nThis closing period is not here/);
 });
 
 test('the closing is reached through the one legal entry of the main menu', () => {

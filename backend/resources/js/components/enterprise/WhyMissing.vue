@@ -1,6 +1,7 @@
 <script setup>
 /* Beneath a block: why some of its figures are missing, and what the estimated ones rest on. Each reason once, with what it is about. */
 import { computed } from 'vue';
+import NoteLine from '../ui/NoteLine.vue';
 import { isolateFigures } from '../figureText.js';
 import { figureNotes } from '../../lib/figureNotes.js';
 import { formatList } from '../../lib/format.js';
@@ -25,22 +26,12 @@ function about({ labels }) {
 </script>
 
 <template>
-  <ul v-if="notes.length > 0" class="why">
-    <li v-for="note in notes" :key="note.text"><strong v-if="!note.all" class="why__about">{{ isolateFigures(about(note)) }}</strong>{{ ' ' }}{{ isolateFigures(note.text) }}</li>
-  </ul>
+  <NoteLine :notes="notes" marked>
+    <template #default="{ note }"><strong v-if="!note.all" class="why__about">{{ isolateFigures(about(note)) }}</strong>{{ ' ' }}{{ isolateFigures(note.text) }}</template>
+  </NoteLine>
 </template>
 
 <style scoped>
-.why {
-    display: grid;
-    gap: var(--space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
 .why__about { font-weight: 500; color: var(--text); }
 .why__about::after { content: ':'; }
 </style>

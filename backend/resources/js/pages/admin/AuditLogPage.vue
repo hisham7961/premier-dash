@@ -10,6 +10,7 @@
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
+import FilterBar from '../../components/legal/FilterBar.vue';
 import UiCard from '../../components/UiCard.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
@@ -145,7 +146,7 @@ onMounted(load);
 
         <UiCard>
             <template #header>
-                <div class="filters">
+                <FilterBar>
                     <UiField :label="t('admin.audit.action')">
                         <UiSelect
                             :model-value="query.action ?? ''"
@@ -167,7 +168,7 @@ onMounted(load);
                             @update:model-value="setFilter('to', $event)"
                         />
                     </UiField>
-                </div>
+                </FilterBar>
             </template>
 
             <DataTable
@@ -219,12 +220,6 @@ onMounted(load);
     font-size: var(--type-1);
     line-height: var(--leading-body);
     color: var(--text-muted);
-}
-.filters {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: var(--space-3);
-    margin-top: var(--space-3);
 }
 .subject { font-size: var(--type-0); }
 .muted { color: var(--text-subtle); }

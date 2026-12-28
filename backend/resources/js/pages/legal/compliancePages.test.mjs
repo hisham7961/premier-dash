@@ -261,7 +261,7 @@ test('a requirement says who asks and where it is written, and a document alone 
     await look('/legal/controls/licences_permits/requirements/2', { [`${OF}/compliance-requirements/2`]: requirementPage({ due_on: '2027-01-31', due_is_set_by_law: true }) }, {}, async (page) => {
         const text = page.text();
 
-        assert.match(text, /Hold a storage permit\nLaw/);
+        assert.match(text, /^Hold a storage permit\n[\s\S]*\nLaw\n/);
         assert.match(text, /Not assessed/);
         assert.match(text, /Example Gazette, version 2026\.01, Article 4|Example Gazette, Article 4/);
         assert.match(text, /Nobody has assessed it yet, so nobody can say whether it is met\./);

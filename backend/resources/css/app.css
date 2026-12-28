@@ -99,6 +99,9 @@
     --info: var(--text-3);
     --info-text: var(--text-2);
     --info-tint: var(--up);
+    /* A control at rest and under the pointer, one step from whatever ground it stands on. */
+    --control: color-mix(in srgb, var(--text) 7%, transparent);
+    --control-lit: color-mix(in srgb, var(--text) 13%, transparent);
     --neutral: var(--text-3);
     --neutral-text: var(--text-2);
     --neutral-tint: var(--up);
@@ -342,6 +345,12 @@ details[open] > summary:focus ~ * { animation: come-to-light var(--time-base) va
 @keyframes come-to-light {
     from { opacity: 0; transform: translateY(-4px); }
 }
+
+/* What floats opens from the edge it hangs on, and goes the same way. `<Transition name="opens">` */
+.opens-enter-active { transition: opacity var(--time-quick) var(--spring), transform var(--time-quick) var(--spring); }
+.opens-leave-active { transition: opacity var(--time-quick) var(--exit); }
+.opens-enter-from { opacity: 0; transform: translateY(-6px); }
+.opens-leave-to { opacity: 0; }
 
 /*
  * A box that scrolls up and down: a shade at whichever edge still has more behind it, as at the side

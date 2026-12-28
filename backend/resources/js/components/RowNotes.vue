@@ -7,6 +7,7 @@
  */
 import { computed } from 'vue';
 import EstimateMark from './EstimateMark.vue';
+import NoteLine from './ui/NoteLine.vue';
 import { isolateFigures } from './figureText.js';
 import { figuresAreSupposed } from '../composables/useEstimates.js';
 import { rowNotes } from '../lib/figureNotes.js';
@@ -42,27 +43,17 @@ const notes = computed(() =>
 </script>
 
 <template>
-  <ul v-if="notes.length" class="notes">
-    <li v-for="(note, at) in notes" :key="at">
+  <NoteLine :notes="notes" marked>
+    <template #default="{ note }">
       <strong class="notes__about"><bdi>{{ note.about }}</bdi></strong>
       <template v-if="note.where"> (<bdi>{{ note.where }}</bdi>)</template>
       {{ ' ' }}<EstimateMark :metric="note.metric" />
       {{ note.text === null ? '' : isolateFigures(note.text) }}
-    </li>
-  </ul>
+    </template>
+  </NoteLine>
 </template>
 
 <style scoped>
-.notes {
-    display: grid;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--type-0);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
 .notes__about {
     font-weight: 500;
     color: var(--text);

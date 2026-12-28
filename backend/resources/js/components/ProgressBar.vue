@@ -26,7 +26,7 @@ const width = computed(() => progressWidth(props.percent));
         aria-valuemax="100"
         :aria-label="label ?? undefined"
     >
-        <div class="bar__fill" :class="`bar__fill--${tone}`" :style="{ width: `${width}%` }" />
+        <div class="bar__fill" :class="`bar__fill--${tone}`" :style="{ transform: `translateX(${width - 100}%)` }" />
     </div>
 </template>
 
@@ -39,7 +39,7 @@ const width = computed(() => progressWidth(props.percent));
  */
 .bar {
     width: 100%;
-    background: var(--surface-sunken);
+    background: var(--up);
     border-radius: var(--corner-pill);
     overflow: hidden;
     direction: ltr;
@@ -47,9 +47,9 @@ const width = computed(() => progressWidth(props.percent));
 .bar__fill {
     height: 100%;
     border-radius: var(--corner-pill);
-    transition: width var(--time-slow) var(--spring);
+    transition: transform var(--time-slow) var(--spring);
 }
-.bar__fill--brand { background: var(--brand-600); }
+.bar__fill--brand { background: var(--bone); }
 .bar__fill--positive { background: var(--positive); }
 .bar__fill--warning { background: var(--warning); }
 .bar__fill--danger { background: var(--danger); }

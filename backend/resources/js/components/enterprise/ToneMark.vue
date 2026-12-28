@@ -13,19 +13,9 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-.tone {
-    flex: none;
-    display: inline-grid;
-    place-items: center;
-    width: 1.375rem;
-    height: 1.375rem;
-    border-radius: var(--radius-sm);
-    font-size: var(--type-0);
-    font-weight: 500;
-    line-height: var(--leading-tight);
-}
-.tone--good { color: var(--positive-text); background: var(--positive-tint); }
-.tone--watch { color: var(--warning-text); background: var(--warning-tint); }
-.tone--act { color: var(--danger-text); background: var(--danger-tint); }
-.tone--unknown { color: var(--neutral-text); background: var(--neutral-tint); }
+.tone { flex: none; display: inline-grid; place-items: center; width: 1.375rem; height: 1.375rem; }
+.tone--good { color: var(--good); }
+.tone--watch { color: var(--watch); }
+.tone--act { color: var(--critical); }
+.tone--unknown { color: var(--text-3); }
 </style>

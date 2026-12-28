@@ -48,10 +48,11 @@ function along(event) {
 .seg {
     position: relative;
     display: inline-flex;
+    justify-self: start;
     max-width: 100%;
     padding: var(--space-1);
     overflow-x: auto;
-    background: var(--up);
+    background: var(--control);
     border-radius: var(--corner-pill);
     scrollbar-width: none;
 }

@@ -16,7 +16,10 @@
 import { computed, onMounted } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import FilterBar from '../components/legal/FilterBar.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import UiCard from '../components/UiCard.vue';
+import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import UiSelect from '../components/UiSelect.vue';
 import UiSwitch from '../components/UiSwitch.vue';
@@ -123,34 +126,33 @@ onMounted(load);
     <PageBody>
         <PageHeader :title="t('payments.title')" />
 
-        <UiCard padded>
-            <div class="filters">
+        <FilterBar>
+            <UiField :label="t('app.search')">
                 <UiInput
                     :model-value="query.search ?? ''"
                     :placeholder="t('app.search')"
                     @update:model-value="setFilter('search', $event)"
+                    type="search"
                 />
-                <UiSelect
-                    v-if="typeOptions.length > 1"
-                    :model-value="query.payment_type ?? ''"
-                    :options="typeOptions"
-                    @update:model-value="setFilter('payment_type', $event)"
-                />
-                <UiSelect
-                    :model-value="query.state ?? ''"
-                    :options="stateOptions"
-                    @update:model-value="setFilter('state', $event)"
-                />
-                <UiSwitch
-                    :model-value="switchedOn(query.include_internal_transfers)"
-                    :label="t('payments.includeTransfers')"
-                    @update:model-value="setFilter('include_internal_transfers', $event ? 1 : null)"
-                />
-            </div>
-            <p v-if="scopeNote" class="t-body-sm note">{{ scopeNote }}</p>
-            <p v-if="unclassifiedNote" class="t-body-sm note note--attention">{{ unclassifiedNote }}</p>
-            <p v-if="amountsNote" class="t-body-sm note">{{ amountsNote }}</p>
-        </UiCard>
+            </UiField>
+            <UiSelect
+                v-if="typeOptions.length > 1"
+                :model-value="query.payment_type ?? ''"
+                :options="typeOptions"
+                @update:model-value="setFilter('payment_type', $event)"
+            />
+            <UiSelect
+                :model-value="query.state ?? ''"
+                :options="stateOptions"
+                @update:model-value="setFilter('state', $event)"
+            />
+            <UiSwitch
+                :model-value="switchedOn(query.include_internal_transfers)"
+                :label="t('payments.includeTransfers')"
+                @update:model-value="setFilter('include_internal_transfers', $event ? 1 : null)"
+            />
+        </FilterBar>
+        <NoteLine marked :notes="[unclassifiedNote, scopeNote, amountsNote]" />
 
         <UiCard :padded="false">
             <DataTable
@@ -201,24 +203,5 @@ onMounted(load);
 </template>
 
 <style scoped>
-.filters {
-    display: grid;
-    gap: var(--space-2);
-    grid-template-columns: 1fr;
-    align-items: center;
-}
-@media (min-width: 900px) {
-    .filters { grid-template-columns: 2fr 1fr 1fr auto; }
-}
-.note {
-    color: var(--text-muted);
-    margin: var(--space-2) 0 0;
-    max-width: 92ch;
-}
-/* Rows the list is not showing is a different kind of sentence from the ones that merely
-   describe the scope, so it is not left at the same muted weight as the rest. */
-.note--attention {
-    color: var(--warning-text);
-}
 .chip-after { margin-inline-start: var(--space-2); }
 </style>

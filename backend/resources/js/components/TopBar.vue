@@ -111,7 +111,7 @@ async function signOut() {
 }
 /* The name has its room before the field beside it. */
 .bar__page { flex: 1 1 auto; min-width: 0; margin-inline-end: var(--space-2); }
-@media (min-width: 1240px) { .bar__page { flex-shrink: 0; max-width: 620px; } }
+@media (min-width: 1240px) { .bar__page { flex: 0 0 auto; max-width: 620px; margin-inline-end: auto; } }
 .bar__name :deep(h1), .bar__called {
     display: -webkit-box;
     overflow: hidden;

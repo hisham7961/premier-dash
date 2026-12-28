@@ -7,6 +7,7 @@
  * that is not nought is the one a reader sees.
  */
 import { computed } from 'vue';
+import NoteLine from './ui/NoteLine.vue';
 import FigureValue from './FigureValue.vue';
 import { isolateFigures } from './figureText.js';
 import { figureColumns, figureNotes } from '../lib/figureNotes.js';
@@ -58,12 +59,9 @@ function weight({ metric, tone }) {
       </div>
     </dl>
 
-    <ul v-if="notes.length > 0" class="strip__why">
-      <li v-for="note in notes" :key="note.text">
-        <strong v-if="!note.all" class="strip__about">{{ formatList(note.labels, locale) }}</strong>
-        {{ isolateFigures(note.text) }}
-      </li>
-    </ul>
+    <NoteLine v-if="notes.length > 0" class="strip__why" :notes="notes" marked>
+      <template #default="{ note }"><strong v-if="!note.all" class="strip__about">{{ formatList(note.labels, locale) }}</strong>{{ ' ' }}{{ isolateFigures(note.text) }}</template>
+    </NoteLine>
   </div>
 </template>
 
@@ -117,17 +115,7 @@ function weight({ metric, tone }) {
     line-height: var(--leading-head);
     color: var(--text-muted);
 }
-.strip__why {
-    display: grid;
-    gap: var(--space-2);
-    margin: 0;
-    padding: var(--space-3) var(--space-4);
-    list-style: none;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-    border-block-start: 1px solid var(--border);
-}
+.strip__why { padding: var(--space-3) var(--space-5); border-block-start: 1px solid var(--line); }
 .strip__about { font-weight: 500; color: var(--text); }
 .strip__about::after { content: ':'; }
 

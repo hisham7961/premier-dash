@@ -7,6 +7,7 @@
  * of it was covered.
  */
 import { computed } from 'vue';
+import NoteLine from './ui/NoteLine.vue';
 import FigureValue from './FigureValue.vue';
 import { isolateFigures } from './figureText.js';
 import { figureNotes } from '../lib/figureNotes.js';
@@ -41,7 +42,7 @@ const notes = computed(() => (props.statement !== null ? [] : figureNotes(
         <template v-if="statement !== null">{{ statement }}</template>
         <FigureValue v-else :metric="metric" :kind="kind" />
       </p>
-      <p v-for="note in notes" :key="note.text" class="lead__note">{{ isolateFigures(note.text) }}</p>
+      <NoteLine v-if="notes.length > 0" class="lead__note" :notes="notes.map(({ text }) => text)" />
       <slot name="answer" />
     </div>
     <div v-if="$slots.default" class="lead__scope"><slot /></div>
@@ -74,13 +75,7 @@ const notes = computed(() => (props.statement !== null ? [] : figureNotes(
 }
 /* Words are not set in the type of the figure they stand in for. */
 .lead__value--none { font-size: var(--type-4); font-weight: 500; line-height: var(--leading-head); }
-.lead__note {
-    margin: var(--space-2) 0 0;
-    max-width: 34rem;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-2);
-}
+.lead__note { margin-block-start: var(--space-2); }
 .lead__scope {
     min-width: 0;
     padding-block-start: var(--space-4);

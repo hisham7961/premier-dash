@@ -3,6 +3,7 @@
  * The head of a page: its name, whose figures and which days in the command bar, and under it one line at most, what the
  * page is for and what can be done here.
  */
+import NoteLine from './ui/NoteLine.vue';
 import { useRoute } from 'vue-router';
 import DateRangePill from './DateRangePill.vue';
 import InBar from './frame/InBar.vue';
@@ -36,7 +37,7 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
             line stays on the side the page begins on.
         -->
         <InBar place="name"><h1 class="t-h1 head__title" :title="title"><bdi>{{ title }}</bdi></h1></InBar>
-        <p v-if="subtitle" class="head__subtitle"><bdi>{{ subtitle }}</bdi></p>
+        <NoteLine v-if="subtitle" class="head__subtitle" :notes="[subtitle]"><bdi>{{ subtitle }}</bdi></NoteLine>
         <div class="head__side">
             <!--
                 The scope is not behind `showRange`: a record list has no period to filter, and its rows
@@ -61,7 +62,7 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
     flex-wrap: wrap;
 }
 .head__title { margin: 0; }
-.head__subtitle { flex: 1 1 320px; max-width: 68ch; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.head__subtitle { flex: 1 1 320px; }
 .head__side {
     display: flex;
     align-items: center;

@@ -306,7 +306,8 @@ test('the scope pill draws nothing where it would say something untrue', () => {
     // One company is no choice; an administration screen has no figures for the pill to
     // describe, and "All companies" beside "Users" reads as a filter on the list below it.
     assert.match(SCOPE_PILL, /auth\.companies\.length > 1/);
-    assert.match(SCOPE_PILL, /startsWith\('\/admin'\)/);
+    assert.match(SCOPE_PILL, /HAS_NONE = \/\^\\\/\(admin\|/);
+    assert.match(SCOPE_PILL, /!HAS_NONE\.test\(route\?\.path \?\? ''\)/);
     assert.match(SCOPE_PILL, /v-if="shown"/);
 });
 
@@ -317,8 +318,8 @@ test('the page header carries the scope pill on every page, not only the ranged 
      * exactly the ones whose company the owner could not tell — so a scope control gated on
      * `showRange` would be absent from the screens that needed it most.
      *
-     * It is there unless a page says that the companies chosen do not decide what it shows, and
-     * only the pages of a group say so: a group is made of the companies named in it.
+     * It is there unless a page says that the companies chosen do not decide what it shows: a page of a group is made of
+     * the companies named in it, and the page of one entity follows the company it belongs to.
      */
     assert.match(PAGE_HEADER, /<ScopePill v-if="showScope" \/>/);
     assert.match(PAGE_HEADER, /showScope: \{ type: Boolean, default: true \}/);
@@ -327,7 +328,7 @@ test('the page header carries the scope pill on every page, not only the ranged 
     const without = ['components', 'pages'].flatMap((folder) => readdirSync(join(JS, folder), { recursive: true })
         .filter((name) => name.endsWith('.vue') && /show-scope=|:showScope=/.test(readFileSync(join(JS, folder, name), 'utf8')))
         .map((name) => `${folder}/${name}`));
-    assert.deepEqual(without.filter((name) => !/^(components|pages)\/consolidation\//.test(name)), []);
+    assert.deepEqual(without.filter((name) => !/^(components|pages)\/consolidation\//.test(name)), ['components/legal/LegalPage.vue']);
     assert.ok(without.length > 0);
     assert.match(PAGE_HEADER, /<DateRangePill v-if="showRange"/, 'the date pill keeps its contract');
 });

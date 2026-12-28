@@ -9,8 +9,8 @@
 <style scoped>
 .boxed {
     min-width: 0;
-    padding: var(--space-2) var(--space-4);
+    padding: var(--space-3) var(--space-5);
     background: var(--surface);
-    border-radius: var(--radius-lg);
+    border-radius: var(--corner-tile);
 }
 </style>

@@ -72,6 +72,11 @@ test('the one act of a page and the act that cannot be undone carry their words,
     assert.match(button, /\.btn--danger \{[^}]*background:\s*var\(--danger-fill\);[^}]*color:\s*var\(--text-on-brand\)/);
 });
 
+test('a control at rest and under the pointer carries its words, on the page as on a tile', () => {
+    for (const under of ['--bg', '--surface', '--surface-raised']) holds(['--text', '--text-muted'], ['--control', '--control-lit'], 4.5, under);
+    assert.match(source('UiButton'), /\.btn--secondary \{[^}]*background:\s*var\(--control\);[^}]*color:\s*var\(--text\)/);
+});
+
 test('a sign on a fill of a state is seen', () => {
     holds(['--ink-on-fill'], ['--info', '--positive', '--warning', '--danger'], 4.5);
 });

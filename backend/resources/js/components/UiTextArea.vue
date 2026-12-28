@@ -35,16 +35,18 @@ const label = useFieldLabel();
 .area {
     display: block;
     width: 100%;
-    padding: var(--space-2) var(--space-3);
-    font: inherit;
-    line-height: var(--leading-body);
+    padding: var(--space-3);
+    border: 1px solid var(--edge);
+    border-radius: var(--corner-inner);
+    background: transparent;
     color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-md);
+    font: inherit;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     resize: vertical;
 }
-.area::placeholder { color: var(--text-subtle); }
-.area:disabled { color: var(--text-muted); background: var(--surface-sunken); }
-.area--invalid { border-color: var(--danger-text); }
+@media (pointer: coarse) { .area { font-size: var(--type-3); } }
+.area::placeholder { color: var(--text-3); }
+.area:disabled { color: var(--text-3); border-color: var(--line); }
+.area--invalid { border-color: var(--critical); }
 </style>

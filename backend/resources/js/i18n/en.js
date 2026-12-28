@@ -97,6 +97,11 @@ export default {
     },
     app: {
         themes: { dark: 'Dark', light: 'Light', system: 'As the device' },
+        more: 'more',
+        less: 'less',
+        openRow: 'Show the whole row',
+        takeOff: 'Take off: {what}',
+        letAllIn: 'Take off the filters',
         menu: 'Menu',
         noFile: 'You cannot take this in a file. {why}',
         inCurrency: '{label} ({currency})',

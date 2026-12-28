@@ -105,6 +105,11 @@ export default {
     },
     app: {
         themes: { dark: 'داكن', light: 'فاتح', system: 'كما الجهاز' },
+        more: 'المزيد',
+        less: 'أقل',
+        openRow: 'عرض الصف كاملاً',
+        takeOff: 'إزالة: {what}',
+        letAllIn: 'إزالة التصفية',
         menu: 'القائمة',
         noFile: 'لا يمكنك أخذه في ملف. {why}',
         inCurrency: '{label} ({currency})',

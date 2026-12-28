@@ -29,6 +29,7 @@
 import { computed, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
+import FilterBar from '../../components/legal/FilterBar.vue';
 import UiCard from '../../components/UiCard.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
@@ -210,7 +211,7 @@ async function move(row, nextState) {
 
             <UiCard>
                 <template #header>
-                    <div class="filters">
+                    <FilterBar>
                         <UiField :label="t('admin.errors.state')">
                             <UiSelect
                                 :model-value="filters.state"
@@ -228,11 +229,12 @@ async function move(row, nextState) {
                         <UiField :label="t('admin.errors.search')">
                             <UiInput
                                 :model-value="filters.search"
+                                type="search"
                                 :placeholder="t('admin.errors.searchHint')"
                                 @update:model-value="setFilter('search', $event)"
                             />
                         </UiField>
-                    </div>
+                    </FilterBar>
                 </template>
 
                 <DataTable
@@ -400,11 +402,6 @@ async function move(row, nextState) {
     color: var(--text-subtle);
 }
 
-.filters {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: var(--space-3);
-}
 
 .fault {
     display: flex;

@@ -1,11 +1,11 @@
 <script setup>
 /*
- * One titled part of a page: a quiet heading, and beneath it the region it names.
+ * One titled part of a page: a quiet heading, a line about it, and beneath it the region it names.
  *
- * `framed` draws the border a table needs on a wide screen. On a phone a table is a list of cards
- * with borders of their own, so the frame goes.
+ * `framed` lays a sheet under a table or a list: one tile, ruled inside.
  */
 import { provide, useId } from 'vue';
+import NoteLine from './ui/NoteLine.vue';
 
 defineProps({
     title: { type: String, required: true },
@@ -24,7 +24,7 @@ provide('table.named', { 'aria-labelledby': heading });
     <header class="section__head" :class="{ 'section__head--quiet': quiet }">
       <div class="section__names">
         <h2 :id="heading" class="section__title" :class="{ 'sr-only': quiet }">{{ title }}</h2>
-        <p v-if="subtitle" class="section__subtitle">{{ subtitle }}</p>
+        <NoteLine v-if="subtitle" class="section__subtitle" :notes="[subtitle]" />
       </div>
       <slot name="actions" />
     </header>
@@ -40,7 +40,7 @@ provide('table.named', { 'aria-labelledby': heading });
     align-items: flex-end;
     justify-content: space-between;
     gap: var(--space-2) var(--space-4);
-    margin-block-end: var(--space-2);
+    margin-block-end: var(--space-3);
 }
 .section__names { flex: 1 1 16rem; min-width: 0; }
 .section__title {
@@ -50,20 +50,14 @@ provide('table.named', { 'aria-labelledby': heading });
     font-weight: 500;
     color: var(--text);
 }
-.section__subtitle {
-    margin: 0;
-    max-width: 46rem;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
 /* Without a subtitle or a button beside it a quiet heading takes no room at all. */
 .section__head--quiet:not(:has(.section__subtitle, .section__names ~ *)) { margin: 0; }
-@media (min-width: 641px) {
-    .section__frame {
-        overflow: hidden;
-        background: var(--surface);
-        border-radius: var(--radius-lg);
-    }
+.section__frame {
+    --table-inset: var(--space-5);
+    --control-ground: var(--up);
+    overflow: hidden;
+    background: var(--tile);
+    border-radius: var(--corner-tile);
 }
+@media (max-width: 640px) { .section__frame { --table-inset: var(--space-4); } }
 </style>

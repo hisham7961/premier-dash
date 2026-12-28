@@ -5,11 +5,14 @@ import UiIcon from './UiIcon.vue';
 
 const ui = useUiStore();
 const { t } = useI18n();
+/** A shape beside the colour: nothing is said by colour alone. */
+const MARKS = { success: 'done', warning: 'watch', danger: 'alert' };
 </script>
 
 <template>
     <div class="toasts" aria-live="polite" aria-atomic="false">
         <div v-for="toast in ui.toasts" :key="toast.id" class="toast" :class="`toast--${toast.tone}`">
+            <UiIcon v-if="MARKS[toast.tone]" :name="MARKS[toast.tone]" :size="18" class="toast__mark" />
             <span class="toast__text">{{ toast.message }}</span>
             <button type="button" class="toast__close" :aria-label="t('app.close')" @click="ui.dismissToast(toast.id)">
                 <UiIcon name="close" :size="16" />
@@ -34,10 +37,9 @@ const { t } = useI18n();
     align-items: flex-start;
     gap: var(--space-2);
     padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-md);
+    border-radius: var(--corner-inner);
     box-shadow: var(--e3);
-    background: var(--surface-raised);
-    border: 1px solid var(--border);
+    background: var(--float);
     animation: toast-in var(--time-quick) var(--spring);
 }
 /* Over an open sheet it stands at the top of a phone, so that it covers no button at the foot of the sheet. */
@@ -50,9 +52,10 @@ const { t } = useI18n();
     from { transform: translateY(8px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
 }
-.toast--success { border-color: color-mix(in srgb, var(--positive) 40%, transparent); }
-.toast--danger { border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
-.toast--warning { border-color: color-mix(in srgb, var(--warning) 40%, transparent); }
+.toast__mark { flex: none; margin-block-start: var(--space-1); }
+.toast--success .toast__mark { color: var(--good); }
+.toast--warning .toast__mark { color: var(--watch); }
+.toast--danger .toast__mark { color: var(--critical); }
 .toast__text {
     flex: 1;
     font-size: var(--type-1);
