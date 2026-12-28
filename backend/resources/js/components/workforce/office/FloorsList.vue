@@ -54,37 +54,37 @@ const isHere = (id) => !props.place.building && props.place.floor === id;
 </template>
 
 <style scoped>
-.floors { display: grid; gap: var(--space-1); }
+.floors { display: grid; gap: 2px; }
 .floors__one {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--space-2);
+    gap: 10px;
     width: 100%;
     min-height: 44px;
-    padding: var(--space-2) var(--space-3);
+    padding: 6px 12px;
     font: inherit;
     text-align: start;
     color: var(--hq-ink);
     background: none;
     border: 0;
-    border-radius: var(--corner-inner);
+    border-radius: 10px;
     cursor: pointer;
 }
-.floors--brief .floors__one { min-height: 36px; padding-block: var(--space-1); }
+.floors--brief .floors__one { min-height: 36px; padding-block: 3px; }
 .floors__one:hover { background: var(--hq-tint); }
 .floors__one:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -2px; }
 .floors__one > :first-child { color: var(--hq-brass); }
-.floors__name { display: grid; min-width: 0; font-size: var(--type-1); line-height: var(--leading-head); font-weight: 500; }
-.floors__name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-0); font-weight: 500; color: var(--hq-muted); }
-.floors__name .floors__meets { display: flex; align-items: center; gap: var(--space-1); font-weight: 500; color: var(--hq-teal-ink); }
-.floors__count { font-size: var(--type-1); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--hq-teal-ink); }
+.floors__name { display: grid; min-width: 0; font-size: 14px; line-height: 1.45; font-weight: 600; }
+.floors__name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--hq-muted); }
+.floors__name .floors__meets { display: flex; align-items: center; gap: 4px; font-weight: 600; color: var(--hq-teal-ink); }
+.floors__count { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--hq-teal-ink); }
 .floors__one--here, .floors__one--here:hover { color: var(--hq-on-teal); background: var(--hq-teal); }
 .floors__one--here > :first-child, .floors__one--here .floors__count, .floors__one--here small { color: inherit; }
 .floors__one--here .floors__name .floors__meets { color: inherit; opacity: 1; }
 .floors__one--here small { opacity: 0.86; }
 @media (max-width: 899px) {
-    .floors { display: flex; gap: var(--space-2); overflow-x: auto; padding-block-end: var(--space-1); }
+    .floors { display: flex; gap: 8px; overflow-x: auto; padding-block-end: 2px; }
     .floors__one { flex: none; width: auto; min-height: 40px; border: 1px solid var(--hq-line); }
     .floors__one:not(.floors__one--here) { background: var(--hq-card); }
     .floors__name small { display: none; }

@@ -313,3 +313,26 @@ their marks, the plan and the model), its panels, its colours and the way they a
 redesign, on the web and in the app, and so does every other place that draws the building or a room of it. What goes round
 them (the rail, the head of the page, the typeface) is the product's, and every other page of the center is redesigned as
 the scope above says.
+
+---
+
+# More beauty, and the first recommendation again, 28 December 2026, word for word
+
+والشكل لم يتغير بشكل اجمل
+راجع المصادر المقدمه  ووسع نظرك لنتوسع بالجماليه
+وان اردت ان تعود لتوصيتك الاولى بالتصميم لا امانع
+
+What this work takes it to say: the look as it stood that evening is not beautiful enough. The seven pictures and the links the
+owner gave are the measure again, and the language is made richer after them before any more pages are drawn in it. The three
+things that "غرفة القيادة نقية" had struck out (statements ruled like a ledger, the drawing of a flow, headings that say the
+finding) may be used where they serve a page.
+
+---
+
+# The virtual office may grow with the new design, 28 December 2026 (21:28 UTC), word for word
+
+مع التوسع بالتصميم الجديد اسمح لك بتطوير شكل المكتب
+
+What this work takes it to say: this comes after the word above about the office and loosens it. The office is back in its original
+design, and from there its look is developed in the new language. The house itself stays what it is: its floors and rooms, who sits
+where, the signs of the people and what they mean, the plan and the model, and everything one can do there.

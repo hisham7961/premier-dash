@@ -40,8 +40,8 @@ const house = computed(() => props.layout.floors[0]);
 </template>
 
 <style scoped>
-.building { display: grid; gap: var(--space-3); }
-h3 { margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; }
-p { margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
-.building__three { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--space-3); }
+.building { display: grid; gap: 12px; }
+h3 { margin: 6px 0 0; font-size: 13.5px; font-weight: 650; }
+p { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.building__three { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 12px; }
 </style>

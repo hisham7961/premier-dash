@@ -46,11 +46,11 @@ function othersOf({ others }) {
 </template>
 
 <style scoped>
-.room__where { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0 0 var(--space-2); font-size: var(--type-1); color: var(--hq-muted); }
-.room__meeting { display: grid; gap: var(--space-1); margin-block: var(--space-2) var(--space-2); padding: var(--space-3) var(--space-3); background: var(--hq-tint); border-radius: var(--corner-inner); }
-.room__meeting h3 { margin: 0; font-size: var(--type-0); font-weight: 500; color: var(--hq-muted); }
-.room__meeting p { margin: 0; font-size: var(--type-2); font-weight: 500; overflow-wrap: anywhere; }
+.room__where { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0 0 8px; font-size: 13px; color: var(--hq-muted); }
+.room__meeting { display: grid; gap: 3px; margin-block: 6px 10px; padding: 10px 12px; background: var(--hq-tint); border-radius: 12px; }
+.room__meeting h3 { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--hq-muted); }
+.room__meeting p { margin: 0; font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
 .room__meeting :deep(a) { color: inherit; }
-.room__people { margin: 0 calc(-1 * var(--space-3)); padding: 0; list-style: none; }
-.room__none { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--hq-muted); }
+.room__people { margin: 0 -10px; padding: 0; list-style: none; }
+.room__none { margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: var(--hq-muted); }
 </style>

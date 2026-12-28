@@ -58,8 +58,9 @@ function copy(one) {
 
 <style scoped>
 .sets { margin: 0; padding: 0; list-style: none; }
-li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; }
-.sets__words { display: grid; gap: var(--space-1); min-width: 0; font-size: var(--type-1); font-weight: 500; overflow-wrap: anywhere; }
-.sets__words small { font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
-.sets__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 0; }
+li + li { border-block-start: 1px solid var(--border); }
+.sets__words { display: grid; gap: 2px; min-width: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.sets__words small { font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
+.sets__acts { display: flex; flex-wrap: wrap; gap: 6px; }
 </style>

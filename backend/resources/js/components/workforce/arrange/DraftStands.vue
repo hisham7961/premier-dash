@@ -41,10 +41,10 @@ const isWrong = computed(() => ['offline', 'refused', 'elsewhere', 'gone', 'clos
 </template>
 
 <style scoped>
-.stands { display: grid; gap: var(--space-2); }
-.stands__line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.stands--wrong { font-weight: 500; color: var(--danger-text); }
-.stands__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.stands__since { padding: var(--space-2) var(--space-3); border-inline-start: 3px solid var(--warning); background: var(--warning-tint); color: var(--text); }
+.stands { display: grid; gap: 10px; }
+.stands__line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.stands--wrong { font-weight: 600; color: var(--danger-text); }
+.stands__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.stands__since { padding: 9px 12px; border-inline-start: 3px solid var(--warning); background: var(--warning-tint); color: var(--text); }
 </style>

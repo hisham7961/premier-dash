@@ -37,14 +37,14 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.card { display: flex; flex-direction: column; min-width: 0; min-height: 0; color: var(--hq-ink); background: var(--hq-card); border: 1px solid var(--hq-line); border-radius: var(--corner-inner); }
-.card__head { display: flex; align-items: center; gap: var(--space-2); min-height: 48px; padding: var(--space-2) var(--space-4) var(--space-1); }
-.card__head h2 { flex: 1; min-width: 0; margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; overflow-wrap: anywhere; }
+.card { display: flex; flex-direction: column; min-width: 0; min-height: 0; color: var(--hq-ink); background: var(--hq-card); border: 1px solid var(--hq-line); border-radius: 16px; }
+.card__head { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 16px 2px; }
+.card__head h2 { flex: 1; min-width: 0; margin: 0; font-size: 15px; line-height: 1.5; font-weight: 650; overflow-wrap: anywhere; }
 .card__head h2:focus { outline: none; }
-.card__close { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-inline-end: calc(-1 * var(--space-3)); color: var(--hq-muted); background: none; border: 0; border-radius: var(--corner-inner); cursor: pointer; }
+.card__close { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-inline-end: -10px; color: var(--hq-muted); background: none; border: 0; border-radius: 10px; cursor: pointer; }
 .card__close:hover { color: var(--hq-ink); background: var(--hq-tint); }
 .card__close:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -2px; }
-.card__body { min-height: 0; padding: var(--space-1) var(--space-4) var(--space-4); overflow-y: auto; }
+.card__body { min-height: 0; padding: 4px 16px 16px; overflow-y: auto; }
 /* On a phone what was chosen comes up from below, over the picture and not after it. */
 @media (max-width: 899px) {
     .card--closes { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 44; max-height: 56dvh; padding-block-end: env(safe-area-inset-bottom); border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: var(--e3); }

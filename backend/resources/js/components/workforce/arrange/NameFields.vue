@@ -41,5 +41,5 @@ function done() {
 </template>
 
 <style scoped>
-.names { display: grid; gap: var(--space-2); }
+.names { display: grid; gap: 10px; }
 </style>

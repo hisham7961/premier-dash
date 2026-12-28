@@ -47,7 +47,7 @@ const isLooking = computed(() => look.value !== 'arrange');
 </template>
 
 <style scoped>
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .bar__space { flex: 1; }
-.bar__group { display: flex; padding-inline-end: var(--space-2); border-inline-end: 1px solid var(--border); }
+.bar__group { display: flex; padding-inline-end: 8px; border-inline-end: 1px solid var(--border); }
 </style>

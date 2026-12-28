@@ -69,16 +69,16 @@ const columns = computed(() => ['who', 'state', 'doing', 'place', 'since'].map((
 </template>
 
 <style scoped>
-.list { display: grid; gap: var(--space-3); min-width: 0; }
+.list { display: grid; gap: 14px; min-width: 0; }
 .list__search { max-width: 420px; }
-.list__who { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: var(--space-1) var(--space-2); margin-inline-start: calc(-1 * var(--space-2)); font: inherit; text-align: start; color: inherit; background: none; border: 0; border-radius: var(--corner-inner); cursor: pointer; }
+.list__who { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; margin-inline-start: -8px; font: inherit; text-align: start; color: inherit; background: none; border: 0; border-radius: 10px; cursor: pointer; }
 .list__who:hover, .list__who--chosen { background: var(--hq-tint); }
 .list__who:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: 0; }
-.list__who > :last-child, .list__state > :last-child, .list__doing, .list__place { display: grid; gap: 0; min-width: 0; }
-.list__name { font-weight: 500; }
-.list small { font-size: var(--type-0); line-height: var(--leading-body); color: var(--hq-muted); }
-.list__state { display: flex; align-items: flex-start; gap: var(--space-2); }
-.list__state > :first-child { margin-block-start: var(--space-1); }
-.list__doing { gap: var(--space-1); overflow-wrap: anywhere; }
+.list__who > :last-child, .list__state > :last-child, .list__doing, .list__place { display: grid; gap: 1px; min-width: 0; }
+.list__name { font-weight: 650; }
+.list small { font-size: 12.5px; line-height: 1.5; color: var(--hq-muted); }
+.list__state { display: flex; align-items: flex-start; gap: 8px; }
+.list__state > :first-child { margin-block-start: 3px; }
+.list__doing { gap: 3px; overflow-wrap: anywhere; }
 .list__place > :nth-child(2), .list__none { color: var(--hq-muted); }
 </style>

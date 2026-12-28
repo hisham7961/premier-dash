@@ -192,9 +192,9 @@ defineExpose({
 
 <style scoped>
 .model { position: relative; height: 100%; overflow: hidden; background: var(--hq-paper); }
-.model__canvas { display: block; width: 100%; height: 100%; opacity: 0; touch-action: none; transition: opacity var(--time-slow) var(--spring); }
+.model__canvas { display: block; width: 100%; height: 100%; opacity: 0; touch-action: none; transition: opacity 500ms var(--enter); }
 .model--ready .model__canvas { opacity: 1; }
-.model__canvas:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -3px; border-radius: var(--corner-inner); }
+.model__canvas:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -3px; border-radius: 14px; }
 /* The picture is not mirrored, so its words are placed from its left edge in both languages. */
 .model__plates { position: absolute; inset: 0; pointer-events: none; direction: ltr; }
 /* From the same corner whichever way its own words run. */
@@ -202,21 +202,21 @@ defineExpose({
 .who {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
-    padding-block: var(--space-1);
-    padding-inline: var(--space-1) var(--space-2);
-    font-size: var(--type-0);
-    line-height: var(--leading-body);
-    font-weight: 500;
+    gap: 5px;
+    padding-block: 2px;
+    padding-inline: 4px 9px;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 600;
     white-space: nowrap;
     color: var(--hq-ink);
     background: var(--hq-card);
-    border-radius: var(--corner-inner);
+    border-radius: 12px;
     box-shadow: var(--e2);
 }
 .who__state { font-weight: 500; color: var(--hq-muted); }
 .who--chosen { color: var(--hq-on-teal); background: var(--hq-teal); }
 .who--chosen .who__state { color: inherit; opacity: 0.86; }
-.model__opening { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: var(--space-3); font-size: var(--type-1); color: var(--hq-muted); }
+.model__opening { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 12px; font-size: 14px; color: var(--hq-muted); }
 .model__opening > :last-child { width: 180px; }
 </style>

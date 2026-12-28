@@ -37,7 +37,7 @@ const loadAgain = async () => { const before = told.value; await read.load(); if
 </script>
 
 <template>
-  <WorkforcePage :title="t('workforce.arrange.pages.arrange')" :subtitle="told?.draft ? null : word('subtitle')">
+  <WorkforcePage class="as-it-was" :title="t('workforce.arrange.pages.arrange')" :subtitle="told?.draft ? null : word('subtitle')">
     <StateBlock v-if="told && !told.house.may.arrange" state="forbidden" :title="t('workforce.arrange.rooms.notYours')" :body="t('workforce.arrange.rooms.notYoursBody')" />
     <Workshop v-else-if="told?.draft" :key="`${told.draft.from} ${told.house.version.number} ${round}`" v-bind="told" @again="loadAgain" />
     <WorkforceRegion v-else :title="word('begin')" quiet :resource="read" :rows="6" :is-empty="(answer) => !answer.house.layout" :empty="t('workforce.arrange.rooms.none')">
@@ -53,7 +53,7 @@ const loadAgain = async () => { const before = told.value; await read.load(); if
 </template>
 
 <style scoped>
-.begin { display: grid; justify-items: start; gap: var(--space-3); max-width: 64ch; padding: 0; }
-h2 { margin: 0; font-size: var(--type-3); font-weight: 500; }
-p { margin: 0; font-size: var(--type-2); line-height: var(--leading-read); }
+.begin { display: grid; justify-items: start; gap: 12px; max-width: 64ch; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+h2 { margin: 0; font-size: 18px; font-weight: 650; }
+p { margin: 0; font-size: 14.5px; line-height: 1.8; }
 </style>

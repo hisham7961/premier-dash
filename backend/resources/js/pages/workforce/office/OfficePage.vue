@@ -80,7 +80,7 @@ function open(key) {
 </script>
 
 <template>
-  <PageBody ref="body" class="hq" :class="{ 'hq--full': covers }" @keydown.esc="isFull = false">
+  <PageBody ref="body" class="hq as-it-was" :class="{ 'hq--full': covers }" @keydown.esc="isFull = false">
     <header class="hq__head">
       <h1 class="t-h2"><bdi>{{ word('title', { name }) }}</bdi></h1>
       <p v-if="picture && !isEmpty" class="hq__now">{{ isolateFigures(word('now', { n: picture.counts.at_work, of: picture.counts.employees + picture.counts.people })) }}</p>
@@ -122,27 +122,18 @@ function open(key) {
 .hq {
     --above: 354px;
 }
-.hq.hq { display: grid; gap: var(--space-3); max-width: 1760px; padding: var(--space-3) var(--space-4) var(--space-5); }
-/*
- * The model and the plan keep the light of the office. What stands round them is of the Control Room like every other
- * page: its tiles, its ink, and bone for what is chosen.
- */
-.hq__head, .hq__note, .hq__side, .hq > :deep(.counts), .hq__main > :deep(:not(.stage)), .hq__main :deep(.tools) {
-    --hq-card: var(--tile); --hq-ink: var(--text); --hq-muted: var(--text-2); --hq-line: transparent; --hq-edge: var(--edge); --hq-tint: var(--up);
-    --hq-teal: var(--bone); --hq-on-teal: var(--on-bone); --hq-teal-ink: var(--text); --hq-brass: var(--text-3);
-}
-.hq__side > :deep(.card), .hq > :deep(.counts) { border-radius: var(--corner-tile); }
-.hq__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
+.hq.hq { display: grid; gap: 12px; max-width: 1760px; padding-block: 12px 20px; }
+.hq__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; }
 .hq__head h1 { margin: 0; }
 .hq__head p { margin: 0; }
-.hq__now { font-size: var(--type-2); color: var(--hq-muted); }
-.hq__old { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--type-1); }
-.hq__again { min-height: 32px; padding: var(--space-1) var(--space-3); font: inherit; font-weight: 500; color: var(--hq-teal-ink); background: none; border: 1px solid var(--hq-edge); border-radius: var(--corner-inner); cursor: pointer; }
-.hq__links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-inline-start: auto; font-size: var(--type-1); font-weight: 500; }
+.hq__now { font-size: 14.5px; color: var(--hq-muted); }
+.hq__old { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13.5px; }
+.hq__again { min-height: 32px; padding: 2px 10px; font: inherit; font-weight: 600; color: var(--hq-teal-ink); background: none; border: 1px solid var(--hq-edge); border-radius: 9px; cursor: pointer; }
+.hq__links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-inline-start: auto; font-size: 14px; font-weight: 600; }
 .hq__links :deep(a) { color: var(--hq-teal-ink); }
-.hq__grid { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: var(--space-3); }
+.hq__grid { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 14px; }
 .hq__main { min-width: 0; }
-.hq__side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.hq__side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .hq__grid:not(.hq__grid--list) { grid-template-rows: minmax(0, 1fr); height: clamp(520px, calc(100dvh - var(--above)), 940px); }
 @media (min-width: 1760px) {
     .hq {
@@ -157,20 +148,20 @@ function open(key) {
 .hq__grid--list { align-items: start; }
 .hq__grid--list .hq__panel { flex: 0 1 auto; }
 .hq__grid--list .hq__side { position: sticky; inset-block-start: 76px; max-height: calc(100dvh - 96px); }
-.hq__meetings { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); }
-.hq__meetings h3 { margin: 0; font-size: var(--type-0); font-weight: 500; color: var(--hq-muted); }
-.hq__meeting { display: grid; gap: 0; width: 100%; padding: var(--space-3) var(--space-3); font: inherit; font-size: var(--type-1); font-weight: 500; text-align: start; color: var(--hq-ink); background: var(--hq-tint); border: 0; border-radius: var(--corner-inner); cursor: pointer; overflow-wrap: anywhere; }
+.hq__meetings { display: grid; gap: 6px; margin-block-start: 14px; }
+.hq__meetings h3 { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--hq-muted); }
+.hq__meeting { display: grid; gap: 1px; width: 100%; padding: 10px 12px; font: inherit; font-size: 14px; font-weight: 650; text-align: start; color: var(--hq-ink); background: var(--hq-tint); border: 0; border-radius: 12px; cursor: pointer; overflow-wrap: anywhere; }
 .hq__meeting:disabled { cursor: default; }
-.hq__meeting small { font-size: var(--type-0); font-weight: 500; color: var(--hq-muted); }
+.hq__meeting small { font-size: 12.5px; font-weight: 500; color: var(--hq-muted); }
 .hq__meeting:focus-visible, .hq__again:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: 2px; }
-.hq__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--hq-muted); }
+.hq__note { margin: 0; font-size: 13px; line-height: 1.6; color: var(--hq-muted); }
 /* Over everything but a dialog and the way back from it. */
-.hq--full.hq--full { position: fixed; inset: 0; z-index: 55; grid-template-rows: auto minmax(0, 1fr) auto; width: auto; max-width: none; margin: 0; padding: var(--space-4) var(--space-4); overflow: auto; background: var(--hq-paper); }
+.hq--full.hq--full { position: fixed; inset: 0; z-index: 55; grid-template-rows: auto minmax(0, 1fr) auto; width: auto; max-width: none; margin: 0; padding: 14px 18px; overflow: auto; background: var(--hq-paper); }
 .hq--full .hq__grid { height: auto; min-height: 0; }
 @media (max-width: 899px) {
-    .hq.hq { gap: var(--space-2); }
-    .hq__grid, .hq__grid:not(.hq__grid--list) { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; gap: var(--space-2); }
-    .hq__grid:not(.hq__grid--list) .hq__main { order: 1; height: clamp(400px, 62dvh, 640px); margin-inline: calc(-1 * var(--space-4)); }
+    .hq.hq { gap: 10px; }
+    .hq__grid, .hq__grid:not(.hq__grid--list) { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; gap: 10px; }
+    .hq__grid:not(.hq__grid--list) .hq__main { order: 1; height: clamp(400px, 62dvh, 640px); margin-inline: -16px; }
     .hq__side { display: contents; }
     .hq__grid--list .hq__side { display: grid; position: static; order: -1; max-height: none; }
     .hq__floors { order: 0; max-height: none; background: none; border: 0; }

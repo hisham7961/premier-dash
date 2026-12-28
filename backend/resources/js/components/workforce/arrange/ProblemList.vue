@@ -1,12 +1,13 @@
 <script setup>
 /* What cannot be built like this, each in a sentence with the place it is at and the way there. */
+import { computed } from 'vue';
 import FirstFew from '../../FirstFew.vue';
 import UiButton from '../../UiButton.vue';
-import UiIcon from '../../UiIcon.vue';
 import { formatNumber } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
-defineProps({
+const props = defineProps({
     /** `{ code, on, id, other, floor }`, of the engine or of the server. */
     problems: { type: Array, required: true },
     saying: { type: Function, required: true },
@@ -15,12 +16,13 @@ defineProps({
 });
 defineEmits(['go']);
 
-const { locale } = useI18n();
+const { tn } = useI18n();
+const count = computed(() => isolateFigures(tn('workforce.arrange.problems.count', props.problems.length, { n: formatNumber(props.problems.length) })));
 </script>
 
 <template>
   <section v-if="problems.length > 0" class="wrong" :aria-label="$t('workforce.arrange.problems.title')">
-    <p class="head"><UiIcon name="alert" :size="16" /><strong>{{ $t('workforce.arrange.problems.title') }}</strong><span class="num">{{ formatNumber(problems.length, { locale }) }}</span></p>
+    <h3>{{ count }}</h3>
     <FirstFew v-slot="{ rows }" :rows="problems" :most="4">
       <ul><li v-for="(one, n) in rows" :key="n"><span><bdi v-if="placeOf(one)">{{ placeOf(one) }}</bdi> {{ saying(one) }}</span><UiButton v-if="one.id" size="sm" variant="ghost" :aria-label="`${$t('workforce.arrange.problems.go')}: ${placeOf(one)}`" @click="$emit('go', one.id)">{{ $t('workforce.arrange.problems.go') }}</UiButton></li></ul>
     </FirstFew>
@@ -28,11 +30,9 @@ const { locale } = useI18n();
 </template>
 
 <style scoped>
-.wrong { min-width: 0; }
-.head { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: var(--type-1); color: var(--critical); }
-.head strong { font-weight: 500; }
-.num { font-variant-numeric: tabular-nums; }
-ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
-bdi { font-weight: 500; }
+.wrong { padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent); border-radius: var(--radius-md); background: var(--danger-tint); }
+h3 { margin: 0 0 6px; font-size: 14px; font-weight: 650; color: var(--danger-text); }
+ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; line-height: 1.6; }
+bdi { font-weight: 650; }
 </style>
