@@ -160,7 +160,7 @@ final readonly class ConnectedOfInvention implements LaysOutTheCenter
         // Each table is of the whole of last month, so whoever asks knows from when to when it speaks.
         ConnectImport::query()->create([
             'legal_entity_id' => $source->legal_entity_id, 'connect_source_id' => $source->id, 'file_name' => "practice-{$dataset}.csv", 'file_sha256' => hash('sha256', $source->id.$dataset), 'file_bytes' => 1, 'format' => 'csv',
-            'dataset' => $dataset, 'kind' => $dataset, 'state' => ConnectImport::TAKEN, 'rows_read' => count($rows), 'rows_fresh' => count($rows), 'looked_by' => $source->given_by, 'looked_at' => now(), 'taken_by' => $source->given_by, 'taken_at' => now(),
+            'dataset' => $dataset, 'kind' => $dataset, 'state' => ConnectImport::TAKEN, 'rows_read' => count($rows), 'rows_fresh' => count($rows), 'brought_by' => $source->given_by, 'looked_by' => $source->given_by, 'looked_at' => now(), 'taken_by' => $source->given_by, 'taken_at' => now(),
             'covers_from' => $today->startOfMonth()->subMonth()->toDateString(), 'covers_to' => $today->startOfMonth()->subDay()->toDateString(),
         ]);
         $taken = $this->intake->take($source->asScope(FileSources::PROVIDER), $dataset, array_map(static fn (array $row): Row => new Row(

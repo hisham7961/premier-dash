@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
 use App\Domain\Approvals\HoldsItsRecord;
+use App\Domain\Approvals\ToldOnlyToSome;
 use App\Models\Approval;
 use App\Models\FabricCase;
 use App\Models\FabricCaseRule;
@@ -17,7 +18,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
 /** What follows once a second person said yes or no to a tie, to a difference that is let stand, or to a tolerance. A yes is given to what was shown: where it moved since, there is none. */
-final readonly class SaidByASecond implements DecisionRule, HearsWhenDropped, HoldsItsRecord
+final readonly class SaidByASecond implements DecisionRule, HearsWhenDropped, HoldsItsRecord, ToldOnlyToSome
 {
     public const OPERATIONS = [ApprovalOperation::ENTERPRISE_CASE_ACCEPT, ApprovalOperation::ENTERPRISE_TIE_DECIDE, ApprovalOperation::ENTERPRISE_TOLERANCE_CHANGE];
 
@@ -30,7 +31,15 @@ final readonly class SaidByASecond implements DecisionRule, HearsWhenDropped, Ho
 
     public function objections(Approval $request, User $by, string $decision): array
     {
-        return $this->changedSince($request, $by, $decision);
+        return $this->isKeptFrom($request, $by) ? ['not_permitted'] : $this->changedSince($request, $by, $decision);
+    }
+
+    /** A case and a tie state the money of both of their sides, so a request about one is told to whoever may read both. */
+    public function isKeptFrom(Approval $request, User $reader): bool
+    {
+        $about = $this->about($request);
+
+        return ($about instanceof FabricCase || $about instanceof FabricTie) && ! MayRead::isOpenTo($reader, $about);
     }
 
     public function hold(Approval $request): void

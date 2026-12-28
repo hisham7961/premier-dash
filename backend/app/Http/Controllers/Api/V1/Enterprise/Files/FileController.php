@@ -22,6 +22,7 @@ use App\Domain\Connect\Files\Sample;
 use App\Domain\Connect\Files\Sentences;
 use App\Domain\Connect\Files\ShapeDesk;
 use App\Domain\Connect\Files\Shapes\Shape;
+use App\Domain\Connect\Files\WhoSees;
 use App\Domain\Enterprise\Center\EnterpriseScope;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Http\Controllers\Controller;
@@ -43,7 +44,7 @@ use Illuminate\Http\Response;
 
 /**
  * Statements and tables of one company: brought, looked at, taken in, taken back. How many rows a file had is told to
- * whoever may bring one; what stands in it only to those who may read what it is about.
+ * whoever may bring one; what stands in it only to those who may read what it is about, and its lines as they are to {@see WhoSees}.
  */
 final class FileController extends Controller
 {
@@ -63,7 +64,7 @@ final class FileController extends Controller
         $last = $all->filter(static fn (object $one): bool => CompanyAuthority::holdsForEntity($reader, Datasets::get($one->dataset)->permission, $company))->groupBy('connect_source_id')->map(static fn ($all) => $all->max('covers_to'));
 
         return response()->json(['data' => [
-            'files' => $page->take(self::PAGE)->map(fn (ConnectImport $one): array => $this->brief($one, $this->mayRead($one, $reader)))->values()->all(),
+            'files' => $page->take(self::PAGE)->map(fn (ConnectImport $one): array => $this->brief($one, WhoSees::whatItIsAbout($reader, $one)))->values()->all(),
             'next' => $page->count() > self::PAGE ? (int) $page[self::PAGE - 1]->id : null,
             'sources' => $this->sources->of($company)->map(static fn (ConnectSource $one): array => [...self::source($one), 'covered_to' => $last[$one->id] ?? null, 'has_files' => $all->contains('connect_source_id', $one->id)])->values()->all(),
             'source_kinds' => array_map(static fn (string $kind): array => ['key' => $kind, ...Words::name("enterprise_connect.source.kind.{$kind}")], FileSources::KINDS),
@@ -100,12 +101,17 @@ final class FileController extends Controller
     /** Another kind, another line for the headings, the account that is meant, or what the table does not say itself. */
     public function lookAgain(BringFileRequest $request, int $entity, int $file): JsonResponse
     {
-        return $this->with($file, fn (ConnectImport $import): ConnectImport => $this->imports->lookAgain($import, $request->user(), $request->told()), $request->user());
+        return $this->with($file, function (ConnectImport $import) use ($request): ConnectImport {
+            WhoSees::maySayWhatItIs($request->user(), $import) || throw new ImportRefused('not_theirs_to_explain');
+
+            return $this->imports->lookAgain($import, $request->user(), $request->told());
+        }, $request->user());
     }
 
     public function shape(ShapeFileRequest $request, int $entity, int $file): JsonResponse
     {
         return $this->with($file, function (ConnectImport $import) use ($request): ConnectImport {
+            WhoSees::maySayWhatItIs($request->user(), $import) || throw new ImportRefused('not_theirs_to_explain');
             $instead = $request->validated('instead') === null ? null : ($this->shapes->find((int) $import->legal_entity_id, (int) $request->validated('instead')) ?? throw new ImportRefused('shape_changed_meanwhile'));
 
             return $this->imports->readBy($import, $request->user(), (string) $request->validated('name'), (string) $request->validated('kind'), Shape::of((array) $request->validated('shape')), $request->told(), $instead);
@@ -115,7 +121,7 @@ final class FileController extends Controller
     public function take(TakeFileRequest $request, int $entity, int $file): JsonResponse
     {
         return $this->with($file, function (ConnectImport $import) use ($request): ConnectImport {
-            $this->mayRead($import, $request->user()) || throw new ImportRefused('no_permission_for_it');
+            WhoSees::whatItIsAbout($request->user(), $import) || throw new ImportRefused('no_permission_for_it');
 
             return $this->imports->take($import, $request->user(), (string) $request->validated('digest'), array_values((array) $request->validated('acknowledged', [])), $request->validated('because'));
         }, $request->user());
@@ -124,7 +130,7 @@ final class FileController extends Controller
     public function undo(TakeFileRequest $request, int $entity, int $file): JsonResponse
     {
         return $this->with($file, function (ConnectImport $import) use ($request): ConnectImport {
-            $this->mayRead($import, $request->user()) || throw new ImportRefused('no_permission_for_it');
+            WhoSees::whatItIsAbout($request->user(), $import) || throw new ImportRefused('no_permission_for_it');
 
             return $this->imports->undo($import, $request->user(), $request->validated('because'));
         }, $request->user());
@@ -234,11 +240,6 @@ final class FileController extends Controller
         return ConnectImport::query()->with(['connectSource', 'connectMapping', 'takenBy', 'undoneBy', 'lookedBy'])->where('legal_entity_id', $this->scope->company()->id)->whereKey($file)->first();
     }
 
-    private function mayRead(ConnectImport $import, User $reader): bool
-    {
-        return $import->dataset === null || CompanyAuthority::holdsForEntity($reader, Datasets::get($import->dataset)->permission, (int) $import->legal_entity_id);
-    }
-
     /** @return array<string, mixed> */
     private function brief(ConnectImport $import, bool $mayRead): array
     {
@@ -254,11 +255,12 @@ final class FileController extends Controller
     /** @return array<string, mixed> */
     private function whole(ConnectImport $import, User $reader): array
     {
-        $mayRead = $this->mayRead($import, $reader);
+        $mayRead = WhoSees::whatItIsAbout($reader, $import);
         $found = $import->found;
         $withDetails = CompanyAuthority::holdsForEntity($reader, Permissions::ENTERPRISE_VIEW_BANK_DETAILS, (int) $import->legal_entity_id);
         $sample = $mayRead ? app(Sample::class)->of($import, $withDetails) : null;
-        $isTheirs = (int) $import->looked_by === (int) $reader->id;
+        $seesItsLines = WhoSees::itsLines($reader, $import);
+        $maySay = WhoSees::maySayWhatItIs($reader, $import);
         $findings = array_map(Sentences::finding(...), $mayRead ? $found['findings'] ?? [] : []);
         $waits = $import->state === ConnectImport::LOOKED;
 
@@ -267,19 +269,19 @@ final class FileController extends Controller
             'dataset' => $import->dataset, 'may_read' => $mayRead, 'digest' => $mayRead ? $import->looked_digest : null, 'kept_until' => $import->kept_until?->toIso8601String(), 'findings' => $findings,
             'may' => array_keys(array_filter([
                 'take' => $mayRead && ($waits || $import->state === ConnectImport::STOPPED) && $import->looked_digest !== null && $import->file_path !== null,
-                'undo' => $mayRead && in_array($import->state, [ConnectImport::TAKEN, ConnectImport::STOPPED], true), 'let_go' => $waits, 'shape' => $waits && $isTheirs && ! Format::isAStatement($import->format),
+                'undo' => $mayRead && in_array($import->state, [ConnectImport::TAKEN, ConnectImport::STOPPED], true), 'let_go' => $waits, 'shape' => $waits && $seesItsLines && ! Format::isAStatement($import->format),
             ])),
             'because' => $import->told['because'] ?? null, 'undone_because' => $import->undone_because, 'given' => (object) ($import->told['given'] ?? []),
-            'asked' => array_map(static fn (string $field): array => ['key' => $field, ...Sentences::named($field), ...($field === 'key' ? ['type' => 'key', 'words' => []] : self::typed($import, $field))], $found['asked'] ?? []),
-            'accounts' => $mayRead ? $found['accounts'] ?? [] : [],
+            'asked' => array_map(static fn (string $field): array => ['key' => $field, ...Sentences::named($field), ...($field === 'key' ? ['type' => 'key', 'words' => []] : self::typed($import, $field))], $maySay ? $found['asked'] ?? [] : []),
+            'accounts' => $mayRead && $maySay ? $found['accounts'] ?? [] : [],
             'statements' => $mayRead ? array_map(static fn (array $one): array => array_diff_key($one, ['account' => true]), $found['sections'] ?? []) : [],
             'seen' => isset($found['seen']) ? [
                 'read' => $found['seen']['read'], 'refused' => $found['seen']['refused'], 'there' => array_sum(array_column($found['seen']['datasets'], 'there')), 'currencies' => (object) ($mayRead ? $found['seen']['currencies'] : []),
                 'lines' => array_map(static fn (array $one): array => ['line' => $one['line'], 'field' => $one['field'] === null ? null : Sentences::named($one['field']), ...Sentences::line($one['why'])], $found['seen']['lines']),
             ] : null,
             'sample' => $sample === null ? null : [...$sample, 'columns' => array_map(static fn (string $field): array => ['key' => $field, ...Sentences::named($field), ...self::typed($import, $field)], $sample['columns'])],
-            'table' => $waits && $isTheirs ? app(Sample::class)->raw($import) : null,
-            'shape' => $isTheirs && $waits ? [
+            'table' => $waits && $seesItsLines ? app(Sample::class)->raw($import) : null,
+            'shape' => $seesItsLines && $waits ? [
                 'proposal' => $found['proposal'] ?? ($import->connectMapping?->body), 'open' => array_map(static fn (string $one): array => Sentences::problem('shape.'.$one), $found['open'] ?? []), 'days' => $found['days'] ?? [], 'amounts' => $found['amounts'] ?? [],
                 'headings_at' => $found['headings_at'] ?? null, 'left_out' => $found['left_out'] ?? [], 'used' => $import->connectMapping === null ? null : ['id' => (int) $import->connectMapping->id, 'name' => $import->connectMapping->name, 'version' => $import->connectMapping->version],
             ] : null,

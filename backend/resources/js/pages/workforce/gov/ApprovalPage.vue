@@ -96,7 +96,7 @@ function act(what) {
       <div class="ask__main">
         <PageSection v-if="!request.answered_here" :title="word('elsewhere')">
           <p class="quiet">{{ word(`elsewhereBody.${request.of}`) }}</p>
-          <OpenableLink class="way" :to="request.to">{{ word(`elsewhereWay.${request.of}`) }}</OpenableLink>
+          <OpenableLink v-if="request.to" class="way" :to="request.to">{{ word(`elsewhereWay.${request.of}`) }}</OpenableLink>
         </PageSection>
         <template v-else>
           <PageSection :title="word('what')">

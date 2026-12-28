@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation as O;
+use App\Domain\Approvals\DecisionRules;
 use App\Models\Approval;
 use App\Models\Scopes\ConsolidationScope;
 use App\Models\User;
@@ -24,7 +25,7 @@ final readonly class ApprovalCenter
     /** So many that wait are looked at for whoever asks what waits for them. */
     private const LOOKED_AT = 300;
 
-    public function __construct(private ApprovalGate $gate) {}
+    public function __construct(private ApprovalGate $gate, private DecisionRules $rules) {}
 
     /**
      * Those this reader may read: their own, and those whose permission they hold in every company of the office.
@@ -68,10 +69,16 @@ final readonly class ApprovalCenter
             ->filter(fn (Approval $one): bool => $this->mayAnswer($reader, $one))->values()->all();
     }
 
-    /** What the gate says beforehand, and of work whether it is open to them. */
+    /** What the gate says beforehand, and of what it is about whether that is open to them. */
     public function mayAnswer(User $reader, Approval $one): bool
     {
-        return $this->gate->mayAnswer($reader, $one) && ! WhatIsAsked::isKeptFrom($one, $reader);
+        return $this->gate->mayAnswer($reader, $one) && ! $this->isKeptFrom($one, $reader);
+    }
+
+    /** Work of an office is told by the office. What another center asks is kept from whoever the rule of that center keeps it from. */
+    public function isKeptFrom(Approval $one, User $reader): bool
+    {
+        return self::isAnsweredHere($one) ? WhatIsAsked::isKeptFrom($one, $reader) : $this->rules->toldOnlyToSome((string) $one->operation)?->isKeptFrom($one, $reader) === true;
     }
 
     public static function isAnsweredHere(Approval $one): bool

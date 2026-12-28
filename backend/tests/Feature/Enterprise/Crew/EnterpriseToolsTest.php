@@ -200,7 +200,22 @@ final class EnterpriseToolsTest extends TestCase
             $this->assertSame(ToolRefused::CENTER_OFF, $this->refuses($name, $arguments), $name);
         }
 
-        $this->turnTheEnterprise(true, $this->ours);
+        // It is said as well where that was the only company of the center, and to nobody who could not have read it.
+        foreach ([$this->ownBooks, $this->twoBooks, $this->theirs] as $other) {
+            $this->turnTheEnterprise(false, $other);
+        }
+
+        $clerk = $this->userWith(P::all(), []);
+        $this->app->forgetScopedInstances();
+
+        foreach (self::ASKED as $name => [$arguments]) {
+            $this->assertSame([ToolRefused::CENTER_OFF, ToolRefused::NO_COMPANIES], [$this->refuses($name, $arguments), $this->refuses($name, $arguments, $clerk)], $name);
+        }
+
+        foreach ([$this->ours, $this->ownBooks, $this->twoBooks, $this->theirs] as $again) {
+            $this->turnTheEnterprise(true, $again);
+        }
+
         $this->app->forgetScopedInstances();
         $both = fn (): string => app(LegalEntityContext::class)->runOverThese($this->insider, [(int) $this->ours->id, (int) $this->ownBooks->id], fn (): string => $this->refusedNow('enterprise_views', ['view' => 'commerce.selling']));
         $this->assertNotSame('answered', $both());

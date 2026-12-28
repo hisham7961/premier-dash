@@ -38,6 +38,17 @@ final readonly class AuthorityMark
     }
 
     /**
+     * Whether somebody may still see what they could when something that takes a while was begun. They are read anew, for
+     * what is known of a person is kept as long as a request lasts.
+     */
+    public function stillStands(string $mark, User $reader): bool
+    {
+        $now = User::query()->find($reader->id);
+
+        return $now !== null && $now->is_active && hash_equals($mark, $this->of($now));
+    }
+
+    /**
      * What each engagement opens, whichever of them this request is held to.
      *
      * @return list<array<array-key, mixed>>

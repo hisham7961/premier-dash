@@ -13,6 +13,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
 use App\Domain\Approvals\NamesWhoPrepared;
+use App\Domain\Approvals\ToldOnlyToSome;
 use App\Domain\Approvals\WaitingChange;
 use App\Domain\Fabric\Identity\DecisionRefused;
 use App\Domain\Fabric\Reconcile\OneAtATime;
@@ -29,7 +30,7 @@ use Illuminate\Support\Facades\DB;
  * again; somebody else says yes; on its first day it takes the place of the one before, which stays as it was with its
  * last day. Nobody writes that something is in force: it follows from the days.
  */
-final readonly class Versions implements DecisionRule, HearsWhenDropped, NamesWhoPrepared
+final readonly class Versions implements DecisionRule, HearsWhenDropped, NamesWhoPrepared, ToldOnlyToSome
 {
     public function __construct(private ApprovalGate $gate, private AuditLogger $audit, private EntityClock $clock) {}
 
@@ -99,6 +100,13 @@ final readonly class Versions implements DecisionRule, HearsWhenDropped, NamesWh
     {
         return $one instanceof EnterpriseProcedureVersion ? $one->mayBeReadBy($by) && ($one->legal_document_id === null || Papers::mayReadAll((int) $one->legal_entity_id, [(int) $one->legal_document_id], $by))
             : Papers::mayReadAll((int) $one->legal_entity_id, $one->papers, $by);
+    }
+
+    public function isKeptFrom(Approval $request, User $reader): bool
+    {
+        $one = self::behind($request);
+
+        return $one !== null && ! self::isReadBy($one, $reader);
     }
 
     public function objections(Approval $request, User $by, string $decision): array

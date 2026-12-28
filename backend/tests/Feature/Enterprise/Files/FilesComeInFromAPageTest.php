@@ -119,6 +119,46 @@ final class FilesComeInFromAPageTest extends TestCase
     }
 
     #[Test]
+    public function the_lines_of_a_table_are_for_whoever_brought_it_and_those_who_may_read_everything_in_it(): void
+    {
+        $bank = $this->fileSource($this->ours);
+        $file = $this->bringBy($this->insider, $bank, 'march.csv', self::TABLE)->assertCreated()->json('data');
+        self::assertSame('Rent from Noor', $file['table']['rows'][0][2]);
+        $at = $this->at("/{$file['id']}");
+        $sees = fn (string ...$also): User => $this->userWith([P::ENTERPRISE_VIEW, P::ENTERPRISE_CONNECT, ...$also], [$this->books['ours']->id])->fresh();
+        $said = ['name' => 'Taken for sales', 'kind' => 'orders', 'shape' => array_diff_key([...$file['shape']['proposal'], 'amounts' => 'point', 'days' => 'dmy'], ['version' => 1])];
+
+        // Neither the right to connect, nor that to the shops, nor that to the treasury without what the bank wrote opens
+        // them. Asking for another look, by whatever name the table is called in it, opens them no more.
+        foreach ([[], [P::ENTERPRISE_VIEW_COMMERCE], [P::ENTERPRISE_VIEW_TREASURY]] as $holds) {
+            $reader = $sees(...$holds);
+
+            foreach ([['putJson', $at, ['kind' => 'bank']], ['putJson', $at, ['kind' => 'orders']], ['putJson', "{$at}/shape", $said]] as [$verb, $where, $with]) {
+                $this->actingAs($reader)->{$verb}($where, $with)->assertUnprocessable()->assertJsonPath('problems', ['not_theirs_to_explain']);
+            }
+
+            $answer = $this->actingAs($reader)->getJson($at)->assertOk();
+            self::assertStringNotContainsString('Rent from Noor', (string) $answer->getContent());
+            $seen = $answer->json('data');
+            self::assertSame([null, null, [], ['let_go']], [$seen['table'], $seen['shape'], $seen['asked'], $seen['may']]);
+        }
+
+        // Whoever may read a bank whole says what the table is, and whoever brought it goes on seeing it after that.
+        $reads = $sees(P::ENTERPRISE_VIEW_TREASURY, P::ENTERPRISE_VIEW_BANK_DETAILS);
+        self::assertSame('Rent from Noor', $this->actingAs($reads)->putJson($at, ['kind' => 'bank'])->assertOk()->json('data.table.rows.0.2'));
+        $brought = $this->actingAs($this->insider)->getJson($at)->assertOk()->json('data');
+        self::assertSame(['Rent from Noor', $reads->name], [$brought['table']['rows'][0][2], $brought['looked']['by']]);
+
+        // Of a table nobody named yet it is not known what stands in it, so it takes everything a table can tell.
+        $anything = $this->bringBy($this->insider, $this->fileSource($this->ours, 'table', 'Invented list'), 'list.csv', "Alpha,Beta\none,two\n")->assertCreated()->json('data');
+        self::assertNull($anything['dataset']);
+        self::assertSame([['one', 'two']], $anything['table']['rows']);
+        $this->actingAs($reads)->putJson($this->at("/{$anything['id']}"), ['kind' => 'bank'])->assertUnprocessable()->assertJsonPath('problems', ['not_theirs_to_explain']);
+        self::assertNull($this->actingAs($reads)->getJson($this->at("/{$anything['id']}"))->assertOk()->json('data.table'));
+        self::assertSame([['one', 'two']], $this->actingAs($this->owner)->getJson($this->at("/{$anything['id']}"))->assertOk()->json('data.table.rows'));
+    }
+
+    #[Test]
     public function whoever_may_not_see_the_treasury_sees_a_statement_without_its_account_its_days_and_its_currency(): void
     {
         $source = $this->fileSource($this->ours);

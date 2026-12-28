@@ -334,7 +334,7 @@ final class WhatWaitsForAnApprovalTest extends TestCase
         }
 
         // The centers it can be narrowed to part it among them, and what a page of the business decides is of that one.
-        $parted = array_map(fn (string $of): array => collect($this->callAs($this->owner, 'GET', "/api/v1/workforce/offices/{$this->groupOffice->id}/approvals?per_page=100&of={$of}")->assertOk()->json('data'))->each(fn (array $line) => $this->assertSame($of, $line['of']))->pluck('operation.key')->all(), ['law', 'strategy', 'business']);
+        $parted = array_map(fn (string $of): array => collect($this->callAs($this->owner, 'GET', "/api/v1/workforce/offices/{$this->groupOffice->id}/approvals?per_page=100&of={$of}")->assertOk()->json('data'))->each(fn (array $line) => $this->assertSame($of, $line['of']))->pluck('operation.key')->all(), ['law', 'strategy', 'business', 'enterprise']);
         $this->assertEqualsCanonicalizing($elsewhere, array_merge(...$parted));
         $this->assertEqualsCanonicalizing(array_values(array_diff(array_keys(WaitingNotices::ON_ITS_PAGE), [O::TAX_SETTINGS_CHANGE])), $parted[2]);
 
