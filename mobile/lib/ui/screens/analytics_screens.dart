@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
+import '../../models/analysis.dart';
 import '../../models/freshness.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
@@ -368,6 +369,15 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
       metric: Metric.from(position[leads]),
       grip: grip,
       matter: (hues) => hues.amber,
+      drawing: leads == 'stock_value' ? _layers(context, data) : null,
+      // The stock is as it stands now and of no period: its day is that of the last reading.
+      foot: Builder(
+        builder: (context) => FactsLine([
+          strings('freshness.asOf', {
+            'age': FreshnessBanners.ageLabel(strings, meta.freshness.ageSeconds),
+          }),
+        ], style: context.type.bodySmall?.copyWith(color: context.shades.text3)),
+      ),
     );
 
     /// What runs out: each by the days it has, then by its name.
@@ -388,28 +398,18 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
               ],
             ),
           ),
-          DaysAround([
-            for (final row in lots.take(12))
-              DayOf(
-                '${row['product']}',
-                row['days_remaining'] as int? ?? 0,
-                says: until(row['days_remaining'] as int? ?? 0),
-              ),
-          ], says: strings('inventory.expiring')),
-          Column(
-            children: [
-              for (final (at, row) in lots.take(12).indexed) ...[
-                if (at > 0) const SizedBox(height: Space.one),
-                EntryRow(
-                  name: '${row['product']}',
+          DaysAround(
+            [
+              for (final row in lots.take(12))
+                DayOf(
+                  '${row['product']}',
+                  row['days_remaining'] as int? ?? 0,
+                  says: until(row['days_remaining'] as int? ?? 0),
                   about: formats.facts(['${row['lot']}', formats.date('${row['expiry_date']}')]),
-                  state: NewsMark(
-                    until(row['days_remaining'] as int? ?? 0),
-                    news: (row['days_remaining'] as int? ?? 0) < 0 ? News.critical : News.watch,
-                  ),
                 ),
-              ],
             ],
+            says: strings('inventory.expiring'),
+            today: strings('range.today'),
           ),
         ],
       ),
@@ -472,7 +472,8 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
           if (unwatched > 0)
             Aside(
               Tile(
-                block: (hues) => hues.teal,
+                // To be watched, and not in order: nobody knows how these stand.
+                block: (hues) => hues.amber,
                 title: strings('inventory.noThreshold'),
                 child: Builder(
                   builder: (context) => Column(
@@ -490,6 +491,7 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                             'covered': watched,
                             'total': watched + unwatched,
                           }),
+                          unsure: const {1},
                         ),
                       if (watched != null)
                         Text(
@@ -526,6 +528,44 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
           ),
         ]),
       ],
+    );
+  }
+
+  /// What the worth of the stock lies in, by the category of the goods, as the engine has it from the same records.
+  Widget _layers(BuildContext context, Map<String, dynamic> data) {
+    final strings = Strings.of(context);
+
+    return Later<AnalysisResult>(
+      beside: data,
+      load: () => widget.auth.intelligence.query({
+        ...widget.filters.analyticsQuery,
+        'metrics': ['inventory_value'],
+        'dimensions': ['category'],
+        'sort': 'inventory_value',
+        'direction': 'desc',
+        'limit': 7,
+      }),
+      refused: (context) => const SizedBox.shrink(),
+      builder: (context, found) {
+        if (found == null) return const Shape(height: 214);
+        final unit = found.totals['inventory_value'];
+
+        return Strata(
+          [
+            for (final row in found.rows)
+              if (row.metrics['inventory_value'] case final Metric worth
+                  when worth.isAvailable && !worth.decimal!.negative && !worth.decimal!.isZero)
+                Stratum(
+                  row.labelFor(strings.isArabic) ?? '—',
+                  worth.decimal!,
+                  isEstimate: worth.isEstimate,
+                ),
+          ],
+          says: strings('inventory.byCategory'),
+          measure: Measure(currency: unit?.currency, decimals: unit?.displayDecimals ?? 3),
+          high: 208,
+        );
+      },
     );
   }
 }

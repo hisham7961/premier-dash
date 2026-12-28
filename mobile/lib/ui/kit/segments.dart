@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import 'more.dart';
 import 'tile.dart';
 import 'touch.dart';
 
@@ -114,17 +115,19 @@ class Segments<T> extends StatelessWidget {
           clipper: const ShapeBorderClipper(shape: _shape),
           child: DecoratedBox(
             decoration: plate,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final (at, (value, _)) in choices.indexed)
-                    _InSight(
-                      isChosen: value == chosen,
-                      child: one(at, fills: false, most: math.max(48, room.maxWidth)),
-                    ),
-                ],
+            child: MoreAside(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final (at, (value, _)) in choices.indexed)
+                      _InSight(
+                        isChosen: value == chosen,
+                        child: one(at, fills: false, most: math.max(48, room.maxWidth)),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

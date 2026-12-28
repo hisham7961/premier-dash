@@ -43,8 +43,12 @@ class River extends StatefulWidget {
     required this.left,
     required this.says,
     required this.pool,
+    this.end,
     this.onChoose,
   });
+
+  /// What is left arrives in this hue: lime, and another one where a lime block stands in the same window already.
+  final HueStep Function(Spectrum hues)? end;
 
   /// The largest first.
   final List<Water> sources;
@@ -57,7 +61,7 @@ class River extends StatefulWidget {
   /// What is drawn, for whoever hears the page.
   final String says;
 
-  /// Stands on the lime of the pool, and is told what is chosen.
+  /// Stands in the pool, and is told what is chosen.
   final Widget Function(BuildContext context, Water? chosen) pool;
   final ValueChanged<Water?>? onChoose;
 
@@ -104,7 +108,13 @@ class _RiverState extends State<River> {
                 child: Once(
                   within: const Duration(milliseconds: 1100),
                   builder: (context, done) => CustomPaint(
-                    painter: _River(context, bed: bed, chosen: _chosen, done: done),
+                    painter: _River(
+                      context,
+                      bed: bed,
+                      chosen: _chosen,
+                      done: done,
+                      end: (widget.end ?? (hues) => hues.lime)(context.hues),
+                    ),
                     child: const SizedBox.expand(),
                   ),
                 ),
@@ -294,14 +304,31 @@ class _Bed {
 }
 
 class _River extends Painted {
-  _River(super.context, {required this.bed, required this.chosen, required this.done});
+  _River(
+    super.context, {
+    required this.bed,
+    required this.chosen,
+    required this.done,
+    required this.end,
+  });
+
+  final HueStep end;
 
   final _Bed bed;
   final Water? chosen;
   final double done;
 
   @override
-  List<Object?> get drawn => [bed.wide, bed.k, bed.foot, bed.isRight, chosen, done, ...bed.outs];
+  List<Object?> get drawn => [
+    bed.wide,
+    bed.k,
+    bed.foot,
+    bed.isRight,
+    chosen,
+    done,
+    end,
+    ...bed.outs,
+  ];
 
   @override
   List<(Rect, String)> heard(Size size) => [
@@ -339,7 +366,7 @@ class _River extends Painted {
 
   double _quiet(Water? own) => chosen == null || chosen == own ? 1 : 0.22;
 
-  /// The trunk steps in wherever something leaves it, and turns from petrol to what is left.
+  /// The trunk steps in wherever something leaves it, and turns from what was sold to what is left.
   Path _trunk(Canvas canvas, double foot) {
     final path = Path()
       ..moveTo(bed.start, bed.join - 1)
@@ -362,9 +389,9 @@ class _River extends Painted {
           colors: [
             _join,
             hues.violet.lit,
-            Color.lerp(hues.violet.lit, hues.lime.lit, 0.55)!,
-            hues.lime.lit,
-            hues.lime.from,
+            Color.lerp(hues.violet.lit, end.lit, 0.55)!,
+            if (end == hues.violet) end.hue else end.lit,
+            end.from,
           ],
           stops: const [0, 0.22, 0.52, 0.84, 1],
         ).createShader(Rect.fromLTRB(0, bed.join - 1, bed.wide, foot + 24)),
@@ -489,10 +516,7 @@ class _River extends Painted {
       ..close();
     canvas.drawPath(
       water,
-      Paint()
-        ..shader = hues.lime.run().createShader(
-          Rect.fromLTRB(0, foot - 6, size.width, size.height),
-        ),
+      Paint()..shader = end.run().createShader(Rect.fromLTRB(0, foot - 6, size.width, size.height)),
     );
     for (var n = 0; n < 3; n++) {
       canvas.drawPath(

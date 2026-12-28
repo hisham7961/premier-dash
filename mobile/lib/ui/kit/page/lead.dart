@@ -27,6 +27,8 @@ class LeadTile extends StatefulWidget {
     this.beside,
     this.moved,
     this.plots = const [],
+    this.isComing = false,
+    this.drawing,
     this.guide,
     this.goodIsUp,
     this.high = 132,
@@ -65,6 +67,12 @@ class LeadTile extends StatefulWidget {
 
   /// The figure day by day. None where it has no course.
   final List<Plot> plots;
+
+  /// [plots] are on their way: their room is kept, so that nothing under them moves when they come.
+  final bool isComing;
+
+  /// Drawn in the place of [plots] where the figure is made of parts and not of days.
+  final Widget? drawing;
   final (String, Decimal)? guide;
   final bool? goodIsUp;
   final double high;
@@ -121,26 +129,54 @@ class _LeadTileState extends State<LeadTile> {
       unit: widget.kind == MetricKind.percent ? '%' : '',
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (day == null)
-          Figure(metric, kind: widget.kind, size: FigureSize.lead)
-        else if (day.value == null)
-          Text(
+    // Nothing stands beside the figure: the button of the table goes into its line, and the columns come up to it.
+    final isAlone = widget.beside == null && over == null;
+    final whole = Figure(metric, kind: widget.kind, size: FigureSize.lead);
+    Widget dayFigure(Plot day) => day.value == null
+        ? Text(
             strings('metric.unavailable'),
             style: FigureSize.high.style(context).copyWith(color: context.shades.text3),
           )
-        else
-          FittedBox(
+        : FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
             child: measure.digits(day.value, size: FigureSize.lead),
-          ),
+          );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (isAlone && plots.length > 1)
+          Row(
+            children: [
+              Expanded(child: day == null ? whole : dayFigure(day)),
+              if (day != null)
+                Act(
+                  strings('kit.all'),
+                  kind: ActKind.plain,
+                  onPressed: () => setState(() => _at = null),
+                ),
+              TableTurn(isTable: isTable, onTurn: () => setState(() => _isTable = !isTable)),
+            ],
+          )
+        else if (day == null)
+          whole
+        else
+          dayFigure(day),
         if (day == null && why != null)
           ProseText(why, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
         // One line whatever stands in it, so that the columns stay where the finger is; none where there is nothing.
-        if (plots.length > 1 || widget.beside != null || over != null) ...[
+        if (isAlone && plots.length > 1)
+          SizedBox(
+            height: MediaQuery.textScalerOf(context).scale(TypeStep.one) * 1.4,
+            child: day == null
+                ? null
+                : Semantics(
+                    liveRegion: true,
+                    child: Text(day.said(strings), style: context.type.labelLarge),
+                  ),
+          )
+        else if (plots.length > 1 || widget.beside != null || over != null) ...[
           const SizedBox(height: Space.two),
           ConstrainedBox(
             constraints: BoxConstraints(minHeight: notch == null || day != null ? 44 : 0),
@@ -202,6 +238,12 @@ class _LeadTileState extends State<LeadTile> {
             runsUpToNow: widget.runsUpToNow,
           ),
         ],
+        if (plots.length <= 1 && widget.isComing)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.two),
+            child: Shape(height: widget.high),
+          ),
+        if (widget.drawing case final drawing?) ...[const SizedBox(height: Space.three), drawing],
         if (notch != null)
           Container(
             constraints: BoxConstraints(minHeight: notch.height + Space.two),

@@ -377,28 +377,50 @@ abstract class Painted extends CustomPainter {
     return width;
   }
 
-  /// The figure of the mark that stands out, on a pill whose point is [at], kept inside a drawing [widest] wide.
-  void bubble(Canvas canvas, String text, Offset at, {required double widest}) {
-    final line = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: type.copyWith(
-          color: hues.block == null ? shades.onSignal : shades.onBone,
-          fontWeight: FontWeight.w700,
-        ),
+  TextPainter _told(String text) => TextPainter(
+    text: TextSpan(
+      text: text,
+      style: type.copyWith(
+        color: hues.block == null ? shades.onSignal : shades.onBone,
+        fontWeight: FontWeight.w700,
       ),
-      textDirection: TextDirection.ltr,
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
+    ),
+    textDirection: Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr,
+    textScaler: scaler,
+    maxLines: 1,
+  )..layout();
+
+  /// How wide the pill of [bubble] is.
+  double bubbleWidth(String text) {
+    final line = _told(text);
+    final width = line.width + 18;
+    line.dispose();
+
+    return width;
+  }
+
+  /// The figure of the mark that stands out, on a pill whose point is [at], kept inside a drawing [widest] wide. Where
+  /// marks beside it reach higher the pill stands at [clear], over all of them, and a stem leads down to its own.
+  void bubble(Canvas canvas, String text, Offset at, {required double widest, double? clear}) {
+    final line = _told(text);
     final (wide, high) = (line.width + 18, line.height + 6);
     final left = (at.dx - wide / 2).clamp(0.0, math.max(0.0, widest - wide)).toDouble();
-    final plate = Rect.fromLTWH(left, at.dy - 5 - high, wide, high);
+    final foot = math.min(at.dy, clear ?? at.dy);
+    final plate = Rect.fromLTWH(left, foot - 5 - high, wide, high);
     final ground = Paint()..color = shades.signal;
     final tip = at.dx.clamp(left + 9, left + wide - 9).toDouble();
-    canvas
-      ..drawRRect(RRect.fromRectAndRadius(plate, Radius.circular(high / 2)), ground)
-      ..drawPath(
+    canvas.drawRRect(RRect.fromRectAndRadius(plate, Radius.circular(high / 2)), ground);
+    if (at.dy - foot > 3) {
+      canvas.drawLine(
+        Offset(tip, plate.bottom - 1),
+        Offset(tip, at.dy),
+        Paint()
+          ..color = shades.signal
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round,
+      );
+    } else {
+      canvas.drawPath(
         Path()
           ..moveTo(tip - 6, plate.bottom - 1)
           ..lineTo(tip + 6, plate.bottom - 1)
@@ -406,6 +428,7 @@ abstract class Painted extends CustomPainter {
           ..close(),
         ground,
       );
+    }
     line
       ..paint(canvas, Offset(left + 9, plate.top + 3))
       ..dispose();

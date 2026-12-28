@@ -914,12 +914,7 @@ class _Position extends StatelessWidget {
     );
   }
 
-  static HueStep Function(Spectrum hues) _hue(String key) => switch (key) {
-    'cash_position' => (hues) => hues.azure,
-    'stock_value' => (hues) => hues.amber,
-    'receivables' => (hues) => hues.coral,
-    _ => (hues) => hues.mute,
-  };
+  static HueStep Function(Spectrum hues) _hue(String key) => hueOfLine(key) ?? (hues) => hues.mute;
 }
 
 /// How many customers bought, and how many of them for the first time.

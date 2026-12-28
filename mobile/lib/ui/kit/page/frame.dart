@@ -324,6 +324,7 @@ class _PageBodyState extends State<PageBody> {
                 child: Padding(
                   padding: aside.copyWith(top: widget.gap, bottom: Space.one),
                   child: Segments<String>(
+                    isWide: true,
                     choices: [for (final one in sections) (one.name, one.name)],
                     chosen: _now ?? sections.first.name,
                     onChoose: _go,

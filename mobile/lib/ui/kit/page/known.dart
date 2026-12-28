@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/formats.dart';
 import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/analysis.dart';
 import '../../../models/metric.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart' show ChangeBadge, MoneyText, ProseText;
@@ -171,6 +172,25 @@ List<Plot> plotsOf(Strings strings, List<dynamic> points, {String? grain, int? p
   for (final (label, whole, value, isPartial) in _course(strings, points, grain, partialFrom))
     Plot(label, value, whole: whole, isPartial: isPartial),
 ];
+
+/// The course of one figure as the engine answers it, the earliest first whatever order it came in.
+List<Plot> courseOf(Strings strings, AnalysisResult? found, String metric, {String? grain}) {
+  final rows = [
+    for (final row in found?.rows ?? const <AnalysisRow>[])
+      if (row.bucket != null) row,
+  ]..sort((a, b) => a.bucket!.compareTo(b.bucket!));
+
+  return plotsOf(strings, [
+    for (final row in rows)
+      {
+        'bucket': row.bucket,
+        'value': switch (row.metrics[metric]) {
+          final Metric one when one.isAvailable => one.decimal?.toString() ?? '${one.raw}',
+          _ => null,
+        },
+      },
+  ], grain: grain);
+}
 
 /// The same as a balance or a long line. [isNotYet] where all of it lies ahead.
 List<Day> daysOf(

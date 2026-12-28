@@ -200,8 +200,8 @@ class _Columns extends Painted {
       math.min(0.0, values.reduce(math.min)),
     );
     final span = top == foot ? 1.0 : top - foot;
-    // Room for the figure over the one that stands out.
-    final head = _told == null ? 1.0 : line + 20;
+    // Room for the figure over the highest of all, for it may have to stand over that one too.
+    final head = _told == null ? 1.0 : line + 24;
     double y(double value) => head + (top - value) / span * (high - head - 1);
     final slot = size.width / plots.length;
     final gap = plots.length > 45 ? 1.0 : math.min(6.0, slot * 0.18);
@@ -264,12 +264,17 @@ class _Columns extends Painted {
       );
     }
     if (_told case final at?) {
-      bubble(
-        canvas,
-        measure.brief(plots[at].value!),
-        Offset((at + 0.5) * slot, y(plots[at].at!) - 6),
-        widest: size.width,
-      );
+      final words = measure.brief(plots[at].value!);
+      final (point, plate) = (Offset((at + 0.5) * slot, y(plots[at].at!) - 9), bubbleWidth(words));
+      // It hangs over its neighbours as well, and covers none of them: it stands clear of the highest it spans.
+      final left = (point.dx - plate / 2).clamp(0.0, math.max(0.0, size.width - plate)).toDouble();
+      var clear = point.dy;
+      for (final (index, one) in plots.indexed) {
+        final (from, to) = (index * slot + gap / 2, index * slot + gap / 2 + wide);
+        if (to < left - 2 || from > left + plate + 2 || (one.at ?? 0) <= 0) continue;
+        clear = math.min(clear, y(one.at!) - 9);
+      }
+      bubble(canvas, words, point, widest: size.width, clear: clear);
     }
     _names(canvas, size, slot, high);
   }

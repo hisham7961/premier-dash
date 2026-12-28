@@ -11,11 +11,14 @@ import '../../core/money.dart';
 import '../../core/api_client.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
+import '../../models/analysis.dart';
+import '../../models/metric.dart';
 import '../../models/records.dart' hide Page;
 import '../../models/records.dart' as api show Page;
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
 import '../widgets/company_chip.dart';
+import '../widgets/primitives.dart' show ProseText, isolated;
 import '../widgets/reading.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
@@ -40,7 +43,24 @@ class PagedList<T> extends StatefulWidget {
     this.picks = const [],
     this.counts,
     this.cautions,
+    this.find,
+    this.note,
+    this.lead,
+    this.order,
   });
+
+  /// The field that finds one of them, open over the picks.
+  final Widget? find;
+
+  /// Under the picks: what the chosen view of the register leaves out, where it leaves anything out.
+  final String? note;
+
+  /// What the register opens with, made of what the server says of it: how many there are, and one drawing. The sheet
+  /// of rows grips into its foot; in a wide window it stands beside them.
+  final Widget Function(BuildContext context, List<T> rows, int total, Cuts? grip)? lead;
+
+  /// How the rows are ordered, said once in the head of their sheet.
+  final String? order;
 
   final Future<api.Page<T>> Function(int page) fetch;
   final Widget Function(BuildContext context, T item) itemBuilder;
@@ -218,23 +238,36 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final room = pageRoom(context);
-    final sides = EdgeInsets.only(left: room.left, right: room.right);
+    final lead = _items.isEmpty ? null : widget.lead;
+    final wide = MediaQuery.sizeOf(context).width;
+    // Beside the rows where the window is wide enough for both, and over them where it is not.
+    final isBeside = lead != null && wide >= Sides.from;
+    final room = pageRoom(context, hasSides: isBeside);
+    final leads = lead != null && !isBeside && Gripping.isFor(context);
+    final grip = leads ? SheetGrip(wide - room.horizontal) : null;
+    final sides = isBeside
+        ? EdgeInsetsDirectional.only(end: room.right).resolve(Directionality.of(context))
+        : EdgeInsets.only(left: room.left, right: room.right);
 
     // One line for the whole head of a register: what is shown of how many, the picks that narrow it, and
     // whatever has to be known before the rows are read. What was five rows on some of these screens — a view
     // switch, a search box, a sentence about the view, a chip for the state of the answer, a bare count — is
     // this. It stands in every state of the register, because the reader who narrowed a register to nothing is
     // the reader who most needs the press that widens it again.
-    final head = RegisterLine(
+    final counted =
+        widget.counts?.call(context, _total) ??
+        strings.plural('list.count', _total, {
+          'n': Formats(Localizations.localeOf(context).languageCode).count(_total),
+        });
+    final line = RegisterLine(
       shown: _items.length,
       total: _total,
-      counts: _items.isEmpty && (_state == LoadState.loading || _state == LoadState.idle)
+      // Where a lead stands over the rows, the count stands in the head of their sheet.
+      counts:
+          lead != null ||
+              _items.isEmpty && (_state == LoadState.loading || _state == LoadState.idle)
           ? null
-          : widget.counts?.call(context, _total) ??
-                strings.plural('list.count', _total, {
-                  'n': Formats(Localizations.localeOf(context).languageCode).count(_total),
-                }),
+          : counted,
       picks: widget.picks,
       cautions: [
         ...?widget.cautions?.call(context, _meta),
@@ -269,6 +302,27 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
           ? null
           : WordLink(strings('app.retry'), onPressed: refresh),
     );
+    final head = widget.find == null && widget.note == null
+        ? line
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.find case final field?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Space.two),
+                  child: field,
+                ),
+              line,
+              if (widget.note case final note?)
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 6, Space.three),
+                  child: ProseText(
+                    note,
+                    style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                  ),
+                ),
+            ],
+          );
 
     if (_items.isEmpty && (_state == LoadState.loading || _state == LoadState.idle)) {
       return ListView(padding: pageRoom(context), children: [head, Shape.rows(8)]);
@@ -309,40 +363,53 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
                     Padding(padding: const EdgeInsets.only(bottom: 14), child: above),
                   if (widget.header != null) widget.header!,
                   ?widget.metaHeader?.call(context, _meta),
-                  head,
+                  if (!isBeside) head,
                 ],
               ),
             ),
           ),
+          if (leads)
+            SliverPadding(
+              padding: sides,
+              sliver: SliverGripping(
+                overlap: grip!.overlap,
+                child: Builder(builder: (context) => lead(context, _items, _total, grip.above)),
+              ),
+            )
+          else if (lead != null && !isBeside)
+            SliverPadding(
+              padding: sides + const EdgeInsets.only(bottom: CutCorner.gap),
+              sliver: SliverToBoxAdapter(
+                child: Builder(builder: (context) => lead(context, _items, _total, null)),
+              ),
+            ),
           SliverPadding(
             padding: sides,
-            sliver: DecoratedSliver(
-              decoration: Skin.of(context),
-              sliver: SliverPadding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                sliver: SliverList.separated(
-                  itemCount: _items.length,
-                  // Held apart by the room between them, not by a rule: a register is a panel and ruled paper is a
-                  // ledger's (`SYSTEM.md`, 28 December). A row's own two lines sit closer together than this.
-                  separatorBuilder: (_, _) => const SizedBox(height: Space.one),
-                  itemBuilder: (context, at) {
-                    // One sheet of rows: a card of a row gives up its own ground for that of the sheet.
-                    final row = Ground(
-                      child: CardTheme(
-                        data: _rowOf(at),
-                        child: RowSides(
-                          18,
-                          child: Builder(
-                            builder: (context) => widget.itemBuilder(context, _items[at]),
-                          ),
+            sliver: RowsSheet(
+              grip: grip?.below,
+              head: lead == null ? null : _headOfRows(context, counted, grip?.below),
+              rows: SliverList.separated(
+                itemCount: _items.length,
+                // Held apart by the room between them, not by a rule: a register is a panel and ruled paper is a
+                // ledger's (`SYSTEM.md`, 28 December). A row's own two lines sit closer together than this.
+                separatorBuilder: (_, _) => const SizedBox(height: Space.one),
+                itemBuilder: (context, at) {
+                  // One sheet of rows: a card of a row gives up its own ground for that of the sheet.
+                  final row = Ground(
+                    child: CardTheme(
+                      data: _rowOf(at),
+                      child: RowSides(
+                        18,
+                        child: Builder(
+                          builder: (context) => widget.itemBuilder(context, _items[at]),
                         ),
                       ),
-                    );
+                    ),
+                  );
 
-                    // Seen to be waiting: these are the rows of the question before.
-                    return _replacing ? Opacity(opacity: 0.55, child: row) : row;
-                  },
-                ),
+                  // Seen to be waiting: these are the rows of the question before.
+                  return _replacing ? Opacity(opacity: 0.55, child: row) : row;
+                },
               ),
             ),
           ),
@@ -356,11 +423,38 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
       ),
     );
 
+    final page = !isBeside
+        ? register
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 5,
+                child: SingleChildScrollView(
+                  padding: EdgeInsetsDirectional.only(
+                    start: room.left,
+                    end: CutCorner.gap,
+                    top: room.top,
+                    bottom: room.bottom,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      head,
+                      Builder(builder: (context) => lead(context, _items, _total, null)),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(flex: 7, child: register),
+            ],
+          );
+
     // A register of a thousand rows is read with one thumb, and the way back to its first row belongs where
     // that thumb is. It is not drawn until the reader is well inside, so a list of eight never carries it.
     return Stack(
       children: [
-        register,
+        page,
         PositionedDirectional(
           end: room.right,
           bottom: room.bottom + Space.three,
@@ -373,6 +467,33 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
     );
   }
 
+  /// The head of the sheet: how its rows are ordered, and how many of how many stand there.
+  Widget _headOfRows(BuildContext context, String counted, Cuts? grip) {
+    final said = _items.length >= _total
+        ? counted
+        : Strings.of(context)('list.shownOf', {'shown': '${_items.length}', 'total': counted});
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.order case final order?) Text(order, style: context.type.titleSmall),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            // "4 of 545 movements", and never 4 at the end of one line with "of" at the start of the next.
+            Strings.bound(said),
+            style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+          ),
+        ),
+      ],
+    );
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, grip == null ? 16 : 0, 20, Space.one),
+      child: BesideGrip(grip, child: words),
+    );
+  }
+
   /// The first and the last keep a finger inside the corners of the sheet.
   CardThemeData _rowOf(int at) => CardThemeData(
     color: context.shades.tile.withValues(alpha: 0),
@@ -381,7 +502,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
-        top: at == 0 ? const Radius.circular(Corner.tile) : Radius.zero,
+        top: at == 0 && widget.lead == null ? const Radius.circular(Corner.tile) : Radius.zero,
         bottom: at == _items.length - 1 ? const Radius.circular(Corner.tile) : Radius.zero,
       ),
     ),
@@ -452,7 +573,16 @@ class _OrdersScreenState extends State<OrdersScreen> {
       body: PagedList<OrderRow>(
         key: _list,
         emptyText: strings('orders.empty'),
-        counts: (context, total) => strings.plural('orders.counted', total),
+        // The server answers this register with confirmed orders alone, so their state is said once, in the count.
+        counts: (context, total) => strings.plural('orders.confirmed', total),
+        order: strings('orders.latestFirst'),
+        lead: (context, rows, total, grip) => _OrdersLead(
+          auth: widget.auth,
+          filters: widget.filters,
+          total: total,
+          beside: rows.first,
+          grip: grip,
+        ),
         fetch: (page) => widget.auth.records.orders({
           'page': page,
           'per_page': 25,
@@ -493,6 +623,78 @@ class _OrdersScreenState extends State<OrdersScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// How many orders were confirmed over the period, and when: their number as the register has it over a column for each
+/// day, week or month. The amounts of the rows are in the currency of each order and are not added up here.
+class _OrdersLead extends StatelessWidget {
+  const _OrdersLead({
+    required this.auth,
+    required this.filters,
+    required this.total,
+    required this.beside,
+    this.grip,
+  });
+
+  final AuthController auth;
+  final FiltersController filters;
+  final int total;
+
+  /// The first row of the answer it belongs to. Another answer asks for the columns again.
+  final Object beside;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final (from, to) = filters.window();
+    final grain = filters.grain;
+
+    Widget lead(List<Plot> plots, {bool isComing = false}) {
+      final most = plots.isEmpty
+          ? null
+          : plots.reduce((most, one) => (one.at ?? 0) > (most.at ?? 0) ? one : most);
+
+      return LeadTile(
+        name: strings('kpi.order_count'),
+        about: formats.range('$from', '$to'),
+        metric: Metric(state: MetricState.ok, raw: total),
+        kind: MetricKind.count,
+        matter: (hues) => hues.violet,
+        grip: grip,
+        high: MediaQuery.sizeOf(context).width >= Sides.from ? 300 : 108,
+        runsUpToNow: true,
+        isComing: isComing,
+        plots: plots.length > 1 ? plots : const [],
+        says: strings('kpi.order_count'),
+        foot: most?.value == null
+            ? null
+            : Builder(
+                builder: (context) => ProseText(
+                  strings('orders.most', {
+                    'n': formats.count(most!.at),
+                    'when': isolated(most.whole),
+                  }),
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                ),
+              ),
+      );
+    }
+
+    return Later<AnalysisResult>(
+      beside: beside,
+      load: () => auth.intelligence.query({
+        ...filters.analyticsQuery,
+        'metrics': ['order_count'],
+        'grain': grain,
+        'limit': 60,
+      }),
+      refused: (context) => lead(const []),
+      builder: (context, found) =>
+          lead(courseOf(strings, found, 'order_count', grain: grain), isComing: found == null),
     );
   }
 }

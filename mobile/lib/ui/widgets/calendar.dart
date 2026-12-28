@@ -415,8 +415,9 @@ class _TradingCalendarState extends State<TradingCalendar> with FollowsReading<T
             const SizedBox(height: 8),
             WeekShares([
               for (final day in profile)
-                (
+                WeekShare(
                   weekdayNames[day.index],
+                  strings('weekday.short.${day.index}'),
                   // One numeral system to a screen: every figure in this app is written in Latin digits.
                   (NumberFormat.percentPattern('en')..maximumFractionDigits = 0).format(day.share),
                   day.height,

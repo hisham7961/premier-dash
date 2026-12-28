@@ -29,7 +29,11 @@ enum FallKind {
 }
 
 class Fall {
-  const Fall(this.name, this.value, {this.kind = FallKind.step, this.about, this.onOpen});
+  const Fall(this.name, this.value, {this.kind = FallKind.step, this.about, this.onOpen, this.hue});
+
+  /// The hue of its matter, the same as in every other drawing of it. Null where it has none: what is taken away is
+  /// coral then, and what is added teal.
+  final HueStep Function(Spectrum hues)? hue;
 
   final String name;
 
@@ -219,7 +223,6 @@ class _FallRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final shades = context.shades;
     final isSum = fall.kind == FallKind.total || fall.kind == FallKind.net;
-    final isWhole = isChosen || MediaQuery.textScalerOf(context).scale(10) > 11.5;
 
     return Semantics(
       button: true,
@@ -243,11 +246,13 @@ class _FallRow extends StatelessWidget {
                         width: nameWidth,
                         child: Text(
                           fall.name,
-                          maxLines: isWhole ? null : 2,
-                          overflow: isWhole ? null : TextOverflow.ellipsis,
                           style: context.type.bodySmall?.copyWith(
                             color: isSum ? shades.text : shades.text2,
-                            fontWeight: isSum ? FontWeight.w500 : FontWeight.w400,
+                            fontWeight: fall.kind == FallKind.net
+                                ? FontWeight.w700
+                                : isSum
+                                ? FontWeight.w500
+                                : FontWeight.w400,
                           ),
                         ),
                       ),
@@ -260,6 +265,7 @@ class _FallRow extends StatelessWidget {
                               ends: ends,
                               span: span,
                               kind: fall.value == null ? FallKind.unknown : fall.kind,
+                              hue: fall.hue?.call(context.hues),
                               isStart: Directionality.of(context) == TextDirection.rtl,
                             ),
                           ),
@@ -320,7 +326,10 @@ class _FallBar extends Painted {
     required this.span,
     required this.kind,
     required this.isStart,
+    this.hue,
   });
+
+  final HueStep? hue;
 
   final (double, double) ends;
   final (double, double) span;
@@ -330,7 +339,7 @@ class _FallBar extends Painted {
   final bool isStart;
 
   @override
-  List<Object?> get drawn => [ends, span, kind, isStart];
+  List<Object?> get drawn => [ends, span, kind, isStart, hue];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -377,11 +386,11 @@ class _FallBar extends Painted {
       case FallKind.unknown:
         notYet(canvas, area);
       case FallKind.net:
-        lying(canvas, area, hues.lime, isStart: isStart);
+        lying(canvas, area, hue ?? hues.lime, isStart: isStart);
       case FallKind.total:
-        lying(canvas, area, own, isStart: isStart);
+        lying(canvas, area, hue ?? own, isStart: isStart);
       case FallKind.step:
-        lying(canvas, area, ends.$2 < ends.$1 ? hues.coral : hues.teal, isStart: isStart);
+        lying(canvas, area, hue ?? (ends.$2 < ends.$1 ? hues.coral : hues.teal), isStart: isStart);
     }
   }
 }
