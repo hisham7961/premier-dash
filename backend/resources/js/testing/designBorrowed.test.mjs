@@ -68,6 +68,8 @@ test('a heading names what its panel holds', () => {
     assert.deepEqual(page('<Tile :title="says" />'), ['finding']);
     assert.deepEqual(page('<LeadArea :label="t(\'cash.title\')" :finding="says" />'), ['finding']);
     assert.deepEqual(page('<h2>{{ t(\'cash.asked\', { n }) }}</h2>'), ['finding']);
+    // A part that says it as a reading under the figure is given it all the same.
+    assert.deepEqual(carriedByVue('<template>\n  <LeadArea :finding="says" />\n</template>\n', english, false, () => false), []);
     // A state says what is so, and is no panel.
     assert.deepEqual(page('<UiState :title="t(\'cash.low\')" />'), []);
 });

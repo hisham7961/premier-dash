@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 389 | 1602 | 96 |
+| Ruled paper (`paper`) | 389 | 1602 | 110 |
 | A flow in bands (`flow`) | 5 | 45 | 4 |
-| A heading that states the finding (`finding`) | 18 | 53 | 3 |
-| Any of the three | 412 | 1604 of 2818 | 97 |
+| A heading that states the finding (`finding`) | 17 | 52 | 4 |
+| Any of the three | 411 | 1604 of 2818 | 111 |
 
 ## Where mending reaches furthest
 
@@ -31,11 +31,11 @@ A place in a shared part goes from every surface at once.
 - paper, `components/strategy/CompareTable.vue:64`: tbody tr + tr > * has a line of its own (57 lines)
 - paper, `components/strategy/CompareTable.vue:80`: tbody tr > td + td has a line of its own (57 lines)
 - paper, `components/strategy/EvidenceList.vue:106`: .evidence li has a line of its own (52 lines)
+- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (49 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (43 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (43 lines)
 - paper, `components/workforce/shared/ChooseWho.vue:71`: .choose__one + .choose__one has a line of its own (40 lines)
 - paper, `widgets/figures.dart:412`: a line between one row and the next (39 lines)
-- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (35 lines)
 - paper, `components/legal/LegalBasis.vue:140`: .reading__field has a line of its own (35 lines)
 - paper, `components/AnswerTurn.vue:503`: .block-table td has a line of its own (34 lines)
 - paper, `components/charts/Bars.vue:139`: .is-parts .bars__row + .bars__row has a line of its own (32 lines)
@@ -77,7 +77,6 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/company_books.dart:313`: "{n} entries" (1 lines)
 - finding, `screens/legal/company_months.dart:275`: "{n} entries" (2 lines)
 - finding, `screens/legal/cost_of_change.dart:112`: "No amount is worked out for these" (3 lines)
-- finding, `screens/legal/legal_payments.dart:41`: "Legal costs and fines still to pay" (1 lines)
 - finding, `screens/legal/risks_screen.dart:603`: "Only one of these can be charged" (1 lines)
 
 ## Entrance (4 of 36 lines)
@@ -225,11 +224,25 @@ And 453 that wait for their redesign.
 
 Built of the new parts, and not finished:
 
+- `web:enterprise.provider`: paper ×7; first components/DataTable.vue:307
+- `web:enterprise.account`: finding ×1, paper ×7; first components/enterprise/builder/PreviewResult.vue:38
+- `web:enterprise.source`: paper ×6; first components/layout/SheetPart.vue:37
+- `web:enterprise.catalogue`: paper ×5; first components/DataTable.vue:307
+- `web:enterprise.keeping`: paper ×6; first components/DataTable.vue:307
+- `web:enterprise.holders`: paper ×5; first components/DataTable.vue:307
+- `web:enterprise.follows`: paper ×6; first components/DataTable.vue:307
+- `web:enterprise.tolerances`: paper ×6; first components/DataTable.vue:307
+- `web:enterprise.settings`: paper ×5; first components/legal/RowList.vue:65
+- `web:enterprise.events`: paper ×5; first components/DataTable.vue:307
+- `web:enterprise.matches`: paper ×4; first components/layout/LeadArea.vue:80
+- `web:enterprise.money`: paper ×6; first pages/enterprise/ties/MoneyPage.vue:123
+- `web:enterprise.questions`: paper ×5; first components/layout/LeadArea.vue:80
+- `web:enterprise.authority`: paper ×7; first components/layout/LeadArea.vue:80
 - `part:enterprise/AreasOfTheCenter`: paper ×2; first components/enterprise/AreasOfTheCenter.vue:61
 - `part:enterprise/CompaniesOfTheCenter`: paper ×3; first components/DataTable.vue:307
 - `phonepart:ViewBlockCard`: paper ×2; first screens/legal/compliance_pieces.dart:520
 
-And 156 that wait for their redesign.
+And 142 that wait for their redesign.
 
 ## Settings and administration (34 of 45 lines)
 

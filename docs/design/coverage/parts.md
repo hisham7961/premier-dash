@@ -1010,7 +1010,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:DateFilterSheet` | part | components/DateFilterSheet.vue, on 421 pages |  |
 | ····· | `part:DateRangePill` | part | components/DateRangePill.vue, on 416 pages |  |
 | ····· | `part:DictationNote` | part | components/DictationNote.vue, on 8 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `part:EstimateMark` | part | components/EstimateMark.vue, on 223 pages |  |
+| ····· | `part:EstimateMark` | part | components/EstimateMark.vue, on 229 pages |  |
 | ····· | `part:ExplainNotes` | part | components/ExplainNotes.vue, on 165 pages |  |
 | ····· | `part:FigureStrip` | part | components/FigureStrip.vue, on 37 pages |  |
 | ····· | `part:FigureValue` | part | components/FigureValue.vue, on 141 pages |  |
@@ -1029,7 +1029,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:PageBody` | part | components/PageBody.vue, on 423 pages |  |
 | ····· | `part:PageCertainty` | part | components/PageCertainty.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:PageHeader` | part | components/PageHeader.vue, on 414 pages |  |
-| ····· | `part:PageSection` | part | components/PageSection.vue, on 342 pages |  |
+| ····· | `part:PageSection` | part | components/PageSection.vue, on 333 pages |  |
 | ····· | `part:ProgressBar` | drawing | components/ProgressBar.vue, on 34 pages |  |
 | ····· | `part:ResourceState` | part | components/ResourceState.vue, on 374 pages |  |
 | ····· | `part:RowNotes` | part | components/RowNotes.vue, on 7 pages |  |
@@ -1114,15 +1114,15 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:frame/InBar` | part | components/frame/InBar.vue, on 421 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:frame/PageMap` | part | components/frame/PageMap.vue, not reached: it is no part of a page |  |
 | ····· | `part:frame/PagesRow` | part | components/frame/PagesRow.vue, on 106 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `part:layout/LeadArea` | part | components/layout/LeadArea.vue, on 3 pages, not reached: no press led to it |  |
+| ····· | `part:layout/LeadArea` | part | components/layout/LeadArea.vue, on 13 pages, not reached: no press led to it |  |
 | ····· | `part:layout/ListAndReading` | part | components/layout/ListAndReading.vue, on 5 pages, not reached: no press led to it |  |
 | ····· | `part:layout/NeedsYou` | part | components/layout/NeedsYou.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:layout/RecordHead` | part | components/layout/RecordHead.vue, on 12 pages, not reached: no press led to it |  |
 | ····· | `part:layout/Register` | part | components/layout/Register.vue, on 8 pages, not reached: no press led to it |  |
 | ····· | `part:layout/Related` | part | components/layout/Related.vue, on 6 pages, not reached: no press led to it |  |
 | ····· | `part:layout/RowLine` | part | components/layout/RowLine.vue, on 8 pages, not reached: no press led to it |  |
-| ····· | `part:layout/SheetPart` | part | components/layout/SheetPart.vue, on 27 pages, not reached: no press led to it |  |
-| ····· | `part:layout/Tile` | part | components/layout/Tile.vue, on 3 pages, not reached: no press led to it |  |
+| ····· | `part:layout/SheetPart` | part | components/layout/SheetPart.vue, on 41 pages, not reached: no press led to it |  |
+| ····· | `part:layout/Tile` | part | components/layout/Tile.vue, on 13 pages, not reached: no press led to it |  |
 | ····· | `part:legal/ActForm` | part | components/legal/ActForm.vue, on 250 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:legal/ApprovalDialog` | part | components/legal/ApprovalDialog.vue, on 44 pages |  |
 | ····· | `part:legal/ApprovalsLink` | part | components/legal/ApprovalsLink.vue, on 25 pages, not reached: no press led to it |  |
@@ -1142,7 +1142,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:legal/LinkOnce` | part | components/legal/LinkOnce.vue, on 5 pages, not reached: no press led to it |  |
 | ····· | `part:legal/ListNotes` | part | components/legal/ListNotes.vue, on 68 pages |  |
 | ····· | `part:legal/ModuleTabs` | part | components/legal/ModuleTabs.vue, on 97 pages |  |
-| ····· | `part:legal/NothingYet` | part | components/legal/NothingYet.vue, on 277 pages |  |
+| ····· | `part:legal/NothingYet` | part | components/legal/NothingYet.vue, on 271 pages |  |
 | ····· | `part:legal/OpenableLink` | part | components/legal/OpenableLink.vue, on 212 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:legal/OpeningRows` | part | components/legal/OpeningRows.vue, on 12 pages |  |
 | ····· | `part:legal/RecordState` | part | components/legal/RecordState.vue, on 79 pages, not reached: its page has more to press than one visit presses |  |
@@ -1189,7 +1189,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:strategy/StrategyNav` | part | components/strategy/StrategyNav.vue, not reached: it is no part of a page |  |
 | ····· | `part:ui/DirectionMark` | part | components/ui/DirectionMark.vue, on 21 pages, not reached: no press led to it |  |
 | ····· | `part:ui/DropMenu` | part | components/ui/DropMenu.vue, on 110 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `part:ui/FigureText` | part | components/ui/FigureText.vue, on 222 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `part:ui/FigureText` | part | components/ui/FigureText.vue, on 228 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:ui/NoteLine` | part | components/ui/NoteLine.vue, on 421 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:ui/NoteMark` | part | components/ui/NoteMark.vue, on 189 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:ui/Progression` | part | components/ui/Progression.vue, on 10 pages, not reached: no press led to it |  |

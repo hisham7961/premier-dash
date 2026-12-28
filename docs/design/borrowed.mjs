@@ -25,17 +25,20 @@ export const BORROWED = { paper: 'ruled paper', flow: 'a flow in bands', finding
 /** What stands in a heading by name and is no figure, though the page puts it in. */
 const NAMES = /^(?:no|version|from|to|latest|name|named|who|what|day|date|when|year|month|period|time|currency|tax|title|kind|label|reference|key|place|country|market|product|entity|stage|segment|words|policy|with|by|at|of|in|it|one|other|rules?|types|company|side|group|area|unit)$/;
 const NUMBERED = /\b(?:version|draft|round|step|year|page|stage|part|edition|level|article|clause)s? \{n\}/i;
-const VERBS = /\b(?:is|are|was|were|has|have|had|does|do|did|can|cannot|could|may|might|must|will|would|should|needs?|stands?|holds?|comes?|goes|falls?|fell|rose|grew|costs?|made|makes?|left|owes?|waits?|reach(?:es|ed)?)\b/i;
+const VERBS = /\b(?:is|are|was|were|has|have|had|does|do|did|can|cannot|could|may|might|must|will|would|should|needs?|stands?|holds?|comes?|goes|falls?|fell|rose|grew|makes?|owes?|waits?|reach(?:es|ed)?)\b/i;
 
 /** Whether the words of a heading carry a figure that was counted or measured: one the page puts in. "The last 30 days" is a name. */
 export function hasFigure(words) {
     return [...words.matchAll(/\{(\w+)\}/g)].some(([, name]) => (name === 'n' ? !NUMBERED.test(words) : !NAMES.test(name)));
 }
 
-/** Whether they say a sentence and name nothing. "What stands in the way" is a name, "Three stand in the way" is none. */
+/**
+ * Whether they say a sentence and name nothing: something, and what it does. "What stands in the way" and "Waits for a second
+ * person" are names of what a panel holds, "Three stand in the way" is none.
+ */
 export const saysMore = (words) => words.split(/\s+/).length > 3
     && !/^(?:what|who|whom|whose|which|how|why|where|when|whether|if|until|as|before|after|while)\b/i.test(words)
-    && VERBS.test(words.replace(/\b(?:that|which|who|whose|whom|where|when)\b.*/i, ''));
+    && VERBS.test(words.replace(/^\S+/, '').replace(/\b(?:that|which|who|whose|whom|where|when)\b.*/i, ''));
 
 /** The words of a key, and of one that counts those for many. */
 const said = (english, key) => english.get(key) ?? english.get(`${key}.other`) ?? english.get(`${key}.many`);
@@ -99,7 +102,7 @@ export function ruledIn(css, many = new Set(), first = 1, isDrawing = false) {
 const PANELS = /^(?:Tile|Sheet|SheetPart|LeadArea|Register|NeedsYou|Related|RecordHead|ChartFrame|Bars|Bullet|CashRiver|Columns|Course|Dots|Flow|Funnel|Gauge|HeatCalendar|HeatGrid|Network|Points|Radar|Range|SmallMultiples|Stacks|Statement|Timeline|Treemap|Waterfall)$/;
 
 /** Every heading of a component with the keys its words come from. */
-function headingsOf(source, start, end) {
+function headingsOf(source, start, end, givesIt) {
     const text = source.slice(start, end);
     const lineOf = (at) => source.slice(0, start + at).split('\n').length;
     const found = [];
@@ -114,7 +117,7 @@ function headingsOf(source, start, end) {
     for (const { 1: tag, 2: attributes, index } of text.matchAll(/<([A-Z]\w+)\b((?:"[^"]*"|[^>"])*)>/g)) {
         if (!PANELS.test(tag)) continue;
         for (const [, name, expression] of attributes.matchAll(/\s:?(title|label|finding)="([^"]*)"/g)) {
-            if (name === 'finding') found.push({ keys: [], line: lineOf(index), isPanel: true, given: tag }); else if (name === 'title' || tag === 'LeadArea') add(expression, index, true);
+            if (name === 'finding') { if (givesIt(tag)) found.push({ keys: [], line: lineOf(index), isPanel: true, given: tag }); } else if (name === 'title' || tag === 'LeadArea') add(expression, index, true);
         }
     }
 
@@ -122,7 +125,7 @@ function headingsOf(source, start, end) {
 }
 
 /** What one component or style sheet has of the three itself. */
-export function carriedByVue(source, english = new Map(), isDrawing = false) {
+export function carriedByVue(source, english = new Map(), isDrawing = false, givesIt = () => true) {
     const found = [];
     const lineAt = (at) => source.slice(0, at).split('\n').length;
     const [start, end] = [source.indexOf('<template'), source.lastIndexOf('</template>')];
@@ -130,7 +133,7 @@ export function carriedByVue(source, english = new Map(), isDrawing = false) {
     const many = new Set([...text.matchAll(/<[\w-]+\b((?:"[^"]*"|[^>"])*)>/g)].filter(([, attributes]) => /\sv-for=/.test(attributes)).flatMap(([, attributes]) => [...attributes.matchAll(/\s:?class="([^"]*)"/g)].flatMap(([, names]) => names.match(/[A-Za-z][\w-]*/g) ?? [])));
     for (const { 1: css, index, 0: whole } of source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)) found.push(...ruledIn(css, many, lineAt(index + whole.indexOf(css)), isDrawing).map((one) => ({ what: 'paper', ...one })));
     for (const { index } of source.matchAll(/`[^`\n]*(?<![\w.-])[CcSsQq] ?-?\$\{[^`\n]*?\}[ ,]-?\$\{[^`\n]*?\}[ ,]-?\$\{[^`\n]*`/g)) found.push({ what: 'flow', line: lineAt(index), says: 'a shape with edges that curve', ...(start < 0 ? { by: [...source.slice(0, index).matchAll(/^export (?:const|function) (\w+)/gm)].at(-1)?.[1] } : {}) });
-    for (const { keys, line, isPanel, given } of start < 0 ? [] : headingsOf(source, start, end)) {
+    for (const { keys, line, isPanel, given } of start < 0 ? [] : headingsOf(source, start, end, givesIt)) {
         if (given) { found.push({ what: 'finding', line, says: `${given} is given a finding for its heading` }); continue; }
         const words = keys.map((key) => said(english, key)).filter(Boolean);
         const wrong = words.find((one) => hasFigure(one) || isPanel && saysMore(one));
@@ -198,10 +201,12 @@ export async function borrowedIn(root, { known = [] } = {}) {
     const uses = new Map();
     const keep = (id, file, found) => { const mine = found.map(({ what, line, says, by }) => ({ what, at: `${file}:${line}`, says, ...(by ? { by } : {}) })).filter(({ what, at }) => !isKnown(what, at)); if (mine.length > 0) own.set(id, mine); };
 
+    // A part that says its `finding` as a reading under the figure is as it should be.
+    const givesIt = (tag) => { const [file] = under(join(JS, 'components'), new RegExp(`(?:^|/)${tag}\\.vue$`)); const source = file ? readFileSync(file, 'utf8') : ''; return /:?(?:title|heading|name)="[^"]*\bfinding\b|<h[1-6]\b[^>]*>[^<]*\bfinding\b/.test(source.slice(source.indexOf('<template'))); };
     for (const file of [...under(JS, /\.(vue|js)$/).filter((one) => !/\/(i18n|testing)\/|\.test\./.test(one)), ...under(join(root, 'backend/resources/css'), /app\.css$/)]) {
         const source = readFileSync(file, 'utf8');
         const name = relative(root, file).replace('backend/resources/js/', '');
-        keep(name, name, file.endsWith('.css') ? ruledIn(source).map((one) => ({ what: 'paper', ...one })) : carriedByVue(source, words, /^components\/charts\//.test(name)));
+        keep(name, name, file.endsWith('.css') ? ruledIn(source).map((one) => ({ what: 'paper', ...one })) : carriedByVue(source, words, /^components\/charts\//.test(name), givesIt));
         // Of a file of functions a part has only what it takes from it by name.
         uses.set(name, [...source.matchAll(/(?:import\s*\{([^}]*)\}\s*from|from|import)\s*\(?\s*'(\.[^']+\.(?:vue|js))'/g)].map(([, taken, way]) => ({ to: relative(root, resolve(dirname(file), way)).replace('backend/resources/js/', ''), taken: taken?.split(',').map((one) => one.trim().split(/\s+as\s+/)[0]).filter(Boolean) ?? null })).filter(({ to }) => !/^(?:i18n|testing|router\.js)/.test(to)));
     }
