@@ -40,7 +40,7 @@ test('a tile is named by its heading, and has a corner only where its reader may
 
 test('what leads is named for what it holds, the figure leads and the reading stands under it', async () => {
     const html = await drawn('LeadArea', {
-        label: 'Net profit', reading: 'Of every 100 invoiced, 15.8 was left', period: 'December 2026', metric: kwd('235371.857'),
+        label: 'Net profit', finding: 'Of every 100 invoiced, 15.8 was left', period: 'December 2026', metric: kwd('235371.857'),
         facts: [{ key: 'r', label: 'Revenue', metric: kwd('1744916.709') }, { key: 'p', label: 'Of the plan', text: '91.8%' }],
     }, { beside: () => 'what waits' });
     const said = words(html);

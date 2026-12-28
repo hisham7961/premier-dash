@@ -127,7 +127,12 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
           <template #cell-quantity_demanded="{ row }">{{ formatNumber(row.quantity_demanded, { locale, decimals: 2 }) }}</template>
           <template #cell-quantity_done="{ row }">
             <bdi v-if="moved(row)">{{ formatNumber(row.quantity_done, { locale, decimals: 2 }) }}</bdi>
-            <span v-else class="line__none">{{ row.state === 'done' ? t('deliveries.movedUnknown') : '\u2014' }}</span>
+            <!--
+                A dash in a column of quantities is read as a quantity. Where the movement is done but the server did
+                not say how much moved, the word says so; where it has not moved yet, the place is left empty — the
+                record's own standing says why, and nothing was counted to print.
+            -->
+            <span v-else-if="row.state === 'done'" class="line__none">{{ t('deliveries.movedUnknown') }}</span>
             <span v-if="short(row)" class="line__word"><NoteMark />{{ t('deliveries.short') }}</span>
             <span v-else-if="over(row)" class="line__word"><NoteMark />{{ t('deliveries.over') }}</span>
           </template>

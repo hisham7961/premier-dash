@@ -78,8 +78,11 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 .area__figure--words { max-width: 32ch; font-size: var(--type-4); line-height: var(--leading-head); font-weight: 400; }
 .area__change { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin-block-start: var(--space-2); color: var(--text-2); font-size: var(--type-1); }
 .area__facts { flex: 1 1 15rem; max-inline-size: 22rem; margin: 0; font-size: var(--type-1); }
-.area__facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-2); }
-.area__facts > div + div { border-block-start: 1px solid var(--line); }
+/*
+ * No rule between two facts: the label keeps the start and the figure the end, so the two edges hold a row together
+ * and the room above and below holds it apart from the next. A panel is not ruled paper (SYSTEM.md, 28 December).
+ */
+.area__facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-3); }
 .area__facts dt { color: var(--text-2); }
 .area__facts dd { margin: 0; text-align: end; font-weight: 500; }
 .area__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
