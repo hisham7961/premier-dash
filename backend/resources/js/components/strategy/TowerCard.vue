@@ -54,8 +54,8 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
 <style scoped>
 /* The figure stands before its name, on the hue of how the matter stands. */
 .tower { --of: var(--aqua-b); position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr); align-content: start; gap: 2px 12px; min-width: 0; }
-.tower--act { --of: var(--ember-a); }
-.tower--watch { --of: var(--gold-b); }
+.tower--act { --of: var(--coral-a); }
+.tower--watch { --of: var(--amber-b); }
 .tower--good { --of: var(--lime-b); }
 .tower--unknown { --of: var(--hatch); }
 .tower > :not(.tower__figure, .tower__mark) { grid-column: 2; }

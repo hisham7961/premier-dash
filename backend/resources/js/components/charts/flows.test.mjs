@@ -77,3 +77,11 @@ test('nothing that is drawn moves without end or holds a colour of its own', () 
         }
     }
 });
+
+test('the sheet of the drawings is on every page, so it names nothing a page may have', () => {
+    const sheet = readFileSync(new URL('./marks.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = [...sheet.matchAll(/(?:^|[;}])\s*([^{}@;]+)\{/g)].flatMap(([, names]) => names.split(/,(?![^(]*\))/)).map((one) => one.trim());
+
+    assert.ok(rules.length > 40);
+    assert.deepEqual(rules.filter((one) => /^\.(?!mk|drawn|marks|block |is-found > \.mk|part--flush )/.test(one)), []);
+});

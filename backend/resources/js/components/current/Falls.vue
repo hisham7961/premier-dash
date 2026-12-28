@@ -24,7 +24,7 @@ const isRtl = computed(() => locale.value === 'ar');
 const HEAD = 6;
 /* In a narrow place the names of the sources have no room before the water: the first figure stands on it, and all of them are read out. */
 const slim = computed(() => width.value < 620);
-const spread = computed(() => (width.value - (slim.value ? 14 : props.start) - props.end) / (props.drops.length + 1.4));
+const spread = computed(() => (width.value - (slim.value ? 14 : props.start) - (slim.value ? 6 : props.end)) / (props.drops.length + 1.4));
 /** Names under the wells: each over the width of its own lane, and in two rows where a lane is narrower than a word. */
 const rowsOf = computed(() => (spread.value < 116 && props.drops.length > 2 ? 2 : 1));
 /** Where not even two rows hold the names they stand in a list under the water, in the order of the wells. */
@@ -33,7 +33,15 @@ const nameWide = computed(() => Math.max(56, Math.min(150, spread.value * rowsOf
 /** Each row of names is as tall as its longest name turned over the lines it needs, with the figure under it. */
 const rowTall = computed(() => Array.from({ length: rowsOf.value }, (_, row) => Math.max(1, ...props.drops.filter((_one, n) => n % rowsOf.value === row).map(({ name }) => turned(name, nameWide.value, { each: 6.9, most: 5 })?.length ?? 3)) * 18 + 26));
 const foot = computed(() => (isListed.value ? 14 : 16 + rowTall.value.reduce((all, one) => all + one, 0)));
-const falls = computed(() => fallsOf(props, { width: width.value, height: props.height, start: slim.value ? 14 : props.start, end: props.end, head: HEAD, most: slim.value ? Math.min(130, props.most) : props.most, foot: foot.value, sunk: 24 }));
+const falls = computed(() => fallsOf(props, { width: width.value, height: props.height, start: slim.value ? 14 : props.start, end: slim.value ? 6 : props.end, head: HEAD, most: slim.value ? Math.min(130, props.most) : props.most, foot: foot.value, sunk: 24 }));
+/** A well is as wide for all of them, and never so wide that it runs into the next. */
+const wellWide = computed(() => { const mids = falls.value.lanes.map(({ mid }) => mid); return Math.max(10, Math.min(52, ...falls.value.lanes.slice(1).map(({ mid }, n) => Math.min(mid - mids[n], (mid - mids[n]) * 2 - falls.value.lanes[n].thick) - 6))); });
+/** Under a wide fall its well is wider, as far as its neighbours leave room. */
+const wellOf = (lane) => {
+    const free = falls.value.lanes.filter((one) => one.key !== lane.key).map((one) => Math.abs(one.mid - lane.mid) * 2 - Math.max(wellWide.value, one.thick) - 8);
+
+    return Math.max(lane.thick, wellWide.value, Math.min(lane.thick + wellWide.value * 0.3, ...free));
+};
 const goalHue = computed(() => props.goal.hue ?? 'lime');
 const markAt = (mark) => { const lane = falls.value.lanes.find(({ key }) => key === mark.after); return lane ? lane.mid + lane.thick / 2 + 18 : falls.value.x0 + 18; };
 /** A mark is as wide as the water up to the next one, so that no name runs into another. */
@@ -57,9 +65,9 @@ const quiet = (key) => near.value !== null && near.value !== key;
       <g :transform="isRtl ? `translate(${width} 0) scale(-1 1)` : null">
         <g v-for="lane in falls.lanes" :key="lane.key" class="falls__lane" :class="{ 'is-quiet': quiet(lane.key) }" :style="{ '--n': lane.n }" @pointerenter="near = lane.key">
           <!-- The well: as wide for all of them, so that only what stands in it says how much. -->
-          <rect class="falls__well-ground" :x="lane.mid - Math.max(26, lane.thick / 2 + 8)" :y="falls.yFoot - 7" :width="Math.max(52, lane.thick + 16)" height="14" rx="7" />
+          <rect class="falls__well-ground" :x="lane.mid - wellOf(lane) / 2" :y="falls.yFoot - 7" :width="wellOf(lane)" height="14" rx="7" />
           <path :d="lane.d" :fill="lane.isUnsure ? `url(#hatch-${lane.hue})` : `url(#${id}${lane.key})`" />
-          <rect :x="lane.mid - Math.max(10, lane.thick / 2)" :y="falls.yFoot - 5" :width="Math.max(20, lane.thick)" height="10" rx="5" :style="{ fill: lane.isUnsure ? `url(#hatch-${lane.hue})` : `var(--${lane.hue}-hue)` }" />
+          <rect :x="lane.mid - Math.max(wellWide * 0.4, lane.thick) / 2" :y="falls.yFoot - 5" :width="Math.max(wellWide * 0.4, lane.thick)" height="10" rx="5" :style="{ fill: lane.isUnsure ? `url(#hatch-${lane.hue})` : `var(--${lane.hue}-hue)` }" />
           <rect :x="lane.mid - 48" :y="lane.y2" width="96" :height="height - lane.y2" fill="transparent" />
         </g>
         <path class="falls__body" :class="{ 'is-quiet': near !== null }" :d="falls.line" :fill="`url(#${id}t)`" />
@@ -72,7 +80,7 @@ const quiet = (key) => near.value !== null && near.value !== key;
     <template v-if="falls">
       <template v-if="!slim"><span v-for="(one, n) in falls.inlets" :key="one.key" class="falls__name" :style="{ inlineSize: `${start - 26}px`, insetBlockStart: `${inletAt[n]}px` }"><b dir="auto">{{ one.name }}</b><span class="num">{{ one.say }}</span></span></template>
       <span v-for="(mark, n) in slim ? marks.slice(0, 1) : marks" :key="mark.name" class="falls__mark" :class="{ 'is-quiet': near !== null, 'falls__mark--first': n === 0 }" :style="{ insetInlineStart: `${markAt(mark)}px`, maxInlineSize: slim ? null : `${markWide(n)}px`, insetBlockStart: `${falls.head + 14}px` }"><b>{{ mark.name }}</b><span class="num">{{ mark.say }}</span></span>
-      <span class="falls__goal" :class="{ 'is-out': falls.goal.thick <= 84, 'is-listed': isListed }" :style="{ insetInlineStart: `${falls.goal.mid}px`, insetBlockStart: falls.goal.thick > 84 ? `${falls.yFoot - pool / 2 + 3}px` : isListed ? null : `${falls.yFoot + 34}px`, color: falls.goal.thick > 84 ? `var(--${goalHue}-on)` : null }"><span class="num">{{ goal.share }}</span><b>{{ goal.name }}</b></span>
+      <span class="falls__goal" :class="{ 'is-out': falls.goal.thick <= 84, 'is-listed': isListed }" :style="{ '--wide': `${falls.goal.thick}px`, insetInlineStart: `${falls.goal.mid}px`, insetBlockStart: falls.goal.thick > 84 ? `${falls.yFoot - pool / 2 + 3}px` : isListed ? null : `${falls.yFoot + 34}px`, color: falls.goal.thick > 84 ? `var(--${goalHue}-on)` : null }"><span class="num">{{ goal.share }}</span><b>{{ goal.name }}</b></span>
       <span v-for="lane in isListed ? [] : falls.lanes" :key="lane.key" class="falls__well" :class="{ 'is-quiet': quiet(lane.key) }" :style="{ inlineSize: `${nameWide}px`, insetInlineStart: `${lane.mid}px`, insetBlockStart: `${falls.yFoot + 13 + (lane.n % rowsOf) * rowTall[0]}px` }"><b dir="auto">{{ lane.name }}</b><span class="num">{{ lane.say }}</span></span>
     </template>
     <ul v-if="falls && isListed" class="falls__list" aria-hidden="true">
@@ -105,7 +113,7 @@ const quiet = (key) => near.value !== null && near.value !== key;
 .falls__mark--first .num { font-size: 26px; }
 .falls__goal { translate: -50% -50%; inline-size: 190px; text-align: center; justify-items: center; pointer-events: none; }
 .falls__goal:dir(rtl) { translate: 50% -50%; }
-.falls__goal .num { font-size: 36px; font-weight: var(--weight-figure); line-height: 1; letter-spacing: -0.035em; }
+.falls__goal .num { font-size: clamp(24px, calc(var(--wide) * 0.27), 36px); font-weight: var(--weight-figure); line-height: 1; letter-spacing: -0.035em; }
 .falls__goal b { margin-block-start: 3px; font-size: var(--type-0); font-weight: var(--weight-name); }
 /* What is left is too narrow to hold its own figure: it stands under it like the others. */
 .falls__goal.is-out { inline-size: 92px; translate: -50% 0; color: var(--text); }

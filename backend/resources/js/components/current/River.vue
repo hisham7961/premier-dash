@@ -43,7 +43,7 @@ const slim = computed(() => width.value < 520);
 const start = computed(() => (slim.value ? 84 : props.start));
 const end = computed(() => (slim.value ? 92 : props.end));
 /** A name turns over as many lines as it needs, and what is named stands as far from the next as those lines are high. */
-const tall = (one, room) => ({ ...one, pitch: Math.max(props.pitch, 26 + 16 * Math.ceil((wideAs(one.name, 7) * 1.12) / room)) });
+const tall = (one, room) => ({ ...one, pitch: Math.max(props.pitch, 10 + 16 * Math.ceil((wideAs(one.name, 7) * 1.12) / room) + 19 * Math.ceil(wideAs(one.say, slim.value ? 8 : 9.6) / room)) });
 const parts = computed(() => ({ ...props, sources: props.sources.map((one) => tall(one, start.value - 6)), branches: props.branches.map((one) => tall(one, end.value - 10)), goal: tall(props.goal, end.value - 10) }));
 /** So high that the names of all of them stand free and the water still has its thickness. */
 const least = computed(() => Math.max(props.height, 1.3 * Math.max(...[parts.value.sources, [parts.value.goal, ...parts.value.branches]].map((rows) => rows.reduce((sum, one) => sum + one.pitch, 0)))));

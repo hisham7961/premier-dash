@@ -95,7 +95,7 @@ const isOff = (spot) => props.off.includes(spot.kind);
     <span v-for="v in placed.rows" :key="`v${v}`" class="shoal__sum num" :style="{ top: `${placed.y(v)}px`, [isRtl ? 'right' : 'left']: 0 }">{{ say(v) }}</span>
     <span class="shoal__sum num" :style="{ top: `${placed.zero}px`, [isRtl ? 'right' : 'left']: 0 }">0</span>
     <span v-for="one in names" v-show="at === null" :key="`n${one.spot.key}`" class="shoal__name" :class="{ 'shoal__name--in': one.isIn }" :style="{ color: one.isIn && one.spot.hue ? `var(--${nameOf(one.spot.hue)}-on)` : null, left: `${one.x}px`, top: `${one.y}px` }" dir="auto">{{ one.spot.name }}</span>
-    <div v-if="shown" class="shoal__card says" :style="{ left: `${Math.min(width - 120, Math.max(120, shown.x))}px`, top: `${shown.y > height * 0.45 ? shown.y - shown.r - 14 : shown.y + shown.r + 14}px`, translate: shown.y > height * 0.45 ? '-50% -100%' : '-50% 0' }" aria-live="polite">
+    <div v-if="shown" class="shoal__card mk-says" :style="{ left: `${Math.min(width - 120, Math.max(120, shown.x))}px`, top: `${shown.y > height * 0.45 ? shown.y - shown.r - 14 : shown.y + shown.r + 14}px`, translate: shown.y > height * 0.45 ? '-50% -100%' : '-50% 0' }" aria-live="polite">
       <b dir="auto">{{ shown.name }}</b><span v-for="fact in shown.facts" :key="fact.name">{{ fact.name }} <strong>{{ fact.value }}</strong></span>
     </div>
     <slot />
