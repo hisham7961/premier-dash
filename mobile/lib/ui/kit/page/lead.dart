@@ -173,49 +173,46 @@ class _LeadTileState extends State<LeadTile> {
   }
 }
 
-/// The finding of a page in a sentence, where the answer is no figure: what it is, what it rests on, and the act
-/// that follows from it.
-class LeadFinding extends StatelessWidget {
-  const LeadFinding(
-    this.finding, {
+/// What a page leads with where the answer is words and not a figure. The tile is **named for what it holds**, in two
+/// or three words, and the sentence stands under that name, in the place the figure would take. No heading here is a
+/// sentence and none carries a figure (`SYSTEM.md`, 28 December).
+class LeadWords extends StatelessWidget {
+  const LeadWords(
+    this.words, {
     super.key,
+    required this.name,
     this.about,
-    this.kind,
     this.act,
     this.below,
     this.rank = Rank.lead,
   });
 
-  final String finding;
-  final String? about;
+  /// What the tile is called: what it holds, not what was found in it.
+  final String name;
 
-  /// Over the sentence: what it is about.
-  final Widget? kind;
+  /// The answer, under the name and in the figure's place.
+  final String words;
+  final String? about;
   final Widget? act;
   final Widget? below;
   final Rank rank;
 
   @override
   Widget build(BuildContext context) => Tile(
+    title: name,
     rank: rank,
     child: Builder(
       builder: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (kind != null) ...[
-            Align(alignment: AlignmentDirectional.centerStart, child: kind),
-            const SizedBox(height: Space.two),
-          ],
-          Semantics(
-            header: true,
-            child: ProseText(
-              finding,
-              style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.four, height: 1.3),
-            ),
+          // The answer, not a heading: the tile's own name above it is the heading.
+          ProseText(
+            words,
+            style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.four, height: 1.3),
           ),
-          if (about case final words?) ...[
+          if (about case final said?) ...[
             const SizedBox(height: Space.two),
-            ProseText(words, style: context.type.bodyMedium?.copyWith(color: context.shades.text2)),
+            ProseText(said, style: context.type.bodyMedium?.copyWith(color: context.shades.text3)),
           ],
           if (below != null) ...[const SizedBox(height: Space.four), below!],
           if (act != null) ...[

@@ -1,5 +1,6 @@
-/// A balance along time, stepped because nothing is known between two days, over what came in and what
-/// went out on each. What has not happened is dashed, and how far it may miss is hatched.
+/// The columns of the days — what came in and what went out on each — with the running balance stepped over them,
+/// because nothing is known between two days. Nothing flows and no band is as thick as what it carries: the product
+/// draws no flow (SYSTEM.md, 28 December). What has not happened is dashed, and how far it may miss is hatched.
 library;
 
 import 'dart:math' as math;
@@ -12,7 +13,7 @@ import '../../../theme/app_theme.dart';
 import '../figure.dart';
 import 'drawing.dart';
 
-/// One day of the river: the balance at its end, and with it what moved and how far it may miss.
+/// One day of the drawing: the balance at its end, and with it what moved and how far it may miss.
 class Day extends Plot {
   const Day(
     super.label,
@@ -35,8 +36,8 @@ class Day extends Plot {
   final Decimal? high;
 }
 
-class River extends StatefulWidget {
-  const River(
+class Balance extends StatefulWidget {
+  const Balance(
     this.days, {
     super.key,
     required this.says,
@@ -60,10 +61,10 @@ class River extends StatefulWidget {
   final bool hasReadout;
 
   @override
-  State<River> createState() => _RiverState();
+  State<Balance> createState() => _BalanceState();
 }
 
-class _RiverState extends State<River> {
+class _BalanceState extends State<Balance> {
   int? _own;
 
   @override
@@ -108,7 +109,7 @@ class _RiverState extends State<River> {
                   onChoose: (index) => setState(() => _own = index),
                   child: Builder(
                     builder: (context) {
-                      final painter = _River(
+                      final painter = _Balance(
                         context,
                         days: days,
                         chosen: chosen,
@@ -120,7 +121,7 @@ class _RiverState extends State<River> {
                       );
 
                       return SizedBox(
-                        height: widget.high + (moves ? _River.below : 0) + painter.line + 8,
+                        height: widget.high + (moves ? _Balance.below : 0) + painter.line + 8,
                         width: double.infinity,
                         child: CustomPaint(painter: painter),
                       );
@@ -144,8 +145,8 @@ class _RiverState extends State<River> {
   }
 }
 
-class _River extends Painted {
-  _River(
+class _Balance extends Painted {
+  _Balance(
     super.context, {
     required this.days,
     required this.chosen,

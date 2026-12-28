@@ -71,7 +71,8 @@ class _FigureColumn extends InheritedWidget {
   bool updateShouldNotify(_FigureColumn old) => old.width != width;
 }
 
-/// The hairline between two rows that stand clear of the edges themselves.
+/// A hairline that stands clear of the edges itself. Not for between two rows of a sheet, which are held apart by
+/// the room between them; for closing off a part from what follows it.
 class RowLine extends StatelessWidget {
   const RowLine({super.key});
 
@@ -106,7 +107,9 @@ double widthOfFigure(BuildContext context, String text, {TextStyle? style}) {
   return width;
 }
 
-/// Rows on one ground with a hairline between them.
+/// Rows on one ground, held apart by the room between them and by the one width their figures share. No hairline
+/// runs between two rows: ruled paper is a ledger's and not this product's (`SYSTEM.md`, 28 December). The one line
+/// a sheet keeps is the one over its foot, where the way out of it stands.
 class RowSheet extends StatefulWidget {
   const RowSheet({
     super.key,
@@ -149,7 +152,7 @@ class _RowSheetState extends State<RowSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (at, child) in widget.children.indexed) ...[
-            if (at > 0) const Divider(),
+            if (at > 0) const SizedBox(height: Space.two),
             child,
           ],
           if (widget.foot != null) ...[const Divider(), widget.foot!],

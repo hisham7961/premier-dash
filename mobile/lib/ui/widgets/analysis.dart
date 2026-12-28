@@ -342,7 +342,7 @@ class AnalysisSeries extends StatelessWidget {
     Decimal? value(int at) => figures[at].isAvailable ? figures[at].decimal : null;
 
     final chart = ordered.length > _mostColumns
-        ? River(
+        ? Balance(
             [
               for (final (at, row) in ordered.indexed)
                 Day(

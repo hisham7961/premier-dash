@@ -639,7 +639,7 @@ class TrendChart extends StatelessWidget {
       unit: unit == null ? '' : ' $unit',
     );
     return isBalance || points.length > _mostColumns
-        ? River(
+        ? Balance(
             daysOf(strings, points, grain: grain, partialFrom: partialFrom, isNotYet: isNotYet),
             says: says,
             measure: measure,

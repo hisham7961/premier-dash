@@ -340,7 +340,7 @@ class _Ahead extends StatelessWidget {
         ),
         if (plan.buckets.length > 1) ...[
           const SizedBox(height: Space.two),
-          River(
+          Balance(
             [
               for (final one in plan.buckets)
                 Day(

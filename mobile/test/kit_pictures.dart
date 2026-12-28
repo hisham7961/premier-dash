@@ -62,8 +62,8 @@ final _pages = <String, List<Widget> Function(bool ar)>{
       ),
     ),
     Tile(
-      title: ar ? 'يكفي النقد حتى 14 فبراير' : 'Cash lasts until 14 February',
-      child: River(
+      title: ar ? 'النقد يومًا بعد يوم' : 'Cash day by day',
+      child: Balance(
         [
           for (var day = 1; day <= 40; day++)
             Day(
@@ -126,7 +126,7 @@ final _pages = <String, List<Widget> Function(bool ar)>{
       ], measure: _money),
     ),
     Tile(
-      title: ar ? 'قد يبلغ الربع' : 'The quarter may reach',
+      title: ar ? 'مدى الربع' : 'The quarter\'s range',
       child: Reach(
         low: _d(610000),
         high: _d(742000),
@@ -167,21 +167,8 @@ final _pages = <String, List<Widget> Function(bool ar)>{
       ),
     ),
     Tile(
-      title: ar ? 'أُنجز 31 من 48' : '31 of 48 done',
+      title: ar ? 'ما أُنجز' : 'What is done',
       child: const Dots(done: 31, isUnderWay: 6, of: 48, says: '31 of 48'),
-    ),
-    Tile(
-      title: ar ? 'من أين جاء النقد وأين ذهب' : 'Where cash came from and went',
-      child: FlowDown(
-        [
-          Band(ar ? 'العملاء' : 'Customers', ar ? 'الموردون' : 'Suppliers', _d(120000)),
-          Band(ar ? 'العملاء' : 'Customers', ar ? 'الرواتب' : 'Salaries', _d(60000)),
-          Band(ar ? 'القرض' : 'Loan', ar ? 'الموردون' : 'Suppliers', _d(30000)),
-          Band(ar ? 'القرض' : 'Loan', ar ? 'غير معروف' : 'Not known', _d(25000), isNotYet: true),
-        ],
-        says: 'Flow',
-        measure: _money,
-      ),
     ),
   ],
   'tiles': (ar) => [
@@ -198,7 +185,7 @@ final _pages = <String, List<Widget> Function(bool ar)>{
     ]),
     Tile(
       rank: Rank.lead,
-      title: ar ? 'بقي من كل 100 دينار 15.8' : 'Of every 100 dinars 15.8 were left',
+      title: ar ? 'صافي الربح' : 'Net profit',
       about: ar ? 'ديسمبر' : 'December',
       onOpen: (_) {},
       child: Column(
@@ -207,6 +194,15 @@ final _pages = <String, List<Widget> Function(bool ar)>{
         children: [
           const Figure(_net, size: FigureSize.lead),
           Delta('+2.5%', moved: 'up', good: true, since: ar ? 'عن نوفمبر' : 'from November'),
+          // The sentence that explains the figure reads under it, quietly, and is never the tile's heading.
+          Builder(
+            builder: (context) => Text(
+              ar
+                  ? 'بقي من كل 100 دينار مفوترة 15.8.'
+                  : 'Of every 100 dinars invoiced, 15.8 were left.',
+              style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+            ),
+          ),
           Segments(
             choices: [
               (0, ar ? 'شهر' : 'Month'),
@@ -221,7 +217,7 @@ final _pages = <String, List<Widget> Function(bool ar)>{
     ),
     Tile(
       rank: Rank.signal,
-      title: ar ? 'ثلاث رسائل تذكير تنتظرك' : 'Three reminders wait for you',
+      title: ar ? 'رسائل التذكير' : 'Reminders',
       child: Row(
         children: [Act(ar ? 'راجع ووافق' : 'Review', kind: ActKind.bone, onPressed: () {})],
       ),
