@@ -143,7 +143,7 @@ const standingOf = (row) => [
 ].filter(Boolean);
 
 /** How far it is settled, as one short bar. The word is Odoo's own and is read aloud. */
-const SETTLED_AT = { paid: 'done', in_payment: 'part', partial: 'part', not_paid: 'none', reversed: 'off' };
+const SETTLED_AT = { paid: 'done', in_payment: 'part', partial: 'part' };
 
 const opened = useOpened('open', (id) => records.invoice(id));
 const invoice = computed(() => opened.data.value?.data ?? null);
@@ -204,7 +204,7 @@ watch(() => filters.query, () => owed.load(), { deep: true });
                         :mark="item.number"
                         :when="item.due_date ? formatDate(item.due_date, locale) : null"
                         :day="item.due_date"
-                        :gone="[SETTLED_AT[item.payment_state] ?? 'none']"
+                        :gone="SETTLED_AT[item.payment_state] ? [SETTLED_AT[item.payment_state]] : []"
                         :gone-said="t(`invoices.paymentStates.${item.payment_state}`, {}, item.payment_state ?? '')"
                         :hue="item.is_credit_note ? 'graphite' : 'azure'"
                         :standing="standingOf(item)"

@@ -223,6 +223,7 @@ const reversedBy = computed(() => {
         to: `/invoices/${one.id}`,
         amount: one.amount_total,
         currency: one.currency,
+        decimals: moneyDecimals(one.currency_decimals, one.currency === props.invoice.currency ? places.value : undefined),
     }));
 });
 
@@ -234,6 +235,8 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
     to: one.kind === 'sales_order' ? `/orders/${one.id}` : (one.kind === 'purchase_order' ? `/purchase-orders/${one.id}` : null),
     amount: one.amount_total,
     currency: one.currency,
+    // In this document's own places where the two are in one currency, and the platform's stated fallback otherwise.
+    decimals: moneyDecimals(one.currency_decimals, one.currency === props.invoice.currency ? places.value : undefined),
 })));
 </script>
 
@@ -303,7 +306,7 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
 
       <SheetPart :title="t('invoices.reversedBy')" :level="inList ? 4 : 3">
         <Related :title="t('invoices.reversedBy')" :told="reversals" :items="reversedBy" :nothing="t('invoices.noReversal')" hue="coral">
-          <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :show-currency="false" /></template>
+          <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="item.decimals" :show-currency="false" /></template>
         </Related>
         <!-- A related document of the other direction is withheld and counted rather than dropped, so a figure is never quietly short. -->
         <NoteLine v-if="(reversals?.withheld ?? 0) > 0" :notes="[t('invoices.withheldReversals', { n: reversals.withheld })]" />
@@ -311,7 +314,7 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
 
       <SheetPart :title="t('invoices.raisedFrom')" :level="inList ? 4 : 3">
         <Related :title="t('invoices.raisedFrom')" :told="invoice.source_documents" :items="raisedFrom" :nothing="t('invoices.noSource')" icon="orders" hue="violet">
-          <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :show-currency="false" /></template>
+          <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="item.decimals" :show-currency="false" /></template>
         </Related>
       </SheetPart>
       </div>

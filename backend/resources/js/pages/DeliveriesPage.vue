@@ -26,6 +26,8 @@ import ListAndReading from '../components/layout/ListAndReading.vue';
 import Register from '../components/layout/Register.vue';
 import RowLine from '../components/layout/RowLine.vue';
 import DeliveryRecord from '../components/records/DeliveryRecord.vue';
+import Beads from '../components/records/Beads.vue';
+import HeadFigure from '../components/records/HeadFigure.vue';
 import StateBlock from '../components/StateBlock.vue';
 import SortField from '../components/SortField.vue';
 import TablePager from '../components/TablePager.vue';
@@ -34,6 +36,7 @@ import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useOpened } from '../composables/useOpened.js';
+import { useCounts } from '../composables/useCounts.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
@@ -61,6 +64,18 @@ const meta = computed(() => data.value?.meta ?? null);
 /* How many are late: the same address under the filter it already takes, asked for one row so only its count comes back. */
 const late = useResource((signal) => records.deliveries({ late: 1, per_page: 1 }, signal));
 const lateCount = computed(() => late.data.value?.meta?.total ?? null);
+
+/*
+ * What moves, by which way it goes, one bead for a movement, and among them the late ones. Only the ways this reader may see are asked for,
+ * and every count is the endpoint's own.
+ */
+const WAYS = [['outgoing', 'teal', 'sales.view'], ['incoming', 'amber', 'purchases.view'], ['internal', 'graphite', 'inventory.view']].filter(([, , right]) => auth.can(right));
+const ways = useCounts(records.deliveries, { done: { state: ['done'] }, ...Object.fromEntries(WAYS.flatMap(([way]) => [[way, { kind: way }], [`${way}Late`, { kind: way, late: 1 }]])) });
+const groups = computed(() => WAYS.filter(([way]) => ways.counts.value[way] !== null).map(([way, hue]) => ({
+    key: way, hue, name: t(`deliveries.kinds.${way}`), held: ways.counts.value[way],
+    part: { held: ways.counts.value[`${way}Late`], hue: 'coral', name: t('deliveries.late') },
+})));
+const kind = computed({ get: () => query.kind ?? null, set: (way) => setFilter('kind', way) });
 
 const basisNote = computed(() => (locale.value === 'ar' ? meta.value?.date_basis_note_ar : meta.value?.date_basis_note));
 const notes = computed(() => [basisNote.value ?? null]);
@@ -137,6 +152,7 @@ const shipment = computed(() => opened.data.value?.data ?? null);
 onMounted(() => {
     load();
     late.load();
+    ways.load();
 });
 </script>
 
@@ -155,8 +171,11 @@ onMounted(() => {
             :exception="{ key: 'late', label: t('deliveries.late'), held: lateCount, lens: 'late' }"
             :lenses="lenses"
             :on="on"
+            :drawn="t('records.whatMoves')"
             @lens="choose"
         >
+            <template v-if="groups.length" #drawing><Beads v-model="kind" :label="t('records.whatMoves')" :groups="groups" :deep="7" :picks="groups.length > 1" :each="(n) => t('records.eachBead', { n })" /></template>
+            <template v-if="groups.length && ways.counts.value.done !== null" #second><HeadFigure :label="t('deliveries.states.done')" :metric="{ state: 'ok', value: ways.counts.value.done }" kind="count" /></template>
             <template #bar>
                 <FilterBar>
                     <UiField :label="t('app.search')">
@@ -188,6 +207,10 @@ onMounted(() => {
                         :name-label="t('deliveries.partner')"
                         :mark="item.number"
                         :when="item.scheduled_at ? formatDate(item.scheduled_at, locale) : null"
+                        :day="item.scheduled_at"
+                        :gone="[{ done: 'done', cancel: 'off' }[item.state] ?? 'none']"
+                        :gone-said="t(`deliveries.states.${item.state}`, {}, item.state ?? '')"
+                        :hue="item.is_late ? 'coral' : 'teal'"
                         :standing="standingOf(item)"
                     >
                         <template #under>
