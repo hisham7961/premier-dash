@@ -100,6 +100,7 @@ export default {
         more: 'more',
         less: 'less',
         openRow: 'Show the whole row',
+        nowOpen: 'Open now: {name}',
         takeOff: 'Take off: {what}',
         letAllIn: 'Take off the filters',
         menu: 'Menu',

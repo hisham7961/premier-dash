@@ -1,0 +1,73 @@
+<script setup>
+/*
+ * One large tile ruled inside: a register, a statement, a record or a paper. No box in the box.
+ *
+ *     <Sheet :title="t('orders.lines')" :period="…" :notes="[…]">
+ *         <template #acts>…</template>
+ *         <SheetPart :title="…"> … </SheetPart>
+ *         <SheetPart :title="…" flush><DataTable … /></SheetPart>
+ *         <template #margin>…</template>
+ *     </Sheet>
+ *
+ * `margin` is the column beside a paper: who signed, what it stands on, the days that count. On a phone it follows the paper.
+ * `reads` sets the text of a paper that is read and not looked up. `foot` stands under an edge line.
+ */
+import { provide, useId } from 'vue';
+import NoteLine from '../ui/NoteLine.vue';
+
+defineProps({
+    title: { type: String, default: null },
+    period: { type: String, default: null },
+    /** What changes how it is read: in one line, in sight. */
+    notes: { type: Array, default: () => [] },
+    level: { type: Number, default: 2 },
+    reads: { type: Boolean, default: false },
+});
+
+const heading = useId();
+provide('table.named', { 'aria-labelledby': heading });
+</script>
+
+<template>
+  <section class="sheet" :class="{ 'sheet--margin': $slots.margin, 'sheet--reads': reads }" :aria-labelledby="title ? heading : null">
+    <header v-if="title || $slots.acts" class="sheet__head">
+      <div class="sheet__names">
+        <component :is="`h${level}`" v-if="title" :id="heading" class="sheet__title">{{ title }}<span v-if="period" class="sheet__period">{{ ' ' }}<bdi>{{ period }}</bdi></span></component>
+        <NoteLine v-if="notes.length > 0" :notes="notes" />
+      </div>
+      <div v-if="$slots.acts" class="sheet__acts"><slot name="acts" /></div>
+    </header>
+    <div class="sheet__open">
+      <div class="sheet__body"><slot /></div>
+      <aside v-if="$slots.margin" class="sheet__margin"><slot name="margin" /></aside>
+    </div>
+    <footer v-if="$slots.foot" class="sheet__foot"><slot name="foot" /></footer>
+  </section>
+</template>
+
+<style scoped>
+.sheet {
+    --table-inset: var(--space-5);
+    --control-ground: var(--up);
+    min-width: 0;
+    overflow: clip;
+    background: var(--tile);
+    border-radius: var(--corner-tile);
+    color: var(--text);
+}
+.sheet__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-5) var(--table-inset) var(--space-3); }
+.sheet__names { flex: 1 1 14rem; min-width: 0; }
+.sheet__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; overflow-wrap: anywhere; }
+.sheet__period { color: var(--text-3); font-weight: 400; }
+.sheet__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.sheet__open, .sheet__body, .sheet__margin { min-width: 0; }
+.sheet__margin { padding: var(--space-5) var(--table-inset); border-block-start: 1px solid var(--line); color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.sheet__foot { padding: var(--space-4) var(--table-inset); border-block-start: 1px solid var(--edge); }
+.sheet--reads .sheet__body { font-size: var(--type-3); line-height: var(--leading-read); }
+.sheet--reads .sheet__body :deep(p) { max-width: 68ch; }
+@media (max-width: 640px) { .sheet { --table-inset: var(--space-4); } }
+@media (min-width: 1100px) {
+    .sheet--margin .sheet__open { display: grid; grid-template-columns: minmax(0, 1fr) 300px; border-block-start: 1px solid var(--line); }
+    .sheet--margin .sheet__margin { border-block-start: 0; border-inline-start: 1px solid var(--line); }
+}
+</style>

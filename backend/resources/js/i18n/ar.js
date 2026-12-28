@@ -108,6 +108,7 @@ export default {
         more: 'المزيد',
         less: 'أقل',
         openRow: 'عرض الصف كاملاً',
+        nowOpen: 'المفتوح الآن: {name}',
         takeOff: 'إزالة: {what}',
         letAllIn: 'إزالة التصفية',
         menu: 'القائمة',

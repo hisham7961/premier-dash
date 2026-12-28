@@ -48,6 +48,37 @@
     color-scheme: light;
 }
 
+/* What a tile lies on, wherever it is asked: the tile that leads has a page of its own colour in it. */
+:root { --ground: var(--page); }
+
+/*
+ * The one thing of a screen that needs somebody now: the signal is its ground, and all that stands on it takes its one dark
+ * ink. An act in it turns the two round. It has to be a child, because a colour cannot be told from itself.
+ */
+.on-signal { --lit: var(--signal); --shade: var(--on-signal); background: var(--signal); color: var(--on-signal); }
+.on-signal > * {
+    --signal: var(--shade);
+    --on-signal: var(--lit);
+    --signal-ink: var(--shade);
+    --tile: var(--lit);
+    --text: var(--shade);
+    --text-2: var(--shade);
+    --text-3: var(--shade);
+    --text-muted: var(--shade);
+    --text-subtle: var(--shade);
+    --edge: var(--shade);
+    --bone: var(--shade);
+    --on-bone: var(--lit);
+    --in: var(--shade);
+    --out: var(--shade);
+    --good: var(--shade);
+    --watch: var(--shade);
+    --critical: var(--shade);
+    --line: color-mix(in srgb, var(--shade) 28%, transparent);
+    --control: color-mix(in srgb, var(--shade) 10%, transparent);
+    --control-lit: color-mix(in srgb, var(--shade) 18%, transparent);
+}
+
 /*
  * The names the pages were written in, each one an alias of a token. They are said again for `.ink`, because an alias
  * is worked out where it is declared: the tile that leads keeps graphite in the light theme, and everything on it too.

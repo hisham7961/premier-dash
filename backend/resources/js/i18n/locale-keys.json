@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 33896,
-    "web_count": 31286,
+    "count": 33897,
+    "web_count": 31287,
     "handset_count": 22457,
     "keys": [
         "abc.bandCount",
@@ -2543,6 +2543,7 @@
         "app.no",
         "app.noFile",
         "app.none",
+        "app.nowOpen",
         "app.of",
         "app.openRow",
         "app.pageNotLoaded",
