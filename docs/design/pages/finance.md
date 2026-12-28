@@ -140,3 +140,21 @@ person restricted, with who said it and when; then the movements nobody has expl
 and paged. The first figure is in the first screen, no figure is added up across currencies, and
 what the bank says and what the ledger says stand side by side under the server's own sentence
 about which is which. Nothing here is a card for the sake of being a card.
+
+## What the pilot settled for every centre
+
+Three things found on these pages belong to the system, not to finance, and are mended in the
+shared parts so that every centre gets them:
+
+1. **A fact says the word, the lead says the sentence.** In `layout/LeadArea`, a figure the
+   server withheld no longer repeats its reason under every fact beside it. One hole in a chain
+   stops three figures at once, and three copies of the same paragraph are the loudest thing on
+   a page while saying nothing the first did not.
+2. **A drawing with nothing to draw says so.** Where no day carries a balance, the water line of
+   cash is an empty field under an axis of nought to one — a scale nobody worked out. It now
+   says in words what is missing and where the figures are instead.
+3. **The mark for "neither way" is not drawn.** A dash on the left of a figure in a column of
+   money is read as a minus sign.
+
+A reader whose role stops short of a figure, and a reader in another company, were opened on
+every page changed here; no console error, no 4xx and no sideways scroll on any shot taken.

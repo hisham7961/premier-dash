@@ -186,6 +186,22 @@ const river = computed(() => buckets.value.map((row) => ({
     out: row.outflow?.state === 'ok' ? row.outflow.value : null,
 })));
 
+/*
+ * Whether there is a line to draw at all.
+ *
+ * A reader whose role stops short of a balance, or a chain that broke at the first flow, leaves every day without one.
+ * An empty field under an axis of nought to one is a scale nobody worked out, so the drawing says in words that it has
+ * nothing instead, and the table below still carries every period and the engine's reason for each.
+ */
+const hasLine = computed(() => river.value.some((day) => day.balance !== null));
+
+/** How much of the horizon is not on the line, where it stops, and the engine's own reason for stopping there. */
+const truncation = computed(() => (dropped.value > 0 ? tn('cashFlow.bucketsWithoutClosing', dropped.value, {
+    n: dropped.value,
+    bucket: formatDate(firstUnavailable.value?.bucket, locale.value),
+    reason: t(`metric.reason.${firstUnavailable.value?.reason}`, {}, t('metric.unavailable')),
+}) : null));
+
 /** The finding, where the chain reached a day below nought: the lowest it goes and the day it first falls. */
 const finding = computed(() => (plan.value?.first_shortfall ? whenOf('shortfall', plan.value.first_shortfall) : null));
 
@@ -286,16 +302,14 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
 
                 <CashRiver
                     v-if="river.length"
+                    :state="hasLine ? 'ready' : 'empty'"
                     :days="river"
                     :currency="meta?.currency"
                     :decimals="plan.minimum_cash?.decimals ?? 3"
                     :label="t('cashFlow.closing')"
                     :height="230"
-                    :partly="dropped > 0 ? tn('cashFlow.bucketsWithoutClosing', dropped, {
-                        n: dropped,
-                        bucket: formatDate(firstUnavailable?.bucket, locale),
-                        reason: t(`metric.reason.${firstUnavailable?.reason}`, {}, t('metric.unavailable')),
-                    }) : null"
+                    :partly="truncation"
+                    :words="hasLine ? null : truncation"
                 />
                 <!--
                     What the engine could not see, and what the opening figure is. As much as fits is in sight and the

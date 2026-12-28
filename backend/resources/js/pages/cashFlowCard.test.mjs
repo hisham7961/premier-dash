@@ -127,8 +127,9 @@ test('the bucket table is not behind the chart\'s condition', () => {
 });
 
 test('the truncation is said in words, in both languages', () => {
-    // The drawing itself carries the sentence, as the part it could not draw.
-    assert.match(page, /:partly="dropped > 0 \?/);
+    // The drawing itself carries the sentence, as the part it could not draw, or as all it has to say.
+    assert.match(page, /:partly="truncation"/);
+    assert.match(page, /dropped\.value > 0 \?/);
     assert.match(page, /cashFlow\.bucketsWithoutClosing/);
 
     for (const dictionary of ['en.js', 'ar.js']) {

@@ -44,6 +44,7 @@ import { budgets as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useOpenable } from '../composables/useOpenable.js';
+import { isolateFigures } from '../components/figureText.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatDateTime } from '../lib/format.js';
 import { isAvailable } from '../lib/metric.js';
@@ -144,6 +145,16 @@ const saidOf = (entry) => {
     return [...new Set(lines.filter(Boolean))];
 };
 
+/*
+ * Which of those sentences names a version, and where that version is kept.
+ *
+ * The sentence is its own key: two periods approved in the same version say the same sentence and lead to the same
+ * place, so they are one line that still leads where it led when it was a line of its own.
+ */
+const versionsIn = (entry) => new Map(entry.periods
+    .filter((period) => period.version && versionsOf(period.version))
+    .map((period) => [saidIn(period.version), versionsOf(period.version)]));
+
 const anyYear = computed(() => {
     for (const entry of subjects.value) {
         const sentence = basis(entry.year?.forecast);
@@ -209,7 +220,12 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
                                 <VarianceText :metric="item.variance" :favourable="item.favourable" />
                             </template>
                         </Bullet>
-                        <NoteLine :notes="saidOf(entry)" marked />
+                        <NoteLine :notes="saidOf(entry)" marked>
+                            <template #default="{ note }">
+                                <OpenableLink v-if="versionsIn(entry).has(note)" :to="versionsIn(entry).get(note)">{{ note }}</OpenableLink>
+                                <template v-else>{{ isolateFigures(String(note)) }}</template>
+                            </template>
+                        </NoteLine>
                     </SheetPart>
 
                     <!-- The fiscal year the periods sit in: plan to date, and where a run rate ends it. -->
