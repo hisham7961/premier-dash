@@ -29,6 +29,7 @@ import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BORROWED } from '../../docs/design/borrowed.mjs';
 import { hashes, keepFound, register, takeIn } from '../../docs/design/coverage.mjs';
 import { CENTERS } from '../../docs/design/surfaces.mjs';
 import { comparedAll, knownIn, written } from './compare.mjs';
@@ -212,7 +213,8 @@ for (const line of mine) {
         pictures: [...new Set([...(kept.pictures ?? []), ...made])].sort(), states: [...new Set([...(kept.states ?? []), ...states])].sort(),
         whole: { of: hash.get(line.id), open: found.reduce((sum, one) => sum + lost(one), 0) + (was.length > 0 && is.length === 0 ? 1 : 0), said: found.reduce((sum, one) => sum + one.told.length, 0), windows: found.length, ...(found.some(({ left }) => left) ? { left: Math.max(...found.map(({ left }) => left ?? 0)) } : {}) },
         works: { of: hash.get(line.id), open: fresh.length, readers: [...new Set(is.map(({ reader }) => reader))].sort(), pressed: is.reduce((sum, { presses = [] }) => sum + presses.length, 0) },
-        clothes: marks.length,
+        clothes: marks.filter(({ kind }) => !(kind in BORROWED)).length,
+        borrowed: Object.fromEntries(Object.keys(BORROWED).map((kind) => [kind, marks.filter((one) => one.kind === kind).reduce((sum, { times }) => sum + times, 0)]).filter(([, times]) => times > 0)),
     };
 }
 mkdirSync(SHEETS, { recursive: true });
@@ -235,9 +237,9 @@ if (!flags.quick || flags.sheets) {
 }
 writeFileSync(join(SHEETS, 'whole.md'), written(pages, { all: Boolean(flags.all) }));
 writeFileSync(join(SHEETS, 'faults.md'), ['# What does not work', '', ...[...Map.groupBy(broken, ({ kind, what, file }) => `${kind}: ${what}${file ? ` (${file})` : ''}`)].map(([what, all]) => `- ${what}; ${all.length} times, first at ${all[0].address} (${all[0].reader}, ${all[0].language}, ${all[0].width})`), ''].join('\n'));
-writeFileSync(join(SHEETS, 'clothes.md'), ['# What is left of the old clothes', '', ...[...Map.groupBy(clothes, ({ kind }) => kind)].sort(([, a], [, b]) => b.length - a.length).flatMap(([kind, all]) => [`## ${kind} (${all.length})`, '', ...[...Map.groupBy(all, ({ what, file }) => `${what}${file ? ` in ${file.replace('backend/resources/js/', '')}` : ''}`)].map(([what, some]) => `- ${what}: ${[...new Set(some.map(({ page }) => page))].slice(0, 6).join(', ')}${some.length > 6 ? ' …' : ''}`), ''])].join('\n'));
+writeFileSync(join(SHEETS, 'clothes.md'), ['# What is left of the old clothes', '', ...[...Map.groupBy(clothes, ({ kind }) => kind)].sort(([one, a], [other, b]) => (other in BORROWED) - (one in BORROWED) || b.length - a.length).flatMap(([kind, all]) => [`## ${BORROWED[kind] ? `${BORROWED[kind]}, which is not of the Control Room` : kind} (${all.length})`, '', ...[...Map.groupBy(all, ({ what, file }) => `${what}${file ? ` in ${file.replace('backend/resources/js/', '')}` : ''}`)].map(([what, some]) => `- ${what}: ${[...new Set(some.map(({ page }) => page))].slice(0, 6).join(', ')}${some.length > 6 ? ' …' : ''}`), ''])].join('\n'));
 
 const sum = (of) => pages.reduce((all, one) => all + one[of].length, 0);
 const worst = broken.filter(({ kind }) => kindsOfFaults.has(kind)).length;
-console.log(`${pages.filter(({ whole }) => whole).length} of ${pages.length} openings are whole: gone ${sum('gone')}, changed ${sum('changed')}, fewer ${sum('less')}, explained ${sum('told')}. ${broken.length} faults that were not there before, ${worst} of them break something. ${clothes.length} marks of the old clothes. ${minutes()} minutes. ${SHEETS}/whole.md, faults.md, clothes.md`);
-process.exit(pages.every(({ whole }) => whole) && broken.length === 0 ? 0 : 1);
+console.log(`${pages.filter(({ whole }) => whole).length} of ${pages.length} openings are whole: gone ${sum('gone')}, changed ${sum('changed')}, fewer ${sum('less')}, explained ${sum('told')}. ${broken.length} faults that were not there before, ${worst} of them break something. ${clothes.filter(({ kind }) => !(kind in BORROWED)).length} marks of the old clothes, ${clothes.filter(({ kind }) => kind in BORROWED).length} of another direction. ${minutes()} minutes. ${SHEETS}/whole.md, faults.md, clothes.md`);
+process.exit(pages.every(({ whole }) => whole) && broken.length === 0 && clothes.every(({ kind }) => !(kind in BORROWED)) ? 0 : 1);

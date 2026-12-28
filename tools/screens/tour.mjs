@@ -99,7 +99,7 @@ const theBrowser = () => (browser.isConnected() ? browser : (another ??= launche
 const marks = await filesByMark();
 const open = opener({
     base: BASE, tokens, router, pages, fileOf, frameOf, press: Boolean(flags.press), book: await vocabulary(),
-    says: SAYS ? { explored, round: Boolean(flags.round), judged: Boolean(flags.judged), dress: flags.clothes ? dressed() : null } : null,
+    says: SAYS ? { explored, round: Boolean(flags.round), judged: Boolean(flags.judged), dress: flags.clothes ? await dressed() : null } : null,
     pictures: !flags.pictures ? null : SAYS ? ({ theme, path, ...view }) => join(OUT, 'pictures', `${fileName(view, theme, path)}.jpg`) : ({ reader, address, language, theme, width, state, pressed }) => join(OUT, 'pictures', `${[reader, address.replace(/^\//, '').replace(/[^\w]+/g, '-') || 'start', language, theme, width, state === 'ordinary' ? null : state, pressed?.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40)].filter(Boolean).join('.')}.jpg`),
 });
 

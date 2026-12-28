@@ -513,6 +513,7 @@ class _Teller {
       'tall': tour._height.round(),
       'wide': _wide.round(),
       'waits': tour._parts.any(_Tour._isWaiting),
+      'ruled': _ruled(),
       if (state != 'ordinary') 'said': tour._saidOfItself(),
     };
     if (pictures && _env['TOUR_PICTURES'] != null) sight['pictures'] = await _drawnIn();
@@ -658,6 +659,25 @@ class _Teller {
     }
 
     return walk((_open.last as ModalRoute<dynamic>).subtreeContext! as Element, isMute: false);
+  }
+
+  /// How many lines part one row from the next. One alone in its place stays: it stands under a head.
+  int _ruled() {
+    final lines = <Element, int>{};
+    void visit(Element element) {
+      if (element.widget is! Divider) return element.debugVisitOnstageChildren(visit);
+      element.visitAncestorElements((above) {
+        if (above is! MultiChildRenderObjectElement && above is! SliverMultiBoxAdaptorElement) {
+          return true;
+        }
+        lines[above] = (lines[above] ?? 0) + 1;
+        return false;
+      });
+    }
+
+    visit((_open.last as ModalRoute<dynamic>).subtreeContext! as Element);
+
+    return lines.values.where((many) => many > 1).fold(0, (all, many) => all + many);
   }
 
   /// What a part is to whoever hears the page, and nothing for one that cannot be used.

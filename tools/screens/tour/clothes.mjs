@@ -5,9 +5,15 @@
  *
  * It counts and names; it does not say whether a page is good. What is right as it is stands in
  * `clothes-known.json` with its reason.
+ *
+ * Three of its kinds are no clothes but another direction: `paper`, `flow` and `finding`, by the names that
+ * `docs/design/borrowed.mjs` has for them. It reads the source, and this looks at what a page came out as. No reason
+ * excuses them.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { BORROWED, hasFigure, saysMore } from '../../../docs/design/borrowed.mjs';
 import { TREE } from './pages.mjs';
 
 /** Runs in the browser, on the page as it stands. */
@@ -19,8 +25,10 @@ export function clothes({ tokens, theme, phone }) {
         const where = el ? globalThis.__whereOf?.(el) ?? {} : {};
         const key = `${kind} ${what} ${where.file ?? ''}`;
         const one = found.get(key);
-        if (one) { one.times++; return; }
+        if (one) { one.times++; return one; }
         found.set(key, { kind, what, file: where.file ?? null, at: where.at ?? null, times: 1 });
+
+        return found.get(key);
     };
     const brush = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
     const seen = new Map();
@@ -47,14 +55,18 @@ export function clothes({ tokens, theme, phone }) {
     const corners = Object.values(tokens.corner).map(Number);
     const spaces = new Set([0, 1, 2, ...Object.values(tokens.space).map(Number)]);
     const px = (css) => parseFloat(css) || 0;
+    /** The rows that lie over one another in one place, each with a line above or beneath it. */
+    const lined = new Map();
     const boxes = [];
     const figures = [];
 
     for (const el of document.body.querySelectorAll('*')) {
         if (['SCRIPT', 'STYLE', 'TEMPLATE', 'OPTION', 'BR'].includes(el.tagName) || !shown(el)) continue;
         const box = el.getBoundingClientRect();
-        if (box.width <= 1 || box.height <= 1) continue;
         const style = getComputedStyle(el);
+        // Something as thin as a line between two of its kind is one, whatever it is made of.
+        if (box.height > 0 && box.height <= 2 && box.width > 160 && colour(style.backgroundColor)[3] > 0.02 && el.parentElement) { const all = lined.get(el.parentElement) ?? new Map(); all.set(el, 'thin'); lined.set(el.parentElement, all); }
+        if (box.width <= 1 || box.height <= 1) continue;
         const isInSvg = el.ownerSVGElement !== null && el.ownerSVGElement !== undefined;
         const isCode = el.closest('code, pre, kbd, samp, [data-code], .mono') !== null;
         const text = [...el.childNodes].filter((one) => one.nodeType === 3).map((one) => one.textContent).join('').trim();
@@ -70,7 +82,17 @@ export function clothes({ tokens, theme, phone }) {
         if (isInSvg) { for (const one of ['fill', 'stroke']) if (style[one] !== 'none' && !/^url/.test(style[one]) && !isGiven(style[one])) say('colour', `${one === 'fill' ? 'a shape' : 'a line'} in ${hex(colour(style[one]))}`, el); continue; }
         const ground = colour(style.backgroundColor);
         if (ground[3] > 0.02 && !isGiven(style.backgroundColor)) say('colour', `a ground in ${hex(ground)}`, el);
+        if (/repeating-linear-gradient\((?:0deg|90deg|180deg|to \w+|rgb|color|oklch|oklab)/.test(style.backgroundImage) && box.width > 160 && box.height > 80) say('paper', 'a ground of ruled paper', el);
         const isLined = ['Top', 'Right', 'Bottom', 'Left'].filter((side) => px(style[`border${side}Width`]) > 0 && style[`border${side}Style`] !== 'none' && colour(style[`border${side}Color`])[3] > 0.02);
+        const inset = /inset/.test(style.boxShadow) ? /\b0px (-?)1px 0px 0px inset|inset 0px (-?)1px 0px/.exec(style.boxShadow) : null;
+        const over = isLined.includes('Top') || inset && !(inset[1] || inset[2]);
+        const beneath = isLined.includes('Bottom') || inset && Boolean(inset[1] || inset[2]);
+        if (over !== beneath && !(isLined.length > 2) && !isInSvg) {
+            const row = el.closest('tr') ?? el;
+            const all = lined.get(row.parentElement) ?? new Map();
+            all.set(row, over ? 'over' : 'beneath');
+            lined.set(row.parentElement, all);
+        }
         for (const side of isLined.slice(0, 1)) if (!isGiven(style[`border${side}Color`])) say('colour', `an edge in ${hex(colour(style[`border${side}Color`]))}`, el);
         if (/gradient/.test(style.backgroundImage) && !/repeating/.test(style.backgroundImage)) say('gradient', 'a ground that runs from one colour to another', el);
         const isFloating = el.closest('[role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [popover]') !== null;
@@ -82,6 +104,38 @@ export function clothes({ tokens, theme, phone }) {
         const parent = el.parentElement ? getComputedStyle(el.parentElement).backgroundColor : null;
         const isBox = box.width > 160 && box.height > 56 && !el.matches('button, a, input, select, textarea, tr, td, th, table, main, body, html, nav, header, [role="dialog"]') && round >= 4 && (isLined.length === 4 || (ground[3] > 0.5 && style.backgroundColor !== parent));
         if (isBox && root.contains(el)) boxes.push({ el, box });
+    }
+
+    // One line stays under the head and one over the total, so what counts are the lines between the rows themselves.
+    for (const [group, all] of lined) {
+        if (group.matches?.('thead, tfoot')) continue;
+        const rows = [...group.children].filter((one) => shown(one) && !all.get(one)?.startsWith('thin') && one.getBoundingClientRect().height > 2);
+        const high = (el) => el.getBoundingClientRect().top;
+        const inOrder = rows.filter((one, at) => at === 0 || high(one) > high(rows[at - 1]) + 4);
+        if (inOrder.length < 3 || inOrder.length < rows.length) continue;
+        const thin = [...all].filter(([, how]) => how === 'thin').length;
+        // The filters over a list and the pager under it are no rows of it.
+        const isAlike = (one, other) => one.tagName === other.tagName && (one.classList.length === 0 || other.classList.length === 0 || [...one.classList].some((name) => other.classList.contains(name)));
+        const between = inOrder.slice(0, -2).filter((one, at) => isAlike(one, inOrder[at + 1])).filter((one) => { const at = inOrder.indexOf(one); return all.get(one) === 'beneath' || all.get(inOrder[at + 1]) === 'over'; }).length + Math.max(0, thin - 1);
+        if (between >= (group.matches('tbody, table') ? 1 : 2)) say('paper', 'a line between one row and the next', inOrder[1]);
+    }
+    for (const svg of document.querySelectorAll('svg')) {
+        const curved = [...svg.querySelectorAll('path')].filter((one) => shown(one) && /[CcSsQq]/.test(one.getAttribute('d') ?? '') && one.getBoundingClientRect().width > 60).map((one) => ({ one, style: getComputedStyle(one) }));
+        const isBand = curved.some(({ one, style }) => style.fill !== 'none' && colour(style.fill)[3] > 0.02 && /z\s*$/i.test(one.getAttribute('d')));
+        const thick = curved.filter(({ style }) => style.stroke !== 'none').map(({ style }) => px(style.strokeWidth));
+        if (isBand || Math.max(...thick, 0) - Math.min(...thick, Infinity) > 1.5) say('flow', 'bands as thick as what they carry', svg);
+    }
+    /** The headings, with whether a figure or a drawing leads under them, for whoever knows the words. */
+    for (const one of root.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"]')) {
+        if (!shown(one) || one.closest('[role="dialog"]')) continue;
+        let panel = one.parentElement;
+        while (panel && panel !== root && !(px(getComputedStyle(panel).borderTopLeftRadius) >= 8 && panel.getBoundingClientRect().width > 160)) panel = panel.parentElement;
+        const leads = panel && panel !== root && [...panel.querySelectorAll('*')].some((el) => !one.contains(el) && (el.tagName === 'svg' ? el.getBoundingClientRect().width > 160 : /\d/.test([...el.childNodes].filter((each) => each.nodeType === 3).map((each) => each.textContent).join('')) && px(getComputedStyle(el).fontSize) >= 28));
+        const plain = (text) => text.replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim();
+        const mine = say('heading', plain(one.textContent), one);
+        // The period stands in the head beside the words.
+        mine.apart = [...one.childNodes].map((each) => plain(each.textContent)).filter(Boolean);
+        if (leads) mine.leads = true;
     }
 
     const within = boxes.filter(({ el }) => boxes.some((other) => other.el !== el && other.el.contains(el)));
@@ -99,13 +153,39 @@ export function clothes({ tokens, theme, phone }) {
     return [...found.values()].sort((a, b) => b.times - a.times);
 }
 
+const flat = (node, path = '') => Object.entries(node).flatMap(([key, one]) => (typeof one === 'string' ? [[path + key, one]] : one && typeof one === 'object' ? flat(one, `${path}${key}.`) : []));
+/** Says of a heading whether it states a finding, by the English words of what the application wrote there. Null where it did not write it. */
+export function headingsBy(dictionaries) {
+    const english = new Map(flat(dictionaries.en));
+    const plain = new Map();
+    const open = [];
+    for (const words of Object.values(dictionaries)) for (const [key, text] of flat(words)) {
+        const said = english.get(key) ?? text;
+        if (!text.includes('{')) { plain.set(text, plain.has(text) && !saysMore(plain.get(text)) ? plain.get(text) : said); continue; }
+        const own = text.replace(/\{\w+\}/g, '').replace(/[^\p{L}]/gu, '').length;
+        if (own >= 6) open.push({ own, said, fits: new RegExp(`^${text.split(/(\{\w+\})/).map((one, at) => (at % 2 === 0 ? one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : hasFigure(one) ? '\\P{L}*\\p{N}.*?' : '.+?')).join('')}$`, 'u') });
+    }
+    open.sort((a, b) => b.own - a.own);
+
+    return (text, leads) => {
+        const said = plain.get(text) ?? open.find(({ fits }) => fits.test(text))?.said ?? null;
+
+        return said !== null && (hasFigure(said) || leads && saysMore(said));
+    };
+}
+
 /** Looks at pages of the tree that is asked for: with its own tokens, or with ours where it has none yet. */
-export function dressed() {
+export async function dressed() {
     const file = [join(TREE, 'design/tokens.json'), new URL('../../../design/tokens.json', import.meta.url)].find((one) => existsSync(one));
     const tokens = JSON.parse(readFileSync(file, 'utf8'));
     const known = JSON.parse(readFileSync(new URL('clothes-known.json', import.meta.url), 'utf8'));
 
+    const words = {};
+    for (const language of ['ar', 'en']) words[language] = (await import(pathToFileURL(join(TREE, `backend/resources/js/i18n/${language}.js`)).href)).default;
+    const states = headingsBy(words);
+
     return async (page, { theme, width }) => (await page.evaluate(clothes, { tokens, theme, phone: /phone|narrow/.test(width) }))
-        .filter((one) => !known.some(({ kind, file: of, what }) => kind === one.kind && (!of || new RegExp(of).test(one.file ?? '')) && (!what || new RegExp(what).test(one.what))))
+        .flatMap(({ leads, apart = [], ...one }) => (one.kind !== 'heading' ? [one] : [one.what, ...apart].some((text) => states(text, leads)) ? [{ ...one, kind: 'finding', what: `a heading that states the finding: "${one.what}"` }] : []))
+        .filter((one) => one.kind in BORROWED || !known.some(({ kind, file: of, what }) => kind === one.kind && (!of || new RegExp(of).test(one.file ?? '')) && (!what || new RegExp(what).test(one.what))))
         .map((one) => ({ ...one, theme }));
 }

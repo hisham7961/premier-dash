@@ -25,6 +25,16 @@ A surface that is added appears by itself and is open. `--check` fails while one
 
 A line may not be closed by the one who opened it, nor many lines by one sentence.
 
+**And it is the Control Room's alone.** `SYSTEM.md` names three things that belong to the other two directions, and a surface that has one of them is open, whatever else is written about it and however good it looks:
+
+| | What is counted | What stays |
+|---|---|---|
+| `paper` | a line between one row and the next, or a ground of ruled lines | one hairline under the head, one over the total |
+| `flow` | a shape whose edges curve from one side to the other, or lines that are thicker where they carry more | columns of the days, a stepped balance, a waterfall |
+| `finding` | a heading with a figure in it that the page puts there, one that says a sentence over a panel, whatever a part is given as its `finding` | a name of two or three words, a version or a year in it; the title of a state or of a question |
+
+They are counted twice. In the source (`borrowed.mjs`), for every surface at once, opened or not: it has what its own file has and what each part has that it is built of. And on the page as it is drawn, whenever its center is proven. `coverage/borrowed.md` says how many there are, which parts to mend first because they are in most, and which surfaces look finished and are not. No exception excuses one. Where the program takes something for one that is none, the judge writes it into `coverage/known/borrowed.json`: `[{"what": "paper", "file": "components/…vue", "why": "…", "by": "who", "on": "2026-12-28"}]`.
+
 ## How a center is proven, step by step
 
 What lies outside the repository (the release before as a tree of its own, the invented world, its people, the letters) is named in `proof.json` in one folder, `PROOF_HOME`; the head of `tools/screens/prove.mjs` says what stands in it. The pictures and the sheets go there too.
@@ -36,13 +46,14 @@ node tools/screens/prove.mjs sales --only='^orders$' --quick    # while at work:
 node tools/screens/prove.mjs sales                              # the center, in every window, state and for other readers
 node tools/screens/prove.mjs sales --phone                      # its screens in the app
 node docs/design/coverage.mjs --open sales                      # what each line still needs
+node docs/design/coverage.mjs --borrowed=sales                  # every line, flow and heading of another direction, with its place
 ```
 
 A run that was stopped goes on with `--go-on`. It writes into `PROOF_HOME/sheets/<tree>/<center>`:
 
 - `index.html` and the sheets, before beside after, for the eye; `00-all` shows the whole center at once;
 - `whole.md`: what is gone, changed, stands there less often or is asked of the server in another way;
-- `faults.md`: what does not work and did before; `clothes.md`: what is not of the design system.
+- `faults.md`: what does not work and did before; `clothes.md`: what is not of the design system, and first what is of another direction.
 
 and into the repository `coverage/proven/<center>.json` and `coverage/found/<center>.json`, which nobody edits by hand.
 
@@ -65,7 +76,7 @@ What a person writes:
 }
 ```
 
-Several people write beside each other, each in the files of their own center. `web.md`, `phone.md`, `parts.md`, `unreached.md` and `register.json` are written out of the source and out of those files: whoever joins the branches writes them anew with `node docs/design/coverage.mjs`, and nobody mends them by hand.
+Several people write beside each other, each in the files of their own center. `web.md`, `phone.md`, `parts.md`, `borrowed.md`, `unreached.md` and `register.json` are written out of the source and out of those files: whoever joins the branches writes them anew with `node docs/design/coverage.mjs`, and nobody mends them by hand.
 
 `whole` and `works` are the machine's word for a page and a screen. For what no machine opens (a paper, a letter, a page of an error) a person writes them the same way: by whom, when, and how it was tried. A page that is changed after it was proven is open again.
 

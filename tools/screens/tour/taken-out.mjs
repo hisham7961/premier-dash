@@ -2,9 +2,13 @@
  * Whether what is taken off a page is found: one figure, one button, one column, one link, one word, one
  * choice of a list, one hint and one field at a time. A page is taken down as it stands, then each time once
  * more without that one thing, and the two are held beside each other as two releases are.
+ *
+ * And whether a drawn page is told apart from one that has something of the directions that were not chosen.
  */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { BORROWED } from '../../../docs/design/borrowed.mjs';
+import { clothes } from './clothes.mjs';
 import { compared, lost } from './compared.mjs';
 import { READS } from './says.mjs';
 
@@ -21,11 +25,42 @@ function takeOut(kind) {
         column: () => { const head = [...main.querySelectorAll('thead th')].filter((one) => text(one).length > 2).at(1); if (!head) return undefined; const was = text(head); const at = [...head.parentElement.children].indexOf(head); for (const row of head.closest('table').querySelectorAll('tr')) row.children[at]?.remove(); return was; },
         word: () => { const el = once([...main.querySelectorAll('p')].filter((one) => one.children.length === 0 && text(one).length > 12 && text(main).split(text(one)).length === 2)); const was = el && text(el); el?.remove(); return was; },
         choice: () => { const el = [...main.querySelectorAll('select')].find((one) => shown(one) && one.options.length > 2)?.options; const was = el && text(el[el.length - 1]); el?.[el.length - 1].remove(); return was; },
-        hint: () => { const el = [...main.querySelectorAll('[title]')].find((one) => shown(one) && one.title.length > 8 && !text(main).includes(one.title) && one.title !== text(one)); const was = el?.title; el?.removeAttribute('title'); return was; },
+        hint: () => { const el = [...main.querySelectorAll('[title]')].find((one) => shown(one) && one.title.length > 8 && one.getAttribute('aria-label') !== one.title && !text(main).includes(one.title) && one.title !== text(one)); const was = el?.title; el?.removeAttribute('title'); return was; },
         field: () => { const el = [...main.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), textarea')].find(shown); const was = el && (el.getAttribute('aria-label') || el.labels?.[0]?.textContent || el.placeholder); el?.remove(); return was; },
     }[kind]();
 
     return gone === undefined ? null : gone;
+}
+
+const ROWS = ['Gross profit', 'Rent', 'Wages', 'Net profit'];
+const table = (style) => `<style>table{width:600px;border-collapse:collapse}th{border-bottom:1px solid #ccc}tfoot td{border-top:1px solid #888}${style}</style><table><thead><tr><th>Name</th></tr></thead><tbody>${ROWS.map((one) => `<tr><td>${one}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td></tr></tfoot></table>`;
+const list = (style, between = '') => `<style>ul{width:600px;padding:0;list-style:none}li{height:40px}${style}</style><ul>${ROWS.map((one) => `<li>${one}</li>`).join(between)}</ul>`;
+const drawing = (paths) => `<svg width="600" height="300" viewBox="0 0 600 300">${paths}</svg>`;
+/** What is drawn in the way of the Control Room, and what is drawn in one of the other two. */
+const DRAWN = {
+    'a table held by space, with a line under its head and one over its total': [table(''), []],
+    'rows without a line': [list('li{padding:8px 0}'), []],
+    'a panel with filters, rows and a foot': [`<style>div>*{height:60px;border-top:1px solid #ccc}</style><div style="width:600px"><header>Orders</header><form></form><section>rows</section><footer>pager</footer></div>`, []],
+    'a stepped balance over the columns of its days': [drawing('<rect x="10" y="100" width="20" height="100"/><path d="M0 40H100V80H200V60H300" fill="none" stroke="#333" stroke-width="2"/>'), []],
+    'a hatched column': ['<i style="display:block;width:200px;height:200px;background:repeating-linear-gradient(135deg,#ccc 0 2px,transparent 2px 6px)"></i>', []],
+    'a line beneath each row of a table': [table('td{border-bottom:1px solid #ccc}'), ['paper']],
+    'a line over each entry of a list but the first': [list('li+li{border-top:1px solid #ccc}'), ['paper']],
+    'a line that is a part of its own': [list('i{display:block;width:600px;height:1px;background:#ccc}', '<i></i>'), ['paper']],
+    'a ground of ruled paper': ['<div style="width:600px;height:400px;background:repeating-linear-gradient(180deg,transparent 0 31px,#ccc 31px 32px)"></div>', ['paper']],
+    'a band from one side to the other': [drawing('<path d="M0 40C300 40 300 120 600 120L600 180C300 180 300 140 0 140z" fill="#79c"/>'), ['flow']],
+    'lines that are thicker where they carry more': [drawing('<path d="M0 40C300 40 300 120 600 120" fill="none" stroke="#79c" stroke-width="2"/><path d="M0 80C300 80 300 220 600 220" fill="none" stroke="#79c" stroke-width="9"/>'), ['flow']],
+};
+/** Whether the look at a drawn page tells the one from the other. */
+async function putIn(page) {
+    const tokens = JSON.parse(readFileSync(new URL('../../../design/tokens.json', import.meta.url), 'utf8'));
+    const all = [];
+    for (const [what, [html, asked]] of Object.entries(DRAWN)) {
+        await page.setContent(`<main>${html}</main>`);
+        const found = [...new Set((await page.evaluate(clothes, { tokens, theme: 'light', phone: false })).map(({ kind }) => kind).filter((kind) => kind in BORROWED))];
+        all.push({ kind: 'drawn', what, found: Number(found.join() === asked.join()), says: found });
+    }
+
+    return all;
 }
 
 export const KINDS = ['figure', 'button', 'link', 'column', 'word', 'choice', 'hint', 'field'];
@@ -73,13 +108,16 @@ export async function selfTest({ set, tree, port, copyOf, drop, addresses = ['/'
             all.push(...results.map((one) => ({ ...one, address })));
             for (const { kind, what, found, says } of results) console.log(`${address} ${kind}${what === null ? '' : ` "${what}"`}: ${found === 0 ? 'nothing is found' : `found, ${says[0]}`}`);
         }
+        const drawn = await putIn(await browser.newPage({ viewport: { width: 1440, height: 900 } }));
+        all.push(...drawn);
+        for (const { what, found } of drawn) console.log(`${what}: ${found > 0 ? 'as it should be' : 'not told right'}`);
     } finally {
         await browser.close();
         stopServer();
         drop(process.env.DB_DATABASE);
     }
     const wrong = all.filter(({ kind, found }) => (kind === 'nothing') === (found > 0));
-    console.log(wrong.length === 0 ? `Everything that was taken out was found, ${all.length} trials.` : `${wrong.length} of ${all.length} trials went wrong.`);
+    console.log(wrong.length === 0 ? `Everything that was taken out was found, and what is of another direction was told apart: ${all.length} trials.` : `${wrong.length} of ${all.length} trials went wrong.`);
 
     return Number(wrong.length > 0);
 }

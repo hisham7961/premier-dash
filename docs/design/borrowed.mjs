@@ -27,10 +27,8 @@ const NAMES = /^(?:no|version|from|to|latest|name|named|who|what|day|date|when|y
 const NUMBERED = /\b(?:version|draft|round|step|year|page|stage|part|edition|level|article|clause)s? \{n\}/i;
 const VERBS = /\b(?:is|are|was|were|has|have|had|does|do|did|can|cannot|could|may|might|must|will|would|should|needs?|stands?|holds?|comes?|goes|falls?|fell|rose|grew|costs?|made|makes?|left|owes?|waits?|reach(?:es|ed)?)\b/i;
 
-/** Whether the words of a heading, as they are written in English, carry a figure that was counted or measured. */
+/** Whether the words of a heading carry a figure that was counted or measured: one the page puts in. "The last 30 days" is a name. */
 export function hasFigure(words) {
-    if (/\d/.test(words.replace(/\b(?:19|20)\d\d\b/g, ''))) return true;
-
     return [...words.matchAll(/\{(\w+)\}/g)].some(([, name]) => (name === 'n' ? !NUMBERED.test(words) : !NAMES.test(name)));
 }
 
@@ -39,6 +37,8 @@ export const saysMore = (words) => words.split(/\s+/).length > 3
     && !/^(?:what|who|whom|whose|which|how|why|where|when|whether|if|until|as|before|after|while)\b/i.test(words)
     && VERBS.test(words.replace(/\b(?:that|which|who|whose|whom|where|when)\b.*/i, ''));
 
+/** The words of a key, and of one that counts those for many. */
+const said = (english, key) => english.get(key) ?? english.get(`${key}.other`) ?? english.get(`${key}.many`);
 export const stated = (words) => hasFigure(words) || saysMore(words);
 
 /* ── The web ───────────────────────────────────────────────────────────────────────────── */
@@ -132,7 +132,7 @@ export function carriedByVue(source, english = new Map(), isDrawing = false) {
     for (const { index } of source.matchAll(/`[^`\n]*(?<![\w.-])[CcSsQq] ?-?\$\{[^`\n]*?\}[ ,]-?\$\{[^`\n]*?\}[ ,]-?\$\{[^`\n]*`/g)) found.push({ what: 'flow', line: lineAt(index), says: 'a shape with edges that curve', ...(start < 0 ? { by: [...source.slice(0, index).matchAll(/^export (?:const|function) (\w+)/gm)].at(-1)?.[1] } : {}) });
     for (const { keys, line, isPanel, given } of start < 0 ? [] : headingsOf(source, start, end)) {
         if (given) { found.push({ what: 'finding', line, says: `${given} is given a finding for its heading` }); continue; }
-        const words = keys.map((key) => english.get(key)).filter(Boolean);
+        const words = keys.map((key) => said(english, key)).filter(Boolean);
         const wrong = words.find((one) => hasFigure(one) || isPanel && saysMore(one));
         if (wrong) found.push({ what: 'finding', line, says: `"${wrong}"` });
     }
@@ -165,7 +165,7 @@ function headingsOfClass(source, from, english) {
         const call = source.slice(index, closes(source, source.indexOf('(', index)) + 1);
         const title = /[(,]\s*(?:title|label):\s*([\s\S]{0,160}?)(?:,\s*\w+:|\)$)/.exec(call)?.[1];
         for (const [, key] of title?.matchAll(/'((?:[a-z]\w*\.)+\w+)'/gi) ?? []) {
-            const words = english.get(key);
+            const words = said(english, key);
             if (words && stated(words)) found.push({ what: 'finding', line: from + source.slice(0, index).split('\n').length - 1, says: `"${words}"` });
         }
     }
@@ -188,6 +188,11 @@ export async function borrowedIn(root, { known = [] } = {}) {
     const JS = join(root, 'backend/resources/js');
     const LIB = join(root, 'mobile/lib');
     const words = existsSync(join(JS, 'i18n/en.js')) ? new Map(flat((await import(pathToFileURL(join(JS, 'i18n/en.js')).href)).default)) : new Map();
+    // The app has a dictionary of its own beside the keys it shares.
+    for (const file of under(join(LIB, 'l10n'), /\.dart$/)) for (const [, key, text] of readFileSync(file, 'utf8').matchAll(/'([\w.]+)':\s*((?:'(?:[^'\\\n]|\\.)*'\s*)+)/g)) {
+        const said = [...text.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map(([, one]) => one).join('');
+        if (!words.has(key) && !/[\u0600-\u06ff]/.test(said)) words.set(key, said);
+    }
     const isKnown = (what, at) => known.some((one) => one.what === what && at.replace(/:\d+$/, '') === one.file && String(one.why ?? '').length >= 25 && one.by && one.on);
     const own = new Map();
     const uses = new Map();

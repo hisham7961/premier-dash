@@ -164,6 +164,9 @@ export function recordOf({ name, address, page, reader, language, led, sights, l
         const to = sight.told && sight.form?.startsWith('page ') ? `/${sight.classes.filter((one) => one.endsWith('Screen')).join(' ')}` : null;
         record.presses.push({ path: sight.path, asks: asksOf(sight.asks), things, ...(sight.form ? { form: sight.form } : {}), ...(sight.told ? { told: sight.told } : {}), ...(to && to !== '/' ? { to } : {}), ...(sight.classes?.length ? { opens: sight.classes } : {}) });
     }
+    // What the source says of the other directions is said by `docs/design/borrowed.mjs`; this is what was drawn.
+    const ruled = Math.max(0, ...sights.filter(({ state }) => !state || state === 'ordinary').map((one) => one.ruled ?? 0));
+    if (ruled > 0) record.clothes = [{ kind: 'paper', what: 'a line between one row and the next', file: null, at: null, times: ruled }];
     record.forms = [`page ${page}`, ...record.presses.filter(({ form, told: where }) => form && !where).map(({ form }) => `form ${form}`)];
 
     return record;

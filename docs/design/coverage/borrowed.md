@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 389 | 1602 | 96 |
 | A flow in bands (`flow`) | 5 | 45 | 4 |
-| A heading that states the finding (`finding`) | 10 | 11 | 3 |
-| Any of the three | 404 | 1603 of 2818 | 97 |
+| A heading that states the finding (`finding`) | 18 | 53 | 3 |
+| Any of the three | 412 | 1604 of 2818 | 97 |
 
 ## Where mending reaches furthest
 
@@ -43,6 +43,7 @@ A place in a shared part goes from every surface at once.
 - paper, `components/workforce/memory/KnowledgeRow.vue:56`: .kept + .kept has a line of its own (28 lines)
 - paper, `components/workforce/shared/CheckRows.vue:55`: .checks li has a line of its own (28 lines)
 - paper, `components/workforce/shared/MoveChanges.vue:58`: .move__changes > div + div has a line of its own (28 lines)
+- finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (27 lines)
 - paper, `components/workforce/plan/MissingPart.vue:55`: .gaps li has a line of its own (26 lines)
 - paper, `components/workforce/studio/StepsBoard.vue:129`: .all__one has a line of its own (26 lines)
 - paper, `components/workforce/quality/WayOfResult.vue:55`: .way__reviews > * + * has a line of its own (25 lines)
@@ -52,14 +53,17 @@ A place in a shared part goes from every surface at once.
 - paper, `components/workforce/arrange/RoomSetsPart.vue:62`: li + li has a line of its own (23 lines)
 - paper, `components/workforce/memory/KnownRow.vue:50`: .known + .known has a line of its own (23 lines)
 - paper, `components/workforce/memory/LayerStrip.vue:63`: .layer + .layer has a line of its own (23 lines)
-- paper, `components/workforce/ops/ComingPart.vue:48`: .days__one has a line of its own (23 lines)
 
 ## A flow, or a heading that states the finding
 
 - flow, `components/charts/flow.js:136`: a shape with edges that curve (1 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (43 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (43 lines)
+- finding, `components/enterprise/builder/PreviewResult.vue:38`: "{n} rows refused" (4 lines)
 - finding, `components/enterprise/builder/ProposedLines.vue:48`: "Filled in by themselves: {n}. Look at them." (1 lines)
+- finding, `components/legal/law/TriedOut.vue:50`: "{n} cases came out wrong" (1 lines)
+- finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (27 lines)
+- finding, `components/workforce/ops/HealthOf.vue:57`: "{n} things need a look." (21 lines)
 - flow, `kit/draw/flow.dart:209`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:211`: a shape with edges that curve (1 lines)
 - finding, `pages/admin/ErrorsPage.vue:343`: "The last {count} occurrences" (1 lines)
@@ -68,6 +72,10 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/CashFlowPage.vue:273`: LeadArea is given a finding for its heading (1 lines)
 - finding, `pages/FinancePage.vue:302`: LeadArea is given a finding for its heading (1 lines)
 - finding, `pages/FinancePage.vue:394`: "{share} of what is owed is over 90 days old" (1 lines)
+- finding, `pages/strategy/markets/MarketsPage.vue:125`: "{n} markets" (17 lines)
+- finding, `screens/legal/approvals_screen.dart:181`: "{n} waiting" (1 lines)
+- finding, `screens/legal/company_books.dart:313`: "{n} entries" (1 lines)
+- finding, `screens/legal/company_months.dart:275`: "{n} entries" (2 lines)
 - finding, `screens/legal/cost_of_change.dart:112`: "No amount is worked out for these" (3 lines)
 - finding, `screens/legal/legal_payments.dart:41`: "Legal costs and fines still to pay" (1 lines)
 - finding, `screens/legal/risks_screen.dart:603`: "Only one of these can be charged" (1 lines)
@@ -209,9 +217,9 @@ And 453 that wait for their redesign.
 
 255 that wait for their redesign.
 
-## AI workforce and virtual office (363 of 660 lines)
+## AI workforce and virtual office (364 of 660 lines)
 
-363 that wait for their redesign.
+364 that wait for their redesign.
 
 ## Enterprise center (V7) (159 of 212 lines)
 
