@@ -192,8 +192,12 @@ class EntryRow extends StatelessWidget {
     this.beneath,
     this.onTap,
     this.goesOn = false,
+    this.way,
     this.mark,
   });
+
+  /// At the end, in place of the sign that something opens: which way it opens, for a row that opens where it stands.
+  final IconData? way;
 
   /// Behind the name: the way to what it means.
   final Widget? mark;
@@ -312,9 +316,9 @@ class EntryRow extends StatelessWidget {
                         children: [names, end],
                       ),
               ),
-              if (goesOn) ...[
+              if (goesOn || way != null) ...[
                 const SizedBox(width: Space.one),
-                Icon(Signs.onward, size: 18, color: shades.text3),
+                Icon(way ?? Signs.onward, size: 18, color: shades.text3),
               ],
             ],
           ),

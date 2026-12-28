@@ -7,6 +7,7 @@ export 'bar.dart';
 export 'draw/draw.dart';
 export 'field.dart';
 export 'figure.dart';
+export 'fold.dart';
 export 'hatch.dart';
 export 'head.dart';
 export 'mark.dart';
