@@ -40,7 +40,7 @@ const about = computed(() => props.one.doing?.title ?? saidIn(props.one.why, loc
     align-items: center;
     gap: 11px;
     width: 100%;
-    padding: 8px 10px;
+    padding: var(--space-2) 10px;
     font: inherit;
     text-align: start;
     color: var(--hq-ink);
@@ -53,13 +53,13 @@ const about = computed(() => props.one.doing?.title ?? saidIn(props.one.why, loc
 .person:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: -2px; }
 .person--chosen { background: var(--hq-tint); }
 .person__words { display: grid; gap: 1px; min-width: 0; }
-.person__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 14px; line-height: 1.5; font-weight: 650; overflow-wrap: anywhere; }
-.person__name small { font-size: 12px; font-weight: 500; color: var(--hq-muted); }
-.person__state { display: flex; align-items: center; gap: 6px; font-size: 12.5px; line-height: 1.5; color: var(--hq-muted); }
-.person__about { font-size: 13px; line-height: 1.5; text-align: -webkit-match-parent; text-align: match-parent; overflow-wrap: anywhere; }
+.person__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); font-weight: 650; overflow-wrap: anywhere; }
+.person__name small { font-size: var(--type-0); font-weight: 500; color: var(--hq-muted); }
+.person__state { display: flex; align-items: center; gap: 6px; font-size: var(--type-0); line-height: var(--leading-body); color: var(--hq-muted); }
+.person__about { font-size: var(--type-1); line-height: var(--leading-body); text-align: -webkit-match-parent; text-align: match-parent; overflow-wrap: anywhere; }
 /* Name and state in one line, and beneath them what it is about. */
 .person--brief { padding-block: 6px; }
 .person--brief .person__words { grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; align-items: baseline; }
 .person--brief .person__state { justify-self: end; }
-.person--brief .person__about { grid-column: 1 / -1; font-size: 12.5px; }
+.person--brief .person__about { grid-column: 1 / -1; font-size: var(--type-0); }
 </style>

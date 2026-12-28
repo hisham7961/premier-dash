@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const JS_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const CSS = ['tokens.css', 'app.css'].map((name) => join(JS_ROOT, '..', 'css', name));
+const CSS = ['tokens.css', 'app.css', 'office.css'].map((name) => join(JS_ROOT, '..', 'css', name));
 
 /**
  * Tokens defined outside the two stylesheets, with the reason each is safe.

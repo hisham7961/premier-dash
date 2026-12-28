@@ -118,7 +118,7 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
 </script>
 
 <template>
-  <PageBody ref="body" class="hq" :class="{ 'hq--full': covers, 'hq--drawn': isDrawn && picture !== null && !isEmpty }" :style="laid.above === null ? null : { '--above': `${laid.above + 12}px` }" @keydown.esc="isFull = false">
+  <PageBody ref="body" class="hq" :class="{ 'hq--full': covers, 'hq--drawn': isDrawn && picture !== null && !isEmpty, 'hq--near': (stage?.isModel ?? false) && !showsHouses && (!place.building || chosen !== null) }" :style="laid.above === null ? null : { '--above': `${laid.above + 12}px` }" @keydown.esc="isFull = false">
     <div ref="house" class="hq__house">
       <header ref="head" class="hq__head">
         <h1><bdi>{{ word('title', { name }) }}</bdi></h1>
@@ -138,7 +138,7 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
           </div>
           <aside ref="side" class="hq__side">
             <HousesCard v-if="isDrawn && showsHouses && hasHouses" class="hq__floors" :resource="housesAsked" :houses="houses" :here="`o${picture.office.id}`" @open="enter" />
-            <SideCard v-else-if="isDrawn" class="hq__floors" :title="word('floors.label')" look="glass"><FloorsList :layout="picture.layout" :counts="picture.counts" :figures="picture.figures" :gatherings="picture.gatherings" :place="place" :brief="chosen !== null || list !== null" @go="(where) => { go(where); stage?.show(where); }" /></SideCard>
+            <SideCard v-else-if="isDrawn" class="hq__floors" :class="{ 'hq__floors--brief': chosen !== null || list !== null }" :title="word('floors.label')" look="glass"><FloorsList :layout="picture.layout" :counts="picture.counts" :figures="picture.figures" :gatherings="picture.gatherings" :place="place" :brief="chosen !== null || list !== null" @go="(where) => { go(where); stage?.show(where); }" /></SideCard>
             <FigurePanel v-if="chosen?.kind === 'figure'" :key="picked" class="hq__panel" :figure="chosen.figure" :zone="picture.office.zone" :old="isOld" @close="close" @changed="again" />
             <RoomPanel v-else-if="chosen?.kind === 'room'" :key="picked" class="hq__panel" :room="chosen.room" :picture="picture" @close="close" @pick="choose" />
             <PeopleCard v-else-if="list && isDrawn" :key="counted" class="hq__panel" :title="list.title" :people="list.people" :none="word('counts.nobody')" closes @close="close" @pick="choose" />
@@ -163,28 +163,28 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
     --side: 316px;
     --hq-round: 28px;
 }
-.hq.hq { max-width: none; padding-block: 10px 12px; }
+.hq.hq { max-width: none; padding-block: 10px var(--space-3); }
 .hq__house { position: relative; display: grid; gap: 10px; min-width: 0; }
-.hq__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--hq-ink); }
-.hq__head h1 { flex-basis: 100%; margin: 0; font-size: 24px; line-height: 1.35; font-weight: 700; }
+.hq__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); color: var(--hq-ink); }
+.hq__head h1 { flex-basis: 100%; margin: 0; font-size: 24px; line-height: var(--leading-head); font-weight: 700; }
 .hq__head p { margin: 0; }
-.hq__now { padding: 6px 16px; font-size: 15px; line-height: 24px; font-weight: 700; color: var(--hq-on-day); background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); border-radius: 99px; }
-.hq__old { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 6px 4px 14px; font-size: 13px; background: var(--hq-card); border-radius: 18px; }
-.hq__again { min-height: 32px; padding: 2px 12px; font: inherit; font-weight: 600; color: var(--hq-on-chosen); background: var(--hq-chosen); border: 0; border-radius: 99px; cursor: pointer; }
-.hq__links { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13.5px; font-weight: 600; }
-.hq__links :deep(a) { display: inline-flex; align-items: center; min-height: 36px; padding: 2px 15px; color: var(--hq-ink); text-decoration: none; background: var(--hq-glass); border-radius: 99px; box-shadow: inset 0 0 0 1px var(--hq-glass-rim); }
+.hq__now { padding: 6px var(--space-4); font-size: var(--type-2); line-height: 24px; font-weight: 700; color: var(--hq-on-day); background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); border-radius: var(--corner-pill); }
+.hq__old { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); padding: var(--space-1) 6px var(--space-1) 14px; font-size: var(--type-1); background: var(--hq-card); border-radius: 18px; }
+.hq__again { min-height: 32px; padding: 2px var(--space-3); font: inherit; font-weight: 600; color: var(--hq-on-chosen); background: var(--hq-chosen); border: 0; border-radius: var(--corner-pill); cursor: pointer; }
+.hq__links { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--type-1); font-weight: 600; }
+.hq__links :deep(a) { display: inline-flex; align-items: center; min-height: 36px; padding: 2px 15px; color: var(--hq-ink); text-decoration: none; background: var(--hq-glass); border-radius: var(--corner-pill); box-shadow: inset 0 0 0 1px var(--hq-glass-rim); }
 .hq__links :deep(a:hover) { color: var(--hq-on-chosen); background: var(--hq-chosen); }
 .hq__main { min-width: 0; }
-.hq__side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.hq__side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .hq__grid--list { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 10px; align-items: start; }
 .hq__grid--list .hq__side { position: sticky; inset-block-start: 76px; max-height: calc(100dvh - 96px); }
-.hq__meetings { display: grid; gap: 6px; margin-block-start: 12px; }
-.hq__meetings h3 { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--hq-muted); }
-.hq__meeting { display: grid; gap: 1px; width: 100%; padding: 10px 14px; font: inherit; font-size: 14px; font-weight: 650; text-align: start; color: var(--hq-ink); background: var(--hq-tint); border: 0; border-radius: 16px; cursor: pointer; overflow-wrap: anywhere; }
+.hq__meetings { display: grid; gap: 6px; margin-block-start: var(--space-3); }
+.hq__meetings h3 { margin: 0; font-size: var(--type-0); font-weight: 600; color: var(--hq-muted); }
+.hq__meeting { display: grid; gap: 1px; width: 100%; padding: 10px 14px; font: inherit; font-size: var(--type-2); font-weight: 650; text-align: start; color: var(--hq-ink); background: var(--hq-tint); border: 0; border-radius: 16px; cursor: pointer; overflow-wrap: anywhere; }
 .hq__meeting:disabled { cursor: default; }
-.hq__meeting small { font-size: 12.5px; font-weight: 500; color: var(--hq-muted); }
+.hq__meeting small { font-size: var(--type-0); font-weight: 500; color: var(--hq-muted); }
 .hq__meeting:focus-visible, .hq__again:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
-.hq__note { margin: 0; padding-inline: 6px; font-size: 13px; line-height: 1.6; color: var(--hq-muted); }
+.hq__note { margin: 0; padding-inline: 6px; font-size: var(--type-1); line-height: var(--leading-body); color: var(--hq-muted); }
 /* Over everything but a dialog and the way back from it. */
 .hq--full.hq--full { position: fixed; inset: 0; z-index: 55; width: auto; margin: 0; padding: 0; overflow: auto; background: var(--hq-paper); }
 
@@ -199,6 +199,9 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
     .hq--drawn .hq__side { position: absolute; inset-block: 0; inset-inline-end: 0; width: var(--side); z-index: 3; pointer-events: none; }
     .hq--drawn .hq__side > * { pointer-events: auto; }
     .hq--drawn .hq__floors { flex: 0 1 auto; margin-block-start: 14px; margin-inline-end: 14px; min-height: 150px; }
+    .hq--drawn .hq__floors--brief { flex-shrink: 0; }
+    /* From near there is wood and glass beneath the name of the house, and not the sky. */
+    .hq--near .hq__head h1 { flex: 0 1 auto; margin-inline-end: 40%; padding: var(--space-1) 18px 6px; font-size: 20px; background: var(--hq-glass); border-radius: 24px; box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); }
     .hq--drawn .hq__panel { flex: 0 1 auto; margin-block-start: auto; min-height: 0; border-radius: var(--hq-round); }
     .hq--drawn .hq__dock { position: absolute; inset-block-end: 14px; inset-inline: 14px calc(var(--side) + 14px); z-index: 3; }
     .hq--drawn .hq__note { position: absolute; inset-block-end: 4px; inset-inline-start: 24px; z-index: 3; }
@@ -208,6 +211,7 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
     .hq {
         --side: 284px;
     }
+    .hq--drawn .hq__head h1 { font-size: 20px; }
 }
 @media (max-width: 999px) {
     .hq__grid--list { grid-template-columns: minmax(0, 1fr); }
@@ -221,7 +225,7 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
     .hq__floors :deep(.card__body) { padding: 0; }
     .hq__panel { order: 2; }
     .hq__dock { order: 3; }
-    .hq--full .hq__house { padding: 12px; }
+    .hq--full .hq__house { padding: var(--space-3); }
     .hq--full.hq--drawn .hq__main { height: calc(100dvh - 190px); }
 }
 @media (max-width: 699px) { .hq__head h1 { font-size: 19px; } .hq--drawn .hq__main { height: clamp(360px, 50dvh, 520px); margin-inline: calc(-1 * var(--space-4)); border-radius: 0; } }

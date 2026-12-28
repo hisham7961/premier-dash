@@ -16,7 +16,7 @@ take is in the `README.md` there.
 | **A list of records** (employees, results, meetings, messages) | How many there are, as the server counted them (`meta.total`) | Tabs, search and filters in one line; the rows; the pager only where there is more than one page | `layout/Register` with `#bar`, the rows, `#foot` | `work/ResultsPage.vue`; with a table `people/EmployeesPage.vue` |
 | **One record** (an employee, a piece of work, a result, a request, a meeting) | A tile with the face, the state as the largest word, why, since when, and what its reader can do | What it holds, in the wide column; what it rests on, what it cost and who has to do with it, in the narrow one | `shared/LeadTile`, `WorkforceRegion` | `work/OrderPage.vue`, `work/ResultPage.vue` |
 | **A form that is a page** (asking the chief of staff, a new employee) | The first field, in the size of a sentence, with examples that can be taken | What can be asked for, two columns | a tile with `ui/UiTextArea`, then `LineRows two` | `chief/AskPage.vue` |
-| **A picture** (the office, the rooms, one's own look) | The model or the plan, in its own light | Panels of the Control Room round it | `components/office/*` on the `--hq-…` palette, the panels on the tokens of every page | `office/OfficePage.vue` |
+| **A picture** (the office, the rooms, one's own look) | The house, as wide as the page: the model under the sky of its hour, or the plan with its floors laid above one another | What tells of it lies over it on glass; whoever needs somebody has the one block of lime, which grips into its corner | `components/office/*` and `office/standing.js` on the palette `--hq-…` of `css/office.css` | `office/OfficePage.vue` |
 
 ## What each thing looks like
 
@@ -55,7 +55,8 @@ take is in the `README.md` there.
 
 | Page | It answers | What leads | What moved where |
 |---|---|---|---|
-| `/workforce`, `/workforce/office` | Who is at which desk, and does anybody need me | The house in its own light | The panels, the signs at the foot and the tools are of the Control Room; the paper of the model is on the model alone |
+| `/workforce`, `/workforce/office` | Who is at which desk, and does anybody need me | The house in its own light, with its name and how many work now over the sky | At one side the floors, each with everybody of it as a row of signs, and beneath them in lime whoever needs somebody; whoever is chosen stands there in their place. At the foot how everybody stands, at the other edge the tools. The house keeps to the part that is free (`rims`), sky and street go on beneath the glass |
+| `/workforce/rooms`, `/arrange`, `/versions` | How does the house stand, and how should it | The house with all its floors in one window; in the workshop the table one works at, tools on glass over it, the things on their shelf beside it | Which version it is in sky; a draft that waits in lime, with the way on |
 | `/workforce/tower` | Who is at work now, and what waits for me | How many are at work, their faces by state; beside it the first matter on the signal | The other matters stand under the first; what is wrong, finished and next share a row; the numbers of the clock went to the foot |
 | `/workforce/tower/:count` | Which are they | The number that was pressed, and what it counts | The rows are those of their kind everywhere |
 | `/workforce/organisation` | Who stands under whom, and where is somebody missing | The gaps, each with its sign | The tree has faces and one hairline instead of boxes; `active` is not said |

@@ -45,7 +45,7 @@ const sheets = computed(() => (isHouse.value ? [...world.value.floors].reverse()
 <template>
   <div class="house" :class="{ 'house--laid': isHouse }">
     <SegmentedTabs v-if="world.floors.length > 1" :model-value="floor?.id ?? HOUSE" :options="tabs" :aria-label="t('workforce.arrange.rooms.floors')" @update:model-value="(id) => { chosen = id; }" />
-    <div v-for="sheet in sheets" :key="sheet.floor.id" class="house__sheet" dir="ltr" aria-hidden="true" :style="isHouse ? { aspectRatio: sheet.laid.shape } : null">
+    <div v-for="sheet in sheets" :key="sheet.floor.id" class="house__sheet" dir="ltr" aria-hidden="true" :style="isHouse ? { aspectRatio: sheet.laid.shape, '--shape': sheet.laid.shape, '--floors': sheets.length } : null">
       <span v-if="isHouse" class="house__floor"><bdi>{{ sheet.name }}</bdi></span>
       <div class="house__plan" :style="isHouse ? { width: sheet.laid.wide, left: sheet.laid.aside, transform: LAID } : null">
         <PlanDrawing :floor="sheet.floor" :seats="sheet.seats" :standing="isHouse" />
@@ -60,11 +60,13 @@ const sheets = computed(() => (isHouse.value ? [...world.value.floors].reverse()
 <style scoped>
 .house { display: grid; gap: 22px; justify-items: start; min-width: 0; }
 .house__sheet { position: relative; width: 100%; }
+/* Where the page says how high it may stand (`--tall`), all its floors are seen in one window. */
+.house--laid .house__sheet { width: min(100%, (var(--tall, 4000px) - 22px * (var(--floors) - 1)) / var(--floors) * var(--shape)); margin-inline: auto; }
 .house__plan { container-type: inline-size; position: relative; width: 100%; }
 .house--laid .house__plan { position: absolute; top: 0; transform-origin: 0 0; }
 /* Laid down, a floor leans away from its first corner, and its name stands in the room that this leaves. */
-.house__floor { position: absolute; z-index: 2; inset: 0 auto auto 0; padding: 5px 14px 6px; font-size: 13px; line-height: 1.5; font-weight: 700; color: var(--hq-ink); background: var(--hq-plate); border-radius: 99px; box-shadow: 0 5px 14px -3px rgb(6 30 40 / 0.34); }
-.house__name { position: absolute; transform: translate(-50%, calc(-100% - 5px)); max-width: 32%; padding: 2px 11px; text-align: center; border-radius: 14px; background: var(--hq-plate); color: var(--hq-ink); font-size: 11.5px; line-height: 1.5; font-weight: 700; box-shadow: 0 4px 12px -3px rgb(6 30 40 / 0.34); }
+.house__floor { position: absolute; z-index: 2; inset: -8px auto auto -10px; padding: 5px 14px 6px; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 700; color: var(--hq-ink); background: var(--hq-plate); border-radius: var(--corner-pill); box-shadow: 0 5px 14px -3px rgb(6 30 40 / 0.34); }
+.house__name { position: absolute; transform: translate(-50%, calc(-100% - 5px)); max-width: 32%; padding: 2px 11px; text-align: center; border-radius: 14px; background: var(--hq-plate); color: var(--hq-ink); font-size: 11.5px; line-height: var(--leading-body); font-weight: 700; box-shadow: 0 4px 12px -3px rgb(6 30 40 / 0.34); }
 .house__who { position: absolute; transform: translate(-50%, -50%); }
 .house__who > * { border-color: var(--hq-sign-paper); box-shadow: 0 5px 10px -2px rgb(30 18 8 / 0.5); }
 @container (max-width: 600px) {

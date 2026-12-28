@@ -55,11 +55,11 @@ const isBusy = (id) => busy.value && under.value === id;
 
 <style scoped>
 .modes { display: grid; gap: 10px; }
-.modes__floor { padding: 0 18px; border-radius: 20px; background: var(--up); }
-summary { padding: 12px 0; font-size: 14px; font-weight: 600; cursor: pointer; }
+.modes__floor { padding: 0 18px; border-radius: var(--corner-inner); background: var(--up); }
+summary { padding: var(--space-3) 0; font-size: var(--type-2); font-weight: 600; cursor: pointer; }
 summary:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
-summary small { margin-inline-start: 10px; font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
-ul { margin: 6px 0 8px; padding: 0; list-style: none; }
-li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 9px 0; font-size: 13.5px; }
+summary small { margin-inline-start: 10px; font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
+ul { margin: 6px 0 var(--space-2); padding: 0; list-style: none; }
+li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px var(--space-4); padding: 9px 0; font-size: var(--type-1); }
 li + li { border-block-start: 1px solid var(--border); }
 </style>

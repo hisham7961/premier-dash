@@ -30,5 +30,5 @@ defineEmits(['close', 'pick']);
 .people { margin: 0 -10px; padding: 0; list-style: none; }
 .people__count { font-size: 24px; line-height: 1; font-weight: 700; }
 .people__count--need { font-size: 44px; }
-.people__none { margin: 0; font-size: 14px; line-height: 1.6; color: var(--hq-muted); }
+.people__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--hq-muted); }
 </style>

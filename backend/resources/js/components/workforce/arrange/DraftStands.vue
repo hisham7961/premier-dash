@@ -42,9 +42,9 @@ const isWrong = computed(() => ['offline', 'refused', 'elsewhere', 'gone', 'clos
 
 <style scoped>
 .stands { display: grid; gap: 10px; }
-.stands__line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-p { margin: 0; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
+.stands__line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+p { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 600; color: var(--text); }
 .stands--wrong { font-weight: 600; color: var(--danger-text); }
-.stands__acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.stands__since { padding: 12px 18px; border-radius: 20px; background: linear-gradient(165deg, var(--amber-from), var(--amber-to)); color: var(--amber-on); }
+.stands__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.stands__since { padding: var(--space-3) 18px; border-radius: var(--corner-inner); background: linear-gradient(165deg, var(--amber-from), var(--amber-to)); color: var(--amber-on); }
 </style>

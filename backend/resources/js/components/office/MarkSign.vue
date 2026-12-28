@@ -14,7 +14,7 @@ defineProps({
   <svg class="sign" :class="`sign--${sign}`" :width="size" :height="size" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false">
     <circle r="11.4" class="sign__paper" />
     <circle v-if="sign === 'free' || sign === 'off'" r="6.2" class="sign__ring" stroke-width="3.2" />
-    <circle v-else-if="sign === 'none'" r="6.2" class="sign__ring" stroke-width="1.6" stroke-dasharray="2 2.86" />
+    <circle v-else-if="sign === 'none'" r="6.2" class="sign__ring" stroke-width="2.4" stroke-dasharray="2.4 2.47" />
     <circle v-else-if="sign === 'old'" r="6.2" class="sign__ring" stroke-width="4" stroke-dasharray="4.55 1.94" />
     <circle v-else r="9.1" class="sign__disc" />
     <g class="sign__draw">

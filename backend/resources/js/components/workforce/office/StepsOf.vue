@@ -23,11 +23,11 @@ const ICONS = { done: 'check', kept: 'check', running: 'running', waiting: 'pend
 </template>
 
 <style scoped>
-.steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.5; }
-.steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; color: var(--hq-muted); }
+.steps { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); color: var(--hq-muted); }
 .steps li > :first-child { margin-block-start: 3px; }
-.steps span { display: flex; flex-wrap: wrap; gap: 0 8px; overflow-wrap: anywhere; }
-.steps small { font-size: 12.5px; color: var(--hq-muted); }
+.steps span { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); overflow-wrap: anywhere; }
+.steps small { font-size: var(--type-0); color: var(--hq-muted); }
 .steps__one--done > :first-child, .steps__one--kept > :first-child { color: var(--hq-lead); }
 .steps .steps__one--running { font-weight: 650; color: var(--hq-ink); }
 </style>

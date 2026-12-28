@@ -16,7 +16,7 @@ import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { formatDate, formatDateTime } from '../../../lib/format.js';
+import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { namesIn } from '../../../lib/workforce/arrange.js';
 import { useAct } from '../../../composables/useAct.js';
@@ -72,10 +72,11 @@ const arrange = () => run(async () => {
             <p class="stands__size">{{ isolateFigures(sizeOf(house.version)) }}</p>
             <q v-if="house.version.note"><bdi>{{ house.version.note }}</bdi></q>
             <ul v-if="notes.length > 0"><li v-for="(one, n) in notes" :key="n">{{ isolateFigures(one.text) }} <small v-if="one.at">{{ isolateFigures(one.at) }}</small></li></ul>
+            <span class="stands__number num" aria-hidden="true">{{ formatNumber(house.version.number) }}</span>
           </div>
           <div class="stands__draft" :class="{ 'stands__draft--open': house.draft }">
             <p v-if="house.draft" role="note">{{ isolateFigures(word('draft', { when: formatDateTime(house.draft.updated_at, locale) })) }}</p>
-            <button v-if="mayArrange" type="button" class="stands__go" :disabled="busy" :aria-busy="busy" @click="arrange">{{ word(house.draft ? 'goOn' : 'arrange') }}</button>
+            <button v-if="mayArrange" type="button" class="stands__go" :disabled="busy" @click="arrange">{{ word(house.draft ? 'goOn' : 'arrange') }}</button>
           </div>
         </div>
       </section>
@@ -90,24 +91,28 @@ const arrange = () => run(async () => {
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; padding: 2px 16px; font-size: 14px; font-weight: 600; text-decoration: none; color: var(--text); background: var(--surface); border-radius: 99px; }
+.way { display: inline-flex; align-items: center; min-height: 40px; padding: 2px var(--space-4); font-size: var(--type-2); font-weight: 600; text-decoration: none; color: var(--text); background: var(--surface); border-radius: var(--corner-pill); }
 .way:hover { color: var(--on-bone); background: var(--bone); }
 /* The house as it stands is the page, and what is said of it stands beside it: which version it is, and whether another is being made. */
-.stands { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 10px; }
-.stands__house { min-width: 0; padding: 20px 26px 34px; border-radius: 28px; background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); color: var(--hq-ink); }
-.stands__house h2 { margin: 0 0 12px; font-size: 21px; line-height: 1.4; font-weight: 700; }
+.stands {
+    --tall: max(380px, calc(100dvh - 408px));
+    display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 10px; }
+.stands__house { min-width: 0; padding: 20px 26px 34px; border-radius: var(--corner-tile); background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); color: var(--hq-ink); }
+.stands__house h2 { margin: 0 0 var(--space-3); font-size: 21px; line-height: var(--leading-head); font-weight: 700; }
 .stands__side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .stands__side p { margin: 0; overflow-wrap: anywhere; }
-.stands__version { flex: 1; display: grid; align-content: start; gap: 12px; padding: 22px; border-radius: 28px; font-size: 14.5px; line-height: 1.75; font-weight: 600; background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); color: var(--hq-on-day); }
-.stands__size { font-size: 13.5px; font-weight: 500; }
-.stands__version q { padding-block-start: 12px; border-block-start: 1px solid rgb(4 20 29 / 0.22); font-weight: 500; quotes: none; overflow-wrap: anywhere; }
-.stands__version ul { display: grid; gap: 6px; margin: 0; padding-inline-start: 18px; font-size: 13.5px; font-weight: 500; }
+.stands__version { flex: 1; display: flex; flex-direction: column; gap: var(--space-3); padding: 22px; border-radius: var(--corner-tile); font-size: var(--type-2); line-height: var(--leading-read); font-weight: 600; background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); color: var(--hq-on-day); }
+.stands__size { font-size: var(--type-1); font-weight: 500; }
+.stands__version q { padding-block-start: var(--space-3); border-block-start: 1px solid currentColor; font-weight: 500; quotes: none; overflow-wrap: anywhere; }
+.stands__version ul { display: grid; gap: 6px; margin: 0; padding-inline-start: 18px; font-size: var(--type-1); font-weight: 500; }
+/* The number of the version, as large as the block has room. */
+.stands__number { margin-block: auto -14px; padding-block-start: 10px; font-size: 128px; line-height: 0.95; font-weight: 700; letter-spacing: -0.05em; }
 .stands__draft { display: grid; gap: 14px; }
-.stands__draft--open { padding: 22px; border-radius: 28px; font-size: 14.5px; line-height: 1.75; font-weight: 600; background: linear-gradient(165deg, var(--hq-need-a), var(--hq-need-b)); color: var(--hq-on-need); }
-.stands__go { min-height: 48px; padding: 6px 20px; font: inherit; font-size: 15px; font-weight: 700; border: 0; border-radius: 99px; cursor: pointer; color: var(--hq-on-need); background: linear-gradient(165deg, var(--hq-need-a), var(--hq-need-b)); transition: scale 160ms; }
-.stands__draft--open .stands__go { color: #fff; background: #0b0c0e; }
+.stands__draft--open { padding: 22px; border-radius: var(--corner-tile); font-size: var(--type-2); line-height: var(--leading-read); font-weight: 600; background: linear-gradient(165deg, var(--hq-need-a), var(--hq-need-b)); color: var(--hq-on-need); }
+.stands__go { min-height: 48px; padding: 6px 20px; font: inherit; font-size: var(--type-2); font-weight: 700; border: 0; border-radius: var(--corner-pill); cursor: pointer; color: var(--hq-on-need); background: linear-gradient(165deg, var(--hq-need-a), var(--hq-need-b)); transition: scale 160ms; }
+.stands__draft--open .stands__go { color: var(--hq-need-a); background: var(--hq-on-need); }
 .stands__go:hover { scale: 1.02; }
 .stands__go:focus-visible { outline: 3px solid var(--hq-ink); outline-offset: 2px; }
 .stands__go:disabled { cursor: progress; opacity: 0.7; }
-@media (max-width: 1099px) { .stands { grid-template-columns: minmax(0, 1fr); } .stands__house { padding: 18px 16px 26px; } .stands__side { order: -1; flex-direction: row; flex-wrap: wrap; } .stands__side > * { flex: 1 1 280px; } }
+@media (max-width: 1099px) { .stands__number { display: none; } .stands { --tall: 4000px; grid-template-columns: minmax(0, 1fr); } .stands__house { padding: 18px var(--space-4) 26px; } .stands__side { order: -1; flex-direction: row; flex-wrap: wrap; } .stands__side > * { flex: 1 1 280px; } }
 </style>

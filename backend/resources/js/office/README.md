@@ -4,7 +4,7 @@ How it has to look: `docs/v6/OFFICE_VISUAL_DIRECTION.md`, the look the owner app
 
 People in rooms, drawn from what they are given, and arranged by hand (`arrange/`). `contract.js` is the outside: what a page hands in and gets back. This page is the inside. No file here imports Vue, the API, the router, a store or a word of the interface.
 
-`engine.js` joins three parts, each in a folder of its own, each with one door (`index.js`). `plan.js` is the one reading of a layout that all of them, the light plan of the page and the tests stand on.
+`engine.js` joins three parts, each in a folder of its own, each with one door (`index.js`). `plan.js` is the one reading of a layout that all of them, the light plan of the page and the tests stand on. `standing.js` makes of a floor what stands on it, as polygons from the back to the front, for a plan that is laid down without a graphics card.
 Metres; x right, z to the front, y up; a turn in degrees, 0 faces +z, 90 faces +x (`object.rotation.y = turn · π / 180`). Time in seconds.
 
 **stage** — `createStage(canvas, options)`: the picture. Renderer, quality, light and dark, rooms, furniture, doors, camera, picking, lost graphics, the clock.
@@ -40,6 +40,8 @@ Inside: `walls.js` (what walls are made of, and how far one sinks), `rooms.js` (
 - **Whoever is chosen or followed is seen**: where the wall of a room stands before him one looks more steeply, over it (`overWalls` in `camera.js`), also while the picture is turned about him, and as before once he has come out.
 - The usual look (`whole` in `camera.js`) comes from 36 degrees with a lens of 22, so that whoever stands is at least 70 pixels tall at every place of a floor on 1600 by 900; a test holds this.
 - The sign over a head has a size in metres between two in pixels (`SIGN` in `quality.js`): never too small to read, from near never larger than it has to be.
+- **The page lies over the picture**: `setRims({ top, right, bottom, left })` says how much of it, in pixels. The house, the camera and what is told of places keep to the rest, sky and ground go on beneath. A walk to another place sets out and arrives softly; what the hand moves is followed at once.
+- The sky, the sun in it and where the light comes from are those of the hour of the office (`setHour`, `skyAt` in `tower/look.js`, `sunAt` in `light.js`).
 - Shadows are drawn again when something moved or the camera turned, on the middle quality at every third picture while people move. On the lowest there are none, only the shade under things.
 - Mouse: drag moves, right button or shift turns, wheel goes nearer to where it points. Fingers: one moves, two go nearer, turn and move. Keys on the canvas: arrows move, with shift turn and tilt, `+` `-` nearer and further, `0` or Home the whole, Page Up and Down the floors. `moveBy` goes as it is seen, `follow` ends when somebody moves the picture.
 - Shapes and pictures are made by `tools/office/space/` (`build.py`, `materials.py`); what was taken from others stands in `resources/office/NOTICES.md`.

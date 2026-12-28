@@ -211,19 +211,19 @@ defineExpose({
     align-items: center;
     gap: 5px;
     padding-block: 2px;
-    padding-inline: 4px 9px;
-    font-size: 12px;
+    padding-inline: var(--space-1) 9px;
+    font-size: var(--type-0);
     line-height: 18px;
     font-weight: 600;
     white-space: nowrap;
     color: var(--hq-ink);
     background: var(--hq-card);
-    border-radius: 12px;
+    border-radius: var(--corner-small);
     box-shadow: 0 4px 12px rgb(6 30 40 / 0.25);
 }
 .who__state { font-weight: 500; color: var(--hq-muted); }
 .who--chosen { color: var(--hq-on-chosen); background: var(--hq-chosen); }
 .who--chosen .who__state { color: inherit; opacity: 0.86; }
-.model__opening { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 12px; font-size: 14px; color: var(--hq-muted); }
+.model__opening { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: var(--space-3); font-size: var(--type-1); color: var(--hq-muted); }
 .model__opening > :last-child { width: 180px; }
 </style>

@@ -213,17 +213,17 @@ const drawnAs = computed(() => `${as.value} ${isWide.value}`);
 <style scoped>
 /* The office is the table one works at: it has the window, the tools lie over it, and the shelf stands beside it. */
 .shop {
-  --stage-height: max(460px, calc(100dvh - 262px));
+  --stage-height: max(460px, calc(100dvh - 274px));
   display: grid; gap: 10px;
 }
-.shop--whole { --stage-height: calc(100dvh - 84px); position: fixed; inset: 0; z-index: 55; align-content: start; padding: 12px 14px; overflow: auto; background: var(--bg); }
+.shop--whole { --stage-height: calc(100dvh - 84px); position: fixed; inset: 0; z-index: 55; align-content: start; padding: var(--space-3) 14px; overflow: auto; background: var(--bg); }
 .shop__work { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 10px; align-items: start; }
 .shop__stage { position: relative; min-width: 0; }
 .shop__picture { height: var(--stage-height); }
 .shop__bar { position: absolute; inset-block-start: 12px; inset-inline: 12px; z-index: 3; }
 .shop__floors { position: absolute; inset-block-end: 14px; inset-inline: 0; z-index: 3; margin-inline: auto; background: var(--hq-glass); box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); }
-.shop__side { display: grid; align-content: start; gap: 14px; height: var(--stage-height); padding: 14px; overflow: auto; border-radius: 28px; background: var(--surface); scrollbar-width: thin; }
+.shop__side { display: grid; align-content: start; gap: 14px; height: var(--stage-height); padding: 14px; overflow: auto; border-radius: var(--corner-tile); background: var(--surface); scrollbar-width: thin; }
 .shop__note a { color: inherit; font-weight: 600; }
-.shop__note { margin: 0; padding: 12px 18px; border-radius: 20px; background: var(--surface); font-size: 13.5px; line-height: 1.7; }
+.shop__note { margin: 0; padding: var(--space-3) 18px; border-radius: var(--corner-inner); background: var(--surface); font-size: var(--type-1); line-height: var(--leading-body); }
 @media (max-width: 999px) { .shop { --stage-height: 60dvh; } .shop__work { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -82,7 +82,7 @@ onMounted(bring);
 <template>
   <div ref="root" class="flat" :class="{ 'flat--house': place.building && !isLaid, 'flat--laid': isLaid, 'flat--names': names }" :style="free">
     <div class="flat__free" :style="{ '--floors': sheets.length }">
-      <section v-for="sheet in sheets" :key="sheet.floor.id" class="sheet" :aria-label="sheet.name" :style="isLaid ? { aspectRatio: sheet.laid.shape, width: `calc(${near} * min(100%, (100cqh - 20px - 26px * var(--floors)) / var(--floors) * ${sheet.laid.shape}))` } : null">
+      <section v-for="sheet in sheets" :key="sheet.floor.id" class="sheet" :aria-label="sheet.name" :style="isLaid ? { aspectRatio: sheet.laid.shape, width: `calc(${near} * min(100%, (100cqh - 20px - var(--between, 26px) * var(--floors)) / var(--floors) * ${sheet.laid.shape}))` } : null">
         <h2 v-if="place.building" class="sheet__head"><RoomPlate size="floor" :name="sheet.name" :count="sheet.count" @click="emit('place', { floor: sheet.floor.id })" /></h2>
         <div class="sheet__paper" :style="isLaid ? { width: sheet.laid.wide, left: sheet.laid.aside, transform: LAID } : { width: `calc(${near} * min(100%, (100cqh - ${place.building ? 70 : 6}px) * ${sheet.shape}))` }">
           <PlanDrawing :floor="sheet.floor" :seats="sheet.seats" :chosen="picked" :lit="lit" :held="held" :rim="RIM" :standing="isLaid" />
@@ -139,9 +139,15 @@ onMounted(bring);
 @container (max-width: 860px) { .flat--laid .one { scale: 0.8; } }
 @container (max-width: 560px) { .one, .flat--laid .one { scale: 0.56; } .one__face::after { content: ''; position: absolute; inset: -9px; } }
 .flat__none { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--hq-muted); }
-@media (max-width: 699px) {
-    .flat--laid .flat__free { gap: 44px; }
-    .flat--laid .sheet__head { inset: -30px auto auto 0; }
+@media (max-width: 999px) {
+    .flat { padding: 22px 10px 70px !important; }
+    .flat__free { gap: 14px; }
+    /* No room beside a floor: its name stands above it. */
+    .flat--laid .flat__free { --between: 42px; gap: 38px; }
+    .flat--laid .sheet__head { inset: -34px auto auto 0; }
 }
-@media (max-width: 999px) { .flat { padding: 22px 10px 70px !important; } .flat__free { gap: 14px; } }
+@media (max-width: 699px) {
+    .flat--laid .flat__free { --between: 58px; gap: 54px; }
+    .flat--laid .sheet__head { inset-block-start: -42px; }
+}
 </style>

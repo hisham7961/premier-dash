@@ -25,6 +25,6 @@ const { t, locale } = useI18n();
 </template>
 
 <style scoped>
-.houses { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.houses { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .houses__one { width: 100%; max-width: none; min-height: 44px; align-items: center; box-shadow: none; }
 </style>

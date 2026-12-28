@@ -94,5 +94,5 @@ function apply() {
 <style scoped>
 .sheet { display: grid; gap: 14px; }
 .sheet__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 14px; }
-.sheet__failed { margin: 0; color: var(--text-muted); font-size: 13.5px; }
+.sheet__failed { margin: 0; color: var(--text-muted); font-size: var(--type-1); }
 </style>

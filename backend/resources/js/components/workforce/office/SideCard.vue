@@ -39,32 +39,32 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.card { display: flex; flex-direction: column; min-width: 0; min-height: 0; color: var(--hq-ink); background: var(--hq-card); border-radius: 28px; }
+.card { display: flex; flex-direction: column; min-width: 0; min-height: 0; color: var(--hq-ink); background: var(--hq-card); border-radius: var(--corner-tile); }
 /* On glass over the house. */
 .card--glass { border-radius: 24px; background: var(--hq-glass); box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); backdrop-filter: blur(14px) saturate(1.25); }
 /* The one block of lime on the page: somebody is needed here. */
 .card--need {
     --hq-ink: var(--hq-on-need);
-    --hq-muted: #3b460b;
+    --hq-muted: color-mix(in srgb, var(--hq-on-need) 78%, var(--hq-need-b));
     --hq-lead: var(--hq-on-need);
     --hq-tint: rgb(13 17 5 / 0.09);
     --text: var(--hq-on-need);
     --text-2: var(--hq-on-need);
-    --text-3: #3b460b;
+    --text-3: color-mix(in srgb, var(--hq-on-need) 78%, var(--hq-need-b));
     --control: rgb(13 17 5 / 0.09);
     --control-lit: rgb(13 17 5 / 0.16);
     background: linear-gradient(165deg, var(--hq-need-a), var(--hq-need-b));
 }
-.card__head { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 12px 20px 2px; }
+.card__head { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: var(--space-3) 20px 2px; }
 .card__head h2 { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 1.45; font-weight: 700; overflow-wrap: anywhere; }
 .card--glass .card__head { min-height: 44px; padding: 10px 18px 0; }
-.card--glass .card__head h2 { font-size: 14px; }
+.card--glass .card__head h2 { font-size: var(--type-1); }
 .card__head h2:focus { outline: none; }
-.card__close { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-inline-end: -8px; color: var(--hq-on-chosen); background: var(--hq-chosen); border: 0; border-radius: 99px; cursor: pointer; }
+.card__close { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-inline-end: -8px; color: var(--hq-on-chosen); background: var(--hq-chosen); border: 0; border-radius: var(--corner-pill); cursor: pointer; }
 .card__close:hover { scale: 1.06; }
 .card__close:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
-.card__body { min-height: 0; padding: 4px 20px 18px; overflow-y: auto; scrollbar-width: thin; }
-.card--glass .card__body { padding: 4px 8px 8px; }
+.card__body { position: relative; min-height: 0; padding: var(--space-1) 20px 18px; overflow-y: auto; scrollbar-width: thin; }
+.card--glass .card__body { padding: var(--space-1) var(--space-2) var(--space-2); }
 /* In a small window what was chosen comes up from below, over the picture and not after it. */
 @media (max-width: 999px) {
     .card--closes { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 44; max-height: 56dvh; padding-block-end: env(safe-area-inset-bottom); border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: var(--e3); }

@@ -122,26 +122,28 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 </template>
 
 <style scoped>
-.bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding: 10px 0 0; }
+.bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); padding: 10px 0 0; }
+.bar:not(.bar--wide) { padding-block-end: var(--space-2); }
 .bar__one { min-width: 0; }
-.bar__what { margin: 4px 16px 0; font-size: 12.5px; line-height: 1.5; color: var(--text-3); }
+.bar__what { margin: var(--space-1) var(--space-4) 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
 /* A name and what is chosen under it, in one line. */
-.bar__pill { display: flex; align-items: center; min-width: 0; min-height: 44px; padding-inline-start: 18px; color: var(--text); background: var(--surface); border-radius: 99px; }
-.bar__pill label { flex: none; font-size: 13px; color: var(--text-3); }
-.bar__pill :deep(select), .bar__open { flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: 14px; font-weight: 600; text-align: start; color: var(--text); background-color: transparent; border: 0; border-radius: 99px; box-shadow: none; cursor: pointer; }
-.bar__open { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px; }
+.bar__pill { display: flex; align-items: center; min-width: 0; min-height: 44px; padding-inline-start: 18px; color: var(--text); background: var(--surface); border-radius: var(--corner-pill); }
+.bar__pill label { flex: none; font-size: var(--type-1); color: var(--text-3); }
+.bar__pill :deep(select), .bar__open { flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: var(--type-2); font-weight: 600; text-align: start; color: var(--text); background-color: transparent; border: 0; border-radius: var(--corner-pill); box-shadow: none; cursor: pointer; }
+.bar__open { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px var(--space-3); }
 .bar__pill:hover { background: var(--up); }
-.bar__pill:has(:focus-visible) { outline: 2px solid var(--focus, currentColor); outline-offset: 2px; }
+.bar__pill:has(:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .bar__pill :focus-visible { outline: none; }
 .bar__words { min-width: 0; overflow-wrap: anywhere; }
-.bar__caret { flex: none; inline-size: 7px; block-size: 7px; margin-inline: 4px 6px; margin-block-start: -4px; border: solid var(--text-3); border-width: 0 1.8px 1.8px 0; rotate: 45deg; }
-.bar__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; margin-inline-start: auto; }
+.bar__caret { flex: none; inline-size: 7px; block-size: 7px; margin-inline: var(--space-1) 6px; margin-block-start: -4px; border: solid var(--text-3); border-width: 0 1.8px 1.8px 0; rotate: 45deg; }
+.bar__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 44px; margin-inline-start: auto; }
 @media (max-width: 899px) { .bar { padding-inline: var(--space-4); } }
 @media (max-width: 599px) {
     .bar__one { flex: 1 1 100%; }
     .bar__pill { flex-wrap: wrap; padding: 6px 0 0 0; border-radius: 22px; }
-    .bar__pill label { flex-basis: 100%; padding-inline: 18px; font-size: 12px; line-height: 16px; }
-    .bar__pill :deep(select), .bar__open { min-height: 36px; padding-inline: 18px 8px; }
+    .bar__pill label { flex-basis: 100%; padding-inline: 18px; font-size: var(--type-0); line-height: 16px; }
+    .bar__pill :deep(select), .bar__open { min-height: 36px; padding-inline: 18px var(--space-3); font-size: 14px; }
+    .bar__pill :deep(select) { padding-inline-end: 38px; }
     .bar__acts { flex: 1 1 100%; justify-content: space-between; }
 }
 </style>
