@@ -55,7 +55,7 @@ Written by `python3 tools/v7/where.py` out of the code. How the parts belong tog
 | Enterprise | Search | 1 |
 | Enterprise | Supply | 41 |
 | Enterprise | Technology | 36 |
-| Enterprise | Terms | 25 |
+| Enterprise | Terms | 26 |
 | Enterprise | Things | 13 |
 | Enterprise | Tower | 44 |
 | Enterprise | Treasury | 26 |
@@ -278,6 +278,7 @@ The phone has the same under `mobile/lib/ui/screens/enterprise`; `docs/v7/data/p
 - [Code, servers, models, apps and watching (`cloud`)](data/cloud.md)
 - [What selling comes to](data/commerce.md)
 - [The tables of a connection](data/connect.md)
+- [The employees over the center: what they read, who has which part, and what they never can](data/crew.md)
 - [What the sources said, and what stands of it](data/facts.md)
 - [The tables of what people bring by hand](data/files.md)
 - [What a page of the center is made of](data/ground.md)
