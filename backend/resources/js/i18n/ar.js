@@ -13164,6 +13164,15 @@ export default {
         ageingCredit: 'رصيد دائن',
         ageingTotal: 'الإجمالي',
         invoices: 'الفواتير المسدَّدة',
+        statement: 'القائمة',
+        theWay: 'من صافي المبيعات المفوترة إلى صافي الربح',
+        leftOfHundred: 'من كل 100 مفوترة بقي {share}',
+        ageingFinding: '{share} مما هو مستحق مضى عليه أكثر من 90 يوماً',
+        needsYou: 'يحتاج إليك',
+        nothingWaits: 'لا شيء في هذه الصفحة ينتظر أحداً.',
+        oldestOwed: 'مستحق منذ أكثر من 90 يوماً',
+        oldOwedWaits: '{amount} مستحق منذ أكثر من 90 يوماً',
+        kindsWait: '{amount} من المصروفات لم يُحدَّد صنفها بعد، فبعض الأرقام هنا تقديرات',
     },
     inventory: {
         excludedWithoutCost: {

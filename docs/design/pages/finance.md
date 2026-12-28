@@ -33,3 +33,18 @@ not known. One instrument in the place of thirteen equal tiles. Beside it, what 
 
 **What stays.** The ageing total is the server's own and is never added up here; the words of an
 estimate, its basis, and the band in credit are said exactly as before.
+
+### What moved where
+
+| It was | It is now |
+|---|---|
+| three bands of 13 tiles (revenue, profitability, working capital) | the lead figure and its three facts; every one of the 13 is a line of the statement or of the working-capital sheet |
+| a paragraph on expenses of a kind not known, above the profitability tiles | one line with "more" under the statement, and the matter that waits beside the lead, with its act |
+| "what these figures mean", four times | once under the statement and once under working capital |
+| the ageing as a card of its own, with a progress bar a band in credit clamped to nought | a part of working capital, drawn by `charts/Bars`: a band in credit runs the other way and keeps its word, and is given no share |
+| 20 rows of who settles late | the slowest 8, with "show all 20" |
+| the total of the ageing | unchanged: still the server's own `total`, never added up here |
+| the currency and tax-basis chips, the way to tax settings | unchanged, at the foot |
+
+**Said and not changed.** Net profit is marked `ok` by the server while gross and operating profit,
+which it is derived from, are marked `estimated`. The page shows each exactly as the server marks it.
