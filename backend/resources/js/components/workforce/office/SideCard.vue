@@ -65,6 +65,7 @@ onBeforeUnmount(() => {
 .card__close:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
 .card__body { position: relative; min-height: 0; padding: var(--space-1) var(--space-5) var(--space-4); overflow-y: auto; scrollbar-width: thin; }
 .card--glass .card__body { padding: var(--space-1) var(--space-2) var(--space-2); }
+@media (min-width: 1000px) and (max-width: 1239px) { .card__head { padding-inline: var(--space-4); } .card__body { padding-inline: var(--space-4); } }
 /* In a small window what was chosen comes up from below, over the picture and not after it. */
 @media (max-width: 999px) {
     .card--closes { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 44; max-height: 56dvh; padding-block-end: env(safe-area-inset-bottom); border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: var(--e3); }

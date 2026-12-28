@@ -60,6 +60,6 @@ const about = computed(() => props.one.doing?.title ?? saidIn(props.one.why, loc
 /* Name and state in one line, and beneath them what it is about. */
 .person--brief { padding-block: var(--space-2); }
 .person--brief .person__words { grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--space-2); align-items: baseline; }
-.person--brief .person__state { justify-self: end; }
+.person--brief .person__state { justify-self: end; gap: var(--space-1); }
 .person--brief .person__about { grid-column: 1 / -1; font-size: var(--type-0); }
 </style>

@@ -90,7 +90,7 @@ const isHere = (id) => !props.place.building && props.place.floor === id;
 .floors__one--here .floors__name small { color: inherit; opacity: 0.8; }
 .floors__one--here .floors__name .floors__meets { color: inherit; opacity: 1; }
 /* In a low window what the words and the counts say is not said by signs as well. */
-@media (min-width: 1000px) and (max-height: 859px) { .floors__all { display: none; } }
+@media (min-width: 1000px) and (max-height: 859px) { .floors__all { display: none; } .floors__one { padding-block: var(--space-1); } }
 @media (max-width: 999px) {
     .floors { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
     .floors__one { flex: none; align-items: center; width: auto; min-height: 44px; padding: var(--space-1) var(--space-4); border-radius: var(--corner-pill); }
