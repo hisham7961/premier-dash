@@ -18,7 +18,7 @@ export default {
     facts: 'What it says', played: 'Played again', playedBy: '{who}, {at}', underWay: { one: '1 still under way', other: '{n} still under way' },
     rules: {
         subtitle: 'What each kind of event sets off in this company. Never by anything a message says: whoever writes to us cannot order work here.',
-        kind: 'Kind', sets: 'Sets off', from: 'From', usual: 'As usual', chosen: 'Chosen here', nothing: 'Written down only', change: 'Change', title: 'What follows of: {what}', pick: 'This follows', fromHint: 'Less grave ones are only written down.', save: 'Save', saved: 'From now on it follows so.', back: 'As usual again', backMeans: 'The choice of this company goes, and what is usual for everybody holds again.',
+        kindsFact: 'Kinds of event', allUsual: 'All {n} kinds follow the usual rule; none was changed here.', someChosen: 'Of {n} kinds, {chosen} were changed for this company.', kind: 'Kind', sets: 'Sets off', from: 'From', usual: 'As usual', whose: 'Whose choice', chosen: 'Chosen here', nothing: 'Written down only', change: 'Change', title: 'What follows of: {what}', pick: 'This follows', fromHint: 'Less grave ones are only written down.', save: 'Save', saved: 'From now on it follows so.', back: 'As usual again', backMeans: 'The choice of this company goes, and what is usual for everybody holds again.',
         usually: 'Usually {severity}',
     },
     messages: {

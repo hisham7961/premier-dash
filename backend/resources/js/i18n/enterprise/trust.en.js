@@ -3,6 +3,8 @@ export default {
     pages: { questions: 'Differences and changes', conflict: 'Which one is right?', authority: 'Which source is believed' },
     questionsSay: 'Records that contradict each other, and sources that began to tell their data differently. Figures that use them say so until somebody has looked.',
     authoritySays: 'For each kind of fact, the sources whose figures count. Without a decision the usual rule holds, and it is said that nobody approved it.',
+    factsFact: 'Kinds of fact', approvedFact: 'Resting on an approved choice', toldOf: '{told} of {all} kinds of fact are told by a source, and {approved} rest on an approved choice.',
+    waitingFact: 'Waiting for somebody to look', nothingWaits: 'Nothing waits for anybody to look at it.', someWait: '{n} things wait for somebody to look at them.',
     conflicts: 'Contradictions',
     drifts: 'What changed at a source',
     state: 'State',
