@@ -18,6 +18,7 @@ import { reactive, computed } from 'vue';
 import { setRequestLocale } from '../api/client.js';
 import ar from './ar.js';
 import en from './en.js';
+import { chosenLocale, LOCALE_KEY, opening, state } from './locale.js';
 
 const dictionaries = { ar, en };
 
@@ -42,38 +43,7 @@ export const LOCALES = reactive([
  */
 const served = reactive({});
 
-/*
- * The reader's own choice of language, remembered on this device.
- *
- * `setLocale()` used to change the language and write nowhere, while `auth.refresh()` and
- * `auth.acceptToken()` re-applied `user.preferences.locale` on every boot — and no route
- * lets a reader write that preference. An Arabic-preferring owner whose stored preference
- * says English therefore switched language on every single page load and had no way to make
- * it stick: a visible control that does not do what it says.
- *
- * `localStorage`, the way the theme is remembered, and for the same reason: it is a choice
- * about this browser, it must survive a reload, and it must not be a request.
- */
-const LOCALE_KEY = 'premier.locale';
-
-function chosenLocale() {
-    try {
-        const kept = localStorage.getItem(LOCALE_KEY);
-
-        // Any well-formed tag, not just the two built in: a reader who chose Persian must still be
-        // reading Persian after a reload. If the owner later withdraws it, `adoptServedLocales()`
-        // puts the reader back on the default rather than leaving them on a language that is gone.
-        if (typeof kept === 'string' && /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/.test(kept)) return kept;
-    } catch {
-        // No storage — a private window with it disabled. The server's locale stands.
-    }
-
-    return null;
-}
-
-const state = reactive({
-    locale: chosenLocale() ?? (window.__PREMIER__?.locale === 'en' ? 'en' : 'ar'),
-});
+state.locale = opening();
 
 function lookup(dict, path) {
     return path.split('.').reduce((node, key) => (node == null ? undefined : node[key]), dict);
