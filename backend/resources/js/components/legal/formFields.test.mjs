@@ -7,14 +7,9 @@ import '../../testing/openPage.mjs'; // reads a .vue file, and gives it what it 
 
 const { createSSRApp, h } = await import('vue');
 const { renderToString } = await import('vue/server-renderer');
-const { createI18n } = await import('vue-i18n');
 const FormFields = (await import('./FormFields.vue')).default;
 
-const drawn = (field, value) => {
-    const app = createSSRApp({ render: () => h(FormFields, { fields: [{ key: 'it', label: 'It', ...field }], modelValue: { it: value } }) });
-    app.use(createI18n({ legacy: false, locale: 'en', missingWarn: false, fallbackWarn: false, messages: { en: {} } }));
-    return renderToString(app);
-};
+const drawn = (field, value) => renderToString(createSSRApp({ render: () => h(FormFields, { fields: [{ key: 'it', label: 'It', ...field }], modelValue: { it: value } }) }));
 
 test('a barcode and the mark of an item stand whole in one box', async () => {
     const barcode = await drawn({ type: 'code' }, '6291041500213');
