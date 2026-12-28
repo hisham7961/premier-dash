@@ -65,7 +65,7 @@ const ground = computed(() => ({ ink: 'ink', glass: 'piece--glass', bare: 'piece
 .piece { position: relative; isolation: isolate; min-width: 0; color: var(--text); border-radius: var(--corner-tile); }
 .piece.ink { background: none; }
 .piece:not(.piece--drawn, .piece--bare) { background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); }
-.piece__form { position: absolute; inset: 0; z-index: -1; overflow: visible; pointer-events: none; filter: var(--shade-under); }
+.piece__form { position: absolute; inset: 0; z-index: -1; max-inline-size: 100%; overflow: clip; pointer-events: none; filter: var(--shade-under); }
 .piece__a { stop-color: var(--fill-a); }
 .piece__b { stop-color: var(--fill-b); }
 .piece__la { stop-color: var(--lit-a); }

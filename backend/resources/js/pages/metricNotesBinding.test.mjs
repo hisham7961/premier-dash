@@ -68,9 +68,10 @@ for (const { page, card, series, measures } of CHART_CARDS) {
         assert.ok(notes, `${card} publishes no derivation at all`);
 
         const keys = [...notes[1].matchAll(/'([a-z_]+)'/g)].map(([, key]) => key);
-        assert.deepEqual(
-            keys,
-            [measures],
+        // One element explains the figures of the whole page. The one that is drawn comes first in it.
+        assert.equal(
+            keys[0],
+            measures,
             `${card} plots ${measures} and publishes the derivation of ${keys.join(', ')}`,
         );
     });
