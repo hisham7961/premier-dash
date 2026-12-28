@@ -7,8 +7,12 @@
  * Whose it is and the money it is in stand once, over the figures. A heading has no figure, so it
  * shows none, and a line that should have one and does not says why beneath its name. What somebody
  * argued about the lines under a heading stands once, between the two.
+ *
+ * Each line has its share as a bar beside its name: how much of its section it is, with a stroke where it stood in the period before,
+ * where the server states one. A heading with a total at its end folds: its lines go and its total stays.
  */
-import { computed } from 'vue';
+import { computed, reactive } from 'vue';
+import UiIcon from './UiIcon.vue';
 import MoneyText from './MoneyText.vue';
 import { isolateFigures } from './figureText.js';
 import { asWritten, inLocale } from '../lib/bilingual.js';
@@ -47,6 +51,9 @@ const leading = computed(() => (figures.value.find(({ id }) => id === 'amount') 
 const name = computed(() => statement.value.columns.find(({ id }) => id === 'line'));
 const books = computed(() => booksOf(statement.value.rows));
 
+/** The columns of the whole table, with the bars where there are any. */
+const across = computed(() => figures.value.length + (hasBars.value ? 2 : 1));
+
 /** A heading, or a remark about the whole: it runs the width of the table. */
 const alone = (line) => line.level !== 'total' && figures.value.every(({ id }) => line[id] == null);
 const applies = (line, { id, quiet }) => line[id] != null || !(NOT_ALWAYS.includes(id) || (quiet && line[id] === undefined));
@@ -54,6 +61,51 @@ const isNought = (line, { id, quiet }) => Boolean(quiet) && line[id] != null && 
 const argued = (line) => points.value
     .map((column) => ({ id: column.id, label: inLocale(column, 'label', locale.value), words: inLocale(line, column.id, locale.value) }))
     .filter(({ words }) => words);
+
+/*
+ * The bars: every line that is neither a heading nor a total, as its share of the total its section comes to, or of the largest line of the
+ * section where nothing adds it up. Only in one currency, and only where a section has two lines and more to compare.
+ */
+const isMoney = computed(() => figures.value.find(({ id }) => id === leading.value)?.type === 'money');
+const size = (value) => Math.abs(Number(value)) || 0;
+const scales = computed(() => {
+    const whole = new Map();
+    for (const book of isMoney.value ? books.value.filter(({ currency }) => currency !== null) : []) {
+        let lines = [];
+        const close = (total) => {
+            const top = Math.max(size(total), ...lines.map((line) => size(line[leading.value])));
+            if (lines.length > 1 && top > 0) lines.forEach((line) => whole.set(line.key, top));
+            lines = [];
+        };
+        for (const line of book.rows) {
+            if (line.level === 'heading') close(null);
+            else if (line.level === 'total') close(line[leading.value]);
+            else if (line[leading.value] != null) lines.push(line);
+        }
+        close(null);
+    }
+
+    return whole;
+});
+const hasBars = computed(() => scales.value.size > 0);
+const wide = (line, value) => (value == null || !scales.value.has(line.key) ? null : Math.min(100, (size(value) / scales.value.get(line.key)) * 100));
+
+/** Which headings are folded, by the row they are; and which lines lie under a folded one. */
+const folded = reactive(new Set());
+const turn = (line) => (folded.has(line.key) ? folded.delete(line.key) : folded.add(line.key));
+const sections = computed(() => {
+    const under = new Map(), folds = new Set();
+    for (const book of books.value) {
+        let over = null, lines = [];
+        for (const line of book.rows) {
+            if (line.level === 'heading') { over = line; lines = []; continue; }
+            if (line.level === 'total') { if (over && lines.length > 1) { folds.add(over.key); lines.forEach((one) => under.set(one.key, over.key)); } over = null; continue; }
+            if (over) lines.push(line);
+        }
+    }
+    return { under, folds };
+});
+const isGone = (line) => folded.has(sections.value.under.get(line.key));
 
 /** Under the line's name: whose charge it is, which rule made it, and how or why not. */
 const beneath = (line) => [
@@ -69,6 +121,7 @@ const beneath = (line) => [
         <thead>
             <tr>
                 <th scope="col" class="name">{{ inLocale(name, 'label', locale) }}</th>
+                <td v-if="hasBars" class="bar" aria-hidden="true">{{ t('records.ofItsPart') }}</td>
                 <th v-for="column in figures" :key="column.id" scope="col" class="figure" :class="{ 'figure--leading': column.id === leading }">
                     {{ inLocale(column, 'label', locale) }}
                 </th>
@@ -76,23 +129,27 @@ const beneath = (line) => [
         </thead>
         <tbody v-for="book in books" :key="book.key">
             <tr class="is-owner">
-                <th :colspan="figures.length + 1" scope="rowgroup">
+                <th :colspan="across" scope="rowgroup">
                     <span class="owner"><bdi>{{ inLocale(book.rows[0], 'company', locale) }}</bdi><bdi v-if="book.currency" class="owner__currency">{{ book.currency }}</bdi></span>
                 </th>
             </tr>
             <template v-for="line in book.rows" :key="line.key">
-                <tr :class="`is-${line.level}`">
-                    <th :scope="alone(line) ? 'rowgroup' : 'row'" :colspan="alone(line) ? figures.length + 1 : null" class="name">
+                <tr v-if="!isGone(line)" :class="`is-${line.level}`">
+                    <th :scope="alone(line) ? 'rowgroup' : 'row'" :colspan="alone(line) ? across : null" class="name">
                         <span class="said" :class="{ 'said--coded': line.account }">
                             <span v-if="line.account" class="said__code"><bdi>{{ line.account }}</bdi></span>
                             <span class="said__name">
                                 <router-link v-if="opens(documentOf(line))" :to="documentOf(line)">{{ isolateFigures(inLocale(line, 'line', locale)) }}</router-link>
+                                <button v-else-if="sections.folds.has(line.key)" type="button" class="fold" :aria-expanded="!folded.has(line.key)" @click="turn(line)"><UiIcon name="down" :size="16" />{{ isolateFigures(inLocale(line, 'line', locale)) }}</button>
                                 <template v-else>{{ isolateFigures(inLocale(line, 'line', locale)) }}</template>
                             </span>
                             <span v-for="(words, at) in beneath(line)" :key="at" class="said__under">{{ words }}</span>
                         </span>
                     </th>
                     <template v-if="!alone(line)">
+                        <td v-if="hasBars" class="bar" aria-hidden="true">
+                            <span v-if="line.level !== 'total' && wide(line, line[leading]) !== null" class="bar__bed" :class="{ 'hue-coral': decimalSign(line[leading]) < 0 }"><i class="bar__now" :style="{ inlineSize: `${wide(line, line[leading])}%` }" /><i v-if="wide(line, line.prior)" class="bar__before" :style="{ insetInlineStart: `${wide(line, line.prior)}%` }" /></span>
+                        </td>
                         <td
                             v-for="column in figures"
                             :key="column.id"
@@ -115,8 +172,8 @@ const beneath = (line) => [
                         </td>
                     </template>
                 </tr>
-                <tr v-if="argued(line).length" class="is-argued">
-                    <td :colspan="figures.length + 1">
+                <tr v-if="argued(line).length && !isGone(line)" class="is-argued">
+                    <td :colspan="across">
                         <dl class="argued">
                             <div v-for="point in argued(line)" :key="point.id" class="argued__point">
                                 <dt>{{ point.label }}</dt>
@@ -131,47 +188,69 @@ const beneath = (line) => [
 </template>
 
 <style scoped>
-.statement { width: 100%; border-collapse: collapse; font-size: var(--type-1); line-height: var(--leading-body); }
-.statement th { font-weight: 400; text-align: start; }
-.statement th, .statement td { padding: var(--space-2) var(--space-4); vertical-align: baseline; color: var(--text); }
-.statement thead th { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
-.statement .figure { text-align: var(--side-of-figures); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.statement thead .figure { white-space: normal; }
+/* A paper: the lines close under each other, a heading large over them, and a total on a band of its own. The last total is the answer. */
+.statement { width: 100%; border-collapse: separate; border-spacing: 0; padding: 0 var(--space-3) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.statement th { font-weight: var(--weight-text); text-align: start; }
+.statement th, .statement td { padding: 7px var(--space-3); vertical-align: middle; color: var(--text); }
+.statement thead :is(th, td) { padding-block: var(--space-4) var(--space-3); font-size: var(--type-1); color: var(--text-3); border-block-end: 1px solid var(--line); }
+.statement .figure { text-align: var(--side-of-figures); white-space: nowrap; font-size: var(--type-2); font-variant-numeric: tabular-nums; }
+.statement thead .figure { white-space: normal; font-size: var(--type-1); }
+.statement td.figure--leading { font-weight: var(--weight-name); }
+.statement td.figure:not(.figure--leading) { color: var(--text-2); }
 .figure__nought { color: var(--text-subtle); }
 
-.owner { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); font-size: var(--type-2); font-weight: 500; }
-.owner__currency { font-size: var(--type-1); color: var(--text-muted); }
-.statement .is-owner th { padding-block: var(--space-4) var(--space-3); }
-.statement tbody + tbody .is-owner th { border-block-start: 1px solid var(--border-strong); }
+.owner { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); font-size: var(--type-3); font-weight: var(--weight-lead); }
+.owner__currency { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
+.statement .is-owner th { padding-block: var(--space-4) var(--space-2); }
+.statement tbody + tbody .is-owner th { padding-block-start: var(--space-7); }
 
 /* The account's code keeps a column of its own, so that the names under one another line up. */
 .said { display: grid; }
 .said--coded { grid-template-columns: 4rem minmax(0, 1fr); }
 .said--coded .said__under { grid-column: 2; }
-.said__code { font-size: var(--type-1); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.said__code { font-size: var(--type-1); color: var(--text-3); font-variant-numeric: tabular-nums; }
 .said__name, .said__under { min-width: 0; overflow-wrap: anywhere; }
-.said__name a { color: var(--brand-ink); text-decoration-line: underline; }
-.said__name a:hover { text-decoration: underline; }
-.said__under { max-width: 62ch; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.said__name a { color: inherit; text-decoration-line: underline; text-underline-offset: 3px; }
+.said__under { max-width: 62ch; font-size: var(--type-0); font-weight: var(--weight-text); line-height: var(--leading-body); color: var(--text-3); }
 
-.statement .is-heading th { padding-block: var(--space-4) var(--space-2); }
-.is-heading .said__name { font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
-.statement .is-total > * { font-weight: 500; border-block-start: 1px solid var(--border); }
-.statement .is-memo > * { color: var(--text-muted); }
+/* How much of the largest line: its bar, and a stroke where it stood before. */
+.statement .bar { inline-size: 26%; }
+.bar__bed { --hue-now: var(--hue, var(--violet-hue)); position: relative; display: block; block-size: 12px; border-radius: var(--corner-pill); background: var(--ring-rest); }
+.bar__now { display: block; min-inline-size: 3px; block-size: 100%; border-radius: var(--corner-pill); background: linear-gradient(90deg, var(--hue-lit, var(--violet-lit)), var(--hue-now)); }
+.bar__before { position: absolute; inset-block: -3px; inline-size: 3px; margin-inline-start: -1.5px; border-radius: var(--corner-pill); background: var(--text); box-shadow: 0 0 0 2px var(--tile); }
+
+.fold { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.fold > :first-child { transition: rotate var(--time-quick) var(--spring); }
+.fold[aria-expanded='false'] > :first-child { rotate: 90deg; }
+html:not([dir='rtl']) .fold[aria-expanded='false'] > :first-child { rotate: -90deg; }
+.fold:hover { text-decoration: underline; text-underline-offset: 4px; }
+.statement .is-heading th { padding-block: var(--space-4) var(--space-1); }
+.is-heading .said__name { font-size: var(--type-2); font-weight: var(--weight-name); }
+.statement .is-total > * { padding-block: var(--space-3); font-weight: var(--weight-name); background: var(--up); }
+.statement .is-total > :first-child { border-start-start-radius: var(--corner-inner); border-end-start-radius: var(--corner-inner); padding-inline-start: var(--space-4); }
+.statement .is-total > :last-child { border-start-end-radius: var(--corner-inner); border-end-end-radius: var(--corner-inner); padding-inline-end: var(--space-4); }
+.statement .is-total .said__name { font-size: var(--type-2); }
+.statement .is-total td.figure--leading { font-size: var(--type-3); font-weight: var(--weight-lead); }
+.statement .is-total + .is-total > * { border-block-start: 6px solid var(--tile); background-clip: padding-box; }
+.statement tbody:last-child .is-total:last-child > * { background: var(--bone); color: var(--on-bone); }
+.statement tbody:last-child .is-total:last-child .said__under { color: inherit; }
+.statement .is-memo > * { color: var(--text-3); }
 
 /* In words somebody wrote, so at the size and the width words are read at. */
 .statement .is-argued td { padding-block: 0 var(--space-3); }
 .argued { display: grid; gap: var(--space-2); margin: 0; }
 .argued__point { display: grid; grid-template-columns: 9rem minmax(0, 68ch); gap: 0 var(--space-4); }
-.argued dt { font-size: var(--type-1); color: var(--text-muted); }
+.argued dt { font-size: var(--type-1); color: var(--text-3); }
 .argued dd { margin: 0; font-size: var(--type-1); text-align: start; overflow-wrap: anywhere; }
-.statement tbody:last-child tr:last-child > * { padding-block-end: var(--space-4); }
 
 /* On a phone the name and one figure share a line, and each other figure has a line of its own. */
 @media (max-width: 640px) {
     .statement, .statement tbody { display: block; }
     .statement tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-4); }
-    .statement thead { display: block; background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
+    .statement { padding-inline: 0; }
+    .statement thead { display: block; border-block-end: 1px solid var(--line); }
+    .statement .bar { order: 3; flex: 1 1 100%; inline-size: auto; }
+    .statement thead .bar, .statement .bar:empty, .statement .is-total .bar { display: none; }
     .statement th, .statement td, .statement .is-owner th, .statement .is-heading th { padding: 0; }
     .statement thead th { border: 0; }
     .statement thead .figure:not(.figure--leading) { display: none; }
@@ -190,7 +269,9 @@ const beneath = (line) => [
     .statement .is-argued td { padding: 0; }
     .argued { gap: var(--space-2); }
     .argued__point { grid-template-columns: minmax(0, 1fr); }
-    .statement .is-total { border-block-start: 1px solid var(--border); font-weight: 500; }
-    .statement .is-total > * { border: 0; }
+    .statement .is-total { margin-inline: var(--space-2); padding: var(--space-3); border-radius: var(--corner-inner); background: var(--up); font-weight: var(--weight-name); }
+    .statement .is-total > :is(*, :first-child, :last-child) { padding: 0; border: 0; background: none; }
+    .statement .is-total + .is-total { margin-block-start: 6px; }
+    .statement tbody:last-child .is-total:last-child { background: var(--bone); }
 }
 </style>

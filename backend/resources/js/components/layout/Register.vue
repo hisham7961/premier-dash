@@ -164,6 +164,7 @@ html[data-theme='dark'] .is-wide .reg__on { background: linear-gradient(var(--fi
 .reg__head--tall .reg__held > .reg__count { font-size: var(--figure-great); }
 .reg__head--tall .reg__notes { margin-block-start: auto; padding-block: var(--space-3) var(--space-2); }
 .reg__head--tall .reg__notes :deep(.note__lines) { white-space: normal; text-wrap: pretty; }
+.reg__lead, .reg__drawing { min-inline-size: 0; max-inline-size: 100%; }
 .reg__drawing { display: flex; flex-direction: column; min-width: 0; }
 .reg__drawing > :last-child { flex: 1 1 auto; }
 .reg__drawn { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text-2); }
