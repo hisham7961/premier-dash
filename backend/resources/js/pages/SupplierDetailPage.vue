@@ -8,8 +8,13 @@
  * Four money figures, deliberately apart. Committed is what was ordered, billed is what the
  * supplier invoiced, paid is what left the bank, and the payable is what is still owed. An
  * owner opening this page is usually asking one of two questions — what have we ordered that
- * has not arrived, and what do we owe — so both have a tile of their own rather than being
- * left to arithmetic.
+ * has not arrived, and what do we owe — so neither is left to arithmetic.
+ *
+ * Of those two, what we owe is the one with a date on it, so it is the figure beside the name; what is ordered and not
+ * arrived is the first part of the sheet under it, where its order counts can stand beside it. The rest is one sheet
+ * ruled into parts — what we have put through them, what is still open, what is owed by age, what they have done
+ * lately — instead of six tiles in a grid, a card of facts and three more cards under them. Every figure that was on
+ * the page is still on it.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -17,23 +22,22 @@ import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
-import MetricGrid from '../components/MetricGrid.vue';
-import MetricTile from '../components/MetricTile.vue';
-import UiCard from '../components/UiCard.vue';
+import FigureText from '../components/ui/FigureText.vue';
+import RecordHead from '../components/layout/RecordHead.vue';
+import Sheet from '../components/layout/Sheet.vue';
+import SheetPart from '../components/layout/SheetPart.vue';
 import StateBlock from '../components/StateBlock.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import DataTable from '../components/DataTable.vue';
 import StatusChip from '../components/StatusChip.vue';
-import CompanyChip from '../components/CompanyChip.vue';
 import MoneyText from '../components/MoneyText.vue';
 import { moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
-import { useCompanyChips } from '../composables/companyChips.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatFacts, formatList, formatNumber, sumDecimalStrings } from '../lib/format.js';
-import { isAvailable } from '../lib/metric.js';
+import { isAvailable, unavailableText } from '../lib/metric.js';
 
 const route = useRoute();
 const filters = useFilterStore();
@@ -47,22 +51,6 @@ const { data, state, error, load, blocked } = useResource((signal) =>
 );
 
 const supplier = computed(() => data.value?.data ?? null);
-
-/*
- * Note 6's company label, in the header rather than only in the facts block below it.
- *
- * The facts block below already names them in words, and it stays: it is the record's own
- * statement of which of the owner's companies deal with this supplier, with the Odoo account
- * beside them. This is the other half of the owner's request — the mark he can recognise at a
- * glance, in the colour he chose himself — and a header is where a glance lands. A supplier is
- * an identity rather than a document, so there can be several chips, one for each company that
- * buys from it.
- *
- * Empty unless the reader's scope covers more than one company, so a reader reading one
- * company's records is not told the same thing on every page: `composables/companyChips.js`.
- */
-const { showCompanyChips } = useCompanyChips();
-const headerCompanies = computed(() => (showCompanyChips.value ? supplier.value?.source?.companies ?? [] : []));
 
 // V3 §21–§25's source company and source connection, as a quiet line in the facts block.
 // The rationale, and why the two names are compared on the server, is on OrderDetailPage.
@@ -112,6 +100,19 @@ const agingDecimals = computed(() => agingRows.value[0]?.metric?.decimals ?? 3);
 const agingCurrency = computed(() => agingRows.value[0]?.metric?.currency ?? null);
 
 const canSeePayables = computed(() => supplier.value?.payables_unavailable_reason === null);
+
+/*
+ * The six tiles, as six lines of one part. Each keeps the figure it had and the words it had; what it loses is a box
+ * of its own, so that the lifetime and the period stand under each other and can be read as the one sentence they are
+ * meant to make. The open payable is not among them: it is the figure beside the name.
+ */
+const trade = computed(() => [
+    { key: 'lifetime', label: t('suppliers.lifetimeCommitted'), metric: lifetime.value.committed ?? null },
+    { key: 'orders', label: t('suppliers.lifetimeOrders'), metric: { state: 'ok', value: String(lifetime.value.orders ?? 0) }, count: true },
+    { key: 'committed', label: t('suppliers.periodCommitted'), metric: period.value.committed ?? null, leads: true },
+    { key: 'billed', label: t('suppliers.periodBilled'), metric: period.value.billed ?? null },
+    { key: 'paid', label: t('suppliers.periodPaid'), metric: period.value.paid ?? null },
+]);
 
 const pipeline = computed(() => [
     {
@@ -173,103 +174,92 @@ watch(() => route.params.id, () => load());
         <StateBlock v-else-if="!supplier" state="loading" page :rows="6" />
 
         <template v-else>
-            <PageHeader
-                :title="supplier.name"
-                :subtitle="formatFacts([supplier.city, supplier.country_name], locale) || null"
-                show-range
-                @open-filters="filterOpen = true"
+            <PageHeader show-range @open-filters="filterOpen = true" />
+
+            <RecordHead
+                :kind="t('suppliers.name')"
+                :name="supplier.name"
+                :under="formatFacts([supplier.city, supplier.country_name], locale) || null"
+                :figure-label="t('suppliers.openPayable')"
             >
-                <template #actions>
-                    <CompanyChip
-                        v-for="company in headerCompanies"
-                        :key="company.id"
-                        :company="company"
+                <template v-if="isAvailable(supplier.open_payable)" #figure>
+                    <FigureText
+                        :value="supplier.open_payable.value"
+                        :currency="supplier.open_payable.currency"
+                        :decimals="supplier.open_payable.decimals ?? 3"
                     />
-                    <AskButton kind="supplier" :id="supplier.id" :label="supplier.name" />
                 </template>
-            </PageHeader>
+                <template #acts><AskButton kind="supplier" :id="supplier.id" :label="supplier.name" /></template>
+            </RecordHead>
 
-            <UiCard>
-                <dl class="facts">
-                    <div v-if="supplier.email"><dt>{{ t('suppliers.email') }}</dt><dd dir="ltr">{{ supplier.email }}</dd></div>
-                    <div v-if="supplier.phone"><dt>{{ t('suppliers.phone') }}</dt><dd dir="ltr">{{ supplier.phone }}</dd></div>
-                    <div v-if="supplier.vat"><dt>{{ t('suppliers.vat') }}</dt><dd dir="ltr">{{ supplier.vat }}</dd></div>
-                    <div><dt>{{ t('suppliers.contacts') }}</dt><dd>{{ formatNumber(supplier.contacts, { locale, decimals: 0 }) }}</dd></div>
-                    <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
-                    <div><dt>{{ t('suppliers.firstOrder') }}</dt><dd>{{ formatDate(lifetime.first_order_at, locale) }}</dd></div>
-                    <div><dt>{{ t('suppliers.lastOrder') }}</dt><dd>{{ formatDate(lifetime.last_order_at, locale) }}</dd></div>
-                </dl>
-            </UiCard>
+            <Sheet>
+                <!-- A figure would carry the amount alone. The order count beside it is what makes it actionable:
+                     400,000 across one order is a conversation with one supplier, across forty it is a process. -->
+                <SheetPart :title="t('suppliers.openCommitments')" :note="t('suppliers.committedNote')" beside>
+                    <dl class="lines">
+                        <div v-for="item in pipeline" :key="item.key">
+                            <dt>
+                                {{ item.label }}
+                                <span class="lines__aside">{{ t('suppliers.ordersAwaiting', { count: formatNumber(item.count, { locale, decimals: 0 }) }) }}</span>
+                            </dt>
+                            <dd class="figure-column">
+                                <FigureText
+                                    v-if="isAvailable(item.metric)"
+                                    :value="item.metric.value"
+                                    :currency="item.metric.currency"
+                                    :decimals="item.metric.decimals ?? 3"
+                                />
+                                <span v-else class="lines__none" :title="unavailableText(item.metric, t, locale)">{{ t('metric.unavailable') }}</span>
+                            </dd>
+                        </div>
+                    </dl>
+                </SheetPart>
 
-            <MetricGrid :columns="3">
-                <MetricTile :label="t('suppliers.lifetimeCommitted')" :metric="lifetime.committed" compact />
-                <MetricTile :label="t('suppliers.periodCommitted')" :metric="period.committed" compact />
-                <MetricTile :label="t('suppliers.periodBilled')" :metric="period.billed" compact />
-                <MetricTile :label="t('suppliers.periodPaid')" :metric="period.paid" compact />
-                <MetricTile :label="t('suppliers.openPayable')" :metric="supplier.open_payable" inverted compact />
-                <MetricTile
-                    :label="t('suppliers.lifetimeOrders')"
-                    :metric="{ state: 'ok', value: String(lifetime.orders ?? 0) }"
-                    kind="count"
-                    compact
-                />
-            </MetricGrid>
+                <SheetPart :title="t('suppliers.trade')" beside>
+                    <dl class="lines">
+                        <div v-for="line in trade" :key="line.key" :class="{ 'lines--leads': line.leads }">
+                            <dt>{{ line.label }}</dt>
+                            <dd class="figure-column">
+                                <FigureText
+                                    v-if="isAvailable(line.metric)"
+                                    :value="line.metric.value"
+                                    :currency="line.count ? null : line.metric.currency"
+                                    :kind="line.count ? 'count' : 'money'"
+                                    :decimals="line.count ? 0 : (line.metric.decimals ?? 3)"
+                                />
+                                <span v-else class="lines__none" :title="unavailableText(line.metric, t, locale)">{{ t('metric.unavailable') }}</span>
+                            </dd>
+                        </div>
+                    </dl>
+                </SheetPart>
 
-            <!-- A tile would carry the amount alone. The order count beside it is what makes
-                 the figure actionable: 400,000 across one order is a conversation with one
-                 supplier, across forty it is a process problem. -->
-            <UiCard :title="t('suppliers.openCommitments')" class="pipeline">
-                <ul class="pipeline__list">
-                    <li v-for="item in pipeline" :key="item.key">
-                        <span class="pipeline__label">{{ item.label }}</span>
-                        <span class="pipeline__figure">
-                            <MoneyText
-                                v-if="isAvailable(item.metric)"
-                                :value="item.metric.value"
-                                :currency="item.metric.currency"
-                                :decimals="item.metric.decimals ?? 3"
-                                :show-currency="false"
-                            />
-                            <span v-else class="pipeline__unavailable">{{ t('metric.unavailable') }}</span>
-                            <span class="pipeline__count">
-                                {{ t('suppliers.ordersAwaiting', { count: formatNumber(item.count, { locale, decimals: 0 }) }) }}
-                            </span>
-                        </span>
-                    </li>
-                </ul>
-                <p class="basis">{{ t('suppliers.committedNote') }}</p>
-            </UiCard>
+                <SheetPart v-if="aging" :title="t('suppliers.aging')" beside>
+                    <dl class="lines">
+                        <div v-for="row in agingRows" :key="row.key">
+                            <dt>{{ row.key === 'current' ? t('finance.ageingCurrent') : t(`finance.${row.key}`) }}</dt>
+                            <dd class="figure-column">
+                                <FigureText
+                                    v-if="isAvailable(row.metric)"
+                                    :value="row.metric.value"
+                                    :currency="row.metric.currency"
+                                    :decimals="row.metric.decimals ?? 3"
+                                    :show-currency="false"
+                                />
+                                <span v-else class="lines__none">{{ t('metric.unavailable') }}</span>
+                            </dd>
+                        </div>
+                        <!-- Only summed when every band converted; the server's own figures are never added up here otherwise. -->
+                        <div v-if="agingTotal !== null" class="lines--leads">
+                            <dt>{{ t('suppliers.agingTotal') }}</dt>
+                            <dd class="figure-column"><FigureText :value="agingTotal" :currency="agingCurrency" :decimals="agingDecimals" /></dd>
+                        </div>
+                    </dl>
+                </SheetPart>
 
-            <UiCard v-if="aging" :title="t('suppliers.aging')">
-                <ul class="aging">
-                    <li v-for="row in agingRows" :key="row.key">
-                        <span class="aging__label">
-                            {{ row.key === 'current' ? t('finance.ageingCurrent') : t(`finance.${row.key}`) }}
-                        </span>
-                        <span class="aging__value">
-                            <MoneyText
-                                v-if="isAvailable(row.metric)"
-                                :value="row.metric.value"
-                                :currency="row.metric.currency"
-                                :decimals="row.metric.decimals ?? 3"
-                                :show-currency="false"
-                            />
-                            <span v-else class="aging__unavailable">{{ t('metric.unavailable') }}</span>
-                        </span>
-                    </li>
-                </ul>
-                <p v-if="agingTotal !== null" class="aging__total">
-                    {{ t('suppliers.agingTotal') }}
-                    <strong>
-                        <MoneyText :value="agingTotal" :currency="agingCurrency" :decimals="agingDecimals" />
-                    </strong>
-                </p>
-            </UiCard>
-
-            <UiCard :padded="false">
-                <template #header>
-                    <SegmentedTabs v-model="tab" :options="tabs" :aria-label="t('suppliers.documents')" />
-                </template>
+                <SheetPart :title="t('suppliers.documents')" flush>
+                    <template #acts>
+                        <SegmentedTabs v-model="tab" :options="tabs" :aria-label="t('suppliers.documents')" />
+                    </template>
 
                 <DataTable
                     v-if="tab === 'orders'"
@@ -323,7 +313,20 @@ watch(() => route.params.id, () => load());
                         <MoneyText :value="row.amount" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
                     </template>
                 </DataTable>
-            </UiCard>
+                </SheetPart>
+
+                <template #margin>
+                    <dl class="facts">
+                        <div v-if="supplier.email"><dt>{{ t('suppliers.email') }}</dt><dd dir="ltr">{{ supplier.email }}</dd></div>
+                        <div v-if="supplier.phone"><dt>{{ t('suppliers.phone') }}</dt><dd dir="ltr">{{ supplier.phone }}</dd></div>
+                        <div v-if="supplier.vat"><dt>{{ t('suppliers.vat') }}</dt><dd dir="ltr">{{ supplier.vat }}</dd></div>
+                        <div><dt>{{ t('suppliers.contacts') }}</dt><dd>{{ formatNumber(supplier.contacts, { locale, decimals: 0 }) }}</dd></div>
+                        <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
+                        <div><dt>{{ t('suppliers.firstOrder') }}</dt><dd>{{ formatDate(lifetime.first_order_at, locale) }}</dd></div>
+                        <div><dt>{{ t('suppliers.lastOrder') }}</dt><dd>{{ formatDate(lifetime.last_order_at, locale) }}</dd></div>
+                    </dl>
+                </template>
+            </Sheet>
 
             <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
         </template>
@@ -331,80 +334,33 @@ watch(() => route.params.id, () => load());
 </template>
 
 <style scoped>
-.facts {
-    display: grid;
-    gap: var(--space-3);
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    margin: 0;
-}
+.facts { display: grid; gap: var(--space-3); margin: 0; }
 .facts dt {
     font-size: var(--type-0);
     font-weight: 500;
-    color: var(--text-muted);
+    color: var(--text-3);
     margin-bottom: var(--space-1);
 }
 .facts dd {
     margin: 0;
-    font-size: var(--type-2);
+    font-size: var(--type-1);
     overflow-wrap: anywhere;
 }
-.pipeline__list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-3);
-}
-.pipeline__list li {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-4);
-}
-.pipeline__label { font-size: var(--type-1); color: var(--text-muted); }
-.pipeline__figure {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    font-variant-numeric: tabular-nums;
-    font-size: var(--type-2);
-    font-weight: 500;
-}
-.pipeline__count {
-    font-size: var(--type-0);
-    font-weight: 400;
-    color: var(--text-muted);
-}
-.pipeline__unavailable { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
-.basis {
-    margin: var(--space-3) 0 0;
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.aging {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+/* A money line of the sheet: the word at the start, the figure at the figures' edge, in both directions. */
+.lines { display: grid; margin: 0; gap: var(--space-2); }
+.lines > div {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-2) var(--space-4);
-}
-.aging li {
-    display: grid;
-    grid-template-columns: subgrid;
-    grid-column: 1 / -1;
     align-items: baseline;
+    gap: var(--space-4);
     padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--line);
 }
-.aging li:last-child { border-bottom: 0; padding-bottom: 0; }
-.aging__label { font-size: var(--type-1); color: var(--text-muted); }
-.aging__value { text-align: var(--side-of-figures); font-variant-numeric: tabular-nums; }
-.aging__unavailable { font-size: var(--type-0); color: var(--text-muted); }
-.aging__total {
-    margin: var(--space-3) 0 0;
-    font-size: var(--type-1);
-    display: flex;
-    justify-content: space-between;
-}
+.lines > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.lines dt { font-size: var(--type-1); color: var(--text-2); }
+/* The count of orders behind a figure, on the same line as the words that name it. */
+.lines__aside { color: var(--text-3); font-size: var(--type-0); margin-inline-start: var(--space-2); }
+.lines dd { margin: 0; font-size: var(--type-2); }
+.lines--leads dd { font-weight: 500; }
+.lines__none { font-size: var(--type-1); color: var(--text-3); }
 </style>

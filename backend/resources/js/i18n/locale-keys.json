@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 34031,
-    "web_count": 31428,
+    "count": 34032,
+    "web_count": 31429,
     "handset_count": 22457,
     "keys": [
         "abc.bandCount",
@@ -28537,6 +28537,7 @@
         "suppliers.scopeNote",
         "suppliers.searchPlaceholder",
         "suppliers.title",
+        "suppliers.trade",
         "suppliers.vat",
         "table.next",
         "table.noResults",

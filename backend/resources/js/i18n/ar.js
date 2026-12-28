@@ -13455,6 +13455,7 @@ export default {
         periodCommitted: 'المرتبط به في الفترة',
         periodBilled: 'الفواتير في الفترة',
         periodPaid: 'المدفوع في الفترة',
+        trade: 'ما مرّ عبره',
         openCommitments: 'الارتباطات المفتوحة',
         awaitingReceipt: 'مطلوب ولم يصل بعد',
         awaitingBill: 'وصل ولم تصدر فاتورته',

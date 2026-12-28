@@ -12891,6 +12891,7 @@ export default {
         periodCommitted: 'Committed this period',
         periodBilled: 'Billed this period',
         periodPaid: 'Paid this period',
+        trade: 'What we have put through them',
         openCommitments: 'Open commitments',
         awaitingReceipt: 'Ordered, not yet received',
         awaitingBill: 'Received, not yet billed',
