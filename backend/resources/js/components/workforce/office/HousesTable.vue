@@ -19,6 +19,8 @@ const props = defineProps({
     here: { type: String, default: null },
     /** Models, and not their fronts. */
     model: { type: Boolean, default: true },
+    /** So much of the picture lies under the panels of the page. */
+    rims: { type: Object, default: () => ({}) },
 });
 const emit = defineEmits(['open', 'trouble']);
 
@@ -31,16 +33,18 @@ let [table, spots, isGone] = [null, [], false];
 
 const keep = (id) => (plate) => { if (plate) plates.set(id, plate.$el); else plates.delete(id); };
 const told = (house) => ({ at_work: house.at_work, of: house.of });
+const rim = (side) => props.rims[side] ?? 0;
+const within = computed(() => ({ height: `calc(100% - ${rim('top') + rim('bottom')}px)`, margin: `${rim('top')}px ${rim('right')}px ${rim('bottom')}px ${rim('left')}px` }));
 const drawn = computed(() => props.houses.slice(0, 12));
 
 function lay() {
     if (!root.value) return;
-    const box = { width: root.value.clientWidth, height: root.value.clientHeight };
-    const shown = new Map(withoutCovering(spots.map((one) => ({ ...one, y: one.y + 34 })), (id) => ({ width: plates.get(id)?.offsetWidth ?? 0, height: plates.get(id)?.offsetHeight ?? 0 }), box, [], 60).map((one) => [one.id, one]));
+    const box = { width: root.value.clientWidth - rim('left') - rim('right'), height: root.value.clientHeight - rim('top') - rim('bottom') };
+    const shown = new Map(withoutCovering(spots.map((one) => ({ ...one, x: one.x - rim('left'), y: one.y - rim('top') + 34 })), (id) => ({ width: plates.get(id)?.offsetWidth ?? 0, height: plates.get(id)?.offsetHeight ?? 0 }), box, [], 60).map((one) => [one.id, one]));
     for (const [id, plate] of plates) {
         const at = shown.get(id);
         plate.style.visibility = at ? 'visible' : 'hidden';
-        if (at) plate.style.transform = `translate(${at.x}px, ${at.y}px)`;
+        if (at) plate.style.transform = `translate(${at.x + rim('left')}px, ${at.y + rim('top')}px)`;
     }
 }
 
@@ -50,7 +54,7 @@ onMounted(async () => {
         const { openTable } = await import('../../../office/table.js');
         if (isGone) return;
         table = openTable(canvas.value, {
-            offices: drawn.value.map(asHouse), light: ui.resolvedTheme, motion: motionAllowed() ? 'full' : 'still', quality: 'auto',
+            offices: drawn.value.map(asHouse), light: ui.resolvedTheme, motion: motionAllowed() ? 'full' : 'still', quality: 'auto', rims: props.rims,
             onPick: (what) => { if (what) emit('open', props.houses.find(({ id }) => id === what.id)); },
             onHover: (what) => { canvas.value.style.cursor = what ? 'pointer' : ''; },
             onSpots: (all) => { spots = all; lay(); },
@@ -64,6 +68,7 @@ onMounted(async () => {
 });
 onBeforeUnmount(() => { isGone = true; table?.close(); });
 watch(() => props.houses, () => table?.setOffices(drawn.value.map(asHouse)));
+watch(() => props.rims, (rims) => table?.setRims(rims));
 watch(() => ui.resolvedTheme, (light) => table?.setLight(light));
 </script>
 
@@ -74,7 +79,7 @@ watch(() => ui.resolvedTheme, (light) => table?.setLight(light));
       <RoomPlate v-for="house in drawn" :key="house.id" :ref="keep(house.id)" class="houses__plate" :name="inLocale(house, 'name', locale)" :count="told(house)" @click="emit('open', house)" />
     </div>
   </div>
-  <ul v-else class="fronts">
+  <ul v-else class="fronts" :style="within">
     <li v-for="house in houses" :key="house.id">
       <button type="button" class="fronts__one" :class="{ 'fronts__one--here': house.id === here }" :aria-current="house.id === here ? 'true' : undefined" @click="emit('open', house)">
         <HouseFront :lit="asHouse(house).lit" :height="170" />

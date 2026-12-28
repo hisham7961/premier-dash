@@ -180,6 +180,7 @@ export const MOTIONS = ['still', 'calm', 'full'];
  * @property {(offices: TableOffice[]) => void} setOffices      the whole list each time; a house that stays only changes its light
  * @property {(light: 'light'|'dark') => void} setLight
  * @property {(motion: 'full'|'calm'|'still') => void} setMotion
+ * @property {(rims: {top?: number, right?: number, bottom?: number, left?: number}) => void} setRims   as `setRims` of the engine: the houses stand in what the panels of the page leave free
  * @property {(quality: 'low'|'middle'|'high'|'auto') => void} setQuality
  * @property {(id: string|null) => void} select                 lit from below
  * @property {{home: () => void, zoomBy: (n: number) => void, turnBy: (degrees: number, tilt?: number) => void, goTo: (id: string) => void}} view
