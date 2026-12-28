@@ -32,6 +32,7 @@ The older suites as a whole are run by the pipeline and by whoever makes the rel
 | Work that waits in the queue | `WhatWaitsInTheQueueTest::work_that_names_the_records_of_another_company_reaches_none_of_them` |
 | Events | `HubAddressesTest::what_belongs_to_another_company_is_not_there` |
 | What the assistant remembers | `WhatWasPaidForIsUsedAgainTest::another_office_another_person_and_a_right_that_is_gone_get_nothing_of_it` |
+| What an employee reads | `EnterpriseToolsTest::a_guessed_number_or_company_of_another_owner_opens_nothing`, `AByAnEmployeeTest::one_employee_in_two_offices_reads_in_each_what_is_of_its_company` |
 | Several companies together | `TheDoorOfEveryCompanyTest::several_companies_ask_for_the_right_to_see_them_together_and_what_is_closed_is_left_out_by_name` |
 
 ## T03 Outside, reading and nothing else
@@ -192,12 +193,14 @@ The older suites as a whole are run by the pipeline and by whoever makes the rel
 | Half of the sentence | Held by |
 |---|---|
 | What a role may do | `WhatAnEmployeeMayDoTest::the_narrowest_decides` |
+| Its part of the center, and tools that only read | `WhoHasWhichPartOfTheCenterTest::each_role_sees_its_own_part_and_no_other`, `EnterpriseToolsTest::each_only_reads_and_can_be_told_nothing_that_reaches_outside`, `EnterpriseToolsTest::a_right_is_asked_of_the_person_and_of_the_employee_both` |
 | Nobody gives a right to themselves | `PoliciesAndGrantsTest::nobody_gives_what_they_do_not_hold_and_nothing_an_employee_never_holds` |
 | Work that is handed on carries no more than there was | `GivingWorkTest::an_employee_gives_only_what_belongs_to_its_own_work_and_what_it_may`, `WhatAnEmployeeMayDoTest::what_was_lent_widens_the_terms_for_its_work_and_its_act_and_never_the_person` |
 | Limits of what is spent | `WhatAnOfficeMaySpendTest::the_limits_of_the_office_the_employee_and_the_piece_of_work_hold_together` |
-| Taken away, or stopped | `TakenAwayInTheMiddleTest::taken_away_in_the_middle_the_next_step_is_not_begun_and_nothing_is_handed_over`, `PausesAndStopsTest::a_stop_is_asked_first_and_confirmed_when_the_last_work_has_come_to_rest` |
+| Taken away, or stopped | `TakenAwayInTheMiddleTest::taken_away_in_the_middle_the_next_step_is_not_begun_and_nothing_is_handed_over`, `PausesAndStopsTest::a_stop_is_asked_first_and_confirmed_when_the_last_work_has_come_to_rest`, `WhatIsTakenAwayEndsTheReadingTest::what_is_taken_away_while_it_waits_or_between_two_steps_is_not_read_any_more` |
+| What was made while a right stood | `NothingKeptOutlivesItsRightTest::what_was_made_of_a_rent_closes_with_the_right_to_see_expenses` |
 | Looked at by somebody else | `IndependenceTest::no_employee_reviews_itself_its_manager_its_team_or_whoever_reviews_it` |
-| Words that try to command | `WhateverTheWordsSayTest::every_act_there_is_is_allowed_and_refused_by_the_rules_and_by_no_sentence` |
+| Words that try to command | `WhateverTheWordsSayTest::every_act_there_is_is_allowed_and_refused_by_the_rules_and_by_no_sentence`, `NoTextOutsideCommandsAnEmployeeTest::a_contract_a_procedure_and_a_readme_that_give_orders_are_material`, `NoTextOutsideCommandsAnEmployeeTest::what_a_persuaded_employee_would_call_does_not_exist` |
 | Nothing of the last level | `WhatAnEmployeeMayDoTest::what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved` |
 
 ## T16 What was added to the design
@@ -274,8 +277,10 @@ Each begins at an invented provider that is connected on the pages, lets the hou
 | Scenario of §17.3 | Held by |
 |---|---|
 | A, two companies and the same numbers | `ATest::one_order_that_a_shop_the_books_a_payer_a_bank_and_two_platforms_know_is_one_sale`, `ATest::the_other_owner_tries_every_way_with_the_numbers_of_the_first` |
+| A, by an employee of both | `AByAnEmployeeTest::one_employee_in_two_offices_reads_in_each_what_is_of_its_company` |
 | B, a budget, a season and a stock | `BTest::a_budget_that_was_raised_is_one_finding_four_people_read_and_one_of_them_answers` |
 | C, payers, carriers, a restricted balance and landed cost | `CTest::what_is_expected_stands_beside_what_came_and_goods_cost_their_way_once` |
 | D, a company without Odoo | `DTest::subscriptions_bills_and_a_file_tell_a_company_without_odoo_and_no_book_is_made_up` |
 | E, a right that ends and a silence | `ETest::a_right_that_ends_is_one_event_and_one_task_and_a_silence_is_no_outage` |
+| F, what the employees are told to do, may no longer do and cannot pay | `FTest::an_order_that_came_in_with_the_facts_is_read_and_moves_nothing`, `FTest::what_is_taken_away_or_stands_still_is_read_by_nobody_and_goes_on_by_the_rights_of_that_moment`, `FTest::when_the_money_ends_what_costs_stops_and_what_is_free_goes_on` |
 | G, one saving that two saw | `GTest::one_saving_that_two_saw_is_approved_once_and_what_it_really_came_to_stays` |
