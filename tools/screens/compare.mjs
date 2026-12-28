@@ -39,18 +39,20 @@ export function comparedAll(before, after, { renamed = [], reasons = [], fits = 
     const windowOf = ({ reader, language, width }) => `${reader} ${language} ${width}`;
     // What stands round every page is held once for each reader and window, and belongs to every page after.
     const around = new Map([...Map.groupBy(after, windowOf)].map(([key, all]) => [key, poolOf({ things: [], presses: all.flatMap(({ things = [], presses = [] }) => [{ path: null, things: things.filter(({ part }) => part === 'frame') }, ...presses.filter(({ frame }) => frame)]) })]));
+    const asksAround = new Map([...Map.groupBy(after, windowOf)].map(([key, all]) => [key, all.flatMap(({ presses = [] }) => presses.filter(({ frame }) => frame).flatMap(({ asks }) => asks))]));
     const where = new Map();
     for (const one of after) for (const thing of poolOf(one)) {
         const key = `${thing.kind} ${thing.kind === 'figure' ? thing.v : thing.kind === 'link' ? place(thing.to) : ''} ${thing.kind === 'link' ? '' : flat(thing.n)}`;
-        if (!where.has(key)) where.set(key, one.address);
+        if (!where.has(key)) where.set(key, new Set());
+        where.get(key).add(one.address);
     }
-    const elsewhere = (thing) => where.get(`${thing.kind} ${thing.kind === 'figure' ? thing.v : thing.kind === 'link' ? place(thing.to) : ''} ${thing.kind === 'link' ? '' : flat(thing.n)}`) ?? null;
+    const elsewhere = (thing, address) => [...where.get(`${thing.kind} ${thing.kind === 'figure' ? thing.v : thing.kind === 'link' ? place(thing.to) : ''} ${thing.kind === 'link' ? '' : flat(thing.n)}`) ?? []].find((one) => one !== address) ?? null;
 
     const forms = new Map([...Map.groupBy(after, windowOf)].map(([key, all]) => [key, formsOf(all)]));
     const pages = [];
     for (const one of before.filter((each) => each.things && fits(each))) {
         const other = now.get(keyOf(one));
-        const found = compared(one, other?.things ? other : null, { renamed, around: around.get(windowOf(one)) ?? [], forms: forms.get(windowOf(one)), elsewhere });
+        const found = compared(one, other?.things ? other : null, { renamed, around: around.get(windowOf(one)) ?? [], forms: forms.get(windowOf(one)), asks: asksAround.get(windowOf(one)), elsewhere: (thing) => elsewhere(thing, one.address) });
         const { open, told } = explained(found, one.name, reasons);
         pages.push({ page: one.name, address: one.address, reader: one.reader, language: one.language, width: one.width, whole: lost(open) === 0, ...open, told, said: one.things.length + one.presses.reduce((sum, { things }) => sum + things.length, 0), ...(one.left || other?.left ? { left: Math.max(one.left ?? 0, other?.left ?? 0) } : {}) });
     }

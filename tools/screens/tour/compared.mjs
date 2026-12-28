@@ -29,7 +29,7 @@ const exact = (text) => flat((text ?? '').replace(/\d+(?:[.,]\d+)*/g, (one) => `
 /** Everything a page says at any time, with where it is: at first sight, or by which presses. */
 export function poolOf(record, { frame = null } = {}) {
     const all = [];
-    const take = (things, at, isFrame = false) => { for (const one of things) if (frame === null || frame === (isFrame || one.part === 'frame')) all.push({ ...one, at }); };
+    const take = (things, at, isFrame = false) => { for (const one of things) if (frame === null || frame === (isFrame || one.part === 'frame')) all.push({ ...one, at, ...(isFrame ? { far: true } : {}) }); };
     take(record.things ?? [], null);
     for (const press of record.presses ?? []) {
         take(press.things, press.path, Boolean(press.frame));
@@ -96,7 +96,7 @@ const cut = (text, length = 90) => (text.length > length ? `${text.slice(0, leng
  * @param {object} by `renamed`, the names that were changed on purpose; `round`, what stands round every page after;
  *   `elsewhere`, a function that says on which other page something is now; `frame`, true to compare what stands round every page
  */
-export function compared(before, after, { renamed = [], around: round = [], forms = new Map(), elsewhere = () => null, frame = false } = {}) {
+export function compared(before, after, { renamed = [], around: round = [], forms = new Map(), asks: asksAround = [], elsewhere = () => null, frame = false } = {}) {
     const found = { gone: [], changed: [], less: [], hidden: [], added: [], asks: [] };
     if (after === null) return { ...found, gone: [{ kind: 'page', what: before.address, now: null }] };
     const name = renaming(renamed);
@@ -108,7 +108,7 @@ export function compared(before, after, { renamed = [], around: round = [], form
     const what = (one) => `${one.kind} ${one.kind === 'figure' ? one.v : one.kind === 'link' ? place(one.to) : flat(one.n)}`;
     const framed = new Set(frame ? [] : poolOf(before, { frame: true }).map(what));
     const isNews = (one) => one.part !== 'frame' || !framed.has(what(one));
-    const there = indexOf([...ownAfter.filter(isNews), ...around.filter((one) => !framed.has(what(one))).map(({ round, ...one }) => one)], after);
+    const there = indexOf([...ownAfter.filter(isNews), ...around.filter((one) => one.part !== 'frame' || !framed.has(what(one))).map(({ round, ...one }) => one)], after);
     const gone = (one, what) => found.gone.push({ kind: one.kind, what, in: one.in || undefined, ...(one.at ? { by: one.at } : {}), now: elsewhere(one) ?? undefined });
     const changed = (one, what) => found.changed.push({ kind: one.kind, what, in: one.in || undefined, ...(one.at ? { by: one.at } : {}) });
     /** What was seen at once and lies behind a press now. */
@@ -179,7 +179,7 @@ export function compared(before, after, { renamed = [], around: round = [], form
         if (same.length === 0) {
             const choice = there.choices.get(words) ?? there.fields.find(({ n }) => flat(n) === words);
             if (choice) { lies(one, choice); continue; }
-            const like = [...there.names.keys()].find((other) => other !== '' && (` ${other} `.includes(` ${words} `) || (other.length > 5 && ` ${words} `.includes(` ${other} `))));
+            const like = [...there.names].filter(([, those]) => one.part === 'frame' || those.some(({ part, far }) => part !== 'frame' && !far)).map(([other]) => other).find((other) => other !== '' && (` ${other} `.includes(` ${words} `) || (other.length > 5 && ` ${words} `.includes(` ${other} `))));
             if (like) changed(one, `"${cut(one.n)}" is "${cut(there.names.get(like)[0].n)}" now`); else gone(one, `"${cut(one.n)}" (${one.role})`);
             continue;
         }
@@ -233,7 +233,7 @@ export function compared(before, after, { renamed = [], around: round = [], form
         if (!isOld(one) && !back.has(flat(one.n))) found.added.push({ kind: one.kind, what: one.kind === 'figure' ? `${one.v} "${cut(one.n)}"` : one.kind === 'link' ? `"${cut(one.n, 60)}" to ${one.to}` : `"${cut(one.n)}"`, in: one.in || undefined, ...(one.at ? { by: one.at } : {}) });
     }
 
-    found.asks = askedOf(before, after, forms);
+    found.asks = askedOf(before, after, forms, asksAround);
 
     return found;
 }
@@ -256,7 +256,7 @@ export function formsOf(records) {
 const isRead = (one) => one.method === 'GET' || /\/query$/.test(one.to.split('?')[0]);
 
 /** The requests: how often each is made as a page opens, and which are made at all by what is pressed in it. */
-export function askedOf(before, after, forms = new Map()) {
+export function askedOf(before, after, forms = new Map(), around = []) {
     const found = [];
     const times = (record) => { const counts = new Map(); for (const one of record.asks ?? []) { const key = `${one.method} ${one.to}`; counts.set(key, (counts.get(key) ?? 0) + 1); } return counts; };
     const [was, is] = [times(before), times(after)];
@@ -266,7 +266,7 @@ export function askedOf(before, after, forms = new Map()) {
         const shared = (record.presses ?? []).filter(({ form, path }) => form && path).map(({ path }) => path);
         const first = new Set((record.asks ?? []).map(({ to }) => bare(to)));
         const isShared = (path) => path !== null && shared.some((way) => way.every((one, at) => path[at] === one));
-        return [...(record.presses ?? []).flatMap(({ asks, path }) => (isShared(path) ? asks.filter((one) => !isRead(one) || !first.has(bare(one.to))) : asks)), ...sharedOf(record, forms).flatMap(({ asks }) => asks)];
+        return [...(record.presses ?? []).flatMap(({ asks, path }) => (isShared(path) ? asks.filter((one) => !isRead(one) || !first.has(bare(one.to))) : asks)), ...(record === after ? [...sharedOf(record, forms).flatMap(({ asks }) => asks), ...around] : [])];
     };
     const [readBefore, readAfter] = [later(before).filter(isRead), later(after).filter(isRead)].map((all) => new Set(all.map((one) => `${one.method} ${one.to}`)));
     for (const [key, count] of was) {

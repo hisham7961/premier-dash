@@ -20,6 +20,13 @@ const _choicesTold = 3;
 /// One step on the way to what is told: the line of code it is at, and what it says.
 typedef _Step = ({String way, String words});
 
+/// What is known of a form that lies open: what offers a choice in it, and what may send it, each with
+/// the way to it.
+class _Form {
+  final askers = <_Step>[];
+  final senders = <({List<_Step> steps, List<String> path, _Step step})>[];
+}
+
 class _Teller {
   _Teller(this.tour);
 
@@ -234,10 +241,11 @@ class _Teller {
     int far,
     Set<String> tried, {
     bool isMenu = false,
+    _Form? within,
   }) async {
+    final form = within ?? _Form();
     await _whole();
     final seen = tour._words();
-    final mute = <_Step>[];
     var choices = 0;
 
     while (true) {
@@ -262,6 +270,7 @@ class _Teller {
         isMoved = true;
       } else if (_open.length > depth) {
         await _opened(stop, [...steps, step], now, far);
+        if (_open.length > depth && _open.last is! PageRoute<dynamic>) form.askers.add(step);
         if (_open.length > depth) await tour._back(depth);
         await _whole();
         isMoved = _open.length != depth || !setEquals(tour._words(), seen);
@@ -276,12 +285,14 @@ class _Teller {
           isMoved = true;
         } else if (!setEquals(tour._words(), seen)) {
           await _sight(now);
-          if (_client.wrote.isEmpty) mute.add(step);
-          if (far < _deepest) await _within(stop, [...steps, step], now, depth, far + 1, tried);
+          if (_client.wrote.isEmpty) form.senders.add((steps: steps, path: path, step: step));
+          if (far < _deepest) {
+            await _within(stop, [...steps, step], now, depth, far + 1, tried, within: form);
+          }
           isMoved = true;
         } else {
           if (_client.asked.isNotEmpty) _sights.add({'path': now, 'asks': _asks()});
-          mute.add(step);
+          form.senders.add((steps: steps, path: path, step: step));
         }
       }
       tour._auth.setApiLocale(tour._language);
@@ -293,20 +304,23 @@ class _Teller {
     }
 
     // A form says what it sends once it is filled in.
-    if (isMenu || _fields().isEmpty) return;
-    for (final step in mute.reversed.take(_choicesTold)) {
+    if (isMenu || within != null || _fields().isEmpty) return;
+    for (final (steps: way, path: named, :step) in form.senders.reversed.take(_choicesTold)) {
       if (_isOver) return;
       _presses++;
+      _trace('fill ${named.join(' > ')} > ${step.words}');
+      if (!await _return(stop, way, depth)) return;
+      await _answer(form.askers, depth);
       await _fill();
       _client.asked.clear();
       if (!await _again(step)) continue;
       if (_open.length > depth) {
-        await _opened(stop, [...steps, step], [...path, 'filled in', step.words], _deepest);
-      } else if (_client.asked.isNotEmpty) {
-        await _sight([...path, 'filled in', step.words]);
+        await _opened(stop, [...way, step], [...named, 'filled in', step.words], _deepest);
+      } else {
+        await _sight([...named, 'filled in', step.words], pictures: true);
       }
-      if (!await _return(stop, steps, depth)) return;
     }
+    await _return(stop, steps, depth);
   }
 
   /// Takes down what opened over the page, once in a run for what is the same wherever it is opened.
@@ -383,6 +397,25 @@ class _Teller {
   List<Element> _fields() => tour._parts
       .where((one) => one.widget is EditableText && !(one.widget as EditableText).readOnly)
       .toList();
+
+  /// Makes the first choice wherever the form offers one, and takes the day a calendar opens at.
+  Future<void> _answer(List<_Step> askers, int depth) async {
+    final words = MaterialLocalizations.of(tour._navigator.context);
+    for (final asker in askers.take(8)) {
+      if (!await _again(asker)) continue;
+      if (_open.length > depth) {
+        await _whole();
+        final places = _free();
+        final choice =
+            places.where((one) => one.words == words.okButtonLabel).firstOrNull ??
+            places.firstOrNull;
+        if (choice != null) await tester.tapAt(choice.at);
+        await tour._settle();
+      }
+      if (_open.length > depth) await tour._back(depth);
+      await _whole();
+    }
+  }
 
   /// The same words into the same field each time, so that two releases are given the same.
   Future<void> _fill() async {
