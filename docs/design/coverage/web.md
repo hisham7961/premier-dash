@@ -198,7 +198,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `tabs:CashFlowPage.horizon`, `tabs:CashFlowPage.basis`, `tabs:CashFlowPage.scenario` | tabs | in it | |
 | | `dialog:cashFlow.planned.takeOut`* | question | in it | |
 | | `dialog:cashFlow.planned.add` | dialog | in it | |
-| | `part:charts/CashRiver`*, `part:legal/LegalPayments`, `part:legal/scenario/ScenarioPayments`*, `part:legal/tax/TaxPayments`, `part:planning/PlannedCash` | part | in it | |
+| | `part:charts/Balance`*, `part:legal/LegalPayments`, `part:legal/scenario/ScenarioPayments`*, `part:legal/tax/TaxPayments`, `part:planning/PlannedCash` | part | in it | |
 | ····· | `web:payments` | T3 Register | `/payments` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:PaymentsPage` | filter | in it | |
 
@@ -1589,7 +1589,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:strategy.web.view.shownFor` | dialog | components/center/ViewSheet.vue |  |
 | ····· | `dialog:Stacks.read@Stacks` | question | components/charts/Stacks.vue, on 6 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `dialog:Stacks.read@Stacks~2` | question | components/charts/Stacks.vue, on 6 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:nav.map` | dialog | components/frame/PageMap.vue, not reached: it is no part of a page |  |
+| ····· | `dialog:nav.map` | dialog | components/frame/PageMap.vue |  |
 | ····· | `dialog:legal.letter.approval.title` | dialog | components/legal/ApprovalDialog.vue, on 44 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `dialog:legal.books.rights.close` | dialog | components/legal/entity/ClosedAccounts.vue, on 2 pages |  |
 | ····· | `dialog:legal.books.rights.open` | question | components/legal/entity/ClosedAccounts.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
@@ -1616,7 +1616,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 13 pages, not reached: no press led to it |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 44 pages, not reached: no press led to it |  |
+| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 44 pages |  |
 | ····· | `panel:Workbench` | panel | components/layout/Workbench.vue, not reached: it is no part of a page |  |
 | ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 274 pages |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
