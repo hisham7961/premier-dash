@@ -177,6 +177,7 @@ onMounted(() => {
                 <template #item="{ item }">
                     <RowLine
                         :name="item.customer?.name ?? '—'"
+                        :name-label="terminology.term('customer', t('invoices.customer'))"
                         :mark="item.number"
                         :when="formatDate(item.due_date, locale)"
                         :standing="standingOf(item)"

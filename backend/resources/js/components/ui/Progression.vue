@@ -3,7 +3,7 @@
  * Where a document stands, in the steps it actually has: ordered, invoiced, delivered — each one a word the server
  * said, with a mark that says whether it is done, part done or not begun.
  *
- *     <Progression :label="t('orders.progress')" :steps="[{ key: 'ordered', label, at: 'done' }, …]" />
+ *     <Progression :label="t('record.standing')" :steps="[{ key: 'ordered', label, at: 'done' }, …]" />
  *
  * Not a bar: a bar would have to say what share of the way is behind, and nobody measured that. The mark is filled,
  * half filled or open, and the word beside it says the same thing, so colour alone never carries it.

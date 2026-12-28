@@ -24,6 +24,7 @@ import SheetPart from '../layout/SheetPart.vue';
 import StateBlock from '../StateBlock.vue';
 import { moneyDecimals } from '../../lib/money.js';
 import { useTerminologyStore } from '../../stores/terminology.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 
@@ -34,6 +35,13 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+
+/*
+ * Where this record is beside its register, the way to its own address is a link like any other: it is drawn only for
+ * a reader whose places include that page, and is a line of text for anybody else.
+ */
+const opens = useOpenable();
+const alone = computed(() => opens(`/orders/${props.order.id}`));
 const terminology = useTerminologyStore();
 terminology.load();
 
@@ -49,8 +57,8 @@ const places = computed(() => moneyDecimals(props.order.currency_decimals));
  * where one account and one company read as the same words the server says so with `connection_matches_company`, and a
  * document does not state its own filing twice. `companies` is a list because a commercial identity can be one.
  */
-const filing = computed(() => {
-    const source = props.order.source;
+const sourceFacts = computed(() => {
+    const source = props.order?.source;
     if (!source) return [];
 
     const names = (source.companies ?? []).map((company) => company.name);
@@ -173,7 +181,7 @@ const shipments = computed(() => (props.order.shipments?.documents ?? []).map((o
       <template #standing><Progression :label="t('record.standing')" :steps="steps" /></template>
       <template #acts>
         <AskButton kind="order" :id="order.id" :label="order.number" />
-        <RouterLink v-if="inList" class="order__alone" :to="`/orders/${order.id}`">{{ t('record.openAlone') }}</RouterLink>
+        <RouterLink v-if="inList && alone" class="order__alone" :to="alone">{{ t('record.openAlone') }}</RouterLink>
       </template>
     </RecordHead>
 
@@ -226,8 +234,8 @@ const shipments = computed(() => (props.order.shipments?.documents ?? []).map((o
       </SheetPart>
 
       <template #margin>
-        <dl class="order__filing">
-          <div v-for="fact in filing" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
+        <dl class="facts">
+          <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
           <div><dt>{{ t('orders.date') }}</dt><dd>{{ formatDate(order.date_order, locale) }}</dd></div>
           <div v-if="order.commitment_date"><dt>{{ t('orders.delivery') }}</dt><dd>{{ formatDate(order.commitment_date, locale) }}</dd></div>
           <div><dt>{{ t('orders.salesperson') }}</dt><dd><bdi>{{ order.salesperson ?? '—' }}</bdi></dd></div>
@@ -251,7 +259,7 @@ const shipments = computed(() => (props.order.shipments?.documents ?? []).map((o
 .order__money--leads { padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
 .order__money--leads dt { color: var(--text); }
 .order__money--leads dd { font-size: var(--type-3); }
-.order__filing { display: grid; gap: var(--space-3); margin: 0; }
-.order__filing dt { font-size: var(--type-0); color: var(--text-3); }
-.order__filing dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
+.facts { display: grid; gap: var(--space-3); margin: 0; }
+.facts dt { font-size: var(--type-0); color: var(--text-3); }
+.facts dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
 </style>

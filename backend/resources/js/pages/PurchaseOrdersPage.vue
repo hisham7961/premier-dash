@@ -170,6 +170,7 @@ onMounted(() => {
                 <template #item="{ item }">
                     <RowLine
                         :name="item.supplier?.name ?? '—'"
+                        :name-label="t('purchases.supplier')"
                         :mark="item.number"
                         :when="formatDate(item.expected_date, locale)"
                         :standing="standingOf(item)"

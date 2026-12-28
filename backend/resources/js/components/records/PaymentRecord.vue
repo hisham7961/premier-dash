@@ -18,6 +18,7 @@ import Sheet from '../layout/Sheet.vue';
 import SheetPart from '../layout/SheetPart.vue';
 import StateBlock from '../StateBlock.vue';
 import { moneyDecimals } from '../../lib/money.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatList } from '../../lib/format.js';
 
@@ -28,13 +29,20 @@ const props = defineProps({
 
 const { t, locale } = useI18n();
 
+/*
+ * Where this record is beside its register, the way to its own address is a link like any other: it is drawn only for
+ * a reader whose places include that page, and is a line of text for anybody else.
+ */
+const opens = useOpenable();
+const alone = computed(() => opens(`/payments/${props.payment.id}`));
+
 const places = computed(() => moneyDecimals(props.payment.currency_decimals));
 // What a payment is allocated to is stated in the company's currency, which is not always the one the money moved in.
 const companyPlaces = computed(() => moneyDecimals(props.payment.company_currency_decimals));
 
 /* V3 §22's source company and source connection, in the margin where a record says where it is filed. */
-const filing = computed(() => {
-    const source = props.payment.source;
+const sourceFacts = computed(() => {
+    const source = props.payment?.source;
     if (!source) return [];
 
     const names = (source.companies ?? []).map((company) => company.name);
@@ -99,7 +107,7 @@ const columns = computed(() => [
       <template #figure><FigureText :value="payment.amount" :currency="payment.currency" :decimals="places" /></template>
       <template #standing><Progression :label="t('record.standing')" :steps="steps" /></template>
       <template #acts>
-        <RouterLink v-if="inList" class="pay__alone" :to="`/payments/${payment.id}`">{{ t('record.openAlone') }}</RouterLink>
+        <RouterLink v-if="inList && alone" class="pay__alone" :to="alone">{{ t('record.openAlone') }}</RouterLink>
       </template>
     </RecordHead>
 
@@ -112,7 +120,7 @@ const columns = computed(() => [
           :columns="columns"
           :rows="settles"
           :empty-text="t('table.noResults')"
-          :row-to="(row) => (row.invoice_id ? `/invoices/${row.invoice_id}` : null)"
+          :row-to="(row) => (row.invoice_id ? opens(`/invoices/${row.invoice_id}`) : null)"
         >
           <template #cell-number="{ row }">
             <bdi>{{ row.number ?? '\u2014' }}</bdi>
@@ -130,8 +138,8 @@ const columns = computed(() => [
       </SheetPart>
 
       <template #margin>
-        <dl class="pay__filing">
-          <div v-for="fact in filing" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
+        <dl class="facts">
+          <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
           <div><dt>{{ t('payments.date') }}</dt><dd>{{ formatDate(payment.date, locale) }}</dd></div>
           <div><dt>{{ t('payments.journal') }}</dt><dd>{{ payment.journal_type ? t(`payments.journals.${payment.journal_type}`, {}, payment.journal_type) : '\u2014' }}</dd></div>
           <div><dt>{{ t('payments.reconciled') }}</dt><dd>{{ payment.is_reconciled ? t('app.yes') : t('app.no') }}</dd></div>
@@ -147,8 +155,8 @@ const columns = computed(() => [
 .pay { display: grid; gap: var(--space-4); min-width: 0; }
 .pay__alone { font-size: var(--type-1); }
 .pay__none { padding: var(--space-4) var(--table-inset) 0; }
-.pay__filing { display: grid; gap: var(--space-3); margin: 0; }
-.pay__filing dt { font-size: var(--type-0); color: var(--text-3); }
-.pay__filing dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
+.facts { display: grid; gap: var(--space-3); margin: 0; }
+.facts dt { font-size: var(--type-0); color: var(--text-3); }
+.facts dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
 .line__word { display: block; font-size: var(--type-0); color: var(--text-2); margin-top: var(--space-1); }
 </style>

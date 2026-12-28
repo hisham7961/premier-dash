@@ -94,13 +94,26 @@ const NOT_THE_SAME_THING = ['suppliers.orders'];
 const SUBSTITUTED = {
     'nav.orders': ['orders', { 'components/SideNav.vue': 1 }],
     'nav.products': ['products', { 'components/SideNav.vue': 1 }],
-    'orders.title': ['orders', { 'pages/OrdersPage.vue': 1 }],
-    'orders.number': ['order', { 'pages/CustomerDetailPage.vue': 1, 'pages/OrdersPage.vue': 1 }],
-    'orders.customer': ['customer', { 'pages/OrdersPage.vue': 1 }],
-    'orders.product': ['product', {
-        'pages/DeliveryDetailPage.vue': 1,
-        'pages/InvoiceDetailPage.vue': 1,
+    /*
+  * Four on the register: the page's own heading, the name the register answers to for whoever cannot see it, the
+  * word over its count, and the name of the list inside it. One screen says the word four times because four
+  * different readers need it — the eye, the screen reader's landmark, the figure's unit, and the list's own name.
+  */
+    'orders.title': ['orders', { 'pages/OrdersPage.vue': 4 }],
+    'orders.number': ['order', {
+        'components/records/OrderRecord.vue': 1,
+        'pages/CustomerDetailPage.vue': 1,
         'pages/OrderDetailPage.vue': 1,
+    }],
+    'orders.customer': ['customer', { 'pages/OrdersPage.vue': 1 }],
+    /*
+  * The record parts rather than the pages at their addresses: the same record stands at its own address and beside
+  * its register, so the word it heads a line of goods with is written once, where the record is drawn.
+  */
+    'orders.product': ['product', {
+        'components/records/DeliveryRecord.vue': 1,
+        'components/records/InvoiceRecord.vue': 1,
+        'components/records/OrderRecord.vue': 1,
     }],
     'invoices.customer': ['customer', { 'pages/InvoicesPage.vue': 2 }],
     /*
@@ -111,7 +124,7 @@ const SUBSTITUTED = {
      */
     'products.title': ['products', {
         'pages/CustomerDetailPage.vue': 1,
-        'pages/ProductsPage.vue': 1,
+        'pages/ProductsPage.vue': 3,
     }],
     'products.name': ['product', {
         'components/customer/CustomerProductsPanel.vue': 1,
@@ -120,6 +133,8 @@ const SUBSTITUTED = {
     }],
     'customers.name': ['customer', {
         'components/CustomerSegments.vue': 1,
+        // What the record says it is, over the name: the same word the register heads its own column with.
+        'pages/CustomerDetailPage.vue': 1,
         'pages/CustomersPage.vue': 1,
         'pages/FinancePage.vue': 1,
     }],
@@ -148,7 +163,7 @@ const LEFT_BARE = {
     // Plural. The registry declares "Shopper" / "المتسوّق", not its plural, and pluralising an
     // Arabic noun from a singular is guesswork rather than translation.
     'nav.customers': { 'components/SideNav.vue': 1 },
-    'customers.title': { 'components/CustomerSegments.vue': 1, 'pages/CustomersPage.vue': 2 },
+    'customers.title': { 'components/CustomerSegments.vue': 1, 'pages/CustomersPage.vue': 4 },
     'dashboard.customers': { 'pages/DashboardPage.vue': 1 },
     'subscriptions.renewalsCustomers': { 'pages/SubscriptionsPage.vue': 1 },
     // Counted: rendered as `{count} {label}` beside a number, so the label is the unit of a

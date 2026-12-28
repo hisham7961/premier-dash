@@ -16,6 +16,12 @@
  */
 defineProps({
     name: { type: String, required: true },
+    /**
+     * What the name is, for a screen reader: the customer, the supplier, the party. A register read as lines has no
+     * column heading over the name, so the word that heading carried — and that the business profile renames — is said
+     * here instead of being lost with the column.
+     */
+    nameLabel: { type: String, default: null },
     /** What it is filed by: an order number, a reference. Set in digits that do not shift.  */
     mark: { type: String, default: null },
     /** The day it bears. */
@@ -29,7 +35,7 @@ defineProps({
 
 <template>
   <span class="line">
-    <span class="line__name" dir="auto">{{ name }}</span>
+    <span class="line__name" dir="auto"><span v-if="nameLabel" class="sr-only">{{ nameLabel }}</span>{{ name }}</span>
     <span class="line__figure figure-column">
       <span v-if="figureLabel" class="sr-only">{{ figureLabel }}</span>
       <slot />

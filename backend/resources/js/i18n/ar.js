@@ -13285,6 +13285,8 @@ export default {
         pickRow: 'اختر طلباً لقراءته هنا.',
     },
     customers: {
+        worth: 'ما يساويه',
+        activity: 'الحركة الأخيرة',
         lenses: {
             all: 'الكل',
             active: 'النشطون',

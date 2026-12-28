@@ -21,6 +21,7 @@ import RecordHead from '../layout/RecordHead.vue';
 import Sheet from '../layout/Sheet.vue';
 import SheetPart from '../layout/SheetPart.vue';
 import { moneyDecimals } from '../../lib/money.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 
@@ -31,13 +32,20 @@ const props = defineProps({
 
 const { t, locale } = useI18n();
 
+/*
+ * Where this record is beside its register, the way to its own address is a link like any other: it is drawn only for
+ * a reader whose places include that page, and is a line of text for anybody else.
+ */
+const opens = useOpenable();
+const alone = computed(() => opens(`/purchase-orders/${props.order.id}`));
+
 const places = computed(() => moneyDecimals(props.order.currency_decimals));
 const items = computed(() => props.order.items ?? []);
 const showsPricing = computed(() => props.order.pricing_unavailable_reason == null);
 
 /* V3 §22's source company and source connection, in the margin where a record says where it is filed. */
-const filing = computed(() => {
-    const source = props.order.source;
+const sourceFacts = computed(() => {
+    const source = props.order?.source;
     if (!source) return [];
 
     const names = (source.companies ?? []).map((company) => company.name);
@@ -127,7 +135,7 @@ const bills = computed(() => (props.order.bills?.documents ?? []).map((one) => (
       <template v-if="showsPricing" #figure><FigureText :value="order.amount_total" :currency="order.currency" :decimals="places" :show-currency="false" /></template>
       <template #standing><Progression :label="t('record.standing')" :steps="steps" /></template>
       <template #acts>
-        <RouterLink v-if="inList" class="po__alone" :to="`/purchase-orders/${order.id}`">{{ t('record.openAlone') }}</RouterLink>
+        <RouterLink v-if="inList && alone" class="po__alone" :to="alone">{{ t('record.openAlone') }}</RouterLink>
       </template>
     </RecordHead>
 
@@ -169,8 +177,8 @@ const bills = computed(() => (props.order.bills?.documents ?? []).map((one) => (
       </SheetPart>
 
       <template #margin>
-        <dl class="po__filing">
-          <div v-for="fact in filing" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
+        <dl class="facts">
+          <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
           <div><dt>{{ t('purchases.date') }}</dt><dd>{{ formatDate(order.date_order, locale) }}</dd></div>
           <div v-if="order.approved_at"><dt>{{ t('purchases.approved') }}</dt><dd>{{ formatDate(order.approved_at, locale) }}</dd></div>
           <div><dt>{{ t('purchases.expected') }}</dt><dd>{{ formatDate(order.expected_date, locale) }}</dd></div>
@@ -194,7 +202,7 @@ const bills = computed(() => (props.order.bills?.documents ?? []).map((one) => (
 .po__money--leads { padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
 .po__money--leads dt { color: var(--text); }
 .po__money--leads dd { font-size: var(--type-3); }
-.po__filing { display: grid; gap: var(--space-3); margin: 0; }
-.po__filing dt { font-size: var(--type-0); color: var(--text-3); }
-.po__filing dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
+.facts { display: grid; gap: var(--space-3); margin: 0; }
+.facts dt { font-size: var(--type-0); color: var(--text-3); }
+.facts dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
 </style>

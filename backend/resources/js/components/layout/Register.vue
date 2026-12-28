@@ -118,14 +118,17 @@ const exceptionCounted = computed(() => props.exception !== null && props.except
     padding: var(--space-3) var(--space-4);
     border: 0;
     border-radius: var(--corner-inner);
-    color: inherit;
     font: inherit;
     text-align: start;
 }
 /* The place a figure will take, while it is on its way: the line keeps its height so nothing under it jumps. */
 .reg__coming { display: inline-block; inline-size: 3ch; block-size: 0.62em; border-radius: var(--corner-mark); background: var(--up); }
-/* Nothing waiting has no ground of its own: the signal is for the one thing on the screen that wants somebody. */
-.reg__wait:not(.on-signal) { background: none; }
+/*
+ * Nothing waiting has no ground of its own: the signal is for the one thing on the screen that wants somebody. The ink
+ * is left alone where the signal is under it, because the signal names its own: a button that reset its colour to the
+ * page's took the page's light ink onto a citron ground, and the figure the block exists to show could not be read.
+ */
+.reg__wait:not(.on-signal) { background: none; color: inherit; }
 .reg__wait--press { cursor: pointer; }
 .reg__wait .reg__noun { display: block; }
 .reg__count--wait { display: block; font-size: var(--type-5); }

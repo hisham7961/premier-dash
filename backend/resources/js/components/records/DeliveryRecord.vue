@@ -36,8 +36,8 @@ terminology.load();
 const lines = computed(() => props.shipment.lines ?? []);
 
 /* V3 §22's source company and source connection, in the margin where a record says where it is filed. */
-const filing = computed(() => {
-    const source = props.shipment.source;
+const sourceFacts = computed(() => {
+    const source = props.shipment?.source;
     if (!source) return [];
 
     const names = (source.companies ?? []).map((company) => company.name);
@@ -53,6 +53,13 @@ const filing = computed(() => {
 });
 
 const opens = useOpenable();
+
+/*
+ * Where this record is beside its register, the way to its own address is a link like any other: it is drawn only for
+ * a reader whose places include that page, and is a line of text for anybody else.
+ */
+const alone = computed(() => opens(`/deliveries/${props.shipment.id}`));
+
 const orderTo = computed(() => {
     const order = props.shipment.order;
     if (!order) return null;
@@ -105,7 +112,7 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
     >
       <template #standing><Progression :label="t('record.standing')" :steps="steps" /></template>
       <template #acts>
-        <RouterLink v-if="inList" class="ship__alone" :to="`/deliveries/${shipment.id}`">{{ t('record.openAlone') }}</RouterLink>
+        <RouterLink v-if="inList && alone" class="ship__alone" :to="alone">{{ t('record.openAlone') }}</RouterLink>
       </template>
     </RecordHead>
 
@@ -129,8 +136,8 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
       </SheetPart>
 
       <template #margin>
-        <dl class="ship__filing">
-          <div v-for="fact in filing" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
+        <dl class="facts">
+          <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
           <div><dt>{{ t('deliveries.scheduled') }}</dt><dd>{{ formatDateTime(shipment.scheduled_at, locale) }}</dd></div>
           <div><dt>{{ t('deliveries.completed') }}</dt><dd>{{ shipment.completed_at ? formatDateTime(shipment.completed_at, locale) : t('deliveries.notYet') }}</dd></div>
           <div v-if="shipment.source_document"><dt>{{ t('deliveries.source') }}</dt><dd><bdi>{{ shipment.source_document }}</bdi></dd></div>
@@ -153,9 +160,9 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
 .ship { display: grid; gap: var(--space-4); min-width: 0; }
 .ship__alone { font-size: var(--type-1); }
 .ship__none { padding: var(--space-4) var(--table-inset) 0; }
-.ship__filing { display: grid; gap: var(--space-3); margin: 0; }
-.ship__filing dt { font-size: var(--type-0); color: var(--text-3); }
-.ship__filing dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
+.facts { display: grid; gap: var(--space-3); margin: 0; }
+.facts dt { font-size: var(--type-0); color: var(--text-3); }
+.facts dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
 .line__sku { display: block; font-family: var(--font-mono); font-size: var(--type-0); color: var(--text-3); margin-top: var(--space-1); }
 .line__word { display: block; font-size: var(--type-0); color: var(--text-2); margin-top: var(--space-1); }
 .line__none { color: var(--text-3); }

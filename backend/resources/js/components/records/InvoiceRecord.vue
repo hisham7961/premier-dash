@@ -30,6 +30,7 @@ import { saidIn } from '../../lib/bilingual.js';
 import { moneyDecimals, formatPercent } from '../../lib/money.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useTerminologyStore } from '../../stores/terminology.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 
@@ -40,6 +41,13 @@ const props = defineProps({
 
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
+
+/*
+ * Where this record is beside its register, the way to its own address is a link like any other: it is drawn only for
+ * a reader whose places include that page, and is a line of text for anybody else.
+ */
+const opens = useOpenable();
+const alone = computed(() => opens(`/invoices/${props.invoice.id}`));
 
 /* What this business calls what a line bills for — V3 §15. The same word the products list is headed with. */
 const terminology = useTerminologyStore();
@@ -54,8 +62,8 @@ const places = computed(() => moneyDecimals(props.invoice.currency_decimals));
 const companyPlaces = computed(() => moneyDecimals(props.invoice.company_currency_decimals));
 
 // V3 §21–§25's source company and source connection, in the margin where a record says where it is filed.
-const filing = computed(() => {
-    const source = props.invoice.source;
+const sourceFacts = computed(() => {
+    const source = props.invoice?.source;
     if (!source) return [];
 
     const names = (source.companies ?? []).map((company) => company.name);
@@ -221,7 +229,7 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
       <template #standing><Progression :label="t('record.standing')" :steps="steps" /></template>
       <template #acts>
         <AskButton kind="invoice" :id="invoice.id" :label="invoice.number" />
-        <RouterLink v-if="inList" class="inv__alone" :to="`/invoices/${invoice.id}`">{{ t('record.openAlone') }}</RouterLink>
+        <RouterLink v-if="inList && alone" class="inv__alone" :to="alone">{{ t('record.openAlone') }}</RouterLink>
       </template>
     </RecordHead>
 
@@ -334,8 +342,8 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
       </SheetPart>
 
       <template #margin>
-        <dl class="inv__filing">
-          <div v-for="fact in filing" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
+        <dl class="facts">
+          <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
           <div><dt>{{ t('invoices.date') }}</dt><dd>{{ formatDate(invoice.invoice_date, locale) }}</dd></div>
           <div><dt>{{ t('invoices.dueDate') }}</dt><dd>{{ formatDate(invoice.due_date, locale) }}</dd></div>
           <div v-if="invoice.reference"><dt>{{ t('orders.reference') }}</dt><dd><bdi>{{ invoice.reference }}</bdi></dd></div>
@@ -365,9 +373,9 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
 .inv__ledgerFoot > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-4); }
 .inv__ledgerFoot dt { font-size: var(--type-1); color: var(--text-2); }
 .inv__ledgerFoot dd { margin: 0; font-size: var(--type-2); }
-.inv__filing { display: grid; gap: var(--space-3); margin: 0; }
-.inv__filing dt { font-size: var(--type-0); color: var(--text-3); }
-.inv__filing dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
+.facts { display: grid; gap: var(--space-3); margin: 0; }
+.facts dt { font-size: var(--type-0); color: var(--text-3); }
+.facts dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
 .inv__kind { margin-block-start: var(--space-1); }
 .line__sku, .line__was, .line__counts, .line__unit, .line__taxes { display: block; font-size: var(--type-0); color: var(--text-3); margin-top: var(--space-1); }
 .line__sku { font-family: var(--font-mono); }

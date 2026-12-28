@@ -12,6 +12,7 @@
  */
 import { computed } from 'vue';
 import UiCard from './UiCard.vue';
+import SheetPart from './layout/SheetPart.vue';
 import MoneyText from './MoneyText.vue';
 import { moneyDecimals } from '../lib/money.js';
 import { useI18n } from '../i18n/index.js';
@@ -19,6 +20,11 @@ import { formatDate, formatNumber } from '../lib/format.js';
 import DirectionMark from './ui/DirectionMark.vue';
 
 const props = defineProps({
+    /*
+     * Where this stands inside a record's sheet rather than on a page of its own: its two parts are then ruled off by
+     * a hairline like every other part of the sheet, instead of being two boxes inside a box.
+     */
+    bare: { type: Boolean, default: false },
     segment: { type: Object, default: null },
     behaviour: { type: Object, default: null },
     /*
@@ -122,8 +128,8 @@ const unmeasured = computed(() => {
 </script>
 
 <template>
-    <div class="standing">
-        <UiCard v-if="segment" :title="t('segments.standing')">
+    <component :is="bare ? 'template' : 'div'" class="standing">
+        <component :is="bare ? SheetPart : UiCard" v-if="segment" :title="t('segments.standing')">
             <template v-if="segment.state === 'ok'">
                 <p class="standing__name">{{ arabic ? segment.segment_label_ar : segment.segment_label }}</p>
                 <p class="standing__rule">
@@ -164,9 +170,9 @@ const unmeasured = computed(() => {
             <p v-else-if="segment.state === 'revenue_unavailable'" class="standing__none">
                 {{ t('segments.revenueUnavailable') }}
             </p>
-        </UiCard>
+        </component>
 
-        <UiCard v-if="behaviour" :title="t('payment.title')">
+        <component :is="bare ? SheetPart : UiCard" v-if="behaviour" :title="t('payment.title')">
             <p v-if="behaviour.state === 'unavailable'" class="standing__none">
                 {{ t('payment.notPermitted') }}
             </p>
@@ -218,8 +224,8 @@ const unmeasured = computed(() => {
                 {{ arabic ? behaviour.caveat_ar : behaviour.caveat }}
             </p>
             <p v-if="rangeNote" class="standing__caveat">{{ rangeNote }}</p>
-        </UiCard>
-    </div>
+        </component>
+    </component>
 </template>
 
 <style scoped>

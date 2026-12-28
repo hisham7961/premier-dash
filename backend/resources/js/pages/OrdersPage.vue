@@ -202,6 +202,7 @@ onMounted(() => {
                 <template #item="{ item }">
                     <RowLine
                         :name="item.customer?.name ?? '—'"
+                        :name-label="terminology.term('customer', t('orders.customer'))"
                         :mark="item.number"
                         :when="formatDate(item.date_order, locale)"
                         :standing="standingOf(item)"

@@ -12718,6 +12718,8 @@ export default {
         pickRow: 'Choose an order to read it here.',
     },
     customers: {
+        worth: 'What they are worth',
+        activity: 'Recent activity',
         // Short words for the row of narrowings the register leads with. The sentence under it is `viewNotes`.
         lenses: {
             all: 'All',
