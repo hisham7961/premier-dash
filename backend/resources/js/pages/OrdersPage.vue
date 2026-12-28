@@ -204,7 +204,7 @@ onMounted(() => {
                         :name="item.customer?.name ?? '—'"
                         :name-label="terminology.term('customer', t('orders.customer'))"
                         :mark="item.number"
-                        :when="formatDate(item.date_order, locale)"
+                        :when="item.date_order ? formatDate(item.date_order, locale) : null"
                         :standing="standingOf(item)"
                         :figure-label="t('orders.amount')"
                     >

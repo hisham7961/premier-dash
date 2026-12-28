@@ -172,7 +172,7 @@ onMounted(() => {
                         :name="item.supplier?.name ?? '—'"
                         :name-label="t('purchases.supplier')"
                         :mark="item.number"
-                        :when="formatDate(item.expected_date, locale)"
+                        :when="item.expected_date ? formatDate(item.expected_date, locale) : null"
                         :standing="standingOf(item)"
                         :figure-label="t('purchases.amount')"
                     >

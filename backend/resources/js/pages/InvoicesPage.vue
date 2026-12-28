@@ -179,7 +179,7 @@ onMounted(() => {
                         :name="item.customer?.name ?? '—'"
                         :name-label="terminology.term('customer', t('invoices.customer'))"
                         :mark="item.number"
-                        :when="formatDate(item.due_date, locale)"
+                        :when="item.due_date ? formatDate(item.due_date, locale) : null"
                         :standing="standingOf(item)"
                         :figure-label="t('invoices.outstanding')"
                     >

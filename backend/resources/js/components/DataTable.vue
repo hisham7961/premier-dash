@@ -217,8 +217,14 @@ function ariaSort(column) {
                         ]"
                     >
                         <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">
-                            <!-- bdi, because a cell often holds a name in the other script. -->
-                            <bdi>{{ row[column.key] ?? '—' }}</bdi>
+                            <!--
+                                A cell with nothing in it is left empty. A dash printed in its place is read as a
+                                value — in a column of money as a minus sign — and eighteen of them down one table
+                                read as data where there is none. A column where "not known" differs from "does not
+                                apply" says so in its own `cell-` slot, in the server's words.
+                                bdi, because a cell often holds a name in the other script.
+                            -->
+                            <bdi v-if="row[column.key] !== null && row[column.key] !== undefined">{{ row[column.key] }}</bdi>
                         </slot>
                         <button
                             v-if="isFolded && column.key === primaryKey"
@@ -263,10 +269,11 @@ function ariaSort(column) {
 
 <style scoped>
 /*
- * A sheet: one ground, ruled by hairlines. The head is quieter than the rows, a total stands under a stronger line, and the
- * row under the pointer is lifted. Where the sheet is wider than its place it scrolls within it, and a shade at the edge says
- * that there is more. What stands round a table says how far its text keeps from the edge (`--table-inset`) and on which
- * ground it lies (`--table-ground`).
+ * A panel's table: one ground, no ruling between the rows. Space and alignment hold them apart — one hairline under the
+ * head, which stays while the rows run under it; the head is quieter than the rows; a total stands under a stronger line;
+ * the row under the pointer is lifted. Where the panel is wider than its place it scrolls within it, and a shade at the
+ * edge says that there is more. What stands round a table says how far its text keeps from the edge (`--table-inset`) and
+ * on which ground it lies (`--table-ground`).
  */
 .table-wrap {
     --inset: var(--table-inset, var(--space-4));
@@ -304,13 +311,20 @@ function ariaSort(column) {
     white-space: normal;
     text-wrap: balance;
 }
+/*
+ * A row is held apart from the next by the space around it, not by a line between them. Twenty-five hairlines are the
+ * ruled paper of a ledger, and they make a reader work down a wall of rules rather than down one column of figures.
+ */
 .table td {
-    padding: var(--space-3);
-    border-block-end: 1px solid var(--line);
+    /*
+     * Deeper than it is wide: a row of two lines has to read as one thing, so the room above and below it is plainly
+     * greater than the room between its own lines, which is what a rule used to do and now nothing has to.
+     */
+    padding: var(--space-4) var(--space-3);
+    border-block: 0;
     color: var(--text);
     vertical-align: middle;
 }
-.table tbody tr:last-child td { border-block-end: 0; }
 .table tfoot td,
 .table .tr--total td {
     border-block-start: 1px solid var(--edge);
@@ -401,10 +415,11 @@ function ariaSort(column) {
         position: relative;
         display: flex;
         flex-direction: column;
-        padding: var(--space-3) var(--inset);
+        padding: var(--space-4) var(--inset);
         background: var(--ground);
     }
-    .table tr + tr { border-block-start: 1px solid var(--line); }
+    /* Folded, a row is a block of its own and the space between two blocks is what tells them apart. */
+    .table tbody tr + tr { padding-block-start: var(--space-5); }
     .table tbody tr:first-child { border-start-start-radius: var(--corner-tile); border-start-end-radius: var(--corner-tile); }
     .table tbody:last-child tr:last-child,
     .table tfoot tr { border-end-start-radius: var(--corner-tile); border-end-end-radius: var(--corner-tile); }
@@ -468,6 +483,8 @@ function ariaSort(column) {
     .table tfoot tr { border-block-start: 1px solid var(--edge); }
     /* A column that is not added up has no total, and its label alone would read as a missing one. */
     .table tfoot td:empty { display: none; }
+    /* Folded, every cell carries its own label: one with nothing after it is a name for a fact the row has not got. */
+    .table tbody td:empty { display: none; }
 
     /* Two lines, and the rest where somebody opens the row. */
     .table--folded thead { position: static; display: block; width: auto; height: auto; clip-path: none; padding-inline: var(--inset); }

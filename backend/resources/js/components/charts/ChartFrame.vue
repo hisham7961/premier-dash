@@ -1,8 +1,9 @@
 <script setup>
 /*
- * What stands around every drawing: the finding or the name, the days and the currency, a legend where names cannot
+ * What stands around every drawing: the name of what is drawn, the days and the currency, a legend where names cannot
  * stand at the marks, what is not known, the way to the records, and the same figures as a table: always for a
- * screen reader, and by a button for everybody.
+ * screen reader, and by a button for everybody. A title names; it is never a sentence and carries no figure. What the
+ * drawing shows is said under it, in `notes`, which stand in the quiet ink.
  *
  * The drawing itself is for the eye and hidden from a screen reader, but for the part of it the arrow keys move in.
  */

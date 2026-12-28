@@ -10,9 +10,9 @@ The parts of `backend/resources/js/components/charts/`, what each is for and wha
 | How much in each period; against the plan or the period before | `Columns` |
 | Where is it going; two or three things over time; a forecast | `Course` |
 | What made up each period | `Stacks` |
-| How long does the money last | `CashRiver` |
+| How long does the money last | `Balance`: the columns of the days with the running total stepped over them |
 | Of so much, what was left, and what took the rest | `Waterfall`; with shares, changes and parts of a line `Statement` |
-| From where to where, how much | `Flow`; who hands to whom, with circles `Network` |
+| Who hands to whom | `Network`. No page draws a flow: a river of money, or bands as thick as what they carry, is not of this product (`SYSTEM.md`, 28 December). `Flow` stands unused, and a page that wants the way from one total to another takes `Waterfall` or `Statement`. |
 | Who or what is largest; parts of one whole | `Bars` (`ranked`, `whole`) |
 | Is it on plan | `Bullet` for several, `Gauge` for one with a goal, `Dots` for work one can count |
 | Where do they drop out | `Funnel` |
@@ -60,7 +60,7 @@ Time runs from left to right in both languages, everything else with the reading
 <!-- add: the parts make a whole. sum(index) and tell(part, index) where the page says more than the size. isRest for "others" -->
 <Stacks :steps="steps" :parts="[{ key: 'skin', name: 'Skin care', values, unsure: [] }]" add />
 
-<CashRiver :days="[{ key, name, short, balance: '2980000', in: '41000', out: '38500', to }]" :ahead="[{ key, name, short, low, middle, high }]" />
+<Balance :days="[{ key, name, short, balance: '2980000', in: '41000', out: '38500', to }]" :ahead="[{ key, name, short, low, middle, high }]" />
 
 <!-- sign 1 or -1 for a step, 0 for a total; the value has no sign. The small half is magnified and says by how much; glass=false leaves that out -->
 <Waterfall :steps="[{ key: 'rev', name: 'Revenue', value: '1744916.709', sign: 0 }, { key: 'cogs', name: 'Cost of goods', value: '935303.300', sign: -1 }]" />
@@ -68,8 +68,7 @@ Time runs from left to right in both languages, everything else with the reading
 <!-- parts open under a line, v-model:opened holds their keys; change in per cent, isBetter says whether that is good -->
 <Statement :rows="[{ key: 'rent', name: 'Rent', value: '118250.500', sign: -1, change: '4.1', isBetter: false, parts: [] }]" against="on 2025" share-of="rev" share-name="of revenue" />
 
-<!-- tone in, out or end. On a phone at most five columns; beyond that take Network, which becomes a list there -->
-<Flow :nodes="[{ key: 'shop', name: 'Online store' }]" :links="[{ from: 'shop', to: 'rev', value: '812000', tone: 'in' }]" />
+<!-- `Flow` draws bands as thick as what they carry and no page may use it; it is kept here, unused, and nothing new takes it -->
 <Network :nodes="[{ key: 'sara', name: 'Sara', note: 'Purchasing', to }]" :links="[{ from: 'sara', to: 'omar', count: 12 }]" />
 
 <!-- shares only where these are all; whole for parts of a whole; first=8 puts the others behind a button; slots mark, name, figure, note -->

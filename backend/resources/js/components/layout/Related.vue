@@ -54,7 +54,8 @@ const withheld = computed(() => (props.told !== null && props.told.state !== und
 .rel { min-width: 0; }
 .rel__withheld, .rel__nothing { margin: 0; font-size: var(--type-1); color: var(--text-2); line-height: var(--leading-body); }
 .rel__list { margin: 0; padding: 0; list-style: none; }
-.rel__list li + li { border-block-start: 1px solid var(--line); }
+/* The papers stand apart by the room between them: a part of a record is no ledger page. */
 .rel__row { display: block; padding-block: var(--space-3); color: inherit; text-decoration: none; }
+.rel__list li + li .rel__row { padding-block-start: var(--space-4); }
 a.rel__row:hover :deep(.line__name) { text-decoration: underline; }
 </style>

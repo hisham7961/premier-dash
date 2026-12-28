@@ -111,7 +111,7 @@ test('the bucket table is not behind the chart\'s condition', () => {
      * The table is where the engine's refusals are, so the less the chart can draw the more
      * the table is worth reading — exactly backwards from taking it away with the line.
      */
-    const at = page.indexOf('v-if="river.length"');
+    const at = page.indexOf('v-if="balanceDays.length"');
     assert.notEqual(at, -1, 'nothing guards the drawing on having something to draw');
 
     // Whatever that condition guards, it is not the element that renders the buckets.

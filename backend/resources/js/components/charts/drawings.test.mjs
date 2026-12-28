@@ -19,7 +19,7 @@ const links = [['shop', 'revenue', '100'], ['revenue', 'cost', '70'], ['revenue'
 /** Each with the least a page would give it, and one figure that is not there. */
 const DRAWINGS = {
     Columns: { items }, Course: { steps: months, lines: [{ key: 'x', name: 'Sales', values }] },
-    CashRiver: { days: months.map((month, at) => ({ ...month, balance: values[at], in: '10', out: '-5' })) },
+    Balance: { days: months.map((month, at) => ({ ...month, balance: values[at], in: '10', out: '-5' })) },
     Stacks: { steps: months, parts: [{ key: 'a', name: 'Rosalie', values }, { key: 'b', name: 'Marsa', values: ['1', '2', '3', '4'] }] },
     Waterfall: { steps: [{ key: 'a', name: 'Revenue', value: '100', sign: 0 }, { key: 'b', name: 'Cost', value: null, sign: -1 }, { key: 'c', name: 'Net', value: '40', sign: 0 }] },
     Statement: { rows: [{ key: 'a', name: 'Revenue', value: '100', sign: 0 }, { key: 'b', name: 'Cost', value: null, sign: -1 }, { key: 'c', name: 'Net', value: '40', sign: 0 }] },

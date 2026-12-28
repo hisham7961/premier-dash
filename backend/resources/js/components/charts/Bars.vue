@@ -135,8 +135,8 @@ watch(lines, () => {
 .bars__strip i:last-child { border-start-end-radius: 14px; border-end-end-radius: 14px; }
 .bars__strip i.is-away { opacity: 0.35; }
 .bars__list.is-parts { grid-template-columns: [mark] auto [name] minmax(0, 1fr) [figure] auto; column-gap: var(--space-3); }
-.is-parts .bars__row { min-block-size: 40px; }
-.is-parts .bars__row + .bars__row { border-block-start: 1px solid var(--line); }
+/* Parts of a whole read down their figures, held apart by the room between them and not by a rule. */
+.is-parts .bars__row { min-block-size: 44px; }
 .is-parts .bars__track { display: none; }
 @container (max-width: 560px) {
     .bars__list { grid-template-columns: [name] minmax(0, 1fr) [figure] auto; column-gap: var(--space-3); }

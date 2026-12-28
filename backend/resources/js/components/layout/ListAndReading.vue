@@ -94,10 +94,10 @@ function onKeydown(event) {
 
 <style scoped>
 .both { --table-inset: var(--space-5); --control-ground: var(--up); min-width: 0; background: var(--tile); border-radius: var(--corner-tile); overflow: clip; }
+/* The one hairline of the list: under its head. Nothing is ruled below it — the rows run under it held apart by space. */
 .both__bar { padding: var(--space-3); border-block-end: 1px solid var(--line); }
 .both__rows { margin: 0; padding: 0; list-style: none; }
-.both__rows li + li { border-block-start: 1px solid var(--line); }
-.both__row { display: block; inline-size: 100%; min-height: 52px; padding: var(--space-2) var(--table-inset); border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
+.both__row { display: block; inline-size: 100%; min-height: 56px; padding: var(--space-3) var(--table-inset); border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
 .both__row:hover { background: var(--control); }
 .both__row:focus-visible { outline-offset: -2px; }
 .both__foot { padding: var(--space-3) var(--table-inset); border-block-start: 1px solid var(--line); }
@@ -106,7 +106,7 @@ function onKeydown(event) {
 html:not([dir='rtl']) .both__mark { transform: scaleX(-1); }
 .both__back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; margin: calc(var(--space-3) * -1) 0 var(--space-2); padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--type-1); cursor: pointer; }
 /* A row on a handset is the only control there is, so it keeps the height a thumb needs. */
-@media (max-width: 640px) { .both { --table-inset: var(--space-4); } .both__row { min-height: 56px; padding-block: var(--space-3); } .both__reading { padding: var(--space-4); } }
+@media (max-width: 640px) { .both { --table-inset: var(--space-4); } .both__row { padding-block: var(--space-4); } .both__reading { padding: var(--space-4); } }
 @media (min-width: 900px) {
     .both:has(.both__reading) { display: grid; grid-template-columns: minmax(300px, 5fr) minmax(0, 8fr); align-items: start; }
     /*
