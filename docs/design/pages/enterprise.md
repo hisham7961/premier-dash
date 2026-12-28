@@ -201,3 +201,171 @@ with it is written in the findings, not changed here.
 | 8 areas each with a chip saying "Open" | no chip; empty and closed rank first |
 | companies led by six that are off | the companies the centre is on for first |
 | "Nothing here yet" | what the area would answer, why it cannot, and the one step |
+
+# The rest of the centre
+
+The second half of the centre: the catalogue and one provider, the registers of events, matches,
+questions and money, what is kept and who holds a right, which source is believed, what difference
+may pass, the sources and accounts, and the settings of the centre. The four rules the first half
+learned were used rather than found again: a reading every row shares is said once under the table,
+a column of sentences becomes the note under its row's name, the usual state carries no word and no
+colour, and a cell that is not printed is still read aloud.
+
+## The catalogue of providers
+
+**The question.** How many providers can I connect today, and which of them tells what I need?
+
+**What leads.** How many are known here, and in one sentence how many of those can be connected
+now. Beside it: how many are already read here, how many cannot be connected and how many come by
+file instead.
+
+**What moved.** Seven framed tables became one sheet with a part per area. Whether a connector is
+proven said the same word on 51 of its 66 rows, so it is said once over the table and a provider
+carries the word only where it differs. What it costs and why it cannot be connected were two
+columns of sentences; they are the reading under the provider's name. The kinds of data a provider
+tells were a column that ran to five names; it names two and counts the rest.
+
+**What it cost.** 5,114px to 4,890px at 1440. The page is 66 providers and each must be visible, so
+most of what is left is the rows themselves; see the findings for what the server would have to
+offer before it can be shorter.
+
+## One provider
+
+**The question.** What can this one tell me, and can I connect it?
+
+**What leads.** How many kinds of data it tells, and whether it can be connected at all.
+
+**What moved.** Seven boxes of one size became one sheet whose parts follow the order the way to
+connect it is walked: what you already have of it, what it tells, what it will not tell, what it
+asks of you, and the form that begins it. How a kind of data comes, and how far back, is said once
+where nearly every kind agrees.
+
+## What is kept, and for how long
+
+**The question.** How long does this company hold what its providers sent?
+
+**What leads.** The statement, not a figure: *without end*, under the finding that all 32 kinds
+keep the usual time and none was shortened.
+
+**What moved.** How long, and whose choice it was, were two columns saying the same two words on
+every row. Both are one line under the table; the register is the kinds of data and the one act.
+
+## Who holds which right
+
+**The question.** Which of us may do what the providers allow?
+
+**What leads.** How many people hold a right here, and that 20 of 26 rights are held by the same
+set of them.
+
+**What moved.** The people were a column of the same four names 20 times; the set is said once and a
+right names people only where it differs. What a right means was a column of sentences and is now
+the reading under the right's name.
+
+## What an event sets off
+
+**The question.** Does anything here depart from what the centre does by itself?
+
+**What leads.** How many kinds of event there are, and that all 24 follow the usual way.
+
+**What moved.** What follows an event was a block of lines per row and is one line. Whose choice it
+is said "as usual" on every row; said once.
+
+## The register of events
+
+**The question.** Is anything wrong, and does anything wait for a hand?
+
+**What leads.** The two health lines stand side by side rather than stacked, so the filter bar and
+the first rows are in the first screen.
+
+**What moved.** Severity and what it set off repeated one word down the whole register; both are
+said once and a row carries a chip only where it is not the usual one. The filter bar keeps type,
+severity and what followed in sight and puts source and dates behind "other choices". Facts about a
+row share one line instead of one line each.
+
+## The questions waiting
+
+**The question.** Does anything contradict anything, and did a source change under us?
+
+**What leads.** How many things wait for somebody to look at them, of both kinds together.
+
+**What moved.** What to do about a change at a source is one sentence for every change; it is the
+part's own line rather than a paragraph under each row. The half with nothing in it is one line, not
+a panel, so the half that has something is in the first screen.
+
+## Which source is believed
+
+**The question.** When two sources disagree about a figure, which one do we take?
+
+**What leads.** How many figures are told of, with how many approved beside it.
+
+**What moved.** Where a figure stands said the same word on nearly every row; said once. The act
+that repeats on every row is quiet, not a second button beside the first.
+
+## What difference may pass
+
+**The question.** How much may pass without anybody deciding?
+
+**What leads.** The statement *the smallest coin*, under the finding that no amount is approved for
+any of the nine kinds.
+
+**What moved.** What may pass and who approved it said the same two things on nearly every row; both
+are one line under the table. What waits for a second person stands first, where what waits stands.
+
+## Following the money
+
+**The question.** How much of our money hangs together with something else?
+
+**What leads.** The count of records — counts may be added across currencies where the amounts
+beside them may not, and nothing is converted.
+
+**What moved.** The page opened on an empty search box, which asked the reader a question instead of
+telling them one. The box is the first part of the sheet under the finding. "Nothing" in the column
+of what cannot be tied is said once.
+
+## The matches
+
+**The question.** How many questions wait, and which of them is worth most?
+
+**What leads.** How many wait, and what each one is.
+
+**What moved.** How sure the machine is said the same word in the same colour on every question;
+said once above the register. The line about their order stands with the register rather than under
+it, and the cards are parts of one sheet instead of a box of their own.
+
+## A source and an account
+
+**The question.** What is read of this, and how far has it come?
+
+**What moved.** How far each kind of data has come was a chip on every one of them, all saying the
+same word in the same colour; said once. The bar of days is drawn in ink rather than in green:
+solid is what came through, and the gap keeps its colour, which is the news. A source's three boxes,
+and an account's one box per source, became one sheet with a part each.
+
+## The settings of the centre
+
+**The question.** Is the centre on, and for which companies?
+
+**What moved.** Where nearly every company stands is said once over the table, so a chip beside a
+company means that company is not like the rest. What is set on its own pages and what is set
+elsewhere were two boxes under the switch; they are the later parts of one sheet.
+
+## What moved where
+
+| It was | It is |
+|---|---|
+| seven framed tables of providers | one sheet, a part per area |
+| "Proven" on 51 of 66 providers | one line over the table; the word only where it differs |
+| what a provider costs, a column | the reading under its name |
+| a column of five dataset names | two named and the rest counted |
+| "Without end" and "as usual" on 32 rows | two readings in one line under the table |
+| the same four holders on 20 of 26 rights | the set said once; people named only where they differ |
+| severity and what followed, one word per row | said once; a chip only where a row differs |
+| two health lines stacked over the filter bar | side by side, so the register is in the first screen |
+| what to do about a drift, under every row | the part's own line |
+| an empty half of a page as a panel | one line |
+| "The smallest coin" and "Not set" on every row | two lines under the table |
+| the money page opening on a search box | the finding first, the box under it |
+| "Likely" on every question of the register | said once above it |
+| a full green bar and a green chip per stream | ink for what came through; the state said once |
+| a state chip on six of eight companies | said once; a chip only where one differs |
+| "Nothing of them" on three of four kinds | one line under the table |
