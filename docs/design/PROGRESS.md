@@ -89,3 +89,15 @@ After files of another branch come in: `node design/rewrite.mjs`, then the tests
   other side is short, passes none.
 - **The mark of a state is a mark.** `StateBlock` no longer sets its icon in a tinted disc of 40 or 64 pixels. The icon
   stands at the weight of the words beside it, in `--text-3`, or in the hue of a state that has one.
+
+### Three the lead looked into on 28 December
+
+- **The skip link is there.** A reader who finds 32 tab stops before the first row has not pressed it: `App.vue:69` holds
+  `<a class="shell__skip" href="#page">`, the first focusable thing in the shell, named in both languages, and it shows
+  itself on focus (`transform: translateY(-200%)` until `:focus`). Not a fault. If it ever reads as one, say what you
+  pressed.
+- **The tinted disc behind a state's icon is gone** (`StateBlock`), and so is the red on a negative figure that nobody
+  asked for (`FigureText`). Both are above, under "Two shared parts settled by the lead".
+- **A customer's open balance and its ageing bands can differ by one fils**, each being rounded on its own. That is a
+  calculation, which this work may not change: it is written down as decision 13 in `docs/v7/OWNER_DECISIONS.md` and
+  waits on the owner.
