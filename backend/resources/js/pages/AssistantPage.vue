@@ -25,6 +25,8 @@ import AlertBanner from '../components/AlertBanner.vue';
 import AnswerTurn from '../components/AnswerTurn.vue';
 import DictationNote from '../components/DictationNote.vue';
 import EarlierTalks from '../components/assistant/EarlierTalks.vue';
+import QuestionStreams from '../components/assistant/QuestionStreams.vue';
+import ThinkingStream from '../components/assistant/ThinkingStream.vue';
 import FilesAsked from '../components/assistant/FilesAsked.vue';
 import LegalDialog from '../components/legal/LegalDialog.vue';
 import OpenableLink from '../components/legal/OpenableLink.vue';
@@ -37,7 +39,7 @@ import WhoWorksOn from '../components/workforce/shared/WhoWorksOn.vue';
 import { ai, conversations as api } from '../api/endpoints.js';
 import { saveResponse } from '../lib/download.js';
 import { motionAllowed } from '../lib/motion.js';
-import { begunAnother, leftAt, noLongerWaits, placeOf, put, seen } from '../lib/openQuestions.js';
+import { begunAnother, goesOnWaiting, leftAt, noLongerWaits, placeOf, put, seen } from '../lib/openQuestions.js';
 import { reasonOf } from '../lib/refusals.js';
 import { canRecord, canSpeak, speak, spokenText, stopSpeaking } from '../lib/voice.js';
 import { useDialog } from '../composables/useDialog.js';
@@ -306,6 +308,9 @@ async function loadStatus() {
     }
 }
 
+/** What is sent next goes on in the conversation it was told to wait for, unless another is begun on purpose. */
+const toldToWait = ref(false);
+
 /** Which conversation is on screen. What arrives for one that has been left is not drawn. */
 let turnOf = 0;
 let listsAsked = 0;
@@ -393,6 +398,7 @@ async function focusBox() {
 
 /** What is being written stays where it is. */
 function leaveConversation() {
+    toldToWait.value = false;
     turnOf += 1;
     sending.value = false;
     loading.value = false;
@@ -475,6 +481,7 @@ async function follow(place, asked, answer) {
         seen(place, answer);
         messages.value = messages.value.filter((m) => m.id !== 'pending');
         question.value = asked.said;
+        toldToWait.value = goesOnWaiting(place);
         ui.toast(reasonOf(error, t('assistant.failed')), 'danger');
     } finally {
         if (mine === turnOf) sending.value = false;
@@ -516,6 +523,8 @@ async function scroll() {
     if (asked.length > 1) asked.at(-1).scrollIntoView?.({ behavior: motionAllowed() ? 'smooth' : 'auto', block: 'start' });
 }
 
+/** What each of the four examples is about, as a matter: what was sold, the goods, what is owed, what runs. */
+const ABOUT = ['violet', 'amber', 'coral', 'teal'];
 const example = (n) => {
     question.value = t(`assistant.example${n}`);
     focusBox();
@@ -607,13 +616,10 @@ watch(() => filters.companies, () => {
             @speak="readAloud"
           />
           <!--
-              The assistant is working: a sweep that claims no share of an answer nobody has measured. Announced to a screen
+              The assistant is working: it claims no share of an answer nobody has measured. Announced to a screen
               reader as an indeterminate progress bar, and in words under reduced motion.
           -->
-          <div v-if="sending" class="working">
-            <div class="busy-bar" role="progressbar" :aria-label="t('assistant.thinking')" />
-            <p aria-hidden="true">{{ t('assistant.thinking') }}</p>
-          </div>
+          <ThinkingStream v-if="sending" :label="t('assistant.thinking')" />
           <WhoWorksOn kind="specialist" :which="answeredBy" />
           <p v-if="strategyAt"><OpenableLink :to="strategyAt" class="way">{{ t('strategy.cso.goOnThere') }}</OpenableLink></p>
         </div>
@@ -664,7 +670,8 @@ watch(() => filters.companies, () => {
             <UiButton v-if="canListen" variant="ghost" :loading="dictation.transcribing.value" :title="t('assistant.speakHint')" @click="dictation.listen()">
               <UiIcon name="microphone" :size="18" /><span class="sr-only">{{ t('assistant.speak') }}</span>
             </UiButton>
-            <UiButton type="submit" variant="primary" class="composer__send" :loading="sending" :disabled="question.trim().length < 2 || notReady">{{ t('assistant.send') }}</UiButton>
+            <UiButton v-if="toldToWait && !isReading" class="composer__send" @click="startNew">{{ t('assistant.new') }}</UiButton>
+            <UiButton type="submit" variant="signal" class="composer__send" :loading="sending" :disabled="question.trim().length < 2 || notReady">{{ t('assistant.send') }}</UiButton>
           </div>
         </form>
 
@@ -672,12 +679,15 @@ watch(() => filters.companies, () => {
 
         <template v-if="!isReading">
           <!-- They fill the box, and are switched off with it: an example nothing can be sent from is no invitation. -->
-          <ul class="examples">
-            <li v-for="n in 4" :key="n"><button type="button" class="example" :disabled="notReady" @click="example(n)">{{ t(`assistant.example${n}`) }}</button></li>
-          </ul>
+          <div class="offers">
+            <QuestionStreams :hues="ABOUT" />
+            <ul class="examples">
+              <li v-for="n in 4" :key="n" :class="`hue-${ABOUT[n - 1]}`"><button type="button" class="example" :disabled="notReady" @click="example(n)">{{ t(`assistant.example${n}`) }}</button></li>
+            </ul>
+          </div>
           <p class="about">{{ t('assistant.openerBody') }}</p>
         </template>
-        <p class="about">{{ t('assistant.caution') }}<template v-if="voiceBlocker"> {{ voiceBlocker }}</template></p>
+        <p class="about">{{ t('assistant.caution') }}{{ voiceBlocker ? ` ${voiceBlocker}` : '' }}</p>
         <p v-if="!isReading" class="about"><OpenableLink to="/strategy/workspace" class="way">{{ t('strategy.cso.fromAssistant') }}</OpenableLink></p>
       </section>
 
@@ -689,36 +699,44 @@ watch(() => filters.companies, () => {
 </template>
 
 <style scoped>
-.assistant { display: grid; gap: var(--space-2); min-width: 0; }
+.assistant { display: grid; gap: 10px; min-width: 0; }
 .about { margin: 0; max-width: 68ch; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .way { display: inline-flex; align-items: center; min-height: 40px; color: inherit; text-decoration-color: var(--edge); }
 
-/* Nothing open: the box leads, and what was asked before stands beside it. */
+/* Nothing open: the box leads, four questions run into it, and what was asked before stands beside it. */
 .ask { display: grid; align-content: start; gap: var(--space-4); min-width: 0; }
-.assistant--asks .ask { padding: var(--space-6); border-radius: var(--corner-tile); background: var(--tile); color: var(--text); }
-.ask__name { margin: 0; font-size: var(--type-5); font-weight: 300; line-height: var(--leading-head); }
-.examples { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.assistant--asks .ask { padding: var(--space-6); border-radius: var(--corner-tile); color: var(--text); box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a); }
+.ask__name { margin: 0 0 var(--space-2); font-size: clamp(var(--type-5), 4vw, 58px); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.offers { margin-block-start: calc(-1 * var(--space-4)); }
+.examples { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .example {
-    width: 100%;
-    min-height: 44px;
-    margin-inline: calc(-1 * var(--space-3));
-    padding: var(--space-2) var(--space-3);
+    inline-size: 100%;
+    block-size: 100%;
+    min-height: 56px;
+    padding: var(--space-4);
     border: 0;
-    border-radius: var(--corner-inner);
-    background: none;
-    color: var(--text-2);
+    border-block-start: 3px solid var(--hue);
+    border-radius: 6px 6px var(--corner-inner) var(--corner-inner);
+    background: color-mix(in srgb, var(--hue) 13%, var(--fill-b));
+    color: var(--text);
     font: inherit;
     font-size: var(--type-2);
+    font-weight: var(--weight-word);
     line-height: var(--leading-body);
     text-align: start;
+    vertical-align: top;
     cursor: pointer;
+    transition: background-color var(--time-quick) var(--spring);
 }
-.example:hover:not(:disabled) { background: var(--up); color: var(--text); }
+.example:hover:not(:disabled) { background: color-mix(in srgb, var(--hue) 26%, var(--fill-b)); }
+@media (min-width: 900px) { .examples { grid-template-columns: repeat(4, minmax(0, 1fr)); } .example { min-height: 128px; } }
+@media (max-width: 899px) { .offers { margin-block-start: 0; } .example { border-block-start: 0; border-inline-start: 3px solid var(--hue); border-radius: var(--corner-small); } }
 /* A box nothing can be sent from looks like one. */
 .composer__input:disabled, .example:disabled { opacity: 0.55; cursor: not-allowed; }
 
-.composer { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px solid var(--edge); border-radius: var(--corner-tile); background: var(--tile); }
-.composer:focus-within { border-color: var(--text-2); }
+.composer { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5); border: 1px solid var(--edge); border-radius: var(--corner-tile); background: var(--float); transition: border-color var(--time-quick) var(--spring), box-shadow var(--time-quick) var(--spring); }
+html[dir='rtl'] .composer { padding: var(--space-4) var(--space-5) var(--space-3) var(--space-4); }
+.composer:focus-within { border-color: var(--reached); box-shadow: var(--halo); }
 .composer--drop { border-style: dashed; border-color: var(--signal-ink); }
 .composer__input {
     display: block;
@@ -730,7 +748,7 @@ watch(() => filters.companies, () => {
     background: none;
     color: inherit;
     font: inherit;
-    font-size: var(--type-3);
+    font-size: var(--type-4);
     line-height: var(--leading-body);
     resize: none;
     field-sizing: content;
@@ -738,6 +756,7 @@ watch(() => filters.companies, () => {
 .composer__input::placeholder { color: var(--text-3); }
 .composer__acts { display: flex; align-items: center; gap: var(--space-1); }
 .composer__send { margin-inline-start: auto; min-width: 96px; }
+.composer__send + .composer__send { margin-inline-start: 0; }
 
 /* One open: its name and the ways out, the reading, and the box that stays at the foot of the window. */
 .open { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-1); }
@@ -745,16 +764,15 @@ watch(() => filters.companies, () => {
 .open__back:hover { background: var(--control); color: var(--text); }
 .open__turned { transform: rotate(180deg); }
 html[dir='rtl'] .open__turned { transform: none; }
-.open__name { margin: 0; overflow: hidden; font-size: var(--type-2); font-weight: 400; line-height: var(--leading-body); text-align: match-parent; text-overflow: ellipsis; white-space: nowrap; }
+.open__name { margin: 0; overflow: hidden; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); text-align: match-parent; text-overflow: ellipsis; white-space: nowrap; }
 .open__acts { display: flex; gap: var(--space-2); }
-.read { min-width: 0; padding: var(--space-6); border-radius: var(--corner-tile); background: var(--tile); }
+.read { min-width: 0; padding: var(--space-6); border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a); }
 .thread { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
 .thread p { margin: 0; }
 /* The next question begins another matter. */
 .thread :deep(.turn--user:not(:first-child)) { margin-block-start: var(--space-7); scroll-margin-block-start: var(--space-8); }
 .withheld { display: flex; align-items: center; gap: var(--space-2); color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .withheld svg { flex: none; }
-.working { display: grid; gap: var(--space-2); max-width: 24rem; color: var(--text-2); font-size: var(--type-1); }
 .assistant--reads .ask { position: sticky; inset-block-end: 0; z-index: 5; gap: var(--space-2); padding-block: var(--space-2) var(--space-3); background: var(--page); }
 .assistant--reads .composer { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-block: var(--space-2); }
 .assistant--reads .composer__input { max-height: 30vh; font-size: var(--type-2); }
@@ -762,7 +780,7 @@ html[dir='rtl'] .open__turned { transform: none; }
 .assistant--reads .files { grid-column: 1 / -1; }
 
 @media (min-width: 1100px) {
-    .assistant--asks { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+    .assistant--asks { grid-template-columns: minmax(0, 9fr) minmax(0, 3fr); }
 }
 @media (max-width: 899px) {
     .open { grid-template-columns: minmax(0, 1fr) auto; }
@@ -770,7 +788,6 @@ html[dir='rtl'] .open__turned { transform: none; }
 }
 @media (max-width: 640px) {
     .assistant--asks .ask, .read { padding: var(--space-5) var(--space-4); }
-    .ask__name { font-size: var(--type-4); font-weight: 400; }
     .assistant--reads .about { font-size: var(--type-0); }
     .assistant--reads .files :deep(.files__list) { max-height: 20vh; }
     .assistant--reads .composer:has(.files) { grid-template-columns: minmax(0, 1fr); }

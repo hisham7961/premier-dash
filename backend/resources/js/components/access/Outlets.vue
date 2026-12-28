@@ -42,9 +42,9 @@ const threads = computed(() => props.services.flatMap((service, i) => [-2, -1, 0
 
 <style scoped>
 .outlets { display: grid; grid-template-columns: auto minmax(60px, 1fr) minmax(0, auto); align-items: center; }
-.outlets__house { display: grid; place-items: center; inline-size: 96px; block-size: 96px; border-radius: 30px 30px 30px 10px; background: var(--center-fill, var(--teal-fill)); }
+.outlets__house { display: grid; place-items: center; inline-size: 96px; block-size: 96px; border-radius: 30px 30px 30px 10px; background: var(--teal-fill); }
 html[dir='rtl'] .outlets__house { border-radius: 30px 30px 10px 30px; }
-.outlets__house svg { inline-size: 58px; fill: none; stroke: var(--center-on, var(--teal-on)); stroke-width: 6.4; stroke-linecap: round; stroke-linejoin: round; }
+.outlets__house svg { inline-size: 58px; fill: none; stroke: var(--teal-on); stroke-width: 6.4; stroke-linecap: round; stroke-linejoin: round; }
 .outlets__ways { display: block; inline-size: 100%; overflow: visible; }
 html[dir='rtl'] .outlets__ways { transform: scaleX(-1); }
 .outlets__a { stop-color: var(--teal-hue); }
