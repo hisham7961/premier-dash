@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Answer;
 
+use App\Domain\Access\AuthorityMark;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Ai\Agents\AgentProfile;
 use App\Domain\Ai\Agents\AgentRegistry;
@@ -456,6 +457,8 @@ final class Answerer implements Answers
         $deadline = min($this->deadlineSeconds(), max($agent->deadlineSeconds, $readTimeout + 10));
         $maxTurns = min(self::MAX_TURNS, $agent->maxTurns);
         $ranOutOfTime = false;
+        $marks = app(AuthorityMark::class);
+        $heldWhenAsked = $marks->of($user);
 
         try {
             // 6. The loop, bounded three ways: by turns here, by the registry's own call
@@ -522,8 +525,15 @@ final class Answerer implements Answers
                     ], $reply->toolCalls),
                 ];
 
+                // A model thinks for as long as a minute, and what this person may see can be taken from them
+                // meanwhile. It is asked anew before each round of lookups, and nothing is read by what they held.
+                $moved = $marks->stillStands($heldWhenAsked, $user) ? null : ToolRefused::rightsMoved();
+                $moved === null || $caveats[$moved->said['en']] = $moved->said;
+
                 foreach ($reply->toolCalls as $call) {
                     try {
+                        $moved === null || throw $moved;
+
                         // 7–8. The registry re-authorises, runs, and teaches the minimiser the
                         //      names it saw. Nothing the model sent decides the company scope.
                         $outcome = $registry->invoke($call['name'], $call['arguments'], $context, $minimiser);

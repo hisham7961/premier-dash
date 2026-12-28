@@ -156,6 +156,7 @@ return [
         'brought_before' => 'This very file was taken in here before.',
         'something_rests_on_it' => 'Something rests on what this file brought, such as a closed period. Settle that first.',
         'no_permission_for_it' => 'You may not see what this file is about, so you cannot take it in.',
+        'not_theirs_to_explain' => 'You may not see the lines of this file. Whoever brought it, or somebody who may see them, says what it is about.',
     ],
     'shape' => [
         'dataset_unknown' => 'This kind of thing is not known.',

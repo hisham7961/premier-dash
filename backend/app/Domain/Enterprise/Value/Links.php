@@ -9,8 +9,8 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Enterprise\Assurance\LeakKinds;
 use App\Domain\Enterprise\Assurance\Recovered;
 use App\Domain\Enterprise\Operations\Processes;
-use App\Domain\Enterprise\Reconciled\MayRead;
 use App\Domain\Fabric\Identity\DecisionRefused;
+use App\Domain\Fabric\Reconcile\MayRead;
 use App\Models\EnterpriseHypothesis;
 use App\Models\EnterpriseImprovement;
 use App\Models\EnterpriseImprovementLink;
@@ -64,7 +64,7 @@ final readonly class Links
     public static function needs(string $kind, Model $record): array
     {
         return match (true) {
-            $record instanceof FabricCase => LeakKinds::needsOf($record->kind),
+            $record instanceof FabricCase => MayRead::needsOf($record),
             $record instanceof EnterpriseLeak => LeakKinds::needsOf($record->kind),
             $record instanceof StrategyIncident, $record instanceof StrategyOpportunity, $record instanceof StrategyDecision, $record instanceof StrategyInitiative => array_values(array_unique([P::STRATEGY_VIEW, ...$record->needs ?? []])),
             default => [],

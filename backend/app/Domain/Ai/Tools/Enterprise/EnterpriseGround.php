@@ -28,10 +28,7 @@ final readonly class EnterpriseGround
         }
 
         if ($open === []) {
-            // That it is off is said to whoever could have read it, and to nobody else.
-            throw array_any($inView, static fn (int $one): bool => OpenCompanies::whyNot($reader, $one) === EnterpriseSwitch::OFF)
-                ? ToolRefused::noConnectivityCenter()
-                : ToolRefused::notPermitted(Permissions::ENTERPRISE_VIEW, $reader);
+            throw $this->isOffFor($reader) ? ToolRefused::noConnectivityCenter() : ToolRefused::notPermitted(Permissions::ENTERPRISE_VIEW, $reader);
         }
 
         return LegalEntity::query()->findOrFail($open[0]);
@@ -50,6 +47,18 @@ final readonly class EnterpriseGround
     public function anyOpenTo(User $reader): bool
     {
         return OpenCompanies::of($reader) !== [];
+    }
+
+    /** Why nothing is read for somebody to whom no company of the center stands open: it was turned off for one they reach, or they reach none. */
+    public function whyNone(User $reader): ToolRefused
+    {
+        return $this->isOffFor($reader) ? ToolRefused::noConnectivityCenter() : ToolRefused::noCompanies();
+    }
+
+    /** That it is off is said to whoever could have read it, and to nobody else. */
+    private function isOffFor(User $reader): bool
+    {
+        return array_any($this->entities->ids(), static fn (int $one): bool => OpenCompanies::whyNot($reader, $one) === EnterpriseSwitch::OFF);
     }
 
     /**

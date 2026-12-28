@@ -82,6 +82,8 @@ return new class extends Migration
             // Which account a statement is of: a digest made for the company, and its last digits.
             $table->char('account_digest', 64)->nullable();
             $table->string('account_hint', 8)->nullable();
+            // Who brought it, and who asked last for it to be looked at.
+            $table->foreignId('brought_by')->constrained('users')->restrictOnDelete();
             $table->foreignId('looked_by')->constrained('users')->restrictOnDelete();
             $table->timestampTz('looked_at');
             $table->foreignId('taken_by')->nullable()->constrained('users')->restrictOnDelete();
@@ -97,6 +99,7 @@ return new class extends Migration
             $table->index(['legal_entity_id', 'looked_at']);
             $table->index(['connect_source_id', 'legal_entity_id', 'state']);
             $table->index(['connect_mapping_id', 'legal_entity_id']);
+            $table->index('brought_by');
             $table->index('looked_by');
             $table->index('taken_by');
             $table->index('undone_by');

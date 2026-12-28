@@ -13,15 +13,17 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
 use App\Domain\Approvals\NamesWhoPrepared;
+use App\Domain\Approvals\ToldOnlyToSome;
 use App\Models\Approval;
 use App\Models\EnterpriseProcess;
 use App\Models\EnterpriseTarget;
+use App\Models\LegalEntity;
 use App\Models\User;
 
 /** What follows once somebody else said yes or no to how a process is meant to go or what it should come to. */
-final readonly class AgreedByTwo implements DecisionRule, HearsWhenDropped, NamesWhoPrepared
+final readonly class AgreedByTwo implements DecisionRule, HearsWhenDropped, NamesWhoPrepared, ToldOnlyToSome
 {
-    public function __construct(private ApprovalGate $gate, private AuditLogger $audit) {}
+    public function __construct(private ApprovalGate $gate, private AuditLogger $audit, private Processes $processes) {}
 
     public function entrusts(Approval $request, User $by): bool
     {
@@ -35,11 +37,21 @@ final readonly class AgreedByTwo implements DecisionRule, HearsWhenDropped, Name
         return $one === null ? [] : [(int) $one->proposed_by];
     }
 
+    /** How a process goes is told to whoever may see its records, here as on its page. */
+    public function isKeptFrom(Approval $request, User $reader): bool
+    {
+        $one = self::behind($request);
+        $company = $one === null ? null : LegalEntity::query()->withoutGlobalScopes()->find($one->legal_entity_id);
+        $needs = $company === null ? [] : $this->processes->get($company, $one->process)?->needs() ?? [];
+
+        return array_any($needs, static fn (string $right): bool => ! CompanyAuthority::holdsForEntity($reader, $right, (int) $one->legal_entity_id));
+    }
+
     public function objections(Approval $request, User $by, string $decision): array
     {
         $one = self::behind($request);
 
-        if ($one === null || ! CompanyAuthority::holdsForEntity($by, Permissions::ENTERPRISE_IMPROVE, (int) $request->legal_entity_id)) {
+        if ($one === null || ! CompanyAuthority::holdsForEntity($by, Permissions::ENTERPRISE_IMPROVE, (int) $request->legal_entity_id) || $this->isKeptFrom($request, $by)) {
             return ['not_permitted'];
         }
 

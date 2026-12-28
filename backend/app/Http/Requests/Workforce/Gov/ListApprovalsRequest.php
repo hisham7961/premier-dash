@@ -17,7 +17,7 @@ final class ListApprovalsRequest extends FormRequest
         return [
             'status' => ['nullable', Rule::in([Approval::PENDING, ...Approval::DECIDED])],
             'operation' => ['nullable', Rule::in(ApprovalOperation::keys())],
-            'of' => ['nullable', Rule::in(['workforce', 'strategy', 'law', 'business'])],
+            'of' => ['nullable', Rule::in(['workforce', 'strategy', 'law', 'business', 'enterprise'])],
             'for' => ['nullable', Rule::in(['me'])],
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],

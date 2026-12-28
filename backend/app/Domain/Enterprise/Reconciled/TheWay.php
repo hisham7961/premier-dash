@@ -6,6 +6,7 @@ namespace App\Domain\Enterprise\Reconciled;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Fabric\Contracts\Reference;
+use App\Domain\Fabric\Reconcile\MayRead;
 use App\Domain\Fabric\Reconcile\OneSale;
 use App\Domain\Fabric\Reconcile\SameSale;
 use App\Domain\Fabric\Reconcile\Sides;

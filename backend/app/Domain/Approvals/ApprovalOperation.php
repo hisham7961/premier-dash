@@ -1259,6 +1259,14 @@ final class ApprovalOperation
         self::STRATEGY_DECISION_APPROVE => [Permissions::STRATEGY_VIEW_FINANCE],
         self::STRATEGY_OPPORTUNITY_ADVANCE => [Permissions::STRATEGY_VIEW_FINANCE],
         self::STRATEGY_REMEDY_APPROVE => [Permissions::STRATEGY_VIEW_FINANCE],
+        // Each is a page of one area of the connectivity center, which opens with the right to that area.
+        self::ENTERPRISE_PRICE_RULE_CHANGE => [Permissions::ENTERPRISE_VIEW_COMMERCE],
+        self::ENTERPRISE_SUPPLY_RULE_CHANGE => [Permissions::ENTERPRISE_VIEW_SUPPLY],
+        self::ENTERPRISE_PROJECT_PLAN_APPROVE => [Permissions::ENTERPRISE_VIEW_TECHNOLOGY],
+        self::ENTERPRISE_COST_RULE_CHANGE => [Permissions::ENTERPRISE_VIEW_TECHNOLOGY],
+        self::ENTERPRISE_PROCESS_AGREE => [Permissions::ENTERPRISE_VIEW_OPERATIONS],
+        self::ENTERPRISE_IMPROVEMENT_APPROVE => [Permissions::ENTERPRISE_VIEW_OPERATIONS],
+        self::ENTERPRISE_BUDGET_APPROVE => [Permissions::TARGETS_VIEW],
         self::CONSOLIDATION_ADJUSTMENT_APPROVE => [
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::FINANCE_VIEW_PROFIT,
             Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,

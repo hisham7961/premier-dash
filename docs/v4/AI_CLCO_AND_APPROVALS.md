@@ -353,15 +353,15 @@ for their own permission as well.
 | `enterprise.case.accept` | Let a difference stand | `enterprise.reconcile` | yes | once | 14 days | no |
 | `enterprise.tie.decide` | Say whether two records of money belong together | `enterprise.reconcile` | yes | once | 14 days | no |
 | `enterprise.tolerance.change` | Change what difference may pass | `enterprise.administer` | yes | once | 14 days | no |
-| `enterprise.price_rule.change` | Say something of a price | `enterprise.keep_terms` | yes | once | 14 days | no |
+| `enterprise.price_rule.change` | Say something of a price | `enterprise.keep_terms`, `enterprise.view_commerce` | yes | once | 14 days | no |
 | `enterprise.term.verify` | Verify what a contract promises in numbers | `enterprise.keep_terms` | yes | once | 14 days | no |
-| `enterprise.supply_rule.change` | Change how supply is reckoned | `enterprise.keep_terms` | yes | once | 14 days | no |
-| `enterprise.project_plan.approve` | Approve what a project is measured against | `enterprise.plan_budgets` | yes | once | 14 days | no |
-| `enterprise.budget.approve` | Approve a version of a budget | `enterprise.plan_budgets` | yes | once | 14 days | no |
-| `enterprise.cost_rule.change` | Say whose a cost of a service is | `enterprise.plan_budgets` | yes | once | 14 days | no |
+| `enterprise.supply_rule.change` | Change how supply is reckoned | `enterprise.keep_terms`, `enterprise.view_supply` | yes | once | 14 days | no |
+| `enterprise.project_plan.approve` | Approve what a project is measured against | `enterprise.plan_budgets`, `enterprise.view_technology` | yes | once | 14 days | no |
+| `enterprise.budget.approve` | Approve a version of a budget | `enterprise.plan_budgets`, `targets.view` | yes | once | 14 days | no |
+| `enterprise.cost_rule.change` | Say whose a cost of a service is | `enterprise.plan_budgets`, `enterprise.view_technology` | yes | once | 14 days | no |
 | `enterprise.asking.budget` | Let asking a provider cost up to a sum in a month | `enterprise.administer` | yes | once | 14 days | no |
-| `enterprise.process.agree` | How a process is meant to go, or what it should come to | `enterprise.improve` | yes | once | 14 days | no |
-| `enterprise.improvement.approve` | Do an improvement as it was recommended | `enterprise.improve` | yes | once | 14 days | no |
+| `enterprise.process.agree` | How a process is meant to go, or what it should come to | `enterprise.improve`, `enterprise.view_operations` | yes | once | 14 days | no |
+| `enterprise.improvement.approve` | Do an improvement as it was recommended | `enterprise.improve`, `enterprise.view_operations` | yes | once | 14 days | no |
 | `enterprise.leak.accept` | Let go of money that is missing | `enterprise.reconcile` | yes | once | 14 days | no |
 | `workforce.budget.raise` | Approve what an office of the workforce may spend | `workforce.manage_budgets` | no | once | 14 days | no |
 | `workforce.version.approve` | Approve the terms of an AI employee | `workforce.appoint` | yes | once | 14 days | no |

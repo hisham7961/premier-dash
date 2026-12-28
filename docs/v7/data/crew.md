@@ -19,7 +19,7 @@ Nothing of one company reaches another: `EnterpriseToolsTest::a_guessed_number_o
 | `enterprise_scenario` | What would follow if something were different. It is worked out by the models of the page and **not kept**: a person keeps one there |
 
 - Each takes one company, that of the work. With several in view it says so and reads nothing.
-- All nine stand on a company **of the center**. A reader who has none is offered none of them — a tool nobody could read anything with is a map and not a help — and a call of one refuses with `NO_COMPANIES` before anything is read; the records of a legal person answer them as they always did.
+- All nine stand on a company **of the center**. A reader who has none is offered none of them — a tool nobody could read anything with is a map and not a help — and a call of one is refused before anything is read: with `CENTER_OFF` where the center was turned off for a company in view that they could have read, and with `NO_COMPANIES` where they reach none. The records of a legal person answer them as they always did.
   Held by `AskingAboutAnEntityWithoutACompanyTest::no_lookup_over_the_books_is_offered_or_runs_where_there_are_none`.
 - What is read is what the person **and** the terms of the employee allow, asked at each call (`AuthorityCeiling`). In a skill it is also held to what the skill says it opens.
 - An answer has at most so many figures, tables and rows, and says when there is more or something was held back.

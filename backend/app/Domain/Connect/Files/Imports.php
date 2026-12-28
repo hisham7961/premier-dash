@@ -65,7 +65,7 @@ final readonly class Imports
                 $import = ConnectImport::query()->create([
                     'legal_entity_id' => $company, 'connect_source_id' => $source->id, 'file_name' => mb_substr(Unwelcome::without($file['name']), 0, 255), 'file_sha256' => $file['sha256'], 'file_bytes' => $file['bytes'], 'format' => $format,
                     'letters' => $format === Format::XLSX ? null : $letters, 'file_path' => $path, 'kept_until' => now()->addMinutes(ForAWhile::MINUTES), 'told' => $this->said($told), 'state' => ConnectImport::LOOKING,
-                    'looked_by' => $by->id, 'looked_at' => now(),
+                    'brought_by' => $by->id, 'looked_by' => $by->id, 'looked_at' => now(),
                 ])->refresh();
                 $this->audit->log('enterprise.files.brought', $import, context: ['legal_entity_id' => $company, 'format' => $format], actor: $by);
 
