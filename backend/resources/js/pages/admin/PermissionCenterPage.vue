@@ -54,7 +54,7 @@ import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { isolateFigures } from '../../components/figureText.js';
-import { asWritten } from '../../lib/bilingual.js';
+import { amongOthers, asWritten } from '../../lib/bilingual.js';
 import { companiesHeld } from '../../lib/companiesHeld.js';
 import { formatList, formatNumber } from '../../lib/format.js';
 import {
@@ -243,7 +243,7 @@ const reached = computed(() => [
     ...reach.value.connections.map((one) => ({
         key: one.id,
         label: asWritten(one.name),
-        value: formatList(reach.value.companies.filter((company) => company.connection_id === one.id).map(({ name }) => asWritten(name)), locale.value),
+        value: formatList(reach.value.companies.filter((company) => company.connection_id === one.id).map(({ name }) => amongOthers(name)), locale.value),
         sentence: true,
     })).filter(({ value }) => value !== ''),
     ...(reach.value.other_companies > 0 ? [{ key: 'others', label: t('permissions.reachOthers'), value: tn('permissions.otherCompanies', reach.value.other_companies), sentence: true }] : []),

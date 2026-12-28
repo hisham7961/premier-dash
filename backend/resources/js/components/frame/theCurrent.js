@@ -85,7 +85,8 @@ export function draw(canvas, { room, width, height, toLeft, shown = 1, lit = nul
     /** How far along the current a point is, whichever way it runs. */
     const along = (i) => (toLeft ? i : points.length - 1 - i) / points.length;
     const thread = band / THREADS;
-    const wide = Math.min(height * 0.5, band * 4.4);
+    // Where the letter stands over the form, the greeting stands beside it, and the threads keep under its last line.
+    const wide = Math.min(height * 0.5, band * (width < 1000 ? 2.5 : 4.4));
 
     /** One thread from one point to another, a little further than its end so that no seam shows. */
     const run = (first, until) => {

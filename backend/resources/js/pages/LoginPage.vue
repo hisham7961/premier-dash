@@ -122,6 +122,8 @@ async function submitPassword() {
 }
 
 async function submitTwoFactor() {
+    // The code is sent by itself with its last digit, and Enter may follow at once.
+    if (busy.value) return;
     busy.value = true;
     formError.value = null;
     inRecovery.value = false;
@@ -191,7 +193,7 @@ async function submitTwoFactor() {
       </div>
 
       <UiField v-if="!useRecovery" :label="t('auth.code')" for-id="code" :error="fieldErrors.code" :hint="t('auth.twoFactorHint')" required>
-        <CodeInput id="code" v-model="code" :invalid="Boolean(fieldErrors.code)" :disabled="busy" @full="submitTwoFactor" />
+        <CodeInput id="code" v-model="code" :invalid="Boolean(fieldErrors.code)" @full="submitTwoFactor" />
       </UiField>
 
       <UiField v-else :label="t('auth.recoveryCode')" for-id="recovery" :error="fieldErrors.recovery_code" required>

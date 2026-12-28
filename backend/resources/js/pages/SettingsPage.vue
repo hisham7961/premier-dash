@@ -27,7 +27,7 @@ import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDateTime, formatList } from '../lib/format.js';
-import { asWritten, inLocale } from '../lib/bilingual.js';
+import { amongOthers, asWritten, inLocale } from '../lib/bilingual.js';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -42,7 +42,7 @@ const sessionRows = computed(() => sessions.data.value?.data ?? []);
 /** Who the account belongs to, as somebody else would describe it. */
 const profile = computed(() => [
     { key: 'email', label: t('settings.email'), value: auth.user?.email },
-    ...(auth.isFromOutside ? [] : [{ key: 'companies', label: t('filters.companies'), value: formatList(auth.companies.map((c) => asWritten(c.name)), locale.value), sentence: true }]),
+    ...(auth.isFromOutside ? [] : [{ key: 'companies', label: t('filters.companies'), value: formatList(auth.companies.map((c) => amongOthers(c.name)), locale.value), sentence: true }]),
     { key: 'timezone', label: t('settings.timezone'), value: auth.user?.preferences?.timezone },
     ...(auth.isFromOutside ? [] : [{ key: 'currency', label: t('settings.reportingCurrency'), value: auth.reportingCurrency }]),
 ]);

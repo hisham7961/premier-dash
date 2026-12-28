@@ -751,7 +751,7 @@ onMounted(async () => {
 .rows li { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
 .rows p { margin: 0; overflow-wrap: anywhere; }
 .rows__all { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
-.way__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.first .way__note { margin-block-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .rows__name { font-weight: 500; line-height: var(--leading-body); }
 .rows__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 .add { margin-block-start: var(--space-4); }
