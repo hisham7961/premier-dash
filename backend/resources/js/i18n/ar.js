@@ -12998,6 +12998,8 @@ export default {
         after: 'السجل التالي في القائمة',
         ordersByMonth: 'الطلبات المؤكدة في كل شهر من هذه السنة',
         soldThisYear: 'بيع هذه السنة',
+        owedByAge: 'ما على العملاء حسب عمره ({currency})',
+        owedInAll: 'مستحق لنا في المجموع',
         inMonth: 'في {month}',
         letGo: 'إلغاء {what}',
     },

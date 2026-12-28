@@ -17,13 +17,15 @@
  * register is named only where it is not one of the pages in the row above. The neighbours of the record in its list are two round
  * buttons (`useTurns`).
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import Piece from './Piece.vue';
+import RoundWay from './RoundWay.vue';
 import UiIcon from '../UiIcon.vue';
 import { formatNumber } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
+import { useGripping } from '../../composables/useGripping.js';
 import { useTurns } from '../../composables/useTurns.js';
 
 const props = defineProps({
@@ -56,14 +58,16 @@ const ways = computed(() => [
     { key: 'after', to: turns.value?.after, icon: 'down', label: t('records.after') },
 ]);
 const n = (value) => formatNumber(value, { locale: locale.value, decimals: 0 });
+const host = ref(null);
+const isWide = useGripping(host);
 const BUTTON = [62, 62];
 /** Where it stands takes the corner of the head on a page of its own. */
 const CORNER = [560, 134];
 </script>
 
 <template>
-  <header class="rec" :class="{ 'rec--alone': level === 1, 'rec--stands': $slots.standing }">
-    <Piece class="rec__piece" :hue="hue" :cuts="opens ? { te: BUTTON } : {}" :grips="level === 1 && $slots.standing ? { be: CORNER } : {}">
+  <header ref="host" class="rec" :class="{ 'is-wide': isWide, 'rec--stands': $slots.standing }">
+    <Piece class="rec__piece" :hue="hue" :cuts="opens ? { te: BUTTON } : {}" :grips="$slots.standing ? { be: CORNER } : {}">
       <p v-if="back" class="rec__back">
         <RouterLink :to="back"><UiIcon name="chevron" class="rec__mark" :size="16" />{{ backLabel }}</RouterLink>
       </p>
@@ -93,7 +97,7 @@ const CORNER = [560, 134];
           <div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
         </dl>
       </div>
-      <template v-if="opens" #cut><RouterLink class="rec__own" :to="opens" :aria-label="t('record.openAlone')" :title="t('record.openAlone')"><UiIcon name="opens" class="mirror" :size="20" /></RouterLink></template>
+      <template v-if="opens" #cut><RoundWay :to="opens" :label="t('record.openAlone')" on /></template>
     </Piece>
     <Piece v-if="$slots.standing" class="rec__standing"><slot name="standing" /></Piece>
   </header>
@@ -118,8 +122,6 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .rec__turn { display: grid; place-items: center; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: var(--corner-pill); background: var(--up); color: var(--text); cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
 .rec__turn:hover:not(:disabled) { background: var(--bone); color: var(--on-bone); }
 .rec__turn:disabled { opacity: 0.45; cursor: default; }
-.rec__own { display: grid; place-items: center; border-radius: var(--corner-pill); background: var(--graphite-to); color: var(--graphite-on); transition: transform var(--time-quick) var(--spring); }
-@media (hover: hover) { .rec__own:hover { transform: scale(1.06); } }
 .rec__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); margin-block-start: auto; }
 .rec__label { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
 .rec__value { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); letter-spacing: -0.035em; line-height: var(--leading-tight); white-space: nowrap; }
@@ -128,13 +130,11 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .rec__told dt { font-size: var(--type-0); color: var(--text-2); }
 .rec__told dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .rec__standing { padding: var(--space-4) var(--space-5); }
-@media (min-width: 1240px) {
-    .rec--alone .rec__piece { min-block-size: 256px; }
-    .rec--alone .rec__name { font-size: var(--figure-large); }
-    .rec--alone .rec__value { font-size: var(--figure-lead); }
-    .rec--alone.rec--stands .rec__standing { position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: 550px; block-size: 124px; }
-    .rec--alone.rec--stands .rec__foot { max-inline-size: calc(100% - 580px); }
-}
+.is-wide .rec__piece { min-block-size: 256px; }
+.is-wide .rec__name { font-size: var(--figure-large); }
+.is-wide .rec__value { font-size: var(--figure-lead); }
+.is-wide.rec--stands .rec__standing { position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: 550px; block-size: 124px; display: grid; align-content: center; }
+.is-wide.rec--stands .rec__foot { max-inline-size: calc(100% - 580px); }
 @media (max-width: 640px) {
     .rec__piece { gap: var(--space-3); padding: var(--space-4); }
     .rec__top { flex-wrap: wrap; }

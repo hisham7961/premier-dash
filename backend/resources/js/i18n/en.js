@@ -12432,6 +12432,8 @@ export default {
         after: 'The next record in the list',
         ordersByMonth: 'Confirmed orders in each month of this year',
         soldThisYear: 'Sold this year',
+        owedByAge: 'What customers owe, by its age ({currency})',
+        owedInAll: 'Owed to us in all',
         inMonth: 'In {month}',
         letGo: 'Let go of {what}',
     },

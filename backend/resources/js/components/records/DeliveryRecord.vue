@@ -12,8 +12,9 @@ import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import DataTable from '../DataTable.vue';
 import NoteMark from '../ui/NoteMark.vue';
-import Progression from '../ui/Progression.vue';
 import RecordFacts from './RecordFacts.vue';
+import Share from './Share.vue';
+import Way from './Way.vue';
 import RecordHead from '../layout/RecordHead.vue';
 import Sheet from '../layout/Sheet.vue';
 import SheetPart from '../layout/SheetPart.vue';
@@ -52,10 +53,17 @@ const sourceFacts = computed(() => {
     return rows;
 });
 
-const facts = computed(() => [
-    ...sourceFacts.value,
+const told = computed(() => [
     { key: 'scheduled', label: t('deliveries.scheduled'), value: formatDateTime(props.shipment.scheduled_at, locale.value) },
     { key: 'completed', label: t('deliveries.completed'), value: props.shipment.completed_at ? formatDateTime(props.shipment.completed_at, locale.value) : t('deliveries.notYet') },
+]);
+
+/** What has been carried out is in order; what has not is goods to be watched, and what is late is at risk. */
+const hue = computed(() => (props.shipment.is_late ? 'coral' : (props.shipment.state === 'done' ? 'teal' : 'amber')));
+const doneOf = (row) => (moved(row) && Number(row.quantity_demanded) > 0 ? Number(row.quantity_done) / Number(row.quantity_demanded) : null);
+
+const facts = computed(() => [
+    ...sourceFacts.value,
     props.shipment.order ? { key: 'order', label: t(props.shipment.order.kind === 'purchase' ? 'deliveries.purchaseOrder' : 'deliveries.salesOrder'), value: props.shipment.order.number } : null,
     // Where the order itself stands above, the word it came under is the same number once more.
     props.shipment.source_document !== props.shipment.order?.number ? { key: 'source', label: t('deliveries.source'), value: props.shipment.source_document } : null,
@@ -63,12 +71,6 @@ const facts = computed(() => [
 ].filter(Boolean));
 
 const opens = useOpenable();
-
-/*
- * Where this record is beside its register, the way to its own address is a link like any other: it is drawn only for
- * a reader whose places include that page, and is a line of text for anybody else.
- */
-const alone = computed(() => opens(`/deliveries/${props.shipment.id}`));
 
 const orderTo = computed(() => {
     const order = props.shipment.order;
@@ -81,14 +83,16 @@ const steps = computed(() => {
     const shipment = props.shipment;
 
     return [
-        { key: 'kind', label: t(`deliveries.kinds.${shipment.kind}`, {}, shipment.kind ?? '—'), at: 'done' },
+        { key: 'kind', icon: 'stock', label: t(`deliveries.kinds.${shipment.kind}`, {}, shipment.kind ?? '—'), at: 'done' },
         {
             key: 'due',
+            icon: 'calendar',
             label: shipment.is_late ? tn('deliveries.daysLate', shipment.days_late ?? 0) : formatDate(shipment.scheduled_at, locale.value),
             at: shipment.is_late ? 'none' : 'done',
         },
         {
             key: 'state',
+            icon: 'deliveries',
             label: t(`deliveries.states.${shipment.state}`, {}, shipment.state ?? '—'),
             at: shipment.state === 'done' ? 'done' : (shipment.state === 'cancel' ? 'off' : 'none'),
         },
@@ -119,14 +123,14 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
       :name="shipment.number"
       :under="shipment.partner?.name ?? null"
       :level="inList ? 2 : 1"
+      :alone="inList ? `/deliveries/${shipment.id}` : null"
+      :told="told"
+      :hue="hue"
     >
-      <template #standing><Progression :label="t('record.standing')" :steps="steps" /></template>
-      <template #acts>
-        <RouterLink v-if="inList && alone" class="ship__alone" :to="alone">{{ t('record.openAlone') }}</RouterLink>
-      </template>
+      <template #standing><Way :label="t('record.standing')" :steps="steps" :hue="hue" /></template>
     </RecordHead>
 
-    <Sheet :level="inList ? 3 : 2" :notes="shipment.is_late ? [t('deliveries.lateNote')] : []">
+    <Sheet apart :level="inList ? 3 : 2" :notes="shipment.is_late ? [t('deliveries.lateNote')] : []">
       <SheetPart :title="t('deliveries.lines')" :level="inList ? 4 : 3" flush>
         <DataTable v-if="lines.length" :columns="columns" :rows="lines" :empty-text="t('table.noResults')">
           <template #cell-product="{ row }">
@@ -136,7 +140,7 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
           </template>
           <template #cell-quantity_demanded="{ row }">{{ formatNumber(row.quantity_demanded, { locale, decimals: 2 }) }}</template>
           <template #cell-quantity_done="{ row }">
-            <bdi v-if="moved(row)">{{ formatNumber(row.quantity_done, { locale, decimals: 2 }) }}</bdi>
+            <Share v-if="moved(row)" :of="doneOf(row)" :hue="short(row) ? 'amber' : 'teal'"><bdi>{{ formatNumber(row.quantity_done, { locale, decimals: 2 }) }}</bdi></Share>
             <!--
                 A dash in a column of quantities is read as a quantity. Where the movement is done but the server did
                 not say how much moved, the word says so; where it has not moved yet, the place is left empty — the
@@ -151,18 +155,19 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
       </SheetPart>
 
       <template #margin>
-        <RecordFacts :facts="facts">
-          <template v-if="orderTo" #order="{ fact }"><RouterLink :to="orderTo"><bdi>{{ fact.value }}</bdi></RouterLink></template>
-        </RecordFacts>
+        <SheetPart :title="t('record.filing')" :level="inList ? 4 : 3">
+          <RecordFacts :facts="facts">
+            <template v-if="orderTo" #order="{ fact }"><RouterLink :to="orderTo"><bdi>{{ fact.value }}</bdi></RouterLink></template>
+          </RecordFacts>
+        </SheetPart>
       </template>
     </Sheet>
   </div>
 </template>
 
 <style scoped>
-.ship { display: grid; gap: var(--space-4); min-width: 0; }
-.ship__alone { font-size: var(--type-1); }
-.ship__none { padding: var(--space-4) var(--table-inset) 0; }
+.ship { display: grid; gap: var(--frame-gap); min-width: 0; }
+.ship__none { padding: var(--space-4) var(--table-inset); }
 .line__sku { display: block; font-family: var(--font-mono); font-size: var(--type-0); color: var(--text-3); margin-top: var(--space-1); }
 .line__word { display: block; font-size: var(--type-0); color: var(--text-2); margin-top: var(--space-1); }
 .line__none { color: var(--text-3); }

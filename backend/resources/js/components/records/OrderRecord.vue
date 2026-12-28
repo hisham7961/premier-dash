@@ -227,10 +227,7 @@ const shipments = computed(() => (props.order.shipments?.documents ?? []).map((o
         <div v-if="remarks.length" class="order__remarks"><NoteLine :notes="remarks" /></div>
       </SheetPart>
 
-      <template #margin>
-        <SheetPart :title="inCurrency(t('record.money'))" :level="inList ? 4 : 3">
-          <Sums :lines="money" :parts="[{ key: 'tax', value: order.amount_tax, hue: 'graphite' }]" :whole="order.amount_total" :currency="order.currency" :decimals="places" />
-        </SheetPart>
+      <div class="papers">
         <SheetPart :title="t('orders.relatedInvoices')" :level="inList ? 4 : 3">
           <Related :title="t('orders.relatedInvoices')" :told="order.invoices" :items="invoices" :nothing="t('orders.noInvoices')" icon="invoices" hue="coral">
             <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="item.decimals" :show-currency="false" /></template>
@@ -238,6 +235,12 @@ const shipments = computed(() => (props.order.shipments?.documents ?? []).map((o
         </SheetPart>
         <SheetPart v-if="order.shipments" :title="t('orders.relatedShipments')" :level="inList ? 4 : 3">
           <Related :title="t('orders.relatedShipments')" :told="order.shipments" :items="shipments" :nothing="t('orders.noShipments')" icon="deliveries" hue="amber" />
+        </SheetPart>
+      </div>
+
+      <template #margin>
+        <SheetPart :title="inCurrency(t('record.money'))" :level="inList ? 4 : 3">
+          <Sums :lines="money" :parts="[{ key: 'tax', value: order.amount_tax, hue: 'graphite' }]" :whole="order.amount_total" :currency="order.currency" :decimals="places" />
         </SheetPart>
         <SheetPart :title="t('record.filing')" :level="inList ? 4 : 3"><RecordFacts :facts="facts" /></SheetPart>
       </template>

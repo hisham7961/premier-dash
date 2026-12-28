@@ -43,7 +43,7 @@ const more = (one) => (one.way ? { to: one.way } : props.picks ? { type: 'button
 </template>
 
 <style scoped>
-.hor { display: flex; align-items: stretch; gap: var(--space-2); block-size: 100%; min-block-size: 150px; min-inline-size: 0; margin: 0; padding: 0; list-style: none; }
+.hor { container-type: inline-size; display: flex; align-items: stretch; gap: var(--space-2); block-size: 100%; min-block-size: 150px; min-inline-size: 0; margin: 0; padding: 0; list-style: none; }
 .hor__one { flex: 1 1 0; min-inline-size: 0; max-inline-size: 84px; transition: opacity var(--time-quick) var(--spring); }
 .hor__one.is-quiet { opacity: 0.55; }
 .hor__way { position: relative; display: flex; flex-direction: column; justify-content: flex-end; inline-size: 100%; block-size: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; text-decoration: none; }
@@ -69,10 +69,14 @@ button.hor__way, a.hor__way { cursor: pointer; }
 .is-lit :is(.hor__name, .hor__say) { color: var(--text); font-weight: var(--weight-lead); }
 .hor--chosen .hor__way:not(.is-lit, :hover) .hor__mark { opacity: 0.5; }
 @media (hover: hover) { button.hor__way:hover .hor__mark, a.hor__way:hover .hor__mark { box-shadow: 0 0 0 2px var(--text); } }
+/* Where twelve names do not fit beside each other every second one is said, and the others as they are pointed at. */
+@container (max-width: 640px) { .hor--many .hor__one:nth-last-child(even):not(:hover, :focus-within) .hor__name { visibility: hidden; } .hor--many .hor__one:hover + .hor__one .hor__name { visibility: hidden; } }
 /* In a small window every second column says its figure and its name. */
 @media (max-width: 640px) {
     .hor { gap: var(--space-1); }
     .hor__mark { border-radius: 10px 10px 5px 5px; }
+    .hor__name { display: flex; justify-content: center; }
+    .hor__one:last-child .hor__name { justify-content: flex-end; }
     .hor--many .hor__mark::after { content: none; }
     .hor--many .hor__one:nth-last-child(even) :is(.hor__say, .hor__name) { visibility: hidden; }
     .hor--many .hor__say { font-size: var(--type-0); }

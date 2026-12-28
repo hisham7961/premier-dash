@@ -26,7 +26,8 @@ const drawn = computed(() => {
     const parts = props.parts.map((one) => ({ ...one, of: Math.min(1, Math.abs(Number(one.value ?? 0)) / whole) })).filter(({ of }) => of > 0);
     const rest = 1 - parts.reduce((sum, { of }) => sum + of, 0);
 
-    return [...(rest > 0.001 ? [{ key: 'rest', hue: props.restHue, of: rest }] : []), ...parts];
+    /* One part alone is the whole, and a bar of it would say nothing the figure does not. */
+    return parts.length + (rest > 0.001 ? 1 : 0) < 2 ? [] : [...(rest > 0.001 ? [{ key: 'rest', hue: props.restHue, of: rest }] : []), ...parts];
 });
 </script>
 

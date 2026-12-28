@@ -16,7 +16,7 @@
  * A row opens beside the list and stands in the address (`?open=`). `/invoices/:id` is unchanged and draws the same
  * record.
  */
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -27,23 +27,28 @@ import FigureText from '../components/ui/FigureText.vue';
 import ListAndReading from '../components/layout/ListAndReading.vue';
 import Register from '../components/layout/Register.vue';
 import RowLine from '../components/layout/RowLine.vue';
+import HeadFigure from '../components/records/HeadFigure.vue';
 import InvoiceRecord from '../components/records/InvoiceRecord.vue';
+import Lanes from '../components/records/Lanes.vue';
 import StateBlock from '../components/StateBlock.vue';
 import TablePager from '../components/TablePager.vue';
 import CompanyChip from '../components/CompanyChip.vue';
-import { records } from '../api/endpoints.js';
+import { analytics, records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useOpened } from '../composables/useOpened.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useAuthStore } from '../stores/auth.js';
+import { useFilterStore } from '../stores/filters.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
-import { documentAmount, moneyDecimals } from '../lib/money.js';
+import { isAvailable } from '../lib/metric.js';
+import { documentAmount, formatDecimal, moneyDecimals } from '../lib/money.js';
 
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
+const filters = useFilterStore();
 
 /*
  * What this business calls the person it invoices — V3 §15. The same word the orders list heads its own column with:
@@ -70,6 +75,16 @@ const meta = computed(() => data.value?.meta ?? null);
 /* How many of them are late: the same address under the filter it already takes, asked for one row so only its count comes back. */
 const late = useResource((signal) => records.invoices({ overdue: 1, per_page: 1 }, signal));
 const lateCount = computed(() => late.data.value?.meta?.total ?? null);
+
+/*
+ * What customers owe by its age, as the finance page is told it, all in one currency: what is not due yet and what is late, the oldest
+ * last. A reader without the figures of receivables has a head without the drawing.
+ */
+const owed = useResource((signal) => analytics.finance({ ...filters.query, range: 'this_year' }, signal));
+const capital = computed(() => owed.data.value?.data?.working_capital ?? null);
+const AGES = [['current', 'azure'], ['overdue_1_30', 'amber'], ['overdue_31_60', 'amber'], ['overdue_61_90', 'coral'], ['overdue_90_plus', 'coral']];
+const ages = computed(() => (capital.value?.receivables_ageing ? AGES.map(([key, hue]) => ({ key, hue, name: t(`finance.${key === 'current' ? 'ageingCurrent' : key}`), value: isAvailable(capital.value.receivables_ageing[key]) ? capital.value.receivables_ageing[key].value : null })) : []));
+const short = (value) => (value === null || value === undefined ? '–' : formatDecimal(String(value), { decimals: 1, locale: locale.value, compact: true }));
 
 /*
  * Note 6's company label, on a list that genuinely spans companies: an invoice number is unique inside one Odoo
@@ -127,13 +142,18 @@ const standingOf = (row) => [
     row.is_credit_note ? t('invoices.creditNote') : (row.days_overdue ? tn('invoices.daysOverdue', row.days_overdue) : null),
 ].filter(Boolean);
 
+/** How far it is settled, as one short bar. The word is Odoo's own and is read aloud. */
+const SETTLED_AT = { paid: 'done', in_payment: 'part', partial: 'part', not_paid: 'none', reversed: 'off' };
+
 const opened = useOpened('open', (id) => records.invoice(id));
 const invoice = computed(() => opened.data.value?.data ?? null);
 
 onMounted(() => {
     load();
     late.load();
+    owed.load();
 });
+watch(() => filters.query, () => owed.load(), { deep: true });
 </script>
 
 <template>
@@ -151,8 +171,11 @@ onMounted(() => {
             :exception="{ key: 'overdue', label: t('invoices.overdue'), held: lateCount, lens: 'overdue' }"
             :lenses="lenses"
             :on="on"
+            :drawn="t('records.owedByAge', { currency: capital?.receivables?.currency ?? '' })"
             @lens="choose"
         >
+            <template v-if="ages.length" #drawing><Lanes :label="t('records.owedByAge', { currency: capital?.receivables?.currency ?? '' })" :items="ages" :say="short" /></template>
+            <template v-if="ages.length && capital?.receivables" #second><HeadFigure :label="t('records.owedInAll')" :metric="capital.receivables" /></template>
             <template #bar>
                 <FilterBar>
                     <UiField :label="t('app.search')">
@@ -180,6 +203,10 @@ onMounted(() => {
                         :name-label="terminology.term('customer', t('invoices.customer'))"
                         :mark="item.number"
                         :when="item.due_date ? formatDate(item.due_date, locale) : null"
+                        :day="item.due_date"
+                        :gone="[SETTLED_AT[item.payment_state] ?? 'none']"
+                        :gone-said="t(`invoices.paymentStates.${item.payment_state}`, {}, item.payment_state ?? '')"
+                        :hue="item.is_credit_note ? 'graphite' : 'azure'"
                         :standing="standingOf(item)"
                         :figure-label="t('invoices.outstanding')"
                     >

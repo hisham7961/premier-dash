@@ -25,11 +25,12 @@
  * `notes` is what changes how the rows are read — which states are in the list, what the amounts are in — in one line,
  * the rest a press away.
  */
-import { computed, useSlots } from 'vue';
+import { computed, ref, useSlots } from 'vue';
 import FigureText from '../ui/FigureText.vue';
 import NoteLine from '../ui/NoteLine.vue';
 import Piece from './Piece.vue';
 import UiIcon from '../UiIcon.vue';
+import { useGripping } from '../../composables/useGripping.js';
 
 const props = defineProps({
     /** What the list is called for whoever cannot see it. */
@@ -68,14 +69,18 @@ const isTall = () => Boolean(slots.drawing);
 const isCounted = computed(() => props.exception !== null && props.exception.held !== null && props.exception.held !== undefined);
 /** The exception stands in the corner of the head where a second figure stands over it, and is a press where it narrows the list. */
 const grips = () => isTall() && isCounted.value && Boolean(slots.second);
+/** Its corner is taken out for the round button where it is tall enough to have one. */
+const isTurned = () => isWide.value || !isTall();
 const presses = computed(() => leads.value && props.exception.lens !== undefined);
+const head = ref(null);
+const isWide = useGripping(head);
 const CORNER = [320, 138];
 const BUTTON = [64, 64];
 </script>
 
 <template>
   <section class="reg" :aria-label="label">
-    <header class="reg__head" :class="{ 'reg__head--tall': isTall(), 'reg__head--grips': grips(), 'reg__head--waits': exception && isCounted }">
+    <header ref="head" class="reg__head" :class="{ 'is-wide': isWide, 'reg__head--tall': isTall(), 'reg__head--grips': grips(), 'reg__head--waits': exception && isCounted }">
       <Piece hue="ink" class="reg__lead" :grips="grips() ? { be: CORNER } : {}">
         <div class="reg__held">
           <p class="reg__noun">{{ noun }}</p>
@@ -101,10 +106,11 @@ const BUTTON = [64, 64];
         class="reg__wait" :class="{ 'reg__wait--press': presses }"
         @click="presses ? emit('lens', exception.lens) : null"
       >
-        <Piece :hue="leads ? 'lime' : null" class="reg__block" :cuts="presses ? { te: BUTTON } : {}">
+        <Piece :hue="leads ? 'lime' : null" class="reg__block" :cuts="presses && isTurned() ? { te: BUTTON } : {}">
           <span class="reg__noun">{{ exception.label }}</span>
           <span class="reg__count reg__count--wait"><FigureText :value="exception.held" kind="count" /></span>
-          <template v-if="presses" #cut><span class="reg__on" aria-hidden="true"><UiIcon name="opens" class="mirror" :size="20" /></span></template>
+          <span v-if="presses && !isTurned()" class="reg__on reg__on--in" aria-hidden="true"><UiIcon name="opens" class="mirror" :size="20" /></span>
+          <template v-if="presses && isTurned()" #cut><span class="reg__on" aria-hidden="true"><UiIcon name="opens" class="mirror" :size="20" /></span></template>
         </Piece>
       </component>
     </header>
@@ -142,8 +148,9 @@ const BUTTON = [64, 64];
 .reg__wait { flex: none; display: grid; inline-size: 310px; padding: 0; border: 0; border-radius: var(--corner-tile); background: none; color: inherit; font: inherit; text-align: start; }
 .reg__wait--press { cursor: pointer; }
 .reg__block { display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-4) var(--space-5); }
-.reg__block .reg__noun { padding-inline-end: var(--space-7); font-weight: var(--weight-name); color: inherit; }
+.is-wide .reg__block .reg__noun { padding-inline-end: var(--space-7); font-weight: var(--weight-name); color: inherit; }
 .reg__on { display: grid; place-items: center; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); transition: transform var(--time-quick) var(--spring); }
+.reg__on--in { inline-size: 44px; block-size: 44px; margin-inline-start: auto; }
 @media (hover: hover) { .reg__wait--press:hover .reg__on { transform: scale(1.07); } }
 
 /* The leading piece with its drawing: what it holds at the start, the drawing in the middle, a second figure at the end. */
@@ -151,22 +158,19 @@ const BUTTON = [64, 64];
 .reg__head--tall .reg__held { display: flex; flex-direction: column; }
 .reg__head--tall .reg__held > .reg__count { font-size: var(--figure-great); }
 .reg__head--tall .reg__notes { margin-block-start: auto; padding-block: var(--space-3) var(--space-2); }
+.reg__head--tall .reg__notes :deep(.note__lines) { white-space: normal; text-wrap: pretty; }
 .reg__drawing { display: flex; flex-direction: column; min-width: 0; }
 .reg__drawing > :last-child { flex: 1 1 auto; }
 .reg__drawn { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text-2); }
 .reg__second { min-width: 0; }
 .reg__head--tall .reg__acts { position: absolute; inset-block-start: var(--space-4); inset-inline-end: var(--space-4); }
-@media (min-width: 1240px) {
-    .reg__head--tall .reg__lead:has(> .reg__second) { grid-template-columns: minmax(180px, 220px) minmax(0, 1fr) 280px; }
-    .reg__head--grips .reg__wait { position: absolute; inset-block-end: 0; inset-inline-end: 0; block-size: 128px; }
-    .reg__head--tall.reg__head--waits:not(.reg__head--grips) .reg__lead { flex: 1 1 0; }
-}
-@media (max-width: 1239px) {
-    .reg__head--tall .reg__second { grid-column: 1; grid-row: 2; align-self: end; }
-    .reg__head--tall .reg__drawing { grid-column: 2; grid-row: 1 / span 2; }
-    .reg__head--tall .reg__wait { flex: 1 1 100%; }
-    .reg__head--tall .reg__block { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-5); min-block-size: 76px; padding-block: var(--space-2); }
-}
+.is-wide.reg__head--tall .reg__lead:has(> .reg__second) { grid-template-columns: minmax(180px, 220px) minmax(0, 1fr) 280px; }
+.is-wide.reg__head--grips .reg__wait { position: absolute; inset-block-end: 0; inset-inline-end: 0; block-size: 128px; }
+.is-wide.reg__head--tall.reg__head--waits:not(.reg__head--grips) .reg__lead { flex: 1 1 0; }
+.reg__head--tall:not(.is-wide) .reg__second { grid-column: 1; grid-row: 2; align-self: end; }
+.reg__head--tall:not(.is-wide) .reg__drawing { grid-column: 2; grid-row: 1 / span 2; }
+.reg__head--tall:not(.is-wide) .reg__wait { flex: 1 1 100%; }
+.reg__head--tall:not(.is-wide) .reg__block { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-5); min-block-size: 76px; padding-block: var(--space-2); }
 
 .reg__narrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .reg__lenses { display: flex; flex-wrap: wrap; gap: var(--space-1); min-width: 0; padding: var(--space-1); border-radius: var(--corner-tile); background: var(--tile); }
@@ -185,8 +189,11 @@ const BUTTON = [64, 64];
     .reg { --table-inset: var(--space-4); }
     .reg__lead, .reg__head--tall .reg__lead { flex: 1 1 100%; min-block-size: 0; padding: var(--space-4); }
     .reg__head--tall .reg__lead { grid-template-columns: minmax(0, 1fr); padding-block-end: var(--space-2); }
-    .reg__head--tall .reg__second { grid-row: 2; }
-    .reg__head--tall .reg__drawing { grid-column: 1; grid-row: 3; }
+    .reg__head--tall .reg__lead:has(> .reg__second) { grid-template-columns: auto minmax(0, 1fr); }
+    .reg__head--tall:not(.is-wide) .reg__held { display: contents; }
+    .reg__head--tall:not(.is-wide) .reg__second { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+    .reg__head--tall:not(.is-wide) .reg__notes { grid-column: 1 / -1; }
+    .reg__head--tall:not(.is-wide) .reg__drawing { grid-column: 1 / -1; grid-row: auto; }
     .reg__head--tall .reg__held > .reg__count { font-size: var(--figure-lead); }
     .reg__head--tall .reg__notes { margin: 0; padding-block: var(--space-1) 0; }
     .reg__wait { flex: 1 1 100%; inline-size: auto; }
