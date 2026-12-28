@@ -51,10 +51,10 @@ function bringIntoView() {
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-1) var(--space-3);
-    margin: var(--space-2) var(--space-1) 0;
+    margin: 0;
+    color: var(--text-2);
     font-size: var(--type-1);
     line-height: var(--leading-body);
 }
-.report a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.report span { font-size: var(--type-1); color: var(--text-muted); }
+.report span { color: var(--text-3); }
 </style>

@@ -8,19 +8,24 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import FirstFew from '../../FirstFew.vue';
 import DatedItem from './DatedItem.vue';
+import FirstFew from '../../FirstFew.vue';
+import ListNotes from '../ListNotes.vue';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { howFar, said } from '../../../lib/legalDuty.js';
 import { formatBucket, formatNumber } from '../../../lib/format.js';
 import { weekdayOf } from '../../../lib/legalCalendar.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useUsualState } from '../../../composables/useUsualState.js';
 
 const props = defineProps({
     /** From `byMonth()`. */
     months: { type: Array, required: true },
     today: { type: String, default: null },
     whose: { type: Boolean, default: false },
+    /** What is said once under the days, for all that share it. */
+    notes: { type: Array, default: () => [] },
 });
 
 const { t, tn, locale } = useI18n();
@@ -29,7 +34,7 @@ const route = useRoute();
 /** So many dates are open at once, and so many of one month before it is cut. */
 const IN_VIEW = 10;
 const named = computed(() => /^#day-(\d{4}-\d{2}-\d{2})$/.exec(route.hash)?.[1] ?? null);
-const held = computed(() => {
+const spread = computed(() => {
     let before = 0;
 
     return props.months.map((one, index) => {
@@ -43,15 +48,25 @@ const held = computed(() => {
     });
 });
 
+/** How sure most of the days are, once under them all. */
+const stateOf = (entry) => ({ state: said(entry.standing, locale.value) });
+/** How far off a day is, and whether something was missed on it. What is over by then has no more time left. */
+function awayOf({ entries }) {
+    const open = entries.filter((entry) => !entry.is_settled && !entry.is_handed_in && entry.days_left !== null);
+
+    return open.length === 0 ? null : { said: howFar(open[0].days_left, { t, tn }), missed: open.some((entry) => entry.is_missed) };
+}
+const { isSaid, usual } = useUsualState(() => props.months.flatMap(({ days }) => days.flatMap(({ entries }) => entries.map(stateOf))));
+
 const nameOf = (month) => formatBucket(`${month}-01`, 'month', locale.value, { long: true });
 const numberOf = (on) => formatNumber(Number(on.slice(8)), { locale: locale.value });
 </script>
 
 <template>
   <div class="agenda">
-    <details v-for="{ month, days, dates, most, open } in held" :key="month" class="month" :open="open">
+    <details v-for="{ month, days, dates, most, open } in spread" :key="month" class="month" :open="open">
       <summary class="month__head">
-        <h3 class="month__name">{{ nameOf(month) }}</h3>
+        <h4 class="month__name">{{ nameOf(month) }}</h4>
         <span v-if="dates > 0" class="month__holds figures">{{ isolateFigures(tn('legal.calendar.dates', dates)) }}</span>
       </summary>
       <FirstFew v-slot="{ rows: shown }" :rows="days" :most="most" :named="days.findIndex(({ on }) => on === named)" inset><ol class="month__days">
@@ -61,50 +76,44 @@ const numberOf = (on) => formatNumber(Number(on.slice(8)), { locale: locale.valu
               <span class="day__number"><span class="num">{{ numberOf(day.on) }}</span></span>
               <span class="day__name">{{ weekdayOf(day.on, locale) }}</span>
             </time>
-            <span v-if="day.on === today" class="day__today">{{ t('legal.when.today') }}</span>
+            <span v-if="awayOf(day)" class="day__away" :class="{ 'day__away--missed': awayOf(day).missed }">{{ isolateFigures(awayOf(day).said) }}</span>
+            <span v-else-if="day.on === today" class="day__away">{{ t('legal.when.today') }}</span>
           </p>
-          <ul class="day__what">
+          <FirstFew v-slot="{ rows: held }" :rows="day.entries" :most="6"><ul class="day__what">
             <li v-for="holiday in day.holidays" :key="holiday.name" class="day__holiday">
               {{ t('legal.calendar.holidayIn', { name: asWritten(inLocale(holiday, 'name', locale)), place: asWritten(inLocale(holiday.jurisdiction, 'name', locale)) }) }}
             </li>
-            <li v-for="entry in day.entries" :key="entry.key"><DatedItem :entry="entry" :whose="whose" /></li>
-          </ul>
+            <li v-for="entry in held" :key="entry.key"><DatedItem :entry="entry" :whose="whose" :says="isSaid(stateOf(entry))" /></li>
+          </ul></FirstFew>
         </li>
       </ol></FirstFew>
     </details>
+    <ListNotes :notes="[...usual, ...notes]" class="agenda__notes" />
   </div>
 </template>
 
 <style scoped>
-.agenda {
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.month + .month { border-block-start: 1px solid var(--border); }
-.month__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); padding: var(--space-3) var(--space-4); cursor: pointer; }
-.month__head:hover .month__name { color: var(--brand-ink); }
-.month__head:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; border-radius: var(--radius-lg); }
-.month[open] > .month__head { padding-block-end: var(--space-1); }
-.month__name { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.month__holds { font-size: var(--type-1); color: var(--text-muted); }
+.month__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); min-height: 44px; padding: var(--space-3) var(--table-inset, var(--space-5)) var(--space-2); cursor: pointer; }
+.month__head:hover .month__name { color: var(--text); }
+.month__head:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -2px; border-radius: var(--corner-inner); }
+.month__name { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text-2); }
+.month__holds { font-size: var(--type-1); color: var(--text-3); }
 .month__days, .day__what { margin: 0; padding: 0; list-style: none; }
-.day {
-    display: grid;
-    grid-template-columns: 4.25rem minmax(0, 1fr);
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-}
-.day + .day { border-block-start: 1px solid var(--border); }
-.day--named { background: var(--brand-50); }
+.month__days { padding-block-end: var(--space-3); }
+.day { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) var(--table-inset, var(--space-5)); scroll-margin-block-start: var(--space-8); }
+/* The day an address names is the chosen one. */
+.day--named { background: var(--up); box-shadow: inset 3px 0 0 var(--bone); }
+[dir='rtl'] .day--named { box-shadow: inset -3px 0 0 var(--bone); }
 .day__date { margin: 0; line-height: var(--leading-head); }
 .day__date time { display: block; }
-.day__number { display: block; font-size: var(--type-4); font-weight: 500; color: var(--text); }
-.day__name { display: block; font-size: var(--type-0); color: var(--text-muted); }
-.day__today { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 500; color: var(--brand-ink); }
-.day__what { display: grid; gap: var(--space-3); min-width: 0; }
-.day__holiday { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-@media (min-width: 720px) {
-    .day { grid-template-columns: 6rem minmax(0, 1fr); gap: var(--space-4); padding-inline: var(--space-5); }
-    .month__head { padding-inline: var(--space-5); }
-}
+.day__number { display: block; font-size: var(--type-5); font-weight: 300; line-height: var(--leading-tight); font-variant-numeric: tabular-nums; color: var(--text); }
+.day__name { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
+.day__away { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
+.day__away--missed { color: var(--critical); }
+.day > div, .day > ul { min-width: 0; }
+.day > :deep(.more-rows) { grid-column: 2; }
+.agenda__notes { padding-block-end: var(--space-5); }
+.day__what { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
+.day__holiday { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+@media (min-width: 720px) { .day { grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--space-4); } }
 </style>

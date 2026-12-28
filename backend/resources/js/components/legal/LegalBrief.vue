@@ -55,12 +55,11 @@ const known = computed(() => isAvailable(answer.value.met));
 <style scoped>
 .brief { display: grid; gap: var(--space-2); width: 100%; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .brief p { margin: 0; overflow-wrap: anywhere; }
-.brief__wrong { font-weight: 500; }
-.brief__wrong a { color: var(--danger-text); }
+.brief__wrong a { color: var(--critical); }
 .brief__rows { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .brief__rows a { color: inherit; }
-.brief__late { font-weight: 500; }
-.brief__quiet { color: var(--text-muted); font-size: var(--type-0); }
-.brief__met { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); padding-block-start: var(--space-2); border-block-start: 1px solid var(--border); }
-.brief__met > span:first-child { color: var(--text-muted); }
+.brief__late { color: var(--critical); }
+.brief__quiet { color: var(--text-3); font-size: var(--type-0); }
+.brief__met { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
+.brief__met > span:first-child { color: var(--text-3); }
 </style>

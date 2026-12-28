@@ -20,14 +20,14 @@ const { t, tn, locale } = useI18n();
       <span v-else-if="duty.rests_on.freshness.running_out" class="rests__warn figures">{{ lastsFor(duty.rests_on.freshness, { t, tn }) }}</span>
     </template>
     <!-- A duty that does not apply waits for no evidence. -->
-    <span v-else class="rests__none">{{ duty.status === 'not_applicable' ? '—' : t('legal.duty.nothingAccepted') }}</span>
+    <span v-else-if="duty.status !== 'not_applicable'" class="rests__none">{{ t('legal.duty.nothingAccepted') }}</span>
     <span v-if="duty.evidence_awaiting > 0" class="rests__wait figures">{{ tn('legal.duty.awaiting', duty.evidence_awaiting) }}</span>
   </span>
 </template>
 
 <style scoped>
-.rests { display: inline-grid; gap: var(--space-1); }
-.rests__none, .rests__wait { color: var(--text-muted); }
-.rests__wait, .rests__warn { font-size: var(--type-0); line-height: var(--leading-body); }
-.rests__warn { font-weight: 500; color: var(--warning-text); }
+.rests { display: inline-grid; }
+.rests__none, .rests__wait { color: var(--text-3); }
+.rests__none, .rests__wait, .rests__warn { font-size: var(--type-1); line-height: var(--leading-body); }
+.rests__warn { color: var(--watch); }
 </style>

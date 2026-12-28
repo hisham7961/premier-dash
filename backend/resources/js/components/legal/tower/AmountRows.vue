@@ -12,7 +12,9 @@ import AmountParts from './AmountParts.vue';
 import FigureValue from '../../FigureValue.vue';
 import FoldedRow from '../compliance/FoldedRow.vue';
 import { isolateFigures } from '../../figureText.js';
+import ListNotes from '../ListNotes.vue';
 import { useI18n } from '../../../i18n/index.js';
+import { useUsualState } from '../../../composables/useUsualState.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { amountsShown } from '../../../lib/controlTower.js';
 import { hasFigure } from '../../../lib/entitiesCompared.js';
@@ -49,6 +51,8 @@ const amounts = computed(() => amountsShown(props.figures, props.companies).map(
         key,
         metric,
         together,
+        // Not added is how most of them stand, so it is said once and only the sum that exists is printed.
+        state: together ? null : t('legal.tower.notAdded'),
         label: t(`legal.tower.${label}`),
         about: inOneLine([
             inLocale(meta, 'amount_is_said', locale.value),
@@ -70,6 +74,8 @@ const amounts = computed(() => amountsShown(props.figures, props.companies).map(
         })),
     };
 }));
+
+const { isSaid, usual } = useUsualState(() => amounts.value);
 </script>
 
 <template>
@@ -81,7 +87,8 @@ const amounts = computed(() => amountsShown(props.figures, props.companies).map(
       </template>
       <template #stands>
         <strong v-if="amount.together" class="figure"><FigureValue :metric="amount.metric" /></strong>
-        <template v-else>{{ t('legal.tower.notAdded') }}</template>
+        <template v-else-if="isSaid(amount)">{{ amount.state }}</template>
+        <span v-else class="sr-only">{{ amount.state }}</span>
       </template>
 
       <p v-for="line in [amount.why, amount.basis, amount.converted].filter(Boolean)" :key="line" class="line">{{ isolateFigures(line) }}</p>
@@ -100,23 +107,21 @@ const amounts = computed(() => amountsShown(props.figures, props.companies).map(
         </div>
       </dl>
     </FoldedRow>
+    <ListNotes v-if="usual.length > 0" :notes="usual" />
   </div>
 </template>
 
 <style scoped>
-.amounts { background: var(--surface); border-radius: var(--radius-lg); }
-.about { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.figure { font-size: var(--type-2); font-weight: 500; color: var(--text); }
-.line { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.each { margin: 0; font-size: var(--type-1); }
-.each__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-5); padding-block: var(--space-2); }
-.each__row + .each__row { border-block-start: 1px solid var(--border); }
-.each dt { flex: 0 1 14rem; min-width: 0; }
+.about { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-3); }
+.figure { font-size: var(--type-3); font-weight: 400; color: var(--text); }
+.line { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.each { display: grid; gap: var(--space-3); margin: 0; font-size: var(--type-1); }
+.each__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-5); }
+.each dt { flex: 0 1 18rem; min-width: 0; }
 .each dd { margin: 0; font-variant-numeric: tabular-nums; }
 .each .each__made { flex: 1 1 100%; font-variant-numeric: normal; }
-.each__made summary { width: fit-content; padding-block: var(--space-1); font-size: var(--type-1); color: var(--text-muted); cursor: pointer; }
-.each__made summary:hover { color: var(--brand-ink); }
-.each .each__why { flex: 1 1 18rem; max-width: 40rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.each a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.each a:hover { text-decoration: underline; }
+.each__made summary { display: flex; align-items: center; width: fit-content; min-height: 44px; color: var(--text-3); cursor: pointer; }
+.each__made summary:hover { color: var(--text); }
+.each .each__why { flex: 1 1 18rem; max-width: 40rem; line-height: var(--leading-body); color: var(--text-3); }
+.each a { color: var(--text); }
 </style>

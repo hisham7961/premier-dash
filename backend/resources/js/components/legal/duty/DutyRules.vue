@@ -27,7 +27,7 @@ const opens = useOpenable();
 /** The version that answered, where this reader can open it. */
 const sheet = (version) => (version ? opens({ name: 'legal.rule', params: { version: version.id } }) : null);
 
-const TONES = { yes: 'info', exempt: 'positive', no: 'neutral', unknown: 'neutral' };
+const TONES = { yes: 'neutral', exempt: 'positive', no: 'neutral', unknown: 'neutral' };
 const ruleName = (rule) => said({ en: rule?.title, ar: rule?.title_ar }, locale.value) ?? rule?.key;
 
 const texts = (line) => formatList([...new Set(line.sources.map(({ article_note: article, source_version: version }) => {
@@ -110,22 +110,16 @@ const exemptions = computed(() => props.duty.exceptions.map((one) => ({
 </template>
 
 <style scoped>
-.basis {
-    padding: var(--space-4) var(--space-4);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
+.basis { display: grid; gap: var(--space-4); }
 .answer p, .rule p { margin: 0; }
-.answer__why { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
-.answer__quiet { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.answer__source { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.rules { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
-.rule { padding-block: var(--space-3); border-block-start: 1px solid var(--border); }
-.rule__name { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.rule__name a { color: var(--brand-ink); text-decoration-line: underline; }
-.rule__name a:hover { text-decoration: underline; }
-.rule__way { margin-block-start: var(--space-2); }
-.rule__way summary { width: fit-content; min-height: 28px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); cursor: pointer; }
-.rule__way[open] summary { margin-block-end: var(--space-2); }
-.rule__quiet { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.answer__why { max-width: 68ch; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
+.answer__quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.answer__source { color: var(--text); }
+.rules { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.rules:empty { display: none; }
+.rule__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.rule__name a { color: inherit; }
+.rule__way summary { display: flex; align-items: center; width: fit-content; min-height: 44px; font-size: var(--type-1); color: var(--text-2); cursor: pointer; }
+.rule__way[open] summary { margin-block-end: var(--space-1); }
+.rule__quiet { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
 </style>

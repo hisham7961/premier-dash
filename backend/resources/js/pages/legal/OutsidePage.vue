@@ -11,12 +11,13 @@ import { computed, ref } from 'vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import ActForm from '../../components/legal/ActForm.vue';
 import ApprovalTabs from '../../components/legal/approvals/ApprovalTabs.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
-import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
 import WorkOn from '../../components/legal/work/WorkOn.vue';
@@ -61,10 +62,11 @@ const notesOf = (list) => [
 
 const inState = (code) => lists.value.allowed.filter(({ state }) => state.code === code).length;
 const lead = computed(() => counted(inState('allowed')));
+/** What stands on either side of it: still waiting for somebody's word, run out before it was done, done. */
+const facts = computed(() => [
+    ['waiting', inState('waiting')], ['expired', inState('expired'), 'warning'], ['done', meta.value.more.done ? 0 : lists.value.done.length],
+].filter(([, n]) => n > 0).map(([key, n, tone]) => ({ key, label: words(`stands.${key}`), metric: counted(n), kind: 'count', tone })));
 const leadNotes = computed(() => [
-    inState('waiting') > 0 && tn('legal.outside.waiting', inState('waiting')),
-    inState('expired') > 0 && tn('legal.outside.expired', inState('expired')),
-    lists.value.done.length > 0 && !meta.value.more.done && tn('legal.outside.doneCount', lists.value.done.length),
     // The figure counts what this reader may open, so what it leaves out is said beside it.
     ...notesOf('allowed'),
     !isConnected.value && words('nothingLeaves'),
@@ -167,48 +169,46 @@ async function carryOut() {
   <LegalPage :title="words('title')" :subtitle="words('subtitle')" entity>
     <ApprovalTabs />
     <ResourceState :resource="outside" :rows="6">
-      <LeadFigure :label="words('lead')" :metric="lead" kind="count">
-        <template #answer>
-          <ListNotes :notes="leadNotes" />
-          <div v-if="meta.may_ask" class="ask"><UiButton variant="primary" @click="asking = true">{{ words('ask') }}</UiButton></div>
-        </template>
-      </LeadFigure>
+      <LeadArea :label="words('lead')" :metric="lead" kind="count" :facts="facts">
+        <template v-if="meta.may_ask" #acts><UiButton variant="primary" @click="asking = true">{{ words('ask') }}</UiButton></template>
+        <template v-if="leadNotes.length > 0" #change><ul class="notes"><li v-for="note in leadNotes" :key="note">{{ isolateFigures(note) }}</li></ul></template>
+      </LeadArea>
 
-      <PageSection :title="words('open')">
-        <StateBlock v-if="allowed.length === 0" state="empty" :title="words('openNone')" :body="words('openNoneBody')" :retryable="false" />
-        <RowList v-else :rows="allowed">
-          <template #acts="{ row }">
-            <UiButton v-if="canBeDoneHere(row)" size="sm" variant="ghost" :aria-label="words('doItOf', { what: row.name })" @click="forget(); doing = row">{{ words('doIt') }}</UiButton>
-            <UiButton v-if="row.may_record" size="sm" variant="secondary" :aria-label="words('recordOf', { what: row.name })" @click="recording = row">{{ words('record') }}</UiButton>
-          </template>
-        </RowList>
-      </PageSection>
+      <Sheet>
+        <SheetPart :title="words('open')" :level="2">
+          <StateBlock v-if="allowed.length === 0" state="empty" :title="words('openNone')" :body="words('openNoneBody')" :retryable="false" />
+          <RowList v-else :rows="allowed" bare>
+            <template #acts="{ row }">
+              <UiButton v-if="canBeDoneHere(row)" size="sm" variant="ghost" :aria-label="words('doItOf', { what: row.name })" @click="forget(); doing = row">{{ words('doIt') }}</UiButton>
+              <UiButton v-if="row.may_record" size="sm" variant="secondary" :aria-label="words('recordOf', { what: row.name })" @click="recording = row">{{ words('record') }}</UiButton>
+            </template>
+          </RowList>
+        </SheetPart>
 
-      <PageSection v-if="done.length > 0 || notesOf('done').length > 0" :title="words('done')">
-        <RowList v-if="done.length > 0" :rows="done">
-          <template #within="{ row }">
-            <p class="links">
-              <router-link v-if="row.evidence?.to" :to="row.evidence.to">{{ isolateFigures(words('shownBy', { paper: asWritten(inLocale(row.evidence, 'title', locale)) })) }}</router-link>
-              <router-link v-if="row.approval" :to="row.approval.to">{{ words('openRequest') }}</router-link>
-            </p>
-          </template>
-        </RowList>
-        <ListNotes :notes="notesOf('done')" />
-      </PageSection>
+        <SheetPart v-if="done.length > 0 || notesOf('done').length > 0" :title="words('done')" :level="2">
+          <RowList v-if="done.length > 0" :rows="done" bare>
+            <template #within="{ row }">
+              <p class="links">
+                <router-link v-if="row.evidence?.to" :to="row.evidence.to">{{ isolateFigures(words('shownBy', { paper: asWritten(inLocale(row.evidence, 'title', locale)) })) }}</router-link>
+                <router-link v-if="row.approval" :to="row.approval.to">{{ words('openRequest') }}</router-link>
+              </p>
+            </template>
+          </RowList>
+          <ListNotes :notes="notesOf('done')" />
+        </SheetPart>
 
-      <PageSection v-if="tried.length > 0 || notesOf('tried').length > 0" :title="words('tried')" :subtitle="words('triedBody')">
-        <RowList v-if="tried.length > 0" :rows="tried">
-          <template #within="{ row }">
-            <p v-if="row.approval" class="links"><router-link :to="row.approval.to">{{ words('openRequest') }}</router-link></p>
-            <WorkOn v-if="row.work" :work="[row.work]" @changed="outside.load()" />
-          </template>
-        </RowList>
-        <ListNotes :notes="notesOf('tried')" />
-      </PageSection>
+        <SheetPart v-if="tried.length > 0 || notesOf('tried').length > 0" :title="words('tried')" :note="words('triedBody')" :level="2">
+          <RowList v-if="tried.length > 0" :rows="tried" bare>
+            <template #within="{ row }">
+              <p v-if="row.approval" class="links"><router-link :to="row.approval.to">{{ words('openRequest') }}</router-link></p>
+              <WorkOn v-if="row.work" :work="[row.work]" @changed="outside.load()" />
+            </template>
+          </RowList>
+          <ListNotes :notes="notesOf('tried')" />
+        </SheetPart>
 
-      <PageSection :title="words('acts')" :subtitle="isConnected ? null : words('notConnected')">
-        <RowList :rows="acts" />
-      </PageSection>
+        <SheetPart :title="words('acts')" :note="isConnected ? null : words('notConnected')" :level="2" beside><RowList :rows="acts" bare /></SheetPart>
+      </Sheet>
     </ResourceState>
 
     <ActForm
@@ -253,8 +253,8 @@ async function carryOut() {
 </template>
 
 <style scoped>
-.ask { margin-block-start: var(--space-4); }
-.links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-block-start: var(--space-1); font-size: var(--type-1); }
-.links a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.notes { margin: 0; padding: 0; list-style: none; max-width: 46rem; color: var(--text-3); }
+.links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.links a { color: var(--text-2); }
 .subject { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 </style>

@@ -105,8 +105,8 @@ const askYear = (place, year) => ask(place, year, (held) => ({
 </script>
 
 <template>
-  <PageSection v-if="places.length > 0" :title="t('legal.calendar.workingDays')" :subtitle="t('legal.calendar.workingDaysIntro')">
-    <FirstFew v-slot="{ rows: shown }" :rows="places" :most="3"><ul class="places">
+  <PageSection v-if="places.length > 0" :title="t('legal.calendar.workingDays')" :subtitle="t('legal.calendar.workingDaysIntro')" framed>
+    <FirstFew v-slot="{ rows: shown }" :rows="places" :most="3" inset><ul class="places">
       <li v-for="place in shown" :key="place.id" class="place">
         <p class="place__name">{{ nameOf(place) }}</p>
         <ul class="place__facts">
@@ -140,15 +140,15 @@ const askYear = (place, year) => ask(place, year, (held) => ({
 
 <style scoped>
 .places, .place__facts { margin: 0; padding: 0; list-style: none; }
-.places { background: var(--surface); border-radius: var(--radius-lg); }
-.place { display: grid; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); }
-.place + .place { border-block-start: 1px solid var(--border); }
-.place__name { margin: 0; font-weight: 500; color: var(--text); }
-.fact { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); color: var(--text-muted); }
-.fact__act { min-height: 32px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
-.fact__act:hover { text-decoration: underline; }
-.fact__act[aria-disabled] { color: var(--text-muted); cursor: progress; }
+.places { padding-block: var(--space-2); }
+.place { display: grid; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-5); font-size: var(--type-1); line-height: var(--leading-read); }
+.place__name { margin: 0; font-size: var(--type-2); color: var(--text); }
+.fact { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); color: var(--text-3); }
+.fact__act { min-height: 32px; padding: 0; font: inherit; font-size: var(--type-1); color: var(--text-2); text-decoration: underline; text-decoration-color: var(--control); text-underline-offset: 4px; background: none; border: 0; cursor: pointer; }
+.fact__act:hover { color: var(--text); }
+.fact__act[aria-disabled] { color: var(--text-3); cursor: progress; }
 @media (min-width: 720px) {
     .place { grid-template-columns: 11rem minmax(0, 1fr); }
 }
+@media (max-width: 719px) { .place { padding-inline: var(--space-4); } .fact__act { min-height: 44px; } }
 </style>

@@ -1,7 +1,7 @@
 <script setup>
 /*
- * How the group stands with the law today: what is wrong, what wants somebody, the share of duties
- * shown to be met, and beneath them what each company owes and what the rules reach.
+ * How the group stands with the law today: the share of duties shown to be met, beside it on the signal what is confirmed
+ * wrong, the days that want somebody, and beneath them what each company owes and what the rules reach.
  *
  * Every figure is read from the engine that owns it and is as at now, so the question is only which
  * companies and which place. A figure nobody can give is named at the foot with its reason: left
@@ -12,7 +12,6 @@ import AmountRows from '../../components/legal/tower/AmountRows.vue';
 import CompaniesOwing from '../../components/legal/tower/CompaniesOwing.vue';
 import ConfirmedFindings from '../../components/legal/duty/ConfirmedFindings.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
-import FigureStrip from '../../components/FigureStrip.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NeedsYou from '../../components/legal/tower/NeedsYou.vue';
 import PageSection from '../../components/PageSection.vue';
@@ -20,6 +19,8 @@ import PlacesInScope from '../../components/legal/tower/PlacesInScope.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import ScoreLead from '../../components/legal/tower/ScoreLead.vue';
 import ShareRow from '../../components/legal/tower/ShareRow.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import WorkRows from '../../components/legal/tower/WorkRows.vue';
 import { legal as api } from '../../api/endpoints.js';
@@ -53,11 +54,10 @@ const DUTIES = [
 ];
 const duties = computed(() => DUTIES.filter(([key]) => figures.value[key]).map(([key, label, tone]) => ({
     key,
-    label: t(`legal.tower.${label}`),
+    label: key === 'obligations_due_soon' ? isolateFigures(t('legal.tower.dueSoonWindow', { days: meta.value.due_soon_days ?? 30 })) : t(`legal.tower.${label}`),
     metric: figures.value[key],
     kind: 'count',
-    tone,
-    note: key === 'obligations_due_soon' ? isolateFigures(t('legal.tower.dueSoonWindow', { days: meta.value.due_soon_days ?? 30 })) : null,
+    tone: figures.value[key].value > 0 ? tone : null,
 })));
 
 /* A year of every company's books is behind these, so they are kept until something they rest on changes. */
@@ -79,56 +79,44 @@ const notes = computed(() => [
   <LegalPage :title="t('legal.title')" :subtitle="t('legal.subtitle')" :follows="['place']">
     <ResourceState :resource="tower" :rows="8">
       <div class="tower">
-        <!-- Above every share: one of ninety-eight says nothing about the breach it left out. -->
-        <ConfirmedFindings :findings="answer.confirmed_critical" named />
-
-        <StateBlock
-          v-if="nobody"
-          state="empty"
-          :title="t('legal.tower.emptyTitle')"
-          :body="t(viewed ? 'legal.view.nothing' : 'legal.tower.emptyBody')"
-          :retryable="false"
-        />
+        <template v-if="nobody">
+          <ConfirmedFindings :findings="answer.confirmed_critical" named />
+          <StateBlock
+            state="empty"
+            :title="t('legal.tower.emptyTitle')"
+            :body="t(viewed ? 'legal.view.nothing' : 'legal.tower.emptyBody')"
+            :retryable="false"
+          />
+        </template>
         <template v-else>
+          <ScoreLead :score="figures.compliance_score" :scope="answer.scope" :as-of="answer.as_of" :facts="duties">
+            <!-- Beside the share: one of ninety-eight says nothing about the breach it left out. -->
+            <template v-if="answer.confirmed_critical?.count > 0" #beside><ConfirmedFindings :findings="answer.confirmed_critical" named /></template>
+          </ScoreLead>
+          <p v-if="answer.scope?.of_the_whole_company" class="note">{{ inLocale(answer.scope, 'of_the_whole_company', locale) }}</p>
+
           <NeedsYou :today="answer.today" :attention="answer.attention" />
 
-          <div class="stands">
-            <ScoreLead :score="figures.compliance_score" :scope="answer.scope" :as-of="answer.as_of" />
-            <p v-if="answer.scope?.of_the_whole_company" class="note">{{ inLocale(answer.scope, 'of_the_whole_company', locale) }}</p>
-          </div>
+          <PageSection v-if="duties.length > 0 && companies.length > 0" :title="t('legal.tower.whatIsOwed')" framed><CompaniesOwing :companies="companies" :figures="figures" /></PageSection>
 
-          <PageSection v-if="shares.length > 0" :title="t('legal.tower.readiness')">
-            <div class="boxed">
-              <ShareRow v-for="share in shares" :key="share.key" :share="share" :metric="figures[share.key]" :companies="companies" />
-            </div>
-          </PageSection>
+          <Sheet>
+            <SheetPart v-if="shares.length > 0" :title="t('legal.tower.readiness')" beside>
+              <div><ShareRow v-for="share in shares" :key="share.key" :share="share" :metric="figures[share.key]" :companies="companies" /></div>
+            </SheetPart>
+            <SheetPart v-if="amountsShown(figures, companies).length > 0" :title="t('legal.tower.amounts')" :note="workedOut" beside><AmountRows :figures="figures" :companies="companies" :view="view" /></SheetPart>
+            <SheetPart v-if="figures.tasks_open" :title="t('legal.tower.workInHand')" beside><div><WorkRows :figures="figures" /></div></SheetPart>
+            <SheetPart v-if="missing.length > 0" :title="t('legal.tower.notMeasured')" beside>
+              <dl class="absent">
+                <div v-for="one in missing" :key="one.why">
+                  <dt>{{ formatList(one.labels, locale) }}</dt>
+                  <dd>{{ isolateFigures(one.why) }}</dd>
+                </div>
+              </dl>
+            </SheetPart>
+          </Sheet>
 
-          <PageSection v-if="duties.length > 0" :title="t('legal.tower.whatIsOwed')">
-            <div class="stands">
-              <FigureStrip :figures="duties" />
-              <CompaniesOwing v-if="companies.length > 0" :companies="companies" :figures="figures" />
-            </div>
-          </PageSection>
-
-          <PageSection v-if="amountsShown(figures, companies).length > 0" :title="t('legal.tower.amounts')" :subtitle="workedOut">
-            <AmountRows :figures="figures" :companies="companies" :view="view" />
-          </PageSection>
-
-          <PageSection v-if="figures.tasks_open" :title="t('legal.tower.workInHand')">
-            <WorkRows :figures="figures" />
-          </PageSection>
-
-          <PageSection v-if="answer.places" :title="t('legal.tower.scope')">
+          <PageSection v-if="answer.places" :title="t('legal.tower.scope')" framed>
             <PlacesInScope :places="answer.places" :uncovered="answer.scope.jurisdictions_without_a_pack" :coverage="answer.coverage_by_kind" />
-          </PageSection>
-
-          <PageSection v-if="missing.length > 0" :title="t('legal.tower.notMeasured')">
-            <dl class="absent">
-              <div v-for="one in missing" :key="one.why" class="absent__row">
-                <dt>{{ formatList(one.labels, locale) }}</dt>
-                <dd>{{ isolateFigures(one.why) }}</dd>
-              </div>
-            </dl>
           </PageSection>
 
           <ExplainNotes :notes="notes" />
@@ -140,12 +128,8 @@ const notes = computed(() => [
 
 <style scoped>
 .tower { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-.stands { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.boxed { background: var(--surface); border-radius: var(--radius-lg); }
-.absent { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.absent__row { display: grid; gap: var(--space-1) var(--space-4); padding-block: var(--space-3); border-block-start: 1px solid var(--border); }
-.absent dt { font-weight: 500; color: var(--text); }
-.absent dd { margin: 0; max-width: 46rem; font-size: var(--type-1); color: var(--text-muted); }
-@media (min-width: 820px) { .absent__row { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); align-items: baseline; } }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.absent { display: grid; gap: var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.absent dt { font-size: var(--type-2); color: var(--text); }
+.absent dd { margin: 0; max-width: 46rem; color: var(--text-3); }
 </style>

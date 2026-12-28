@@ -112,17 +112,15 @@ const parts = computed(() => answer.value.parts.map((part, index) => ({
 </template>
 
 <style scoped>
-.line { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.line { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .line:empty { display: none; }
-.parts { display: grid; margin: 0; padding: 0; list-style: none; }
-.part { padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
-.part__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-5); margin: 0; font-size: var(--type-1); }
-.part__name { font-weight: 500; color: var(--text); }
+.parts { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.part__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-5); margin: 0; font-size: var(--type-2); }
+.part__name { color: var(--text); }
 .behind { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .behind__row { display: grid; grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr); gap: var(--space-1) var(--space-3); }
-.behind dt { color: var(--text-muted); }
-.behind dd { margin: 0; min-width: 0; color: var(--text-muted); overflow-wrap: anywhere; }
+.behind dt { color: var(--text-3); }
+.behind dd { margin: 0; min-width: 0; color: var(--text-2); overflow-wrap: anywhere; }
 .behind ul { display: grid; margin: 0; padding: 0; list-style: none; }
-a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-a:hover { text-decoration: underline; }
+a { color: var(--text); }
 </style>

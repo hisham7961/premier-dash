@@ -18,6 +18,8 @@ import { useI18n } from '../../i18n/index.js';
 defineProps({
     /** How many of the filters behind the button narrow the list now. */
     hidden: { type: Number, default: 0 },
+    /** Lets go of everything the bar is narrowed to, given while it is narrowed to something. */
+    clear: { type: Function, default: null },
 });
 
 const { t, locale } = useI18n();
@@ -53,6 +55,7 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
     <button v-for="{ control, what } in chosen" :key="what" type="button" class="filters__chosen" :aria-label="t('app.takeOff', { what })" @click="control.clear()">
       <bdi>{{ what }}</bdi><UiIcon name="close" :size="14" />
     </button>
+    <button v-if="clear" type="button" class="filters__clear" @click="clear()">{{ t('legal.frame.clearFilters') }}</button>
   </div>
 </template>
 
@@ -142,4 +145,6 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
     .filters__more[open] { flex-basis: 100%; }
     .filters__rest { position: static; width: 100%; margin-block-start: var(--space-2); box-shadow: none; background: var(--tile); }
 }
+.filters__clear { min-height: 44px; padding: 0; font: inherit; font-size: var(--type-1); color: var(--text-2); text-decoration: underline; text-decoration-color: var(--control); text-underline-offset: 4px; background: none; border: 0; cursor: pointer; }
+.filters__clear:hover { color: var(--text); }
 </style>

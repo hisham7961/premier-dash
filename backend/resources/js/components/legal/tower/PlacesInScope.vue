@@ -10,6 +10,7 @@ import CountedList from './CountedList.vue';
 import DataTable from '../../DataTable.vue';
 import FigureValue from '../../FigureValue.vue';
 import FoldedRow from '../compliance/FoldedRow.vue';
+import NameCell from '../NameCell.vue';
 import StatusChip from '../../StatusChip.vue';
 import { useI18n } from '../../../i18n/index.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -58,42 +59,28 @@ const reaches = computed(() => (props.coverage === null ? [] : REACHES.filter((r
 </script>
 
 <template>
+  <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows">
+    <template #cell-name="{ row }"><NameCell :to="{ name: 'legal.overview', query: { jurisdiction_id: row.id } }" :name="row.name" :under="[row.whose]" /></template>
+    <template #cell-has_rules="{ value }">
+      <span v-if="value" class="quiet">{{ t('legal.tower.hasRules') }}</span>
+      <StatusChip v-else tone="warning" :label="t('legal.tower.hasNoRules')" />
+    </template>
+    <template v-for="key in ['on_record', 'in_breach', 'overdue']" :key="key" #[`cell-${key}`]="{ value }">
+      <span :class="{ quiet: value === 0 }">{{ count(value) }}</span>
+    </template>
+    <template #cell-met="{ value }"><FigureValue :metric="value" kind="percent" /></template>
+  </DataTable>
   <div class="scope">
-    <div v-if="rows.length > 0" class="framed">
-      <DataTable :columns="columns" :rows="rows">
-        <template #cell-name="{ row }">
-          <router-link :to="{ name: 'legal.overview', query: { jurisdiction_id: row.id } }" class="name">{{ row.name }}</router-link>
-          <span class="under">{{ row.whose }}</span>
-        </template>
-        <template #cell-has_rules="{ value }"><StatusChip :tone="value ? 'positive' : 'warning'" :label="t(value ? 'legal.tower.hasRules' : 'legal.tower.hasNoRules')" /></template>
-        <template v-for="key in ['on_record', 'in_breach', 'overdue']" :key="key" #[`cell-${key}`]="{ value }">
-          <span :class="{ quiet: value === 0 }">{{ count(value) }}</span>
-        </template>
-        <template #cell-met="{ value }"><FigureValue :metric="value" kind="percent" /></template>
-      </DataTable>
-    </div>
-    <p v-else-if="uncovered.length > 0" class="note">{{ formatList(uncovered.map((place) => inLocale(place, 'name', locale)), locale) }}</p>
-
-    <p class="note">{{ t(uncovered.length > 0 ? 'legal.tower.uncoveredBody' : 'legal.tower.noUncovered') }}</p>
-
-    <div v-if="reaches.length > 0" class="boxed">
-      <FoldedRow>
-        <template #what>{{ t('legal.tower.reach') }}</template>
-        <CountedList :rows="reaches" :total="reaches.length" />
-      </FoldedRow>
-    </div>
+    <p v-if="rows.length === 0 && uncovered.length > 0" class="quiet">{{ formatList(uncovered.map((place) => inLocale(place, 'name', locale)), locale) }}</p>
+    <p class="quiet">{{ t(uncovered.length > 0 ? 'legal.tower.uncoveredBody' : 'legal.tower.noUncovered') }}</p>
+    <FoldedRow v-if="reaches.length > 0">
+      <template #what>{{ t('legal.tower.reach') }}</template>
+      <CountedList :rows="reaches" :total="reaches.length" />
+    </FoldedRow>
   </div>
 </template>
 
 <style scoped>
-.scope { display: grid; gap: var(--space-3); }
-.name { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.name:hover { text-decoration: underline; }
-.under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.quiet { color: var(--text-muted); }
-.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.boxed { background: var(--surface); border-radius: var(--radius-lg); }
-@media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
-}
+.scope { display: grid; gap: var(--space-2); padding: var(--space-3) var(--table-inset) var(--space-4); --table-inset: var(--space-5); }
+.quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

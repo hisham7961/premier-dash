@@ -50,19 +50,13 @@ const span = ({ from, to }) => (from && to
 </template>
 
 <style scoped>
-.about { margin: 0; border-block-start: 1px solid var(--border); }
-.about__row {
-    display: grid;
-    grid-template-columns: minmax(7rem, 1fr) minmax(0, 2.4fr);
-    gap: var(--space-1) var(--space-4);
-    padding-block: var(--space-2);
-    border-block-end: 1px solid var(--border);
-}
-.about dt { color: var(--text-muted); }
+.about { container-type: inline-size; display: grid; gap: var(--space-3); margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.about__row { display: grid; gap: 0 var(--space-5); }
+.about dt { font-size: var(--type-1); color: var(--text-3); }
 .about dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
 /* What somebody wrote, in the direction and the lines they wrote it in. */
 .about p { margin: 0; white-space: pre-line; }
 .about ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.about__more { color: var(--text-muted); }
-@media (max-width: 520px) { .about__row { grid-template-columns: minmax(0, 1fr); } }
+.about__more { color: var(--text-3); }
+@container (min-width: 28rem) { .about__row { grid-template-columns: minmax(7rem, 1fr) minmax(0, 2.4fr); align-items: baseline; } }
 </style>

@@ -4,7 +4,8 @@
  * it: the same list that refuses whatever is not on it.
  */
 import { computed } from 'vue';
-import PageSection from '../../PageSection.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import RowList from '../RowList.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isAlone } from '../../../lib/legalOfficer.js';
@@ -32,15 +33,16 @@ const person = computed(() => props.operations.filter((one) => !isAlone(one))
 </script>
 
 <template>
-  <PageSection :title="t('legal.officer.may.alone')" :subtitle="t('legal.officer.may.aloneBody')">
-    <RowList :rows="alone" />
-  </PageSection>
-  <PageSection :title="t('legal.officer.may.person')" :subtitle="t('legal.officer.may.personBody')">
-    <template #actions><router-link :to="{ name: 'legal.outside' }" class="see">{{ t('legal.officer.may.see') }}</router-link></template>
-    <RowList :rows="person" />
-  </PageSection>
+  <Sheet>
+    <SheetPart :title="t('legal.officer.may.alone')" :note="t('legal.officer.may.aloneBody')" :level="2" beside><RowList :rows="alone" bare /></SheetPart>
+    <SheetPart :title="t('legal.officer.may.person')" :note="t('legal.officer.may.personBody')" :level="2" beside>
+      <RowList :rows="person" bare />
+      <p class="see"><router-link :to="{ name: 'legal.outside' }">{{ t('legal.officer.may.see') }}</router-link></p>
+    </SheetPart>
+  </Sheet>
 </template>
 
 <style scoped>
-.see { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.see { margin: var(--space-3) 0 0; font-size: var(--type-1); }
+.see a { color: var(--text-2); }
 </style>

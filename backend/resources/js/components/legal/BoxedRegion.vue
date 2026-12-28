@@ -10,7 +10,7 @@
 .boxed {
     min-width: 0;
     padding: var(--space-3) var(--space-5);
-    background: var(--surface);
+    background: var(--tile);
     border-radius: var(--corner-tile);
 }
 </style>

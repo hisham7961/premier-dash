@@ -96,7 +96,7 @@ async function remove() {
 </script>
 
 <template>
-  <PageSection v-if="drawn" :title="t('legal.inbox.recurring.title')" :subtitle="rows.length > 0 ? t('legal.inbox.recurring.subtitle') : null">
+  <PageSection v-if="drawn" :title="t('legal.inbox.recurring.title')" :subtitle="rows.length > 0 ? t('legal.inbox.recurring.subtitle') : null" :framed="rows.length > 0">
     <template v-if="mayWrite" #actions>
       <UiButton size="sm" @click="open()">{{ t('legal.inbox.recurring.add') }}</UiButton>
     </template>
@@ -112,7 +112,7 @@ async function remove() {
             <WorkOn v-if="row.work" :work="[row.work]" bare @changed="list.load()" />
           </div>
           <p v-if="row.enabled && row.next_on" class="round__next">{{ isolateFigures(t('legal.inbox.recurring.next', { date: formatDate(row.next_on, locale) })) }}</p>
-          <StatusChip v-else-if="!row.enabled" tone="neutral" :label="t('legal.inbox.recurring.off')" />
+          <p v-else-if="!row.enabled" class="round__next"><StatusChip tone="neutral" :label="t('legal.inbox.recurring.off')" /></p>
           <div v-if="mayWrite" class="round__acts">
             <UiButton size="sm" variant="ghost" :aria-label="t('legal.inbox.recurring.changeOf', { what: row.title })" @click="open(row)">{{ t('legal.inbox.recurring.change') }}</UiButton>
             <UiButton size="sm" variant="ghost" :aria-label="t('legal.inbox.recurring.removeOf', { what: row.title })" @click="ask(row)">{{ t('legal.inbox.recurring.remove') }}</UiButton>
@@ -154,17 +154,19 @@ async function remove() {
 </template>
 
 <style scoped>
-.nothing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.round { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.round li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-4) var(--space-4); }
-.round li + li { border-block-start: 1px solid var(--border); }
+.nothing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.round { margin: 0; padding: var(--space-2) 0; list-style: none; }
+.round li { display: grid; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-5); }
 .round p { margin: 0; overflow-wrap: anywhere; }
-.round__what { flex: 1 1 20rem; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.round .round__title { font-size: var(--type-2); font-weight: 500; }
-.round__quiet { font-size: var(--type-1); color: var(--text-muted); }
-.round__next { font-size: var(--type-1); color: var(--text); }
-.round__acts { display: flex; gap: var(--space-1); }
+.round__what { min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.round .round__title { font-size: var(--type-2); color: var(--text); }
+.round__quiet { color: var(--text-3); }
+.round__next { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.round__acts { display: flex; gap: var(--space-1); margin-inline-start: calc(-1 * var(--space-3)); }
 @media (min-width: 720px) {
-    .round li { padding-inline: var(--space-5); }
+    .round li { grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; }
+    .round__acts { grid-area: 1 / 2; margin: 0; }
+    .round__next { grid-area: 1 / 3; min-width: 9.5rem; text-align: end; }
 }
+@media (max-width: 719px) { .round li { padding-inline: var(--space-4); } }
 </style>

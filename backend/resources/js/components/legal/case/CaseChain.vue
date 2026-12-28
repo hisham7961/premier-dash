@@ -75,56 +75,21 @@ const asRisk = (step) => ({ exposure_withheld: step.exposure_withheld, penalty: 
 </template>
 
 <style scoped>
-.chain {
-    margin: 0;
-    padding: var(--space-1) var(--space-4);
-    list-style: none;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-/* A line down the start edge, with a ring for each step: filled for the one that is open. */
-.step {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr) auto;
-    gap: var(--space-1) var(--space-4);
-    padding-block: var(--space-4);
-    padding-inline-start: var(--space-5);
-}
-.step::before {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 5px;
-    border-inline-start: 2px solid var(--border);
-}
-.step:first-child::before { inset-block-start: 24px; }
-.step:last-child::before { inset-block-end: auto; height: 24px; }
-.step::after {
-    content: '';
-    position: absolute;
-    inset-block-start: 19px;
-    inset-inline-start: 0;
-    width: 12px;
-    height: 12px;
-    background: var(--surface);
-    border: 2px solid var(--border-control);
-    border-radius: var(--corner-pill);
-}
-.step--here::after { background: var(--brand-500); border-color: var(--brand-500); }
+/* What each step is down one edge, where it stands and on which day down the other. The one being read has its ground. */
+.chain { container-type: inline-size; display: grid; gap: var(--space-1); margin: 0 calc(-1 * var(--space-3)); padding: 0; list-style: none; }
+.step { display: grid; gap: 0 var(--space-5); padding: var(--space-3); border-radius: var(--corner-inner); }
+.step--here { background: var(--up); }
 .step p { margin: 0; }
-.step__kind { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
-.step__title { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.step__title--link { text-decoration-color: var(--border-control); text-underline-offset: 4px; }
-.step__title--link:hover { color: var(--brand-ink); }
-.step__here { margin-inline-start: var(--space-2); font-size: var(--type-0); font-weight: 500; color: var(--brand-ink); }
-.step__quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.step__quiet--late { font-weight: 500; color: var(--danger-text); }
-.step__stands { text-align: end; font-size: var(--type-1); }
-.step__stands :deep(.amount) { justify-items: end; }
-@media (max-width: 640px) {
-    .step { grid-template-columns: minmax(0, 1fr); }
-    .step__stands { text-align: start; padding-block-start: var(--space-1); }
-    .step__stands :deep(.amount) { justify-items: start; }
+.step__kind { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.step__what { min-width: 0; }
+.step__title { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.step__here { margin-inline-start: var(--space-2); font-size: var(--type-1); font-weight: 400; white-space: nowrap; color: var(--text-3); }
+.step__quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.step__quiet--late { font-weight: 500; color: var(--critical); }
+.step__stands { font-size: var(--type-1); }
+@container (min-width: 34rem) {
+    .step { grid-template-columns: 7rem minmax(0, 1fr) auto; align-items: baseline; }
+    .step__stands { text-align: end; }
+    .step__stands :deep(.amount) { justify-items: end; }
 }
 </style>

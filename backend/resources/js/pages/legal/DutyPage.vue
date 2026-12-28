@@ -1,35 +1,37 @@
 <script setup>
 /*
- * One duty: how it stands and why, by when, on what evidence, under which rule, and who has it.
+ * One duty: the day it is due, how it stands and why, on what evidence, under which rule, and who has it.
  *
  * The status is worked out from the record and is never typed here. What a person can do is record
  * evidence, decide on it, ask for another reading of it, and say how far the work has come.
  */
 import { computed } from 'vue';
+import DueDay from '../../components/legal/DueDay.vue';
 import DutyEvidence from '../../components/legal/duty/DutyEvidence.vue';
 import DutyHistory from '../../components/legal/duty/DutyHistory.vue';
 import DutyJudgement from '../../components/legal/duty/DutyJudgement.vue';
 import DutyRules from '../../components/legal/duty/DutyRules.vue';
 import DutyWork from '../../components/legal/duty/DutyWork.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import FactList from '../../components/legal/FactList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import MissingPieces from '../../components/legal/duty/MissingPieces.vue';
 import OfficerMark from '../../components/legal/officer/OfficerMark.vue';
-import PageSection from '../../components/PageSection.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import { duties as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate } from '../../lib/format.js';
-import { comma, daysBetween, howFar, inOneLine, placeAndPeriod, said, STATUS_TONES } from '../../lib/legalDuty.js';
+import { comma, inOneLine, placeAndPeriod, said, STATUS_TONES } from '../../lib/legalDuty.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
-const { t, tn, locale } = useI18n();
+const { t, locale } = useI18n();
 const auth = useAuthStore();
 const id = useRecordId('duty');
 
@@ -68,7 +70,6 @@ const judged = computed(() => {
 
 const due = computed(() => duty.value.due_on);
 const settled = computed(() => ['compliant', 'not_applicable'].includes(duty.value.status.status));
-const distance = computed(() => (due.value && !settled.value ? howFar(daysBetween(meta.value.today, due.value), { t, tn }) : null));
 
 /** Why there is no date: the first piece that stops one, in the words of that piece. */
 const undated = computed(() => (due.value ? null : said(duty.value.missing.find(({ stops }) => stops === 'date')?.why, locale.value)));
@@ -107,46 +108,43 @@ const about = computed(() => [
     { key: 'moved', label: t('legal.duty.movedFrom'), value: movedFrom.value },
     { key: 'next', label: t('legal.duty.next'), value: after.value },
     { key: 'stage', label: t('legal.duty.stage'), value: t(`legal.duty.stages.${duty.value.lifecycle_state}`) },
-].filter(({ value }) => value));
+].filter(({ value }) => value).map((fact) => ({ ...fact, value: isolateFigures(fact.value) })));
 </script>
 
 <template>
-  <LegalPage :title="title" whose>
-    <RecordState :resource="record" :title="t('legal.duty.notHere')" :body="t('legal.duty.notHereBody')">
+  <LegalPage
+    :title="title"
+    :record="t('legal.duty.duty')"
+    :under="duty ? isolateFigures(placeAndPeriod(place, duty.period_key, { t, locale })) : null"
+    :figure-label="duty ? t('legal.duty.due') : null"
+    whose
+  >
+    <template v-if="duty" #figure><DueDay :on="due" :over="settled">{{ t('legal.duty.noDate') }}</DueDay></template>
+    <template v-if="duty" #standing>
       <div class="stands">
-        <p class="stands__where">
+        <p class="stands__why">
           <StatusChip :tone="STATUS_TONES[duty.status.status]" :label="t(`legal.status.${duty.status.status}`)" />
-          <span>{{ isolateFigures(placeAndPeriod(place, duty.period_key, { t, locale })) }}</span>
+          <span>{{ judged ?? said(duty.status.because, locale) }}</span>
         </p>
-        <p class="stands__why">{{ judged ?? said(duty.status.because, locale) }}</p>
-        <p v-if="duty.status.since" class="stands__since">{{ isolateFigures(t('legal.duty.since', { date: day(duty.status.since) })) }}</p>
+        <p v-if="duty.status.since" class="quiet">{{ isolateFigures(t('legal.duty.since', { date: day(duty.status.since) })) }}</p>
+        <p v-if="undated" class="quiet">{{ undated }}</p>
+        <p v-if="duty.due_day?.says" class="quiet">{{ said(duty.due_day.says, locale) }}</p>
         <OfficerMark :trace="duty.from_the_officer" />
       </div>
+    </template>
 
-      <LeadFigure :label="t('legal.duty.due')" :statement="due ? day(due) : t('legal.duty.noDate')">
-        <dl class="facts">
-          <div v-for="fact in about" :key="fact.key">
-            <dt>{{ fact.label }}</dt>
-            <dd>{{ isolateFigures(fact.value) }}</dd>
-          </div>
-        </dl>
-        <template #answer>
-          <p v-if="distance" class="far" :class="{ 'far--late': duty.is_overdue }">{{ isolateFigures(distance) }}</p>
-          <p v-else-if="undated" class="far">{{ undated }}</p>
-          <p v-if="duty.due_day?.says" class="far far--day">{{ said(duty.due_day.says, locale) }}</p>
-        </template>
-      </LeadFigure>
-
-      <PageSection v-if="duty.missing.length > 0" :title="t('legal.duty.needed')"><MissingPieces :pieces="duty.missing" /></PageSection>
-
-      <DutyEvidence :duty="duty" :meta="meta" :may-write="mayWrite" @changed="changed" />
-      <PageSection :title="t('legal.duty.applies')"><DutyRules :duty="duty" :trust="meta.rule_trust" /></PageSection>
-      <DutyWork :duty="duty" :may-write="mayWrite" @changed="changed" />
-      <DutyJudgement :duty="duty" :meta="meta" :may-write="mayWrite" :may-approve="auth.can('legal.approve_actions')" @changed="changed" />
-
-      <PageSection :title="t('legal.duty.history.title')">
-        <ResourceState :resource="past" :rows="3"><div class="boxed"><DutyHistory :duty="duty" :rows="past.data.value.data" /></div></ResourceState>
-      </PageSection>
+    <RecordState :resource="record" :title="t('legal.duty.notHere')" :body="t('legal.duty.notHereBody')">
+      <Sheet>
+        <SheetPart v-if="duty.missing.length > 0" :title="t('legal.duty.needed')"><MissingPieces :pieces="duty.missing" /></SheetPart>
+        <DutyEvidence :duty="duty" :meta="meta" :may-write="mayWrite" @changed="changed" />
+        <DutyWork :duty="duty" :may-write="mayWrite" @changed="changed" />
+        <SheetPart :title="t('legal.duty.applies')"><DutyRules :duty="duty" :trust="meta.rule_trust" /></SheetPart>
+        <DutyJudgement :duty="duty" :meta="meta" :may-write="mayWrite" :may-approve="auth.can('legal.approve_actions')" @changed="changed" />
+        <SheetPart :title="t('legal.duty.history.title')">
+          <ResourceState :resource="past" :rows="3"><DutyHistory :duty="duty" :rows="past.data.value.data" /></ResourceState>
+        </SheetPart>
+        <template #margin><FactList :facts="about" /></template>
+      </Sheet>
 
       <ExplainNotes :title="t('legal.duty.workedOut')" :notes="[said(meta.boundary, locale), due && t('legal.duty.noShift')]" />
     </RecordState>
@@ -154,21 +152,8 @@ const about = computed(() => [
 </template>
 
 <style scoped>
-.stands { display: grid; gap: var(--space-2); }
+.stands { display: grid; gap: var(--space-1); }
 .stands p { margin: 0; }
-.stands__where { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.stands__why { max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
-.stands__since { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.facts { display: grid; gap: var(--space-2); margin: 0; }
-.facts > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-1) var(--space-3); align-items: baseline; }
-.facts dt { color: var(--text-muted); }
-.facts dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.far { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.far--late { font-weight: 500; color: var(--danger-text); }
-.far--day { max-width: 34rem; font-size: var(--type-1); }
-.boxed {
-    padding: var(--space-1) var(--space-4);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
+.stands__why { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); max-width: 60rem; line-height: var(--leading-body); overflow-wrap: anywhere; }
+.quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

@@ -5,7 +5,7 @@
  * Where no approved rules reach, the answer is a word: a share of nothing would read as a clean one.
  */
 import { computed } from 'vue';
-import LeadFigure from '../../LeadFigure.vue';
+import LeadArea from '../../layout/LeadArea.vue';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
@@ -15,6 +15,8 @@ const props = defineProps({
     score: { type: Object, default: null },
     scope: { type: Object, default: null },
     asOf: { type: String, default: null },
+    /** The duties counted by how they stand: what `LeadArea` prints beside the figure. */
+    facts: { type: Array, default: () => [] },
 });
 
 const { t, tn, locale } = useI18n();
@@ -22,7 +24,7 @@ const count = (value) => formatNumber(value ?? 0, { locale: locale.value });
 
 const known = computed(() => isAvailable(props.score));
 
-const beside = computed(() => {
+const counted = computed(() => {
     const over = props.score?.meta ?? {};
 
     return [
@@ -37,17 +39,21 @@ const beside = computed(() => {
 </script>
 
 <template>
-  <LeadFigure :label="t('legal.tower.scoreLabel')" :metric="score" kind="percent" :statement="known ? null : t('legal.tower.scoreUnknown')">
-    <template #answer>
-      <p v-if="!known" class="why">{{ isolateFigures(unavailableText(score, t, locale)) }}</p>
-      <router-link :to="{ name: 'legal.status' }" class="open">{{ t('legal.tower.everyDuty') }}</router-link>
-    </template>
-    <ul class="beside figures"><li v-for="line in beside" :key="line">{{ isolateFigures(line) }}</li></ul>
-  </LeadFigure>
+  <LeadArea
+    :label="t('legal.tower.scoreLabel')"
+    :metric="score"
+    kind="percent"
+    :statement="known ? null : t('legal.tower.scoreUnknown')"
+    :finding="known ? null : isolateFigures(unavailableText(score, t, locale))"
+    :facts="facts"
+    :to="{ name: 'legal.status' }"
+    beside-first
+  >
+    <template #change><ul class="counted figures"><li v-for="line in counted" :key="line">{{ isolateFigures(line) }}</li></ul></template>
+    <template v-if="$slots.beside" #beside><slot name="beside" /></template>
+  </LeadArea>
 </template>
 
 <style scoped>
-.why { margin: var(--space-2) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.open { display: inline-block; margin-block-start: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.beside { margin: 0; padding: 0; list-style: none; }
+.counted { margin: 0; padding: 0; list-style: none; line-height: var(--leading-body); color: var(--text-3); }
 </style>

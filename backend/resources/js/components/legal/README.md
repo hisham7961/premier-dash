@@ -190,13 +190,18 @@ On the phone `legalLink` and `OfEntity` do the same.
 
 ## Draw what it says
 
-One figure answers the page's question. Set it with `LeadFigure`, put the few it is worked out from in
-a `FigureStrip`, and everything else in a `DataTable`. A grid of equal cards has not decided what the
-page is about. `TaxPositionPage.vue` and `ThresholdsPage.vue` use every piece below.
+How each kind of page is built — a register, a record, a paper, a date, a form, a dialog — and which part draws it is
+in `docs/design/pages/legal.md`. In short: one day or one figure answers the page's question (`DayLead`,
+`layout/LeadArea`), a list stands in a `LegalRegister`, a record in one `layout/Sheet`. A grid of equal cards has not
+decided what the page is about.
 
 | Piece | What it is for |
 |---|---|
-| `LeadFigure` | `label`, `metric`, `kind` (`money`, `count`, `percent`). Prints its own reason when there is no figure, and what an estimate rests on. Default slot: what it covers, beside it. Slot `answer`: what follows under the figure. |
+| `layout/LeadArea` | `label`, `metric`, `kind` (`money`, `count`, `percent`), `facts`: the figure, its own reason when there is none, and what it is made of beside it. Slots: `acts`, `change` (under the figure), `beside` (what is confirmed wrong, on the signal). |
+| `DayLead` | The day that comes next with the weight of a figure, how far off it is, and what is due on it. |
+| `LegalRegister` | A list from `useLegalList`: its count, the few that want somebody, the lenses, the bar, the rows, the pager and the way to its report. |
+| `DueDay`, `NameCell` | The last cell of a row and the first. |
+| `useUsualState`, `useQuietColumns`, `NoneIn` | What most rows share, a column every row agrees on, companies with nothing: said once under the rows. |
 | `FigureStrip` | `figures: [{ key, label, metric, kind?, signed?, to?, tone?, note? }]` in one bordered region. A reason several figures share is printed once. `to` links a count to what it counts; `tone` colours a figure that is not nought. `basis` prints what each estimate rests on. |
 | `PageSection` | A quiet heading (`title`, `subtitle`, slot `actions`) over the region it names. `framed` when that region is a `DataTable`. |
 | `FigureValue` | One figure in a table cell or a sentence, with its currency, its estimate mark or "Not available". |

@@ -1,6 +1,7 @@
 <script setup>
 /*
- * Requests that wait for somebody's decision, those this reader may take first, and the decisions made.
+ * Requests that wait for somebody's decision, those this reader may take first and counted on the signal,
+ * and the decisions made.
  *
  * Opening a request shows what is being decided in full. A decision is recorded against the fingerprint
  * of that, and a fingerprint beside a title proves nothing to a person. The address names the one that
@@ -11,13 +12,10 @@ import { useRoute, useRouter } from 'vue-router';
 import ApprovalDialog from '../../components/legal/ApprovalDialog.vue';
 import ApprovalTabs from '../../components/legal/approvals/ApprovalTabs.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import ListNotes from '../../components/legal/ListNotes.vue';
-import PageSection from '../../components/PageSection.vue';
+import Register from '../../components/layout/Register.vue';
 import RequestList from '../../components/legal/approvals/RequestList.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import UiField from '../../components/UiField.vue';
-import UiSelect from '../../components/UiSelect.vue';
 import { legal as api } from '../../api/endpoints.js';
 import { formatNumber } from '../../lib/format.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -51,9 +49,12 @@ const meta = computed(() => queue.data.value?.meta ?? null);
 const auth = useAuthStore();
 watch(meta, () => auth.heardWaiting(meta.value?.waiting));
 
+const lenses = computed(() => STATUSES.map((key) => ({ key, label: t(`legal.approval.state.${key}`) })));
+/** Those that are this reader's to decide, among the ones on this page of the queue. */
+const yours = computed(() => ({ key: 'mine', label: t('legal.approval.forYou'), held: rows.value.filter((row) => row.status === 'pending' && row.may_decide).length }));
 const count = (number) => formatNumber(number, { locale: locale.value });
 const groups = computed(() => {
-    const part = (key, those, title = null, note = null) => (those.length === 0 ? [] : [{ key, rows: those, title: title && t(title, { n: count(those.length) }), note: note && t(note) }]);
+    const part = (key, those, title = null, note = null) => (those.length === 0 ? [] : [{ key, rows: those, title: title && t(title), note: note && t(note) }]);
     const waiting = rows.value.filter((row) => row.status === 'pending');
 
     return [
@@ -68,12 +69,16 @@ const groups = computed(() => {
 <template>
   <LegalPage :title="t('legal.approval.title')" :subtitle="t('legal.approval.subtitle')">
     <ApprovalTabs />
-    <PageSection :title="t('legal.outside.tabs.requests')" :subtitle="meta?.note">
-      <template #actions>
-        <UiField :label="t('legal.approval.status')" for-id="approvals-status" class="which">
-          <UiSelect id="approvals-status" v-model="status" :options="STATUSES.map((value) => ({ value, label: t(`legal.approval.state.${value}`) }))" />
-        </UiField>
-      </template>
+    <Register
+      :label="t('legal.approval.title')"
+      :noun="t('legal.outside.tabs.requests')"
+      :held="queue.data.value ? rows.length : null"
+      :notes="[meta?.note, meta?.more && t('legal.approval.newestOnly', { n: count(rows.length) })].filter(Boolean)"
+      :exception="yours.held > 0 ? yours : null"
+      :lenses="lenses"
+      :on="status"
+      @lens="status = $event"
+    >
       <ResourceState :resource="queue">
         <StateBlock
           v-if="rows.length === 0"
@@ -82,17 +87,10 @@ const groups = computed(() => {
           :body="status === 'pending' ? t('legal.approval.noneBody') : null"
           :retryable="false"
         />
-        <template v-else>
-          <RequestList :groups="groups" @open="show" />
-          <ListNotes :notes="meta.more ? [t('legal.approval.newestOnly', { n: count(rows.length) })] : []" />
-        </template>
+        <RequestList v-else :groups="groups" @open="show" />
       </ResourceState>
-    </PageSection>
+    </Register>
 
     <ApprovalDialog :approval="open" @close="close" @decided="queue.load()" />
   </LegalPage>
 </template>
-
-<style scoped>
-.which { min-width: 13rem; }
-</style>

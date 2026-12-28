@@ -18,6 +18,7 @@
  * direction.
  *
  * `pick` is the column of boxes that choose rows: on a phone the box stands in the corner of the card.
+ * `figure` names the one that stands beside the name on a phone where that is no number: the day a duty is due on.
  * `nothing` says of a row that the column does not apply to it or was left empty, `(row) => boolean`:
  * its card on a phone leaves the line out. What is not known is not nothing, and stays.
  *
@@ -110,9 +111,9 @@ const places = computed(() => {
     if (!isFolded.value) return {};
     const others = props.columns.filter(({ key, pick }) => key !== primaryKey.value && !pick);
     const figures = others.filter(({ numeric }) => numeric);
-    const figure = figures.find(({ key }) => key === props.sort) ?? figures[0];
-    const state = others.find(({ key, numeric }) => !numeric && /state|status/.test(key));
-    const second = others.find((column) => !column.numeric && !column.prose && column !== state);
+    const figure = others.find((column) => column.figure) ?? figures.find(({ key }) => key === props.sort) ?? figures[0];
+    const state = others.find((column) => column !== figure && !column.numeric && /state|status/.test(column.key));
+    const second = others.find((column) => !column.numeric && !column.prose && column !== state && column !== figure);
 
     return { [primaryKey.value]: 'name', [figure?.key]: 'figure', [state?.key]: 'state', [second?.key]: 'second' };
 });
@@ -351,9 +352,9 @@ function ariaSort(column) {
 .tr--link { cursor: pointer; }
 /* Drawn inside the row: the frame round the table cuts off what stands out of it. */
 .tr--link:focus-visible { outline-offset: -2px; }
-.align-start { text-align: start; }
-.align-end { text-align: end; }
-.align-center { text-align: center; }
+.table .align-start { text-align: start; }
+.table .align-end { text-align: end; }
+.table .align-center { text-align: center; }
 
 /*
  * A column of figures and its heading keep to the right in both languages: digits run left to right in both, so that is the

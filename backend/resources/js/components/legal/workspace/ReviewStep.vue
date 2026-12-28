@@ -3,10 +3,10 @@
  * One step of a review: which executive took it, what it read and from where, what it found, the
  * rules it rests on, and the work and the requests it left for a person.
  */
-import FirstFew from '../../../components/FirstFew.vue';
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import FigureValue from '../../FigureValue.vue';
+import FirstFew from '../../FirstFew.vue';
 import FoldedPart from '../FoldedPart.vue';
 import RowList from '../RowList.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -36,7 +36,6 @@ const told = (one) => said(one, locale.value);
 /** A step that was withheld or never reached has its name, its state and why. */
 const reached = computed(() => !props.step.withheld && props.step.engine !== undefined);
 const why = computed(() => told(props.step.withheld ? props.step.withheld_because : props.step.why));
-const under = computed(() => [told(props.step.role), ...(reached.value ? [engineOf(props.step.engine, { t, locale: locale.value }), told(props.step.basis)] : [])].filter(Boolean));
 
 const figures = computed(() => props.step.figures.map((figure, at) => ({
     id: at,
@@ -76,6 +75,14 @@ const findings = computed(() => props.step.findings.map((finding, at) => ({
     state: FOUND[finding.tone] ? words(`tone.${finding.tone}`) : null,
 })));
 
+/** The one company all of it was found in, said with the step and not on every line. */
+const whose = computed(() => {
+    const names = new Set(findings.value.map(({ company }) => company));
+
+    return names.size === 1 && findings.value.length > 1 ? [...names][0] : null;
+});
+const under = computed(() => [told(props.step.role), ...(reached.value ? [engineOf(props.step.engine, { t, locale: locale.value }), told(props.step.basis), whose.value] : [])].filter(Boolean));
+
 const ruleOf = (id) => told(props.step.rule_versions.find((rule) => rule.id === id));
 const made = computed(() => props.step.made.map((one) => ({
     key: `${one.kind.code}:${one.id}`,
@@ -96,7 +103,8 @@ const made = computed(() => props.step.made.map((one) => ({
   <li class="step">
     <header class="step__head">
       <h3 class="step__name">{{ isolateFigures(words('step', { n: formatNumber(at, { locale }), name: told(step.title) })) }}</h3>
-      <StatusChip :tone="STEP_TONES[step.state.code]" :label="told(step.state)" />
+      <StatusChip v-if="step.state.code !== 'done'" :tone="STEP_TONES[step.state.code]" :label="told(step.state)" />
+      <span v-else class="sr-only">{{ told(step.state) }}</span>
     </header>
     <p class="step__under"><span v-for="one in under" :key="one">{{ isolateFigures(one) }}</span></p>
     <p v-if="why" class="step__why">{{ isolateFigures(why) }}</p>
@@ -109,7 +117,7 @@ const made = computed(() => props.step.made.map((one) => ({
           <span class="found__text">
             <router-link v-if="one.to" :to="one.to">{{ isolateFigures(one.text) }}</router-link>
             <template v-else>{{ isolateFigures(one.text) }}</template>
-            <bdi v-if="one.company" class="quiet found__whose">{{ one.company }}</bdi>
+            <bdi v-if="one.company && whose === null" class="quiet found__whose">{{ one.company }}</bdi>
           </span>
         </li>
       </ul>
@@ -117,7 +125,7 @@ const made = computed(() => props.step.made.map((one) => ({
       <p v-if="step.findings_not_listed > 0" class="quiet step__more">{{ isolateFigures(tn('legal.workspace.review.foundMore', step.findings_not_listed, { n: formatNumber(step.findings_not_listed, { locale }) })) }}</p>
 
       <FoldedPart v-if="behind" class="step__part" :label="behind">
-        <div v-if="figures.length > 0" class="step__part step__table">
+        <div v-if="figures.length > 0" class="step__table">
           <DataTable :columns="columns" :rows="figures">
             <template #cell-label="{ row }">
               <span class="step__figure">{{ isolateFigures(row.label) }}</span>
@@ -155,28 +163,25 @@ const made = computed(() => props.step.made.map((one) => ({
 </template>
 
 <style scoped>
-.step { padding: var(--space-4) var(--space-4); }
-.step__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.step { min-width: 0; }
+.step__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
 .step__name { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.step__under { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.step__why { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.step__under { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.step__why { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .step__part { margin-block-start: var(--space-3); }
-.step__heading { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text-muted); }
-.step__table { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.step__heading { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text-2); }
+/* Within a step its table stands on the line of the text over it. */
+.step__table { --table-inset: 0; }
 .step__figure { display: block; overflow-wrap: anywhere; }
 .step__of { display: block; font-size: var(--type-1); line-height: var(--leading-body); }
-.step__notes { display: grid; gap: var(--space-1); margin: var(--space-2) var(--space-1) 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.step__notes { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.step__notes strong { font-weight: 500; color: var(--text-2); }
 .step__more { margin: var(--space-2) 0 0; font-size: var(--type-1); }
 .step__rules { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
-.step__rules a, .found a, .step__words a { color: var(--brand-ink); text-decoration-line: underline; }
 .step__words { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.found { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.found { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .found__one { display: flex; align-items: baseline; gap: var(--space-2); }
 .found__text { min-width: 0; overflow-wrap: anywhere; }
-.found__whose { margin-inline-start: var(--space-2); font-size: var(--type-1); }
-.quiet { color: var(--text-muted); }
-@media (max-width: 640px) {
-    /* The table is a list of cards there, with frames of their own. */
-    .step__table { border: 0; border-radius: 0; overflow: visible; }
-}
+.found__whose { display: block; }
+.quiet { color: var(--text-3); }
 </style>

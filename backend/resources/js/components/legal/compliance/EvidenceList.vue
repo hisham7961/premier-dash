@@ -67,12 +67,12 @@ async function download(document) {
 </template>
 
 <style scoped>
-.files { margin: 0; padding: 0; list-style: none; }
-.file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); padding: var(--space-3) 0; }
-.file + .file { border-block-start: 1px solid var(--border); }
+.files { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.file { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-4); }
 .file__what { flex: 1 1 16rem; min-width: 0; }
-.file__name { font-size: var(--type-2); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.file__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.file__warning { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
+.file__name { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.file__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.file__warning { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--watch); }
 .file__do { display: inline-flex; gap: var(--space-1); }
+.file__do:empty { display: none; }
 </style>

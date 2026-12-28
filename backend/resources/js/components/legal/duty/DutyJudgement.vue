@@ -7,14 +7,13 @@
  */
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
-import PageSection from '../../PageSection.vue';
-import StatusChip from '../../StatusChip.vue';
+import RowList from '../RowList.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import UiButton from '../../UiButton.vue';
 import { duties as api } from '../../../api/endpoints.js';
-import { isolateFigures } from '../../figureText.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
-import { comma, optionsOf } from '../../../lib/legalDuty.js';
+import { inOneLine, optionsOf } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -38,6 +37,23 @@ const actsOn = ({ state }) => ({
     awaiting: [...(props.mayApprove ? ['approve'] : []), ...(props.mayWrite ? ['reject'] : [])],
     in_force: props.mayWrite ? ['end'] : [],
 }[state] ?? []);
+
+const rows = computed(() => props.duty.overrides.map((row) => ({
+    key: row.id,
+    row,
+    name: t('legal.duty.judgement.instead', { status: word(row.status), before: word(row.overridden_from) }),
+    quote: row.reason,
+    state: t(`legal.duty.judgement.state.${row.state}`),
+    tone: TONES[row.state] ?? 'neutral',
+    about: [
+        inOneLine([
+            t('legal.duty.judgement.askedBy', { name: asWritten(row.requested_by), date: formatDate(row.requested_at, locale.value) }),
+            row.decided_by && t('legal.duty.evidence.decidedBy', { name: asWritten(row.decided_by), date: formatDate(row.decided_at, locale.value) }),
+        ], locale.value),
+        row.until && LIVE.includes(row.state) && t('legal.duty.judgedUntil', { date: formatDate(row.until, locale.value) }),
+        row.ended_because && t(`legal.duty.judgement.ended.${row.ended_because}`),
+    ],
+})));
 
 /** What is under way: asking for one, or deciding on one that was asked for. */
 const doing = ref(null);
@@ -73,54 +89,13 @@ const form = computed(() => {
 </script>
 
 <template>
-  <PageSection :title="t('legal.duty.judgement.title')" :subtitle="duty.overrides.length === 0 ? t('legal.duty.judgement.none') : null">
-    <template v-if="mayAsk" #actions>
-      <UiButton variant="secondary" size="sm" @click="doing = { act: 'ask' }">{{ t('legal.duty.judgement.ask') }}</UiButton>
-    </template>
-    <ul v-if="duty.overrides.length > 0" class="asked">
-      <li v-for="row in duty.overrides" :key="row.id" class="asked__one">
-        <div class="asked__what">
-          <p class="asked__name">
-            {{ t('legal.duty.judgement.instead', { status: word(row.status), before: word(row.overridden_from) }) }}
-            <StatusChip :tone="TONES[row.state] ?? 'neutral'" :label="t(`legal.duty.judgement.state.${row.state}`)" />
-          </p>
-          <p class="asked__reason"><bdi>{{ row.reason }}</bdi></p>
-          <p class="asked__quiet">
-            {{ isolateFigures(t('legal.duty.judgement.askedBy', { name: asWritten(row.requested_by), date: formatDate(row.requested_at, locale) })) }}<template v-if="row.decided_by">{{ comma(locale) }}{{ isolateFigures(t('legal.duty.evidence.decidedBy', { name: asWritten(row.decided_by), date: formatDate(row.decided_at, locale) })) }}</template>
-          </p>
-          <p v-if="row.until && LIVE.includes(row.state)" class="asked__quiet">{{ isolateFigures(t('legal.duty.judgedUntil', { date: formatDate(row.until, locale) })) }}</p>
-          <p v-if="row.ended_because" class="asked__quiet">{{ t(`legal.duty.judgement.ended.${row.ended_because}`) }}</p>
-        </div>
-        <div v-if="actsOn(row).length > 0" class="asked__acts">
-          <UiButton v-for="act in actsOn(row)" :key="act" :variant="act === 'approve' ? 'primary' : 'secondary'" size="sm" @click="doing = { act, row }">{{ t(`legal.duty.judgement.${act}`) }}</UiButton>
-        </div>
-      </li>
-    </ul>
+  <SheetPart :title="t('legal.duty.judgement.title')" :note="duty.overrides.length === 0 ? t('legal.duty.judgement.none') : null">
+    <template v-if="mayAsk" #acts><UiButton variant="secondary" size="sm" @click="doing = { act: 'ask' }">{{ t('legal.duty.judgement.ask') }}</UiButton></template>
+    <RowList v-if="rows.length > 0" :rows="rows" bare>
+      <template #acts="{ row }">
+        <UiButton v-for="act in actsOn(row.row)" :key="act" :variant="act === 'approve' ? 'primary' : 'secondary'" size="sm" @click="doing = { act, row: row.row }">{{ t(`legal.duty.judgement.${act}`) }}</UiButton>
+      </template>
+    </RowList>
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="emit('changed')" />
-  </PageSection>
+  </SheetPart>
 </template>
-
-<style scoped>
-.asked {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.asked__one {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-5);
-    padding: var(--space-4) var(--space-4);
-}
-.asked__one + .asked__one { border-block-start: 1px solid var(--border); }
-.asked__what { flex: 1 1 22rem; min-width: 0; }
-.asked__what p { margin: 0; }
-.asked__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.asked__reason { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
-.asked__quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.asked__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-</style>

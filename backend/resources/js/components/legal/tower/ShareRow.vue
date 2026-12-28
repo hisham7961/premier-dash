@@ -123,20 +123,15 @@ const each = computed(() => (props.companies.length > 1 ? props.companies : []).
 </template>
 
 <style scoped>
-.about { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.figure { font-size: var(--type-2); font-weight: 500; color: var(--text); }
-.line { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.name { font-weight: 500; color: var(--text); text-decoration: none; }
-a.name { color: var(--brand-ink); text-decoration-line: underline; }
-a.name:hover { text-decoration: underline; }
-.under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.head { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
-.each { margin: 0; max-width: 32rem; font-size: var(--type-1); }
-.each__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); padding-block: var(--space-2); }
-.each__row + .each__row { border-block-start: 1px solid var(--border); }
+.about { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-3); }
+.figure { font-size: var(--type-3); font-weight: 400; color: var(--text); }
+.line { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.name { color: var(--text); }
+.under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.head { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-2); }
+.each { display: grid; gap: var(--space-2); margin: 0; max-width: 32rem; font-size: var(--type-1); }
+.each__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); }
 .each dt { min-width: 0; }
 .each dd { margin: 0; font-variant-numeric: tabular-nums; }
-.each a { color: var(--brand-ink); text-decoration-line: underline; }
-.each a:hover { text-decoration: underline; }
-@media (min-width: 641px) { .inputs { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; } }
+.each a { color: var(--text); }
 </style>

@@ -1,6 +1,12 @@
 <script setup>
-/* The fields of a form, drawn from the list `lib/formFields.js` describes. */
-import { computed, useId } from 'vue';
+/*
+ * The fields of a form, drawn from the list `lib/formFields.js` describes, in the order a person thinks of them.
+ *
+ * What decides comes first and is in sight. Where a form asks for more than a few things, the run of boxes at its end
+ * that nobody has to fill waits behind one line that names them, open wherever one of them holds something or was not
+ * taken. A field says `rest: true` to wait there in any case and `rest: false` to stay in sight.
+ */
+import { computed, ref, useId, watch } from 'vue';
 import FileField from './FileField.vue';
 import PickField from './PickField.vue';
 import PickSeveral from './PickSeveral.vue';
@@ -10,7 +16,8 @@ import UiField from '../UiField.vue';
 import UiInput from '../UiInput.vue';
 import UiSelect from '../UiSelect.vue';
 import UiTextArea from '../UiTextArea.vue';
-import { shownFields } from '../../lib/formFields.js';
+import { inSightAndRest, isFilled, shownFields } from '../../lib/formFields.js';
+import { formatList } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -21,10 +28,20 @@ const props = defineProps({
 /** The values by key, from `openWith()`. */
 const values = defineModel({ type: Object, required: true });
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const id = useId();
 
 const shown = computed(() => shownFields(props.fields, values.value).filter(({ type }) => type !== 'kept'));
+const parts = computed(() => {
+    const { inSight, rest } = inSightAndRest(shown.value);
+
+    return [{ key: 'sight', fields: inSight }, ...(rest.length > 0 ? [{ key: 'rest', fields: rest }] : [])];
+});
+const restOf = () => parts.value[1]?.fields ?? [];
+/** Opened by what is held in it or was not taken, and by the reader. Nothing but the reader closes it. */
+const isOpen = ref(restOf().some((field) => isFilled(field, values.value)));
+watch(() => restOf().some((field) => props.errors[field.key]), (isWrong) => { if (isWrong) isOpen.value = true; });
+const named = (fields) => t('legal.form.rest', { names: formatList(fields.map(({ label }) => label), locale.value) });
 const yesNo = computed(() => [{ value: 'yes', label: t('app.yes') }, { value: 'no', label: t('app.no') }]);
 
 const WIDE = ['long', 'both', 'bothLong', 'several', 'words', 'pick', 'file'];
@@ -43,92 +60,97 @@ function tick(field, value, on) {
 </script>
 
 <template>
-  <div class="fields">
-    <template v-for="field in shown" :key="field.key">
-      <TwoLanguages
-        v-if="field.type === 'both' || field.type === 'bothLong'"
-        v-model:english="values[field.key]"
-        v-model:arabic="values[`${field.key}_ar`]"
-        class="fields__wide"
-        :label="field.label"
-        :hint="field.hint"
-        :long="field.type === 'bothLong'"
-        :required="field.required ?? false"
-      />
-      <RowsField
-        v-else-if="field.type === 'rows'"
-        v-model="values[field.key]"
-        class="fields__wide"
-        :label="field.label"
-        :hint="field.hint"
-        :required="Boolean(field.required)"
-        :of="field.of"
-        :add="field.add"
-      />
-      <fieldset v-else-if="isTicked(field)" class="fields__wide several">
-        <legend class="t-label several__label">{{ field.label }} <span v-if="field.required" aria-hidden="true" class="several__required">*</span></legend>
-        <div class="several__all">
-          <label v-for="option in optionsOf(field)" :key="option.value" class="several__one">
-            <input type="checkbox" :checked="values[field.key].includes(option.value)" @change="tick(field, option.value, $event.target.checked)" />
-            <span>{{ option.label }}</span>
-          </label>
-        </div>
-        <p v-if="field.hint" class="t-body-sm several__hint">{{ field.hint }}</p>
-      </fieldset>
-      <UiField
-        v-else
-        :class="{ fields__wide: field.wide || WIDE.includes(field.type) }"
-        :label="field.label"
-        :hint="field.hint"
-        :error="errors[field.key]"
-        :for-id="idOf(field)"
-        :required="Boolean(field.required)"
-      >
-        <UiTextArea v-if="field.type === 'long' || (field.type === 'secret' && field.lines)" :id="idOf(field)" v-model="values[field.key]" :autocomplete="field.type === 'secret' ? 'off' : null" :spellcheck="field.type === 'secret' ? 'false' : null" />
-        <UiInput v-else-if="field.type === 'secret'" :id="idOf(field)" v-model="values[field.key]" type="password" autocomplete="new-password" spellcheck="false" dir="ltr" :invalid="Boolean(errors[field.key])" />
-        <PickSeveral
-          v-else-if="field.type === 'several' || field.type === 'words'"
-          :id="idOf(field)"
-          v-model="values[field.key]"
-          :options="optionsOf(field)"
-          :free="field.type === 'words'"
+  <div>
+    <component :is="part.key === 'rest' ? 'details' : 'div'" v-for="part in parts" :key="part.key" :class="`fields__${part.key}`" :open="part.key === 'rest' ? isOpen || null : null" @toggle="part.key === 'rest' && $event.target === $event.currentTarget ? isOpen = $event.target.open : null">
+      <summary v-if="part.key === 'rest'">{{ named(part.fields) }}</summary>
+      <div class="fields">
+      <template v-for="field in part.fields" :key="field.key">
+        <TwoLanguages
+          v-if="field.type === 'both' || field.type === 'bothLong'"
+          v-model:english="values[field.key]"
+          v-model:arabic="values[`${field.key}_ar`]"
+          class="fields__wide"
+          :label="field.label"
+          :hint="field.hint"
+          :long="field.type === 'bothLong'"
+          :required="field.required ?? false"
         />
-        <FileField v-else-if="field.type === 'file'" :id="idOf(field)" v-model="values[field.key]" :accept="field.accept" />
-        <PickField v-else-if="field.type === 'pick'" :id="idOf(field)" v-model="values[field.key]" :search="field.search" :known="field.options" />
-        <UiSelect
-          v-else-if="field.type === 'choice' || field.type === 'yes_no'"
-          :id="idOf(field)"
+        <RowsField
+          v-else-if="field.type === 'rows'"
           v-model="values[field.key]"
-          :options="field.type === 'yes_no' ? yesNo : optionsOf(field)"
-          :placeholder="field.placeholder ?? t('legal.frame.choose')"
+          class="fields__wide"
+          :label="field.label"
+          :hint="field.hint"
+          :required="Boolean(field.required)"
+          :of="field.of"
+          :add="field.add"
         />
-        <div v-else-if="field.type === 'money'" class="money">
-          <UiInput :id="idOf(field)" v-model="values[field.key]" inputmode="decimal" numeric />
-          <UiInput v-model="values[field.currency]" dir="ltr" maxlength="3" :aria-label="`${field.label}: ${t('legal.frame.currency')}`" />
-        </div>
-        <div v-else-if="field.type === 'share' || field.type === 'percent'" class="share">
-          <UiInput :id="idOf(field)" v-model="values[field.key]" inputmode="decimal" numeric />
-          <span class="share__sign" aria-hidden="true">%</span>
-        </div>
-        <template v-else>
-          <UiInput
+        <fieldset v-else-if="isTicked(field)" class="fields__wide several">
+          <legend class="t-label several__label">{{ field.label }} <span v-if="field.required" aria-hidden="true" class="several__required">*</span></legend>
+          <div class="several__all">
+            <label v-for="option in optionsOf(field)" :key="option.value" class="several__one">
+              <input type="checkbox" :checked="values[field.key].includes(option.value)" @change="tick(field, option.value, $event.target.checked)" />
+              <span>{{ option.label }}</span>
+            </label>
+          </div>
+          <p v-if="field.hint" class="t-body-sm several__hint">{{ field.hint }}</p>
+        </fieldset>
+        <UiField
+          v-else
+          :class="{ fields__wide: field.wide || WIDE.includes(field.type) }"
+          :label="field.label"
+          :hint="field.hint"
+          :error="errors[field.key]"
+          :for-id="idOf(field)"
+          :required="Boolean(field.required)"
+        >
+          <UiTextArea v-if="field.type === 'long' || (field.type === 'secret' && field.lines)" :id="idOf(field)" v-model="values[field.key]" :autocomplete="field.type === 'secret' ? 'off' : null" :spellcheck="field.type === 'secret' ? 'false' : null" />
+          <UiInput v-else-if="field.type === 'secret'" :id="idOf(field)" v-model="values[field.key]" type="password" autocomplete="new-password" spellcheck="false" dir="ltr" :invalid="Boolean(errors[field.key])" />
+          <PickSeveral
+            v-else-if="field.type === 'several' || field.type === 'words'"
             :id="idOf(field)"
             v-model="values[field.key]"
-            :type="{ date: 'date', password: 'password', moment: 'datetime-local' }[field.type] ?? 'text'"
-            :inputmode="{ number: 'decimal', code: 'numeric' }[field.type] ?? null"
-            :autocomplete="field.autocomplete ?? { password: 'current-password', code: 'one-time-code' }[field.type] ?? null"
-            :numeric="['number', 'code'].includes(field.type)"
-            :placeholder="field.placeholder"
-            :dir="field.type === 'text' ? 'auto' : null"
-            :list="field.options ? `${idOf(field)}-known` : null"
+            :options="optionsOf(field)"
+            :free="field.type === 'words'"
           />
-          <datalist v-if="field.options" :id="`${idOf(field)}-known`">
-            <option v-for="option in field.options" :key="option.value" :value="option.value">{{ option.label === option.value ? null : option.label }}</option>
-          </datalist>
-        </template>
-      </UiField>
-      <p v-if="errors[field.key] && isGroup(field)" class="t-body-sm fields__wide fields__error" role="alert">{{ errors[field.key] }}</p>
-    </template>
+          <FileField v-else-if="field.type === 'file'" :id="idOf(field)" v-model="values[field.key]" :accept="field.accept" />
+          <PickField v-else-if="field.type === 'pick'" :id="idOf(field)" v-model="values[field.key]" :search="field.search" :known="field.options" />
+          <UiSelect
+            v-else-if="field.type === 'choice' || field.type === 'yes_no'"
+            :id="idOf(field)"
+            v-model="values[field.key]"
+            :options="field.type === 'yes_no' ? yesNo : optionsOf(field)"
+            :placeholder="field.placeholder ?? t('legal.frame.choose')"
+          />
+          <div v-else-if="field.type === 'money'" class="money">
+            <UiInput :id="idOf(field)" v-model="values[field.key]" inputmode="decimal" numeric />
+            <UiInput v-model="values[field.currency]" dir="ltr" maxlength="3" :aria-label="`${field.label}: ${t('legal.frame.currency')}`" />
+          </div>
+          <div v-else-if="field.type === 'share' || field.type === 'percent'" class="share">
+            <UiInput :id="idOf(field)" v-model="values[field.key]" inputmode="decimal" numeric />
+            <span class="share__sign" aria-hidden="true">%</span>
+          </div>
+          <template v-else>
+            <UiInput
+              :id="idOf(field)"
+              v-model="values[field.key]"
+              :type="{ date: 'date', password: 'password', moment: 'datetime-local' }[field.type] ?? 'text'"
+              :inputmode="{ number: 'decimal', code: 'numeric' }[field.type] ?? null"
+              :autocomplete="field.autocomplete ?? { password: 'current-password', code: 'one-time-code' }[field.type] ?? null"
+              :numeric="['number', 'code'].includes(field.type)"
+              :placeholder="field.placeholder"
+              :dir="field.type === 'text' ? 'auto' : null"
+              :list="field.options ? `${idOf(field)}-known` : null"
+            />
+            <datalist v-if="field.options" :id="`${idOf(field)}-known`">
+              <option v-for="option in field.options" :key="option.value" :value="option.value">{{ option.label === option.value ? null : option.label }}</option>
+            </datalist>
+          </template>
+        </UiField>
+        <p v-if="errors[field.key] && isGroup(field)" class="t-body-sm fields__wide fields__error" role="alert">{{ errors[field.key] }}</p>
+      </template>
+      </div>
+    </component>
   </div>
 </template>
 
@@ -138,21 +160,25 @@ function tick(field, value, on) {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
     gap: var(--space-4);
 }
+.fields__rest { min-width: 0; margin-block-start: var(--space-4); }
+.fields__rest > summary { min-height: 44px; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.fields__rest > summary:hover { color: var(--text); }
+.fields__rest > .fields { padding-block-start: var(--space-3); }
 .fields__wide { grid-column: 1 / -1; }
-.fields__error { margin: calc(-1 * var(--space-3)) 0 0; color: var(--danger-text); }
+.fields__error { margin: calc(-1 * var(--space-3)) 0 0; color: var(--critical); }
 .money { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: var(--space-2); }
 .share { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); }
-.share__sign { color: var(--text-muted); }
+.share__sign { color: var(--text-3); }
 .several { margin: 0; padding: 0; border: 0; min-width: 0; }
-.several__label { padding: 0; color: var(--text-muted); }
-.several__required { color: var(--danger-text); }
+.several__label { padding: 0; color: var(--text-2); }
+.several__required { color: var(--critical); }
 .several__all {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-    gap: var(--space-1) var(--space-4);
+    gap: 0 var(--space-4);
     margin-block-start: var(--space-1);
 }
-.several__one { display: flex; align-items: center; gap: var(--space-2); min-height: 40px; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.several__one input { flex: none; width: 18px; height: 18px; accent-color: var(--brand-500); }
-.several__hint { margin: var(--space-1) 0 0; color: var(--text-subtle); }
+.several__one { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.several__one input { flex: none; width: 18px; height: 18px; accent-color: var(--bone); }
+.several__hint { margin: var(--space-1) 0 0; color: var(--text-3); }
 </style>

@@ -28,9 +28,9 @@ const passed = (over = {}) => dated({ id: 11, on: '2026-12-13', days_left: -9, i
 test('what passed with nothing done stands above what is still to come', async () => {
     const text = await read(calendar({ missed: [passed()], entries: [dated()] }));
 
-    assert.match(text, /Passed and not settled\n1\nOne date from Dec 22, 2026 to Mar 22, 2027/);
-    assert.match(text, /What has passed\nIt stays here until somebody settles it\.\nDecember 2026\n1 date\n13\s*Sunday\nWarehouse permit \(example\)\nDuty, Kuwait\n9 days ago\nDue\nChecked/);
-    assert.ok(text.indexOf('Warehouse permit') < text.indexOf('Data register entry'));
+    assert.match(text, /The next date\nDec 31\nIn 9 days\nData register entry \(example\)\n[^\n]*\nOne date from Dec 22, 2026 to Mar 22, 2027\nPassed and not settled\n1\n/);
+    assert.match(text, /What has passed\nIt stays here until somebody settles it\.\nDecember 2026\n1 date\n13\s*Sunday\s*9 days ago\nWarehouse permit \(example\)\nDue, Duty, Kuwait, Checked/);
+    assert.ok(text.indexOf('Warehouse permit') < text.lastIndexOf('Data register entry'), 'in the list, what passed is first');
 });
 
 test('a day is named once, with everything that falls on it and the holiday it is', async () => {
@@ -40,7 +40,7 @@ test('a day is named once, with everything that falls on it and the holiday it i
         holidays: [{ on: '2026-12-31', name: 'Example holiday', name_ar: 'عطلة تجريبية', jurisdiction: place() }],
     }));
 
-    assert.match(text, /December 2026\n\d+ dates\n31\s*Thursday\nExample holiday, an official holiday in Kuwait\nData register entry \(example\)\n[^]*Falls on an official holiday[^]*Audited accounts \(example\)/);
+    assert.match(text, /December 2026\n\d+ dates\n31\s*Thursday\s*In 9 days\nExample holiday, an official holiday in Kuwait\nData register entry \(example\)\n[^]*Falls on an official holiday[^]*Audited accounts \(example\)/);
     assert.equal(text.match(/Thursday/g).length, 1);
 });
 
@@ -79,7 +79,7 @@ test('what should have a date and has none is listed with the reason, and not as
     });
     const text = await read(calendar({ undated: [letter] }));
 
-    assert.match(text, /No date yet\n[^\n]*\nRequest for the sales ledger\nLetter, Kuwait\nNobody has read this letter for a date to answer by\.\nAnswer by/);
+    assert.match(text, /No date yet\n[^\n]*\nRequest for the sales ledger\nAnswer by, Letter, Kuwait\nNobody has read this letter for a date to answer by\./);
     assert.match(text, /One record has no date yet/);
     assert.match(text, /No dates in these days/);
 });
@@ -87,7 +87,7 @@ test('what should have a date and has none is listed with the reason, and not as
 test('a title that can name somebody is withheld and says so', async () => {
     const text = await read(calendar({ entries: [dated({ kind: 'case', title: null, is_title_withheld: true })] }));
 
-    assert.match(text, /Title withheld, because it can name somebody\nCase, Kuwait/);
+    assert.match(text, /Title withheld, because it can name somebody\nDue, Case, Kuwait/);
 });
 
 test('each entry says whose it is while every entity is on the page, and none does for one of them', async () => {
@@ -163,7 +163,7 @@ test('in Arabic the calendar is Arabic, with Western digits that stay where they
     const text = await read(calendar({ missed: [passed()], entries: [notCertain()] }), { locale: 'ar' }, (page) => drifting.push(...page.driftingFigures()));
 
     assert.deepEqual(drifting, []);
-    assert.match(text, /مواعيد فاتت ولم تُسوَّ\n1\nموعد واحد من 22 ديسمبر 2026 إلى 22 مارس 2027/);
-    assert.match(text, /31\s*الخميس\nقيد سجل البيانات \(مثال\)\nالتزام، الكويت\nبعد 9 أيام\nموعد الاستحقاق\nغير مؤكد/);
+    assert.match(text, /موعد واحد من 22 ديسمبر 2026 إلى 22 مارس 2027\n[^]*مواعيد فاتت ولم تُسوَّ\n1\n/);
+    assert.match(text, /31\s*الخميس\s*بعد 9 أيام\nقيد سجل البيانات \(مثال\)\nموعد الاستحقاق، التزام، الكويت\nغير مؤكد/);
     assert.doesNotMatch(text, /[٠-٩]/);
 });

@@ -81,11 +81,10 @@ const none = computed(() => registers.value.filter((one) => !drawn.value.include
 </template>
 
 <style scoped>
-.work { background: var(--surface); border-radius: var(--radius-lg); }
-.about { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.figure { font-size: var(--type-2); font-weight: 500; color: var(--text); }
-.read { font-size: var(--type-1); }
-.read a { color: var(--brand-ink); text-decoration-line: underline; }
-.amounts { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
-.none { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.about { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-3); }
+.figure { font-size: var(--type-3); font-weight: 400; color: var(--text); }
+.read { margin: 0; font-size: var(--type-1); }
+.read a { color: var(--text-2); }
+.amounts { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-3); }
+.none { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

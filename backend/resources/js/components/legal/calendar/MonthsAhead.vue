@@ -1,9 +1,8 @@
 <script setup>
 /*
- * The months that hold something, side by side, with their days marked.
- *
- * It is a way about the list beneath it, for a wide screen. A phone has the list alone: a month
- * squeezed into its width would mark days nobody could read or press.
+ * The months that hold something, each day of them in its place and darker the more falls on it. It is the way about the
+ * list beside it: a press on a day goes to that day. On a phone the months stand side by side and are drawn along by a
+ * finger, so that a day keeps the size one can press.
  */
 import { computed } from 'vue';
 import { formatBucket, formatDate, formatNumber } from '../../../lib/format.js';
@@ -24,12 +23,14 @@ const held = computed(() => props.entries.reduce((days, { on }) => ({ ...days, [
 const months = computed(() => [...new Set(props.entries.map(({ on }) => on.slice(0, 7)))].map((month) => ({
     month, name: formatBucket(`${month}-01`, 'month', locale.value, { long: true }), weeks: weeksOf(month),
 })));
+/** Three strengths, by how much falls on the day. */
+const heat = (on) => `held--${held.value[on] >= 4 ? 3 : held.value[on] >= 2 ? 2 : 1}`;
 const number = (on) => formatNumber(Number(on.slice(8)), { locale: locale.value });
 const says = (on) => t('legal.calendar.onThatDay', { date: formatDate(on, locale.value), dates: tn('legal.calendar.dates', held.value[on]) });
 </script>
 
 <template>
-  <div class="months">
+  <div class="months" tabindex="0" role="group" :aria-label="t('legal.calendar.dated')">
     <table v-for="{ month, name, weeks } in months" :key="month" class="one">
       <caption>{{ name }}</caption>
       <thead>
@@ -38,7 +39,7 @@ const says = (on) => t('legal.calendar.onThatDay', { date: formatDate(on, locale
       <tbody>
         <tr v-for="(week, row) in weeks" :key="row">
           <td v-for="(on, cell) in week" :key="cell">
-            <router-link v-if="on && held[on]" :to="{ query: $route.query, hash: `#day-${on}` }" replace class="held num" :class="{ now: on === today }" :aria-label="says(on)">{{ number(on) }}</router-link>
+            <router-link v-if="on && held[on]" :to="{ query: $route.query, hash: `#day-${on}` }" replace class="held num" :class="[heat(on), { now: on === today }]" :aria-label="says(on)">{{ number(on) }}</router-link>
             <span v-else-if="on" class="num" :class="{ now: on === today }">{{ number(on) }}</span>
           </td>
         </tr>
@@ -48,30 +49,22 @@ const says = (on) => t('legal.calendar.onThatDay', { date: formatDate(on, locale
 </template>
 
 <style scoped>
-.months {
-    display: none;
-    grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
-    gap: var(--space-4) var(--space-5);
-    margin-block-end: var(--space-3);
-    padding: var(--space-4) var(--space-5);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
+.months { display: grid; gap: var(--space-5); }
+.one { inline-size: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--type-0); }
+.one caption { padding-block-end: var(--space-2); font-size: var(--type-1); text-align: start; color: var(--text-2); }
+.one th { padding: var(--space-1) 0; font-weight: 400; color: var(--text-3); }
+.one td { padding: 0; text-align: center; color: var(--text-3); }
+.one td > * { display: grid; place-items: center; min-height: 32px; border: 1px solid transparent; background-clip: padding-box; border-radius: var(--corner-mark); }
+.held { color: var(--text); text-decoration: none; }
+.held--1 { background: var(--heat-1); }
+.held--2 { background: var(--heat-2); }
+.held--3 { background: var(--heat-4); color: var(--on-bone); }
+.held:hover { border-color: var(--control); }
+.one td > .now { outline: 1px solid var(--bone); outline-offset: 1px; }
+.one td > .now:not(.held) { color: var(--text); }
+@media (max-width: 959px) {
+    .months { grid-auto-flow: column; grid-auto-columns: min(100%, 20rem); overflow-x: auto; scroll-snap-type: x proximity; }
+    .one { scroll-snap-align: start; }
+    .one td > * { min-height: 44px; }
 }
-@media (min-width: 900px) {
-    .months { display: grid; }
-}
-.one { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--type-0); }
-.one caption { padding-block-end: var(--space-2); font-weight: 500; text-align: start; color: var(--text); }
-.one th { padding: var(--space-1) 0; font-weight: 500; color: var(--text-muted); }
-.one td { padding: var(--space-1); text-align: center; color: var(--text-muted); }
-.one td > * {
-    display: grid;
-    place-items: center;
-    min-height: 28px;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-}
-.held { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; background: var(--brand-50); }
-.held:hover { text-decoration: underline; }
-.one td > .now { border-color: var(--text-muted); color: var(--text); }
 </style>

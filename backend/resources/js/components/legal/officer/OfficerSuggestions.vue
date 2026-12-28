@@ -3,10 +3,12 @@
  * What the officer put forward for a person to decide on. Taking one up puts work on the task list or
  * a risk on the register, as the person who takes it up says, and declining it says why.
  */
-import FirstFew from '../../../components/FirstFew.vue';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ActForm from '../ActForm.vue';
+import FilterBar from '../FilterBar.vue';
+import FirstFew from '../../FirstFew.vue';
+import ListNotes from '../ListNotes.vue';
 import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -41,6 +43,12 @@ const { named, isThere } = useNamedRow('suggestion', () => rows.value.map(({ id 
 const isGone = computed(() => named.value !== null && !isThere.value && view.value === 'proposed' && list.isReady.value);
 
 const titleOf = (row) => inLocale(row, 'title', locale.value);
+/** What is to be done, where it is the same for every one of them: once under the list. */
+const actForAll = computed(() => {
+    const acts = new Set(rows.value.map((row) => inLocale(row, 'act', locale.value)));
+
+    return rows.value.length > 2 && acts.size === 1 ? [...acts][0] : null;
+});
 const found = (row) => t('legal.officer.suggestions.kindAndDay', { kind: said(row.kind, locale.value), date: formatDate(row.found_at, locale.value) });
 const decided = (row) => (row.decided_by === null ? null : t('legal.officer.suggestions.decided', {
     state: said(row.state, locale.value), name: asWritten(row.decided_by.name), date: formatDate(row.decided_at, locale.value),
@@ -70,22 +78,24 @@ function settled() {
 </script>
 
 <template>
-  <PageSection :title="t('legal.officer.suggestions.title')">
-    <template #actions>
-      <UiField :label="t('legal.officer.suggestions.show')" for-id="suggestions-view" class="view">
-        <UiSelect id="suggestions-view" v-model="view" :options="VIEWS.map((value) => ({ value, label: t(`legal.officer.suggestions.view.${value}`) }))" />
-      </UiField>
-    </template>
+  <PageSection :title="t('legal.officer.suggestions.title')" framed>
+    <div class="view">
+      <FilterBar>
+        <UiField :label="t('legal.officer.suggestions.show')" for-id="suggestions-view">
+          <UiSelect id="suggestions-view" v-model="view" :options="VIEWS.map((value) => ({ value, label: t(`legal.officer.suggestions.view.${value}`) }))" />
+        </UiField>
+      </FilterBar>
+    </div>
 
     <p v-if="isGone" class="gone" role="status">{{ t('legal.officer.suggestions.gone') }}</p>
     <ResourceState :resource="list" :rows="3">
       <p v-if="rows.length === 0" class="quiet">{{ t(view === 'proposed' ? 'legal.officer.suggestions.none' : 'legal.officer.suggestions.noneOfThese') }}</p>
-      <FirstFew v-else v-slot="{ rows: shown }" :rows="rows" :most="8" :named="rows.findIndex(({ id }) => named === `suggestion:${id}`)">
+      <FirstFew v-else v-slot="{ rows: shown }" :rows="rows" :most="8" :named="rows.findIndex(({ id }) => named === `suggestion:${id}`)" inset>
       <ul class="put">
         <li v-for="row in shown" :id="`suggestion:${row.id}`" :key="row.id" :class="{ 'put__named': named === `suggestion:${row.id}` }">
           <div class="put__what">
             <p class="put__title">{{ isolateFigures(titleOf(row)) }}</p>
-            <p>{{ isolateFigures(inLocale(row, 'act', locale)) }}</p>
+            <p :class="{ 'sr-only': actForAll !== null }">{{ isolateFigures(inLocale(row, 'act', locale)) }}</p>
             <p class="put__quiet">
               {{ isolateFigures(found(row)) }}
               <router-link v-if="row.about" :to="row.about">{{ t('legal.officer.suggestions.about') }}</router-link>
@@ -106,6 +116,7 @@ function settled() {
         </li>
       </ul>
       </FirstFew>
+      <ListNotes v-if="actForAll" :notes="[actForAll]" class="put__notes" />
     </ResourceState>
 
     <ActForm
@@ -139,19 +150,21 @@ function settled() {
 </template>
 
 <style scoped>
-.view { min-width: 14rem; }
-.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.gone { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.put__notes { padding: 0 var(--space-5) var(--space-5); }
+.view { padding: var(--space-3) var(--space-5); border-block-end: 1px solid var(--line); }
+.quiet, .gone { margin: 0; padding: var(--space-4) var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.gone { color: var(--text); }
 .subject { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.put { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); overflow: hidden; }
-.put li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-4); padding: var(--space-4) var(--space-4); scroll-margin-block: 80px; }
-.put li + li { border-block-start: 1px solid var(--border); }
-.put__named { box-shadow: inset 3px 0 0 var(--brand-500); }
+.put { margin: 0; padding: var(--space-2) 0; list-style: none; }
+.put li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-5); scroll-margin-block: var(--space-8); }
+.put .put__named { background: var(--up); box-shadow: inset 3px 0 0 var(--bone); }
+[dir='rtl'] .put .put__named { box-shadow: inset -3px 0 0 var(--bone); }
 .put__what { flex: 1 1 20rem; min-width: 0; overflow-wrap: anywhere; }
-.put__what p { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.put__what .put__title { font-size: var(--type-2); font-weight: 500; }
-.put__what .put__quiet { margin-block-start: var(--space-1); font-size: var(--type-1); color: var(--text-muted); }
-.put__quiet a { margin-inline-start: var(--space-2); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.put__what .put__note { margin-block-start: var(--space-2); padding-inline-start: var(--space-3); font-size: var(--type-1); border-inline-start: 2px solid var(--border-strong); }
+.put__what p { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.put__what .put__title { font-size: var(--type-2); color: var(--text); }
+.put__what .put__quiet { color: var(--text-3); }
+.put__quiet a { margin-inline-start: var(--space-2); color: var(--text-2); }
+.put__what .put__note { margin-block-start: var(--space-2); padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--edge); }
 .put__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 640px) { .put li, .quiet, .gone { padding-inline: var(--space-4); } }
 </style>

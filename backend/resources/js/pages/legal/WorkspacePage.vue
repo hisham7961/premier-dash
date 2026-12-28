@@ -12,9 +12,10 @@ import OpenableLink from '../../components/legal/OpenableLink.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import AskingTalk from '../../components/AskingTalk.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
+import Tile from '../../components/layout/Tile.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import WorkspaceTabs from '../../components/legal/workspace/WorkspaceTabs.vue';
 import { ai, legalWorkspace as api } from '../../api/endpoints.js';
 import { asWritten } from '../../lib/bilingual.js';
@@ -80,53 +81,28 @@ function another() {
     <WorkspaceTabs />
     <AlertBanner v-if="closed" tone="warning" :title="t('assistant.notReady')" :body="standing.blockers.join(' ')" />
 
-    <div class="columns">
-      <section class="talk">
+    <TileGrid>
+      <Tile :title="words('title', { name: asWritten(name) })" :wide="8">
+        <template v-if="messages.length > 0" #acts><button type="button" class="link" @click="another">{{ words('start') }}</button></template>
         <AskingTalk :asking="asking" :closed="closed" :placeholder="words('placeholder')" :gone="{ title: words('notHere'), body: words('notHereBody') }" @again="goOn(named)">
-          <template #start>
-            <div>
-              <h2 class="talk__title">{{ words('title', { name: asWritten(name) }) }}</h2>
-              <p class="talk__body">{{ words('body') }}</p>
-            </div>
-          </template>
+          <template #start><p class="body">{{ words('body') }}</p></template>
         </AskingTalk>
-        <p class="talk__foot">
-          <button v-if="messages.length > 0" type="button" class="talk__link" @click="another">{{ words('start') }}</button>
-          <OpenableLink to="/assistant" class="talk__link">{{ words('full') }}</OpenableLink>
-        </p>
-      </section>
+        <template #foot><OpenableLink to="/assistant" class="link">{{ words('full') }}</OpenableLink></template>
+      </Tile>
 
-      <PageSection :title="t('legal.workspace.earlier.title')">
+      <Tile :title="t('legal.workspace.earlier.title')" :wide="4">
         <ResourceState :resource="earlier" :rows="3">
-          <RowList v-if="before.length > 0" :rows="before" />
-          <p v-else class="quiet">{{ t('legal.workspace.earlier.none') }}</p>
+          <RowList v-if="before.length > 0" :rows="before" bare />
+          <p v-else class="body">{{ t('legal.workspace.earlier.none') }}</p>
         </ResourceState>
-        <p class="talk__foot"><router-link to="/legal/workspace/history" class="talk__link">{{ t('legal.workspace.earlier.all') }}</router-link></p>
-      </PageSection>
-    </div>
+        <template #foot><router-link to="/legal/workspace/history" class="link">{{ t('legal.workspace.earlier.all') }}</router-link></template>
+      </Tile>
+    </TileGrid>
   </LegalPage>
 </template>
 
 <style scoped>
-.columns { display: grid; gap: var(--space-5) var(--space-6); align-items: start; }
-.talk {
-    display: grid;
-    gap: var(--space-3);
-    min-width: 0;
-    padding: var(--space-5);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.talk__title { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; }
-.talk__body { margin: var(--space-2) 0 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
-.talk__foot { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; }
-.talk__link { padding: 0; border: 0; background: none; font: inherit; font-size: var(--type-1); line-height: var(--leading-read); color: var(--brand-ink); text-decoration-line: underline; cursor: pointer; }
-.talk__link:hover, .talk__link:focus-visible { text-decoration: underline; }
-.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-@media (min-width: 1100px) {
-    .columns { grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); }
-}
-@media (max-width: 640px) {
-    .talk { padding: var(--space-4); }
-}
+.body { margin: 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-3); }
+.link { padding: 0; border: 0; background: none; font: inherit; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); text-decoration: underline; text-decoration-color: var(--control); text-underline-offset: 4px; cursor: pointer; }
+.link:hover { color: var(--text); }
 </style>

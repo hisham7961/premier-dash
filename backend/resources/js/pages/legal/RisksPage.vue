@@ -5,28 +5,28 @@
  * cost and where it is worst are of one company, and are not added up.
  *
  * What an authority has imposed and what a rule might yet charge are two figures and never one:
- * the first is owed and the second may never be.
+ * the first is owed and the second may never be. A critical breach that is confirmed stands beside the figure on the
+ * signal, whatever the register is narrowed to.
  */
 import { computed, ref } from 'vue';
+import BarField from '../../components/frame/BarField.vue';
 import CriticalBreaches from '../../components/legal/risk/CriticalBreaches.vue';
 import DataTable from '../../components/DataTable.vue';
+import ForecastTile from '../../components/legal/risk/PenaltyForecast.vue';
 import EachCompany from '../../components/legal/EachCompany.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
-import FigureStrip from '../../components/FigureStrip.vue';
 import FigureValue from '../../components/FigureValue.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import OpenableName from '../../components/OpenableName.vue';
-import HiddenByOpening from '../../components/legal/HiddenByOpening.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import PageSection from '../../components/PageSection.vue';
-import PenaltyForecast from '../../components/legal/risk/PenaltyForecast.vue';
+import LegalRegister from '../../components/legal/LegalRegister.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RiskForm from '../../components/legal/risk/RiskForm.vue';
 import RiskGrid from '../../components/legal/risk/RiskGrid.vue';
 import RiskTable from '../../components/legal/risk/RiskTable.vue';
-import StateBlock from '../../components/StateBlock.vue';
-import TablePager from '../../components/TablePager.vue';
+import Tile from '../../components/layout/Tile.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
@@ -88,9 +88,9 @@ const openRisks = computed(() => counted(cells.value?.counted));
 
 const facts = computed(() => [
     ...(mayReadMoney.value
-        ? [{ key: 'imposed', label: t('legal.risk.imposed'), metric: money.value.imposed, tone: 'danger' }, { key: 'open', label: t('legal.risk.openRisks'), metric: openRisks.value, kind: 'count' }]
+        ? [{ key: 'imposed', label: t('legal.risk.imposed'), metric: money.value.imposed ?? {} }, { key: 'open', label: t('legal.risk.openRisks'), metric: openRisks.value, kind: 'count' }]
         : []),
-    { key: 'late', label: t('legal.risk.pastDeadline'), metric: counted(cells.value?.overdue), kind: 'count', tone: 'danger', to: register.address({ passed: '1', show: undefined }) },
+    { key: 'late', label: t('legal.risk.pastDeadline'), metric: counted(cells.value?.overdue), kind: 'count' },
     { key: 'proposed', label: t('legal.risk.proposals'), metric: counted(cells.value?.proposed), kind: 'count' },
 ]);
 
@@ -124,25 +124,32 @@ const placeColumns = computed(() => [
 
 /* ── The register ──────────────────────────────────────────────────────────────────────── */
 
-const { meta, rows } = register;
+const { meta } = register;
 const alwaysShown = computed(() => meta.value?.always_shown ?? []);
 const elsewhere = computed(() => meta.value?.critical_elsewhere ?? []);
-const withheld = computed(() => (meta.value === null ? null : [
-    meta.value.may_read_financial_exposure === false && t('legal.risk.moneyWithheld'),
-    meta.value.may_read_parties === false && t('legal.risk.partiesWithheld'),
-].filter(Boolean).join(' ') || null));
-
-const menus = computed(() => [
-    { key: 'show', label: t('legal.risk.show.label'), options: [{ value: '', label: t('legal.risk.show.open') }, ...choices(['closed', 'all'], t, 'legal.risk.show')] },
-    { key: 'severity', label: t('legal.risk.severityLabel'), options: [{ value: '', label: t('legal.risk.anySeverity') }, ...choices(SEVERITIES, t, 'legal.risk.severity')] },
-    { key: 'likelihood', label: t('legal.risk.likelihoodLabel'), options: [{ value: '', label: t('legal.risk.anyLikelihood') }, ...choices(LIKELIHOODS, t, 'legal.risk.likelihood')] },
-    { key: 'determination', label: t('legal.risk.standing'), options: [{ value: '', label: t('legal.risk.anyStanding') }, ...choices(STANDINGS, t, 'legal.risk.determination')] },
-    { key: 'passed', label: t('legal.risk.deadline'), options: [{ value: '', label: t('legal.risk.anyDeadline') }, { value: '1', label: t('legal.risk.onlyPassed') }] },
+const withheld = computed(() => [
+    meta.value?.may_read_financial_exposure === false && t('legal.risk.moneyWithheld'),
+    meta.value?.may_read_parties === false && t('legal.risk.partiesWithheld'),
 ]);
 
-const NARROWS = ['show', 'severity', 'likelihood', 'determination', 'passed'];
-const BEHIND = ['likelihood', 'passed'];
-const narrowed = computed(() => register.narrowed(NARROWS) > 0);
+/** With no critical breach beside the figure, those whose day has passed are the ones that want somebody. */
+const breached = computed(() => alwaysShown.value.length > 0 || elsewhere.value.length > 0);
+const late = computed(() => (every.value || breached.value ? null : { key: 'late', label: t('legal.risk.pastDeadline'), held: cells.value?.overdue ?? null, shows: { passed: '1' } }));
+const lenses = computed(() => [
+    { key: 'open', label: t('legal.risk.show.open'), shows: {} },
+    { key: 'late', label: t('legal.risk.onlyPassed'), shows: { passed: '1' } },
+    { key: 'closed', label: t('legal.risk.show.closed'), shows: { show: 'closed' } },
+    { key: 'all', label: t('legal.risk.show.all'), shows: { show: 'all' } },
+]);
+const menus = computed(() => [
+    { key: 'severity', label: t('legal.risk.severityLabel'), options: [{ value: '', label: t('legal.risk.anySeverity') }, ...choices(SEVERITIES, t, 'legal.risk.severity')] },
+    { key: 'determination', label: t('legal.risk.standing'), options: [{ value: '', label: t('legal.risk.anyStanding') }, ...choices(STANDINGS, t, 'legal.risk.determination')] },
+    { key: 'likelihood', label: t('legal.risk.likelihoodLabel'), options: [{ value: '', label: t('legal.risk.anyLikelihood') }, ...choices(LIKELIHOODS, t, 'legal.risk.likelihood')] },
+]);
+
+const BEHIND = ['likelihood'];
+const narrowed = computed(() => register.narrowed(['show', 'severity', 'likelihood', 'determination', 'passed']) > 0);
+const nothing = computed(() => t(narrowed.value || viewed.value || found.value !== 'any' ? 'legal.risk.noneMatch' : auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.risk.noneRecorded'));
 const foundMenu = computed(() => choices(['any', 'months12', 'year', 'quarter'], t, 'legal.risk.foundWhen'));
 
 const list = ref(null);
@@ -166,82 +173,92 @@ function recorded() {
 
 <template>
   <LegalPage :title="t('legal.risk.title')" :subtitle="t('legal.risk.subtitle')" entity several :follows="['place', 'form']">
-    <template v-if="mayRecord && !every" #actions>
-      <UiButton variant="primary" @click="recording = true">{{ t('legal.risk.record') }}</UiButton>
-    </template>
     <template #choices>
-      <UiField :label="t('legal.risk.found')" for-id="risks-found" class="found">
+      <BarField :label="t('legal.risk.found')" for-id="risks-found">
         <UiSelect id="risks-found" :model-value="found" :options="foundMenu" @update:model-value="register.set({ found: $event === 'any' ? undefined : $event })" />
-      </UiField>
+      </BarField>
     </template>
 
-    <CriticalBreaches :risks="alwaysShown" :elsewhere="elsewhere" :several="every" />
+    <CriticalBreaches v-if="every || !together" :risks="alwaysShown" :elsewhere="elsewhere" :several="every" />
 
     <ResourceState v-if="every" :resource="open">
       <EachCompany :meta="open.data.value?.meta" :address="register.address" :figures="each" />
       <p class="none">{{ t('legal.risk.oneByOne') }}</p>
     </ResourceState>
-    <ResourceState v-else-if="together" :resource="exposure">
-      <div class="cost">
-        <LeadFigure v-if="mayReadMoney" :label="t('legal.risk.potential')" :metric="money.potential">
-          <ul class="scope figures">
-            <li v-for="line in scope" :key="line">{{ line }}</li>
-          </ul>
-        </LeadFigure>
-        <LeadFigure v-else :label="t('legal.risk.openRisks')" :metric="openRisks" kind="count">
-          <p class="scope">{{ t('legal.risk.moneyWithheld') }}</p>
-        </LeadFigure>
-        <FigureStrip :figures="facts" />
-      </div>
-
-      <PageSection v-for="group in alternatives" :key="group.group" :title="t('legal.risk.onlyOne')" :subtitle="t(`legal.risk.${group.because === 'undecided' ? 'undecided' : 'governed'}`)">
-        <ul class="readings">
-          <li v-for="reading in group.alternatives" :key="reading.risk_id">
-            <OpenableName :to="{ name: 'legal.risk', params: { risk: reading.risk_id } }">{{ nameIn(titleOf(reading, locale) ?? t('legal.risk.titleWithheld')) }}</OpenableName>
-            <FigureValue v-if="reading.penalty" :metric="reading.penalty" class="readings__figure" />
-            <span v-else class="readings__quiet">{{ t('legal.risk.withheld') }}</span>
-          </li>
-        </ul>
-      </PageSection>
-
-      <PageSection v-if="places.length > 1" :title="t('legal.risk.byPlace')" framed>
-        <DataTable :columns="placeColumns" :rows="places">
-          <template #cell-potential="{ value }"><FigureValue :metric="value" /></template>
-          <template #cell-imposed="{ value }"><FigureValue :metric="value" /></template>
-        </DataTable>
-      </PageSection>
-    </ResourceState>
-
-    <PageSection v-if="!every && together" :title="t('legal.risk.heat')">
-      <ResourceState :resource="grid">
-        <p v-if="cells.cells.length === 0" class="none">{{ t(viewed ? 'legal.view.nothing' : 'legal.risk.noneRecorded') }}</p>
-        <RiskGrid v-else :grid="cells" @open="openCell" />
+    <template v-else-if="together">
+      <ResourceState :resource="exposure">
+        <LeadArea
+          :label="t(mayReadMoney ? 'legal.risk.potential' : 'legal.risk.openRisks')"
+          :metric="mayReadMoney ? money.potential : openRisks"
+          :kind="mayReadMoney ? 'money' : 'count'"
+          :finding="mayReadMoney ? null : t('legal.risk.moneyWithheld')"
+          :facts="facts"
+        >
+          <template v-if="mayReadMoney" #change>
+            <ul class="scope figures"><li v-for="line in scope" :key="line">{{ line }}</li></ul>
+          </template>
+          <template v-if="breached" #beside><CriticalBreaches :risks="alwaysShown" :elsewhere="elsewhere" /></template>
+        </LeadArea>
       </ResourceState>
-    </PageSection>
 
-    <PageSection ref="list" :title="t('legal.risk.register')" :subtitle="withheld">
-      <template v-if="narrowed" #actions>
-        <router-link :to="register.address(Object.fromEntries(NARROWS.map((name) => [name, undefined])))" class="clear">{{ t('legal.frame.clearFilters') }}</router-link>
+      <TileGrid>
+        <Tile :title="t('legal.risk.heat')" :wide="places.length > 1 || alternatives.length > 0 ? 8 : 12">
+          <ResourceState :resource="grid">
+            <p v-if="cells.cells.length === 0" class="none">{{ t(viewed ? 'legal.view.nothing' : 'legal.risk.noneRecorded') }}</p>
+            <RiskGrid v-else :grid="cells" @open="openCell" />
+          </ResourceState>
+        </Tile>
+        <Tile v-if="places.length > 1 || alternatives.length > 0" :title="t(alternatives.length > 0 ? 'legal.risk.onlyOne' : 'legal.risk.byPlace')" :wide="4" class="beside-grid">
+          <div v-for="group in alternatives" :key="group.group" class="group">
+            <p class="none">{{ t(`legal.risk.${group.because === 'undecided' ? 'undecided' : 'governed'}`) }}</p>
+            <ul class="readings">
+              <li v-for="reading in group.alternatives" :key="reading.risk_id">
+                <OpenableName :to="{ name: 'legal.risk', params: { risk: reading.risk_id } }">{{ nameIn(titleOf(reading, locale) ?? t('legal.risk.titleWithheld')) }}</OpenableName>
+                <FigureValue v-if="reading.penalty" :metric="reading.penalty" />
+                <span v-else class="none">{{ t('legal.risk.withheld') }}</span>
+              </li>
+            </ul>
+          </div>
+          <template v-if="places.length > 1">
+            <h3 v-if="alternatives.length > 0" class="second">{{ t('legal.risk.byPlace') }}</h3>
+            <DataTable :columns="placeColumns" :rows="places">
+              <template #cell-potential="{ value }"><FigureValue :metric="value" /></template>
+              <template #cell-imposed="{ value }"><FigureValue :metric="value" /></template>
+            </DataTable>
+          </template>
+        </Tile>
+      </TileGrid>
+    </template>
+
+    <LegalRegister
+      ref="list"
+      :list="register"
+      :noun="t('legal.risk.register')"
+      :notes="withheld"
+      :exception="late"
+      :lenses="lenses"
+      :nothing="nothing"
+      :opens-with="t('legal.risk.show.open')"
+    >
+      <template v-if="mayRecord && !every" #acts>
+        <UiButton variant="secondary" @click="recording = true">{{ t('legal.risk.record') }}</UiButton>
       </template>
-      <FilterBar :hidden="register.narrowed(BEHIND)" class="menus">
-        <UiField v-for="menu in menus.filter(({ key }) => !BEHIND.includes(key))" :key="menu.key" :label="menu.label" :for-id="`risks-${menu.key}`">
-          <UiSelect :id="`risks-${menu.key}`" :model-value="filters[menu.key]" :options="menu.options" @update:model-value="register.set({ [menu.key]: $event })" />
-        </UiField>
-        <template #more>
-          <UiField v-for="menu in menus.filter(({ key }) => BEHIND.includes(key))" :key="menu.key" :label="menu.label" :for-id="`risks-${menu.key}`">
+      <template #bar>
+        <FilterBar :hidden="register.narrowed(BEHIND)" :clear="narrowed ? () => register.clear() : null">
+          <UiField v-for="menu in menus.filter(({ key }) => !BEHIND.includes(key))" :key="menu.key" :label="menu.label" :for-id="`risks-${menu.key}`">
             <UiSelect :id="`risks-${menu.key}`" :model-value="filters[menu.key]" :options="menu.options" @update:model-value="register.set({ [menu.key]: $event })" />
           </UiField>
-        </template>
-      </FilterBar>
-      <ResourceState :resource="register.resource">
-        <HiddenByOpening v-if="register.hidden.value > 0" :list="register" :opens-with="t('legal.risk.show.open')" />
-        <StateBlock v-else-if="rows.length === 0" state="empty" :body="t(narrowed || viewed || found !== 'any' ? 'legal.risk.noneMatch' : auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.risk.noneRecorded')" :retryable="false" />
-        <RiskTable v-else :rows="rows" :every="every" />
-        <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="register.set({ page: $event })" @per-page="register.set({ per_page: $event })" />
-      </ResourceState>
-    </PageSection>
+          <template #more>
+            <UiField v-for="menu in menus.filter(({ key }) => BEHIND.includes(key))" :key="menu.key" :label="menu.label" :for-id="`risks-${menu.key}`">
+              <UiSelect :id="`risks-${menu.key}`" :model-value="filters[menu.key]" :options="menu.options" @update:model-value="register.set({ [menu.key]: $event })" />
+            </UiField>
+          </template>
+        </FilterBar>
+      </template>
+      <template #default="{ rows }"><RiskTable :rows="rows" :every="every" /></template>
+    </LegalRegister>
 
-    <PageSection v-if="mayReadMoney && !every && together" :title="t('legal.risk.forecast')"><PenaltyForecast /></PageSection>
+    <ForecastTile v-if="mayReadMoney && !every && together" />
 
     <ExplainNotes :notes="[inLanguage(locale, meta?.note, meta?.note_ar), inLanguage(locale, money.caveat, money.caveat_ar), t('legal.risk.independentJudgements')]" />
 
@@ -250,31 +267,14 @@ function recorded() {
 </template>
 
 <style scoped>
-.found { flex: 0 1 220px; }
-.cost { display: grid; gap: var(--space-3); }
-.scope { margin: 0; padding: 0; list-style: none; }
-.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.menus { margin-block-end: var(--space-3); }
-.clear { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.readings {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.readings li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-1) var(--space-5);
-    padding: var(--space-3) var(--space-4);
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-}
-.readings li + li { border-block-start: 1px solid var(--border); }
-.readings a { flex: 1 1 18rem; min-width: 0; color: var(--text); text-decoration-color: var(--border-control); text-underline-offset: 4px; }
-.readings__figure { font-weight: 500; }
-.readings__quiet { color: var(--text-muted); }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.scope { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.group { display: grid; gap: var(--space-2); }
+.group { margin-block-start: var(--space-5); }
+.second { margin: var(--space-6) 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-2); }
+.readings { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.readings li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-5); font-size: var(--type-2); line-height: var(--leading-body); }
+.readings a { flex: 1 1 14rem; min-width: 0; color: var(--text); }
+/* Under the grid, which has a row to itself in a window of this width, it has the whole row as well. */
+@media (min-width: 720px) and (max-width: 1099px) { .beside-grid { grid-column: 1 / -1; } }
 </style>

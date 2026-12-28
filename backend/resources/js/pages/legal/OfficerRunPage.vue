@@ -11,8 +11,9 @@ import FactList from '../../components/legal/FactList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import OfficerStep from '../../components/legal/officer/OfficerStep.vue';
-import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import { isolateFigures } from '../../components/figureText.js';
@@ -89,28 +90,28 @@ const undoneLine = ({ step, what, count }) => {
         :tone="RUN_TONES[run.state.code]"
         :why="run.why === null ? null : said(run.why, locale)"
         :notes="notes"
-      >
-        <FactList :facts="facts" />
-      </StandingLead>
+      />
 
-      <PageSection v-if="undone.length > 0" :title="words('undoneTitle')">
-        <ul class="undone">
-          <li v-for="one in undone" :key="`${one.step}:${one.what}`">{{ isolateFigures(undoneLine(one)) }}</li>
-        </ul>
-      </PageSection>
-
-      <PageSection v-if="run.steps.length > 0" :title="words('steps')">
-        <ol class="steps">
-          <OfficerStep v-for="step in run.steps" :key="step.key" :step="step" />
-        </ol>
-      </PageSection>
+      <Sheet>
+        <template #margin><FactList :facts="facts" /></template>
+        <SheetPart v-if="undone.length > 0" :title="words('undoneTitle')" :level="2">
+          <ul class="undone">
+            <li v-for="one in undone" :key="`${one.step}:${one.what}`">{{ isolateFigures(undoneLine(one)) }}</li>
+          </ul>
+        </SheetPart>
+        <SheetPart v-if="run.steps.length > 0" :title="words('steps')" :level="2">
+          <ol class="steps">
+            <OfficerStep v-for="step in run.steps" :key="step.key" :step="step" />
+          </ol>
+        </SheetPart>
+      </Sheet>
       <ListNotes v-if="note" :notes="[said(note, locale)]" />
     </ResourceState>
   </LegalPage>
 </template>
 
 <style scoped>
-.undone, .steps { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.undone li { padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
-.undone li + li, .steps > * + * { border-block-start: 1px solid var(--border); }
+.undone, .steps { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.steps { gap: var(--space-5); }
+.undone li { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 </style>

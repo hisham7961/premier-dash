@@ -5,7 +5,7 @@
  * Nothing recorded is neither done nor missed, and what nobody can tell of then is counted beside it.
  */
 import { computed } from 'vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 import { formatDate } from '../../../lib/format.js';
@@ -27,7 +27,7 @@ const looked = computed(() => ({
 </script>
 
 <template>
-  <PageSection :title="t('legal.duty.earlier.title')" :subtitle="isolateFigures(looked)">
+  <SheetPart :title="t('legal.duty.earlier.title')" :note="isolateFigures(looked)" beside>
     <div class="earlier">
       <p v-if="earlier.nothing_recorded > 0">
         <strong>{{ isolateFigures(tn('legal.duty.earlier.recorded', earlier.nothing_recorded)) }}</strong>
@@ -41,12 +41,12 @@ const looked = computed(() => ({
         <ul class="earlier__list"><li v-for="gap in earlier.gaps" :key="gap.en">{{ isolateFigures(said(gap, locale)) }}</li></ul>
       </template>
     </div>
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>
-.earlier { display: grid; gap: var(--space-2); max-width: 50rem; font-size: var(--type-1); line-height: var(--leading-read); }
+.earlier { display: grid; gap: var(--space-2); max-width: 50rem; font-size: var(--type-2); line-height: var(--leading-read); }
 .earlier p { margin: 0; }
-.earlier a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.earlier__list { display: grid; gap: var(--space-1); margin: 0; padding-inline-start: var(--space-4); }
+.earlier strong { font-weight: 500; }
+.earlier__list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); color: var(--text-3); }
 </style>

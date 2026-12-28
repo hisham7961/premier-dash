@@ -74,17 +74,17 @@ function leave() {
 .once__body { color: var(--text); }
 .once__link {
     width: 100%;
-    padding: var(--space-3) var(--space-3);
+    padding: var(--space-3);
     resize: none;
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-md);
-    background: var(--surface-sunken);
+    border: 1px solid var(--control);
+    border-radius: var(--corner-inner);
+    background: var(--up);
     color: var(--text);
     font-family: var(--font-mono, monospace);
     font-size: var(--type-1);
     line-height: var(--leading-body);
     overflow-wrap: anywhere;
 }
-.once .once__note { color: var(--text-muted); }
-.once .once__warning { font-weight: 500; color: var(--danger-text); }
+.once .once__note { color: var(--text-3); }
+.once .once__warning { color: var(--critical); }
 </style>

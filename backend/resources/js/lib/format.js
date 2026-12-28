@@ -72,6 +72,14 @@ export function formatDate(value, locale = 'en') {
         .format(new Date(value));
 }
 
+/** A calendar day beside others: `13 Dec`, and `13 Dec 2027` where it is not in the year being lived. */
+export function formatDay(value, locale = 'en') {
+    if (!value) return '—';
+    const isThisYear = String(value).slice(0, 4) === dtf('en-CA', { year: 'numeric' }).format(new Date());
+
+    return isThisYear ? dtf(locale, { day: 'numeric', month: 'short' }, 'UTC').format(new Date(String(value).slice(0, 10))) : formatDate(value, locale);
+}
+
 /**
  * Two calendar dates as one range: "Dec 23, 2025 – Dec 22, 2026".
  *

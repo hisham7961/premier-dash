@@ -75,23 +75,18 @@ async function look() {
     <RefusalNote :reasons="refusals" />
   </div>
   <template v-if="named.missing.length > 0">
-    <h3 class="missing">{{ t('legal.risk.rule.missing') }}</h3>
+    <h4 class="missing">{{ t('legal.risk.rule.missing') }}</h4>
     <MissingPieces :pieces="named.missing" />
   </template>
   <RiskRule :open="naming" :risk="risk" @close="naming = false" @named="emit('changed')" />
 </template>
 
 <style scoped>
-.rule {
-    padding: var(--space-4) var(--space-4);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
 .rule p { margin: 0; }
-.rule__name { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.rule__quiet { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
-.rule .rule__verdict { margin-block-start: var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.rule__conditions { margin-block: var(--space-1); }
+.rule__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.rule__quiet { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
+.rule .rule__verdict { margin-block-start: var(--space-3); font-size: var(--type-3); line-height: var(--leading-body); color: var(--text); }
+.rule__conditions { margin-block: var(--space-2); }
 .rule__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
-.missing { margin: var(--space-3) 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.missing { margin: var(--space-5) 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 </style>

@@ -4,16 +4,17 @@
  * evidence it rests on, what is being done, and whether it is over.
  */
 import { computed, ref } from 'vue';
-import OpenableName from '../../components/OpenableName.vue';
 import DataTable from '../../components/DataTable.vue';
+import DueDay from '../../components/legal/DueDay.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FigureValue from '../../components/FigureValue.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import PageSection from '../../components/PageSection.vue';
+import NameCell from '../../components/legal/NameCell.vue';
+import PenaltyAmount from '../../components/legal/risk/PenaltyAmount.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RecordTrail from '../../components/legal/RecordTrail.vue';
+import RowList from '../../components/legal/RowList.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RiskActions from '../../components/legal/risk/RiskActions.vue';
 import RiskClosing from '../../components/legal/risk/RiskClosing.vue';
@@ -23,7 +24,10 @@ import RiskEvidence from '../../components/legal/risk/RiskEvidence.vue';
 import RiskFine from '../../components/legal/risk/RiskFine.vue';
 import RiskForm from '../../components/legal/risk/RiskForm.vue';
 import RiskMarks from '../../components/legal/risk/RiskMarks.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import UiButton from '../../components/UiButton.vue';
+import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import { risks as api } from '../../api/endpoints.js';
@@ -71,12 +75,6 @@ const priced = computed(() => risk.value.penalty?.currency != null);
 const penaltyLabel = computed(() => (priced.value && risk.value.penalty.is_imposed
     ? t('legal.risk.penaltyThat', { basis: t(`legal.risk.penaltyBasis.${risk.value.penalty.basis}`) })
     : t('legal.risk.penalty')));
-/** Words where there is no figure: it is withheld, or nobody has one yet. */
-const words = computed(() => {
-    if (!maySeeMoney.value) return t('legal.risk.withheld');
-
-    return priced.value ? null : t('legal.risk.noAmount');
-});
 const why = computed(() => {
     if (!maySeeMoney.value) return t('legal.risk.moneyWithheld');
     if (priced.value) return null;
@@ -125,25 +123,31 @@ const fineActs = {
     loosen: (payment) => onAnyFine.loosen(about(), payment),
 };
 const hasAFine = computed(() => Boolean(risk.value.fine.standing || risk.value.fine.waiting || risk.value.fine.earlier.length > 0));
-/** The day what is left has to be paid by. */
-const payBy = computed(() => (risk.value.fine.standing?.due_on ? t('legal.risk.fine.by', { on: formatDate(risk.value.fine.standing.due_on, locale.value) }) : null));
+/** Recording what the authority decided is the step this record waits for, unless its closing already waits for somebody. */
+const mayRecordFine = computed(() => risk.value.fine.may.record && !hasAFine.value);
+const isClosing = computed(() => ['waiting', 'approved'].includes(risk.value.closure.state));
 
 /* ── What is known of it, and putting that right ───────────────────────────────────────── */
 
 const correcting = ref(false);
+const mayHandle = computed(() => mayWrite.value && !risk.value.is_closed);
+const plan = computed(() => [{ key: 'plan', label: t('legal.risk.form.plan'), value: risk.value.remediation_plan }]);
+/** The cases that turn on it, each a way to its own record. */
+const cases = computed(() => risk.value.cases.map((one) => ({ key: one.id, name: `${t(`legal.risk.caseType.${one.type}`)}: ${t(`legal.risk.caseStage.${one.stage}`)}`, to: { name: 'legal.case', params: { case: one.id } } })));
 
 const facts = computed(() => {
     const one = risk.value;
     const confidence = one.confidence === null ? null : `${formatNumber(Math.round(Number(one.confidence) * 100), { locale: locale.value })}%`;
 
     return [
+        { key: 'handling', label: t('legal.risk.handling'), value: mayHandle.value ? null : t(`legal.risk.remediation.${one.remediation_state}`) },
+        { key: 'responsible', label: t('legal.risk.responsibleLabel'), value: one.responsible ?? t('legal.risk.unassigned') },
         { key: 'severity', label: t('legal.risk.severityLabel'), value: t(`legal.risk.severity.${one.severity}`) },
         { key: 'likelihood', label: t('legal.risk.likelihoodLabel'), value: t(`legal.risk.likelihood.${one.likelihood}`) },
         { key: 'confidence', label: t('legal.risk.confidenceLabel'), value: confidence },
         { key: 'standing', label: t('legal.risk.standing'), value: t(`legal.risk.determination.${one.determination}`), note: one.attested_by ? t('legal.risk.confirmedBy', { name: nameIn(one.attested_by), date: formatDate(one.attested_at, locale.value) }) : t(`legal.risk.determinationNote.${one.determination}`) },
         { key: 'document', label: t('legal.risk.confirm.document'), value: one.determining_document },
         { key: 'duty', label: t('legal.risk.form.duty'), value: one.obligation && inLanguage(locale.value, one.obligation.title, one.obligation.title_ar), to: one.obligation && opens({ name: 'legal.duty', params: { duty: one.obligation.id } }) },
-        { key: 'plan', label: t('legal.risk.form.plan'), value: one.remediation_plan },
         { key: 'needed', label: t('legal.risk.form.neededToClose'), value: one.required_closure_documents.map((kind) => t(`legal.risk.evidenceKind.${kind}`)).join(locale.value === 'ar' ? '، ' : ', ') },
     ];
 });
@@ -170,100 +174,80 @@ const said = (field, value) => ({
 </script>
 
 <template>
-  <LegalPage :title="isolateFigures(title)" whose>
-    <template v-if="mayWrite && risk?.is_closed === false" #actions>
-      <UiButton variant="secondary" @click="correcting = true">{{ t('legal.risk.correct') }}</UiButton>
-    </template>
-    <RecordState :resource="record" :title="t('legal.risk.notHere')" :body="t('legal.risk.notHereBody')">
-      <div class="about">
-        <p class="about__where"><RiskMarks :risk="risk" /> <span>{{ isolateFigures(found) }}</span></p>
-        <p v-if="risk.description" class="about__what" dir="auto">{{ inLanguage(locale, risk.description, risk.description_ar) }}</p>
-        <p v-else-if="risk.masked" class="about__quiet">{{ t('legal.risk.partiesWithheld') }}</p>
+  <LegalPage
+    :title="isolateFigures(title)"
+    :record="t('legal.risk.risk')"
+    :under="risk ? isolateFigures(found) : null"
+    :figure-label="risk ? penaltyLabel : null"
+    whose
+  >
+    <template v-if="risk" #figure><PenaltyAmount :risk="risk" :says-basis="!risk.penalty?.is_imposed" /></template>
+    <template v-if="risk" #standing>
+      <div class="stands">
+        <p class="stands__day"><span class="quiet">{{ t('legal.risk.deadline') }}</span> <DueDay :on="risk.statutory_deadline" :over="risk.is_closed">{{ t('legal.risk.noDeadline') }}</DueDay></p>
+        <RiskMarks :risk="risk" />
+        <p v-if="why" class="quiet">{{ why }}</p>
       </div>
+    </template>
+    <template v-if="risk && (mayHandle || mayRecordFine)" #actions>
+      <UiButton v-if="mayHandle" variant="secondary" @click="correcting = true">{{ t('legal.risk.correct') }}</UiButton>
+      <UiButton v-if="mayEstimate" variant="secondary" @click="estimating = true">{{ t('legal.risk.estimate.title') }}</UiButton>
+      <UiButton v-if="mayRecordFine" :variant="isClosing ? 'secondary' : 'primary'" :loading="dialog.opening.value !== null" @click="fineActs.record">{{ t('legal.risk.fine.record') }}</UiButton>
+    </template>
 
-      <LeadFigure :label="penaltyLabel" :metric="risk.penalty?.figure" :statement="words">
-        <dl class="when">
-          <div>
-            <dt>{{ t('legal.risk.deadline') }}</dt>
-            <dd v-if="risk.statutory_deadline">
-              <bdi>{{ formatDate(risk.statutory_deadline, locale) }}</bdi>
-              <strong v-if="risk.is_overdue" class="when__late">{{ t('legal.risk.passed') }}</strong>
-            </dd>
-            <dd v-else>{{ t('legal.risk.noDeadline') }}</dd>
-          </div>
-          <div>
-            <dt><label for="risk-handling">{{ t('legal.risk.handling') }}</label></dt>
-            <dd>
-              <UiSelect v-if="mayWrite && !risk.is_closed" id="risk-handling" :model-value="risk.remediation_state" :options="handling" :disabled="movingNow" class="when__state" @update:model-value="handle" />
-              <template v-else>{{ t(`legal.risk.remediation.${risk.remediation_state}`) }}</template>
-            </dd>
-          </div>
-          <div>
-            <dt>{{ t('legal.risk.responsibleLabel') }}</dt>
-            <dd><bdi>{{ risk.responsible ?? t('legal.risk.unassigned') }}</bdi></dd>
-          </div>
-          <div v-if="risk.fine.left">
-            <dt>{{ t('legal.risk.fine.left') }}</dt>
-            <dd><FigureValue :metric="risk.fine.left" /> <span v-if="payBy">{{ isolateFigures(payBy) }}</span></dd>
-          </div>
-          <div v-if="risk.financial_impact">
-            <dt>{{ t('legal.risk.otherCost') }}</dt>
-            <dd><FigureValue :metric="risk.financial_impact.figure" /></dd>
-          </div>
-          <div v-if="risk.cases.length > 0">
-            <dt>{{ t('legal.risk.cases') }}</dt>
-            <dd>
-              <OpenableName v-for="one in risk.cases" :key="one.id" :to="{ name: 'legal.case', params: { case: one.id } }" class="when__case">
-                {{ t(`legal.risk.caseType.${one.type}`) }}: {{ t(`legal.risk.caseStage.${one.stage}`) }}
-              </OpenableName>
-            </dd>
-          </div>
-        </dl>
-        <RefusalNote :reasons="moveRefusals" />
-        <template #answer>
-          <p v-if="why" class="about__quiet">{{ why }}</p>
-          <div v-if="mayEstimate || (risk.fine.may.record && !hasAFine)" class="known">
-            <UiButton v-if="mayEstimate" variant="secondary" @click="estimating = true">{{ t('legal.risk.estimate.title') }}</UiButton>
-            <UiButton v-if="risk.fine.may.record && !hasAFine" variant="secondary" :loading="dialog.opening.value !== null" @click="fineActs.record">{{ t('legal.risk.fine.record') }}</UiButton>
+    <RecordState :resource="record" :title="t('legal.risk.notHere')" :body="t('legal.risk.notHereBody')">
+      <Sheet>
+        <SheetPart v-if="risk.description || risk.masked" :title="t('legal.risk.form.description')">
+          <p v-if="risk.description" class="reads" dir="auto">{{ inLanguage(locale, risk.description, risk.description_ar) }}</p>
+          <p v-else class="quiet">{{ t('legal.risk.partiesWithheld') }}</p>
+        </SheetPart>
+
+        <RiskFine v-if="hasAFine" :fine="risk.fine" :acts="fineActs" @changed="changed" />
+
+        <SheetPart :title="t('legal.risk.work.title')">
+          <FactList v-if="risk.remediation_plan" :facts="plan" class="plan" />
+          <RiskActions :risk="risk" :may-write="mayWrite" @changed="changed" />
+        </SheetPart>
+
+        <RiskEvidence :risk="risk" :may-write="mayWrite" @changed="changed" />
+        <SheetPart :title="t('legal.risk.ruleBroken')"><RiskConditions :risk="risk" :may-write="mayWrite" @changed="changed" /></SheetPart>
+
+        <SheetPart v-if="worked.length > 0" :title="t('legal.risk.estimate.record')" flush>
+          <DataTable :columns="workedColumns" :rows="worked">
+            <template #cell-rule="{ row }"><NameCell :name="inLanguage(locale, row.rule?.title, row.rule?.title_ar) ?? ''" :under="[termsInWords(row.terms, { t, tn, locale })]" /></template>
+            <template #cell-from="{ row }">
+              {{ workedFrom(row) }}
+              <span v-if="row.figures?.base_figure" class="under">{{ t('legal.risk.estimate.ofBase') }} <FigureValue :metric="row.figures.base_figure" /></span>
+            </template>
+            <template #cell-amount="{ row }">
+              <FigureValue v-if="row.figures" :metric="row.figures.figure" />
+              <template v-else>{{ t('legal.risk.withheld') }}</template>
+            </template>
+            <template #cell-recorded_at="{ value }"><bdi>{{ formatDate(value, locale) }}</bdi></template>
+          </DataTable>
+        </SheetPart>
+
+        <SheetPart :title="t('legal.risk.closingWords.title')"><RiskClosing :risk="risk" :may-write="mayWrite" @changed="changed" /></SheetPart>
+
+        <SheetPart :title="t('legal.frame.history')">
+          <ResourceState :resource="trail" :rows="3"><RecordTrail :rows="trail.data.value.data" :words="said" /></ResourceState>
+        </SheetPart>
+
+        <template #margin>
+          <div class="margin">
+            <div v-if="mayHandle">
+              <UiField :label="t('legal.risk.handling')" for-id="risk-handling">
+                <UiSelect id="risk-handling" :model-value="risk.remediation_state" :options="handling" :disabled="movingNow" @update:model-value="handle" />
+              </UiField>
+              <RefusalNote :reasons="moveRefusals" />
+            </div>
+            <dl v-if="risk.financial_impact" class="cost"><dt>{{ t('legal.risk.otherCost') }}</dt><dd><FigureValue :metric="risk.financial_impact.figure" /></dd></dl>
+            <div v-if="cases.length > 0"><p class="quiet">{{ t('legal.risk.cases') }}</p><RowList :rows="cases" bare /></div>
+            <FactList :facts="facts" />
+            <p class="quiet">{{ t('legal.risk.independentJudgements') }}</p>
           </div>
         </template>
-      </LeadFigure>
-
-      <RiskFine v-if="hasAFine" :fine="risk.fine" :acts="fineActs" @changed="changed" />
-      <RiskEvidence :risk="risk" :may-write="mayWrite" @changed="changed" />
-
-      <PageSection :title="t('legal.risk.ruleBroken')"><RiskConditions :risk="risk" :may-write="mayWrite" @changed="changed" /></PageSection>
-      <PageSection :title="t('legal.risk.work.title')"><RiskActions :risk="risk" :may-write="mayWrite" @changed="changed" /></PageSection>
-      <PageSection :title="t('legal.risk.closingWords.title')"><RiskClosing :risk="risk" :may-write="mayWrite" @changed="changed" /></PageSection>
-
-      <PageSection v-if="worked.length > 0" :title="t('legal.risk.estimate.record')" framed>
-        <DataTable :columns="workedColumns" :rows="worked">
-          <template #cell-rule="{ row }">
-            <span class="paper">{{ inLanguage(locale, row.rule?.title, row.rule?.title_ar) }}</span>
-            <span class="paper__says">{{ termsInWords(row.terms, { t, tn, locale }) }}</span>
-          </template>
-          <template #cell-from="{ row }">
-            {{ workedFrom(row) }}
-            <span v-if="row.figures?.base_figure" class="paper__says">{{ t('legal.risk.estimate.ofBase') }} <FigureValue :metric="row.figures.base_figure" /></span>
-          </template>
-          <template #cell-amount="{ row }">
-            <FigureValue v-if="row.figures" :metric="row.figures.figure" />
-            <template v-else>{{ t('legal.risk.withheld') }}</template>
-          </template>
-          <template #cell-recorded_at="{ value }"><bdi>{{ formatDate(value, locale) }}</bdi></template>
-        </DataTable>
-      </PageSection>
-
-      <PageSection :title="t('legal.risk.facts')">
-        <div class="boxed">
-          <FactList :facts="facts" />
-          <p class="about__quiet">{{ t('legal.risk.independentJudgements') }}</p>
-        </div>
-      </PageSection>
-
-      <PageSection :title="t('legal.frame.history')">
-        <ResourceState :resource="trail" :rows="3"><div class="boxed"><RecordTrail :rows="trail.data.value.data" :words="said" /></div></ResourceState>
-      </PageSection>
+      </Sheet>
 
       <RiskEstimate :open="estimating" :risk="risk" @close="estimating = false" @estimated="changed" />
       <RiskForm :open="correcting" :risk="risk" @close="correcting = false" @done="changed" />
@@ -273,25 +257,14 @@ const said = (field, value) => ({
 </template>
 
 <style scoped>
-.about { display: grid; gap: var(--space-2); }
-.about p { margin: 0; }
-.about__where { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.about__what { max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
-.about__quiet { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.when { display: grid; gap: var(--space-2); margin: 0; }
-.when > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-1) var(--space-3); align-items: baseline; }
-.when dt { color: var(--text-muted); }
-.when dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.when__late { margin-inline-start: var(--space-2); color: var(--danger-text); }
-.when__state { max-width: 16rem; }
-.when__case { display: block; font-weight: 500; color: var(--brand-ink); }
-.known { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
-.paper { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.paper__says { display: block; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
-.boxed {
-    padding: var(--space-2) var(--space-4);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.boxed .about__quiet { padding-block-end: var(--space-2); }
+.stands { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-6); }
+.stands__day { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; }
+.reads { max-width: 68ch; margin: 0; font-size: var(--type-3); line-height: var(--leading-read); overflow-wrap: anywhere; }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.under { display: block; font-size: var(--type-1); color: var(--text-3); }
+.plan { margin-block-end: var(--space-4); }
+.margin { display: grid; gap: var(--space-5); }
+.cost { margin: 0; }
+.cost dt { font-size: var(--type-1); color: var(--text-3); }
+.cost dd { margin: 0; font-size: var(--type-3); }
 </style>

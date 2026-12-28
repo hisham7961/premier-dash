@@ -39,18 +39,10 @@ const { tn } = useI18n();
 </template>
 
 <style scoped>
-.records__none {
-    margin: 0;
-    padding: var(--space-3) var(--space-4);
-    border: 1px dashed var(--border-control);
-    border-radius: var(--radius-lg);
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
+.records__none { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-3); }
 .records__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 .records__acts:empty { display: none; }
-.records__earlier { margin-block-start: var(--space-2); font-size: var(--type-1); }
-.records__earlier summary { padding-block: var(--space-2); color: var(--text-muted); cursor: pointer; }
+.records__earlier { margin-block-start: var(--space-4); font-size: var(--type-1); }
+.records__earlier summary { min-height: var(--space-8); align-content: center; color: var(--text-3); cursor: pointer; }
 .records__earlier summary:hover { color: var(--text); }
 </style>

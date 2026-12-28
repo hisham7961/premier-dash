@@ -1,6 +1,7 @@
 <script setup>
 /*
- * What has been done to one record, by whom and when: the latest first.
+ * What has been done to one record, the latest first: the day it was done down one edge, and beside it what was done,
+ * what it changed and who did it.
  *
  * Words for what changed only where the page has them. The rest is still named, so that nothing done
  * to a record goes unsaid.
@@ -52,6 +53,7 @@ const particulars = (row) => (row.said ?? []).filter(({ now, was }) => now || wa
 <template>
   <ol class="trail">
     <li v-for="row in rows" :key="row.id" class="trail__act">
+      <p class="trail__when"><bdi>{{ formatDateTime(row.at, locale) }}</bdi></p>
       <div>
         <p class="trail__what">{{ act(row) }}<template v-if="told(row)">: {{ told(row) }}</template></p>
         <p v-for="one in particulars(row)" :key="one.label" class="trail__line">{{ one.label }}: {{ one.is }}</p>
@@ -62,24 +64,21 @@ const particulars = (row) => (row.said ?? []).filter(({ now, was }) => now || wa
           <router-link v-if="opens(paper.href)" :to="paper.href"><bdi>{{ said(paper, locale) }}</bdi></router-link>
           <bdi v-else>{{ said(paper, locale) }}</bdi>
         </p>
+        <p class="trail__who"><bdi>{{ row.actor_name ?? t('legal.frame.byItself') }}</bdi></p>
       </div>
-      <p class="trail__who"><bdi>{{ row.actor_name ?? t('legal.frame.byItself') }}</bdi><bdi>{{ formatDateTime(row.at, locale) }}</bdi></p>
     </li>
   </ol>
 </template>
 
 <style scoped>
-.trail { container-type: inline-size; margin: 0; padding: 0; list-style: none; }
-.trail__act { padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
-.trail__act:last-child { border-block-end: 0; }
+.trail { container-type: inline-size; display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.trail__act { display: grid; gap: 0 var(--space-5); }
 .trail__act > div { min-width: 0; overflow-wrap: anywhere; }
-.trail__what { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.trail__line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.trail__line a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.trail__why { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.trail__who { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
-@container (min-width: 40rem) {
-    .trail__act { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-5); }
-    .trail__who { flex: none; }
-}
+.trail p { margin: 0; }
+.trail__when { color: var(--text-3); font-variant-numeric: tabular-nums; }
+.trail__what { color: var(--text); }
+.trail__line { color: var(--text-2); }
+.trail__why { max-width: 46rem; color: var(--text-2); }
+.trail__who { color: var(--text-3); }
+@container (min-width: 32rem) { .trail__act { grid-template-columns: 11rem minmax(0, 1fr); } }
 </style>

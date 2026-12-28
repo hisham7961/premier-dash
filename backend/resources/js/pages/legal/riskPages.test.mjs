@@ -119,7 +119,7 @@ test('a critical breach stays at the top of a register filtered to something els
         assert.equal(query.get('open'), '0');
     });
 
-    assert.match(text, /Critical and confirmed\nAlways shown, whatever is chosen below\.\nThe return was filed late\nLegal deadline: Dec 10, 2026 ?Passed\n4,500\.000 ?KWD ?Imposed by an authority/);
+    assert.match(text, /Critical and confirmed\n4,500\.000 ?KWD ?Imposed by an authority ?\n?The return was filed late\nLegal deadline ?Dec 10, 2026\n?12 days ago\nAlways shown, whatever is chosen below\./);
     assert.match(text, /No recorded risk matches these filters\./);
 });
 
@@ -258,7 +258,7 @@ test('one risk says what it costs, by when, who confirmed it and what was done t
 
     assert.match(text, /Tax was paid short/);
     assert.match(text, /Penalty\n736\.000 ?KWD ?Estimate/);
-    assert.match(text, /Legal deadline\nJan 15, 2027/);
+    assert.match(text, /Legal deadline ?Jan 15, 2027\n?In 24 days/);
     assert.match(text, /Certainty of the facts\n57%/);
     assert.match(text, /Confirmed\nOwner, on Dec 20, 2026/);
     assert.match(text, /Standing of a risk changed: Confirmed \(was Possible\)/);
@@ -267,7 +267,7 @@ test('one risk says what it costs, by when, who confirmed it and what was done t
 
 test('a risk nobody has priced says so and offers a rule, and one an authority priced does not', async () => {
     const unpriced = await read('/legal/risks/2', onePage({ penalty: penalty({ figure: unavailable('not_yet_measured'), amount: null, low: null, high: null, currency: null, basis: null }) }));
-    assert.match(unpriced, /Penalty\nNot worked out\nNobody has recorded an amount for it\.\nWork it out from a rule/);
+    assert.match(unpriced, /Penalty\nNot worked out\nLegal deadline[^]*?Nobody has recorded an amount for it\.\nCorrect or complete\nWork it out from a rule/);
 
     const imposed = await read('/legal/risks/2', onePage({ penalty: penalty({ figure: money('90.000'), basis: 'actual', is_imposed: true }) }));
     assert.match(imposed, /Penalty: Imposed by an authority\n90\.000 ?KWD/);
@@ -333,7 +333,7 @@ test('a reader who may not write is offered no act, and a withheld amount is not
     const mayNothing = { record: false, pay: false, loosen: false, put_on_its_tax: false };
     const text = await read('/legal/risks/2', onePage({ penalty: null, exposure_withheld: true, fine: fine({ withheld: true, may: mayNothing }), title: null, title_ar: null, description: null, description_ar: null, masked: true }), { permissions: ['legal.view'] });
 
-    assert.match(text, /Penalty\nWithheld\nPenalty amounts are withheld\./);
+    assert.match(text, /Penalty\nWithheld\nLegal deadline[^]*?Penalty amounts are withheld\./);
     for (const act of ['Add evidence', 'Give somebody a task', 'Ask to close it', 'Work it out from a rule', 'Record an authority']) assert.ok(!text.includes(act), act);
 });
 

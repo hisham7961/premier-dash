@@ -58,10 +58,11 @@ const rows = computed(() => (props.changes ?? []).map((one) => {
 </template>
 
 <style scoped>
-.changes { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.changes li { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); font-size: var(--type-1); background: var(--surface); border-inline-start: 3px solid var(--info); border-radius: var(--radius-lg); }
+.changes { display: grid; gap: var(--space-6); margin: 0; padding: var(--space-5); list-style: none; background: var(--tile); border-radius: var(--corner-tile); }
+.changes li { display: grid; gap: var(--space-3); min-width: 0; font-size: var(--type-1); }
 .changes header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.changes h3 { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.changes p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.changes h3 { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.changes p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .changes .changes__note { color: var(--text); overflow-wrap: anywhere; }
+@media (max-width: 640px) { .changes { padding: var(--space-4); } }
 </style>

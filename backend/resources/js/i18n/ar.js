@@ -393,6 +393,11 @@ export default {
             inArabic: 'بالعربية',
             oneLanguage: 'تكفي لغة واحدة.',
             history: 'السجل الزمني',
+            noneIn: 'لا شيء من ذلك في:',
+            everyRow: '{state}: هكذا جميعها.',
+            sameForAll: '{name}: {value}، في كل السطور.',
+            sameForMost: '{name}: {value}، ما لم يُذكر غيره.',
+            mostRows: '{state}، ما لم يُذكر غير ذلك.',
             was: '{now} (كانت {before})',
             takenOut: 'لا يوجد',
             whyWithheld: 'السبب محجوب، فقد يذكر أشخاصاً أو شركات لا يشملها دورك.',
@@ -870,6 +875,7 @@ export default {
             addWord: 'اكتب واحداً ثم اضغط Enter',
             addAnother: 'إضافة آخر',
             change: 'تغيير',
+            rest: 'يمكن إضافتها: {names}',
             typeToSearch: 'اكتب اسماً أو رمزاً',
             needed: 'ما زال مطلوباً: {fields}.',
             unchosen: 'اختر واحداً من القائمة أو أفرغ الخانة: {fields}.',
@@ -5442,10 +5448,10 @@ export default {
                 taken_back: 'سُحبت الموافقة عليه',
             },
             // What the list of requests says of each one.
-            forYou: 'بانتظار قرارك: {n}',
-            forOthers: 'بانتظار قرار غيرك: {n}',
+            forYou: 'بانتظار قرارك',
+            forOthers: 'بانتظار قرار غيرك',
             forOthersWhy: 'إما أنك من طلبها وتحتاج إلى شخص ثانٍ، أو أن القرار فيها يحتاج إلى صلاحية لا تملكها.',
-            decidedAlready: 'اتُّخذ القرار فيها: {n}',
+            decidedAlready: 'اتُّخذ القرار فيها',
             decide: 'اقرأ واتخذ القرار',
             everybody: 'لكل الكيانات',
             askedBy: 'طلبه {who} في {when}',
@@ -7726,7 +7732,7 @@ export default {
             title: 'حالة الالتزام',
             subtitle: 'على ماذا يقوم كل التزام، وما مدى حداثة دليله، وما الذي لا يستطيع أحد الجزم به بعد.',
             confirmed: 'مخالفات مؤكدة',
-            confirmedNote: 'تظهر أولاً دائماً، مهما كانت النسبة أدناه.',
+            confirmedNote: 'تظهر أولاً دائماً، مهما كانت النسبة.',
             confirmedMore: {
                 zero: 'لا توجد مخالفات أخرى.',
                 one: 'هناك مخالفة أخرى غير مدرجة هنا.',
@@ -8131,6 +8137,7 @@ export default {
         calendar: {
             title: 'التقويم',
             subtitle: 'كل موعد مسجّل، مقروءاً من السجل الذي يحفظه.',
+            next: 'الموعد القادم',
             missed: 'مواعيد فاتت ولم تُسوَّ',
             ahead: {
                 zero: 'لا مواعيد من {from} إلى {to}', one: 'موعد واحد من {from} إلى {to}', two: 'موعدان من {from} إلى {to}',
@@ -9607,6 +9614,7 @@ export default {
         },
         // What reaches outside: asked for, approved, done by a person, and tried from here.
         outside: {
+            stands: { waiting: 'بانتظار الموافقة', expired: 'انتهت مدتها قبل التنفيذ', done: 'نُفّذت' },
             title: 'إجراءات خارج المنصة',
             subtitle: 'الدفع والتوقيع ومشاركة مستند ومراجعة جهة. ينفّذها شخص خارج المنصة، بعد اعتماد الإجراء بعينه.',
             tabs: { requests: 'الطلبات', outside: 'خارج المنصة' },
