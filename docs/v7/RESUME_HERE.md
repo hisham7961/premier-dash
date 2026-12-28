@@ -1,6 +1,6 @@
 # V7: where the work stands, for whoever goes on
 
-> **للمالك باختصار:** لم يكتمل V7 بعد. كل ما بُني منه موجود في هذا الفرع وحده، و`main` لم يُمس ويبقى على V6. من بين 454 متطلبًا: 351 مُختبر، و11 منجز جزئيًا، و10 يمنعها سبب خارجي، و82 لم يبدأ. يبدأ الحساب الثاني من القسم «Start here» أدناه.
+> **للمالك باختصار:** لم يكتمل V7 بعد. كل ما بُني منه موجود في هذا الفرع وحده، و`main` لم يُمس ويبقى على V6. من بين 454 متطلبًا: 401 مُختبر، و9 منجزة جزئيًا، و10 يمنعها سبب خارجي، و34 لم تبدأ. يبدأ الحساب الثاني من القسم «Start here» أدناه.
 
 Read this first. Everything needed to go on from another account or machine is in the repository; nothing here depends on a conversation.
 
@@ -11,8 +11,8 @@ The owner stopped the work in the middle of waves D and E, because the account r
 | Piece | Built | Read by somebody who did not build it | Its findings |
 |---|---|---|---|
 | Waves A, B and C; `treasury`, `supply`, `marketing`, `commerce`, `ops`, `keep`, `tech`, `reports`, `assure`, `terms`, `plan`, `guard`, `whatif`, `tower`, `walls`, `upgrade` | yes | yes | mended |
-| `crew` | yes, in its own tree | yes | being mended |
-| The gate: `scenes`, `speed`, and the rows of `lead` | no | | |
+| `crew`, `scenes` | yes | yes | mended |
+| The gate: `speed`, and the rows of `lead` | no | | |
 
 `python3 tools/v7/matrix.py --count` and `--list <piece> --open` say what is missing.
 
