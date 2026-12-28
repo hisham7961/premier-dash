@@ -173,3 +173,9 @@ test('a board of dots has a dot for every figure, an open one under nought and a
     assert.deepEqual([page.marks('spot').length, page.marks('is-under').length, page.marks('is-unknown').length, page.marks('is-nought').length], [4, 1, 1, 1]);
     page.close();
 });
+
+test('a page may open with one column read, and nothing steps back before the reader points', async () => {
+    const page = await show(await part('Columns'), { items: things.slice(0, 3), at: 1, title: 'Sales' });
+    assert.equal(page.marks('is-asked').length, 0);
+    page.close();
+});

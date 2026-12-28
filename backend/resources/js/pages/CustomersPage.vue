@@ -139,7 +139,7 @@ const short = (value) => (value === null || value === undefined ? t('metric.unav
 const count = (value) => formatNumber(value, { locale: locale.value, decimals: 0 });
 const crowd = useResource((signal) => records.customers({ ...filters.query, per_page: 100, sort: 'revenue', direction: 'desc' }, signal));
 const habits = useResource((signal) => records.paymentBehaviour({}, signal));
-const PAYS = [['on', 'teal', 'paysOn'], ['late', 'gold', 'paysLate'], ['very', 'coral', 'paysVery'], ['unknown', null, 'paysUnknown']];
+const PAYS = [['on', 'teal', 'paysOn'], ['late', 'amber', 'paysLate'], ['very', 'coral', 'paysVery'], ['unknown', null, 'paysUnknown']];
 const DAY = 86_400_000;
 const bodies = computed(() => {
     const until = crowd.data.value?.meta?.range?.end;

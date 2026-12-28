@@ -22,12 +22,16 @@ const width = useWidth(host, 420);
 const chosen = ref(null);
 const { at: near, on } = usePointer({ count: () => props.items.length, chosen, to: (i) => props.items[i]?.to ?? null, find: (event, place) => { const i = Math.floor((event.clientX - place.left) / slot.value); return i >= 0 && i < props.items.length ? i : null; } });
 const most = computed(() => Math.max(1, ...props.items.map(({ value }) => Number(value ?? 0))));
-const floor = computed(() => props.height - (props.names ? 24 : 2));
+const under = computed(() => (props.names ? 24 : 2));
+/** The most room there is for the dots. Where the columns are narrow the dots are small, and the drawing is only as high as they stand. */
+const reach = computed(() => props.height - under.value);
 const slot = computed(() => width.value / Math.max(1, props.items.length));
 /** How many things one dot stands for, so that a dot stays a dot. */
-const each = computed(() => [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((n) => (floor.value - 26) / Math.ceil(most.value / n) >= 7) ?? 1000);
-const across = computed(() => { const rows = (n) => Math.ceil(most.value / each.value / n); let n = 1; while (n < 4 && slot.value / n > ((floor.value - 26) / rows(n)) * 1.55) n += 1; return n; });
-const pitch = computed(() => Math.min((slot.value - 5) / across.value, (floor.value - 26) / Math.ceil(most.value / each.value / across.value)));
+const each = computed(() => [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((n) => (reach.value - 26) / Math.ceil(most.value / n) >= 7) ?? 1000);
+const across = computed(() => { const rows = (n) => Math.ceil(most.value / each.value / n); let n = 1; while (n < 4 && slot.value / n > ((reach.value - 26) / rows(n)) * 1.55) n += 1; return n; });
+const pitch = computed(() => Math.min((slot.value - 5) / across.value, (reach.value - 26) / Math.ceil(most.value / each.value / across.value)));
+const floor = computed(() => Math.min(reach.value, Math.ceil(Math.ceil(most.value / each.value / across.value) * pitch.value) + 26));
+const tall = computed(() => floor.value + under.value);
 const dots = computed(() => props.items.flatMap((one, i) => Array.from({ length: Math.round(Number(one.value ?? 0) / each.value) }, (_, k) => ({
     key: `${one.key}-${k}`, i, row: Math.floor(k / across.value), x: slot.value * (i + 0.5) + ((k % across.value) - (across.value - 1) / 2) * pitch.value, y: floor.value - (Math.floor(k / across.value) + 0.5) * pitch.value,
 }))));
@@ -41,11 +45,11 @@ defineExpose({ each });
 
 <template>
   <div ref="host" class="field" :class="`hue-${hue}`">
-    <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
+    <svg :width="width" :height="tall" role="img" tabindex="0" :aria-label="said" v-on="on">
       <circle v-for="dot in dots" :key="dot.key" :cx="dot.x" :cy="dot.y" :r="pitch * 0.43" class="dot" :class="{ 'dot--now': dot.i === at }" :style="{ '--row': dot.row, '--i': dot.i }" />
       <g v-for="one in heads" :key="one.key" class="head" :class="{ 'head--now': one.i === at }">
         <text v-if="slot > 20 || one.i === at" :x="one.x" :y="one.y" class="head__count">{{ one.value === null ? '–' : n(one.value) }}</text>
-        <text v-if="names && one.i % every === (items.length - 1) % every" :x="one.x" :y="height - 5" class="head__name">{{ one.short ?? one.name }}</text>
+        <text v-if="names && one.i % every === (items.length - 1) % every" :x="one.x" :y="tall - 5" class="head__name">{{ one.short ?? one.name }}</text>
       </g>
     </svg>
     <p v-if="each > 1" class="field__each">{{ t('chart.kit.eachDot', { n: n(each) }) }}</p>

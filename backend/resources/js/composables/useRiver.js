@@ -12,7 +12,7 @@ import { countryName } from '../lib/countries.js';
 import { formatDecimal, formatPercent } from '../lib/money.js';
 import { useI18n } from '../i18n/index.js';
 
-const HUES = ['violet', 'azure', 'orchid', 'aqua', 'mute'];
+const HUES = ['violet', 'azure', 'orchid', 'aqua', 'graphite'];
 
 export function useRiver(figures) {
     const { t, locale } = useI18n();
@@ -35,7 +35,7 @@ export function useRiver(figures) {
         return {
             sources, total,
             branches: [
-                ...(gap > 1 ? [{ key: 'gap', name: t('current.gap'), value: gap, hue: 'mute', say: t('current.gapSay'), isUnsure: true }] : []),
+                ...(gap > 1 ? [{ key: 'gap', name: t('current.gap'), value: gap, hue: 'graphite', say: t('current.gapSay'), isUnsure: true }] : []),
                 { key: 'cost', name: t('current.cost'), value: cost, hue: 'amber', say: short(cost) },
                 { key: 'spent', name: t('current.operating'), value: spent, hue: 'coral', say: short(spent) },
                 ...(Number(open) > 0 ? [{ key: 'open', name: t('current.unclassified'), value: open, hue: 'orchid', say: short(open), isUnsure: true }] : []),

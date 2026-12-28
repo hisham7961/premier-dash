@@ -64,7 +64,7 @@ const counts = (group) => props.states.map((state) => ({ ...state, n: group.item
         :aria-label="`${one.group}. ${one.name}. ${stateName(one.state)}. ${one.say ?? ''}`" @pointerenter="near = one.id" @pointerleave="near = null" @focus="near = one.id" @blur="near = null"
       ><b v-if="one.count !== null && one.size > 21" class="num" aria-hidden="true">{{ one.count }}</b></component>
       <div class="orbit__middle" :style="{ left: `${centre[0]}px`, top: `${centre[1]}px`, inlineSize: `${r * 0.78}px` }"><slot :radius="r * 0.4" /></div>
-      <p v-if="told" class="orbit__says says" dir="auto" :style="{ left: `${Math.min(field.wide - 110, Math.max(110, told.x))}px`, top: `${told.y - told.size / 2 - 8}px` }" aria-hidden="true"><b>{{ told.name }}</b><em>{{ stateName(told.state) }}</em><span v-if="told.say">{{ told.say }}</span></p>
+      <p v-if="told" class="orbit__says mk-says" dir="auto" :style="{ left: `${Math.min(field.wide - 110, Math.max(110, told.x))}px`, top: `${told.y - told.size / 2 - 8}px` }" aria-hidden="true"><b>{{ told.name }}</b><em>{{ stateName(told.state) }}</em><span v-if="told.say">{{ told.say }}</span></p>
     </div>
     <section v-for="(group, g) in groups" :key="group.key" class="orbit__side" :class="{ 'is-end': g >= Math.ceil(groups.length / 2) }" :style="slim ? null : { gridRow: (g < Math.ceil(groups.length / 2) ? g : groups.length - 1 - g) + 1 }">
       <h3>{{ group.name }}</h3>
