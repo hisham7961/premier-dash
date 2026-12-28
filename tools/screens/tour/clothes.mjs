@@ -94,9 +94,9 @@ export function clothes({ tokens, theme, phone }) {
             lined.set(row.parentElement, all);
         }
         for (const side of isLined.slice(0, 1)) if (!isGiven(style[`border${side}Color`])) say('colour', `an edge in ${hex(colour(style[`border${side}Color`]))}`, el);
-        if (/gradient/.test(style.backgroundImage) && !/repeating/.test(style.backgroundImage)) say('gradient', 'a ground that runs from one colour to another', el);
+        if (/gradient/.test(style.backgroundImage) && !/repeating/.test(style.backgroundImage) && new Set(style.backgroundImage.match(/(?:rgba?|color|oklch|oklab)\([^()]*\)|transparent/g)).size > 1) say('gradient', 'a ground that runs from one colour to another', el);
         const isFloating = el.closest('[role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [popover]') !== null;
-        if (style.boxShadow !== 'none' && !isFloating && !/inset/.test(style.boxShadow)) say('shadow', 'a shadow under what does not float', el);
+        if (style.boxShadow !== 'none' && !isFloating && !/inset/.test(style.boxShadow) && !/^[^,]*\([^()]*\) 0px 0px 0px [\d.]+px$/.test(style.boxShadow)) say('shadow', 'a shadow under what does not float', el);
         const round = px(style.borderTopLeftRadius);
         if (round > 0 && !/%/.test(style.borderTopLeftRadius) && !corners.includes(round) && round < Math.min(box.width, box.height) / 2) say('corner', `a corner of ${round}px`, el);
         for (const side of ['paddingTop', 'paddingInlineStart', 'rowGap', 'columnGap']) { const wide = px(style[side]); if (wide > 0 && !spaces.has(Math.round(wide * 10) / 10)) say('space', `${/Gap/.test(side) ? 'a gap' : 'a space'} of ${Math.round(wide * 10) / 10}px`, el); }

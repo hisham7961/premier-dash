@@ -54,7 +54,7 @@ export function apart() {
             const isBracketed = rest[at - 1] === '(' && rest[at + whole.length] === ')' && !sign && rest.trim().startsWith('(') && rest.trim().length <= whole.length + 6;
             const plain = digits.replaceAll(',', '');
             const number = plain.includes('.') ? plain.replace(/0+$/, '').replace(/\.$/, '') || '0' : plain;
-            found.push(`${/[-−▼]/.test(sign ?? '') || isBracketed ? '-' : ''}${number.replace(/^\./, '0.')}${share ? '%' : ''}`);
+            found.push(`${/[-−]/.test(sign ?? '') || isBracketed ? '-' : ''}${number.replace(/^\./, '0.')}${share ? '%' : ''}`);
             return ' # ';
         });
         return { found, words: clean(rest.replace(/\s+#\s+/g, ' # ')) };
