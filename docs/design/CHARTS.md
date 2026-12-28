@@ -38,7 +38,7 @@ One question, one drawing. Where two stand in a row the first is for a page and 
 | Where do they drop out | `Funnel` |
 | The shape of one or two things over three to six measures of one scale | `Radar` |
 | Between what and what will it lie | `Range` |
-| Which days, which hours, who with whom | `HeatCalendar`, `HeatGrid` |
+| Which days, which hours, who with whom | `HeatCalendar`, `HeatGrid`; with `dots` where the when matters more than the amount |
 | When does what run; where does it stand on its way | `Timeline`; `Stations` |
 | Do two measures go together; who are the many customers | `Points`; `Shoal`, by days, balance and worth |
 | The same course for many | `SmallMultiples` |
