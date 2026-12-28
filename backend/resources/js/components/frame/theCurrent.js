@@ -20,7 +20,7 @@ export function wayOf({ room, width, toLeft = true }) {
     const unit = Math.min(room.h * 0.70 / 530, room.w * 0.60 / 330);
     const [band, r] = [100 * unit, 115 * unit];
     // In a small window the words stand at the start, so the letter stands to the end of the middle.
-    const aside = width < 620 ? -(toLeft ? 1 : -1) * room.w * 0.17 : 0;
+    const aside = width < 620 ? -(toLeft ? 1 : -1) * room.w * 0.24 : 0;
     const xs = room.x + room.w / 2 - 65 * unit + aside;
     const yc = room.y + room.h / 2 - 100 * unit;
     const foot = yc + 330 * unit;

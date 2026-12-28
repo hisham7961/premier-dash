@@ -102,6 +102,7 @@ useNarrowingControl({ el: box, label: () => box.value?.labels?.[0]?.textContent?
     }
     /* In a small window a long name goes on beneath the mark, which stays at the edge and has the ground of the control. */
     @media (max-width: 899px) {
+        .select:not(:disabled) { background-color: color-mix(in srgb, var(--text) 5%, var(--tile)); }
         .select { padding-inline-end: 0; text-overflow: clip; }
         .select::picker-icon {
             position: sticky;
@@ -112,7 +113,7 @@ useNarrowingControl({ el: box, label: () => box.value?.labels?.[0]?.textContent?
             background:
                 linear-gradient(45deg, transparent 40%, var(--text-3) 40% 60%, transparent 60%) 12px 8px / 5px 5px no-repeat,
                 linear-gradient(135deg, transparent 40%, var(--text-3) 40% 60%, transparent 60%) 16px 8px / 5px 5px no-repeat;
-            background-color: color-mix(in srgb, var(--text) 4%, var(--tile));
+            background-color: inherit;
         }
     }
     .select:open::picker-icon { transform: rotate(180deg); }
