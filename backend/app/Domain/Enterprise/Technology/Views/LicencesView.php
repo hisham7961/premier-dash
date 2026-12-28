@@ -31,8 +31,6 @@ final class LicencesView implements OffersItsOwn, View
 {
     use OfTechnology;
 
-    private const array KINDS = ['licence', 'seat_plan', 'domain', 'certificate'];
-
     private const int SOON_DAYS = 30;
 
     public function definition(): ViewDefinition
@@ -129,7 +127,7 @@ final class LicencesView implements OffersItsOwn, View
     /** @return Collection<int, FabricResource> */
     private function its(Ask $ask, int $company): Collection
     {
-        return Rentals::of($company)->filter(static fn (FabricResource $one): bool => in_array($one->kind, self::KINDS, true) && (self::project($ask) === null || Projects::of($company)->meant((int) $one->connect_source_id, $one->project_key) === self::project($ask)))->values();
+        return Rentals::of($company)->filter(static fn (FabricResource $one): bool => Rentals::isLicence($one->kind) && (self::project($ask) === null || Projects::of($company)->meant((int) $one->connect_source_id, $one->project_key) === self::project($ask)))->values();
     }
 
     private static function isSoon(FabricResource $one): bool

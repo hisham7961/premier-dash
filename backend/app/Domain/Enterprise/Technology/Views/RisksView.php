@@ -165,11 +165,11 @@ final class RisksView implements OffersItsOwn, View
             $add($one->source, $one->project, '');
         }
 
-        $whole = CostFigures::sum($all === [] ? null : $all, $currency);
+        $whole = $this->costs->sum($company, $ask->days, $all === [] ? null : $all, $currency);
         $by = CostFigures::by($all, static fn (CostPart $one): int => $one->source);
 
         foreach ($found as $source => $one) {
-            $cost = CostFigures::sum($by[$source] ?? null, $currency);
+            $cost = $this->costs->sum($company, $ask->days, $by[$source] ?? null, $currency, $source);
             $found[$source] += ['cost' => $cost, 'share' => self::share($cost, $whole)];
         }
 

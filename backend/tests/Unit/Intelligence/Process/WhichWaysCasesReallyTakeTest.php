@@ -45,7 +45,7 @@ final class WhichWaysCasesReallyTakeTest extends TestCase
     {
         $told = $this->may()->told;
 
-        $this->assertSame(['all' => 8, 'ended' => 6, 'ended_here' => 6, 'exited' => 1, 'open' => 2, 'end_unknown' => 0, 'cut_start' => 1, 'began_before' => 2, 'untimed' => 0, 'before' => 1, 'with_cost' => 0], $told['cases']);
+        $this->assertSame(['all' => 8, 'ended' => 6, 'ended_here' => 6, 'exited' => 1, 'open' => 2, 'end_unknown' => 0, 'cut_start' => 1, 'end_alone' => 0, 'began_before' => 2, 'untimed' => 0, 'before' => 1, 'with_cost' => 0], $told['cases']);
         $this->assertSame(['taken' => 29, 'doubled' => 1, 'untimed' => 1, 'reordered' => 2, 'same_moment' => 3, 'of_a_day' => 0], $told['events']);
         $this->assertSame(8, array_sum(array_column($told['variants'], 'number')) + $told['other_variants']['number'], 'The ways add up to all cases.');
         $this->assertSame([['ordered', 'paid', 'packed', 'shipped', 'delivered'], 2, 96 * 3600], [$told['variants'][0]['path'], $told['variants'][0]['number'], $told['variants'][0]['median']]);
@@ -113,6 +113,18 @@ final class WhichWaysCasesReallyTakeTest extends TestCase
         $this->assertSame([1, 0, 1], [$mined->cases(), $mined->cases('ended'), $mined->cases('end_unknown')]);
         $this->assertSame(Unavailable::NO_SOURCE_TELLS_IT, $mined->usual()->reason);
         $this->assertSame(Unavailable::NO_TARGET_SET, $mined->asMeant()->reason);
+    }
+
+    /** One took 48 hours. Of the other only the end was told: it took nobody knows how long, and not no time. */
+    #[Test]
+    public function a_case_of_which_only_the_end_is_told_is_done_and_says_nothing_of_how_long_it_took(): void
+    {
+        $mined = Mining::of([
+            self::step('1', 'in', '05-06 08:00'), self::step('1', 'out', '05-08 08:00', isEnd: true), self::step('2', 'out', '05-09 08:00', isEnd: true),
+        ], new Template('anything'), new DaysOff('UTC'), self::at('05-01 00:00'), self::at('06-01 00:00'));
+
+        $this->assertSame([2, 2, 1, 0], [$mined->cases(), $mined->cases('ended'), $mined->cases('end_alone'), $mined->cases('cut_start')]);
+        $this->assertSame('48.0', $mined->usual()->decimal());
     }
 
     #[Test]

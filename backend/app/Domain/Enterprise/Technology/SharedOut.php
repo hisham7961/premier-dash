@@ -33,7 +33,7 @@ final readonly class SharedOut
         }
 
         $shared = array_values(array_filter($all, static fn (CostPart $one): bool => $one->project === null));
-        $left = CostFigures::sum($shared, $currency);
+        $left = $this->costs->sum($company, $days, $shared, $currency);
 
         if ($left->money() === null || $shared === []) {
             return ['projects' => [], 'left' => $left, 'said' => []];
@@ -47,7 +47,7 @@ final readonly class SharedOut
             $undivided = [...$undivided, ...$this->divide($company, $part, $currency, $rules, $rest, $projects, $said)];
         }
 
-        return ['projects' => array_map(Metric::ok(...), $projects), 'left' => CostFigures::sum($undivided, $currency), 'said' => $said];
+        return ['projects' => array_map(static fn (Money $one): Metric => Metric::ok($one)->asSureAs($left), $projects), 'left' => $this->costs->sum($company, $days, $undivided, $currency), 'said' => $said];
     }
 
     /**

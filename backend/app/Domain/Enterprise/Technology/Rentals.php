@@ -16,6 +16,12 @@ use Illuminate\Support\Collection;
 /** What one company rents or holds: servers, databases, names, seats and licences, with how busy they were seen. */
 final readonly class Rentals
 {
+    /** What is held by a paper with a last day, and told of on the page of licences. The rest is told of with the clouds. */
+    public static function isLicence(string $kind): bool
+    {
+        return in_array($kind, ['licence', 'seat_plan', 'domain', 'certificate'], true);
+    }
+
     /** @return Collection<int, FabricResource> */
     public static function of(int $company): Collection
     {
@@ -32,6 +38,6 @@ final readonly class Rentals
         }
 
         return self::of($company)->map(static fn (FabricResource $one): Rented => new Rented((string) $one->id, $one->kind, $one->name, $one->state, $one->price_month === null || $one->currency === null ? null : Money::fromDatabase($one->price_month, trim($one->currency)),
-            $one->seats, $one->seats_used, $busy[$one->connect_source_id.':'.$one->key] ?? []))->values()->all();
+            $one->seats, $one->seats_used, $busy[$one->connect_source_id.':'.$one->key] ?? [], (int) $one->connect_source_id))->values()->all();
     }
 }

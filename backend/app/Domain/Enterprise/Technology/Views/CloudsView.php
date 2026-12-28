@@ -85,20 +85,28 @@ final class CloudsView implements OffersItsOwn, View
         $of = function (LegalEntity $company, DateRange $days) use ($ask): array {
             $currency = $this->currency($ask, $company);
             $all = $this->its($ask, $company, $days, $currency);
-            $whole = CostFigures::sum($all, $currency);
-            $credits = CostFigures::sum($all === null ? null : array_filter($all, static fn (CostPart $one): bool => in_array($one->kind, ['credit', 'refund'], true)), $currency);
-            $of = CostFigures::sum($all === null ? null : array_filter($all, static fn (CostPart $one): bool => $one->project === null), $currency);
-            $idle = IdleResources::together($this->idleOf($company, $days)['idle'], $currency);
+            $whole = $this->costs->sum($company, $days, $all, $currency);
+            $credits = $this->costs->sum($company, $days, $all === null ? null : array_filter($all, static fn (CostPart $one): bool => in_array($one->kind, ['credit', 'refund'], true)), $currency);
+            $of = $this->costs->sum($company, $days, $all === null ? null : array_filter($all, static fn (CostPart $one): bool => $one->project === null), $currency);
+            $idle = IdleResources::between($this->idleOf($company, $days)['idle'], $currency);
 
             return ['cost' => $whole, 'credits' => $credits] + (self::project($ask) !== null ? [] : [
                 'nobodys' => $of,
                 'nobodys_share' => self::share($of, $whole),
-                'could_save' => $idle === null ? (Rentals::of((int) $company->id)->isEmpty() ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(Money::zero($currency))) : Metric::ok($idle)->doubted((string) __('enterprise_tech.untold.could_save', locale: 'en'), (string) __('enterprise_tech.untold.could_save', locale: 'ar')),
+                'could_save' => $idle === null ? (Rentals::of((int) $company->id)->isEmpty() ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(Money::zero($currency))) : self::asAQuestion($idle),
             ]);
         };
         $one = count($companies) === 1 ? $companies[array_key_first($companies)] : null;
 
         return self::glance('clouds', $companies, array_map(static fn (LegalEntity $company): array => $of($company, $ask->days), $companies), $one !== null && $ask->against !== null && self::isReadFor($one, 'cost_lines', $ask->against) ? array_diff_key($of($one, $ask->against), ['could_save' => 0]) : [], bad: ['cost', 'nobodys', 'nobodys_share', 'could_save']);
+    }
+
+    /** What seems idle may be needed, however sure its price is. */
+    private static function asAQuestion(Metric $idle): Metric
+    {
+        [$en, $ar] = array_map(static fn (string $locale): string => (string) __('enterprise_tech.untold.could_save', locale: $locale), ['en', 'ar']);
+
+        return $idle->low instanceof Money && $idle->high instanceof Money ? Metric::range($idle->low, $idle->high, $en.' '.$idle->basis, basisAr: $ar.' '.$idle->basisAr) : $idle->doubted($en, $ar);
     }
 
     /** @param  array<int, LegalEntity>  $companies */
@@ -123,11 +131,11 @@ final class CloudsView implements OffersItsOwn, View
 
         foreach ($companies as $id => $company) {
             $currency = $this->currency($ask, $company);
-            $whole = CostFigures::sum($all = $this->its($ask, $company, $ask->days, $currency), $currency);
+            $whole = $this->costs->sum($company, $ask->days, $all = $this->its($ask, $company, $ask->days, $currency), $currency);
             $before = $ask->against === null ? [] : CostFigures::by($this->its($ask, $company, $ask->against, $currency) ?? [], static fn (CostPart $one): string => $one->source.'|'.$one->service);
 
             foreach (CostFigures::by($all ?? [], static fn (CostPart $one): string => $one->source.'|'.$one->service) as $key => $parts) {
-                $sum = CostFigures::sum($parts, $currency);
+                $sum = $this->costs->sum($company, $ask->days, $parts, $currency, $parts[0]->source);
                 $isReadBefore = $ask->against !== null && self::isReadFor($company, 'cost_lines', $ask->against, $parts[0]->source);
                 $rows[] = ['worth' => $sum->money(), 'row' => self::row('service-'.$id.'-'.md5($key), ['company' => self::whose($company), 'service_name' => self::named($parts[0]->service), 'source' => self::named(self::sources($ask)[$parts[0]->source] ?? ''), 'category' => self::say('categories.'.$parts[0]->category), 'cost' => $sum,
                     'before' => $isReadBefore && isset($before[$key]) ? CostFigures::sum($before[$key], $currency) : Metric::unavailable($ask->against === null ? Unavailable::DATA_NOT_AVAILABLE : ($isReadBefore ? Unavailable::NO_ACTIVITY : Unavailable::BEFORE_COVERAGE)), 'share' => self::share($sum, $whole)])];
@@ -155,7 +163,7 @@ final class CloudsView implements OffersItsOwn, View
 
             foreach ($by as $key => $parts) {
                 $project = $parts[0]->project;
-                $rows[] = self::row("whose-{$id}-{$key}", ['company' => self::whose($company), 'project' => self::projectNamed($id, $project), 'known_by' => self::say('clouds.'.($project === null ? 'nobodys' : $parts[0]->how)), 'cost' => CostFigures::sum($parts, $currency)], tone: $project === null ? Block::WATCH : null);
+                $rows[] = self::row("whose-{$id}-{$key}", ['company' => self::whose($company), 'project' => self::projectNamed($id, $project), 'known_by' => self::say('clouds.'.($project === null ? 'nobodys' : $parts[0]->how)), 'cost' => $this->costs->sum($company, $ask->days, $parts, $currency)], tone: $project === null ? Block::WATCH : null);
             }
         }
 
@@ -268,6 +276,11 @@ final class CloudsView implements OffersItsOwn, View
             $unwatched = count($this->idleOf($company, $ask->days)['not_watched']);
             $unwatched > 0 && $said[] = ['said' => self::say('clouds.look.not_watched', ['n' => $unwatched, 'days' => IdleResources::LEAST_DAYS]), 'tone' => Block::UNKNOWN, 'link' => null];
 
+            foreach (self::toldTwice($id, $ask->days) as $one) {
+                $names = implode(', ', array_map(static fn (int $its): string => self::sources($ask)[$its] ?? '', $one['sources']));
+                $said[] = ['said' => self::say('clouds.look.told_twice', ['n' => $one['many'], 'names' => $names, 'amount' => self::inWords(self::money($one['amount'], $one['currency']))]), 'tone' => Block::WATCH, 'link' => '/enterprise/authority?entity='.$id];
+            }
+
             foreach ($this->costs->of($company, $ask->days, $currency) ?? [] as $one) {
                 if ($one->amount === null) {
                     $said['no rate '.$one->currency] = ['said' => self::say('clouds.look.no_rate', ['currency' => $one->currency]), 'tone' => Block::UNKNOWN, 'link' => null];
@@ -276,6 +289,21 @@ final class CloudsView implements OffersItsOwn, View
         }
 
         return self::sentences('look_at', array_values($said));
+    }
+
+    /**
+     * Charges of one day for one service and one amount that more than one source tells of. They may be one, and then all but
+     * one of them is too much in every sum here.
+     *
+     * @return list<array{sources: list<int>, currency: string, many: int, amount: string}> by who tells of them; the amount is what would be too much
+     */
+    private static function toldTwice(int $company, DateRange $days): array
+    {
+        $same = Told::rows(ToldSources::COST_LINES, $company, $days)?->where('f.amount', '>', 0)->groupByRaw('f.on_day, lower(btrim(f.service)), f.amount, f.currency')->havingRaw('count(distinct f.connect_source_id) > 1')
+            ->selectRaw("string_agg(distinct f.connect_source_id::text, ',') as sources, trim(f.currency) as currency, f.amount * (count(distinct f.connect_source_id) - 1) as amount");
+
+        return $same === null ? [] : DB::query()->fromSub($same, 'one')->groupBy('sources', 'currency')->orderBy('sources')->orderBy('currency')->selectRaw('sources, currency, count(*) as many, sum(amount) as amount')->get()
+            ->map(static fn (object $one): array => ['sources' => array_map(intval(...), explode(',', $one->sources)), 'currency' => $one->currency, 'many' => (int) $one->many, 'amount' => (string) $one->amount])->all();
     }
 
     private function currency(Ask $ask, LegalEntity $company): string

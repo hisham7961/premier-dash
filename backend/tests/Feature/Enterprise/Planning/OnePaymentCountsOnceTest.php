@@ -66,6 +66,28 @@ final class OnePaymentCountsOnceTest extends TestCase
     }
 
     #[Test]
+    public function what_is_rented_leads_to_the_page_that_tells_of_it(): void
+    {
+        $this->rents([['key' => 'srv-1', 'price_month' => '40'], ['key' => 'd-1', 'kind' => 'domain', 'price_month' => '2']]);
+        $links = [];
+        $told = $this->sees('treasury.committed') + ['due' => $this->sees('treasury.due')];
+        array_walk_recursive($told, static function (mixed $one) use (&$links): void {
+            is_string($one) && str_starts_with($one, '/enterprise/technology?') && $links[] = $one;
+        });
+        $views = array_values(array_unique(array_map(static function (string $one): string {
+            parse_str((string) parse_url($one, PHP_URL_QUERY), $asked);
+
+            return (string) $asked['view'];
+        }, $links)));
+        sort($views);
+        $this->assertSame(['technology.clouds', 'technology.licences'], $views);
+
+        foreach ($views as $view) {
+            $this->assertArrayHasKey('blocks', $this->sees($view), $view);
+        }
+    }
+
+    #[Test]
     public function the_hosting_a_source_tells_of_itself_is_not_added_to_the_same_rent_in_the_books(): void
     {
         $this->paysForHosting('30.000', $this->ledger->partner('Invented teller'));

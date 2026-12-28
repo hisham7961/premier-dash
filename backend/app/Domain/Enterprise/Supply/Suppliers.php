@@ -138,11 +138,7 @@ final readonly class Suppliers
         [$last, $moves, $again, $kept] = [[], [], 0, 0];
 
         foreach (array_reverse($its) as $one) {
-            foreach ($one->lines as $line) {
-                if ($line['price'] === null || $one->currency === null || BigDecimal::of($line['price'])->isZero()) {
-                    continue;
-                }
-
+            foreach ($one->currency === null ? [] : $one->articles() as $line) {
                 $key = $line['article'].'|'.$one->currency;
 
                 if (isset($last[$key])) {

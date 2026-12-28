@@ -192,7 +192,7 @@ final class InterfacesView implements OffersItsOwn, View
         $costs = CostFigures::by($this->costs->of($company, $ask->days, $currency) ?? [], static fn (CostPart $one): string => $one->source.'-'.($one->project ?? 0));
 
         foreach (array_intersect_key($costs, $found) as $key => $parts) {
-            $found[$key]['cost'] = CostFigures::sum($parts, $currency);
+            $found[$key]['cost'] = $this->costs->sum($company, $ask->days, $parts, $currency, $parts[0]->source);
         }
 
         uasort($found, static fn (array $a, array $b): int => ($b['calls'] ?? BigDecimal::of(-1))->compareTo($a['calls'] ?? BigDecimal::of(-1)));
