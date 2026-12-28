@@ -103,6 +103,14 @@ class ConnectRepository {
   Future<void> backVersion(Json account) =>
       _desk.delete('accounts/${account['id']}/version', _of(account));
 
+  /// What the sources of it say that its connector has no word for.
+  Future<List<Json>> words(int account) async =>
+      rowsOf((await _desk.read('accounts/$account/words'))['data']);
+
+  /// What one of them means goes into the next version of a connector written here, as a proposal.
+  Future<void> means(int account, Json word, Object? means) =>
+      _desk.post('accounts/$account/words/${word['id']}', {'means': means});
+
   Future<Json> source(int id) async => mapOf((await _desk.read('sources/$id'))['data']);
 
   Future<void> give(
@@ -175,6 +183,14 @@ class ConnectRepository {
 
   Future<void> stop(Json what) => _desk.post('reading-stops', what);
 
+  EnterpriseDesk get _everywhere => EnterpriseDesk.ofTheCenter(_desk.api);
+
+  /// One provider, or everything where none is named, for every company there is and will be.
+  Future<void> stopEverywhere(Json what) => _everywhere.put('reading-stops', what);
+
+  Future<void> goOnEverywhere(Object? provider) =>
+      _everywhere.delete('reading-stops', {'provider': ?provider});
+
   /// What is behind meanwhile, before it goes on.
   Future<List<Json>> beforeGoingOn(Json stop) async =>
       rowsOf((await _desk.read('reading-stops/${stop['id']}/look'))['data']);
@@ -184,7 +200,8 @@ class ConnectRepository {
 
   Future<Json> keeping() => _desk.read('keeping');
 
-  Future<void> keep(Json row, int? days, String why) =>
+  /// [days] is a whole number, null where it is kept as usual, or what was typed and is none: the server refuses it.
+  Future<void> keep(Json row, Object? days, String why) =>
       _desk.put('keeping/${row['dataset']}', {'days': days, 'why': why});
 
   Future<int> forget(String kind, String value) async =>

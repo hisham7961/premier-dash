@@ -3,7 +3,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import AlertBanner from '../../../components/AlertBanner.vue';
-import ApprovalsLink from '../../../components/legal/ApprovalsLink.vue';
+import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import FactsOf from '../../../components/enterprise/keep/FactsOf.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';

@@ -2,7 +2,7 @@
 /* One version of a budget, beside what holds and beside every version that was: what was approved is never written over. */
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import ApprovalsLink from '../../../components/legal/ApprovalsLink.vue';
+import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
 import DataTable from '../../../components/DataTable.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import FactList from '../../../components/legal/FactList.vue';

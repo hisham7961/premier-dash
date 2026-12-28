@@ -1,7 +1,7 @@
 <script setup>
 /* Whose a cost is, and by what costs of several projects are divided: what waits for a second person, what holds, and what held. */
 import { computed } from 'vue';
-import ApprovalsLink from '../../../components/legal/ApprovalsLink.vue';
+import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';

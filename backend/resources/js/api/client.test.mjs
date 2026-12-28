@@ -239,3 +239,9 @@ test('a refusal under other rights is heard as well, and stays a refusal', async
     assert.equal(calls.length, 1);
     assert.deepEqual(heard, ['new']);
 });
+
+test('what stands beside an address are words, numbers and lists of them', () => {
+    assert.equal(client.queryString({ search: 'zinc', ids: [3, 7], open: true, none: null, empty: '' }), '?search=zinc&ids%5B%5D=3&ids%5B%5D=7&open=1');
+    // One step too deep it would be passed over there, and the answer to another question be read as the one to this.
+    assert.throws(() => client.queryString({ params: { search: 'zinc' } }), /"params"/);
+});

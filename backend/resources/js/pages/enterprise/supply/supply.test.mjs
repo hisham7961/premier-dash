@@ -92,3 +92,13 @@ test('the page speaks Arabic too', async () => {
     for (const words of ['كيف يُحسب التوريد', 'كل الشحنات', 'ع Freight', 'ما اختلف عدّه عن قيده']) assert.ok(read(page).includes(words), words);
     page.close();
 });
+
+test('the words typed for a consignment are the ones it is looked for by', async () => {
+    const asked = [];
+    const page = await open({ [`${at}/consignments`]: ({ query }) => { asked.push(query.get('search')); return { data: [] }; } });
+    await page.click('Shares for one consignment');
+    await page.fill('Consignment', 'SEA-1');
+    await page.until(() => asked.length > 0);
+    page.close();
+    assert.deepEqual(asked, ['SEA-1']);
+});

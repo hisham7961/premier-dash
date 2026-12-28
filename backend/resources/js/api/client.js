@@ -227,6 +227,8 @@ export function queryString(params = {}) {
             search.append(key, value ? '1' : '0');
             return;
         }
+        // In an address it would stand as "[object Object]" and be passed over there: the parameters lie one step too deep.
+        if (typeof value === 'object') throw new TypeError(`"${key}" is no value of an address`);
         search.append(key, String(value));
     });
 

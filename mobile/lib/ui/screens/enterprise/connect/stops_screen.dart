@@ -76,6 +76,9 @@ class StopsScreen extends StatelessWidget {
     String by(Json one, String who, Object? when) => one[who] == null
         ? t('byNobody', {'at': at(when)})
         : t('by', {'name': isolated('${mapOf(one[who])['name']}'), 'at': at(when)});
+    final mayStop = auth.user?.can('enterprise.connect') ?? false;
+    // For every company there is and every one that comes: whoever administers the platform.
+    final mayEverywhere = auth.user?.can('enterprise.administer') ?? false;
     final (every, stopped, before) = (
       rowsOf(now['everywhere']),
       rowsOf(now['data']),
@@ -89,7 +92,7 @@ class StopsScreen extends StatelessWidget {
         if (every.isNotEmpty)
           RowsCard(
             title: t('everywhere'),
-            note: t('everywhereSays'),
+            note: mayEverywhere ? null : t('everywhereSays'),
             rows: [
               for (final one in every)
                 RowTile(
@@ -98,6 +101,7 @@ class StopsScreen extends StatelessWidget {
                     t('byNobody', {'at': at(one['since'])}),
                     if (one['until'] != null) t('untilAt', {'at': at(one['until'])}),
                   ],
+                  acts: [if (mayEverywhere) _goOnEverywhere(strings, of, one, about(one))],
                 ),
             ],
           ),
@@ -116,8 +120,13 @@ class StopsScreen extends StatelessWidget {
               ),
           ],
           foot: [
-            if (auth.user?.can('enterprise.connect') ?? false)
-              ActBar(first: _stop(strings, of, accounts, providers, rowsOf(now['areas']))),
+            if (mayStop || mayEverywhere)
+              ActBar(
+                first: mayStop
+                    ? _stop(strings, of, accounts, providers, rowsOf(now['areas']))
+                    : null,
+                others: [if (mayEverywhere) _stopEverywhere(strings, of)],
+              ),
           ],
           empty: t('nothing'),
         ),
@@ -217,10 +226,62 @@ class StopsScreen extends StatelessWidget {
         if (answers['scope'] == 'area') 'area': answers['area'],
         'why': '${answers['why']}'.trim(),
         // Of a day the whole of it is meant.
-        if ('${answers['until'] ?? ''}'.isNotEmpty)
-          'until': DateTime.parse('${answers['until']}T23:59:00').toUtc().toIso8601String(),
+        'until': ?_untilIn(answers),
       }),
       done: t('stopped'),
+    );
+  }
+
+  static String? _untilIn(Json answers) => '${answers['until'] ?? ''}'.isEmpty
+      ? null
+      : DateTime.parse('${answers['until']}T23:59:00').toUtc().toIso8601String();
+
+  /// Of a provider this company need not have: all there are can be named.
+  static PageAct _stopEverywhere(Strings strings, ConnectRepository of) {
+    String t(String key) => centerSay(strings, 'stops.$key');
+
+    return askAct(
+      t('stopEvery'),
+      title: t('stopEveryTitle'),
+      body: t('confirmEvery'),
+      danger: true,
+      asks: () async {
+        final connectors = rowsOf((await of.connectors())['data']);
+
+        return (answers) => [
+          FormAsk.choice('scope', t('what'), [
+            ('provider', t('provider'), null),
+            ('everything', t('every'), null),
+          ], required: true),
+          if (answers['scope'] == 'provider')
+            FormAsk.choice('provider', t('which'), [
+              for (final one in connectors) ('${one['key']}', namedOf(strings, one), null),
+            ], required: true),
+          FormAsk.day('until', centerSay(strings, 'until'), hint: t('untilHint')),
+          whyAsk(strings),
+        ];
+      },
+      send: (answers) => of.stopEverywhere({
+        if (answers['scope'] == 'provider') 'provider': answers['provider'],
+        'why': '${answers['why']}'.trim(),
+        'until': ?_untilIn(answers),
+      }),
+      done: t('stoppedEvery'),
+    );
+  }
+
+  static PageAct _goOnEverywhere(Strings strings, ConnectRepository of, Json one, String about) {
+    String t(String key) => centerSay(strings, 'stops.$key');
+
+    return askAct(
+      t('goOn'),
+      title: t('goOnEveryTitle'),
+      body: '$about. ${t('goOnEverySays')}',
+      about: about,
+      asks: () async =>
+          (_) => const <FormAsk>[],
+      send: (_) => of.goOnEverywhere(one['provider']),
+      done: t('wentOnEvery'),
     );
   }
 }

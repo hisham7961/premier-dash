@@ -8,6 +8,7 @@ import '../../../../core/money.dart';
 import '../../../../data/enterprise/budgets_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
+import '../../../../models/compliance_forms.dart' show wholeTyped;
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
@@ -103,7 +104,7 @@ Json toWrite(Json answers, int periods) {
       'members': [for (final one in chosen) one.$1],
     if (typed('spread') == 'by_hand') 'amounts': each('amount') else 'total': typed('total'),
     if (answers['with_pieces'] == true) 'pieces': each('pieces'),
-    if (int.tryParse(typed('alert_at_percent')) case final int at) 'alert_at_percent': at,
+    'alert_at_percent': ?wholeTyped(answers['alert_at_percent']),
     'minds_the_pace': answers['minds_the_pace'] != false,
   };
 }

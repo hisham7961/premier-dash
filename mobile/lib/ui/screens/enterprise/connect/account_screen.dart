@@ -23,6 +23,7 @@ import 'account_acts.dart';
 import 'connect_parts.dart';
 import 'reading_parts.dart';
 import 'storage_of_account.dart';
+import 'words_nobody_knows.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen(this.id, {super.key, required this.auth, required this.filters, this.part});
@@ -213,6 +214,9 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
           ],
           _ => [
+            // What a source says that nobody described is told to whoever keeps the connection.
+            if (!isBeginning && (widget.auth.user?.can('enterprise.connect') ?? false))
+              WordsNobodyKnows(account, of: its.of),
             for (final source in its.given) StreamsOf(source, of: its.of),
             SourcesFound(rowsOf(account['sources']), of: its.of, companies: companies),
           ],

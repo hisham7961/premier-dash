@@ -16,6 +16,7 @@ use App\Models\FabricRecord;
 use Generator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\LivesWithAnAccount;
 use Tests\TestCase;
@@ -64,6 +65,21 @@ final class FromTheFirstPageToTheLastDayTest extends TestCase
         $life = $this->say('get', "{$at}/life")->assertOk()->json('data');
         self::assertTrue($life['proofs'][0]['is_of_this_version']);
         self::assertStringNotContainsString(self::NEW_KEY, (string) json_encode([$tried, $on, $life]));
+    }
+
+    #[Test]
+    public function a_box_that_may_stay_empty_is_left_empty_and_one_that_is_needed_is_not(): void
+    {
+        $this->aNewerVersion(static fn (array $told): array => [...$told, 'settings' => [...$told['settings'], ['key' => 'zone', 'names' => ['en' => 'Zone', 'ar' => 'المنطقة'], 'is' => 'zone', 'optional' => true]]]);
+        $change = fn (array $account, array $settings): TestResponse => $this->say('patch', "accounts/{$account['id']}", ['name' => 'Second', 'settings' => $settings, 'lock_version' => $account['lock_version']]);
+
+        // Both clients send every box of the form, and an empty word arrives as nothing at all.
+        $account = $this->say('post', 'accounts', ['provider' => 'shape_shop', 'name' => 'First', 'settings' => ['shop' => 'my-shop', 'zone' => '']])->assertCreated()->json('data');
+        self::assertSame(['validated', ['shop' => 'my-shop']], [$account['state'], $account['settings']]);
+        $renamed = $change($account, ['shop' => 'my-shop', 'zone' => ''])->assertOk()->json('data');
+        self::assertSame(['Second', 'validated'], [$renamed['name'], $renamed['state']]);
+        $change($renamed, ['shop' => '', 'zone' => ''])->assertStatus(422)->assertJsonPath('problems', ['setting_unfit:shop']);
+        $change($renamed, ['shop' => 'my-shop', 'zone' => 'Mars/Base'])->assertStatus(422)->assertJsonPath('problems', ['setting_unfit:zone']);
     }
 
     #[Test]

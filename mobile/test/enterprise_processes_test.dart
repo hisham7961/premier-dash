@@ -253,4 +253,15 @@ void main() {
     expect(again['is'], {'in>made': 'wait'});
     expect(again['teams'], {'Packing': 7});
   });
+
+  test('how many people a team has goes as it was typed', () {
+    final asked = asDefinition(const {}, {
+      'teams': [
+        {'team': 'pack', 'people': '3'},
+        {'team': 'ship', 'people': '2.5'},
+      ],
+    }, const {});
+
+    expect(asked['teams'], {'pack': 3, 'ship': '2.5'});
+  });
 }

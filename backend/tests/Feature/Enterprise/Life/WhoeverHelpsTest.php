@@ -88,6 +88,12 @@ final class WhoeverHelpsTest extends TestCase
         $words = collect($this->say('get', "accounts/{$account->id}/words", as: $this->insider)->assertOk()->json('data'))->keyBy('id');
         self::assertSame(['shipped', true], [$words[$drift->id]['may_be'], $words[$drift->id]['can_be_taken']]);
         self::assertNull($words[$theirs->id]['may_be'], 'nothing is guessed for a word like none that is known');
+        // It says itself what came, and every meaning by its name: nobody chooses among words of a machine.
+        self::assertStringContainsString('SENT!', $words[$drift->id]['says']['en']);
+        self::assertStringContainsString('SENT!', $words[$drift->id]['says']['ar']);
+        self::assertSame($words[$drift->id]['choices'], array_column($words[$drift->id]['meanings'], 'value'));
+        self::assertSame(['en' => 'Shipped', 'ar' => 'تم الشحن'], array_column($words[$drift->id]['meanings'], 'title', 'value')['shipped']);
+        self::assertSame(['en' => 'Orders of a store', 'ar' => 'طلبات المتجر'], $words[$drift->id]['dataset_title']);
 
         $this->say('post', "accounts/{$account->id}/words/{$drift->id}", ['means' => 'sold_out_forever'], as: $this->insider)->assertStatus(422)->assertJsonPath('problems', ['no_such_meaning']);
         $this->say('post', "accounts/{$account->id}/words/{$drift->id}", ['means' => 'shipped'], as: $this->onlyConnects())->assertForbidden();
