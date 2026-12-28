@@ -16,33 +16,40 @@ import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
 import FreshnessBanners from '../components/FreshnessBanners.vue';
-import River from '../components/current/River.vue';
-import Pillars from '../components/current/Pillars.vue';
-import Ring from '../components/current/Ring.vue';
-import Laps from '../components/current/Laps.vue';
-import WaterLine from '../components/current/WaterLine.vue';
-import Strata from '../components/current/Strata.vue';
-import NeedsYou from '../components/layout/NeedsYou.vue';
-import TileGrid from '../components/layout/TileGrid.vue';
+import Gripping from '../components/layout/Gripping.vue';
+import Piece from '../components/layout/Piece.vue';
 import Tile from '../components/layout/Tile.vue';
+import TileGrid from '../components/layout/TileGrid.vue';
 import FigureText from '../components/ui/FigureText.vue';
 import ChangeBadge from '../components/ChangeBadge.vue';
 import AskButton from '../components/AskButton.vue';
 import MetricNotes from '../components/MetricNotes.vue';
 import OpenableLink from '../components/legal/OpenableLink.vue';
+import Posts from '../components/marks/Posts.vue';
+import Blocks from '../components/marks/Blocks.vue';
+import DotField from '../components/marks/DotField.vue';
+import Hills from '../components/marks/Hills.vue';
+import River from '../components/current/River.vue';
+import { useRiver } from '../composables/useRiver.js';
+import Hundred from '../components/marks/Hundred.vue';
+import Legend from '../components/marks/Legend.vue';
+import Pair from '../components/marks/Pair.vue';
+import Ring from '../components/marks/Ring.vue';
+import Tiny from '../components/marks/Tiny.vue';
+import Units from '../components/marks/Units.vue';
+import UiIcon from '../components/UiIcon.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
-import { analytics, cashFlow, insights as insightsApi } from '../api/endpoints.js';
+import { analytics, insights as insightsApi } from '../api/endpoints.js';
+import { nameOf, shortOf, usePanel } from '../composables/usePanel.js';
 import { useResource } from '../composables/useResource.js';
-import { useQuestion } from '../composables/useQuestion.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { scopeNaming } from '../lib/scope.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
-import { countryName } from '../lib/countries.js';
-import { formatBucket, formatDate, formatNumber } from '../lib/format.js';
-import { formatDecimal, formatPercent } from '../lib/money.js';
+import { formatDate, formatNumber } from '../lib/format.js';
+import { formatDecimal } from '../lib/money.js';
 import { isAvailable } from '../lib/metric.js';
 
 const filters = useFilterStore();
@@ -107,132 +114,38 @@ const seesInsights = computed(() => auth.pageOf('insights') !== null);
 const found = useResource((signal) => insightsApi.list(filters.query, signal));
 const foundRows = computed(() => found.data.value?.data ?? []);
 
+/** Two figures the engine set against each other, where it did: what was and what is, or where the cash stands and how deep it is seen to go. */
+const amountOf = (said) => { const found = /^(-?[\d,]+(?:\.\d+)?)\s*([A-Z]{3})?$/.exec(String(said ?? '').replace(/[\u2066-\u2069]/g, '')); return found ? found[1].replaceAll(',', '') : null; };
+const dayOf = (at) => (/^\d{4}-\d{2}-\d{2}$/.test(at ?? '') ? formatDate(at, locale.value) : null);
+function sidesOf(figures) {
+    const pair = [[figures?.previous, figures?.current], [figures?.opening, figures?.lowest_balance]].map((two) => two.map(amountOf)).find(([x, y]) => x !== null && y !== null);
+
+    return pair ? { before: pair[0], now: pair[1], nowAt: figures?.previous ? dayOf(figures.as_at) : null, beforeAt: figures?.previous ? dayOf(figures.previously_as_at) : null } : null;
+}
+
+const wideOf = (sides, which) => `${Math.max(3, (Math.abs(Number(sides[which])) / Math.max(Math.abs(Number(sides.now)), Math.abs(Number(sides.before)))) * 100)}%`;
+
 const waiting = computed(() => foundRows.value.slice(0, 5).map((one, index) => ({
     key: `${one.kind}:${one.subject ?? index}`,
     kind: t(`insights.severity.${one.severity}`, {}, one.severity),
     title: one.title,
     note: index === 0 ? one.body : null,
     isLate: one.severity === 'urgent',
+    icon: { urgent: 'grave', notable: 'watch' }[one.severity] ?? 'info',
+    sides: sidesOf(one.figures),
     to: one.where?.route ? { path: one.where.route, query: { ...filters.query, ...(one.where.query ?? {}) } } : null,
 })));
 
-/* The two amounts an insight compares, where it compares two of one currency: they are drawn beside each other. */
-const pair = computed(() => {
-    const figures = foundRows.value[0]?.figures ?? {};
-    const amount = (text) => { const found = /^(-?[\d,]+(?:\.\d+)?) [A-Z]{3}$/.exec(String(text ?? '')); return found ? Number(found[1].replaceAll(',', '')) : null; };
-    const [before, after] = [amount(figures.previous), amount(figures.current)];
-
-    return before > 0 && after > 0 ? { before, after, top: Math.max(before, after) } : null;
-});
-
-/* Short figures stand in the drawings; the whole ones are in the table under them and in what a reader without eyes hears. */
-const short = (value) => (value === null || value === undefined ? t('metric.unavailable') : formatDecimal(String(value), { compact: true, decimals: 0, locale: locale.value }));
-
-/* The orders by the days or months the server put them in. The last of them may still be running. */
-const course = computed(() => {
-    const grain = payload.value?.trend?.granularity ?? 'day';
-    const points = payload.value?.trend?.points ?? [];
-    const every = Math.ceil(points.length / 12);
-
-    return points.map((point, n) => ({
-        key: point.bucket,
-        name: formatBucket(point.bucket, grain, locale.value, { long: true }),
-        short: n % every === 0 ? (grain === 'month' ? formatNumber(Number(point.bucket.slice(5, 7)), { locale: locale.value }) : formatNumber(Number(point.bucket.slice(8, 10)), { locale: locale.value })) : '',
-        value: point.state === 'ok' ? point.value : null,
-        isOpen: n === points.length - 1 && grain === 'month' && meta.value?.range?.preset?.startsWith('this_'),
-    }));
-});
-const best = computed(() => course.value.reduce((found, one) => (one.value !== null && Number(one.value) > Number(found?.value ?? 0) ? one : found), null)?.key ?? null);
-
 /*
- * The current of the money. What was invoiced comes in by country, the cost and the expenses leave it, and the net profit arrives. All of it is
- * the server's: the cost, the expenses and what has no kind yet stand beside the profit they were taken from. Where the invoices and the ledger
- * differ, the difference is hatched and named, and no figure is made up for it.
+ * The course of the figure that leads. `TrendChart` drew one thin line through daily sums, which joins days that have
+ * nothing to do with each other; a day is a sum and a sum is a column.
  */
-const HUES = ['petrol', 'teal', 'sky', 'aqua', 'mute'];
-const byCountry = useQuestion(() => ({ metrics: ['invoiced_total'], dimensions: ['country'], limit: 6 }));
-const flow = computed(() => {
-    const invoiced = headline.value.net_invoiced_sales?.current;
-    const gross = headline.value.gross_profit?.current;
-    const net = headline.value.net_profit?.current;
-    if (![invoiced, gross, net].every((one) => one?.value) || Number(net.value) <= 0) return null;
-    const total = Number(invoiced.value);
-    const [cost, opex, open] = [gross.meta?.cost_of_sales, net.meta?.operating_expenses, net.meta?.unclassified_expenses];
-    const sources = byCountry.rows.value.filter((row) => Number(row.metrics.invoiced_total?.value) > 0).map((row, n) => ({
-        key: `from-${row.keys.country ?? 'none'}`, name: row.keys.country ? countryName(row.keys.country, locale.value) : t('current.noCountry'),
-        value: row.metrics.invoiced_total.value, hue: HUES[Math.min(n, 4)], say: short(row.metrics.invoiced_total.value), isUnsure: !row.keys.country,
-    }));
-    const whole = sources.reduce((sum, { value }) => sum + Number(value), 0);
-    const gap = total - Number(gross.meta?.revenue ?? total);
-    if (Math.abs(whole - total) > 1 || gap < -1) return null;
-
-    return {
-        sources, total,
-        branches: [
-            ...(gap > 1 ? [{ key: 'gap', name: t('current.gap'), value: gap, hue: 'mute', say: t('current.gapSay'), isUnsure: true }] : []),
-            { key: 'cost', name: t('current.cost'), value: cost, hue: 'gold', say: short(cost) },
-            { key: 'opex', name: t('current.operating'), value: opex, hue: 'coral', say: short(opex) },
-            ...(Number(open) > 0 ? [{ key: 'open', name: t('current.unclassified'), value: open, hue: 'ember', say: short(open), isUnsure: true }] : []),
-        ],
-        goal: { key: 'net', name: t('dashboard.net_profit'), value: net.value, say: short(net.value), share: formatPercent((Number(net.value) / total) * 100, { locale: locale.value, decimals: 1 }), nameIn: t('current.left') },
-        gates: [{ key: 'in', name: t('current.invoiced'), say: short(invoiced.value) }],
-        reading: t('finance.leftOfHundred', { share: formatNumber((Number(net.value) / total) * 100, { locale: locale.value, decimals: 1 }) }),
-    };
-});
-const near = ref(null);
-
-const sold = useQuestion(() => ({ metrics: ['revenue'], dimensions: ['category'], limit: 12 }));
-const CATEGORY = ['teal', 'gold', 'sky', 'coral', 'petrol', 'sand'];
-const categories = computed(() => {
-    const rows = sold.rows.value.filter((row) => Number(row.metrics.revenue?.value) > 0);
-    const each = rows.slice(0, 5).map((row, n) => ({ key: String(row.keys.category ?? n), name: row.labels.category?.split(' / ').pop() ?? t('current.noCategory'), value: row.metrics.revenue.value, hue: CATEGORY[n] }));
-    const rest = rows.slice(5).reduce((sum, row) => sum + Number(row.metrics.revenue.value), 0);
-
-    return rest > 0 ? [...each, { key: 'rest', name: t('current.others'), value: rest, hue: 'mute' }] : each;
-});
-const nearCategory = ref(null);
-const shownCategory = computed(() => categories.value.find(({ key }) => key === nearCategory.value) ?? categories.value[0] ?? null);
-
-const maySeeFinance = computed(() => auth.pageOf('finance') !== null);
-const books = useResource((signal) => analytics.finance(filters.query, signal));
-const AGES = [['current', 'ageingCurrent', 'aqua'], ['overdue_1_30', 'overdue_1_30', 'sand'], ['overdue_31_60', 'overdue_31_60', 'gold'], ['overdue_61_90', 'overdue_61_90', 'coral'], ['overdue_90_plus', 'overdue_90_plus', 'ember']];
-const ages = computed(() => {
-    const ageing = books.data.value?.data?.working_capital?.receivables_ageing;
-
-    return ageing ? AGES.map(([key, word, hue]) => ({ key, name: t(`finance.${word}`), value: ageing[key]?.value ?? null, hue })) : [];
-});
-
-const ahead = useResource((signal) => cashFlow.statement({ companies: filters.query.companies, days: 30 }, signal));
-const cash = computed(() => {
-    const answer = ahead.data.value?.data;
-    if (!answer?.buckets?.length || !isAvailable(answer.opening_cash)) return null;
-
-    return {
-        lowest: answer.minimum_cash, on: answer.minimum_on,
-        points: [
-            { key: 'now', name: t('current.opening'), value: answer.opening_cash.value },
-            ...answer.buckets.map((one) => ({ key: one.bucket, name: formatDate(one.bucket.slice(0, 10), locale.value), value: isAvailable(one.closing) ? one.closing.value : null, isAhead: true })),
-        ],
-    };
-});
-
-const months = useQuestion(() => ({ metrics: ['invoiced_total', 'collections'], grain: meta.value?.range?.granularity ?? 'month', limit: 60 }));
-const pairs = computed(() => months.course.value.map((row) => ({
-    key: row.bucket, name: formatBucket(row.bucket, 'month', locale.value, { long: true }), short: formatNumber(Number(row.bucket.slice(5, 7)), { locale: locale.value }),
-    value: row.metrics.invoiced_total?.value ?? null, under: row.metrics.collections?.value ?? null,
+const course = computed(() => (payload.value?.trend?.points ?? []).map((point) => ({
+    key: point.bucket,
+    name: nameOf(point.bucket, payload.value.trend.granularity, locale.value),
+    short: shortOf(point.bucket, payload.value.trend.granularity, locale.value),
+    value: point.state === 'ok' ? point.value : null,
 })));
-
-const shelf = useQuestion(() => ({ metrics: ['inventory_value'], dimensions: ['expiry_window'], limit: 10 }));
-const SHELF = [['within_30', 'ember'], ['within_90', 'gold'], ['within_180', 'sand'], ['later', 'teal'], ['not_tracked', 'mute']];
-const windows = computed(() => SHELF.map(([key, hue]) => ({ key, hue, name: t(`current.expiry.${key}`), isUnsure: key === 'not_tracked', value: shelf.rows.value.find((row) => row.keys.expiry_window === key)?.metrics.inventory_value?.value ?? null })).filter(({ value }) => value !== null));
-
-/* Everybody who bought, one dot each, those who came for the first time in the accent. */
-const dots = computed(() => {
-    const [fresh, back] = [payload.value?.customers?.new?.value, payload.value?.customers?.returning?.value];
-    if (fresh === null || fresh === undefined || back === null || back === undefined || fresh + back > 240) return [];
-
-    return [...Array(fresh).fill('new'), ...Array(back).fill('back')];
-});
 
 /**
  * The headline figures as one list: name, figure, how it moved. Eight tiles of equal weight said that none of them
@@ -260,12 +173,7 @@ const POSITION = [
     { key: 'stock_value', metric: 'stock_value', to: '/stock' },
 ];
 
-const OWN = { stock_value: 'teal', receivables: 'sky', payables: 'coral', cash: 'lime' };
-const standing = computed(() => {
-    const top = Math.max(1, ...POSITION.map(({ key }) => Number(position.value[key]?.value ?? 0)));
-
-    return POSITION.map((one) => ({ ...one, hue: OWN[one.key], label: t(`dashboard.${one.key}`), value: position.value[one.key] ?? null, share: Math.max(0, Number(position.value[one.key]?.value ?? 0)) / top }));
-});
+const standing = computed(() => POSITION.map((one) => ({ ...one, label: t(`dashboard.${one.key}`), value: position.value[one.key] ?? null })));
 
 /*
  * What was reached against what was planned, drawn so that the plan has a mark of its own: a target reached four
@@ -279,9 +187,7 @@ const targets = computed(() => {
         .map((one) => ({
             key: one.metric_key ?? 'target',
             name: (locale.value === 'ar' ? one.metric_label_ar : one.metric_label) || t('targets.target'),
-            value: one.achieved?.value ?? null,
-            plan: one.target?.value ?? null,
-            percent: one.percent ?? null,
+            achieved: one.achieved, target: one.target, percent: isAvailable(one.percent) ? one.percent.value : null,
             note: one.period?.days_total
                 ? tn('targets.daysElapsed', one.period.days_total, { elapsed: formatNumber(one.period.days_elapsed, { locale: locale.value, decimals: 0 }), total: formatNumber(one.period.days_total, { locale: locale.value, decimals: 0 }) })
                 : null,
@@ -296,13 +202,53 @@ const customers = computed(() => ['new', 'returning', 'total'].map((key) => ({
     metric: payload.value?.customers?.[key] ?? null,
 })));
 
-const loadAll = () => {
+/* What else these same days hold, each from the panel of the statistics that has it. */
+const trend = usePanel('company_trend');
+const active = usePanel('customer_activity');
+const lines = usePanel('category_ranking');
+const lands = usePanel('revenue_by_country');
+const people = usePanel('sales_by_salesperson');
+const taken = usePanel('collection_trend');
+
+const HUES = ['violet', 'azure', 'orchid', 'aqua', 'amber', 'coral'];
+/** The first few of a ranking with their share of the whole, and the rest as one quiet part. */
+function partsOf(panel, dimension, first) {
+    const all = Number(panel.known(panel.totals.value.revenue) ?? 0);
+    const rows = panel.rows.value.map((row) => ({ key: String(row.keys?.[dimension] ?? 'none'), name: row.labels?.[dimension] ?? null, value: panel.known(row.metrics.revenue) })).filter(({ value }) => value !== null && Number(value) > 0);
+    const named = rows.filter(({ name }) => name).slice(0, first).map((one, i) => ({ ...one, hue: HUES[i] }));
+    const rest = rows.filter((one) => !named.some(({ key }) => key === one.key));
+    const left = rest.reduce((sum, { value }) => sum + Number(value), 0);
+
+    return [...named, ...(left > 0 ? [{ key: 'rest', name: rest.length === 1 ? rest[0].name ?? t('look.noName') : t('look.others'), value: String(left), hue: null, open: false, isRest: true }] : [])]
+        .map((one) => ({ ...one, share: all > 0 ? (Number(one.value) / all) * 100 : null }));
+}
+const byLine = computed(() => partsOf(lines, 'category', 5));
+const byLand = computed(() => partsOf(lands, 'country', 5));
+const byPerson = computed(() => partsOf(people, 'salesperson', 5));
+const nearLine = ref(null);
+
+const orders = computed(() => trend.course('order_count').map(({ value }) => value));
+const receipts = computed(() => taken.course('collections').map(({ value }) => value));
+const buyers = computed(() => active.course('customer_count'));
+const shown = (metric) => (isAvailable(metric) ? metric.value : null);
+const standsAs = computed(() => [
+    { key: 'stock_value', hue: 'amber' }, { key: 'cash', hue: 'azure' }, { key: 'receivables', hue: 'violet' }, { key: 'payables', hue: 'coral', down: true },
+].map((one) => ({ ...one, name: t(`dashboard.${one.key}`), value: shown(position.value[one.key]) })));
+const FIGURE_HUES = { order_count: 'violet', average_order_value: 'violet', net_invoiced_sales: 'violet', gross_profit: 'violet', net_profit: 'violet', collections: 'azure', active_customers: 'orchid', gross_margin_percent: 'violet' };
+/* The current of the money, from the countries it was invoiced in to what is left. */
+const flow = useRiver(() => ({ invoiced: headline.value.net_invoiced_sales?.current, gross: headline.value.gross_profit?.current, net: headline.value.net_profit?.current }));
+const nearFlow = ref(null);
+const margin = computed(() => payload.value?.margin?.gross_margin_percent ?? null);
+
+onMounted(() => {
     load();
     if (seesInsights.value) found.load();
-    if (maySeeFinance.value) { books.load(); ahead.load(); }
-};
-onMounted(loadAll);
-watch(() => filters.query, loadAll, { deep: true });
+});
+
+watch(() => filters.query, () => {
+    load();
+    if (seesInsights.value) found.load();
+}, { deep: true });
 </script>
 
 <template>
@@ -332,113 +278,140 @@ watch(() => filters.query, loadAll, { deep: true });
         <template v-else>
             <FreshnessBanners :freshness="freshness" :demo-mode="auth.demoMode" />
 
-            <TileGrid class="first">
-                <Tile class="great" rank="lead" :title="t('current.flow')" :period="[period, companyLabel].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')" :wide="9">
-                    <template #acts><AskButton kind="dashboard" :label="t('nav.dashboard')" /></template>
-                    <div class="great__top">
-                        <p class="great__figure"><FigureText :metric="headline.net_profit?.current" reason /></p>
-                        <div class="great__beside">
-                            <b>{{ t('dashboard.net_profit') }}</b>
-                            <ChangeBadge v-if="headline.net_profit" :percent="headline.net_profit.percent" :points="headline.net_profit.points" :direction="headline.net_profit.direction" :favourable="headline.net_profit.favourable" show-label />
-                        </div>
-                        <p class="great__reading"><span v-if="payload?.margin?.gross_margin_percent" class="great__margin"><small>{{ t('dashboard.gross_margin_percent') }}</small><FigureText :metric="payload.margin.gross_margin_percent" kind="percent" /></span></p>
+            <Gripping form="step" :rows="[196, 206]">
+              <template #lead="{ grips }">
+              <!-- What was sold in these days: each month or day a column, the one that runs now in lime. -->
+              <Piece as="section" hue="ink" class="lead" :grips="seesInsights ? grips : {}" aria-labelledby="lead-name">
+                <h2 id="lead-name" class="lead__name">{{ t('dashboard.heroLabel') }} <span v-if="period"><bdi>{{ period }}</bdi></span></h2>
+                <p class="lead__figure big"><FigureText :metric="hero?.current" reason /></p>
+                <div class="lead__under">
+                  <span v-if="hero" class="moved"><ChangeBadge :percent="hero.percent" :points="hero.points" :direction="hero.direction" :favourable="hero.favourable" /></span>
+                  <span v-if="hero?.previous" class="lead__before">{{ t('metric.previous') }}: <FigureText :metric="hero.previous" :show-currency="false" /></span>
+                  <span v-if="companyLabel" class="lead__before"><bdi>{{ companyLabel }}</bdi></span>
+                  <AskButton kind="dashboard" :label="t('nav.dashboard')" class="lead__ask" />
+                </div>
+                <Posts
+                  v-if="course.length" class="lead__chart" :items="course" hue="violet" :height="240" :label="t('dashboard.trend')"
+                  :currency="payload?.trend?.total?.currency ?? money.currency" :decimals="payload?.trend?.total?.decimals ?? money.decimals"
+                />
+              </Piece>
+              </template>
+
+              <!-- What the engine found, the gravest first: it is the one thing here that asks for a decision. -->
+              <template v-if="seesInsights" #beside="{ grips }">
+              <Piece as="section" hue="lime" class="needs" :grips="grips" :aria-label="t('insights.title')">
+                <template v-if="waiting.length">
+                  <div class="needs__top">
+                    <p class="needs__kind"><UiIcon :name="waiting[0].icon" :size="16" />{{ waiting[0].kind }}</p>
+                    <h2 class="needs__title"><router-link v-if="opens(waiting[0].to)" :to="opens(waiting[0].to)">{{ waiting[0].title }}</router-link><template v-else>{{ waiting[0].title }}</template></h2>
+                  </div>
+                  <div class="needs__more">
+                    <div v-if="waiting[0].sides" class="needs__sides">
+                      <span class="needs__side"><b class="num">{{ formatDecimal(waiting[0].sides.now, { decimals: 0, compact: true, locale }) }}</b><i :style="{ inlineSize: wideOf(waiting[0].sides, 'now') }"><span>{{ waiting[0].sides.nowAt }}</span></i></span>
+                      <span class="needs__side needs__side--was"><b class="num">{{ formatDecimal(waiting[0].sides.before, { decimals: 0, compact: true, locale }) }}</b><i :style="{ inlineSize: wideOf(waiting[0].sides, 'before') }"><span>{{ waiting[0].sides.beforeAt }}</span></i></span>
                     </div>
-                    <River v-if="flow" v-model:near="near" :label="t('current.flowLabel')" :sources="flow.sources" :branches="flow.branches" :goal="flow.goal" :gates="flow.gates" :total="flow.total" :height="262" />
-                </Tile>
-                <NeedsYou
-                    v-if="seesInsights" class="great__beside-it"
-                    :title="t('insights.title')"
-                    :items="waiting.slice(0, 3)"
-                    :nothing="t('insights.quietTitle')"
-                    :more="{ label: t('insights.title'), to: '/insights' }"
-                >
-                    <template v-if="pair" #first>
-                        <div class="grew" aria-hidden="true">
-                            <span><i :style="{ blockSize: `${(pair.before / pair.top) * 100}%` }" /><em>{{ t('current.was') }}</em><b class="num">{{ short(pair.before) }}</b></span>
-                            <span class="grew__now"><i :style="{ blockSize: `${(pair.after / pair.top) * 100}%` }" /><em>{{ t('current.now') }}</em><b class="num">{{ short(pair.after) }}</b></span>
-                        </div>
-                    </template>
-                </NeedsYou>
+                    <p v-else class="needs__note">{{ waiting[0].note }}</p>
+                    <router-link v-if="opens('/insights')" :to="opens('/insights')" class="round" :aria-label="t('insights.title')"><UiIcon name="opens" class="mirror" :size="20" /></router-link>
+                  </div>
+                </template>
+                <p v-else class="needs__quiet"><UiIcon name="done" :size="20" />{{ t('insights.quietTitle') }}</p>
+              </Piece>
+              </template>
+
+              <!-- What was earned, and how much of a hundred stays: an estimate is hatched. -->
+              <Tile hue="violet" :title="t('dashboard.net_profit')" to="/finance">
+                <p class="mid big"><FigureText :metric="headline.net_profit?.current" :show-currency="false" reason /></p>
+                <ChangeBadge v-if="headline.net_profit" :percent="headline.net_profit.percent" :direction="headline.net_profit.direction" :favourable="headline.net_profit.favourable" show-label />
+                <template v-if="isAvailable(margin)">
+                  <Hundred class="push" :across="25" :value="margin.value" :open="margin.state === 'estimated'" :label="`${t('dashboard.gross_margin_percent')}: ${margin.value}%`" />
+                  <p class="profit__under"><span>{{ t('dashboard.gross_margin_percent') }}</span><FigureText :metric="margin" kind="percent" /></p>
+                </template>
+              </Tile>
+
+              <!-- Money that came in. -->
+              <Tile class="at-taken" hue="azure" :title="t('look.collected')">
+                <p class="small big"><FigureText :metric="headline.collections?.current" :show-currency="false" reason /></p>
+                <ChangeBadge v-if="headline.collections" :percent="headline.collections.percent" :direction="headline.collections.direction" :favourable="headline.collections.favourable" />
+                <Tiny v-if="receipts.length" class="push" :values="receipts" :height="62" />
+              </Tile>
+
+            </Gripping>
+
+            <TileGrid>
+              <!-- The current of the money: in by country, out by cost, and what arrives. -->
+              <Tile v-if="flow" rank="lead" :wide="12" :title="t('current.flow')" :period="period" to="/finance">
+                <River v-model:near="nearFlow" v-bind="flow" :label="t('current.flowLabel')" :height="300" />
+              </Tile>
+
+              <!-- Where the money stands: ours stands up, what is owed hangs under the line. -->
+              <Tile :tall="2" :title="t('dashboard.position')">
+                <Blocks :items="standsAs" :label="t('dashboard.position')"    :height="268" :currency="money.currency" :decimals="money.decimals" />
+              </Tile>
+
+              <!-- Who bought: one dot, one customer. -->
+              <Tile :wide="5" :tall="2" :title="t('look.activeByMonth')" to="/customers">
+                <dl class="people">
+                  <div v-for="one in customers" :key="one.key"><dd><FigureText :metric="one.metric" kind="count" reason /></dd><dt>{{ one.label }}</dt></div>
+                </dl>
+                <DotField v-if="buyers.length" class="push" :items="buyers" :label="t('look.activeByMonth')" :height="212" />
+              </Tile>
+
+              <!-- What was reached against what was planned: every capsule is the target once. -->
+              <Tile :wide="3" :title="targets[0]?.name ?? t('targets.title')" :to="maySetTargets ? '/targets' : null">
+                <template v-if="targets[0]?.percent">
+                  <div class="target"><p class="mid big"><FigureText :value="targets[0].percent" kind="percent" /></p><span class="quiet">{{ t('targets.target') }}<br>{{ targets[0].note }}</span></div>
+                  <Units class="push" :percent="targets[0].percent" :label="`${t('look.times')}: ${targets[0].percent}%`" style="--units: 46px" />
+                </template>
+                <StateBlock v-else state="empty" depth="line" :body="t('targets.empty')" :retryable="false"><OpenableLink v-if="maySetTargets" to="/targets">{{ t('targets.setTarget') }}</OpenableLink></StateBlock>
+              </Tile>
+
+              <Tile :wide="3" :title="t('dashboard.order_count')" to="/orders">
+                <div class="target"><p class="mid big"><FigureText :metric="headline.order_count?.current" kind="count" reason /></p><ChangeBadge v-if="headline.order_count" :percent="headline.order_count.percent" :direction="headline.order_count.direction" :favourable="headline.order_count.favourable" /></div>
+                <Tiny v-if="orders.length" class="push" :values="orders" :height="50" />
+              </Tile>
             </TileGrid>
 
             <TileGrid>
-                <Tile :title="t('dashboard.heroLabel')" :wide="3" hue="teal" to="/orders">
-                    <p class="say"><strong><FigureText :metric="hero?.current" :show-currency="false" reason /></strong><ChangeBadge v-if="hero" :percent="hero.percent" :points="hero.points" :direction="hero.direction" :favourable="hero.favourable" /></p>
-                    <Pillars v-if="course.length" :label="t('dashboard.trend')" :items="course" :lit="best" hue="teal" :say="short" :height="74" :gap="course.length > 14 ? 2 : 4" />
-                </Tile>
+              <Tile v-if="byLine.length" :title="t('look.byLine')" :wide="5" icon="abc" tint="violet">
+                <div class="parts">
+                  <Ring v-model:near="nearLine" :parts="byLine" :label="t('look.byLine')" :size="232"><b>{{ lines.answer.value?.total_groups }}</b><span>{{ t('look.lines') }}</span></Ring>
+                  <Legend v-model:near="nearLine" class="parts__names" :items="byLine" :currency="money.currency" />
+                </div>
+              </Tile>
+              <Tile v-if="byLand.length" :title="t('look.byCountry')" :wide="4" icon="explorer" tint="aqua">
+                <Hills :items="byLand" :label="t('look.byCountry')" :height="168" :currency="money.currency" :decimals="money.decimals" />
+                <Legend class="gap" :items="byLand" />
+              </Tile>
+              <Tile v-if="waiting.length > 1" :title="t('insights.title')" :wide="3" to="/insights" icon="insights" tint="coral">
+                <ul class="found">
+                  <li v-for="one in waiting.slice(1)" :key="one.key"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined">
+                    <i :class="one.isLate ? 'hue-coral' : 'hue-amber'"><UiIcon :name="one.icon" :size="16" /></i><span>{{ one.title }}<small>{{ one.kind }}</small></span>
+                  </component></li>
+                </ul>
+              </Tile>
 
-                <!-- What was reached against what was planned: a lap is the plan, and four times the plan goes round four times. -->
-                <Tile :title="t('targets.title')" :wide="3" hue="lime" :to="maySetTargets ? '/targets' : null">
-                    <div v-if="targets.length" class="goal">
-                        <Laps :label="`${targets[0].name}: ${targets[0].percent?.value ?? ''}%`" :share="targets[0].percent?.value ? Number(targets[0].percent.value) / 100 : null" :size="136" :thick="10" />
-                        <div class="goal__say">
-                            <strong class="num">{{ isAvailable(targets[0].percent) ? formatPercent(targets[0].percent.value, { locale, decimals: 0 }) : t('metric.unavailable') }}</strong>
-                            <span>{{ t('current.ofGoal') }}</span>
-                            <span class="num"><b>{{ short(targets[0].value) }}</b> / {{ short(targets[0].plan) }}</span>
-                            <span>{{ targets[0].note }}</span>
-                        </div>
-                    </div>
-                    <StateBlock v-else state="empty" depth="line" :body="t('targets.empty')" :retryable="false">
-                        <OpenableLink v-if="maySetTargets" to="/targets">{{ t('targets.setTarget') }}</OpenableLink>
-                    </StateBlock>
-                </Tile>
-
-                <Tile v-if="categories.length" :title="t('current.categories')" :wide="3" hue="gold">
-                    <div class="ringed">
-                        <Ring v-model:near="nearCategory" :label="t('current.categories')" :parts="categories" :size="136" :thick="26"><b v-if="shownCategory" class="num ringed__mid">{{ short(nearCategory === null ? sold.totals.value.revenue?.value : shownCategory.value) }}</b></Ring>
-                        <ul class="keys"><li v-for="one in categories.slice(0, 6)" :key="one.key" :class="{ 'is-quiet': nearCategory !== null && nearCategory !== one.key }" @pointerenter="nearCategory = one.key" @pointerleave="nearCategory = null"><i :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }" /><span dir="auto">{{ one.name }}</span></li></ul>
-                    </div>
-                </Tile>
-
-                <Tile v-if="ages.length" :title="t('dashboard.receivables')" :wide="3" hue="coral" to="/finance">
-                    <p class="say"><strong><FigureText :metric="position.receivables" :show-currency="false" reason /></strong></p>
-                    <Strata class="ages" :label="t('finance.ageing')" :parts="ages" :say="short" :height="38" :columns="3" stacked />
-                </Tile>
+              <Tile :title="t('dashboard.headline')" :period="period" :wide="byPerson.length ? 8 : 12">
+                <dl class="figures">
+                  <div v-for="one in figures" :key="one.key" :class="`hue-${FIGURE_HUES[one.key]}`">
+                    <dt><component :is="one.to && opens(one.to) ? 'router-link' : 'span'" :to="one.to && opens(one.to) ? opens(one.to) : undefined">{{ one.label }}</component></dt>
+                    <dd class="big"><FigureText :metric="one.metric" :kind="one.kind" :show-currency="false" reason /></dd>
+                    <Pair v-if="one.change" :now="shown(one.change.current)" :before="shown(one.change.previous)" :hue="FIGURE_HUES[one.key]" :open="one.change.current?.state === 'estimated'" />
+                    <span v-else-if="isAvailable(one.metric)" class="share"><svg width="100%" height="10"><rect width="100%" height="10" rx="5" class="share__all" /><rect :width="`${Math.min(100, one.metric.value)}%`" height="10" rx="5" fill="url(#hatch-violet)" /></svg></span>
+                    <ChangeBadge v-if="one.change" :percent="one.change.percent" :points="one.change.points" :direction="one.change.direction" :favourable="one.change.favourable" />
+                  </div>
+                </dl>
+              </Tile>
+              <Tile v-if="byPerson.length" :title="t('look.byPerson')" :wide="4" icon="person" tint="violet">
+                <ol class="ranks">
+                  <li v-for="(one, i) in byPerson.filter(({ isRest }) => !isRest)" :key="one.key">
+                    <span class="ranks__no">{{ i + 1 }}</span><span class="ranks__name" dir="auto">{{ one.name }}</span><b class="num">{{ formatDecimal(one.value, { decimals: 0, compact: true, locale }) }}</b>
+                    <span class="ranks__bar"><i :style="{ inlineSize: `${(one.value / byPerson[0].value) * 100}%`, '--i': i }" /></span>
+                  </li>
+                </ol>
+              </Tile>
             </TileGrid>
 
-            <TileGrid>
-                <Tile v-if="cash" :title="t('current.cashAhead')" :wide="4" hue="aqua">
-                    <p class="say"><strong><FigureText :metric="position.cash" :show-currency="false" reason /></strong><span class="say__low">{{ t('current.lowest') }} <b class="num">{{ short(cash.lowest?.value) }}</b></span></p>
-                    <WaterLine :label="t('current.cashAhead')" :points="cash.points" :say="short" :height="118" />
-                </Tile>
-                <Tile v-if="pairs.length > 1" :title="t('current.came')" :wide="3" hue="sky">
-                    <Pillars :label="t('current.came')" :items="pairs" hue="sky" under-hue="gold" :say="short" :height="106" :lit="pairs[pairs.length - 1].key" :gap="4" />
-                </Tile>
-                <Tile :title="t('current.bought')" :wide="2" hue="teal" to="/customers">
-                    <p class="say"><strong class="say__big"><FigureText :metric="payload?.customers?.total" kind="count" reason /></strong></p>
-                    <div v-if="dots.length" class="dots" aria-hidden="true"><i v-for="(dot, n) in dots" :key="n" :class="`dot--${dot}`" :style="{ '--n': n }" /></div>
-                    <p class="split"><span v-for="one in customers.slice(0, 2)" :key="one.key" :class="`split--${one.key}`">{{ one.label }} <b><FigureText :metric="one.metric" kind="count" /></b></span></p>
-                </Tile>
-                <Tile v-if="windows.length" :title="t('current.shelf')" :wide="3" hue="sand" to="/stock">
-                    <p class="say"><strong><FigureText :metric="position.stock_value" :show-currency="false" reason /></strong></p>
-                    <Strata :label="t('current.shelf')" :parts="windows" :say="short" :height="38" :columns="3" stacked />
-                </Tile>
-            </TileGrid>
-
-            <TileGrid>
-                <Tile :title="t('dashboard.headline')" :period="period" :wide="8">
-                    <dl class="figures">
-                        <div v-for="one in figures" :key="one.key">
-                            <dt><component :is="one.to && opens(one.to) ? 'router-link' : 'span'" :to="one.to && opens(one.to) ? opens(one.to) : undefined">{{ one.label }}</component></dt>
-                            <dd><FigureText :metric="one.metric" :kind="one.kind" reason /></dd>
-                            <dd class="figures__move"><ChangeBadge v-if="one.change" :percent="one.change.percent" :points="one.change.points" :direction="one.change.direction" :favourable="one.change.favourable" /></dd>
-                        </div>
-                    </dl>
-                    <template #foot>
-                        <MetricNotes source="kpis" :metrics="['confirmed_orders', ...HEADLINE.map((one) => one.key), 'gross_margin_percent', ...POSITION.map((one) => one.metric), 'new_vs_returning']" />
-                        <span v-if="hero?.previous" class="figures__before">{{ t('dashboard.heroLabel') }}, {{ t('metric.previous') }}: <FigureText :metric="hero.previous" /></span>
-                    </template>
-                </Tile>
-                <Tile :title="t('current.standing')" :wide="4">
-                    <dl class="bars">
-                        <div v-for="one in standing" :key="one.key">
-                            <dt><component :is="one.to && opens(one.to) ? 'router-link' : 'span'" :to="one.to && opens(one.to) ? opens(one.to) : undefined">{{ one.label }}</component></dt>
-                            <dd><FigureText :metric="one.value" :show-currency="false" reason /></dd>
-                            <i aria-hidden="true"><i :style="{ inlineSize: `${one.share * 100}%`, '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }" /></i>
-                        </div>
-                    </dl>
-                </Tile>
-            </TileGrid>
+            <MetricNotes source="kpis" :metrics="['confirmed_orders', ...HEADLINE.map((one) => one.key), 'gross_margin_percent', 'new_vs_returning', ...POSITION.map((one) => one.metric)]" />
 
             <p v-if="meta" class="t-body-sm page__footnote">
                 <StatusChip tone="neutral" :label="meta.reporting_currency" />
@@ -455,76 +428,76 @@ watch(() => filters.query, loadAll, { deep: true });
 </template>
 
 <style scoped>
-.great :deep(.tile__head) { margin-block-end: 0; }
-.great :deep(.tile__body) { display: flex; flex-direction: column; }
-.great__top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 18px; margin-block-end: 6px; }
-.great__figure { margin: 0; font-size: 54px; line-height: 1.05; font-weight: 700; letter-spacing: -0.035em; }
-.great__figure :deep(.fig__code) { font-size: 17px; letter-spacing: 0; }
-.great__figure :deep(.fig__after) { font-size: 0.55em; }
-.great__beside { display: grid; padding-block-end: 5px; font-size: var(--type-1); line-height: 1.35; }
-.great__beside b { font-size: 15px; font-weight: 600; }
-.great__reading { display: grid; white-space: nowrap; margin: 0; margin-inline-start: auto; padding-block-end: 5px; text-align: end; font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--accent-ink); }
-.great__margin { display: grid; font-size: 20px; line-height: 1.2; }
-.great__margin small, .great__reading bdi { font-size: var(--type-0); font-weight: 400; color: var(--text-3); }
+.quiet { font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-3); }
+.push { margin-block-start: auto; padding-block-start: var(--space-3); }
+.gap { margin-block-start: var(--space-3); }
+.mid { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-name); }
+.small { margin: 0 0 var(--space-1); font-size: var(--type-4); line-height: var(--leading-tight); font-weight: var(--weight-name); }
 
-.grew { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-block-start: 8px; }
-.grew span { display: grid; grid-template-rows: minmax(48px, 1fr) auto auto; align-items: end; line-height: 1.25; font-size: var(--type-0); }
-.grew i { display: block; border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, rgb(38 10 2 / 0.5), rgb(38 10 2 / 0.36)); }
-.grew .grew__now i { background: linear-gradient(180deg, #4a1508, #260a02); box-shadow: inset 0 3px 0 -1px rgb(255 255 255 / 0.35); }
-.grew em { margin-block-start: 5px; font-style: normal; }
-.grew b { font-size: 19px; font-weight: 700; }
+.lead { display: flex; flex-direction: column; padding: var(--space-5) var(--space-5) var(--space-4); }
+.lead__name { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-head); }
+.lead__name span { color: var(--text-3); font-weight: 400; }
+.lead__figure { margin: var(--space-2) 0 0; font-size: clamp(36px, 4.6vw, 66px); line-height: var(--leading-tight); font-weight: var(--weight-name); }
+.lead__under { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-2); }
+.lead__before { font-size: var(--type-1); color: var(--text-3); }
+.lead__ask { margin-inline-start: auto; }
+.lead__chart { margin-block-start: auto; }
+.moved { display: inline-flex; padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--control); }
 
-.say { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: -6px 0 4px; font-size: var(--type-0); }
-.say strong { font-size: 23px; line-height: 1.3; font-weight: 680; letter-spacing: -0.025em; }
-.say strong :deep(.fig__after) { font-size: 0.66em; }
-.say .say__big { font-size: 44px; line-height: 1.05; }
-.say__low { margin-inline-start: auto; color: var(--text-3); }
-.say__low b { color: var(--out); }
+.needs { display: flex; flex-direction: column; }
+.needs__top { display: grid; align-content: center; gap: var(--space-1); block-size: 82px; padding-inline: var(--space-5); }
+.needs__kind { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); font-weight: 500; }
+.needs__title { margin: 0; font-size: var(--type-4); line-height: var(--leading-tight); font-weight: var(--weight-name); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.needs__title a { color: inherit; text-decoration: none; }
+.needs__more { display: flex; flex: 1; align-items: end; gap: var(--space-4); padding: 0 var(--space-5) var(--space-4); }
+.needs__sides { display: grid; flex: 1; gap: var(--space-2); }
+.needs__side { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: var(--space-2); }
+.needs__side b { font-size: var(--type-3); font-weight: var(--weight-name); }
+.needs__side i { container-type: inline-size; display: flex; align-items: center; padding-inline: var(--space-4); overflow: hidden; font-style: normal; font-size: var(--type-0); white-space: nowrap; color: var(--off); block-size: 32px; border-radius: var(--corner-inner); background: var(--on); }
+.needs__side--was b { font-weight: 400; }
+.needs__side--was i { color: var(--text); background: var(--rest); }
+.needs__note { flex: 1; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.needs__quiet { display: flex; align-items: center; gap: var(--space-2); margin: auto; font-weight: 500; }
+.round { display: grid; place-items: center; flex: none; inline-size: 52px; block-size: 52px; border-radius: var(--corner-pill); background: var(--on); color: var(--off); transition: scale var(--time-quick) var(--spring); }
+.round:hover { scale: 1.06; }
 
-.goal, .ringed { display: flex; align-items: center; gap: 16px; }
-.goal__say { display: grid; min-width: 0; font-size: var(--type-0); line-height: 1.5; color: var(--text-2); }
-.goal__say strong { font-size: 32px; line-height: 1.1; font-weight: 750; letter-spacing: -0.03em; color: var(--text); }
-.goal__say b { color: var(--text); }
-.ringed__mid { font-size: 18px; }
-.keys { display: grid; gap: 3px; min-width: 0; margin: 0; padding: 0; list-style: none; font-size: var(--type-0); color: var(--text-2); }
-.keys li { display: flex; align-items: center; gap: 7px; min-width: 0; }
-.keys i { flex: none; inline-size: 10px; block-size: 10px; border-radius: 3.5px; background: linear-gradient(180deg, var(--a), var(--b)); }
-.keys span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.is-quiet { opacity: 0.35; }
+.profit__under { display: flex; justify-content: space-between; margin: var(--space-2) 0 0; font-size: var(--type-0); line-height: var(--leading-head); }
 
-.dots { display: flex; flex-wrap: wrap; gap: 3px; }
-.dots i { inline-size: 10px; block-size: 10px; border-radius: 99px; background: linear-gradient(160deg, var(--teal-a), var(--teal-b)); }
-.dots .dot--new { background: linear-gradient(160deg, var(--lime-a), var(--lime-b)); }
-.split { display: flex; gap: 12px; margin: 7px 0 0; font-size: var(--type-0); color: var(--text-2); }
-.split > span::before { content: ''; display: inline-block; inline-size: 9px; block-size: 9px; margin-inline-end: 5px; border-radius: 99px; background: var(--teal-b); }
-.split .split--new::before { background: var(--lime-b); }
-.split b { color: var(--text); }
+.people { display: flex; gap: var(--space-5); margin: 0 0 var(--space-2); }
+.people div { display: flex; align-items: baseline; gap: var(--space-2); }
+.people dd { margin: 0; font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
+.people dt { font-size: var(--type-1); color: var(--text-3); }
+.target { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.target .quiet { text-align: end; }
 
-.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 18px 20px; margin: 0; }
-.figures > div { min-width: 0; }
-.figures dt { font-size: var(--type-0); color: var(--text-2); }
-.figures dd { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
-.figures .figures__move { font-size: var(--type-0); font-weight: 400; letter-spacing: 0; }
-.figures__before { margin-inline-start: 16px; font-size: var(--type-0); color: var(--text-3); }
-.bars { display: grid; gap: 10px; margin: 0; block-size: 100%; }
-.bars > div { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; gap: 4px 12px; font-size: var(--type-1); }
-.bars dt { color: var(--text-2); }
-.bars dd { margin: 0; font-weight: 650; }
-.bars i { grid-column: 1 / -1; align-self: stretch; min-block-size: 20px; border-radius: 10px; background: color-mix(in srgb, var(--text) 7%, transparent); }
-.bars i i { display: block; min-block-size: 0; block-size: 100%; background: linear-gradient(180deg, var(--a), var(--b)); box-shadow: inset 0 2px 0 -0.5px var(--shine); }
-:is(.bars, .figures) dt a { color: inherit; text-underline-offset: 3px; }
-@media (prefers-reduced-motion: no-preference) {
-    .dots i { animation: mark-appear 0.3s calc(var(--n) * 12ms + 200ms) both; }
-    .bars i i { animation: mark-run 0.7s var(--spring) both; transform-origin: 100% 50%; }
-    .grew i { animation: mark-rise 0.6s var(--spring) 0.2s both; transform-origin: bottom; }
-}
-.page__footnote {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-    margin: 0;
-    color: var(--text-2);
-}
+.parts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); margin-block: auto; }
+.parts__names { flex: 1 1 210px; }
+@container (max-width: 90px) { .needs__side i > span { display: none; } }
+.found { display: grid; flex: 1 !important; align-content: space-evenly; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.found :is(a, li > span) { display: flex; gap: var(--space-3); align-items: center; min-height: 56px; color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-head); }
+.found i { display: grid; place-items: center; flex: none; inline-size: 38px; block-size: 38px; border-radius: var(--corner-inner); background: color-mix(in srgb, var(--hue) 20%, transparent); color: var(--hue); }
+.found small { display: block; font-size: var(--type-0); color: var(--text-3); }
+.found a:hover span { text-decoration: underline; }
+
+.figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: var(--space-5) var(--space-5); margin: 0; }
+.figures > div { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.figures dt { font-size: var(--type-1); color: var(--text-2); }
+.figures dt a { color: inherit; text-decoration: none; }
+.figures dt a:hover { text-decoration: underline; }
+.figures dd { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-tight); }
+.share svg { display: block; }
+.share__all { fill: var(--ring-rest); }
+.ranks { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.ranks li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-2); font-size: var(--type-1); }
+.ranks__no { color: var(--text-3); }
+.ranks__name { text-align: match-parent !important; }
+.ranks b { font-size: var(--type-2); font-weight: var(--weight-name); }
+.ranks__bar { grid-column: 2 / -1; block-size: 12px; border-radius: var(--corner-mark); background: var(--ring-rest); }
+.ranks__bar i { display: block; block-size: 100%; border-radius: var(--corner-mark); background: var(--violet-fill); opacity: calc(1 - var(--i) * 0.13); }
+
+.page__footnote { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin: 0; color: var(--text-2); }
 .page__link { color: var(--text); font-weight: 500; text-decoration-line: underline; }
+
+.is-gripping .lead__name { max-inline-size: calc(100% - var(--reach)); }
+.is-gripping .needs__more { margin-inline-start: var(--reach); }
 </style>

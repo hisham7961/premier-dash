@@ -5,27 +5,24 @@
  * `week` is what `CalendarHeatmap` worked out from the days it drew, so the shares and the squares are of one answer
  * and the page asks once. Only a share is written, never an amount.
  */
-import { computed } from 'vue';
 import Bars from './charts/Bars.vue';
 import Tile from './layout/Tile.vue';
 import { useI18n } from '../i18n/index.js';
 
-const props = defineProps({
+defineProps({
     /** `[{ key, name, value }]`, the business week from its first day. */
     week: { type: Array, required: true },
     wide: { type: Number, default: 4 },
 });
 
 const { t, locale } = useI18n();
-/** The weekday that carries most is the one the eye is led to. */
-const most = computed(() => props.week.reduce((best, day) => (best === null || Number(day.value) > Number(best.value) ? day : best), null)?.key ?? null);
 /** A share in whole per cent: beyond that a weekday's share is measured by the calendar and not by the trade. */
 const sharePercent = (share) => new Intl.NumberFormat(locale.value === 'ar' ? 'ar' : 'en', { style: 'percent', maximumFractionDigits: 0 }).format(Number(share) / 100);
 </script>
 
 <template>
   <Tile class="week" :title="t('heatmap.byWeekday')" :wide="wide">
-    <Bars :at="most" :items="week" :label="t('heatmap.byWeekday')" kind="percent" :write="sharePercent" bare />
+    <Bars :items="week" :label="t('heatmap.byWeekday')" kind="percent" :write="sharePercent" bare />
   </Tile>
 </template>
 

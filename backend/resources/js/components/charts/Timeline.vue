@@ -86,7 +86,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
           <p><component :is="opens(line.item.to) ? 'router-link' : 'span'" class="time__name" :to="opens(line.item.to) ?? undefined"><bdi>{{ line.item.name }}</bdi></component><span class="time__dates">{{ isolateFigures(line.dates ?? say.unknown()) }}</span></p>
           <div v-if="line.begins !== null" dir="ltr" aria-hidden="true">
             <i v-if="line.isOne" class="time__one" :class="{ 'is-done': line.done === 1 }" :style="{ insetInlineStart: percent(line.begins) }" />
-            <span v-else class="time__bar" :style="{ insetInlineStart: percent(line.begins), inlineSize: percent(line.long) }"><i v-if="line.done > 0" :style="{ inlineSize: percent(line.done) }" /></span>
+            <span v-else class="time__bar" :style="{ insetInlineStart: percent(line.begins), inlineSize: percent(line.long) }"><i v-if="line.done > 0" class="mk is-along" :style="{ inlineSize: percent(line.done) }" /></span>
           </div>
         </li>
       </ul>
@@ -106,17 +106,16 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 .time__name { min-inline-size: 0; color: var(--text); overflow-wrap: anywhere; }
 a.time__name { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
 .time__dates { color: var(--text-3); font-size: var(--type-0); }
-.time li div { position: relative; block-size: 22px; }
-.time__bar { position: absolute; inset-block: 0; min-inline-size: 8px; border-radius: 11px; background: var(--hatching), var(--behind); box-shadow: inset 0 0 0 1px var(--edge); overflow: hidden; }
-.time__bar i { display: block; block-size: 100%; border-radius: 11px 4px 4px 11px; background: var(--text); }
-.is-late .time__bar { box-shadow: inset 0 0 0 1.5px var(--out); }
-.is-late .time__bar i { background: var(--out); }
-.time__one { position: absolute; inset-block-start: 4px; inline-size: 14px; block-size: 14px; margin-inline-start: -7px; border-radius: 3px; rotate: 45deg; background: var(--behind); box-shadow: inset 0 0 0 2px var(--text); }
-.time__one.is-done { background: var(--text); }
-.is-late .time__one { background: var(--out); box-shadow: none; }
+.time li div { position: relative; block-size: 28px; }
+.time__bar { position: absolute; inset-block: 0; min-inline-size: 8px; border-radius: 14px; background: var(--hatching-own), var(--behind); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b) 60%, transparent); overflow: hidden; }
+.time__bar i { display: block; block-size: 100%; border-radius: 14px 6px 6px 14px; }
+.is-late { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); }
+.time__one { position: absolute; inset-block-start: 5px; inline-size: 18px; block-size: 18px; margin-inline-start: -9px; border-radius: 50%; background: var(--behind); box-shadow: 0 0 0 3px var(--behind), inset 0 0 0 4px var(--b); }
+.time__one.is-done { background: var(--b); }
+.is-late .time__one { border-radius: 5px; rotate: 45deg; background: var(--b); }
 .time .time__rules { position: absolute; inset: 24px 0 0; }
-.time__rules i { position: absolute; inset-block: 0 22px; border-inline-start: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
-.time__rules b { position: absolute; inset-block: 0 0; border-inline-start: 1.5px solid var(--signal-ink); font-weight: 500; }
-.time__rules b span { position: absolute; inset-block-end: 0; inset-inline-start: 6px; white-space: nowrap; font-size: var(--type-0); line-height: var(--leading-head); color: var(--signal-ink); }
-.time__rules b span.is-back { inset-inline: auto 6px; }
+.time__rules i { position: absolute; inset-block: 0 22px; border-inline-start: 1.5px dotted var(--rest); }
+.time__rules b { position: absolute; inset-block: 0 0; border-inline-start: 2px solid var(--now); font-weight: var(--weight-name); }
+.time__rules b span { position: absolute; inset-block-end: 0; inset-inline-start: -1px; white-space: nowrap; padding: 1px 10px; border-radius: 10px; background: var(--now); font-size: var(--type-0); line-height: var(--leading-head); color: var(--on-now); }
+.time__rules b span.is-back { inset-inline: auto -1px; }
 </style>

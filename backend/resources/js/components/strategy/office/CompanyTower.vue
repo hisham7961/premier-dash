@@ -6,9 +6,9 @@
  */
 import { computed, ref } from 'vue';
 import AlertBanner from '../../AlertBanner.vue';
-import Landscape from '../../current/Landscape.vue';
+import Course from '../../charts/Course.vue';
 import Rose from '../../current/Rose.vue';
-import Strata from '../../current/Strata.vue';
+import Legend from '../../marks/Legend.vue';
 import Tile from '../../layout/Tile.vue';
 import TileGrid from '../../layout/TileGrid.vue';
 import NoteLine from '../../ui/NoteLine.vue';
@@ -60,8 +60,8 @@ const questions = computed(() => tower.value.questions.map(({ key, name, cards }
 provideUsual(() => (tower.value?.questions ?? []).flatMap(({ cards }) => cards.map((card) => ({ as_of: card.as_of }))), () => tower.value?.days.to ?? null);
 
 /* The tower as threads: a card a thread, from the question it answers to how it stands. */
-const ASKED = { inside: 'teal', outside: 'sky', next: 'gold', todo: 'coral' };
-const STANDS = [['act', 'ember'], ['watch', 'gold'], ['plain', 'aqua'], ['good', 'lime'], ['unknown', 'mute']];
+const ASKED = { inside: 'teal', outside: 'sky', next: 'amber', todo: 'coral' };
+const STANDS = [['act', 'coral'], ['watch', 'amber'], ['plain', 'sky'], ['good', 'teal'], ['unknown', 'graphite']];
 const states = computed(() => STANDS.map(([key, hue]) => ({ key, hue, name: t(`current.states.${key}`), isUnsure: key === 'unknown' })));
 const groups = computed(() => (tower.value?.questions ?? []).map(({ key, name, cards }) => ({
     key, name: sentenceOf(name, locale.value), hue: ASKED[key] ?? 'petrol',
@@ -78,16 +78,16 @@ const opens = useOpenable();
 const health = useStrategyResource((ask) => ask('/strategic-health'));
 const score = computed(() => health.data.value?.data ?? null);
 const petals = computed(() => (score.value?.score?.parts ?? []).map((part) => ({ key: part.key, name: sentenceOf(score.value.names?.[part.key], locale.value) ?? part.key, weight: part.weight, value: part.value, why: sentenceOf(part.missing, locale.value) })));
-const PETAL = ['teal', 'lime', 'sky', 'gold', 'aqua', 'petrol', 'coral'];
+const PETAL = ['teal', 'violet', 'azure', 'amber', 'orchid', 'sky', 'coral'];
 const nearPart = ref(null);
 const guard = useStrategyResource((ask) => ask('/guard'));
-const GRAVE = [['critical', 'ember'], ['high', 'coral'], ['medium', 'gold'], ['low', 'sand']];
+const GRAVE = [['critical', 'coral'], ['high', 'amber'], ['medium', 'petrol'], ['low', 'graphite']];
 const cases = computed(() => { const open = guard.data.value?.data?.open; return open ? GRAVE.map(([key, hue]) => ({ key, hue, name: t(`strategy.parts.severity.${key}`), value: open[key] ?? 0 })) : []; });
 const allCases = computed(() => cases.value.reduce((sum, { value }) => sum + value, 0));
 const board = useStrategyResource((ask) => ask('/opportunities/board'));
 const stages = computed(() => { const rows = (board.data.value?.data ?? []).filter(({ total }) => total > 0); const top = Math.max(1, ...rows.map(({ total }) => total)); return rows.map((one) => ({ key: one.stage.value, name: sentenceOf(one.stage.label, locale.value), total: one.total, share: Math.sqrt(one.total / top) })); });
 const aims = useStrategyResource((ask) => ask('/objectives'));
-const AIM = { on_track: 'teal', ahead: 'lime', reached: 'lime', behind: 'coral', not_known: 'mute' };
+const AIM = { on_track: 'teal', ahead: 'aqua', reached: 'aqua', behind: 'coral', not_known: 'graphite' };
 const lines = computed(() => (aims.data.value?.data ?? []).flatMap(({ scorecard }) => scorecard?.lines ?? []).slice(0, 5).map((one) => ({ key: one.key, name: one.name, state: sentenceOf(one.state.label, locale.value), hue: AIM[one.state.value] ?? 'sky', reached: one.reached_percent?.value ?? null })));
 const board7 = useStrategyResource((ask) => ask('/decisions'));
 const decisions = computed(() => (board7.data.value?.data ?? []).slice(0, 5).map((one) => ({ key: one.id, title: one.title?.[locale.value] ?? one.title?.en, state: sentenceOf(one.state_name, locale.value), when: one.decide_by ? formatDate(one.decide_by, locale.value) : t('current.noDay'), isDated: Boolean(one.decide_by), hue: GRAVE.find(([key]) => key === one.severity)?.[1] ?? 'mute', to: one.link })));
@@ -122,7 +122,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
       </TileGrid>
 
       <TileGrid>
-        <Tile v-if="petals.length" :title="t('current.score')" :wide="5" hue="teal" to="/strategy/health">
+        <Tile v-if="petals.length" :title="t('current.score')" :wide="5" tint="teal" to="/strategy/health">
           <div class="rosy">
             <Rose v-model:near="nearPart" :label="t('current.score')" :parts="petals" :hues="PETAL" :size="206"><b class="num rosy__score">{{ score.score.value === null ? '—' : formatNumber(score.score.value, { locale, decimals: 1 }) }}</b><small>/ 100</small></Rose>
             <ul class="rosy__parts">
@@ -130,14 +130,14 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
             </ul>
           </div>
         </Tile>
-        <Tile v-else-if="health.isLoading.value" :title="t('current.score')" :wide="5" aria-busy="true"><i class="skeleton asked" /></Tile>
-        <Tile v-if="allCases > 0" :title="t('current.openCases')" :wide="3" hue="coral" to="/strategy/incidents">
+        <Tile v-else-if="health.isLoading.value" :title="t('current.score')" :wide="5" loading />
+        <Tile v-if="allCases > 0" :title="t('current.openCases')" :wide="3" tint="coral" to="/strategy/incidents">
           <p class="say"><strong class="num">{{ formatNumber(allCases, { locale }) }}</strong></p>
           <div class="pile" aria-hidden="true"><template v-for="one in cases" :key="one.key"><i v-for="n in Math.min(120, one.value)" :key="n" :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }" /></template></div>
-          <Strata class="grave" :label="t('current.openCases')" :parts="cases" :say="(n) => formatNumber(n, { locale })" :height="0" :columns="2" />
+          <Legend class="grave" :items="cases" kind="count" />
         </Tile>
-        <Tile v-else-if="guard.isLoading.value" :title="t('current.openCases')" :wide="3" aria-busy="true"><i class="skeleton asked" /></Tile>
-        <Tile v-if="lines.length" :title="t('current.reached')" :wide="4" hue="lime" to="/strategy/objectives">
+        <Tile v-else-if="guard.isLoading.value" :title="t('current.openCases')" :wide="3" loading />
+        <Tile v-if="lines.length" :title="t('current.reached')" :wide="4" tint="lime" to="/strategy/objectives">
           <ul class="aims">
             <li v-for="one in lines" :key="one.key">
               <span dir="auto">{{ one.name }}</span><b class="num">{{ one.reached === null ? one.state : `${formatNumber(one.reached, { locale, decimals: 1 })}%` }}</b>
@@ -145,19 +145,19 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
             </li>
           </ul>
         </Tile>
-        <Tile v-else-if="aims.isLoading.value" :title="t('current.reached')" :wide="4" aria-busy="true"><i class="skeleton asked" /></Tile>
+        <Tile v-else-if="aims.isLoading.value" :title="t('current.reached')" :wide="4" loading />
       </TileGrid>
 
       <TileGrid>
-        <Tile v-for="course in courses" :key="course.key" :title="course.name" :period="course.currency" :wide="courses.length > 1 ? 6 : 5" hue="sky">
-          <Landscape v-if="course.isKnown" :label="course.name" :points="course.points" :rows="[{ key: 'line', name: t('current.daily'), hue: 'sky', values: course.values, solid: true }]" :say="short" :height="196" :dots="false" />
+        <Tile v-for="course in courses" :key="course.key" :title="course.name" :period="course.currency" :wide="courses.length > 1 ? 6 : 5" tint="sky">
+          <Course v-if="course.isKnown" :label="course.name" :steps="course.points" :lines="[{ key: 'line', name: t('current.daily'), values: course.values }]" :currency="course.currency" hue="sky" area shape="soft" :height="196" />
           <NoteLine :notes="[tower.lines_are_of ? word('linesOf', { day: formatDate(tower.lines_are_of, locale) }) : null, ...course.gaps].filter(Boolean)" />
         </Tile>
         <Tile v-if="courses.length === 0" :title="word('linesTitle')" :wide="5"><NothingYet :text="word('noLines')" /></Tile>
-        <Tile v-if="stages.length" :title="t('current.stages')" :wide="3" hue="aqua" to="/strategy/pipeline">
+        <Tile v-if="stages.length" :title="t('current.stages')" :wide="3" tint="aqua" to="/strategy/pipeline">
           <ul class="steps"><li v-for="(one, n) in stages" :key="one.key"><i :style="{ inlineSize: `${Math.max(16, one.share * 100)}%`}"><b class="num">{{ formatNumber(one.total, { locale }) }}</b></i><span>{{ one.name }}</span></li></ul>
         </Tile>
-        <Tile v-if="decisions.length" :title="t('current.decisions')" :wide="4" hue="gold" to="/strategy/decisions">
+        <Tile v-if="decisions.length" :title="t('current.decisions')" :wide="4" tint="amber" to="/strategy/decisions">
           <ol class="decide">
             <li v-for="one in decisions" :key="one.key" :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined" dir="auto">{{ one.title }}</component><small>{{ one.state }}<bdi :class="{ 'is-dated': one.isDated }">{{ one.when }}</bdi></small></li>
           </ol>
@@ -188,48 +188,46 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 </template>
 
 <style scoped>
-.tower-page, .questions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.great__tells { margin: -6px 0 14px; font-size: 23px; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; }
+.tower-page, .questions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.great__tells { margin: calc(-1 * var(--space-2)) 0 var(--space-3); font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-lead); }
 .great__way { overflow-x: auto; overflow-y: clip; }
 @media (min-width: 900px) { .great__way { overflow: visible; } }
-.asked { display: block; block-size: 200px; border-radius: 16px; }
-.rosy { display: flex; align-items: center; gap: 20px; }
-.rosy__score { font-size: 25px; font-weight: 750; letter-spacing: -0.03em; }
-.rosy small { font-size: 11px; color: var(--text-3); }
-.rosy__parts, .aims, .steps, .decide { flex: 1 1 0; display: grid; gap: 7px; min-width: 0; margin: 0; padding: 0; list-style: none; font-size: var(--type-0); color: var(--text-2); }
-.rosy__parts li { display: flex; align-items: center; gap: 8px; transition: opacity var(--time-base); }
-.rosy__parts i { flex: none; inline-size: 11px; block-size: 11px; border-radius: 4px; background: linear-gradient(180deg, var(--a), var(--b)); }
+.rosy { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.rosy__score { font-size: var(--type-4); font-weight: var(--weight-lead); }
+.rosy small { font-size: var(--type-0); color: var(--text-3); }
+.rosy__parts, .aims, .steps, .decide { flex: 1 1 150px; display: grid; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; list-style: none; font-size: var(--type-0); color: var(--text-2); }
+.rosy__parts li { display: flex; align-items: center; gap: var(--space-2); transition: opacity var(--time-base); }
+.rosy__parts i { flex: none; inline-size: 11px; block-size: 11px; border-radius: var(--corner-mark); background: linear-gradient(180deg, var(--a), var(--b)); }
 .rosy__parts .is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 4px); box-shadow: inset 0 0 0 1px var(--hatch); }
-.rosy__parts span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rosy__parts span { min-width: 0; line-height: var(--leading-head); }
 .rosy__parts b { flex: none; margin-inline-start: auto; color: var(--text); font-size: var(--type-1); }
 .is-quiet { opacity: 0.35; }
-.say { margin: -6px 0 6px; }
-.say strong { font-size: 44px; line-height: 1.05; font-weight: 750; letter-spacing: -0.03em; }
-.pile { display: flex; flex-wrap: wrap; gap: 4px; }
-.pile i { inline-size: 13px; block-size: 13px; border-radius: 4.5px; background: linear-gradient(180deg, var(--a), var(--b)); box-shadow: inset 0 1.5px 0 -0.5px var(--shine); }
-.grave :deep(.strata__band) { display: none; }
-.aims { gap: 11px; }
-.aims li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; }
+.say { margin: calc(-1 * var(--space-2)) 0 var(--space-2); }
+.say strong { font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
+.pile { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.pile i { inline-size: 13px; block-size: 13px; border-radius: var(--corner-mark); background: linear-gradient(180deg, var(--a), var(--b)); box-shadow: inset 0 1.5px 0 -0.5px var(--shine); }
+.aims { gap: var(--space-3); }
+.aims li { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-2); }
 .aims span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .aims b { color: var(--text); }
-.aims__way { grid-column: 1 / -1; block-size: 13px; border-radius: 7px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.aims__way { grid-column: 1 / -1; block-size: 13px; border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 8%, transparent); }
 .aims__way.is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 6px); }
-.aims__way i { display: block; block-size: 100%; border-radius: 7px; background: linear-gradient(180deg, var(--a), var(--b)); box-shadow: inset 0 2px 0 -0.5px var(--shine); }
-.steps { gap: 5px; }
-.steps li { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
-.steps i { display: flex; align-items: center; justify-content: center; min-inline-size: 30px; max-inline-size: 66%; block-size: 26px; border-radius: 13px 5px 5px 13px; background: linear-gradient(180deg, var(--aqua-a), var(--teal-b)); color: #04222a; font-style: normal; box-shadow: inset 0 2px 0 -0.5px var(--shine); }
+.aims__way i { display: block; block-size: 100%; border-radius: var(--corner-inner); background: linear-gradient(180deg, var(--a), var(--b)); box-shadow: inset 0 2px 0 -0.5px var(--shine); }
+.steps { gap: var(--space-1); }
+.steps li { display: flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.steps i { display: flex; align-items: center; justify-content: center; min-inline-size: 30px; max-inline-size: 66%; block-size: 26px; border-radius: var(--corner-inner) var(--corner-mark) var(--corner-mark) var(--corner-inner); background: linear-gradient(180deg, var(--aqua-a), var(--teal-b)); color: var(--teal-on); font-style: normal; box-shadow: inset 0 2px 0 -0.5px var(--shine); }
 .steps i b { font-size: var(--type-1); }
 .decide { gap: 0; }
-.decide li { position: relative; display: grid; gap: 2px; padding-block: 7px; padding-inline-start: 20px; }
-.decide li::before { content: ''; position: absolute; inset-inline-start: 0; inset-block-start: 11px; inline-size: 11px; block-size: 11px; border-radius: 99px; background: linear-gradient(180deg, var(--a), var(--b)); }
+.decide li { position: relative; display: grid; gap: var(--space-1); padding-block: var(--space-2); padding-inline-start: var(--space-5); }
+.decide li::before { content: ''; position: absolute; inset-inline-start: 0; inset-block-start: 11px; inline-size: 11px; block-size: 11px; border-radius: var(--corner-pill); background: linear-gradient(180deg, var(--a), var(--b)); }
 .decide li:not(:last-child)::after { content: ''; position: absolute; inset-inline-start: 5px; inset-block: 25px -8px; inline-size: 1.5px; background: var(--line); }
 .decide :is(a, li > span) { overflow: hidden; color: var(--text); font-size: var(--type-1); font-weight: 500; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .decide a:hover { text-decoration: underline; }
-.decide small { display: flex; justify-content: space-between; gap: 10px; font-size: var(--type-0); color: var(--text-3); }
-.decide .is-dated { color: var(--watch); font-weight: 600; }
+.decide small { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--type-0); color: var(--text-3); }
+.decide .is-dated { color: var(--watch); font-weight: var(--weight-name); }
 @media (min-width: 1100px) { .wait { grid-column: span 3; } }
 .matters { container-type: inline-size; }
-.matters > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 22px; }
+.matters > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4) var(--space-5); }
 @container (min-width: 30rem) { .matters > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .unknown h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }
 .unknown ul { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }

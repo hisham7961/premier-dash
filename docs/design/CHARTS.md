@@ -1,33 +1,77 @@
 # Drawings and movements
 
-The parts of `backend/resources/js/components/charts/`, what each is for and what it takes. The rules behind them stand in
-`SYSTEM.md` ("Drawings", "Movement"). No library: HTML and SVG, coloured by `tokens.css`, so they follow the theme by themselves.
+Every drawing of the product, the question it answers and what it takes. They are one family in three folders of
+`backend/resources/js/components/`:
+
+- **`charts/`** has a frame: a finding for a title, an axis, a key, a table by a button, and the states loading, empty and wrong. It stands on a page.
+- **`marks/`** has none: it stands inside a piece or a block of colour that has its own words, and takes the ink of what it stands on.
+- **`current/`** is the water: what came in, what left on the way and what is left, and bodies in it.
+
+No library: HTML and SVG, coloured by the tokens, so they follow the theme and the block they stand in by themselves.
 
 ## Which drawing for which question
 
+One question, one drawing. Where two stand in a row the first is for a page and the second for a piece.
+
 | The question | The drawing |
 |---|---|
-| How much in each period; against the plan or the period before | `Columns` |
-| Where is it going; two or three things over time; a forecast | `Course` |
+| How much in each period; against the plan, the period before, or a second measure | `Columns` / `Posts` |
+| How did the sum come together | `Climb`: every step stands on the ones before it |
+| Where is it going; two or three things over time; a forecast with its range | `Course` / `marks/Course` |
 | What made up each period | `Stacks` |
-| How long does the money last | `Balance`: the columns of the days with the running total stepped over them |
-| Of so much, what was left, and what took the rest | `Waterfall`; with shares, changes and parts of a line `Statement` |
-| Who hands to whom | `Network`. No page draws a flow: a river of money, or bands as thick as what they carry, is not of this product (`SYSTEM.md`, 28 December). `Flow` stands unused, and a page that wants the way from one total to another takes `Waterfall` or `Statement`. |
-| Who or what is largest; parts of one whole | `Bars` (`ranked`, `whole`) |
-| Is it on plan | `Bullet` for several, `Gauge` for one with a goal, `Dots` for work one can count |
+| How long does the money last | `Balance`: the water line of the cash, with what came in above and what went out below |
+| Of what was sold, where did it go and what was left | `River` where the shares matter, `Falls` where the order of the costs does, `Statement` where every amount is read, `Waterfall` for the steps alone |
+| Who hands what to whom, both ends known | `Flow` where the amounts matter, `Network` where the ways do |
+| Every matter from its question to how it stands | `Weave` |
+| What presses round one figure | `Orbit` |
+| What is ours above the line and owed below it | `Blocks` |
+| Who or what is largest | `Bars` (`ranked`), `Bubbles` for the feeling of many |
+| What each brought and how much of it was left | `Twin` |
+| Who went up and who fell over some periods | `Ranks` |
+| Parts of one whole | `Ring` or `Split`; `Hundred` with `parts` for "of every hundred"; `Hills` for four parts of very unlike size; `Treemap` for many |
+| How many, one by one | `DotField` over periods, `Dots` for work, `Hundred` for a share |
+| Is it on plan | `Bullet` for several, `Gauge` / `Dial` for one with a goal cut across, `Units` for one far beyond it, `Laps` where a ring has gone round more than once, `Reaches` for a few shares of a hundred |
+| How far each of these is in each of those | `Capsules` |
+| How strong is each part of one score, and how heavy | `Rose` |
+| How old is what is owed | `Ages` |
+| Now and before, small | `Pair`, `Tiny`, `Spark` |
 | Where do they drop out | `Funnel` |
-| Many parts of very different size | `Treemap` |
 | The shape of one or two things over three to six measures of one scale | `Radar` |
 | Between what and what will it lie | `Range` |
-| Which days, which hours, who with whom | `HeatCalendar`, `HeatGrid` |
-| When does what run | `Timeline` |
-| Do two measures go together | `Points` |
+| Which days, which hours, who with whom | `HeatCalendar`, `HeatGrid`; with `dots` where the when matters more than the amount |
+| When does what run; where does it stand on its way | `Timeline`; `Stations` |
+| Do two measures go together; who are the many customers | `Points`; `Shoal`, by days, balance and worth |
 | The same course for many | `SmallMultiples` |
-| The course in one word of a table | `Spark` |
 
-One figure is a figure and not a drawing. Exact amounts beside each other are a table. No ring, no map, no second scale.
+One figure is a figure and not a drawing. Exact amounts beside each other are a table. No map, no second scale, and no ring whose
+parts have no figures beside it.
 
-## What all of them take
+## Colour
+
+A hue is a matter, and the same on every page. What a page hands over is the name of the hue; no drawing and no page writes a colour.
+
+| Hue | What it is |
+|---|---|
+| `lime` | now, chosen, what is left at the end of a river. One lime block in a window: where one stands beside a river, `goal.hue` is `violet` |
+| `violet` | sold, earned, profit |
+| `azure` | money in hand, collected |
+| `coral` | owed, late, spent, at risk, less than nothing |
+| `amber` | goods, their cost, what is to be watched |
+| `teal`, `aqua` | in order, what runs |
+| `orchid` | people |
+| `sky` | the world outside |
+| `graphite`, `petrol` | the measure and the rest |
+
+- Where the parts are categories and no matter of their own, they take the hues in the order of `ORDER` (`lib/designTokens.js`): violet, teal,
+  azure, coral, orchid, amber, sky. Any two that follow each other stay apart for whoever sees no red or no green. After seven comes "others".
+- A thing keeps its hue when the filter changes; its place in the ranking does not give it another.
+- **Solid happened. Hatched did not**: plan, forecast, estimate, a period that is not over, a part nobody knows. The waves are for the one that is now.
+- A better or a worse has its ▲ or ▼ and its sign. Colour never says it alone: every part has its name and figure beside it, or is told by pointing.
+- In a block of colour a drawing is drawn in the one ink of the block, stronger and weaker, and the lime stays for what is left.
+- A hue is called by the name in this table and by no former one (`gold`, `ember`, `sand`, `mute`): only these take the light of a black piece in the light theme.
+- A text is never in the hue of its mark. On a mark it takes `--{hue}-on`.
+
+## What the framed ones take
 
 ```vue
 <Columns title="December was the best month" period="2026" currency="KWD" :decimals="3" :items="items"
@@ -68,7 +112,8 @@ Time runs from left to right in both languages, everything else with the reading
 <!-- parts open under a line, v-model:opened holds their keys; change in per cent, isBetter says whether that is good -->
 <Statement :rows="[{ key: 'rent', name: 'Rent', value: '118250.500', sign: -1, change: '4.1', isBetter: false, parts: [] }]" against="on 2025" share-of="rev" share-name="of revenue" />
 
-<!-- `Flow` draws bands as thick as what they carry and no page may use it; it is kept here, unused, and nothing new takes it -->
+<!-- only where the server sent both ends of every link; tone in, out, end or the name of a hue; a link without a figure is named under it -->
+<Flow :nodes="[{ key: 'shop', name: 'Online store' }]" :links="[{ from: 'shop', to: 'revenue', value: '812000', tone: 'in' }]" hue="teal" />
 <Network :nodes="[{ key: 'sara', name: 'Sara', note: 'Purchasing', to }]" :links="[{ from: 'sara', to: 'omar', count: 12 }]" />
 
 <!-- shares only where these are all; whole for parts of a whole; first=8 puts the others behind a button; slots mark, name, figure, note -->
@@ -94,6 +139,52 @@ Time runs from left to right in both languages, everything else with the reading
 <Spark :values="['4', null, '6']" label="Orders over twelve weeks" />
 ```
 
+### Without a frame
+
+A mark takes `label` (what it shows, for whoever cannot see it), `currency` and `decimals` for money, and `to` on an item for its records.
+Pointer, finger and arrow keys move over it, Enter opens. `v-model:near` ties a `Ring`, `Split`, `Hundred` or `Ranks` to the `Legend` beside it.
+
+```vue
+<Posts :items="[{ key, name, short, value, to }]" :line="{ name, values }" hue="violet" :height="250" />   <!-- :axis="false" in a small block -->
+<Climb :items="[{ key, name, short, value, isOpen }]" total="2451032.750" :before="runningSumsOfLastYear" />
+<Blocks :items="[{ key, name, value, hue, down }]" />                              <!-- down: owed, under the line. Up to 6 -->
+<Twin :items="[{ key, name, first, second, share }]" :names="['Sold', 'Profit']" hue="violet" inner="azure" />   <!-- up to 7 stand, more lie -->
+<Ranks :items="[{ key, name, places: [2, 1, null, 3], say }]" :periods="[{ key, name, short }]" />             <!-- up to 8 -->
+<Capsules :rows="[{ key, name }]" :columns="[{ key, name, hue }]" :cells="{ [row]: { [column]: { share: 92, say: '92%' } } }" />  <!-- up to 6 columns, 4 on a phone -->
+<Stations :items="[{ key, name, when, state: 'done', stateName, note, to }]" hue="teal" />    <!-- done, now, late, ahead, unknown. Runs down where narrow -->
+<Orbit :groups="[{ key, name, items: [{ key, name, state, count, say, to }] }]" :states="[{ key, name, hue }]"><Dial … /></Orbit>  <!-- 2 to 5 groups of about 8 -->
+<Ring :parts="[{ key, name, value, hue, open }]"><b>5</b></Ring> <Split :parts="parts" /> <Hills :items="parts" /> <Legend :items="parts" />   <!-- open: hatched -->
+<Hundred :parts="parts" /> <Hundred value="88.3" open />                            <!-- the dot that is over goes to the largest rest -->
+<DotField :items="[{ key, name, short, value }]" />                                 <!-- counts to about 60; above it a dot stands for several -->
+<Bubbles :items="[{ key, name, value, kind: 'best' }]" />                           <!-- best, open, rest. 100 bodies; a name stands whole or is told by pointing -->
+<Ages :items="[{ key, name, value }]" /> <Course :points="[{ key, name, value }]" /> <Dial :value="72" :goal="80" /> <Units percent="403.2" />
+<Reaches :items="[{ key, name, value }]" /> <Pair now="12.2" before="11.2" /> <Tiny :values="['4', null, '6']" />
+```
+
+### The water
+
+```vue
+<River label="Where the money went" :sources="[{ key, name, value, hue, say }]" :branches="[{ key, name, value, hue, say, isUnsure }]"
+       :gates="[{ key, name, say }]" :goal="{ key, name, value, say, share, nameIn, hue }" total="1744916.709" />
+<Falls label="Where the revenue went" :sources="sources" :drops="branches" :marks="[{ after: 'goods', name, say }]" :goal="goal" total="1744916.709" />
+<Weave label="What presses" :groups="[{ key, name, hue, rows: [{ key, name, held, state, says, to }] }]" :states="[{ key, name, hue, isUnsure }]" />
+<Shoal label="The customers" :bodies="[{ key, name, along, up, worth, hue, to }]" :say="short" :say-along="days" />
+<Rose label="The score" :parts="[{ key, name, weight, value }]">63.7</Rose>          <!-- the width of a petal is its weight, its length its value -->
+<Laps label="Of the goal" :share="4.23">423%</Laps>
+```
+
+- `say` and `share` are what the server said, written by the page. The water computes no figure but its own thickness.
+- **The server says the sums, not which money went where.** So the lines run along the edges and are gone in the trunk, and no source has a line to a cost.
+- What has no figure is a dashed way without a thickness, with its name and the word for it.
+- A river needs 520 pixels for its block with the share in it; narrower it stands slim and the share stands at the name. Falls set their names in two
+  rows, and in a list on a phone. Up to six sources and eight costs.
+
+### At the edges
+
+Every drawing stands in the gallery with nothing but noughts, one value, all alike, a giant beside dwarfs, less than nothing, missing months, sixty
+places, names of forty letters in both languages, and money of three places. A name is never cut: it turns, or it stands where it has room, or it
+is told by pointing and read out. A figure that would touch its neighbour gives way to the one that is larger or chosen.
+
 `ChartFrame` alone holds a drawing the kit does not have; `Plot` in it gives the axis, the names below and the figure over the chosen place.
 
 The charts of before (`TrendChart`, `AnalysisChart`, `ForecastChart`, `WaterfallChart`, `CalendarHeatmap`, `BarList`, `RankingPanel`,
@@ -101,7 +192,7 @@ The charts of before (`TrendChart`, `AnalysisChart`, `ForecastChart`, `Waterfall
 
 ## Movement
 
-`lib/motion.js` holds the times and the spring of the tokens. Everything moves by `transform` and `opacity`, ends, and does not begin where the reader asked for less movement.
+`lib/motion.js` holds the times and the spring of the tokens. Everything moves by `transform` and `opacity`, a few marks by their own path, all of it ends, and does not begin where the reader asked for less movement.
 
 | What | How |
 |---|---|
@@ -110,7 +201,8 @@ The charts of before (`TrendChart`, `AnalysisChart`, `ForecastChart`, `Waterfall
 | A list sorts, filters, loses a row and the next steps up | `<MovingRows tag="ul"><li v-for="one in rows" :key="one.id">` with lasting keys |
 | A row opens | `<OpensUnder :id="id" :open="isOpen">` after its button with `aria-expanded` and `aria-controls` |
 | A figure runs from the old to the new one | `runs(from, to, (value, isLast) => …)`; nothing runs from nothing |
-| A mark goes from where it stood | `goesFrom(el, { at, length }, { at, length }, { axis, way })` |
+| A mark goes from where it stood | `goesFrom(el, { at, length }, { at, length }, { axis, way })`; the shapes of the marks and the water go over by themselves as long as the keys last |
+| The water fills | once, when it comes; a glint runs over it once and stops |
 
 ## The gallery
 
@@ -122,4 +214,4 @@ node design/gallery/shoot.mjs /tmp/pictures                                     
 node design/gallery/frames.mjs                                                       # how even the frames run
 ```
 
-Tests: `components/charts/*.test.mjs`, `components/covers.test.mjs`, `lib/motion.test.mjs`, `lib/pageMotion.test.mjs`. A new drawing has to stand in `DRAWINGS` there.
+Tests: `components/charts/*.test.mjs` (`flows.test.mjs` holds the rules of the water), `components/marks/marks.test.mjs`, `components/covers.test.mjs`, `lib/motion.test.mjs`, `lib/pageMotion.test.mjs`. A new drawing has to stand in `DRAWINGS` or `MARKS` there, and in the gallery.

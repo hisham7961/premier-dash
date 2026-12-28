@@ -11,6 +11,7 @@ import HeatScale from './HeatScale.vue';
 import { isolateFigures } from '../figureText.js';
 import { useI18n } from '../../i18n/index.js';
 import { stepsOf } from './heat.js';
+import { toneOf } from './looks.js';
 import { usePointer } from './pointer.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
 import { known, slotAt, thinned } from './scale.js';
@@ -27,7 +28,11 @@ const props = defineProps({
     to: { type: Function, default: () => null },
     /** The columns are time and run from left to right. */
     isTime: { type: Boolean, default: false },
-    rowHeight: { type: Number, default: 36 },
+    rowHeight: { type: Number, default: 40 },
+    /** Each figure as a dot of its weight and not as a shaded square: when it happens is seen before how much. The figure is told by pointing. */
+    dots: { type: Boolean, default: false },
+    /** The hue of the matter. */
+    hue: { type: String, default: null },
 });
 /** `[row, column]` as one number, counted along the rows. */
 const at = defineModel('at', { type: Number, default: null });
@@ -40,6 +45,9 @@ const wide = computed(() => props.columns.length);
 const stepOf = computed(() => stepsOf(props.values.flat(), { evenly: true }));
 const each = computed(() => width.value / Math.max(1, wide.value));
 const cells = computed(() => props.rows.map((row, line) => props.columns.map((column, place) => { const value = props.values[line]?.[place] ?? null; return { value, ...stepOf.value(value), text: say.short(value) }; })));
+/** The most of them all, the measure of the dots by their area. */
+const most = computed(() => Math.max(1e-9, ...props.values.flat().map((value) => Math.abs(known(value) ?? 0))));
+const weight = (value) => `${Math.max(14, Math.sqrt(Math.abs(known(value) ?? 0) / most.value) * 100).toFixed(1)}%`;
 const longest = computed(() => Math.max(0, ...cells.value.flat().filter(({ value }) => known(value) !== null).map(({ text }) => text.length)));
 const isWritten = computed(() => each.value > longest.value * 6.4 + 6);
 const written = computed(() => thinned(props.columns.map(({ name }) => name), width.value, { room: 8 }));
@@ -65,28 +73,38 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
 
 <template>
   <ChartFrame v-bind="frameOf(props)" :notes="notes" :table="table" :height="rows.length * rowHeight + 60" :state="state === 'ready' && rows.length === 0 ? 'empty' : state">
-    <div class="board" :dir="isTime ? 'ltr' : undefined" :style="{ '--wide': wide, '--tall': `${rowHeight}px` }">
+    <div class="board" :dir="isTime ? 'ltr' : undefined" :style="{ '--wide': wide, '--tall': `${rowHeight}px`, ...toneOf(hue) }">
       <p class="board__rows" :dir="direction" aria-hidden="true"><span v-for="row in rows" :key="row.key"><bdi>{{ row.name }}</bdi></span></p>
       <div ref="grid" class="board__field">
-        <div v-for="(line, index) in cells" :key="rows[index].key" class="board__line" aria-hidden="true"><i v-for="(cell, place) in line" :key="place" :class="['heat', `is-${cell.look}`, { 'is-at': index * wide + place === found, 'is-deep': cell.step > 3 }]" :data-step="cell.step">{{ isWritten && cell.look !== 'unknown' ? cell.text : '' }}</i></div>
+        <div v-for="(line, index) in cells" :key="rows[index].key" class="board__line" aria-hidden="true"><template v-if="dots"><i v-for="(cell, place) in line" :key="place" class="spot" :class="[`is-${cell.look}`, { 'is-under': known(cell.value) < 0, 'is-nought': known(cell.value) === 0, 'is-at': index * wide + place === found }]"><b :style="{ '--by': known(cell.value) === null ? '46%' : weight(cell.value) }" /></i></template><template v-else><i v-for="(cell, place) in line" :key="place" :class="['heat', `is-${cell.look}`, { 'is-at': index * wide + place === found, 'is-deep': cell.step > 3 }]" :data-step="cell.step">{{ isWritten && cell.look !== 'unknown' ? cell.text : '' }}</i></template></div>
         <div class="board__hold" tabindex="0" role="slider" :aria-label="label || title || ''" aria-valuemin="1" :aria-valuemax="rows.length * wide" :aria-valuenow="found === null ? undefined : found + 1" :aria-valuetext="spoken" @pointermove="on.pointermove" @pointerleave="on.pointerleave" @pointerdown="on.pointerdown" @click="on.click" @keydown="keys" />
       </div>
       <p class="board__names" :class="{ 'is-roomy': isRoomy }" aria-hidden="true"><span v-for="(column, index) in columns" :key="column.key"><b v-if="isRoomy || written.has(index)" :dir="direction">{{ isolateFigures(column.name) }}</b></span></p>
     </div>
-    <p class="board__foot"><span aria-hidden="true">{{ spoken ? isolateFigures(spoken) : '' }}</span><HeatScale :has-under="values.flat().some((value) => known(value) < 0)" :has-unknown="cells.flat().some(({ look }) => look === 'unknown')" /></p>
+    <p class="board__foot"><span aria-hidden="true">{{ spoken ? isolateFigures(spoken) : '' }}</span><HeatScale v-if="!dots" :has-under="values.flat().some((value) => known(value) < 0)" :has-unknown="cells.flat().some(({ look }) => look === 'unknown')" /></p>
   </ChartFrame>
 </template>
 
 <style scoped>
 .board { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 6px var(--space-3); font-size: var(--type-0); color: var(--text-2); }
 .board p { margin: 0; }
-.board__rows { display: grid; grid-auto-rows: var(--tall); gap: 3px; max-inline-size: clamp(5rem, 24vw, 14rem); }
-.board__rows span { align-content: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.board__field { position: relative; display: grid; gap: 3px; }
-.board__line { display: grid; grid-template-columns: repeat(var(--wide), minmax(0, 1fr)); gap: 3px; block-size: var(--tall); }
-.board__line i { display: grid; place-items: center; border-radius: 8px; font-style: normal; color: var(--text); white-space: nowrap; overflow: hidden; }
-.board__line i.is-deep { color: var(--behind); }
-.board__line i.is-at { outline: 2px solid var(--text); outline-offset: 1px; }
+.board__rows { display: grid; grid-auto-rows: var(--tall); gap: 4px; max-inline-size: clamp(5rem, 24vw, 17rem); }
+.board__rows span { align-content: center; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-height: 1.12; overflow-wrap: anywhere; align-self: center; }
+.board__field { position: relative; display: grid; gap: 4px; }
+.board__line { display: grid; grid-template-columns: repeat(var(--wide), minmax(0, 1fr)); gap: 4px; block-size: var(--tall); }
+.board__line i { display: grid; place-items: center; border-radius: 12px; font-style: normal; font-weight: var(--weight-word); color: var(--text); transition: scale var(--time-quick) var(--spring); white-space: nowrap; overflow: hidden; }
+.board__line i.is-deep { color: var(--ink); }
+.board__line i[data-step='5'] { color: var(--deepest, var(--behind)); }
+.board__line i.is-at { box-shadow: 0 0 0 2px var(--behind), 0 0 0 4.5px var(--now); }
+/* As dots: the ground of the matter for each, coral and open under nought, hatched where nobody knows. */
+.board__line .spot { overflow: visible; }
+.spot b { block-size: calc(min(var(--tall), 100cqi / var(--wide)) * 0.96); inline-size: auto; aspect-ratio: 1; scale: var(--by); border-radius: 50%; background: var(--b); transition: scale var(--time-base) var(--spring), background var(--time-quick); }
+.spot.is-under b { background: none; box-shadow: inset 0 0 0 4px var(--coral-hue); }
+.spot.is-nought b { background: var(--rest-lit); }
+.spot.is-unknown b { background: repeating-linear-gradient(135deg, var(--hatch) 0 3px, transparent 3px 9px); box-shadow: inset 0 0 0 3px var(--rest-lit); }
+.board__line .spot.is-at { box-shadow: none; }
+.spot.is-at b { background: var(--now); box-shadow: 0 0 0 4px var(--behind), 0 0 0 7px var(--now); }
+.board__field { container-type: inline-size; }
 .board__hold { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y; }
 .board__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 4px; border-radius: 8px; }
 .board__names { grid-column: 2; display: grid; grid-template-columns: repeat(var(--wide), minmax(0, 1fr)); gap: 3px; color: var(--text-3); }

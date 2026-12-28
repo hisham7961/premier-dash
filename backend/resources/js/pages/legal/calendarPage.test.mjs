@@ -28,7 +28,10 @@ const passed = (over = {}) => dated({ id: 11, on: '2026-12-13', days_left: -9, i
 test('what passed with nothing done stands above what is still to come', async () => {
     const text = await read(calendar({ missed: [passed()], entries: [dated()] }));
 
-    assert.match(text, /The next date\nDec 31\nIn 9 days\nData register entry \(example\)\n[^\n]*\nOne date from Dec 22, 2026 to Mar 22, 2027\nPassed and not settled\n1\n/);
+    assert.match(text, /The next date\nDec 31\nIn 9 days\nData register entry \(example\)\n[^\n]*\nOne date from Dec 22, 2026 to Mar 22, 2027\n/);
+    // Between them stand the months with their days.
+    assert.match(text, /\nPassed and not settled\n1\n/);
+    assert.ok(text.indexOf('The next date') < text.indexOf('Passed and not settled') && text.indexOf('Passed and not settled') < text.indexOf('What has passed'), 'the next date, then what passed, then the days');
     assert.match(text, /What has passed\nIt stays here until somebody settles it\.\nDecember 2026\n1 date\n13\s*Sunday\s*9 days ago\nWarehouse permit \(example\)\nDue, Duty, Kuwait, Checked/);
     assert.ok(text.indexOf('Warehouse permit') < text.lastIndexOf('Data register entry'), 'in the list, what passed is first');
 });

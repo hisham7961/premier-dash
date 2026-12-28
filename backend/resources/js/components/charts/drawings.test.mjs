@@ -34,8 +34,8 @@ const DRAWINGS = {
     Timeline: { items: [{ key: 'a', name: 'Open the shop', start: '2026-09-01', end: '2027-02-15', done: 0.4 }, { key: 'b', name: 'No date' }], today: '2026-12-22' },
     SmallMultiples: { steps: months, items: [{ key: 'a', name: 'Rosalie', values }] },
 };
-/** Not a drawing of its own: the frame, its field, its strip, its button row, the key of the heat, and the line in a word. */
-const HELPERS = ['ChartFrame', 'FrameActs', 'HeatScale', 'Plot', 'RangeStrip', 'Spark'];
+/** Not a drawing of its own: the hues and textures, the frame, its field, its strip, its button row, the key of the heat, and the line in a word. */
+const HELPERS = ['ChartFrame', 'FrameActs', 'HeatScale', 'HueDefs', 'Plot', 'RangeStrip', 'Spark'];
 
 test('every drawing is held here', () => {
     const files = readdirSync(new URL('.', import.meta.url)).filter((name) => name.endsWith('.vue')).map((name) => name.slice(0, -4));
@@ -166,4 +166,22 @@ test('colours are names of the stylesheet, sizes are its sizes, and nothing move
             assert.doesNotMatch(text, /transition:[^;]*\b(?:width|height|top|left|inset|margin|padding|inline-size|block-size)\b/, `${name} lays the page out again in every frame`);
         }
     }
+});
+
+test('a board of dots has a dot for every figure, an open one under nought and a hatched one where nobody knows', async () => {
+    const page = await show(await part('HeatGrid'), { rows: things.slice(0, 1), columns: months, values: [['120', '-30', null, '0']], dots: true, title: 'When they buy' });
+    assert.deepEqual([page.marks('spot').length, page.marks('is-under').length, page.marks('is-unknown').length, page.marks('is-nought').length], [4, 1, 1, 1]);
+    page.close();
+});
+
+test('a page may open with one column read, and nothing steps back before the reader points', async () => {
+    const page = await show(await part('Columns'), { items: things.slice(0, 3), at: 1, title: 'Sales' });
+    assert.equal(page.marks('is-asked').length, 0);
+    page.close();
+});
+
+test('the rest of a month that still runs never reaches past the foot of its column, over the name of the month', async () => {
+    const page = await show(await part('Columns'), { items: [{ key: 'a', name: 'Nov', value: '900' }, { key: 'b', name: 'Dec', value: '-4', kind: 'part' }], title: 'Sales' });
+    assert.deepEqual(page.marks('col__rest').map(({ style }) => style['--over']), ['0px']);
+    page.close();
 });

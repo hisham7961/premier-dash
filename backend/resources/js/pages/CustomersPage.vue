@@ -31,7 +31,7 @@ import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import { isolateFigures } from '../components/figureText.js';
 import Shoal from '../components/current/Shoal.vue';
-import Ring from '../components/current/Ring.vue';
+import Ring from '../components/marks/Ring.vue';
 import Tile from '../components/layout/Tile.vue';
 import TileGrid from '../components/layout/TileGrid.vue';
 import FigureText from '../components/ui/FigureText.vue';
@@ -129,7 +129,7 @@ const short = (value) => (value === null || value === undefined ? t('metric.unav
 const count = (value) => formatNumber(value, { locale: locale.value, decimals: 0 });
 const crowd = useResource((signal) => records.customers({ ...filters.query, per_page: 100, sort: 'revenue', direction: 'desc' }, signal));
 const habits = useResource((signal) => records.paymentBehaviour({}, signal));
-const PAYS = [['on', 'teal', 'paysOn'], ['late', 'gold', 'paysLate'], ['very', 'coral', 'paysVery'], ['unknown', null, 'paysUnknown']];
+const PAYS = [['on', 'teal', 'paysOn'], ['late', 'amber', 'paysLate'], ['very', 'coral', 'paysVery'], ['unknown', null, 'paysUnknown']];
 const DAY = 86_400_000;
 const bodies = computed(() => {
     const until = crowd.data.value?.meta?.range?.end;
@@ -167,8 +167,8 @@ const nearWay = ref(null);
 const top = computed(() => { const rows = (crowd.data.value?.data ?? []).filter((row) => isAvailable(row.revenue) && Number(row.revenue.value) > 0).slice(0, 8); const most = Number(rows[0]?.revenue.value ?? 1); return rows.map((row) => ({ key: row.id, name: row.name, value: row.revenue.value, share: Number(row.revenue.value) / most })); });
 
 const debtors = computed(() => { const owed = [...bodies.value].filter(({ up }) => Number(up) > 0).sort((a, b) => Number(b.up) - Number(a.up)).slice(0, 12); return owed.map((one) => ({ key: one.key, name: one.name, value: one.up, share: Number(one.up) / Number(owed[0].up) })); });
-const SEGMENT = { champions: 'lime', loyal: 'teal', new: 'aqua', promising: 'sky', needs_attention: 'sand', at_risk: 'gold', cannot_lose: 'ember', lost: 'mute', hibernating: 'mute', dormant: 'mute' };
-const kinds = computed(() => (segments.data.value?.data?.segments ?? []).filter(({ customers }) => customers > 0).map((one, n) => ({ key: one.id, name: locale.value === 'ar' ? one.label_ar : one.label, value: one.customers, hue: SEGMENT[one.id] ?? ['sky', 'sand', 'coral', 'petrol'][n % 4] })));
+const SEGMENT = { champions: 'violet', loyal: 'teal', new: 'aqua', promising: 'sky', needs_attention: 'amber', at_risk: 'orchid', cannot_lose: 'coral', lost: 'graphite', hibernating: 'graphite', dormant: 'graphite' };
+const kinds = computed(() => (segments.data.value?.data?.segments ?? []).filter(({ customers }) => customers > 0).map((one, n) => ({ key: one.id, name: locale.value === 'ar' ? one.label_ar : one.label, value: one.customers, hue: SEGMENT[one.id] ?? ['azure', 'sky', 'orchid', 'graphite'][n % 4] })));
 const nearKind = ref(null);
 
 const lands = useQuestion(() => ({ metrics: ['invoiced_total', 'settled_amount', 'outstanding_balance'], dimensions: ['country'], limit: 6 }));
@@ -263,7 +263,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
         />
 
         <TileGrid v-if="view !== 'segments' && bodies.length > 0">
-            <Tile class="field" :title="t('current.field')" :period="(crowd.data.value?.meta?.total ?? 0) > 100 ? t('current.biggest', { shown: count(100), n: count(crowd.data.value.meta.total) }) : null" :wide="9" :tall="2" hue="teal">
+            <Tile class="field" :title="t('current.field')" :period="(crowd.data.value?.meta?.total ?? 0) > 100 ? t('current.biggest', { shown: count(100), n: count(crowd.data.value.meta.total) }) : null" :wide="9" :tall="2" tint="teal">
                 <template #acts>
                     <span v-for="one in ways" :key="one.key" class="way" :class="{ 'is-quiet': nearWay !== null && nearWay !== one.key }" @pointerenter="nearWay = one.key" @pointerleave="nearWay = null"><i :class="{ 'is-none': !one.hue }" :style="one.hue ? { '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` } : null" />{{ one.name }} <b class="num">{{ count(one.held) }}</b></span>
                 </template>
@@ -279,20 +279,20 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
                 <ul><li v-for="one in debtors" :key="one.key" :title="one.name"><i :style="{ blockSize: `${one.share * 100}%` }" /></li></ul>
                 <button type="button" class="owe__all" @click="setFilter('view', 'outstanding')">{{ t('current.openLens') }}<span aria-hidden="true">{{ locale === 'ar' ? '‹' : '›' }}</span></button>
             </article>
-            <Tile v-if="kinds.length" :title="t('current.kinds')" :wide="3" hue="lime">
+            <Tile v-if="kinds.length" :title="t('current.kinds')" :wide="3" tint="lime">
                 <div class="kinds">
-                    <Ring v-model:near="nearKind" :label="t('current.kinds')" :parts="kinds" :size="124" :thick="24"><b class="num kinds__mid">{{ count(kinds.find(({ key }) => key === nearKind)?.value ?? kinds[0].value) }}</b></Ring>
-                    <ul><li v-for="one in kinds.slice(0, 6)" :key="one.key" :class="{ 'is-quiet': nearKind !== null && nearKind !== one.key }" @pointerenter="nearKind = one.key" @pointerleave="nearKind = null"><i :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }" /><span>{{ one.name }}</span><b class="num">{{ count(one.value) }}</b></li></ul>
+                    <Ring v-model:near="nearKind" :label="t('current.kinds')" :parts="kinds" :size="124" :thick="18"><b class="num kinds__mid">{{ count(kinds[0].value) }}</b><span>{{ kinds[0].name }}</span></Ring>
+                    <ul><li v-for="one in kinds.slice(0, 6)" :key="one.key" :class="{ 'is-quiet': nearKind !== null && nearKind !== one.key }" @pointerenter="nearKind = one.key" @pointerleave="nearKind = null"><i :style="{ '--a': `var(--${one.hue}-hue)`, '--b': `var(--${one.hue}-hue)` }" /><span>{{ one.name }}</span><b class="num">{{ count(one.value) }}</b></li></ul>
                 </div>
                 <template #foot><button type="button" class="kinds__all" @click="view = 'segments'">{{ t('segments.viewSegments') }}</button></template>
             </Tile>
         </TileGrid>
 
         <TileGrid v-if="view !== 'segments' && bodies.length > 0">
-            <Tile v-if="top.length" :title="t('current.top')" :period="t('customers.revenue')" :wide="5" hue="sky">
+            <Tile v-if="top.length" :title="t('current.top')" :period="t('customers.revenue')" :wide="5" tint="sky">
                 <ol class="tops"><li v-for="one in top" :key="one.key"><router-link :to="`/customers/${one.key}`" dir="auto">{{ one.name }}</router-link><i aria-hidden="true"><i :style="{ inlineSize: `${one.share * 100}%` }" /></i><b class="num">{{ short(one.value) }}</b></li></ol>
             </Tile>
-            <Tile v-if="countries.length" :title="t('current.byCountry')" :wide="4" hue="gold">
+            <Tile v-if="countries.length" :title="t('current.byCountry')" :wide="4" tint="amber">
                 <ul class="lands"><li v-for="one in countries" :key="one.key"><span>{{ one.name }}</span><small><b class="num">{{ short(one.paid) }}</b> / <b class="num">{{ short(one.left) }}</b></small><i aria-hidden="true"><i class="lands__paid" :style="{ inlineSize: `${one.paidShare * 100}%` }" /><i class="lands__left" :style="{ inlineSize: `${one.leftShare * 100}%` }" /></i></li></ul>
             </Tile>
             <Tile v-if="(gone.data.value?.meta?.total ?? null) !== null" class="still" rank="lead" :title="t('current.quietOnes')" :wide="3">
@@ -420,13 +420,12 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
 .tops a { overflow: hidden; color: var(--text); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .tops a:hover { text-decoration: underline; }
 .tops i { block-size: 20px; border-radius: 7px; }
-.tops i i { display: block; background: linear-gradient(180deg, var(--sky-a), var(--sky-b)); box-shadow: inset 0 2px 0 -0.5px var(--shine); }
-.tops li:first-child i i { background: linear-gradient(180deg, var(--lime-a), var(--lime-b)); }
+.tops i i { display: block; background: linear-gradient(180deg, var(--violet-a), var(--violet-b)); box-shadow: inset 0 2px 0 -0.5px var(--shine); }
 .lands li { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: var(--type-0); color: var(--text-2); }
 .lands li > i { grid-column: 1 / -1; display: flex; gap: 2px; block-size: 14px; }
 .lands i i { min-inline-size: 3px; border-radius: 4px; box-shadow: inset 0 2px 0 -0.5px var(--shine); }
 .lands__paid { background: linear-gradient(180deg, var(--teal-a), var(--teal-b)); }
-.lands__left { background: linear-gradient(180deg, var(--gold-a), var(--gold-b)); }
+.lands__left { background: linear-gradient(180deg, var(--amber-a), var(--amber-b)); }
 .lands small { font-size: var(--type-0); }
 .lands b { color: var(--text); }
 .still { overflow: hidden; }
@@ -437,7 +436,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
 .still__water path { fill: none; stroke: #7ff0e0; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 .cell { display: inline-block; inline-size: 92px; block-size: 9px; margin-inline-end: 12px; border-radius: 5px; background: color-mix(in srgb, var(--text) 6%, transparent); vertical-align: middle; }
 .cell i { display: block; block-size: 100%; border-radius: 5px; background: linear-gradient(180deg, var(--teal-a), var(--teal-b)); }
-.cell--owed i { background: linear-gradient(180deg, var(--gold-a), var(--gold-b)); }
+.cell--owed i { background: linear-gradient(180deg, var(--amber-a), var(--amber-b)); }
 @media (min-width: 1100px) { .owe { grid-column: span 3; } }
 .name { font-weight: 600; }
 .name__kind {

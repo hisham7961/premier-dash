@@ -10,6 +10,7 @@ import { isolateFigures } from '../figureText.js';
 import { useI18n } from '../../i18n/index.js';
 import { usePointer } from './pointer.js';
 import { percent, slotAt, thinned } from './scale.js';
+import { toneOf } from './looks.js';
 import { useWidth } from './width.js';
 
 const props = defineProps({
@@ -34,6 +35,8 @@ const props = defineProps({
     band: { type: Boolean, default: false },
     /** The figures stay when no finger is there. */
     stays: { type: Boolean, default: false },
+    /** What stands there is only what stands now: nobody asked for it, and nothing steps back. */
+    rests: { type: Boolean, default: false },
     noNames: { type: Boolean, default: false },
 });
 const at = defineModel('at', { type: Number, default: null });
@@ -50,7 +53,7 @@ const isMirrored = () => !props.isTime && field.value !== null && globalThis.get
  * rule can only ask what language the page is in, and the answer to that is the page and not the drawing.
  */
 const way = computed(() => (props.isTime || direction.value !== 'rtl' ? 1 : -1));
-const { at: found, near, on } = usePointer({
+const { at: found, near, hasChosen, on } = usePointer({
     count: () => props.count,
     chosen: at,
     to: (index) => props.to(index),
@@ -65,13 +68,17 @@ const { at: found, near, on } = usePointer({
 const isAsked = ref(false);
 const shown = computed(() => (props.stays || near.value !== null || isAsked.value ? found.value : null));
 const reading = computed(() => (shown.value === null ? null : props.read(shown.value)));
-const wordsOf = ({ name, note, lines }) => [name, lines[0]?.text, note].filter(Boolean).join(' ').length * 7.4 + 28;
+/** The reader points at one, or chose it: the others step back. Before that nothing does, also where the page opens with one of them read. */
+const asked = computed(() => near.value !== null || isAsked.value || (at.value !== null && hasChosen.value && !props.rests));
+/** While nobody asks, the name under the mark is enough and the figure is as short as it may be. */
+const isBrief = computed(() => !asked.value && Boolean(reading.value?.brief) && !props.noNames);
+const wordsOf = ({ name, note, lines }) => [name, lines[0]?.text, lines[1]?.text, note].filter(Boolean).join(' ').length * 7.2 + 30;
 /** On a narrow screen a figure with much beside it takes two lines, and has the room for both from the start. */
 const over = computed(() => (props.head > 0 && width.value < 480 && Array.from({ length: props.count }, (_, index) => wordsOf(props.read(index))).some((wide) => wide > width.value + 40) ? props.head + 16 : props.head));
 /** The figure stands over every mark it covers, and not only over its own. About as wide as its words are long. */
 const rise = computed(() => {
     if (!props.top || !reading.value) return 0;
-    const half = Math.min(1, wordsOf(reading.value) / Math.max(1, width.value)) / 2;
+    const half = Math.min(1, (isBrief.value ? String(reading.value.brief).length * 7.6 + 24 : wordsOf(reading.value)) / Math.max(1, width.value)) / 2;
     const centre = Math.min(1 - half, Math.max(half, middle(shown.value)));
     const [first, last] = [slotAt(centre - half + 0.001, props.count), slotAt(centre + half - 0.001, props.count)];
 
@@ -100,15 +107,16 @@ defineExpose({ found, width });
       <div class="plot__marks" aria-hidden="true">
         <template v-if="tick"><i v-for="value in scale.ticks" :key="value" class="plot__rule" :class="{ 'plot__rule--nought': value === 0 }" :style="{ insetBlockStart: percent((scale.high - value) / scale.span) }" /></template>
         <i v-else-if="scale.low <= 0 && scale.high >= 0" class="plot__rule plot__rule--nought" :style="{ insetBlockStart: percent(scale.high / scale.span) }" />
+        <i v-if="top && head > 0 && reading && !noNames" class="plot__level" :style="{ insetBlockStart: percent(top(shown)) }" />
         <i v-if="band && shown !== null" class="plot__band" :style="{ '--at': shown }" />
-        <slot :at="shown" :found="found" :width="width" />
+        <slot :at="shown" :found="found" :width="width" :asked="asked" />
       </div>
       <!-- One figure stands over its mark. Several float beside the finger, on the side that has the room. -->
       <div v-if="reading" class="plot__reading" :class="head > 0 ? 'plot__reading--mark' : ['plot__reading--beside', { 'plot__reading--back': middle(shown) > 0.5 }]" :style="{ '--x': middle(shown), '--y': rise }" aria-hidden="true">
-        <p v-if="head > 0" class="plot__pill" :dir="direction"><span v-if="reading.name">{{ isolateFigures(reading.name) }}</span><strong>{{ reading.lines[0]?.text }}</strong><em v-if="reading.note">{{ isolateFigures(reading.note) }}</em></p>
-        <div v-else class="plot__panel drawn__float" :dir="direction">
-          <p>{{ isolateFigures(reading.name) }}<em v-if="reading.note">{{ ' ' }}{{ isolateFigures(reading.note) }}</em></p>
-          <dl><div v-for="line in reading.lines" :key="line.key"><dt><i v-if="line.look" class="drawn__key" :class="`is-${line.look}`" :style="line.colour ? { '--of': line.colour } : null" />{{ isolateFigures(line.name) }}</dt><dd>{{ line.text }}</dd></div></dl>
+        <p v-if="head > 0" class="plot__pill" :class="{ 'is-brief': isBrief }" :dir="direction"><span v-if="reading.name && !isBrief">{{ isolateFigures(reading.name) }}</span><strong>{{ isBrief ? reading.brief : reading.lines[0]?.text }}</strong><strong v-if="reading.lines[1] && !isBrief" class="plot__second"><i :style="toneOf(reading.lines[1].colour)" />{{ reading.lines[1].text }}</strong><em v-if="reading.note && (!isBrief || reading.stays)">{{ isolateFigures(reading.note) }}</em></p>
+        <div v-else class="plot__panel mk-says" :dir="direction">
+          <p><b>{{ isolateFigures(reading.name) }}</b><em v-if="reading.note">{{ ' ' }}{{ isolateFigures(reading.note) }}</em></p>
+          <dl><div v-for="line in reading.lines" :key="line.key"><dt><i v-if="line.look" class="drawn__key" :class="`is-${line.look}`" :style="line.colour ? { '--of': line.colour, ...toneOf(line.colour) } : null" />{{ isolateFigures(line.name) }}</dt><dd>{{ line.text }}</dd></div></dl>
         </div>
       </div>
       <div
@@ -131,9 +139,10 @@ defineExpose({ found, width });
 .plot__axis i { display: block; block-size: 0; overflow: hidden; font-style: normal; white-space: nowrap; visibility: hidden; }
 .plot__field { grid-area: 2 / 2; position: relative; container-type: size; min-inline-size: 0; }
 .plot__marks { position: absolute; inset: 0; }
-.plot__rule { position: absolute; inset-inline: 0; block-size: 1px; background: color-mix(in srgb, var(--line) 70%, transparent); }
-.plot__rule--nought { background: var(--edge); opacity: 0.7; }
-.plot__band { position: absolute; inset-block: calc(-0.5 * var(--head)) 0; inset-inline-start: 0; inline-size: calc(100% / var(--count)); border-radius: 8px; background: var(--up); transform: translateX(calc(var(--at) * 100%)); }
+.plot__rule { position: absolute; inset-inline: 0; block-size: 1px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--edge) 42%, transparent) 0 2px, transparent 2px 7px); }
+.plot__rule--nought { background: var(--edge); opacity: 0.6; }
+.plot__level { position: absolute; inset-inline: 0; border-block-start: 1.5px dashed var(--now); opacity: 0.55; }
+.plot__band { position: absolute; inset-block: calc(-0.5 * var(--head)) 0; inset-inline-start: 0; inline-size: calc(100% / var(--count)); border-radius: 10px; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--now) 13%, transparent)); transform: translateX(calc(var(--at) * 100%)); }
 .plot__hold { position: absolute; inset-block: calc(-1 * var(--head)) -28px; inset-inline: 0; cursor: crosshair; touch-action: pan-y; border-radius: var(--corner-inner); outline: 0; }
 .plot__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 /* Its place is a share of the width: at the edges it stays inside, and only `transform` runs. */
@@ -142,22 +151,19 @@ defineExpose({ found, width });
 }
 .plot__reading--mark { inset-block-start: 0; transform: translate(calc(var(--way) * clamp(min(0px, 100cqw - 100%), var(--x) * 100cqw - 50%, 100cqw - 100%)), calc(var(--y) * 100cqh - 100% - 8px)); }
 .plot__reading--mark { inline-size: max-content; max-inline-size: calc(100cqw + var(--spare)); }
-.plot__pill { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 0; padding: 4px 12px; border-radius: 14px; background: var(--bone); color: var(--on-bone); font-size: var(--type-1); line-height: var(--leading-body); white-space: nowrap; }
-.plot__pill strong { font-weight: 500; }
-.plot__pill :is(span, em) { font-style: normal; font-size: var(--type-0); opacity: 0.82; }
+.plot__pill { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0; padding: 2px 13px; border-radius: 14px; background: var(--now); color: var(--on-now); font-size: var(--type-1); line-height: var(--leading-body); white-space: nowrap; box-shadow: 0 8px 18px -6px var(--shade); }
+.plot__pill strong { font-weight: var(--weight-name); }
+.plot__pill.is-brief { padding: 1px 12px; }
+.plot__pill :is(span, em) { font-style: normal; font-size: var(--type-0); opacity: 0.8; }
+.plot__second i { display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-end: 5px; border-radius: 3px; background: linear-gradient(180deg, var(--a), var(--b)); }
 .plot__reading--beside { inset-block-start: 0; transform: translateX(calc(var(--way) * (var(--x) * 100cqw + 14px))); }
 .plot__reading--back { transform: translateX(calc(var(--way) * (var(--x) * 100cqw - 100% - 14px))); }
-.plot__panel { inline-size: max-content; max-inline-size: min(280px, 78cqw); padding: 10px 14px; }
-.plot__panel p { margin: 0 0 4px; color: var(--text-2); }
-.plot__panel p em { font-style: normal; color: var(--text-3); }
-.plot__panel dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 2px var(--space-4); }
-.plot__panel dl > div { display: contents; }
-.plot__panel dt { display: flex; align-items: center; gap: 6px; min-inline-size: 0; color: var(--text-2); }
-.plot__panel dd { margin: 0; direction: ltr; text-align: end; font-size: var(--type-1); font-weight: 500; color: var(--text); white-space: nowrap; }
+.plot__panel { position: static; inline-size: max-content; max-inline-size: min(300px, 78cqw); }
+.plot__panel p { margin-block-end: 3px; }
 .plot__names { grid-area: 3 / 2; position: relative; block-size: 28px; container-type: inline-size; line-height: var(--leading-head); }
 .plot__names span { position: absolute; inset-block-start: 9px; inset-inline-start: 0; white-space: nowrap; transform: translateX(clamp(0px, calc(var(--x) * 100cqw - 50%), calc(100cqw - 100%))); }
 .plot__names b { font-weight: inherit; }
-.plot__names .is-at { color: var(--text); font-weight: 500; }
+.plot__names .is-at { color: var(--text); font-weight: var(--weight-name); }
 .plot--roomy .plot__names { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); block-size: auto; min-block-size: 28px; padding-block-start: 8px; }
-.plot--roomy .plot__names span { position: static; transform: none; padding-inline: 3px; text-align: center; white-space: normal; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.plot--roomy .plot__names span { position: static; transform: none; padding-inline: 3px; text-align: center; white-space: normal; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow-wrap: anywhere; }
 </style>

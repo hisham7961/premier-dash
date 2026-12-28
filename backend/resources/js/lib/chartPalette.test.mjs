@@ -148,6 +148,10 @@ test('the dark fill is not the light fill', () => {
 });
 
 test('a wash is the series colour at the alpha asked for', () => {
-    assert.equal(seriesWash(0, false, 0.16), 'rgba(20,101,146,0.16)');
-    assert.equal(seriesWash(0, true, 0.16), 'rgba(108,176,224,0.16)');
+    // The value is the one of the source, so that a hue tuned there is not a mistake here.
+    const wash = (hex) => `rgba(${[1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16)).join(',')},0.16)`;
+    for (const isDark of [false, true]) {
+        assert.match(seriesColour(0, isDark), /^#[0-9a-f]{6}$/);
+        assert.equal(seriesWash(0, isDark, 0.16), wash(seriesColour(0, isDark)));
+    }
 });

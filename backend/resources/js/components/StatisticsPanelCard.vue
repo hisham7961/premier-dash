@@ -7,7 +7,7 @@
  * is drawn, and the reader can change their mind without changing the question.
  */
 import { computed, onMounted, ref, watch } from 'vue';
-import UiCard from './UiCard.vue';
+import Tile from './layout/Tile.vue';
 import AnalysisView from './AnalysisView.vue';
 import { intelligence } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
@@ -17,9 +17,15 @@ import { isAdditive } from '../lib/series.js';
 
 const props = defineProps({
     panel: { type: Object, required: true },
+    /** Its place on the wall (`Wall`), and whether it is the great answer of it. */
+    wide: { type: Number, default: 6 },
+    tall: { type: Number, default: 1 },
+    leads: Boolean,
+    /** The block of colour it becomes where its answer is figures and not a list. */
+    hue: { type: String, default: null },
+    /** Where the same question is taken further. */
+    to: { type: [String, Object], default: null },
 });
-
-const emit = defineEmits(['explore']);
 
 const { t, locale } = useI18n();
 const filters = useFilterStore();
@@ -73,6 +79,9 @@ const views = computed(() => {
     return options;
 });
 
+/** One row of figures is read as figures; only several are a list. */
+const isFigures = computed(() => view.value === 'table' && result.value?.rows?.length === 1);
+
 /** Whether this panel's single measure is one a ring may divide. */
 const donutIsHonest = computed(() => {
     const definitions = meta.value?.definitions ?? [];
@@ -94,81 +103,24 @@ watch(views, (options) => {
 </script>
 
 <template>
-    <UiCard :title="title" :subtitle="description">
-        <template #actions>
-            <div class="tools">
-                <div v-if="views.length > 1" class="views" role="group" :aria-label="t('explorer.viewLabel')">
-                    <button
-                        v-for="option in views"
-                        :key="option.value"
-                        type="button"
-                        class="views__item"
-                        :class="{ 'views__item--active': option.value === view }"
-                        :aria-pressed="option.value === view ? 'true' : 'false'"
-                        @click="view = option.value"
-                    >
-                        {{ option.label }}
-                    </button>
-                </div>
-
-                <button type="button" class="open" @click="emit('explore', panel)">
-                    {{ t('statistics.openInExplorer') }}
-                </button>
-            </div>
-        </template>
-
+    <Tile :title="title" :rank="leads ? 'lead' : null" :hue="isFigures ? hue : null" :wide="wide" :tall="tall" :to="to">
+        <p v-if="description" class="asks">{{ description }}</p>
+        <div v-if="views.length > 1" class="views" role="group" :aria-label="t('explorer.viewLabel')">
+            <button v-for="option in views" :key="option.value" type="button" class="views__item" :aria-pressed="option.value === view ? 'true' : 'false'" @click="view = option.value">{{ option.label }}</button>
+        </div>
         <AnalysisView
-            :result="result"
-            :meta="meta"
-            :view="view"
-            :sort="sort"
-            :direction="direction"
-            :loading="state === 'loading'"
-            :state="state"
-            @sort="onSort"
-            @retry="load"
+            :result="result" :meta="meta" :view="view" :sort="sort" :direction="direction" :chart-height="leads ? 560 : 240"
+            :loading="state === 'loading'" :state="state" figures
+            @sort="onSort" @retry="load"
         />
-    </UiCard>
+    </Tile>
 </template>
 
 <style scoped>
-.tools {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-}
-.views {
-    display: inline-flex;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-}
-.views__item {
-    border: 0;
-    background: transparent;
-    padding: var(--space-1) var(--space-3);
-    font: inherit;
-    font-size: var(--type-0);
-    font-weight: 500;
-    color: var(--text-muted);
-    cursor: pointer;
-}
-.views__item + .views__item {
-    border-inline-start: 1px solid var(--border);
-}
-.views__item--active {
-    background: var(--surface-sunken);
-    color: var(--text);
-}
-.open {
-    border: 0;
-    background: transparent;
-    padding: var(--space-1) 0;
-    font: inherit;
-    font-size: var(--type-0);
-    font-weight: 500;
-    color: var(--brand-ink);
-    cursor: pointer;
-}
+.asks { margin: 0 0 var(--space-3); color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+/* Clear of the round button in the corner, which is why it stands under the name and not beside it. */
+.views { display: inline-flex; align-self: start; flex-wrap: wrap; gap: var(--space-1); margin-block-end: var(--space-3); padding: var(--space-1); border-radius: var(--corner-pill); background: var(--control-ground, var(--up)); }
+.views__item { min-block-size: 38px; padding-inline: var(--space-4); border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); font: inherit; font-size: var(--type-0); cursor: pointer; }
+.views__item[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); font-weight: var(--weight-name); }
+:deep(.analysis) { flex: 1 1 auto; }
 </style>

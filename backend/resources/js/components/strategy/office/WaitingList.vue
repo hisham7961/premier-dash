@@ -36,7 +36,7 @@ const none = computed(() => (props.waiting.has_more ? 'onlyMore' : couldNot.valu
 <template>
   <div class="waits">
     <NeedsYou :title="word('title')" :items="rows" :nothing="word(none)">
-      <template v-if="isCut" #first><p class="all"><strong class="num">{{ formatNumber(waiting.count, { locale }) }}<small v-if="waiting.has_more">+</small></strong><span>{{ t('current.waiting') }}</span></p></template>
+      <template v-if="isCut" #first><p class="all"><strong class="num">{{ formatNumber(waiting.count, { locale }) }}<small v-if="waiting.has_more">{{ '+' }}</small></strong><span>{{ t('current.waiting') }}</span></p></template>
     </NeedsYou>
     <p v-if="isCut" class="sr-only">{{ isolateFigures(tn(`strategy.office.waiting.${waiting.has_more ? 'allAndMore' : 'all'}`, waiting.count, { shown: formatNumber(rows.length, { locale }) })) }}</p>
     <p v-if="couldNot > 0" class="note" role="status">{{ isolateFigures(tn('strategy.office.waiting.couldNot', couldNot)) }}</p>
@@ -46,9 +46,9 @@ const none = computed(() => (props.waiting.has_more ? 'onlyMore' : couldNot.valu
 <style scoped>
 .waits { display: flex; flex-direction: column; min-width: 0; }
 .waits > :first-child { flex: 1 1 auto; }
-.all { display: flex; align-items: baseline; gap: 10px; margin: auto 0 0; font-size: var(--type-1); font-weight: 600; }
-.all strong { font-size: 66px; line-height: 0.9; font-weight: 750; letter-spacing: -0.05em; }
-.all small { font-size: 34px; }
+.all { display: flex; align-items: baseline; gap: var(--space-2); margin: auto 0 0; font-size: var(--type-1); font-weight: var(--weight-name); }
+.all strong { font-size: var(--type-7); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
+.all small { font-size: var(--type-5); }
 .note { margin: var(--space-2) 0 0; padding-inline: var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 @media (max-width: 640px) { .note { padding-inline: var(--space-4); } }
 </style>

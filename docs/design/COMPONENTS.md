@@ -1,4 +1,54 @@
-# The shared parts as they are
+# The parts, and which for what
+
+`SYSTEM.md` says when a composition is right and `CHARTS.md` which drawing answers which question. Here is what each part takes. Everything named here stands live in the gallery (`node design/gallery/shoot.mjs`).
+
+## Pieces and compositions (`components/layout/`)
+
+| Part | One thing it is for | What it takes |
+|---|---|---|
+| `Piece` | the outline itself: one path, so that a corner can be cut out or a neighbour let in and the light still runs along the whole edge | `hue`, `cuts` and `grips` `{ ts, te, be, bs: [wide, high] }`; slot `cut` |
+| `Tile` | one matter, with its name, its way on and its states | `title period wide tall rank hue tint icon to loading grips`; slots `acts` |
+| `TileGrid` | twelve columns for tiles of different rank | |
+| `Gripping` | two pieces that grip into each other and what stands round them | `form` `step` `bay` `plain`, `wide`, `reach`, `rows`; slots `lead` and `beside` with `{ grips }`, the rest by default |
+| `LeadArea` | the first window of a page about one figure: the figure, four beside it, the drawing, and what waits rising into its foot | `label period metric facts finding form rows beside-first` (what is confirmed wrong is read before the share). A fact writes its currency where the figure that leads does not say it; slots `change acts beside others` |
+| `NeedsYou` | what waits, on the one lime of the window; the first can be decided there | `title items nothing grips`; slots `first acts` |
+| `RoundWay` | the round button of a cut corner | `to label`, or `icon` and a press; `on` within a block |
+| `Strip` | three to six figures over a register, a record or a form | `items` |
+| `DotCount` | how many wait: one dot is one thing. `across` is the least in a row; in a wide place more stand beside each other and a dot stays a dot | `count across most hue` |
+| `Story`, `StoryPart` | one paper read from top to foot, its parts hung on a thread | `title note count hue open` |
+| `Wall` | many answers of one weight, no two rows alike | `count`; slot `{ index, wide, tall }` |
+| `ListAndReading`, `enterprise/SplitView` | a list, and the chosen one in full beside it | |
+| `Workbench`, `FormAndEffect` | what is built, and what it comes to | |
+| `Register`, `RecordHead`, `Sheet`, `SheetPart` | many rows; the head of one record; a paper and its parts | |
+
+A tile `hue` makes the whole piece a block of that matter; `tint` only gives its sign the hue. What stands on a block writes with `--on` and never with a hue of its own.
+
+## The frame
+
+| Part | One thing it is for |
+|---|---|
+| `SideNav`, `lib/menu.js` | the rail; and what the menu holds, which the rail, the map and the search read alike |
+| `TopBar` | name, search, scope, state, person; under it the pages of the center |
+| `frame/PageMap` | every center and page, and the search over them (Ctrl K) |
+| `frame/CenterLight` | the light of a center: its pattern in its two hues, behind what is read |
+| `lib/centerOf.js` | which center a page is of, and which hue a place has on the map |
+| `useSlidingMark` | a mark that slides to the chosen one |
+
+## Drawings that belong to a matter
+
+| Part | One thing it is for |
+|---|---|
+| `DayLine` | things that end on a day, along the days: what is past to one side of today, what comes to the other. `items today height names`, `v-model:near`, `@choose` |
+| `current/River` with `useRiver` | from the countries to what is left. The composable gives nothing where the parts do not come to the whole, and the page leaves the place out |
+| `current/Falls` with `useFalls` | the same by account, seen from the side; where it gives nothing the page draws `Split` |
+| `legal/calendar/MonthsAhead` | the days ahead as squares, the fuller the brighter |
+| `WeekShares` | what each day of the week carries of a period |
+
+A row that is pointed at and its place in a drawing share one `near`: the page holds it, both take it by `v-model:near`.
+
+---
+
+## The shared parts as they were counted
 
 Counted on 27 December 2026 at `eabc9b7b5`, over 1,621 Vue files and 1,041 Dart files (without the dictionaries). "Reach" is how many of the 428 web pages have the part somewhere beneath them; "files" is how many files bring it in. Every page and what it holds is in `coverage/web.md`.
 

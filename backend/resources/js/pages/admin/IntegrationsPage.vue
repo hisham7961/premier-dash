@@ -223,7 +223,7 @@ const problemSaid = computed(() => {
             <div class="first">
                 <Tile :title="t('admin.integrations.turnedOn')" :wide="waits ? 7 : 12">
                     <p class="lead"><bdi>{{ formatNumber(on.length, { locale }) }}</bdi><span class="lead__of">{{ t('admin.sync.ofAll', { total: formatNumber(providers.length, { locale }) }) }}</span></p>
-                    <p>{{ on.length ? formatList(on.map((provider) => label(provider, 'label')), locale) : t('admin.integrations.noneOn') }}<template v-if="noneSet"> {{ t('admin.integrations.noneSet') }}</template></p>
+                    <p>{{ on.length ? formatList(on.map((provider) => label(provider, 'label')), locale) : t('admin.integrations.noneOn') }}{{ noneSet ? ` ${t('admin.integrations.noneSet')}` : '' }}</p>
                 </Tile>
                 <Tile v-if="waits" rank="signal" :title="label(waits, 'label')" :wide="5">
                     <p class="wrong">{{ waits.last_error_code ? failure(waits) : t('admin.integrations.onUnverified') }}</p>
