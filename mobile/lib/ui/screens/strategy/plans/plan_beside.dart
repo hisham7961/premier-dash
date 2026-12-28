@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide valueText;
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -61,7 +62,7 @@ class PlanDoubts extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         RowsCard(
           title: _t(context, 'assumptions'),
@@ -194,7 +195,7 @@ class PlanReviews extends StatelessWidget {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           SectionCard(
             title: _t(context, 'title'),
@@ -331,7 +332,7 @@ class PlanLinks extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 14,
+    spacing: Space.two,
     children: [
       AsyncSection<Json>(
         load: () => desk.repository.links(_idOf(plan)),

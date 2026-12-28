@@ -13,6 +13,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
@@ -72,7 +73,7 @@ class _AccountRolesScreenState extends State<AccountRolesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(Strings.of(context)('accounts.side.roles'))),
+    appBar: HeadBar(title: ScreenTitle(Strings.of(context)('accounts.side.roles'))),
     body: SectionedPage(
       child: AsyncSection<Json>(
         key: ValueKey(_company),

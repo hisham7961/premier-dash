@@ -17,6 +17,7 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -221,7 +222,7 @@ class _ComparedState extends State<_Compared> with Acts {
         [
           Text(
             formats.list([for (final line in one.lines) label(line)]),
-            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
           ),
           ProseText(one.why, style: theme.textTheme.bodySmall),
           if (one.entities.length < _entities.length)
@@ -243,7 +244,7 @@ class _ComparedState extends State<_Compared> with Acts {
     return SupposedFigures(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           SectionCard(
             title: said('title'),
@@ -263,7 +264,7 @@ class _ComparedState extends State<_Compared> with Acts {
               figures: [
                 for (final line in lines)
                   if (_figure(line, entity) case final figure)
-                    Figure(
+                    StripFigure(
                       label(line),
                       figure,
                       kind: line.kind,

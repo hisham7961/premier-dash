@@ -14,6 +14,7 @@ import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../state/legal_scope.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -105,7 +106,7 @@ class _CompaniesFoundState extends State<CompaniesFound> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         SearchField(
           label: strings('legal.entities.search'),
@@ -113,7 +114,7 @@ class _CompaniesFoundState extends State<CompaniesFound> {
           value: _search,
           onChanged: (words) => setState(() => _search = words),
         ),
-        Card(clipBehavior: Clip.antiAlias, child: picker),
+        picker,
         // Named by what was asked, so that no company stands under a country it is not in.
         AsyncSection<Json>(
           key: ValueKey('$view $_search'),
@@ -169,7 +170,7 @@ class _CompaniesFoundState extends State<CompaniesFound> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         for (final kind in const ['registered', 'planned'])
           if ([

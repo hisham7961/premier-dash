@@ -8,6 +8,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../what_if_screen.dart';
@@ -167,7 +168,7 @@ class _ScenariosState extends State<_Scenarios> with Acts {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (widget.scenarios.isEmpty)
           Padding(
@@ -238,7 +239,7 @@ class _Scenario extends StatelessWidget {
       children: [
         Text(
           written('${scenario['name']}'),
-          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
         ),
         Text(wordsOf(strings, scenario, 'scenario_type_label') ?? '', style: small),
         Text(

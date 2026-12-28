@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/dashboards_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show LinkLine;
 import 'package:premier_dashboard/ui/screens/strategy/office/tower_in_short.dart';
@@ -990,7 +991,7 @@ void main() {
       );
       expect(screen.says('Asking by voice needs a permission'), !may);
       await screen.tap('Ask about this brief');
-      expect(find.byIcon(Icons.mic_rounded), may ? findsOneWidget : findsNothing);
+      expect(find.byIcon(Signs.mic), may ? findsOneWidget : findsNothing);
     }
   });
 

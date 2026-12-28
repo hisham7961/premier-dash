@@ -15,6 +15,7 @@ import '../../../models/officer.dart';
 import '../../../models/papers.dart';
 import '../../../models/work.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -66,7 +67,7 @@ class OfficerScreen extends StatelessWidget {
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
+              spacing: Space.two,
               children: [
                 BehindIt.of(
                   'officer',
@@ -323,7 +324,7 @@ class _SuggestionsState extends State<_Suggestions> {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 14,
+    spacing: Space.two,
     children: [
       ChoiceMenu<String>(
         value: _view,
@@ -351,7 +352,7 @@ class _SuggestionsState extends State<_Suggestions> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         // Followed to nowhere, it must not be looked for in silence.
         if (isGone) NoteBox(lines: [_said('gone')]),

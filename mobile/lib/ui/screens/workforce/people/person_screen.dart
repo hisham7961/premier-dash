@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show FormAsk, NoteBox;
 import '../../legal/compliance_pieces.dart' show FactRow, PageAct, RowTile, RowsCard;
@@ -92,7 +93,7 @@ class _PersonScreenState extends State<PersonScreen> {
             ],
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
+              spacing: Space.two,
               children: [
                 _head(context, strings, one),
                 WorkOfSomebody(

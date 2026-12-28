@@ -9,6 +9,7 @@ import '../../../../models/json.dart';
 import '../../../../models/office/picture.dart';
 import '../../../../models/papers.dart' show Json, inLanguage, rowsOf, together;
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../office/office_session.dart';
 import '../../../office/plan_drawing.dart';
 import '../../../office/sign_mark.dart';
@@ -79,7 +80,10 @@ class PersonTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 3,
                   children: [
-                    ProseText(who.told(strings), style: theme.titleMedium?.copyWith(fontSize: 15)),
+                    ProseText(
+                      who.told(strings),
+                      style: theme.titleMedium?.copyWith(fontSize: TypeStep.two),
+                    ),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 6,
@@ -156,7 +160,7 @@ class ChosenCard extends StatelessWidget {
               if (onClose != null)
                 IconButton(
                   onPressed: onClose,
-                  icon: const Icon(Icons.close_rounded, size: 20),
+                  icon: const Icon(Signs.close, size: 20),
                   tooltip: officeSay(Strings.of(context), 'close'),
                 )
               else
@@ -391,7 +395,7 @@ class FloorsRow extends StatelessWidget {
     }
 
     Widget one(String words, bool isHere, VoidCallback onTap, {bool meets = false}) => ChoiceChip(
-      avatar: meets ? const Icon(Icons.forum_outlined, size: 18) : null,
+      avatar: meets ? const Icon(Signs.talk, size: 18) : null,
       label: Text(words),
       selected: isHere,
       showCheckmark: false,
@@ -466,7 +470,7 @@ class HousesCard extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Row(
-                    spacing: 14,
+                    spacing: Space.two,
                     children: [
                       SizedBox(
                         width: 60,
@@ -487,7 +491,7 @@ class HousesCard extends StatelessWidget {
                             ProseText(
                               isolated(inLanguage(strings, house['name'], house['name_ar']) ?? ''),
                               style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(fontSize: 15),
+                                  ?.copyWith(fontSize: TypeStep.two),
                             ),
                             QuietWords(
                               (house['of'] as num? ?? 0) == 0
@@ -498,7 +502,7 @@ class HousesCard extends StatelessWidget {
                         ),
                       ),
                       if (house['id'] == here)
-                        Icon(Icons.check_rounded, size: 20, color: PremierColors.of(context).brand),
+                        Icon(Signs.check, size: 20, color: PremierColors.of(context).brand),
                     ],
                   ),
                 ),
@@ -536,14 +540,14 @@ class CountsCard extends StatelessWidget {
                   button: true,
                   selected: session.counted == one,
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(Corner.inner),
                     onTap: count == 0 ? null : () => session.open(one),
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 44),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: session.counted == one ? colors.brand.withValues(alpha: 0.1) : null,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(Corner.inner),
                         border: Border.all(
                           color: session.counted == one
                               ? colors.brand
@@ -565,7 +569,7 @@ class CountsCard extends StatelessWidget {
                           ),
                           Text(
                             countOf(context, count),
-                            style: theme.titleMedium?.copyWith(fontSize: 15),
+                            style: theme.titleMedium?.copyWith(fontSize: TypeStep.two),
                           ),
                         ],
                       ),

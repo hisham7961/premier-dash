@@ -11,6 +11,8 @@ import '../../../l10n/strings.dart';
 import '../../../models/contract_texts.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'contract_pieces.dart';
@@ -148,7 +150,7 @@ class _ContractWritingScreenState extends State<ContractWritingScreen> with Acts
       valueListenable: _changed,
       builder: (context, changed, page) => AsksBeforeLeaving(changed: changed, child: page!),
       child: Scaffold(
-        appBar: AppBar(title: ScreenTitle(strings('legal.contractText.write'))),
+        appBar: HeadBar(title: ScreenTitle(strings('legal.contractText.write'))),
         bottomNavigationBar: ReachBar(
           child: ValueListenableBuilder(
             valueListenable: _changed,
@@ -174,7 +176,7 @@ class _ContractWritingScreenState extends State<ContractWritingScreen> with Acts
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: [
               for (final note in _notes(strings))
                 ProseText(note, style: theme.textTheme.bodyMedium),

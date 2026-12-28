@@ -350,7 +350,7 @@ class _Step extends StatelessWidget {
                   text: '${strings.isArabic ? '،' : ','} ${strings('legal.case.here')}',
                   style: TextStyle(
                     color: PremierColors.of(context).text,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
             ],
@@ -359,7 +359,7 @@ class _Step extends StatelessWidget {
         ),
         Text(
           caseName(strings, step),
-          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
         ),
         if (isCase)
           Wrap(
@@ -436,7 +436,7 @@ class _PapersState extends State<_Papers> {
               children: [
                 Text(
                   caseName(strings, paper),
-                  style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                  style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                 ),
                 if (paper['is_redacted_copy'] == true)
                   Text(strings('legal.room.paper.redacted'), style: theme.textTheme.bodyMedium),

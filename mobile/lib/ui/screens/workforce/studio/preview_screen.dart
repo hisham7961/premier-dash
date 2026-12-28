@@ -9,6 +9,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/record.dart';
@@ -78,7 +79,7 @@ class _Preview extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         linesCard(word('of', {'name': isolated(ownWords(strings, told['employee']) ?? '')}), [
           SaysPart(told['says']),
@@ -105,7 +106,7 @@ class _Preview extends StatelessWidget {
         ),
         linesCard(word('never'), [
           for (final one in rowsOf(told['never']))
-            MarkedLine(Icons.block_rounded, ownWords(strings, one) ?? ''),
+            MarkedLine(Signs.ban, ownWords(strings, one) ?? ''),
         ], subtitle: word('neverNote')),
         RowsCard(
           title: word('skills'),
@@ -162,9 +163,9 @@ class _Preview extends StatelessWidget {
         for (final MapEntry(key: (says, why), value: occasions) in answers.entries)
           MarkedLine(
             switch (says) {
-              'approval' => Icons.approval_outlined,
-              'yes' => Icons.check_rounded,
-              _ => Icons.close_rounded,
+              'approval' => Signs.stamp,
+              'yes' => Signs.check,
+              _ => Signs.close,
             },
             '${occasions.join(strings.isArabic ? '، ' : ', ')}: '
             '${word('answers.$says')}${why == null ? '' : '. $why'}',

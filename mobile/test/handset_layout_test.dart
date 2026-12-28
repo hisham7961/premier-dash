@@ -30,6 +30,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Tile;
 import 'package:premier_dashboard/ui/screens/brands_screen.dart';
 import 'package:premier_dashboard/ui/screens/analytics_screens.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
@@ -341,7 +342,7 @@ void main() {
       await tester.scrollUntilVisible(title, 300, scrollable: find.byType(Scrollable).first);
       await tester.pump();
 
-      final card = find.ancestor(of: title, matching: find.byType(Card));
+      final card = find.ancestor(of: title, matching: find.byType(Tile));
       expect(card, findsWidgets, reason: 'the low-stock card is not on screen to measure');
 
       // A tenth of a line of slack: a name a few points over has lost nothing a reader

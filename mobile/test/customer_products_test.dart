@@ -37,6 +37,7 @@ import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/models/records.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/customers_screen.dart';
 import 'package:premier_dashboard/ui/widgets/primitives.dart' show isolated;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -326,7 +327,7 @@ void main() {
 
       // The affordance and the handler are the same decision. A row that shows the chevron and
       // then does nothing is the broken app this rule exists to avoid, and so is the reverse.
-      expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+      expect(find.byIcon(Signs.onward), findsNothing);
     });
 
     testWidgets('and both halves read in Arabic', (tester) async {

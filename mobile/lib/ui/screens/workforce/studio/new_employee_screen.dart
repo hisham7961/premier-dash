@@ -8,12 +8,14 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../kit/signs.dart';
 import '../quality/advised.dart';
 import '../../../../data/workforce/studio_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -263,7 +265,7 @@ class _QuestionsState extends State<_Questions> {
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           SectionCard(
             key: _top,
@@ -341,7 +343,7 @@ class _WhatItWillBe extends StatelessWidget {
         spacing: 16,
         children: [
           Row(
-            spacing: 14,
+            spacing: Space.two,
             children: [
               WhoFace(
                 Somebody.from({
@@ -379,9 +381,7 @@ class _WhatItWillBe extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 6,
-                children: [
-                  for (final line in later) MarkedLine(Icons.radio_button_off_rounded, line),
-                ],
+                children: [for (final line in later) MarkedLine(Signs.circle, line)],
               ),
             ),
           if (mapOrNull(told['approved_by']) case final by?) QuietLine(approvedByLine(strings, by)),

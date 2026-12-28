@@ -11,6 +11,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/look/look_words.dart' show WhileUnderWay;
@@ -99,7 +100,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   !letsItGoOn.contains(acts.firstOrNull?.$1),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
+                spacing: Space.two,
                 children: _parts(context, office, work, told, order),
               ),
             );

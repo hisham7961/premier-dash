@@ -12,6 +12,8 @@ import '../../../l10n/strings.dart';
 import '../../../models/guardrails.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -115,7 +117,7 @@ class _GuardrailPolicyFormState extends State<GuardrailPolicyForm> with Acts {
   Widget build(BuildContext context) => AsksBeforeLeaving(
     changed: _changed,
     child: Scaffold(
-      appBar: AppBar(title: ScreenTitle(_t(widget.id == null ? 'write' : 'change'))),
+      appBar: HeadBar(title: ScreenTitle(_t(widget.id == null ? 'write' : 'change'))),
       bottomNavigationBar: switch (_draft) {
         final draft? => _foot(context, draft),
         null => null,
@@ -166,7 +168,7 @@ class _GuardrailPolicyFormState extends State<GuardrailPolicyForm> with Acts {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (says == null)
           ProseText(_t('writeBody'), style: Theme.of(context).textTheme.bodyMedium)
@@ -220,7 +222,11 @@ class _GuardrailPolicyFormState extends State<GuardrailPolicyForm> with Acts {
 
   Widget _fields(List<Widget> fields) => Padding(
     padding: const EdgeInsets.only(top: 12),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: fields),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: fields,
+    ),
   );
 
   /// One of several things. [any] is what it says while none of them was chosen, and choosing it

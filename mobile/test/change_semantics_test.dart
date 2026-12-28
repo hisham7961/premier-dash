@@ -34,13 +34,13 @@ Future<void> pump(WidgetTester tester, Widget child, {String locale = 'ar'}) asy
   await tester.pump();
 }
 
-/// The theme's "a fall" colour, read from the tree the test actually pumped.
+/// The theme's colour of a movement that is unwelcome, read from the tree the test actually pumped.
 ///
 /// Read rather than written down: the semantic tones invert with the theme — a loss is
 /// #B91C1C on white and #F87171 on #111A2B, because one constant cannot clear 4.5:1 on both
 /// — so a test that pinned a hex would assert the light theme and call it the rule.
 Color negativeOf(WidgetTester tester) =>
-    PremierColors.of(tester.element(find.byType(ChangeBadge).first)).negative;
+    tester.element(find.byType(ChangeBadge).first).shades.outflow;
 
 /// Whatever the badge ended up painting, as one plain string.
 String painted(WidgetTester tester) {

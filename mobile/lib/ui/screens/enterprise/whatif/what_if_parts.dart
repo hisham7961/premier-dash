@@ -53,7 +53,7 @@ class ToldBlocks extends StatelessWidget {
     companies: const [],
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [for (final one in blocks) ViewBlockCard(ViewBlock.from(one))],
     ),
   );
@@ -127,7 +127,7 @@ class LeverFields extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (title case final name?)
           Row(

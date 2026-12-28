@@ -11,6 +11,9 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../state/workforce_view.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../kit/passage.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/choice_menu.dart' show legalEntityName;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -58,7 +61,7 @@ class OfficeSettingsScreen extends StatelessWidget {
         panel: true,
         builder: (context, answer) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [_whole(context, answer), _offices(context, answer)],
         ),
       ),
@@ -266,10 +269,8 @@ class OfficeSettingsScreen extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: ListTile(
         title: Text(t('links.users')),
-        trailing: const Icon(Icons.chevron_right_rounded),
-        onTap: () =>
-            Navigator.of(context)
-                .push(MaterialPageRoute<void>(builder: (_) => UsersScreen(auth: auth))),
+        trailing: const Icon(Signs.onward),
+        onTap: () => openPage<void>(context, UsersScreen(auth: auth)),
       ),
     );
   }

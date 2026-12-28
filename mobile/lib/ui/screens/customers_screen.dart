@@ -26,6 +26,11 @@ import '../../models/segmentation.dart';
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/field.dart' show FindField;
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
+import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/customer/customer_products_panel.dart';
 import '../widgets/metrics.dart';
@@ -97,7 +102,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('customers.title')),
         actions: [if (_view == 'list') FilterButton(filters: widget.filters)],
       ),
@@ -152,7 +157,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
             .firstOrNull;
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 28),
+          padding: pageRoom(context),
           children: [
             SectionCard(
               // Not "Segments" again: the chip above already says which view this is, and
@@ -178,14 +183,13 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   children: [
                     for (final member in members)
                       InkWell(
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => CustomerDetailScreen(
-                              auth: widget.auth,
-                              filters: widget.filters,
-                              id: member.id,
-                              title: member.name ?? '',
-                            ),
+                        onTap: () => openPage(
+                          context,
+                          CustomerDetailScreen(
+                            auth: widget.auth,
+                            filters: widget.filters,
+                            id: member.id,
+                            title: member.name ?? '',
                           ),
                         ),
                         child: Padding(
@@ -229,7 +233,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                                 ]),
                                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   color: PremierColors.of(context).muted,
-                                  fontSize: 11,
+                                  fontSize: TypeStep.zero,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -269,15 +273,9 @@ class _CustomersScreenState extends State<CustomersScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextField(
+            FindField(
+              says: strings('customers.searchPlaceholder'),
               controller: _search,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: strings('customers.searchPlaceholder'),
-                hintMaxLines: 2,
-                prefixIcon: const Icon(Icons.search_rounded),
-                isDense: true,
-              ),
               onSubmitted: _onSearch,
             ),
             const SizedBox(height: 8),
@@ -315,12 +313,13 @@ class _CustomersScreenState extends State<CustomersScreen> {
       }),
       itemBuilder: (context, customer) => Card(
         child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
           title: Text(
             customer.name,
             // A Latin company name inside an Arabic layout otherwise has its trailing
             // punctuation moved to the other end: "AlNahda Trading Co." reads as
             // ".AlNahda Trading Co". The direction is taken from the name itself.
+            textAlign: readersEdge(context),
             textDirection: directionOf(customer.name),
             style: Theme.of(context).textTheme.titleMedium,
             maxLines: 1,
@@ -345,7 +344,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                     strings.plural('customers.ordersCount', customer.orders, {
                       'count': formats.count(customer.orders),
                     }),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                   ),
                 ),
                 if (canSeeBalances && customer.openBalance.isAvailable) ...[
@@ -353,7 +352,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   FigureRow(
                     start: Text(
                       strings('customers.openBalance'),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontSize: TypeStep.zero),
                     ),
                     end: MetricText(customer.openBalance),
                   ),
@@ -361,14 +361,13 @@ class _CustomersScreenState extends State<CustomersScreen> {
               ],
             ),
           ),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => CustomerDetailScreen(
-                auth: widget.auth,
-                filters: widget.filters,
-                id: customer.id,
-                title: customer.name,
-              ),
+          onTap: () => openPage(
+            context,
+            CustomerDetailScreen(
+              auth: widget.auth,
+              filters: widget.filters,
+              id: customer.id,
+              title: customer.name,
             ),
           ),
         ),
@@ -453,22 +452,21 @@ class CustomerDetailScreen extends StatelessWidget {
       final recordId = row['id'];
       if (recordId is! int) return;
 
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => kind == RecordKind.invoice
-              ? RecordDetailScreen.invoice(
-                  auth: auth,
-                  id: recordId,
-                  title: '${row['number'] ?? ''}',
-                  filters: filters,
-                )
-              : RecordDetailScreen.order(
-                  auth: auth,
-                  id: recordId,
-                  title: '${row['number'] ?? ''}',
-                  filters: filters,
-                ),
-        ),
+      openPage(
+        context,
+        kind == RecordKind.invoice
+            ? RecordDetailScreen.invoice(
+                auth: auth,
+                id: recordId,
+                title: '${row['number'] ?? ''}',
+                filters: filters,
+              )
+            : RecordDetailScreen.order(
+                auth: auth,
+                id: recordId,
+                title: '${row['number'] ?? ''}',
+                filters: filters,
+              ),
       );
     };
   }
@@ -481,7 +479,7 @@ class CustomerDetailScreen extends StatelessWidget {
       auth: auth,
       page: 'customer',
       child: Scaffold(
-        appBar: AppBar(
+        appBar: HeadBar(
           title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
             AskAboutButton(
@@ -505,7 +503,7 @@ class CustomerDetailScreen extends StatelessWidget {
             final formats = Formats(Localizations.localeOf(context).languageCode);
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+              padding: pageRoom(context),
               children: [
                 _Facts(data: data, lifetime: lifetime),
                 const SizedBox(height: 12),
@@ -804,7 +802,7 @@ class _Documents extends StatelessWidget {
                                 // own direction of travel, so it is one of the glyphs that should
                                 // be mirrored in an Arabic layout rather than held upright.
                                 Icon(
-                                  Icons.chevron_right_rounded,
+                                  Signs.onward,
                                   size: 18,
                                   color: PremierColors.of(context).subtle,
                                 ),

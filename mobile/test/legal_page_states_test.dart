@@ -18,6 +18,7 @@ import 'package:http/http.dart' as http;
 import 'package:premier_dashboard/l10n/country_names.dart' show countryNames;
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/records.dart' show Company;
+import 'package:premier_dashboard/ui/kit/kit.dart' show Shape;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/widgets/states.dart';
 
@@ -108,7 +109,7 @@ final _times = <LoadState, Object Function(Completer<Object> later)>{
 
 Set<LoadState> _drawn(WidgetTester tester) => {
   for (final block in tester.widgetList<StateBlock>(find.byType(StateBlock))) block.state,
-  if (find.byType(Skeleton).evaluate().isNotEmpty) LoadState.loading,
+  if (find.byType(Shape).evaluate().isNotEmpty) LoadState.loading,
 };
 
 void main() {

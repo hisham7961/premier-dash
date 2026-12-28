@@ -10,6 +10,8 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
+import '../../kit/panes.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'change_screen.dart' show PassageRow;
@@ -91,9 +93,9 @@ class _Passages extends StatelessWidget {
         : null;
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('legal.lawSearch.beside.passages'))),
+      appBar: HeadBar(title: ScreenTitle(strings('legal.lawSearch.beside.passages'))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+        padding: pageRoom(context),
         children: [
           Panel(
             title: strings('legal.lawSearch.beside.passages'),

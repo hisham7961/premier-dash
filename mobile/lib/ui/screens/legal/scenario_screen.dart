@@ -248,7 +248,7 @@ class ScenarioScreen extends StatelessWidget {
     final figures = scenarioTables(reading);
     final beside = [
       for (final one in rowsOf(lead['beside']))
-        Figure(reading.words(one, 'label') ?? '', Metric.from(one['figure'])),
+        StripFigure(reading.words(one, 'label') ?? '', Metric.from(one['figure'])),
     ];
 
     return [
@@ -453,7 +453,7 @@ class _StillAsked extends StatelessWidget {
             children: [
               Text(
                 questionInWords(strings, one),
-                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
               ),
               ProseText(askedBy(strings, one), style: theme.textTheme.bodySmall),
               if (one['answerable'] == false)

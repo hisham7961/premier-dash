@@ -11,6 +11,7 @@ import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/office_time.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
@@ -80,7 +81,7 @@ class _MeetingScreenState extends State<MeetingScreen> {
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
+                spacing: Space.two,
                 children: _parts(
                   context,
                   office,

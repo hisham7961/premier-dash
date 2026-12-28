@@ -144,7 +144,7 @@ class _Card extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         RowsCard(
           title: w('title'),

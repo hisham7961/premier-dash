@@ -68,7 +68,7 @@ class TaxWorkingScreen extends StatelessWidget {
             moved == 0 ? said('agrees') : strings.plural('legal.taxWork.working.disagrees', moved),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: moved == 0 ? null : PremierColors.of(context).negative,
-              fontWeight: moved == 0 ? null : FontWeight.w600,
+              fontWeight: moved == 0 ? null : FontWeight.w500,
             ),
           ),
           if (kept['may_export'] == true && !auth.fromOutside) ...[

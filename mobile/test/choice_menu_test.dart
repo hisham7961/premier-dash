@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/widgets/choice_menu.dart';
 
 import 'layout_fit.dart';
@@ -116,7 +117,7 @@ void main() {
 
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.byIcon(Signs.check), findsOneWidget);
     expect(find.text('Its books'), findsOneWidget);
     await tester.tap(find.text('Two'));
     await tester.pumpAndSettle();

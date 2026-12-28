@@ -1,0 +1,299 @@
+/// What a page says about itself: how far it can be trusted, that something is on its way, and why there is
+/// nothing.
+///
+/// Trust is one line ([StateLine]) however much there is to say. What is on its way is drawn in the shape it
+/// will have ([Shape]). Why there is nothing is one part in three sizes ([Blank]): empty, wrong, old, forbidden,
+/// off, or not known.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../theme/app_theme.dart';
+import '../widgets/primitives.dart' show ProseText;
+import 'act.dart';
+import 'mark.dart';
+import 'signs.dart';
+import 'tile.dart';
+
+/// One thing that is to be known before the figures are read.
+class Caution {
+  const Caution({
+    required this.title,
+    required this.body,
+    this.news = News.watch,
+    this.sign,
+    this.isGrave = false,
+  });
+
+  final String title;
+  final String body;
+  final News news;
+  final IconData? sign;
+
+  /// The figures must not be relied on: it is said in full without a touch.
+  final bool isGrave;
+}
+
+/// One line for everything that is to be known before the figures are read. It cannot be put away. A touch says
+/// each of them in full; a screen reader hears them in full at once.
+class StateLine extends StatefulWidget {
+  const StateLine(this.cautions, {super.key, this.act, this.inFull = false});
+
+  /// Said in full without a touch, though nothing in it is grave.
+  final bool inFull;
+
+  /// The gravest first.
+  final List<Caution> cautions;
+
+  /// What puts it right, where something here does.
+  final Widget? act;
+
+  @override
+  State<StateLine> createState() => _StateLineState();
+}
+
+class _StateLineState extends State<StateLine> {
+  bool _isOpen = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final cautions = widget.cautions;
+    if (cautions.isEmpty) return const SizedBox.shrink();
+    final shades = context.shades;
+    final first = cautions.first;
+    final tone = first.news.of(shades);
+    final mayFold = !widget.inFull && !cautions.any((one) => one.isGrave);
+    final inFull = _isOpen || !mayFold;
+
+    return Semantics(
+      container: true,
+      liveRegion: first.isGrave,
+      child: Material(
+        color: shades.tile,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: BorderRadius.circular(22),
+        child: InkWell(
+          onTap: mayFold ? () => setState(() => _isOpen = !_isOpen) : null,
+          child: AnimatedSize(
+            duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : Time.base,
+            curve: spring,
+            alignment: AlignmentDirectional.topStart,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: 11),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Icon(first.sign ?? first.news.sign, size: 18, color: tone),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (!inFull)
+                          Text(
+                            cautions.map((one) => one.title).join(' · '),
+                            semanticsLabel: cautions
+                                .map((one) => '${one.title}. ${one.body}')
+                                .join(' '),
+                            style: context.type.labelLarge?.copyWith(color: tone),
+                          )
+                        else
+                          for (final (at, one) in cautions.indexed) ...[
+                            if (at > 0) const SizedBox(height: Space.three),
+                            Text(
+                              one.title,
+                              style: context.type.labelLarge?.copyWith(color: one.news.of(shades)),
+                            ),
+                            ProseText(one.body, style: context.type.bodySmall),
+                          ],
+                      ],
+                    ),
+                  ),
+                  if (widget.act != null) ...[const SizedBox(width: Space.two), widget.act!],
+                  if (widget.act == null && mayFold)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: Space.two),
+                      child: Icon(_isOpen ? Signs.up : Signs.down, size: 18, color: shades.text3),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// How much room [Blank] has.
+enum Room { row, tile, page }
+
+/// Why there is nothing, what would change that, and the act that does it.
+class Blank extends StatelessWidget {
+  const Blank({
+    super.key,
+    required this.title,
+    this.body,
+    this.sign = Signs.inbox,
+    this.room = Room.tile,
+    this.act,
+  });
+
+  final String title;
+  final String? body;
+  final IconData sign;
+  final Room room;
+  final Widget? act;
+
+  @override
+  Widget build(BuildContext context) {
+    final shades = context.shades;
+    if (room == Room.row) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: Space.three),
+        child: Row(
+          children: [
+            Icon(sign, size: 18, color: shades.text3),
+            const SizedBox(width: Space.two + 2),
+            Expanded(
+              child: Text(body == null ? title : '$title. $body', style: context.type.bodyMedium),
+            ),
+            ?act,
+          ],
+        ),
+      );
+    }
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: Space.four,
+            vertical: room == Room.page ? Space.seven : Space.five,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(color: Ground.raised(context), shape: BoxShape.circle),
+                child: Icon(sign, size: 24, color: shades.text2),
+              ),
+              const SizedBox(height: Space.four),
+              Text(title, style: context.type.titleSmall, textAlign: TextAlign.center),
+              if (body != null) ...[
+                const SizedBox(height: Space.one),
+                ProseText(body!, style: context.type.bodyMedium, textAlign: TextAlign.center),
+              ],
+              if (act != null) ...[const SizedBox(height: Space.four), act!],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The shape of what is on its way. It stands still: something that glimmers is no nearer to being there.
+class Shape extends StatelessWidget {
+  const Shape({super.key, this.height = 14, this.width, this.radius = Corner.mark});
+
+  final double height;
+  final double? width;
+  final double radius;
+
+  /// A tile with a headline and a figure that leads.
+  static Widget figure() => const _ShapeTile(
+    children: [
+      Shape(width: 120),
+      SizedBox(height: Space.four),
+      Shape(height: 40, width: 220, radius: Corner.inner),
+      SizedBox(height: Space.three),
+      Shape(width: 160),
+    ],
+  );
+
+  /// A sheet with [count] rows, each with a name and a figure.
+  static Widget rows(int count) => _ShapeTile(
+    children: [
+      for (var at = 0; at < count; at++) ...[
+        if (at > 0) const Divider(height: Space.five + 2),
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Shape(width: at.isEven ? 150 : 110),
+                  const SizedBox(height: Space.two),
+                  Shape(height: 10, width: at.isEven ? 90 : 130),
+                ],
+              ),
+            ),
+            const Shape(width: 72),
+          ],
+        ),
+      ],
+    ],
+  );
+
+  /// A tile with a drawing in it.
+  static Widget drawing() => _ShapeTile(
+    children: [
+      const Shape(width: 140),
+      const SizedBox(height: Space.four),
+      SizedBox(
+        height: 132,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          spacing: Space.two,
+          children: [
+            for (final high in const [60.0, 92.0, 74.0, 118.0, 88.0, 132.0, 104.0])
+              Expanded(
+                child: Shape(height: high, radius: Corner.inner),
+              ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: height,
+    width: width,
+    decoration: BoxDecoration(
+      color: context.shades.up,
+      borderRadius: BorderRadius.circular(radius),
+    ),
+  );
+}
+
+class _ShapeTile extends StatelessWidget {
+  const _ShapeTile({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Tile(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+    ),
+  );
+}
+
+/// Asks again.
+class Again extends StatelessWidget {
+  const Again(this.words, {super.key, required this.onPressed});
+
+  final String words;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Act(words, sign: Signs.sync, onPressed: onPressed);
+}

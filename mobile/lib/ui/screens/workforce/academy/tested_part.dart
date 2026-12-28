@@ -8,6 +8,7 @@ import '../../../../data/workforce/academy_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart' show LinkLine;
 import '../studio/studio_parts.dart' show linesCard;
@@ -33,7 +34,7 @@ class TestedPart extends StatelessWidget {
       panel: true,
       builder: (context, one) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           linesCard(word('part'), [
             HoldsOf(one, says: saysOf(strings, one)),

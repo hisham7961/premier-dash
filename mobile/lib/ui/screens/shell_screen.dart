@@ -14,8 +14,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
+import '../kit/kit.dart';
+import '../widgets/company_chip.dart' show companyScopeControlVisible;
+import '../widgets/company_switch.dart';
 import '../widgets/own_page.dart';
-import '../widgets/primitives.dart';
 import 'account_sync_screen.dart';
 import 'analytics_screens.dart';
 import 'assistant_screen.dart';
@@ -283,25 +285,25 @@ class _ShellScreenState extends State<ShellScreen> {
         'nav.groupAnalytics',
         [
           (
-            Icons.space_dashboard_outlined,
+            Signs.home,
             'nav.dashboards',
             'dashboards',
             () => DashboardsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.query_stats_rounded,
+            Signs.insight,
             'nav.statistics',
             'statistics',
             () => StatisticsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.insights_outlined,
+            Signs.insight,
             'nav.explorer',
             'explorer',
             () => ExplorerScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.trending_up_rounded,
+            Signs.trendUp,
             'nav.outlook',
             'outlook',
             () => OutlookScreen(auth: widget.auth, filters: widget.filters),
@@ -309,32 +311,27 @@ class _ShellScreenState extends State<ShellScreen> {
           // Recurring revenue sits with the overview screens, as it does on the web, and
           // directly after sales: it answers the same question about a different book.
           (
-            Icons.autorenew_rounded,
+            Signs.sync,
             'nav.subscriptions',
             'subscriptions',
             () => SubscriptionsScreen(auth: widget.auth, filters: widget.filters),
           ),
           // Beside the finances of one company, as on the web, where finance itself is a tab here.
           (
-            Icons.account_tree_outlined,
+            Signs.tree,
             'nav.consolidation',
             'consolidation',
             () => GroupsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.flag_outlined,
+            Signs.flag,
             'nav.insights',
             'insights',
             () => InsightsScreen(auth: widget.auth, filters: widget.filters),
           ),
+          (Signs.bookmark, 'nav.decisions', 'decisions', () => DecisionsScreen(auth: widget.auth)),
           (
-            Icons.bookmark_border_rounded,
-            'nav.decisions',
-            'decisions',
-            () => DecisionsScreen(auth: widget.auth),
-          ),
-          (
-            Icons.adjust_rounded,
+            Signs.picked,
             'nav.targets',
             'targets',
             () => TargetsScreen(auth: widget.auth, filters: widget.filters),
@@ -348,7 +345,7 @@ class _ShellScreenState extends State<ShellScreen> {
         'nav.groupCompliance',
         [
           (
-            Icons.balance_rounded,
+            Signs.scale,
             'nav.legal',
             'legal.overview',
             () => ControlTowerScreen(auth: widget.auth, filters: widget.filters),
@@ -360,12 +357,7 @@ class _ShellScreenState extends State<ShellScreen> {
         'nav.groupStrategy',
         [
           if (_strategy case final way?)
-            (
-              Icons.radar_rounded,
-              'nav.strategy',
-              way.page,
-              () => way.screen(widget.auth, widget.filters),
-            ),
+            (Signs.radar, 'nav.strategy', way.page, () => way.screen(widget.auth, widget.filters)),
         ],
       ),
       // And one for who works on all of it: the employees that are not people, and the people beside them.
@@ -373,12 +365,7 @@ class _ShellScreenState extends State<ShellScreen> {
         'nav.groupWorkforce',
         [
           if (_workforce case final way?)
-            (
-              Icons.groups_3_outlined,
-              'nav.workforce',
-              way.page,
-              () => way.screen(widget.auth, widget.filters),
-            ),
+            (Signs.robot, 'nav.workforce', way.page, () => way.screen(widget.auth, widget.filters)),
         ],
       ),
       // One entry for every system the companies work with, and what those tell together.
@@ -387,7 +374,7 @@ class _ShellScreenState extends State<ShellScreen> {
         [
           if (_enterprise case final way?)
             (
-              Icons.hub_outlined,
+              Signs.network,
               'nav.enterprise',
               way.page,
               () => way.screen(widget.auth, widget.filters),
@@ -401,31 +388,31 @@ class _ShellScreenState extends State<ShellScreen> {
         'nav.groupPlanning',
         [
           (
-            Icons.account_balance_wallet_rounded,
+            Signs.wallet,
             'nav.cashFlow',
             'cash-flow',
             () => CashFlowScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.account_balance_wallet_rounded,
+            Signs.wallet,
             'nav.budgets',
             'budgets',
             () => BudgetsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.alt_route_rounded,
+            Signs.fork,
             'nav.whatIf',
             'what-if',
             () => WhatIfScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.inventory_rounded,
+            Signs.stock,
             'nav.reorder',
             'reorder',
             () => ReorderScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.donut_large_rounded,
+            Signs.pie,
             'nav.abc',
             'abc',
             () => ConcentrationScreen(auth: widget.auth, filters: widget.filters),
@@ -436,43 +423,38 @@ class _ShellScreenState extends State<ShellScreen> {
         'nav.groupRecords',
         [
           (
-            Icons.receipt_long_outlined,
+            Signs.receipt,
             'nav.orders',
             'orders',
             () => OrdersScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.people_alt_outlined,
+            Signs.people,
             'nav.customers',
             'customers',
             () => CustomersScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.shopping_cart_outlined,
+            Signs.cart,
             'nav.purchases',
             'purchase-orders',
             () => PurchaseOrdersScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.local_shipping_outlined,
+            Signs.truck,
             'nav.suppliers',
             'suppliers',
             () => SuppliersScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.request_quote_outlined,
+            Signs.quote,
             'nav.invoices',
             'invoices',
             () => InvoicesScreen(auth: widget.auth, filters: widget.filters),
           ),
+          (Signs.wallet, 'nav.payments', 'payments', () => PaymentsScreen(auth: widget.auth)),
           (
-            Icons.account_balance_wallet_outlined,
-            'nav.payments',
-            'payments',
-            () => PaymentsScreen(auth: widget.auth),
-          ),
-          (
-            Icons.inventory_2_outlined,
+            Signs.box,
             'nav.products',
             'products',
             () => ProductsScreen(auth: widget.auth, filters: widget.filters),
@@ -480,14 +462,9 @@ class _ShellScreenState extends State<ShellScreen> {
           // Beside products, because that is what a brand is a grouping of. The web keeps it
           // under administration for permission reasons; §46's exception is for sensitive
           // administration, and a brand is a fact about what the owner sells.
+          (Signs.tag, 'nav.brands', 'admin.brands', () => BrandsScreen(auth: widget.auth)),
           (
-            Icons.label_outline_rounded,
-            'nav.brands',
-            'admin.brands',
-            () => BrandsScreen(auth: widget.auth),
-          ),
-          (
-            Icons.warehouse_outlined,
+            Signs.warehouse,
             'nav.stock',
             'stock',
             // With no filters the screen draws no company label and, worse, sends no
@@ -495,12 +472,7 @@ class _ShellScreenState extends State<ShellScreen> {
             // showed every company's shelves. Both halves of note 2's first complaint.
             () => StockScreen(auth: widget.auth, filters: widget.filters),
           ),
-          (
-            Icons.local_shipping_rounded,
-            'nav.deliveries',
-            'deliveries',
-            () => DeliveriesScreen(auth: widget.auth),
-          ),
+          (Signs.truck, 'nav.deliveries', 'deliveries', () => DeliveriesScreen(auth: widget.auth)),
         ],
       ),
       (
@@ -509,48 +481,43 @@ class _ShellScreenState extends State<ShellScreen> {
           // The assistant stays here as well as in every app bar: a reader looking for it in
           // a menu should find it where the web keeps it, not only where it follows them.
           (
-            Icons.auto_awesome_outlined,
+            Signs.sparkle,
             'nav.assistant',
             'assistant',
             () => AssistantScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.search_rounded,
+            Signs.search,
             'nav.search',
             null,
             () => SearchScreen(auth: widget.auth, filters: widget.filters, pages: _named()),
           ),
           (
-            Icons.summarize_outlined,
+            Signs.paper,
             'nav.reports',
             'reports',
             () => ReportsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.folder_zip_outlined,
+            Signs.archive,
             'nav.exports',
             'exports',
             () => ExportsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
-            Icons.notifications_none_rounded,
+            Signs.bell,
             'nav.notifications',
             'notifications',
             () => NotificationsScreen(auth: widget.auth, filters: widget.filters),
           ),
-          (
-            Icons.functions_rounded,
-            'nav.definitions',
-            'definitions',
-            () => DefinitionsScreen(auth: widget.auth),
-          ),
+          (Signs.sum, 'nav.definitions', 'definitions', () => DefinitionsScreen(auth: widget.auth)),
           // Beside "how figures work", because this is the other half of that question: what
           // in the mirror would make one of those figures wrong, and which figures. §46 names
           // Data Quality in its improve list, and the web-only exception it grants is for
           // sensitive administration — reading the findings writes nothing, starts nothing,
           // and contacts Odoo not at all.
           (
-            Icons.rule_rounded,
+            Signs.rules,
             'nav.dataQuality',
             'admin.dataQuality',
             () => DataQualityScreen(auth: widget.auth, filters: widget.filters),
@@ -558,13 +525,13 @@ class _ShellScreenState extends State<ShellScreen> {
           // How the reading of each Odoo account goes, and whether what is kept here says the same
           // as that Odoo.
           (
-            Icons.sync_rounded,
+            Signs.sync,
             'nav.synchronisation',
             'admin.sync',
             () => AccountSyncScreen(auth: widget.auth),
           ),
           (
-            Icons.compare_arrows_rounded,
+            Signs.swap,
             'reconciliation.title',
             'admin.reconciliation',
             () => ComparisonScreen(auth: widget.auth),
@@ -578,7 +545,7 @@ class _ShellScreenState extends State<ShellScreen> {
           // The screen reads and writes nothing — it cannot even reach the owner's Odoo server — so it is not the
           // sensitive administration §46 keeps off the handset.
           (
-            Icons.hub_outlined,
+            Signs.network,
             'nav.odooAccounts',
             'admin.odoo',
             () => OdooAccountsScreen(auth: widget.auth),
@@ -595,14 +562,9 @@ class _ShellScreenState extends State<ShellScreen> {
            * here reaches outside, and triage is exactly the act somebody performs while standing in
            * a warehouse being told their screen is broken. Configuring a provider stays on the web.
            */
+          (Signs.alert, 'nav.errors', 'admin.errors', () => ErrorsScreen(auth: widget.auth)),
           (
-            Icons.error_outline_rounded,
-            'nav.errors',
-            'admin.errors',
-            () => ErrorsScreen(auth: widget.auth),
-          ),
-          (
-            Icons.settings_outlined,
+            Signs.settings,
             'app.settings',
             'settings',
             () => SettingsScreen(auth: widget.auth, settings: widget.settings),
@@ -640,13 +602,13 @@ class _ShellScreenState extends State<ShellScreen> {
     'nav.groupTools',
     [
       (
-        Icons.notifications_none_rounded,
+        Signs.bell,
         'nav.notifications',
         'notifications',
         () => NotificationsScreen(auth: widget.auth, filters: widget.filters),
       ),
       (
-        Icons.settings_outlined,
+        Signs.settings,
         'app.settings',
         'settings',
         () => SettingsScreen(auth: widget.auth, settings: widget.settings),
@@ -687,68 +649,44 @@ class _ShellScreenState extends State<ShellScreen> {
     return DashboardScreen(auth: widget.auth, filters: widget.filters);
   }
 
+  /// Everything there is beside the tabs, in a sheet that is looked through by name. More than thirty
+  /// places would not be found by scrolling alone.
   void _openMore() {
     final strings = Strings.of(context);
     unawaited(widget.auth.recountWaiting());
 
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      // So many rows do not fit on a phone, so the sheet is draggable and scrolls inside
-      // itself rather than clipping the last group off the bottom.
-      isScrollControlled: true,
-      builder: (sheetContext) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.75,
-        minChildSize: 0.4,
-        maxChildSize: 0.92,
-        builder: (context, controller) => SafeArea(
-          child: ListView(
-            controller: controller,
-            padding: const EdgeInsets.only(bottom: 8),
-            children: [
-              for (final (heading, entries) in _menu()) ...[
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 4),
-                  child: Text(
-                    strings(heading),
-                    style: Theme.of(context).textTheme.labelLarge
-                        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  ),
+    openSheet<void>(
+      context,
+      title: strings('nav.more'),
+      half: 0.75,
+      builder: (sheet) => WaysList([
+        for (final (heading, entries) in _menu())
+          (
+            strings(heading),
+            [
+              for (final (icon, key, id, page) in entries)
+                (
+                  name: _destination(strings, key),
+                  sign: icon,
+                  end: key == 'nav.legal' ? _Waiting(widget.auth.legalWaiting) : null,
+                  isHere: false,
+                  onTap: () {
+                    Navigator.of(sheet).pop();
+                    _goTo(_own(id, page()));
+                  },
                 ),
-                for (final (icon, labelKey, id, builder) in entries)
-                  ListTile(
-                    // Tighter than a default list row. More than thirty destinations at 71 points
-                    // apiece is eight on a phone screen and a scroll for the rest; at 56 it
-                    // is twelve, which is most of a group at a time.
-                    //
-                    // `dense: true` gives 48. `visualDensity: compact` then took 8 off it —
-                    // its own `baseSizeAdjustment` — and the comment here accounted only for
-                    // the first, so every row in this sheet measured 40.0, tile and InkWell
-                    // alike, against the 44x44 docs/DESIGN_SYSTEM.md requires of a hit target
-                    // on mobile. This is the only route to most of the app's destinations and
-                    // the rows have no separator between them, so a mistap lands on the
-                    // neighbouring one. `minTileHeight` keeps the density and restores the
-                    // target; test/navigation_test.dart measures it.
-                    dense: true,
-                    visualDensity: VisualDensity.compact,
-                    minTileHeight: 48,
-                    minLeadingWidth: 24,
-                    leading: UprightIcon(icon, size: 22),
-                    title: Text(_destination(strings, labelKey)),
-                    trailing: labelKey == 'nav.legal' ? _Waiting(widget.auth.legalWaiting) : null,
-                    onTap: () {
-                      Navigator.of(sheetContext).pop();
-                      Navigator.of(this.context)
-                          .push(MaterialPageRoute<void>(builder: (_) => _own(id, builder())));
-                    },
-                  ),
-              ],
             ],
           ),
-        ),
-      ),
+      ], isFound: !widget.auth.fromOutside),
     );
+  }
+
+  final _panes = GlobalKey();
+
+  /// A page of the menu takes the place of the list, and not of what stands beside it.
+  void _goTo(Widget page) {
+    final from = Panes.fromOf(_panes.currentContext) ?? Navigator.of(context);
+    from.push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
   /// The tabs, the menu and what only Settings leads to by their names, in the words of this business
@@ -768,7 +706,7 @@ class _ShellScreenState extends State<ShellScreen> {
     }
 
     void Function(BuildContext) to(Widget Function() page) =>
-        (context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page()));
+        (context) => openPage<void>(context, page());
     final menu = _menu();
     // Two of them have a row of their own in the menu, under the same name.
     final inTheMenu = {
@@ -777,11 +715,7 @@ class _ShellScreenState extends State<ShellScreen> {
     };
 
     return [
-      for (final (name, _, _, _) in _tabs())
-        called(name, 'nav.groupAnalytics', (_) {
-          Navigator.of(context).popUntil((route) => route.isFirst);
-          setState(() => _tab = name);
-        }),
+      for (final (name, _, _) in _tabs()) called(name, 'nav.groupAnalytics', (_) => _toTab(name)),
       for (final (group, entries) in menu)
         for (final (_, key, id, page) in entries)
           if (key != 'nav.search') called(key, group, to(() => _own(id, page()))),
@@ -793,46 +727,25 @@ class _ShellScreenState extends State<ShellScreen> {
   /// The pages of every account, whatever their role.
   static const _ofEverybody = {'notifications', 'definitions', 'settings'};
 
-  /// How much larger than normal the reader has asked their text to be.
-  static double _textScale(BuildContext context) => MediaQuery.textScalerOf(context).scale(12) / 12;
+  /// A tab from wherever the reader is: what lies over it is put away.
+  void _toTab(String name) {
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    Panes.fromOf(_panes.currentContext)?.popUntil((route) => route.isFirst);
+    setState(() => _tab = name);
+  }
 
-  /// The tabs: the name of each, its page and its two icons.
-  List<(String, Widget, Widget, Widget)> _tabs() {
+  /// The tabs: the name of each, its page and its icon.
+  List<(String, Widget, IconData)> _tabs() {
     // A tab the role cannot open is absent, as a row of the menu is.
-    final tabs = <(String, Widget, Widget, Widget)>[
-      if (_home() case final Widget home)
-        (
-          'nav.home',
-          home,
-          const Icon(Icons.space_dashboard_outlined),
-          const Icon(Icons.space_dashboard_rounded),
-        ),
+    return <(String, Widget, IconData)>[
+      if (_home() case final Widget home) ('nav.home', home, Signs.home),
       if (_isOpen('sales'))
-        (
-          'nav.sales',
-          SalesScreen(auth: widget.auth, filters: widget.filters),
-          // Upright: mirrored, a line that rises becomes a line that falls, over a tab
-          // that opens charts still plotting time from left to right.
-          const UprightIcon(Icons.trending_up_outlined),
-          const UprightIcon(Icons.trending_up_rounded),
-        ),
+        ('nav.sales', SalesScreen(auth: widget.auth, filters: widget.filters), Signs.trendUp),
       if (_isOpen('finance'))
-        (
-          'nav.finance',
-          FinanceScreen(auth: widget.auth, filters: widget.filters),
-          const Icon(Icons.account_balance_outlined),
-          const Icon(Icons.account_balance_rounded),
-        ),
+        ('nav.finance', FinanceScreen(auth: widget.auth, filters: widget.filters), Signs.bank),
       if (_isOpen('inventory'))
-        (
-          'nav.inventory',
-          InventoryScreen(auth: widget.auth, filters: widget.filters),
-          const Icon(Icons.inventory_outlined),
-          const Icon(Icons.inventory_rounded),
-        ),
+        ('nav.inventory', InventoryScreen(auth: widget.auth, filters: widget.filters), Signs.stock),
     ];
-
-    return tabs;
   }
 
   @override
@@ -841,63 +754,85 @@ class _ShellScreenState extends State<ShellScreen> {
     final tabs = _tabs();
     final index = max(0, tabs.indexWhere((tab) => tab.$1 == _tab));
 
+    final places = <Place>[
+      for (final (name, _, sign) in tabs) (name: strings(name), sign: sign, count: 0),
+      (name: strings('nav.more'), sign: Signs.more, count: 0),
+    ];
+    void choose(int chosen) => chosen == tabs.length ? _openMore() : _toTab(tabs[chosen].$1);
+    final pages = IndexedStack(
+      key: _pages,
+      index: index,
+      children: [for (final tab in tabs) tab.$2],
+    );
+    // An adviser from outside reads for one engagement at a time and chooses among no companies.
+    Widget besideTheCompanies(Widget Function({required bool switches}) places) =>
+        ListenableBuilder(
+          listenable: widget.filters,
+          builder: (context, _) =>
+              places(switches: companyScopeControlVisible(widget.filters.available)),
+        );
+
+    if (MediaQuery.sizeOf(context).width >= Panes.from) {
+      return Scaffold(
+        body: Row(
+          children: [
+            besideTheCompanies(
+              ({required switches}) => Dock(
+                places: places,
+                chosen: index,
+                onChoose: choose,
+                beside: switches ? CompanySwitch(filters: widget.filters, isWide: true) : null,
+              ),
+            ),
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeLeft: Directionality.of(context) == TextDirection.ltr,
+                removeRight: Directionality.of(context) == TextDirection.rtl,
+                child: CompaniesAtHand(
+                  child: Panes(key: _panes, child: pages),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Scaffold(
-      body: IndexedStack(index: index, children: [for (final tab in tabs) tab.$2]),
-      bottomNavigationBar: NavigationBar(
-        // The bar is a fixed 80 high by default, and at the text sizes this product's
-        // readers actually use that clipped the labels: "Dashboard" wrapped to a second line
-        // and the second line was drawn below the bar, so the bottom of the app read as
-        // broken. The height follows the reader's text instead, to a ceiling, because a bar
-        // that keeps growing eventually eats the screen it is meant to navigate.
-        height: 80 * _textScale(context).clamp(1.0, 1.8),
-        selectedIndex: index,
-        onDestinationSelected: (chosen) =>
-            chosen == tabs.length ? _openMore() : setState(() => _tab = tabs[chosen].$1),
-        destinations: [
-          for (final (name, _, icon, selected) in tabs)
-            NavigationDestination(icon: icon, selectedIcon: selected, label: strings(name)),
-          NavigationDestination(
-            icon: const Icon(Icons.more_horiz_rounded),
-            label: strings('nav.more'),
-          ),
-        ],
+      extendBody: true,
+      body: Builder(
+        // What a tab lays at the foot of its page stands over the bar, as its list ends over it.
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(viewPadding: MediaQuery.paddingOf(context)),
+          child: CompaniesAtHand(child: pages),
+        ),
+      ),
+      bottomNavigationBar: besideTheCompanies(
+        ({required switches}) => PlaceBar(
+          places: places,
+          chosen: index,
+          onChoose: choose,
+          beside: switches ? CompanySwitch(filters: widget.filters) : null,
+        ),
       ),
     );
   }
+
+  /// The tabs keep what is on them when the window grows from a phone's to a wide one.
+  final _pages = GlobalKey();
 }
 
-/// How much waits behind an entry of the menu. Nothing is drawn where nothing waits: a nought would
-/// only be one more thing to read.
+/// How much waits behind an entry of the menu.
 class _Waiting extends StatelessWidget {
   const _Waiting(this.count);
 
   final ValueListenable<int?> count;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return ValueListenableBuilder<int?>(
-      valueListenable: count,
-      builder: (context, held, _) {
-        final waiting = held ?? 0;
-        if (waiting <= 0) return const SizedBox.shrink();
-
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border.all(color: theme.colorScheme.outlineVariant),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-            child: Text(
-              isolated(waiting > 99 ? '99+' : '$waiting'),
-              style: theme.textTheme.labelLarge,
-              semanticsLabel: Strings.of(context).plural('nav.waiting', waiting),
-            ),
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => ValueListenableBuilder<int?>(
+    valueListenable: count,
+    builder: (context, held, _) =>
+        WaitingCount(held ?? 0, says: Strings.of(context).plural('nav.waiting', held ?? 0)),
+  );
 }

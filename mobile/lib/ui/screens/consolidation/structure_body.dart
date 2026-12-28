@@ -11,6 +11,7 @@ import '../../../models/compliance.dart' show Signal;
 import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../legal/act_sheet.dart';
 import '../legal/choosing.dart' show ReadySheet;
@@ -49,7 +50,7 @@ class StructureBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 14,
+    spacing: Space.two,
     children: [_companies(context), ?_pairs(context)],
   );
 

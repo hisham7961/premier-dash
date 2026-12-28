@@ -7,6 +7,7 @@ import '../../../../data/enterprise/connect_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart';
@@ -41,7 +42,7 @@ class SourceScreen extends StatelessWidget {
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
+              spacing: Space.two,
               children: [
                 RowsCard(
                   title: isolated('${source['name']}'),

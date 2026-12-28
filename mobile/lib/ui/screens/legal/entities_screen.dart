@@ -18,6 +18,7 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -93,7 +94,7 @@ class EntitiesScreen extends StatelessWidget {
                 if (list != null)
                   TextButton.icon(
                     onPressed: list,
-                    icon: const Icon(Icons.table_rows_rounded, size: 18),
+                    icon: const Icon(Signs.rows, size: 18),
                     label: Text(Strings.of(context)('legal.entities.all')),
                   ),
               ],
@@ -268,7 +269,7 @@ class _Overview extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         _Lead(twin),
         _parts(context, sections),
@@ -376,7 +377,7 @@ class _Overview extends StatelessWidget {
               : [?waiting, ?saidOfBooks].join(' '),
           figures: [
             for (final figure in rowsOf(position['figures']))
-              Figure(
+              StripFigure(
                 together(strings, [
                   nameOf(strings, figure),
                   strings('legal.twin.window.${figure['window']}'),
@@ -387,7 +388,7 @@ class _Overview extends StatelessWidget {
               ),
             if (tax != null)
               for (final part in const ['collected', 'paid', 'net'])
-                Figure(
+                StripFigure(
                   strings('legal.twin.tax.$part'),
                   Metric.from(tax[part]),
                   signed: part == 'net',
@@ -417,7 +418,7 @@ class _Overview extends StatelessWidget {
             basis: true,
             figures: [
               for (final part in const ['income', 'expenses', 'net'])
-                Figure(
+                StripFigure(
                   strings('legal.twin.own.$part'),
                   Metric.from(one[part]),
                   signed: part == 'net',

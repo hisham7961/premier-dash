@@ -12,6 +12,8 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -95,7 +97,7 @@ class _CompletePanelState extends State<CompletePanel> {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [_months(context, months, meta), _expected(context, months, meta)],
       );
     },
@@ -347,7 +349,7 @@ class MonthEvidence extends StatelessWidget {
                 FigureRow(
                   start: Text(accountName(one), style: Theme.of(context).textTheme.titleSmall),
                   end: Icon(
-                    one['met'] == true ? Icons.check_circle_outline : Icons.radio_button_unchecked,
+                    one['met'] == true ? Signs.checkCircle : Signs.circle,
                     size: 20,
                     color: markColor(context, one['met'] == true ? Mark.good : Mark.warning),
                     semanticLabel: _said(strings, one['met'] == true ? 'there' : 'notThere'),

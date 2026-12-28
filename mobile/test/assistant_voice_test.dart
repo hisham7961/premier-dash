@@ -29,6 +29,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/assistant.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -363,7 +364,7 @@ void main() {
     /// transcribing spinner instead, which reads as a timeout rather than as the stalled
     /// upload it is.
     Future<void> stopAndSend(WidgetTester tester, _VoiceClient client) async {
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.stop_circle_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.stop));
 
       for (var i = 0; i < 40 && client.uploaded.isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 16));
@@ -379,7 +380,7 @@ void main() {
     testWidgets('the microphone is offered when the gateway can hear one', (tester) async {
       await open(tester, client: _VoiceClient(), microphone: _FakeMicrophone());
 
-      expect(find.widgetWithIcon(IconButton, Icons.mic_rounded), findsOneWidget);
+      expect(find.widgetWithIcon(IconButton, Signs.mic), findsOneWidget);
     });
 
     testWidgets('no approved model means no microphone at all', (tester) async {
@@ -408,7 +409,7 @@ void main() {
       // Before capabilities come back, nothing is offered: the screen does not guess.
       await tester.pump();
 
-      expect(find.widgetWithIcon(IconButton, Icons.mic_rounded), findsNothing);
+      expect(find.widgetWithIcon(IconButton, Signs.mic), findsNothing);
 
       await tester.pumpAndSettle();
     });
@@ -417,7 +418,7 @@ void main() {
       final microphone = _FakeMicrophone();
       await open(tester, client: _VoiceClient(), microphone: microphone, speaker: _FakeSpeaker());
 
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.mic_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.mic));
       await tester.pump();
 
       expect(microphone.started, isTrue);
@@ -425,7 +426,7 @@ void main() {
       expect(find.text('0:00'), findsOneWidget);
       // Both ways out are offered, in the strip the reader is looking at.
       expect(find.text('Discard'), findsOneWidget);
-      expect(find.widgetWithIcon(IconButton, Icons.stop_circle_rounded), findsOneWidget);
+      expect(find.widgetWithIcon(IconButton, Signs.stop), findsOneWidget);
 
       await tester.tap(find.text('Discard'));
       await tester.pumpAndSettle();
@@ -435,22 +436,21 @@ void main() {
       final microphone = _FakeMicrophone();
       await open(tester, client: _VoiceClient(), microphone: microphone, speaker: _FakeSpeaker());
 
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.mic_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.mic));
       await tester.pump();
 
       // The composer's microphone starts a recording and never ends one. Two stop buttons in
       // two places, one of them the same control that began the recording, is how a reader
       // ends up pressing neither — and the web has the same single strip for the same reason.
-      expect(find.widgetWithIcon(IconButton, Icons.mic_rounded), findsNothing);
-      expect(find.widgetWithIcon(IconButton, Icons.stop_rounded), findsNothing);
-      expect(find.widgetWithIcon(IconButton, Icons.stop_circle_rounded), findsOneWidget);
+      expect(find.widgetWithIcon(IconButton, Signs.mic), findsNothing);
+      expect(find.widgetWithIcon(IconButton, Signs.stop), findsOneWidget);
       expect(find.text('Discard'), findsOneWidget);
 
       await tester.tap(find.text('Discard'));
       await tester.pumpAndSettle();
 
       // And the microphone comes back once there is nothing live to end.
-      expect(find.widgetWithIcon(IconButton, Icons.mic_rounded), findsOneWidget);
+      expect(find.widgetWithIcon(IconButton, Signs.mic), findsOneWidget);
       expect(microphone.cancelled, isTrue);
     });
 
@@ -458,7 +458,7 @@ void main() {
       final microphone = _FakeMicrophone();
       await open(tester, client: _VoiceClient(), microphone: microphone, speaker: _FakeSpeaker());
 
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.mic_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.mic));
       await tester.pump();
       await tester.pump(const Duration(seconds: 3));
 
@@ -475,7 +475,7 @@ void main() {
       final microphone = _FakeMicrophone();
       await open(tester, client: client, microphone: microphone, speaker: _FakeSpeaker());
 
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.mic_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.mic));
       await tester.pump();
       await stopAndSend(tester, client);
 
@@ -501,7 +501,7 @@ void main() {
 
       final before = find.byType(ListView).evaluate().isEmpty ? 0 : 0;
 
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.mic_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.mic));
       await tester.pump();
       await stopAndSend(tester, client);
 
@@ -517,7 +517,7 @@ void main() {
       final microphone = _FakeMicrophone();
       await open(tester, client: client, microphone: microphone, speaker: _FakeSpeaker());
 
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.mic_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.mic));
       await tester.pump();
 
       final path = microphone.path!;
@@ -534,7 +534,7 @@ void main() {
       final microphone = _FakeMicrophone();
       await open(tester, client: client, microphone: microphone, speaker: _FakeSpeaker());
 
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.mic_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.mic));
       await tester.pump();
 
       final path = microphone.path!;
@@ -557,7 +557,7 @@ void main() {
       final microphone = _FakeMicrophone();
       await open(tester, client: client, microphone: microphone, speaker: _FakeSpeaker());
 
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.mic_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.mic));
       await tester.pump();
       final path = microphone.path!;
 
@@ -582,7 +582,7 @@ void main() {
         speaker: _FakeSpeaker(),
       );
 
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.mic_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.mic));
       await tester.pumpAndSettle();
 
       expect(
@@ -599,7 +599,7 @@ void main() {
       );
       await open(tester, client: client, microphone: _FakeMicrophone(), speaker: _FakeSpeaker());
 
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.mic_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.mic));
       await tester.pump();
       await stopAndSend(tester, client);
 
@@ -619,7 +619,7 @@ void main() {
       final speaker = _FakeSpeaker();
       await open(tester, client: _VoiceClient(), microphone: _FakeMicrophone(), speaker: speaker);
 
-      final button = find.widgetWithIcon(IconButton, Icons.volume_up_rounded);
+      final button = find.widgetWithIcon(IconButton, Signs.sound);
       expect(button, findsWidgets);
 
       await tester.tap(button.first);
@@ -640,20 +640,20 @@ void main() {
 
       // Arabic read by an English voice is not comprehensible, so the control is absent
       // rather than present and useless.
-      expect(find.widgetWithIcon(IconButton, Icons.volume_up_rounded), findsNothing);
+      expect(find.widgetWithIcon(IconButton, Signs.sound), findsNothing);
     });
 
     testWidgets('pressing the speaker again stops the reading', (tester) async {
       final speaker = _FakeSpeaker();
       await open(tester, client: _VoiceClient(), microphone: _FakeMicrophone(), speaker: speaker);
 
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.volume_up_rounded).first);
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.sound).first);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.stop_circle_outlined).first);
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.stop).first);
       await tester.pumpAndSettle();
 
       expect(speaker.hushes, greaterThanOrEqualTo(1));
-      expect(find.widgetWithIcon(IconButton, Icons.volume_up_rounded), findsWidgets);
+      expect(find.widgetWithIcon(IconButton, Signs.sound), findsWidgets);
     });
 
     testWidgets('leaving the screen leaves no microphone and no voice running', (tester) async {
@@ -661,7 +661,7 @@ void main() {
       final speaker = _FakeSpeaker();
       await open(tester, client: _VoiceClient(), microphone: microphone, speaker: speaker);
 
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.mic_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.mic));
       await tester.pump();
 
       await tester.pumpWidget(const SizedBox.shrink());
@@ -684,7 +684,7 @@ void main() {
         locale: 'ar',
       );
 
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.mic_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, Signs.mic));
       await tester.pump();
 
       expect(find.text('يجري التسجيل'), findsOneWidget);

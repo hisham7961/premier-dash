@@ -199,7 +199,10 @@ class _Card extends StatelessWidget {
     final state = mapOf(run['state']);
 
     return [
-      ProseText(_nameOf(context, strings, run), style: text.titleMedium?.copyWith(fontSize: 15)),
+      ProseText(
+        _nameOf(context, strings, run),
+        style: text.titleMedium?.copyWith(fontSize: TypeStep.two),
+      ),
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: StatusChip(

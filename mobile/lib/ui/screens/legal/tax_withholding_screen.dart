@@ -90,7 +90,7 @@ class _Withholding extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: said('lead'),
@@ -101,10 +101,10 @@ class _Withholding extends StatelessWidget {
           FigureStrip(
             basis: true,
             figures: [
-              Figure(said('base'), Metric.from(figures['base'])),
-              Figure(said('taken'), Metric.from(figures['withheld_on_documents'])),
+              StripFigure(said('base'), Metric.from(figures['base'])),
+              StripFigure(said('taken'), Metric.from(figures['withheld_on_documents'])),
               if (figures['left_out'] != null)
-                Figure(
+                StripFigure(
                   said('leftOut'),
                   Metric.from(figures['left_out']),
                   tone: PremierColors.of(context).warning,

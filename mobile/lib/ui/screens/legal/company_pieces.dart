@@ -11,6 +11,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -144,7 +145,7 @@ class CompanyPage<T> extends StatelessWidget {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(title)),
+      appBar: HeadBar(title: ScreenTitle(title)),
       body: SectionedPage(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -171,7 +172,7 @@ class CompanyPage<T> extends StatelessWidget {
                     )
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 14,
+                      spacing: Space.two,
                       children: regions(context, read),
                     ),
             ),
@@ -469,7 +470,7 @@ class _Holding extends StatelessWidget {
         // as the whole.
         ExcludeSemantics(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(Corner.pill),
             child: Row(
               spacing: 2,
               children: [

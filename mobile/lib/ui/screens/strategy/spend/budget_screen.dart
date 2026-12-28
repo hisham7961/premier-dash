@@ -11,6 +11,7 @@ import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/figures.dart';
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
@@ -76,7 +77,7 @@ class BudgetScreen extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         PausesPart(
           mapOf(now['pauses']),
@@ -89,7 +90,7 @@ class BudgetScreen extends StatelessWidget {
             basis: true,
             figures: [
               for (final key in const ['spent', 'reported', 'estimated', 'held', 'expected'])
-                Figure(told(context, 'figures.$key'), Metric.from(money[key])),
+                StripFigure(told(context, 'figures.$key'), Metric.from(money[key])),
             ],
           ),
         if (hasBudgets) budgets,
@@ -424,7 +425,7 @@ class _EveryCompany extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         RowsCard(
           title: everybody('limits'),

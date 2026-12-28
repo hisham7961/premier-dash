@@ -9,6 +9,7 @@ import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/audit.dart';
 import '../../../models/json.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'audit_finding_screen.dart';
 import 'audit_pieces.dart';
@@ -131,7 +132,7 @@ class _PeriodFindingScreen extends StatelessWidget {
       title: strings('legal.audit.finding.one'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,

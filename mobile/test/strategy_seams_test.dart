@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/records.dart' show Company;
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/analytics_screens.dart' show FinanceScreen;
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart' show FormSheet;
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
@@ -744,7 +745,7 @@ void main() {
         '$_at/plans/1/roadmap': _with('plans-one-roadmap', {'today': '2026-02-09'}),
       },
     );
-    await tester.tap(find.byIcon(Icons.more_vert_rounded).first);
+    await tester.tap(find.byIcon(Signs.moreDown).first);
     await screen.settle();
     await tester.tap(find.text('Say how far it is').first);
     await screen.settle();

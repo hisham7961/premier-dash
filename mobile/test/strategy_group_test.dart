@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/strategy/group/compare_screen.dart';
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
@@ -702,7 +703,7 @@ void main() {
       for (final act in const ['Withdraw', 'Turn down', 'Set aside', 'Keep this order', 'Add']) {
         expect(screen.lines, isNot(contains(act)), reason: page);
       }
-      expect(find.byIcon(Icons.more_vert_rounded), findsNothing, reason: page);
+      expect(find.byIcon(Signs.moreDown), findsNothing, reason: page);
     }
   });
 

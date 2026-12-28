@@ -17,4 +17,21 @@ void main() {
     expect(words, contains('Permission is hereby granted'));
     expect(words, contains('Poly Haven'));
   });
+
+  test(
+    'the licences of the app hold those the typeface and the icons ask to go with them',
+    () async {
+      for (final (whose, said) in [
+        ('Alexandria', 'SIL OPEN FONT LICENSE Version 1.1'),
+        ('Lucide', 'Lucide Icons and Contributors'),
+      ]) {
+        final ours = await LicenseRegistry.licenses
+            .where((entry) => entry.packages.contains(whose))
+            .toList();
+
+        expect(ours, isNotEmpty, reason: whose);
+        expect(ours.first.paragraphs.map((one) => one.text).join(' '), contains(said));
+      }
+    },
+  );
 }

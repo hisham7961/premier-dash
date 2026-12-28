@@ -192,7 +192,7 @@ class _Place extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         RecordHead(
           title: nameOf(strings, place) ?? '',

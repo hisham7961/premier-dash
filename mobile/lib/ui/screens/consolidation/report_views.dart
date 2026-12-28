@@ -44,7 +44,7 @@ class ReportPart extends StatelessWidget {
 }
 
 Widget _stacked(List<Widget> parts) =>
-    Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: parts);
+    Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.two, children: parts);
 
 // ─── Line by line ───
 
@@ -99,7 +99,7 @@ class _StatementLine extends StatelessWidget {
             row.words,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.muted,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
@@ -107,7 +107,7 @@ class _StatementLine extends StatelessWidget {
     }
 
     final total = row.level == RowLevel.total;
-    final weight = total ? FontWeight.w700 : FontWeight.w500;
+    final weight = total ? FontWeight.w500 : FontWeight.w500;
 
     return ColoredBox(
       color: total ? colors.subtle.withValues(alpha: 0.08) : Colors.transparent,
@@ -203,7 +203,7 @@ class _Agreement extends StatelessWidget {
         subtitle: word('balance.body'),
         figures: [
           for (final key in const ['assets', 'liabilities', 'net_worth', 'difference'])
-            Figure(
+            StripFigure(
               word('balance.$key'),
               Metric.from(balance[key]),
               tone: key == 'difference' ? danger : null,
@@ -283,8 +283,8 @@ class _Companies extends StatelessWidget {
     final coverage = mapOrNull(report['coverage']);
     final accounts = mapOf(coverage?['accounts']);
 
-    Figure figure(String key, Object? count, [String? note]) =>
-        Figure(word(key), counted(count), kind: MetricKind.count, note: note);
+    StripFigure figure(String key, Object? count, [String? note]) =>
+        StripFigure(word(key), counted(count), kind: MetricKind.count, note: note);
 
     return _stacked([
       if (coverage != null)
@@ -492,7 +492,7 @@ class _Basis extends StatelessWidget {
               word('missingOn', {'on': isolated(formatsOf(context).date('${rate['missing_on']}'))}),
               style: theme.bodyMedium?.copyWith(
                 color: PremierColors.of(context).negative,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             )
           : Text(rateIn(rate['rate']), style: theme.bodyLarge),

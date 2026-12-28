@@ -43,12 +43,17 @@ import '../../models/records.dart' show SessionUser;
 import '../../models/user_admin.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/field.dart' show FindField;
+import '../kit/head.dart';
+import '../kit/passage.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'access_pieces.dart';
 import 'person_permissions_screen.dart';
 import 'recoveries_screen.dart';
 import 'user_form_screen.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 /// Whether this reader may open user administration at all.
 ///
@@ -136,7 +141,7 @@ class _UsersScreenState extends State<UsersScreen> {
     if (password == null || !mounted) return;
 
     // Put away by its own button, so that a slip of the finger does not lose it.
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       isDismissible: false,
@@ -151,12 +156,12 @@ class _UsersScreenState extends State<UsersScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('users.title')),
         actions: [
           IconButton(
             tooltip: strings('users.add'),
-            icon: const Icon(Icons.person_add_alt_1_outlined),
+            icon: const Icon(Signs.personAdd),
             onPressed: () => _openForm(null),
           ),
         ],
@@ -166,20 +171,13 @@ class _UsersScreenState extends State<UsersScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: TextField(
+              child: FindField(
+                says: strings('users.search'),
                 controller: _search,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search, size: 18),
-                  labelText: strings('users.search'),
-                  // The server searches name, e-mail **and** username. Saying so matters:
-                  // an account created by hand may have no address at all, and a reader who
-                  // believed this searched addresses would conclude the colleague the owner
-                  // just created does not exist.
-                  helperText: strings('users.searchHint'),
-                  helperMaxLines: 3,
-                ),
                 onSubmitted: (_) => _reload(),
+                // The server searches name, e-mail **and** username, and that is said: an account created by
+                // hand may have no address at all.
+                help: strings('users.searchHint'),
               ),
             ),
             SwitchListTile(
@@ -258,37 +256,28 @@ class _UsersScreenState extends State<UsersScreen> {
       return;
     }
 
-    final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => UserFormScreen(auth: widget.auth, options: resolved, existing: user),
-      ),
+    final saved = await openPage<bool>(
+      context,
+      UserFormScreen(auth: widget.auth, options: resolved, existing: user),
     );
 
     if (saved == true) _reload();
   }
 
   Future<void> _openPassword(AdminUser user, UserAdminOptions options) async {
-    final changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) =>
-            SetPasswordScreen(auth: widget.auth, user: user, policy: options.passwordPolicy),
-      ),
+    final changed = await openPage<bool>(
+      context,
+      SetPasswordScreen(auth: widget.auth, user: user, policy: options.passwordPolicy),
     );
 
     if (changed == true) _reload();
   }
 
-  Future<void> _openPermissions(AdminUser user) => Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (_) => PersonPermissionsScreen(auth: widget.auth, person: user),
-    ),
-  );
+  Future<void> _openPermissions(AdminUser user) =>
+      openPage<void>(context, PersonPermissionsScreen(auth: widget.auth, person: user));
 
-  Future<void> _openRecovery(AdminUser user) => Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (_) => RecoveriesScreen(auth: widget.auth, person: user.id),
-    ),
-  );
+  Future<void> _openRecovery(AdminUser user) =>
+      openPage<void>(context, RecoveriesScreen(auth: widget.auth, person: user.id));
 }
 
 class _UserRow extends StatelessWidget {
@@ -463,7 +452,7 @@ class _OneTimePassword extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           ProseText(
             strings('users.restoredTitle', {'name': named(name)}),

@@ -41,6 +41,8 @@ import '../../models/papers.dart' show named;
 import '../../models/user_admin.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 
 class UserFormScreen extends StatefulWidget {
@@ -193,7 +195,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
     final existing = widget.existing;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(_isEdit ? strings('users.editTitle') : strings('users.addTitle')),
       ),
       body: SafeArea(
@@ -205,20 +207,20 @@ class _UserFormScreenState extends State<UserFormScreen> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: colors.negative.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(Corner.inner),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.error_outline, size: 18, color: colors.negative),
+                    Icon(Signs.alert, size: 18, color: colors.negative),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _failure!,
                         style: TextStyle(
                           color: colors.negative,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                          fontSize: TypeStep.one,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -421,7 +423,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.info_outline, size: 15, color: colors.muted),
+                      Icon(Signs.info, size: 15, color: colors.muted),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
@@ -549,7 +551,7 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
     final policy = widget.policy;
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('users.setPassword'))),
+      appBar: HeadBar(title: ScreenTitle(strings('users.setPassword'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -567,7 +569,11 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
               const SizedBox(height: 14),
               Text(
                 _failure!,
-                style: TextStyle(color: colors.negative, fontSize: 13, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: colors.negative,
+                  fontSize: TypeStep.one,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
             const SizedBox(height: 16),

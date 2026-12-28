@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' show Json, Urgency, inLanguage, rowsOf;
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../office/figure_view.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -207,7 +208,7 @@ class _LookFormState extends State<LookForm> with Acts {
         final figure = FigureView(_chosen, label: widget.name, height: isWide ? 460 : 300);
         final choice = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             LookField(
               label: _t(strings, 'legend'),

@@ -8,6 +8,8 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/records.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show ChoiceRow;
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/legal/inbox_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/market_pieces.dart' show WaysOn;
@@ -214,7 +216,7 @@ Map<String, String> _asked(LegalScreen page, [String path = _inbox]) => {
 Finder _waysIn() => find.byElementPredicate(
   (element) =>
       element.widget is Icon &&
-      (element.widget as Icon).icon == Icons.chevron_right_rounded &&
+      (element.widget as Icon).icon == Signs.onward &&
       element.findAncestorWidgetOfExactType<WaysOn>() == null,
 );
 
@@ -359,10 +361,10 @@ void main() {
     await page.tap('What is asked of you');
     await page.tap('Work given to you');
     await page.tap('When');
-    await tester.tap(find.widgetWithText(ListTile, 'In the next 7 days'));
+    await tester.tap(find.widgetWithText(ChoiceRow, 'In the next 7 days'));
     await page.settle();
     await page.tap('State');
-    await tester.tap(find.widgetWithText(ListTile, 'Not started'));
+    await tester.tap(find.widgetWithText(ChoiceRow, 'Not started'));
     await page.settle();
     await page.tap('Company');
     await page.tap('Second Co');

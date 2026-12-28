@@ -55,7 +55,7 @@ class BrokenRule extends StatelessWidget {
             children: [
               Text(
                 named(titleOf(strings, rule) ?? '${rule['rule_key']}'),
-                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
               ),
               ProseText(
                 [
@@ -76,7 +76,7 @@ class BrokenRule extends StatelessWidget {
                 rule['is_approved'] == true
                     ? strings('legal.risk.rule.outcome.${answer ?? 'unchecked'}')
                     : strings('legal.risk.rule.notApproved'),
-                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
               ),
               if (wasDecided) ProseText(strings('legal.risk.rule.decidedElsewhere'), style: small),
               if (mapOrNull(about['trace']) case final trace?) ConditionLines([trace]),
@@ -150,7 +150,7 @@ class ConditionLines extends StatelessWidget {
                     strings('legal.risk.rule.state.${line['state']}'),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: wears(line['state']),
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),

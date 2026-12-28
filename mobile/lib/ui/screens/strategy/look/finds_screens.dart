@@ -11,6 +11,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -206,7 +207,7 @@ class FindScreen extends StatelessWidget {
           load: () => repository.find(id),
           builder: (context, one) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: _record(context, repository, one),
           ),
         ),
@@ -512,7 +513,7 @@ class _Claim extends StatelessWidget {
           if (index > 0) const Divider(height: 16),
           Text(
             words.value(value, codeOf(claim['what'])) ?? strings('strategy.parts.notKnown'),
-            style: theme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+            style: theme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
           ),
           if (countryName(strings, value['place']) case final place?)
             Text(place, style: theme.bodySmall),
@@ -585,7 +586,7 @@ class ExclusionsScreen extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ProseText(words('exclusions.subtitle')),
         if (may)

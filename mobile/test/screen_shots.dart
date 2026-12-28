@@ -33,6 +33,7 @@ import 'package:premier_dashboard/models/analysis.dart';
 import 'package:premier_dashboard/models/records.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
 import 'package:premier_dashboard/ui/screens/assistant_voice.dart';
 import 'package:premier_dashboard/ui/screens/brands_screen.dart';
@@ -561,7 +562,7 @@ void main() {
         brightness: theme.brightness,
         size: const Size(390, 1500),
         after: (tester) async {
-          await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+          await tester.tap(find.byIcon(Signs.more));
           for (var i = 0; i < 10; i++) {
             await tester.pump(const Duration(milliseconds: 100));
           }
@@ -715,7 +716,7 @@ void main() {
         // photographed while nothing opened it: the widget test proved it works, and a picture
         // is what proves it is legible in both languages and both themes.
         after: (tester) async {
-          await tester.tap(find.byIcon(Icons.bookmark_border_rounded));
+          await tester.tap(find.byIcon(Signs.bookmark));
           await tester.pumpAndSettle();
         },
       );
@@ -732,7 +733,7 @@ void main() {
         // are the part worth seeing: an icon that changes meaning with state is where a
         // mirrored layout or a long Arabic label goes wrong without anyone noticing.
         after: (tester) async {
-          await tester.tap(find.byIcon(Icons.schedule_send_outlined));
+          await tester.tap(find.byIcon(Signs.send));
           await tester.pumpAndSettle();
         },
       );
@@ -937,7 +938,7 @@ void main() {
         size: const Size(390, 900),
         answers: {'/ai/conversations/5': 'ai-conversation-files-${theme.locale}'},
         after: (tester) async {
-          await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+          await tester.tap(find.byIcon(Signs.more));
           for (var i = 0; i < 8; i++) {
             await tester.pump(const Duration(milliseconds: 120));
           }
@@ -965,7 +966,7 @@ void main() {
         brightness: theme.brightness,
         size: const Size(390, 900),
         after: (tester) async {
-          await tester.tap(find.byIcon(Icons.mic_rounded));
+          await tester.tap(find.byIcon(Signs.mic));
           // Far enough in for the clock to be reading something, which is the point of it.
           await tester.pump(const Duration(seconds: 7));
         },
@@ -990,9 +991,9 @@ void main() {
         brightness: theme.brightness,
         size: const Size(390, 900),
         after: (tester) async {
-          await tester.tap(find.byIcon(Icons.mic_rounded));
+          await tester.tap(find.byIcon(Signs.mic));
           await tester.pump();
-          await tester.tap(find.byIcon(Icons.stop_circle_rounded));
+          await tester.tap(find.byIcon(Signs.stop));
 
           // Sending reads the recording off disk, and disk reads do not complete under the
           // fake clock a widget test runs on, so real time and fake time are alternated
@@ -1196,7 +1197,7 @@ void main() {
         // above it would be off the top — and this picture exists for that line.
         size: const Size(390, 1500),
         after: (tester) async {
-          await tester.tap(find.byIcon(Icons.auto_awesome_outlined));
+          await tester.tap(find.byIcon(Signs.sparkle));
           await tester.pumpAndSettle();
           await tester.tap(find.byType(ActionChip).first);
           await tester.pumpAndSettle();

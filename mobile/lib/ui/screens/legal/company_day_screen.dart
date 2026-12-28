@@ -12,6 +12,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -80,7 +81,7 @@ class _CompanyDayScreenState extends State<CompanyDayScreen> {
     final isToCome = day != null && day.compareTo(todayHere()) > 0;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(
           day == null
               ? strings('legal.onADay.link')
@@ -90,7 +91,7 @@ class _CompanyDayScreenState extends State<CompanyDayScreen> {
       body: SectionedPage(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             Text(isolated(_desk.name(strings)), style: Theme.of(context).textTheme.bodyMedium),
             DayField(
@@ -275,7 +276,7 @@ class _ThatDay extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         // Said again under the title, in words: an earlier day read as today is the one mistake to
         // keep a reader from.

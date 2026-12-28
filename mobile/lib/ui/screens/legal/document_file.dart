@@ -92,7 +92,7 @@ class PaperFile extends PaperPart {
         const SizedBox(height: 14),
         Text(
           w('keep.pastHolds'),
-          style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+          style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500),
         ),
       ],
       for (final hold in past) ...[

@@ -10,6 +10,10 @@ import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
+import '../../kit/panes.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../legal/act_sheet.dart';
@@ -65,21 +69,21 @@ class _GroupsScreenState extends State<GroupsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('nav.consolidation'))),
+      appBar: HeadBar(title: ScreenTitle(strings('nav.consolidation'))),
       floatingActionButton: _prepares
           ? FloatingActionButton.extended(
               onPressed: _new,
-              icon: const Icon(Icons.add_rounded),
+              icon: const Icon(Signs.add),
               label: Text(strings('consolidation.groups.new')),
             )
           : null,
       body: SectionedPage(
         key: _page,
         // The last row stays clear of the button that floats over the page.
-        padding: SectionedPage.pagePadding.copyWith(bottom: _prepares ? 92 : null),
+        padding: pageRoom(context, below: _prepares ? 92 : 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             ProseText(
               strings('consolidation.groups.subtitle'),

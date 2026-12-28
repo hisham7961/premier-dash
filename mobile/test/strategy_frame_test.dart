@@ -457,7 +457,10 @@ void main() {
         },
       );
 
-      await screen.tap('Saved views');
+      await tester.ensureVisible(find.byTooltip('Saved views'));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Saved views'));
+      await screen.settle();
       await screen.enter('Name', 'Our quarter');
       await screen.send('Save this view');
       expect(mapOf(screen.asked.lastWhere((one) => one.method == 'POST').body), {

@@ -9,6 +9,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart';
@@ -935,7 +936,7 @@ void main() {
     ]) {
       expect(page.lines.contains(act), isFalse, reason: '$act is offered to who may only read');
     }
-    expect(find.byIcon(Icons.download_rounded), findsNothing);
+    expect(find.byIcon(Signs.download), findsNothing);
   });
 
   testWidgets('what is written in a box is sent, and what is emptied is said to be none', (

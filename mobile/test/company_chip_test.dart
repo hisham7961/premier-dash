@@ -24,6 +24,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/records.dart' show Company;
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/filter_sheet.dart';
 import 'package:premier_dashboard/ui/widgets/company_chip.dart';
 import 'package:premier_dashboard/ui/widgets/primitives.dart' show ScreenTitle, isolated;
@@ -171,9 +172,8 @@ void main() {
 
     test('is the accent itself when the accent is already readable', () {
       // Two colours the owner could plausibly have chosen, one per theme, each measured and
-      // found to pass unchanged. The web client holds the same two for the same reason, so a
-      // company coloured #1D4ED8 is that exact colour on both clients in the light theme.
-      expect(companyChipInk(const Color(0xFF1D4ED8), Brightness.light), const Color(0xFF1D4ED8));
+      // found to pass unchanged.
+      expect(companyChipInk(const Color(0xFF1E40AF), Brightness.light), const Color(0xFF1E40AF));
       expect(companyChipInk(const Color(0xFF06B6D4), Brightness.dark), const Color(0xFF06B6D4));
     });
 
@@ -398,7 +398,9 @@ void main() {
       expect(find.byType(Text), findsNothing);
     });
 
-    testWidgets('paints the name in the derived ink, not in the raw accent', (tester) async {
+    testWidgets('paints its dot in the derived ink, not in the raw accent, and the name as text', (
+      tester,
+    ) async {
       // The one assertion that ties the widget to the arithmetic: a dark theme and an accent
       // that is unreadable on it. Drawn in the accent this would be the invisible chip.
       await _pump(
@@ -411,9 +413,18 @@ void main() {
         dark: true,
       );
 
-      final style = tester.widget<Text>(find.text(isolated('Navy'))).style!;
-      expect(style.color, companyChipInk(const Color(0xFF1D4ED8), Brightness.dark));
-      expect(style.color, isNot(const Color(0xFF1D4ED8)));
+      final chip = find.byType(CompanyChip);
+      final dot =
+          tester
+                  .widget<Container>(find.descendant(of: chip, matching: find.byType(Container)))
+                  .decoration!
+              as BoxDecoration;
+      expect(dot.color, companyChipInk(const Color(0xFF1D4ED8), Brightness.dark));
+      expect(dot.color, isNot(const Color(0xFF1D4ED8)));
+      expect(
+        tester.widget<Text>(find.text(isolated('Navy'))).style!.color,
+        tester.element(chip).shades.text2,
+      );
     });
 
     testWidgets('names itself to a screen reader, once', (tester) async {
@@ -702,9 +713,9 @@ void main() {
                     appBar: AppBar(
                       title: const ScreenTitle('Dashboard'),
                       actions: [
-                        IconButton(onPressed: () {}, icon: const Icon(Icons.search_rounded)),
+                        IconButton(onPressed: () {}, icon: const Icon(Signs.search)),
                         FilterButton(filters: _granted(three, selected: {1, 3})),
-                        IconButton(onPressed: () {}, icon: const Icon(Icons.auto_awesome)),
+                        IconButton(onPressed: () {}, icon: const Icon(Signs.sparkle)),
                       ],
                     ),
                   ),
@@ -749,7 +760,7 @@ void main() {
                     title: const ScreenTitle('Invoices'),
                     actions: [
                       ScopePill(filters: _granted(three, selected: {1, 3})),
-                      IconButton(onPressed: () {}, icon: const Icon(Icons.schedule_outlined)),
+                      IconButton(onPressed: () {}, icon: const Icon(Signs.clock)),
                     ],
                   ),
                 ),

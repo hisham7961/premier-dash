@@ -12,6 +12,8 @@ import '../../models/papers.dart';
 import '../../models/records.dart' as api;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart' show ScreenTitle;
 import 'alert_rules_screen.dart';
 import 'legal/act_sheet.dart';
@@ -97,14 +99,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('notifications.title')),
         actions: [
           // The rules are about the figures of the whole business, which no adviser is asked about.
           if (!(widget.auth.fromOutside))
             IconButton(
               tooltip: strings('notifications.rules'),
-              icon: const Icon(Icons.tune_rounded, size: 20),
+              icon: const Icon(Signs.tune, size: 20),
               onPressed: () => openPage<void>(context, AlertRulesScreen(auth: widget.auth)),
             ),
         ],
@@ -168,20 +170,16 @@ class _Notice extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: onOpen == null
-          ? Padding(padding: const EdgeInsets.all(14), child: words)
+          ? Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14), child: words)
           : InkWell(
               onTap: onOpen,
               child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 8, 14),
+                padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 8, 14),
                 child: Row(
                   spacing: 6,
                   children: [
                     Expanded(child: words),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      size: 20,
-                      color: PremierColors.of(context).subtle,
-                    ),
+                    Icon(Signs.onward, size: 20, color: PremierColors.of(context).subtle),
                   ],
                 ),
               ),

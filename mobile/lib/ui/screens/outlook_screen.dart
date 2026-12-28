@@ -21,6 +21,9 @@ import '../../models/analysis.dart';
 import '../../models/forecast.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/signs.dart';
 import '../widgets/forecast.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -95,7 +98,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('outlook.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -205,7 +208,7 @@ class _Body extends StatelessWidget {
     final small = Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         Text(strings('outlook.intro'), style: small),
         const SizedBox(height: 14),
@@ -496,7 +499,7 @@ class _Fact extends StatelessWidget {
             value,
             textAlign: TextAlign.end,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -536,7 +539,7 @@ class _Candidate extends StatelessWidget {
               Text(
                 name,
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(fontWeight: chosen ? FontWeight.w700 : FontWeight.w400),
+                    ?.copyWith(fontWeight: chosen ? FontWeight.w500 : FontWeight.w400),
               ),
               if (note != null)
                 Padding(
@@ -606,13 +609,13 @@ class _Anomaly extends StatelessWidget {
             children: [
               // A word as well as a colour: a printed page and a colour-blind reader get the
               // same finding.
-              Icon(low ? Icons.south_rounded : Icons.north_rounded, size: 15, color: tone),
+              Icon(low ? Signs.south : Signs.north, size: 15, color: tone),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   '$when: $direction',
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                      ?.copyWith(fontWeight: FontWeight.w500),
                 ),
               ),
             ],

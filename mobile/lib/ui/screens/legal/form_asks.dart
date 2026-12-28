@@ -11,6 +11,8 @@ import '../../../models/json.dart';
 import '../../../models/legal_products.dart' show plainDecimal;
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/field.dart' show FindField;
+import '../../kit/signs.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -416,15 +418,10 @@ class _PickSheetState extends State<PickSheet> {
             if (widget.choices.length > _searchedFrom || widget.other != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: TextField(
+                child: FindField(
+                  says: strings(widget.other == null ? 'app.search' : 'legal.form.searchOrWrite'),
                   controller: _written,
-                  textDirection: typed.isEmpty ? null : directionOf(typed),
-                  decoration: InputDecoration(
-                    labelText: strings(
-                      widget.other == null ? 'app.search' : 'legal.form.searchOrWrite',
-                    ),
-                    prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                  ),
+                  direction: typed.isEmpty ? null : directionOf(typed),
                 ),
               ),
             Flexible(
@@ -435,7 +432,7 @@ class _PickSheetState extends State<PickSheet> {
                   if (widget.other case final offer? when fresh)
                     ListTile(
                       title: Text(offer(isolated(typed))),
-                      leading: const Icon(Icons.add_rounded, size: 20),
+                      leading: const Icon(Signs.add, size: 20),
                       minTileHeight: 48,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 10),
                       onTap: () => _add(typed),
@@ -624,7 +621,7 @@ class RowsField extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 18),
+                  icon: const Icon(Signs.close, size: 18),
                   tooltip: strings('legal.form.remove', {'name': said(one)}),
                   onPressed: () => onChanged([
                     for (final (other, kept) in rows.indexed)
@@ -641,7 +638,7 @@ class RowsField extends StatelessWidget {
                 minimumSize: const Size(0, 44),
               ),
               onPressed: () => _write(context),
-              icon: const Icon(Icons.add_rounded, size: 18),
+              icon: const Icon(Signs.add, size: 18),
               label: Text(add),
             ),
           ),

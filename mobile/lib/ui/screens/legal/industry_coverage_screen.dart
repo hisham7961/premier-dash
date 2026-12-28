@@ -14,6 +14,7 @@ import '../../../models/legal_industries.dart';
 import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -34,15 +35,12 @@ class IndustryCoverageScreen extends StatelessWidget {
   Widget build(BuildContext context) => PlainPage(
     title: Strings.of(context)('legal.industries.tabs.coverage'),
     regions: (context) => [
-      Card(
-        clipBehavior: Clip.antiAlias,
-        child: ListenableBuilder(
-          listenable: filters.legal,
-          builder: (context, _) => ViewPicker(
-            auth: auth,
-            filters: filters,
-            follows: const {ViewPart.place, ViewPart.activity, ViewPart.day},
-          ),
+      ListenableBuilder(
+        listenable: filters.legal,
+        builder: (context, _) => ViewPicker(
+          auth: auth,
+          filters: filters,
+          follows: const {ViewPart.place, ViewPart.activity, ViewPart.day},
         ),
       ),
       ListenableBuilder(
@@ -93,7 +91,7 @@ class _Coverage extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: activity == null

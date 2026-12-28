@@ -28,6 +28,7 @@ dependencies:
   record: ^7.2.0
   flutter_tts: ^4.2.5
   image_picker: ^1.2.4
+  lucide_icons_flutter: ^4.0.5
 
 dev_dependencies:
   flutter_test:
@@ -36,8 +37,15 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # One typeface for Arabic and Latin, one file for every weight. OFL-1.1, its licence beside it.
+  fonts:
+    - family: Alexandria
+      fonts:
+        - asset: assets/fonts/Alexandria.ttf
   assets:
     - assets/
+    - assets/fonts/OFL.txt
+    - assets/fonts/LUCIDE.txt
     - assets/office/
     - assets/office/faces/
     - assets/office/floor/

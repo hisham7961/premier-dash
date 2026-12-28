@@ -111,7 +111,7 @@ class _SkillScreenState extends State<SkillScreen> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (ownWords(strings, skill, 'purpose') case final purpose?) ProseText(purpose),
         linesCard(word('here.title'), [

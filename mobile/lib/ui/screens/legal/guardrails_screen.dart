@@ -97,7 +97,7 @@ class _Now extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         for (final left in rowsOf(facts['policies_not_applied']))
           NoteBox(
@@ -450,7 +450,7 @@ class _HistoryState extends State<_History> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         NarrowedBy(
           said: {

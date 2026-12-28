@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
@@ -128,7 +129,7 @@ class _MemoryState extends State<_Memory> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         CenterTabs(
           tabs: [for (final one in parts) (one, memorySay(strings, 'parts.$one'))],
@@ -168,7 +169,7 @@ class _MemoryState extends State<_Memory> {
       acts: [if (_may.contains('propose')) addAct(strings, widget.memory, widget.meta)],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           _layers(strings),
           CenterTabs(
@@ -258,7 +259,7 @@ class _MemoryState extends State<_Memory> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         QuietLine(word('subtitle')),
         if (of != null) QuietLine(word('only')),

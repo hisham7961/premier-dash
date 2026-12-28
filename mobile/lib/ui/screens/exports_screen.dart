@@ -25,6 +25,9 @@ import '../../l10n/strings.dart';
 import '../../models/exports.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/signs.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/figure_text.dart';
 import '../widgets/primitives.dart';
@@ -292,7 +295,7 @@ class _ExportsScreenState extends State<ExportsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: Text(strings('exports.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -306,7 +309,7 @@ class _ExportsScreenState extends State<ExportsScreen> {
 
           // AsyncView already wraps this in a pull-to-refresh.
           return ListView(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+            padding: pageRoom(context),
             children: [
               if (data.reports.isNotEmpty) ...[
                 _toRun(data.reports, strings),
@@ -429,7 +432,7 @@ class _HistoryRow extends StatelessWidget {
                 IconButton(
                   tooltip: strings('exports.cancel'),
                   onPressed: onCancel,
-                  icon: const Icon(Icons.stop_circle_outlined),
+                  icon: const Icon(Signs.stop),
                 ),
               if (export.isDownloadable)
                 IconButton(
@@ -441,7 +444,7 @@ class _HistoryRow extends StatelessWidget {
                           height: 18,
                           child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                         )
-                      : const Icon(Icons.ios_share_rounded),
+                      : const Icon(Signs.share),
                 ),
             ],
           ),

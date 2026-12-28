@@ -30,6 +30,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show ScopePick;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -337,8 +338,12 @@ class LegalScreen {
 
   Iterable<String> get _lines => _texts.map(_written);
 
-  /// Every line on the screen, without the invisible marks that hold a figure together.
-  List<String> get lines => _texts.map(_plain).toList();
+  /// Every line on the screen, without the invisible marks that hold a figure together, and the name of every choice
+  /// that shows only what is chosen: its name is said to whoever hears the page.
+  List<String> get lines => [
+    ..._texts.map(_plain),
+    for (final one in tester.widgetList<ScopePick>(find.byType(ScopePick))) one.label,
+  ];
 
   bool says(String words) => lines.any((line) => line.contains(words));
 
@@ -373,7 +378,8 @@ class LegalScreen {
 
   /// What says exactly this, but for the invisible marks [lines] leaves out as well.
   Finder _saying(String label) => find.byWidgetPredicate(
-    (widget) => widget is Text && _plain(widget) == label,
+    (widget) =>
+        widget is Text && _plain(widget) == label || widget is ScopePick && widget.label == label,
     description: 'text "$label"',
   );
 

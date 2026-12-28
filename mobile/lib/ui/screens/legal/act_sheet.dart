@@ -10,11 +10,13 @@ import '../../../data/file_source.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Figure;
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/office_time.dart';
 import '../../widgets/primitives.dart';
+
+export '../../kit/passage.dart' show openPage;
 
 Formats formatsOf(BuildContext context) =>
     Formats(Localizations.localeOf(context).languageCode, clock: OfficeTime.of(context));
@@ -26,10 +28,6 @@ String? besides(BuildContext context, Object? detail) => switch (detail) {
   ).date(day),
   _ => detail as String?,
 };
-
-/// Opens a record as a page of its own, over the one it was opened from.
-Future<T?> openPage<T>(BuildContext context, Widget page) =>
-    Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => page));
 
 void sayDone(BuildContext context, String words) =>
     // What an act before this one said is over: its words would hold these back for as long as they stand.
@@ -210,26 +208,41 @@ class NoteBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final color = toneColor(context, tone) ?? colors.muted;
+    final shades = context.shades;
+    final news = switch (tone) {
+      Urgency.danger => News.critical,
+      Urgency.warning => News.watch,
+      _ => News.calm,
+    };
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 11, 14, 12),
+      padding: const EdgeInsets.fromLTRB(16, 13, 16, 14),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.32)),
+        color: Ground.raised(context),
+        borderRadius: BorderRadius.circular(Ground.isUnder(context) ? Corner.inner : 22),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 4,
+        spacing: Space.three,
         children: [
-          if (title case final words?) ProseText(words, style: theme.textTheme.titleMedium),
-          for (final line in lines)
-            ProseText(line, style: theme.textTheme.bodyMedium?.copyWith(color: colors.text)),
-          ?action,
+          if (news.sign case final sign?)
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Icon(sign, size: 18, color: news.of(shades)),
+            ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.one,
+              children: [
+                if (title case final words?) ProseText(words, style: context.type.titleSmall),
+                for (final line in lines)
+                  ProseText(line, style: context.type.bodyMedium?.copyWith(color: shades.text)),
+                ?action,
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -268,12 +281,12 @@ class UnderWay extends StatelessWidget {
 }
 
 /// A sheet a person acts from, and what it answered with. Null when it was put away.
-Future<T?> showSheet<T>(BuildContext context, Widget sheet) => showModalBottomSheet<T>(
+Future<T?> showSheet<T>(BuildContext context, Widget sheet) => openBareSheet<T>(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
   useSafeArea: true,
-  builder: (_) => sheet,
+  builder: (_) => Ground(isSheet: true, child: sheet),
 );
 
 /// What will happen, the questions it needs answered, and the button that does it. A refusal is
@@ -317,38 +330,75 @@ class ActSheet extends StatelessWidget {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
-      child: ListView(
-        shrinkWrap: true,
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
-        children: [
-          Text(title, style: theme.textTheme.titleLarge),
-          if (body case final words?) ...[
-            const SizedBox(height: 4),
-            ProseText(words, style: theme.textTheme.bodyMedium),
+    final high = MediaQuery.sizeOf(context).height * 0.88 - MediaQuery.viewInsetsOf(context).bottom;
+
+    return AboveKeys(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: high),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, Space.four),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(title, style: theme.textTheme.titleLarge),
+                    if (body case final words?) ...[
+                      const SizedBox(height: Space.one),
+                      ProseText(words, style: theme.textTheme.bodyMedium),
+                    ],
+                    if (children.isNotEmpty) const SizedBox(height: Space.four),
+                    for (final (at, child) in children.indexed) ...[
+                      if (at > 0) const SizedBox(height: Space.three),
+                      child,
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            // What it does stands under the thumb however long the questions are, and what was refused over it.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: high * 0.55),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, Space.four),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.three,
+                  children: [
+                    if (refusals.isNotEmpty) RefusalNote(refusals),
+                    if (doing case final words? when busy) UnderWay(words),
+                    Row(
+                      spacing: Space.two,
+                      children: [
+                        Act(
+                          strings('app.cancel'),
+                          kind: ActKind.plain,
+                          onPressed: busy ? null : () => Navigator.of(context).pop(),
+                        ),
+                        Expanded(
+                          child: FilledButton(
+                            style: danger
+                                ? FilledButton.styleFrom(
+                                    backgroundColor: theme.colorScheme.error,
+                                    foregroundColor: theme.colorScheme.onError,
+                                  )
+                                : null,
+                            onPressed: busy ? null : onDone,
+                            child: Text(action, textAlign: TextAlign.center),
+                          ),
+                        ),
+                      ],
+                    ),
+                    ?other,
+                  ],
+                ),
+              ),
+            ),
           ],
-          const SizedBox(height: 16),
-          for (final child in children) ...[child, const SizedBox(height: 12)],
-          if (refusals.isNotEmpty) ...[RefusalNote(refusals), const SizedBox(height: 12)],
-          if (doing case final words? when busy) ...[UnderWay(words), const SizedBox(height: 12)],
-          FilledButton(
-            style: danger
-                ? FilledButton.styleFrom(
-                    backgroundColor: theme.colorScheme.error,
-                    foregroundColor: theme.colorScheme.onError,
-                  )
-                : null,
-            onPressed: busy ? null : onDone,
-            child: Text(action, textAlign: TextAlign.center),
-          ),
-          if (other case final second?) ...[const SizedBox(height: 8), second],
-          const SizedBox(height: 4),
-          TextButton(
-            onPressed: busy ? null : () => Navigator.of(context).pop(),
-            child: Text(strings('app.cancel')),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -403,7 +453,7 @@ class PressField extends StatelessWidget {
     required this.onTap,
     this.hint,
     this.error,
-    this.icon = Icons.expand_more_rounded,
+    this.icon = Signs.down,
     this.onClear,
   });
 
@@ -433,7 +483,7 @@ class PressField extends StatelessWidget {
       button: true,
       label: isOver ? label : null,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Corner.inner),
         onTap: onTap,
         child: InputDecorator(
           isEmpty: value == null,
@@ -450,7 +500,7 @@ class PressField extends StatelessWidget {
             suffixIcon: value == null || onClear == null
                 ? Icon(icon, size: 20)
                 : IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 18),
+                    icon: const Icon(Signs.close, size: 18),
                     tooltip: strings('app.clear'),
                     onPressed: onClear,
                   ),
@@ -528,7 +578,7 @@ class DayField extends StatelessWidget {
     value: value == null ? null : formatsOf(context).date(value),
     hint: hint,
     error: error,
-    icon: Icons.calendar_today_rounded,
+    icon: Signs.calendar,
     onTap: () => _choose(context),
     onClear: required ? null : () => onChanged(null),
   );
@@ -766,13 +816,13 @@ class FileField extends StatelessWidget {
                 OutlinedButton.icon(
                   style: side,
                   onPressed: () => _take(() => FileSource.instance.photograph()),
-                  icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                  icon: const Icon(Signs.camera, size: 18),
                   label: Text(strings('legal.document.upload.camera')),
                 ),
               OutlinedButton.icon(
                 style: side,
                 onPressed: () => _take(() => FileSource.instance.choose(kinds)),
-                icon: const Icon(Icons.folder_open_rounded, size: 18),
+                icon: const Icon(Signs.folder, size: 18),
                 label: Text(strings('legal.document.upload.files')),
               ),
             ],

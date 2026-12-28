@@ -61,6 +61,9 @@ import '../../models/json.dart';
 import '../../models/odoo_admin.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -218,7 +221,7 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('odoo.title'))),
+      appBar: HeadBar(title: ScreenTitle(strings('odoo.title'))),
       body: AsyncView<List<OdooAccount>>(
         key: _view,
         load: _repository.accounts,
@@ -253,7 +256,7 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
     final attention = keysNeedingAttention(accounts);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+      padding: pageRoom(context),
       children: [
         Text(
           strings.plural('odoo.nAccounts', accounts.length),
@@ -354,9 +357,8 @@ class _KeyAttentionNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: tone.withValues(alpha: 0.32)),
+        color: context.shades.up,
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,12 +366,16 @@ class _KeyAttentionNotice extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              UprightIcon(Icons.vpn_key_outlined, size: 18, color: tone),
+              UprightIcon(Signs.key, size: 18, color: tone),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   strings('odoo.keyAttention'),
-                  style: TextStyle(color: tone, fontSize: 13.5, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                    color: tone,
+                    fontSize: TypeStep.one,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -446,13 +452,13 @@ class _AccountRow extends StatelessWidget {
       button: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Corner.inner),
         child: Container(
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: selected ? colors.brand.withValues(alpha: 0.10) : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(Corner.inner),
             border: Border.all(
               color: selected
                   ? colors.brand.withValues(alpha: 0.45)
@@ -472,11 +478,10 @@ class _AccountRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall
-                          ?.copyWith(fontWeight: selected ? FontWeight.w800 : FontWeight.w600),
+                          ?.copyWith(fontWeight: selected ? FontWeight.w500 : FontWeight.w500),
                     ),
                   ),
-                  if (selected)
-                    UprightIcon(Icons.check_circle_rounded, size: 17, color: colors.brand),
+                  if (selected) UprightIcon(Signs.checkCircle, size: 17, color: colors.brand),
                 ],
               ),
               const SizedBox(height: 6),
@@ -536,7 +541,7 @@ class _AccountFacts extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               UprightIcon(
-                verified == null ? Icons.help_outline_rounded : Icons.verified_outlined,
+                verified == null ? Signs.help : Signs.verified,
                 size: 16,
                 color: verified == null ? colors.muted : colors.positive,
               ),
@@ -624,7 +629,7 @@ class _HostCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              UprightIcon(Icons.lock_outline_rounded, size: 16, color: colors.muted),
+              UprightIcon(Signs.lock, size: 16, color: colors.muted),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -686,7 +691,7 @@ class _KeyCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              UprightIcon(Icons.lock_outline_rounded, size: 16, color: colors.muted),
+              UprightIcon(Signs.lock, size: 16, color: colors.muted),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -797,7 +802,7 @@ class _CapabilityCard extends StatelessWidget {
                           child: Text(
                             '${strings.isArabic ? title['ar'] : title['en']}',
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -1235,7 +1240,7 @@ class _Fact extends StatelessWidget {
       value,
       textDirection: ltr ? TextDirection.ltr : null,
       textAlign: TextAlign.end,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
     );
 
     return Padding(

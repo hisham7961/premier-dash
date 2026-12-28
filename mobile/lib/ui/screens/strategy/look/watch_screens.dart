@@ -8,6 +8,7 @@ import '../../../../l10n/countries.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -88,7 +89,7 @@ class _WatchlistsScreenState extends State<WatchlistsScreen> with NamedByItsList
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         RowsCard(
           title: words('watch.lists'),
@@ -223,7 +224,7 @@ class WatchlistScreen extends StatelessWidget {
           load: () => repository.watchlist(id),
           builder: (context, answer) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: _record(
               context,
               repository,
@@ -424,7 +425,7 @@ class WatchedScreen extends StatelessWidget {
           load: () => repository.watched(id),
           builder: (context, answer) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: _record(
               context,
               repository,
@@ -709,7 +710,7 @@ class _NowAndBefore extends StatelessWidget {
           words('value.now'),
           child: Text(
             written(now) ?? words('value.notShown'),
-            style: hasMoved ? style?.copyWith(fontWeight: FontWeight.w700) : style,
+            style: hasMoved ? style?.copyWith(fontWeight: FontWeight.w500) : style,
           ),
         ),
         FactRow(
@@ -842,7 +843,7 @@ class _CoverageScreenState extends State<CoverageScreen> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         SectionCard(
           title: words('coverage.title'),

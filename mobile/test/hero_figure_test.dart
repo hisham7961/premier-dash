@@ -27,6 +27,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show LeadTile;
 import 'package:premier_dashboard/ui/screens/dashboard_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -127,14 +128,14 @@ void main() {
     ) async {
       await open(tester, locale);
 
-      // The discriminator, inside the hero card only. A standalone `Text('KWD')` there
+      // The discriminator, inside the tile that leads the page only. A standalone `Text('KWD')` there
       // exists only if the code is a sibling widget; when it is a span of the figure's own
       // run there is no such widget to find. (Elsewhere on the screen a bare code is a
       // label of its own, which is a different thing.)
       expect(find.textContaining('655,821.422'), findsWidgets);
       final hero = find.ancestor(
         of: find.textContaining('655,821.422').first,
-        matching: find.byType(Card),
+        matching: find.byType(LeadTile),
       );
       expect(hero, findsWidgets);
       expect(

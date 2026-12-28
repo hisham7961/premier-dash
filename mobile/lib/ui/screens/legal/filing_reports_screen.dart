@@ -16,6 +16,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/reports.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -83,7 +84,7 @@ class FilingReportsScreen extends StatelessWidget {
               load: () => _taken(book, subject),
               builder: (context, reports) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
+                spacing: Space.two,
                 children: [
                   _Taken(reports, desk: desk, book: book, subject: subject),
                   if (book.isOwn) ...[
@@ -126,7 +127,7 @@ class _Taken extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         for (final kind in _kinds)
           if (reports.any((report) => report.artifactClass == kind))

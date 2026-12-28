@@ -233,7 +233,10 @@ class _Card extends StatelessWidget {
     final officer = search['begun_by_officer'] == true;
 
     return [
-      ProseText(_nameOf(context, strings, search), style: text.titleMedium?.copyWith(fontSize: 15)),
+      ProseText(
+        _nameOf(context, strings, search),
+        style: text.titleMedium?.copyWith(fontSize: TypeStep.two),
+      ),
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: StatusChip(

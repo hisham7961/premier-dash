@@ -360,7 +360,7 @@ class _Figures extends StatelessWidget {
                     end: MetricText(
                       Metric.from(one['amount']),
                       kind: one['kind'] == 'percent' ? MetricKind.percent : MetricKind.money,
-                      style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                      style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                     ),
                   ),
                   for (final line in [
@@ -382,7 +382,7 @@ class _Figures extends StatelessWidget {
                 formats.list(note.labels),
                 style: text.bodySmall?.copyWith(
                   color: PremierColors.of(context).text,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ProseText(note.text, style: text.bodySmall),

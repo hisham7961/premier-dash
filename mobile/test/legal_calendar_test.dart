@@ -8,6 +8,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/dates.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
 import 'layout_fit.dart';
@@ -371,7 +372,7 @@ void main() {
       ),
       more: {'/legal/obligations/12': dutyAnswer('pending')},
     );
-    expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
+    expect(find.byIcon(Signs.onward), findsOneWidget);
 
     await page.tap('Example return 12');
     expect(page.says('Why it stands so.'), isTrue);

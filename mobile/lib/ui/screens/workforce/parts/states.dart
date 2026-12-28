@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart' show signalColor;
 import '../../strategy/parts/said.dart' show sentenceOf;
@@ -51,25 +52,25 @@ enum StateOf {
   look,
 }
 
-const _check = Icons.check_rounded;
-const _pending = Icons.schedule_rounded;
-const _close = Icons.close_rounded;
-const _pause = Icons.pause_rounded;
-const _stop = Icons.stop_rounded;
-const _power = Icons.power_settings_new_rounded;
-const _free = Icons.circle_outlined;
-const _ask = Icons.help_outline_rounded;
-const _decide = Icons.how_to_reg_outlined;
-const _alert = Icons.priority_high_rounded;
-const _running = Icons.play_arrow_rounded;
-const _audit = Icons.fact_check_outlined;
-const _blocked = Icons.block_rounded;
-const _unknown = Icons.remove_rounded;
+const _check = Signs.check;
+const _pending = Signs.clock;
+const _close = Signs.close;
+const _pause = Signs.pause;
+const _stop = Signs.stop;
+const _power = Signs.power;
+const _free = Signs.circle;
+const _ask = Signs.help;
+const _decide = Signs.personCheck;
+const _alert = Signs.alert;
+const _running = Signs.play;
+const _audit = Signs.checked;
+const _blocked = Signs.ban;
+const _unknown = Signs.remove;
 
 const _states = <StateOf, Map<String, (Signal, IconData)>>{
   StateOf.figure: {
     'working': (Signal.info, _running),
-    'meeting': (Signal.info, Icons.forum_outlined),
+    'meeting': (Signal.info, Signs.talk),
     'reviewing': (Signal.info, _audit),
     'waiting_answer': (Signal.warning, _ask),
     'waiting_approval': (Signal.warning, _decide),
@@ -108,7 +109,7 @@ const _states = <StateOf, Map<String, (Signal, IconData)>>{
     'in_review': (Signal.info, _audit),
     'approved': (Signal.positive, _decide),
     'active': (Signal.positive, _check),
-    'limited': (Signal.warning, Icons.tune_rounded),
+    'limited': (Signal.warning, Signs.tune),
     'suspended': (Signal.danger, _pause),
     'retired': (Signal.none, _power),
   },
@@ -134,7 +135,7 @@ const _states = <StateOf, Map<String, (Signal, IconData)>>{
     'withdrawn': (Signal.none, _close),
     'expired': (Signal.none, _pending),
     'consumed': (Signal.positive, _check),
-    'superseded': (Signal.none, Icons.sync_rounded),
+    'superseded': (Signal.none, Signs.sync),
   },
   StateOf.knowledge: {
     'proposed': (Signal.warning, _pending),
@@ -142,7 +143,7 @@ const _states = <StateOf, Map<String, (Signal, IconData)>>{
     'coming': (Signal.none, _pending),
     'refused': (Signal.danger, _close),
     'expired': (Signal.none, _power),
-    'replaced': (Signal.none, Icons.sync_rounded),
+    'replaced': (Signal.none, Signs.sync),
     'withdrawn': (Signal.none, _close),
   },
   StateOf.skill: {
@@ -190,7 +191,7 @@ const _states = <StateOf, Map<String, (Signal, IconData)>>{
     'asks': (Signal.warning, _ask),
     'proposed': (Signal.warning, _decide),
     'accepted': (Signal.positive, _check),
-    'replaced': (Signal.none, Icons.sync_rounded),
+    'replaced': (Signal.none, Signs.sync),
     'refused': (Signal.danger, _close),
   },
   StateOf.part: {'not_begun': (Signal.none, _pending), 'left_out': (Signal.none, _close)},
@@ -233,7 +234,7 @@ const _states = <StateOf, Map<String, (Signal, IconData)>>{
   StateOf.meeting: {
     'asked': (Signal.warning, _decide),
     'planned': (Signal.none, _pending),
-    'open': (Signal.info, Icons.forum_outlined),
+    'open': (Signal.info, Signs.talk),
     'ended': (Signal.positive, _check),
     'called_off': (Signal.none, _close),
     'declined': (Signal.none, _close),
@@ -277,7 +278,7 @@ const _states = <StateOf, Map<String, (Signal, IconData)>>{
   StateOf.heard: {
     'waiting': (Signal.none, _pending),
     'given': (Signal.positive, _check),
-    'joined': (Signal.positive, Icons.sync_rounded),
+    'joined': (Signal.positive, Signs.sync),
     'nothing': (Signal.none, _close),
   },
   StateOf.look: {'waiting': (Signal.warning, _audit), 'given': (Signal.positive, _check)},
@@ -322,7 +323,7 @@ class StateMark extends StatelessWidget {
           TextSpan(text: stateWord(strings, of, state)),
         ],
       ),
-      style: theme.bodySmall?.copyWith(color: tone, fontWeight: FontWeight.w700),
+      style: theme.bodySmall?.copyWith(color: tone, fontWeight: FontWeight.w500),
     );
     final reason = sentenceOf(strings, why);
 

@@ -13,6 +13,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -92,7 +93,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
               isQuiet: !letsProjectGoOn.contains(acts.firstOrNull?.$1),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
+                spacing: Space.two,
                 children: _parts(context, office, chief, project, mapOrNull(told['result'])),
               ),
             );
@@ -333,14 +334,13 @@ class _ProjectScreenState extends State<ProjectScreen> {
         for (final one in rowsOf(project['plans']))
           RowTile(
             title: t('version', {'n': one['number']}),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => PlanVersionScreen(
-                  widget.project,
-                  idOf(one['number']),
-                  auth: widget.auth,
-                  filters: widget.filters,
-                ),
+            onTap: () => openPage<void>(
+              context,
+              PlanVersionScreen(
+                widget.project,
+                idOf(one['number']),
+                auth: widget.auth,
+                filters: widget.filters,
               ),
             ),
             chips: [StateMark(StateOf.plan, one['state'])],

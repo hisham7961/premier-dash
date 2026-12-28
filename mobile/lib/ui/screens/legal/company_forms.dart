@@ -18,6 +18,8 @@ import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/field.dart' show FindField;
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'choosing.dart' show NothingToAsk;
@@ -460,13 +462,7 @@ class _ChoiceSheetState extends State<_ChoiceSheet> with Acts {
             if (_looks || (_found?.length ?? 0) > _short)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: TextField(
-                  onChanged: _type,
-                  decoration: InputDecoration(
-                    labelText: strings('app.search'),
-                    prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                  ),
-                ),
+                child: FindField(says: strings('app.search'), onChanged: _type),
               ),
             if (refusals.isNotEmpty)
               Padding(
@@ -501,11 +497,13 @@ class _ChoiceSheetState extends State<_ChoiceSheet> with Acts {
                     dense: true,
                     minTileHeight: 48,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Corner.inner),
+                    ),
                     selected: on,
                     selectedColor: colors.brand,
                     selectedTileColor: colors.brand.withValues(alpha: 0.10),
-                    trailing: on ? const Icon(Icons.check_rounded, size: 20) : null,
+                    trailing: on ? const Icon(Signs.check, size: 20) : null,
                     onTap: () => Navigator.of(context).pop(choice),
                   );
                 },

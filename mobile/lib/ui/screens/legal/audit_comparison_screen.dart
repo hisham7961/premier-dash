@@ -20,6 +20,7 @@ import '../../widgets/primitives.dart';
 import 'audit_duties_screen.dart';
 import 'audit_period_finding.dart';
 import 'audit_pieces.dart';
+import '../../kit/sheet.dart' show openBareSheet;
 
 /// What was compared and how long its periods are, when the entity was formed, and the first record
 /// held of it.
@@ -56,7 +57,7 @@ class AuditComparisons extends StatelessWidget {
   final Map<String, dynamic> answer;
 
   Future<void> _compare(BuildContext context) async {
-    final begun = await showModalBottomSheet<int>(
+    final begun = await openBareSheet<int>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -83,7 +84,7 @@ class AuditComparisons extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         AuditLead(
           label: strings('legal.audit.law.lead'),
@@ -409,7 +410,7 @@ class _ComparisonState extends State<_Comparison> with Acts {
 
     final page = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (_unfinished)
           RunProgress(
@@ -440,7 +441,7 @@ class _ComparisonState extends State<_Comparison> with Acts {
           FigureStrip(
             figures: [
               for (final stands in ['not_met', 'after_its_day', 'not_settled', 'on_record'])
-                Figure(
+                StripFigure(
                   strings('legal.audit.law.stands.$stands'),
                   Metric(state: MetricState.ok, raw: standing[stands] ?? 0),
                   kind: MetricKind.count,

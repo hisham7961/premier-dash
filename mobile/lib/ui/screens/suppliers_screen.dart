@@ -22,6 +22,10 @@ import '../../models/records.dart' hide Page;
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/field.dart' show FindField;
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/metrics.dart';
 import '../widgets/own_page.dart';
@@ -78,7 +82,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
     final canSeePayables = widget.auth.user?.can('finance.view_payables') ?? false;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('suppliers.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -90,15 +94,9 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(
+              FindField(
+                says: strings('suppliers.searchPlaceholder'),
                 controller: _search,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: strings('suppliers.searchPlaceholder'),
-                  hintMaxLines: 2,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  isDense: true,
-                ),
                 onSubmitted: _onSearch,
               ),
               const SizedBox(height: 8),
@@ -124,11 +122,12 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
         }),
         itemBuilder: (context, supplier) => Card(
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             title: Text(
               supplier.name,
               // A Latin company name inside an Arabic layout otherwise has its trailing
               // punctuation moved to the other end. The direction comes from the name itself.
+              textAlign: readersEdge(context),
               textDirection: directionOf(supplier.name),
               style: Theme.of(context).textTheme.titleMedium,
               maxLines: 1,
@@ -161,7 +160,8 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                         if (supplier.companyIds.length > 3)
                           Text(
                             '+${supplier.companyIds.length - 3}',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(fontSize: TypeStep.zero),
                           ),
                       ],
                     ),
@@ -178,7 +178,8 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                     start: MetricText(supplier.committed, strong: true),
                     end: Text(
                       strings('suppliers.ordersCount', {'count': formats.count(supplier.orders)}),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontSize: TypeStep.zero),
                     ),
                   ),
                   if (canSeePayables && supplier.openPayable.isAvailable) ...[
@@ -186,7 +187,8 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                     FigureRow(
                       start: Text(
                         strings('suppliers.openPayable'),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontSize: TypeStep.zero),
                       ),
                       end: MetricText(supplier.openPayable),
                     ),
@@ -194,14 +196,13 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                 ],
               ),
             ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => SupplierDetailScreen(
-                  auth: widget.auth,
-                  filters: widget.filters,
-                  id: supplier.id,
-                  title: supplier.name,
-                ),
+            onTap: () => openPage(
+              context,
+              SupplierDetailScreen(
+                auth: widget.auth,
+                filters: widget.filters,
+                id: supplier.id,
+                title: supplier.name,
               ),
             ),
           ),
@@ -246,7 +247,7 @@ class SupplierDetailScreen extends StatelessWidget {
       auth: auth,
       page: 'supplier',
       child: Scaffold(
-        appBar: AppBar(
+        appBar: HeadBar(
           title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
             AskAboutButton(
@@ -271,7 +272,7 @@ class SupplierDetailScreen extends StatelessWidget {
             final formats = Formats(Localizations.localeOf(context).languageCode);
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+              padding: pageRoom(context),
               children: [
                 _Facts(data: data, lifetime: lifetime, filters: filters),
                 const SizedBox(height: 12),
@@ -364,15 +365,14 @@ class SupplierDetailScreen extends StatelessWidget {
                   currency: (row) => row['currency'] as String?,
                   caption: (row) => formats.date(row['date'] as String?),
                   onTap: (row) => row['id'] is int
-                      ? () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => PurchaseOrderDetailScreen(
-                              auth: auth,
-                              id: row['id'] as int,
-                              title: '${row['number'] ?? ''}',
-                              // Only so the header knows whether a company label earns its place.
-                              filters: filters,
-                            ),
+                      ? () => openPage(
+                          context,
+                          PurchaseOrderDetailScreen(
+                            auth: auth,
+                            id: row['id'] as int,
+                            title: '${row['number'] ?? ''}',
+                            // Only so the header knows whether a company label earns its place.
+                            filters: filters,
                           ),
                         )
                       : null,
@@ -600,7 +600,7 @@ class _Documents extends StatelessWidget {
                             ? body
                             : InkWell(
                                 onTap: tap,
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(Corner.mark),
                                 child: body,
                               );
                       },

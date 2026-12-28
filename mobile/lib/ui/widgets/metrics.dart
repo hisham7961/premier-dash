@@ -3,7 +3,6 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/formats.dart';
@@ -11,23 +10,12 @@ import '../../core/money.dart';
 import '../../l10n/strings.dart';
 import '../../models/freshness.dart';
 import '../../models/metric.dart';
-import '../../theme/app_theme.dart';
-import 'figure_text.dart';
+import '../kit/kit.dart';
 import 'metric_hint.dart';
-import 'motion.dart';
 import 'primitives.dart';
-import 'supposed_figures.dart';
 
+export '../kit/figure.dart' show MetricKind, quantityText;
 export 'supposed_figures.dart';
-
-/// What a metric counts, which decides how it is written.
-enum MetricKind { money, count, percent }
-
-/// A count or a quantity in digits, with the fraction it has: two and a half kilograms are no whole
-/// number, and read as one they became none at all. A dash where there is no figure.
-String quantityText(Metric metric, Formats formats) => metric.count != null
-    ? formats.count(metric.count)
-    : formats.decimal(metric.decimal, places: metric.displayDecimals ?? 0);
 
 /// One metric as a figure: a list row's, a pair's, or the one a page leads with.
 ///
@@ -53,83 +41,17 @@ class MetricText extends StatelessWidget {
   final TextStyle? style;
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final type =
+  Widget build(BuildContext context) => Figure(
+    metric,
+    kind: kind,
+    signed: signed,
+    tone: style?.color,
+    style:
         style ??
-        Theme.of(context).textTheme.bodyMedium
-            ?.copyWith(fontSize: 14, fontWeight: strong ? FontWeight.w700 : FontWeight.w500);
-
-    if (metric.isRange) {
-      return Text(
-        strings('metric.rangeSpan', {'low': _bound(metric.low), 'high': _bound(metric.high)}),
-        style: type,
-      );
-    }
-
-    if (!metric.isAvailable) {
-      return Text(
-        strings('metric.unavailable'),
-        style: type?.copyWith(
-          color: colors.muted,
-          fontSize: math.max(12, (type.fontSize ?? 14) * 0.8),
-        ),
-      );
-    }
-
-    // Keyed on the figure itself: switching company or moving the period is exactly when a
-    // number has to be SEEN to change, and a cross-fade shows that without ever drawing an
-    // amount between the old one and the new one.
-    final figure = FigureFade(
-      value: '${metric.raw}',
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.centerStart,
-        child: switch (kind) {
-          MetricKind.count => Text(
-            quantityText(metric, Formats(strings.locale.languageCode)),
-            style: type?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-          ),
-          MetricKind.percent => MoneyText(
-            metric.raw,
-            percent: true,
-            decimals: metric.displayDecimals,
-            signed: signed,
-            style: type,
-          ),
-          MetricKind.money => MoneyText(
-            metric.raw,
-            currency: metric.currency,
-            decimals: metric.displayDecimals ?? 3,
-            signed: signed,
-            style: type,
-          ),
-        },
-      ),
-    );
-
-    if (!metric.isEstimate || SupposedFigures.areOver(context)) return figure;
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 4,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [figure, StatusChip(strings('metric.estimate'))],
-    );
-  }
-
-  /// One end of a band, in a sentence, so it is a run of its own.
-  String _bound(Object? value) {
-    final amount = Decimal.tryParse(value);
-    if (amount == null) return '—';
-
-    return figureRun(
-      const MoneyFormat().format(amount, decimals: metric.displayDecimals),
-      currency: kind == MetricKind.money ? metric.currency : null,
-      percent: kind == MetricKind.percent,
-    );
-  }
+        FigureSize.row
+            .style(context)
+            .copyWith(fontWeight: strong ? FontWeight.w500 : FontWeight.w400),
+  );
 }
 
 /// One figure with its label and, when there is one, its change.
@@ -175,186 +97,190 @@ class MetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-    final basisNote = metric.basisText(strings.isArabic, strings.or, strings('metric.estimate'));
+    final small = context.type.bodySmall;
+    final cell = _Cell.of(context);
+    final isRow = cell?.isRow ?? false;
+    // A grid says it under all of its figures.
+    final basisNote = cell == null ? _basisNote(strings) : null;
     final explained = MetricDictionaryScope.entryOf(context, metricKey) != null;
+    final name = Text(
+      label,
+      style: (isRow ? context.type.bodyMedium : small)?.copyWith(color: context.shades.text2),
+    );
+    final value = metric.isAvailable ? _value(context, cell) : _unavailable(context, strings);
+    // In a tile the marker shares the figure's line, not the label's: a label cut short is a different figure's
+    // name, and the figure gives way by its size alone. In a row it stands behind the name, so that the figures
+    // under one another begin and end alike. Without an entry there is no marker.
+    Widget marked(Widget one, {required bool fills}) => !explained
+        ? one
+        : Row(
+            mainAxisSize: fills ? MainAxisSize.max : MainAxisSize.min,
+            children: [
+              if (fills) Expanded(child: one) else Flexible(child: one),
+              MetricHint(metricKey: metricKey),
+            ],
+          );
+    final words = [
+      if (verdict != null && metric.isAvailable)
+        Text(
+          strings(verdict! ? 'budgets.favourable' : 'budgets.unfavourable'),
+          style: small?.copyWith(color: _verdictColor(context)),
+        ),
+      if (change?.movement != null)
+        ChangeBadge(
+          change!.percent,
+          points: change!.points,
+          direction: change!.direction,
+          favourable: change!.favourable,
+          compact: dense,
+        ),
+      if (previous != null && previous!.isAvailable)
+        // Wrapped, not a Row: a tile is a third of a phone wide and the previous period's amount does
+        // not share that line with its own label.
+        Wrap(
+          spacing: Space.one,
+          children: [
+            Text(
+              strings('metric.previous'),
+              style: small?.copyWith(color: context.shades.text3, fontSize: TypeStep.zero),
+            ),
+            // With its code, like the current value above it. A bare comparison figure under a figure
+            // that carries one does not say what it is in.
+            MoneyText(
+              previous!.decimal,
+              currency: previous!.currency,
+              decimals: previous!.decimals,
+              style: small?.copyWith(color: context.shades.text3, fontSize: TypeStep.zero),
+            ),
+            if (previous!.isEstimate) EstimateMark(strings('metric.estimate')),
+          ],
+        ),
+      if (metric.isPartial) NewsMark(strings('metric.partial'), news: News.watch),
+      // An estimate is shown like any other figure, and never without saying so.
+      if (metric.isEstimate) ...[
+        // The mark of the movement has said it already where the movement is an estimate as well.
+        if (change?.percent.isEstimate != true) EstimateMark(strings('metric.estimate')),
+        if (basisNote != null)
+          ProseText(
+            basisNote,
+            style: small?.copyWith(color: context.shades.text3, fontSize: TypeStep.zero),
+          ),
+      ],
+    ];
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
       child: Padding(
-        padding: EdgeInsets.all(dense ? 12 : 14),
+        padding: cell?.room ?? EdgeInsets.all(dense ? 12 : 14),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: isRow ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.muted,
-                fontWeight: FontWeight.w600,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 8),
-            /*
-             * The marker shares the figure's line, not the label's.
-             *
-             * Measured both ways before choosing. On the label's line it cost 22 points of
-             * every line of a dense tile's two — the tile is a third of a phone wide — and
-             * at the ordinary text size that was enough to take "المفوترة" off the end of
-             * "صافي المبيعات المفوترة", which turns net invoiced sales into net sales. A
-             * clipped label is not a shorter label; it is a different figure's name. The
-             * figure beside it is already laid out in a `FittedBox`, so the same 22 points
-             * cost it nothing but, at the extreme, a hair of type size, and nothing of the
-             * amount itself.
-             *
-             * Without an entry there is no row at all, so a tile whose figure the catalogue
-             * does not carry — which includes every figure this reader's role hides — is
-             * laid out exactly as it was before this existed.
-             */
-            if (explained)
-              Row(
-                children: [
-                  Expanded(
-                    child: metric.isAvailable
-                        ? _value(context)
-                        : _unavailable(context, strings, colors),
-                  ),
-                  MetricHint(metricKey: metricKey),
-                ],
-              )
-            else if (metric.isAvailable)
-              _value(context)
-            else
-              _unavailable(context, strings, colors),
-            if (verdict != null && metric.isAvailable)
-              Text(
-                strings(verdict! ? 'budgets.favourable' : 'budgets.unfavourable'),
-                style: theme.textTheme.bodySmall?.copyWith(color: _verdictColor(context)),
-              ),
-            if (change?.movement != null) ...[
+            if (isRow)
+              FigureRow(start: marked(name, fills: false), end: value)
+            else ...[
+              name,
               const SizedBox(height: 6),
-              ChangeBadge(
-                change!.percent,
-                points: change!.points,
-                direction: change!.direction,
-                favourable: change!.favourable,
-                compact: dense,
-              ),
+              marked(value, fills: true),
             ],
-            if (previous != null && previous!.isAvailable) ...[
-              const SizedBox(height: 2),
-              // Wrapped, not a Row: a tile is a third of a phone wide and the previous
-              // period's amount does not share that line with its own label.
+            if (words.isNotEmpty) const SizedBox(height: Space.one),
+            if (isRow)
               Wrap(
-                spacing: 4,
-                children: [
-                  Text(
-                    strings('metric.previous'),
-                    style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
-                  ),
-                  // With its code, like the current value above it. A bare comparison
-                  // figure under a figure that carries one does not say what it is in.
-                  MoneyText(
-                    previous!.decimal,
-                    currency: previous!.currency,
-                    decimals: previous!.decimals,
-                    style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
-                  ),
-                  if (previous!.isEstimate) StatusChip(strings('metric.estimate')),
-                ],
-              ),
-            ],
-            if (metric.isPartial) ...[
-              const SizedBox(height: 6),
-              StatusChip(strings('metric.partial'), tone: PremierColors.of(context).warning),
-            ],
-            // An estimate is shown like any other figure, and never without saying so.
-            if (metric.isEstimate) ...[
-              const SizedBox(height: 6),
-              StatusChip(strings('metric.estimate')),
-              if (basisNote != null)
+                spacing: Space.three,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: words,
+              )
+            else
+              for (final (at, one) in words.indexed)
                 Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: ProseText(
-                    basisNote,
-                    style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
-                  ),
+                  padding: EdgeInsets.only(top: at == 0 ? 0 : 3),
+                  child: one,
                 ),
-            ],
           ],
         ),
       ),
     );
   }
 
+  String? _basisNote(Strings strings) => metric.isAvailable && metric.isEstimate
+      ? metric.basisText(strings.isArabic, strings.or, strings('metric.estimate'))
+      : null;
+
   Color? _verdictColor(BuildContext context) => switch (verdict) {
-    true => PremierColors.of(context).positive,
-    false => PremierColors.of(context).negative,
+    true => context.shades.inflow,
+    false => context.shades.outflow,
     null => null,
   };
 
-  Widget _value(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = (dense ? theme.textTheme.titleLarge : theme.textTheme.headlineSmall)?.copyWith(
-      color: _verdictColor(context),
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+  /// A count is a count; only an amount carries a currency and decimals.
+  bool get _isCount => metric.currency == null && metric.raw is int;
 
-    // A count is a count; only an amount carries a currency and decimals.
-    if (metric.currency == null && metric.raw is int) {
-      return FigureFade(
-        value: metric.raw,
-        child: Text(
-          Formats(Localizations.localeOf(context).languageCode).count(metric.count),
-          style: style,
-        ),
-      );
-    }
+  Widget _value(BuildContext context, _Cell? cell) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Digits(
+      metric.decimal,
+      written: _isCount
+          ? Formats(Localizations.localeOf(context).languageCode).count(metric.count)
+          : null,
+      currency: metric.currency,
+      decimals: _isCount ? 0 : metric.displayDecimals,
+      unit: metric.isPercent && !_isCount ? '%' : '',
+      signed: verdict != null,
+      style: _size(cell).style(context).copyWith(color: _verdictColor(context)),
+    ),
+  );
 
-    // One run, not three children. As a row the code, the digits and the per-cent sign are
-    // laid out in the direction of the screen, so a tile reading "KWD 158,014.090" in
-    // English read "158,014.090 KWD" in Arabic and a percentage read "%29.23".
-    return FigureFade(
-      value: '${metric.raw}',
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.centerStart,
-        child: MoneyText(
-          metric.decimal,
-          currency: metric.currency,
-          decimals: metric.displayDecimals,
-          percent: metric.isPercent,
-          signed: verdict != null,
-          style: style,
-        ),
+  static FigureSize _size(_Cell? cell) => switch (cell) {
+    _Cell(isRow: true) => FigureSize.row,
+    _Cell(isAlone: true) => FigureSize.high,
+    _ => FigureSize.head,
+  };
+
+  /// How wide its figure would stand in a cell of a grid.
+  double _widthIn(BuildContext context) {
+    if (!metric.isAvailable) return 0;
+    final amount = _isCount
+        ? Formats(Localizations.localeOf(context).languageCode).count(metric.count)
+        : const MoneyFormat().format(metric.decimal!, decimals: metric.displayDecimals);
+    final line = TextPainter(
+      text: TextSpan(
+        text: amount,
+        style: FigureSize.head.style(context).copyWith(fontFeatures: tabular),
+        children: [
+          if (metric.currency case final code?)
+            TextSpan(
+              text: ' $code',
+              style: const TextStyle(fontSize: TypeStep.zero),
+            ),
+        ],
       ),
-    );
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = line.width;
+    line.dispose();
+
+    return width + (MetricDictionaryScope.entryOf(context, metricKey) == null ? 0 : 24);
   }
 
-  Widget _unavailable(BuildContext context, Strings strings, PremierColors colors) {
+  Widget _unavailable(BuildContext context, Strings strings) {
     final key = switch (metric.state) {
       MetricState.notConfigured => 'metric.notConfigured',
       MetricState.noData => 'metric.noData',
       _ => 'metric.unavailable',
     };
 
-    // `reason` is the server's machine code, and this line used to print it: a phone showed
-    // `never_synced` under a blank tile while the web showed the sentence. Resolved through the
-    // shared rule on the model, so the dictionary is consulted first and the server's own
-    // sentence is the fallback.
+    // `reason` is the server's machine code, and the sentence is what a reader is given for it: from the
+    // dictionary of the app first, and the server's own where it has none.
     final why = metric.reasonText(strings.isArabic, strings.or, '');
+    final quiet = context.shades.text3;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          strings(key),
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(color: colors.subtle),
-        ),
+        Text(strings(key), style: context.type.bodyLarge?.copyWith(color: quiet)),
         // Whole, however narrow the tile: cut at two lines, a reason stopped before the part
         // that says what would put it right.
         if (why != null)
@@ -362,8 +288,7 @@ class MetricTile extends StatelessWidget {
             padding: const EdgeInsets.only(top: 2),
             child: ProseText(
               why,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: colors.subtle, fontSize: 11),
+              style: context.type.bodySmall?.copyWith(color: quiet, fontSize: TypeStep.zero),
             ),
           ),
       ],
@@ -371,7 +296,23 @@ class MetricTile extends StatelessWidget {
   }
 }
 
-/// A grid of tiles that reflows rather than scrolling sideways.
+/// Where a tile stands in its grid: how much room it keeps, and whether it is a line of a sheet.
+class _Cell extends InheritedWidget {
+  const _Cell({required this.room, required super.child, this.isRow = false, this.isAlone = false});
+
+  final EdgeInsetsGeometry room;
+  final bool isRow;
+  final bool isAlone;
+
+  static _Cell? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_Cell>();
+
+  @override
+  bool updateShouldNotify(_Cell old) =>
+      old.room != room || old.isRow != isRow || old.isAlone != isAlone;
+}
+
+/// Several figures on one ground, ruled and not boxed. Side by side while every one of them stands there
+/// whole, and as the lines of a sheet, name and figure, where a long amount would have to shrink.
 class MetricGrid extends StatelessWidget {
   const MetricGrid({super.key, required this.children, this.minTileWidth = 164});
 
@@ -379,23 +320,132 @@ class MetricGrid extends StatelessWidget {
   final double minTileWidth;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final columns = (constraints.maxWidth / minTileWidth).floor().clamp(2, 4);
-      final width = (constraints.maxWidth - (columns - 1) * 10) / columns;
-      return Wrap(
-        spacing: 10,
-        runSpacing: 10,
+  Widget build(BuildContext context) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    final isWithin = Ground.isUnder(context);
+
+    final grid = LayoutBuilder(
+      builder: (context, room) => _ruled(context, room.maxWidth, isWithin ? 0 : 18),
+    );
+    final notes = _notes(context);
+    if (notes.isEmpty) return Tile(padding: EdgeInsets.zero, child: grid);
+
+    // What estimates rest on is often one sentence for several of them. It is said once, under the figures.
+    return Tile(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final child in children)
-            SizedBox(
-              width: width,
-              child: Card(child: child),
+          grid,
+          Padding(
+            padding: isWithin
+                ? const EdgeInsets.only(top: Space.two)
+                : const EdgeInsets.fromLTRB(18, 0, 18, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                for (final MapEntry(key: note, value: labels) in notes.entries)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        Formats(Localizations.localeOf(context).languageCode).list(labels),
+                        style: context.type.labelSmall?.copyWith(color: context.shades.text2),
+                      ),
+                      ProseText(
+                        note,
+                        style: context.type.labelSmall?.copyWith(
+                          color: context.shades.text3,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// What the estimates here rest on, each sentence once with the figures it is about.
+  Map<String, List<String>> _notes(BuildContext context) => Basis.of(Strings.of(context), [
+    for (final one in children.whereType<MetricTile>()) (one.label, one.metric),
+  ]);
+
+  Widget _ruled(BuildContext context, double wide, double edge) {
+    const inner = 14.0;
+    final columns = math.min((wide / minTileWidth).floor().clamp(2, 4), children.length);
+    final cell = wide / columns;
+    // The room a figure has in the narrowest cell of a line: one between two others.
+    final narrow = cell - (columns > 2 ? 2 * inner : inner + edge);
+    final isSheet =
+        columns > 1 &&
+        children.whereType<MetricTile>().any((one) => one._widthIn(context) > narrow);
+    if (isSheet) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (at, child) in children.indexed) ...[
+            if (at > 0) Divider(indent: edge, endIndent: edge),
+            _Cell(
+              isRow: true,
+              room: EdgeInsets.symmetric(horizontal: edge, vertical: 11),
+              child: child,
+            ),
+          ],
         ],
       );
-    },
-  );
+    }
+
+    // The last line spreads over the width when it has fewer.
+    return Column(
+      children: [
+        for (var from = 0; from < children.length; from += columns)
+          _line(
+            context,
+            children.sublist(from, math.min(from + columns, children.length)),
+            isFirst: from == 0,
+            edge: edge,
+            inner: inner,
+          ),
+      ],
+    );
+  }
+
+  Widget _line(
+    BuildContext context,
+    List<Widget> cells, {
+    required bool isFirst,
+    required double edge,
+    required double inner,
+  }) {
+    final line = BorderSide(color: context.shades.line);
+
+    // A table gives the cells of a line one height without asking them for it beforehand.
+    return Table(
+      border: TableBorder(verticalInside: line, top: isFirst ? BorderSide.none : line),
+      children: [
+        TableRow(
+          children: [
+            for (final (at, child) in cells.indexed)
+              _Cell(
+                isAlone: children.length == 1,
+                room: EdgeInsetsDirectional.fromSTEB(
+                  at == 0 ? edge : inner,
+                  14,
+                  at == cells.length - 1 ? edge : inner,
+                  14,
+                ),
+                child: child,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 /// The honesty banners: demo data, a dataset never read, a failing sync, data older than
@@ -420,27 +470,26 @@ class FreshnessBanners extends StatelessWidget {
     final warnings = freshness.warnings;
     if (warnings.isEmpty) return const SizedBox.shrink();
 
-    return Column(
-      children: [
-        for (final warning in warnings)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: _said(context, strings, warning),
-          ),
-      ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.two),
+      child: StateLine(cautionsOf(strings, freshness)),
     );
   }
 
-  static Widget _said(BuildContext context, Strings strings, FreshnessWarning warning) {
-    final colors = PremierColors.of(context);
+  /// The same for a page that says itself where they stand.
+  static List<Caution> cautionsOf(Strings strings, Freshness freshness) => [
+    for (final warning in freshness.warnings) _said(strings, warning),
+  ];
+
+  static Caution _said(Strings strings, FreshnessWarning warning) {
     final of = warning.of;
     final several = warning.account != null;
     final age = {'age': ageLabel(strings, of.ageSeconds)};
 
-    final (tone, icon, title, body) = switch (warning.trouble) {
+    final (news, icon, title, body) = switch (warning.trouble) {
       FreshnessTrouble.demo => (
-        colors.warning,
-        Icons.science_outlined,
+        News.watch,
+        Signs.flask,
         strings('freshness.demoTitle'),
         strings(several ? 'freshness.demoOfBody' : 'freshness.demoBody'),
       ),
@@ -449,8 +498,8 @@ class FreshnessBanners extends StatelessWidget {
       // from "two of them" and must never be written as "0 data sets". Beside another account
       // the figures are not blank: they are without what this one holds.
       FreshnessTrouble.neverSynced => (
-        colors.negative,
-        Icons.visibility_off_outlined,
+        News.critical,
+        Signs.eyeOff,
         strings('freshness.neverSyncedTitle'),
         switch (of.neverSyncedCount) {
           null => strings(
@@ -463,28 +512,30 @@ class FreshnessBanners extends StatelessWidget {
         },
       ),
       FreshnessTrouble.failing => (
-        colors.negative,
-        Icons.sync_problem_rounded,
+        News.critical,
+        Signs.syncOff,
         strings('freshness.failingTitle'),
         strings('freshness.failingBody'),
       ),
       FreshnessTrouble.switchedOff => (
-        colors.info,
-        Icons.pause_circle_outline_rounded,
+        News.calm,
+        Signs.pause,
         strings('freshness.switchedOffTitle'),
         strings('freshness.switchedOffBody', age),
       ),
       FreshnessTrouble.stale => (
-        colors.info,
-        Icons.schedule_rounded,
+        News.calm,
+        Signs.clock,
         strings('freshness.staleTitle'),
         strings(several ? 'freshness.staleOfBody' : 'freshness.staleBody', age),
       ),
     };
 
-    return Notice(
-      tone: tone,
-      icon: icon,
+    return Caution(
+      news: news,
+      sign: icon,
+      // Figures that were never read, or that nothing brings up to date any more, are not to be relied on.
+      isGrave: news == News.critical,
       title: several
           ? strings('freshness.ofAccount', {'what': title, 'account': isolated(warning.account!)})
           : title,
@@ -520,38 +571,13 @@ class Notice extends StatelessWidget {
   final String body;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: tone.withValues(alpha: 0.05),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: tone.withValues(alpha: 0.32)),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 18, color: tone),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(color: tone, fontSize: 13.5, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 2),
-              Text(body, style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) => StateLine([
+    Caution(title: title, body: body, news: News.from(context, tone), sign: icon),
+  ], inFull: true);
 }
 
-/// The trend, as a line. The points are the API's own buckets; nothing is interpolated and
-/// nothing is smoothed into a shape the data does not have.
+/// How something went, bucket by bucket. The points are the API's own: nothing is interpolated and nothing is
+/// smoothed into a shape the data does not have. A bucket without a figure stays empty in its place.
 class TrendChart extends StatelessWidget {
   const TrendChart({
     super.key,
@@ -561,14 +587,17 @@ class TrendChart extends StatelessWidget {
     this.unit,
     this.partialFrom,
     this.grain,
+    this.isBalance = false,
+    this.isNotYet = false,
+    this.goodIsUp,
+    this.says = '',
   });
 
   /// Each entry is `{ bucket, value, count, state }` straight from the API.
   final List<Map<String, dynamic>> points;
   final String? currency;
 
-  /// How many decimals that currency has, as the server states it. The tooltip prints the
-  /// figure to this many places; three was assumed before, which is the dinar's.
+  /// How many decimals that currency has, as the server states it.
   final int? decimals;
 
   /// The word after a figure that is not money, such as points of a score.
@@ -579,226 +608,48 @@ class TrendChart extends StatelessWidget {
   final String? grain;
 
   /// Index of the first bucket the period does not cover in full — the current month, this
-  /// week. Its segment is drawn dashed, so a fortnight of trade is not read as a collapse.
+  /// week. It is hatched, so a fortnight of trade is not read as a collapse.
   final int? partialFrom;
+
+  /// What stood there at the end of each bucket, and not what came together in it: a stepped line.
+  final bool isBalance;
+
+  /// All of it lies ahead: a plan, a balance by what is written on paper.
+  final bool isNotYet;
+
+  /// Colours what is below nothing: true where that is worse.
+  final bool? goodIsUp;
+
+  /// What is drawn, for whoever hears the page.
+  final String says;
+
+  /// More than these stand too close for a finger to tell apart, and run together as a line.
+  static const _mostColumns = 45;
 
   @override
   Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-
-    // fl_chart needs doubles to draw a line. This is the one place a figure becomes a double
-    // — for the geometry of the plot only. Every label and every tooltip beside it is still
-    // rendered from the original decimal string.
-    //
-    // Indexed against the whole series, not against the points that have a figure. Dropping
-    // the absent ones used to re-index x as well, so the remaining buckets were redrawn
-    // closer together and the line across the hole had a slope the data does not have.
-    final spots = <FlSpot>[
-      for (var i = 0; i < points.length; i++)
-        if (points[i]['value'] != null)
-          FlSpot(i.toDouble(), double.tryParse('${points[i]['value']}') ?? 0),
-    ];
-
-    if (spots.length < 2) {
-      return SizedBox(
-        height: 120,
-        child: Center(
-          child: Text(
-            Strings.of(context)('metric.noData'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
-          ),
-        ),
-      );
+    final strings = Strings.of(context);
+    if (points.where((one) => one['value'] != null).length < 2) {
+      return Blank(title: strings('metric.noData'), room: Room.row);
     }
 
-    final (minY, maxY) = _extent(spots);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
-
-    return ChartSweep(
-      child: SizedBox(
-        height: 190,
-        child: LineChart(
-          // Zero, deliberately: fl_chart would otherwise tween one dataset into
-          // the next over 150ms, drawing a run of amounts nobody measured. The
-          // arrival is revealed by the sweep around this chart instead.
-          duration: Duration.zero,
-          LineChartData(
-            minY: minY,
-            maxY: maxY,
-            // Zero is drawn on top of the grid whenever the axis reaches below it: a closing
-            // balance of −4,629,603 means nothing without the nothing it is under.
-            extraLinesData: ExtraLinesData(
-              horizontalLines: [
-                if (minY < 0)
-                  HorizontalLine(
-                    y: 0,
-                    color: colors.subtle.withValues(alpha: 0.55),
-                    strokeWidth: 1,
-                    dashArray: const [4, 3],
-                  ),
-              ],
-            ),
-            gridData: FlGridData(
-              show: true,
-              drawVerticalLine: false,
-              horizontalInterval: (maxY - minY) / 3,
-              getDrawingHorizontalLine: (_) =>
-                  FlLine(color: colors.subtle.withValues(alpha: 0.18), strokeWidth: 1),
-            ),
-            borderData: FlBorderData(show: false),
-            titlesData: FlTitlesData(
-              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              bottomTitles: AxisTitles(
-                sideTitles: SideTitles(
-                  showTitles: true,
-                  reservedSize: 26,
-                  interval: (points.length / 4).ceilToDouble(),
-                  // The last point only where the steps reach it: one step short, its label is drawn
-                  // over its neighbour's.
-                  maxIncluded: (points.length - 1) % (points.length / 4).ceil() == 0,
-                  getTitlesWidget: (value, meta) {
-                    final index = value.round();
-                    if (index < 0 || index >= points.length) return const SizedBox.shrink();
-                    return SideTitleWidget(
-                      meta: meta,
-                      space: 6,
-                      // The first and the last label stay inside the card.
-                      fitInside: SideTitleFitInsideData.fromTitleMeta(meta, distanceFromEdge: 0),
-                      child: Text(
-                        grain == null
-                            ? formats.dateShort('${points[index]['bucket']}'.replaceAll(' ', 'T'))
-                            : formats.bucketShort(
-                                '${points[index]['bucket']}'.replaceAll(' ', 'T'),
-                                grain,
-                              ),
-                        style: TextStyle(fontSize: 10, color: colors.subtle),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-            lineTouchData: LineTouchData(
-              touchTooltipData: LineTouchTooltipData(
-                // The tooltip is the only place this chart states an exact figure, so it is
-                // held to the design system's own `--chart-tooltip-*` pair rather than to
-                // fl_chart's default — a single slate in both themes, which the app's own
-                // text colour met at 3.13:1 in the light theme.
-                getTooltipColor: (_) => colors.chartTooltipBackground,
-                // A white tooltip over a white card needs an edge to be a tooltip at all.
-                tooltipBorder: BorderSide(color: colors.subtle.withValues(alpha: 0.45)),
-                // `spot.x`, not `spot.spotIndex`: a series with a gap in it is several bars,
-                // and `spotIndex` counts within one of them. The x value is the bucket.
-                getTooltipItems: (touched) => [
-                  for (final spot in touched)
-                    LineTooltipItem(
-                      '${figureRun(const MoneyFormat().format(Decimal.tryParse(points[spot.x.round()]['value']) ?? Decimal.zero, decimals: moneyDecimals([decimals])), currency: currency)}${unit == null ? '' : ' $unit'}'
-                      '\n${formats.date('${points[spot.x.round()]['bucket']}'.replaceAll(' ', 'T'))}',
-                      TextStyle(
-                        color: colors.chartTooltipText,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            lineBarsData: _bars(context, spots),
-          ),
-        ),
-      ),
+    final measure = Measure(
+      currency: currency,
+      decimals: moneyDecimals([decimals]),
+      unit: unit == null ? '' : ' $unit',
     );
-  }
-
-  /// The vertical extent of the plot, read off the data rather than assumed.
-  ///
-  /// `minY: 0` was hard-coded and `maxY` was `max * 1.15`, which is right for a magnitude —
-  /// revenue, quantity, a count — and wrong for anything signed. The cash-flow screen draws a
-  /// closing balance through this widget under a card titled "Closing balance by bucket", so
-  /// a month that runs out of money had its line pinned to the floor; and for a wholly
-  /// negative horizon, which the repository's own captured fixture is (all thirty closings
-  /// about −4.6M), `maxY` fell to the `<= 0 ? 1` branch and the axis was 0..1 with no part of
-  /// the line inside it.
-  ///
-  /// Zero stays on the axis in both directions. A series that never goes below zero still
-  /// starts there, so a 3% rise is not drawn as a doubling; a series that does goes as far
-  /// below as the data does, with the same padding at both ends.
-  (double, double) _extent(List<FlSpot> spots) {
-    var low = spots.map((s) => s.y).reduce((a, b) => a < b ? a : b);
-    var high = spots.map((s) => s.y).reduce((a, b) => a > b ? a : b);
-
-    if (low > 0) low = 0;
-    if (high < 0) high = 0;
-
-    final span = high - low;
-    final pad = span > 0 ? span * 0.15 : 1.0;
-
-    return (low < 0 ? low - pad : low, high + pad);
-  }
-
-  /// The line, in as many pieces as the data has runs.
-  ///
-  /// Two cuts, for two different reasons. A bucket with no figure at all breaks the series:
-  /// the call sites pass `isAvailable ? raw : null`, and joining across that would draw a
-  /// measurement nobody made. A bucket the period does not cover in full is drawn dashed from
-  /// one point early, so a fortnight of trade is not read as a collapse and the two still
-  /// meet.
-  List<LineChartBarData> _bars(BuildContext context, List<FlSpot> spots) {
-    LineChartBarData bar(List<FlSpot> of, {bool dashed = false}) => LineChartBarData(
-      spots: of,
-      isCurved: false,
-      barWidth: 2.4,
-      color: PremierColors.of(context).brand,
-      dashArray: dashed ? const [6, 4] : null,
-      // A run of one has no line to show, so the point itself is what says the figure is
-      // there. Without this a bucket between two absent ones would simply be missing.
-      dotData: FlDotData(show: of.length == 1),
-      belowBarData: BarAreaData(
-        show: true,
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            PremierColors.of(context).brand.withValues(alpha: dashed ? 0.12 : 0.26),
-            PremierColors.of(context).brand.withValues(alpha: 0.0),
-          ],
-        ),
-      ),
-    );
-
-    // Runs of buckets that are next to each other on the axis and all have a figure.
-    final runs = <List<FlSpot>>[];
-    for (final spot in spots) {
-      if (runs.isEmpty || spot.x != runs.last.last.x + 1) {
-        runs.add([spot]);
-      } else {
-        runs.last.add(spot);
-      }
-    }
-
-    final cut = partialFrom;
-    final bars = <LineChartBarData>[];
-
-    for (final run in runs) {
-      if (cut == null || run.length < 2) {
-        bars.add(bar(run, dashed: cut != null && cut > 0 && run.first.x >= cut));
-        continue;
-      }
-
-      final at = run.indexWhere((spot) => spot.x >= cut);
-      if (at < 0 || cut <= 0) {
-        bars.add(bar(run));
-      } else if (at == 0) {
-        bars.add(bar(run, dashed: true));
-      } else {
-        bars.add(bar(run.sublist(0, at)));
-        bars.add(bar(run.sublist(at - 1), dashed: true));
-      }
-    }
-
-    return bars;
+    return isBalance || points.length > _mostColumns
+        ? River(
+            daysOf(strings, points, grain: grain, partialFrom: partialFrom, isNotYet: isNotYet),
+            says: says,
+            measure: measure,
+          )
+        : Columns(
+            plotsOf(strings, points, grain: grain, partialFrom: partialFrom),
+            says: says,
+            measure: measure,
+            goodIsUp: goodIsUp,
+          );
   }
 }
 
@@ -818,78 +669,25 @@ class BarList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (rows.isEmpty) {
-      return Text(
-        Strings.of(context)('metric.noData'),
-        style: Theme.of(context).textTheme.bodySmall
-            ?.copyWith(color: PremierColors.of(context).subtle),
-      );
-    }
+    if (rows.isEmpty) return Blank(title: Strings.of(context)('metric.noData'), room: Room.row);
 
-    final top = Decimal.tryParse(rows.first['value']);
-
-    return Column(
-      children: [
-        for (final row in rows) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 7),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${row['label'] ?? row['key']}',
-                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (secondaryKey != null && row[secondaryKey] != null)
-                            Text(
-                              '${row[secondaryKey]}',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: PremierColors.of(context).subtle,
-                                fontSize: 11.5,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    MoneyText(
-                      row['value'],
-                      // The breakdown's own currency: a share of revenue is money, and this
-                      // list is read beside figures that carry their code.
-                      currency: currency,
-                      decimals: decimals,
-                      style: Theme.of(context).textTheme.bodyLarge
-                          ?.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                ProgressBar(percent: _share(row, top), height: 6),
-              ],
-            ),
+    return Bars(
+      [
+        for (final row in rows)
+          Bar(
+            '${row['label'] ?? row['key']}',
+            Decimal.tryParse(row['value']),
+            about: secondaryKey == null || row[secondaryKey] == null
+                ? null
+                : '${row[secondaryKey]}',
+            length: double.tryParse('${row['share']}'),
           ),
-        ],
       ],
+      // The breakdown's own currency: a share of revenue is money, and this list is read beside
+      // figures that carry their code.
+      measure: Measure(currency: currency, decimals: decimals),
+      // The share the API gave, or the value against the largest row when it gave none.
+      most: rows.any((row) => double.tryParse('${row['share']}') != null) ? 100 : null,
     );
-  }
-
-  /// The share the API gave, or the value against the largest row when it gave none.
-  double _share(Map<String, dynamic> row, Decimal? top) {
-    final share = double.tryParse('${row['share']}');
-    if (share != null) return share;
-    final value = double.tryParse('${row['value']}');
-    final max = top == null ? null : double.tryParse(top.toString());
-    if (value == null || max == null || max == 0) return 0;
-    return (value / max) * 100;
   }
 }

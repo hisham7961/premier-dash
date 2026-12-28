@@ -15,6 +15,7 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/tax_ledger.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
@@ -139,7 +140,7 @@ class _Register extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         switch (register) {
           TaxRegister.credits => _Credits(data, any: entries.isNotEmpty, inForce: inForce.length),
@@ -317,7 +318,7 @@ class _LossesState extends State<_Losses> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (kept.length > 1)
           ChoiceMenu<String>(
@@ -358,7 +359,7 @@ class _Schedule extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: strings('legal.taxEntry.results.lead'),

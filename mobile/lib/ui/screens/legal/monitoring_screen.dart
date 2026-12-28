@@ -14,6 +14,7 @@ import '../../../models/looks.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -86,7 +87,7 @@ class _Watched extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: strings('legal.monitoring.found'),
@@ -213,7 +214,7 @@ class _LookResult extends StatelessWidget {
         if (isUnfinished(seen))
           ProseText(
             saidOf(strings, seen['state']) ?? '',
-            style: plain?.copyWith(color: colors.negative, fontWeight: FontWeight.w600),
+            style: plain?.copyWith(color: colors.negative, fontWeight: FontWeight.w500),
           )
         else if (lookState(seen) == 'running')
           ProseText(saidOf(strings, seen['state']) ?? '', style: plain),
@@ -362,7 +363,7 @@ List<Widget> _partsOf(BuildContext context, Desk desk, Json look) {
             (strings('legal.monitoring.attempts'), told['attempts']),
             (strings('legal.monitoring.receipts'), told['receipts']),
           ])
-            Figure(words, counted(count as num?), kind: MetricKind.count),
+            StripFigure(words, counted(count as num?), kind: MetricKind.count),
         ],
       )
     else
@@ -480,11 +481,11 @@ class _LookScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(Strings.of(context)('legal.modules.monitoring'))),
+    appBar: HeadBar(title: ScreenTitle(Strings.of(context)('legal.modules.monitoring'))),
     body: SectionedPage(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           RecordHead(
             title: name,

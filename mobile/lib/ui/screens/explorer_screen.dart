@@ -17,10 +17,14 @@ import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/signs.dart';
 import '../widgets/analysis.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 /// What the Explorer needs before it can offer anything: the figures and the breakdowns
 /// this reader may use.
@@ -161,7 +165,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
       groups.putIfAbsent(metric.group, () => []).add(metric);
     }
 
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -232,7 +236,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
     final arabic = strings.isArabic;
     final supported = _supported(vocabulary.metrics);
 
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -332,10 +336,13 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
               CheckboxListTile(
                 value: shared,
                 contentPadding: EdgeInsets.zero,
-                title: Text(strings('explorer.share'), style: const TextStyle(fontSize: 13.5)),
+                title: Text(
+                  strings('explorer.share'),
+                  style: const TextStyle(fontSize: TypeStep.one),
+                ),
                 subtitle: Text(
                   strings('explorer.shareHint'),
-                  style: const TextStyle(fontSize: 11.5),
+                  style: const TextStyle(fontSize: TypeStep.zero),
                 ),
                 onChanged: (value) => refresh(() => shared = value ?? false),
               ),
@@ -379,7 +386,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -424,7 +431,10 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (question.description.isNotEmpty)
-                            Text(question.description, style: const TextStyle(fontSize: 11.5)),
+                            Text(
+                              question.description,
+                              style: const TextStyle(fontSize: TypeStep.zero),
+                            ),
                           FactsLine([
                             if (!question.mine && question.author != null)
                               strings('explorer.sharedBy', {'name': question.author}),
@@ -432,12 +442,12 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                               strings('explorer.lastRun', {
                                 'when': formats.dateTime(question.lastRunAt),
                               }),
-                          ], style: const TextStyle(fontSize: 11.5)),
+                          ], style: const TextStyle(fontSize: TypeStep.zero)),
                         ],
                       ),
                       trailing: question.mine
                           ? IconButton(
-                              icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                              icon: const Icon(Signs.trash, size: 20),
                               tooltip: strings('app.delete'),
                               onPressed: () async {
                                 await widget.auth.intelligence.remove(question.id);
@@ -467,12 +477,12 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
     final colors = PremierColors.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('explorer.title')),
         actions: [
           IconButton(
             tooltip: strings('explorer.savedTitle'),
-            icon: const Icon(Icons.bookmark_border_rounded),
+            icon: const Icon(Signs.bookmark),
             onPressed: _openSaved,
           ),
           FilterButton(filters: widget.filters),
@@ -491,7 +501,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
           final chosenDimensions = vocabulary.dimensions.where((d) => _dimensions.contains(d.id));
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+            padding: pageRoom(context),
             children: [
               Text(
                 strings('explorer.intro'),
@@ -619,7 +629,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                     const SizedBox(width: 10),
                     OutlinedButton.icon(
                       onPressed: _save,
-                      icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                      icon: const Icon(Signs.bookmarkAdd, size: 18),
                       label: Text(strings('explorer.save')),
                     ),
                   ],
@@ -675,12 +685,12 @@ class _Chooser extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(Corner.inner),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colors.subtle.withValues(alpha: 0.4)),
+          color: context.shades.up,
+          borderRadius: BorderRadius.circular(Corner.inner),
         ),
         child: Row(
           children: [
@@ -691,18 +701,20 @@ class _Chooser extends StatelessWidget {
                   Text(
                     label,
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: 11, color: colors.muted),
+                        ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     value,
-                    style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(fontSize: 13.5, color: empty ? colors.subtle : colors.text),
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      fontSize: TypeStep.one,
+                      color: empty ? colors.subtle : colors.text,
+                    ),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.expand_more_rounded, size: 20, color: colors.subtle),
+            Icon(Signs.down, size: 20, color: colors.subtle),
           ],
         ),
       ),

@@ -14,7 +14,7 @@ import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Figure;
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -385,7 +385,7 @@ class _ComplianceRecordPageState extends State<ComplianceRecordPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(_title)),
+    appBar: HeadBar(title: ScreenTitle(_title)),
     body: SectionedPage(
       child: AsyncSection<({Json? answer})>(
         load: _ask,
@@ -393,7 +393,7 @@ class _ComplianceRecordPageState extends State<ComplianceRecordPage> {
         builder: (context, read) => switch (read.answer) {
           final answer? => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: widget.regions(context, answer),
           ),
           null => Padding(
@@ -478,25 +478,20 @@ class RowsCard extends StatelessWidget {
     final small = theme.textTheme.bodySmall;
     final clear = MediaQuery.textScalerOf(context).scale(14);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    return Tile(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 12),
+            padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 10, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (title case final title?)
                   Row(
                     children: [
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(title, style: theme.textTheme.titleMedium),
-                        ),
-                      ),
+                      Expanded(child: Headline(title)),
                       if (action case (final words, final onTap)?) _EndButton(words, onTap),
                     ],
                   ),
@@ -522,11 +517,11 @@ class RowsCard extends StatelessWidget {
           if (most case final few?)
             FewRows(rows, most: few)
           else
-            for (final row in rows) ...[const Divider(), row],
+            for (final row in rows) ...[const RowLine(), row],
           if (foot.isNotEmpty) ...[
-            const Divider(),
+            const RowLine(),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 6,
@@ -606,7 +601,7 @@ class RowTile extends StatelessWidget {
   /// is measured alike.
   final bool isAligned;
 
-  static const _mark = 20.0;
+  static const _mark = 18.0;
   static const _beforeMark = 4.0;
 
   @override
@@ -615,23 +610,20 @@ class RowTile extends StatelessWidget {
     final colors = PremierColors.of(context);
     final name = ProseText(
       title,
-      style: theme.textTheme.titleMedium?.copyWith(
-        fontSize: 15,
-        color: quiet ? colors.muted : null,
-      ),
+      style: theme.textTheme.titleSmall?.copyWith(color: quiet ? colors.muted : null),
     );
 
     final body = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
-        16,
+        18,
         12,
         acts.isNotEmpty
-            ? 2
+            ? 6
             : onTap != null || action != null
-            ? 8
+            ? 12
             : isAligned
-            ? 8 + _beforeMark + _mark
-            : 16,
+            ? 12 + _beforeMark + _mark
+            : 18,
         12,
       ),
       child: Row(
@@ -658,13 +650,13 @@ class RowTile extends StatelessWidget {
           ),
           if (onTap != null) ...[
             const SizedBox(width: _beforeMark),
-            Icon(Icons.chevron_right_rounded, size: _mark, color: colors.subtle),
+            Icon(Signs.onward, size: _mark, color: colors.subtle),
           ],
           if (action case (final words, final press)?) _EndButton(words, press),
           if (acts.isNotEmpty)
             IconButton(
               tooltip: Strings.of(context)('legal.compliance.actions'),
-              icon: Icon(Icons.more_vert_rounded, size: 20, color: colors.muted),
+              icon: Icon(Signs.moreDown, size: 20, color: colors.muted),
               onPressed: () async {
                 final chosen = await _chosenOf(context, acts);
                 if (chosen != null && context.mounted) await chosen.form!(context);
@@ -741,10 +733,12 @@ class LinkLine extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ProseText(
-              words,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: PremierColors.of(context).brand, fontWeight: FontWeight.w600),
+            Row(
+              spacing: Space.one,
+              children: [
+                Flexible(child: ProseText(words, style: context.type.labelLarge)),
+                Icon(Signs.onward, size: 16, color: context.shades.text3),
+              ],
             ),
             ?below,
           ],
@@ -795,9 +789,9 @@ class Folded extends StatelessWidget {
     shape: const Border(),
     collapsedShape: const Border(),
     expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-    tilePadding: EdgeInsets.symmetric(horizontal: bare ? 0 : 16),
-    childrenPadding: flush || bare ? EdgeInsets.zero : const EdgeInsets.fromLTRB(16, 0, 16, 14),
-    title: ProseText(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 15)),
+    tilePadding: EdgeInsets.symmetric(horizontal: bare ? 0 : 18),
+    childrenPadding: flush || bare ? EdgeInsets.zero : const EdgeInsets.fromLTRB(18, 0, 18, 16),
+    title: ProseText(title, style: context.type.titleSmall),
     subtitle: subtitle,
     children: children,
   );
@@ -854,10 +848,10 @@ class FewRows extends StatelessWidget {
     builder: (context, shown, more) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final row in rows.take(shown)) ...[const Divider(), row],
+        for (final row in rows.take(shown)) ...[const RowLine(), row],
         if (more.isNotEmpty) ...[
-          const Divider(),
-          Padding(padding: const EdgeInsets.fromLTRB(8, 2, 8, 4), child: more.single),
+          const RowLine(),
+          Padding(padding: const EdgeInsets.fromLTRB(10, 2, 10, 6), child: more.single),
         ],
       ],
     ),
@@ -951,13 +945,13 @@ class DateDue extends StatelessWidget {
           if (what case final words? when words.isNotEmpty) TextSpan(text: '$words '),
           TextSpan(
             text: isolated(whole(formatsOf(context).date(on))),
-            style: TextStyle(color: colors.text, fontWeight: FontWeight.w600),
+            style: TextStyle(color: colors.text, fontWeight: FontWeight.w500),
           ),
           if (far != null)
             TextSpan(
               text: '${strings.isArabic ? '،' : ','} ${whole(far)}',
               style: TextStyle(
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
                 color: left < 0
                     ? colors.negative
                     : left <= 30

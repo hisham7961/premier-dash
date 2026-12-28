@@ -15,6 +15,7 @@ import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../models/what_applies.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -57,13 +58,13 @@ class DiscoveryScreen extends StatelessWidget {
 }
 
 /// What the four counts of a page leave out, in the order both pages say it.
-List<Figure> answerFigures(
+List<StripFigure> answerFigures(
   Strings strings,
   Json counts, {
   VoidCallback? Function(String answer)? onTap,
 }) => [
   for (final key in const [...otherAnswers, 'by_a_person'])
-    Figure(
+    StripFigure(
       strings('legal.applies.counts.$key'),
       counted(counts[key]),
       kind: MetricKind.count,
@@ -113,7 +114,7 @@ class _Everybody extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: strings('legal.applies.counts.yes'),
@@ -149,7 +150,7 @@ class _Everybody extends StatelessWidget {
 
   /// The two counts a reader looks for. The others are a step further, on the company's own page.
   Widget _counts(BuildContext context, Strings strings, Json counts) => Wrap(
-    spacing: 14,
+    spacing: Space.two,
     runSpacing: 2,
     children: [
       for (final key in const ['yes', 'unknown'])

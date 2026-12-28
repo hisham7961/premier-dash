@@ -517,7 +517,7 @@ class _Pair extends StatelessWidget {
             style: isOpen(remark, match)
                 ? small?.copyWith(
                     color: PremierColors.of(context).warning,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   )
                 : small,
           ),

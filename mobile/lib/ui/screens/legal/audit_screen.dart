@@ -15,6 +15,7 @@ import '../../../models/audit.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../state/legal_scope.dart' show isNotOnOdoo;
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/states.dart';
 import 'account_roles_screen.dart';
@@ -139,7 +140,7 @@ class _Books extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (_Whose.tells(data)) _Whose(books: these, answer: data),
         if (view == 'years')
@@ -253,7 +254,7 @@ class _NowState extends State<_Now> with Acts {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         for (final run in running)
           RunProgress.of(

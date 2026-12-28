@@ -2,6 +2,8 @@
 /// not know says so, with its rows where it has some, and one it cannot read harms itself alone.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
@@ -9,6 +11,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/enterprise_view.dart';
 import '../../../../models/metric.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' show Hatched, Signs;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
@@ -100,7 +103,7 @@ Drawn _figures(BuildContext context, FiguresBlock block) {
               ViewFigure(
                 first.value,
                 style: Theme.of(context).textTheme.displaySmall
-                    ?.copyWith(fontSize: 28, fontWeight: FontWeight.w700),
+                    ?.copyWith(fontSize: TypeStep.five, fontWeight: FontWeight.w500),
               ),
               ..._aroundTile(context, first),
             ],
@@ -180,16 +183,15 @@ class _Openable extends StatelessWidget {
           button: true,
           child: InkWell(
             onTap: open,
-            child: Row(
-              children: [
-                Expanded(child: child),
-                const SizedBox(width: 4),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: PremierColors.of(context).subtle,
-                ),
-              ],
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                children: [
+                  Expanded(child: child),
+                  const SizedBox(width: 4),
+                  Icon(Signs.onward, size: 20, color: PremierColors.of(context).subtle),
+                ],
+              ),
             ),
           ),
         );
@@ -218,7 +220,7 @@ Drawn _bars(BuildContext context, BarsBlock block) {
               bar.value,
               longest,
               // Below nought is told by its sign as well.
-              color: (placeOf(bar.value) ?? 0) < 0 ? PremierColors.of(context).negative : null,
+              color: (placeOf(bar.value) ?? 0) < 0 ? context.shades.outflow : null,
             ),
             if (second != null && bar.beside != null)
               ProseText('$second: ${figureSaid(strings, bar.beside)}', style: small),
@@ -249,13 +251,12 @@ const _notKnown = {'unknown', 'not_known', 'rest', 'other'};
 
 Drawn _shares(BuildContext context, SharesBlock block) {
   final strings = Strings.of(context);
-  final colors = PremierColors.of(context);
-  final inks = [colors.brand, colors.info, colors.warning, colors.positive];
+  final shades = context.shades;
+  final most = math.max(1, block.parts.length - 1);
+  // From the first to the last ever quieter: each is told by its name and its place, and no colour judges it.
   Color? inkOf(int at) => _notKnown.contains(block.parts[at].key)
       ? null
-      : at < inks.length
-      ? inks[at]
-      : colors.subtle;
+      : Color.lerp(shades.body, shades.text2, at / most * 0.75);
   final widths = [for (final part in block.parts) double.tryParse(part.share ?? '') ?? 0];
 
   return drawn(
@@ -264,13 +265,13 @@ Drawn _shares(BuildContext context, SharesBlock block) {
         groundSay(strings, 'whole'),
         child: ViewFigure(
           block.whole,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500),
         ),
       ),
       if (widths.any((one) => one > 0))
         ExcludeSemantics(
           child: SizedBox(
-            height: 14,
+            height: 26,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 2,
@@ -316,25 +317,26 @@ Drawn _shares(BuildContext context, SharesBlock block) {
 String _percent(Strings strings, String share) =>
     valueSaid(strings, share, const Metric(state: MetricState.ok, meta: {'unit': 'percent'}));
 
-/// The colour of a part, and an empty outline for what nobody knows.
+/// The colour of a part, and hatched where nobody knows what it is.
 class _Swatch extends StatelessWidget {
   const _Swatch(this.ink);
 
   final Color? ink;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: ink,
-      border: ink == null ? Border.all(color: PremierColors.of(context).muted) : null,
-      borderRadius: BorderRadius.circular(3),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(Corner.mark);
+
+    return ink == null
+        ? Hatched(radius: radius, step: 5, color: context.shades.text3)
+        : DecoratedBox(
+            decoration: BoxDecoration(color: ink, borderRadius: radius),
+          );
+  }
 }
 
 Drawn _steps(BuildContext context, StepsBlock block) {
   final strings = Strings.of(context);
-  final colors = PremierColors.of(context);
   final places = [for (final line in block.lines) placeOf(line.value)];
   // A way with a hole in it stands on nothing after the hole, and is not drawn.
   final bars = places.contains(null) ? null : _between(places.cast<double>());
@@ -349,7 +351,7 @@ Drawn _steps(BuildContext context, StepsBlock block) {
             line.value,
             signed: !line.isTotal,
             style: Theme.of(context).textTheme.bodyLarge
-                ?.copyWith(fontWeight: line.isTotal ? FontWeight.w700 : FontWeight.w500),
+                ?.copyWith(fontWeight: line.isTotal ? FontWeight.w500 : FontWeight.w500),
           ),
           onTap: context.opens(line.link),
           isAligned: leadsOn,
@@ -358,11 +360,12 @@ Drawn _steps(BuildContext context, StepsBlock block) {
               LengthBar(
                 from: bars[at].$1,
                 to: bars[at].$2,
+                isEstimate: line.value.isEstimate,
                 color: line.isTotal
-                    ? colors.brand
+                    ? null
                     : places[at]! < 0
-                    ? colors.negative
-                    : colors.positive,
+                    ? context.shades.outflow
+                    : context.shades.inflow,
               ),
             if (line.share case final share?)
               Text(_percent(strings, share), style: Theme.of(context).textTheme.bodySmall),
@@ -445,7 +448,7 @@ Drawn _cohorts(BuildContext context, CohortsBlock block) {
       decoration: BoxDecoration(
         color: PremierColors.of(context).brand.withValues(alpha: shade),
         border: Border.all(color: PremierColors.of(context).subtle.withValues(alpha: 0.3)),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Corner.mark),
       ),
       child: MergeSemantics(
         child: Column(
@@ -456,7 +459,7 @@ Drawn _cohorts(BuildContext context, CohortsBlock block) {
               metric.isAvailable || metric.isRange
                   ? figureSaid(strings, metric)
                   : groundSay(strings, 'notKnown'),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
             ),
           ],
         ),

@@ -11,6 +11,7 @@ import '../../../models/json.dart';
 import '../../../models/legal_products.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../record_detail_screens.dart';
@@ -204,7 +205,7 @@ class _Markets extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (soldWithout(countries).isNotEmpty)
           SoldWithoutAFile(
@@ -516,7 +517,7 @@ class _ClaimRow extends StatelessWidget {
         children: [
           Text(
             isolated(inLanguage(strings, claim['text'], claim['text_ar']) ?? ''),
-            style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
+            style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
           ),
           if (claim['retired_at'] case final String on)
             ProseText(
@@ -575,7 +576,7 @@ class _Batches extends StatelessWidget {
               children: [
                 Text(
                   isolated('${batch['name']}'),
-                  style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
+                  style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
                 ),
                 FactRow(
                   strings('legal.products.one.expires'),

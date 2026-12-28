@@ -130,7 +130,7 @@ class _Matters extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         StandingLead(
           label: said('lead'),
@@ -207,7 +207,7 @@ class _Matter extends StatelessWidget {
             expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
             title: Text(
               strings.plural('legal.taxRegister.matters.rules', rules.length),
-              style: small?.copyWith(fontWeight: FontWeight.w600),
+              style: small?.copyWith(fontWeight: FontWeight.w500),
             ),
             children: [
               // Two countries may have a rule of one name, so each says where it is from.

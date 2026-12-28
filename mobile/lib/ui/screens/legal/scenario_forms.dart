@@ -70,7 +70,7 @@ class KindSheet extends StatelessWidget {
             for (final kind in members)
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Corner.inner)),
                 enabled: seesTheBooks || !isFromTheBooks(kind),
                 title: Text(
                   _called(strings, mapOf(kinds[kind])),

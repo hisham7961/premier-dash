@@ -10,6 +10,7 @@ import '../../../models/filings.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/file_needs.dart';
 import '../../widgets/primitives.dart';
@@ -260,7 +261,8 @@ class _Rows extends StatelessWidget {
           for (var row = 0; row < rows.length && row < shown; row++)
             PanelRow(
               children: [
-                if (headed) cell(row, 0, theme.textTheme.titleMedium?.copyWith(fontSize: 15)),
+                if (headed)
+                  cell(row, 0, theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two)),
                 for (var at = headed ? 1 : 0; at < columns.length; at++)
                   FigureRow(
                     start: Text('${columns[at]['label']}', style: theme.textTheme.bodySmall),

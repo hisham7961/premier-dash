@@ -29,6 +29,7 @@ import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Shape;
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/what_it_needs.dart';
@@ -321,7 +322,7 @@ void main() {
               if (!isRight) fault('draws ${block.state.name}');
             }
             if (find.byType(StaleNotice).evaluate().isNotEmpty) fault('shows an answer of before');
-            if (find.byType(Skeleton).evaluate().isNotEmpty) fault('goes on waiting');
+            if (find.byType(Shape).evaluate().isNotEmpty) fault('goes on waiting');
 
             final lines = page.lines.map(_plain).toList();
             for (final said in lines) {

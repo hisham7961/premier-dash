@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/voice.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 
 class RecordingBar extends StatelessWidget {
   const RecordingBar({
@@ -45,7 +46,7 @@ class RecordingBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: PremierColors.of(context).negative.withValues(alpha: 0.12),
         border: Border.all(color: PremierColors.of(context).negative),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Semantics(
         liveRegion: true,
@@ -58,7 +59,7 @@ class RecordingBar extends StatelessWidget {
               strings('assistant.recording'),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: PremierColors.of(context).negative,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(width: 8),
@@ -77,11 +78,7 @@ class RecordingBar extends StatelessWidget {
             IconButton(
               tooltip: strings('assistant.recordingStop'),
               onPressed: onStop,
-              icon: Icon(
-                Icons.stop_circle_rounded,
-                size: 26,
-                color: PremierColors.of(context).negative,
-              ),
+              icon: Icon(Signs.stop, size: 26, color: PremierColors.of(context).negative),
             ),
           ],
         ),
@@ -164,7 +161,7 @@ class TranscriptNote extends StatelessWidget {
         border: Border.all(
           color: odd ? PremierColors.of(context).warning : PremierColors.of(context).info,
         ),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Text(
         [
