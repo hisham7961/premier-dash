@@ -43,11 +43,13 @@ const props = defineProps({
 });
 
 const openable = useOpenable();
+/** The currency is written once, by the figure that leads; a fact in another one, or beside a range, writes its own. */
+const isSaid = (metric) => isAvailable(props.metric) && !isRange(props.metric) && metric?.currency === props.metric.currency;
 const isKnown = computed(() => props.statement === null && (isAvailable(props.metric) || isRange(props.metric)));
 </script>
 
 <template>
-  <Gripping :form="form ?? 'plain'" :wide="form === 'bay' ? 4 : 7" :rows="rows" class="area" :class="{ 'area--alone': !$slots.beside, 'area--plain': !form, 'area--after': besideFirst }">
+  <Gripping :form="form ?? 'plain'" :wide="form === 'bay' ? 4 : 7" :rows="rows" :beside-first="besideFirst" class="area" :class="{ 'area--alone': !$slots.beside, 'area--plain': !form, 'area--after': besideFirst }">
     <template #lead="{ grips }">
     <Tile class="area__lead" rank="lead" :title="label" :period="period" :to="to" :wide="12" :grips="grips">
       <template v-if="$slots.acts" #acts><slot name="acts" /></template>
@@ -70,7 +72,7 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
             -->
             <dd class="big" :class="fact.tone ? `area__fact--${fact.tone}` : null">
               <template v-if="fact.text !== undefined">{{ fact.text }}</template>
-              <component :is="fact.to && openable(fact.to) ? RouterLink : 'span'" v-else v-bind="fact.to && openable(fact.to) ? { to: openable(fact.to), 'aria-label': fact.label } : {}"><FigureText :metric="fact.metric" :kind="fact.kind ?? 'money'" :show-currency="false" /></component>
+              <component :is="fact.to && openable(fact.to) ? RouterLink : 'span'" v-else v-bind="fact.to && openable(fact.to) ? { to: openable(fact.to), 'aria-label': fact.label } : {}"><FigureText :metric="fact.metric" :kind="fact.kind ?? 'money'" :show-currency="!isSaid(fact.metric)" /></component>
               <ChangeBadge v-if="fact.change" class="area__moved" v-bind="fact.change" />
             </dd>
           </div>
@@ -115,6 +117,5 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 /* Not in each other: the lead two parts of three, and what stands beside ends on its line. */
 .area--plain :deep(> .gripping__beside) { display: flex; flex-direction: column; gap: var(--space-2); }
 .area--plain :deep(> .gripping__beside > .tile:last-child:not(:first-child)) { flex: 1 1 auto; }
-@media (max-width: 1099px) { .area--after :deep(> .gripping__beside) { order: -1; } }
-@media (min-width: 1100px) { .area--plain:not(.area--alone) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+@media (min-width: 1100px) { .area--plain:not(.area--alone) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .area--plain.area--after :deep(> .gripping__lead) { order: -1; } }
 </style>

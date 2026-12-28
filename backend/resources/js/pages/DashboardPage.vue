@@ -429,7 +429,7 @@ watch(() => filters.query, () => {
 
 <style scoped>
 .quiet { font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-3); }
-.push { margin-block-start: auto; }
+.push { margin-block-start: auto; padding-block-start: var(--space-3); }
 .gap { margin-block-start: var(--space-3); }
 .mid { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-name); }
 .small { margin: 0 0 var(--space-1); font-size: var(--type-4); line-height: var(--leading-tight); font-weight: var(--weight-name); }

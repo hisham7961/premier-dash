@@ -596,8 +596,9 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .waits__quiet { display: flex; align-items: center; gap: var(--space-2); margin: auto; font-weight: 500; }
 
 @media (max-width: 719px) { .owed { flex-direction: column; } .owed__says { flex: none; } .owed__ages { align-self: stretch; margin: 0; } }
-@media (min-width: 720px) { .owed { grid-column: 1 / -1; } }
-@media (min-width: 1100px) { .owed { grid-column: span 5; } .waits { grid-column: span 4; } }
+/* Across the whole width the last column would stand beneath the round button: it begins under the cut. */
+@media (min-width: 720px) { .owed { grid-column: 1 / -1; } .owed__ages { margin-block-start: var(--space-8); } }
+@media (min-width: 1100px) { .owed { grid-column: span 5; } .owed__ages { margin-block-start: 0; } .waits { grid-column: span 4; } }
 .end__falls { margin-block-start: auto; }
 .is-gripping .end__falls { margin-inline-end: var(--clear); }
 .is-gripping .end__band { margin-inline-end: var(--clear); }
@@ -606,7 +607,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 
 .capital {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     gap: var(--space-5) var(--space-6);
     margin: 0;
 }
