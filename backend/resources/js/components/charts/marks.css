@@ -1,0 +1,72 @@
+/*
+ * The marks of every drawing of the product, once. A mark takes three steps of one hue (`--a` lit, `--b` the hue, `--c` deep; `looks.js`
+ * hands them out) and runs from the first at its head to the last at its foot. A colour is a matter, on every page the same:
+ * docs/design/CHARTS.md holds the list.
+ *
+ *   mk            it happened
+ *   mk has-bead   with a bead in its cap, where it is as thick as a finger
+ *   mk is-now     the one that stands now: the lime of the brand with water in it, black with lime water on white
+ *   mk is-ahead   plan, forecast, estimate, not whole yet: hatched
+ *   mk is-none    nobody knows: hatched without a hue
+ *   is-found      the one somebody points at: brighter, with a bubble
+ *   is-quiet      everything else, while one is pointed at
+ *
+ * On a piece that is a whole block of colour everything is drawn in the one ink of the block, stronger and weaker.
+ */
+:root { --foot-amber: #1f1200; --foot-teal: #00201b; --foot-aqua: #00201b; --foot-sky: #001a2b; --foot-lime: #0d1000; }
+:root[data-theme='light'] { --foot-amber: #ffffff; --foot-teal: #ffffff; --foot-aqua: #ffffff; --foot-sky: #ffffff; }
+.drawn, .marks {
+    --a: var(--hue-lit, var(--center-a, var(--violet-lit))); --b: var(--hue, var(--center-b, var(--violet-hue))); --c: var(--hue-deep, color-mix(in oklab, var(--b) 68%, black)); --foot: #ffffff; --ink-b: var(--center-on, #ffffff); 
+    --behind: var(--fill-b, var(--tile));
+    --shade: color-mix(in srgb, var(--scrim) 40%, transparent);
+    /* The same leaning in all of them, neutral and in the hue of whatever it lies on. */
+    --hatching: repeating-linear-gradient(135deg, var(--hatch) 0 1.6px, transparent 1.6px 6.5px);
+    --water: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cpattern id='w' width='34' height='10' patternUnits='userSpaceOnUse' patternTransform='rotate(-24)'%3E%3Cpath d='M-2 5C4 1 11 1 17 5S30 9 36 5' fill='none' stroke='%23738f00' stroke-width='2.4'/%3E%3C/pattern%3E%3Crect width='100%25' height='100%25' fill='url(%23w)'/%3E%3C/svg%3E");
+}
+:root[data-theme='light'] :is(.drawn, .marks) { --water: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cpattern id='w' width='34' height='10' patternUnits='userSpaceOnUse' patternTransform='rotate(-24)'%3E%3Cpath d='M-2 5C4 1 11 1 17 5S30 9 36 5' fill='none' stroke='%23d2fb28' stroke-width='2.4'/%3E%3C/pattern%3E%3Crect width='100%25' height='100%25' fill='url(%23w)'/%3E%3C/svg%3E"); }
+:root[data-theme='light'] .ink :is(.drawn, .marks) { --water: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cpattern id='w' width='34' height='10' patternUnits='userSpaceOnUse' patternTransform='rotate(-24)'%3E%3Cpath d='M-2 5C4 1 11 1 17 5S30 9 36 5' fill='none' stroke='%23738f00' stroke-width='2.4'/%3E%3C/pattern%3E%3Crect width='100%25' height='100%25' fill='url(%23w)'/%3E%3C/svg%3E"); }
+.block :is(.drawn, .marks), .block :is(.drawn, .marks) * { --a: color-mix(in srgb, var(--on) 58%, var(--fill-b)); --b: color-mix(in srgb, var(--on) 50%, var(--fill-b)); --c: color-mix(in srgb, var(--on) 42%, var(--fill-b)); --foot: var(--off); }
+.block :is(.drawn, .marks), :root[data-theme='light'] .block :is(.drawn, .marks) { --water: none; }
+
+/* Said again for each part, because a colour is worked out where it is declared and a mark may have a hue of its own. */
+:is(.drawn, .marks), :is(.drawn, .marks) * { --hatching-own: repeating-linear-gradient(135deg, var(--b) 0 2.6px, transparent 2.6px 7px); }
+
+.mk { background: linear-gradient(180deg, var(--a), var(--b) 42%, var(--c)); }
+.mk.is-foot { background: linear-gradient(0deg, var(--a), var(--b) 42%, var(--c)); }
+.mk.is-along { background: linear-gradient(90deg, var(--c), var(--b) 50%, var(--a)); }
+.mk.is-along:dir(rtl) { background: linear-gradient(270deg, var(--c), var(--b) 50%, var(--a)); }
+.mk.is-now { background: var(--now); }
+.mk.is-now::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--water); clip-path: inset(0 round var(--round, 8px)); }
+.mk.is-ahead { background: var(--hatching-own); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b) 55%, transparent); }
+.mk.is-ahead.is-now { background: repeating-linear-gradient(135deg, var(--now) 0 2.6px, transparent 2.6px 7px); box-shadow: inset 0 0 0 1.5px var(--now); }
+.mk.is-none { background: var(--hatching); opacity: 0.55; }
+.is-found > .mk:not(.is-now, .is-none) { filter: brightness(1.14); }
+/* The bead: a light that lies in a bite of the ground. */
+.mk.has-bead::before { content: ''; position: absolute; z-index: 1; inset-block-start: -3px; inset-inline-start: calc(50% - 5px); inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 4.5px var(--behind); }
+.mk.has-bead.is-foot::before { inset-block: auto -3px; }
+.mk.has-bead.is-now::before { background: var(--now); }
+.is-quiet { opacity: 0.36; }
+
+/* What the pointer reads: one card for all of them. */
+.says { position: absolute; z-index: 4; box-sizing: border-box; padding: 9px 15px; border-radius: 16px; background: var(--bone); color: var(--on-bone); font-size: var(--type-0); line-height: 1.45; box-shadow: 0 12px 26px -6px var(--shade); pointer-events: none; }
+.says p { margin: 0; }
+.says :is(b, strong) { font-weight: var(--weight-name); }
+.says em { font-style: normal; }
+.says :is(dt, em, small) { color: inherit; opacity: 0.8; }
+.says dl { display: grid; grid-template-columns: auto auto; gap: 1px var(--space-4); margin: 0; }
+.says dl > div { display: contents; }
+.says dt { display: flex; align-items: center; gap: 6px; }
+.says dd { margin: 0; direction: ltr; text-align: end; font-size: var(--type-1); font-weight: var(--weight-name); white-space: nowrap; }
+
+@media (prefers-reduced-motion: no-preference) {
+    /* A mark comes up once, when its drawing arrives. What changes afterwards goes from where it stood. */
+    .mk--up { transform-origin: 50% 100%; animation: mark-rise 0.62s var(--spring) calc(var(--n, 0) * 24ms + 60ms) backwards; }
+    .mk--down { transform-origin: 50% 0; animation: mark-rise 0.62s var(--spring) calc(var(--n, 0) * 24ms + 120ms) backwards; }
+    .mk--on { transform-origin: 0 50%; animation: mark-run 0.62s var(--spring) calc(var(--n, 0) * 34ms + 60ms) backwards; }
+    :dir(rtl) > .mk--on { transform-origin: 100% 50%; }
+    .mk--in { animation: mark-appear 0.45s calc(var(--n, 0) * 26ms + 60ms) backwards; }
+    .mk--grow { transform-box: fill-box; transform-origin: 50% 50%; animation: mark-grow 0.6s var(--spring) calc(var(--n, 0) * 26ms + 60ms) backwards; }
+}
+@keyframes mark-grow { from { opacity: 0; transform: scale(0.5); } }
+@media (forced-colors: active) { .mk { forced-color-adjust: none; } }
+@media print { .mk { print-color-adjust: exact; } }

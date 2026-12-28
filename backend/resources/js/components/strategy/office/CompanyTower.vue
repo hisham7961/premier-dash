@@ -122,7 +122,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
       </TileGrid>
 
       <TileGrid>
-        <Tile v-if="petals.length" :title="t('current.score')" :wide="5" hue="teal" to="/strategy/health">
+        <Tile v-if="petals.length" :title="t('current.score')" :wide="5" tint="teal" to="/strategy/health">
           <div class="rosy">
             <Rose v-model:near="nearPart" :label="t('current.score')" :parts="petals" :hues="PETAL" :size="206"><b class="num rosy__score">{{ score.score.value === null ? '—' : formatNumber(score.score.value, { locale, decimals: 1 }) }}</b><small>/ 100</small></Rose>
             <ul class="rosy__parts">
@@ -131,13 +131,13 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
           </div>
         </Tile>
         <Tile v-else-if="health.isLoading.value" :title="t('current.score')" :wide="5" aria-busy="true"><i class="skeleton asked" /></Tile>
-        <Tile v-if="allCases > 0" :title="t('current.openCases')" :wide="3" hue="coral" to="/strategy/incidents">
+        <Tile v-if="allCases > 0" :title="t('current.openCases')" :wide="3" tint="coral" to="/strategy/incidents">
           <p class="say"><strong class="num">{{ formatNumber(allCases, { locale }) }}</strong></p>
           <div class="pile" aria-hidden="true"><template v-for="one in cases" :key="one.key"><i v-for="n in Math.min(120, one.value)" :key="n" :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }" /></template></div>
           <Strata class="grave" :label="t('current.openCases')" :parts="cases" :say="(n) => formatNumber(n, { locale })" :height="0" :columns="2" />
         </Tile>
         <Tile v-else-if="guard.isLoading.value" :title="t('current.openCases')" :wide="3" aria-busy="true"><i class="skeleton asked" /></Tile>
-        <Tile v-if="lines.length" :title="t('current.reached')" :wide="4" hue="lime" to="/strategy/objectives">
+        <Tile v-if="lines.length" :title="t('current.reached')" :wide="4" tint="lime" to="/strategy/objectives">
           <ul class="aims">
             <li v-for="one in lines" :key="one.key">
               <span dir="auto">{{ one.name }}</span><b class="num">{{ one.reached === null ? one.state : `${formatNumber(one.reached, { locale, decimals: 1 })}%` }}</b>
@@ -149,15 +149,15 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
       </TileGrid>
 
       <TileGrid>
-        <Tile v-for="course in courses" :key="course.key" :title="course.name" :period="course.currency" :wide="courses.length > 1 ? 6 : 5" hue="sky">
+        <Tile v-for="course in courses" :key="course.key" :title="course.name" :period="course.currency" :wide="courses.length > 1 ? 6 : 5" tint="sky">
           <Landscape v-if="course.isKnown" :label="course.name" :points="course.points" :rows="[{ key: 'line', name: t('current.daily'), hue: 'sky', values: course.values, solid: true }]" :say="short" :height="196" :dots="false" />
           <NoteLine :notes="[tower.lines_are_of ? word('linesOf', { day: formatDate(tower.lines_are_of, locale) }) : null, ...course.gaps].filter(Boolean)" />
         </Tile>
         <Tile v-if="courses.length === 0" :title="word('linesTitle')" :wide="5"><NothingYet :text="word('noLines')" /></Tile>
-        <Tile v-if="stages.length" :title="t('current.stages')" :wide="3" hue="aqua" to="/strategy/pipeline">
+        <Tile v-if="stages.length" :title="t('current.stages')" :wide="3" tint="aqua" to="/strategy/pipeline">
           <ul class="steps"><li v-for="(one, n) in stages" :key="one.key"><i :style="{ inlineSize: `${Math.max(16, one.share * 100)}%`}"><b class="num">{{ formatNumber(one.total, { locale }) }}</b></i><span>{{ one.name }}</span></li></ul>
         </Tile>
-        <Tile v-if="decisions.length" :title="t('current.decisions')" :wide="4" hue="gold" to="/strategy/decisions">
+        <Tile v-if="decisions.length" :title="t('current.decisions')" :wide="4" tint="gold" to="/strategy/decisions">
           <ol class="decide">
             <li v-for="one in decisions" :key="one.key" :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined" dir="auto">{{ one.title }}</component><small>{{ one.state }}<bdi :class="{ 'is-dated': one.isDated }">{{ one.when }}</bdi></small></li>
           </ol>

@@ -22,7 +22,9 @@ import StateBlock from '../components/StateBlock.vue';
 import OpenableLink from '../components/legal/OpenableLink.vue';
 import RankingPanel from '../components/RankingPanel.vue';
 import LeadArea from '../components/layout/LeadArea.vue';
+import DotCount from '../components/layout/DotCount.vue';
 import NeedsYou from '../components/layout/NeedsYou.vue';
+import Tile from '../components/layout/Tile.vue';
 import TileGrid from '../components/layout/TileGrid.vue';
 import Columns from '../components/charts/Columns.vue';
 import FigureText from '../components/ui/FigureText.vue';
@@ -131,10 +133,13 @@ const counts = useCounted({
 });
 
 const waiting = computed(() => [
-    counts.of('invoice') > 0 ? { key: 'invoice', kind: t('orders.toInvoice'), figure: { metric: { state: 'ok', value: counts.of('invoice') }, kind: 'count' }, note: t('sales.waitsAnyDay'), to: TO_INVOICE } : null,
-    counts.of('late') > 0 ? { key: 'late', kind: t('sales.lateGoods'), figure: { metric: { state: 'ok', value: counts.of('late') }, kind: 'count' }, note: t('sales.waitsAnyDay'), to: LATE } : null,
-    hasQuoted.value ? { key: 'quoted', kind: t('sales.open_quotations'), figure: { metric: quoted.value }, title: quoted.value.meta?.records ? tn('sales.quotations', quoted.value.meta.records, { n: formatNumber(quoted.value.meta.records, { locale: locale.value }) }) : null, to: '/orders?state=draft' } : null,
+    counts.of('invoice') > 0 ? { key: 'invoice', count: counts.of('invoice'), kind: t('orders.toInvoice'), figure: { metric: { state: 'ok', value: counts.of('invoice') }, kind: 'count' }, note: t('sales.waitsAnyDay'), to: TO_INVOICE } : null,
+    counts.of('late') > 0 ? { key: 'late', count: counts.of('late'), hue: 'coral', kind: t('sales.lateGoods'), figure: { metric: { state: 'ok', value: counts.of('late') }, kind: 'count' }, note: t('sales.waitsAnyDay'), to: LATE } : null,
+    hasQuoted.value ? { key: 'quoted', count: Number(quoted.value.meta?.records ?? 0), hue: 'orchid', kind: t('sales.open_quotations'), figure: { metric: quoted.value }, title: quoted.value.meta?.records ? tn('sales.quotations', quoted.value.meta.records, { n: formatNumber(quoted.value.meta.records, { locale: locale.value }) }) : null, to: '/orders?state=draft' } : null,
 ].filter(Boolean));
+
+/** Something stands beside the lead: what waits, that nothing does, or what each day of the week carries. */
+const isBeside = computed(() => waiting.value.length > 0 || counts.isAsking.value || counts.isKnown.value);
 
 function loadAll() {
     load();
@@ -165,7 +170,11 @@ watch(() => filters.query, loadAll, { deep: true });
         <template v-else>
             <FreshnessBanners :freshness="meta?.freshness" :demo-mode="auth.demoMode" />
 
-            <LeadArea :label="t('sales.value')" :period="about" :metric="headline" :finding="finding" :facts="facts">
+            <!--
+                What was sold takes the whole first window, on the columns of its days. What waits rises into its foot, one dot for
+                each of them, and what else is under way stands beside it as blocks of its own matter.
+            -->
+            <LeadArea :label="t('sales.value')" :period="about" :metric="headline" :finding="finding" :facts="facts" :form="isBeside ? 'bay' : null" :rows="[446, 232]">
                 <template v-if="movement?.percent" #change>
                     <ChangeBadge
                         :percent="movement.percent"
@@ -184,7 +193,7 @@ watch(() => filters.query, loadAll, { deep: true });
                     :decimals="trend.total?.decimals ?? 2"
                     :label="t('dashboard.trend')"
                     :notes="notes"
-                    :height="240"
+                    :height="236"
                 />
                 <StateBlock
                     v-else
@@ -192,17 +201,25 @@ watch(() => filters.query, loadAll, { deep: true });
                     :retryable="false"
                     :body="emptyText(trend?.total, t('table.noResults'), t, locale)"
                 />
-                <MetricNotes source="kpis" :metrics="['confirmed_orders', 'order_count', 'average_order_value', 'sales_tax', 'revenue']" />
 
                 <!-- That nothing waits is said once everybody has answered, and not while one of them is still asked. -->
-                <template v-if="waiting.length > 0 || counts.isAsking.value || counts.isKnown.value || week.length > 0" #beside>
-                    <StateBlock v-if="waiting.length === 0 && counts.isAsking.value" state="loading" :rows="4" />
-                    <NeedsYou v-else-if="waiting.length > 0 || counts.isKnown.value" :title="t('finance.needsYou')" :items="waiting" :nothing="t('sales.nothingWaits')">
+                <template v-if="isBeside" #beside="{ grips }">
+                    <Tile v-if="waiting.length === 0 && counts.isAsking.value" :title="t('finance.needsYou')" loading />
+                    <NeedsYou v-else :title="t('finance.needsYou')" :items="waiting" :nothing="t('sales.nothingWaits')" :grips="grips">
+                        <template #first="{ item }"><DotCount v-if="item.count" class="waits__dots" :count="item.count" /></template>
                         <template #acts="{ item }"><OpenableLink class="waits__act" :to="item.to">{{ t('sales.openThem') }}</OpenableLink></template>
                     </NeedsYou>
+                </template>
+                <template v-if="isBeside" #others>
                     <WeekShares v-if="week.length > 0" :week="week" />
+                    <Tile v-for="one in waiting.slice(1)" :key="one.key" :title="one.kind" :hue="one.hue" :to="one.to">
+                        <p class="also__figure big"><FigureText :metric="one.figure.metric" :kind="one.figure.kind ?? 'money'" /></p>
+                        <p v-if="one.title ?? one.note" class="also__says">{{ one.title ?? one.note }}</p>
+                        <DotCount v-if="one.count" class="also__dots" :count="one.count" :across="20" />
+                    </Tile>
                 </template>
             </LeadArea>
+            <MetricNotes source="kpis" :metrics="['confirmed_orders', 'order_count', 'average_order_value', 'sales_tax', 'revenue']" />
 
             <ClosedPart part="analysis" />
             <TileGrid v-if="seesAnalysis">
@@ -224,5 +241,9 @@ watch(() => filters.query, loadAll, { deep: true });
 </template>
 
 <style scoped>
-.waits__act { color: inherit; font-weight: 500; text-decoration-line: underline; text-underline-offset: 4px; }
+.waits__act { display: inline-flex; align-items: center; min-block-size: var(--frame-touch); padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: var(--weight-name); text-decoration: none; }
+.waits__dots { margin-block: var(--space-4) auto; }
+.also__figure { margin: 0; font-size: var(--type-5); }
+.also__says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: 1.5; color: var(--text-2); }
+.also__dots { margin-block-start: auto; padding-block-start: var(--space-3); max-inline-size: 240px; }
 </style>

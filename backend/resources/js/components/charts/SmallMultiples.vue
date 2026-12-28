@@ -18,7 +18,7 @@ const props = defineProps({
     steps: { type: Array, required: true },
     /** `[{ key, name, values, colour?, note?, to? }]` */
     items: { type: Array, required: true },
-    height: { type: Number, default: 64 },
+    height: { type: Number, default: 72 },
     fromNought: { type: Boolean, default: true },
     /** `(item, index) => string|null`: the figure beside it, where the page says more than its size. */
     tell: { type: Function, default: null },
@@ -45,7 +45,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
     <ul class="many">
       <li v-for="item in items" :key="item.key">
         <p><component :is="opens(item.to) ? 'router-link' : 'span'" class="many__name" :to="opens(item.to) ?? undefined"><bdi>{{ item.name }}</bdi></component><span class="many__figure">{{ told(item) }}<slot name="note" :item="item" :index="shown" /></span></p>
-        <div aria-hidden="true" @pointermove="point" @pointerleave="near = null"><Spark :values="item.values" width="100%" :height="height" :scale="scale" :colour="item.colour ?? 'var(--text)'" :at="near" /><i class="many__foot" /></div>
+        <div aria-hidden="true" @pointermove="point" @pointerleave="near = null"><Spark :values="item.values" width="100%" :height="height" :scale="scale" :colour="item.colour ?? 'var(--b)'" :at="near" area /><i class="many__foot" /></div>
       </li>
     </ul>
   </ChartFrame>
@@ -58,8 +58,8 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
 .many p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-2); margin: 0 0 var(--space-1); }
 .many__name { max-inline-size: 100%; overflow-wrap: anywhere; color: var(--text-2); font-size: var(--type-0); }
 a.many__name { text-decoration: underline; text-underline-offset: 3px; }
-.many__figure { flex: none; font-weight: 500; }
+.many__figure { flex: none; font-size: var(--type-3); font-weight: var(--weight-name); }
 .many div { position: relative; cursor: crosshair; touch-action: pan-y; }
-.many__foot { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 1px; background: var(--line); }
+.many__foot { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 1.5px; background: var(--rest); }
 .many__at { margin: 0 0 var(--space-2); font-size: var(--type-0); color: var(--text-3); }
 </style>

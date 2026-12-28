@@ -92,7 +92,7 @@ export const wideAs = (text, each = 7.2) => String(text ?? '').length * each;
 export function thinned(names, width, { room = 14, least = 1 } = {}) {
     const count = names.length;
     if (count === 0) return new Set();
-    const need = Math.max(...names.map((name) => wideAs(name))) * 1.5 + room;
+    const need = Math.max(...names.map((name) => wideAs(name))) * 1.15 + room;
     const step = Math.max(least, Math.ceil((need * count) / Math.max(width, 1)));
     const nice = [1, 2, 3, 4, 5, 6, 7, 10, 12, 14, 15, 20, 24, 28, 30, 50, 60, 100].find((one) => one >= step) ?? step;
     const shown = new Set();
@@ -104,9 +104,11 @@ export function thinned(names, width, { room = 14, least = 1 } = {}) {
 /** The places of a row a finger at `share` of its width points to. */
 export const slotAt = (share, count) => Math.min(count - 1, Math.max(0, Math.floor(share * count)));
 
-/** How round a column may be at its top: a pill where there is room, a line where there is none. */
-export function roundness(count, width) {
-    const each = (width / Math.max(count, 1)) * 0.76;
+/** How thick a column stands: as a finger where there is room, never wider than a thumb, and always a line of ground between two. */
+export function thickness(count, width) {
+    const slot = width / Math.max(count, 1);
 
-    return Math.max(1, Math.min(14, Math.round(each / 3)));
+    return Math.max(1, Math.min(76, slot - (slot > 34 ? 10 : slot > 16 ? 5 : slot > 7 ? 2 : 1)));
 }
+/** How round it may be at its cap. */
+export const roundness = (count, width) => Math.max(1, Math.min(18, Math.round(thickness(count, width) * 0.42)));

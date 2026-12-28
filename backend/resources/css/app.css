@@ -1,7 +1,7 @@
 /*
  * Premier Dashboard: what every page stands on.
  *
- * Every size, space, corner, time and colour comes out of `design/tokens.json`, which `design/build.mjs` writes into
+ * Every size, space, corner, time, colour, hue and light comes out of `design/tokens.json`, which `design/build.mjs` writes into
  * `tokens.css`. This file holds no value of its own but these: the palette of the Virtual Office, the times a canvas reads
  * from `lib/motion.js`, and the side a column of figures keeps to. `docs/design/SYSTEM.md` says what each token is for.
  *
@@ -49,91 +49,23 @@
     color-scheme: light;
 }
 
-/*
- * The current. Each hue has a light step and a dark step, and a mark runs from the one to the other: `components/charts/HueDefs.vue`
- * holds them as gradients. Water, sand and ember are one family; the lime is ours and stands for what is chosen and what is left.
- */
-:root {
-    --petrol-a: #2a94a8; --petrol-b: #0d5163;
-    --teal-a: #2fd0bd; --teal-b: #0b7f76;
-    --aqua-a: #8ef7e8; --aqua-b: #22c5b5;
-    --sky-a: #8fd3ff; --sky-b: #2f8fe6;
-    --sand-a: #ffedc2; --sand-b: #e6bd66;
-    --gold-a: #ffd873; --gold-b: #ec9d1c;
-    --coral-a: #ffb196; --coral-b: #ff6c49;
-    --ember-a: #ff7a58; --ember-b: #c93a21;
-    --lime-a: #e6ff72; --lime-b: #b6e41f;
-    --mute-a: #3d6f7d; --mute-b: #1d4754;
-    --glow: rgb(47 208 189 / 0.16);
-    --glow-warm: rgb(255 108 73 / 0.10);
-    --tile-a: #0e2d38; --tile-b: #081e26;
-    --rim-a: rgb(168 240 240 / 0.34); --rim-b: rgb(130 210 220 / 0.07);
-    --tile-shade: 0 18px 30px rgb(0 6 10 / 0.42);
-    --stream: rgb(255 255 255 / 0.34);
-    --shine: rgb(255 255 255 / 0.55);
-    --hatch: #7fb0bb;
-}
-:root[data-theme='light'] {
-    --petrol-a: #1c8195; --petrol-b: #0a4557;
-    --teal-a: #1cbcab; --teal-b: #07766d;
-    --aqua-a: #5fe3d3; --aqua-b: #12a698;
-    --sky-a: #6bbcf5; --sky-b: #1c74cf;
-    --sand-a: #ffdf9a; --sand-b: #d9a43c;
-    --gold-a: #ffc648; --gold-b: #e08a0c;
-    --coral-a: #ff9c7c; --coral-b: #f4572f;
-    --ember-a: #f8623f; --ember-b: #b92d15;
-    --lime-a: #ddfb5a; --lime-b: #a9d60f;
-    --mute-a: #c3d9e0; --mute-b: #a5c3cd;
-    --glow: rgb(98 214 214 / 0.38);
-    --glow-warm: rgb(255 170 130 / 0.22);
-    --tile-a: #ffffff; --tile-b: #fbfdfe;
-    --rim-a: rgb(255 255 255 / 1); --rim-b: rgb(9 80 100 / 0.13);
-    --tile-shade: 0 14px 26px rgb(10 70 90 / 0.10);
-    --stream: rgb(255 255 255 / 0.42);
-    --shine: rgb(255 255 255 / 0.5);
-    --hatch: #5d8a97;
-}
-
 /* What a tile lies on, wherever it is asked: the tile that leads has a page of its own colour in it. */
 :root { --ground: var(--page); }
 
-/*
- * The one thing of a screen that needs somebody now: the signal is its ground, and all that stands on it takes its one dark
- * ink. An act in it turns the two round. It has to be a child, because a colour cannot be told from itself.
- */
-.on-signal { --lit: var(--signal); --shade: var(--on-signal); background: radial-gradient(130% 150% at 100% 0, #ffc48f, rgb(255 196 143 / 0) 55%), linear-gradient(160deg, #ff9d78, #ff6a45); color: var(--on-signal); }
-.on-signal > * {
-    --signal: var(--shade);
-    --on-signal: var(--lit);
-    --accent: var(--shade);
-    --on-accent: var(--lit);
-    --accent-ink: var(--shade);
-    --signal-ink: var(--shade);
-    --tile: var(--lit);
-    --text: var(--shade);
-    --text-2: var(--shade);
-    --text-3: var(--shade);
-    --text-muted: var(--shade);
-    --text-subtle: var(--shade);
-    --edge: var(--shade);
-    --bone: var(--shade);
-    --on-bone: var(--lit);
-    --in: var(--shade);
-    --out: var(--shade);
-    --good: var(--shade);
-    --watch: var(--shade);
-    --critical: var(--shade);
-    --line: color-mix(in srgb, var(--shade) 28%, transparent);
-    --control: color-mix(in srgb, var(--shade) 10%, transparent);
-    --control-lit: color-mix(in srgb, var(--shade) 18%, transparent);
-}
+/* A block of colour that is no drawn piece (`layout/Piece.vue`) lays its own ground. Its words take the one ink of the block. */
+.block,
+.on-signal { color: var(--on); }
+.on-signal,
+.block:not(.piece) { background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); }
 
 /*
  * The names the pages were written in, each one an alias of a token. They are said again for `.ink`, because an alias
- * is worked out where it is declared: the tile that leads keeps graphite in the light theme, and everything on it too.
+ * is worked out where it is declared: a piece that stays black in the light theme and a block of colour say theirs anew.
  */
 :root,
-.ink {
+.ink,
+.block,
+.on-signal {
     /* The four grounds, and the lines on them. */
     --bg: var(--page);
     --surface: var(--tile);
@@ -182,17 +114,25 @@
     /* A control at rest and under the pointer, one step from whatever ground it stands on. */
     --control: color-mix(in srgb, var(--text) 7%, transparent);
     --control-lit: color-mix(in srgb, var(--text) 13%, transparent);
+    /* The light on a piece by its former names. */
+    --tile-a: var(--fill-a);
+    --tile-b: var(--fill-b);
+    --rim-a: var(--lit-a);
+    --rim-b: var(--lit-b);
+    --tile-shade: var(--sheet-shade);
+    --groove: var(--ring-rest);
+    --tint: 0.2;
     --neutral: var(--text-3);
     --neutral-text: var(--text-2);
     --neutral-tint: var(--up);
     /* A sign cut into one of those fills. */
     --ink-on-fill: var(--tile);
 
-    /* The four steps of a calendar of heat, from the ground to bone. */
-    --heat-1: color-mix(in srgb, var(--bone) 14%, var(--tile));
-    --heat-2: color-mix(in srgb, var(--bone) 34%, var(--tile));
-    --heat-3: color-mix(in srgb, var(--bone) 60%, var(--tile));
-    --heat-4: var(--bone);
+    /* The four steps of a calendar of heat, from the ground to the hue of the center. */
+    --heat-1: color-mix(in srgb, var(--center-b) 22%, var(--tile));
+    --heat-2: color-mix(in srgb, var(--center-b) 48%, var(--tile));
+    --heat-3: color-mix(in srgb, var(--center-b) 76%, var(--tile));
+    --heat-4: var(--center-b);
 
     /* The furniture of a chart. A canvas cannot read a property, so `lib/chartPalette.js` takes the same from the same source. */
     --chart-axis: var(--line);
@@ -212,13 +152,10 @@
     --e3: 0 24px 80px -8px rgb(0 0 0 / 0.42);
 }
 
-/* A tile that keeps the deep water in the light theme. */
+/* The piece that stays black in the light theme. */
+.ink { color-scheme: dark; }
+.ink:not(.piece) { background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); }
 .ink {
-    --tile-a: #0f3643; --tile-b: #072029;
-    --rim-a: rgb(168 240 240 / 0.4); --rim-b: rgb(130 210 220 / 0.09);
-    --hatch: #7fb0bb;
-    color-scheme: dark;
-    background: linear-gradient(165deg, var(--tile-a), var(--tile-b));
     color: var(--text);
 }
 
@@ -317,9 +254,9 @@ body {
 }
 
 body {
+    /* Black with a breath of water in its depth, or chalk with light on it: seen, and never noticed. */
     background:
-        radial-gradient(1100px 620px at 78% -180px, var(--glow), transparent 70%),
-        radial-gradient(900px 560px at 8% 108%, var(--glow-warm), transparent 70%),
+        radial-gradient(1200px 520px at 50% calc(100% + 120px), var(--glow), transparent 72%),
         var(--page);
     background-attachment: fixed;
     color: var(--text);
@@ -331,9 +268,9 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* What stands out is 500 and no more. */
+/* A name is heavier than what is said of it, and a figure that leads is heavier than both. */
 h1, h2, h3, h4, h5, h6, strong, b, th, dt {
-    font-weight: 600;
+    font-weight: var(--weight-name);
 }
 
 /* A word that leads on is text with a line under it, and the line answers the pointer. */
@@ -469,8 +406,9 @@ details[open] > summary:focus ~ * { animation: come-to-light var(--time-base) va
 }
 
 /*
- * The roles of type. A headline or a name is 500 and no more; a figure that leads is large and light. Nothing is
- * under 12, nothing is set in capitals and no letters are spaced: Arabic knows neither, and both languages look alike.
+ * The roles of type. A name is 600, a figure that leads 660 and the one figure of a page 700. Nothing is under 12,
+ * nothing is set in capitals and no letters are spaced: Arabic knows neither, and both languages look alike. Digits
+ * alone stand a little closer (`.num`, `.fig`), because they are no letters of a word.
  *
  * The figure a screen is about is fluid, because it is the only type whose content has no upper bound: a group's
  * receivables in a currency of three places is as wide as a phone.
@@ -478,15 +416,15 @@ details[open] > summary:focus ~ * { animation: come-to-light var(--time-base) va
 .t-display {
     font-size: clamp(var(--type-5), 7vw, var(--type-6));
     line-height: var(--leading-tight);
-    font-weight: 650;
+    font-weight: var(--weight-lead);
 }
-.t-h1 { font-size: 24px; line-height: var(--leading-head); font-weight: 700; }
-.t-h2 { font-size: var(--type-4); line-height: var(--leading-head); font-weight: 500; }
-.t-h3 { font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; }
+.t-h1 { font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); }
+.t-h2 { font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.t-h3 { font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .t-body { font-size: var(--type-2); line-height: var(--leading-body); }
 .t-body-sm { font-size: var(--type-1); line-height: var(--leading-body); }
 .t-label { font-size: var(--type-1); line-height: var(--leading-head); font-weight: 500; }
-.t-metric { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 650; letter-spacing: -0.02em; }
+.t-metric { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-figure); }
 .t-overline { font-size: var(--type-0); line-height: var(--leading-head); font-weight: 500; }
 
 /* Directional glyphs mirror; logos, charts and numerals never do. */
@@ -661,8 +599,20 @@ html[dir='rtl'] .mirror {
 }
 
 
-/* Where a figure leads it is heavy and close set; what follows the point is quiet beside it. */
-.num, .fig { letter-spacing: -0.012em; }
+/* Digits stand a little closer than letters do. */
+.num, .fig { letter-spacing: -0.018em; }
+
+/* A mark in the ink of what it stands on, for a drawing on a block of colour; and one that rests. */
+.hue-chalk { --hue: var(--text); --hue-lit: var(--text); --hue-deep: var(--text-2); --hue-ink: var(--text); }
+.hue-rest { --hue: var(--rest-lit); --hue-lit: var(--rest-lit); --hue-deep: var(--rest); --hue-ink: var(--text-3); }
+
+/* A large figure: its whole part leads, and the places after the point and the currency stand back from it. */
+.big { font-weight: var(--weight-figure); line-height: var(--leading-tight); }
+.big .fig { gap: 0 6px; }
+.big .fig__after:not(.fig__after--told) { font-size: 0.52em; font-weight: var(--weight-word); letter-spacing: 0; }
+.big .fig__code { font-size: max(var(--type-0), 0.34em); font-weight: var(--weight-word); letter-spacing: 0; }
+.block .change,
+.block .change__label { color: var(--on); }
 
 /* The marks of a drawing come up once, when the page arrives. */
 @keyframes mark-rise { from { transform: scaleY(0); } }

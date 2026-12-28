@@ -1,17 +1,17 @@
 <script setup>
 /*
- * How something went: one line or a few over time, stepped or straight and never curved. One line may have its ground
- * filled. The period before is dashed. What is forecast is a hatched pill from the lowest to the highest it may be,
+ * How something went: one line or a few over time, stepped, straight, or soft through beads that are its figures. One line may have
+ * its ground filled, and says its last figure where it ends. The period before is dashed. What is forecast is a hatched pill from the lowest to the highest it may be,
  * with its middle marked, behind a line that says where today is. Where a figure is missing the line has a gap.
  *
  *     <Course :steps="[{ key: '2026-11', name: 'November 2026', short: 'Nov' }]" :lines="[{ key: 'net', name: 'Net', values: ['12.000'] }]" currency="KWD" />
  */
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import ChartFrame from './ChartFrame.vue';
 import Plot from './Plot.vue';
 import RangeStrip from './RangeStrip.vue';
 import { FIELD, areaPath, bandShapes, linePath } from './lines.js';
-import { dashOf, hueOf, markOf } from './looks.js';
+import { dashOf, hueOf, markOf, toneOf } from './looks.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
 import { down, known, percent, reach, stretch, wideAs } from './scale.js';
 import { useSpan, within } from './span.js';
@@ -38,7 +38,12 @@ const props = defineProps({
     partFrom: { type: Number, default: null },
     /** `[{ value, name }]`: a line across, a limit or a goal. */
     goals: { type: Array, default: () => [] },
-    shape: { type: String, default: 'step' },
+    /** `step`, `straight` or `soft`. Without a word: soft as long as every figure can be a bead on it, stepped where there are more. */
+    shape: { type: String, default: null },
+    /** The hue of the matter, where there is one line. */
+    hue: { type: String, default: null },
+    /** In a small tile: no axis, no frame. */
+    quiet: { type: Boolean, default: false },
     area: { type: Boolean, default: false },
     /** Nought is in the picture. Where it is not, the drawing says so. */
     fromNought: { type: Boolean, default: true },
@@ -67,6 +72,7 @@ const { span, isLong, cut, from } = useSpan(() => all.value.length, { canZoom: (
 const drawn = computed(() => cut(all.value));
 const here = within(at, from, () => drawn.value.length);
 const told = (line, index) => props.tell?.(line, index) ?? say.full(line.values[index]);
+const shaped = computed(() => props.shape ?? (all.value.length <= 31 ? 'soft' : 'step'));
 const isAlone = computed(() => props.lines.length === 1);
 const past = computed(() => props.steps.length);
 const aheadBlank = computed(() => props.ahead.map(() => null));
@@ -81,23 +87,23 @@ const scale = computed(() => reach([
     ...props.goals.map(({ value }) => value),
 ], { zero: props.fromNought }));
 
-const colourOf = (line, index) => line.colour ?? (isAlone.value ? 'var(--text)' : hueOf(index));
+const colourOf = (line, index) => line.colour ?? (isAlone.value ? 'var(--b)' : hueOf(index));
 const paths = computed(() => props.lines.flatMap((line, index) => {
     const values = whole(line.values);
     const cutAt = props.partFrom !== null && props.partFrom > 0 && props.partFrom < past.value ? props.partFrom - from.value : null;
     // A period that is not over is dashed, so that half a month is not read as a fall. It begins where the last whole one ends.
     const sure = cutAt === null ? values : values.map((value, place) => (place < cutAt ? value : null));
-    const rest = cutAt === null ? null : values.map((value, place) => (place >= cutAt - (props.shape === 'step' ? 0 : 1) ? value : null));
+    const rest = cutAt === null ? null : values.map((value, place) => (place >= cutAt - (shaped.value === 'step' ? 0 : 1) ? value : null));
     const own = { key: line.key, colour: colourOf(line, index), dash: line.look === 'dashed' ? '7 5' : isAlone.value ? 'none' : dashOf(index) };
 
     return [
-        ...(compare.value && line.before ? [{ ...own, key: `${line.key}-before`, d: linePath(whole(line.before), scale.value, props.shape), dash: '4 5', isBefore: true }] : []),
-        { ...own, d: linePath(sure, scale.value, props.shape) },
-        ...(rest ? [{ ...own, key: `${line.key}-rest`, d: linePath(rest, scale.value, props.shape), dash: '3 4' }] : []),
+        ...(compare.value && line.before ? [{ ...own, key: `${line.key}-before`, d: linePath(whole(line.before), scale.value, shaped.value), dash: '4 5', isBefore: true }] : []),
+        { ...own, d: linePath(sure, scale.value, shaped.value) },
+        ...(rest ? [{ ...own, key: `${line.key}-rest`, d: linePath(rest, scale.value, shaped.value), dash: '3 4' }] : []),
     ];
 }));
-const ground = computed(() => (props.area && isAlone.value ? areaPath(whole(props.lines[0]?.values), scale.value, props.shape) : null));
-const expected = computed(() => (props.band ? bandShapes(cut(props.band).map((one) => one?.low), cut(props.band).map((one) => one?.high), scale.value, props.shape) : []));
+const ground = computed(() => (props.area && isAlone.value ? areaPath(whole(props.lines[0]?.values), scale.value, shaped.value) : null));
+const expected = computed(() => (props.band ? bandShapes(cut(props.band).map((one) => one?.low), cut(props.band).map((one) => one?.high), scale.value, shaped.value) : []));
 
 const middleOf = (index) => (index + 0.5) / Math.max(1, drawn.value.length);
 /** Where the marks of the lines stand: every figure where there are few, an estimate or a lone figure in any case, and the last one. */
@@ -107,9 +113,9 @@ const dots = computed(() => props.lines.flatMap((line, order) => {
     const last = values.findLastIndex((value) => value !== null);
 
     return values.map((value, index) => ({ value, index })).filter(({ value, index }) => value !== null && (
-        unsure.has(index + from.value) || (!isAlone.value && props.shape !== 'step' && values.length <= 31)
+        unsure.has(index + from.value) || (shaped.value !== 'step' && values.length <= 31)
         || (values[index - 1] ?? null) === null && (values[index + 1] ?? null) === null || (isAlone.value && index === last && props.ahead.length === 0)
-    )).map(({ value, index }) => ({ key: `${line.key}-${index}`, x: middleOf(index), y: down(value, scale.value), colour: colourOf(line, order), look: unsure.has(index + from.value) ? 'ring' : isAlone.value ? 'round' : markOf(order), order }));
+    )).map(({ value, index }) => ({ isLast: isAlone.value && index === last && props.ahead.length === 0 && props.partFrom === null, key: `${line.key}-${index}`, x: middleOf(index), y: down(value, scale.value), colour: colourOf(line, order), look: unsure.has(index + from.value) ? 'ring' : isAlone.value ? 'bead' : markOf(order), order }));
 }));
 const flagged = computed(() => props.flags.map((place) => ({ place, index: place - from.value, y: down(props.lines[0]?.values[place], scale.value) })).filter(({ index, y }) => index >= 0 && index < drawn.value.length && y !== null));
 const touched = (index) => props.lines.map((line, order) => ({ key: line.key, y: down(whole(line.values)[index], scale.value), colour: colourOf(line, order) })).filter(({ y }) => y !== null);
@@ -174,6 +180,7 @@ const table = computed(() => props.table ?? {
 
 /* No point of one line is a point of the next: the old picture fades into the new one. */
 const picture = ref(null);
+const id = `course-${useId()}`;
 let become = null;
 const shape = computed(() => paths.value.map(({ d }) => d).join('|'));
 watch(shape, () => { become = picture.value ? fades(picture.value) : null; }, { flush: 'pre' });
@@ -181,11 +188,13 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
 </script>
 
 <template>
-  <ChartFrame v-bind="frameOf(props)" v-model:compare="compare" :bare="bare" :legend="bare ? [] : legend" :notes="said" :table="table" :can-compare="hasBefore" :height="height" :state="state === 'ready' && all.length === 0 ? 'empty' : state">
-    <Plot ref="plot" v-model:at="here" :count="drawn.length" :height="height" :scale="scale" :tick="axis ? say.tick : null" :names="drawn.map((one) => one.short ?? one.name)" :read="read" :to="(index) => drawn[index]?.to ?? null" :label="label || title || ''" band>
+  <ChartFrame v-bind="frameOf(props)" v-model:compare="compare" :bare="bare" :quiet="quiet" shape="course" :legend="bare ? [] : legend" :notes="said" :table="table" :can-compare="hasBefore" :height="height" :state="state === 'ready' && all.length === 0 ? 'empty' : state">
+    <div :style="toneOf(hue ?? (isAlone ? lines[0]?.colour : null))">
+    <Plot ref="plot" v-model:at="here" :count="drawn.length" :height="height" :scale="scale" :tick="axis && !quiet ? say.tick : null" :names="drawn.map((one) => one.short ?? one.name)" :read="read" :to="(index) => drawn[index]?.to ?? null" :label="label || title || ''" band>
       <template #default="{ at: under }">
-        <svg ref="picture" class="course" :viewBox="`0 0 ${FIELD} ${FIELD}`" preserveAspectRatio="none">
-          <path v-if="ground" class="course__ground" :d="ground" />
+        <svg ref="picture" class="course" :class="{ 'is-alone': isAlone }" :viewBox="`0 0 ${FIELD} ${FIELD}`" preserveAspectRatio="none">
+          <defs><linearGradient :id="id" :y1="scale.high <= 0 ? 1 : 0" x1="0" x2="0" :y2="scale.high <= 0 ? 0 : 1"><stop offset="0" class="course__top" /><stop offset="1" class="course__foot" /></linearGradient></defs>
+          <path v-if="ground" class="course__ground" :d="ground" :fill="`url(#${id})`" />
           <path v-for="one in paths" :key="one.key" class="course__line" :class="{ 'is-before': one.isBefore }" :d="one.d" :stroke="one.colour" :stroke-dasharray="one.dash" />
         </svg>
         <i v-for="(one, index) in expected" :key="`b${index}`" class="course__band" :style="{ clipPath: one }" />
@@ -196,12 +205,13 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
         <i v-if="today !== null" class="course__today" :style="{ insetInlineStart: percent(today) }" />
         <i v-for="goal in goals" :key="goal.name" class="course__goal" :style="{ insetBlockStart: percent(down(goal.value, scale)) }"><b>{{ goal.name }}</b></i>
         <i v-for="mark in marks" :key="mark.at" class="course__mark" :style="{ insetInlineStart: percent(middleOf(mark.at - from)) }"><b>{{ mark.number ?? '' }}</b></i>
-        <i v-for="dot in dots" :key="dot.key" class="course__dot" :class="`is-${dot.look}`" :style="{ insetInlineStart: percent(dot.x), insetBlockStart: percent(dot.y), '--of': dot.colour }" />
+        <i v-for="dot in dots" :key="dot.key" class="course__dot" :class="[`is-${dot.look}`, { 'is-last': dot.isLast }]" :style="{ insetInlineStart: percent(dot.x), insetBlockStart: percent(dot.y), '--of': dot.colour }" />
         <i v-for="one in flagged" :key="`f${one.place}`" class="course__flag" :style="{ insetInlineStart: percent(middleOf(one.index)), insetBlockStart: percent(one.y) }" />
         <b v-if="ends && under === null" class="course__end" :class="{ 'is-under': ends.isUnder }" :style="{ insetInlineEnd: percent(1 - ends.x), insetBlockStart: percent(ends.y) }">{{ ends.text }}</b>
         <template v-if="under !== null"><i v-for="one in touched(under)" :key="`t${one.key}`" class="course__dot course__dot--at" :style="{ insetInlineStart: percent(middleOf(under)), insetBlockStart: percent(one.y), '--of': one.colour }" /></template>
       </template>
     </Plot>
+    </div>
     <RangeStrip v-if="isLong" v-model="span" :values="[...(lines[0]?.values ?? []), ...ahead.map((one) => one.middle)]" :names="all.map((one) => one.name)" />
   </ChartFrame>
 </template>
@@ -209,29 +219,33 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
 <style scoped>
 .course, .course__band { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
 .course { overflow: visible; }
-.course__line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: butt; vector-effect: non-scaling-stroke; }
-.course__line.is-before { stroke-width: 1.75; opacity: 0.75; }
-.course__ground { fill: color-mix(in srgb, var(--text) 9%, transparent); }
+.course__line { fill: none; stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.is-alone .course__line:not(.is-before) { stroke-width: 3.4; }
+.course__line.is-before { stroke: var(--text-3); stroke-width: 2; }
+.course__top { stop-color: var(--b); stop-opacity: 0.62; }
+.course__foot { stop-color: var(--b); stop-opacity: 0.05; }
 .course__band { background: var(--hatching); opacity: 0.8; }
 .course__pill { position: absolute; inset-inline-start: 0; inline-size: calc(100% / var(--count)); transform: translateX(calc(var(--x) * 100%)); }
-.course__pill::before { content: ''; position: absolute; inset-block: 0; inset-inline: max(14%, calc(50% - 16px)); border-radius: 999px; background: var(--hatching); box-shadow: inset 0 0 0 1px var(--edge); }
-.course__pill.is-at::before { color: var(--text); background: var(--hatching-own); box-shadow: inset 0 0 0 1px var(--text); }
+.course__pill::before { content: ''; position: absolute; inset-block: 0; inset-inline: max(14%, calc(50% - 16px)); border-radius: 999px; background: var(--hatching-own); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b) 60%, transparent); }
+.course__pill.is-at::before { background: repeating-linear-gradient(135deg, var(--now) 0 2.6px, transparent 2.6px 7px); box-shadow: inset 0 0 0 1.5px var(--now); }
 .course__middle { position: absolute; inset-inline-start: 0; inline-size: calc(100% / var(--count)); block-size: 0; transform: translateX(calc(var(--x) * 100%)); }
-.course__middle::before { content: ''; position: absolute; inset-inline: max(14%, calc(50% - 16px)); inset-block-start: -1px; block-size: 2px; background: var(--text); }
+.course__middle::before { content: ''; position: absolute; inset-inline: max(14%, calc(50% - 16px)); inset-block-start: -2px; block-size: 4px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--behind); }
 .course__middle.is-alone::before { inset-inline: 0; background: repeating-linear-gradient(90deg, var(--text) 0 4px, transparent 4px 8px); }
 .course__today { position: absolute; inset-block: -4px 0; border-inline-start: 1.5px dotted var(--edge); }
 .course__goal { position: absolute; inset-inline: 0; border-block-start: 1.5px dashed var(--text-2); font-style: normal; }
-.course__goal b, .course__mark b { position: absolute; font-weight: 500; color: var(--text-2); white-space: nowrap; }
-.course__goal b { inset-block-end: 3px; inset-inline-start: 0; }
+.course__goal b, .course__mark b { position: absolute; font-weight: var(--weight-word); color: var(--text-2); white-space: nowrap; }
+.course__goal b { inset-block-end: 3px; inset-inline-start: 0; padding: 0 6px 0 2px; border-radius: 6px; background: var(--behind); }
 .course__mark { position: absolute; inset-block: -6px 0; border-inline-start: 1.5px dotted var(--signal-ink); font-style: normal; }
 .course__mark b { inset-block-start: -10px; inset-inline-start: 5px; color: var(--signal-ink); }
-.course__dot { position: absolute; inline-size: 8px; block-size: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--of); }
+.course__dot { position: absolute; inline-size: 9px; block-size: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--of); box-shadow: 0 0 0 2.5px var(--behind); }
+.course__dot.is-bead { background: var(--behind); box-shadow: inset 0 0 0 2.6px var(--a); }
+.course__dot.is-bead.is-last { inline-size: 13px; block-size: 13px; margin: -6.5px 0 0 -6.5px; background: var(--now); box-shadow: 0 0 0 4px var(--behind); }
 .course__dot.is-square, .course__dot.is-corner { border-radius: 1.5px; }
 .course__dot.is-corner, .course__dot.is-diamond { rotate: 45deg; }
 .course__dot.is-ring, .course__dot.is-frame, .course__dot.is-diamond { background: var(--behind); box-shadow: inset 0 0 0 2px var(--of); }
 .course__dot.is-frame, .course__dot.is-diamond { border-radius: 1.5px; }
-.course__dot--at { inline-size: 12px; block-size: 12px; margin: -6px 0 0 -6px; box-shadow: 0 0 0 2px var(--up); }
-.course__end { position: absolute; padding-inline-end: 2px; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-tight); color: var(--text); transform: translateY(calc(-100% - 9px)); text-shadow: 0 0 4px var(--behind), 0 0 4px var(--behind); }
-.course__end.is-under { transform: translateY(12px); }
+.course__dot--at { inline-size: 13px; block-size: 13px; margin: -6.5px 0 0 -6.5px; background: var(--of); box-shadow: 0 0 0 4px var(--behind); }
+.course__end { position: absolute; padding: 2px 12px; border-radius: 14px; background: var(--now); color: var(--on-now); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); transform: translateY(calc(-100% - 12px)); }
+.course__end.is-under { transform: translateY(14px); }
 .course__flag { position: absolute; inline-size: 16px; block-size: 16px; margin: -8px 0 0 -8px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--watch); }
 </style>

@@ -11,6 +11,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import ChartFrame from './ChartFrame.vue';
 import { isolateFigures } from '../figureText.js';
+import { toneOf } from './looks.js';
 import { useOpening } from './pointer.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
 import { down, percent, stretch } from './scale.js';
@@ -25,7 +26,7 @@ const props = defineProps({
     ...frameProps,
     ...figureProps,
     /**
-     * `[{ key, name, value, sign?, short?, note?, to? }]` in their order. `sign` is 1 or -1 for a step and 0 or nothing for a
+     * `[{ key, name, value, sign?, short?, note?, colour?, to? }]` in their order. `sign` is 1 or -1 for a step and 0 or nothing for a
      * total, which stands on nought. The value has no sign of its own.
      */
     steps: { type: Array, required: true },
@@ -48,7 +49,7 @@ const isNarrow = computed(() => width.value < Math.max(520, props.steps.length *
 const last = computed(() => walked.value.findLast((step) => !step.sign && step.span !== null)?.key ?? null);
 const chosen = computed(() => at.value ?? last.value);
 
-const toneOf = (step) => (step.span === null ? 'unknown' : !step.sign ? (step.to < 0 ? 'loss' : 'total') : step.sign > 0 ? 'up' : 'fall');
+const sideOf = (step) => (step.span === null ? 'unknown' : !step.sign ? (step.to < 0 ? 'loss' : 'total') : step.sign > 0 ? 'up' : 'fall');
 /** The amount with the sign of its direction, so that colour is never the only one to say it. */
 const signed = (step) => (step.value === null || step.value === undefined ? step.value : step.sign ? `${step.sign > 0 ? '+' : '-'}${String(step.value).replace(/^[-−+]/, '')}` : step.value);
 const full = (step) => { const value = signed(step); return String(value ?? '').startsWith('+') ? say.full(String(value).slice(1)).replace(/(?=[\d٠-٩])/, '+') : say.full(value); };
@@ -57,7 +58,7 @@ const short = (step) => { const value = signed(step); return String(value ?? '')
 const spelled = (step) => (step.sign && step.to !== null ? `${full(step)} = ${say.full(Number(step.to.toFixed(props.decimals)))}` : full(step));
 const placed = computed(() => parts.value.runs.map(({ steps, scale }) => ({
     scale,
-    steps: steps.map((step, index) => ({ ...step, tone: toneOf(step), mark: step.span === null ? null : stretch(step.from, step.to, scale, 3 / props.height), end: step.to === null ? null : down(step.to, scale), isLast: index === steps.length - 1 })),
+    steps: steps.map((step, index) => ({ ...step, tone: sideOf(step), mark: step.span === null ? null : stretch(step.from, step.to, scale, 3 / props.height), end: step.to === null ? null : down(step.to, scale), isLast: index === steps.length - 1 })),
 })));
 const many = computed(() => isolate(formatDecimal(String(parts.value.times ?? 1), { decimals: 1, locale: locale.value })));
 /** The glass: from the height the total has on the left to the height it has on the right. */
@@ -92,11 +93,11 @@ const across = (step, scale) => ({ insetInlineStart: percent(1 - down(Math.max(s
         <template v-for="(run, part) in placed" :key="part">
           <div v-if="part === 1" class="fall__glass" :title="t('chart.kit.enlarged', { n: many })" aria-hidden="true"><i :style="{ '--lens': lens, clipPath: lens }" /><span>×{{ many }}</span></div>
           <ol class="fall__run" :style="{ '--steps': run.steps.length, flexGrow: run.steps.length }">
-            <li v-for="step in run.steps" :key="step.key" :class="[`is-${step.tone}`, { 'is-at': step.key === chosen }]">
+            <li v-for="(step, index) in run.steps" :key="step.key" :style="{ '--n': index * 3, ...toneOf(step.colour) }" :class="[`is-${step.tone}`, { 'is-at': step.key === chosen }]">
               <component :is="opens(step.link) || step.mark ? 'button' : 'span'" :type="opens(step.link) || step.mark ? 'button' : undefined" class="fall__step" :aria-pressed="step.mark ? step.key === chosen : undefined" :aria-label="`${step.name}: ${spelled(step)}`" :title="spelled(step)" @click="press(step)">
                 <span class="fall__shaft" aria-hidden="true">
-                  <i v-if="step.mark" class="fall__bar" :data-bar="step.key" :data-run="part" :style="{ insetBlockStart: percent(step.mark.at), blockSize: percent(step.mark.length) }" />
-                  <i v-else class="fall__none" />
+                  <i v-if="step.mark" class="fall__bar mk" :class="step.tone === 'fall' || step.tone === 'loss' ? 'mk--down' : 'mk--up'" :data-bar="step.key" :data-run="part" :style="{ insetBlockStart: percent(step.mark.at), blockSize: percent(step.mark.length) }" />
+                  <i v-else class="fall__none mk is-none" />
                   <i v-if="step.end !== null && !step.isLast" class="fall__wire" :style="{ insetBlockStart: percent(step.end) }" />
                   <em :style="{ insetBlockStart: percent(step.mark?.at ?? 0.5) }">{{ step.key === chosen && width / steps.length > 118 ? full(step) : short(step) }}</em>
                 </span>
@@ -115,7 +116,7 @@ const across = (step, scale) => ({ insetInlineStart: percent(1 - down(Math.max(s
           <li v-for="step in part === 1 ? run.steps.slice(1) : run.steps" :key="step.key" :class="[`is-${step.tone}`, { 'is-at': step.key === chosen }]">
             <component :is="opens(step.link) ? 'router-link' : 'div'" :to="opens(step.link) ?? undefined">
               <span class="fall__name">{{ isolateFigures(step.name) }}</span><span class="fall__amount">{{ full(step) }}</span>
-              <span class="fall__rail" aria-hidden="true"><i v-if="step.mark" class="fall__bar" :style="across(step, run.scale)" /><i v-else class="fall__none" /></span>
+              <span class="fall__rail" aria-hidden="true"><i v-if="step.mark" class="fall__bar mk is-along mk--on" :style="across(step, run.scale)" /><i v-else class="fall__none mk is-none" /></span>
             </component>
           </li>
         </template>
@@ -133,42 +134,39 @@ const across = (step, scale) => ({ insetInlineStart: percent(1 - down(Math.max(s
 .fall__step { display: grid; grid-template-rows: minmax(0, 1fr) 44px; inline-size: 100%; block-size: 100%; padding: 28px 0 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: default; }
 button.fall__step { cursor: pointer; }
 .fall__shaft { position: relative; }
-.fall__bar { position: absolute; border-radius: 10px; background: var(--body); }
-.fall__wide .fall__bar, .fall__wide .fall__none { inset-inline: max(9%, calc(50% - 42px)); }
-.is-total .fall__bar { border-block-start: 2px solid var(--text-3); border-radius: 12px 12px 5px 5px; }
-.is-fall .fall__bar { background: var(--out); }
-.is-up .fall__bar { background: var(--in); }
-.is-loss .fall__bar { background: color-mix(in srgb, var(--out) 34%, var(--body)); border-block-end: 2px solid var(--out); border-radius: 5px 5px 12px 12px; }
-.is-at.is-total .fall__bar { background: var(--grooves), var(--bone); border-color: var(--bone); }
-.is-at.is-loss .fall__bar { background: var(--grooves), var(--out); }
-.is-at.is-fall .fall__bar { background: var(--grooves), var(--out); }
-.is-at.is-up .fall__bar { background: var(--grooves), var(--in); }
-.fall__none { position: absolute; inset-block: 0; border-radius: 10px; background: var(--hatching); opacity: 0.32; }
-.fall__wire { position: absolute; inset-inline: calc(100% - max(9%, 50% - 42px)) calc(-1 * max(9%, 50% - 42px)); block-size: 1px; background: var(--edge); }
-.fall__shaft em { position: absolute; inset-inline: -8px; font-style: normal; font-size: var(--type-1); line-height: var(--leading-tight); color: var(--text); white-space: nowrap; transform: translateY(calc(-100% - 8px)); }
+.fall__bar { position: absolute; border-radius: 14px; --round: 14px; transition: filter var(--time-quick); }
+.fall__wide .fall__bar, .fall__wide .fall__none { inset-inline: max(5px, calc(50% - 44px)); }
+.is-total .fall__bar { border-radius: 18px 18px 7px 7px; }
+.is-fall { --a: var(--amber-lit); --b: var(--amber-hue); --c: var(--amber-deep); }
+.is-up { --a: var(--teal-lit); --b: var(--teal-hue); --c: var(--teal-deep); }
+.is-loss { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); }
+.is-loss .fall__bar { border-radius: 7px 7px 18px 18px; }
+.fall__run:has(button:is(:hover, :focus-visible)) li:not(:has(button:is(:hover, :focus-visible))) .fall__bar { opacity: 0.45; }
+.fall__none { position: absolute; inset-block: 0; border-radius: 14px; }
+.fall__wire { position: absolute; inset-inline: calc(100% - max(5px, 50% - 44px)) calc(-1 * max(5px, 50% - 44px)); border-block-start: 1.5px dashed var(--rest-lit); }
+.fall__shaft em { position: absolute; inset-inline: -8px; font-style: normal; font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-tight); color: var(--text); white-space: nowrap; transform: translateY(calc(-100% - 8px)); }
 .is-unknown .fall__shaft em { color: var(--text-2); white-space: normal; line-height: var(--leading-head); transform: translateY(-50%); }
-.is-at .fall__shaft em { font-weight: 500; }
+li.is-at .fall__shaft em { font-size: var(--type-2); }
 .fall__step b { padding: 8px 3px 0; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-head); color: var(--text-3); display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
-.is-at .fall__step b { color: var(--text); font-weight: 500; }
+.is-at .fall__step b { color: var(--text); font-weight: var(--weight-name); }
 .fall__step:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -2px; border-radius: var(--corner-inner); }
-@media (hover: hover) { button.fall__step:hover b { color: var(--text); } .is-total:not(.is-at) button.fall__step:hover .fall__bar { background: var(--text-3); } }
+@media (hover: hover) { button.fall__step:hover b { color: var(--text); } }
 .fall__glass { position: relative; flex: 0 0 clamp(36px, 6%, 72px); margin-block: 28px 44px; }
-.fall__glass i { position: absolute; inset: 0; background: var(--up); }
+.fall__glass i { position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--b) 34%, transparent), color-mix(in srgb, var(--b) 10%, transparent)); }
 :dir(rtl) > .fall__glass i { transform: scaleX(-1); }
 .fall__glass span { position: absolute; inset-inline: 0; inset-block-end: 12px; text-align: center; font-size: var(--type-0); color: var(--text-2); direction: ltr; }
-.fall__nought { position: absolute; inset-inline: 0; block-size: 1px; background: var(--edge); }
+.fall__nought { position: absolute; inset-inline: 0; block-size: 1.5px; background: var(--rest-lit); }
 .fall__drift { position: absolute; inset-inline: 0; border-block-start: 1.5px dashed var(--watch); }
 /* The steps read down one edge of names and one of amounts; the room between them is what parts them, not a rule. */
 .fall__ladder li > :is(a, div) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--space-3); padding-block: 9px; color: inherit; text-decoration: none; }
 .fall__ladder li + li > :is(a, div) { padding-block-start: var(--space-4); }
 .fall__name { min-inline-size: 0; color: var(--text-2); overflow-wrap: anywhere; }
 a > .fall__name { text-decoration: underline; text-underline-offset: 4px; }
-.fall__amount { font-weight: 500; white-space: nowrap; }
-.fall__rail { position: relative; grid-column: 1 / -1; block-size: 12px; }
-.fall__rail .fall__bar { inset-block: 0; border: 0; border-radius: 6px; }
-.fall__rail .fall__none { inset-inline: 0; border-radius: 6px; }
-.fall__ladder .is-at.is-total .fall__bar { background: var(--bone); }
-.fall__ladder .is-at :is(.fall__name, .fall__amount) { color: var(--text); font-weight: 500; }
+.fall__amount { font-weight: var(--weight-name); white-space: nowrap; }
+.fall__rail { position: relative; grid-column: 1 / -1; block-size: 18px; }
+.fall__rail .fall__bar { inset-block: 0; border-radius: 9px; }
+.fall__rail .fall__none { inset-inline: 0; border-radius: 9px; }
+.fall__ladder .is-at :is(.fall__name, .fall__amount) { color: var(--text); font-weight: var(--weight-name); }
 .fall__lens { display: flex; align-items: center; gap: var(--space-3); padding-block: 6px; color: var(--text-3); font-size: var(--type-0); }
 .fall__lens::before, .fall__lens::after { content: ''; flex: 1; border-block-start: 1px dashed var(--edge); }
 </style>

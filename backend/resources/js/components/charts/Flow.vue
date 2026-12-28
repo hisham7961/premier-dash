@@ -5,8 +5,9 @@
  *
  *     <Flow :nodes="[{ key: 'web', name: 'Online' }]" :links="[{ from: 'web', to: 'cost', value: '935303.300', tone: 'out' }]" currency="KWD" />
  */
-import { computed, ref } from 'vue';
+import { computed, ref, useId } from 'vue';
 import ChartFrame from './ChartFrame.vue';
+import { nameOf, toneOf } from './looks.js';
 import { bandOutline, flowOf, wayOf } from './flow.js';
 import { isolateFigures } from '../figureText.js';
 import { useOpening } from './pointer.js';
@@ -16,7 +17,7 @@ import { useWidth } from './width.js';
 const props = defineProps({
     ...frameProps,
     ...figureProps,
-    /** `[{ key, name, column?, tone?, address? }]`. `tone`: `in`, `out`, `end` for what is left over. */
+    /** `[{ key, name, column?, tone?, address? }]`. `tone`: `in`, `out`, `end` for what is left over, or the name of a hue. */
     nodes: { type: Array, required: true },
     /** `[{ from, to, value, tone?, isUnsure?, address? }]`: from which node to which. */
     links: { type: Array, required: true },
@@ -30,6 +31,7 @@ const { opens } = useOpening();
 const host = ref(null);
 const width = useWidth(host, 900);
 const near = ref(null);
+const id = `flow-${useId()}`;
 const isNarrow = computed(() => width.value < 620);
 const POST = 14;
 const flow = computed(() => flowOf(props.nodes, props.links, { height: props.height, pitch: isNarrow.value ? 50 : 44, gap: isNarrow.value ? 20 : 12 }));
@@ -61,6 +63,10 @@ const bands = computed(() => flow.value.bands.map((band) => {
 
     return { ...band, d: bandOutline(points, band.thick) };
 }));
+/** A band takes the light of where it comes from into where it goes to. */
+const HUE = { in: 'violet', out: 'coral', end: 'violet', plain: 'graphite' };
+const hueOfNode = computed(() => new Map(props.nodes.map((node) => [node.key, HUE[node.tone ?? 'plain'] ?? nameOf(node.tone) ?? 'graphite'])));
+const hueOfBand = (band) => HUE[band.tone] ?? nameOf(band.tone) ?? hueOfNode.value.get(band.to);
 const chosen = computed(() => near.value ?? at.value);
 const way = computed(() => wayOf(flow.value.bands, chosen.value));
 const choose = (key) => { at.value = at.value === key ? null : key; };
@@ -83,10 +89,11 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('cha
     <p class="flow__say"><template v-if="reading"><span>{{ isolateFigures(reading.name) }}</span> <strong>{{ reading.text }}</strong><router-link v-if="reading.to" :to="reading.to">{{ t('chart.kit.records') }}</router-link></template></p>
     <div ref="host" class="flow" :class="{ 'is-chosen': way !== null, 'is-narrow': isNarrow }" :style="{ blockSize: `${height}px`, '--step': `${step}px` }">
       <svg :viewBox="`0 0 ${width} ${height}`" preserveAspectRatio="none" aria-hidden="true">
-        <path v-for="band in bands" :key="band.key" :d="band.d" :class="[`is-${band.tone ?? 'plain'}`, { 'is-on': way?.bands.has(band.key), 'is-unsure': band.isUnsure || band.isBack }]" @pointerenter="near = band.key" @pointerleave="near = null" @click="choose(band.key)" />
+        <defs><linearGradient v-for="band in bands" :id="`${id}-${band.key}`" :key="band.key" x1="0" y1="0" x2="1" y2="0"><stop offset="0" :style="{ stopColor: `var(--${hueOfNode.get(band.from)}-hue)`, stopOpacity: 0.5 }" /><stop offset="1" :style="{ stopColor: `var(--${hueOfBand(band)}-hue)`, stopOpacity: 0.78 }" /></linearGradient></defs>
+        <path v-for="band in bands" :key="band.key" :d="band.d" :fill="band.isUnsure || band.isBack ? `url(#hatch-${hueOfBand(band)})` : `url(#${id}-${band.key})`" :class="[{ 'is-on': way?.bands.has(band.key), 'is-unsure': band.isUnsure || band.isBack }]" @pointerenter="near = band.key" @pointerleave="near = null" @click="choose(band.key)" />
       </svg>
       <button
-        v-for="node in flow.nodes" :key="node.key" type="button" class="flow__node" :class="[`is-${node.tone ?? 'plain'}`, { 'is-on': way?.nodes.has(node.key), 'is-first': node.column === 0, 'is-last': node.column === flow.columns - 1 && flow.columns > 1 }]" :style="{ '--column': node.column, insetBlockStart: `${node.y}px`, blockSize: `${Math.max(node.size, 24)}px`, '--size': `${node.size}px`, ...(isNarrow ? places.get(node.key) : {}) }" :aria-pressed="at === node.key"
+        v-for="node in flow.nodes" :key="node.key" type="button" class="flow__node" :class="[{ 'is-on': way?.nodes.has(node.key), 'is-first': node.column === 0, 'is-last': node.column === flow.columns - 1 && flow.columns > 1 }]" :style="{ ...toneOf(hueOfNode.get(node.key)), '--column': node.column, insetBlockStart: `${node.y}px`, blockSize: `${Math.max(node.size, 24)}px`, '--size': `${node.size}px`, ...(isNarrow ? places.get(node.key) : {}) }" :aria-pressed="at === node.key"
         @pointerenter="near = node.key" @pointerleave="near = null" @focus="near = node.key" @blur="near = null" @click="choose(node.key)"
       ><i aria-hidden="true" /><span><b>{{ isolateFigures(node.name) }}</b><small>{{ say.short(node.value ?? round(node.amount)) }}</small></span></button>
     </div>
@@ -97,20 +104,12 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('cha
 .flow { position: relative; margin-block-start: var(--space-3); }
 .flow svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
 .flow svg:dir(rtl) { transform: scaleX(-1); }
-.flow path { fill: color-mix(in oklab, var(--of, var(--body)) 62%, var(--behind)); cursor: pointer; transition: opacity var(--time-quick); }
-.flow .is-in { --of: var(--in); }
-.flow .is-out { --of: var(--out); }
-.flow .is-end { --of: var(--bone); }
-.flow path:is(.is-in, .is-out) { fill: color-mix(in oklab, var(--of) 42%, var(--behind)); }
-.flow path.is-end { fill: color-mix(in oklab, var(--bone) 30%, var(--behind)); }
-.flow path.is-unsure { fill-opacity: 0.4; stroke: var(--of, var(--edge)); stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
-.is-chosen path:not(.is-on) { opacity: 0.2; }
-.flow path.is-on:not(.is-in, .is-out, .is-end) { fill: var(--body); }
-.flow path.is-on:is(.is-in, .is-out) { fill: color-mix(in oklab, var(--of) 72%, var(--behind)); }
+.flow path { cursor: pointer; transition: opacity var(--time-base) var(--spring); }
+.is-chosen path:not(.is-on) { opacity: 0.16; }
 .flow__node { position: absolute; inset-inline-start: calc(var(--column) * var(--step)); display: flex; align-items: center; max-inline-size: calc(var(--step) * 0.72); padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--type-1); line-height: var(--leading-head); text-align: start; cursor: pointer; transition: opacity var(--time-quick); }
-.flow__node i { flex: none; align-self: flex-start; inline-size: 14px; block-size: max(3px, var(--size)); border-radius: 5px; background: var(--of, var(--text-3)); }
+.flow__node i { flex: none; align-self: flex-start; inline-size: 14px; block-size: max(4px, var(--size)); border-radius: 7px; background: linear-gradient(180deg, var(--a), var(--b) 42%, var(--c)); }
 .flow__node span { min-inline-size: 0; padding-inline-start: 10px; }
-.flow__node b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: 500; overflow-wrap: anywhere; }
+.flow__node b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .flow__node small { font-size: var(--type-0); color: var(--text-2); }
 /* At the last column there is nothing behind it, so its names stand before it. */
 .flow__node.is-last { inset-inline: auto 0; flex-direction: row-reverse; }
@@ -128,6 +127,6 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('cha
 .is-narrow .flow__node small { display: none; }
 .is-narrow { margin-block-start: 28px; }
 .flow__say { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); min-block-size: 24px; margin: 0; color: var(--text-2); }
-.flow__say strong { font-weight: 500; color: var(--text); }
+.flow__say strong { font-weight: var(--weight-name); color: var(--text); }
 .flow__say a { color: var(--text); font-size: var(--type-0); text-underline-offset: 4px; }
 </style>

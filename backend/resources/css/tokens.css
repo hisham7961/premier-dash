@@ -3,12 +3,22 @@
     --face: 'Geist', 'Alexandria', 'IBM Plex Sans Arabic', system-ui, sans-serif;
     --type-0: 12px;
     --type-1: 13px;
-    --type-2: 14.5px;
+    --type-2: 15px;
     --type-3: 17px;
-    --type-4: 20px;
-    --type-5: 28px;
-    --type-6: 42px;
-    --type-7: 64px;
+    --type-4: 21px;
+    --type-5: 30px;
+    --type-6: 46px;
+    --type-7: 68px;
+    --figure-small: 20px;
+    --figure-middle: 24px;
+    --figure-large: 30px;
+    --figure-lead: 56px;
+    --figure-great: 68px;
+    --weight-text: 400;
+    --weight-word: 500;
+    --weight-name: 600;
+    --weight-figure: 660;
+    --weight-lead: 700;
     --leading-tight: 1.1;
     --leading-head: 1.35;
     --leading-body: 1.6;
@@ -21,102 +31,353 @@
     --space-6: 32px;
     --space-7: 48px;
     --space-8: 64px;
-    --corner-mark: 4px;
-    --corner-inner: 12px;
-    --corner-tile: 22px;
+    --corner-mark: 6px;
+    --corner-small: 12px;
+    --corner-inner: 20px;
+    --corner-tile: 28px;
     --corner-pill: 999px;
+    --frame-rail: 76px;
+    --frame-open: 256px;
+    --frame-bar: 112px;
+    --frame-round: 46px;
+    --frame-touch: 44px;
+    --frame-gap: 10px;
+    --frame-cut: 60px;
+    --frame-grip: 176px;
     --time-quick: 180ms;
     --time-base: 240ms;
     --time-slow: 320ms;
     --spring: linear(0, 0.113, 0.318, 0.513, 0.668, 0.781, 0.859, 0.911, 0.945, 0.967, 0.981, 0.989, 0.995, 0.998, 1);
+    /* A hue as a block, the ground of words: from its lit end to its deep one, and what is written on it. The same in both themes. */
+    --lime-from: #e2ff5e; --lime-to: #c2ec0d; --lime-on: #0d1000; --lime-fill: linear-gradient(165deg, var(--lime-from), var(--lime-to));
+    --violet-from: #783cf0; --violet-to: #5c22d4; --violet-on: #ffffff; --violet-fill: linear-gradient(165deg, var(--violet-from), var(--violet-to));
+    --azure-from: #2459e8; --azure-to: #1141d0; --azure-on: #ffffff; --azure-fill: linear-gradient(165deg, var(--azure-from), var(--azure-to));
+    --coral-from: #ff8468; --coral-to: #ff6242; --coral-on: #1c0500; --coral-fill: linear-gradient(165deg, var(--coral-from), var(--coral-to));
+    --orchid-from: #df86ff; --orchid-to: #c65cf0; --orchid-on: #17001f; --orchid-fill: linear-gradient(165deg, var(--orchid-from), var(--orchid-to));
+    --teal-from: #45e3cf; --teal-to: #14bfab; --teal-on: #00201b; --teal-fill: linear-gradient(165deg, var(--teal-from), var(--teal-to));
+    --aqua-from: #8ff3e6; --aqua-to: #4fd9c8; --aqua-on: #00201b; --aqua-fill: linear-gradient(165deg, var(--aqua-from), var(--aqua-to));
+    --amber-from: #ffc65a; --amber-to: #ffa60a; --amber-on: #1f1200; --amber-fill: linear-gradient(165deg, var(--amber-from), var(--amber-to));
+    --sky-from: #92d2ff; --sky-to: #5fb2f0; --sky-on: #001a2b; --sky-fill: linear-gradient(165deg, var(--sky-from), var(--sky-to));
+    --petrol-from: #0e5870; --petrol-to: #073645; --petrol-on: #ffffff; --petrol-fill: linear-gradient(165deg, var(--petrol-from), var(--petrol-to));
+    --graphite-from: #34363d; --graphite-to: #202226; --graphite-on: #ffffff; --graphite-fill: linear-gradient(165deg, var(--graphite-from), var(--graphite-to));
+    /* Hues by their former names. */
+    --gold: var(--amber); --gold-a: var(--amber-a); --gold-b: var(--amber-b); --gold-lit: var(--amber-lit); --gold-hue: var(--amber-hue); --gold-deep: var(--amber-deep); --gold-ink: var(--amber-ink); --gold-from: var(--amber-from); --gold-to: var(--amber-to); --gold-on: var(--amber-on); --gold-fill: var(--amber-fill);
+    --sand: var(--amber); --sand-a: var(--amber-a); --sand-b: var(--amber-b); --sand-lit: var(--amber-lit); --sand-hue: var(--amber-hue); --sand-deep: var(--amber-deep); --sand-ink: var(--amber-ink); --sand-from: var(--amber-from); --sand-to: var(--amber-to); --sand-on: var(--amber-on); --sand-fill: var(--amber-fill);
+    --ember: var(--coral); --ember-a: var(--coral-a); --ember-b: var(--coral-b); --ember-lit: var(--coral-lit); --ember-hue: var(--coral-hue); --ember-deep: var(--coral-deep); --ember-ink: var(--coral-ink); --ember-from: var(--coral-from); --ember-to: var(--coral-to); --ember-on: var(--coral-on); --ember-fill: var(--coral-fill);
+    --mute: var(--graphite); --mute-a: var(--graphite-a); --mute-b: var(--graphite-b); --mute-lit: var(--graphite-lit); --mute-hue: var(--graphite-hue); --mute-deep: var(--graphite-deep); --mute-ink: var(--graphite-ink); --mute-from: var(--graphite-from); --mute-to: var(--graphite-to); --mute-on: var(--graphite-on); --mute-fill: var(--graphite-fill);
 }
 
 /* The dark ground is home. A tile that leads keeps it in the light theme as well: .ink */
 :root,
 :root[data-theme='dark'],
 .ink {
-    --page: #03131a;
-    --tile: #09212a;
-    --up: #113240;
-    --float: #0d2a35;
-    --line: #1a3d49;
-    --edge: #5f8b97;
-    --body: #1e4a58;
-    --text: #effaf9;
-    --text-2: #b0cbd0;
-    --text-3: #86a8b0;
-    --bone: #eefbf9;
-    --on-bone: #04161d;
-    --signal: #ff9068;
-    --on-signal: #260a02;
-    --signal-ink: #ffa483;
-    --in: #3fdcca;
-    --out: #ff8a68;
-    --third: #7cc4ff;
-    --fourth: #f8c75a;
-    --good: #5fdda6;
-    --watch: #f8c75a;
-    --critical: #ff8573;
-    --scrim: #01090db3;
-    --accent: #d2f843;
-    --on-accent: #0d1c05;
-    --accent-ink: #d2f843;
+    --page: #000000;
+    --tile: #1a1b1e;
+    --up: #28292e;
+    --float: #232428;
+    --line: #303238;
+    --edge: #7d7f89;
+    --body: #383a42;
+    --text: #ffffff;
+    --text-2: #c6c8cf;
+    --text-3: #9c9ea8;
+    --bone: #ffffff;
+    --on-bone: #0a0a0c;
+    --signal: #d2fb28;
+    --on-signal: #0d1000;
+    --signal-ink: #d2fb28;
+    --in: #4fe08d;
+    --out: #ff8a70;
+    --third: #b99fff;
+    --fourth: #ffbf47;
+    --good: #4fe08d;
+    --watch: #ffbf47;
+    --critical: #ff8080;
+    --scrim: #000000c4;
+    --accent: #d2fb28;
+    --on-accent: #0d1000;
+    --accent-ink: #d2fb28;
+    --now: #d2fb28;
+    --lime-ink: #d2fb28;
+    --violet-ink: #bda3ff;
+    --azure-ink: #8fb4ff;
+    --coral-ink: #ff8a70;
+    --orchid-ink: #e39cff;
+    --teal-ink: #45dccb;
+    --aqua-ink: #8ff0e4;
+    --amber-ink: #ffbf47;
+    --sky-ink: #8fd0ff;
+    --petrol-ink: #7fc4d6;
+    --graphite-ink: #c6c8cf;
+    --lime: #d2fb28; --lime-lit: #eaff8a; --lime-hue: var(--lime); --lime-deep: #a8cf00; --lime-a: var(--lime-lit); --lime-b: var(--lime-hue);
+    --violet: #8f5bff; --violet-lit: #c3a8ff; --violet-hue: var(--violet); --violet-deep: #5a22cf; --violet-a: var(--violet-lit); --violet-b: var(--violet-hue);
+    --azure: #3f7bff; --azure-lit: #9dbfff; --azure-hue: var(--azure); --azure-deep: #1746d1; --azure-a: var(--azure-lit); --azure-b: var(--azure-hue);
+    --coral: #ff6647; --coral-lit: #ffb3a1; --coral-hue: var(--coral); --coral-deep: #c93517; --coral-a: var(--coral-lit); --coral-b: var(--coral-hue);
+    --orchid: #d56bfa; --orchid-lit: #edb8ff; --orchid-hue: var(--orchid); --orchid-deep: #9a2fc4; --orchid-a: var(--orchid-lit); --orchid-b: var(--orchid-hue);
+    --teal: #1fc9b5; --teal-lit: #7ff0e0; --teal-hue: var(--teal); --teal-deep: #0a8a7b; --teal-a: var(--teal-lit); --teal-b: var(--teal-hue);
+    --aqua: #5fe3d3; --aqua-lit: #c0fbf3; --aqua-hue: var(--aqua); --aqua-deep: #1cbcab; --aqua-a: var(--aqua-lit); --aqua-b: var(--aqua-hue);
+    --amber: #ffb021; --amber-lit: #ffdc97; --amber-hue: var(--amber); --amber-deep: #b87400; --amber-a: var(--amber-lit); --amber-b: var(--amber-hue);
+    --sky: #6bbcf5; --sky-lit: #bfe3ff; --sky-hue: var(--sky); --sky-deep: #2d7fc0; --sky-a: var(--sky-lit); --sky-b: var(--sky-hue);
+    --petrol: #1d6e86; --petrol-lit: #4f9db2; --petrol-hue: var(--petrol); --petrol-deep: #0a4557; --petrol-a: var(--petrol-lit); --petrol-b: var(--petrol-hue);
+    --graphite: #55575f; --graphite-lit: #7c7e8a; --graphite-hue: var(--graphite); --graphite-deep: #35373d; --graphite-a: var(--graphite-lit); --graphite-b: var(--graphite-hue);
+}
+
+:root {
+    --fill-a: #222428;
+    --fill-b: #141518;
+    --lit-a: rgb(255 255 255 / 0.17);
+    --lit-b: rgb(255 255 255 / 0.03);
+    --way-a: #25272c;
+    --way-b: #17181b;
+    --way-ink: #ffffff;
+    --shade-under: none;
+    --sheet-shade: none;
+    --glow: color-mix(in srgb, var(--petrol-hue) 15%, transparent);
+    --rest: #36383f;
+    --rest-lit: #565861;
+    --ring-rest: #2b2d33;
+    --now-fill: url(#wave-lime);
+    --on-now: #0d1000;
+    --stream: rgb(255 255 255 / 0.34);
+    --shine: rgb(255 255 255 / 0.55);
+    --hatch: #8c8e98;
 }
 
 :root[data-theme='light'] {
-    --page: #e8f1f4;
+    --page: #e8eaee;
     --tile: #ffffff;
-    --up: #e8f1f4;
+    --up: #eff1f4;
     --float: #ffffff;
-    --line: #d5e3e8;
-    --edge: #66838d;
-    --body: #bfd6dd;
-    --text: #04212b;
-    --text-2: #33525d;
-    --text-3: #52707b;
-    --bone: #06303c;
-    --on-bone: #f1fbfa;
-    --signal: #ff8d66;
-    --on-signal: #260a02;
-    --signal-ink: #b0360f;
-    --in: #08776f;
-    --out: #bf3c1a;
-    --third: #1c62c4;
-    --fourth: #845b00;
-    --good: #0f7047;
-    --watch: #845b00;
-    --critical: #b82a18;
-    --scrim: #04212ba6;
-    --accent: #c6f135;
-    --on-accent: #0d1c05;
-    --accent-ink: #436300;
+    --line: #dfe2e8;
+    --edge: #7b7f8b;
+    --body: #d5d9e1;
+    --text: #0a0a0c;
+    --text-2: #43454f;
+    --text-3: #5f626e;
+    --bone: #0a0a0c;
+    --on-bone: #ffffff;
+    --signal: #d2fb28;
+    --on-signal: #0d1000;
+    --signal-ink: #4a5f00;
+    --in: #0a6d3b;
+    --out: #c4330f;
+    --third: #6a2be0;
+    --fourth: #845500;
+    --good: #0a6d3b;
+    --watch: #845500;
+    --critical: #c21a2b;
+    --scrim: #0a0a0ca6;
+    --accent: #d2fb28;
+    --on-accent: #0d1000;
+    --accent-ink: #4a5f00;
+    --now: #0a0a0c;
+    --lime-ink: #4a5f00;
+    --violet-ink: #6a2be0;
+    --azure-ink: #1b4fdb;
+    --coral-ink: #c4330f;
+    --orchid-ink: #8d23b6;
+    --teal-ink: #076f63;
+    --aqua-ink: #0a7065;
+    --amber-ink: #845500;
+    --sky-ink: #1763a0;
+    --petrol-ink: #0d5b70;
+    --graphite-ink: #43454f;
+    --lime: #cdf620; --lime-lit: #eaff8a; --lime-hue: var(--lime); --lime-deep: #9ec400; --lime-a: var(--lime-lit); --lime-b: var(--lime-hue);
+    --violet: #7a3cf5; --violet-lit: #a985ff; --violet-hue: var(--violet); --violet-deep: #5a22cf; --violet-a: var(--violet-lit); --violet-b: var(--violet-hue);
+    --azure: #2b66ff; --azure-lit: #7da4ff; --azure-hue: var(--azure); --azure-deep: #1239b0; --azure-a: var(--azure-lit); --azure-b: var(--azure-hue);
+    --coral: #f2492a; --coral-lit: #ff9a85; --coral-hue: var(--coral); --coral-deep: #b92c10; --coral-a: var(--coral-lit); --coral-b: var(--coral-hue);
+    --orchid: #bd45e6; --orchid-lit: #dd8cf8; --orchid-hue: var(--orchid); --orchid-deep: #8f24b8; --orchid-a: var(--orchid-lit); --orchid-b: var(--orchid-hue);
+    --teal: #0d9f8e; --teal-lit: #5fd9ca; --teal-hue: var(--teal); --teal-deep: #06705f; --teal-a: var(--teal-lit); --teal-b: var(--teal-hue);
+    --aqua: #2fbfae; --aqua-lit: #9aeee3; --aqua-hue: var(--aqua); --aqua-deep: #0d8b7d; --aqua-a: var(--aqua-lit); --aqua-b: var(--aqua-hue);
+    --amber: #d98500; --amber-lit: #f5bb55; --amber-hue: var(--amber); --amber-deep: #8f5600; --amber-a: var(--amber-lit); --amber-b: var(--amber-hue);
+    --sky: #2f8fd6; --sky-lit: #93cdf7; --sky-hue: var(--sky); --sky-deep: #1a639b; --sky-a: var(--sky-lit); --sky-b: var(--sky-hue);
+    --petrol: #15607a; --petrol-lit: #3f8ea4; --petrol-hue: var(--petrol); --petrol-deep: #0a4557; --petrol-a: var(--petrol-lit); --petrol-b: var(--petrol-hue);
+    --graphite: #9aa0ae; --graphite-lit: #c5cad5; --graphite-hue: var(--graphite); --graphite-deep: #6d727f; --graphite-a: var(--graphite-lit); --graphite-b: var(--graphite-hue);
+    --fill-a: #ffffff;
+    --fill-b: #fafbfd;
+    --lit-a: rgb(255 255 255 / 1);
+    --lit-b: rgb(20 24 40 / 0.09);
+    --way-a: #ffffff;
+    --way-b: #ffffff;
+    --way-ink: #0a0a0c;
+    --shade-under: drop-shadow(0 1px 1px rgb(20 24 40 / 0.05)) drop-shadow(0 14px 26px rgb(20 24 40 / 0.07));
+    --sheet-shade: 0 14px 30px rgb(20 24 40 / 0.06);
+    --glow: rgb(255 255 255 / 0.55);
+    --rest: #dfe3ea;
+    --rest-lit: #c5cad5;
+    --ring-rest: #e7eaf0;
+    --now-fill: url(#wave-ink);
+    --on-now: #ffffff;
+    --stream: rgb(255 255 255 / 0.42);
+    --shine: rgb(255 255 255 / 0.5);
+    --hatch: #7b7f8b;
 }
 
 :root[data-theme='light'] .ink {
-    --page: #03131a;
-    --tile: #09212a;
-    --up: #113240;
-    --float: #0d2a35;
-    --line: #1a3d49;
-    --edge: #5f8b97;
-    --body: #1e4a58;
-    --text: #effaf9;
-    --text-2: #b0cbd0;
-    --text-3: #86a8b0;
-    --bone: #eefbf9;
-    --on-bone: #04161d;
-    --signal: #ff9068;
-    --on-signal: #260a02;
-    --signal-ink: #ffa483;
-    --in: #3fdcca;
-    --out: #ff8a68;
-    --third: #7cc4ff;
-    --fourth: #f8c75a;
-    --good: #5fdda6;
-    --watch: #f8c75a;
-    --critical: #ff8573;
-    --scrim: #01090db3;
-    --accent: #d2f843;
-    --on-accent: #0d1c05;
-    --accent-ink: #d2f843;
+    --page: #000000;
+    --tile: #1a1b1e;
+    --up: #28292e;
+    --float: #232428;
+    --line: #303238;
+    --edge: #7d7f89;
+    --body: #383a42;
+    --text: #ffffff;
+    --text-2: #c6c8cf;
+    --text-3: #9c9ea8;
+    --bone: #ffffff;
+    --on-bone: #0a0a0c;
+    --signal: #d2fb28;
+    --on-signal: #0d1000;
+    --signal-ink: #d2fb28;
+    --in: #4fe08d;
+    --out: #ff8a70;
+    --third: #b99fff;
+    --fourth: #ffbf47;
+    --good: #4fe08d;
+    --watch: #ffbf47;
+    --critical: #ff8080;
+    --scrim: #000000c4;
+    --accent: #d2fb28;
+    --on-accent: #0d1000;
+    --accent-ink: #d2fb28;
+    --now: #d2fb28;
+    --lime-ink: #d2fb28;
+    --violet-ink: #bda3ff;
+    --azure-ink: #8fb4ff;
+    --coral-ink: #ff8a70;
+    --orchid-ink: #e39cff;
+    --teal-ink: #45dccb;
+    --aqua-ink: #8ff0e4;
+    --amber-ink: #ffbf47;
+    --sky-ink: #8fd0ff;
+    --petrol-ink: #7fc4d6;
+    --graphite-ink: #c6c8cf;
+    --lime: #d2fb28; --lime-lit: #eaff8a; --lime-hue: var(--lime); --lime-deep: #a8cf00; --lime-a: var(--lime-lit); --lime-b: var(--lime-hue);
+    --violet: #8f5bff; --violet-lit: #c3a8ff; --violet-hue: var(--violet); --violet-deep: #5a22cf; --violet-a: var(--violet-lit); --violet-b: var(--violet-hue);
+    --azure: #3f7bff; --azure-lit: #9dbfff; --azure-hue: var(--azure); --azure-deep: #1746d1; --azure-a: var(--azure-lit); --azure-b: var(--azure-hue);
+    --coral: #ff6647; --coral-lit: #ffb3a1; --coral-hue: var(--coral); --coral-deep: #c93517; --coral-a: var(--coral-lit); --coral-b: var(--coral-hue);
+    --orchid: #d56bfa; --orchid-lit: #edb8ff; --orchid-hue: var(--orchid); --orchid-deep: #9a2fc4; --orchid-a: var(--orchid-lit); --orchid-b: var(--orchid-hue);
+    --teal: #1fc9b5; --teal-lit: #7ff0e0; --teal-hue: var(--teal); --teal-deep: #0a8a7b; --teal-a: var(--teal-lit); --teal-b: var(--teal-hue);
+    --aqua: #5fe3d3; --aqua-lit: #c0fbf3; --aqua-hue: var(--aqua); --aqua-deep: #1cbcab; --aqua-a: var(--aqua-lit); --aqua-b: var(--aqua-hue);
+    --amber: #ffb021; --amber-lit: #ffdc97; --amber-hue: var(--amber); --amber-deep: #b87400; --amber-a: var(--amber-lit); --amber-b: var(--amber-hue);
+    --sky: #6bbcf5; --sky-lit: #bfe3ff; --sky-hue: var(--sky); --sky-deep: #2d7fc0; --sky-a: var(--sky-lit); --sky-b: var(--sky-hue);
+    --petrol: #1d6e86; --petrol-lit: #4f9db2; --petrol-hue: var(--petrol); --petrol-deep: #0a4557; --petrol-a: var(--petrol-lit); --petrol-b: var(--petrol-hue);
+    --graphite: #55575f; --graphite-lit: #7c7e8a; --graphite-hue: var(--graphite); --graphite-deep: #35373d; --graphite-a: var(--graphite-lit); --graphite-b: var(--graphite-hue);
+}
+
+.ink {
+    --fill-a: #23252a;
+    --fill-b: #0a0b0d;
+    --lit-a: rgb(255 255 255 / 0.22);
+    --lit-b: rgb(255 255 255 / 0.03);
+    --rest: #36383f;
+    --rest-lit: #565861;
+    --ring-rest: #2b2d33;
+    --now-fill: url(#wave-lime);
+    --on-now: #0d1000;
+    --stream: rgb(255 255 255 / 0.34);
+    --shine: rgb(255 255 255 / 0.55);
+    --hatch: #8c8e98;
+}
+
+/*
+ * A piece that is a whole block of one colour. All that stands on it takes its one ink, quieter by its share, and a drawing on it
+ * is drawn in that ink as well: `--off` is what is written on a round button or a mark that is itself in the ink.
+ */
+.block--lime,
+.on-signal { --fill-a: var(--lime-from); --fill-b: var(--lime-to); --on: var(--lime-on); --off: var(--lime-to); }
+.block--violet { --fill-a: var(--violet-from); --fill-b: var(--violet-to); --on: var(--violet-on); --off: var(--violet-to); }
+.block--azure { --fill-a: var(--azure-from); --fill-b: var(--azure-to); --on: var(--azure-on); --off: var(--azure-to); }
+.block--coral { --fill-a: var(--coral-from); --fill-b: var(--coral-to); --on: var(--coral-on); --off: var(--coral-to); }
+.block--orchid { --fill-a: var(--orchid-from); --fill-b: var(--orchid-to); --on: var(--orchid-on); --off: var(--orchid-to); }
+.block--teal { --fill-a: var(--teal-from); --fill-b: var(--teal-to); --on: var(--teal-on); --off: var(--teal-to); }
+.block--aqua { --fill-a: var(--aqua-from); --fill-b: var(--aqua-to); --on: var(--aqua-on); --off: var(--aqua-to); }
+.block--amber { --fill-a: var(--amber-from); --fill-b: var(--amber-to); --on: var(--amber-on); --off: var(--amber-to); }
+.block--sky { --fill-a: var(--sky-from); --fill-b: var(--sky-to); --on: var(--sky-on); --off: var(--sky-to); }
+.block--petrol { --fill-a: var(--petrol-from); --fill-b: var(--petrol-to); --on: var(--petrol-on); --off: var(--petrol-to); }
+.block--graphite { --fill-a: var(--graphite-from); --fill-b: var(--graphite-to); --on: var(--graphite-on); --off: var(--graphite-to); }
+.block,
+.on-signal {
+    --lit-a: rgb(255 255 255 / 0.5); --lit-b: rgb(255 255 255 / 0.08);
+    --text: var(--on); --text-2: color-mix(in srgb, var(--on) 93%, var(--fill-b)); --text-3: color-mix(in srgb, var(--on) 87%, var(--fill-b));
+    --page: var(--fill-b); --tile: var(--fill-b); --up: color-mix(in srgb, var(--on) 14%, var(--fill-b)); --float: var(--fill-b);
+    --bone: var(--on); --on-bone: var(--off); --signal: var(--on); --on-signal: var(--off); --signal-ink: var(--on); --accent: var(--on); --on-accent: var(--off); --accent-ink: var(--on);
+    --in: var(--on); --out: var(--on); --third: var(--on); --fourth: var(--on); --good: var(--on); --watch: var(--on); --critical: var(--on); --edge: var(--on);
+    --now: var(--on); --now-fill: var(--on); --on-now: var(--off); --hatch: var(--on); --shine: var(--off); --stream: color-mix(in srgb, var(--on) 40%, transparent);
+    --line: color-mix(in srgb, var(--on) 24%, transparent); --body: color-mix(in srgb, var(--on) 40%, transparent); --rest: color-mix(in srgb, var(--on) 26%, transparent); --rest-lit: color-mix(in srgb, var(--on) 42%, transparent); --ring-rest: color-mix(in srgb, var(--on) 18%, transparent);
+}
+
+/* The hue a part is drawn in, for a mark that is told its matter by a class. */
+.hue-lime { --hue: var(--lime-hue); --hue-lit: var(--lime-lit); --hue-deep: var(--lime-deep); --hue-ink: var(--lime-ink); }
+.hue-violet { --hue: var(--violet-hue); --hue-lit: var(--violet-lit); --hue-deep: var(--violet-deep); --hue-ink: var(--violet-ink); }
+.hue-azure { --hue: var(--azure-hue); --hue-lit: var(--azure-lit); --hue-deep: var(--azure-deep); --hue-ink: var(--azure-ink); }
+.hue-coral { --hue: var(--coral-hue); --hue-lit: var(--coral-lit); --hue-deep: var(--coral-deep); --hue-ink: var(--coral-ink); }
+.hue-orchid { --hue: var(--orchid-hue); --hue-lit: var(--orchid-lit); --hue-deep: var(--orchid-deep); --hue-ink: var(--orchid-ink); }
+.hue-teal { --hue: var(--teal-hue); --hue-lit: var(--teal-lit); --hue-deep: var(--teal-deep); --hue-ink: var(--teal-ink); }
+.hue-aqua { --hue: var(--aqua-hue); --hue-lit: var(--aqua-lit); --hue-deep: var(--aqua-deep); --hue-ink: var(--aqua-ink); }
+.hue-amber { --hue: var(--amber-hue); --hue-lit: var(--amber-lit); --hue-deep: var(--amber-deep); --hue-ink: var(--amber-ink); }
+.hue-sky { --hue: var(--sky-hue); --hue-lit: var(--sky-lit); --hue-deep: var(--sky-deep); --hue-ink: var(--sky-ink); }
+.hue-petrol { --hue: var(--petrol-hue); --hue-lit: var(--petrol-lit); --hue-deep: var(--petrol-deep); --hue-ink: var(--petrol-ink); }
+.hue-graphite { --hue: var(--graphite-hue); --hue-lit: var(--graphite-lit); --hue-deep: var(--graphite-deep); --hue-ink: var(--graphite-ink); }
+.hue-gold { --hue: var(--amber-hue); --hue-lit: var(--amber-lit); --hue-deep: var(--amber-deep); --hue-ink: var(--amber-ink); }
+.hue-sand { --hue: var(--amber-hue); --hue-lit: var(--amber-lit); --hue-deep: var(--amber-deep); --hue-ink: var(--amber-ink); }
+.hue-ember { --hue: var(--coral-hue); --hue-lit: var(--coral-lit); --hue-deep: var(--coral-deep); --hue-ink: var(--coral-ink); }
+.hue-mute { --hue: var(--graphite-hue); --hue-lit: var(--graphite-lit); --hue-deep: var(--graphite-deep); --hue-ink: var(--graphite-ink); }
+
+/* A center has two hues. The page says which it is of (`data-center`), and every part of it reads them here. */
+:root,
+[data-center='overview'],
+[data-center='overview'] .ink {
+    --center-a: var(--violet-lit); --center-b: var(--violet-hue); --center-ink: var(--violet-ink); --center-on: var(--violet-on); --center-fill: var(--violet-fill);
+    --center-c: var(--lime-lit); --center-d: var(--lime-hue); --center-ink-2: var(--lime-ink); --center-on-2: var(--lime-on); --center-fill-2: var(--lime-fill);
+}
+[data-center='finance'],
+[data-center='finance'] .ink {
+    --center-a: var(--azure-lit); --center-b: var(--azure-hue); --center-ink: var(--azure-ink); --center-on: var(--azure-on); --center-fill: var(--azure-fill);
+    --center-c: var(--violet-lit); --center-d: var(--violet-hue); --center-ink-2: var(--violet-ink); --center-on-2: var(--violet-on); --center-fill-2: var(--violet-fill);
+}
+[data-center='sales'],
+[data-center='sales'] .ink {
+    --center-a: var(--violet-lit); --center-b: var(--violet-hue); --center-ink: var(--violet-ink); --center-on: var(--violet-on); --center-fill: var(--violet-fill);
+    --center-c: var(--orchid-lit); --center-d: var(--orchid-hue); --center-ink-2: var(--orchid-ink); --center-on-2: var(--orchid-on); --center-fill-2: var(--orchid-fill);
+}
+[data-center='customers'],
+[data-center='customers'] .ink {
+    --center-a: var(--orchid-lit); --center-b: var(--orchid-hue); --center-ink: var(--orchid-ink); --center-on: var(--orchid-on); --center-fill: var(--orchid-fill);
+    --center-c: var(--azure-lit); --center-d: var(--azure-hue); --center-ink-2: var(--azure-ink); --center-on-2: var(--azure-on); --center-fill-2: var(--azure-fill);
+}
+[data-center='stock'],
+[data-center='stock'] .ink {
+    --center-a: var(--amber-lit); --center-b: var(--amber-hue); --center-ink: var(--amber-ink); --center-on: var(--amber-on); --center-fill: var(--amber-fill);
+    --center-c: var(--teal-lit); --center-d: var(--teal-hue); --center-ink-2: var(--teal-ink); --center-on-2: var(--teal-on); --center-fill-2: var(--teal-fill);
+}
+[data-center='strategy'],
+[data-center='strategy'] .ink {
+    --center-a: var(--teal-lit); --center-b: var(--teal-hue); --center-ink: var(--teal-ink); --center-on: var(--teal-on); --center-fill: var(--teal-fill);
+    --center-c: var(--violet-lit); --center-d: var(--violet-hue); --center-ink-2: var(--violet-ink); --center-on-2: var(--violet-on); --center-fill-2: var(--violet-fill);
+}
+[data-center='legal'],
+[data-center='legal'] .ink {
+    --center-a: var(--graphite-lit); --center-b: var(--graphite-hue); --center-ink: var(--graphite-ink); --center-on: var(--graphite-on); --center-fill: var(--graphite-fill);
+    --center-c: var(--sky-lit); --center-d: var(--sky-hue); --center-ink-2: var(--sky-ink); --center-on-2: var(--sky-on); --center-fill-2: var(--sky-fill);
+}
+[data-center='enterprise'],
+[data-center='enterprise'] .ink {
+    --center-a: var(--teal-lit); --center-b: var(--teal-hue); --center-ink: var(--teal-ink); --center-on: var(--teal-on); --center-fill: var(--teal-fill);
+    --center-c: var(--azure-lit); --center-d: var(--azure-hue); --center-ink-2: var(--azure-ink); --center-on-2: var(--azure-on); --center-fill-2: var(--azure-fill);
+}
+[data-center='workforce'],
+[data-center='workforce'] .ink {
+    --center-a: var(--sky-lit); --center-b: var(--sky-hue); --center-ink: var(--sky-ink); --center-on: var(--sky-on); --center-fill: var(--sky-fill);
+    --center-c: var(--lime-lit); --center-d: var(--lime-hue); --center-ink-2: var(--lime-ink); --center-on-2: var(--lime-on); --center-fill-2: var(--lime-fill);
+}
+[data-center='plans'],
+[data-center='plans'] .ink {
+    --center-a: var(--violet-lit); --center-b: var(--violet-hue); --center-ink: var(--violet-ink); --center-on: var(--violet-on); --center-fill: var(--violet-fill);
+    --center-c: var(--amber-lit); --center-d: var(--amber-hue); --center-ink-2: var(--amber-ink); --center-on-2: var(--amber-on); --center-fill-2: var(--amber-fill);
+}
+[data-center='tools'],
+[data-center='tools'] .ink {
+    --center-a: var(--graphite-lit); --center-b: var(--graphite-hue); --center-ink: var(--graphite-ink); --center-on: var(--graphite-on); --center-fill: var(--graphite-fill);
+    --center-c: var(--teal-lit); --center-d: var(--teal-hue); --center-ink-2: var(--teal-ink); --center-on-2: var(--teal-on); --center-fill-2: var(--teal-fill);
 }
