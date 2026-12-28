@@ -49,6 +49,7 @@ import 'record_detail_screens.dart';
 import 'reports_screen.dart';
 import 'suppliers_screen.dart';
 import 'workforce/parts/behind_it.dart' show BehindIt;
+import '../kit/sheet.dart' show openBareSheet;
 
 /// Everything the screen needs to open: whether the assistant may be used, and what has been
 /// asked before.
@@ -954,7 +955,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   Future<void> _manage() async {
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

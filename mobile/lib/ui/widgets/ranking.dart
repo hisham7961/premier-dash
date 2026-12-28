@@ -224,7 +224,7 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
     final everything = ValueNotifier(false);
     final more = result.totalGroups > result.rows.length;
 
-    final format = await showModalBottomSheet<String>(
+    final format = await openBareSheet<String>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(

@@ -219,7 +219,7 @@ class NoteBox extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 13, 16, 14),
       decoration: BoxDecoration(
-        color: Ground.isUnder(context) ? shades.up : shades.tile,
+        color: Ground.raised(context),
         borderRadius: BorderRadius.circular(Ground.isUnder(context) ? Corner.inner : 22),
       ),
       child: Row(
@@ -281,12 +281,12 @@ class UnderWay extends StatelessWidget {
 }
 
 /// A sheet a person acts from, and what it answered with. Null when it was put away.
-Future<T?> showSheet<T>(BuildContext context, Widget sheet) => showModalBottomSheet<T>(
+Future<T?> showSheet<T>(BuildContext context, Widget sheet) => openBareSheet<T>(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
   useSafeArea: true,
-  builder: (_) => Ground(child: sheet),
+  builder: (_) => Ground(isSheet: true, child: sheet),
 );
 
 /// What will happen, the questions it needs answered, and the button that does it. A refusal is

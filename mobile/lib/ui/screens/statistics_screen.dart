@@ -24,6 +24,7 @@ import '../widgets/states.dart';
 import 'ask_sheet.dart';
 import 'explorer_screen.dart';
 import 'filter_sheet.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key, required this.auth, required this.filters});
@@ -65,7 +66,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   Future<void> _openTaxSheet(StatisticsCentre centre) async {
     final strings = Strings.of(context);
 
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(

@@ -24,6 +24,7 @@ import 'compliance_pieces.dart';
 import 'form_asks.dart' show today;
 import 'paper_pieces.dart';
 import 'searched_list.dart';
+import '../../kit/sheet.dart' show openBareSheet;
 
 EngagementsRepository engagementsOf(Desk desk) => EngagementsRepository(desk.auth.api, desk.listed);
 RoomsRepository roomsOf(Desk desk) => RoomsRepository(desk.auth.api, desk.listed);
@@ -581,7 +582,7 @@ Future<void> showLinkOnce(
   required String link,
   List<String> lines = const [],
   Widget? beside,
-}) => showModalBottomSheet<void>(
+}) => openBareSheet<void>(
   context: context,
   isScrollControlled: true,
   isDismissible: false,

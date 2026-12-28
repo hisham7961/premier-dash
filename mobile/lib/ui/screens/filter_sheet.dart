@@ -15,6 +15,8 @@ import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/company_switch.dart' show CompaniesAtHand;
 import '../widgets/primitives.dart' show isolated;
+import '../kit/segments.dart';
+import '../kit/sheet.dart';
 
 /// Which of the sheet's sections the reader asked for.
 ///
@@ -301,7 +303,7 @@ Future<void> showFilterSheet(
   BuildContext context,
   FiltersController filters, {
   FilterSection section = FilterSection.period,
-}) => showModalBottomSheet<void>(
+}) => openBareSheet<void>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
@@ -461,54 +463,56 @@ class _FilterSheetState extends State<_FilterSheet> {
         if (company.currency != null) company.currency!,
     }.toList()..sort();
 
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: 20,
-          right: 20,
-          bottom: 20 + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(strings('filters.title'), style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 16),
-
-              Text(strings('filters.period'), style: Theme.of(context).textTheme.labelSmall),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+    return AboveKeys(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Text(strings('filters.title'), style: Theme.of(context).textTheme.titleLarge),
+          ),
+          const SizedBox(height: Space.two),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(18, Space.two, 18, Space.four),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  for (final preset in FiltersController.presets)
-                    ChoiceChip(
-                      label: Text(strings('range.$preset')),
-                      selected: _preset == preset,
-                      onSelected: (_) => setState(() => _preset = preset),
-                    ),
-                  ActionChip(
-                    avatar: const Icon(Signs.period, size: 16),
-                    label: Text(
-                      // The dates the reader has just chosen, in their own language and as
-                      // one isolated run. Two bare ISO dates around an arrow had their ends
-                      // swapped in an Arabic paragraph, so the control confirmed back
-                      // something other than what was set.
-                      _custom == null
-                          ? strings('range.custom')
-                          : formats.range(
-                                  _custom!.start.toIso8601String(),
-                                  _custom!.end.toIso8601String(),
-                                ) ??
-                                strings('range.custom'),
-                    ),
-                    onPressed: _pickRange,
+                  Text(strings('filters.period'), style: Theme.of(context).textTheme.labelSmall),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 0,
+                    children: [
+                      for (final preset in FiltersController.presets)
+                        ChoiceChip(
+                          label: Text(strings('range.$preset')),
+                          selected: _preset == preset,
+                          onSelected: (_) => setState(() => _preset = preset),
+                        ),
+                      ActionChip(
+                        avatar: const Icon(Signs.period, size: 16),
+                        label: Text(
+                          // The dates the reader has just chosen, in their own language and as
+                          // one isolated run. Two bare ISO dates around an arrow had their ends
+                          // swapped in an Arabic paragraph, so the control confirmed back
+                          // something other than what was set.
+                          _custom == null
+                              ? strings('range.custom')
+                              : formats.range(
+                                      _custom!.start.toIso8601String(),
+                                      _custom!.end.toIso8601String(),
+                                    ) ??
+                                    strings('range.custom'),
+                        ),
+                        onPressed: _pickRange,
+                      ),
+                    ],
                   ),
-                ],
-              ),
 
-              /*
+                  /*
                * `available` is the reader's PERMITTED companies — the grant the session
                * payload carries, which the shell fills this with. It used to be filled from a
                * silent `GET /api/v1/companies`, which answers with the RESOLVED scope: a single
@@ -517,157 +521,159 @@ class _FilterSheetState extends State<_FilterSheet> {
                * took the whole company section with it — the chips, the account headings and
                * the select-all. A switcher has to offer what the reader may choose.
                */
-              if (filters.available.length > 1) ...[
-                const SizedBox(height: 18),
-                // Keyed so that a reader sent here by the scope control lands on this heading
-                // rather than at the top of the period chips above it. The key is on the
-                // heading and not on the chips, so what scrolls into view is the word
-                // "Companies" and then its controls, rather than controls with no heading.
-                Text(
-                  key: _companiesSection,
-                  strings('filters.companies'),
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-                const SizedBox(height: 8),
+                  if (filters.available.length > 1) ...[
+                    const SizedBox(height: 18),
+                    // Keyed so that a reader sent here by the scope control lands on this heading
+                    // rather than at the top of the period chips above it. The key is on the
+                    // heading and not on the chips, so what scrolls into view is the word
+                    // "Companies" and then its controls, rather than controls with no heading.
+                    Text(
+                      key: _companiesSection,
+                      strings('filters.companies'),
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                    const SizedBox(height: 8),
 
-                /*
+                    /*
                  * One connected Odoo account is the common case, and a heading that is always
                  * the same word is noise — so with one account this is exactly the flat row of
                  * chips it has always been, "All companies" sharing it. The grouping appears
                  * only once there are two, which is also when the reader needs it: two accounts
                  * can hold companies whose names read as one.
                  */
-                if (!filters.spansAccounts)
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      if (filters.canCombine) _allCompanies(strings),
-                      for (final company in filters.available) _companyChip(company),
-                    ],
-                  )
-                else ...[
-                  if (filters.canCombine) _allCompanies(strings),
-                  for (final account in filters.accounts) ...[
-                    if (account.name != null) ...[
-                      const SizedBox(height: 12),
-                      Row(
+                    if (!filters.spansAccounts)
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 0,
                         children: [
-                          Expanded(
-                            child: Text(
-                              // A name typed in either script keeps its own direction inside a
-                              // sheet laid out in the other, without dragging the line's
-                              // alignment with it.
-                              isolated(account.name!),
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                          ),
-                          // Present only where it can produce a selection the reader may hold.
-                          // Where it cannot, the account's name stays as a heading: the reader
-                          // is still told which account these companies are in, which is the
-                          // part of V3 §7 that was missing.
-                          if (_mayTakeWhole(account))
-                            TextButton(
-                              onPressed: () => _takeWhole(account),
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
-                                minimumSize: const Size(0, 32),
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              child: Text(
-                                strings('filters.selectConnection'),
-                                style: const TextStyle(
-                                  fontSize: TypeStep.one,
-                                  fontWeight: FontWeight.w500,
+                          if (filters.canCombine) _allCompanies(strings),
+                          for (final company in filters.available) _companyChip(company),
+                        ],
+                      )
+                    else ...[
+                      if (filters.canCombine) _allCompanies(strings),
+                      for (final account in filters.accounts) ...[
+                        if (account.name != null) ...[
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  // A name typed in either script keeps its own direction inside a
+                                  // sheet laid out in the other, without dragging the line's
+                                  // alignment with it.
+                                  isolated(account.name!),
+                                  style: Theme.of(context).textTheme.labelSmall,
                                 ),
                               ),
-                            ),
-                        ],
+                              // Present only where it can produce a selection the reader may hold.
+                              // Where it cannot, the account's name stays as a heading: the reader
+                              // is still told which account these companies are in, which is the
+                              // part of V3 §7 that was missing.
+                              if (_mayTakeWhole(account))
+                                TextButton(
+                                  onPressed: () => _takeWhole(account),
+                                  style: TextButton.styleFrom(
+                                    padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
+                                    minimumSize: const Size(0, 32),
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: Text(
+                                    strings('filters.selectConnection'),
+                                    style: const TextStyle(
+                                      fontSize: TypeStep.one,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ] else
+                          const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 0,
+                          children: [
+                            for (final company in account.companies) _companyChip(company),
+                          ],
+                        ),
+                      ],
+                    ],
+                    if (_companies.length > 1) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        strings('filters.addedUp'),
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
-                    ] else
-                      const SizedBox(height: 8),
+                    ],
+                    for (final pair in filters.keptTwiceIn(_companies)) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        strings('filters.keptTwice', {
+                          'one': isolated(pair.one),
+                          'other': isolated(pair.other),
+                        }),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: PremierColors.of(context).warning),
+                      ),
+                    ],
+                  ],
+
+                  const SizedBox(height: 18),
+                  Text(strings('filters.taxBasis'), style: Theme.of(context).textTheme.labelSmall),
+                  const SizedBox(height: 8),
+                  Segments<String>(
+                    choices: [
+                      ('excluding_tax', strings('filters.excludingTax')),
+                      ('including_tax', strings('filters.includingTax')),
+                    ],
+                    chosen: _taxBasis,
+                    onChoose: (value) => setState(() {
+                      _taxBasis = value;
+                      // The reader moved the two-valued control, so the four-valued presentation
+                      // follows it — the same rule `setTax` applies in the other direction.
+                      _tax = _taxBasis == 'including_tax' ? 'including' : 'excluding';
+                    }),
+                  ),
+
+                  if (currencies.length > 1) ...[
+                    const SizedBox(height: 18),
+                    Text(
+                      strings('filters.currency'),
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                    const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
-                      runSpacing: 8,
-                      children: [for (final company in account.companies) _companyChip(company)],
+                      children: [
+                        // No override is a choice, and it needs a chip of its own. Without one the
+                        // row showed nothing selected in the normal case, and a reader who had
+                        // picked a currency could only get back by tapping that chip a second
+                        // time, which nothing on the screen suggests.
+                        ChoiceChip(
+                          label: Text(strings('filters.currencyDefault')),
+                          selected: _currency == null,
+                          onSelected: (_) => setState(() => _currency = null),
+                        ),
+                        for (final code in currencies)
+                          ChoiceChip(
+                            label: Text(code),
+                            selected: _currency == code,
+                            onSelected: (_) => setState(() => _currency = code),
+                          ),
+                      ],
                     ),
                   ],
                 ],
-                if (_companies.length > 1) ...[
-                  const SizedBox(height: 10),
-                  Text(strings('filters.addedUp'), style: Theme.of(context).textTheme.bodySmall),
-                ],
-                for (final pair in filters.keptTwiceIn(_companies)) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    strings('filters.keptTwice', {
-                      'one': isolated(pair.one),
-                      'other': isolated(pair.other),
-                    }),
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: PremierColors.of(context).warning),
-                  ),
-                ],
-              ],
-
-              const SizedBox(height: 18),
-              Text(strings('filters.taxBasis'), style: Theme.of(context).textTheme.labelSmall),
-              const SizedBox(height: 8),
-              SegmentedButton<String>(
-                segments: [
-                  ButtonSegment(
-                    value: 'excluding_tax',
-                    label: Text(strings('filters.excludingTax')),
-                  ),
-                  ButtonSegment(
-                    value: 'including_tax',
-                    label: Text(strings('filters.includingTax')),
-                  ),
-                ],
-                selected: {_taxBasis},
-                onSelectionChanged: (value) => setState(() {
-                  _taxBasis = value.first;
-                  // The reader moved the two-valued control, so the four-valued presentation
-                  // follows it — the same rule `setTax` applies in the other direction.
-                  _tax = _taxBasis == 'including_tax' ? 'including' : 'excluding';
-                }),
               ),
-
-              if (currencies.length > 1) ...[
-                const SizedBox(height: 18),
-                Text(strings('filters.currency'), style: Theme.of(context).textTheme.labelSmall),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    // No override is a choice, and it needs a chip of its own. Without one the
-                    // row showed nothing selected in the normal case, and a reader who had
-                    // picked a currency could only get back by tapping that chip a second
-                    // time, which nothing on the screen suggests.
-                    ChoiceChip(
-                      label: Text(strings('filters.currencyDefault')),
-                      selected: _currency == null,
-                      onSelected: (_) => setState(() => _currency = null),
-                    ),
-                    for (final code in currencies)
-                      ChoiceChip(
-                        label: Text(code),
-                        selected: _currency == code,
-                        onSelected: (_) => setState(() => _currency = code),
-                      ),
-                  ],
-                ),
-              ],
-
-              const SizedBox(height: 22),
-              FilledButton(
-                onPressed: _apply,
-                style: FilledButton.styleFrom(backgroundColor: PremierColors.of(context).brand),
-                child: Text(strings('filters.apply')),
-              ),
-            ],
+            ),
           ),
-        ),
+          // Under the thumb however long the choices are.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, Space.three, 18, Space.four),
+            child: FilledButton(onPressed: _apply, child: Text(strings('filters.apply'))),
+          ),
+        ],
       ),
     );
   }

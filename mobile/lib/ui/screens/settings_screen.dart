@@ -25,6 +25,7 @@ import 'odoo_accounts_screen.dart';
 import 'recoveries_screen.dart';
 import 'second_factor_screen.dart';
 import 'users_screen.dart';
+import '../kit/segments.dart';
 
 /// The pages of the administration that Settings leads to and this reader may open: the icon, the name,
 /// what is done there and the page. The search finds them by the same names.
@@ -342,18 +343,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     label: strings('settings.language'),
                     child: SizedBox(
                       width: double.infinity,
-                      child: SegmentedButton<String>(
-                        segments: const [
-                          ButtonSegment(value: 'ar', label: Text('العربية')),
-                          ButtonSegment(value: 'en', label: Text('English')),
-                        ],
-                        selected: {settings.locale.languageCode},
-                        onSelectionChanged: (value) {
+                      child: Segments<String>(
+                        isWide: true,
+                        choices: const [('ar', 'العربية'), ('en', 'English')],
+                        chosen: settings.locale.languageCode,
+                        onChoose: (value) {
                           // The server writes alerts in both languages and answers in the
                           // one the request asks for, so the choice has to reach the client
                           // as well as the widget tree.
-                          widget.auth.setApiLocale(value.first);
-                          settings.setLocale(Locale(value.first));
+                          widget.auth.setApiLocale(value);
+                          settings.setLocale(Locale(value));
                         },
                       ),
                     ),

@@ -24,6 +24,7 @@ import '../widgets/analysis.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 /// What the Explorer needs before it can offer anything: the figures and the breakdowns
 /// this reader may use.
@@ -164,7 +165,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
       groups.putIfAbsent(metric.group, () => []).add(metric);
     }
 
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -235,7 +236,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
     final arabic = strings.isArabic;
     final supported = _supported(vocabulary.metrics);
 
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -385,7 +386,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

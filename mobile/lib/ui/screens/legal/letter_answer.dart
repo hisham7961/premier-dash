@@ -17,6 +17,7 @@ import 'letter_acts.dart';
 import 'letter_parts.dart';
 import 'letter_writing.dart';
 import 'paper_pieces.dart';
+import '../../kit/segments.dart';
 
 /// Where our letter stands, and the day the authority is waiting for it.
 ///
@@ -191,14 +192,10 @@ class _LetterReplyState extends State<LetterReply> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Space.two,
               children: [
-                SegmentedButton<String>(
-                  segments: [
-                    ButtonSegment(value: 'ar', label: Text(_w('reply.arabic'))),
-                    ButtonSegment(value: 'en', label: Text(_w('reply.english'))),
-                  ],
-                  selected: {language},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (chosen) => setState(() => _language = chosen.first),
+                Segments<String>(
+                  choices: [('ar', _w('reply.arabic')), ('en', _w('reply.english'))],
+                  chosen: language,
+                  onChoose: (chosen) => setState(() => _language = chosen),
                 ),
                 if (older == null)
                   _version(draft, language)

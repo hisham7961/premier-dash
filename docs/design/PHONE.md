@@ -58,7 +58,7 @@ Each has a sentence for whoever hears the page, a readout under the finger and a
 | `FindField`, `NamedField` | search, on the page and in a sheet; a field under its name | `FindField(says: 'Name or number', onSubmitted: find)` |
 | `openSheet`, `AboveKeys`, `toast` | a sheet over the page, and over the keyboard; what was done, with the way back | `toast(context, 'Dismissed', onUndo: undo)` |
 
-A name out of the books keeps its own direction and stands where the reader begins: `Text(name, textDirection: directionOf(name), textAlign: readersEdge(context))`. What stands on the page has the ground of a tile, and on a tile the next one up; `Ground` sees to it for buttons, choices and search.
+A name out of the books keeps its own direction and stands where the reader begins: `Text(name, textDirection: directionOf(name), textAlign: readersEdge(context))`. A button, a choice or a search field takes `Ground.raised(context)`: the ground of a tile on the page, the next one up on a tile, a well on a sheet in the dark.
 
 ## States
 
@@ -91,10 +91,11 @@ They still stand, as covers over the kit, so that a page nobody has rebuilt yet 
 | `CenterTabs`, `ChoiceChip` | `Segments`, `Choices` |
 | `SearchField`, a dropdown for whom or what | `FindField`, `ScopePick` |
 | `LinkLine`, `LinkText`, `TextButton` | `EntryRow(goesOn: true)`, `WordLink` |
-| `showModalBottomSheet`, `SnackBar`, `sayDone` | `openSheet`, `toast` |
+| `openBareSheet` (a sheet that has its own head and foot), `SnackBar`, `sayDone` | `openSheet`, `toast` |
+| `SegmentedButton`, `DropdownButtonFormField` | `Segments`; `ScopePick` or `ChoiceRow` in a sheet |
 
 ## What keeps it so
 
-`dart run test/left.dart` counts literal colours, sizes, weights and corners, and what still stands on the parts of before; `left_test.dart` lets each number only fall, so lower it with the page you rebuild. `node design/phone/measures.mjs --check` finds a literal measure. After a merge that brings screens: `signs.mjs`, `frame.mjs`, `covers.mjs`, `measures.mjs`, `edges.mjs` in `design/phone/`, then `dart format -l 100`.
+`dart run test/left.dart` counts literal colours, sizes, weights and corners, and what still stands on the parts of before; `left_test.dart` lets each number only fall, so lower it with the page you rebuild. `node design/phone/measures.mjs --check` finds a literal measure. After a merge that brings screens: `signs.mjs`, `frame.mjs`, `covers.mjs`, `measures.mjs`, `edges.mjs`, `sheets.mjs` in `design/phone/`, then `dart format -l 100`.
 
 To see a part or a page: `test/kit_pictures.dart` draws the kit, `test/live_pages.dart` the app itself against a local server, in either language, light or dark, at any width and size of text.

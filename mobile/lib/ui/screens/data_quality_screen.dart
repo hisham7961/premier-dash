@@ -46,6 +46,7 @@ import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/legal_links.dart';
 import 'notice_pieces.dart' show accountLink;
+import '../kit/sheet.dart' show openBareSheet;
 
 /// Worst first, `healthy` last: it is the longest list and the least interesting. The same
 /// order the web screen reads them in, so learning one client teaches the other.
@@ -148,7 +149,7 @@ class _DataQualityScreenState extends State<DataQualityScreen> {
   void _reload() => _view.currentState?.refresh();
 
   Future<void> _openFilters() async {
-    final chosen = await showModalBottomSheet<({String group, String? severity})>(
+    final chosen = await openBareSheet<({String group, String? severity})>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

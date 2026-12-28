@@ -27,12 +27,20 @@ enum Rank {
 
 /// Whether what is drawn here stands on a tile already.
 class Ground extends StatelessWidget {
-  const Ground({super.key, required this.child});
+  const Ground({super.key, required this.child, this.isSheet = false});
 
   final Widget child;
 
+  /// What lies over the page is the lightest ground in the dark, and what stands on it is a well in it.
+  final bool isSheet;
+
   static bool isUnder(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_Under>() != null;
+
+  /// The ground of a button, a choice or a search field where it stands: that of a tile on the page, and the
+  /// next one on a tile.
+  static Color raised(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Under>()?.raised ?? context.shades.tile;
 
   @override
   Widget build(BuildContext context) {
@@ -40,20 +48,22 @@ class Ground extends StatelessWidget {
     // Within another one of the same colours nothing changes.
     final under = context.dependOnInheritedWidgetOfExactType<_Under>();
     if (under?.shades == shades) return child;
+    final raised = isSheet && theme.brightness == Brightness.dark ? shades.tile : shades.up;
 
     return _Under(
       shades,
+      raised,
       // What stands on the page as a ground of its own is one step higher on a tile.
       child: ChipTheme(
         data: theme.chipTheme.copyWith(
           color: WidgetStateProperty.resolveWith(
-            (now) => now.contains(WidgetState.selected) ? shades.bone : shades.up,
+            (now) => now.contains(WidgetState.selected) ? shades.bone : raised,
           ),
         ),
         child: OutlinedButtonTheme(
           data: OutlinedButtonThemeData(
             style: theme.outlinedButtonTheme.style?.copyWith(
-              backgroundColor: WidgetStatePropertyAll(shades.up),
+              backgroundColor: WidgetStatePropertyAll(raised),
             ),
           ),
           child: child,
@@ -64,12 +74,13 @@ class Ground extends StatelessWidget {
 }
 
 class _Under extends InheritedWidget {
-  const _Under(this.shades, {required super.child});
+  const _Under(this.shades, this.raised, {required super.child});
 
   final Shades shades;
+  final Color raised;
 
   @override
-  bool updateShouldNotify(_Under old) => old.shades != shades;
+  bool updateShouldNotify(_Under old) => old.shades != shades || old.raised != raised;
 }
 
 class Tile extends StatelessWidget {

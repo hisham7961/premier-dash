@@ -181,10 +181,7 @@ class Blank extends StatelessWidget {
               Container(
                 width: 56,
                 height: 56,
-                decoration: BoxDecoration(
-                  color: Ground.isUnder(context) ? shades.up : shades.tile,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: Ground.raised(context), shape: BoxShape.circle),
                 child: Icon(sign, size: 24, color: shades.text2),
               ),
               const SizedBox(height: Space.four),

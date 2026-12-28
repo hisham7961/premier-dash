@@ -48,6 +48,7 @@ import 'strategy/office/tower_in_short.dart';
 import 'strategy/strategy_modules.dart' show wayIntoStrategy;
 import 'subscriptions_screen.dart';
 import 'targets_screen.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 /// How many rows of a ranking one widget draws.
 const _rowsShown = 8;
@@ -349,7 +350,7 @@ class _Page extends StatelessWidget {
   void _switchSheet(BuildContext context) {
     final strings = Strings.of(context);
 
-    showModalBottomSheet<void>(
+    openBareSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -395,7 +396,7 @@ class _Page extends StatelessWidget {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
 
-    final chosen = await showModalBottomSheet<WidgetKindInfo>(
+    final chosen = await openBareSheet<WidgetKindInfo>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -487,7 +488,7 @@ class _Page extends StatelessWidget {
     final pickedMetrics = <String>[];
     final pickedDimensions = <String>[];
 
-    return showModalBottomSheet<({List<String> metrics, List<String> dimensions})>(
+    return openBareSheet<({List<String> metrics, List<String> dimensions})>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,

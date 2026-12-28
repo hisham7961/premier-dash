@@ -43,6 +43,7 @@ import 'ask_sheet.dart';
 import 'filter_sheet.dart';
 import 'legal/legal_links.dart';
 import 'record_detail_screens.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 /// The cadences that name a day of the month: the quarter's first month, and January.
 const _onADayOfTheMonth = ['monthly', 'quarterly', 'annual'];
@@ -262,7 +263,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final arabic = strings.isArabic;
     final colors = PremierColors.of(context);
 
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -335,7 +336,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final formats = Formats(strings.locale.languageCode);
     final everyReport = [for (final category in categories) ...category.reports];
 
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -426,7 +427,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final note = TextEditingController();
     var shared = false;
 
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await openBareSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -518,7 +519,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
 
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -603,7 +604,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     var weekday = 0;
     var day = 1;
 
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await openBareSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

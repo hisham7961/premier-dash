@@ -33,6 +33,7 @@ Future<T?> openSheet<T>(
     final foot = acts.isEmpty ? null : _SheetFoot(acts);
     if (fits) {
       return Ground(
+        isSheet: true,
         child: AboveKeys(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -53,6 +54,7 @@ Future<T?> openSheet<T>(
     }
 
     return Ground(
+      isSheet: true,
       child: AboveKeys(
         isSafe: false,
         child: DraggableScrollableSheet(
@@ -282,6 +284,25 @@ class _SheetFoot extends StatelessWidget {
     ),
   );
 }
+
+/// A sheet with a head of its own, from before [openSheet]. What stands on it knows its ground.
+Future<T?> openBareSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool isScrollControlled = false,
+  bool showDragHandle = false,
+  bool useSafeArea = false,
+  bool isDismissible = true,
+  bool enableDrag = true,
+}) => showModalBottomSheet<T>(
+  context: context,
+  isScrollControlled: isScrollControlled,
+  showDragHandle: showDragHandle,
+  useSafeArea: useSafeArea,
+  isDismissible: isDismissible,
+  enableDrag: enableDrag,
+  builder: (context) => Ground(isSheet: true, child: Builder(builder: builder)),
+);
 
 /// Says that something is done, at the foot of the page, and gives it back where it can be given back.
 void toast(

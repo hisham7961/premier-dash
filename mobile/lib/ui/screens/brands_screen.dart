@@ -31,6 +31,7 @@ import '../kit/panes.dart';
 import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 class BrandsScreen extends StatefulWidget {
   const BrandsScreen({super.key, required this.auth});
@@ -132,7 +133,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
   }
 
   Future<void> _create() async {
-    final saved = await showModalBottomSheet<_BrandDraft>(
+    final saved = await openBareSheet<_BrandDraft>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -153,7 +154,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
   }
 
   Future<void> _edit(Brand brand) async {
-    final saved = await showModalBottomSheet<_BrandDraft>(
+    final saved = await openBareSheet<_BrandDraft>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -213,7 +214,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
   }
 
   Future<void> _addRule(Brand brand, List<String> matchTypes) async {
-    final rule = await showModalBottomSheet<_RuleDraft>(
+    final rule = await openBareSheet<_RuleDraft>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

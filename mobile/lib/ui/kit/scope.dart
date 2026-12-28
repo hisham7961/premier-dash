@@ -66,11 +66,7 @@ class ScopePick extends StatelessWidget {
     );
 
     return Material(
-      color: isSet
-          ? shades.bone
-          : Ground.isUnder(context)
-          ? shades.up
-          : shades.tile,
+      color: isSet ? shades.bone : Ground.raised(context),
       borderRadius: BorderRadius.circular(22),
       clipBehavior: Clip.antiAlias,
       child: Row(

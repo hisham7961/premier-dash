@@ -22,6 +22,7 @@ import 'compliance_pieces.dart' show signalColor;
 import 'legal_modules.dart';
 import 'paper_pieces.dart';
 import 'searched_list.dart';
+import '../../kit/segments.dart';
 
 extension Rights on AuthController {
   bool may(String permission) => user?.can(permission) ?? false;
@@ -392,13 +393,10 @@ class _FindListState extends State<FindList> {
       spacing: 10,
       children: [
         if (widget.segments case (final name, final values)?)
-          SegmentedButton<String>(
-            segments: [
-              for (final (value, words) in values) ButtonSegment(value: value, label: Text(words)),
-            ],
-            selected: {_narrowed[name] ?? ''},
-            showSelectedIcon: false,
-            onSelectionChanged: (chosen) => _narrow({..._narrowed, name: chosen.first}),
+          Segments<String>(
+            choices: [for (final (value, words) in values) (value, words)],
+            chosen: _narrowed[name] ?? '',
+            onChoose: (chosen) => _narrow({..._narrowed, name: chosen}),
           ),
         if (widget.hint case final hint?)
           SearchField(

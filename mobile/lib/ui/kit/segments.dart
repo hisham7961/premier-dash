@@ -98,10 +98,7 @@ class Segments<T> extends StatelessWidget {
         final widest = each.fold(0.0, (a, b) => a > b ? a : b);
         final fits =
             room.maxWidth.isFinite && (widest + Space.two) * choices.length <= room.maxWidth;
-        final plate = ShapeDecoration(
-          color: ground ?? (Ground.isUnder(context) ? shades.up : shades.tile),
-          shape: _shape,
-        );
+        final plate = ShapeDecoration(color: ground ?? Ground.raised(context), shape: _shape);
         if (isWide && fits) {
           return DecoratedBox(
             decoration: plate,

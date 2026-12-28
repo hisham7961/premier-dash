@@ -30,6 +30,7 @@ import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'assistant_screen.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 /*
  * The capability report, fetched once and shared.
@@ -178,7 +179,7 @@ Future<void> showAskSheet(
   required FiltersController filters,
   required AskSubject subject,
   required AskCapability capability,
-}) => showModalBottomSheet<void>(
+}) => openBareSheet<void>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,

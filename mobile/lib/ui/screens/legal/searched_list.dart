@@ -270,7 +270,7 @@ class _SearchFieldState extends State<SearchField> {
         hintText: widget.label,
         helperText: widget.hint.isEmpty ? null : widget.hint,
         prefixIcon: const Icon(Signs.search, size: 20),
-        fillColor: Ground.isUnder(context) ? context.shades.up : context.shades.tile,
+        fillColor: Ground.raised(context),
         border: _pill,
         enabledBorder: _pill,
         focusedBorder: _pill.copyWith(

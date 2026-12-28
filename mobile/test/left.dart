@@ -24,7 +24,7 @@ final kinds = <String, RegExp>{
   'state': RegExp(r'\b(?:StatusChip|StateChip|Chip|ActionChip|ChoiceChip|FilterChip)\('),
   'figure': RegExp(r'\b(?:MetricGrid|MetricTile|FigureStrip|LeadFigure|MoneyText)\('),
   'button': RegExp(r'\b(?:FilledButton|OutlinedButton|ElevatedButton)(?:\.icon|\.tonal)?\('),
-  'sheet': RegExp(r'\bshowModalBottomSheet\b'),
+  'sheet': RegExp(r'\b(?:showModalBottomSheet|openBareSheet)(?=[<(])'),
   'toast': RegExp(r'\bSnackBar\('),
 };
 

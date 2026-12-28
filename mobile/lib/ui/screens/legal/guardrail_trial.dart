@@ -19,6 +19,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'guardrail_pieces.dart';
 import 'paper_pieces.dart';
+import '../../kit/segments.dart';
 
 class TryPolicy extends StatefulWidget {
   const TryPolicy(
@@ -84,17 +85,12 @@ class _TryPolicyState extends State<TryPolicy> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
-              SegmentedButton<int>(
-                segments: [
-                  for (final days in _lengths)
-                    ButtonSegment(
-                      value: days,
-                      label: Text(strings.plural('legal.guardrail.days', days)),
-                    ),
+              Segments<int>(
+                choices: [
+                  for (final days in _lengths) (days, strings.plural('legal.guardrail.days', days)),
                 ],
-                selected: {_days},
-                showSelectedIcon: false,
-                onSelectionChanged: (chosen) => setState(() => _days = chosen.first),
+                chosen: _days,
+                onChoose: (chosen) => setState(() => _days = chosen),
               ),
               if (!_asked)
                 OutlinedButton(

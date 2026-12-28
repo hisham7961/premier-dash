@@ -47,6 +47,7 @@ import '../../core/api_client.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
 import '../kit/signs.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 /// Shows the prompt and reports whether the window reopened.
 ///
@@ -69,7 +70,7 @@ Future<bool> showReauthSheet({
   int? windowMinutes,
   bool strong = false,
 }) async {
-  final confirmed = await showModalBottomSheet<bool>(
+  final confirmed = await openBareSheet<bool>(
     context: context,
     isScrollControlled: true,
     // Not dismissible by tapping away, and no drag handle: an accidental dismissal here

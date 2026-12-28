@@ -31,6 +31,7 @@ import '../kit/panes.dart';
 import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 class TargetsScreen extends StatefulWidget {
   const TargetsScreen({super.key, required this.auth, required this.filters});
@@ -123,7 +124,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
     final companies = widget.auth.user?.companies ?? const <Company>[];
     if (companies.isEmpty) return;
 
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await openBareSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -158,7 +159,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
   }
 
   Future<void> _edit(TargetsAnswer answer, Target target) async {
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await openBareSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

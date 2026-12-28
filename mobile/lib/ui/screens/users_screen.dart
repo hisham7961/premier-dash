@@ -53,6 +53,7 @@ import 'access_pieces.dart';
 import 'person_permissions_screen.dart';
 import 'recoveries_screen.dart';
 import 'user_form_screen.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 /// Whether this reader may open user administration at all.
 ///
@@ -140,7 +141,7 @@ class _UsersScreenState extends State<UsersScreen> {
     if (password == null || !mounted) return;
 
     // Put away by its own button, so that a slip of the finger does not lose it.
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       isDismissible: false,

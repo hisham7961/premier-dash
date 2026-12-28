@@ -73,7 +73,7 @@ class _FindFieldState extends State<FindField> {
           hintMaxLines: 3,
           helperText: widget.help,
           helperMaxLines: 3,
-          fillColor: widget.ground ?? (Ground.isUnder(context) ? shades.up : shades.tile),
+          fillColor: widget.ground ?? Ground.raised(context),
           prefixIcon: const Icon(Signs.search, size: 20),
           prefixIconConstraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           suffixIcon: _words.text.isEmpty
