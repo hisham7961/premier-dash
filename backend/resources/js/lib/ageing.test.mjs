@@ -62,15 +62,21 @@ test('no band is drawn wider than the whole', () => {
     assert.equal(ageingRow({ state: 'ok', value: '9999.000' }, { state: 'ok', value: '100.000' }).share, 100);
 });
 
-test('the page renders the credit marker and gives it a name', () => {
+test('the page marks a band in credit with a word and claims no share for it', () => {
     const page = readFileSync(new URL('../pages/FinancePage.vue', import.meta.url), 'utf8');
 
-    assert.match(page, /bar\(row\.key\)\.credit/);
-    assert.match(page, /finance\.ageingCredit/);
-    assert.match(page, /v-else-if="bar\(row\.key\)\.measured"/);
+    // The band is read through `ageingRow`, which is where the three cases are decided and tested.
+    assert.match(page, /ageingRow\(/, 'the page works out a band of its own instead of asking `lib/ageing.js`');
+    assert.match(page, /band\.credit/, 'the page does not tell a band in credit from one that is owed');
+    assert.match(page, /finance\.ageingCredit/, 'a band in credit carries no word of its own');
+    assert.match(
+        page,
+        /band\.measured && !band\.credit \? band\.share/,
+        'a band in credit is given a share, which is a magnitude and would read as money owed',
+    );
     assert.ok(
-        !/:percent="share\(row\.key\)"/.test(page),
-        'the bar is still drawn from a signed percentage that the component clamps to nought',
+        !/ProgressBar/.test(page),
+        'a band is still drawn by a bar that clamps a signed percentage to nought',
     );
 
     for (const dictionary of ['en.js', 'ar.js']) {

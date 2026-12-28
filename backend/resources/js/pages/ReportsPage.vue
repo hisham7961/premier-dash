@@ -29,6 +29,7 @@ import DataTable from '../components/DataTable.vue';
 import LedgerTable from '../components/LedgerTable.vue';
 import MoneyText from '../components/MoneyText.vue';
 import StateBlock from '../components/StateBlock.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import StatementTable from '../components/StatementTable.vue';
 import StatusChip from '../components/StatusChip.vue';
 import TablePager from '../components/TablePager.vue';
@@ -109,6 +110,16 @@ const savedSetups = useResource((signal) => savedApi.list(null, signal));
 const schedules = useResource((signal) => schedulesApi.list(null, signal));
 
 const categories = computed(() => catalogue.data.value?.data ?? []);
+
+/*
+ * A way in, for a reader arriving at the field before anything is chosen: the first report that can be run on each of
+ * the first shelves. No shelf is ranked above another and no report is called a favourite — it is the order the server
+ * sends the catalogue in, one from each, so that pressing something is nearer than reading a list of thirty.
+ */
+const waysIn = computed(() => categories.value
+    .map((category) => category.reports?.find((entry) => entry.available) ?? null)
+    .filter(Boolean)
+    .slice(0, 4));
 const everyReport = computed(() => categories.value.flatMap((category) => category.reports));
 const report = computed(() => everyReport.value.find((entry) => entry.id === chosen.value) ?? null);
 const result = computed(() => answer.data.value?.data ?? null);
@@ -698,7 +709,13 @@ watch(() => filters.analyticsQuery, () => {
                     :title="t('reports.pickTitle')"
                     :body="t('reports.pickBody')"
                     :retryable="false"
-                />
+                >
+                    <span class="ways">
+                        <UiButton v-for="entry in waysIn" :key="entry.id" size="sm" variant="secondary" @click="open(entry)">
+                            {{ label(entry) }}
+                        </UiButton>
+                    </span>
+                </StateBlock>
 
                 <!--
                   Switching report rebuilds everything under the rail — different filters,
@@ -789,10 +806,16 @@ watch(() => filters.analyticsQuery, () => {
                             </UiField>
                         </div>
 
-                        <p v-for="said in remarks" :key="said" class="t-body-sm note">{{ isolateFigures(said) }}</p>
-                        <p v-if="methodology" class="t-body-sm note">{{ methodology }}</p>
-                        <p v-for="entry in withheldDimensions" :key="entry.id" class="t-body-sm note">{{ entry.text }}</p>
-                        <p v-for="(line, index) in columnNotes" :key="index" class="t-body-sm note">{{ line }}</p>
+                        <!--
+                            Everything that says how to read this report: what the engine remarked, how it was
+                            measured, which breakdown is withheld and what a column means. They were four stacks of
+                            paragraphs between the settings and the figures; they are one line now, all of it one press
+                            away and all of it to whoever hears the page.
+                        -->
+                        <NoteLine
+                            :notes="[...remarks, methodology, ...withheldDimensions.map((entry) => entry.text), ...columnNotes]"
+                            marked
+                        />
                     </UiCard>
 
                     <!--
@@ -960,6 +983,8 @@ watch(() => filters.analyticsQuery, () => {
 </template>
 
 <style scoped>
+.ways { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+
 .layout {
     display: grid;
     gap: var(--space-4);

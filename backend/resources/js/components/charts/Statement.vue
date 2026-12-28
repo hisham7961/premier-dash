@@ -128,7 +128,12 @@ async function toggle(row) {
 .paper thead small { margin-inline-start: 6px; }
 .paper tbody th small { display: block; }
 .paper tbody th { min-inline-size: 9rem; }
-.paper .paper__way { inline-size: 46%; padding-inline-end: 0; }
+/*
+ * A figure cell is forced left to right so the digits read in their own order, and its logical padding then falls on
+ * the physical right whichever way the page runs. So the space between the figures and the drawing is kept here, on a
+ * cell that follows the page: in Arabic the heading of this column otherwise touched the heading of the amount.
+ */
+.paper .paper__way { inline-size: 46%; padding-inline: var(--space-4) 0; }
 .is-total :is(th, .paper__figure:not(.paper__change)) { font-weight: 500; }
 .paper__move svg { display: inline-block; inline-size: 0.6em; block-size: 0.6em; margin-inline-end: 0.4em; fill: currentColor; }
 .paper .is-total :is(th, td) { border-block-start-color: var(--edge); }

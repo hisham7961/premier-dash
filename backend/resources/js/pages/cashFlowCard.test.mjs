@@ -111,23 +111,25 @@ test('the bucket table is not behind the chart\'s condition', () => {
      * The table is where the engine's refusals are, so the less the chart can draw the more
      * the table is worth reading — exactly backwards from taking it away with the line.
      */
-    const at = page.indexOf('v-if="series.length"');
-    assert.notEqual(at, -1, 'nothing guards the chart on having something to plot');
+    const at = page.indexOf('v-if="river.length"');
+    assert.notEqual(at, -1, 'nothing guards the drawing on having something to draw');
 
-    // Whatever `series.length` guards, it is not the element that renders the buckets.
+    // Whatever that condition guards, it is not the element that renders the buckets.
     const guarded = page.slice(at, page.indexOf('/>', at));
     assert.ok(
         !guarded.includes(':rows="buckets"') && !guarded.includes(':rows="plan.buckets"'),
-        'the per-bucket table is inside the element guarded by series.length',
+        'the per-bucket table is inside the element guarded by the drawing\'s condition',
     );
 
-    // And the card itself opens on there being buckets, not on there being a line.
-    assert.match(page, /<UiCard\s*\n\s*v-if="buckets\.length"/);
+    // And the sheet the table sits in opens on there being buckets, not on there being a line.
+    assert.match(page, /<Sheet\s*\n\s*v-if="buckets\.length"/);
     assert.match(page, /<DataTable :columns="bucketColumns" :rows="buckets"/);
 });
 
 test('the truncation is said in words, in both languages', () => {
-    assert.match(page, /v-if="dropped > 0"/);
+    // The drawing itself carries the sentence, as the part it could not draw, or as all it has to say.
+    assert.match(page, /:partly="truncation"/);
+    assert.match(page, /dropped\.value > 0 \?/);
     assert.match(page, /cashFlow\.bucketsWithoutClosing/);
 
     for (const dictionary of ['en.js', 'ar.js']) {

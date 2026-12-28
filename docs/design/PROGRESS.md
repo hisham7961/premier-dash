@@ -10,7 +10,7 @@ Measured on 28 December 2026 on the invented world of `tools/screens`, in Arabic
 | WEB-04 | at most 6 boxes in the first screen, none by hand | 1 to 4 at 1440, control tower of strategy 6 | holds; boxes a page writes by hand go with its redesign |
 | WEB-05 | decimal points on one line, both languages | tables, rankings, statements, ages of a balance and stock rows, by `figure-column` | holds; a figure outside a table needs `figure-column` |
 | WEB-06 | label and value share an edge | sales, customer, stock, tiles and strips, both languages | holds |
-| WEB-07 | two lines of explanation at most, nothing lost | the note under the name is one line of 21 to 24px, the rest behind "more" | by page: finance (a paragraph on unknown expenses), cash flow, permissions |
+| WEB-07 | two lines of explanation at most, nothing lost | the note under the name is one line of 21 to 24px, the rest behind "more" | holds on finance, the dashboard, cash flow, budgets, what if and the report centre, where every stack of sentences is one `ui/NoteLine`; by page: permissions |
 | WEB-08 | one company control, whole name, none without effect | one `ScopePill` or company field per page, always in the scope row, name uncut at 1440; at 375 a name wider than the window ends at its mark | holds; a legal company chosen inside a company account is a second question and stays |
 | WEB-09 | no font character as an icon, by test | `uiIcon.test.mjs` | holds |
 | WEB-10 | five movements, absent under reduced motion | page, tile to page, tabs, rows and panels, figures, all on `lib/motion.js`; none under reduced motion, by test | holds; frames a second were not measured |
@@ -19,7 +19,7 @@ Measured on 28 December 2026 on the invented world of `tools/screens`, in Arabic
 | WEB-17 | neighbouring grounds differ | lightness of page, tile and raised: 3.9, 10.2, 17.0 in the dark; 89, 95, 98 in the light | holds |
 | WEB-18 | one row of 56px at 375 | 56px on 14 of 14 pages; theme and language in the person's menu | holds |
 | WEB-19 | no full-width banner on a healthy day | none on 13 of 14 pages; the state of the data is a mark in the bar | holds; a banner remains for no network, the end of a session and what stopped |
-| WEB-20 | six screens at most at 375 (4,872px) | orders 2,254, finance 3,011, sales 3,304, cash flow 3,678, enterprise 4,453 | by page: legal tower 5,942, strategy tower 5,433, marketing 5,059, explorer 8,416 |
+| WEB-20 | six screens at most at 375 (4,872px) | orders 2,254, budgets 1,250, dashboard 2,685, cash flow 3,055, finance 3,297, sales 3,304, enterprise 4,453 (at 390) | by page: legal tower 5,942, strategy tower 5,433, marketing 5,059, explorer 8,416 |
 | WEB-21 | no request for a font | 0 on 14 pages, 0 to any other server | holds |
 | WEB-22 | every empty state names the next act | one part with three depths and a place for the act | by page: the act has to be given by the page |
 
@@ -44,6 +44,12 @@ Old parts still render, by the new ones, so that a page not yet redesigned stand
 | ViewContents, ModuleTabs | `frame/PagesRow` | `look="tabs"` within a page |
 | rows of filters | `legal/FilterBar` | search, filters, further choices |
 | StatementTable, TrendChart and the like | `components/charts` | see `CHARTS.md` |
+
+Mended in the shared parts while the finance centre was redrawn, so every centre has them: in
+`layout/LeadArea` a fact beside the leading figure says the word for what is missing and the lead
+alone carries the sentence; in `charts/Statement` the share column keeps its gap from the amount
+whichever way the page runs; in `charts/Plot` the figure of the chosen mark follows the direction
+the drawing is laid out in, which in a chart of days is not the page's.
 
 Shared besides: `frame/InBar` (name, scope and state go to their place in the frame), `frame/BarField`, `ui/DropMenu`, `SlidingMark`, `MovingRows`, `OpensUnder`, the class `on-signal`, and `--table-inset`, `--control-ground`, `--ground` for what lies in a container.
 
