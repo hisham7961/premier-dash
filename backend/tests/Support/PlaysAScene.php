@@ -19,6 +19,7 @@ use App\Models\User;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use World\InventedProviders;
@@ -51,9 +52,12 @@ trait PlaysAScene
     /** @var array<string, int> providers that cannot be reached, by the state they answer with */
     private array $down = [];
 
+    private QueueWithAClock $clock;
+
     private function openTheScene(string $now, array $permissions): void
     {
         $this->travelTo($now);
+        $this->clock = QueueWithAClock::isTheQueue();
         $this->openTheEnterprise($permissions);
         $this->openTheWire();
         $providers = new InventedProviders;
@@ -188,16 +192,21 @@ trait PlaysAScene
         return $this->callAs($by, $how, "/api/v1/enterprise/companies/{$company->id}/{$at}", $body);
     }
 
-    /** What the schedule does in an hour, in the order it stands there. */
+    /** What the schedule does in an hour, in the order it stands there. The database counts its rows as it does by itself. */
     private function anHourGoesBy(int $times = 1): void
     {
+        $its = implode(', ', DB::table('pg_tables')->where('schemaname', 'public')->where('tablename', 'like', 'fabric\_%')->pluck('tablename')->all());
+
         for ($n = 0; $n < $times; $n++) {
             $this->travel(1)->hours();
+            $this->clock->whatIsDue();
 
             foreach (['premier:connect-due', 'premier:hub-due', 'premier:things-match --new', 'premier:ties-work', 'premier:trust-look', 'premier:hub-due --listen'] as $command) {
                 $this->artisan($command)->assertSuccessful();
             }
         }
+
+        DB::statement("analyze {$its}");
     }
 
     /**
