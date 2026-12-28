@@ -74,12 +74,23 @@ export function comparedAll(before, after, { renamed = [], reasons = [], fits = 
 /** The same, for a person. */
 export function written(pages, { all = false } = {}) {
     const lines = ['# What the pages say and do, before and after', '', `${pages.length} pages, ${pages.filter(({ whole }) => whole).length} of them whole.`, ''];
+    const told = new Map();
     for (const page of pages.filter(({ whole }) => !whole || all)) {
+        const here = `${page.address} (${page.reader}, ${page.language}, ${page.width})`;
+        // What is missing in every window is written out in the first of them.
+        const fresh = (some) => {
+            const first = Map.groupBy(some, (one) => { const key = [page.address, one.kind, one.what, one.by].join(' '); if (!told.has(key)) told.set(key, here); return told.get(key); });
+            return [first.get(here) ?? [], [...first].filter(([where]) => where !== here).map(([where, those]) => `and ${those.length} that ${those.length === 1 ? 'is' : 'are'} missing at ${where} as well`)];
+        };
         lines.push(`## ${page.page}: ${page.address} (${page.reader}, ${page.language}, ${page.width})${page.whole ? ', whole' : ''}`, '');
-        const list = (title, some, say) => { if (some.length > 0) lines.push(`**${title}** (${some.length})`, '', ...some.slice(0, 80).map((one) => `- ${say(one)}`), ...(some.length > 80 ? [`- and ${some.length - 80} more`] : []), ''); };
+        const list = (title, some, say, count = some.length) => { if (some.length > 0) lines.push(`**${title}** (${count})`, '', ...some.slice(0, 80).map((one) => `- ${say(one)}`), ...(some.length > 80 ? [`- and ${some.length - 80} more`] : []), ''); };
+        // A column of figures under one name is one thing to look for.
+        const gathered = (some) => [...Map.groupBy(some, (one) => { const [, name] = one.kind === 'figure' ? /^\S+(?: [A-Z]{3})? ("[^]*")$/.exec(one.what) ?? [] : []; return name === undefined ? one : [name, one.in, one.by].join(' '); }).values()]
+            .flatMap((those) => (those.length < 4 ? those : [{ ...those[0], what: `${those.length} figures called ${those[0].what.replace(/^[^"]*/, '')}: ${those.slice(0, 3).map(({ what }) => what.replace(/ ".*$/s, '')).join(', ')} …` }]));
+        const missing = (title, some, say) => { const [mine, others] = fresh(some); list(title, [...gathered(mine).map(say), ...others], (one) => one, some.length); };
         const by = (one) => (one.by ? `, after ${one.by.map((way) => `"${way}"`).join(', ')}` : '');
-        list('Gone', page.gone, (one) => `${one.kind}: ${one.what}${one.in ? `, under "${one.in}"` : ''}${by(one)}${one.now ? `; it is on ${one.now} now` : ''}`);
-        list('Changed', page.changed, (one) => `${one.kind}: ${one.what}${one.in ? `, under "${one.in}"` : ''}${by(one)}`);
+        missing('Gone', page.gone, (one) => `${one.kind}: ${one.what}${one.in ? `, under "${one.in}"` : ''}${by(one)}${one.now ? `; it is on ${one.now} now` : ''}`);
+        missing('Changed', page.changed, (one) => `${one.kind}: ${one.what}${one.in ? `, under "${one.in}"` : ''}${by(one)}`);
         list('Fewer', page.less, (one) => `${one.kind}: ${one.what}, ${one.before} times before and ${one.after} now`);
         list('Asked of the server', page.asks.filter(({ kind }) => all || (kind !== 'added' && kind !== 'later')), (one) => `${one.kind}: ${one.what}${one.before === undefined ? '' : `, ${one.before} times before and ${one.after} now`}`);
         list('Behind a press now', all ? page.hidden : [], (one) => `${one.kind}: ${one.what}, behind ${one.behind.map((way) => `"${way}"`).join(', ')}`);
