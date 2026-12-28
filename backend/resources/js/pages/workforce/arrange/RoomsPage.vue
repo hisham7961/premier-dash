@@ -95,7 +95,7 @@ const arrange = () => run(async () => {
 .way:hover { color: var(--on-bone); background: var(--bone); }
 /* The house as it stands is the page, and what is said of it stands beside it: which version it is, and whether another is being made. */
 .stands {
-    --tall: max(380px, calc(100dvh - 408px));
+    --tall: max(380px, calc(100dvh - 428px));
     display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: var(--space-2); }
 .stands__house { min-width: 0; padding: var(--space-5) var(--space-5) var(--space-6); border-radius: var(--corner-tile); background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); color: var(--hq-ink); }
 .stands__house h2 { margin: 0 0 var(--space-3); font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-lead); }
