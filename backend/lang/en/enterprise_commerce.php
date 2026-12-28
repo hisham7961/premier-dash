@@ -13,6 +13,7 @@ return [
         'late' => 'It was not read for longer than usual.',
         'partial' => 'The last reading broke off.',
         'halted' => 'It is not being read now. What was read stays.',
+        'ended' => 'It ended here on :day. What was read until then stays.',
         'not_read' => 'It came by file or by hand, and nobody says how much there is.',
     ],
     'sale' => 'Sold, after returns and before tax',

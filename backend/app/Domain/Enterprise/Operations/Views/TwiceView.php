@@ -100,7 +100,7 @@ final readonly class TwiceView implements View
     private function payments(Ask $ask): ?Sentences
     {
         $companies = self::companies($ask);
-        $banks = $this->holdings->banks($ask->companies);
+        $banks = $this->holdings->banksNow($ask->companies);
         $said = [];
 
         foreach ($this->money->in($companies, $banks, $ask->days, $this->holdings->today($ask->companies))['questions'] as $one) {

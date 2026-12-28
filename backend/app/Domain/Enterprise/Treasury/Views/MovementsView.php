@@ -63,7 +63,7 @@ final class MovementsView implements OffersItsOwn, View
         $leftOut = self::leftOut($ask, $this->holdings);
         $chosen = $ask->only(Filter::SOURCE) === null ? $banks : array_intersect_key($banks, [(int) $ask->only(Filter::SOURCE) => true]);
         [$from, $to] = [$ask->days->startDate(), $ask->days->endDate()];
-        ['questions' => $questions, 'is_all' => $isAll] = $this->standsOut->in($companies, $chosen, $ask->days, $this->holdings->today($ask->companies));
+        ['questions' => $questions, 'is_all' => $isAll] = $this->standsOut->in($companies, array_intersect_key($chosen, $this->holdings->banksNow($ask->companies)), $ask->days, $this->holdings->today($ask->companies));
 
         return Building::for($ask)
             ->block('at_a_glance', self::say('blocks.at_a_glance'), fn (): Figures|Table => $this->atAGlance($ask, $companies, $banks))

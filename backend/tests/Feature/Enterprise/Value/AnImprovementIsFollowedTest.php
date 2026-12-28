@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Value;
 
+use App\Domain\Fabric\Events\EventType;
 use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\EnterpriseImprovement;
 use App\Models\EnterpriseImprovementLink;
 use App\Models\EnterpriseValue;
+use App\Models\FabricEvent;
 use App\Models\Task;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\ImprovementsOfTheWorld;
@@ -57,6 +59,8 @@ final class AnImprovementIsFollowedTest extends TestCase
         self::assertSame('60 KWD', self::tiles($told, 'words')['verified']);
         self::assertSame([['Ask who uses a seat before it renews', 'Brought something']], array_values(self::rows($this->look('learned', $this->ownBooks), 'lessons', 'lesson', 'outcome')));
         self::assertSame(1, AuditLog::query()->where('action', 'enterprise.improvement.verified')->count());
+        // What follows of it a company may choose. How much it is stands on its page and not in the event.
+        self::assertSame([['improvement', (string) $id, []]], FabricEvent::query()->withoutGlobalScopes()->where('type', EventType::VALUE_VERIFIED)->get()->map(static fn (FabricEvent $one): array => [$one->about, $one->about_key, $one->facts])->all());
 
         // Whoever begins with the same cause here is told of it, and nobody elsewhere.
         self::assertSame(['Ask who uses a seat before it renews'], array_column($this->begin('Design tool')['before'], 'lesson'));

@@ -35,7 +35,7 @@ final class MoneyAsks extends OverACompany
     {
         $id = (int) $company->id;
         $today = $this->clock->today($company)->toDateString();
-        $banks = $this->holdings->banks([$id]);
+        $banks = $this->holdings->banksNow([$id]);
         $told = $this->asks->in([$id => $company], $banks, $days, [$id => $today]);
         $all = [...$told['questions'], ...in_array(MoneyAnomalies::RATE_HIGHER, $this->kinds, true) ? $this->asks->atThePayers($company, $days, $today) : []];
         $by = [];

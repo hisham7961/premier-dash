@@ -5,6 +5,7 @@ declare(strict_types=1);
 /** What a page told by the server says of itself: why it cannot be asked, what failed, what is in a file of it, and the page of the sources. */
 return [
     'as_told' => ':name',
+    'came_later' => 'It came to this company on :day. What it told of the days before counts where it was then.',
     'view_failed' => 'This page could not be worked out just now. The other pages are not affected.',
     'block_failed' => '“:block” could not be worked out just now. The rest of the page stands.',
 

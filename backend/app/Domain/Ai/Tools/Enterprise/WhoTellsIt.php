@@ -31,8 +31,8 @@ final readonly class WhoTellsIt
 
     /** By the beginning of an event: any of these tells it. What the center says of its own sources is told by nobody. */
     private const EVENTS = [
-        'order' => ['orders'], 'payment' => ['charges'], 'payout' => ['payouts'], 'chargeback' => ['disputes'], 'cod' => ['parcels', 'payouts'], 'parcel' => ['parcels'], 'stock' => ['stock'],
-        'campaign' => ['campaigns'], 'spend' => ['ad_days'], 'subscription' => ['subscriptions'], 'service' => ['service_checks', 'incidents'], 'cost' => ['cost_lines'], 'alert' => ['incidents'],
+        'order' => ['orders'], 'payment' => ['charges'], 'payout' => ['payouts'], 'chargeback' => ['disputes'], 'cod' => ['parcels', 'payouts'], 'parcel' => ['parcels'],
+        'campaign' => ['campaigns'], 'subscription' => ['subscriptions'], 'service' => ['service_checks', 'incidents'], 'alert' => ['incidents'],
         'case' => ['charges', 'payouts', 'orders', 'parcels', 'refunds'],
     ];
 

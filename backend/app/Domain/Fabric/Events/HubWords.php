@@ -70,7 +70,7 @@ final class HubWords
                 continue;
             }
 
-            $currency = $kind === EventType::AMOUNT && $key !== 'quantity' ? ($facts['currency'] ?? null) : null;
+            $currency = $kind === EventType::AMOUNT ? ($facts['currency'] ?? null) : null;
             $told[] = ['key' => $key, 'name' => self::both("enterprise_hub.facts.{$key}"), 'kind' => $kind, 'value' => $facts[$key], 'currency' => $currency, 'decimals' => $currency === null ? null : CurrencyPrecision::for((string) $currency), 'words' => $kind === EventType::CODE ? self::word($key, (string) $facts[$key]) : null];
         }
 
@@ -80,7 +80,7 @@ final class HubWords
     /** @return ?array{en: string, ar: string} */
     public static function dataset(?string $dataset): ?array
     {
-        return $dataset !== null && trans()->has("enterprise_facts.datasets.{$dataset}", 'en', false) ? self::both("enterprise_facts.datasets.{$dataset}") : null;
+        return $dataset === null ? null : self::first("enterprise_facts.datasets.{$dataset}", "enterprise_hub.about.{$dataset}");
     }
 
     /** @return ?array{en: string, ar: string} */
@@ -96,7 +96,16 @@ final class HubWords
             return $why === null ? null : ['en' => $why['en'], 'ar' => $why['ar']];
         }
 
-        return trans()->has("enterprise_facts.words.{$code}", 'en', false) ? self::both("enterprise_facts.words.{$code}") : null;
+        // Of the kinds, a case has some of its own, and only a case has a reason.
+        return $fact === 'reason' ? self::first("enterprise_ties.reasons.{$code}") : self::first("enterprise_facts.words.{$code}", "enterprise_ties.kinds.{$code}");
+    }
+
+    /** @return ?array{en: string, ar: string} the first of these that is written */
+    private static function first(string ...$keys): ?array
+    {
+        $key = array_find($keys, static fn (string $one): bool => trans()->has($one, 'en', false));
+
+        return $key === null ? null : self::both($key);
     }
 
     /** @return array{en: string, ar: string} */

@@ -12,6 +12,9 @@ use InvalidArgumentException;
  * Everything that can happen here, as a closed list: in which version it is told, how grave it is, with which facts, and
  * how many days back it is still news of a source that was only connected today.
  *
+ * A type stands here once something tells it. Stock that expires, a cost or an advertising spend that jumps and a service
+ * nobody watches are found by the guardians themselves, which look by their own days, and are no events beside that.
+ *
  * A fact is a number, an amount, a day, a moment, a yes or no, or a code out of a list of ours. A text of a provider,
  * a customer or a document is never one, so an event can carry neither an instruction nor a name.
  */
@@ -33,19 +36,11 @@ final readonly class EventType
 
     public const COD_LATE = 'cod.late';
 
-    public const STOCK_EXPIRING = 'stock.expiring';
-
     public const BUDGET_CHANGED = 'campaign.budget_changed';
-
-    public const SPEND_JUMPED = 'spend.jumped';
 
     public const SUBSCRIPTION_ENDED = 'subscription.ended';
 
     public const SERVICE_DOWN = 'service.down';
-
-    public const SERVICE_UNKNOWN = 'service.unknown';
-
-    public const COST_JUMPED = 'cost.jumped';
 
     public const ALERT_OPENED = 'alert.opened';
 
@@ -94,13 +89,9 @@ final readonly class EventType
         self::CHARGEBACK_OPENED => [1, FabricEvent::WARNING, 120, self::MONEY + ['answer_by' => self::MOMENT]],
         self::PARCEL_FAILED => [1, FabricEvent::NOTICE, 7, ['tries' => self::COUNT, 'state' => self::CODE]],
         self::COD_LATE => [1, FabricEvent::WARNING, 60, self::MONEY + ['days' => self::COUNT]],
-        self::STOCK_EXPIRING => [1, FabricEvent::WARNING, 0, ['quantity' => self::AMOUNT, 'expires_on' => self::DAY, 'days' => self::COUNT]],
         self::BUDGET_CHANGED => [1, FabricEvent::NOTICE, 7, ['before' => self::AMOUNT, 'after' => self::AMOUNT, 'currency' => self::CURRENCY, 'level' => self::CODE]],
-        self::SPEND_JUMPED => [1, FabricEvent::WARNING, 7, self::MONEY + ['usual' => self::AMOUNT, 'on' => self::DAY]],
         self::SUBSCRIPTION_ENDED => [1, FabricEvent::NOTICE, 7, self::MONEY + ['every' => self::CODE]],
         self::SERVICE_DOWN => [1, FabricEvent::CRITICAL, 2, ['kind' => self::CODE, 'down_seconds' => self::COUNT, 'on' => self::DAY]],
-        self::SERVICE_UNKNOWN => [1, FabricEvent::WARNING, 2, ['watched_seconds' => self::COUNT, 'on' => self::DAY]],
-        self::COST_JUMPED => [1, FabricEvent::WARNING, 7, self::MONEY + ['usual' => self::AMOUNT, 'on' => self::DAY]],
         self::ALERT_OPENED => [1, FabricEvent::WARNING, 7, ['kind' => self::CODE, 'count' => self::COUNT]],
         self::SOURCE_STALE => [1, FabricEvent::WARNING, 0, self::OF_A_STREAM + ['why' => self::CODE]],
         self::SOURCE_REFUSED => [1, FabricEvent::NOTICE, 0, self::OF_A_STREAM + ['rows' => self::COUNT, 'why' => self::CODE]],
@@ -109,14 +100,15 @@ final readonly class EventType
         self::SOURCE_RECOVERED => [1, FabricEvent::INFO, 0, self::OF_A_STREAM + ['account' => self::COUNT]],
         self::MESSAGES_QUIET => [1, FabricEvent::WARNING, 0, self::OF_A_STREAM + ['last_at' => self::MOMENT, 'rows' => self::COUNT]],
         self::CASE_OPENED => [1, FabricEvent::NOTICE, 30, self::MONEY + ['kind' => self::CODE, 'reason' => self::CODE]],
-        self::VALUE_VERIFIED => [1, FabricEvent::INFO, 0, self::MONEY + ['kind' => self::CODE]],
+        // What it is worth may rest on figures not everybody reads, so it stands on its page alone.
+        self::VALUE_VERIFIED => [1, FabricEvent::INFO, 0, []],
     ];
 
     /** Whose right it takes to read what an event of this beginning says. That one happened is told to whoever may see the center. */
     private const NEEDS = [
         'order' => P::ENTERPRISE_VIEW_COMMERCE, 'payment' => P::ENTERPRISE_VIEW_TREASURY, 'payout' => P::ENTERPRISE_VIEW_TREASURY, 'chargeback' => P::ENTERPRISE_VIEW_TREASURY, 'cod' => P::ENTERPRISE_VIEW_TREASURY,
-        'case' => P::ENTERPRISE_VIEW_TREASURY, 'parcel' => P::ENTERPRISE_VIEW_SUPPLY, 'stock' => P::ENTERPRISE_VIEW_SUPPLY, 'campaign' => P::ENTERPRISE_VIEW_MARKETING, 'spend' => P::ENTERPRISE_VIEW_MARKETING,
-        'subscription' => P::ENTERPRISE_VIEW_TECHNOLOGY, 'service' => P::ENTERPRISE_VIEW_TECHNOLOGY, 'cost' => P::ENTERPRISE_VIEW_TECHNOLOGY, 'alert' => P::ENTERPRISE_VIEW_TECHNOLOGY,
+        'case' => P::ENTERPRISE_VIEW_TREASURY, 'parcel' => P::ENTERPRISE_VIEW_SUPPLY, 'campaign' => P::ENTERPRISE_VIEW_MARKETING,
+        'subscription' => P::ENTERPRISE_VIEW_TECHNOLOGY, 'service' => P::ENTERPRISE_VIEW_TECHNOLOGY, 'alert' => P::ENTERPRISE_VIEW_TECHNOLOGY, 'value' => P::ENTERPRISE_VIEW_OPERATIONS,
     ];
 
     /** @param  array<string, string>  $facts  by name, of which kind each is */

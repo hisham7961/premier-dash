@@ -29,3 +29,11 @@ A finding of the audit is one of five: `wrong`, `asked`, `unknown`, `tax` (the t
 What is left of an order (contribution), gross profit and operating profit are three figures. Advertising is not in the first of them for one order; it stands beside it for a store or a company.
 
 A discount that is already out of the total of an order is told once. What came back is taken off its order, and stands in its own month too.
+
+## Of which days a store tells
+
+A store that ended here carries the days until then as before: a page about May is as ready after the store was left in June as it was in May, and says from the day of its end on until when it was read. Bank accounts that ended keep their movements in the list of money in the same way; what is on them now is no longer said, and nobody is asked about them.
+
+What a store told of the days before it came to a company counts with the company that had it. A page of the new company about such days is told as in part, with the day it came, and never as a ready nought (`Enterprise\Views\HeldElsewhere`, for every page about days).
+
+Held by `WhatWasSoldStaysWhereItWasSoldTest`.

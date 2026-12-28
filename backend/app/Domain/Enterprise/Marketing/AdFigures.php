@@ -57,7 +57,10 @@ final readonly class AdFigures
             return $ask->currency;
         }
 
-        $told = ConnectSource::query()->whereIn('legal_entity_id', $ask->companies)->where('state', ConnectSource::GIVEN)->whereIn('kind', ['ad_account', 'store', 'marketplace'])->whereNotNull('currency')->distinct()->pluck('currency');
+        $of = static fn (string $state) => ConnectSource::query()->whereIn('legal_entity_id', $ask->companies)->where('state', $state)->whereNotNull('given_at')->whereIn('kind', ['ad_account', 'store', 'marketplace'])->whereNotNull('currency')->distinct()->pluck('currency');
+        $told = $of(ConnectSource::GIVEN);
+        // What was spent is told in the same currency after the last account is left.
+        $told->isNotEmpty() || $told = $of(ConnectSource::ENDED);
 
         if ($told->count() === 1) {
             return trim((string) $told->first());

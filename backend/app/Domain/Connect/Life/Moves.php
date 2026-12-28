@@ -74,6 +74,8 @@ final readonly class Moves
             ($now->state !== ConnectAccount::ACTIVE && ($now->state !== ConnectAccount::TESTED || $now->state_why !== null)) && $this->desk->into($now, ConnectAccount::TESTED, null, $by);
             $change = $this->desk->written($now, 'tested', $before, $by, ['dataset' => $page['dataset'], 'source' => $page['source'], 'rows' => $page['taken'], 'refused' => $page['refused_all'], 'version' => $now->manifest_version, 'manifest' => $this->desk->manifestOf($now)->digest()] + $how);
             $this->audit->log('enterprise.account.tested', $now, context: ['dataset' => $page['dataset'], 'rows' => $page['taken']], actor: $by);
+            // One that was read before its right ended reads again when it is switched on, and not with the first page.
+            $this->asItWent($now) === ConnectAccount::ACTIVE || $this->readsAgain($now, $by);
         });
 
         return ['account' => $now, 'page' => $page, 'change' => (int) $change?->id];
@@ -284,6 +286,7 @@ final readonly class Moves
             in_array($now->state, self::ASKED_IN, true) && $this->desk->into($now, ConnectAccount::AUTHORISED, null, $by);
         });
         $page = null;
+        $hadEnded = $this->endedUnanswered($account);
 
         try {
             $account = $this->desk->findSources($account, $by)['account'];
@@ -301,13 +304,15 @@ final readonly class Moves
             return ['account' => $this->fresh($account), 'stopped' => $not->problems[0], 'page' => $page];
         }
 
-        $account = $this->desk->move($account, null, function (ConnectAccount $now) use ($goesTo, $by): void {
-            $before = $now->state;
-            $goesTo === ConnectAccount::PAUSED && $this->desk->into($now, ConnectAccount::PAUSED, null, $by);
-            $this->desk->written($now, 'right_renewed', $before, $by);
-            $this->audit->log('enterprise.account.right_renewed', $now, actor: $by);
-            $this->ending->say(new SourceNews(SourceNews::AUTHORITY_GIVEN, (int) $now->legal_entity_id, (int) $now->id, facts: ['by' => (int) $by->id]));
-        });
+        // Where the old one had ended, that the new one reads was written down when it did.
+        if (! $hadEnded || $goesTo === ConnectAccount::PAUSED) {
+            $account = $this->desk->move($account, null, function (ConnectAccount $now) use ($goesTo, $by): void {
+                $before = $now->state;
+                $goesTo === ConnectAccount::PAUSED && $this->desk->into($now, ConnectAccount::PAUSED, null, $by);
+                $this->desk->written($now, 'right_renewed', $before, $by);
+                $this->audit->log('enterprise.account.right_renewed', $now, actor: $by);
+            });
+        }
 
         return ['account' => $account, 'stopped' => $goesTo === ConnectAccount::PAUSED ? 'paused_now' : null, 'page' => $page];
     }
@@ -319,10 +324,32 @@ final readonly class Moves
         $this->desk->into($now, ConnectAccount::ACTIVE, null, $by);
         $this->desk->written($now, $what, $before, $by);
         $what === 'activated' && $this->audit->log('enterprise.account.activated', $now, actor: $by);
+        $this->readsAgain($now, $by);
 
         foreach ($this->given($now)->groupBy('legal_entity_id') as $company => $its) {
             $this->entities->runOnly((int) $company, static fn (): int => ConnectStream::query()->whereIn('connect_source_id', $its->pluck('id')->all())->where('is_on', true)->update(['next_at' => now()]));
         }
+    }
+
+    /**
+     * The right had ended, and the account reads with another one. Said once for each end, while the row is held, and by
+     * whichever way the new right came: pasted, given on the page of the provider, or by the steps of connecting.
+     */
+    private function readsAgain(ConnectAccount $now, User $by): void
+    {
+        if (! $this->endedUnanswered($now)) {
+            return;
+        }
+
+        $this->desk->written($now, 'right_renewed', $now->state, $by);
+        $this->audit->log('enterprise.account.right_renewed', $now, actor: $by);
+        $this->ending->say(new SourceNews(SourceNews::AUTHORITY_GIVEN, (int) $now->legal_entity_id, (int) $now->id, facts: ['by' => (int) $by->id]));
+    }
+
+    /** Whether its right ended and nobody has said since that it reads again. */
+    private function endedUnanswered(ConnectAccount $account): bool
+    {
+        return $this->lineOf($account, static fn (Builder $its): Builder => $its->whereIn('what', ['right_ended', 'right_renewed']))?->what === 'right_ended';
     }
 
     /** Whether anything of it may be read: a source that is some company's and is not held back. */
