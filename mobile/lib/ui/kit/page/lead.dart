@@ -145,27 +145,44 @@ class _LeadTileState extends State<LeadTile> {
           const SizedBox(height: Space.two),
           ConstrainedBox(
             constraints: BoxConstraints(minHeight: notch == null || day != null ? 44 : 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: day == null
-                      ? (notch == null ? widget.moved : widget.foot) ?? const SizedBox.shrink()
-                      : Semantics(
-                          liveRegion: true,
-                          child: Text(day.said(strings), style: context.type.labelLarge),
-                        ),
-                ),
-                if (day != null)
-                  Act(
-                    strings('kit.all'),
-                    kind: ActKind.plain,
-                    onPressed: () => setState(() => _at = null),
-                  )
-                else
-                  ?widget.beside,
-                if (plots.length > 1)
-                  TableTurn(isTable: isTable, onTurn: () => setState(() => _isTable = !isTable)),
-              ],
+            child: Builder(
+              builder: (context) {
+                final said = day == null
+                    ? (notch == null ? widget.moved : widget.foot) ?? const SizedBox.shrink()
+                    : Semantics(
+                        liveRegion: true,
+                        child: Text(day.said(strings), style: context.type.labelLarge),
+                      );
+                final acts = [
+                  if (day != null)
+                    Act(
+                      strings('kit.all'),
+                      kind: ActKind.plain,
+                      onPressed: () => setState(() => _at = null),
+                    )
+                  else
+                    ?widget.beside,
+                  if (plots.length > 1)
+                    TableTurn(isTable: isTable, onTurn: () => setState(() => _isTable = !isTable)),
+                ];
+                // Large words leave no room beside them: a figure is never broken in two for the sake of a button.
+                if (MediaQuery.textScalerOf(context).scale(10) > 13) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      said,
+                      Row(mainAxisAlignment: MainAxisAlignment.end, children: acts),
+                    ],
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(child: said),
+                    ...acts,
+                  ],
+                );
+              },
             ),
           ),
         ],

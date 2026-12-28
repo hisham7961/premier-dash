@@ -2,6 +2,23 @@
 
 `mobile/lib/ui/kit/` is what every screen of the app is built of. One import: `../kit/kit.dart`. It has no colour, size or corner of its own: they come from `design/tokens.json` through `context.shades`, `context.type`, `Space`, `Corner` and `Time`. Two whole pages show how it is meant: `ui/screens/dashboard_screen.dart` (a figure that leads, what needs the reader, two columns in a window) and `ui/screens/finance_page.dart` (sections with their names in sight, a waterfall, a statement, a balance ahead). `test/kit_pages.dart` has a record, a form in steps, a statement and a register with invented data.
 
+## The look
+
+Black ground with charcoal pieces, or cool chalk with white ones and **one** piece that stays black. Over it whole blocks of colour, and a colour is a matter: `context.hues` holds them (`lime` now, chosen, needs you; `violet` sold and earned; `azure` money in hand; `coral` owed and late; `orchid` people; `teal` and `aqua` in order and what runs; `amber` goods; `sky` what is outside; `mute` the measure).
+
+| Part | What for | Example |
+|---|---|---|
+| `CenterLight` | the two hues a page falls back on, by its center | `CenterLight(HouseCenter.finance, child: page)` |
+| `InHue` | the matter of what is drawn beneath it | `InHue((hues) => hues.azure, child: Columns(...))` |
+| `Tile(block:)` | a whole block of colour. Its child is built in a `Builder`, so that `context.type`, `context.shades` and `context.hues` are the ink written on it | `Tile(block: (hues) => hues.coral, child: Builder(builder: ...))` |
+| `Tile(onOpen:)` | cuts the corner and sets the round button into it | `Tile(onOpen: (tile) => growPage(tile, page))` |
+| `Gripping`, `BesideGrip` | two pieces that hold each other: the foot of the upper one beside the head of the lower. Only where `Gripping.isFor(context)`; otherwise under one another | `Gripping(above: lead, below: waiting)` |
+| `Block` | one figure on a block with a small drawing and a foot | `Block(name: 'Net profit', series: net, block: (hues) => hues.violet, drawing: ShareDots(...))` |
+| `HueMark`, `SignMark`, `Initial` | the hue beside a name; an icon on a ground of its own; the first letter of a name in a long list | `EntryRow(lead: Initial(customer.name), name: customer.name)` |
+| `Later` | a drawing that is asked for after the page is there | `Later(load: ..., beside: answer, builder: ...)` |
+
+A window has one lime block, one to three others, and the rest quiet. A page has at least one pair that grips. Two pieces under one another are not built alike.
+
 ## A page
 
 | Part | What for | Example |
@@ -9,7 +26,7 @@
 | `PageFrame` | a whole page: head, cautions, pieces, acts under the thumb | `PageFrame(title: 'Bill 114', pieces: [...], doings: [...])` |
 | `PageBody` | the same under a head of its own, inside `AsyncView` or not | `PageBody(cautions: ..., pieces: [...])` |
 | `Section` | a piece with a name; from three on their names stay in sight and lead there | `Section('Cash', cashTile)` |
-| `Sides`, `Aside` | two columns from 780 wide, one after the other on a phone | `Sides([lead, Aside(waiting), rows])` |
+| `Sides`, `Aside` | two columns from 780 wide, one after the other on a phone; where they stand deeper in a page, `PageBody(hasSides: true)` | `Sides([lead, Aside(waiting), rows])` |
 | `Bento`, `Span` | small pieces beside each other, equally high | `Bento([Span(Wide.pair, child: a), Span(Wide.pair, child: b)])` |
 | `LongSheet` | hundreds of rows, built as they are read | `LongSheet(count: n, row: (context, at) => ..., onEnd: more)`; `PagedList` asks for its pages itself and stands in one sheet too |
 | `openPage`, `growPage` | goes on; from 720 wide the page opens beside its list | `growPage(tile, OrdersScreen(...))` |
@@ -32,7 +49,6 @@
 | Part | What for | Example |
 |---|---|---|
 | `Tile` | a ground; `Rank.lead`, `.signal` (one on a page), `.usual`, `.quiet`; inside another tile it draws no second box | `Tile(title: 'Cash', onOpen: (tile) => ..., child: ...)` |
-| `RowSheet`, `EntryRow` | names and figures; the figure goes under a name it would break. No hairline runs between two rows — the room round a row and the one width its figures share hold it apart (`SYSTEM.md`, 28 December); the sheet's one line is over its `foot` | `RowSheet(title: 'Position', children: [EntryRow(name: 'Cash', figure: Figure(cash))])` |
 | `RowSheet`, `EntryRow` | names and figures; the figure goes under a name it would break. A panel: one hairline under the head, no rule between the rows | `RowSheet(title: 'Position', children: [EntryRow(name: 'Cash', figure: Figure(cash))])` |
 | `NameAndFigure` | that rule on its own, for a line that is not a row: the figure beside a name that would read there in two lines, under it otherwise | `NameAndFigure(least: column, way: Directionality.of(context), children: [name, figure])` |
 | `MatterRow`, `Swipe` | a row that is answered where it stands | `MatterRow(what: 'Rent', due: 'Today', acts: [...])` |
@@ -50,10 +66,7 @@ Each has a sentence for whoever hears the page, a readout under the finger and a
 
 `Columns` amounts of days or months · `Balance` the columns of the days with the running balance stepped over them · `Falls` from a sum to what is left · `Bars` names on one scale · `Bullet` one bar against its goal, and with `from` one step hanging where the last one ended · `Parts` parts of a whole · `Reach` from the least to the most · `Gauge` a score with its scale · `Dots` pieces of work · `Spark` beside a figure.
 
-**No screen draws a flow** — a river of money, bands as thick as what they carry (`SYSTEM.md`, 28 December). `FlowDown` and `Band` stand in `kit/draw/flow.dart`, used by nothing and taken by nothing new.
-`Columns` amounts of days or months · ~~`River` a balance, with what came in and went out~~ (the
-direction of 28 December rules out the drawing of a flow: the columns of the days with the running
-total stepped over them, or a waterfall that says by how much — see `docs/design/SYSTEM.md`) · `Falls` from a sum to what is left · `Bars` names on one scale · `Bullet` one bar against its goal, and with `from` one step hanging where the last one ended · `Parts` parts of a whole · `Reach` from the least to the most · `Gauge` a score with its scale · `Dots` pieces of work · `FlowDown` how many go on to the next step · `Spark` beside a figure.
+`River` what was invoiced by where it came from, what was taken out of it, and the part that is left as water: it stands up on a phone, enters violet, loses amber and coral, and ends in lime; what nobody can explain is a dotted thread and has a name · `Falls` from a sum to what is left · `Pillars` amounts with a sign on one line, those that are owed hanging under it · `Capsules` how much of a goal is there, the part past the goal hatched where it is not yet · `ShareDots` a share of a hundred · `CountDots` one dot for each of what is counted, up to 240 · `WasNow` two amounts, before and now · `Course` the days in small columns inside a block · `DaysAround` what runs out, each from today to its day · `WeekShares` the days of a week by their part · `BrandWater` the water of the house, at the front door only.
 
 `Bars([Bar('Receivables', amount, about: '28 invoices')], measure: Measure(currency: 'KWD', decimals: 3))`
 
@@ -93,7 +106,6 @@ They still stand, as covers over the kit, so that a page nobody has rebuilt yet 
 | `StatusChip`, `StateChip`, `ToneMark` | `NewsMark` |
 | `ProgressBar` | `Bullet`, `Gauge`, `Dots` |
 | `TrendChart`, `ForecastChart`, `AnalysisSeries` | `Columns(plotsOf(...))`, `Balance(daysOf(...))` |
-| `TrendChart`, `ForecastChart`, `AnalysisSeries` | `Columns(plotsOf(...))`; the `River` the screens still draw is to be carried to `Columns` with a running total |
 | `BarList` | `Bars` |
 | `RecordHead`, `PageHead` | `SubjectHead` |
 | `ActBar`, `PageAct` | `Doing` in `PageFrame.doings` |

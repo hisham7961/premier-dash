@@ -37,7 +37,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  # One typeface for Arabic and Latin, one file for every weight. OFL-1.1, its licence beside it.
+  # Alexandria for Arabic, Geist for Latin and figures, one file each for every weight. OFL-1.1, the licences beside them.
   fonts:
     - family: Alexandria
       fonts:
