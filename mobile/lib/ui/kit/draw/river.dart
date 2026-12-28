@@ -1,0 +1,347 @@
+/// A balance along time, stepped because nothing is known between two days, over what came in and what
+/// went out on each. What has not happened is dashed, and how far it may miss is hatched.
+library;
+
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/money.dart';
+import '../../../l10n/strings.dart';
+import '../../../theme/app_theme.dart';
+import '../figure.dart';
+import 'drawing.dart';
+
+/// One day of the river: the balance at its end, and with it what moved and how far it may miss.
+class Day extends Plot {
+  const Day(
+    super.label,
+    super.value, {
+    super.whole,
+    super.isNotYet,
+    this.came,
+    this.went,
+    this.low,
+    this.high,
+  });
+
+  /// Both as they are, without a sign.
+  final Decimal? came;
+  final Decimal? went;
+  final Decimal? low;
+  final Decimal? high;
+}
+
+class River extends StatefulWidget {
+  const River(
+    this.days, {
+    super.key,
+    required this.says,
+    this.measure = const Measure(),
+    this.names,
+    this.guide,
+    this.high = 150,
+    this.hasReadout = true,
+  });
+
+  final List<Day> days;
+  final String says;
+  final Measure measure;
+
+  /// What came in and what went out are called. Null where only the balance is drawn.
+  final (String, String)? names;
+
+  /// A line the balance is held against: the least that has to be there.
+  final (String, Decimal)? guide;
+  final double high;
+  final bool hasReadout;
+
+  @override
+  State<River> createState() => _RiverState();
+}
+
+class _RiverState extends State<River> {
+  int? _own;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final days = widget.days;
+    final measure = widget.measure;
+    final last = days.lastIndexWhere((one) => one.value != null);
+    final chosen = (_own ?? last).clamp(-1, days.length - 1);
+    final day = chosen < 0 ? null : days[chosen];
+    final names = widget.names;
+    final moves = names != null && days.any((one) => one.came != null || one.went != null);
+
+    String row(Day one) => [
+      one.value == null ? strings('metric.unavailable') : measure.write(one.value),
+      if (moves) ...[
+        '${names.$1} ${measure.write(one.came)}',
+        '${names.$2} ${measure.write(one.went)}',
+      ],
+    ].join('\n');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Drawing(
+          says: widget.says,
+          rows: last < 0
+              ? const []
+              : [
+                  for (final one in days)
+                    (
+                      one.isNotYet ? '${one.whole} · ${strings('kit.notYet')}' : one.whole,
+                      row(one),
+                    ),
+                ],
+          readout: !widget.hasReadout || day == null
+              ? null
+              : Readout(
+                  day.whole,
+                  day.value == null
+                      ? Text(strings('metric.unavailable'), style: context.type.bodyMedium)
+                      : measure.digits(day.value, size: FigureSize.head),
+                  isNotYet: day.isNotYet,
+                ),
+          child: days.isEmpty
+              ? const SizedBox.shrink()
+              : Finger(
+                  count: days.length,
+                  chosen: chosen < 0 ? null : chosen,
+                  onChoose: (index) => setState(() => _own = index),
+                  child: Builder(
+                    builder: (context) {
+                      final painter = _River(
+                        context,
+                        days: days,
+                        chosen: chosen,
+                        guide: widget.guide,
+                        measure: measure,
+                        moves: moves,
+                        names: names,
+                        above: widget.high,
+                      );
+
+                      return SizedBox(
+                        height: widget.high + (moves ? _River.below : 0) + painter.line + 8,
+                        width: double.infinity,
+                        child: CustomPaint(painter: painter),
+                      );
+                    },
+                  ),
+                ),
+        ),
+        if (moves)
+          DrawingKey([
+            (
+              day == null ? names.$1 : '${names.$1} ${measure.write(day.came)}',
+              context.shades.inflow,
+            ),
+            (
+              day == null ? names.$2 : '${names.$2} ${measure.write(day.went)}',
+              context.shades.outflow,
+            ),
+          ]),
+      ],
+    );
+  }
+}
+
+class _River extends Painted {
+  _River(
+    super.context, {
+    required this.days,
+    required this.chosen,
+    required this.guide,
+    required this.measure,
+    required this.moves,
+    required this.names,
+    required this.above,
+  });
+
+  static const double below = 64;
+
+  final List<Day> days;
+  final int chosen;
+  final (String, Decimal)? guide;
+  final Measure measure;
+  final bool moves;
+  final (String, String)? names;
+  final double above;
+
+  @override
+  List<Object?> get drawn => [...days, chosen, guide];
+
+  @override
+  List<(Rect, String)> heard(Size size) {
+    final slot = size.width / days.length;
+
+    return [
+      for (final (index, one) in days.indexed)
+        (
+          Rect.fromLTWH(index * slot, 0, slot, size.height),
+          [
+            '${one.whole}: ${measure.write(one.value)}',
+            if (moves) '${names!.$1} ${measure.write(one.came)}',
+            if (moves) '${names!.$2} ${measure.write(one.went)}',
+          ].join(', '),
+        ),
+    ];
+  }
+
+  static double? _at(Decimal? value) => value == null ? null : double.parse('$value');
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final slot = size.width / days.length;
+    final floor = guide == null ? null : _at(guide!.$2);
+    final all = [
+      0.0,
+      ?floor,
+      for (final one in days) ...[?one.at, ?_at(one.low), ?_at(one.high)],
+    ];
+    final (top, foot) = (all.reduce(math.max), all.reduce(math.min));
+    final span = top == foot ? 1.0 : top - foot;
+    final head = line + 4;
+    double y(double value) => head + (top - value) / span * (above - head - 2);
+
+    // The most there was, written on its line, so that the height of the rest can be read.
+    canvas.drawRect(Rect.fromLTWH(0, y(top), size.width, 1), Paint()..color = shades.line);
+    if (top > 0) {
+      words(
+        canvas,
+        measure.brief(Decimal.tryParse(top.toStringAsFixed(3))!),
+        Offset(0, y(top) - line - 2),
+        align: TextAlign.left,
+      );
+    }
+    canvas.drawRect(
+      Rect.fromLTWH(0, y(0), size.width, 1),
+      Paint()..color = foot < 0 ? shades.edge : shades.line,
+    );
+
+    _missing(canvas, slot, y);
+    _stepped(canvas, slot, y);
+
+    if (floor != null) {
+      dashes(canvas, Offset(0, y(floor)), Offset(size.width, y(floor)), shades.watch);
+      words(
+        canvas,
+        '${guide!.$1} ${measure.brief(guide!.$2)}',
+        Offset(size.width - 4, y(floor) - line - 4),
+        align: TextAlign.right,
+        hasPlate: true,
+        color: shades.watch,
+      );
+    }
+    if (moves) _moves(canvas, size, slot);
+    if (chosen >= 0) {
+      final x = (chosen + 0.5) * slot;
+      final foot = above + (moves ? below : 0);
+      canvas.drawRect(Rect.fromLTWH(x - 0.5, head, 1, foot - head), Paint()..color = shades.edge);
+      if (days[chosen].at case final value?) {
+        canvas
+          ..drawCircle(Offset(x, y(value)), 6, Paint()..color = shades.tile)
+          ..drawCircle(Offset(x, y(value)), 4.5, Paint()..color = shades.bone);
+      }
+    }
+    _names(canvas, size, slot);
+  }
+
+  /// How far a forecast may miss.
+  void _missing(Canvas canvas, double slot, double Function(double) y) {
+    final path = Path();
+    var from = -1;
+    for (final (index, one) in days.indexed) {
+      final (low, high) = (_at(one.low), _at(one.high));
+      if (low == null || high == null || low == high) continue;
+      if (from < 0) from = index;
+      path.addRect(Rect.fromLTRB(index * slot, y(high), (index + 1) * slot, y(low)));
+    }
+    if (from < 0) return;
+    final box = path.getBounds();
+    canvas
+      ..save()
+      ..clipPath(path);
+    final ink = Paint()
+      ..color = shades.edge.withValues(alpha: 0.75)
+      ..strokeWidth = 1.2;
+    for (var x = box.left - box.height; x < box.right; x += 7) {
+      canvas.drawLine(Offset(x, box.bottom), Offset(x + box.height, box.top), ink);
+    }
+    canvas.restore();
+  }
+
+  void _stepped(Canvas canvas, double slot, double Function(double) y) {
+    final (solid, dashed) = (
+      Paint()
+        ..color = shades.bone
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round,
+      shades.bone,
+    );
+    double? before;
+    for (final (index, one) in days.indexed) {
+      final value = one.at;
+      if (value == null) {
+        before = null;
+        continue;
+      }
+      final (left, right, high) = (index * slot, (index + 1) * slot, y(value));
+      if (one.isNotYet) {
+        if (before != null) {
+          dashes(canvas, Offset(left, before), Offset(left, high), dashed, wide: 2);
+        }
+        dashes(canvas, Offset(left, high), Offset(right, high), dashed, wide: 2);
+      } else {
+        if (before != null) canvas.drawLine(Offset(left, before), Offset(left, high), solid);
+        canvas.drawLine(Offset(left, high), Offset(right, high), solid);
+      }
+      before = high;
+    }
+  }
+
+  void _moves(Canvas canvas, Size size, double slot) {
+    final most = [
+      1.0,
+      for (final one in days) ...[?_at(one.came), ?_at(one.went)],
+    ].reduce(math.max);
+    final middle = above + 8 + (below - 8) / 2;
+    final reach = (below - 12) / 2;
+    final wide = math.max(1.0, slot - math.min(4.0, slot * 0.25));
+    canvas.drawRect(Rect.fromLTWH(0, middle - 0.5, size.width, 1), Paint()..color = shades.line);
+    for (final (index, one) in days.indexed) {
+      final left = index * slot + (slot - wide) / 2;
+      for (final (value, isIn) in [(_at(one.came), true), (_at(one.went), false)]) {
+        if (value == null || value == 0) continue;
+        final high = math.max(2.0, value.abs() / most * reach);
+        final area = RRect.fromRectAndRadius(
+          isIn
+              ? Rect.fromLTRB(left, middle - 1 - high, left + wide, middle - 1)
+              : Rect.fromLTRB(left, middle + 1, left + wide, middle + 1 + high),
+          Radius.circular(math.min(3, wide / 3)),
+        );
+        final ink = isIn ? shades.inflow : shades.outflow;
+        one.isNotYet
+            ? notYet(canvas, area, color: ink)
+            : canvas.drawRRect(area, Paint()..color = ink);
+      }
+    }
+  }
+
+  void _names(Canvas canvas, Size size, double slot) {
+    final top = size.height - line;
+    final count = math.max(2, (size.width / (widthOf(days.first.label) + 40)).floor());
+    final step = math.max(1, (days.length / count).ceil());
+    for (var index = 0; index < days.length; index += step) {
+      final name = days[index].label;
+      final half = widthOf(name) / 2;
+      final double at = ((index + 0.5) * slot).clamp(half, math.max(half, size.width - half));
+      if (index + step >= days.length && at + half > size.width) continue;
+      words(canvas, name, Offset(at, top));
+    }
+  }
+}

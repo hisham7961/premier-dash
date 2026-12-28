@@ -4,6 +4,7 @@ library;
 export '../../theme/app_theme.dart';
 export 'act.dart';
 export 'bar.dart';
+export 'draw/draw.dart';
 export 'field.dart';
 export 'figure.dart';
 export 'hatch.dart';
