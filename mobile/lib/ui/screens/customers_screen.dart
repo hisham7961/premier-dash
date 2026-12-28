@@ -345,13 +345,12 @@ class _CustomersScreenState extends State<CustomersScreen> {
             'count': formats.count(customer.orders),
           }),
         ]),
-        figure: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Figure(customer.revenue, style: EntryRow.figureStyle(context)),
-            if (canSeeBalances && customer.openBalance.isAvailable)
-              Row(
+        figure: Figure(customer.revenue, style: EntryRow.figureStyle(context)),
+        // What is still owed is a second figure, and a second figure beside the first takes the name's room:
+        // a register of companies with two-word names was reading two words to a line. It has its own line
+        // under the row, named, where it is read rather than squinted at.
+        beneath: canSeeBalances && customer.openBalance.isAvailable
+            ? Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
@@ -371,9 +370,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
                     marked: false,
                   ),
                 ],
-              ),
-          ],
-        ),
+              )
+            : null,
         goesOn: true,
         onTap: () => openPage(
           context,
