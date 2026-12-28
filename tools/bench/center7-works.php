@@ -35,7 +35,9 @@ use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Contracts\Wanted;
 use App\Domain\Connect\Files\FileSources;
 use App\Domain\Connect\Files\Imports;
+use App\Domain\Connect\Files\Takes;
 use App\Domain\Connect\Files\Shapes\Shape;
+use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Runs\Runner;
 use App\Domain\Enterprise\Center\EnterpriseSwitch;
 use App\Domain\Fabric\Contracts\Row;
@@ -49,12 +51,21 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Date;
+use World\InventedProviders;
 
 require __DIR__.'/pages-asked.php';
+// The manifests of the invented providers, as the world registers them: without them a reading of an invented source is
+// refused with `manifest_gone`, which would measure nothing. No host of theirs is ever reached.
+require_once dirname(__DIR__).'/v7/world/InventedProviders.php';
 
-$asked = new PagesAsked(['database' => 'pd_speed', 'runs' => 1, 'page' => '', 'json' => '', 'user' => 0, 'show' => '', 'work' => 'reading', 'rows' => 100000, 'break' => 'none', 'perpage' => 1000], ['hooks']);
+$asked = new PagesAsked(['database' => 'pd_speed', 'runs' => 1, 'page' => '', 'json' => '', 'user' => 0, 'show' => '', 'work' => 'reading', 'rows' => 100000, 'from' => 1, 'break' => 'none', 'perpage' => 1000], ['hooks']);
 $options = $asked->options;
 ini_set('memory_limit', '512M');
+
+app()->bind(InventedProviders::class);
+app()->tag(InventedProviders::class, Manifests::TAG);
+app()->forgetInstance(Manifests::class);
+app()->forgetScopedInstances();
 
 $owner = User::query()->where('is_owner', true)->orderBy('id')->firstOrFail();
 $switch = app(EnterpriseSwitch::class);
@@ -68,26 +79,36 @@ $switch->isOnFor($company) || $switch->turn(LegalEntity::query()->withoutGlobalS
 
 $away = ['what' => $options['break'], 'at' => null, 'said' => ''];
 $shell = static function (string $command): string {
-    exec($command.' 2>&1', $lines, $answer);
+    // A service started here inherits what it is given. Were that the pipe this script writes to, the pipe would never
+    // close and whoever reads it would wait for ever, so the words of the service go to a file of their own.
+    $said = tempnam(sys_get_temp_dir(), 'works');
+    exec($command.' </dev/null >'.escapeshellarg((string) $said).' 2>&1', $lines, $answer);
+    $lines = array_filter(array_map('trim', explode("\n", (string) file_get_contents((string) $said))));
+    @unlink($said);
 
     return trim(implode(' ', $lines)).' ('.$answer.')';
 };
 
+/** Where files that were brought are kept, whose writing the disk drill takes away. */
+$filesAt = dirname(__DIR__, 2).'/backend/storage/app';
+
 /** Takes the named thing away once, in the middle. Hands back what it did. */
-$takeAway = static function (string $what) use ($shell, &$away): string {
+$takeAway = static function (string $what) use ($shell, $filesAt, &$away): string {
     $away['at'] = microtime(true);
 
     return $away['said'] = match ($what) {
-        'db' => $shell('/etc/init.d/postgresql stop').' slept 8 '.(sleep(8) === 0 ? '' : '').$shell('/etc/init.d/postgresql start'),
-        'redis' => $shell('/etc/init.d/redis-server stop').' slept 6 '.(sleep(6) === 0 ? '' : '').$shell('/etc/init.d/redis-server start'),
-        'clock' => 'the clock went a day forward and came back',
+        'db' => 'postgres stopped: '.$shell('/etc/init.d/postgresql stop').', slept 8, started: '.(sleep(8) === 0 ? $shell('/etc/init.d/postgresql start') : ''),
+        'redis' => 'redis stopped: '.$shell('/etc/init.d/redis-server stop').', slept 6, started: '.(sleep(6) === 0 ? $shell('/etc/init.d/redis-server start') : ''),
+        // A clock that jumped: an hour of work is suddenly a day old, leases and marks with it.
+        'clock' => 'the clock went a day forward: '.(Date::setTestNow(CarbonImmutable::now()->addDay()) ?? Date::now()->toIso8601ZuluString()),
+        'disk' => 'where files are kept was made unwritable: '.$shell('chmod -R a-w '.escapeshellarg($filesAt)).', slept 4, given back: '.(sleep(4) === 0 ? $shell('chmod -R u+w '.escapeshellarg($filesAt)) : ''),
         default => 'nothing',
     };
 };
 
 // ── The works ────────────────────────────────────────────────────────────────────────────────
 
-$rowsOf = static fn (int $stream): int => (int) DB::selectOne('select count(*) as n from fabric_records where connect_stream_id = ?', [$stream])->n;
+$rowsOf = static fn (int $source, string $dataset): int => (int) DB::selectOne('select count(*) as n from fabric_records where connect_source_id = ? and dataset = ?', [$source, $dataset])->n;
 
 /**
  * A reading of so many rows, in pages of `perpage`, slice after slice as the job would take them.
@@ -95,30 +116,32 @@ $rowsOf = static fn (int $stream): int => (int) DB::selectOne('select count(*) a
  * @return array<string, mixed>
  */
 $reading = static function (int $rows, string $break, bool $again = false) use ($company, $owner, $options, $asked, $takeAway, $rowsOf, &$away): array {
-    $source = ConnectSource::query()->withoutGlobalScopes()->where('legal_entity_id', $company)->whereNotNull('shape')->orderBy('id')->first()
-        ?? ConnectSource::query()->withoutGlobalScopes()->where('legal_entity_id', $company)->orderBy('id')->firstOrFail();
-    $dataset = 'orders';
-    $stream = ConnectStream::query()->withoutGlobalScopes()->firstOrCreate(
-        ['legal_entity_id' => $company, 'connect_source_id' => $source->id, 'dataset' => 'bench_'.$dataset],
-        ['is_on' => true, 'every_minutes' => 60, 'on_since' => now(), 'mark_at' => now()->subHour(), 'next_at' => now()->addHour()],
-    );
+    // The orders of the shop of this company: a stream that stands, with its manifest, and not one invented here.
+    $stream = ConnectStream::query()->withoutGlobalScopes()->where('legal_entity_id', $company)->where('dataset', 'orders')
+        ->whereIn('connect_source_id', ConnectSource::query()->withoutGlobalScopes()->where('legal_entity_id', $company)->where('kind', 'store')->select('id'))
+        ->orderBy('id')->firstOrFail();
+    $source = ConnectSource::query()->withoutGlobalScopes()->findOrFail($stream->connect_source_id);
     $perPage = max(1, (int) $options['perpage']);
+    // Where the keys of this reading begin, so that a drill may read rows that stood nowhere before it.
+    $from = max(1, (int) $options['from']);
     $pages = (int) ceil($rows / $perPage);
     $breakAt = max(1, (int) floor($pages / 3));
     $given = 0;
     $refusedOnce = false;
 
-    app()->instance(ReadsASource::class, new class($perPage, $rows, $breakAt, $break, $takeAway, $given, $refusedOnce) implements ReadsASource
+    app()->instance(ReadsASource::class, new class($perPage, $rows, $breakAt, $break, $takeAway, $given, $refusedOnce, $from) implements ReadsASource
     {
         public function __construct(
             private int $perPage, private int $rows, private int $breakAt, private string $break,
-            private Closure $takeAway, private int &$given, private bool &$refusedOnce
+            private Closure $takeAway, private int &$given, private bool &$refusedOnce, private int $from
         ) {}
 
         public function pages(ConnectSource $source, string $dataset, Wanted $wanted): Generator
         {
             $page = 0;
             $day = CarbonImmutable::parse('2026-12-20T09:00:00Z');
+            // A worker that takes a reading up where another left it is told how far that one came, and starts there.
+            $this->given = max($this->given, (int) ($wanted->cursor['after'] ?? 0));
 
             while ($this->given < $this->rows) {
                 $page++;
@@ -137,7 +160,7 @@ $reading = static function (int $rows, string $break, bool $again = false) use (
                 $upto = min($this->perPage, $this->rows - $this->given);
 
                 for ($n = 0; $n < $upto; $n++) {
-                    $key = 'bench-'.($this->given + $n + 1);
+                    $key = 'bench-'.($this->from + $this->given + $n);
                     $rows[] = new Row($key, $day->addSeconds($this->given + $n), [
                         'number' => '#'.$key, 'placed_at' => $day->addSeconds($this->given + $n), 'state' => 'placed', 'currency' => 'KWD', 'total' => '10.500',
                     ]);
@@ -150,14 +173,28 @@ $reading = static function (int $rows, string $break, bool $again = false) use (
         }
     });
 
-    $before = $rowsOf((int) $stream->id);
-    $run = ConnectRun::query()->create([
+    $before = $rowsOf((int) $source->id, (string) $stream->dataset);
+    // A reading another worker was killed in the middle of stands there still, leased to nobody that answers. This
+    // waits for its lease to run out, as the platform does, and takes it up where it was instead of beginning again.
+    $left = ConnectRun::query()->withoutGlobalScopes()->where('connect_stream_id', $stream->id)->whereIn('state', [ConnectRun::RUNNING, ConnectRun::QUEUED])->orderByDesc('id')->first();
+
+    if ($left !== null) {
+        while ($left->lease_until !== null && $left->lease_until->isFuture()) {
+            fwrite(STDERR, 'the lease of reading '.$left->id.' runs out in '.(int) $left->lease_until->diffInSeconds(now()).' seconds'.PHP_EOL);
+            sleep(15);
+            $left->refresh();
+        }
+    }
+
+    $run = $left ?? ConnectRun::query()->create([
         'legal_entity_id' => $company, 'connect_source_id' => $source->id, 'connect_stream_id' => $stream->id, 'connect_account_id' => $source->connect_account_id,
         'lane' => ConnectRun::PAST, 'mode' => App\Domain\Fabric\Contracts\Taking::FULL, 'since_at' => now()->subDay(), 'asked_by' => $owner->id, 'is_believed' => false,
         'manifest_version' => 1, 'state' => ConnectRun::QUEUED, 'due_at' => now(), 'rows_fresh' => 0, 'rows_changed' => 0,
     ]);
+    $tookUp = $left !== null;
 
     $slices = $broke = 0;
+    $threw = [];
     $began = microtime(true);
     $statements = 0;
     DB::listen(static function () use (&$statements): void { $statements++; });
@@ -168,6 +205,7 @@ $reading = static function (int $rows, string $break, bool $again = false) use (
         } catch (Throwable $e) {
             // What a worker that was killed, or whose database went away, leaves behind.
             $broke++;
+            $threw[] = $e::class.': '.mb_substr($e->getMessage(), 0, 180);
             DB::reconnect();
             usleep(200000);
             $seconds = app(Runner::class)->brokeOff($company, (int) $run->id, (string) ConnectRun::query()->withoutGlobalScopes()->find($run->id)?->lease);
@@ -189,13 +227,15 @@ $reading = static function (int $rows, string $break, bool $again = false) use (
         'work' => $again ? 'the same day read again' : 'a reading of '.$rows.' rows', 'break' => $break, 'said' => $away['said'],
         'seconds' => round($took, 1), 'rows' => $rows, 'rows_a_second' => (int) round($rows / max(0.001, $took)),
         'slices' => $slices, 'broke' => $broke, 'statements' => $statements, 'mb' => round(memory_get_peak_usage(true) / 1048576),
-        'written' => $rowsOf((int) $stream->id) - $before, 'state' => (string) $now->state, 'rows_fresh' => (int) $now->rows_fresh, 'rows_changed' => (int) $now->rows_changed,
-        'given_by_the_provider' => $given, 'stream' => (int) $stream->id,
+        'written' => $rowsOf((int) $source->id, (string) $stream->dataset) - $before, 'state' => (string) $now->state, 'rows_fresh' => (int) $now->rows_fresh, 'rows_changed' => (int) $now->rows_changed,
+        'given_by_the_provider' => $given, 'stream' => (int) $stream->id, 'threw' => $threw, 'took_up_a_reading_left_behind' => $tookUp, 'run' => (int) $run->id,
     ];
 };
 
 /** So many lines by a file, looked through, read as proposed and taken in. */
 $file = static function (int $lines, string $break) use ($company, $owner, $asked, $takeAway, &$away): array {
+    // Looking through a file and taking it in are both work of the line. Here they are done where they are measured.
+    config(['queue.default' => 'sync']);
     $source = app(FileSources::class)->open(LegalEntity::query()->withoutGlobalScopes()->findOrFail($company), $owner, 'bank_account', 'Invented account for measuring', 'KWD', 'Asia/Kuwait');
     $path = (string) tempnam(sys_get_temp_dir(), 'bench');
     $handle = fopen($path, 'w');
@@ -211,12 +251,20 @@ $file = static function (int $lines, string $break) use ($company, $owner, $aske
     $statements = 0;
     DB::listen(static function () use (&$statements): void { $statements++; });
     $brought = app(Imports::class)->bring($source, $owner, ['name' => 'invented-statement.csv', 'extension' => 'csv', 'bytes' => $bytes, 'sha256' => hash_file('sha256', $path), 'path' => $path]);
+    // What a worker of the lane `strategy` does with a file this big: it looks through it.
+    app(Takes::class)->carryOn($company, (int) $brought->id);
+    $brought->refresh();
     $looked = microtime(true) - $began;
 
-    $break === 'db' || $break === 'redis' ? ($takeAway)($break) : null;
+    in_array($break, ['db', 'redis', 'disk', 'clock'], true) && ($takeAway)($break);
 
     $read = app(Imports::class)->readBy($brought, $owner, 'Invented table', (string) $brought->kind, Shape::of($brought->found['proposal'] ?? []), [], null);
+    // Read as proposed is a look again, and a worker does that too.
+    app(Takes::class)->carryOn($company, (int) $read->id);
+    $read->refresh();
     $taken = app(Imports::class)->take($read, $owner, (string) $read->looked_digest, array_column($read->found['findings'] ?? [], 'code'), 'Measured.');
+    app(Takes::class)->carryOn($company, (int) $taken->id);
+    $taken->refresh();
     $took = microtime(true) - $began;
     @unlink($path);
     $now = ConnectImport::query()->withoutGlobalScopes()->findOrFail($taken->id);
@@ -224,7 +272,9 @@ $file = static function (int $lines, string $break) use ($company, $owner, $aske
     return [
         'work' => 'a file of '.$lines.' lines', 'break' => $break, 'said' => $away['said'], 'seconds' => round($took, 1), 'looked_seconds' => round($looked, 1),
         'rows' => $lines, 'rows_a_second' => (int) round($lines / max(0.001, $took)), 'bytes' => $bytes, 'statements' => $statements,
-        'mb' => round(memory_get_peak_usage(true) / 1048576), 'state' => (string) $now->state, 'written' => (int) ($now->rows_taken ?? 0),
+        'mb' => round(memory_get_peak_usage(true) / 1048576), 'state' => (string) $now->state,
+        'rows_read' => (int) $now->rows_read, 'rows_fresh' => (int) $now->rows_fresh, 'rows_changed' => (int) $now->rows_changed, 'rows_same' => (int) $now->rows_same, 'rows_refused' => (int) $now->rows_refused,
+        'in_the_fabric' => (int) DB::selectOne('select count(*) as n from fabric_records where connect_source_id = ? and dataset = ?', [(int) $now->connect_source_id, (string) $now->dataset])->n,
     ];
 };
 
