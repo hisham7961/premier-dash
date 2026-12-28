@@ -236,7 +236,7 @@ The older suites as a whole are run by the pipeline and by whoever makes the rel
 | Little room | `blocks.test.mjs::where there is little room the choices stand behind one line that says what is set, and the file at the end` |
 | Nothing there, old, and broken | `blocks.test.mjs::nothing there, nothing connected, partly there and old are four things`, `blocks.test.mjs::a closed view says so and is no error, one that broke can be asked again, and one being read is a skeleton` |
 | The keyboard | `sharedParts.test.mjs::what is pressed can be reached and pressed with the keyboard, and shows that it was reached` |
-| Colours that can be read | `contrast.test.mjs::ordinary and muted text are readable on every surface, in both themes` |
+| Colours that can be read | `contrast.test.mjs::what is written is readable on every ground` |
 | The phone, in Arabic and in large text | `enterprise_frame_test.dart::the tower in Arabic and in large text says everything and nothing runs over`, `enterprise_blocks_test.dart::a state that is not known is named as such, and hides nothing` |
 | Nothing of what is not theirs | `enterprise_views_test.dart::nothing is left of a page whose right was taken away`, `enterprise_tower_test.dart::all who saw it stand under one title, and whoever may only read presses nothing` |
 

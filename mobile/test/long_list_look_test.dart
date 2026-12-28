@@ -67,10 +67,7 @@ void main() {
     }
     // What holds one row apart from the next is the room between them.
     final cards = find.byType(Card);
-    expect(
-      tester.getTopLeft(cards.at(1)).dy - tester.getBottomLeft(cards.first).dy,
-      Space.two,
-    );
+    expect(tester.getTopLeft(cards.at(1)).dy - tester.getBottomLeft(cards.first).dy, Space.two);
   });
 
   for (final (locale, edge) in [('ar', TextAlign.right), ('en', TextAlign.left)]) {

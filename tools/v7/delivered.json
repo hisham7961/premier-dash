@@ -384,7 +384,7 @@
   "evidence": "backend/app/Domain/Enterprise/Views/Fit.php backend/app/Domain/Enterprise/Views/Views.php backend/resources/js/components/enterprise/ViewContents.vue",
   "tests": [
    "the_kind_of_business_decides_what_is_offered_and_never_what_may_be_seen",
-   "the first page opens, the others stand beside it, and one unusual for the business stands last"
+   "the first page opens, the others stand beside it, and one unusual for the business stands apart under more"
   ],
   "remaining": "One view stands (sources_today, for any business). Each area's piece names the kinds of business its views fit.",
   "flags": [
@@ -6525,7 +6525,7 @@
    "nothing there, nothing connected, partly there and old are four things",
    "a closed view says so and is no error, one that broke can be asked again, and one being read is a skeleton",
    "what is pressed can be reached and pressed with the keyboard, and shows that it was reached",
-   "ordinary and muted text are readable on every surface, in both themes",
+   "what is written is readable on every ground",
    "the tower in Arabic and in large text says everything and nothing runs over",
    "a state that is not known is named as such, and hides nothing",
    "nothing is left of a page whose right was taken away",

@@ -330,7 +330,8 @@ jobs:
           grep -q 'Copyright (c) 2020 Microsoft' public/build/licences.txt
           grep -q '^## three - ' public/build/licences.txt
           grep -q '^## vue-router - ' public/build/licences.txt
-          grep -q 'The Apache Software Foundation' public/build/licences.txt
+          grep -q '^## @lucide/vue - ' public/build/licences.txt
+          grep -q '^## The letters, alexandria' public/build/licences.txt
 
   mobile:
     name: Mobile — Flutter
