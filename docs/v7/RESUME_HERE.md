@@ -29,7 +29,11 @@ The owner stopped the work in the middle of waves D and E, because the account r
 3. **The findings** of `ops` and `keep`: done, all 23, each with a test that was red before.
 4. **An independent reading** of `center`, `tech` and `reports`: done, 25 findings, all mended.
 5. **`assure`, `terms`, `plan`, `guard`, `whatif`**: joined. Then **`tower`, `crew`**. The briefs are in `docs/v7/handoff/briefs/`. `tools/v7/lead/pieces.js` leads several pieces at once (built, read, mended), and its arguments lie ready in `tools/v7/lead/set/begin/wave-d.json` and `wave-e.json`.
-6. **The gate:** `scenes`, `walls` and `upgrade` beside each other, `speed` alone on a quiet machine.
+6. **The gate:** `scenes`, `walls` and `upgrade` are joined. **`speed` is the one piece left, and it needs the machine
+   to itself**: it measures, and it takes the database, Redis, the queue and a worker away in the middle of a long work to
+   see what survives, which would break anybody else measuring or drawing at the same time. The redesign of the product is
+   running beside this release with four or five engineers; the lead stops starting new ones, lets those in flight hand in,
+   and gives `speed` the empty machine. Nothing else of V7 waits on it.
 7. **The rows of `lead`:** the ten documents of §18, one independent review (§19) and no second one, a look at every page of the center on web and phone in both languages, the classification of §17.1, the report in Arabic. Then ask the owner whether V7 goes into `main`.
 
 ### How a piece is joined
