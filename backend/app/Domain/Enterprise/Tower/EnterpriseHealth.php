@@ -82,7 +82,7 @@ final readonly class EnterpriseHealth
         }
 
         foreach (self::WEIGHTS as $key => $weights) {
-            $models->register(new ScoreModel($key, $weights, self::LEAST, 'enterprise_tower.areas', 'enterprise_tower.health.kinds.'.substr($key, strlen('tower.health.'))));
+            $models->register(new ScoreModel($key, $weights, self::LEAST, 'enterprise_tower.areas', 'enterprise_tower.health.names.'.substr($key, strlen('tower.health.'))));
         }
     }
 

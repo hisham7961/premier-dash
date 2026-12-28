@@ -11,7 +11,7 @@ import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
-import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
+import '../../legal/act_sheet.dart' show FormAsk, besides, formatsOf;
 import '../../legal/choosing.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/asked_acts.dart';
@@ -49,10 +49,13 @@ String? likenessOf(Json match) => rowsOf(match['against']).isNotEmpty || match['
 bool goTogether(Iterable<Json> chosen, Json match) =>
     likenessOf(match) != null && chosen.every((other) => likenessOf(other) == likenessOf(match));
 
-/// One reason in a line, with what both sides say where they say something.
-String reasonOf(Strings strings, Json reason) {
+/// One reason in a line, with what both sides say where they say something. A day is written as a person reads it.
+String reasonOf(BuildContext context, Json reason) {
+  final strings = Strings.of(context);
   final words = saidBy(strings, reason['title']) ?? '';
-  final (ours, theirs) = (reason['ours'], reason['theirs']);
+  final [ours, theirs] = [
+    for (final side in const ['ours', 'theirs']) besides(context, reason[side]?.toString()),
+  ];
   if (ours == null && theirs == null) return words;
   final nothing = linkSay(strings, 'nothing');
   final isOne = '$ours'.toLowerCase() == '$theirs'.toLowerCase();
@@ -86,7 +89,7 @@ class Reasons extends StatelessWidget {
                 color: tone,
                 semanticLabel: linkSay(strings, against ? 'speaksAgainst' : 'speaksFor'),
               ),
-              Expanded(child: ProseText(reasonOf(strings, one))),
+              Expanded(child: ProseText(reasonOf(context, one))),
             ],
           ),
       ],
