@@ -46,7 +46,7 @@ A run that was stopped goes on with `--go-on`. It writes into `PROOF_HOME/sheets
 
 and into the repository `coverage/proven/<center>.json` and `coverage/found/<center>.json`, which nobody edits by hand.
 
-The release before is the commit `eabc9b7b5`. What it says is taken down once for each page and kept in `PROOF_HOME/before` and `before-phone`; what a center still lacks there its first proof takes down by itself, or `--before` ahead of it. `prove.mjs --keep` packs what was said, without the pictures, into `coverage/before/web-<center>.json.br` and `phone-<center>.json.br`. Where no tree of the release before is at hand, a center is held against those. To make all of it again: a worktree of that commit with its built web files, a copy of the invented world, `proof.json`, and `prove.mjs CENTER --before` for each center, with `--phone` for the app.
+The release before is the commit `eabc9b7b5`. What it says is taken down once for each page and kept in `PROOF_HOME/before` and `before-phone`; what a center still lacks there its first proof takes down by itself, or `--before` ahead of it. `prove.mjs --keep` packs what was said, without the pictures, into `coverage/before/web-<center>.json.br` and `phone-<center>.json.br`. Where no tree of the release before is at hand, a center is held against those. To make all of it again: a worktree of that commit with its built web files, a copy of the invented world, `proof.json`, and `prove.mjs CENTER --before` for each center, with `--phone` for the app: its first run walks through the whole app once, to learn which presses lead to which screen.
 
 What a person writes:
 

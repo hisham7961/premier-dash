@@ -5,7 +5,7 @@
  *   node tools/screens/prove.mjs legal --only=legal.risks     some of its pages, by a pattern of their names
  *   node tools/screens/prove.mjs sales --quick                one window and no states, for whoever is still at work
  *   node tools/screens/prove.mjs sales --before               only what the release before still lacks
- *   node tools/screens/prove.mjs sales --phone                the same of the app; `--phone --before` walks all of it as it was
+ *   node tools/screens/prove.mjs sales --phone                the same of the app, whose release before is walked through once for all centers
  *   node tools/screens/prove.mjs --keep                       writes what the release before said into `docs/design/coverage/before`; `--phone` the app's
  *   node tools/screens/prove.mjs --self-test                  whether what is taken off a page is found
  *
@@ -129,10 +129,20 @@ const waysTo = (records) => (PHONE ? anyOf(records.flatMap(({ stop: way, from })
 const HAS_BEFORE = Boolean(set.before) && existsSync(set.before);
 if (!flags.after && HAS_BEFORE) {
     const base = copyOf(set.world_before ?? `${set.world}_before`);
+    // What was gone through once is not opened again, whether something was found there or not.
+    const list = join(BEFORE, 'gone-through.json');
+    const through = () => (existsSync(list) ? JSON.parse(readFileSync(list, 'utf8')) : {});
+    const wentThrough = (step, some) => { const had = through(); mkdirSync(BEFORE, { recursive: true }); writeFileSync(list, JSON.stringify({ ...had, [step]: [...new Set([...(had[step] ?? []), ...some])].sort() })); };
+    // Which addresses and which rows lead to a page of the app is known once all of it was walked through.
+    if (PHONE && !through().walked) { await tour(BEFORE, set.before, base, null, { corners: STEPS.pressed.corners, more: ['--press=pages'] }); wentThrough('walked', ['the whole app']); }
     for (const one of steps) {
-        // Which addresses lead to a page of the app is known once all of it was walked through.
-        const known = PHONE && existsSync(join(BEFORE, 'says')) ? toldIn(BEFORE).filter(({ name }) => names.has(name)) : [];
-        await tour(BEFORE, set.before, base, !PHONE ? anyOf(names) : known.length > 0 && !flags.before ? waysTo(known) : null, STEPS[one]);
+        const told = existsSync(join(BEFORE, 'says')) ? toldIn(BEFORE) : [];
+        const own = one === 'pressed' ? new Set(told.filter((record) => !record.look && `${record.reader} ${record.language} ${record.width}` === IT.first).map(({ name }) => name)) : new Set();
+        const lacking = [...names].filter((name) => !own.has(name) && !through()[one]?.includes(name));
+        if (lacking.length === 0) continue;
+        const known = PHONE ? told.filter(({ name }) => lacking.includes(name)) : [];
+        if (!PHONE || known.length > 0) await tour(BEFORE, set.before, base, PHONE ? waysTo(known) : anyOf(lacking), STEPS[one]);
+        wentThrough(one, lacking);
     }
     console.log(`${mine.length} pages as they were, ${minutes()} minutes.`);
 }
@@ -164,13 +174,15 @@ if (!flags.compare) {
     drop(copy);
     console.log(`${mine.length} pages as they are, ${minutes()} minutes.`);
 }
-const after = toldIn(AFTER).filter(inCenter);
+// A form that many pages share may have been gone through on one that is not asked for now.
+const whole = toldIn(AFTER);
+const after = whole.filter(inCenter);
 
 /* ── Whole, working, and in the new clothes ──────────────────────────────────────────────── */
 
 const SHEETS = join(HOME, 'sheets', `${NAME}${IT.folder}`, center);
 const { renamed, reasons } = knownIn();
-const pages = comparedAll(before, after, { renamed, reasons, fits: ({ name }) => names.has(name) });
+const pages = comparedAll(before, whole, { renamed, reasons, fits: ({ name }) => names.has(name) });
 const kindsOfFaults = new Set(['broken', 'answer', 'waits', 'closed']);
 const faultsOf = (records) => new Set(records.flatMap(({ opening }) => (opening?.faults ?? []).map(({ kind, what }) => `${kind}: ${what}`)));
 const held = (folder) => (existsSync(join(folder, 'held')) ? readdirSync(join(folder, 'held')).map((name) => JSON.parse(readFileSync(join(folder, 'held', name), 'utf8'))).filter(inCenter) : []);
