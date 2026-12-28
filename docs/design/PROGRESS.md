@@ -64,3 +64,13 @@ that it cannot widen the table past its sheet.
 Shared besides: `frame/InBar` (name, scope and state go to their place in the frame), `frame/BarField`, `ui/DropMenu`, `SlidingMark`, `MovingRows`, `OpensUnder`, the class `on-signal`, and `--table-inset`, `--control-ground`, `--ground` for what lies in a container.
 
 After files of another branch come in: `node design/rewrite.mjs`, then the tests.
+
+## Two shared parts settled by the lead, 28 December
+
+- **A minus sign is not bad news.** `ui/FigureText` no longer colours a negative amount by itself. A figure takes a colour
+  only where its page says what the colour means: `tone="out"` for money that left, `tone="in"` for money that came,
+  `tone="danger"` for a figure that is itself bad news (which is now `--critical`, not `--out`). The sign and the column's
+  name carry the rest. Where a page means direction, pass `tone`; the register of cases, where a negative balance means the
+  other side is short, passes none.
+- **The mark of a state is a mark.** `StateBlock` no longer sets its icon in a tinted disc of 40 or 64 pixels. The icon
+  stands at the weight of the words beside it, in `--text-3`, or in the hue of a state that has one.

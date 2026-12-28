@@ -71,8 +71,12 @@ const span = computed(() => {
     return range && t('metric.rangeSpan', { low: bound(range.low), high: bound(range.high) });
 });
 
-/* A negative amount is coloured as well as signed: on a dense row a minus is one narrow glyph, and a credit note among debits reads as a debit. */
-const hue = computed(() => props.tone ?? (props.kind === 'money' && String(amount.value ?? '').trim().startsWith('-') ? 'danger' : 'neutral'));
+/*
+ * A minus sign says which way a figure points; it does not say that the news is bad. A balance that is negative because the
+ * other side is short is not a loss, so a figure takes a colour only where its page says what the colour means, by `tone`
+ * (`out` for money that left, `in` for money that came, `danger` for a figure that is itself bad news).
+ */
+const hue = computed(() => props.tone ?? 'neutral');
 </script>
 
 <template>
@@ -96,7 +100,9 @@ const hue = computed(() => props.tone ?? (props.kind === 'money' && String(amoun
 /* The digits never break. The code and the mark may drop beneath them where there is no room for all three. */
 .fig__digits { white-space: nowrap; }
 .fig--positive { color: var(--in); }
-.fig--danger { color: var(--out); }
+.fig--danger { color: var(--critical); }
+.fig--out { color: var(--out); }
+.fig--in { color: var(--in); }
 .fig--neutral :is(.fig__after:not(.fig__after--told), .fig__unit) { color: var(--text-3); }
 .fig__code, .fig__none--why {
     font-size: max(var(--type-0), 0.5em);
