@@ -245,6 +245,7 @@ class _Tour {
       _say('done');
     } finally {
       semantics.dispose();
+      debugDisableShadows = true;
       FlutterError.onError = before;
       tester.platformDispatcher.clearAllTestValues();
       tester.view.reset();

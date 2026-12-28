@@ -138,6 +138,12 @@ export function hashes(lines) {
 /** Every surface of a tree in one list, with what the tour met. */
 export async function register(root = ROOT, { found = together(join(HOME, 'found')), before = json(join(HOME, 'before/surfaces.json'), null) } = {}) {
     const [there, mobile] = [await web(root), phone(root)];
+    // A screen of the app that answers for a page of the web is made with it, and what is seen only in it as well.
+    const bare = (name) => name.replace(/Screen$/, '').replace(/[^A-Za-z]/g, '').toLowerCase().replace(/s$/, '');
+    const whose = new Map(there.pages.map(({ name, center }) => [bare(name), center]));
+    for (const one of mobile.screens) if (/^screens\/[^/]+$/.test(one.file) && one.kind === 'screen') one.center = whose.get(bare(one.name)) ?? one.center;
+    const screened = new Map(mobile.screens.map(({ id, center }) => [id, center]));
+    for (const one of [...mobile.opens, ...mobile.within, ...mobile.parts]) one.center = screened.get(one.within) ?? one.center;
     const lines = [...there.pages, ...there.tabs, ...there.opens, ...there.within, ...there.outside, ...papers(root), ...there.parts, ...mobile.screens, ...mobile.opens, ...mobile.within, ...mobile.parts];
     const known = new Set(lines.map(({ id }) => id));
     for (const one of before?.lines ?? []) if (!known.has(one.id)) lines.push({ ...one, on: [], states: [], gone: true });
@@ -156,6 +162,15 @@ async function reach(root, lines, pages) {
     const opened = new Set(Object.values(pages).flatMap(({ dialogs }) => dialogs.map(([title]) => plain(title))));
     const files = new Set(Object.values(pages).flatMap(({ parts }) => parts));
     const isCalled = (key) => { for (const language of ['ar', 'en']) { const text = words[language].get(key); if (!text) continue; const fits = new RegExp(`^${text.split(/\{[^}]*\}/).map((one) => plain(one)).filter(Boolean).join('.*').replace(/[.*+?^${}()|[\]\\]/g, (sign) => (sign === '.' || sign === '*' ? sign : `\\${sign}`))}`, 'u'); if ([...opened].some((title) => fits.test(title))) return true; } return false; };
+    /** Of the app the tour names what is drawn by its class, so a surface is met where its class is, or one that is written beside it. */
+    const phoned = Object.values(pages).some(({ parts }) => parts.some((one) => /^[A-Z]\w+$/.test(one)));
+    const beside = Map.groupBy(lines.filter(({ id }) => /^phone(part)?:/.test(id)), ({ file }) => file);
+    for (const line of phoned ? lines.filter((one) => isPhone(one) && !one.gone) : []) {
+        const at = pages[line.name];
+        line.met = /^phone(part)?:/.test(line.id) ? files.has(line.name) || Boolean(at?.opened) : (beside.get(line.file) ?? []).some(({ name }) => files.has(name));
+        if (!line.met) line.why = line.kind === 'screen' ? at?.why ?? 'no address and no press led to it' : line.on?.length === 0 ? 'it is on no screen that is known' : line.on?.every((name) => !files.has(name)) ? 'its screen was not opened' : 'no press led to it';
+        if (at?.left > 0) line.left = at.left;
+    }
     for (const line of lines) {
         const at = pages[line.name];
         if (line.kind === 'page') { line.met = Boolean(at?.opened); if (!line.met) line.why = at?.why ?? 'no address is known that leads to it'; else if (at.left > 0) line.left = at.left; continue; }
@@ -262,7 +277,7 @@ async function main() {
     if (flags.found) {
         const { toldIn } = await import('../../tools/screens/tour/kept.mjs');
         const pages = takeIn(toldIn(flags.found).filter(({ reader }) => reader === 'owner' || reader === 'guest'));
-        const whose = new Map((await web(ROOT)).pages.map(({ name, center }) => [name, center]));
+        const whose = new Map([...(await web(ROOT)).pages, ...phone(ROOT).screens].map(({ name, center }) => [name, center]));
         for (const [center, names] of Map.groupBy(Object.keys(pages), (name) => whose.get(name) ?? 'entrance')) {
             const file = join(HOME, `found/${center}.json`);
             const all = { ...json(file), ...Object.fromEntries(names.map((name) => [name, pages[name]])) };

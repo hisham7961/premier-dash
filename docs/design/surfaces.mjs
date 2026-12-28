@@ -272,7 +272,9 @@ export async function web(root) {
 
     /* Parts: whatever is no page and no surface outside. */
     const itself = new Set(files.values());
-    const parts = vues.filter((file) => !itself.has(file) && !/\/outside\/\w+Page\.vue$/.test(file)).map((file) => {
+    // A component that is a form, a filter, a panel or steps has its line as that.
+    const isTold = new Set(within.filter(({ kind }) => kind !== 'tabs').map(({ file }) => file));
+    const parts = vues.filter((file) => !itself.has(file) && !(isTold.has(short(file)) && !CHARTS[base(file)] && !/Table|Matrix|Grid$/.test(base(file))) && !/\/outside\/\w+Page\.vue$/.test(file)).map((file) => {
         const by = (users.get(file) ?? []).filter((one) => one.endsWith('.vue') || !/index\.js$/.test(one));
         const at = place(file);
 

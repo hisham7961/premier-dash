@@ -10,9 +10,9 @@ part of 'live_tour.dart';
 
 /// Of one page no more than this is pressed, for no longer than this. Of a second record of a kind,
 /// less: it holds what the first held, with other figures.
-const _mostTold = 60;
+const _mostTold = 90;
 const _mostToldAgain = 8;
-const _longestTold = Duration(minutes: 5);
+const _longestTold = Duration(minutes: 6);
 
 /// How many choices of a menu, and how many ways to send a form, are gone through to their end.
 const _choicesTold = 3;
@@ -43,12 +43,15 @@ class _Teller {
   var _pictures = 0;
   var _records = 0;
   var _page = '';
+  String? _from;
 
   /// Pages that a press led to, and the way there. One that no address opens is told at the end.
   final _later = <String, ({_Stop stop, List<_Step> steps})>{};
   final _ways = <Json>[];
 
   void begin() {
+    // A shadow is drawn as it is on a phone, and not as the line that tests draw in its place.
+    debugDisableShadows = false;
     if (_env['TOUR_TOLD'] case final file?) {
       tour._pressed.addAll((jsonDecode(File(file).readAsStringSync()) as List).cast<String>());
     }
@@ -89,6 +92,7 @@ class _Teller {
       final MapEntry(key: page, value: (:stop, :steps)) = _later.entries.first;
       _later.remove(page);
       if (_done.contains(page) || _isTold(page)) continue;
+      if (!(tour._only?.hasMatch(page) ?? true)) continue;
       tour._say('at ${1000 + _records} $page');
       final own = (
         name: page,
@@ -103,6 +107,7 @@ class _Teller {
         },
       );
       _start();
+      _from = stop.name;
       if (await _begin(own) && tour._classes.join(' ') == page) await _tell(own, page);
     }
   }
@@ -185,6 +190,7 @@ class _Teller {
         'led': led,
         'sights': _sights,
         'later': _ways,
+        'from': _from,
         'left': _left,
         'seconds': _clock.elapsed.inSeconds,
       }),
@@ -428,7 +434,6 @@ class _Teller {
           : 'sheet',
       'tree': _treeOf(),
       'made': {for (final element in tour._parts) '${element.widget.runtimeType}'.split('<').first}
-          .where((one) => !one.startsWith('_'))
           .toList(),
       'tall': tour._height.round(),
       'wide': _wide.round(),
@@ -472,6 +477,17 @@ class _Teller {
   ///     m  drawn, and never read aloud
   Json? _treeOf() {
     final used = {for (final one in tour._used()) one.element: one};
+    // Whether a part is folded is said by the framework in words of its own.
+    final words = MaterialLocalizations.of(tour._navigator.context);
+    final quiet = {
+      '',
+      words.expandedHint,
+      words.collapsedHint,
+      words.expansionTileExpandedHint,
+      words.expansionTileCollapsedHint,
+      words.expansionTileExpandedTapHint,
+      words.expansionTileCollapsedTapHint,
+    };
     List<int> boxOf(Rect box) => [
       box.left.round(),
       box.top.round(),
@@ -538,10 +554,10 @@ class _Teller {
       if (used[element] case (node: _, :final data, element: _, :final box)) {
         final flags = data.flagsCollection;
         final said = <String, Object?>{
-          if (data.label.isNotEmpty) 'l': data.label,
-          if (data.value.isNotEmpty) 'v': data.value,
-          if (data.hint.isNotEmpty) 'h': data.hint,
-          if (data.tooltip.isNotEmpty) 't': data.tooltip,
+          if (!quiet.contains(data.label)) 'l': data.label,
+          if (!quiet.contains(data.value)) 'v': data.value,
+          if (!quiet.contains(data.hint)) 'h': data.hint,
+          if (!quiet.contains(data.tooltip)) 't': data.tooltip,
           if (flags.isHeader) 'head': true,
           'r': ?_roleOf(data),
           if (data.hasAction(SemanticsAction.longPress)) 'hold': true,

@@ -14,7 +14,7 @@ const TALL = 2000;
 
 /** Whose picture a file is: `owner.legal-risks.way.is-error.ar.dark.desktop.jpg`. */
 export function read(name) {
-    const parts = name.replace(/\.jpg$/, '').split('.');
+    const parts = name.replace(/\.(?:jpg|png)$/, '').split('.');
     const [language, theme, width] = parts.splice(-3);
     const state = parts.at(-1)?.startsWith('is-') ? parts.pop().slice(3) : null;
     const [reader, page, ...way] = parts;
@@ -27,7 +27,7 @@ export function read(name) {
  * another name after, so what is left over on both sides is put beside each other in the order it was met.
  */
 export function paired(before, after, fits = () => true) {
-    const list = (folder) => (existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.jpg') && fits(read(name))) : []);
+    const list = (folder) => (existsSync(folder) ? readdirSync(folder).filter((name) => /\.(?:jpg|png)$/.test(name) && fits(read(name))) : []);
     const [was, is] = [list(before), new Set(list(after))];
     const pairs = was.map((name) => ({ ...read(name), before: join(before, name), after: is.delete(name) ? join(after, name) : null }));
     pairs.push(...[...is].map((name) => ({ ...read(name), before: null, after: join(after, name) })));
@@ -80,7 +80,7 @@ export async function draw(browser, out, pairs, sizeOf) {
     const corner = ({ language, theme, width, state, way, now }) => [language, theme, width, state, way && `"${way.replaceAll('-', ' ')}"`, now && `is "${now.replaceAll('-', ' ')}"`].filter(Boolean).join(', ');
 
     // All of a center at a glance: each page by its first screen.
-    const first = pairs.filter((one) => !one.way && !one.state && one.language === 'ar' && one.theme === 'light' && one.width === 'desktop');
+    const first = pairs.filter((one) => !one.way && !one.state && one.language === 'ar' && one.theme === 'light' && ['desktop', 'phone'].includes(one.width));
     await lay('00-all', 'Every page, Arabic, light', inRows(first, 2, (one) => ({ high: 274, said: `${one.page} (${one.reader})` })));
 
     for (const [name, mine] of Map.groupBy(pairs, ({ reader, page: of }) => `${of}.${reader}`)) {

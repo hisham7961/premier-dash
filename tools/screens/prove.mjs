@@ -5,6 +5,7 @@
  *   node tools/screens/prove.mjs legal --only=legal.risks     some of its pages, by a pattern of their names
  *   node tools/screens/prove.mjs sales --quick                one window and no states, for whoever is still at work
  *   node tools/screens/prove.mjs sales --before               only what the release before still lacks
+ *   node tools/screens/prove.mjs sales --phone                the same of the app; `--phone --before` walks all of it as it was
  *   node tools/screens/prove.mjs --self-test                  whether what is taken off a page is found
  *
  *   --steps=pressed,windows,states,readers   these alone      --go-on       keep what a run that was stopped has already
@@ -17,7 +18,7 @@
  * font server, "now": the time it is there, "playwright": where the browser's library lies }`.
  *
  * Each run looks at a copy of the world, so nothing one page does reaches another run. Written are
- *   HOME/before, HOME/after-<tree>/<center>    pictures and what the pages say
+ *   HOME/before, HOME/after-<tree>/<center>    pictures and what the pages say, and with `-phone` those of the app
  *   HOME/sheets/<tree>/<center>                before beside after (`index.html` for a person), `whole.md`, `clothes.md`, `faults.md`
  *   docs/design/coverage/proven/<center>.json  for `coverage.mjs`; docs/design/coverage/found/<center>.json what a press met
  */
@@ -58,6 +59,15 @@ const STEPS = {
     states: { corners: 'ar-light-desktop,ar-dark-narrow', more: ['--states=loading,error,forbidden,offline'] },
     readers: { corners: 'ar-light-desktop', more: [`--as=${readersOf(center).join(',')}`] },
 };
+const PHONE = Boolean(flags.phone);
+/** The app is walked at once in both themes, and what it says while an answer is held back is met on the same way. */
+const STEPS_OF_THE_PHONE = {
+    pressed: { corners: 'ar-light-phone,ar-dark-phone', more: ['--states=loading,error,forbidden,offline'] },
+    windows: { corners: 'en-light-phone,en-dark-phone,ar-light-tablet,ar-light-large', more: ['--press=none'] },
+    readers: { corners: 'ar-light-phone', more: ['--press=none', `--as=${readersOf(center).join(',')}`] },
+};
+if (PHONE) { for (const one of Object.keys(STEPS)) delete STEPS[one]; Object.assign(STEPS, STEPS_OF_THE_PHONE); }
+const IT = PHONE ? { script: 'tour-phone.mjs', more: [], folder: '-phone', kind: 'screen', first: 'owner ar phone', picture: 'png' } : { script: 'tour.mjs', more: [...(set.letters ? [`--letters=${set.letters}`] : [])], folder: '', kind: 'page', first: 'owner ar desktop', picture: 'jpg' };
 const steps = flags.quick ? ['pressed'] : typeof flags.steps === 'string' ? flags.steps.split(',') : Object.keys(STEPS);
 for (const one of steps) if (!STEPS[one]) stop(`Which steps: ${Object.keys(STEPS).join(', ')}`);
 
@@ -80,7 +90,7 @@ const began = performance.now();
 async function tour(out, tree, database, only, { corners, more }, extra = []) {
     mkdirSync(out, { recursive: true });
     const port = await freePort();
-    child = spawn('nice', ['-n', '5', 'node', join(OWN, 'tools/screens/tour.mjs'), `--serve=${port}`, '--says', '--pictures', '--go-on', `--workers=${flags.workers ?? 2}`, `--only=${only}`, `--corners=${corners}`, ...(set.now ? [`--now=${set.now}`] : []), ...(set.letters ? [`--letters=${set.letters}`] : []), ...more, ...extra], {
+    child = spawn('nice', ['-n', '5', 'node', join(OWN, 'tools/screens', IT.script), `--serve=${port}`, '--says', '--pictures', '--go-on', `--workers=${flags.workers ?? 2}`, ...(only ? [`--only=${only}`] : []), `--corners=${corners}`, ...(set.now ? [`--now=${set.now}`] : []), ...IT.more, ...more, ...extra], {
         stdio: ['ignore', 'pipe', 'pipe'], detached: true,
         env: { ...process.env, TOUR_TREE: tree, DB_DATABASE: database, SHOT_TOKENS: set.tokens, SHOT_DIR: out, ...(set.playwright ? { PLAYWRIGHT_PATH: set.playwright } : {}) },
     });
@@ -98,17 +108,23 @@ if (flags['self-test']) { const { selfTest } = await import('./tour/taken-out.mj
 
 const lines = await register(OWN);
 const wanted = typeof flags.only === 'string' ? new RegExp(flags.only) : null;
-const mine = lines.filter((line) => line.kind === 'page' && !line.gone && line.center === center && (!wanted || wanted.test(line.name)));
+const mine = lines.filter((line) => line.kind === IT.kind && !line.gone && line.center === center && (!wanted || wanted.test(line.name)));
 if (mine.length === 0) stop('No page of this center is called so.');
 const names = new Set(mine.map(({ name }) => name));
 const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const only = `^(?:${[...names].map(literal).join('|')})$`;
+const anyOf = (all) => `^(?:${[...new Set(all)].map(literal).join('|')})$`;
 
-const BEFORE = join(HOME, 'before');
-const AFTER = join(HOME, `after-${NAME}`, center);
+const BEFORE = join(HOME, `before${IT.folder}`);
+const AFTER = join(HOME, `after-${NAME}${IT.folder}`, center);
+/** What a tour is asked to open: pages by their names, and those of the app by the addresses and the rows of the menu that led to them. */
+const waysTo = (records) => (PHONE ? anyOf(records.flatMap(({ stop: way, from }) => [way, from].filter(Boolean))) : anyOf(records.map(({ name }) => name)));
 if (!flags.after) {
     const base = copyOf(set.world_before ?? `${set.world}_before`);
-    for (const one of steps) await tour(BEFORE, set.before, base, only, STEPS[one]);
+    for (const one of steps) {
+        // Which addresses lead to a page of the app is known once all of it was walked through.
+        const known = PHONE && existsSync(join(BEFORE, 'says')) ? toldIn(BEFORE).filter(({ name }) => names.has(name)) : [];
+        await tour(BEFORE, set.before, base, !PHONE ? anyOf(names) : known.length > 0 && !flags.before ? waysTo(known) : null, STEPS[one]);
+    }
     console.log(`${mine.length} pages as they were, ${minutes()} minutes.`);
 }
 if (flags.before) process.exit(0);
@@ -119,11 +135,12 @@ if (!flags['go-on'] && !flags.compare) for (const folder of ['says', 'held', 'pi
 if (!flags.compare) {
     const copy = copyOf(`${set.world}_${NAME.replace(/\W/g, '_')}_${center}`);
     copies.add(copy);
-    for (const one of steps) await tour(AFTER, TREE, copy, only, STEPS[one], [`--like=${BEFORE}`, '--clothes', '--round', ...(one === 'windows' ? ['--judged'] : [])]);
+    const extra = PHONE ? [`--like=${BEFORE}`] : [`--like=${BEFORE}`, '--clothes', '--round'];
+    for (const one of steps) await tour(AFTER, TREE, copy, PHONE ? waysTo(before) : anyOf(names), STEPS[one], [...extra, ...(one === 'windows' && !PHONE ? ['--judged'] : [])]);
     if (!flags.quick) {
         // What stood there at first sight may lie behind a press now. A window where something is not found is pressed through as well.
         const { renamed, reasons } = knownIn();
-        const now = toldIn(AFTER).filter(({ reader, language, width }) => `${reader} ${language} ${width}` !== 'owner ar desktop');
+        const now = toldIn(AFTER).filter(({ reader, language, width }) => `${reader} ${language} ${width}` !== IT.first);
         const open = comparedAll(before, now, { renamed, reasons, fits: (one) => names.has(one.name) && now.some((other) => other.reader === one.reader && other.language === one.language && other.width === one.width && other.address === one.address) })
             .filter(({ gone, changed, less }) => gone.length + changed.length + less.length > 0);
         for (const some of Map.groupBy(open, ({ reader, language, width }) => `${reader} ${language} ${width}`).values()) {
@@ -131,7 +148,7 @@ if (!flags.compare) {
             const those = now.filter((one) => one.reader === reader && one.language === language && one.width === width);
             const again = those.filter((one, at) => some.some(({ address, page }) => address === one.address || (page === 'frame' && at === 0)));
             for (const one of again) rmSync(join(AFTER, 'says', `${fileName(one)}.json`), { force: true });
-            await tour(AFTER, TREE, copy, `^(?:${[...new Set(again.map(({ name }) => literal(name)))].join('|')})$`, { corners: `${language}-light-${width}`, more: ['--press', `--as=${reader}`] }, [`--like=${BEFORE}`, '--clothes', '--round', '--judged']);
+            await tour(AFTER, TREE, copy, waysTo(again), { corners: `${language}-light-${width}`, more: [...(PHONE ? [] : ['--press', '--judged']), `--as=${reader}`] }, extra);
         }
     }
     drop(copy);
@@ -141,7 +158,7 @@ const after = toldIn(AFTER).filter(inCenter);
 
 /* ── Whole, working, and in the new clothes ──────────────────────────────────────────────── */
 
-const SHEETS = join(HOME, 'sheets', NAME, center);
+const SHEETS = join(HOME, 'sheets', `${NAME}${IT.folder}`, center);
 const { renamed, reasons } = knownIn();
 const pages = comparedAll(before, after, { renamed, reasons, fits: ({ name }) => names.has(name) });
 const kindsOfFaults = new Set(['broken', 'answer', 'waits', 'closed']);
@@ -164,7 +181,7 @@ for (const line of mine) {
     const marks = [...Map.groupBy(is.flatMap((one) => (one.clothes ?? []).map((mark) => ({ ...mark, page: line.name, address: one.address, width: one.width }))), ({ kind, what, file }) => `${kind} ${what} ${file}`).values()].map(([one]) => one);
     clothes.push(...marks);
     const made = new Set();
-    for (const one of is) for (const theme of ['light', 'dark']) if (one.reader === 'owner' && existsSync(join(AFTER, 'pictures', `${fileName(one, theme)}.jpg`)) && (was.length === 0 || existsSync(join(BEFORE, 'pictures', `${fileName(one, theme)}.jpg`)))) made.add(`${one.language} ${theme} ${one.width}`);
+    for (const one of is) for (const theme of ['light', 'dark']) if (one.reader === 'owner' && existsSync(join(AFTER, 'pictures', `${fileName(one, theme)}.${IT.picture}`)) && (was.length === 0 || existsSync(join(BEFORE, 'pictures', `${fileName(one, theme)}.${IT.picture}`)))) made.add(`${one.language} ${theme} ${one.width}`);
     if (is.length === 0 && was.length === 0) continue;
     const states = [...new Set(heldAfter.filter((one) => one.name === line.name).map(({ state }) => state))].sort();
     const kept = flags.quick || steps.length < 4 ? proven[line.id] ?? {} : {};

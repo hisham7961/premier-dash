@@ -106,6 +106,8 @@ function dictionariesOf(source) {
 const CLASSES = new Map(readdirSync(join(MOBILE, 'lib/ui'), { recursive: true }).filter((file) => file.endsWith('.dart'))
     .flatMap((file) => [...readFileSync(join(MOBILE, 'lib/ui', file), 'utf8').matchAll(/^class (\w+(?:Screen|Sheet|Dialog)) extends State(?:less|ful)Widget/gm)].map(([, name]) => [name, `mobile/lib/ui/${file}`])));
 
+/** Every class the app has, by which it is known what of it was drawn. */
+const WRITTEN = new Set(readdirSync(join(MOBILE, 'lib/ui'), { recursive: true }).filter((file) => file.endsWith('.dart')).flatMap((file) => [...readFileSync(join(MOBILE, 'lib/ui', file), 'utf8').matchAll(/^(?:\w+ )*class (\w+)/gm)].map(([, name]) => name)));
 /** The names of what the app draws with a brush of its own. */
 const PAINTERS = readdirSync(join(MOBILE, 'lib/ui'), { recursive: true }).filter((file) => file.endsWith('.dart')).flatMap((file) => [...readFileSync(join(MOBILE, 'lib/ui', file), 'utf8').matchAll(/class (\w+) extends (?:CustomPainter|\w+Painter)\b/g)].map(([, name]) => name));
 
@@ -251,7 +253,7 @@ function take(job) {
     for (const file of readdirSync(job.folder).filter((name) => name.startsWith(`told-${part}-`) && name.endsWith('.json'))) {
         const told = parsed(readFileSync(join(job.folder, file), 'utf8'));
         if (told === null) continue; // It is being written.
-        const record = recordOf(told, width);
+        const record = recordOf(told, width, WRITTEN);
         const name = CLASSES.get(record.page.split(' ').at(-1)) ?? null;
         for (const sight of told.sights) for (const [theme, picture] of Object.entries(sight.pictures ?? {})) {
             const kept = join(out, 'pictures', `${fileName({ ...record, state: sight.state }, theme, sight.path)}.png`);

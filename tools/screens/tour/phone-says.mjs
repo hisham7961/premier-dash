@@ -51,7 +51,7 @@ export function saysOf({ tree, layer = 'page' }) {
     const isFrame = (node) => frame !== null && node.at >= frame.at && node.at < frame.end && nearest(node, (one) => one.as === 'place') !== null;
     const partOf = (node) => (layer !== 'page' ? 'dialog' : isFrame(node) ? 'frame' : 'page');
     const textIn = (node) => clean(within(node).filter(({ t }) => t).map(({ t }) => t).join(' '));
-    const heads = all.filter(({ u }) => u?.head).map((node) => ({ node, words: cut(clean(node.u.l ?? textIn(node)), 80) })).filter(({ words }) => words !== '');
+    const heads = all.filter(({ u }) => u?.head).map((node) => ({ node, words: cut(clean(pieces.find((one) => one.at >= node.at && one.at < node.end)?.t ?? node.u.l ?? ''), 80) })).filter(({ words }) => words !== '');
     const headOf = (node) => heads.findLast((one) => one.node.at < node.at && one.node.end <= node.at)?.words ?? '';
     const add = (kind, node, more) => things.push({ kind, part: partOf(node), in: headOf(node), ...more });
 
@@ -148,9 +148,9 @@ export function saysOf({ tree, layer = 'page' }) {
 }
 
 /** What one stop of the walk wrote, as a page of the browser's tour is written: at first sight, and by which presses. */
-export function recordOf({ name, address, page, reader, language, led, sights, left, seconds, later = [] }, width) {
+export function recordOf({ name, address, page, reader, language, led, sights, left, seconds, later = [], from = null }, width, own = null) {
     const known = new Map();
-    const record = { address: address ?? `/${page}`, page, name: page.split(' ').at(-1) || name, stop: name, reader, language, width, heading: null, asks: [], things: [], presses: [], rounds: [], left, seconds, made: [], ...(led ? { led: true } : {}), ...(later.length > 0 ? { later } : {}) };
+    const record = { address: address ?? `/${page}`, page, name: page.split(' ').at(-1) || name, stop: name, reader, language, width, heading: null, asks: [], things: [], presses: [], rounds: [], left, seconds, opening: { opened: true }, parts: [], ...(led ? { led: true } : {}), ...(later.length > 0 ? { later } : {}), ...(from ? { from } : {}) };
     const asksOf = (asks) => (asks ?? []).map(({ method, to, body }) => { const one = asked(method, to, body ?? null); return one.method === 'GET' ? { method: one.method, to: one.to } : one; });
     for (const sight of sights) {
         if (sight.state && sight.state !== 'ordinary') continue;
@@ -158,7 +158,7 @@ export function recordOf({ name, address, page, reader, language, led, sights, l
         const from = record.rounds.length;
         record.rounds.push(...reading.rounds);
         const things = newIn(reading, known).map((one) => (one.round === undefined ? one : { ...one, round: one.round + from }));
-        for (const one of sight.made ?? []) if (!record.made.includes(one)) record.made.push(one);
+        for (const one of sight.made ?? []) if ((!own || own.has(one)) && !record.parts.includes(one)) record.parts.push(one);
         if (sight.path.length === 0) { Object.assign(record, { things, asks: asksOf(sight.asks), tall: sight.tall, heading: things.find(({ kind }) => kind === 'word')?.n ?? null }); continue; }
         // A page that opens is where the press leads, by the name of the page.
         const to = sight.told && sight.form?.startsWith('page ') ? `/${sight.classes.filter((one) => one.endsWith('Screen')).join(' ')}` : null;
