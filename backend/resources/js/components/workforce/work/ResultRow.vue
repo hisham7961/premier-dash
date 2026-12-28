@@ -27,6 +27,7 @@ const title = computed(() => (props.result.is_closed_to_you ? word('closed') : p
     <template #under>
       <p v-if="result.first_line" class="says">{{ isolateFigures(inLocale(result.first_line, 'text', locale)) }}</p>
       <OpenableName v-if="!own && result.who" :to="result.who.to ?? null"><bdi>{{ inLocale(result.who, 'name', locale) }}</bdi></OpenableName>
+      <bdi v-if="!own && result.who && inLocale(result.who, 'title', locale)">{{ inLocale(result.who, 'title', locale) }}</bdi>
       <span>{{ t(`workforce.work.form.${result.form}`, {}, '') }}</span>
       <span v-if="result.is_of_a_former_aim">{{ word('former') }}</span>
       <SinceWhen :on="result.at" />

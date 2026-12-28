@@ -63,7 +63,7 @@ const isCounted = computed(() => isRunning.value || steps.value.known !== null);
 </script>
 
 <template>
-  <LeadTile :who="order.who" :over="order.who ? [inLocale(order.who, 'name', locale), inLocale(order.who, 'title', locale), inLocale(order.who, 'department', locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ') : t('workforce.parts.nobody')" :label="word('order.stands')">
+  <LeadTile :who="order.who" :to="order.who?.to ?? null" :over="order.who ? [inLocale(order.who, 'name', locale), inLocale(order.who, 'title', locale), inLocale(order.who, 'department', locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ') : t('workforce.parts.nobody')" :label="word('order.stands')">
     <template #state><StateMark of="order" :state="order.stage" /></template>
     <p v-if="order.why">{{ isolateFigures(saidIn({ en: order.why.text, ar: order.why.text_ar }, locale)) }}</p>
     <p class="now__since"><SinceWhen :since="order.since" /> <SinceWhen v-if="isRunning" :heard="order.run.heard_at" /></p>

@@ -12,6 +12,7 @@
  *
  * `asks` puts it on the signal: it waits for the word of whoever reads it. Then nothing else of the page is on it.
  */
+import OpenableName from '../../OpenableName.vue';
 import WhoFace from './WhoFace.vue';
 
 defineProps({
@@ -19,6 +20,8 @@ defineProps({
     size: { type: Number, default: 72 },
     /** What kind of thing it is, quiet over the state. */
     over: { type: String, default: null },
+    /** Where that leads, as to the page of the employee it speaks of. */
+    to: { type: [String, Object], default: null },
     /** It waits for the reader. */
     asks: { type: Boolean, default: false },
     label: { type: String, default: null },
@@ -30,7 +33,7 @@ defineProps({
     <div class="lead__in">
       <WhoFace v-if="who" class="lead__face" :who="who" :size="size" />
       <div class="lead__words">
-        <p v-if="over" class="lead__over"><bdi>{{ over }}</bdi></p>
+        <p v-if="over" class="lead__over"><OpenableName :to="to"><bdi>{{ over }}</bdi></OpenableName></p>
         <div v-if="$slots.state" class="lead__state"><slot name="state" /></div>
         <div class="lead__says"><slot /></div>
         <div v-if="$slots.acts" class="lead__acts"><slot name="acts" /></div>

@@ -57,7 +57,7 @@ const takeFile = () => dialog.ask({
     <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <div class="result">
         <div class="result__main">
-          <LeadTile :who="result.who" :over="[inLocale(result.who, 'name', locale), inLocale(result.who, 'title', locale), inLocale(result.who, 'department', locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ') || null">
+          <LeadTile :who="result.who" :to="result.who?.to ?? null" :over="[inLocale(result.who, 'name', locale), inLocale(result.who, 'title', locale), inLocale(result.who, 'department', locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ') || null">
             <template #state><StateMark of="result" :state="result.state" /></template>
             <p v-if="result.why">{{ isolateFigures(typeof result.why === 'string' ? result.why : saidIn({ en: result.why.text, ar: result.why.text_ar }, locale)) }}</p>
             <p v-if="!result.is_final" class="result__draft">{{ word('draft') }}</p>
