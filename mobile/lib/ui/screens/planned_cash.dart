@@ -15,7 +15,6 @@ import '../../models/papers.dart';
 import '../../models/planning.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -24,6 +23,7 @@ import 'legal/form_asks.dart' show amountAsk, amountOf;
 import 'legal/market_pieces.dart' show Rights;
 import 'legal/paper_pieces.dart';
 import 'planning_decisions.dart';
+import '../kit/mark.dart';
 
 /// What was planned, as `GET /analytics/cash-flow/assumptions` has it.
 typedef Plans = AsyncSectionState<Json>;
@@ -146,7 +146,6 @@ class _PlannedCashState extends State<PlannedCash> with AutomaticKeepAliveClient
   Widget _plan(BuildContext context, Json plan, {bool mayTakeOut = false}) {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
     final quiet = theme.textTheme.bodySmall;
     final planning = widget.auth.planning;
     final status = '${plan['status']}';
@@ -176,13 +175,12 @@ class _PlannedCashState extends State<PlannedCash> with AutomaticKeepAliveClient
           spacing: 8,
           runSpacing: 4,
           children: [
-            StatusChip(
+            NewsMark(
               strings('cashFlow.status.$status'),
-              tone: switch (status) {
-                'proposed' => colors.info,
-                'approved' => colors.positive,
-                'rejected' => colors.negative,
-                _ => null,
+              news: switch (status) {
+                'proposed' => News.watch,
+                'rejected' => News.critical,
+                _ => News.calm,
               },
             ),
             ...companyRowChip(widget.filters, (plan['company_id'] as num?)?.toInt()),

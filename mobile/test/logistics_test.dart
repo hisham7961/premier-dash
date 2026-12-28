@@ -289,11 +289,18 @@ void main() {
       await start();
       await open(tester, PaymentsScreen(auth: auth));
 
-      expect(find.text('CUST.IN/2026/00095'), findsOneWidget);
+      // Whom the money moved with leads the row; the number is among the facts on the quiet line under it.
       expect(find.text('Orion Medical Centre'), findsWidgets);
+      expect(find.textContaining('CUST.IN/2026/00095'), findsOneWidget);
 
       // Both sentences come from the server's own `meta`, so the phone and the web cannot
-      // describe the same list differently.
+      // describe the same list differently. They are the one line the register opens with: its short names are
+      // in sight, a screen reader hears them in full, and a touch says them in full to everybody.
+      expect(find.text('What is counted · What the figures are'), findsOneWidget);
+      await tester.tap(find.text('What is counted · What the figures are'));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
       expect(find.textContaining("own accounts are excluded"), findsOneWidget);
       expect(find.textContaining('cannot be added together'), findsOneWidget);
 
@@ -326,8 +333,13 @@ void main() {
       expect(query['sort'], 'scheduled');
       expect(query['kind'], isNull);
 
+      // The server's sentence about which date the register is built on is the line it opens with.
+      await tester.tap(find.text('What is counted'));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
       expect(find.textContaining('scheduled for'), findsOneWidget);
-      expect(find.text('INC02/00163'), findsOneWidget);
+      expect(find.textContaining('INC02/00163'), findsOneWidget);
     });
 
     testWidgets('choosing a kind sends it, and only kinds the reader may open are offered', (
@@ -336,10 +348,15 @@ void main() {
       await start();
       await open(tester, DeliveriesScreen(auth: auth));
 
-      // 'Receipt', not 'incoming': the chip is named the way a reader would say it.
-      expect(find.widgetWithText(ChoiceChip, 'Receipt'), findsOneWidget);
+      // The kinds are one pick on the register's line and the choices are in its sheet. 'Receipt', not
+      // 'incoming': a kind is named the way a reader would say it.
+      await tester.tap(find.text('All types'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Receipt'));
+      expect(find.text('Receipt'), findsOneWidget);
+      await tester.tap(find.text('Receipt'));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }
@@ -353,6 +370,10 @@ void main() {
 
       // One day late. '1 يوماً' would be the English plural rule wearing Arabic digits.
       expect(find.text('متأخر يوماً واحداً'), findsWidgets);
+      await tester.tap(find.text('ما يُحتسب'));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
       expect(find.textContaining('التاريخ المجدول'), findsOneWidget);
     });
 
@@ -362,7 +383,11 @@ void main() {
     /// الصنف وين وكم باقي" — and it is the default on both surfaces, so these two tests reach
     /// the by-location list the way a reader does. What each asserts is unchanged.
     Future<void> byLocation(WidgetTester tester) async {
-      await tester.tap(find.widgetWithText(ChoiceChip, 'By location'));
+      await tester.tap(find.text('By item'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+      await tester.tap(find.text('By location').last);
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }
@@ -374,9 +399,13 @@ void main() {
       await byLocation(tester);
 
       expect(find.text('Vitalis Multivitamin 60 Caps'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'All warehouses'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Jebel Ali DC'));
+      // The warehouses are one pick on the register's line, and its sheet holds the choices.
+      await tester.tap(find.text('All warehouses'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+      await tester.tap(find.text('Jebel Ali DC').last);
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }

@@ -325,11 +325,18 @@ class _TargetCard extends StatelessWidget {
               runSpacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                StatusChip(
+                // What the target is measured in and over what period are facts about it, not news: they
+                // were two coloured chips on every row, which said nothing and left no colour free to say
+                // whether the target was being met.
+                Text(
                   strings.or('targets.metric.${target.metric}', target.metric),
-                  tone: PremierColors.of(context).brand,
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                StatusChip(strings.or('targets.${target.periodType}', target.periodType)),
+                Text(
+                  strings.or('targets.${target.periodType}', target.periodType),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: PremierColors.of(context).muted),
+                ),
                 Text(
                   // Both ends isolated, and the line laid out the way the screen runs. The
                   // month names are already in the reader's language, so forcing the line
