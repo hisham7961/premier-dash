@@ -4,55 +4,55 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 366 | 1411 | 99 |
+| Ruled paper (`paper`) | 244 | 1210 | 126 |
 | A flow in bands (`flow`) | 5 | 45 | 4 |
-| A heading that states the finding (`finding`) | 15 | 51 | 3 |
-| Any of the three | 386 | 1415 of 2822 | 100 |
+| A heading that states the finding (`finding`) | 13 | 18 | 4 |
+| Any of the three | 262 | 1212 of 2841 | 127 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
 - paper, `components/DateFilterSheet.vue:406`: .group--titled has a line of its own (523 lines)
-- paper, `components/legal/RowsField.vue:43`: .rows__one has a line of its own (445 lines)
 - paper, `screens/legal/compliance_pieces.dart:858`: a line over each row (432 lines)
 - paper, `screens/legal/compliance_pieces.dart:520`: a line over each row (278 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (192 lines)
 - paper, `screens/legal/paper_pieces.dart:550`: a line over each row (178 lines)
-- paper, `components/charts/ChartFrame.vue:125`: .drawn__table :is(th, td) has a line of its own (111 lines)
-- paper, `components/legal/RequestSummary.vue:54`: .about__row has a line of its own (80 lines)
-- paper, `components/legal/letters/LetterRequest.vue:68`: .pair has a line of its own (72 lines)
-- paper, `components/FigureStrip.vue:81`: .strip__figure has a line of its own (69 lines)
+- paper, `components/charts/ChartFrame.vue:125`: .drawn__table :is(th, td) has a line of its own (121 lines)
+- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (63 lines)
 - paper, `screens/legal/paper_pieces.dart:629`: a line between one row and the next (61 lines)
-- paper, `components/strategy/CompareTable.vue:64`: tbody tr + tr > * has a line of its own (57 lines)
-- paper, `components/strategy/CompareTable.vue:80`: tbody tr > td + td has a line of its own (57 lines)
-- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (53 lines)
-- paper, `components/strategy/EvidenceList.vue:106`: .evidence li has a line of its own (52 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (43 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (43 lines)
-- paper, `components/workforce/shared/ChooseWho.vue:71`: .choose__one + .choose__one has a line of its own (40 lines)
 - paper, `widgets/figures.dart:412`: a line between one row and the next (39 lines)
-- paper, `components/legal/LegalBasis.vue:140`: .reading__field has a line of its own (35 lines)
 - paper, `components/AnswerTurn.vue:503`: .block-table td has a line of its own (34 lines)
-- paper, `components/workforce/studio/SkillsEditor.vue:76`: .skills__held li has a line of its own (30 lines)
-- paper, `components/workforce/memory/KnowledgeRow.vue:56`: .kept + .kept has a line of its own (28 lines)
-- paper, `components/workforce/shared/CheckRows.vue:55`: .checks li has a line of its own (28 lines)
-- paper, `components/workforce/shared/MoveChanges.vue:58`: .move__changes > div + div has a line of its own (28 lines)
-- finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (27 lines)
-- paper, `components/workforce/plan/MissingPart.vue:55`: .gaps li has a line of its own (26 lines)
-- paper, `components/workforce/studio/StepsBoard.vue:129`: .all__one has a line of its own (26 lines)
-- paper, `components/workforce/quality/WayOfResult.vue:55`: .way__reviews > * + * has a line of its own (25 lines)
-- paper, `components/workforce/studio/ApproversPart.vue:60`: .fields > li has a line of its own (25 lines)
-- paper, `components/workforce/studio/ProposalsPart.vue:85`: .proposal has a line of its own (25 lines)
-- paper, `components/legal/OpeningRows.vue:50`: .opening > li + li has a line of its own (23 lines)
-- paper, `components/workforce/arrange/RoomSetsPart.vue:62`: li + li has a line of its own (23 lines)
-- paper, `components/workforce/memory/KnownRow.vue:50`: .known + .known has a line of its own (23 lines)
-- paper, `components/workforce/memory/LayerStrip.vue:63`: .layer + .layer has a line of its own (23 lines)
-- paper, `components/workforce/ops/ComingPart.vue:48`: .days__one has a line of its own (23 lines)
-- paper, `components/workforce/ops/NextTimes.vue:37`: .next li has a line of its own (23 lines)
-- paper, `components/workforce/studio/StageRows.vue:46`: .stage li has a line of its own (23 lines)
 - paper, `screens/legal/audit_pieces.dart:323`: a line over each row (23 lines)
-- paper, `components/workforce/gov/PutToRest.vue:52`: .scopes > li has a line of its own (22 lines)
+- paper, `components/workforce/office/FigurePanel.vue:176`: .part has a line of its own (21 lines)
+- paper, `screens/legal/market_pieces.dart:246`: a line between one row and the next (20 lines)
+- paper, `screens/legal/audit_pieces.dart:514`: a line between one row and the next (18 lines)
+- paper, `components/enterprise/SourcesCovered.vue:50`: .source + .source has a line of its own (17 lines)
+- paper, `components/enterprise/blocks/FiguresBlock.vue:111`: .rest__one + .rest__one has a line of its own (15 lines)
+- paper, `components/enterprise/blocks/FoundBlock.vue:41`: .one + .one has a line of its own (15 lines)
+- paper, `components/enterprise/blocks/LeadsBlock.vue:27`: .leads li + li has a line of its own (15 lines)
+- paper, `components/enterprise/blocks/StepsBlock.vue:48`: .line has a line of its own (15 lines)
+- paper, `screens/consolidation/group_pieces.dart:482`: a line between one row and the next (14 lines)
+- paper, `screens/workforce/parts/further_pages.dart:58`: a line between one row and the next (11 lines)
+- paper, `components/legal/compliance/RequirementGroups.vue:116`: .group + .group has a line of its own (10 lines)
+- paper, `components/legal/compliance/RequirementGroups.vue:122`: .row has a line of its own (10 lines)
+- paper, `components/legal/compliance/WorkflowRun.vue:93`: .step + .step has a line of its own (10 lines)
+- paper, `components/legal/compliance/RunRows.vue:56`: .runs > li has a line of its own (9 lines)
+- paper, `screens/legal/company_pieces.dart:304`: a line over each row (9 lines)
+- paper, `screens/legal/legal_basis.dart:81`: a line between one row and the next (8 lines)
+- paper, `components/legal/compliance/panels/ReportsPanel.vue:231`: .kept li + li has a line of its own (7 lines)
+- paper, `components/MetricNotes.vue:58`: .notes__item + .notes__item has a line of its own (7 lines)
+- paper, `components/StatementTable.vue:145`: .statement tbody + tbody .is-owner th has a line of its own (7 lines)
+- paper, `kit/rows.dart:159`: a line between one row and the next (7 lines)
+- paper, `components/frame/DataState.vue:68`: .told__note has a line of its own (6 lines)
+- paper, `components/legal/compliance/panels/KnowledgePanel.vue:116`: .found li has a line of its own (6 lines)
+- paper, `screens/legal/compliance_evidence.dart:117`: a line between one row and the next (6 lines)
+- paper, `screens/legal/compliance_lists.dart:257`: a line over each row (6 lines)
+- paper, `screens/legal/compliance_lists.dart:258`: a line between one row and the next (6 lines)
+- paper, `screens/legal/portal_screen.dart:516`: a line between one row and the next (6 lines)
+- paper, `screens/strategy/parts/statement.dart:66`: a line between one row and the next (6 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -62,14 +62,12 @@ A place in a shared part goes from every surface at once.
 - finding, `components/enterprise/builder/PreviewResult.vue:38`: "{n} rows refused" (4 lines)
 - finding, `components/enterprise/builder/ProposedLines.vue:48`: "Filled in by themselves: {n}. Look at them." (1 lines)
 - finding, `components/legal/law/TriedOut.vue:50`: "{n} cases came out wrong" (1 lines)
-- finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (27 lines)
-- finding, `components/workforce/ops/HealthOf.vue:57`: "{n} things need a look." (21 lines)
 - flow, `kit/draw/flow.dart:209`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:211`: a shape with edges that curve (1 lines)
 - finding, `pages/admin/ErrorsPage.vue:343`: "The last {count} occurrences" (1 lines)
 - finding, `pages/admin/ReconciliationPage.vue:513`: "{n} periods" (1 lines)
 - finding, `pages/AssistantPage.vue:714`: "Tick the ones this question is about — up to {n}." (1 lines)
-- finding, `pages/strategy/markets/MarketsPage.vue:125`: "{n} markets" (17 lines)
+- finding, `pages/legal/RisksPage.vue:211`: "Only one of these can be charged" (1 lines)
 - finding, `screens/enterprise/treasury/accounts_screen.dart:215`: "{n} that ended" (1 lines)
 - finding, `screens/legal/approvals_screen.dart:181`: "{n} waiting" (1 lines)
 - finding, `screens/legal/company_books.dart:313`: "{n} entries" (1 lines)
@@ -103,12 +101,12 @@ And 14 that wait for their redesign.
 Built of the new parts, and not finished:
 
 - `web:budgets`: paper ×3; first components/DateFilterSheet.vue:406
-- `web:what-if`: paper ×14, flow ×2; first components/layout/SheetPart.vue:37
-- `web:reorder`: paper ×4; first components/MetricNotes.vue:58
+- `web:what-if`: paper ×11, flow ×2; first components/layout/SheetPart.vue:37
+- `web:reorder`: paper ×3; first components/MetricNotes.vue:58
 
 And 2 that wait for their redesign.
 
-## Finance (48 of 75 lines)
+## Finance (41 of 75 lines)
 
 Built of the new parts, and not finished:
 
@@ -116,13 +114,13 @@ Built of the new parts, and not finished:
 - `web:invoices`: paper ×3; first components/records/InvoiceRecord.vue:369
 - `part:records/InvoiceRecord`: paper ×2; first components/records/InvoiceRecord.vue:369
 
-And 45 that wait for their redesign.
+And 38 that wait for their redesign.
 
 ## Treasury (6 of 6 lines)
 
 Built of the new parts, and not finished:
 
-- `web:cash-flow`: paper ×6; first components/layout/SheetPart.vue:37
+- `web:cash-flow`: paper ×3; first components/layout/SheetPart.vue:37
 - `web:payments`: paper ×2; first components/layout/SheetPart.vue:37
 - `part:records/PaymentRecord`: paper ×1; first components/layout/SheetPart.vue:37
 - `phone:PaymentsScreen`: paper ×1; first screens/legal/searched_list.dart:678
@@ -177,14 +175,28 @@ And 2 that wait for their redesign.
 
 10 that wait for their redesign.
 
-## Legal: audit and closing (41 of 78 lines)
+## Legal: audit and closing (40 of 78 lines)
 
-41 that wait for their redesign.
+40 that wait for their redesign.
 
-## Legal and compliance (406 of 760 lines)
+## Legal and compliance (374 of 767 lines)
 
 Built of the new parts, and not finished:
 
+- `web:legal.review`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:legal.officerRun`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:legal.inbox.everybody`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:legal.outside`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:legal.duty`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:legal.risk`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:legal.case`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:legal.status`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:legal.calendar`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:legal.inbox`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:legal.risks`: finding ×1, paper ×2; first pages/legal/RisksPage.vue:211
+- `web:legal.approvals`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:legal.workspace`: paper ×2; first components/AnswerTurn.vue:503
+- `web:legal.overview`: paper ×2; first components/layout/SheetPart.vue:37
 - `phone:ComplianceRecordPage`: paper ×2; first screens/legal/compliance_pieces.dart:520
 - `phone:RecordPage`: paper ×3; first screens/legal/paper_pieces.dart:550
 - `phone:RisksScreen`: paper ×9, finding ×1; first screens/legal/risks_screen.dart:455
@@ -200,56 +212,74 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 392 that wait for their redesign.
+And 346 that wait for their redesign.
 
-## Strategy (234 of 414 lines)
+## Strategy (209 of 417 lines)
 
 Built of the new parts, and not finished:
 
+- `part:charts/Range`: paper ×1; first components/charts/ChartFrame.vue:125
 - `phonesheet:filters.title@listing`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:CenterList`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 232 that wait for their redesign.
+And 206 that wait for their redesign.
 
-## AI workforce and virtual office (333 of 660 lines)
-
-333 that wait for their redesign.
-
-## Enterprise center (V7) (154 of 212 lines)
+## AI workforce and virtual office (236 of 669 lines)
 
 Built of the new parts, and not finished:
 
-- `web:enterprise.provider`: paper ×3; first components/layout/SheetPart.vue:37
-- `web:enterprise.account`: finding ×1, paper ×3; first components/enterprise/builder/PreviewResult.vue:38
-- `web:enterprise.source`: paper ×3; first components/layout/SheetPart.vue:37
-- `web:enterprise.experiment`: paper ×3; first components/layout/SheetPart.vue:37
+- `web:workforce.employees`: paper ×2; first components/charts/ChartFrame.vue:125
+- `web:workforce.people`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:workforce.results`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:workforce.day`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:workforce.meetings`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:workforce.messages`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:workforce.approvals`: paper ×1; first components/DateFilterSheet.vue:406
+- `tabs:MeetingsPage.part`: paper ×1; first components/DateFilterSheet.vue:406
+- `tabs:MessagesPage.box`: paper ×1; first components/DateFilterSheet.vue:406
+- `filter:ApprovalsPage`: paper ×1; first components/DateFilterSheet.vue:406
+- `filter:EmployeesPage`: paper ×2; first components/charts/ChartFrame.vue:125
+- `filter:ResultsPage`: paper ×1; first components/DateFilterSheet.vue:406
+- `part:charts/Dots`: paper ×1; first components/charts/ChartFrame.vue:125
+- `part:charts/Gauge`: paper ×1; first components/charts/ChartFrame.vue:125
+
+And 222 that wait for their redesign.
+
+## Enterprise center (V7) (138 of 214 lines)
+
+Built of the new parts, and not finished:
+
+- `web:enterprise.provider`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:enterprise.account`: finding ×1, paper ×2; first components/enterprise/builder/PreviewResult.vue:38
+- `web:enterprise.source`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:enterprise.experiment`: paper ×2; first components/layout/SheetPart.vue:37
 - `web:enterprise.catalogue`: paper ×2; first components/layout/SheetPart.vue:37
-- `web:enterprise.keeping`: paper ×3; first components/layout/SheetPart.vue:37
+- `web:enterprise.keeping`: paper ×2; first components/layout/SheetPart.vue:37
 - `web:enterprise.holders`: paper ×2; first components/layout/SheetPart.vue:37
-- `web:enterprise.price_rules`: paper ×2; first components/DateFilterSheet.vue:406
-- `web:enterprise.follows`: paper ×3; first components/layout/SheetPart.vue:37
-- `web:enterprise.experiments`: paper ×2; first components/DateFilterSheet.vue:406
-- `web:enterprise.creative_themes`: paper ×2; first components/DateFilterSheet.vue:406
-- `web:enterprise.supply_rules`: paper ×3; first components/layout/SheetPart.vue:37
-- `web:enterprise.tolerances`: paper ×3; first components/layout/SheetPart.vue:37
+- `web:enterprise.price_rules`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:enterprise.follows`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:enterprise.experiments`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:enterprise.creative_themes`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:enterprise.supply_rules`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:enterprise.tolerances`: paper ×2; first components/layout/SheetPart.vue:37
 - `web:enterprise.settings`: paper ×2; first components/layout/SheetPart.vue:37
-- `web:enterprise.events`: paper ×3; first components/layout/SheetPart.vue:37
-- `web:enterprise.matches`: paper ×3; first components/layout/SheetPart.vue:37
+- `web:enterprise.events`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:enterprise.matches`: paper ×2; first components/layout/SheetPart.vue:37
 - `web:enterprise.money`: paper ×3; first pages/enterprise/ties/MoneyPage.vue:120
-- `web:enterprise.questions`: paper ×3; first components/layout/SheetPart.vue:37
-- `web:enterprise.authority`: paper ×5; first components/layout/SheetPart.vue:37
+- `web:enterprise.questions`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:enterprise.authority`: paper ×2; first components/layout/SheetPart.vue:37
 - `part:enterprise/AreasOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:enterprise/CompaniesOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:ViewBlockCard`: paper ×2; first screens/legal/compliance_pieces.dart:520
 
-And 131 that wait for their redesign.
+And 115 that wait for their redesign.
 
 ## Settings and administration (29 of 45 lines)
 
 29 that wait for their redesign.
 
-## Between the centers (100 of 344 lines)
+## Between the centers (75 of 342 lines)
 
 Built of the new parts, and not finished:
 
@@ -262,19 +292,17 @@ Built of the new parts, and not finished:
 - `part:charts/ChartFrame`: paper ×1; first components/charts/ChartFrame.vue:125
 - `part:charts/Columns`: paper ×1; first components/charts/ChartFrame.vue:125
 - `part:charts/Course`: paper ×1; first components/charts/ChartFrame.vue:125
-- `part:charts/Dots`: paper ×1; first components/charts/ChartFrame.vue:125
 - `part:charts/Flow`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:125
-- `part:charts/Gauge`: paper ×1; first components/charts/ChartFrame.vue:125
 - `part:charts/HeatGrid`: paper ×1; first components/charts/ChartFrame.vue:125
 - `part:charts/Network`: flow ×2, paper ×1; first components/charts/Network.vue:109
 - `part:charts/Points`: paper ×1; first components/charts/ChartFrame.vue:125
 - `part:charts/Radar`: paper ×1; first components/charts/ChartFrame.vue:125
-- `part:charts/Range`: paper ×1; first components/charts/ChartFrame.vue:125
 - `part:charts/SmallMultiples`: paper ×1; first components/charts/ChartFrame.vue:125
 - `part:charts/Stacks`: paper ×1; first components/charts/ChartFrame.vue:125
 - `part:charts/Timeline`: paper ×1; first components/charts/ChartFrame.vue:125
 - `part:charts/Treemap`: paper ×1; first components/charts/ChartFrame.vue:125
 - `part:layout/SheetPart`: paper ×1; first components/layout/SheetPart.vue:37
+- `part:legal/LegalPage`: paper ×1; first components/DateFilterSheet.vue:406
 - `phonepart:FigureStrip`: paper ×1; first widgets/figures.dart:412
 
-And 77 that wait for their redesign.
+And 54 that wait for their redesign.
