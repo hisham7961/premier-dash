@@ -633,7 +633,14 @@ class RowTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 5,
               children: [
-                if (figure case final figure?) FigureRow(start: name, end: figure) else name,
+                // The name takes its room first: the figure stands beside it only where the name would
+                // read there in two lines, and under it otherwise, whole. A `Wrap` gave the figure its
+                // width first and left a counterparty ninety points of a three-hundred-and-sixty-point
+                // screen, with the name running down the side of the row one word at a time.
+                if (figure case final figure?)
+                  NameAndFigure(least: 0, way: Directionality.of(context), children: [name, figure])
+                else
+                  name,
                 if (company case final whose?) WhoseLine(whose),
                 if (chips.isNotEmpty)
                   Wrap(

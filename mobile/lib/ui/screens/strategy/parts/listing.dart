@@ -285,6 +285,8 @@ class _CenterListState extends State<CenterList> {
   @override
   Widget build(BuildContext context) => Section(
     widget.title,
+    // A register that is the whole of its page does not say the page's name a second time over its rows.
+    isNamed: widget.title.isNotEmpty,
     AsyncSection<Json>(
       // Named by what is asked for: an answer to another question is never drawn under this one.
       key: ValueKey('$_filters'),

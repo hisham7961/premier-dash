@@ -16,10 +16,10 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/ties/cases_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/treasury/accounts_screen.dart';
 
 import 'enterprise_screen.dart';
-import 'legal_screen.dart';
 
 typedef _Json = Map<String, dynamic>;
 
@@ -120,6 +120,64 @@ final _movements = <String, dynamic>{
   'meta': {'page': 1, 'last_page': 2, 'total': 545, 'words_are_closed': false},
 };
 
+/// Invented cases where two sides of the money do not agree: a long counterparty, a case that came back,
+/// one that is on its way and one that is settled, so that every state of the mark is in one picture.
+_Json _case(int id, String amount, String state, {String? place, int days = 12}) => {
+  'id': id,
+  'difference': _sum(amount),
+  'state': _word(
+    state,
+    {
+      'open': 'Open',
+      'reopened': 'Open again',
+      'explained': 'Explained',
+      'settled': 'Settled',
+    }[state]!,
+  ),
+  'reason': _word('rate', 'The rate of the day differs'),
+  'kind': _word('bank_against_books', 'Bank against the books'),
+  'about': {
+    'key': 'INV-$id',
+    'origin': 'invented',
+    'kind': _word('payout', 'Payout'),
+    'name': 'Invented Payments Company, settlement of the week',
+    'place': place,
+  },
+  'days': days,
+  'expected': _sum('18400.000'),
+  'observed': _sum('18250.000'),
+  'waits_for_a_second': false,
+};
+
+final _cases = <String, dynamic>{
+  'data': [
+    _case(71, '-150.000', 'open', place: 'Batch 9918'),
+    _case(72, '2400.500', 'reopened'),
+    _case(73, '-18.250', 'explained', days: 3),
+    _case(74, '990.000', 'settled', days: 41),
+  ],
+  'meta': {
+    'page': 1,
+    'last_page': 2,
+    'total': 128,
+    'open': [
+      {'count': 94, 'amount': _sum('41250.750')},
+    ],
+    'explained': 11,
+    'kinds': [
+      {
+        'key': 'bank_against_books',
+        'count': 94,
+        'title': _word('x', 'Bank against the books')['title'],
+      },
+    ],
+    'states': [
+      {'key': 'open', 'title': _word('x', 'Open')['title']},
+      {'key': 'settled', 'title': _word('x', 'Settled')['title']},
+    ],
+  },
+};
+
 const _at = '/enterprise/companies/1/treasury';
 
 void main() {
@@ -174,7 +232,32 @@ void main() {
           size: Size(width, 2400),
         );
       });
+
+      testWidgets('ties cases ($locale ${brightness.name} ${width.round()})', (tester) async {
+        await shoot(
+          tester,
+          'ties-cases',
+          page: (auth, filters) => CasesScreen(auth: auth, filters: filters),
+          answers: {'/enterprise/companies/1/cases': _cases},
+          locale: locale,
+          brightness: brightness,
+          size: Size(width, 2400),
+        );
+      });
     }
+
+    testWidgets('ties cases at one and a half times the text ($locale)', (tester) async {
+      await shoot(
+        tester,
+        'ties-cases',
+        page: (auth, filters) => CasesScreen(auth: auth, filters: filters),
+        answers: {'/enterprise/companies/1/cases': _cases},
+        locale: locale,
+        brightness: brightness,
+        size: const Size(360, 2400),
+        textScale: 1.5,
+      );
+    });
 
     testWidgets('treasury accounts at one and a half times the text ($locale)', (tester) async {
       await shoot(
