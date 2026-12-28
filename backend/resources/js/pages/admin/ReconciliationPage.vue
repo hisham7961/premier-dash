@@ -358,13 +358,12 @@ onBeforeUnmount(() => {
         <StateBlock v-if="latest.state.value !== 'ready'" :state="latest.state.value" page :rows="5" @retry="latest.load()" />
 
         <template v-else>
-            <Tile v-if="refusal" rank="signal" :title="t('reconciliation.notStarted')" :wide="12"><p class="says" role="alert">{{ refusal }}</p></Tile>
+            <Tile v-if="refusal" rank="signal" :title="t('reconciliation.notStarted')" :wide="12"><p class="tells" role="alert">{{ refusal }}</p></Tile>
 
             <!-- Nothing has been compared. Said in words, with the distinction spelled out, because the alternative reading is the
                  dangerous one. -->
             <Tile v-if="!run" :title="account?.name ?? t('reconciliation.title')" :wide="12">
-                <p class="lead">{{ t('reconciliation.neverTitle') }}</p>
-                <p class="says">{{ (locale === 'ar' ? meta?.note_ar : meta?.note) ?? meta?.note }}</p>
+                <StateBlock state="unknown" :title="t('reconciliation.neverTitle')" :body="(locale === 'ar' ? meta?.note_ar : meta?.note) ?? meta?.note" :retryable="false" />
                 <p v-if="!canRun" class="quiet">{{ t('reconciliation.needsPermission') }}</p>
             </Tile>
 
@@ -372,11 +371,11 @@ onBeforeUnmount(() => {
                 <div class="first">
                     <Tile :title="t('reconciliation.headline')" :rank="differing.length ? 'signal' : null" :wide="5">
                         <p class="lead lead--figure"><bdi>{{ number(summary.differs) }}</bdi><span class="lead__of">{{ t('reconciliation.ofComparisons', { n: number(rows.length) }) }}</span></p>
-                        <p v-if="outcomes" class="says">{{ outcomes }}</p>
-                        <p v-if="differing.length" class="says">{{ t('reconciliation.differBody') }}</p>
+                        <p v-if="outcomes" class="tells">{{ outcomes }}</p>
+                        <p v-if="differing.length" class="tells">{{ t('reconciliation.differBody') }}</p>
                         <template v-if="run.state === 'running'">
                             <ProgressBar class="bar" :percent="donePercent" :label="t('reconciliation.progressLabel')" :height="6" />
-                            <p class="says" role="status">{{ t('reconciliation.progress', { done: number(run.units_done), total: number(run.units_total) }) }}</p>
+                            <p class="tells" role="status">{{ t('reconciliation.progress', { done: number(run.units_done), total: number(run.units_total) }) }}</p>
                         </template>
                     </Tile>
                     <!-- Whose books: a second account looks exactly like the first without this. -->
@@ -400,7 +399,7 @@ onBeforeUnmount(() => {
                         </template>
                         <template #reading="{ item: group }">
                             <RecordHead :level="3" :name="measureName(group.measure)" :under="several ? group.company_name : null" />
-                            <p v-if="group.withheld" class="says">{{ t('reconciliation.withheld', { why: saidIn(group.withheld, locale) }) }}</p>
+                            <p v-if="group.withheld" class="tells">{{ t('reconciliation.withheld', { why: saidIn(group.withheld, locale) }) }}</p>
                             <DataTable class="periods" :columns="columns" :rows="periodsOf(group)" row-key="id">
                                 <!-- Agreement has no word. Whatever else a period came to stands under its day, with the reason in the
                                      reader's own language. -->
@@ -433,8 +432,8 @@ onBeforeUnmount(() => {
 .lead { margin: 0 0 var(--space-2); font-size: var(--type-4); font-weight: 500; line-height: var(--leading-head); }
 .lead--figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--type-6); line-height: var(--leading-tight); }
 .lead__of { font-size: var(--type-3); font-weight: 400; }
-.says { margin: 0; max-width: 46rem; line-height: var(--leading-body); }
-.says + .says { margin-block-start: var(--space-2); }
+.tells { margin: 0; max-width: 46rem; line-height: var(--leading-body); }
+.tells + .tells { margin-block-start: var(--space-2); }
 .quiet { margin: 0; font-size: var(--type-1); color: var(--text-3); }
 .bar { margin-block: var(--space-3) var(--space-2); }
 .under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); white-space: normal; }

@@ -182,7 +182,7 @@ onMounted(load);
             <template #acts><UiButton :variant="unassigned ? 'secondary' : 'primary'" @click="startCreate">{{ t('admin.brands.create') }}</UiButton></template>
 
             <StateBlock v-if="state === 'loading' && !brands.length" state="loading" :rows="4" />
-            <StateBlock v-else-if="!brands.length" state="empty" depth="line" :body="t('admin.brands.none')" />
+            <StateBlock v-else-if="!brands.length" state="empty" :body="t('admin.brands.none')" />
             <ul v-else class="brands">
                 <li v-for="brand in brands" :key="brand.id" class="brand">
                     <span class="brand__colour" :style="{ background: brand.color ?? 'var(--line)' }" aria-hidden="true" />

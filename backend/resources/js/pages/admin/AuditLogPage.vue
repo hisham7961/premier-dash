@@ -149,8 +149,8 @@ onMounted(load);
                     <div class="whole">
                         <SealedRope :state="rope" class="whole__rope" />
                         <div>
-                            <p v-if="alarm" class="says" role="alert">{{ isolateFigures(alarm.body) }}</p>
-                            <p v-else-if="checked" class="says">{{ isolateFigures(checked) }}</p>
+                            <p v-if="alarm" class="tells" role="alert">{{ isolateFigures(alarm.body) }}</p>
+                            <p v-else-if="checked" class="tells">{{ isolateFigures(checked) }}</p>
                             <StateBlock v-else state="loading" :rows="1" />
                             <p class="quiet">{{ t('admin.audit.readOnly') }}</p>
                         </div>
@@ -207,7 +207,7 @@ onMounted(load);
 .held { display: grid; align-content: space-between; gap: var(--space-5); block-size: 100%; }
 .held__many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .held__last { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); }
-.says { margin: 0; max-width: 60rem; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.tells { margin: 0; max-width: 60rem; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .quiet { margin: var(--space-1) 0 0; font-size: var(--type-1); opacity: 0.8; }
 .facts { margin-block-start: var(--space-4); }
 h4 { margin: var(--space-5) 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); }

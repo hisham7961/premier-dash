@@ -17,6 +17,7 @@
  *     recorded" rather than zero; an unknown capability reads "unknown" rather than no; a
  *     listed model reads "listed" rather than "available".
  */
+import WayThrough from '../../components/access/WayThrough.vue';
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
@@ -82,6 +83,10 @@ const facts = computed(() => {
         ...(g.configured ? [{ key: 'where', on: g.on_private_network, value: t(g.on_private_network ? (g.on_loopback ? 'ai.gateway.onLoopback' : 'ai.gateway.onPrivateNetwork') : 'ai.gateway.offPrivateNetwork') }] : []),
     ];
 });
+
+/** Where the gateway stands is no step on the way to an answer, so it is said under the drawing of them. */
+const where = computed(() => facts.value.find(({ key }) => key === 'where') ?? null);
+const gates = computed(() => facts.value.filter(({ key }) => key !== 'where').map(({ key, on, value, when }) => ({ key, on, says: value, when: when ? formatDate(when, locale.value) : null })));
 
 const providerOptions = computed(() => providers.value.map((p) => ({ value: p.key, label: p.name })));
 
@@ -469,27 +474,26 @@ onMounted(async () => {
 
         <template v-else>
             <div class="first">
-                <Tile :title="t('ai.state')" :wide="picture.ready ? 7 : 4">
-                    <p class="lead">{{ t(picture.ready ? 'ai.answers' : 'ai.answersNot') }}</p>
-                    <ul class="facts">
-                        <li v-for="fact in facts" :key="fact.key" :class="{ 'facts--no': !fact.on }">{{ fact.value }}<span v-if="fact.when" class="quiet">{{ ' ' }}<bdi>{{ formatDate(fact.when, locale) }}</bdi></span></li>
-                    </ul>
+                <Tile rank="lead" class="first__state" :title="t('ai.state')">
+                    <p class="lead lead--state">{{ t(picture.ready ? 'ai.answers' : 'ai.answersNot') }}</p>
+                    <WayThrough class="first__way" :gates="gates" :arrived="picture.ready" />
+                    <p v-if="where" class="quiet" :class="{ bad: !where.on }">{{ where.value }}</p>
                     <template v-if="!blockers.length" #foot>
                         <UiButton variant="primary" :loading="probing" :disabled="!gateway.configured" @click="probe">{{ t('ai.gateway.probe') }}</UiButton>
                         <p class="quiet">{{ t('ai.gateway.probeNote') }}</p>
                     </template>
                 </Tile>
 
-                <Tile v-if="blockers.length" rank="signal" :title="t('ai.inTheWay')" :wide="4">
+                <Tile v-if="blockers.length" rank="signal" :title="t('ai.inTheWay')">
                     <ul class="way"><li v-for="(line, index) in blockers" :key="index">{{ line }}</li></ul>
                     <!-- Asking the gateway is how most of these are found out or found gone, so it stands with them. -->
                     <template #foot>
-                        <UiButton :loading="probing" :disabled="!gateway.configured" @click="probe">{{ t('ai.gateway.probe') }}</UiButton>
+                        <UiButton variant="primary" :loading="probing" :disabled="!gateway.configured" @click="probe">{{ t('ai.gateway.probe') }}</UiButton>
                         <p class="way__note">{{ t('ai.gateway.probeNote') }}</p>
                     </template>
                 </Tile>
 
-                <Tile :title="t('ai.budgets.title')" :period="tightest ? budgetName(tightest) : null" :wide="picture.ready ? 5 : 4">
+                <Tile :title="t('ai.budgets.title')" :period="tightest ? budgetName(tightest) : null">
                     <template #acts><UiButton size="sm" @click="editBudget(tightest)">{{ t(tightest ? 'app.edit' : 'app.add') }}</UiButton></template>
                     <p v-if="!tightest">{{ t('ai.budgets.empty') }}</p>
                     <template v-else>
@@ -728,14 +732,15 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.first { display: grid; gap: var(--space-4); }
-@media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+.first { display: grid; gap: var(--space-2); }
+.first > :deep(*) { grid-column: auto; }
+@media (min-width: 1100px) { .first { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } .first > .first__state { grid-row: span 2; } }
+.first .first__way { gap: var(--space-3); margin-block: var(--space-6) var(--space-4); }
+.first .lead.lead--state { font-size: var(--type-6); font-weight: var(--weight-lead); }
 .first p { margin: 0; line-height: var(--leading-body); }
 .first .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--type-4); font-weight: 500; line-height: var(--leading-head); }
 .lead__of { font-size: var(--type-2); font-weight: 400; color: var(--text-3); }
-.facts, .way, .rows, .order { margin: 0; padding: 0; list-style: none; }
-.facts { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); }
-.facts--no { color: var(--warning-text); }
+.way, .rows, .order { margin: 0; padding: 0; list-style: none; }
 .way { display: grid; gap: var(--space-2); font-weight: 500; line-height: var(--leading-body); }
 .bar { margin-block: var(--space-3) var(--space-2); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

@@ -59,7 +59,8 @@ function open() {
     padding: 0 var(--space-3);
     border: 0;
     border-radius: var(--corner-pill);
-    background: var(--up);
+    background: var(--control-lit);
+    box-shadow: var(--pebble-lit);
     color: var(--text);
     font: inherit;
     font-size: var(--type-1);
@@ -68,5 +69,5 @@ function open() {
     white-space: nowrap;
     transition: background-color var(--time-quick) var(--spring);
 }
-.ask-btn:hover { background: var(--body); }
+.ask-btn:hover { background: var(--control); }
 </style>

@@ -112,7 +112,7 @@ useNarrowingControl({ el: box, label: () => box.value?.labels?.[0]?.textContent?
             background:
                 linear-gradient(45deg, transparent 40%, var(--text-3) 40% 60%, transparent 60%) 12px 8px / 5px 5px no-repeat,
                 linear-gradient(135deg, transparent 40%, var(--text-3) 40% 60%, transparent 60%) 16px 8px / 5px 5px no-repeat;
-            background-color: inherit;
+            background-color: color-mix(in srgb, var(--text) 4%, var(--tile));
         }
     }
     .select:open::picker-icon { transform: rotate(180deg); }

@@ -208,7 +208,7 @@ const DYNAMIC_ONLY = {
     'search.groups.order': ['components/SearchBox.vue'],
     'search.groups.product': ['components/SearchBox.vue'],
     'admin.sync.steps.products': ['pages/admin/SyncPage.vue'],
-    'permissions.group.products': ['pages/admin/PermissionCenterPage.vue', 'pages/admin/RolesPage.vue'],
+    'permissions.group.products': ['components/access/RoleMatrix.vue', 'components/access/RoleRecord.vue', 'pages/admin/PermissionCenterPage.vue', 'pages/admin/RolesPage.vue'],
     'quality.dataset.customers': ['pages/admin/DataQualityPage.vue'],
     // What a check found its evidence in, by the keys the check itself writes.
     'quality.evidence.product': ['pages/admin/DataQualityPage.vue'],
@@ -266,6 +266,9 @@ function withoutComments(source) {
         .replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
 }
 
+/** Whatever draws a label: the components, and the menu, which two of them read from one file. */
+const MENU = join(JS_ROOT, 'lib', 'menu.js');
+
 function sourceFiles(dir, extensions, acc = []) {
     for (const name of readdirSync(dir)) {
         const full = join(dir, name);
@@ -287,7 +290,7 @@ function note(bucket, key, file, by = (n) => (n ?? 0) + 1) {
     found[bucket][key][file] = by(found[bucket][key][file]);
 }
 
-for (const file of sourceFiles(JS_ROOT, ['.vue']).sort()) {
+for (const file of [...sourceFiles(JS_ROOT, ['.vue']), MENU].sort()) {
     const where = relative(JS_ROOT, file).split('\\').join('/');
     const source = withoutComments(readFileSync(file, 'utf8'));
 
@@ -383,7 +386,7 @@ test('the search result groups are resolved through the registry wherever it has
 test('no term label is rendered from outside a single-file component', () => {
     // Were one to move into a shared `.js` helper the scan above would stop seeing it, and the
     // enumeration would read complete while a screen had quietly gone back to the default.
-    const modules = sourceFiles(JS_ROOT, ['.js']).filter((file) => !file.includes(`${join('resources', 'js', 'i18n')}`));
+    const modules = sourceFiles(JS_ROOT, ['.js']).filter((file) => file !== MENU && !file.includes(`${join('resources', 'js', 'i18n')}`));
 
     for (const file of modules) {
         const source = withoutComments(readFileSync(file, 'utf8'));
