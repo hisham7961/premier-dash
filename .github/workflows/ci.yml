@@ -1255,15 +1255,42 @@ jobs:
           key: composer-${{ hashFiles('backend/composer.lock') }}
           restore-keys: composer-
 
+      # Two thirds of the making are the law, the strategy and the offices. On the same day nobody waits for them twice.
+      - name: What of it was made earlier today
+        id: law
+        if: steps.made.outputs.cache-hit != 'true'
+        run: echo "law=proof-law-1-$(date -u +%F)-${{ hashFiles('tools/screens/demo/**', '!tools/screens/demo/sections/e_*.php', '!tools/screens/demo/EnterpriseCenter.php', '!tools/screens/demo/InventedProviders.php', 'backend/database/**') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Take it from there
+        id: earlier
+        if: steps.made.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/law
+          key: ${{ steps.law.outputs.law }}
+
       - name: Make it
         if: steps.made.outputs.cache-hit != 'true'
         env:
           DATABASE: ${{ job.services.postgres.id }}
+          LAW: ${{ runner.temp }}/law
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils > /dev/null
           tools/screens/proof/database.sh
           tools/screens/proof/tree.sh .
           tools/screens/proof/world.sh "$RUNNER_TEMP/world"
+
+      - name: Did the making come that far
+        id: far
+        if: always() && steps.law.outputs.law != '' && steps.earlier.outputs.cache-hit != 'true'
+        run: if [ -f "$RUNNER_TEMP/law/law.dump" ]; then echo 'far=yes' >> "$GITHUB_OUTPUT"; fi
+
+      - name: Keep the law for whoever tries again today
+        if: always() && steps.far.outputs.far == 'yes'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/law
+          key: ${{ steps.law.outputs.law }}
 
       - name: Keep it for the next time
         if: steps.made.outputs.cache-hit != 'true'
