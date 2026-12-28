@@ -84,7 +84,12 @@ test('the batches in stock are ordered by the day each expires', async () => {
     const lot = { id: 4, lot: 'LOT-0004', company_id: 1, product: { id: 9, name: 'Example Hand Gel' }, expiry_date: '2027-03-01', days_remaining: 69, quantity: '12.000' };
     const list = (rows) => ({ query }) => ({ data: rows, meta: { total: rows.length, current_page: 1, last_page: 1, per_page: 25, sort: query.get('sort'), direction: query.get('direction') } });
 
-    await visit('/stock', { '/inventory/lots': list([lot]), '/inventory/warehouses': { data: [] }, '/inventory/by-item': list([]), '/inventory/balances': list([]) }, {}, async (page) => {
+    const answers = {
+        '/inventory/lots': list([lot]), '/inventory/warehouses': { data: [] }, '/inventory/by-item': list([]), '/inventory/balances': list([]),
+        '/analytics/metrics': { data: [], meta: {} }, '/kpis/definitions': { data: [], meta: {} },
+    };
+
+    await visit('/stock', answers, {}, async (page) => {
         await page.click('Batches');
         assert.match(page.text(), /Mar 1, 2027/);
         assert.deepEqual([lastTo(page, '/inventory/lots').query.get('sort'), orders(page).Expiry], ['expiry', 'ascending']);
