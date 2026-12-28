@@ -18,7 +18,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:SetupScreen` | screen | screens/setup_screen.dart |  |
 | | `phoneform:setup_screen` | form | in it | |
 | ····· | `phone:ShellScreen` | screen | screens/shell_screen.dart | empty, refused, waiting |
-| | `phonepart:PlaceBar`*, `phonepart:PlaceKey`*, `phonepart:WhoseKey`*, `phonepart:Dock`*, `phonepart:WaysList`*, `phonepart:WaitingCount`*, `phonepart:CompanySwitch`* | part | in it | |
+| | `phonepart:PlaceBar`*, `phonepart:PlaceKey`, `phonepart:WhoseKey`, `phonepart:Dock`, `phonepart:WaysList`*, `phonepart:WaitingCount`*, `phonepart:CompanySwitch` | part | in it | |
 | ····· | `phone:UnreachedScreen` | screen | screens/unreached_screen.dart |  |
 | ····· | `phone:UpdateScreen` | screen | screens/update_screen.dart | refused |
 | ····· | `phone:WayBackScreen` | screen | screens/way_back_screens.dart, not reached: no address and no press led to it | empty, sending, refused |

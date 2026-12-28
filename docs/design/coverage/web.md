@@ -5,7 +5,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kind | Web | Phone | A line of its own | Done |
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
-| Rows of tabs | 88 | 30 | 45 | 0 |
+| Rows of tabs | 87 | 30 | 45 | 0 |
 | Dialogs and forms over a page | 702 | 0 | 285 | 0 |
 | Questions before an act | 170 | 11 | 78 | 0 |
 | Forms in a page | 53 | 22 | 34 | 0 |
@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 194 | 105 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1072 | 814 | 1158 | 0 |
+| Parts | 1073 | 814 | 1159 | 0 |
 | Tables | 33 | 0 | 18 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 2825 | 1594 | 2818 | 0 |
+| All | 2825 | 1594 | 2819 | 0 |
 
 15 that the release before had and this one has not.
 
@@ -31,7 +31,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 22 | 16 | 12 | 36 |
 | Dashboard and analysis (`dashboard`) | 34 | 36 | 108 | 129 |
-| Forecasts and planning (`forecasts`) | 15 | 4 | 8 | 11 |
+| Forecasts and planning (`forecasts`) | 14 | 4 | 8 | 11 |
 | Finance (`finance`) | 54 | 26 | 38 | 75 |
 | Treasury (`treasury`) | 9 | 2 | 11 | 6 |
 | Sales (`sales`) | 7 | 2 | 5 | 6 |
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 289 | 108 | 340 | 660 |
 | Enterprise center (V7) (`enterprise`) | 207 | 72 | 84 | 212 |
 | Settings and administration (`settings`) | 84 | 38 | 24 | 48 |
-| Between the centers (`shared`) | 64 | 1 | 278 | 347 |
+| Between the centers (`shared`) | 64 | 1 | 279 | 348 |
 
 ## Entrance (18 lines, 4 surfaces within them)
 
@@ -87,7 +87,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:explorer` | T8 Workbench | `/explorer` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:explorer.saveTitle` | dialog | in it | |
 | ····· | `web:insights` | T4 Work queue | `/insights` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:abc` | T2 Analysis | `/abc` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| ····· | `web:abc` | T2 Analysis | `/abc` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `filter:AbcPage` | filter | in it | |
 | ····· | `web:subscriptions` | T2 Analysis | `/subscriptions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:SubscriptionsPage.view` | tabs | in it | |
@@ -111,7 +111,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `file:Export.store` | file | `/api/v1/exports` |  |
 | ····· | `file:Export.download` | file | `/api/v1/exports/download/{token}` |  |
 
-## Forecasts and planning (7 lines, 14 surfaces within them)
+## Forecasts and planning (7 lines, 13 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -126,7 +126,6 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:BusinessQuestions` | filter | in it | |
 | | `part:enterprise/whatif/AskTheBusiness`, `part:enterprise/whatif/KeptScenario`*, `part:enterprise/whatif/KeptScenarios`, `part:enterprise/whatif/LeverRows` | part | in it | |
 | ····· | `web:reorder` | T2 Analysis | `/reorder` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:ReorderPage.risk` | tabs | in it | |
 | | `dialog:reorder.record.*`* | dialog | in it | |
 | | `part:planning/BuyingDecision`* | part | in it | |
 | ····· | `file:Reorder.export` | file | `/api/v1/analytics/reorder/export` |  |
@@ -1617,7 +1616,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 13 pages, not reached: no press led to it |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 41 pages, not reached: no press led to it |  |
+| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 44 pages, not reached: no press led to it |  |
 | ····· | `panel:Workbench` | panel | components/layout/Workbench.vue, not reached: it is no part of a page |  |
 | ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 274 pages |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
