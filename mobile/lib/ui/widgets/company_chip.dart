@@ -444,6 +444,24 @@ class CompanyChip extends StatelessWidget {
 /// question the owner asked is about that pairing — "so that when I am showing all the
 /// companies I know which company this customer is under" — and because the record number
 /// already shares its line with the document's status.
+/// The company's own name as a word, for the quiet line of a register row that names the record's day and
+/// number beside it. A row of a redesigned register carries no chip of its own: the line below the name is one
+/// run of facts, and a coloured pill inside it would be the loudest thing in a list of fifty.
+///
+/// Null on the same test as [companyRowChip], and null where the row's company is outside this reader's grant:
+/// there is nothing honest to write for it.
+String? companyRowWord(FiltersController filters, int? companyId) {
+  if (!companyChipsVisible(filters.available, filters.companyIds)) return null;
+
+  for (final candidate in filters.available) {
+    if (candidate.id != companyId) continue;
+    final name = candidate.displayName.trim();
+    return name.isEmpty ? null : name;
+  }
+
+  return null;
+}
+
 List<Widget> companyRowChip(FiltersController filters, int? companyId) {
   if (!companyChipsVisible(filters.available, filters.companyIds)) return const [];
 

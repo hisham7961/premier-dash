@@ -15,19 +15,24 @@ import '../../models/records.dart' hide Page;
 import '../../models/records.dart' as api show Page;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
-import '../kit/field.dart' show FindField;
+import '../kit/act.dart' show WordLink;
 import '../kit/head.dart';
+import '../kit/figure.dart' show Digits;
+import '../kit/mark.dart';
+import '../kit/page/register.dart';
 import '../kit/panes.dart';
 import '../kit/passage.dart';
-import '../kit/said.dart' show Shape;
+import '../kit/rows.dart' show EntryRow;
+import '../kit/said.dart' show Caution, Shape;
+import '../kit/segments.dart' show Choice;
 import '../kit/signs.dart';
 import '../kit/tile.dart' show Ground;
 import '../widgets/company_chip.dart';
-import '../widgets/primitives.dart';
 import '../widgets/reading.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
 import 'record_detail_screens.dart';
+import 'record_news.dart';
 
 /// Scroll-to-load paging, shared by every list in the app.
 ///
@@ -44,11 +49,21 @@ class PagedList<T> extends StatefulWidget {
     this.above,
     this.header,
     this.metaHeader,
+    this.picks = const [],
+    this.counts,
   });
 
   final Future<api.Page<T>> Function(int page) fetch;
   final Widget Function(BuildContext context, T item) itemBuilder;
   final String emptyText;
+
+  /// Whom and what the register is shown for: the one line it opens with, the rest of it behind the last pick.
+  /// A register that is given none keeps the count alone.
+  final List<Widget> picks;
+
+  /// What is counted, in the reader's language and in the plural of the server's own total: "1,179 invoices".
+  /// Without it the head says "{n} results", which tells a reader nothing about what was counted.
+  final String Function(BuildContext context, int total)? counts;
 
   /// Above the rows, and above the words for there being none: what a reader has to know before an
   /// empty list means anything.
@@ -90,6 +105,9 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
   /// The list was narrowed or is being read again: what is there answers the question before.
   bool _replacing = false;
 
+  /// The reader is well inside a long register, so the way back to its first row stands under the thumb.
+  bool _deep = false;
+
   @override
   void initState() {
     super.initState();
@@ -105,6 +123,10 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
   }
 
   void _onScroll() {
+    // Two screens down is where a register stops being a thing one scrolls back up by hand.
+    final deep = _controller.position.pixels > 1200;
+    if (deep != _deep) setState(() => _deep = deep);
+
     // `_error == null` is the part that matters: a page that failed leaves `_page` where it
     // was, so without it every further scroll event asked the server for the same page again
     // — and the reader, sitting at the bottom of the list, is the one generating those
@@ -117,56 +139,29 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
     }
   }
 
-  /// The last row: the next page arriving, the next page having failed, or the end.
-  ///
-  /// A failed page used to render the same spinner as a page still on its way, for as long
-  /// as the reader cared to wait.
+  /// The last row: the next page on its way in the shape of the rows it will be, the next page having failed,
+  /// or the end.
   Widget _tail(BuildContext context) {
     final failure = _error;
+    final strings = Strings.of(context);
 
-    if (failure != null) {
-      final strings = Strings.of(context);
-      final colors = PremierColors.of(context);
-      final sentence = failure.isForbidden
-          ? 'state.forbidden'
-          : failure.isOffline
-          ? 'state.offline'
-          : 'state.error';
-
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Flexible(
-              child: Text(
-                strings(sentence),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: failure.isForbidden ? colors.muted : PremierColors.of(context).negative,
-                ),
-              ),
+    return MoreRows(
+      isReading: _state == LoadState.loading && _items.isNotEmpty,
+      isEnd: _page >= _lastPage,
+      says: failure == null
+          ? null
+          : strings(
+              failure.isForbidden
+                  ? 'state.forbidden'
+                  : failure.isOffline
+                  ? 'state.offline'
+                  : 'state.error',
             ),
-            // Nothing is gained by asking again for a page this account may not read.
-            if (!failure.isForbidden) ...[
-              const SizedBox(width: 10),
-              TextButton(
-                onPressed: _state == LoadState.loading
-                    ? null
-                    : () => _page < _lastPage ? _load(_page + 1) : refresh(),
-                child: Text(strings('app.retry')),
-              ),
-            ],
-          ],
-        ),
-      );
-    }
-
-    if (_page >= _lastPage) return const SizedBox(height: 8);
-
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 18),
-      child: Center(child: CircularProgressIndicator.adaptive()),
+      // Nothing is gained by asking again for a page this account may not read. `_error == null` in `_onScroll`
+      // is what keeps a failed page from being asked for again by every further scroll event.
+      onAgain: failure == null || failure.isForbidden || _state == LoadState.loading
+          ? null
+          : () => _page < _lastPage ? _load(_page + 1) : refresh(),
     );
   }
 
@@ -255,7 +250,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
     final room = pageRoom(context);
     final sides = EdgeInsets.only(left: room.left, right: room.right);
 
-    return RefreshIndicator(
+    final register = RefreshIndicator(
       onRefresh: refresh,
       child: CustomScrollView(
         controller: _controller,
@@ -271,27 +266,51 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
                     Padding(padding: const EdgeInsets.only(bottom: 14), child: above),
                   if (widget.header != null) widget.header!,
                   ?widget.metaHeader?.call(context, _meta),
-                  if (_notRefreshed case final ended?)
-                    StaleNotice(
-                      state: ended,
-                      onRetry: _replacing ? null : refresh,
-                      margin: const EdgeInsets.only(bottom: 8),
-                    )
-                  else if (_error != null && _error!.isOffline)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: StatusChip(
-                        strings('state.offline'),
-                        tone: PremierColors.of(context).warning,
-                      ),
-                    ),
-                  Text(
-                    // A bare "545" at the top of a list says nothing about what was
-                    // counted; the API's own total, named.
-                    strings.plural('list.count', _total, {
-                      'n': Formats(Localizations.localeOf(context).languageCode).count(_total),
-                    }),
-                    style: Theme.of(context).textTheme.labelSmall,
+                  // One line for the whole head of a register: what is shown of how many, the picks that
+                  // narrow it, and whatever has to be known before the rows are read. What was five rows on
+                  // some of these screens — a view switch, a search box, a sentence about the view, a chip for
+                  // the state of the answer, a bare count — is this.
+                  RegisterLine(
+                    shown: _items.length,
+                    total: _total,
+                    counts:
+                        widget.counts?.call(context, _total) ??
+                        strings.plural('list.count', _total, {
+                          'n': Formats(Localizations.localeOf(context).languageCode).count(_total),
+                        }),
+                    picks: widget.picks,
+                    cautions: [
+                      // The same words `StaleNotice` says, on the register's own line instead of in a box
+                      // of its own above it.
+                      if (_notRefreshed case final ended?)
+                        Caution(
+                          title: strings('state.notRefreshed'),
+                          body: strings(switch (ended) {
+                            LoadState.forbidden => 'state.notRefreshedForbidden',
+                            LoadState.offline => 'state.notRefreshedOffline',
+                            _ => 'state.notRefreshedError',
+                          }),
+                          sign: switch (ended) {
+                            LoadState.forbidden => Signs.lock,
+                            LoadState.offline => Signs.wifiOff,
+                            _ => Signs.syncOff,
+                          },
+                          news: switch (ended) {
+                            LoadState.forbidden => News.calm,
+                            LoadState.offline => News.watch,
+                            _ => News.critical,
+                          },
+                        )
+                      else if (_error != null && _error!.isOffline)
+                        Caution(
+                          title: strings('state.offline'),
+                          body: strings('state.offlineBody'),
+                          news: News.watch,
+                        ),
+                    ],
+                    act: _notRefreshed == null || _replacing
+                        ? null
+                        : WordLink(strings('app.retry'), onPressed: refresh),
                   ),
                 ],
               ),
@@ -323,11 +342,29 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
             ),
           ),
           SliverPadding(
-            padding: sides + EdgeInsets.only(bottom: room.bottom),
+            // The last row keeps clear of the way back to the top, which floats over this corner: a press that
+            // can be covered by another press is not a press.
+            padding: sides + EdgeInsets.only(bottom: room.bottom + Space.seven + Space.three),
             sliver: SliverToBoxAdapter(child: _tail(context)),
           ),
         ],
       ),
+    );
+
+    // A register of a thousand rows is read with one thumb, and the way back to its first row belongs where
+    // that thumb is. It is not drawn until the reader is well inside, so a list of eight never carries it.
+    return Stack(
+      children: [
+        register,
+        PositionedDirectional(
+          end: room.right,
+          bottom: room.bottom + Space.three,
+          child: ToTop(
+            isShown: _deep,
+            onPressed: () => _controller.animateTo(0, duration: Time.slow, curve: spring),
+          ),
+        ),
+      ],
     );
   }
 
@@ -410,94 +447,43 @@ class _OrdersScreenState extends State<OrdersScreen> {
       body: PagedList<OrderRow>(
         key: _list,
         emptyText: strings('orders.empty'),
+        counts: (context, total) => strings.plural('orders.counted', total),
         fetch: (page) => widget.auth.records.orders({
           'page': page,
           'per_page': 25,
           ...widget.filters.recordQuery,
         }),
-        itemBuilder: (context, order) => Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-            title: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    order.name,
-                    textAlign: readersEdge(context),
-                    textDirection: directionOf(order.name),
-                    style: Theme.of(context).textTheme.titleMedium,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                // A gap the chip cannot be pushed into. Without it, a long record
-                // number ends flush against the status in Arabic, where the title is
-                // laid out from the other edge and the two run together.
-                const SizedBox(width: 10),
-                StatusChip(
+        // Whose order it is leads the row: a register headed "Orders" need not say "order" on every line, and
+        // a reader looking for one of them remembers the customer, not the number. The number keeps its place
+        // on the quiet line with the day, where searching for it still finds it.
+        itemBuilder: (context, order) => EntryRow(
+          name: order.partner ?? order.name,
+          about: formats.facts([
+            if (order.partner != null) order.name,
+            formats.date(order.dateOrder),
+            ?companyRowWord(widget.filters, order.companyId),
+          ]),
+          state: orderNews(order.state) == News.calm
+              ? null
+              : NewsMark(
                   strings.or('orders.states.${order.state}', order.state),
-                  tone: orderStateTone(context, order.state),
+                  news: orderNews(order.state),
                 ),
-              ],
-            ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      // The company first, then whose order it is. A `Row` and not a `Wrap`:
-                      // the chip has a ceiling of its own and the name takes what is left, so
-                      // a long customer name ellipsises instead of pushing the chip off the
-                      // card — which is what a `Wrap` would do, since it hands its children
-                      // unbounded width and an ellipsis never fires.
-                      ...companyRowChip(widget.filters, order.companyId),
-                      Expanded(
-                        child: Text(
-                          order.partner ?? '—',
-                          textAlign: readersEdge(context),
-                          textDirection: directionOf(order.partner ?? ''),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  // The figure first, then the rest of the line; the rest drops below it
-                  // rather than being cut off when a long amount leaves it no room.
-                  FigureRow(
-                    start: MoneyText(
-                      order.amountTotal,
-                      currency: order.currency,
-                      decimals: moneyDecimals([order.currencyDecimals]),
-                      style: Theme.of(context).textTheme.bodyLarge
-                          ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
-                    ),
-                    end: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          formats.date(order.dateOrder),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(fontSize: TypeStep.zero),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            onTap: () => openPage(
-              context,
-              RecordDetailScreen.order(
-                auth: widget.auth,
-                id: order.id,
-                title: order.name,
-                filters: widget.filters,
-              ),
+          figure: Digits(
+            Decimal.tryParse(order.amountTotal),
+            currency: order.currency,
+            decimals: moneyDecimals([order.currencyDecimals]),
+            style: EntryRow.figureStyle(context),
+            mayFold: true,
+          ),
+          goesOn: true,
+          onTap: () => openPage(
+            context,
+            RecordDetailScreen.order(
+              auth: widget.auth,
+              id: order.id,
+              title: order.name,
+              filters: widget.filters,
             ),
           ),
         ),
@@ -566,24 +552,24 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
     return Scaffold(
       appBar: HeadBar(
         title: Text(strings('invoices.title')),
-        actions: [
-          // Note 1: which companies these invoices are from, said and changeable, on a screen
-          // that had no filter control of any kind. Not the whole `FilterButton`: there is no
-          // period on this list to change, and a period control that changed nothing would be
-          // worse than none.
-          ScopePill(filters: widget.filters),
-          IconButton(
-            tooltip: strings('kpi.overdue'),
-            isSelected: _overdueOnly,
-            onPressed: () => setState(() => _overdueOnly = !_overdueOnly),
-            icon: const Icon(Signs.clock),
-            selectedIcon: Icon(Signs.clock, color: PremierColors.of(context).negative),
-          ),
-        ],
+        // Which companies these invoices are from, said and changeable. Not the whole `FilterButton`: there is
+        // no period on this list to change, and a period control that changed nothing would be worse than none.
+        actions: [ScopePill(filters: widget.filters)],
       ),
       body: PagedList<InvoiceRow>(
         key: ValueKey('$_overdueOnly|${(widget.filters.companyIds.toList()..sort()).join(',')}'),
         emptyText: strings('invoices.empty'),
+        counts: (context, total) => strings.plural('invoices.counted', total),
+        // What narrows the register stands in its own line in the reader's words, not as a clock in the head
+        // bar whose meaning was a tooltip.
+        picks: [
+          Choice(
+            strings('kpi.overdue'),
+            isOn: _overdueOnly,
+            sign: Signs.clock,
+            onChange: (now) => setState(() => _overdueOnly = now),
+          ),
+        ],
         fetch: (page) => widget.auth.records.invoices({
           'page': page,
           'per_page': 25,
@@ -592,132 +578,99 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
           'direction': 'asc',
           ..._companyQuery,
         }),
-        itemBuilder: (context, invoice) => Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-            title: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    invoice.name,
-                    textAlign: readersEdge(context),
-                    textDirection: directionOf(invoice.name),
-                    style: Theme.of(context).textTheme.titleMedium,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                // A gap the chip cannot be pushed into. Without it, a long record
-                // number ends flush against the status in Arabic, where the title is
-                // laid out from the other edge and the two run together.
-                const SizedBox(width: 10),
-                StatusChip(
-                  invoice.paymentState != null
-                      ? strings.or(
-                          'invoices.paymentStates.${invoice.paymentState}',
-                          invoice.paymentState!,
-                        )
-                      : strings.or('invoices.states.${invoice.state}', invoice.state),
-                  tone: paymentStateTone(context, invoice.paymentState),
-                ),
-              ],
-            ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    // Same shape as the orders list above, and for the same reason: a `Row`
-                    // so the chip keeps its width and the customer's name ellipsises, not a
-                    // `Wrap`, which hands its children unbounded width so the ellipsis never
-                    // fires and the card overflows instead.
-                    children: [
-                      ...companyRowChip(widget.filters, invoice.companyId),
-                      Expanded(
-                        child: Text(
-                          invoice.partner ?? '—',
-                          textAlign: readersEdge(context),
-                          textDirection: directionOf(invoice.partner ?? ''),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
+        // Whom it is owed by leads; the number, the day it falls due and the company are the quiet line under
+        // it. The register is read to chase late payers, so what is late is the one mark on the row and the
+        // amount still open stands under the amount of the invoice.
+        itemBuilder: (context, invoice) => EntryRow(
+          name: invoice.partner ?? invoice.name,
+          about: formats.facts([
+            if (invoice.partner != null) invoice.name,
+            if (!invoice.isCreditNote && (invoice.daysOverdue ?? 0) <= 0)
+              strings('invoices.due', {'date': formats.date(invoice.dueDate)}),
+            ?companyRowWord(widget.filters, invoice.companyId),
+          ]),
+          state: _invoiceMark(context, invoice, strings),
+          figure: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Digits(
+                Decimal.tryParse(invoice.amountTotal),
+                currency: invoice.currency,
+                decimals: moneyDecimals([invoice.currencyDecimals]),
+                style: EntryRow.figureStyle(context),
+                mayFold: true,
+              ),
+              if (invoice.amountResidual != null)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      strings('invoices.residual'),
+                      style: context.type.bodySmall?.copyWith(
+                        fontSize: TypeStep.zero,
+                        color: context.shades.text3,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  // The figure first, then the rest of the line; the rest drops below it
-                  // rather than being cut off when a long amount leaves it no room.
-                  FigureRow(
-                    start: MoneyText(
-                      invoice.amountTotal,
-                      currency: invoice.currency,
+                    ),
+                    const SizedBox(width: Space.one + 1),
+                    Digits(
+                      Decimal.tryParse(invoice.amountResidual),
                       decimals: moneyDecimals([invoice.currencyDecimals]),
-                      style: Theme.of(context).textTheme.bodyLarge
-                          ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
-                    ),
-                    // A credit note is never overdue, whatever its residual says.
-                    //
-                    // Odoo reports a customer credit note's `amount_residual` as a positive
-                    // magnitude — the repository's own fixtures carry the negative on
-                    // `amount_residual_signed` — so an unapplied credit arrived here with a
-                    // positive outstanding figure and a day count, and was drawn with the
-                    // same red "321 days overdue" chip as a debt. The owner reading this
-                    // list is reading it to chase late payers, and this is money the
-                    // business owes. The API has always said which is which; nothing read
-                    // it.
-                    end: invoice.isCreditNote
-                        ? StatusChip(
-                            strings('invoices.creditNote'),
-                            tone: PremierColors.of(context).info,
-                          )
-                        : (invoice.daysOverdue ?? 0) > 0
-                        ? StatusChip(
-                            strings.plural('invoices.overdueBy', invoice.daysOverdue!),
-                            tone: PremierColors.of(context).negative,
-                          )
-                        : Text(
-                            strings('invoices.due', {'date': formats.date(invoice.dueDate)}),
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(fontSize: TypeStep.zero),
-                          ),
-                  ),
-                  if (invoice.amountResidual != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Wrap(
-                        spacing: 4,
-                        children: [
-                          Text(
-                            strings('invoices.residual'),
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(fontSize: TypeStep.zero),
-                          ),
-                          MoneyText(
-                            invoice.amountResidual,
-                            decimals: moneyDecimals([invoice.currencyDecimals]),
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(fontSize: TypeStep.zero),
-                          ),
-                        ],
+                      style: context.type.bodySmall?.copyWith(
+                        fontSize: TypeStep.zero,
+                        color: context.shades.text3,
                       ),
                     ),
-                ],
-              ),
-            ),
-            onTap: () => openPage(
-              context,
-              RecordDetailScreen.invoice(
-                auth: widget.auth,
-                id: invoice.id,
-                title: invoice.name,
-                filters: widget.filters,
-              ),
+                  ],
+                ),
+            ],
+          ),
+          goesOn: true,
+          onTap: () => openPage(
+            context,
+            RecordDetailScreen.invoice(
+              auth: widget.auth,
+              id: invoice.id,
+              title: invoice.name,
+              filters: widget.filters,
             ),
           ),
         ),
       ),
+    );
+  }
+
+  /// The one thing worth saying about an invoice's state, most urgent first.
+  ///
+  /// A credit note is never overdue, whatever its residual says. Odoo reports a customer credit note's
+  /// `amount_residual` as a positive magnitude — the repository's own fixtures carry the negative on
+  /// `amount_residual_signed` — so an unapplied credit arrived here with a positive outstanding figure and a day
+  /// count, and was drawn with the same red "321 days overdue" mark as a debt. The owner reading this list is
+  /// reading it to chase late payers, and this is money the business owes. The API has always said which is
+  /// which.
+  ///
+  /// Where nothing is amiss the row carries no mark at all: a register of settled invoices used to draw a green
+  /// chip on every line of it, which is the one thing that makes the single unpaid one hard to find.
+  NewsMark? _invoiceMark(BuildContext context, InvoiceRow invoice, Strings strings) {
+    if (invoice.isCreditNote) {
+      return NewsMark(strings('invoices.creditNote'), sign: Signs.back);
+    }
+
+    if ((invoice.daysOverdue ?? 0) > 0) {
+      return NewsMark(
+        strings.plural('invoices.overdueBy', invoice.daysOverdue!),
+        news: News.critical,
+      );
+    }
+
+    final settled = invoicePaymentNews(invoice.paymentState);
+    if (settled == News.calm) return null;
+
+    return NewsMark(
+      invoice.paymentState != null
+          ? strings.or('invoices.paymentStates.${invoice.paymentState}', invoice.paymentState!)
+          : strings.or('invoices.states.${invoice.state}', invoice.state),
+      news: settled,
     );
   }
 }
@@ -773,6 +726,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return Scaffold(
       appBar: HeadBar(
@@ -787,88 +741,58 @@ class _ProductsScreenState extends State<ProductsScreen> {
         // no period, and a period control that changed nothing would be worse than none.
         actions: [ScopePill(filters: widget.filters)],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: FindField(
-              says: strings('app.search'),
-              controller: _search,
-              onSubmitted: (value) => setState(() => _query = value.trim()),
-            ),
-          ),
-          Expanded(
-            child: PagedList<ProductRow>(
-              key: ValueKey('$_query|${(widget.filters.companyIds.toList()..sort()).join(',')}'),
-              emptyText: strings('products.empty'),
-              fetch: (page) => widget.auth.records.products({
-                'page': page,
-                'per_page': 25,
-                if (_query.isNotEmpty) 'search': _query,
-                ..._companyQuery,
-              }),
-              itemBuilder: (context, product) => Card(
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-                  title: Text(
-                    product.name,
-                    textAlign: readersEdge(context),
-                    textDirection: directionOf(product.name),
-                    style: Theme.of(context).textTheme.titleMedium,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    // Code, brand and price on one line where they fit, and on a
-                    // second where they do not: pushed apart by a spacer, a long
-                    // brand left the price nowhere to go.
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        // Inside the wrap rather than on a line of its own: Odoo keeps a
-                        // product once per database and shares it between the companies of
-                        // that database, so `company_id` is null for most of them and a row
-                        // of its own would be mostly empty. The chip appears only on the
-                        // products that really are pinned to one company.
-                        ...companyRowChip(widget.filters, product.companyId),
-                        if (product.sku != null)
-                          Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: Text(
-                              product.sku!,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(fontSize: TypeStep.zero),
-                            ),
-                          ),
-                        if (product.brand != null)
-                          StatusChip(product.brand!, tone: PremierColors.of(context).brand),
-                        MoneyText(
-                          product.listPrice,
-                          currency: product.currency,
-                          decimals: moneyDecimals([product.currencyDecimals]),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(fontSize: TypeStep.zero),
-                        ),
-                      ],
-                    ),
-                  ),
-                  onTap: () => openPage(
-                    context,
-                    RecordDetailScreen.product(
-                      auth: widget.auth,
-                      id: product.id,
-                      title: product.name,
-                      filters: widget.filters,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+      body: PagedList<ProductRow>(
+        key: ValueKey('$_query|${(widget.filters.companyIds.toList()..sort()).join(',')}'),
+        emptyText: strings('products.empty'),
+        counts: (context, total) => strings.plural('products.counted', total),
+        // The search was a field standing on the page for every reader, typing or not. It is a pick on the
+        // register's own line now, with the keyboard coming up in a sheet, and the term stays in sight with the
+        // press that takes it back.
+        picks: [
+          FindPick(
+            term: _query,
+            says: strings('app.search'),
+            onFind: (written) => setState(() => _query = written),
           ),
         ],
+        fetch: (page) => widget.auth.records.products({
+          'page': page,
+          'per_page': 25,
+          if (_query.isNotEmpty) 'search': _query,
+          ..._companyQuery,
+        }),
+        // What a product is called leads; its code and its brand are the quiet line, and its price is the
+        // figure at the end, where the prices of the rows stand under one another instead of wandering along a
+        // wrapped line.
+        //
+        // Odoo keeps a product once per database and shares it between the companies of that database, so
+        // `company_id` is null for most of them and the company is named only on those that really are pinned
+        // to one.
+        itemBuilder: (context, product) => EntryRow(
+          name: product.name,
+          about: formats.facts([
+            ?product.sku,
+            ?product.brand,
+            ?companyRowWord(widget.filters, product.companyId),
+          ]),
+          figure: Digits(
+            Decimal.tryParse(product.listPrice),
+            currency: product.currency,
+            decimals: moneyDecimals([product.currencyDecimals]),
+            style: EntryRow.figureStyle(context),
+            mayFold: true,
+          ),
+          goesOn: true,
+          onTap: () => openPage(
+            context,
+            RecordDetailScreen.product(
+              auth: widget.auth,
+              id: product.id,
+              title: product.name,
+              filters: widget.filters,
+            ),
+          ),
+        ),
       ),
     );
   }

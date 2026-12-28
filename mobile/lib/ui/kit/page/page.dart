@@ -7,5 +7,6 @@ export 'frame.dart';
 export 'known.dart';
 export 'lead.dart';
 export 'record.dart';
+export 'register.dart';
 export 'statement.dart';
 export 'steps.dart';

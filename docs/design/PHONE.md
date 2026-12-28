@@ -13,6 +13,10 @@
 | `Bento`, `Span` | small pieces beside each other, equally high | `Bento([Span(Wide.pair, child: a), Span(Wide.pair, child: b)])` |
 | `LongSheet` | hundreds of rows, built as they are read | `LongSheet(count: n, row: (context, at) => ..., onEnd: more)`; `PagedList` asks for its pages itself and stands in one sheet too |
 | `openPage`, `growPage` | goes on; from 720 wide the page opens beside its list | `growPage(tile, OrdersScreen(...))` |
+| `RegisterLine` | the one line a register opens with: what is shown of how many, the picks that narrow it, and what must be known before the rows | `RegisterLine(shown: 40, total: 1179, counts: '1,179 invoices', picks: [FindPick(...)])` |
+| `FindPick` | searching a register from that line: the term in sight, the field in a sheet with the keyboard up | `FindPick(term: q, says: 'Name or number', onFind: find)` |
+| `MoreRows` | the last row: the next page in the shape of the rows it will be, what went wrong, the press that asks again | `MoreRows(isReading: true)` |
+| `ToTop` | back to the first row, under the thumb, once the reader is well inside a long register | `ToTop(isShown: deep, onPressed: up)` |
 
 ## What leads
 
@@ -89,6 +93,8 @@ They still stand, as covers over the kit, so that a page nobody has rebuilt yet 
 | `NoteBox`, `Notice`, `StaleNotice`, `FreshnessBanners` | `StateLine`; `PageBody(cautions: FreshnessBanners.cautionsOf(...))` |
 | `StateBlock`, `NothingYet`, `Skeleton`, `PanelSkeleton` | `Blank`, `Again`, `Shape` |
 | `CenterTabs`, `ChoiceChip` | `Segments`, `Choices` |
+| the count over a list, a search field standing on the page, a row of view chips, a sentence about the view | `RegisterLine` with `FindPick` and the views in a sheet |
+| `StatusChip` on every row of a register | `EntryRow(state:)`, and nothing at all for the usual state |
 | `SearchField`, a dropdown for whom or what | `FindField`, `ScopePick` |
 | `LinkLine`, `LinkText`, `TextButton` | `EntryRow(goesOn: true)`, `WordLink` |
 | `openBareSheet` (a sheet that has its own head and foot), `SnackBar`, `sayDone` | `openSheet`, `toast` |
