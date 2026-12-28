@@ -131,11 +131,8 @@ class _Bed {
       scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.35),
       _type = context.type.bodySmall! {
     final whole = of.whole <= 0 ? 1.0 : of.whole;
-    final names = [
-      for (final one in of.sources)
-        math.max(_name(one.name, most: 64).width, _figure(one.said).width) + 8,
-    ];
     final free = wide - 2 * _aside;
+    var names = <double>[];
     double taken(double k) {
       var sum = -_gap;
       for (final (at, one) in of.sources.indexed) {
@@ -146,20 +143,39 @@ class _Bed {
     }
 
     // As thick as there is room for the names beside each other and for what leaves at the side.
-    var (low, high) = (0.0, wide * 0.56 / whole);
-    if (taken(high) > free) {
+    double thickest() {
+      var (low, high) = (0.0, wide * 0.56 / whole);
+      if (taken(high) <= free) return high;
       for (var n = 0; n < 30; n++) {
         final middle = (low + high) / 2;
         taken(middle) > free ? high = middle : low = middle;
       }
-    } else {
-      low = high;
-    }
-    k = low;
 
-    labels = [
-      for (final one in of.sources) _name(one.name, most: 64).height + _figure(one.said).height,
+      return low;
+    }
+
+    List<double> named() => [
+      for (final one in of.sources)
+        math.max(_name(one.name, most: word).width, _figure(one.said).width) + 8,
+    ];
+
+    word = 64;
+    isStepped = false;
+    names = named();
+    var most = thickest();
+    // Large names would leave the water no room: every second one stands a step higher, over its neighbours.
+    if (of.sources.length > 2 && whole * most < wide * 0.12) {
+      isStepped = true;
+      word = scaler.scale(64);
+      names = [for (final one in named()) one * 0.62];
+      most = thickest();
+    }
+    k = most;
+
+    line = [
+      for (final one in of.sources) _name(one.name, most: word).height + _figure(one.said).height,
     ].fold(0.0, math.max);
+    labels = isStepped ? 2 * line + 6 : line;
     top = labels + 16;
     join = top + 78;
     var edge = wide - _aside;
@@ -211,6 +227,13 @@ class _Bed {
   final TextStyle _type;
 
   late final double k;
+
+  /// How wide a name may be before it goes on in a second line, and whether every second one stands higher.
+  late double word;
+  late bool isStepped;
+
+  /// How high one row of names is, and all of them.
+  late final double line;
   late final double labels;
   late final double top;
   late final double join;
@@ -483,16 +506,18 @@ class _River extends Painted {
   }
 
   void _words(Canvas canvas) {
-    for (final one in bed.ins) {
+    for (final (index, one) in bed.ins.indexed) {
       final alpha = _quiet(one.water);
       final name = bed._name(
         one.water.name,
-        most: 64,
+        most: bed.word,
         color: shades.text2.withValues(alpha: alpha),
       );
       final figure = bed._figure(one.water.said, color: shades.text.withValues(alpha: alpha));
-      final x = bed.turn(one.mid);
-      final y = bed.labels - name.height - figure.height;
+      final half = math.max(name.width, figure.width) / 2 + 2;
+      final x = bed.turn(one.mid).clamp(half, bed.wide - half);
+      final isHigher = bed.isStepped && index.isOdd;
+      final y = (isHigher ? bed.line : bed.labels) - name.height - figure.height;
       name.paint(canvas, Offset(x - name.width / 2, y));
       figure.paint(canvas, Offset(x - figure.width / 2, y + name.height));
       name.dispose();

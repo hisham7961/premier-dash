@@ -726,7 +726,7 @@ class _RankedRow extends StatelessWidget {
     return EntryRow(
       name: label,
       lead: SizedBox(
-        width: 18,
+        width: MediaQuery.textScalerOf(context).scale(18),
         child: Text(
           '$index',
           style: context.type.labelSmall?.copyWith(
