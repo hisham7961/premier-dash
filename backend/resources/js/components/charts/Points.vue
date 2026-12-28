@@ -56,7 +56,8 @@ const named = computed(() => {
     const clear = (box, own) => box.x >= -4 && box.x + box.w <= width.value + 10 && !taken.some((other) => other.index !== own && box.x < other.x + other.w && box.x + box.w > other.x && box.y < other.y + other.h && box.y + box.h > other.y);
     const out = new Map();
     [...marks.value].filter(({ one }) => !one.number).sort((a, b) => b.wide - a.wide).slice(0, 24).forEach((mark) => {
-        const wide = Math.min(170, wideAs(mark.one.name, 6.9) + 4);
+        const wide = wideAs(mark.one.name, 6.9) + 6;
+        if (wide > 190) return;
         const [x, y] = [mark.x * width.value, mark.y * field2.value];
         const sides = [{ side: 'end', x: x + mark.wide / 2 + 6, y: y - 9 }, { side: 'start', x: x - mark.wide / 2 - 6 - wide, y: y - 9 }, { side: 'over', x: x - wide / 2, y: y - mark.wide / 2 - 20 }, { side: 'under', x: x - wide / 2, y: y + mark.wide / 2 + 2 }];
         const found = sides.map((place) => ({ ...place, w: wide, h: 18 })).find((box) => clear(box, mark.index));
@@ -141,7 +142,7 @@ const table = computed(() => (props.bare ? null : props.table ?? { head: [t('cha
 .cloud__mark b { font-size: var(--type-0); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 .cloud__mark.is-away { opacity: 0.35; }
 .cloud__mark.is-at { z-index: 1; box-shadow: 0 0 0 3px var(--behind), 0 0 0 5.5px var(--now); }
-.cloud__name { position: absolute; max-inline-size: 170px; overflow: hidden; text-overflow: clip; white-space: nowrap; color: var(--text-2); line-height: 18px; }
+.cloud__name { position: absolute; white-space: nowrap; color: var(--text-2); line-height: 18px; }
 .cloud__name.is-end { inset-inline-start: calc(100% + 6px); }
 .cloud__name.is-start { inset-inline-end: calc(100% + 6px); }
 .cloud__name.is-over { inset-block-end: calc(100% + 2px); }

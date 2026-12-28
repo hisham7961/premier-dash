@@ -34,8 +34,8 @@ const DRAWINGS = {
     Timeline: { items: [{ key: 'a', name: 'Open the shop', start: '2026-09-01', end: '2027-02-15', done: 0.4 }, { key: 'b', name: 'No date' }], today: '2026-12-22' },
     SmallMultiples: { steps: months, items: [{ key: 'a', name: 'Rosalie', values }] },
 };
-/** Not a drawing of its own: the frame, its field, its strip, its button row, the key of the heat, and the line in a word. */
-const HELPERS = ['ChartFrame', 'FrameActs', 'HeatScale', 'Plot', 'RangeStrip', 'Spark'];
+/** Not a drawing of its own: the hues and textures, the frame, its field, its strip, its button row, the key of the heat, and the line in a word. */
+const HELPERS = ['ChartFrame', 'FrameActs', 'HeatScale', 'HueDefs', 'Plot', 'RangeStrip', 'Spark'];
 
 test('every drawing is held here', () => {
     const files = readdirSync(new URL('.', import.meta.url)).filter((name) => name.endsWith('.vue')).map((name) => name.slice(0, -4));
