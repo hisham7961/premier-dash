@@ -12429,6 +12429,9 @@ export default {
      * between an order and a bill for the same thing is read as a difference in the thing.
      */
     records: {
+        columns: 'Columns',
+        columnsAway: { one: 'Columns: 1 put away', other: 'Columns: {n} put away' },
+        everyColumn: 'Show every column',
         before: 'The record before in the list',
         after: 'The next record in the list',
         ordersByMonth: 'Confirmed orders in each month of this year',

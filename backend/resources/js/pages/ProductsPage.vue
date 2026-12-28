@@ -14,6 +14,7 @@
  * signal is for.
  */
 import { computed, onMounted, watch } from 'vue';
+import ColumnsMenu from '../components/records/ColumnsMenu.vue';
 import NothingFound from '../components/records/NothingFound.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
@@ -33,6 +34,7 @@ import { formatDecimal, moneyDecimals } from '../lib/money.js';
 import { inView } from '../lib/share.js';
 import { analytics, records } from '../api/endpoints.js';
 import { sameForAll } from '../lib/sameForAll.js';
+import { useShownColumns } from '../composables/useShownColumns.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useCounts } from '../composables/useCounts.js';
@@ -147,6 +149,7 @@ const shared = computed(() => sameForAll(allColumns.value, rows.value, {
     said: ({ key, label }, value, isUsual) => (isUsual ? null : t('enterprise.ground.everyRow', { label, value: value === '' ? t(`products.without.${key}`) : value })),
 }));
 const columns = computed(() => shared.value.columns);
+const choice = useShownColumns('products', columns, () => meta.value?.sort);
 
 /*
  * The narrowings worth a press, each one a filter the endpoint already takes. They were two switches before, labelled
@@ -206,11 +209,12 @@ watch(() => filters.query, ask, { deep: true });
                             @update:model-value="setFilter('search', $event)"
                         />
                     </UiField>
+                    <ColumnsMenu :choice="choice" />
                 </FilterBar>
             </template>
 
             <DataTable
-                :columns="columns"
+                :columns="choice.shown.value"
                 :rows="rows"
                 :sort="meta?.sort"
                 :direction="meta?.direction"

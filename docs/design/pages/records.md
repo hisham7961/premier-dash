@@ -66,6 +66,11 @@ part says in its first lines what it is for and how it is called.
   address, the arrows of the keyboard go through the list, and the record opens in full by itself.
 - **A table** (`DataTable`) for what is compared. The naming column and the head stay while it runs. A column may say `share(row)`, from 0
   to 1 or null, and `hue`. `rowTo` makes the row a way to its record and lets the record know what comes before and after.
+- **Columns**: `useShownColumns(list, columns, sort)` with `records/ColumnsMenu.vue` at the end of the filters. The naming column and the one
+  the rows are ordered by stay; how many are away stands on the button; the choice is kept in this browser for each list. How close the rows
+  stand is chosen in the pager and holds for every table.
+- **A word of a row** has a lime mark where it wants somebody, and an empty ring where it only says what the row is
+  (`:standing="[{ word, rests: true }]"`).
 - The amounts of a `RowLine` have one width and keep to the side of the figures, so that the points stand under each other in both
   languages. The chosen row is black on white and light on black.
 - **`TablePager`** has the page, how many a page, and with `rows` the button that brings the rows of a table closer; the choice is kept.

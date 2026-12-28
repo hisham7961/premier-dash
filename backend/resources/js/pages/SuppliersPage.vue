@@ -21,6 +21,7 @@
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import ColumnsMenu from '../components/records/ColumnsMenu.vue';
 import NothingFound from '../components/records/NothingFound.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
@@ -40,6 +41,7 @@ import CompanyChip from '../components/CompanyChip.vue';
 import { analytics, records } from '../api/endpoints.js';
 import { formatDecimal } from '../lib/money.js';
 import { inView } from '../lib/share.js';
+import { useShownColumns } from '../composables/useShownColumns.js';
 import { useCounted } from '../composables/useCounted.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useResource } from '../composables/useResource.js';
@@ -130,6 +132,7 @@ const columns = computed(() => {
 
     return list;
 });
+const choice = useShownColumns('suppliers', columns, () => meta.value?.sort);
 
 function onSort({ sort, direction }) {
     setSort({ sort, direction });
@@ -176,11 +179,12 @@ watch(() => filters.query, () => { load(); askOver(); }, { deep: true });
                             @update:model-value="setFilter('search', $event)"
                         />
                     </UiField>
+                    <ColumnsMenu :choice="choice" />
                 </FilterBar>
             </template>
 
             <DataTable
-                :columns="columns"
+                :columns="choice.shown.value"
                 :rows="rows"
                 :sort="meta?.sort"
                 :direction="meta?.direction"

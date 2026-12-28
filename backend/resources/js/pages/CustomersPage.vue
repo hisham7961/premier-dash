@@ -23,6 +23,7 @@
  * owe money, and the row of narrowings that used to be a dropdown nobody opened.
  */
 import { computed, onMounted, ref, watch } from 'vue';
+import ColumnsMenu from '../components/records/ColumnsMenu.vue';
 import Lanes from '../components/records/Lanes.vue';
 import UiButton from '../components/UiButton.vue';
 import OpenableName from '../components/OpenableName.vue';
@@ -37,6 +38,7 @@ import { isolateFigures } from '../components/figureText.js';
 import Shoal from '../components/current/Shoal.vue';
 import Tile from '../components/layout/Tile.vue';
 import TileGrid from '../components/layout/TileGrid.vue';
+import { useShownColumns } from '../composables/useShownColumns.js';
 import { useQuestion } from '../composables/useQuestion.js';
 import { countryName } from '../lib/countries.js';
 import { formatDecimal } from '../lib/money.js';
@@ -244,6 +246,7 @@ const columns = computed(() => {
 
     return list;
 });
+const choice = useShownColumns('customers', columns, () => meta.value?.sort);
 
 /** DataTable sorts by column key; the API names two of them differently. */
 const SORT_KEYS = { balance: 'balance', last_order: 'last_order' };
@@ -340,6 +343,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
                             @update:model-value="setFilter('search', $event)"
                         />
                     </UiField>
+                    <ColumnsMenu :choice="choice" />
                 </FilterBar>
             </template>
 
@@ -349,7 +353,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
                 the reader the opposite of the note above the table.
             -->
             <DataTable
-                :columns="columns"
+                :columns="choice.shown.value"
                 :rows="rows"
                 :sort="meta?.ranking?.applied ?? meta?.sort"
                 :direction="meta?.direction"
