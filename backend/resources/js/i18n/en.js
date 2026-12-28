@@ -133,6 +133,9 @@ export default {
         language: 'Language',
         copy: 'Copy',
         copied: 'Copied',
+        unsaved: 'Not saved yet',
+        undo: 'Undo',
+        dropFile: 'or drop it here',
     },
     /*
      * Numbered the way Carbon numbers them, which is what the delivery compares against:
@@ -11768,6 +11771,8 @@ export default {
         arabicKeys: 'Your keyboard is typing Arabic letters.',
         notTheSame: 'This is not the same as the first one. Type it again.',
         signInName: 'Username or email address',
+        morning: 'Good morning',
+        evening: 'Good evening',
     },
     filters: {
         range: 'Period',
@@ -18411,6 +18416,10 @@ export default {
         offlineTitle: 'No connection',
         offlineBody: 'Your browser is offline. Try again once it is connected.',
         offlineFigures: 'Your browser is offline. Figures shown were loaded earlier.',
+        oldTitle: 'The last that was known',
+        oldBody: 'Nothing newer has arrived. What stands here is earlier, not how things are now.',
+        partlyTitle: 'Partly known',
+        partlyBody: 'Some of what was asked for has arrived and some has not. Do not read this as the whole.',
         oldAnswer: 'The server cannot be reached just now. This is the last that was known.',
         notFound: 'That page does not exist.',
     },

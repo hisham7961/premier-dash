@@ -29,6 +29,8 @@ const emit = defineEmits(['chosen']);
 const { t, locale } = useI18n();
 const over = ref(false);
 const kind = (name) => (/\.([a-z0-9]{1,4})$/i.exec(name)?.[1] ?? '').toLowerCase();
+/** The last Latin run of a name is one word: « عقد التوريد 2026.pdf » is not read as « pdf.2026 ». */
+const parted = (name) => { const [, before, word] = /^(.*?)([\w().-]*\.\w+)?$/su.exec(name); return { before, word }; };
 const said = computed(() => (props.part === null ? null : `${Math.round(props.part * 100)}%`));
 
 function take(list) {
@@ -48,7 +50,7 @@ function fell(event) {
     <ul v-if="files.length > 0" class="fall__files">
       <li v-for="one in files" :key="one.name" class="slip">
         <span class="slip__kind" dir="ltr" aria-hidden="true">{{ kind(one.name) }}</span>
-        <span class="slip__words"><bdi class="slip__name">{{ one.name }}</bdi><span class="slip__size">{{ isolateFigures(fileSize(one.size, locale)) }}</span></span>
+        <span class="slip__words"><bdi class="slip__name">{{ parted(one.name).before }}<bdi v-if="parted(one.name).word" dir="ltr">{{ parted(one.name).word }}</bdi></bdi><span class="slip__size">{{ isolateFigures(fileSize(one.size, locale)) }}</span></span>
         <span v-if="said" class="slip__part num">{{ said }}</span>
       </li>
     </ul>

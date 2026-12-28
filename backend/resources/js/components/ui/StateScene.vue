@@ -39,7 +39,7 @@ const scene = computed(() => (SCENES[props.state] ?? SCENES.unknown)());
 </script>
 
 <template>
-  <svg class="scene" :class="`scene--${state}`" viewBox="0 0 220 120" aria-hidden="true" focusable="false">
+  <svg class="scene" :class="`scene--${state}`" viewBox="0 10 220 100" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient :id="`${id}w`" gradientUnits="userSpaceOnUse" x1="0" x2="220" y1="0" y2="0"><stop offset="0" class="scene__s1" /><stop offset="0.5" class="scene__s2" /><stop offset="1" class="scene__s3" /></linearGradient>
       <linearGradient :id="`${id}o`" gradientUnits="userSpaceOnUse" x1="0" x2="220" y1="0" y2="0"><stop offset="0" class="scene__s2" /><stop offset="1" class="scene__s0" /></linearGradient>

@@ -36,7 +36,7 @@
     cursor: pointer;
     transition: background-color var(--time-quick) var(--spring), border-color var(--time-quick) var(--spring);
 }
-:where(input[type='radio']) { border-radius: var(--corner-pill); }
+input:where([type='radio']):not(.switch__input) { border-radius: var(--corner-pill); }
 :where(input[type='checkbox'], input[type='radio']):where(:hover:not(:disabled)) { border-color: var(--text); }
 :where(input[type='checkbox'], input[type='radio']):not(.switch__input):is(:checked, :indeterminate) { border-color: var(--bone); background: var(--bone); }
 :where(input[type='checkbox'], input[type='radio']):not(.switch__input)::before {

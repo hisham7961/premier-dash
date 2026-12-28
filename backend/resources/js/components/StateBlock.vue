@@ -77,17 +77,17 @@ if (props.page) useWindowName(() => [titled()]);
 /* What stands here instead of what was asked for: its drawing, and beside it what is so and what can be done. */
 .state {
     display: grid;
-    grid-template-columns: clamp(96px, 16cqi, 148px) minmax(0, 1fr);
+    grid-template-columns: clamp(112px, 18cqi, 176px) minmax(0, 1fr);
     align-items: center;
     align-content: center;
     justify-items: start;
-    gap: var(--space-1) var(--space-5);
-    padding: var(--space-5);
+    gap: 0 var(--space-5);
+    padding: var(--space-4) var(--space-5);
 }
 .state > * { grid-column: 2; }
 .state > .state__icon { grid-column: 1; grid-row: 1 / span 12; align-self: center; inline-size: 100%; }
 .state__title { align-self: end; margin: 0; color: var(--text); font-size: var(--type-3); font-weight: 600; }
-.state__body { align-self: start; margin: 0; max-width: 58ch; color: var(--text-2); }
+.state__body { align-self: start; margin: var(--space-1) 0 0; max-width: 58ch; color: var(--text-2); }
 
 /* In the shape of what comes: a name and its figure, row after row, each a little later than the one before. */
 .state--loading { grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: var(--space-4); }
@@ -110,9 +110,10 @@ if (props.page) useWindowName(() => [titled()]);
 .state__sign { flex: none; color: var(--text-3); }
 
 /* All there is on the page: the drawing takes a side of it. */
-.state--page { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-2) var(--space-7); min-height: min(620px, 74dvh); max-width: 1120px; margin-inline: auto; padding: var(--space-6) var(--space-5); }
+.state--page { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 var(--space-7); min-height: min(620px, 74dvh); max-width: 1120px; margin-inline: auto; padding: var(--space-6) var(--space-5); }
 .state--page .state__title { font-size: clamp(var(--type-5), 4vw, var(--type-6)); font-weight: 700; line-height: var(--leading-head); }
-.state--page .state__body { font-size: var(--type-3); }
+.state--page .state__body { margin-block-start: var(--space-3); font-size: var(--type-3); }
+.state--page:not(.state--line) > :deep(.btn), .state--page > .btn { margin-block-start: var(--space-5); }
 @media (max-width: 720px) {
     .state { grid-template-columns: 88px minmax(0, 1fr); column-gap: var(--space-4); padding: var(--space-4); }
     .state--page { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: var(--space-6); }

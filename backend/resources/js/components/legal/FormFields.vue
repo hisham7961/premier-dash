@@ -12,6 +12,7 @@ import PickField from './PickField.vue';
 import PickSeveral from './PickSeveral.vue';
 import RowsField from './RowsField.vue';
 import TwoLanguages from './TwoLanguages.vue';
+import CodeInput from '../ui/CodeInput.vue';
 import UiField from '../UiField.vue';
 import UiInput from '../UiInput.vue';
 import UiSelect from '../UiSelect.vue';
@@ -130,14 +131,15 @@ function tick(field, value, on) {
             <UiInput :id="idOf(field)" v-model="values[field.key]" inputmode="decimal" numeric />
             <span class="share__sign" aria-hidden="true">%</span>
           </div>
+          <CodeInput v-else-if="field.type === 'code'" :id="idOf(field)" v-model="values[field.key]" :invalid="Boolean(errors[field.key])" />
           <template v-else>
             <UiInput
               :id="idOf(field)"
               v-model="values[field.key]"
               :type="{ date: 'date', password: 'password', moment: 'datetime-local' }[field.type] ?? 'text'"
-              :inputmode="{ number: 'decimal', code: 'numeric' }[field.type] ?? null"
-              :autocomplete="field.autocomplete ?? { password: 'current-password', code: 'one-time-code' }[field.type] ?? null"
-              :numeric="['number', 'code'].includes(field.type)"
+              :inputmode="{ number: 'decimal' }[field.type] ?? null"
+              :autocomplete="field.autocomplete ?? { password: 'current-password' }[field.type] ?? null"
+              :numeric="field.type === 'number'"
               :placeholder="field.placeholder"
               :dir="field.type === 'text' ? 'auto' : null"
               :list="field.options ? `${idOf(field)}-known` : null"

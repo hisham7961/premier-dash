@@ -29,8 +29,10 @@ const part = computed(() => (props.max > props.min ? (value.value - props.min) /
 .range { --bead: 26px; position: relative; display: grid; gap: var(--space-1); padding-block-start: 38px; }
 .range__said { position: absolute; inset-block-start: 0; inset-inline-start: calc(var(--bead) / 2 + (100% - var(--bead)) * var(--part)); translate: -50% 0; padding: 4px 12px; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); font-weight: 600; white-space: nowrap; }
 html[dir='rtl'] .range__said { translate: 50% 0; }
-.range__box { appearance: none; inline-size: 100%; block-size: var(--bead); margin: 0; border-radius: var(--corner-pill); background: linear-gradient(to right, var(--teal-b), var(--aqua-b)) left / calc(var(--bead) + (100% - var(--bead)) * var(--part)) 10px no-repeat, linear-gradient(var(--well-lit), var(--well-lit)) center / 100% 10px no-repeat; cursor: grab; }
-html[dir='rtl'] .range__box { background-position: right, center; }
+.range__box { position: relative; appearance: none; inline-size: 100%; block-size: var(--bead); margin: 0; background: none; cursor: grab; }
+.range__box::before { content: ''; position: absolute; z-index: -1; inset-block: 8px; inset-inline: 0; border-radius: var(--corner-pill); background: linear-gradient(to right, var(--teal-b), var(--aqua-b)) left / calc(var(--bead) + (100% - var(--bead)) * var(--part)) 100% no-repeat, var(--well-lit); }
+.range { isolation: isolate; }
+html[dir='rtl'] .range__box::before { background-position: right; }
 .range__box:active { cursor: grabbing; }
 .range__box::-webkit-slider-thumb { appearance: none; inline-size: var(--bead); block-size: var(--bead); border: 6px solid var(--bone); border-radius: var(--corner-pill); background: var(--reached); box-shadow: 0 2px 8px rgb(0 0 0 / 0.3); }
 .range__box::-moz-range-thumb { box-sizing: border-box; inline-size: var(--bead); block-size: var(--bead); border: 6px solid var(--bone); border-radius: var(--corner-pill); background: var(--reached); }

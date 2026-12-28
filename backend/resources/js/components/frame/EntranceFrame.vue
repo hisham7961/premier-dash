@@ -18,6 +18,9 @@ import TheCurrent from './TheCurrent.vue';
 defineProps({
     name: { type: String, required: true },
     notice: { type: String, default: null },
+    /** A word for whoever comes here every day, and the day it is. */
+    greeting: { type: String, default: null },
+    day: { type: String, default: null },
     languages: { type: Array, default: () => [] },
     locale: { type: String, default: null },
     /** What the choice of the language is called, for whoever does not see it. */
@@ -38,13 +41,14 @@ const pane = ref(null);
       <HouseMark class="door__mark" size="var(--mark)" />
       <div class="door__said">
         <p class="door__name">{{ name }}</p>
-        <p v-if="notice" class="door__notice">{{ notice }}</p>
+        <p v-if="greeting" class="door__greeting">{{ greeting }}<span class="door__day">{{ day }}</span></p>
         <slot name="about" />
       </div>
     </header>
 
     <div ref="pane" class="door__pane">
       <div class="door__asked"><slot /></div>
+      <p v-if="notice" class="door__notice">{{ notice }}</p>
       <div v-if="languages.length > 1" class="door__languages" role="group" :aria-label="label">
         <button
           v-for="one in languages" :key="one.key" type="button" class="door__language" :lang="one.key"
@@ -66,18 +70,18 @@ const pane = ref(null);
     width: 100%;
     min-height: 100dvh;
     overflow: clip;
-    background:
-        radial-gradient(90% 70% at 62% 34%, var(--glow), transparent 70%),
-        radial-gradient(70% 60% at 0 110%, var(--glow-warm), transparent 72%),
-        linear-gradient(180deg, transparent, color-mix(in srgb, var(--teal-b) 14%, transparent));
+    background: radial-gradient(80% 64% at 64% 40%, color-mix(in srgb, var(--petrol-hue) 20%, transparent), transparent 70%), var(--page);
 }
+:root[data-theme='light'] .door { background: radial-gradient(80% 70% at 60% 34%, #ffffff, transparent 72%), linear-gradient(200deg, var(--page) 40%, color-mix(in srgb, var(--aqua-hue) 20%, var(--page))); }
 .door__current { z-index: -1; }
 .door__house { display: flex; align-items: flex-start; gap: var(--space-3); min-height: 40vh; padding: var(--space-5); }
 .door__mark { margin-block-start: var(--space-1); color: var(--text); }
 .door__said { display: grid; gap: var(--space-1); min-width: 0; }
 .door__said > * { margin: 0; }
-.door__name { font-size: var(--type-4); font-weight: 700; line-height: var(--leading-head); }
-.door__notice { max-width: 34ch; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.door__name { font-size: var(--type-3); font-weight: 600; line-height: var(--leading-head); }
+.door__greeting { font-size: clamp(var(--type-5), 3.6vw, var(--type-6)); font-weight: 700; line-height: var(--leading-head); }
+.door__day { display: block; color: var(--text-2); font-size: var(--type-3); font-weight: 400; }
+.door__notice { max-width: 34ch; margin: 0 auto; text-align: center; text-wrap: balance; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .door__pane {
     display: flex;
     flex-direction: column;
@@ -85,8 +89,8 @@ const pane = ref(null);
     min-width: 0;
     padding: var(--space-6) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
     border-radius: var(--corner-tile) var(--corner-tile) 0 0;
-    background: linear-gradient(170deg, color-mix(in srgb, var(--tile-a) 92%, transparent), color-mix(in srgb, var(--tile-b) 96%, transparent));
-    box-shadow: inset 0 0 0 1px var(--rim-b), inset 0 1px 0 var(--rim-a), var(--tile-shade);
+    background: linear-gradient(170deg, var(--fill-a), var(--fill-b));
+    box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a), 0 24px 70px rgb(0 0 0 / 0.22);
 }
 .door__languages { display: flex; align-self: center; gap: var(--space-1); }
 .door__language {
@@ -105,7 +109,7 @@ const pane = ref(null);
 .door__asked { width: 100%; max-width: 420px; margin: auto; }
 /* There is little to fill in here, and it is filled in every day. */
 .door__asked :deep(.input) { min-height: 54px; padding-inline: var(--space-4); font-size: var(--type-2); }
-.door__asked :deep(.btn--block) { min-height: 54px; font-size: var(--type-2); }
+.door__asked :deep(.btn--block) { min-height: 56px; font-size: var(--type-2); }
 
 .door__asked :deep(.asked) { display: grid; gap: var(--space-5); }
 .door__asked :deep(:is(.asked p, .asked__head p)) { margin: 0; }
@@ -143,16 +147,14 @@ const pane = ref(null);
     .door__house { min-height: 0; padding: var(--space-7); }
     .door--door .door__mark { display: none; }
     .door__said { align-content: start; gap: var(--space-2); }
-    .door__name { font-size: var(--type-5); }
-    .door__notice { font-size: var(--type-2); }
+    .door__name { font-size: var(--type-4); }
     .door__pane { margin: var(--space-5); padding: var(--space-5); border-radius: var(--corner-tile); }
     .door__asked { max-width: 372px; padding-block: var(--space-5); }
 }
 /* Papers: the house stays in sight at their side while they are gone through. */
 .door--room, .door--band { gap: var(--space-4); padding: var(--space-4); grid-template-rows: auto 1fr; }
-.door--room .door__house, .door--band .door__house { min-height: 0; border-radius: var(--corner-tile); background: linear-gradient(170deg, #0f4351, #061d26); color: #effaf9; }
-.door--room .door__notice, .door--band .door__notice { color: #b0cbd0; }
-.door--room .door__mark, .door--band .door__mark { color: #d2f843; }
+.door--room .door__house, .door--band .door__house { min-height: 0; border-radius: var(--corner-tile); background: var(--petrol-fill); color: var(--petrol-on); }
+.door--room .door__mark, .door--band .door__mark { color: var(--lime-hue); }
 .door--room .door__pane, .door--band .door__pane { margin: 0; border-radius: var(--corner-tile); }
 .door--room .door__languages, .door--band .door__languages { order: -1; align-self: flex-end; }
 .door--room .door__asked, .door--band .door__asked { max-width: none; padding: 0; }

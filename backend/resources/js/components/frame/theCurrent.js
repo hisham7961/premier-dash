@@ -16,10 +16,12 @@ const rgbOf = (hex) => { const v = hex.trim().replace('#', ''); return [0, 2, 4]
 const mix = (a, b, x) => a.map((v, i) => v + (b[i] - v) * x);
 
 /** The way the current goes: points an equal step apart, with the side each one faces and how far it is spread there. */
-export function wayOf({ room, width }) {
+export function wayOf({ room, width, toLeft = true }) {
     const unit = Math.min(room.h * 0.70 / 530, room.w * 0.60 / 330);
     const [band, r] = [100 * unit, 115 * unit];
-    const xs = room.x + room.w / 2 - 65 * unit;
+    // In a small window the words stand at the start, so the letter stands to the end of the middle.
+    const aside = width < 620 ? -(toLeft ? 1 : -1) * room.w * 0.17 : 0;
+    const xs = room.x + room.w / 2 - 65 * unit + aside;
     const yc = room.y + room.h / 2 - 100 * unit;
     const foot = yc + 330 * unit;
     const out = [];
@@ -78,7 +80,7 @@ export function draw(canvas, { room, width, height, toLeft, shown = 1, lit = nul
     pen.clearRect(0, 0, width, height);
     pen.lineCap = 'butt';
 
-    const { points, band, unit, xs, yc } = wayOf({ room, width });
+    const { points, band, unit, xs, yc } = wayOf({ room, width, toLeft });
     /** How far along the current a point is, whichever way it runs. */
     const along = (i) => (toLeft ? i : points.length - 1 - i) / points.length;
     const thread = band / THREADS;
