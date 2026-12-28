@@ -48,7 +48,7 @@ const day = (value) => (value ? formatDate(value, locale.value) : null);
 const cell = (main, ...more) => ({ main, more: more.filter(Boolean) });
 
 const rowOf = (line) => ({
-    ...line, id: line.key,
+    ...line, line, id: line.key,
     measured: line.figure ? sentenceOf(line.figure, locale.value) : null,
     baseline: cell(figureOf(line.baseline, line, locale.value), day(line.baseline_on)),
     actual: cell(figureOf(line.actual, line, locale.value), daysOf(line.days, locale.value) ?? day(line.readings?.at(-1)?.on),
@@ -110,7 +110,7 @@ const groups = computed(() => props.objectives.map((one) => {
             <small v-for="line in row.actual.more" :key="line">{{ isolateFigures(line) }}</small>
           </p>
           <div class="goals__way">
-            <GoalWay :line="row" />
+            <GoalWay :line="row.line" />
             <dl>
               <div v-for="key in STEPS" :key="key">
                 <dt class="goals__label">{{ word(key) }}</dt>
