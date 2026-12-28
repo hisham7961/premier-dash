@@ -10,6 +10,8 @@ What the product looks like from here on, on the web and on the phone. It replac
 | the same day | A figure runs from the value that stood there to the new one in 240 ms or less. Never up from zero. |
 | the same day | No map. Countries are compared by columns. |
 
+**Deep, and everywhere.** By the order of 28 December 2026 every surface is rethought by itself: order of the content, what leads, the way through it, how data are shown and handled. `COVERAGE.md` says when one is finished.
+
 What stays as it was, without exception: calculations, definitions of figures, permissions, the walls between companies, Odoo, addresses and their answers, every function. A page may show the same things in another order and folded; it may not drop one. What is unknown, estimated, forecast or old is told as before, only more quietly.
 
 ## One source
