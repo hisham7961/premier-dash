@@ -26,9 +26,13 @@ class Columns extends StatefulWidget {
     this.goodIsUp,
     this.waitsForFinger = false,
     this.isTable,
+    this.runsUpToNow = false,
   });
 
   final List<Plot> plots;
+
+  /// The last place is the one that runs now, and stands out until another is chosen.
+  final bool runsUpToNow;
 
   /// What is drawn, for whoever hears the page.
   final String says;
@@ -129,6 +133,7 @@ class _ColumnsState extends State<Columns> {
                     guide: widget.guide,
                     measure: measure,
                     goodIsUp: widget.goodIsUp,
+                    now: widget.runsUpToNow && (plots.last.at ?? 0) > 0 ? plots.length - 1 : null,
                   );
 
                   return SizedBox(
@@ -151,16 +156,26 @@ class _Columns extends Painted {
     required this.guide,
     required this.measure,
     required this.goodIsUp,
+    required this.now,
   });
 
   final List<Plot> plots;
   final int? chosen;
+
+  /// The place that stands now: the last one, where the course runs up to today.
+  final int? now;
   final (String, Decimal)? guide;
   final Measure measure;
   final bool? goodIsUp;
 
   @override
-  List<Object?> get drawn => [...plots, chosen, guide];
+  List<Object?> get drawn => [...plots, chosen, guide, now];
+
+  /// The place whose figure stands over it.
+  int? get _told => switch (chosen ?? now) {
+    final at? when plots[at].value != null && (plots[at].at ?? 0) > 0 => at,
+    _ => null,
+  };
 
   @override
   List<(Rect, String)> heard(Size size) {
@@ -185,7 +200,9 @@ class _Columns extends Painted {
       math.min(0.0, values.reduce(math.min)),
     );
     final span = top == foot ? 1.0 : top - foot;
-    double y(double value) => (top - value) / span * (high - 2) + 1;
+    // Room for the figure over the one that stands out.
+    final head = _told == null ? 1.0 : line + 20;
+    double y(double value) => head + (top - value) / span * (high - head - 1);
     final slot = size.width / plots.length;
     final gap = plots.length > 45 ? 1.0 : math.min(6.0, slot * 0.18);
     final wide = math.max(1.0, slot - gap);
@@ -215,9 +232,10 @@ class _Columns extends Painted {
               topLeft: square,
               topRight: square,
             );
-      if (one.isHatched) {
-        notYet(canvas, area, color: index == chosen ? shades.accentInk : null);
-      } else if (index == chosen) {
+      final stands = index == chosen || chosen == null && index == now;
+      if (one.isHatched && !(stands && one.isPartial)) {
+        notYet(canvas, area, color: index == chosen ? shades.accentInk : own.hue);
+      } else if (stands) {
         bone(canvas, area);
       } else {
         column(
@@ -245,6 +263,14 @@ class _Columns extends Painted {
         hasPlate: true,
       );
     }
+    if (_told case final at?) {
+      bubble(
+        canvas,
+        measure.brief(plots[at].value!),
+        Offset((at + 0.5) * slot, y(plots[at].at!) - 6),
+        widest: size.width,
+      );
+    }
     _names(canvas, size, slot, high);
   }
 
@@ -256,7 +282,7 @@ class _Columns extends Painted {
     double middle(int index, double width) =>
         ((index + 0.5) * slot).clamp(width / 2, math.max(width / 2, size.width - width / 2));
 
-    final own = chosen;
+    final own = chosen ?? now;
     final (from, to) = own == null
         ? (-1.0, -1.0)
         : () {

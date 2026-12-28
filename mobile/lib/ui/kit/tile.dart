@@ -114,7 +114,7 @@ class Tile extends StatelessWidget {
   final Cuts? grip;
 
   /// The room every tile has inside.
-  static const room = EdgeInsets.fromLTRB(20, 18, 20, 20);
+  static const EdgeInsets room = EdgeInsets.fromLTRB(20, 18, 20, 20);
 
   /// What it says, as a sentence where the answer holds one.
   final String? title;

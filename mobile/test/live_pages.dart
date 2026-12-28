@@ -13,6 +13,7 @@
 /// `SHOT_HEIGHT`   844 unless said otherwise; a taller one shows more of the page
 /// `SHOT_TAP`      texts to press once the page is up, separated by `|`; one that starts with `key:` is a key
 /// `SHOT_DRAG`     how far to scroll once the page is up
+/// `SHOT_RANGE`    the days the figures are of, `last_30_days` unless said otherwise
 /// `SHOT_NAME`     put before the name of every picture
 ///
 /// Not named `*_test.dart`: it asserts nothing about how a page looks.
@@ -78,6 +79,7 @@ void main() {
         );
         final (filters, settings) = (FiltersController(), SettingsController());
         await settings.load();
+        filters.preset = _env['SHOT_RANGE'] ?? filters.preset;
         await auth.bootstrap(biometricRequired: false);
         auth
           ..setApiLocale(locale)

@@ -248,7 +248,11 @@ class Matters extends StatefulWidget {
     this.emptyBody,
     this.onAll,
     this.allSays,
+    this.grip,
   });
+
+  /// The corner taken out of its head for what stands above it.
+  final Cuts? grip;
 
   /// The most pressing first.
   final List<Matter> waiting;
@@ -278,6 +282,8 @@ class _MattersState extends State<Matters> {
     ];
     if (left.isEmpty) {
       return Tile(
+        grip: widget.grip,
+        padding: Tile.room.copyWith(top: Tile.room.top + (widget.grip?.topStart?.height ?? 0)),
         child: Blank(
           title: widget.emptySays,
           body: widget.emptyBody,
@@ -314,6 +320,7 @@ class _MattersState extends State<Matters> {
               title: widget.title,
               count: strings('kit.step', {'at': 1, 'all': left.length}),
               isAlone: left.length == 1,
+              grip: widget.grip,
               onSettled: () => setState(() => _gone.add(first.key)),
             ),
           ),
@@ -332,8 +339,10 @@ class _First extends StatefulWidget {
     required this.count,
     required this.isAlone,
     required this.onSettled,
+    required this.grip,
   });
 
+  final Cuts? grip;
   final Matter matter;
   final String title;
   final String count;
@@ -359,95 +368,123 @@ class _FirstState extends State<_First> {
   Widget build(BuildContext context) {
     final matter = widget.matter;
 
+    final notch = widget.grip?.topStart;
+
     return Tile(
       rank: Rank.signal,
+      grip: widget.grip,
       child: Builder(
         builder: (context) {
-          final quiet = context.type.bodySmall?.copyWith(color: context.shades.onSignal);
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          final quiet = context.type.bodySmall;
+          final head = Row(
+            spacing: Space.two,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(widget.title, style: context.type.labelLarge),
-                    ),
-                  ),
-                  if (!widget.isAlone) Text(widget.count, style: quiet),
-                ],
+              const Icon(Signs.bell, size: 20),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(widget.title, style: context.type.labelLarge),
+                ),
               ),
-              const SizedBox(height: Space.three),
-              InkWell(
-                onTap: matter.onOpen,
-                borderRadius: BorderRadius.circular(Corner.inner),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (matter.kind != null || matter.due != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: Space.one),
-                        child: Text([?matter.kind, ?matter.due].join('  ·  '), style: quiet),
-                      ),
-                    ProseText(
-                      matter.what,
-                      style: context.type.titleLarge?.copyWith(
-                        color: context.shades.onSignal,
-                        height: 1.3,
-                      ),
-                    ),
-                    if (matter.why case final why?)
-                      Padding(
-                        padding: const EdgeInsets.only(top: Space.one),
-                        child: ProseText(
-                          why,
-                          style: context.type.bodyMedium?.copyWith(color: context.shades.onSignal),
+              if (!widget.isAlone) Text(widget.count, style: quiet),
+            ],
+          );
+
+          return IconTheme.merge(
+            data: IconThemeData(color: context.shades.text),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Beside the foot of what grips into it there is half a line.
+                if (notch == null)
+                  head
+                else
+                  Container(
+                    constraints: BoxConstraints(minHeight: notch.height - Tile.room.top),
+                    alignment: AlignmentDirectional.topStart,
+                    padding: EdgeInsetsDirectional.only(start: notch.width - Tile.room.left + 14),
+                    child: head,
+                  ),
+                const SizedBox(height: Space.three),
+                InkWell(
+                  onTap: matter.onOpen,
+                  borderRadius: BorderRadius.circular(Corner.inner),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (matter.kind != null || matter.due != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: Text([?matter.kind, ?matter.due].join('  ·  '), style: quiet),
+                        ),
+                      ProseText(
+                        matter.what,
+                        style: context.type.headlineSmall?.copyWith(
+                          fontSize: TypeStep.four + 2,
+                          height: 1.3,
                         ),
                       ),
-                    if (matter.figure != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: Space.three),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
+                      if (matter.why case final why?)
+                        Padding(
+                          padding: const EdgeInsets.only(top: Space.one),
+                          child: ProseText(why, style: context.type.bodyMedium),
+                        ),
+                      if (matter.figure != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: Space.three),
                           child: matter.figure,
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              if (matter.yes != null || matter.no != null || matter.onOpen != null) ...[
-                const SizedBox(height: Space.four),
-                Wrap(
-                  spacing: Space.two,
-                  runSpacing: Space.two,
-                  children: [
-                    if (matter.yes case final yes?)
-                      Act(
-                        yes.words,
-                        kind: ActKind.bone,
-                        sign: yes.sign,
-                        isUnderWay: _under == yes,
-                        onPressed: _under == null ? () => _give(yes) : null,
+                if (matter.yes != null || matter.no != null || matter.onOpen != null) ...[
+                  const SizedBox(height: Space.four),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Wrap(
+                          spacing: Space.two,
+                          runSpacing: Space.two,
+                          children: [
+                            if (matter.yes case final yes?)
+                              Act(
+                                yes.words,
+                                kind: ActKind.bone,
+                                sign: yes.sign,
+                                isUnderWay: _under == yes,
+                                onPressed: _under == null ? () => _give(yes) : null,
+                              ),
+                            if (matter.no case final no?)
+                              Act(
+                                no.words,
+                                kind: ActKind.plain,
+                                isUnderWay: _under == no,
+                                onPressed: _under == null ? () => _give(no) : null,
+                              ),
+                            if (matter.yes == null && matter.onOpen != null)
+                              Act(
+                                Strings.of(context)('kit.open'),
+                                kind: ActKind.bone,
+                                onPressed: matter.onOpen,
+                              ),
+                          ],
+                        ),
                       ),
-                    if (matter.no case final no?)
-                      Act(
-                        no.words,
-                        kind: ActKind.plain,
-                        isUnderWay: _under == no,
-                        onPressed: _under == null ? () => _give(no) : null,
-                      ),
-                    if (matter.yes == null && matter.onOpen != null)
-                      Act(
-                        Strings.of(context)('kit.open'),
-                        kind: ActKind.bone,
-                        onPressed: matter.onOpen,
-                      ),
-                  ],
-                ),
+                      if (matter.yes != null && matter.onOpen != null)
+                        RoundAct(
+                          Signs.openIn,
+                          ground: context.shades.bone,
+                          ink: context.shades.onBone,
+                          size: 46,
+                          says: Strings.of(context)('kit.open'),
+                          onPressed: matter.onOpen!,
+                        ),
+                    ],
+                  ),
+                ],
               ],
-            ],
+            ),
           );
         },
       ),

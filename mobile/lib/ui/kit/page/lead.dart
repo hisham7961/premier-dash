@@ -35,7 +35,17 @@ class LeadTile extends StatefulWidget {
     this.onOpen,
     this.openSays,
     this.rank = Rank.lead,
+    this.grip,
+    this.matter,
+    this.runsUpToNow = false,
   });
+
+  /// The corner taken out of its foot for what grips into it. How the figure moved stands beside that corner.
+  final Cuts? grip;
+  final HueStep Function(Spectrum hues)? matter;
+
+  /// The last place of the course is the one that runs now.
+  final bool runsUpToNow;
 
   final String name;
   final Metric metric;
@@ -90,6 +100,9 @@ class _LeadTileState extends State<LeadTile> {
     beside: widget.hint,
     onOpen: widget.onOpen,
     openSays: widget.openSays,
+    grip: widget.grip,
+    matter: widget.matter,
+    padding: widget.grip == null ? Tile.room : Tile.room.copyWith(bottom: 0),
     child: Builder(builder: _inside),
   );
 
@@ -99,6 +112,7 @@ class _LeadTileState extends State<LeadTile> {
     final plots = widget.plots;
     final day = _at == null ? null : plots[_at!];
     final why = metric.refusalText(strings.isArabic, strings.or, strings('metric.unavailable'));
+    final notch = widget.grip?.bottomEnd;
     final isTable = _isTable ?? MediaQuery.accessibleNavigationOf(context);
     final measure = Measure(
       currency: widget.kind == MetricKind.money ? metric.currency : null,
@@ -127,12 +141,12 @@ class _LeadTileState extends State<LeadTile> {
         const SizedBox(height: Space.two),
         // One line whatever stands in it, so that the columns stay where the finger is.
         ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: BoxConstraints(minHeight: notch == null || day != null ? 44 : 0),
           child: Row(
             children: [
               Expanded(
                 child: day == null
-                    ? widget.moved ?? const SizedBox.shrink()
+                    ? (notch == null ? widget.moved : widget.foot) ?? const SizedBox.shrink()
                     : Semantics(
                         liveRegion: true,
                         child: Text(day.said(strings), style: context.type.labelLarge),
@@ -165,9 +179,20 @@ class _LeadTileState extends State<LeadTile> {
             high: widget.high,
             hasReadout: false,
             isTable: isTable,
+            runsUpToNow: widget.runsUpToNow,
           ),
         ],
-        if (widget.foot case final foot?) ...[const SizedBox(height: Space.four), foot],
+        if (notch != null)
+          Container(
+            constraints: BoxConstraints(minHeight: notch.height + Space.two),
+            alignment: AlignmentDirectional.centerStart,
+            padding: EdgeInsetsDirectional.only(top: Space.three, bottom: 14, end: notch.width),
+            child: widget.moved,
+          )
+        else if (widget.foot case final foot?) ...[
+          const SizedBox(height: Space.four),
+          foot,
+        ],
       ],
     );
   }

@@ -227,8 +227,7 @@ class EntryRow extends StatelessWidget {
   /// Shows that something opens, for a list in which some rows do and some do not.
   final bool goesOn;
 
-  static TextStyle? figureStyle(BuildContext context) =>
-      context.type.titleSmall?.copyWith(fontWeight: FontWeight.w400);
+  static TextStyle? figureStyle(BuildContext context) => context.type.titleSmall;
 
   @override
   Widget build(BuildContext context) {

@@ -58,9 +58,9 @@ class PlaceBar extends StatelessWidget {
   final ValueChanged<int> onChoose;
   final Widget? beside;
 
-  static const double _inset = 7;
-  static const double _round = 48;
-  static const double _between = 5;
+  static const double _inset = 6;
+  static const double _round = 46;
+  static const double _between = 4;
 
   /// How high the bar stands.
   static double heightOf(BuildContext context) => _round + 2 * _inset;
@@ -78,7 +78,7 @@ class PlaceBar extends StatelessWidget {
           children: [
             Expanded(
               child: _Deep(
-                corner: 31,
+                corner: 29,
                 child: Padding(
                   padding: const EdgeInsets.all(_inset),
                   child: LayoutBuilder(builder: (context, room) => _line(context, room.maxWidth)),
@@ -103,7 +103,7 @@ class PlaceBar extends StatelessWidget {
     final scaler = _scaler(context);
     bool isNamed(int index) =>
         index == chosen &&
-        _width(places[index].name, style, scaler, Directionality.of(context)) + 48 <= own;
+        _width(places[index].name, style, scaler, Directionality.of(context)) + 38 <= own;
 
     return Stack(
       children: [
@@ -186,7 +186,7 @@ class _Mark extends StatelessWidget {
 
 /// The round button beside the bar: the assistant, from wherever the reader is.
 class AskDisc extends StatelessWidget {
-  const AskDisc({super.key, required this.says, required this.onTap, this.size = 62});
+  const AskDisc({super.key, required this.says, required this.onTap, this.size = 58});
 
   final String says;
   final VoidCallback onTap;
@@ -249,12 +249,12 @@ class PlaceKey extends StatelessWidget {
     final key = Flex(
       direction: isLying ? Axis.horizontal : Axis.vertical,
       mainAxisAlignment: MainAxisAlignment.center,
-      spacing: isLying && isNamed ? 6 : 0,
+      spacing: isLying && isNamed ? 5 : 0,
       children: [
         Stack(
           clipBehavior: Clip.none,
           children: [
-            Icon(place.sign, size: 22, color: ink),
+            Icon(place.sign, size: 21, color: ink),
             if (place.count > 0)
               PositionedDirectional(
                 top: -2,
