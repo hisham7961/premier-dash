@@ -72,6 +72,7 @@ const list = computed(() => rows.value.flatMap((row) => row.cells.filter(({ cell
           <td v-for="{ key, label, cell } in row.cells" :key="key">
             <button v-if="cell" type="button" class="cell" :class="`cell--${shade(cell)}`" :aria-label="said(row, label, cell)" @click="$emit('open', cell.filter)">
               <span v-if="cell.count > 0" class="cell__count num">{{ count(cell.count) }}</span>
+              <span v-else-if="cell.proposed > 0" class="cell__count cell__count--proposed num">{{ count(cell.proposed) }}</span>
               <span v-for="remark in remarks(cell)" :key="remark" class="cell__remark figures">{{ remark }}</span>
             </button>
             <span v-else class="sr-only">{{ t('legal.risk.heatNothing') }}</span>
@@ -122,14 +123,14 @@ const list = computed(() => rows.value.flatMap((row) => row.cells.filter(({ cell
 .cell:hover { border-color: var(--text-3); }
 .cell:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 .cell__count { font-size: var(--type-4); font-weight: 400; }
+.cell__count--proposed { display: none; color: var(--text-3); }
 .cell__remark { font-size: var(--type-0); text-align: center; }
 
 /* Where a cell is no wider than a word its number stands alone; the table under it says the rest. */
 @container (max-width: 400px) {
-    .grid__corner { width: 4rem; }
-    .grid__table { border-spacing: var(--space-1) var(--space-1); }
+    .grid__corner { width: 3.25rem; }
     .grid__table thead th { padding-inline: 0; }
-    .cell__count + .cell__remark { display: none; }
-    .cell__remark { overflow-wrap: anywhere; }
+    .cell__count--proposed { display: inline; }
+    .cell__remark { display: none; }
 }
 </style>

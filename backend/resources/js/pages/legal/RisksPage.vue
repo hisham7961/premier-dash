@@ -208,7 +208,7 @@ function recorded() {
             <RiskGrid v-else :grid="cells" @open="openCell" />
           </ResourceState>
         </Tile>
-        <Tile v-if="places.length > 1 || alternatives.length > 0" :title="t(alternatives.length > 0 ? 'legal.risk.onlyOne' : 'legal.risk.byPlace')" :wide="4">
+        <Tile v-if="places.length > 1 || alternatives.length > 0" :title="t(alternatives.length > 0 ? 'legal.risk.onlyOne' : 'legal.risk.byPlace')" :wide="4" class="beside-grid">
           <div v-for="group in alternatives" :key="group.group" class="group">
             <p class="none">{{ t(`legal.risk.${group.because === 'undecided' ? 'undecided' : 'governed'}`) }}</p>
             <ul class="readings">
@@ -270,10 +270,11 @@ function recorded() {
 .none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .scope { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .group { display: grid; gap: var(--space-2); }
-.group + .scope { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .group { margin-block-start: var(--space-5); }
 .second { margin: var(--space-6) 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-2); }
 .readings { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .readings li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-5); font-size: var(--type-2); line-height: var(--leading-body); }
 .readings a { flex: 1 1 14rem; min-width: 0; color: var(--text); }
+/* Under the grid, which has a row to itself in a window of this width, it has the whole row as well. */
+@media (min-width: 720px) and (max-width: 1099px) { .beside-grid { grid-column: 1 / -1; } }
 </style>

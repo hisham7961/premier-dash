@@ -21,10 +21,10 @@ const { t, locale } = useI18n();
 
 const columns = computed(() => withCompany([
     { key: 'title', label: t('legal.risk.risk'), primary: true, prose: true },
+    { key: 'deadline', label: t('legal.risk.deadline'), nowrap: true, figure: true },
     { key: 'marks', label: t('legal.risk.marks') },
     { key: 'handling', label: t('legal.risk.handling') },
     { key: 'penalty', label: t('legal.risk.penalty'), align: 'end' },
-    { key: 'deadline', label: t('legal.risk.deadline'), align: 'end', nowrap: true, figure: true },
 ], props.every, t('legal.frame.company')));
 
 const page = (row) => ({ name: 'legal.risk', params: { risk: row.id }, query: underItsCompany(row, props.every) });

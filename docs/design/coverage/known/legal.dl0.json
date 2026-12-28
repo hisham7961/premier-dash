@@ -140,6 +140,66 @@
       "page": "legal.status",
       "what": "^\\\"إدخال قائمة التزامات\\\"|the table \\\"الالتزامات\\\"|due=overdue",
       "why": "The filter named due is a lens over the rows now, and what it narrows to is the same list at the same address."
+    },
+    {
+      "page": "legal(\\..*)?|frame",
+      "what": "^2026-12-28 \"شركة خط الأرز",
+      "why": "Every page of the centre carries one magnifier in the command bar. It opens the map of the centre, and what it finds comes with the first letter typed; the tour types nothing into it, so what the search field led to is not opened from here. The day stood in a line of what the search found."
+    },
+    {
+      "page": "legal.calendar",
+      "what": "^PUT /legal/jurisdictions/\\d+/holidays/",
+      "why": "The form of the days off and what it sends are as they were; the tour saves one form of a kind, and here it saved the weekend, which stands before it."
+    },
+    {
+      "page": "legal.officer",
+      "what": "officer/leave",
+      "why": "The dialog opens with the same questions and the same press, and sends the same words; the tour did not press it a second time, and officerPage.test.mjs holds what it sends."
+    },
+    {
+      "page": "legal.officerRun|legal.review",
+      "what": "^(2026-12-28|\\d\\d:\\d\\d) \"(جولة|مراجعة)\"",
+      "why": "The day and hour of the record are its name in the head, and are not said again in the command bar."
+    },
+    {
+      "page": "legal.status",
+      "what": "^(5|2026-12-28) \"",
+      "why": "Said once: the count of what is not known is a line of the lead, and the day of a duty stands in its own row."
+    },
+    {
+      "page": "legal.legalHistory",
+      "what": "^2026-12-28 \"اليوم\"",
+      "why": "The day is over what happened on it, once, and not in every line."
+    },
+    {
+      "page": "legal.risk",
+      "what": "^4 \"تأخر تجديد",
+      "why": "The name of the record is in its head, and is not said again over the page."
+    },
+    {
+      "page": "legal.overview",
+      "what": "^تظهر أولاً دائماً",
+      "why": "The words stand in the tile without speaking of where the share is on the page."
+    },
+    {
+      "page": "legal.overview",
+      "what": "^09:00 \"حُسبت",
+      "why": "It is the hour of the last working out, which moves with the world the tour is shown."
+    },
+    {
+      "page": "legal.overview",
+      "what": "the table \\\"ما هو مستحق\\\"",
+      "why": "The entities with nothing due are named together under the table, each a way to its own page."
+    },
+    {
+      "page": "legal.overview",
+      "what": "^(0|6) \"",
+      "why": "A standing nobody is in has no line of its own, and one that is held is said once, beside the share."
+    },
+    {
+      "page": "legal.overview|legal.approvals",
+      "what": "^GET /legal/entities\\?",
+      "why": "Every page of the centre carries one magnifier in the command bar. It opens the map of the centre, and what it finds comes with the first letter typed; the tour types nothing into it, so what the search field led to is not opened from here. The question was put by a page it led to."
     }
   ]
 }

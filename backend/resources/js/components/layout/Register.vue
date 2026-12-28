@@ -87,7 +87,7 @@ const exceptionCounted = computed(() => props.exception !== null && props.except
           v-for="lens in lenses" :key="lens.key" type="button" class="reg__lens"
           :class="{ 'reg__lens--on': lens.key === on }" :aria-pressed="lens.key === on"
           @click="emit('lens', lens.key)"
-        >{{ lens.label }}<span v-if="lens.held !== null && lens.held !== undefined" class="reg__many"><FigureText :value="lens.held" kind="count" /></span></button>
+        >{{ lens.label }}{{ ' ' }}<span v-if="lens.held !== null && lens.held !== undefined" class="reg__many"><FigureText :value="lens.held" kind="count" /></span></button>
       </div>
       <div v-if="$slots.bar" class="reg__bar"><slot name="bar" /></div>
     </div>
