@@ -1,6 +1,6 @@
 # The shared parts as they are
 
-Counted on 27 December 2026 at `eabc9b7b5`, over 1,621 Vue files and 1,041 Dart files (without the dictionaries). "Reach" is how many of the 428 web pages have the part somewhere beneath them; "files" is how many files bring it in. The list of pages is in `INVENTORY.md`.
+Counted on 27 December 2026 at `eabc9b7b5`, over 1,621 Vue files and 1,041 Dart files (without the dictionaries). "Reach" is how many of the 428 web pages have the part somewhere beneath them; "files" is how many files bring it in. Every page and what it holds is in `coverage/web.md`.
 
 ## Web: what one mend reaches
 

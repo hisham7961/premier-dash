@@ -55,6 +55,8 @@ Thumbs.db
 *.log
 node_modules/
 coverage/
+# The register of the design is no measurement of tests.
+!/docs/design/coverage/
 .phpactor.json
 
 # What a measurement leaves behind (tools/bench).

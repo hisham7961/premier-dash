@@ -14,7 +14,7 @@
  *   --only=REGEX      pages whose address or name in the router fits, as `--only='^/legal/tax'`
  *   --as=NAMES        whose tokens of the file, `owner` unless said otherwise; `all` is every one of
  *                     READERS below, and `guest` is somebody who is not signed in
- *   --languages=ar,en  --themes=light,dark  --widths=desktop,phone (and tablet)
+ *   --languages=ar,en  --themes=light,dark  --widths=desktop,phone (and tablet, and narrow for 375 points)
  *   --corners=...     `ar-light-desktop,en-dark-phone`: these alone, in place of the three above
  *   --records=2       how many records of one kind are opened, those that differ most from each other
  *   --offices=trading  which offices of the AI Workforce Center its pages are opened in, by the names in the
@@ -26,23 +26,52 @@
  *   --workers=4       pages open at once
  *   --serve=PORT      start the application over DB_DATABASE and stop it afterwards; without it one is
  *                     running at SHOT_BASE, and `tour/serve.php` says how to start one without a limit a minute
+ *   --says            take down what every page says and does, and what each press brings, in
+ *                     `SHOT_DIR/says`, for `compare.mjs`; a page is judged besides only with --judged
+ *   --clothes         with --says: look on each page for what is not of the design system (`tour/clothes.mjs`)
+ *   --round           with --says: press what stands round every page on the first page that is opened
+ *   --like=FOLDER     open the addresses another run took down there, and what the router has besides
+ *   --go-on           leave out what stands in `SHOT_DIR/says` already: a run may be stopped and taken up again
+ *   --presses=90      how often one page is pressed with --says
+ *   --now=TIME        the time it is, for the server and for the browser: `2026-12-28T06:00:00Z`
+ *   --letters=FOLDER  the letters of the font server, from a folder with `fonts.css`, where no page may ask outside
  *   --again           only what had a fault the last time, read from `faults.json` in SHOT_DIR
  *   --list            say which addresses would be opened first, and stop
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { asked as askedFor, stop } from './tour/asked.mjs';
+import { dressed, wordsOf } from './tour/clothes.mjs';
+import { letters } from './tour/letters.mjs';
+import { fileName, keptBefore, toldIn } from './tour/kept.mjs';
 import { Lane, SIZES, opener } from './tour/opening.mjs';
 import { filesByMark, firstAddresses, plainAddresses, theRouter, theServer } from './tour/pages.mjs';
 import { write } from './tour/report.mjs';
 import { served } from './tour/server.mjs';
+import { AGAIN, MOST } from './tour/telling.mjs';
 import { vocabulary } from './tour/words.mjs';
 
 const order = askedFor(Object.keys(SIZES));
 const { flags, corners: CORNERS, states: STATES, records: RECORDS, workers: WORKERS, only: ONLY, out: OUT, base: BASE, tokens, people, readers, fits } = order;
 /** One language and one width, with the themes to judge in it: a page is loaded once for them all. */
 const WINDOWS = [...Map.groupBy(CORNERS, ({ language, width }) => `${language} ${width}`).values()].map((mine) => ({ language: mine[0].language, width: mine[0].width, themes: mine.map(({ theme }) => theme) }));
+
+/** What the tour ended with, once it has. */
+let ended = null;
+
+/** Where what the pages say is written, and what another run opened. */
+const SAYS = flags.says ? join(OUT, 'says') : null;
+const HELD = join(OUT, 'held'); // With its answers held back a page is a picture, and what it says is not compared.
+if (SAYS) for (const folder of [SAYS, HELD]) mkdirSync(folder, { recursive: true });
+const LIKE = flags.like === 'kept' ? keptBefore() : typeof flags.like === 'string' ? toldIn(flags.like) : null;
+const NOW = typeof flags.now === 'string' ? flags.now : null;
+if (NOW) process.env.TOUR_NOW = NOW; // For the server, where this starts one.
+
+/** The forms that were gone through already, for each reader, language and width. */
+const forms = new Map();
+const explored = ({ reader, language, width }) => { const key = `${reader} ${language} ${width}`; if (!forms.has(key)) forms.set(key, new Set()); return forms.get(key); };
+if (SAYS && flags['go-on']) for (const one of toldIn(OUT)) for (const form of one.forms ?? []) explored(one).add(form);
 
 /* ── What there is to open ─────────────────────────────────────────────────────────────── */
 
@@ -62,11 +91,16 @@ if (flags.list) {
 const stopServer = await served(order);
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH ?? 'playwright');
 // Stopped by hand, the tour still writes what it has: the browser is not to go before it does.
-const browser = await chromium.launch({ handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
+const launched = () => chromium.launch({ handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
+let browser = await launched();
+/** Another browser in the place of one that is gone. */
+let another = null;
+const theBrowser = () => (browser.isConnected() ? browser : (another ??= launched().then((one) => { [browser, another] = [one, null]; return one; })));
 const marks = await filesByMark();
 const open = opener({
     base: BASE, tokens, router, pages, fileOf, frameOf, press: Boolean(flags.press), book: await vocabulary(),
-    pictures: flags.pictures ? ({ reader, address, language, theme, width, state, pressed }) => join(OUT, 'pictures', `${[reader, address.replace(/^\//, '').replace(/[^\w]+/g, '-') || 'start', language, theme, width, state === 'ordinary' ? null : state, pressed?.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40)].filter(Boolean).join('.')}.jpg`) : null,
+    says: SAYS ? { explored, round: Boolean(flags.round), judged: Boolean(flags.judged), dress: flags.clothes ? await dressed() : null } : null,
+    pictures: !flags.pictures ? null : SAYS ? ({ theme, path, ...view }) => join(OUT, 'pictures', `${fileName(view, theme, path)}.jpg`) : ({ reader, address, language, theme, width, state, pressed }) => join(OUT, 'pictures', `${[reader, address.replace(/^\//, '').replace(/[^\w]+/g, '-') || 'start', language, theme, width, state === 'ordinary' ? null : state, pressed?.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40)].filter(Boolean).join('.')}.jpg`),
 });
 
 const began = Date.now();
@@ -96,9 +130,46 @@ function frameOf(reader, name) {
     return frames.get(key);
 }
 
+/** The pages that were taken down already with one record, for each reader and window. */
+const met = new Set();
+
+/** Opens a view, and once more where the browser did not live through it. */
+async function lived(lane, view, options) {
+    const gone = /crashed|has been closed|Target closed|Browser closed/;
+    for (let times = 1; ; times++) {
+        const before = SAYS ? new Set(explored(view)) : null;
+        try { return await open(lane, view, options); } catch (error) {
+            if (!gone.test(error.message) || ended !== null) throw error;
+            await lane.leave();
+            // What it had gone through was not taken down.
+            if (before) for (const one of [...explored(view)]) if (!before.has(one)) explored(view).delete(one);
+            if (times === 2) await browser.close().catch(() => {});
+            if (times === 3) return { faults: [{ kind: 'broken', what: 'the browser does not live through this page', file: null, at: null }], opened: false, links: [], asked: new Set() };
+        }
+    }
+}
+
+const NOWHERE = new Set(SAYS ? Object.values(await wordsOf()).map(({ states }) => states?.notFound) : []);
+
 /** Opens one view and takes down what came of it. */
 async function visit(lane, view, options) {
-    const { faults: found, ...result } = await open(lane, view, options);
+    const isHeld = (view.state ?? 'ordinary') !== 'ordinary';
+    const kept = SAYS ? join(isHeld ? HELD : SAYS, `${fileName(view)}.json`) : null;
+    // A page that was only looked at is still to be pressed.
+    const isThere = Boolean(flags['go-on']) && kept !== null && existsSync(kept) && !(flags.press && !isHeld && JSON.parse(readFileSync(kept, 'utf8')).look);
+    const kind = [view.reader, view.language, view.width, view.page].join(' ');
+    const most = !SAYS ? undefined : { ...(view.most ?? (met.has(kind) ? AGAIN : MOST)), ...(flags.presses ? { presses: Number(flags.presses) } : {}) };
+    met.add(kind);
+    const { faults: found, ...result } = isThere ? JSON.parse(readFileSync(kept, 'utf8')).opening : await lived(lane, { ...view, most }, options);
+    const { told: all, asked: paths, ...opening } = result;
+    // A page that says there is no such page is told as what it is, and never as the page that was asked for.
+    const isNowhere = all && view.name !== 'not-found' && NOWHERE.has(all.heading);
+    if (isNowhere) found.push({ kind: 'nowhere', what: 'nothing stands at this address, so nothing was told of its page', file: null, at: null });
+    const told = isNowhere ? null : all;
+    // What was cut off is taken down by the next run, and whoever goes on has to find nothing of it.
+    if (kept && !isThere && (told || (isHeld && opening.opened)) && ended === null) {
+        writeFileSync(kept, JSON.stringify({ address: view.address, page: view.page, name: view.name, reader: view.reader, language: view.language, width: view.width, ...(isHeld ? { state: view.state } : {}), from: view.found ?? null, most, ...(flags.press || isHeld ? {} : { look: true }), ...told, opening: { ...opening, asked: [...paths], faults: found } }));
+    }
     const { reader, address, page, name, language, width, themes, found: from = null, state = 'ordinary' } = view;
     // An address out of the list of records that no page of this reader's led to: that it is refused
     // is how it should be. Its page is judged for how it says so, and what it leads to is nobody's.
@@ -116,7 +187,7 @@ async function visit(lane, view, options) {
 async function through(queue, each) {
     let [busy, done] = [0, 0];
     await Promise.all(Array.from({ length: WORKERS }, async () => {
-        const lane = new Lane(browser, tokens, marks);
+        const lane = new Lane(theBrowser, tokens, marks, { now: NOW, letters: flags.letters ? letters(flags.letters) : null });
         while (queue.length > 0 || busy > 0) {
             const view = queue.shift();
             if (view === undefined) { await new Promise((next) => { setTimeout(next, 150); }); continue; }
@@ -151,6 +222,9 @@ async function find(reader, wanted = fits) {
     if (who === null && reader !== 'guest') stop(`${reader} is not signed in to this database.`);
     if (who?.is_owner === true) owners.add(reader);
     const route = await first(reader);
+    // The same records as another run opened, whatever this one would have chosen, and what the router has besides.
+    const isHere = (one) => one.language === WINDOWS[0].language && one.width === WINDOWS[0].width;
+    const like = LIKE ? [...new Map(LIKE.filter((one) => one.reader === reader).sort((a, b) => isHere(a) - isHere(b)).map((one) => [one.address, one])).values()] : null;
     const seen = (one) => ({ ...one, reader, ...WINDOWS[0] });
     const queue = [];
     const judged = new Map();
@@ -168,7 +242,7 @@ async function find(reader, wanted = fits) {
 
     const each = async (lane, view) => {
         looked.add(view.address);
-        const { links } = view.onlyTheWay ? await open(lane, view, { finding: true }) : await visit(lane, view, { finding: true });
+        const { links } = view.onlyTheWay ? await lived(lane, view, { finding: true }) : await visit(lane, view, { finding: true });
         for (const link of links) {
             const one = route.take(goingOn(link, view.address), view.address);
             if (one !== null && wanted(one)) queue.push(seen(one));
@@ -176,6 +250,13 @@ async function find(reader, wanted = fits) {
         }
     };
 
+    if (like?.length > 0) {
+        const names = new Set(like.map(({ name }) => name));
+        queue.push(...like.filter(wanted).map(({ address, page, name, from, most }) => seen({ address, page, name, found: from, most })), ...route.all().filter((one) => wanted(one) && !names.has(one.name)).map(seen));
+        await through(queue, visit);
+
+        return who;
+    }
     for (const one of route.all()) if (wanted(one)) queue.push(seen(one));
     await through(queue, each);
 
@@ -306,10 +387,8 @@ async function frame(due) {
             more--;
         }
     }
-    await through(queue, async (lane, view) => { const { asked: paths } = await open(lane, view); asked.push({ reader: view.reader, name: view.name, paths }); });
+    await through(queue, async (lane, view) => { const { asked: paths } = await lived(lane, view); asked.push({ reader: view.reader, name: view.name, paths }); });
 }
-
-let ended = null;
 
 /** Writes what was found, once, and says with a number whether anything was. */
 function finish(cut = false) {

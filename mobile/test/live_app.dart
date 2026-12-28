@@ -63,12 +63,24 @@ class LiveStore extends SecureStore {
 /// A widget test runs on a clock of its own, where a socket's answer never arrives by itself. A
 /// process that has already finished has no such trouble.
 class LiveClient extends http.BaseClient {
+  LiveClient({this.remembers = false});
+
+  /// Whether a question that was asked before is answered as it was, without asking the server again.
+  /// Nothing is ever written, so the answer is the same.
+  final bool remembers;
+  final _remembered = <String, http.Response>{};
+
+  void forget() => _remembered.clear();
+
   /// What the server would not answer or failed at, each with its status and its address.
   final refused = <String>[];
 
   /// What would have been written. Nothing is: only what reads is asked of the server. A question
   /// too long for an address is sent as a `POST` and reads all the same.
   final wrote = <String>[];
+
+  /// Everything the app asked for, in its order: how, where, and with which words.
+  final asked = <({String method, String to, String? body})>[];
 
   /// What the server answered to each address, as it came.
   final answers = <String, String>{};
@@ -94,6 +106,20 @@ class LiveClient extends http.BaseClient {
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final isQuestion = request.method == 'POST' && request.url.path.endsWith('/query');
+    if (!request.url.path.endsWith('/client-errors')) {
+      this.asked.add((
+        method: request.method,
+        to: '${request.url.path}${request.url.hasQuery ? '?${request.url.query}' : ''}',
+        body: switch (request) {
+          http.Request(:final body) when body.isNotEmpty => body,
+          http.MultipartRequest(:final fields, :final files) => jsonEncode({
+            ...fields,
+            for (final file in files) file.field: '<a file>',
+          }),
+          _ => null,
+        },
+      ));
+    }
     if (request.method != 'GET' && !isQuestion) {
       // The app's own report of a fault, which the fault itself has been taken down for already.
       if (!request.url.path.endsWith('/client-errors')) {
@@ -118,6 +144,16 @@ class LiveClient extends http.BaseClient {
     }
 
     final asked = '${request.url.path}${request.url.hasQuery ? '?${request.url.query}' : ''}';
+    final question =
+        '$asked ${request.headers['accept-language']} ${isQuestion ? (request as http.Request).body : ''}';
+    if (_remembered[question] case final known?) {
+      return http.StreamedResponse(
+        Stream.value(known.bodyBytes),
+        known.statusCode,
+        headers: known.headers,
+        request: request,
+      );
+    }
     final answer = Process.runSync('curl', [
       '--silent',
       '--globoff',
@@ -141,16 +177,14 @@ class LiveClient extends http.BaseClient {
     final about = isQuestion ? '?${(request as http.Request).body.hashCode}' : '';
     answers['$asked$about'] = utf8.decode(body, allowMalformed: true);
 
-    return http.StreamedResponse(
-      Stream.value(body),
-      status,
-      headers: {
-        for (final line in head.skip(1))
-          line.substring(0, line.indexOf(':')).toLowerCase(): line
-              .substring(line.indexOf(':') + 1)
-              .trim(),
-      },
-      request: request,
-    );
+    final headers = {
+      for (final line in head.skip(1))
+        line.substring(0, line.indexOf(':')).toLowerCase(): line
+            .substring(line.indexOf(':') + 1)
+            .trim(),
+    };
+    if (remembers) _remembered[question] = http.Response.bytes(body, status, headers: headers);
+
+    return http.StreamedResponse(Stream.value(body), status, headers: headers, request: request);
   }
 }

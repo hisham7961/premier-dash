@@ -9,9 +9,11 @@ import { BACKEND } from './pages.mjs';
 import { judge, unnamed, whereabouts } from './judge.mjs';
 import { alike } from './report.mjs';
 import { A_NAME, LETTERS, SIGNS } from './signs.mjs';
+import { roundIn, tellAll } from './telling.mjs';
 import { faultOf, isSaid, READ_IN, textsOf } from './words.mjs';
 
-export const SIZES = { desktop: { width: 1440, height: 1000 }, phone: { width: 390, height: 844 }, tablet: { width: 820, height: 1180 } };
+export const SIZES = { desktop: { width: 1440, height: 1000 }, phone: { width: 390, height: 844 }, narrow: { width: 375, height: 812 }, tablet: { width: 820, height: 1180 } };
+export const HELD_IN_A_HAND = new Set(['phone', 'narrow']);
 const PATIENCE = 45_000;
 /** As the server refuses and as it fails, in `bootstrap/app.php`. */
 const ANSWERS = {
@@ -27,10 +29,13 @@ export class Lane {
     #key = null;
     #window = null;
 
-    constructor(browser, tokens, marks) {
+    /** @param {object|function} browser a browser, or what hands over the one that lives; @param {object} more `now`, the time it is for whoever looks, and `letters`, which hands over the letters a page asks another server for */
+    constructor(browser, tokens, marks, { now = null, letters = null } = {}) {
         this.browser = browser;
         this.tokens = tokens;
         this.marks = marks;
+        this.now = now;
+        this.letters = letters;
     }
 
     async page({ reader, language, width }) {
@@ -38,8 +43,10 @@ export class Lane {
         if (this.#key !== key) {
             await this.leave();
             this.#key = key;
-            this.#window = await this.browser.newContext({ viewport: SIZES[width], locale: language, reducedMotion: 'reduce', deviceScaleFactor: 1, hasTouch: width === 'phone', acceptDownloads: true });
+            this.#window = await (typeof this.browser === 'function' ? await this.browser() : this.browser).newContext({ viewport: SIZES[width], locale: language, reducedMotion: 'reduce', deviceScaleFactor: 1, hasTouch: HELD_IN_A_HAND.has(width), acceptDownloads: true });
             await this.#window.addInitScript(whereabouts, this.marks);
+            if (this.now) await this.#window.addInitScript(isNow, Date.parse(this.now));
+            await this.letters?.(this.#window);
             // Nothing of the page before is remembered: an address is opened as somebody opens one they were sent.
             await this.#window.addInitScript(({ token, chosen }) => {
                 try {
@@ -47,6 +54,8 @@ export class Lane {
                     localStorage.clear();
                     if (token) sessionStorage.setItem('premier.token', token);
                     localStorage.setItem('premier.locale', chosen);
+                    // Whoever never chose sees the theme of the release. One who follows the device sees the one that is asked for.
+                    localStorage.setItem('premier.theme', 'system');
                 } catch { /* A page of its own, with no storage. */ }
                 // Nothing moves: a colour half way to the next theme is no colour of either.
                 const still = new CSSStyleSheet();
@@ -68,8 +77,20 @@ export class Lane {
     }
 }
 
+/** Runs before a page's own code: its day begins at the time that was said, and goes on from there. */
+function isNow(start) {
+    const Real = Date;
+    const apart = start - Real.now();
+    const now = () => Real.now() + apart;
+    globalThis.Date = new Proxy(Real, {
+        construct: (_, given, as) => Reflect.construct(Real, given.length === 0 ? [now()] : given, as === globalThis.Date ? Real : as),
+        apply: () => new Real(now()).toString(),
+        get: (of, name) => (name === 'now' ? now : Reflect.get(of, name)),
+    });
+}
+
 /** Waits until what was asked for has come, nothing on the page says that it is waiting, and nothing moves. */
-async function settled(page, pending, { heedful = true, patience = PATIENCE, enough = () => false } = {}) {
+async function settled(page, pending, { heedful = true, patience = PATIENCE, enough = () => false, still = 5 } = {}) {
     const start = Date.now();
     for (let quiet = 0; Date.now() - start < patience && !enough();) {
         await page.waitForTimeout(70);
@@ -80,7 +101,7 @@ async function settled(page, pending, { heedful = true, patience = PATIENCE, eno
                 || document.getAnimations().some((one) => one.playState === 'running' && one.effect?.getComputedTiming().iterations !== Infinity);
         }, heedful).catch(() => true);
         quiet = busy ? 0 : quiet + 1;
-        if (quiet >= 5) return true;
+        if (quiet >= still) return true;
     }
 
     return false;
@@ -98,10 +119,11 @@ export function failure({ debug } = {}) {
 }
 
 /**
- * @param {object} world `{ base, tokens, router, pages, fileOf, book, press, pictures, frameOf }`
+ * @param {object} world `{ base, tokens, router, pages, fileOf, book, press, pictures, frameOf, says }`; with `says` a page is
+ *   taken down whole (`telling.mjs`) and `says.judged` tells whether it is judged besides
  * @returns {function} opens one view and hands back what was found
  */
-export function opener({ base, tokens, router, pages, fileOf, book, press, pictures, frameOf }) {
+export function opener({ base, tokens, router, pages, fileOf, book, press, pictures, frameOf, says = null }) {
     const isApi = (url) => url.startsWith(`${base}/api/`);
     /** Whose menus and bars were pressed already: they are the same round every page. */
     const framed = new Set();
@@ -115,6 +137,8 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
         let [closing, wrote, pressed] = [false, false, null];
         /** What was asked for and is held back. */
         const held = new Set();
+        /** Every request, as it left, for whoever takes the page down. */
+        const requests = [];
         const note = (kind, what, { file = null, at = null, theme = null } = {}) => faults.push({ kind, what, file: file ?? of?.file ?? null, at, theme, ...(pressed ? { pressed } : {}) });
         const ours = (path) => state === 'ordinary' || frameOf(reader, name).has(path);
 
@@ -126,6 +150,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
             if (!request.url().startsWith(base)) return;
             const { pathname } = new URL(request.url());
             if (isApi(request.url())) asked.add(pathname);
+            if (says && isApi(request.url())) requests.push({ method: request.method(), url: request.url(), body: request.postData() });
             if (!isApi(request.url()) || state !== 'loading' || ours(pathname)) pending.add(request);
         });
         page.on('requestfinished', (request) => pending.delete(request));
@@ -162,6 +187,8 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
             const link = name.startsWith('outside.') ? tokens.links?.[name.slice(8)] ?? '' : '';
             await page.emulateMedia({ colorScheme: themes[0] });
             await page.goto(base + address + link, { waitUntil: 'commit', timeout: PATIENCE });
+            // What the page before it was still asking for is asked by nobody now, and nothing says that it ended.
+            pending.clear();
             const came = await settled(page, pending, { heedful: state !== 'loading' });
             // The part of the application a page is written in comes by itself, and a page without its name has not come yet.
             const named = () => [...document.querySelectorAll('h1')].some((one) => one.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
@@ -174,6 +201,35 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
             return came;
         };
 
+        /**
+         * Comes to the page anew without loading the application once more: by its own router, over an address it does not
+         * have. False where that is not possible; whoever asks looks whether the page is as it was.
+         */
+        const comeAgain = async () => {
+            const went = await page.evaluate(async (to) => {
+                const router = document.querySelector('#app')?.__vue_app__?.config.globalProperties.$router;
+                if (!router) return false;
+                // Whoever waits for a request that was caught would wait for ever.
+                const inTime = (going) => Promise.race([going.then(() => true), new Promise((late) => { setTimeout(late, 3000, false); })]);
+                return await inTime(router.push('/no-such-page')) && location.pathname === '/no-such-page' && inTime(router.push(to));
+            }, address).catch(() => false);
+            if (went) { await settled(page, pending, { patience: 12_000, still: 3 }); await Promise.allSettled(bodies); }
+
+            return went;
+        };
+        /** What can be pressed where no page is: that stands round every page. */
+        const alone = async () => {
+            const went = await page.evaluate(async () => {
+                const router = document.querySelector('#app')?.__vue_app__?.config.globalProperties.$router;
+                await Promise.race([router?.push('/no-such-page'), new Promise((late) => { setTimeout(late, 3000); })]);
+                return location.pathname === '/no-such-page';
+            }).catch(() => false);
+            if (!went) return [];
+            await settled(page, pending, { patience: 12_000, still: 3 });
+
+            return roundIn(page);
+        };
+
         /** Judges what is on the page now, in each theme, and hands back what the page says of itself. */
         const look = async () => {
             const texts = textsOf([...answers].map(([url, body]) => [new URL(url).pathname.replace('/api/v1', ''), body]));
@@ -183,7 +239,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
                     await page.emulateMedia({ colorScheme: theme });
                     await settled(page, pending, { heedful: false, patience: 2000 });
                 }
-                const seen = await page.evaluate(judge, { locale: language, theme, phone: width === 'phone', signs: SIGNS, aName: A_NAME, letters: LETTERS });
+                const seen = await page.evaluate(judge, { locale: language, theme, phone: HELD_IN_A_HAND.has(width), signs: SIGNS, aName: A_NAME, letters: LETTERS });
                 for (const fault of seen.faults) {
                     const ofTheme = ['contrast', 'theme'].includes(fault.kind);
                     // What looks like a key and came with an answer is the server's code, and no word that is missing here.
@@ -209,7 +265,13 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
             result.opened = of?.path === new URL(at, base).pathname || result.led === name;
             if (!came) note('waits', `the page was still waiting after ${PATIENCE / 1000} seconds${pending.size > 0 ? ` for ${[...pending].map((one) => place(one.url())).join(', ')}` : ''}`);
 
-            if (result.opened && (state === 'ordinary' || held.size > 0)) {
+            if (says && state === 'ordinary') result.told = await tell(came);
+            if (says && (state === 'ordinary' ? result.opened && !says.judged : true)) {
+                if (state !== 'ordinary' && result.opened && held.size > 0) { result.judged = true; await shot([]); }
+                if (result.told) { links.push(...result.told.things.filter(({ kind, to }) => kind === 'link' && to.startsWith('/')).map(({ to }) => to), ...result.told.presses.flatMap(({ to, things }) => [to, ...things.map((one) => one.to)]).filter((to) => to?.startsWith('/'))); [result.heading, result.window] = [result.told.heading, result.told.window]; }
+                if (finding && result.told) links.push(...await fromARow(page, arrive));
+            } else if (result.opened && (state === 'ordinary' || held.size > 0)) {
+                if (says) await arrive();
                 const seen = await look();
                 [result.judged, result.heading, result.window, result.tall] = [true, seen.heading, seen.window, seen.tall];
                 links.push(...seen.links);
@@ -224,6 +286,45 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
         await page.close().catch(() => {});
 
         return result;
+
+        /** Keeps a picture of the page as it stands, in each theme. */
+        async function shot(path) {
+            if (!pictures) return;
+            for (const theme of themes) {
+                if (themes.length > 1) { await page.emulateMedia({ colorScheme: theme }); await page.waitForTimeout(60); }
+                await page.screenshot({ path: pictures({ ...view, theme, path }), type: 'jpeg', quality: 72, fullPage: true }).catch(() => {});
+            }
+        }
+
+        /** Takes the page down whole. What would write is caught here and goes nowhere. */
+        async function tell(came) {
+            await page.setExtraHTTPHeaders({ 'x-only-read': 'yes' });
+            await page.route((url) => isApi(url.href), (route) => {
+                if (route.request().method() === 'GET' || /\/query$/.test(new URL(route.request().url()).pathname)) return route.continue();
+                wrote = route.request().method();
+                pending.delete(route.request());
+                return undefined;
+            });
+
+            return {
+                came,
+                ...await tellAll({
+                    page, arrive, comeAgain: name.startsWith('outside.') || reader === 'guest' ? async () => false : comeAgain, alone, requests, press, shot, most: view.most, explored: says.explored(view),
+                    settle: () => settled(page, pending, { patience: 12_000, still: 3, enough: () => wrote !== false }).then(() => Promise.allSettled(bodies)),
+                    stand: () => page.evaluate(() => ({
+                        path: location.pathname, url: location.pathname + location.search, look: `${document.documentElement.lang} ${document.documentElement.dataset.theme}`,
+                        dialogs: [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].filter((el) => el.checkVisibility()).length,
+                    })),
+                    isWriting: () => { const is = wrote; wrote = false; return is; },
+                    dress: says.dress ? async () => { const found = []; for (const theme of themes) { await page.emulateMedia({ colorScheme: theme }); await settled(page, pending, { heedful: false, patience: 1500 }); found.push(...await says.dress(page, { theme, width })); } return found; } : null,
+                    // What stands round every page is pressed on the first page alone.
+                    within: name === 'dashboard' || name.startsWith('outside.') || reader === 'guest' || (says.round && isFirstOf(says.explored(view))) ? 'body' : 'main',
+                }),
+            };
+        }
+
+        /** Whether nobody pressed yet what stands round every page: a part of the application walked alone has no start page to do it on. */
+        function isFirstOf(explored) { if (explored.has('round')) return false; explored.add('round'); return true; }
 
         /** Presses, one after the other, what opens something, and judges what came. No request that writes leaves the browser. */
         async function pressAll() {

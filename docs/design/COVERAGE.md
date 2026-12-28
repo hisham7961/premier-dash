@@ -25,6 +25,67 @@ A surface that is added appears by itself and is open. `--check` fails while one
 
 A line may not be closed by the one who opened it, nor many lines by one sentence.
 
+**And it is the Control Room's alone.** `SYSTEM.md` names three things that belong to the other two directions, and a surface that has one of them is open, whatever else is written about it and however good it looks:
+
+| | What is counted | What stays |
+|---|---|---|
+| `paper` | a line between one row and the next, or a ground of ruled lines | one hairline under the head, one over the total |
+| `flow` | a shape whose edges curve from one side to the other, or lines that are thicker where they carry more | columns of the days, a stepped balance, a waterfall |
+| `finding` | a heading with a figure in it that the page puts there, one that says a sentence over a panel, whatever a part is given as its `finding` | a name of two or three words, a version or a year in it; the title of a state or of a question |
+
+They are counted twice. In the source (`borrowed.mjs`), for every surface at once, opened or not: it has what its own file has and what each part has that it is built of. And on the page as it is drawn, whenever its center is proven. `coverage/borrowed.md` says how many there are, which parts to mend first because they are in most, and which surfaces look finished and are not. No exception excuses one. Where the program takes something for one that is none, the judge writes it into `coverage/known/borrowed.json`: `[{"what": "paper", "file": "components/…vue", "why": "…", "by": "who", "on": "2026-12-28"}]`.
+
+## How a center is proven, step by step
+
+What lies outside the repository (the release before as a tree of its own, the invented world, its people, the letters) is named in `proof.json` in one folder, `PROOF_HOME`; the head of `tools/screens/prove.mjs` says what stands in it. The pictures and the sheets go there too.
+
+```bash
+export PROOF_HOME=/the/folder/of/proof.json
+(cd backend && npm run build)                                   # the tour looks at the built web files
+node tools/screens/prove.mjs sales --only='^orders$' --quick    # while at work: one page, one window
+node tools/screens/prove.mjs sales                              # the center, in every window, state and for other readers
+node tools/screens/prove.mjs sales --phone                      # its screens in the app
+node docs/design/coverage.mjs --open sales                      # what each line still needs
+node docs/design/coverage.mjs --borrowed=sales                  # every line, flow and heading of another direction, with its place
+```
+
+A run that was stopped goes on with `--go-on`. It writes into `PROOF_HOME/sheets/<tree>/<center>`:
+
+- `index.html` and the sheets, before beside after, for the eye; `00-all` shows the whole center at once;
+- `whole.md`: what is gone, changed, stands there less often or is asked of the server in another way;
+- `faults.md`: what does not work and did before; `clothes.md`: what is not of the design system, and first what is of another direction.
+
+and into the repository `coverage/proven/<center>.json` and `coverage/found/<center>.json`, which nobody edits by hand.
+
+The release before is the commit `eabc9b7b5`. What it says is taken down once for each page and kept in `PROOF_HOME/before` and `before-phone`; what a center still lacks there its first proof takes down by itself, or `--before` ahead of it. `prove.mjs --keep` packs what was said, without the pictures, into `coverage/before/web-<center>.json.br` and `phone-<center>.json.br`. Where no tree of the release before is at hand, a center is held against those. To make all of it again: a worktree of that commit with its built web files, a copy of the invented world, `proof.json`, and `prove.mjs CENTER --before` for each center, with `--phone` for the app: its first run walks through the whole app once, to learn which presses lead to which screen.
+
+What a person writes:
+
+- `coverage/known/<center>.json`, for what `whole.md` names and was meant: `{"renamed": [{"before": "Old name", "after": "New name", "why": "…"}], "reasons": [{"page": "orders", "what": "a pattern of the line in whole.md", "why": "…"}]}`. Whatever has no reason goes back on the page.
+- `coverage/done/<center>.json`, one entry for each line by its name in `web.md`, `phone.md` or `parts.md`:
+
+```json
+{
+  "web:orders": {
+    "rethought": { "by": "who", "on": "2026-12-28", "question": "Which orders wait for me", "leads": "the orders that are late", "why": "what was moved, joined, folded or drawn, and why" },
+    "seen": { "by": "who", "on": "2026-12-28" },
+    "with": { "filter:OrdersPage.status": "how this part of the page was thought anew", "dialog:orders.cancel": { "words": "the same for a dialog", "looked": "who opened it and how, where no press of the tour did" } },
+    "exceptions": [{ "what": "en dark narrow", "why": "why this is not there" }],
+    "judged": { "by": "another", "on": "2026-12-29", "words": "what they saw with the pictures in hand" }
+  }
+}
+```
+
+Several people write beside each other, each in the files of their own center. `web.md`, `phone.md`, `parts.md`, `borrowed.md`, `unreached.md` and `register.json` are written out of the source and out of those files: whoever joins the branches writes them anew with `node docs/design/coverage.mjs`, and nobody mends them by hand.
+
+`whole` and `works` are the machine's word for a page and a screen. For what no machine opens (a paper, a letter, a page of an error) a person writes them the same way: by whom, when, and how it was tried. A page that is changed after it was proven is open again.
+
+Each run looks at a copy of the world in which looking leaves no trace: who read what is written down by the product, and a page that shows that log would say something else each time. What is for whoever is let in from outside (the pages of an adviser) is opened as an adviser, in a step of its own called `outside`.
+
+Fifteen pages of the enterprise center and one tax working have no record in the invented world, so nothing was told of them for the release before, and no proof can be made of them: `web:enterprise.agreement`, `.budget`, `.conflict`, `.connect`, `.connector.version`, `.connector.writing`, `.experiment`, `.file`, `.improvement`, `.leak`, `.plan`, `.procedure`, `.procedure.writing`, `.project_plan`, `.request` and `web:legal.taxWorking`, with their screens in the app. Whoever redesigns one makes the record first, in the world of both releases, and runs `--before` for that page.
+
+What the tools do not see, and a person looks for: whether the drawing says what its figures say, the 3D office, the later steps of a form that asks for a file or a second person, what only a gesture or an animation shows, and everything `coverage/unreached.md` lists.
+
 ## Order
 
 Foundation, then the centers one after another in the order of `AUDIT.md`, web and phone of a center close together, then what is left between the centers, then the whole once more from the first line to the last.
