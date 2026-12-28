@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 366 | 1411 | 96 |
+| Ruled paper (`paper`) | 366 | 1411 | 99 |
 | A flow in bands (`flow`) | 5 | 45 | 4 |
-| A heading that states the finding (`finding`) | 14 | 50 | 2 |
-| Any of the three | 385 | 1415 of 2819 | 97 |
+| A heading that states the finding (`finding`) | 15 | 51 | 3 |
+| Any of the three | 386 | 1415 of 2822 | 100 |
 
 ## Where mending reaches furthest
 
@@ -15,9 +15,9 @@ A place in a shared part goes from every surface at once.
 
 - paper, `components/DateFilterSheet.vue:406`: .group--titled has a line of its own (523 lines)
 - paper, `components/legal/RowsField.vue:43`: .rows__one has a line of its own (445 lines)
-- paper, `screens/legal/compliance_pieces.dart:851`: a line over each row (434 lines)
-- paper, `screens/legal/compliance_pieces.dart:520`: a line over each row (280 lines)
-- paper, `screens/legal/searched_list.dart:567`: a line over each row (192 lines)
+- paper, `screens/legal/compliance_pieces.dart:858`: a line over each row (432 lines)
+- paper, `screens/legal/compliance_pieces.dart:520`: a line over each row (278 lines)
+- paper, `screens/legal/searched_list.dart:678`: a line over each row (192 lines)
 - paper, `screens/legal/paper_pieces.dart:550`: a line over each row (178 lines)
 - paper, `components/charts/ChartFrame.vue:125`: .drawn__table :is(th, td) has a line of its own (111 lines)
 - paper, `components/legal/RequestSummary.vue:54`: .about__row has a line of its own (80 lines)
@@ -70,6 +70,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/ReconciliationPage.vue:513`: "{n} periods" (1 lines)
 - finding, `pages/AssistantPage.vue:714`: "Tick the ones this question is about — up to {n}." (1 lines)
 - finding, `pages/strategy/markets/MarketsPage.vue:125`: "{n} markets" (17 lines)
+- finding, `screens/enterprise/treasury/accounts_screen.dart:215`: "{n} that ended" (1 lines)
 - finding, `screens/legal/approvals_screen.dart:181`: "{n} waiting" (1 lines)
 - finding, `screens/legal/company_books.dart:313`: "{n} entries" (1 lines)
 - finding, `screens/legal/company_months.dart:275`: "{n} entries" (2 lines)
@@ -80,20 +81,20 @@ A place in a shared part goes from every surface at once.
 
 2 that wait for their redesign.
 
-## Dashboard and analysis (24 of 125 lines)
+## Dashboard and analysis (24 of 128 lines)
 
 Built of the new parts, and not finished:
 
 - `web:dashboard`: paper ×5; first components/DateFilterSheet.vue:406
 - `web:abc`: paper ×3; first components/DateFilterSheet.vue:406
 - `web:subscriptions`: paper ×2; first components/DateFilterSheet.vue:406
-- `phone:RowSheet`: paper ×1; first kit/rows.dart:158
+- `phone:RowSheet`: paper ×1; first kit/rows.dart:159
 - `phone:DashboardScreen`: paper ×2; first screens/dashboard_screen.dart:415
 - `phone:FinancePage`: paper ×2; first screens/finance_page.dart:283
 - `phone:RecordDetailScreen`: paper ×4; first screens/legal/product_markets_card.dart:80
-- `phonesheet:legal.letter.write.leave@steps`: paper ×1; first kit/rows.dart:158
+- `phonesheet:legal.letter.write.leave@steps`: paper ×1; first kit/rows.dart:159
 - `phonepart:FlowDown`: flow ×2; first kit/draw/flow.dart:209
-- `phonepart:StepForm`: paper ×1; first kit/rows.dart:158
+- `phonepart:StepForm`: paper ×1; first kit/rows.dart:159
 
 And 14 that wait for their redesign.
 
@@ -124,7 +125,7 @@ Built of the new parts, and not finished:
 - `web:cash-flow`: paper ×6; first components/layout/SheetPart.vue:37
 - `web:payments`: paper ×2; first components/layout/SheetPart.vue:37
 - `part:records/PaymentRecord`: paper ×1; first components/layout/SheetPart.vue:37
-- `phone:PaymentsScreen`: paper ×1; first screens/legal/searched_list.dart:567
+- `phone:PaymentsScreen`: paper ×1; first screens/legal/searched_list.dart:678
 
 And 2 that wait for their redesign.
 
@@ -143,7 +144,7 @@ Built of the new parts, and not finished:
 
 - `web:customer`: paper ×3; first pages/CustomerDetailPage.vue:397
 - `web:customers`: paper ×3; first components/DateFilterSheet.vue:406
-- `phone:CustomersScreen`: paper ×1; first screens/legal/searched_list.dart:567
+- `phone:CustomersScreen`: paper ×1; first screens/legal/searched_list.dart:678
 
 ## Stock and products (5 of 7 lines)
 
@@ -152,7 +153,7 @@ Built of the new parts, and not finished:
 - `web:product`: paper ×5; first pages/ProductDetailPage.vue:733
 - `web:products`: paper ×1; first components/DateFilterSheet.vue:406
 - `web:stock`: paper ×2; first components/MetricNotes.vue:58
-- `phone:StockScreen`: paper ×1; first screens/legal/searched_list.dart:567
+- `phone:StockScreen`: paper ×1; first screens/legal/searched_list.dart:678
 
 And 1 that wait for their redesign.
 
@@ -166,9 +167,9 @@ Built of the new parts, and not finished:
 - `web:deliveries`: paper ×2; first components/layout/SheetPart.vue:37
 - `part:records/DeliveryRecord`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:records/PurchaseOrderRecord`: paper ×2; first components/records/PurchaseOrderRecord.vue:202
-- `phone:DeliveriesScreen`: paper ×1; first screens/legal/searched_list.dart:567
-- `phone:PurchaseOrdersScreen`: paper ×1; first screens/legal/searched_list.dart:567
-- `phone:SuppliersScreen`: paper ×1; first screens/legal/searched_list.dart:567
+- `phone:DeliveriesScreen`: paper ×1; first screens/legal/searched_list.dart:678
+- `phone:PurchaseOrdersScreen`: paper ×1; first screens/legal/searched_list.dart:678
+- `phone:SuppliersScreen`: paper ×1; first screens/legal/searched_list.dart:678
 
 And 2 that wait for their redesign.
 
@@ -189,21 +190,26 @@ Built of the new parts, and not finished:
 - `phone:RisksScreen`: paper ×9, finding ×1; first screens/legal/risks_screen.dart:455
 - `phonesheet:filters.title@searched_list`: paper ×2; first widgets/figures.dart:412
 - `phonepart:RowsCard`: paper ×2; first screens/legal/compliance_pieces.dart:520
-- `phonepart:FewRows`: paper ×1; first screens/legal/compliance_pieces.dart:851
+- `phonepart:FewRows`: paper ×1; first screens/legal/compliance_pieces.dart:858
 - `phonepart:ConfirmedFindings`: paper ×2; first screens/legal/duty_pieces.dart:89
 - `phonepart:MissingPieces`: paper ×2; first screens/legal/paper_pieces.dart:550
 - `phonepart:UncoveredSubjects`: paper ×1; first screens/legal/paper_pieces.dart:629
 - `phonepart:Panel`: paper ×2; first screens/legal/paper_pieces.dart:550
 - `phonepart:FoldedParts`: paper ×1; first screens/legal/paper_pieces.dart:629
 - `phonepart:SearchedList`: paper ×2; first widgets/figures.dart:412
-- `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:567
-- `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:567
+- `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
+- `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
 And 392 that wait for their redesign.
 
 ## Strategy (234 of 414 lines)
 
-234 that wait for their redesign.
+Built of the new parts, and not finished:
+
+- `phonesheet:filters.title@listing`: paper ×1; first screens/legal/searched_list.dart:678
+- `phonepart:CenterList`: paper ×1; first screens/legal/searched_list.dart:678
+
+And 232 that wait for their redesign.
 
 ## AI workforce and virtual office (333 of 660 lines)
 
@@ -234,9 +240,10 @@ Built of the new parts, and not finished:
 - `web:enterprise.authority`: paper ×5; first components/layout/SheetPart.vue:37
 - `part:enterprise/AreasOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:enterprise/CompaniesOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
+- `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:ViewBlockCard`: paper ×2; first screens/legal/compliance_pieces.dart:520
 
-And 132 that wait for their redesign.
+And 131 that wait for their redesign.
 
 ## Settings and administration (29 of 45 lines)
 

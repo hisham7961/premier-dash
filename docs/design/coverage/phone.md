@@ -26,7 +26,7 @@ Counts of everything are in `web.md`.
 | ····· | `phoneform:login_screen` | form | screens/login_screen.dart, on 2 pages |  |
 | ····· | `phoneform:way_back_screens` | form | screens/way_back_screens.dart, on 2 pages |  |
 
-## Dashboard and analysis (33 lines, 28 surfaces within them)
+## Dashboard and analysis (33 lines, 25 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -47,13 +47,13 @@ Counts of everything are in `web.md`.
 | ····· | `phone:screens/filter_sheet/_FilterSheet` | sheet | screens/filter_sheet.dart | refused |
 | | `phonesheet:FilterSheet._pickRange` | picker | in it | |
 | ····· | `phone:FinancePage` | screen | screens/finance_page.dart, not reached: no address and no press led to it | empty, refused |
-| | `phonepart:Falls`*, `phonepart:Section`* | part | in it | |
+| | `phonepart:Falls`* | part | in it | |
 | ····· | `phone:InsightsScreen` | screen | screens/insights_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | | `phonesheet:insights.decision.whenPrompt` | picker | in it | |
 | ····· | `phone:ReauthSheet` | sheet | screens/reauth_sheet.dart, not reached: its screen was not opened | empty, refused |
 | | `phoneform:reauth_sheet`* | form | in it | |
 | ····· | `phone:RecordDetailScreen` | screen | screens/record_detail_screens.dart | loading, error, forbidden, offline, old, empty, refused, waiting |
-| | `phonepart:SubjectHead`*, `phonepart:Pairs`*, `phonepart:CrossingLink`, `phonepart:ProductMarketsCard`* | part | in it | |
+| | `phonepart:CrossingLink`, `phonepart:ProductMarketsCard`* | part | in it | |
 | ····· | `phone:ReportsScreen` | screen | screens/reports_screen.dart | loading, error, forbidden, offline, old, empty, waiting |
 | | `phoneform:reports_screen` | form | in it | |
 | | `phonepart:LedgerView`* | part | in it | |
@@ -65,8 +65,8 @@ Counts of everything are in `web.md`.
 | ····· | `phone:TargetsScreen` | screen | screens/targets_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | ····· | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | refused |
 | ····· | `phonesheet:legal.letter.write.leave@steps` | question | kit/page/steps.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:sheet` | sheet | kit/sheet.dart, on 15 pages, not reached: no press led to it |  |
-| ····· | `phonesheet:SheetFoot.build` | sheet | kit/sheet.dart, on 15 pages, not reached: no press led to it |  |
+| ····· | `phonesheet:sheet` | sheet | kit/sheet.dart, on 16 pages, not reached: no press led to it |  |
+| ····· | `phonesheet:SheetFoot.build` | sheet | kit/sheet.dart, on 16 pages, not reached: no press led to it |  |
 | ····· | `phonesheet:targets.deleteAsk` | question | screens/targets_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:TargetSheet._pickStart` | picker | screens/targets_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:AccountChoice.build` | filter | screens/account_pieces.dart, on 3 pages |  |
@@ -656,7 +656,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:PortfolioScreen.told` | sheet | screens/strategy/group/portfolio_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:makeTitle` | sheet | screens/strategy/know/knowledge_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:statement_form.t` | sheet | screens/strategy/know/statement_form.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 33 pages |  |
+| ····· | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 34 pages |  |
 | ····· | `phonesheet:watch_forms.ofList` | sheet | screens/strategy/look/watch_forms.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:choose` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
 | ····· | `phonesheet:Comparison.RowTile` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
