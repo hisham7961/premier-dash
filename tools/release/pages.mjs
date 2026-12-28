@@ -9,7 +9,7 @@
  * a list somebody typed. `fixture.sh` keeps the answer for the release before, and
  * `releaseBefore.test.mjs` compares it with what stands here.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { argv } from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 // What a router looks for as it loads, and how a component file is read.
@@ -52,15 +52,18 @@ export function pagesOf(router, asks) {
  * address. The section of the administration goes without saying, as it did.
  */
 export function menuOf(js, asksAt) {
+    // The entries stand in a file of their own; in a release before that they stood in the rail.
+    const menu = [`${js}/lib/menu.js`, `${js}/components/SideNav.vue`].find((file) => existsSync(file));
+
     if (asksAt) {
-        return Object.fromEntries([...code(`${js}/components/SideNav.vue`).matchAll(/\{ to: '([^']+)'/g)].map(([, to]) => {
+        return Object.fromEntries([...code(menu).matchAll(/\{ to: '([^']+)'/g)].map(([, to]) => {
             const asks = asksAt(to).filter((key) => key !== 'admin.view');
 
             return [to, asks.length > 1 ? asks : asks[0] ?? null];
         }));
     }
 
-    const entries = code(`${js}/components/SideNav.vue`).matchAll(/\{ to: '([^']+)'.*?permission: (?:'([\w.]+)'|null)/g);
+    const entries = code(menu).matchAll(/\{ to: '([^']+)'.*?permission: (?:'([\w.]+)'|null)/g);
 
     return Object.fromEntries([...entries].map(([, to, permission]) => [to, permission ?? null]));
 }

@@ -256,7 +256,7 @@ test('no list of pages in this client names a permission', () => {
     const catalogue = [...source.matchAll(/public const [A-Z0-9_]+ = '([a-z_]+\.[a-z_]+)';/g)].map((m) => m[1]);
     assert.ok(catalogue.length > 80, `read ${catalogue.length} permissions, which is too few`);
 
-    for (const file of ['./router.js', './components/SideNav.vue', './lib/legalModules.js', './lib/outsider.js', './composables/useOpenable.js', './composables/useNamedPages.js', './lib/pages.js']) {
+    for (const file of ['./router.js', './components/SideNav.vue', './lib/menu.js', './lib/legalModules.js', './lib/outsider.js', './composables/useOpenable.js', './composables/useNamedPages.js', './lib/pages.js']) {
         const said = readFileSync(new URL(file, import.meta.url), 'utf8');
         assert.deepEqual(catalogue.filter((key) => said.includes(`'${key}'`)), [], file);
     }

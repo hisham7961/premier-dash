@@ -16,6 +16,8 @@ const none = { data: [], meta: { total: 0, current_page: 1, per_page: 25, last_p
 const open = (address, answers = {}, over = {}) => openPage(address, {
     companies, selected: [1],
     answers: {
+        // What the tower draws beside its own answer, each from the part of the center that says it.
+        ...Object.fromEntries([['strategic-health', 'strategic-health'], ['guard', 'guard'], ['opportunities/board', 'opportunities-board'], ['objectives', 'objectives'], ['decisions', 'decisions']].map(([part, name]) => [`/strategy/companies/7/${part}`, read(name)])),
         '/strategy/center/companies': strategyCompanies(), '/strategy/companies/7/choices': { data: {} },
         [`${AT}/tower`]: read('office-tower'), [`${AT}/today`]: read('office-today'), [`${AT}/briefs`]: read('office-briefs'), [`${AT}/briefs/9`]: read('office-briefs-one'),
         [`${AT}/settings`]: read('office-settings'), [`${AT}/people`]: read('office-people'), [`${AT}/sent`]: read('office-sent'),

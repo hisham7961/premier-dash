@@ -39,7 +39,7 @@ const open = (path, told = {}, over = {}) => openPage(path, {
 const probes = (page) => page.asked.filter(({ path }) => path.endsWith('/probe'));
 
 test('the main menu has one line of it, with its name, and the nine areas stand inside with the tower first', async () => {
-    const menu = readFileSync(new URL('../../components/SideNav.vue', import.meta.url), 'utf8');
+    const menu = readFileSync(new URL('../../lib/menu.js', import.meta.url), 'utf8');
     assert.deepEqual([...menu.matchAll(/to: '(\/enterprise[^']*)'/g)].map(([, to]) => to), ['/enterprise']);
     assert.equal(en.nav.enterprise, 'Enterprise Connectivity & Operational Intelligence');
     assert.equal(ar.nav.enterprise, 'التكاملات والذكاء التشغيلي المؤسسي');

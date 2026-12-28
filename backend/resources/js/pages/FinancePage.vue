@@ -21,6 +21,7 @@ import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FreshnessBanners from '../components/FreshnessBanners.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
 import Gripping from '../components/layout/Gripping.vue';
+import RoundWay from '../components/layout/RoundWay.vue';
 import Piece from '../components/layout/Piece.vue';
 import TileGrid from '../components/layout/TileGrid.vue';
 import Tile from '../components/layout/Tile.vue';
@@ -360,7 +361,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                   <p class="hand__say">{{ t('look.cash30') }}</p>
                   <Course class="hand__way" :points="wayAhead" :label="t('look.cash30')" :height="falls ? 330 : 206" :currency="money.currency" :decimals="money.decimals" />
                 </template>
-                <template v-if="opens('/cash-flow')" #cut><router-link :to="opens('/cash-flow')" class="hand__go" :aria-label="t('look.cash30')"><UiIcon name="opens" class="mirror" :size="20" /></router-link></template>
+                <template v-if="opens('/cash-flow')" #cut><RoundWay :to="opens(\'/cash-flow\')" :label="t('look.cash30')" /></template>
               </Piece>
               </template>
 
@@ -385,14 +386,14 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 
             <TileGrid>
               <!-- What is owed to the business, by how long it has been owed. -->
-              <Piece v-if="ageing" as="section" hue="coral" class="owed" :cuts="{ te: [62, 62] }" aria-labelledby="owed-name">
+              <Piece v-if="ageing" as="section" hue="coral" class="owed" :cuts="opens('/invoices') ? { te: [62, 62] } : {}" aria-labelledby="owed-name">
                 <div class="owed__says">
                   <h2 id="owed-name" class="hand__name">{{ t('finance.receivables') }}</h2>
                   <p class="owed__figure big"><FigureText :metric="capital?.receivables" :show-currency="false" reason /></p>
                   <p v-if="oldestShare !== null" class="owed__old">{{ t('finance.ageingFinding', { share: formatPercent(oldestShare, { locale, decimals: 0 }) }) }}</p>
                 </div>
                 <Ages class="owed__ages" :items="ageingBars" :label="t('finance.ageing')" :height="112" />
-                <template #cut><OpenableLink class="hand__go" to="/invoices" :aria-label="t('nav.invoices')"><UiIcon name="opens" class="mirror" :size="20" /></OpenableLink></template>
+                <template v-if="opens(\'/invoices\')" #cut><RoundWay :to="opens(\'/invoices\')" :label="t('nav.invoices')" /></template>
               </Piece>
 
               <Tile :wide="3" :title="t('finance.payables')">
@@ -406,7 +407,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
               <!-- What waits for a decision of somebody here. -->
               <Piece as="section" hue="lime" class="waits" :aria-label="t('finance.needsYou')">
                 <template v-if="hasUnknown">
-                  <p class="waits__kind"><UiIcon name="attention" :size="16" />{{ t('finance.needsYou') }}</p>
+                  <p class="waits__kind"><UiIcon name="alert" :size="16" />{{ t('finance.needsYou') }}</p>
                   <h2 class="waits__name">{{ t('finance.unclassified_expenses') }}</h2>
                   <p class="waits__figure big"><FigureText :metric="profit?.unclassified_expenses" /></p>
                   <OpenableLink v-if="opensKinds" class="waits__act" to="/finance/account-kinds">{{ t('accountKinds.give') }}</OpenableLink>
@@ -466,6 +467,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 
                 <SheetPart v-if="ageing" class="capital__ages" :title="t('finance.ageing')">
                     <Bars
+                        hue="coral"
                         :items="ageingBars"
                         :currency="money.currency"
                         :decimals="money.decimals"
@@ -566,8 +568,6 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .hand__figure { margin: var(--space-1) 0 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-name); }
 .hand__say { margin: var(--space-2) 0 0; font-size: var(--type-1); }
 .hand__way { margin-block: auto 0; margin-inline-end: var(--space-8); }
-.hand__go { display: grid; place-items: center; block-size: 100%; border-radius: var(--corner-pill); background: linear-gradient(var(--way-a), var(--way-b)); color: var(--way-ink); box-shadow: inset 0 1px 0 var(--lit-a), var(--sheet-shade); transition: scale var(--time-quick) var(--spring); }
-.hand__go:hover { scale: 1.05; }
 
 .keys { display: flex; gap: var(--space-4); margin: 0; font-size: var(--type-0); color: var(--text-2); }
 .keys span { display: flex; align-items: center; gap: var(--space-2); }
@@ -613,7 +613,6 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .capital div { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .capital dt { font-size: var(--type-1); color: var(--text-2); }
 .capital dd { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-name); }
-.capital__ages { --of: linear-gradient(90deg, var(--coral-lit), var(--coral)); }
 .capital__total {
     display: flex;
     justify-content: space-between;
