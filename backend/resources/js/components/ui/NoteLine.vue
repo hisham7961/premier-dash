@@ -43,7 +43,7 @@ watch(said, measure, { flush: 'post' });
 <template>
   <div v-if="said.length > 0" class="note" :class="{ 'note--open': isOpen }">
     <UiIcon v-if="marked" name="info" :size="16" class="note__mark" />
-    <div ref="lines" class="note__lines">
+    <div ref="lines" class="note__lines" :title="isCut && !isOpen ? said.join(' ') : null">
       <p v-for="(note, at) in said" :key="at"><slot :note="note">{{ isolateFigures(String(note)) }}</slot></p>
     </div>
     <button v-if="isCut || isOpen" type="button" class="note__more" :aria-expanded="isOpen ? 'true' : 'false'" @click="isOpen = !isOpen">

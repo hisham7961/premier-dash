@@ -110,7 +110,7 @@ Where no day is known the slot says so in words. Many days together are an agend
 | A standing in words over a page | `StandingLead` |
 | A list with a count, lenses and a bar | `LegalRegister`, `FilterBar`; over every company `layout/Register` |
 | The first cell of a row | `NameCell` |
-| The papers something rests on | `compliance/EvidenceList`, `filings/PaperList`; no ground and no line of their own |
+| The papers something rests on | `compliance/EvidenceList`; no ground and no line of their own |
 | A small table of figures with why one is missing | `scenario/FigureTable`; it stands on the ground of its part |
 | A day anywhere | `DueDay`; the distance alone `DaysAway` |
 | Things done or read one by one | `RowList` (`bare` within a sheet), `DatedRecords`, `FindingRows` |

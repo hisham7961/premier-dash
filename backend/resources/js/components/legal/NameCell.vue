@@ -15,7 +15,7 @@ defineProps({
 </script>
 
 <template>
-  <OpenableName :to="to" class="name" @click.stop>{{ name }}</OpenableName>
+  <OpenableName :to="to" class="name" :title="name" @click.stop>{{ name }}</OpenableName>
   <span v-if="under.filter(Boolean).length > 0" class="under"><span v-for="word in under.filter(Boolean)" :key="word"><bdi>{{ isolateFigures(word) }}</bdi></span></span>
 </template>
 

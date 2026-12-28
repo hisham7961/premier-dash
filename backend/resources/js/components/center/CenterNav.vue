@@ -52,7 +52,7 @@ watch(() => route.path, () => { open.value = false; });
     <div v-if="pageCount > (evenOne ? 0 : 1)" class="cnav">
       <PagesRow :key="current?.key" :pages="pages.length > 1 ? pages : []" :label="current ? groupName(current) : t(center.title)">
         <template #lead>
-          <button type="button" class="cnav__all" aria-haspopup="dialog" :aria-expanded="open" :title="t('nav.ofCenter')" @click="open = true">
+          <button type="button" class="cnav__all" aria-haspopup="dialog" :aria-expanded="open" :title="`${current ? groupName(current) : t('legal.frame.sections')}: ${t('nav.ofCenter')}`" @click="open = true">
             <span>{{ current ? groupName(current) : t('legal.frame.sections') }}</span>
             <UiIcon class="cnav__caret" name="down" :size="14" />
           </button>
