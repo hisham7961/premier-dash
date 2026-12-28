@@ -8,7 +8,7 @@
 import { computed } from 'vue';
 import { known } from '../charts/scale.js';
 
-const props = defineProps({ label: { type: String, required: true }, parts: { type: Array, required: true }, size: { type: Number, default: 190 }, hues: { type: Array, default: () => ['teal', 'lime', 'sky', 'gold', 'aqua', 'petrol', 'coral'] } });
+const props = defineProps({ label: { type: String, required: true }, parts: { type: Array, required: true }, size: { type: Number, default: 190 }, hues: { type: Array, default: () => ['teal', 'violet', 'azure', 'amber', 'orchid', 'sky', 'coral'] } });
 const near = defineModel('near', { type: String, default: null });
 const petals = computed(() => {
     const whole = props.parts.reduce((sum, { weight }) => sum + (known(weight) ?? 0), 0) || 1;
@@ -34,7 +34,7 @@ defineExpose({ petals });
     <svg :width="size" :height="size" :viewBox="`0 0 ${size} ${size}`" role="img" :aria-label="`${label}. ${parts.map((p) => `${p.name}: ${p.value ?? '—'}`).join('. ')}`">
       <g v-for="(petal, n) in petals" :key="petal.key" :class="{ 'is-quiet': near !== null && near !== petal.key }" @pointerenter="near = petal.key" @pointerleave="near = null">
         <path class="rose__back" :d="petal.back" :fill="petal.front ? null : 'url(#hatch-plain)'" :class="{ 'rose__back--none': !petal.front }" />
-        <path v-if="petal.front" class="rose__petal" :d="petal.front" :fill="`url(#hue-${petal.hue})`" :style="{ '--n': n }" />
+        <path v-if="petal.front" class="rose__petal" :d="petal.front" :style="{ '--n': n, fill: `var(--${petal.hue}-hue)` }" />
       </g>
     </svg>
     <div class="rose__mid"><slot /></div>
@@ -45,8 +45,8 @@ defineExpose({ petals });
 .rose { position: relative; flex: none; }
 .rose svg { display: block; overflow: visible; }
 .rose g { transition: opacity var(--time-base); }
-.rose .is-quiet { opacity: 0.3; }
-.rose__back:not(.rose__back--none) { fill: color-mix(in srgb, var(--text) 6%, transparent); }
+.rose .is-quiet { opacity: 0.35; }
+.rose__back:not(.rose__back--none) { fill: var(--rest); }
 .rose__back--none { stroke: var(--hatch); stroke-opacity: 0.6; }
 .rose__mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.1; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) { .rose__petal { transform-origin: 50% 50%; animation: petal 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1) calc(var(--n) * 60ms + 150ms) both; } }

@@ -6,7 +6,9 @@
  * own the hues are an order that never changes, measured for eyes that do not tell red from green. A mark runs through the
  * three steps of its hue. More than eight nobody tells apart; `lib/series.js` puts the rest together before that.
  */
-export const HUES = ['violet', 'amber', 'azure', 'coral', 'teal', 'orchid', 'sky', 'graphite'];
+import { ORDER } from '../../lib/designTokens.js';
+
+export const HUES = [...ORDER, 'graphite'];
 const DASHES = ['none', '9 5', '2 5', '14 5 2 5', 'none', '9 5', '2 5', '14 5 2 5'];
 const wrap = (position, length) => ((position % length) + length) % length;
 

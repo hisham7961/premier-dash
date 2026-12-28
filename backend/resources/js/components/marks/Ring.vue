@@ -28,16 +28,18 @@ const drawn = computed(() => {
     });
 });
 const told = computed(() => drawn.value.find(({ key }) => key === near.value) ?? null);
+/** The parts one after the other by the arrow keys. */
+function step(by) { const all = drawn.value; if (all.length === 0) return; const found = all.findIndex(({ key }) => key === near.value); const next = found < 0 ? 0 : found + (locale.value === 'ar' ? by : -by); near.value = all[(next + all.length) % all.length].key; }
 const percent = (share) => formatPercent(String(share * 100), { locale: locale.value, decimals: 1 });
 const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.name} ${percent(one.share)}`).join('، ')}`);
 </script>
 
 <template>
   <div class="whole" :style="{ inlineSize: `${size}px`, blockSize: `${size}px` }">
-    <svg :width="size" :height="size" role="img" :aria-label="said" @pointerleave="near = null">
+    <svg :width="size" :height="size" role="img" tabindex="0" :aria-label="said" @pointerleave="near = null" @keydown.arrow-left.prevent="step(1)" @keydown.arrow-right.prevent="step(-1)" @keydown.esc="near = null" @blur="near = null">
       <path v-for="one in drawn" :key="one.key" :d="one.d" :fill="one.open ? `url(#hatch-${one.hue ?? 'plain'})` : one.hue ? `url(#hue-${one.hue})` : 'var(--rest-lit)'" class="ring__part" :class="{ 'ring__part--quiet': told && told.key !== one.key }" :style="{ '--i': one.i }" @pointerenter="near = one.key" />
     </svg>
-    <div class="ring__middle"><template v-if="told"><b>{{ percent(told.share) }}</b><span>{{ told.name }}</span></template><slot v-else /></div>
+    <div class="ring__middle"><template v-if="told"><b>{{ percent(told.share) }}</b><span>{{ told.name }}</span><small v-if="told.say" class="num">{{ told.say }}</small></template><slot v-else /></div>
   </div>
 </template>
 
@@ -48,6 +50,6 @@ svg { display: block; }
 .ring__part--quiet { opacity: 0.35; }
 @keyframes turn { from { opacity: 0; transform: rotate(-50deg) scale(0.92); } }
 .ring__middle { position: absolute; inset: 24%; display: grid; place-content: center; justify-items: center; text-align: center; pointer-events: none; }
-.ring__middle :deep(b) { font-size: 28px; line-height: 1.1; font-weight: 600; direction: ltr; }
+.ring__middle :deep(b) { font-size: 28px; line-height: 1.1; font-weight: var(--weight-figure); direction: ltr; }
 .ring__middle :deep(span) { font-size: var(--type-0); line-height: 1.3; color: var(--text-3); }
 </style>

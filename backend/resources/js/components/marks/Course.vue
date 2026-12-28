@@ -6,6 +6,7 @@
  */
 import { computed, ref } from 'vue';
 import { useWidth } from '../charts/width.js';
+import { usePointer } from '../charts/pointer.js';
 import { formatDecimal } from '../../lib/money.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -13,8 +14,9 @@ const props = defineProps({ points: { type: Array, required: true }, label: { ty
 const { locale } = useI18n();
 const host = ref(null);
 const width = useWidth(host, 380);
-const near = ref(null);
+const chosen = ref(null);
 const id = `course-${Math.random().toString(36).slice(2, 8)}`;
+const { at: near, on } = usePointer({ count: () => props.points.length, chosen, find: (event, place) => Math.min(props.points.length - 1, Math.max(0, Math.round(((event.clientX - place.left - 9) / (width.value - 18)) * (props.points.length - 1)))) });
 const values = computed(() => props.points.map(({ value }) => Number(value)));
 const high = computed(() => Math.max(0, ...values.value));
 const low = computed(() => Math.min(0, ...values.value));
@@ -31,13 +33,12 @@ const told = computed(() => {
 
     return { words, w, px, py, left: Math.min(width.value - w, Math.max(0, px - w / 2)), top: near.value === null || py > props.height - 60 ? py - 36 : py + 12, name: props.points[at.value].name };
 });
-const point = (event) => { const i = Math.round(((event.clientX - event.currentTarget.getBoundingClientRect().left - 9) / (width.value - 18)) * (props.points.length - 1)); near.value = Math.min(props.points.length - 1, Math.max(0, i)); };
 const said = computed(() => `${props.label}: ${props.points[0]?.name} ${full(props.points[0]?.value)}، ${props.points[lowest.value]?.name} ${full(low.value)}`);
 </script>
 
 <template>
   <div ref="host" class="course">
-    <svg :width="width" :height="height" role="img" :aria-label="said" @pointermove="point" @pointerleave="near = null">
+    <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <defs><pattern :id="id" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="7" class="course__hatch" /></pattern></defs>
       <path :d="`${steps}V${y(0)}H${x(0)}Z`" :fill="`url(#${id})`" class="course__ground" />
       <line x1="0" :x2="width" :y1="y(0)" :y2="y(0)" class="course__floor" />
@@ -59,7 +60,7 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 .course__today { fill: var(--text); }
 .course__point { fill: var(--text); }
 .course__plate { fill: var(--text); }
-.course__figure { font-size: 13px; font-weight: 600; text-anchor: middle; fill: var(--course-ink, #0f3ab8); }
+.course__figure { font-size: 13px; font-weight: var(--weight-name); text-anchor: middle; fill: var(--course-ink, var(--fill-b)); }
 .course__name, .course__nought { font-size: 12px; fill: var(--text); }
 .course__name--end { text-anchor: end; }
 </style>
