@@ -11,7 +11,7 @@
 | `Section` | a piece with a name; from three on their names stay in sight and lead there | `Section('Cash', cashTile)` |
 | `Sides`, `Aside` | two columns from 780 wide, one after the other on a phone | `Sides([lead, Aside(waiting), rows])` |
 | `Bento`, `Span` | small pieces beside each other, equally high | `Bento([Span(Wide.pair, child: a), Span(Wide.pair, child: b)])` |
-| `LongSheet` | hundreds of rows, built as they are read | `LongSheet(count: n, row: (context, at) => ..., onEnd: more)` |
+| `LongSheet` | hundreds of rows, built as they are read | `LongSheet(count: n, row: (context, at) => ..., onEnd: more)`; `PagedList` asks for its pages itself and stands in one sheet too |
 | `openPage`, `growPage` | goes on; from 720 wide the page opens beside its list | `growPage(tile, OrdersScreen(...))` |
 
 ## What leads
@@ -42,7 +42,7 @@
 
 Each has a sentence for whoever hears the page, a readout under the finger and a table behind one press. Solid happened, hatched did not (plan, estimate, not known). Time runs left to right in both languages; bars grow the way the page is read.
 
-`Columns` amounts of days or months · `River` a balance, with what came in and went out · `Falls` from a sum to what is left · `Bars` names on one scale · `Bullet` one bar against its goal · `Parts` parts of a whole · `Reach` from the least to the most · `Gauge` a score with its scale · `Dots` pieces of work · `FlowDown` how many go on to the next step · `Spark` beside a figure.
+`Columns` amounts of days or months · `River` a balance, with what came in and went out · `Falls` from a sum to what is left · `Bars` names on one scale · `Bullet` one bar against its goal, and with `from` one step hanging where the last one ended · `Parts` parts of a whole · `Reach` from the least to the most · `Gauge` a score with its scale · `Dots` pieces of work · `FlowDown` how many go on to the next step · `Spark` beside a figure.
 
 `Bars([Bar('Receivables', amount, about: '28 invoices')], measure: Measure(currency: 'KWD', decimals: 3))`
 
@@ -55,8 +55,10 @@ Each has a sentence for whoever hears the page, a readout under the finger and a
 | `Segments`, `Choice`, `Choices`, `ChoiceRow` | one of few; on and off; one of several with a line on each; in a sheet | `Segments(choices: [(1, 'Month')], chosen: 1, onChoose: ...)` |
 | `ScopeLine`, `ScopePick` | whom and what a page is shown for | `ScopePick(label: 'Company', value: 'All', onTap: ...)` |
 | `StepForm`, `FormStep` | a form with one question at a time, and all answers before it is sent | `StepForm(title: ..., steps: [FormStep('How much?', builder: ...)], sends: 'Send', onSend: send)` |
-| `FindField`, `NamedField` | search; a field under its name | `NamedField('Amount', child: TextField(...))` |
-| `openSheet`, `toast` | a sheet over the page; what was done, with the way back | `toast(context, 'Dismissed', onUndo: undo)` |
+| `FindField`, `NamedField` | search, on the page and in a sheet; a field under its name | `FindField(says: 'Name or number', onSubmitted: find)` |
+| `openSheet`, `AboveKeys`, `toast` | a sheet over the page, and over the keyboard; what was done, with the way back | `toast(context, 'Dismissed', onUndo: undo)` |
+
+A name out of the books keeps its own direction and stands where the reader begins: `Text(name, textDirection: directionOf(name), textAlign: readersEdge(context))`. What stands on the page has the ground of a tile, and on a tile the next one up; `Ground` sees to it for buttons, choices and search.
 
 ## States
 
@@ -93,6 +95,6 @@ They still stand, as covers over the kit, so that a page nobody has rebuilt yet 
 
 ## What keeps it so
 
-`dart run test/left.dart` counts literal colours, sizes, weights and corners, and what still stands on the parts of before; `left_test.dart` lets each number only fall, so lower it with the page you rebuild. `node design/phone/measures.mjs --check` finds a literal measure. After a merge that brings screens: `signs.mjs`, `frame.mjs`, `covers.mjs`, `measures.mjs` in `design/phone/`, then `dart format -l 100`.
+`dart run test/left.dart` counts literal colours, sizes, weights and corners, and what still stands on the parts of before; `left_test.dart` lets each number only fall, so lower it with the page you rebuild. `node design/phone/measures.mjs --check` finds a literal measure. After a merge that brings screens: `signs.mjs`, `frame.mjs`, `covers.mjs`, `measures.mjs`, `edges.mjs` in `design/phone/`, then `dart format -l 100`.
 
 To see a part or a page: `test/kit_pictures.dart` draws the kit, `test/live_pages.dart` the app itself against a local server, in either language, light or dark, at any width and size of text.

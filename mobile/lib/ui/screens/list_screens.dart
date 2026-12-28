@@ -333,7 +333,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
 
   /// The first and the last keep a finger inside the corners of the sheet.
   CardThemeData _rowOf(int at) => CardThemeData(
-    color: const Color(0x00000000),
+    color: context.shades.tile.withValues(alpha: 0),
     elevation: 0,
     margin: EdgeInsets.zero,
     clipBehavior: Clip.antiAlias,
