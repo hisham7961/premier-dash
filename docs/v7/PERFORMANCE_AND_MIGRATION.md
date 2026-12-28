@@ -68,8 +68,10 @@ all of commerce, marketing and supply over a million orders:
 <!-- end -->
 
 One request may take 120 seconds in all ([../LIMITS.md](../LIMITS.md)). On a machine a third slower than this one, or over many more orders than a
-million, the heaviest of these pages would be cut off for whoever asks first, and nothing would be kept for the next. Whether they are worked out
-ahead of time, at night, is a question to the owner ([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 15).
+million, the heaviest of these pages would be cut off for whoever asks first, and nothing would be kept for the next. The phone waits 25 seconds for
+any answer (`mobile/lib/core/api_client.dart`), so over a million orders whoever asks first there for one of the six heaviest pages is told that it
+took too long, and asks again. Whether they are worked out ahead of time, at night, is a question to the owner
+([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 15).
 
 **Forty-two addresses ask the database more than 90 times** for one answer. The worst are
 `improvements/choices` (377), `views/treasury.ahead` (345), `views/treasury.plan` (340), `views/tower.today` (231) and
