@@ -9,6 +9,8 @@ use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Consolidation\Papers\Papers;
+use App\Domain\Enterprise\Center\EnterpriseScope;
+use App\Domain\Enterprise\Tower\RequestsOfTheCenter;
 use App\Domain\Legal\Advisers\EngagementDesk;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
@@ -45,6 +47,7 @@ use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceOffice;
 use App\Providers\Intelligence\BuyingDecisions;
 use App\Providers\Intelligence\PlannedCashDecisions;
+use Closure;
 use Illuminate\Http\Request;
 use LogicException;
 
@@ -104,8 +107,15 @@ final class GuardedGrant
         }
 
         $approval = match ($operation) {
-            // The address of an office names it by its number, and finds what that office asks and nothing else.
-            null => is_string($request->route('approval')) ? $this->center->of(self::officeIn($request), $user)->find((int) $request->route('approval')) : $request->route('approval'),
+            /*
+             * The address of an office names it by its number, and finds what that office asks and nothing else.
+             * The center's own tower names no office: its requests belong to the company in the address, and are
+             * found the way its page finds them. Asking an office for them looked for office nought and answered
+             * "no such thing" to every attempt to decide one of them.
+             */
+            null => self::askedFor($request, $user, fn (int $id): ?Approval => $request->route('office') === null
+                ? app(RequestsOfTheCenter::class)->one($id, app(EnterpriseScope::class)->company(), $user)
+                : $this->center->of(self::officeIn($request), $user)->find($id)),
             ApprovalOperation::STATUS_OVERRIDE => self::behindAnOverride($request),
             ApprovalOperation::CLOSING_REVIEW, ApprovalOperation::CLOSING_APPROVE => self::behindAClose($request, $operation),
             FilingApproval::REVIEW, FilingApproval::APPROVE => self::behindAFiling($request, $operation),
@@ -335,6 +345,18 @@ final class GuardedGrant
             $office->companyIds(),
             null,
         );
+    }
+
+    /**
+     * The approval the address names, by whichever way the caller knows how to find one.
+     *
+     * @param  Closure(int): ?Approval  $find
+     */
+    private static function askedFor(Request $request, User $user, Closure $find): ?Approval
+    {
+        $named = $request->route('approval');
+
+        return $named instanceof Approval ? $named : (is_string($named) ? $find((int) $named) : null);
     }
 
     /** The office the door was opened for, whose companies are in scope. */

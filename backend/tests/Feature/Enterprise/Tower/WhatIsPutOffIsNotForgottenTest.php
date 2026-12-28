@@ -177,6 +177,29 @@ final class WhatIsPutOffIsNotForgottenTest extends TestCase
         self::assertSame('rejected', $this->actingAs($who)->getJson($at)->assertOk()->assertJsonPath('waiting', [])->json('data.status'));
     }
 
+    /**
+     * Saying yes is the one answer the gate stands in front of, and it was the one answer nothing tried: the gate
+     * looked for the office whose number the address of this center does not carry, found none, and answered "no
+     * such request" to everybody, for ever. Refusing it never went that way, which is why the page looked whole.
+     */
+    public function test_whoever_is_asked_can_say_yes_and_not_only_no(): void
+    {
+        $id = $this->begin('Help desk seats', worth: '90')['id'];
+        $this->on($id, 'recommend', ['options' => [['name' => 'End it', 'says' => 'Do without']], 'recommended' => 0, 'worth' => $this->worth('90')])->assertOk();
+        $this->on($id, 'ask', ['where' => 'approvals'])->assertOk();
+        $asked = $this->lastAsked();
+        $rights = array_values(array_diff([P::ENTERPRISE_VIEW, ...self::SEES_THE_TOWER], [P::LEGAL_VIEW, P::STRATEGY_VIEW]));
+        $who = $this->letInto($this->userWith($rights, []), $this->ownBooks);
+
+        $at = "/api/v1/enterprise/companies/{$this->ownBooks->id}/tower/requests/{$asked}";
+        $read = $this->actingAs($who)->getJson($at)->assertOk()->json('data');
+
+        $this->actingAs($who)->withSession(['auth.password_confirmed_at' => time()])
+            ->postJson($at.'/approval', ['seen_digest' => $read['payload_digest'], 'note' => 'Go ahead'])->assertOk();
+
+        self::assertSame('approved', $this->actingAs($who)->getJson($at)->assertOk()->json('data.status'));
+    }
+
     private function isLate(string $day, string $period): LegalObligation
     {
         $paper = LegalDocument::query()->withoutLegalEntityScope()->create(['legal_entity_id' => $this->ownBooks->id, 'classification' => DocumentCategory::COMMERCIAL_LICENCE, 'title' => 'Fixture', 'title_ar' => 'رخصة', 'reference' => 'DOC-'.uniqid(), 'issued_on' => '2026-01-04', 'state' => 'active']);
