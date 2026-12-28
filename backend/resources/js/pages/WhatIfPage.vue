@@ -7,6 +7,10 @@
  * this page prints that sentence rather than summarising it — the whole value of a simulator is
  * that the reader can see which part was measured and which part was assumed.
  *
+ * What leads is what is left of the profit once the assumptions hold, how far that is from what was measured, and under
+ * it every line of the books from where it stood to where it would stand. The levers stand beside it, so that one is
+ * moved and the answer is seen without leaving either. The table under them keeps every figure of both.
+ *
  * Two of the engine's refusals are deliberately visible rather than hidden:
  *
  *   - A **price change needs a volume assumption beside it.** The module will not suppose that
@@ -19,19 +23,26 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
-import MoneyText from '../components/MoneyText.vue';
 import StateBlock from '../components/StateBlock.vue';
-import StatusChip from '../components/StatusChip.vue';
 import Sheet from '../components/layout/Sheet.vue';
 import SheetPart from '../components/layout/SheetPart.vue';
 import NoteLine from '../components/ui/NoteLine.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import UiButton from '../components/UiButton.vue';
-import UiCard from '../components/UiCard.vue';
+import UiInput from '../components/UiInput.vue';
+import FigureText from '../components/ui/FigureText.vue';
+import LeadArea from '../components/layout/LeadArea.vue';
+import Tile from '../components/layout/Tile.vue';
+import Range from '../components/charts/Range.vue';
+import RefusalNote from '../components/legal/RefusalNote.vue';
+import DataTable from '../components/DataTable.vue';
 import BusinessQuestions from '../components/enterprise/whatif/BusinessQuestions.vue';
 import { useAuthStore } from '../stores/auth.js';
 import { whatIf as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { figure, isolate } from '../components/figureText.js';
+import { formatDecimal } from '../lib/money.js';
+import { isAvailable } from '../lib/metric.js';
 import { refusalsOf } from '../lib/refusals.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useOpenable } from '../composables/useOpenable.js';
@@ -57,7 +68,7 @@ const simulation = useResource((signal, assumptions) => api.run({
     currency: filters.currency ?? undefined,
 }, signal));
 const running = simulation.isLoading;
-const refusal = computed(() => (simulation.error.value ? refusalsOf(simulation.error.value, t, locale.value).join(' ') : null));
+const refusal = computed(() => (simulation.error.value ? refusalsOf(simulation.error.value, t, locale.value) : []));
 
 const all = computed(() => levers.data.value?.data ?? []);
 const modelled = computed(() => all.value.filter((lever) => lever.modelled));
@@ -68,6 +79,8 @@ const needsVolume = computed(() => levers.data.value?.meta?.requires_volume ?? [
 function name(lever) {
     return locale.value === 'ar' ? (lever.ar ?? lever.en) : lever.en;
 }
+
+const nameOf = (key) => name(all.value.find((lever) => lever.lever === key) ?? { en: key, ar: key });
 
 function why(lever) {
     return locale.value === 'ar' ? (lever.reason_ar ?? lever.reason) : lever.reason;
@@ -163,6 +176,47 @@ const simulationBasis = computed(() => {
 /** The lines the engine would not simulate, each with its own reason. */
 const refused = computed(() => rows.value.filter((row) => said(row.scenario)));
 
+/*
+ * The line that leads: the last of the books that this reader may see and the engine would simulate. Somebody the
+ * profit is closed to is led by the revenue, and by nothing that says there was more.
+ */
+const LEADS = ['net_profit', 'gross_profit', 'revenue'];
+const lead = computed(() => LEADS.map((key) => rows.value.find((row) => row.key === key)).find((row) => row && isAvailable(row.scenario)) ?? rows.value.find((row) => !row.percent) ?? null);
+const signed = (metric) => figure(formatDecimal(String(metric.value), { decimals: metric.decimals ?? 3, locale: locale.value, signed: true }), metric.currency);
+const moved = computed(() => {
+    if (lead.value === null || changeOf(lead.value) === null) return null;
+    const by = percentOf(lead.value);
+
+    return t(by === null ? 'whatIf.movedBy' : 'whatIf.movedByShare', { change: signed(lead.value.impact.change), share: by === null ? '' : isolate(`${by}%`) });
+});
+const facts = computed(() => (simulated.value === null ? [] : [
+    ...(lead.value ? [{ key: 'baseline', label: t('whatIf.column.baseline'), metric: lead.value.baseline }] : []),
+    ...(simulated.value.cash_flow_impact ? [{ key: 'cash', label: t('whatIf.cashTitle'), metric: simulated.value.cash_flow_impact.eventual_cash_change }] : []),
+    ...(simulated.value.break_even ? [
+        { key: 'even', label: t('whatIf.breakEvenRevenue'), metric: simulated.value.break_even.revenue },
+        { key: 'distance', label: t('whatIf.breakEvenDistance'), metric: simulated.value.break_even.distance },
+    ] : []),
+]));
+/** Whether the cash comes on a day anybody can name is part of the figure, so it stands with the sentence about it. */
+const cashSaid = computed(() => {
+    const cash = simulated.value?.cash_flow_impact;
+
+    return cash ? [`${t('whatIf.cashTitle')}: ${t(cash.is_dated ? 'whatIf.dated' : 'whatIf.undated')}`, saidOf(cash, 'why')].filter(Boolean).join('. ') : null;
+});
+const saidOf = (block, key) => (locale.value === 'ar' ? block?.[`${key}_ar`] : block?.[key]) ?? null;
+/** From where each line stood, which is known, to where it would stand, which has not happened. */
+const course = computed(() => rows.value.filter((row) => !row.percent && isAvailable(row.baseline) && isAvailable(row.scenario)).map((row) => {
+    const [was, would] = [row.baseline.value, row.scenario.value];
+
+    return { key: row.key, name: row.label, low: Number(was) < Number(would) ? was : would, high: Number(was) < Number(would) ? would : was, middle: would, actual: was };
+}));
+const resultColumns = computed(() => [
+    { key: 'label', label: t('whatIf.column.line') },
+    { key: 'baseline', label: t('whatIf.column.baseline'), numeric: true },
+    { key: 'scenario', label: t('whatIf.column.scenario'), numeric: true },
+    { key: 'change', label: t('whatIf.column.change'), numeric: true },
+]);
+
 onMounted(() => levers.load());
 watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true });
 </script>
@@ -181,158 +235,109 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
         <StateBlock v-if="!isAsking && levers.state.value !== 'ready'" :state="levers.state.value" :rows="3" @retry="levers.load()" />
 
         <template v-else-if="!isAsking">
-            <UiCard :title="t('whatIf.leversTitle')" :subtitle="t('whatIf.leversSubtitle', { limit: modelled.length })" padded>
-                <div class="levers">
-                    <UiButton
-                        v-for="lever in modelled"
-                        :key="lever.lever"
-                        variant="ghost"
-                        size="sm"
-                        :disabled="chosen.some((row) => row.lever === lever.lever)"
-                        @click="add(lever.lever)"
-                    >
-                        {{ name(lever) }}
-                    </UiButton>
-                </div>
+            <LeadArea
+                :label="simulated && lead ? lead.label : t('whatIf.resultTitle')"
+                :period="simulated ? `${t('whatIf.column.scenario')} \u00b7 ${t('whatIf.estimated')}` : null"
+                :metric="lead?.scenario ?? null"
+                :statement="simulated && lead ? null : t('whatIf.nothingTried')"
+                :finding="moved"
+                :facts="facts"
+                :aria-busy="running"
+            >
+                <template v-if="simulated">
+                    <Range :rows="course" from-nought :currency="lead?.scenario?.currency ?? null" :decimals="lead?.scenario?.decimals ?? 3" :label="t('whatIf.resultTitle')" :height="320" :notes="[t('whatIf.howDrawn')]" />
+                    <!-- Every simulated line carries the same sentence, so it is said once. -->
+                    <NoteLine :notes="[simulationBasis, cashSaid, saidOf(simulated.break_even, 'assumes')]" />
+                </template>
 
-                <ul v-if="chosen.length" class="chosen">
-                    <li v-for="(row, index) in chosen" :key="row.lever" class="chosen__row">
-                        <span class="chosen__name">
-                            {{ name(all.find((lever) => lever.lever === row.lever) ?? { en: row.lever, ar: row.lever }) }}
-                            <StatusChip v-if="row.added" tone="info" :label="t('whatIf.addedForYou')" />
-                        </span>
-                        <span class="chosen__input">
-                            <input
-                                v-model.number="row.change_percent"
-                                type="number"
-                                :min="-100"
-                                :max="limit"
-                                step="0.5"
-                                class="chosen__field"
-                                :aria-label="t('whatIf.changePercent')"
+                <template #beside>
+                    <Tile :title="t('whatIf.leversTitle')" :wide="12">
+                        <p class="levers__how">{{ t('whatIf.leversSubtitle', { limit: modelled.length }) }}</p>
+                        <div class="levers">
+                            <UiButton
+                                v-for="lever in modelled"
+                                :key="lever.lever"
+                                variant="secondary"
+                                size="sm"
+                                :disabled="chosen.some((row) => row.lever === lever.lever)"
+                                @click="add(lever.lever)"
                             >
-                            <span aria-hidden="true">%</span>
-                        </span>
-                        <UiButton variant="ghost" size="sm" @click="drop(index)">{{ t('whatIf.remove') }}</UiButton>
-                    </li>
-                </ul>
+                                {{ name(lever) }}
+                            </UiButton>
+                        </div>
 
-                <p v-if="needsVolume.length" class="definition">
-                    {{ locale === 'ar'
-                        ? levers.data.value?.meta?.requires_volume_because_ar
-                        : levers.data.value?.meta?.requires_volume_because }}
-                </p>
+                        <ul v-if="chosen.length" class="chosen">
+                            <li v-for="(row, index) in chosen" :key="row.lever" class="chosen__row">
+                                <span class="chosen__name">
+                                    {{ nameOf(row.lever) }}
+                                    <small v-if="row.added">{{ t('whatIf.addedForYou') }}</small>
+                                </span>
+                                <span class="chosen__input">
+                                    <UiInput
+                                        v-model.number="row.change_percent"
+                                        type="number"
+                                        numeric
+                                        :min="-100"
+                                        :max="limit"
+                                        step="0.5"
+                                        :aria-label="`${nameOf(row.lever)}, ${t('whatIf.changePercent')}`"
+                                        @keydown.enter.prevent="run"
+                                    />
+                                    <span aria-hidden="true">%</span>
+                                </span>
+                                <UiButton variant="ghost" size="sm" @click="drop(index)">{{ t('whatIf.remove') }}</UiButton>
+                            </li>
+                        </ul>
 
-                <div class="actions">
-                    <UiButton :disabled="!chosen.length || running" @click="run">
-                        {{ running ? t('whatIf.running') : t('whatIf.run') }}
-                    </UiButton>
-                </div>
-            </UiCard>
-
-            <!--
-                Levers the brief names and this installation cannot simulate, each with its reason. Leaving them out
-                would read as "there is no such lever"; eight paragraphs of them above the answer is a wall a reader
-                learns to scroll past. So: the title, one line of them, and all of them to whoever asks or listens.
-            -->
-            <NoteLine
-                v-if="notModelled.length"
-                :notes="[t('whatIf.notModelledTitle'), ...notModelled.map((lever) => `${name(lever)} \u2014 ${why(lever) ?? t('whatIf.notModelledUnknown')}`)]"
-                marked
-            />
-
-            <UiCard v-if="refusal" padded>
-                <p class="refusal">{{ refusal }}</p>
-            </UiCard>
-
-            <template v-if="simulated">
-                <!--
-                    One answer, in three parts: what every line becomes, what it does to cash, and where it breaks
-                    even. They were three cards; a reader comparing them was scrolling between them.
-                -->
-                <Sheet :title="t('whatIf.resultTitle')">
-                    <template #acts><StatusChip tone="warning" :label="t('whatIf.estimated')" /></template>
-
-                    <SheetPart flush>
-                    <table class="result">
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ t('whatIf.column.line') }}</th>
-                                <th scope="col">{{ t('whatIf.column.baseline') }}</th>
-                                <th scope="col">{{ t('whatIf.column.scenario') }}</th>
-                                <th scope="col">{{ t('whatIf.column.change') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="row in rows" :key="row.key">
-                                <th scope="row">{{ row.label }}</th>
-                                <td>
-                                    <span v-if="row.percent" dir="ltr">{{ row.baseline?.value ?? '—' }}%</span>
-                                    <MoneyText v-else :metric="row.baseline" />
-                                </td>
-                                <td>
-                                    <span v-if="row.percent" dir="ltr">{{ row.scenario?.value ?? '—' }}%</span>
-                                    <MoneyText v-else :metric="row.scenario" />
-                                </td>
-                                <!-- `change` and `change_percent` are metric envelopes, not
-                                     numbers: a figure the engine refused carries a reason in
-                                     place of a value, and reading `.value` off them is what
-                                     keeps a refusal from being printed as an object. -->
-                                <td dir="ltr" :class="{ up: direction(row) > 0, down: direction(row) < 0 }">
-                                    <template v-if="changeOf(row) !== null">
-                                        <!--
-                                            A mark only where there is a direction to mark. The mark for "neither way"
-                                            is a dash, and a dash on the left of a figure in a column of money is read
-                                            as a minus sign, which is the one thing it does not mean.
-                                        -->
-                                        <DirectionMark v-if="direction(row) !== 0" :direction="direction(row) > 0 ? 'up' : 'down'" />
-                                        <MoneyText v-if="!row.percent" :metric="row.impact.change" signed />
-                                        <!-- A margin moves in percentage points, not per cent:
-                                             a bare 0.33 under a column of money reads as money,
-                                             and "0.33%" would be a different claim again. -->
-                                        <span v-else>{{ t('whatIf.points', { n: changeOf(row) }) }}</span>
-                                        <span v-if="percentOf(row) !== null" class="change__percent">
-                                            {{ percentOf(row) }}%
-                                        </span>
-                                    </template>
-                                    <span v-else>—</span>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <!-- Every simulated line carries the same sentence, so it is printed once
-                         rather than six times under one table. -->
-                    <NoteLine :notes="[simulationBasis, ...refused.map((row) => `${row.label} \u2014 ${said(row.scenario)}`)]" marked />
-                    </SheetPart>
-
-                    <SheetPart v-if="simulated.cash_flow_impact" :title="t('whatIf.cashTitle')">
-                        <p class="opening figure-column"><MoneyText :metric="simulated.cash_flow_impact.eventual_cash_change" signed /></p>
-                        <StatusChip
-                            :tone="simulated.cash_flow_impact.is_dated ? 'info' : 'warning'"
-                            :label="simulated.cash_flow_impact.is_dated ? t('whatIf.dated') : t('whatIf.undated')"
+                        <RefusalNote :reasons="refusal" />
+                        <div class="actions">
+                            <UiButton variant="primary" :disabled="!chosen.length" :loading="running" @click="run">
+                                {{ running ? t('whatIf.running') : t('whatIf.run') }}
+                            </UiButton>
+                        </div>
+                        <!-- Why a price never moves alone, and what this installation cannot move at all, each with its reason. -->
+                        <NoteLine v-if="needsVolume.length" :notes="[saidOf(levers.data.value?.meta, 'requires_volume_because')]" />
+                        <NoteLine
+                            v-if="notModelled.length"
+                            :notes="[t('whatIf.notModelledTitle'), ...notModelled.map((lever) => `${name(lever)} \u2014 ${why(lever) ?? t('whatIf.notModelledUnknown')}`)]"
+                            marked
                         />
-                        <NoteLine :notes="[locale === 'ar' ? simulated.cash_flow_impact.why_ar : simulated.cash_flow_impact.why]" />
-                    </SheetPart>
+                    </Tile>
+                </template>
+            </LeadArea>
 
-                    <SheetPart v-if="simulated.break_even" :title="t('whatIf.breakEvenTitle')">
-                        <dl class="pairs">
-                            <div class="pairs__pair">
-                                <dt>{{ t('whatIf.breakEvenRevenue') }}</dt>
-                                <dd class="figure-column"><MoneyText :metric="simulated.break_even.revenue" /></dd>
-                            </div>
-                            <div class="pairs__pair">
-                                <dt>{{ t('whatIf.breakEvenDistance') }}</dt>
-                                <dd class="figure-column"><MoneyText :metric="simulated.break_even.distance" signed /></dd>
-                            </div>
-                        </dl>
-                        <NoteLine :notes="[locale === 'ar' ? simulated.break_even.assumes_ar : simulated.break_even.assumes]" />
-                    </SheetPart>
-                </Sheet>
-            </template>
+            <Sheet v-if="simulated" :title="t('whatIf.everyLine')" :notes="refused.map((row) => `${row.label} \u2014 ${said(row.scenario)}`)">
+                <SheetPart flush>
+                    <DataTable :columns="resultColumns" :rows="rows" row-key="key">
+                        <template #cell-baseline="{ row }">
+                            <bdi v-if="row.percent">{{ row.baseline?.value ?? '—' }}%</bdi>
+                            <FigureText v-else :metric="row.baseline" />
+                        </template>
+                        <template #cell-scenario="{ row }">
+                            <bdi v-if="row.percent">{{ row.scenario?.value ?? '—' }}%</bdi>
+                            <FigureText v-else :metric="row.scenario" />
+                        </template>
+                        <!--
+                            `change` and `change_percent` are metric envelopes and not numbers: a figure the engine refused
+                            carries a reason in place of a value. A cost that rises and a profit that rises are not the same
+                            news, so the direction is marked and never coloured.
+                        -->
+                        <template #cell-change="{ row }">
+                            <template v-if="changeOf(row) !== null">
+                                <DirectionMark v-if="direction(row) !== 0" :direction="direction(row) > 0 ? 'up' : 'down'" />
+                                <!-- A margin moves in points, not per cent. -->
+                                <span v-if="row.percent">{{ t('whatIf.points', { n: changeOf(row) }) }}</span>
+                                <bdi v-else>{{ signed(row.impact.change) }}</bdi>
+                                <small v-if="percentOf(row) !== null" class="share"><bdi>{{ percentOf(row) }}%</bdi></small>
+                            </template>
+                            <span v-else>—</span>
+                        </template>
+                    </DataTable>
+                </SheetPart>
+            </Sheet>
         </template>
 
-        <p v-if="opens({ name: 'legal.simulator' })" class="definition elsewhere">
+        <p v-if="opens({ name: 'legal.simulator' })" class="elsewhere">
             {{ t('whatIf.withTheLaw') }}
             <router-link :to="{ name: 'legal.simulator' }">{{ t('legal.modules.simulator') }}</router-link>
         </p>
@@ -342,174 +347,14 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
 </template>
 
 <style scoped>
-/* A lever is pressable, so it looks pressable: a ghost button in a row of ghost buttons reads
-   as a line of prose until someone hovers it. */
-.change__percent {
-    color: var(--text-muted);
-    font-size: var(--type-1);
-    margin-inline-start: var(--space-1);
-}
-
-.levers > :deep(button) {
-    border: 1px solid var(--border);
-    border-radius: var(--corner-pill);
-}
-
-.levers > :deep(button:disabled) {
-    background: var(--brand-100);
-    border-color: transparent;
-    color: var(--brand-800);
-}
-
-.levers {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-}
-
-.chosen {
-    list-style: none;
-    margin: var(--space-4) 0 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-2);
-}
-
-/* Held apart by the room round it, not by a rule: a list in a panel is not ruled paper (SYSTEM.md, 28 December). */
-.chosen__row {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-    padding-block: var(--space-3);
-}
-
-.chosen__name {
-    flex: 1 1 10rem;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-weight: 500;
-}
-
-.chosen__input {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    color: var(--text-muted);
-}
-
-.chosen__field {
-    inline-size: 5.5rem;
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-    text-align: end;
-}
-
-.actions {
-    margin-block-start: var(--space-4);
-}
-
-.definition {
-    margin: var(--space-2) 0 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
-
-.elsewhere a {
-    font-weight: 500;
-    color: var(--brand-ink);
-    text-decoration-line: underline;
-}
-
-.definition:empty {
-    display: none;
-}
-
-.refusal {
-    margin: 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--danger-text);
-}
-
-/* A lever's name and its reason are two things. The separator is CSS, not markup, so a screen
-   reader does not read an em dash as part of the lever's name. */
-.plain li strong::after {
-    content: ' — ';
-    font-weight: 400;
-    color: var(--text-subtle);
-}
-
-.plain {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-2);
-}
-
-.result {
-    width: 100%;
-    border-collapse: collapse;
-    margin-block-start: var(--space-3);
-    font-variant-numeric: tabular-nums;
-}
-
-.result th,
-.result td {
-    padding: var(--space-2) 0;
-    text-align: var(--side-of-figures);
-}
-
-.result thead th {
-    border-block-end: 1px solid var(--border);
-    color: var(--text-muted);
-    font-weight: 500;
-    font-size: var(--type-1);
-}
-
-.result tbody th {
-    text-align: start;
-    font-weight: 500;
-    color: var(--text-muted);
-}
-
-.up {
-    color: var(--positive-text);
-}
-
-.down {
-    color: var(--danger-text);
-}
-
-.opening {
-    margin: 0 0 var(--space-2);
-    font-size: var(--type-4);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
-
-.pairs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: var(--space-3) var(--space-5);
-    margin: 0;
-}
-
-.pairs__pair dt {
-    font-size: var(--type-1);
-    color: var(--text-muted);
-}
-
-.pairs__pair dd {
-    margin: var(--space-1) 0 0;
-    font-size: var(--type-3);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
+.levers { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
+.levers__how { margin: 0; color: var(--text-3); font-size: var(--type-1); }
+.chosen { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.chosen__row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-2); }
+.chosen__name { min-inline-size: 0; font-size: var(--type-1); font-weight: 500; }
+.chosen__name small { display: block; color: var(--text-3); font-size: var(--type-0); font-weight: 400; }
+.chosen__input { display: flex; align-items: center; gap: var(--space-1); inline-size: 6.5rem; }
+.actions { margin-block: var(--space-4) var(--space-3); }
+.share { display: block; color: var(--text-3); font-size: var(--type-0); }
+.elsewhere { margin: 0; color: var(--text-2); font-size: var(--type-1); }
 </style>

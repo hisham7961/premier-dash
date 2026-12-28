@@ -87,7 +87,7 @@ const rows = computed(() => data.value?.data ?? []);
  */
 const CUSTOMER_VIEWS = ['all', 'active', 'with_orders', 'with_invoices', 'outstanding', 'dormant', 'suppliers'];
 const currentView = computed(() => query.view ?? 'all');
-const lenses = computed(() => CUSTOMER_VIEWS.map((value) => ({ key: value, label: t(`customers.lenses.${value}`), held: null })));
+const lenses = computed(() => CUSTOMER_VIEWS.map((value) => ({ key: value, label: t(`customers.lenses.${value}`), held: value === 'dormant' ? gone.data.value?.meta?.total ?? null : null })));
 const meta = computed(() => data.value?.meta ?? null);
 
 /*
@@ -97,6 +97,8 @@ const meta = computed(() => data.value?.meta ?? null);
  */
 const owing = useResource((signal) => records.customers({ view: 'outstanding', per_page: 1 }, signal));
 const owingCount = computed(() => owing.data.value?.meta?.total ?? null);
+/** And how many have stopped ordering, on the word that lists them. */
+const gone = useResource((signal) => records.customers({ view: 'dormant', per_page: 1 }, signal));
 
 /*
  * Loaded on first switch to the segments view and not before: an owner who only ever uses
@@ -167,6 +169,7 @@ function onSort({ sort, direction }) {
 onMounted(() => {
     load();
     owing.load();
+    gone.load();
 });
 watch(() => filters.query, () => load(), { deep: true });
 </script>

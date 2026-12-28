@@ -33,6 +33,9 @@
  * A single product's quantity can be unavailable for the same reason, and says so.
  */
 import { computed, onMounted, ref, watch } from 'vue';
+import FilterBar from '../legal/FilterBar.vue';
+import NoteLine from '../ui/NoteLine.vue';
+import UiField from '../UiField.vue';
 import UiSelect from '../UiSelect.vue';
 import DataTable from '../DataTable.vue';
 import EstimateMark from '../EstimateMark.vue';
@@ -220,17 +223,11 @@ watch(() => filters.query, () => load(), { deep: true });
     -->
     <div class="products">
         <div class="products__head">
-            <UiSelect
-                class="products__basis"
-                :model-value="basis"
-                :options="bases"
-                :aria-label="t('customers.products.basisLabel')"
-                @update:model-value="basis = $event"
-            />
-            <p v-for="note in notes" :key="note" class="note">{{ note }}</p>
-            <p v-if="withoutProduct" class="note">{{ withoutProduct }}</p>
-            <p v-if="truncated" class="note">{{ truncated }}</p>
-            <p v-if="tooLarge" class="note note--caution">{{ tooLarge }}</p>
+            <FilterBar>
+                <UiField :label="t('customers.products.basisLabel')"><UiSelect v-model="basis" :options="bases" /></UiField>
+            </FilterBar>
+            <!-- What is missing from the list first, then how it is read: one line, the rest a press away. -->
+            <NoteLine :notes="[tooLarge, truncated, withoutProduct, ...notes]" />
         </div>
 
         <StateBlock v-if="blocked" :state="state" @retry="load" />
@@ -317,41 +314,11 @@ watch(() => filters.query, () => load(), { deep: true });
 </template>
 
 <style scoped>
-/*
- * The head is padded and the table is not, because the card around this panel is `:padded="false"`
- * so that `DataTable` can run to its edges — the same arrangement the three document tabs have.
- * The bottom border is what separates the two without a second card's worth of chrome.
- */
-.products__head {
-    padding: 0 var(--space-5) var(--space-4);
-    border-bottom: 1px solid var(--border);
-}
-.products__notes { padding: var(--space-4) var(--space-5); }
-.note {
-    margin: var(--space-2) 0 0;
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-/* The same note in the tone that says something did not go as asked. The sentence carries the
-   whole meaning on its own, so a reader who cannot see the colour loses nothing. */
-.note--caution { color: var(--warning-text); }
-.products__basis { max-width: 320px; }
+.products__head { display: grid; gap: var(--space-3); padding: 0 var(--table-inset) var(--space-3); }
+.products__notes { padding: var(--space-3) var(--table-inset) 0; }
 .name { font-weight: 500; }
-.name__sku {
-    margin-inline-start: var(--space-2);
-    font-size: var(--type-0);
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-}
-/* The unit sits with the figure rather than in a column of its own: most catalogues have one
-   unit, and a column that reads "Unit" forty times down a table earns nothing. */
-.unit {
-    margin-inline-start: var(--space-1);
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.unavailable {
-    color: var(--text-muted);
-    cursor: help;
-}
+.name__sku { display: block; color: var(--text-3); font-size: var(--type-0); }
+/* The unit sits with the figure: a column that reads "Unit" forty times down a table earns nothing. */
+.unit { margin-inline-start: var(--space-1); color: var(--text-3); font-size: var(--type-0); }
+.unavailable { color: var(--text-3); cursor: help; }
 </style>

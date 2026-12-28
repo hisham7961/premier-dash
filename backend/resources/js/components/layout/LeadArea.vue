@@ -14,6 +14,7 @@
  */
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
+import ChangeBadge from '../ChangeBadge.vue';
 import FigureText from '../ui/FigureText.vue';
 import Tile from './Tile.vue';
 import { useOpenable } from '../../composables/useOpenable.js';
@@ -27,7 +28,7 @@ const props = defineProps({
     kind: { type: String, default: 'money' },
     /** Words where the answer is no figure. */
     statement: { type: String, default: null },
-    /** What stands beside the figure: { key, label, metric, kind, tone?, to? } or { key, label, text }. Three or four. With `to` a count opens what it counted. */
+    /** What stands beside the figure: { key, label, metric, kind, tone?, to?, change? } or { key, label, text }. Three or four. With `to` a count opens what it counted; `change` says how far it moved, as `ChangeBadge` takes it. */
     facts: { type: Array, default: () => [] },
     to: { type: [String, Object], default: null },
     /** What stands beside is read before the figure, and on a phone stands above it: what is confirmed wrong. */
@@ -63,6 +64,7 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
             <dd :class="fact.tone ? `area__fact--${fact.tone}` : null">
               <template v-if="fact.text !== undefined">{{ fact.text }}</template>
               <component :is="fact.to && openable(fact.to) ? RouterLink : 'span'" v-else v-bind="fact.to && openable(fact.to) ? { to: openable(fact.to), 'aria-label': fact.label } : {}"><FigureText :metric="fact.metric" :kind="fact.kind ?? 'money'" /></component>
+              <ChangeBadge v-if="fact.change" class="area__moved" v-bind="fact.change" />
             </dd>
           </div>
         </dl>
@@ -97,6 +99,8 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 .area__facts a { color: inherit; }
 .area__fact--danger { color: var(--critical); }
 .area__fact--warning { color: var(--watch); }
+/* How far a fact moved stands under it, so that the figures themselves keep one edge. */
+.area__moved { display: block; font-size: var(--type-0); font-weight: 400; }
 .area__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
 @container (min-width: 480px) { .area__figure:not(.area__figure--words) { font-size: var(--type-6); } }
 @container (min-width: 820px) { .area__figure:not(.area__figure--words) { font-size: var(--type-7); } }

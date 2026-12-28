@@ -2,7 +2,8 @@
 /* What was kept, by its question, and up to four of one question beside each other. */
 import { computed, ref } from 'vue';
 import NothingYet from '../../legal/NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import UiButton from '../../UiButton.vue';
 import ViewBlock from '../ViewBlock.vue';
 import { formatDateRange } from '../../../lib/format.js';
@@ -38,8 +39,10 @@ async function compare() {
 </script>
 
 <template>
-  <PageSection :title="word('scenarios')" :subtitle="scenarios.length > 1 ? word('compareHow') : null">
-    <template v-if="scenarios.length > 1" #actions><UiButton size="sm" :disabled="!mayCompare(chosen, scenarios)" :loading="isBusy" @click="compare">{{ word('compare') }}</UiButton></template>
+  <div class="kept">
+  <Sheet :title="word('scenarios')" :notes="scenarios.length > 1 ? [word('compareHow')] : []">
+    <template v-if="scenarios.length > 1" #acts><UiButton size="sm" :disabled="!mayCompare(chosen, scenarios)" :loading="isBusy" @click="compare">{{ word('compare') }}</UiButton></template>
+    <SheetPart>
     <NothingYet v-if="scenarios.length === 0" :text="word('none')" />
     <ul v-else class="rows">
       <li v-for="one in rows" :key="one.id">
@@ -50,15 +53,17 @@ async function compare() {
         </div>
       </li>
     </ul>
-    <ViewBlock v-for="block in compared" :key="block.key" :block="block" />
-  </PageSection>
+    </SheetPart>
+  </Sheet>
+  <ViewBlock v-for="block in compared" :key="block.key" :block="block" />
+  </div>
 </template>
 
 <style scoped>
-.rows { margin: 0; padding: 0; list-style: none; }
-.rows li { display: flex; gap: var(--space-3); align-items: baseline; padding: var(--space-3) 0; border-block-start: 1px solid var(--border); }
-.rows li:first-child { border-block-start: 0; }
-.rows p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.kept { display: grid; gap: var(--space-4); }
+.rows { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.rows li { display: flex; gap: var(--space-3); align-items: baseline; }
+.rows p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .rows__name { padding: var(--space-1) 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--text); text-align: start; cursor: pointer; }
 .rows__name:hover { text-decoration: underline; }
 </style>

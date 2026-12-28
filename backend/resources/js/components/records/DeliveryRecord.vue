@@ -11,9 +11,9 @@
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import DataTable from '../DataTable.vue';
-import NoteLine from '../ui/NoteLine.vue';
 import NoteMark from '../ui/NoteMark.vue';
 import Progression from '../ui/Progression.vue';
+import RecordFacts from './RecordFacts.vue';
 import RecordHead from '../layout/RecordHead.vue';
 import Sheet from '../layout/Sheet.vue';
 import SheetPart from '../layout/SheetPart.vue';
@@ -51,6 +51,16 @@ const sourceFacts = computed(() => {
 
     return rows;
 });
+
+const facts = computed(() => [
+    ...sourceFacts.value,
+    { key: 'scheduled', label: t('deliveries.scheduled'), value: formatDateTime(props.shipment.scheduled_at, locale.value) },
+    { key: 'completed', label: t('deliveries.completed'), value: props.shipment.completed_at ? formatDateTime(props.shipment.completed_at, locale.value) : t('deliveries.notYet') },
+    props.shipment.order ? { key: 'order', label: t(props.shipment.order.kind === 'purchase' ? 'deliveries.purchaseOrder' : 'deliveries.salesOrder'), value: props.shipment.order.number } : null,
+    // Where the order itself stands above, the word it came under is the same number once more.
+    props.shipment.source_document !== props.shipment.order?.number ? { key: 'source', label: t('deliveries.source'), value: props.shipment.source_document } : null,
+    { key: 'read', label: t('record.lastRead'), value: props.shipment.synced_at ? formatDate(props.shipment.synced_at, locale.value) : null },
+].filter(Boolean));
 
 const opens = useOpenable();
 
@@ -141,21 +151,9 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
       </SheetPart>
 
       <template #margin>
-        <dl class="facts">
-          <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
-          <div><dt>{{ t('deliveries.scheduled') }}</dt><dd>{{ formatDateTime(shipment.scheduled_at, locale) }}</dd></div>
-          <div><dt>{{ t('deliveries.completed') }}</dt><dd>{{ shipment.completed_at ? formatDateTime(shipment.completed_at, locale) : t('deliveries.notYet') }}</dd></div>
-          <div v-if="shipment.source_document"><dt>{{ t('deliveries.source') }}</dt><dd><bdi>{{ shipment.source_document }}</bdi></dd></div>
-          <div v-if="shipment.order">
-            <dt>{{ t(shipment.order.kind === 'purchase' ? 'deliveries.purchaseOrder' : 'deliveries.salesOrder') }}</dt>
-            <dd>
-              <RouterLink v-if="orderTo" :to="orderTo"><bdi>{{ shipment.order.number }}</bdi></RouterLink>
-              <bdi v-else>{{ shipment.order.number }}</bdi>
-            </dd>
-          </div>
-          <div v-if="shipment.synced_at"><dt>{{ t('record.lastRead') }}</dt><dd>{{ formatDate(shipment.synced_at, locale) }}</dd></div>
-        </dl>
-        <NoteLine v-if="shipment.is_late" :notes="[tn('deliveries.daysLate', shipment.days_late ?? 0)]" />
+        <RecordFacts :facts="facts">
+          <template v-if="orderTo" #order="{ fact }"><RouterLink :to="orderTo"><bdi>{{ fact.value }}</bdi></RouterLink></template>
+        </RecordFacts>
       </template>
     </Sheet>
   </div>
@@ -165,9 +163,6 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
 .ship { display: grid; gap: var(--space-4); min-width: 0; }
 .ship__alone { font-size: var(--type-1); }
 .ship__none { padding: var(--space-4) var(--table-inset) 0; }
-.facts { display: grid; gap: var(--space-3); margin: 0; }
-.facts dt { font-size: var(--type-0); color: var(--text-3); }
-.facts dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
 .line__sku { display: block; font-family: var(--font-mono); font-size: var(--type-0); color: var(--text-3); margin-top: var(--space-1); }
 .line__word { display: block; font-size: var(--type-0); color: var(--text-2); margin-top: var(--space-1); }
 .line__none { color: var(--text-3); }

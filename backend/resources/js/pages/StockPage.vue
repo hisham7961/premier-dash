@@ -28,14 +28,15 @@
  * unit and that nothing is added across them. What could honestly be added is money, and the endpoint serves a
  * valuation per item and none for the register; where the server grows one, it belongs in the lead.
  *
- * There is **no exception on the signal** either. Everything in a stock list is ordinary: the endpoint offers no filter
- * for "what wants me today", and a figure put there to fill the place would be the opposite of what the signal is for.
+ * What stands on the signal is the batches past their date, counted by the server under the filter its batches take.
+ * Everything else in a stock list is ordinary, whichever of the three views is read.
  *
  * The narrowing that was a switch labelled with the thing it filters ("Quantity on hand") is now two lenses that say
  * what they do. It also said the wrong thing: the server leaves out items with nothing on the shelf unless it is asked
  * otherwise, so the switch stood unpressed over a list that was already narrowed.
  */
 import { computed, onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -87,7 +88,9 @@ terminology.load();
  * filters there, and a tab that also lived in the query string would have to agree with a sort
  * key that only one of the three accepts.
  */
-const tab = ref('items');
+const route = useRoute();
+// An address that asks for the batches past their day is about batches.
+const tab = ref(route.query.expired_only === undefined ? 'items' : 'lots');
 
 const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
     defaults: { sort: 'quantity', direction: 'desc' },
@@ -273,7 +276,12 @@ const on = computed(() => LENSES.value.find((lens) => Object.entries(lens.set)
 
 const lenses = computed(() => LENSES.value.map((lens) => ({ key: lens.key, label: t(`stock.lenses.${lens.key}`), held: null })));
 
+/** Batches past their date: the one thing in a stock list that wants somebody, on whichever of the three views is read. */
+const expired = useResource((signal) => records.lots({ expired_only: 1, per_page: 1 }, signal));
+const expiredCount = computed(() => expired.data.value?.meta?.total ?? null);
+
 function choose(key) {
+    if (key === 'expired' && tab.value !== 'lots') switchTab('lots');
     const lens = LENSES.value.find((one) => one.key === key);
     if (!lens) return;
     Object.entries(lens.set).forEach(([field, value]) => setFilter(field, value));
@@ -306,6 +314,7 @@ function expiryTone(days) {
 onMounted(() => {
     load();
     warehouses.load();
+    expired.load();
 });
 </script>
 
@@ -323,6 +332,7 @@ onMounted(() => {
             :noun="noun"
             :held="meta?.total ?? null"
             :notes="notes"
+            :exception="{ key: 'expired', label: t('inventory.pastDate'), held: expiredCount, lens: 'expired' }"
             :lenses="lenses"
             :on="on"
             @lens="choose"

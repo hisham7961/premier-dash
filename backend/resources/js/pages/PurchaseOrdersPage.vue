@@ -24,6 +24,7 @@ import Register from '../components/layout/Register.vue';
 import RowLine from '../components/layout/RowLine.vue';
 import PurchaseOrderRecord from '../components/records/PurchaseOrderRecord.vue';
 import StateBlock from '../components/StateBlock.vue';
+import SortField from '../components/SortField.vue';
 import TablePager from '../components/TablePager.vue';
 import CompanyChip from '../components/CompanyChip.vue';
 import { records } from '../api/endpoints.js';
@@ -37,7 +38,7 @@ import { moneyDecimals } from '../lib/money.js';
 
 const { t, locale } = useI18n();
 
-const { query, params, setPage, setPerPage, setFilter } = useListQuery({
+const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
     defaults: { sort: 'date', direction: 'desc' },
     aside: ['open'],
     onChange: () => load(),
@@ -88,6 +89,16 @@ function choose(key) {
     if (!lens) return;
     Object.entries(lens.set).forEach(([field, value]) => setFilter(field, value));
 }
+
+/** The orders the endpoint takes. The rows are lines, so what was a heading to press stands in the bar. */
+const sorts = computed(() => [
+    { key: 'date', label: t('purchases.date') },
+    { key: 'expected', label: t('purchases.expected') },
+    { key: 'amount', label: t('purchases.amount') },
+    { key: 'supplier', label: t('purchases.supplier'), first: 'asc' },
+    { key: 'number', label: t('purchases.number') },
+    { key: 'state', label: t('purchases.state') },
+]);
 
 const stateOptions = computed(() => [
     // Named rather than a bare "All": two unlabelled selects side by side give no clue which one is which.
@@ -157,6 +168,7 @@ onMounted(() => {
                     <UiField :label="t('purchases.receiptStatus')">
                         <UiSelect :model-value="query.receipt_status ?? ''" :options="receiptOptions" @update:model-value="setFilter('receipt_status', $event)" />
                     </UiField>
+                    <SortField :sort="query.sort" :direction="query.direction" :fields="sorts" @sort="setSort" />
                 </FilterBar>
             </template>
 

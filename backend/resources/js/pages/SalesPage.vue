@@ -1,18 +1,13 @@
 <script setup>
 /*
- * Sales — how trade is going, and what is driving it.
+ * Sales: what was sold in these days and to whom, and what of it needs me?
  *
- * The page used to be seven equal tiles, a trend, and five fixed lists of the top five by
- * revenue. The tiles said nothing about which figure mattered, and the lists could not be
- * re-sorted, lengthened, ranked by anything but revenue, or opened. Section 16 asks for
- * rankings, drilldowns and heatmaps on the existing pages rather than new modules, and
- * section 9 for a ranking by any of the headline figures over any business dimension,
- * ordered by the figure or by how far it moved.
+ * The page leads with what the confirmed orders come to, standing on the columns of their days, and beside it what
+ * waits for somebody: the orders nobody has invoiced, the quotations nobody has answered, the goods that are late. Then
+ * who and what it came from, in one ranking the reader asks anew, and beside that the days of the week it falls on.
  *
- * So: revenue alone at the top with its change, the supporting figures on one line beneath
- * it, the trend, then one ranking panel that replaces all five lists and answers far more
- * than they did, then the calendar. Every figure on this page is the server's — nothing
- * here adds anything up.
+ * Every figure is the server's and nothing here adds anything up. A share (the one day that brought most, a weekday) is
+ * the browser's, is printed as a share alone, and never as money.
  */
 import { computed, onMounted, ref, watch, defineAsyncComponent } from 'vue';
 import ClosedPart from '../components/ClosedPart.vue';
@@ -22,20 +17,27 @@ import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FreshnessBanners from '../components/FreshnessBanners.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
 import MetricNotes from '../components/MetricNotes.vue';
-import UiCard from '../components/UiCard.vue';
-import MoneyText from '../components/MoneyText.vue';
 import ChangeBadge from '../components/ChangeBadge.vue';
 import StateBlock from '../components/StateBlock.vue';
+import OpenableLink from '../components/legal/OpenableLink.vue';
 import RankingPanel from '../components/RankingPanel.vue';
-import { analytics } from '../api/endpoints.js';
+import LeadArea from '../components/layout/LeadArea.vue';
+import NeedsYou from '../components/layout/NeedsYou.vue';
+import TileGrid from '../components/layout/TileGrid.vue';
+import Columns from '../components/charts/Columns.vue';
+import FigureText from '../components/ui/FigureText.vue';
+import { analytics, records } from '../api/endpoints.js';
+import { useHighest } from '../composables/useHighest.js';
 import { useResource } from '../composables/useResource.js';
+import { useCounted } from '../composables/useCounted.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
-import { emptyText, isAvailable, metricDecimals } from '../lib/metric.js';
-import { formatNumber } from '../lib/format.js';
+import { emptyText, isAvailable, unavailableText } from '../lib/metric.js';
+import { formatBucket, formatDate, formatNumber } from '../lib/format.js';
+import { formatPercent } from '../lib/money.js';
+import { periodSaid } from '../lib/periodSaid.js';
 import { useI18n } from '../i18n/index.js';
 
-const TrendChart = defineAsyncComponent(() => import('../components/TrendChart.vue'));
 const CalendarHeatmap = defineAsyncComponent(() => import('../components/CalendarHeatmap.vue'));
 
 /*
@@ -56,7 +58,7 @@ const RANKABLE = [
 
 const filters = useFilterStore();
 const auth = useAuthStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const filterOpen = ref(false);
 const { data, state, load, blocked } = useResource((signal) => analytics.sales(filters.query, signal));
@@ -65,38 +67,85 @@ const payload = computed(() => data.value?.data ?? null);
 const totals = computed(() => payload.value?.totals ?? {});
 const meta = computed(() => payload.value?.meta ?? null);
 
-/* The headline is whichever figure the tax switch is showing, named for what it is. */
+/* The headline is whichever figure the tax switch is showing, and the days and the basis it is of stand beside its name. */
 const headlineKey = computed(() => (filters.taxBasis === 'including_tax' ? 'including_tax' : 'excluding_tax'));
 const headline = computed(() => totals.value[headlineKey.value] ?? null);
 const movement = computed(() => payload.value?.comparison?.confirmed_orders ?? null);
+const about = computed(() => [periodSaid(meta.value?.range, t, locale.value), t(`sales.${headlineKey.value}`)].filter(Boolean).join(' · '));
+
+/** What is quoted and not answered waits beside the lead; with nothing quoted it is said among the facts. */
+const quoted = computed(() => totals.value.open_quotations ?? null);
+const hasQuoted = computed(() => isAvailable(quoted.value) && Number(quoted.value.value) !== 0);
 
 /* The qualifying figures, in the order they read. A figure the server did not send is left out. */
-const FACTS = ['order_count', 'average_order_value', 'units_sold', 'tax', 'open_quotations'];
+const FACTS = { order_count: 'count', average_order_value: 'money', units_sold: 'quantity', tax: 'money', open_quotations: 'money' };
+const facts = computed(() => Object.entries(FACTS)
+    .filter(([key]) => totals.value[key] !== undefined && !(key === 'open_quotations' && hasQuoted.value))
+    .map(([key, kind]) => ({ key, label: t(`sales.${key}`), metric: totals.value[key], kind })));
 
-const facts = computed(() =>
-    FACTS.filter((key) => totals.value[key] !== undefined).map((key) => ({
-        key,
-        label: t(`sales.${key}`),
-        metric: totals.value[key],
-        money: ['average_order_value', 'tax', 'open_quotations'].includes(key),
-    })),
-);
+/* ── The columns of its days ─────────────────────────────────────────────────────────────── */
 
-/* What the chart is drawn in, said beside the chart rather than only in the page filter. */
-const trendNote = computed(() => {
-    const currency = payload.value?.trend?.total?.currency ?? meta.value?.currency ?? null;
-    if (!currency) return null;
-    return t('sales.trendNote', { currency, basis: t(`sales.${headlineKey.value}`) });
+const trend = computed(() => payload.value?.trend ?? null);
+/** A bucket coarser than a week is no date. Naming it as one says that a whole month landed on its first day. */
+const COARSE = ['month', 'quarter', 'year'];
+const nameOf = (bucket) => (COARSE.includes(trend.value?.granularity) ? formatBucket(bucket, trend.value.granularity, locale.value, { long: true }) : formatDate(bucket, locale.value));
+const columns = computed(() => (trend.value?.points ?? []).map(({ bucket, value }) => ({
+    key: bucket,
+    name: nameOf(bucket),
+    short: formatBucket(bucket, trend.value.granularity ?? 'day', locale.value),
+    value: Number.isFinite(Number(value ?? NaN)) ? value : null,
+})));
+
+/** The one that brought most: said under the figure where it brought a good part of all, because one order explains it. */
+const most = computed(() => {
+    const all = Number(headline.value?.value);
+    const best = columns.value.reduce((top, one) => (one.value !== null && (top === null || Number(one.value) > Number(top.value)) ? one : top), null);
+    const share = best === null || !(all > 0) ? 0 : (Number(best.value) / all) * 100;
+
+    return columns.value.length >= 5 && share >= 20 && share <= 100 ? { name: best.name, share } : null;
+});
+/** The day that brought most is the one that is written out. */
+const atDay = useHighest(columns);
+const finding = computed(() => (most.value === null ? null : t('sales.mostOnOne', { when: most.value.name, share: formatPercent(String(most.value.share), { locale: locale.value, decimals: 0 }) })));
+
+/** What the columns are in, and why a figure beside them is not there. */
+const notes = computed(() => {
+    const currency = trend.value?.total?.currency ?? meta.value?.currency ?? null;
+    const units = totals.value.units_sold;
+
+    return [
+        currency ? t('sales.trendNote', { currency, basis: t(`sales.${headlineKey.value}`) }) : null,
+        units && !isAvailable(units) ? unavailableText(units, t, locale.value) : null,
+    ].filter(Boolean);
 });
 
-function count(metric) {
-    return isAvailable(metric)
-        ? formatNumber(metric.value, { locale: locale.value, decimals: metricDecimals(metric, 0) })
-        : t('metric.unavailable');
+/* ── What waits ──────────────────────────────────────────────────────────────────────────── */
+
+/** Each is a register's own exception, and leads to that register narrowed to it. */
+const TO_INVOICE = '/orders?invoice_status=to%20invoice';
+const LATE = '/deliveries?late=1';
+const counts = useCounted({
+    invoice: { to: TO_INVOICE, ask: (signal) => records.orders({ invoice_status: 'to invoice', per_page: 1 }, signal) },
+    late: { to: LATE, ask: (signal) => records.deliveries({ late: 1, per_page: 1 }, signal) },
+});
+
+const waiting = computed(() => [
+    counts.of('invoice') > 0 ? { key: 'invoice', kind: t('orders.toInvoice'), figure: { metric: { state: 'ok', value: counts.of('invoice') }, kind: 'count' }, note: t('sales.waitsAnyDay'), to: TO_INVOICE } : null,
+    counts.of('late') > 0 ? { key: 'late', kind: t('sales.lateGoods'), figure: { metric: { state: 'ok', value: counts.of('late') }, kind: 'count' }, note: t('sales.waitsAnyDay'), to: LATE } : null,
+    hasQuoted.value ? { key: 'quoted', kind: t('sales.open_quotations'), figure: { metric: quoted.value }, title: quoted.value.meta?.records ? tn('sales.quotations', quoted.value.meta.records, { n: formatNumber(quoted.value.meta.records, { locale: locale.value }) }) : null, to: '/orders?state=draft' } : null,
+].filter(Boolean));
+
+function loadAll() {
+    load();
+    counts.load();
 }
 
-onMounted(load);
-watch(() => filters.query, () => load(), { deep: true });
+/* A month of squares is a narrow drawing and stands beside the ranking; half a year of them takes a row of its own. */
+const isShort = computed(() => (meta.value?.range?.days ?? 0) <= 62);
+const seesAnalysis = computed(() => !auth.closedPartOf('sales', 'analysis'));
+
+onMounted(loadAll);
+watch(() => filters.query, loadAll, { deep: true });
 </script>
 
 <template>
@@ -107,79 +156,63 @@ watch(() => filters.query, () => load(), { deep: true });
             </template>
         </PageHeader>
 
-        <StateBlock v-if="blocked" :state="state" @retry="load" />
-        <StateBlock v-else-if="state === 'loading' && !payload" state="loading" :rows="6" />
+        <StateBlock v-if="blocked" :state="state" page @retry="loadAll" />
+        <StateBlock v-else-if="state === 'loading' && !payload" state="loading" page :rows="6" />
 
         <template v-else>
             <FreshnessBanners :freshness="meta?.freshness" :demo-mode="auth.demoMode" />
 
-            <section class="lede">
-                <p class="t-label lede__label">{{ t(`sales.${headlineKey}`) }}</p>
-                <p class="t-display lede__figure num">
-                    <MoneyText
-                        :value="headline?.value"
-                        :currency="headline?.currency"
-                        :decimals="metricDecimals(headline, 2)"
-                    />
-                </p>
-                <p v-if="movement?.percent" class="lede__change">
+            <LeadArea :label="t('sales.value')" :period="about" :metric="headline" :finding="finding" :facts="facts">
+                <template v-if="movement?.percent" #change>
                     <ChangeBadge
                         :percent="movement.percent"
                         :direction="movement.direction"
                         :favourable="movement.favourable"
                     />
-                    <span class="t-body-sm lede__against">{{ t('metric.vsPrevious') }}</span>
-                </p>
+                    <span>{{ t('metric.vsPrevious') }}</span>
+                    <span v-if="movement.previous">{{ t('metric.previous') }}: <FigureText :metric="movement.previous" :show-currency="false" /></span>
+                </template>
 
-                <dl v-if="facts.length" class="lede__facts">
-                    <div v-for="fact in facts" :key="fact.key" class="lede__fact">
-                        <dt class="t-body-sm">{{ fact.label }}</dt>
-                        <dd class="num">
-                            <MoneyText
-                                v-if="fact.money"
-                                :value="fact.metric?.value"
-                                :currency="fact.metric?.currency"
-                                :decimals="metricDecimals(fact.metric, 2)"
-                            />
-                            <template v-else>{{ count(fact.metric) }}</template>
-                        </dd>
-                    </div>
-                </dl>
-
-                <MetricNotes source="kpis" :metrics="['confirmed_orders', 'order_count', 'average_order_value', 'sales_tax']" />
-            </section>
-
-            <UiCard :title="t('dashboard.trend')">
-                <TrendChart
-                    v-if="payload?.trend?.points?.length"
-                    :points="payload.trend.points"
-                    :currency="payload.trend.total?.currency"
-                    :decimals="payload.trend.total?.decimals ?? 2"
-                    :grain="payload.trend.granularity"
+                <Columns
+                    v-if="columns.length"
+                    v-model:at="atDay"
+                    :items="columns"
+                    :currency="trend.total?.currency"
+                    :decimals="trend.total?.decimals ?? 2"
                     :label="t('dashboard.trend')"
+                    :notes="notes"
+                    :height="240"
                 />
                 <StateBlock
                     v-else
                     state="empty"
                     :retryable="false"
-                    :body="emptyText(payload?.trend?.total, t('table.noResults'), t, locale)"
+                    :body="emptyText(trend?.total, t('table.noResults'), t, locale)"
                 />
-                <p v-if="trendNote" class="t-body-sm lede__note">{{ trendNote }}</p>
+                <MetricNotes source="kpis" :metrics="['confirmed_orders', 'order_count', 'average_order_value', 'sales_tax', 'revenue']" />
 
-                <MetricNotes :metrics="['revenue']" />
-            </UiCard>
+                <!-- That nothing waits is said once everybody has answered, and not while one of them is still asked. -->
+                <template v-if="waiting.length > 0 || counts.isAsking.value || counts.isKnown.value" #beside>
+                    <StateBlock v-if="waiting.length === 0 && counts.isAsking.value" state="loading" :rows="4" />
+                    <NeedsYou v-else :title="t('finance.needsYou')" :items="waiting" :nothing="t('sales.nothingWaits')">
+                        <template #acts="{ item }"><OpenableLink class="waits__act" :to="item.to">{{ t('sales.openThem') }}</OpenableLink></template>
+                    </NeedsYou>
+                </template>
+            </LeadArea>
 
             <ClosedPart part="analysis" />
-            <RankingPanel
-                v-if="!auth.closedPartOf('sales', 'analysis')"
-                :dimensions="GROUPINGS"
-                :metrics="RANKABLE"
-                storage-key="premier.sales.ranking"
-            />
+            <TileGrid v-if="seesAnalysis">
+                <RankingPanel
+                    :dimensions="GROUPINGS"
+                    :metrics="RANKABLE"
+                    storage-key="premier.sales.ranking"
+                    :wide="isShort ? 8 : 12"
+                >
+                    <template #notes><MetricNotes :metrics="RANKABLE" /></template>
+                </RankingPanel>
 
-            <CalendarHeatmap v-if="!auth.closedPartOf('sales', 'analysis')" metric="revenue" />
-
-            <MetricNotes v-if="!auth.closedPartOf('sales', 'analysis')" class="page__notes" :metrics="RANKABLE" />
+                <CalendarHeatmap metric="revenue" :wide="isShort ? 4 : 12" />
+            </TileGrid>
         </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
@@ -187,80 +220,5 @@ watch(() => filters.query, () => load(), { deep: true });
 </template>
 
 <style scoped>
-/* The ranking panel below sets its own card; this disclosure explains the metrics it offers. */
-.page__notes {
-    padding-inline: var(--space-4);
-    border-block-start: 0;
-}
-.lede {
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-    padding: var(--space-5) var(--space-5);
-}
-.lede__label {
-    margin: 0;
-    color: var(--text-muted);
-}
-.lede__figure {
-    margin: var(--space-1) 0 0;
-    color: var(--text);
-}
-.lede__change {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin: var(--space-2) 0 0;
-}
-.lede__against {
-    color: var(--text-muted);
-}
-.lede__note {
-    margin: var(--space-2) 0 0;
-    color: var(--text-subtle);
-}
-.lede__facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0;
-    margin: var(--space-4) 0 0;
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--border);
-}
-.lede__fact {
-    flex: 1 1 140px;
-    min-width: 120px;
-    padding-inline-end: var(--space-4);
-}
-.lede__fact + .lede__fact {
-    border-inline-start: 1px solid var(--border);
-    padding-inline-start: var(--space-4);
-}
-/*
- * On a phone the row wraps, and a rule drawn before every figure but the first then starts
- * a new line with a hairline hanging off its edge. Below the wrap the figures are spaced
- * instead of ruled.
- */
-@media (max-width: 620px) {
-    .lede__facts {
-        gap: var(--space-3) var(--space-4);
-    }
-    .lede__fact {
-        padding-inline-end: 0;
-    }
-    .lede__fact + .lede__fact {
-        border-inline-start: 0;
-        padding-inline-start: 0;
-    }
-}
-.lede__facts dt {
-    margin: 0 0 var(--space-1);
-    color: var(--text-muted);
-}
-.lede__facts dd {
-    margin: 0;
-    font-size: var(--type-4);
-    font-weight: 500;
-    color: var(--text);
-}
+.waits__act { color: inherit; font-weight: 500; text-decoration-line: underline; text-underline-offset: 4px; }
 </style>

@@ -15,7 +15,8 @@
  * panel says why rather than squeezing four years into a strip.
  */
 import { computed, onMounted, watch } from 'vue';
-import UiCard from './UiCard.vue';
+import Tile from './layout/Tile.vue';
+import Bars from './charts/Bars.vue';
 import StateBlock from './StateBlock.vue';
 import HeatCalendar from './charts/HeatCalendar.vue';
 import MoneyText from './MoneyText.vue';
@@ -24,7 +25,7 @@ import { intelligence } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { isAvailable } from '../lib/metric.js';
-import { formatDate } from '../lib/format.js';
+import { formatDate, formatNumber } from '../lib/format.js';
 import { formatDecimal } from '../lib/money.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -33,6 +34,8 @@ const props = defineProps({
     title: { type: String, default: null },
     /** Beyond this many days a calendar stops being readable as one. */
     maximumDays: { type: Number, default: 400 },
+    /** Of twelve columns: a month of squares is a narrow drawing, half a year of them takes the row. */
+    wide: { type: Number, default: 12 },
 });
 
 const { t, locale } = useI18n();
@@ -84,16 +87,6 @@ const tooLong = computed(() => days.value.length > props.maximumDays);
 
 /** The days as the drawing takes them. Its five steps are cut at the quantiles of the days that traded. */
 const squares = computed(() => days.value.map((day) => ({ date: day.iso, value: day.value, day })));
-/** How many weeks the period runs over. */
-const weeks = computed(() => (days.value.length === 0 ? 0 : Math.ceil((days.value[0].date.getUTCDay() + days.value.length) / 7)));
-
-/*
- * Past about half a year the calendar is as wide as the card, so the readings beside it
- * would be squeezed into a gutter. They go underneath instead, and the rule that separated
- * them goes with them — a vertical hairline left over from a row that has wrapped reads as
- * a stray mark.
- */
-const wide = computed(() => weeks.value > 27);
 
 const weekdays = computed(() => {
     const formatter = new Intl.DateTimeFormat(locale.value === 'ar' ? 'ar' : 'en', { weekday: 'short' });
@@ -128,27 +121,24 @@ const weekdayProfile = computed(() => {
 
     if (whole <= 0) return [];
 
-    const largest = Math.max(...totals);
-    return totals.map((total, index) => ({
-        index,
-        label: weekdays.value[index],
-        share: total / whole,
-        // Drawn against the busiest weekday, so the quiet ones stay visible.
-        height: largest > 0 ? Math.max(0.03, total / largest) : 0,
-    }));
+    return totals.map((total, index) => ({ key: `p-${index}`, name: weekdays.value[index], value: String((total / whole) * 100) }));
 });
+/** The weekday that carries most is the one the eye is led to. */
+const mostOfTheWeek = computed(() => weekdayProfile.value.reduce((best, day) => (best === null || Number(day.value) > Number(best.value) ? day : best), null)?.key ?? null);
 
 const traded = computed(() => days.value.filter((day) => day.value !== null && day.value > 0));
 const busiest = computed(() => traded.value.reduce((best, day) => (!best || day.value > best.value ? day : best), null));
 const quietest = computed(() => traded.value.reduce((worst, day) => (!worst || day.value < worst.value ? day : worst), null));
 const silent = computed(() => days.value.filter((day) => day.value !== null && day.value <= 0).length);
 
-function sharePercent(fraction) {
-    return new Intl.NumberFormat(locale.value === 'ar' ? 'ar' : 'en', {
-        style: 'percent',
-        maximumFractionDigits: 0,
-    }).format(fraction);
-}
+/** A share in whole per cent: beyond that a weekday's share is measured by the calendar and not by the trade. */
+const sharePercent = (share) => new Intl.NumberFormat(locale.value === 'ar' ? 'ar' : 'en', { style: 'percent', maximumFractionDigits: 0 }).format(Number(share) / 100);
+
+/** What the squares say in words, each a day with its amount as the server wrote it. */
+const facts = computed(() => [
+    { key: 'busiest', label: t('heatmap.busiest'), day: busiest.value },
+    { key: 'quietest', label: t('heatmap.quietest'), day: traded.value.length > 1 ? quietest.value : null },
+].filter(({ day }) => day));
 
 /** The figure of a day as the server wrote it, with its code. */
 const told = ({ day }) => figure(formatDecimal(day.metric?.value, { decimals: day.metric?.decimals ?? 2, locale: locale.value }), day.metric?.currency);
@@ -162,7 +152,7 @@ onMounted(run);
 </script>
 
 <template>
-    <UiCard :title="title ?? t('heatmap.title')">
+    <Tile class="heat" :title="title ?? t('heatmap.title')" :wide="wide">
         <StateBlock v-if="blocked" :state="state" @retry="run" />
         <StateBlock v-else-if="state === 'loading' && !result" state="loading" :rows="4" />
         <StateBlock
@@ -173,207 +163,62 @@ onMounted(run);
         />
         <StateBlock v-else-if="!days.length" state="empty" :retryable="false" :body="t('table.noResults')" />
 
-        <template v-else>
-          <div class="heat__layout" :class="{ 'heat__layout--wide': wide }">
-            <div class="heat__calendar">
-              <HeatCalendar
-                :days="squares" :tell="told"
-                :label="t('heatmap.described', { days: traded.length, busiest: busiest ? formatDate(busiest.iso, locale) : '' })"
-              />
-            </div>
+        <!--
+            The weekday first: it is the one thing here the columns of the days above cannot say. Then the squares, a day
+            each, and under them the days worth naming.
+        -->
+        <div v-else class="heat__open">
+            <section v-if="weekdayProfile.length" class="heat__week" :aria-label="t('heatmap.byWeekday')">
+                <h3 class="heat__name">{{ t('heatmap.byWeekday') }}</h3>
+                <Bars :at="mostOfTheWeek" :items="weekdayProfile" :label="t('heatmap.byWeekday')" kind="percent" :write="sharePercent" bare />
+            </section>
 
-            <!--
-                The three facts stand beside the calendar rather than under it: a month of
-                squares is a narrow drawing, and a card left two-thirds empty beside it says
-                the panel has nothing more to offer, which is untrue.
-            -->
+            <section class="heat__days">
+                <HeatCalendar
+                    :days="squares" :tell="told"
+                    :label="t('heatmap.described', { days: traded.length, busiest: busiest ? formatDate(busiest.iso, locale) : '' })"
+                />
+                <p v-if="meta?.currency" class="heat__note">{{ t('heatmap.note', { currency: meta.currency }) }}</p>
+            </section>
+
             <dl class="heat__facts">
-                <div v-if="busiest">
-                    <dt class="t-body-sm">{{ t('heatmap.busiest') }}</dt>
-                    <dd>
-                        <bdi>{{ formatDate(busiest.iso, locale) }}</bdi>
-                        <span class="num heat__amount">
-                            <MoneyText
-                                :value="busiest.metric?.value"
-                                :currency="busiest.metric?.currency"
-                                :decimals="busiest.metric?.decimals ?? 2"
-                            />
-                        </span>
-                    </dd>
-                </div>
-                <div v-if="quietest && traded.length > 1">
-                    <dt class="t-body-sm">{{ t('heatmap.quietest') }}</dt>
-                    <dd>
-                        <bdi>{{ formatDate(quietest.iso, locale) }}</bdi>
-                        <span class="num heat__amount">
-                            <MoneyText
-                                :value="quietest.metric?.value"
-                                :currency="quietest.metric?.currency"
-                                :decimals="quietest.metric?.decimals ?? 2"
-                            />
-                        </span>
+                <div v-for="fact in facts" :key="fact.key">
+                    <dt>{{ fact.label }}<bdi class="heat__when">{{ formatDate(fact.day.iso, locale) }}</bdi></dt>
+                    <dd class="figure-column">
+                        <MoneyText
+                            :value="fact.day.metric?.value"
+                            :currency="fact.day.metric?.currency"
+                            :decimals="fact.day.metric?.decimals ?? 2"
+                        />
                     </dd>
                 </div>
                 <div>
-                    <dt class="t-body-sm">{{ t('heatmap.silent') }}</dt>
-                    <dd class="num">{{ silent }}</dd>
+                    <dt>{{ t('heatmap.silent') }}</dt>
+                    <dd class="num">{{ formatNumber(silent, { locale, decimals: 0 }) }}</dd>
                 </div>
             </dl>
-
-            <div v-if="weekdayProfile.length" class="heat__week-profile">
-                <p class="t-body-sm heat__profile-title">{{ t('heatmap.byWeekday') }}</p>
-                <!--
-                    Seven columns, one per weekday, drawn against the busiest. The share is
-                    written beside each so the drawing is never the only way to read it.
-                -->
-                <ol class="heat__profile" dir="ltr">
-                    <li v-for="day in weekdayProfile" :key="`p-${day.index}`" class="heat__profile-day">
-                        <!--
-                            The bar gets a track of its own. Its height is a percentage, and a
-                            percentage resolves against the parent: with the bar as a direct
-                            sibling of the two labels inside the fixed-height column, 100% asked
-                            for the whole 132px and flex-shrink cut it down to the 82px the labels
-                            left over — so every share above 62% drew the same length. The track
-                            owns exactly the space the bar may use, so the percentage means what
-                            it says.
-                        -->
-                        <span class="heat__profile-track">
-                            <span class="heat__profile-bar" :style="{ height: `${Math.round(day.height * 100)}%` }" />
-                        </span>
-                        <span class="heat__profile-share num">{{ sharePercent(day.share) }}</span>
-                        <span class="t-body-sm heat__profile-label">{{ day.label }}</span>
-                    </li>
-                </ol>
-            </div>
-
-          </div>
-
-            <p v-if="meta?.currency" class="t-body-sm heat__note">
-                {{ t('heatmap.note', { currency: meta.currency }) }}
-            </p>
-        </template>
-    </UiCard>
+        </div>
+    </Tile>
 </template>
 
 <style scoped>
-.heat__layout {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--space-4) var(--space-6);
-}
-.heat__calendar {
-    flex: 1 1 320px;
-    min-width: 0;
-}
-.heat__layout--wide .heat__calendar {
-    flex-basis: 100%;
-}
-.heat__layout--wide .heat__facts {
-    padding-inline-start: 0;
-    border-inline-start: 0;
-}
-.heat__facts {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    margin: 0;
-    align-self: stretch;
-    padding-inline-start: var(--space-5);
-    border-inline-start: 1px solid var(--border);
-}
-@media (max-width: 760px) {
-    .heat__facts {
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: var(--space-4) var(--space-5);
-        padding-inline-start: 0;
-        border-inline-start: 0;
-    }
-}
-.heat__facts dt {
-    color: var(--text-muted);
-    margin-bottom: var(--space-1);
-}
-.heat__facts dd {
-    margin: 0;
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    font-size: var(--type-1);
-    font-weight: 500;
-    color: var(--text);
-}
-.heat__amount {
-    font-weight: 500;
-}
-.heat__week-profile {
-    align-self: stretch;
-    padding-inline-start: var(--space-5);
-    border-inline-start: 1px solid var(--border);
-    min-width: 230px;
-}
-.heat__profile-title {
-    margin: 0 0 var(--space-2);
-    color: var(--text-muted);
-}
-.heat__profile {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    align-items: flex-end;
-    gap: var(--space-2);
-    height: 132px;
-}
-.heat__profile-day {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-1);
-    height: 100%;
-    flex: 1;
-}
-.heat__profile-track {
-    order: 1;
-    /* The only child of the column that may take the leftover space, so the bar's percentage
-       height is measured against the room the bar actually has. `min-height: 0` is required:
-       without it the track cannot shrink below its content and the clamp comes straight back. */
-    flex: 1 1 auto;
-    min-height: 0;
-    width: 100%;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-}
-.heat__profile-bar {
-    width: 100%;
-    max-width: 28px;
-    min-height: 2px;
-    background: var(--body);
-    border-block-start: 2px solid var(--text-3);
-    border-radius: var(--corner-inner) var(--corner-inner) var(--corner-mark) var(--corner-mark);
-}
-.heat__profile-share {
-    order: 0;
-    font-size: var(--type-0);
-    font-weight: 500;
-    color: var(--text-muted);
-}
-.heat__profile-label {
-    order: 2;
-    color: var(--text-subtle);
-    font-size: var(--type-0);
-}
-.heat__note {
-    margin: var(--space-3) 0 0;
-    color: var(--text-subtle);
-}
-@media (max-width: 760px) {
-    .heat__week-profile {
-        padding-inline-start: 0;
-        border-inline-start: 0;
-    }
+.heat { container-type: inline-size; }
+.heat__open { display: grid; gap: var(--space-5) var(--space-6); }
+/* A weekday is one word: its bar takes the room a long name would want. */
+.heat__week :deep(.bars__list) { grid-template-columns: [name] auto [track] minmax(0, 1fr) [figure] auto; column-gap: var(--space-3); }
+.heat__week :deep(.bars__row) { min-block-size: 32px; padding-block: 0; }
+.heat__week :deep(.bars__track) { grid-column: track; grid-row: 1; block-size: 14px; }
+.heat__open > * { min-width: 0; }
+.heat__name { margin: 0; color: var(--text-3); font-size: var(--type-1); font-weight: 400; }
+.heat__note { margin: var(--space-2) 0 0; color: var(--text-3); font-size: var(--type-0); }
+.heat__facts { display: grid; align-content: start; gap: var(--space-3); margin: 0; font-size: var(--type-1); }
+.heat__facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.heat__facts dt { color: var(--text-2); }
+.heat__when { display: block; color: var(--text-3); font-size: var(--type-0); }
+.heat__facts dd { margin: 0; font-weight: 500; }
+/* With the row to itself the week and the days worth naming stand under the squares, side by side. */
+@container (min-width: 720px) {
+    .heat__open { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .heat__days { grid-column: 1 / -1; grid-row: 1; }
 }
 </style>

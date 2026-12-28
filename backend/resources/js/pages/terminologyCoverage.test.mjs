@@ -104,8 +104,10 @@ const SUBSTITUTED = {
         'components/records/OrderRecord.vue': 1,
         'pages/CustomerDetailPage.vue': 1,
         'pages/OrderDetailPage.vue': 1,
+        // By what the list is ordered: its choices are named as its papers name them.
+        'pages/OrdersPage.vue': 1,
     }],
-    'orders.customer': ['customer', { 'pages/OrdersPage.vue': 1 }],
+    'orders.customer': ['customer', { 'pages/OrdersPage.vue': 2 }],
     /*
   * The record parts rather than the pages at their addresses: the same record stands at its own address and beside
   * its register, so the word it heads a line of goods with is written once, where the record is drawn.
@@ -130,6 +132,9 @@ const SUBSTITUTED = {
     }],
     'products.name': ['product', {
         'components/customer/CustomerProductsPanel.vue': 1,
+        'pages/InventoryPage.vue': 1,
+        // What the record says it is, over the name, and what the window it stands in is called.
+        'pages/ProductDetailPage.vue': 2,
         'pages/ProductsPage.vue': 1,
         // What a suggestion's row is named for, read out where the name itself is not a label.
         'pages/ReorderPage.vue': 1,
@@ -168,7 +173,7 @@ const LEFT_BARE = {
     // Plural. The registry declares "Shopper" / "المتسوّق", not its plural, and pluralising an
     // Arabic noun from a singular is guesswork rather than translation.
     'nav.customers': { 'components/SideNav.vue': 1 },
-    'customers.title': { 'components/CustomerSegments.vue': 1, 'pages/CustomersPage.vue': 4 },
+    'customers.title': { 'pages/CustomersPage.vue': 4 },
     'dashboard.customers': { 'pages/DashboardPage.vue': 1 },
     'subscriptions.renewalsCustomers': { 'pages/SubscriptionsPage.vue': 1 },
     // Counted: rendered as `{count} {label}` beside a number, so the label is the unit of a

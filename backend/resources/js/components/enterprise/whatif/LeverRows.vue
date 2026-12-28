@@ -36,7 +36,7 @@ const rows = computed(() => props.levers.map((lever) => ({ ...lever, name: sente
 </script>
 
 <template>
-  <ul class="levers">
+  <ul class="levers" :class="{ 'levers--cases': cases.length > 1 }">
     <li v-for="row in rows" :key="row.key" class="levers__row">
       <div class="levers__what">
         <p class="levers__name">{{ row.name }}</p>
@@ -55,13 +55,14 @@ const rows = computed(() => props.levers.map((lever) => ({ ...lever, name: sente
 </template>
 
 <style scoped>
-.levers { margin: 0; padding: 0; list-style: none; }
-.levers__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-5); align-items: center; padding: var(--space-3) 0; border-block-start: 1px solid var(--border); }
-.levers__row:first-child { border-block-start: 0; }
+/* Two rows beside each other where there is one field to a lever; a lever with three cases takes the whole line. */
+.levers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: var(--space-5) var(--space-8); margin: 0; padding: 0; list-style: none; }
+.levers--cases { grid-template-columns: minmax(0, 1fr); }
+.levers__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: start; }
 .levers__name, .levers__now, .levers__about, .levers__needed { margin: 0; line-height: var(--leading-body); }
 .levers__name { font-weight: 500; }
 .levers__now { font-size: var(--type-1); }
-.levers__label, .levers__about { font-size: var(--type-0); color: var(--text-muted); }
+.levers__label, .levers__about { font-size: var(--type-0); color: var(--text-3); }
 .levers__needed { font-size: var(--type-1); color: var(--danger-text); }
 .levers__fields { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .levers__field { display: grid; gap: var(--space-1); inline-size: 132px; }

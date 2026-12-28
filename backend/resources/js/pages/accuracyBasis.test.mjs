@@ -28,14 +28,13 @@ test('the Outlook page reads accuracy.basis in both languages', () => {
 });
 
 test('the basis is rendered wherever the error figures are', () => {
-    // The card holding the MAE figure, and the table holding the mae / mape / rmse columns.
-    const renders = [...source.matchAll(/\{\{\s*accuracyBasis\s*\}\}/g)];
+    // Beside the line, among what is said of how it was made, and over the table holding the mae / mape / rmse columns.
+    const made = source.slice(source.indexOf('const made = computed('), source.indexOf('async function run()'));
+    assert.match(made, /accuracyBasis\.value/, 'the reading beside the line does not say what its error is an error in');
+    assert.match(source, /v-for="line in made"[^>]*>\{\{ line \}\}/);
 
-    assert.ok(
-        renders.length >= 2,
-        'accuracyBasis is printed beside the MAE on the facts card and beside the three error '
-            + `columns of the considered table; found ${renders.length} place(s).`,
-    );
+    const compared = source.slice(source.indexOf("t('outlook.considered')"));
+    assert.match(compared.slice(0, compared.indexOf('<DataTable')), /:notes="\[[^\]]*accuracyBasis/, 'the table of the methods does not say it');
 });
 
 test('the error columns are the ones the basis explains', () => {
@@ -52,6 +51,6 @@ test('a withheld band explains itself rather than falling back to the generic li
     // what the reader sees, and `outlook.noBand` is only the fallback.
     assert.match(
         source,
-        /projection\.interval_basis\s*\)\s*\|\|\s*t\('outlook\.noBand'\)/,
+        /said\(projection\.value, 'interval_basis'\)\s*\|\|\s*t\('outlook\.noBand'\)/,
     );
 });

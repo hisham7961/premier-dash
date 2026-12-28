@@ -13,6 +13,7 @@ import DataTable from '../DataTable.vue';
 import FigureText from '../ui/FigureText.vue';
 import NoteLine from '../ui/NoteLine.vue';
 import Progression from '../ui/Progression.vue';
+import RecordFacts from './RecordFacts.vue';
 import RecordHead from '../layout/RecordHead.vue';
 import Sheet from '../layout/Sheet.vue';
 import SheetPart from '../layout/SheetPart.vue';
@@ -56,6 +57,15 @@ const sourceFacts = computed(() => {
 
     return rows;
 });
+
+const facts = computed(() => [
+    ...sourceFacts.value,
+    { key: 'date', label: t('payments.date'), value: formatDate(props.payment.date, locale.value) },
+    { key: 'journal', label: t('payments.journal'), value: props.payment.journal_type ? t(`payments.journals.${props.payment.journal_type}`, {}, props.payment.journal_type) : '\u2014' },
+    { key: 'reconciled', label: t('payments.reconciled'), value: t(props.payment.is_reconciled ? 'app.yes' : 'app.no') },
+    { key: 'memo', label: t('payments.memo'), value: props.payment.memo },
+    { key: 'read', label: t('record.lastRead'), value: props.payment.synced_at ? formatDate(props.payment.synced_at, locale.value) : null },
+]);
 
 const settles = computed(() => props.payment.settles ?? []);
 const unreadable = computed(() => props.payment.settles_state === 'unavailable');
@@ -137,16 +147,7 @@ const columns = computed(() => [
         </div>
       </SheetPart>
 
-      <template #margin>
-        <dl class="facts">
-          <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
-          <div><dt>{{ t('payments.date') }}</dt><dd>{{ formatDate(payment.date, locale) }}</dd></div>
-          <div><dt>{{ t('payments.journal') }}</dt><dd>{{ payment.journal_type ? t(`payments.journals.${payment.journal_type}`, {}, payment.journal_type) : '\u2014' }}</dd></div>
-          <div><dt>{{ t('payments.reconciled') }}</dt><dd>{{ payment.is_reconciled ? t('app.yes') : t('app.no') }}</dd></div>
-          <div v-if="payment.memo"><dt>{{ t('payments.memo') }}</dt><dd><bdi>{{ payment.memo }}</bdi></dd></div>
-          <div v-if="payment.synced_at"><dt>{{ t('record.lastRead') }}</dt><dd>{{ formatDate(payment.synced_at, locale) }}</dd></div>
-        </dl>
-      </template>
+      <template #margin><RecordFacts :facts="facts" /></template>
     </Sheet>
   </div>
 </template>
@@ -155,8 +156,5 @@ const columns = computed(() => [
 .pay { display: grid; gap: var(--space-4); min-width: 0; }
 .pay__alone { font-size: var(--type-1); }
 .pay__none { padding: var(--space-4) var(--table-inset) 0; }
-.facts { display: grid; gap: var(--space-3); margin: 0; }
-.facts dt { font-size: var(--type-0); color: var(--text-3); }
-.facts dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
 .line__word { display: block; font-size: var(--type-0); color: var(--text-2); margin-top: var(--space-1); }
 </style>

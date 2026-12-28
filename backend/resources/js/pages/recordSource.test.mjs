@@ -186,32 +186,17 @@ for (const page of Object.keys(SUBJECTS)) {
     test(`${page} renders the rows inside the facts block`, () => {
         const source = readFileSync(join(PAGES, page), 'utf8');
 
-        const row =
-            /<div v-for="fact in sourceFacts" :key="fact\.key"><dt>\{\{ fact\.label \}\}<\/dt><dd><bdi>\{\{ fact\.value \}\}<\/bdi><\/dd><\/div>/;
-
-        assert.match(source, row, `${page} computes the source facts but never draws them`);
-
         /*
-         * A file-wide match says the row exists somewhere, which is not the requirement. The
-         * source is metadata and belongs in the facts list the page already draws; a card of
-         * its own is the decorative shape the house standard rejects, and a regex that cannot
-         * tell the difference is a test whose name is a claim it does not check.
-         *
-         * So the row's offset is compared against its enclosing `<dl class="facts">`. The
-         * definition list is found by its opening tag and closed by the first `</dl>` after
-         * it — these pages nest no second list inside the facts block, and if one is ever
-         * added this assertion fails rather than quietly widening.
+         * The source is metadata and belongs among the facts the record already draws, not in a card of its own. So the
+         * rows are spread into a list of facts, and that very list is the one `RecordFacts` is given.
          */
-        const open = source.indexOf('<dl class="facts">');
-        assert.notEqual(open, -1, `${page} has no <dl class="facts"> to put the source in`);
+        const lists = [...source.matchAll(/const (\w+) = computed\(\(\) => \[([\s\S]*?)\n\](?:\.filter\([^\n]*\))?\);/g)]
+            .filter(([, , body]) => body.includes('...sourceFacts.value'))
+            .map(([, name]) => name);
+        assert.equal(lists.length, 1, `${page} computes the source facts but puts them in no list of facts`);
 
-        const close = source.indexOf('</dl>', open);
-        const at = source.search(row);
-
-        assert.ok(
-            at > open && at < close,
-            `${page} draws the source rows outside its facts block, at ${at}, where the block is ${open}..${close}`,
-        );
+        const drawn = [...source.matchAll(/<RecordFacts :facts="(\w+)"/g)].map(([, name]) => name);
+        assert.ok(drawn.includes(lists[0]), `${page} never draws the facts its source stands among`);
     });
 }
 
@@ -288,3 +273,10 @@ test('both languages can label a source company and an account', () => {
         );
     });
 }
+
+test('RecordFacts prints the label and the value of every fact it is given', () => {
+    const source = readFileSync(join(PAGES, '../components/records/RecordFacts.vue'), 'utf8');
+
+    assert.match(source, /<dl class="facts">\s*<div v-for="fact in said" :key="fact\.key">\s*<dt>\{\{ fact\.label \}\}<\/dt>/);
+    assert.match(source, /<bdi v-else>\{\{ fact\.value \}\}<\/bdi>/);
+});

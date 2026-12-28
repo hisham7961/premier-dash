@@ -7,24 +7,20 @@
  * settlement history carries the caveat the server sends in both languages, because the one
  * thing this panel must never become is a credit rating.
  *
- * A delay is written as a word and a direction, never as a colour alone: "12 days late" with
- * an arrow reads the same to someone colour-blind and in a printed export.
+ * The days are drawn from the due date: what was settled before it runs one way and what was settled after it the other.
+ * Each carries its words, "12 days after the due date", so nothing rests on a colour. A score is a bar out of five with
+ * the measurement it was given for beside it.
  */
 import { computed } from 'vue';
-import UiCard from './UiCard.vue';
-import SheetPart from './layout/SheetPart.vue';
+import Bars from './charts/Bars.vue';
+import NoteLine from './ui/NoteLine.vue';
+import Tile from './layout/Tile.vue';
 import MoneyText from './MoneyText.vue';
 import { moneyDecimals } from '../lib/money.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatNumber } from '../lib/format.js';
-import DirectionMark from './ui/DirectionMark.vue';
 
 const props = defineProps({
-    /*
-     * Where this stands inside a record's sheet rather than on a page of its own: its two parts are then ruled off by
-     * a hairline like every other part of the sheet, instead of being two boxes inside a box.
-     */
-    bare: { type: Boolean, default: false },
     segment: { type: Object, default: null },
     behaviour: { type: Object, default: null },
     /*
@@ -49,35 +45,43 @@ const facts = computed(() => {
     return [
         {
             key: 'recency',
-            label: t('segments.recency'),
-            value: tn('payment.days', evidence.value.days_since_order, {
+            name: t('segments.recency'),
+            text: tn('payment.days', evidence.value.days_since_order, {
                 count: formatNumber(evidence.value.days_since_order, { locale: locale.value, decimals: 0 }),
             }),
-            score: props.segment.scores.recency,
+            value: props.segment.scores.recency,
             band: evidence.value.recency_band,
         },
         {
             key: 'frequency',
-            label: t('segments.frequency'),
-            value: formatNumber(evidence.value.orders, { locale: locale.value, decimals: 0 }),
-            score: props.segment.scores.frequency,
+            name: t('segments.frequency'),
+            text: formatNumber(evidence.value.orders, { locale: locale.value, decimals: 0 }),
+            value: props.segment.scores.frequency,
             band: evidence.value.frequency_band,
         },
         {
             key: 'monetary',
-            label: t('segments.monetary'),
-            value: null,
+            name: t('segments.monetary'),
             money: {
                 value: evidence.value.revenue,
                 currency: evidence.value.currency,
                 // The evidence states the precision of the currency it folded into.
                 currency_decimals: evidence.value.currency_decimals,
             },
-            score: props.segment.scores.monetary,
+            value: props.segment.scores.monetary,
             band: evidence.value.monetary_band,
         },
     ];
 });
+
+/** Why it was given that score: the band the measurement falls in. */
+const noteOf = (fact) => `${t('segments.band', { score: fact.value })} · ${bandText(fact.band)}`;
+
+const buyingNotes = computed(() => [
+    t('segments.windowNote', { start: formatDate(props.segment.window?.start, locale.value), end: formatDate(props.segment.window?.end, locale.value) }),
+    t('segments.caveat'),
+]);
+const payingNotes = computed(() => [props.rangeNote, arabic.value ? props.behaviour?.caveat_ar : props.behaviour?.caveat]);
 
 function bandText(bounds) {
     if (!bounds) return '—';
@@ -99,16 +103,23 @@ function delay(days) {
         decimals: Number.isInteger(value) ? 0 : 1,
     });
 
-    if (value === 0) return { direction: null, text: t('payment.sameDay'), tone: 'neutral' };
-    if (value < 0) return { direction: 'up', text: t('payment.daysEarly', { count: size }), tone: 'positive' };
+    if (value === 0) return t('payment.sameDay');
 
-    return { direction: 'down', text: t('payment.daysLate', { count: size }), tone: 'negative' };
+    return t(value < 0 ? 'payment.daysEarly' : 'payment.daysLate', { count: size });
 }
 
-const average = computed(() => delay(props.behaviour?.average_days));
-const median = computed(() => delay(props.behaviour?.median_days));
-const best = computed(() => delay(props.behaviour?.best_days));
-const worst = computed(() => delay(props.behaviour?.worst_days));
+/** From the due date: the earliest, the middle and the latest of them. The middle is left out below the server's least. */
+const days = computed(() => {
+    const told = props.behaviour;
+    if (!(told?.invoices_measured > 0)) return [];
+
+    return [
+        { key: 'best', name: t('payment.bestDays'), value: told.best_days },
+        told.sufficient ? { key: 'median', name: t('payment.medianDays'), value: told.median_days } : null,
+        { key: 'worst', name: t('payment.worstDays'), value: told.worst_days },
+    ].filter((one) => one && one.value !== null && one.value !== undefined).map((one) => ({ ...one, value: String(one.value) }));
+});
+const whole = (value) => formatNumber(value, { locale: locale.value, decimals: 0 });
 
 /* Only the reasons that actually occurred, so the panel does not list four zeroes. */
 const unmeasured = computed(() => {
@@ -128,173 +139,58 @@ const unmeasured = computed(() => {
 </script>
 
 <template>
-    <component :is="bare ? 'template' : 'div'" class="standing">
-        <component :is="bare ? SheetPart : UiCard" v-if="segment" :title="t('segments.standing')">
-            <template v-if="segment.state === 'ok'">
-                <p class="standing__name">{{ arabic ? segment.segment_label_ar : segment.segment_label }}</p>
-                <p class="standing__rule">
-                    <code>{{ arabic ? segment.rule_ar : segment.rule }}</code>
-                </p>
+    <Tile v-if="behaviour" :title="t('payment.title')" :wide="7" class="standing">
+        <p v-if="behaviour.state === 'unavailable'" class="standing__none">{{ t('payment.notPermitted') }}</p>
 
-                <dl class="standing__facts">
-                    <div v-for="fact in facts" :key="fact.key">
-                        <dt>{{ fact.label }}</dt>
-                        <dd>
-                            <!-- The one figure on this card with no column to name its
-                                 currency, so it carries its own. -->
-                            <MoneyText
-                                v-if="fact.money"
-                                :value="fact.money.value"
-                                :currency="fact.money.currency"
-                                :decimals="moneyDecimals(fact.money.currency_decimals)"
-                            />
-                            <span v-else>{{ fact.value }}</span>
-                            <small>{{ t('segments.band', { score: fact.score }) }}</small>
-                            <small>{{ bandText(fact.band) }}</small>
-                        </dd>
-                    </div>
-                </dl>
+        <template v-else-if="behaviour.invoices_measured > 0">
+            <p v-if="behaviour.sufficient" class="standing__says">{{ delay(behaviour.average_days) }}</p>
+            <p v-else class="standing__none">{{ t('payment.insufficient', { minimum: behaviour.minimum_invoices }) }}</p>
+            <p class="standing__from">{{ behaviour.sufficient ? `${t('payment.averageDays')} ` : '' }}{{ tn('payment.measured', behaviour.invoices_measured, { count: whole(behaviour.invoices_measured) }) }}</p>
 
-                <p class="standing__window">
-                    {{ t('segments.windowNote', {
-                        start: formatDate(segment.window.start, locale),
-                        end: formatDate(segment.window.end, locale),
-                    }) }}
-                </p>
-                <p class="standing__caveat">{{ t('segments.caveat') }}</p>
-            </template>
+            <Bars class="standing__drawn" :items="days" :label="t('payment.fromDue')" :write="delay" kind="number" plain bare />
 
-            <p v-else-if="segment.state === 'no_orders_in_window'" class="standing__none">
-                {{ t('segments.noOrders') }}
-            </p>
-            <p v-else-if="segment.state === 'revenue_unavailable'" class="standing__none">
-                {{ t('segments.revenueUnavailable') }}
-            </p>
-        </component>
+            <dl class="standing__facts">
+                <div><dt>{{ t('payment.onTime') }}</dt><dd class="num">{{ whole(behaviour.on_time) }}</dd></div>
+                <div><dt>{{ t('payment.late') }}</dt><dd class="num">{{ whole(behaviour.late) }}</dd></div>
+            </dl>
+        </template>
 
-        <component :is="bare ? SheetPart : UiCard" v-if="behaviour" :title="t('payment.title')">
-            <p v-if="behaviour.state === 'unavailable'" class="standing__none">
-                {{ t('payment.notPermitted') }}
-            </p>
+        <p v-else class="standing__none">{{ t('payment.nothingMeasured') }}</p>
 
-            <template v-else-if="behaviour.invoices_measured > 0">
-                <p v-if="behaviour.sufficient" class="standing__headline" :class="`standing__headline--${average.tone}`">
-                    <DirectionMark v-if="average.direction" :direction="average.direction" /> {{ average.text }}
-                </p>
-                <p v-else class="standing__none">
-                    {{ t('payment.insufficient', { minimum: behaviour.minimum_invoices }) }}
-                </p>
+        <p v-if="unmeasured.length" class="standing__gaps">{{ unmeasured.join(locale === 'ar' ? '، ' : ', ') }}</p>
+        <NoteLine v-if="behaviour.state !== 'unavailable'" class="standing__notes" :notes="payingNotes" />
+    </Tile>
 
-                <p class="standing__from">
-                    {{ tn('payment.measured', behaviour.invoices_measured, {
-                        count: formatNumber(behaviour.invoices_measured, { locale, decimals: 0 }),
-                    }) }}
-                </p>
+    <Tile v-if="segment" :title="t('segments.standing')" :wide="5" class="standing">
+        <template v-if="segment.state === 'ok'">
+            <p class="standing__says">{{ arabic ? segment.segment_label_ar : segment.segment_label }}</p>
+            <p class="standing__from">{{ arabic ? segment.rule_ar : segment.rule }}</p>
 
-                <dl class="standing__facts">
-                    <div v-if="behaviour.sufficient">
-                        <dt>{{ t('payment.medianDays') }}</dt>
-                        <dd><span>{{ median.text }}</span></dd>
-                    </div>
-                    <div>
-                        <dt>{{ t('payment.bestDays') }}</dt>
-                        <dd><span>{{ best.text }}</span></dd>
-                    </div>
-                    <div>
-                        <dt>{{ t('payment.worstDays') }}</dt>
-                        <dd><span>{{ worst.text }}</span></dd>
-                    </div>
-                    <div>
-                        <dt>{{ t('payment.onTime') }}</dt>
-                        <dd>
-                            <span>{{ formatNumber(behaviour.on_time, { locale, decimals: 0 }) }}</span>
-                            <small>{{ t('payment.late') }} {{ formatNumber(behaviour.late, { locale, decimals: 0 }) }}</small>
-                        </dd>
-                    </div>
-                </dl>
-            </template>
+            <Bars class="standing__drawn" :items="facts" :most="5" :label="t('segments.scores')" kind="number" bare>
+                <template #figure="{ item }">
+                    <!-- The one figure of the tile with no heading to name its currency, so it carries its own. -->
+                    <MoneyText v-if="item.money" :value="item.money.value" :currency="item.money.currency" :decimals="moneyDecimals(item.money.currency_decimals)" />
+                    <template v-else>{{ item.text }}</template>
+                </template>
+                <template #note="{ item }"><bdi>{{ noteOf(item) }}</bdi></template>
+            </Bars>
 
-            <p v-else class="standing__none">{{ t('payment.nothingMeasured') }}</p>
+            <NoteLine class="standing__notes" :notes="buyingNotes" />
+        </template>
 
-            <ul v-if="unmeasured.length" class="standing__gaps">
-                <li v-for="line in unmeasured" :key="line">{{ line }}</li>
-            </ul>
-
-            <p v-if="behaviour.state !== 'unavailable'" class="standing__caveat">
-                {{ arabic ? behaviour.caveat_ar : behaviour.caveat }}
-            </p>
-            <p v-if="rangeNote" class="standing__caveat">{{ rangeNote }}</p>
-        </component>
-    </component>
+        <p v-else-if="segment.state === 'no_orders_in_window'" class="standing__none">{{ t('segments.noOrders') }}</p>
+        <p v-else-if="segment.state === 'revenue_unavailable'" class="standing__none">{{ t('segments.revenueUnavailable') }}</p>
+    </Tile>
 </template>
 
 <style scoped>
-.standing {
-    display: grid;
-    gap: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
-}
-.standing__name {
-    margin: 0;
-    font-size: var(--type-4);
-    font-weight: 500;
-}
-.standing__rule { margin: var(--space-1) 0 0; }
-.standing__rule code {
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.standing__headline {
-    margin: 0;
-    font-size: var(--type-4);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
-.standing__headline--negative { color: var(--danger-text); }
-.standing__headline--positive { color: var(--positive-text); }
-.standing__from {
-    margin: var(--space-1) 0 0;
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.standing__facts {
-    display: grid;
-    gap: var(--space-2) var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-    margin: var(--space-3) 0 0;
-}
-.standing__facts dt {
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.standing__facts dd {
-    margin: var(--space-1) 0 0;
-    font-size: var(--type-2);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
-.standing__facts small {
-    display: block;
-    font-size: var(--type-0);
-    font-weight: 400;
-    color: var(--text-subtle);
-}
-.standing__window, .standing__none {
-    margin: var(--space-3) 0 0;
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.standing__gaps {
-    margin: var(--space-3) 0 0;
-    padding-inline-start: var(--space-4);
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.standing__caveat {
-    margin: var(--space-3) 0 0;
-    padding-inline-start: var(--space-3);
-    border-inline-start: 2px solid var(--border-strong);
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
+.standing__says { margin: 0; font-size: var(--type-4); font-weight: 400; line-height: var(--leading-head); }
+.standing__from, .standing__gaps { margin: var(--space-1) 0 0; color: var(--text-3); font-size: var(--type-1); }
+.standing__drawn { margin-block-start: var(--space-4); }
+.standing__facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-3) 0 0; font-size: var(--type-1); }
+.standing__facts > div { display: flex; align-items: baseline; gap: var(--space-2); }
+.standing__facts dt { color: var(--text-3); }
+.standing__facts dd { margin: 0; font-weight: 500; }
+.standing__none { margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.standing__notes { margin-block-start: var(--space-3); }
 </style>

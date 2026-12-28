@@ -38,6 +38,7 @@ import MetricNotes from '../components/MetricNotes.vue';
 import NoteMark from '../components/ui/NoteMark.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import RecordFacts from '../components/records/RecordFacts.vue';
 import Register from '../components/layout/Register.vue';
 import ResourceState from '../components/ResourceState.vue';
 import RowLine from '../components/layout/RowLine.vue';
@@ -52,7 +53,8 @@ import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { useResource } from '../composables/useResource.js';
 import { useTerminologyStore } from '../stores/terminology.js';
-import { formatDate } from '../lib/format.js';
+import { formatDate, formatNumber, quantityDecimals } from '../lib/format.js';
+import { isolate } from '../components/figureText.js';
 
 const { t, locale } = useI18n();
 /* What this business calls a product — V3 §15 — so the register's rows are headed as the catalogue's are. */
@@ -136,8 +138,8 @@ const notes = computed(() => [
     t('reorder.watchListNote'),
 ]);
 
-/** What a row says beyond its name and its figure: its risk, where that is not the usual one. */
-const standingOf = (row) => (row.risk === usual.value ? [] : [riskWord(row.risk)]);
+/** What a row says beyond its name and its figure: its risk, where that is not the usual one, and by when it has to be ordered. */
+const standingOf = (row) => [row.risk === usual.value ? null : riskWord(row.risk), row.recommended_order_date && row.actionable ? orderBy(row) : null].filter(Boolean);
 
 function bilingual(block) {
     if (!block) return null;
@@ -148,6 +150,18 @@ function bilingual(block) {
 function reason(row) {
     return locale.value === 'ar' ? (row.reason_ar ?? row.reason) : row.reason;
 }
+
+/** The day after which it comes too late, which the server works out from the wait and the cover. */
+const orderBy = (row) => t('reorder.orderBy', { day: formatDate(row.recommended_order_date, locale.value) });
+/** What the suggestion rests on. The cost is there only where one is known. */
+const factsOf = (row) => [
+    { key: 'onHand', label: t('reorder.onHand'), value: counted(row.on_hand) },
+    { key: 'cover', label: t('reorder.coverDays'), value: counted(coverOf(row)) },
+    { key: 'point', label: t('reorder.reorderPoint'), value: counted(row.reorder_point) },
+    { key: 'depletes', label: t('reorder.depletes'), value: row.depletion_date ? formatDate(row.depletion_date, locale.value) : null },
+    ...(row.estimated_cost ? [{ key: 'cost', label: t('reorder.estimatedCost'), value: row.estimated_cost }] : []),
+];
+const counted = (value) => (value === null || value === undefined ? null : isolate(formatNumber(value, { locale: locale.value, decimals: quantityDecimals(value) })));
 
 /* A cover of zero days and a cover nobody could work out are different claims. The engine answers 0 for both. */
 const coverOf = (row) => (row.risk === 'not_assessable' ? null : row.cover_days);
@@ -217,33 +231,13 @@ watch([on, only, () => filters.currency], () => {
 
                     <!-- The one being worked through, in full: what it rests on, then the decision. -->
                     <template #reading="{ item }">
-                        <SheetPart :title="item.product" :note="reason(item)" :level="2">
-                            <dl class="facts">
-                                <div class="facts__pair">
-                                    <dt>{{ t('reorder.suggested') }}</dt>
-                                    <dd><FigureText :value="item.suggested_quantity" kind="quantity" /> {{ item.unit }}</dd>
-                                </div>
-                                <div class="facts__pair">
-                                    <dt>{{ t('reorder.onHand') }}</dt>
-                                    <dd><FigureText :value="item.on_hand" kind="quantity" /></dd>
-                                </div>
-                                <div class="facts__pair">
-                                    <dt>{{ t('reorder.coverDays') }}</dt>
-                                    <dd><FigureText :value="coverOf(item)" kind="count" /></dd>
-                                </div>
-                                <div class="facts__pair">
-                                    <dt>{{ t('reorder.reorderPoint') }}</dt>
-                                    <dd><FigureText :value="item.reorder_point" kind="quantity" /></dd>
-                                </div>
-                                <div class="facts__pair">
-                                    <dt>{{ t('reorder.depletes') }}</dt>
-                                    <dd>{{ item.depletion_date ? formatDate(item.depletion_date, locale) : '—' }}</dd>
-                                </div>
-                                <div v-if="item.estimated_cost" class="facts__pair">
-                                    <dt>{{ t('reorder.estimatedCost') }}</dt>
-                                    <dd><FigureText :value="item.estimated_cost" :currency="item.cost_currency" /></dd>
-                                </div>
-                            </dl>
+                        <SheetPart :title="item.product" :level="2">
+                            <p class="asks"><FigureText :value="item.suggested_quantity" kind="quantity" /> <span v-if="item.suggested_quantity != null">{{ item.unit }}</span></p>
+                            <p class="asks__what">{{ t('reorder.suggested') }}<template v-if="item.recommended_order_date"> <strong>{{ orderBy(item) }}</strong></template></p>
+                            <p class="asks__why">{{ reason(item) }}</p>
+                            <RecordFacts :facts="factsOf(item)">
+                                <template #cost><FigureText :value="item.estimated_cost" :currency="item.cost_currency" /></template>
+                            </RecordFacts>
 
                             <ul v-if="item.warnings?.length" class="warnings">
                                 <li v-for="(warning, index) in item.warnings" :key="index">{{ bilingual(warning) }}</li>
@@ -300,31 +294,22 @@ watch([on, only, () => filters.currency], () => {
 .amount { display: inline-flex; align-items: baseline; gap: var(--space-2); }
 .amount__unit { font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 
-.facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: var(--space-2) var(--space-4);
-    margin: 0 0 var(--space-4);
-}
-
-.facts__pair dt { font-size: var(--type-0); color: var(--text-muted); }
-
-.facts__pair dd {
-    margin: var(--space-1) 0 0;
-    font-size: var(--type-2);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
+.asks { margin: 0; font-size: var(--type-6); line-height: var(--leading-tight); }
+.asks span { color: var(--text-3); font-size: var(--type-2); }
+.asks__what, .asks__why { margin: 0; line-height: var(--leading-body); }
+.asks__what { font-size: var(--type-1); }
+.asks__what strong { margin-inline-start: var(--space-2); font-weight: 500; }
+.asks__why { margin-block: var(--space-2) var(--space-4); color: var(--text-3); font-size: var(--type-1); }
 
 .warnings {
     list-style: none;
-    margin: 0 0 var(--space-4);
+    margin: var(--space-4) 0 0;
     padding: 0;
     display: grid;
     gap: var(--space-1);
     font-size: var(--type-1);
     line-height: var(--leading-body);
-    color: var(--warning-text);
+    color: var(--text-2);
 }
 
 .definition {

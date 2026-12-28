@@ -20,6 +20,7 @@
  * the register. Where the server grows one, it belongs here.
  */
 import { computed, onMounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
@@ -32,6 +33,8 @@ import TablePager from '../components/TablePager.vue';
 import MoneyText from '../components/MoneyText.vue';
 import CompanyChip from '../components/CompanyChip.vue';
 import { records } from '../api/endpoints.js';
+import { useCounted } from '../composables/useCounted.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useCompanyChips } from '../composables/companyChips.js';
@@ -108,7 +111,17 @@ function onSort({ sort, direction }) {
     setSort({ sort, direction });
 }
 
-onMounted(load);
+/** What is late at them: goods that were due in and have not come. It stands on the signal here and opens where they are listed. */
+const LATE = '/deliveries?late=1&kind=incoming';
+const router = useRouter();
+const openable = useOpenable();
+const counts = useCounted({ late: { to: LATE, ask: (signal) => records.deliveries({ late: 1, kind: 'incoming', per_page: 1 }, signal) } });
+const lateIn = computed(() => (counts.of('late') === null ? null : { key: 'late', label: t('suppliers.lateIn'), held: counts.of('late'), lens: 'late' }));
+
+onMounted(() => {
+    load();
+    counts.load();
+});
 watch(() => filters.query, () => load(), { deep: true });
 </script>
 
@@ -121,6 +134,8 @@ watch(() => filters.query, () => load(), { deep: true });
             :noun="t('suppliers.title')"
             :held="meta?.total ?? null"
             :notes="[t('suppliers.scopeNote'), t('suppliers.committedNote')]"
+            :exception="lateIn"
+            @lens="router.push(openable(LATE))"
         >
             <template #bar>
                 <FilterBar>
