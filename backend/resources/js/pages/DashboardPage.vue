@@ -469,7 +469,7 @@ watch(() => filters.query, loadAll, { deep: true });
 
 .grew { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-block-start: 8px; }
 .grew span { display: grid; grid-template-rows: minmax(48px, 1fr) auto auto; align-items: end; line-height: 1.25; font-size: var(--type-0); }
-.grew i { display: block; border-radius: 12px 12px 4px 4px; background: repeating-linear-gradient(135deg, rgb(38 10 2 / 0.42) 0 1.5px, transparent 1.5px 7px), rgb(38 10 2 / 0.08); }
+.grew i { display: block; border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, rgb(38 10 2 / 0.5), rgb(38 10 2 / 0.36)); }
 .grew .grew__now i { background: linear-gradient(180deg, #4a1508, #260a02); box-shadow: inset 0 3px 0 -1px rgb(255 255 255 / 0.35); }
 .grew em { margin-block-start: 5px; font-style: normal; }
 .grew b { font-size: 19px; font-weight: 700; }

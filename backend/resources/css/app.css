@@ -100,7 +100,7 @@
  * The one thing of a screen that needs somebody now: the signal is its ground, and all that stands on it takes its one dark
  * ink. An act in it turns the two round. It has to be a child, because a colour cannot be told from itself.
  */
-.on-signal { --lit: var(--signal); --shade: var(--on-signal); background: radial-gradient(130% 150% at 100% 0, #ffc48f, transparent 55%), linear-gradient(160deg, #ff9d78, #ff6a45); color: var(--on-signal); }
+.on-signal { --lit: var(--signal); --shade: var(--on-signal); background: radial-gradient(130% 150% at 100% 0, #ffc48f, rgb(255 196 143 / 0) 55%), linear-gradient(160deg, #ff9d78, #ff6a45); color: var(--on-signal); }
 .on-signal > * {
     --signal: var(--shade);
     --on-signal: var(--lit);
