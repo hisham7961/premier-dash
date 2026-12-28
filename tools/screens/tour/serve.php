@@ -9,17 +9,21 @@ declare(strict_types=1);
  *   cd backend && DB_DATABASE=pd_demo PHP_CLI_SERVER_WORKERS=6 php -d opcache.enable_cli=1 \
  *     -S 127.0.0.1:8099 -t public ../tools/screens/tour/serve.php
  *
- * It is the application as it stands, but for one thing: no limit on how much one person may ask in a
- * minute. Those limits have tests of their own, and here each would be a refusal no page has caused.
+ * It is the application as it stands, but for two things. There is no limit on how much one person may
+ * ask in a minute: those limits have tests of their own, and here each would be a refusal no page has
+ * caused. And where TOUR_NOW says a time, it is that time for as long as it runs, so that two releases
+ * can be asked on the same day. TOUR_TREE names another tree than the one this file is in.
  * It refuses production, and any database whose name does not start with `pd_`.
  */
 
+use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
-$backend = dirname(__DIR__, 3).'/backend';
+$backend = (getenv('TOUR_TREE') ?: dirname(__DIR__, 3)).'/backend';
 $asked = urldecode((string) parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH));
 
 if (PHP_SAPI !== 'cli-server') {
@@ -43,6 +47,14 @@ $app->booted(static function () use ($app): void {
     if ($app->isProduction() || ! str_starts_with(DB::connection()->getDatabaseName(), 'pd_')) {
         http_response_code(503);
         exit('Refused: a tour is made over a demonstration database, whose name starts with pd_.');
+    }
+
+    if (is_string($now = getenv('TOUR_NOW')) && $now !== '') {
+        // Every answer begins at that time and goes on from there: whoever waits for a lock must see time pass.
+        $began = microtime(true);
+        $clock = static fn (): CarbonImmutable => (new CarbonImmutable($now))->addMicroseconds((int) ((microtime(true) - $began) * 1_000_000));
+        Carbon::setTestNow(static fn (): Carbon => Carbon::instance($clock()));
+        CarbonImmutable::setTestNow($clock);
     }
 
     Closure::bind(function (): void {

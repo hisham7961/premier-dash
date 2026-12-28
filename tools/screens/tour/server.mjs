@@ -2,17 +2,18 @@
  * The application over a demonstration world, for as long as a tour lasts.
  */
 import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { stop } from './asked.mjs';
-import { BACKEND } from './pages.mjs';
+import { BACKEND, TREE } from './pages.mjs';
 
 /** Starts it where a port was asked for, waits until it answers, and hands back how to stop it. */
 export async function served({ flags, base, workers }) {
     let server = null;
     if (flags.serve) {
         if (!/^pd_/.test(process.env.DB_DATABASE ?? '')) stop('--serve looks at the database that DB_DATABASE names, and its name starts with pd_.');
-        server = spawn('php', ['-d', 'opcache.enable_cli=1', '-d', 'opcache.max_accelerated_files=30000', '-S', `127.0.0.1:${flags.serve}`, '-t', 'public', '../tools/screens/tour/serve.php'], {
+        server = spawn('php', ['-d', 'opcache.enable_cli=1', '-d', 'opcache.max_accelerated_files=30000', '-S', `127.0.0.1:${flags.serve}`, '-t', 'public', fileURLToPath(new URL('serve.php', import.meta.url))], {
             cwd: BACKEND, stdio: 'ignore', detached: true,
-            env: { ...process.env, CACHE_STORE: 'file', SESSION_DRIVER: 'file', QUEUE_CONNECTION: 'sync', APP_URL: base, PHP_CLI_SERVER_WORKERS: String(workers + 2) },
+            env: { ...process.env, TOUR_TREE: TREE, CACHE_STORE: 'file', SESSION_DRIVER: 'file', QUEUE_CONNECTION: 'sync', APP_URL: base, PHP_CLI_SERVER_WORKERS: String(workers + 2) },
         });
     }
     const stopServer = () => { if (server) try { process.kill(-server.pid); } catch { /* It is gone already. */ } server = null; };

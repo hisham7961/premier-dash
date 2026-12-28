@@ -15,7 +15,11 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
-export const BACKEND = resolve(fileURLToPath(new URL('../../../backend', import.meta.url)));
+/** The tree that is looked at: this one, or another release of it that TOUR_TREE names. */
+export const TREE = resolve(process.env.TOUR_TREE ?? fileURLToPath(new URL('../../..', import.meta.url)));
+export const BACKEND = join(TREE, 'backend');
+/** What the tour itself brings along, whichever tree it looks at. */
+const OWN = fileURLToPath(new URL('.', import.meta.url));
 const from = (path) => import(pathToFileURL(join(BACKEND, 'resources/js', path)).href);
 
 /** How many of the addresses that differ only in the words behind the `?` are opened of one page. */
@@ -127,8 +131,8 @@ export async function theServer() {
 
 /** What `records.php` finds for one person. */
 async function recordsFor(tokens, reader) {
-    const { stdout } = await run('php', [join(BACKEND, '../tools/screens/tour/records.php'), tokens, reader], {
-        cwd: BACKEND, maxBuffer: 64e6, env: { ...process.env, CACHE_STORE: 'array' },
+    const { stdout } = await run('php', [join(OWN, 'records.php'), tokens, reader], {
+        cwd: BACKEND, maxBuffer: 64e6, env: { ...process.env, CACHE_STORE: 'array', TOUR_TREE: TREE },
     });
 
     return JSON.parse(stdout);

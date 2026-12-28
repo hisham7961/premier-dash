@@ -1,0 +1,107 @@
+/**
+ * Hold what the pages say and do beside what they said and did in another release.
+ *
+ *   node tools/screens/compare.mjs BEFORE AFTER [--only=REGEX] [--out=FOLDER] [--reasons=FOLDER] [--all]
+ *
+ * BEFORE and AFTER are folders that `tour.mjs --says` or `tour-phone.mjs --says` wrote, or `kept` for what
+ * `docs/design/coverage/before` holds of the release before the redesign. Written are `whole.md`, one part a
+ * page, for whoever designs it, and `whole.json` for a machine. It ends with 0 where every page is whole, with 1
+ * where something is missing and nobody wrote down why, and with 2 where nothing could be compared.
+ *
+ * What is missing on purpose stands in `docs/design/coverage/known/<center>.json`: `renamed` for a name that is
+ * another one now, `reasons` for a thing that is not there any more. Each has a `why`.
+ *
+ *   --only=REGEX   pages whose address or name fits
+ *   --all          list what is new and what lies behind a press now as well, and every page that is whole
+ */
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { compared, explained, flat, formsOf, lost, place, poolOf } from './tour/compared.mjs';
+import { keptBefore, toldIn } from './tour/kept.mjs';
+
+const KNOWN = fileURLToPath(new URL('../../docs/design/coverage/known', import.meta.url));
+
+/** The names and reasons somebody wrote down, of every center. */
+export function knownIn(folder = KNOWN) {
+    const files = existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.json')) : [];
+    const all = files.map((name) => ({ name, ...JSON.parse(readFileSync(join(folder, name), 'utf8')) }));
+    for (const { name, renamed = [], reasons = [] } of all) for (const one of [...renamed, ...reasons]) if (!one.why || one.why.length < 12) throw new Error(`${name}: every name and every reason says why: ${JSON.stringify(one)}`);
+
+    return { renamed: all.flatMap(({ renamed = [] }) => renamed), reasons: all.flatMap(({ reasons = [] }) => reasons) };
+}
+
+const keyOf = (one) => [one.reader, one.language, one.width, one.address].join(' ');
+
+/** Every page of a run beside itself in another. */
+export function comparedAll(before, after, { renamed = [], reasons = [], fits = () => true } = {}) {
+    const now = new Map(after.map((one) => [keyOf(one), one]));
+    const windowOf = ({ reader, language, width }) => `${reader} ${language} ${width}`;
+    // What stands round every page is held once for each reader and window, and belongs to every page after.
+    const around = new Map([...Map.groupBy(after, windowOf)].map(([key, all]) => [key, poolOf({ things: [], presses: all.flatMap(({ things = [], presses = [] }) => [{ path: null, things: things.filter(({ part }) => part === 'frame') }, ...presses.filter(({ frame }) => frame)]) })]));
+    const where = new Map();
+    for (const one of after) for (const thing of poolOf(one)) {
+        const key = `${thing.kind} ${thing.kind === 'figure' ? thing.v : thing.kind === 'link' ? place(thing.to) : ''} ${thing.kind === 'link' ? '' : flat(thing.n)}`;
+        if (!where.has(key)) where.set(key, one.address);
+    }
+    const elsewhere = (thing) => where.get(`${thing.kind} ${thing.kind === 'figure' ? thing.v : thing.kind === 'link' ? place(thing.to) : ''} ${thing.kind === 'link' ? '' : flat(thing.n)}`) ?? null;
+
+    const forms = new Map([...Map.groupBy(after, windowOf)].map(([key, all]) => [key, formsOf(all)]));
+    const pages = [];
+    for (const one of before.filter((each) => each.things && fits(each))) {
+        const other = now.get(keyOf(one));
+        const found = compared(one, other?.things ? other : null, { renamed, around: around.get(windowOf(one)) ?? [], forms: forms.get(windowOf(one)), elsewhere });
+        const { open, told } = explained(found, one.name, reasons);
+        pages.push({ page: one.name, address: one.address, reader: one.reader, language: one.language, width: one.width, whole: lost(open) === 0, ...open, told, said: one.things.length + one.presses.reduce((sum, { things }) => sum + things.length, 0), ...(one.left || other?.left ? { left: Math.max(one.left ?? 0, other?.left ?? 0) } : {}) });
+    }
+    for (const [key, all] of Map.groupBy(before.filter((each) => each.things && fits(each)), windowOf)) {
+        const mine = all.flatMap(({ things, presses }) => [{ path: null, things: things.filter(({ part }) => part === 'frame') }, ...presses.filter(({ frame }) => frame)]);
+        const others = after.filter((each) => windowOf(each) === key && each.things);
+        if (others.length === 0) continue;
+        const unique = (presses) => { const seen = new Set(); return presses.map((press) => ({ ...press, frame: true, asks: press.asks ?? [], things: press.things.filter((thing) => { const at = `${thing.kind} ${thing.v ?? thing.to ?? thing.role ?? ''} ${thing.n}`; if (seen.has(at)) return false; seen.add(at); return true; }) })); };
+        const theirs = others.flatMap(({ things, presses }) => [{ path: null, things: things.filter(({ part }) => part === 'frame') }, ...presses.filter(({ frame }) => frame)]);
+        const found = compared({ address: 'frame', things: [], presses: unique(mine), asks: [] }, { address: 'frame', things: [], presses: unique(theirs), asks: [], rounds: [] }, { renamed, elsewhere, frame: true });
+        const { open, told } = explained(found, 'frame', reasons);
+        const [reader, language, width] = key.split(' ');
+        pages.push({ page: 'frame', address: 'round every page', reader, language, width, whole: lost(open) === 0, ...open, told, said: mine.length });
+    }
+
+    return pages;
+}
+
+/** The same, for a person. */
+export function written(pages, { all = false } = {}) {
+    const lines = ['# What the pages say and do, before and after', '', `${pages.length} pages, ${pages.filter(({ whole }) => whole).length} of them whole.`, ''];
+    for (const page of pages.filter(({ whole }) => !whole || all)) {
+        lines.push(`## ${page.page}: ${page.address} (${page.reader}, ${page.language}, ${page.width})${page.whole ? ', whole' : ''}`, '');
+        const list = (title, some, say) => { if (some.length > 0) lines.push(`**${title}** (${some.length})`, '', ...some.slice(0, 80).map((one) => `- ${say(one)}`), ...(some.length > 80 ? [`- and ${some.length - 80} more`] : []), ''); };
+        const by = (one) => (one.by ? `, after ${one.by.map((way) => `"${way}"`).join(', ')}` : '');
+        list('Gone', page.gone, (one) => `${one.kind}: ${one.what}${one.in ? `, under "${one.in}"` : ''}${by(one)}${one.now ? `; it is on ${one.now} now` : ''}`);
+        list('Changed', page.changed, (one) => `${one.kind}: ${one.what}${one.in ? `, under "${one.in}"` : ''}${by(one)}`);
+        list('Fewer', page.less, (one) => `${one.kind}: ${one.what}, ${one.before} times before and ${one.after} now`);
+        list('Asked of the server', page.asks.filter(({ kind }) => all || (kind !== 'added' && kind !== 'later')), (one) => `${one.kind}: ${one.what}${one.before === undefined ? '' : `, ${one.before} times before and ${one.after} now`}`);
+        list('Behind a press now', all ? page.hidden : [], (one) => `${one.kind}: ${one.what}, behind ${one.behind.map((way) => `"${way}"`).join(', ')}`);
+        list('New', all ? page.added : [], (one) => `${one.kind}: ${one.what}${by(one)}`);
+        list('Gone or changed, and said why', page.told, (one) => `${one.kind}: ${one.what}: ${one.why}`);
+        if (!all && page.hidden.length + page.added.length > 0) lines.push(`${page.hidden.length} things lie behind a press now, ${page.added.length} are new (--all lists them).`, '');
+        if (page.left) lines.push(`${page.left} things could not be pressed in the time a page is given, so what they open was not compared.`, '');
+    }
+
+    return `${lines.join('\n').trimEnd()}\n`;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+    const [flags, folders] = [Object.fromEntries(process.argv.slice(2).filter((one) => one.startsWith('--')).map((one) => { const [key, ...rest] = one.slice(2).split('='); return [key, rest.length > 0 ? rest.join('=') : true]; })), process.argv.slice(2).filter((one) => !one.startsWith('--'))];
+    if (folders.length !== 2) { console.error('Two folders are asked for: what was said before, and what is said after.'); process.exit(2); }
+    const [before, after] = folders.map((folder) => (folder === 'kept' ? keptBefore() : toldIn(folder)));
+    const only = typeof flags.only === 'string' ? new RegExp(flags.only) : null;
+    const pages = comparedAll(before, after, { ...knownIn(typeof flags.reasons === 'string' ? flags.reasons : KNOWN), fits: ({ address, name }) => !only || only.test(address) || only.test(name) });
+    if (pages.length === 0) { console.error('No page is in both.'); process.exit(2); }
+    const out = typeof flags.out === 'string' ? flags.out : folders[1] === 'kept' ? process.cwd() : folders[1];
+    mkdirSync(out, { recursive: true });
+    writeFileSync(join(out, 'whole.md'), written(pages, { all: Boolean(flags.all) }));
+    writeFileSync(join(out, 'whole.json'), JSON.stringify(pages, null, 1));
+    const sum = (kind) => pages.reduce((all, page) => all + page[kind].length, 0);
+    console.log(`${pages.filter(({ whole }) => whole).length} of ${pages.length} pages are whole. Gone ${sum('gone')}, changed ${sum('changed')}, fewer ${sum('less')}, explained ${sum('told')}. ${join(out, 'whole.md')}`);
+    process.exit(pages.every(({ whole }) => whole) ? 0 : 1);
+}

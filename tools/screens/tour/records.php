@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\PersonalAccessToken;
 
-$backend = dirname(__DIR__, 3).'/backend';
+$backend = (getenv('TOUR_TREE') ?: dirname(__DIR__, 3)).'/backend';
 require $backend.'/vendor/autoload.php';
 $app = require $backend.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
