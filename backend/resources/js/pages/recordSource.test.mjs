@@ -190,7 +190,7 @@ for (const page of Object.keys(SUBJECTS)) {
          * The source is metadata and belongs among the facts the record already draws, not in a card of its own. So the
          * rows are spread into a list of facts, and that very list is the one `RecordFacts` is given.
          */
-        const lists = [...source.matchAll(/const (\w+) = computed\(\(\) => \[([\s\S]*?)\n\](?:\.filter\([^\n]*\))?\);/g)]
+        const lists = [...source.matchAll(/const (\w+) = computed\(\(\) => \[((?:(?!\bcomputed\()[\s\S])*?)\n\](?:\.filter\([^\n]*\))?\);/g)]
             .filter(([, , body]) => body.includes('...sourceFacts.value'))
             .map(([, name]) => name);
         assert.equal(lists.length, 1, `${page} computes the source facts but puts them in no list of facts`);

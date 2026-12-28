@@ -240,9 +240,10 @@ test('a weekday bar is sized against its own track, not against its labels', () 
      * but the bar, and one grid lays all rows out: the same share is the same length in each of them.
      */
     const source = (file) => readFileSync(new URL(`../components/${file}`, import.meta.url), 'utf8');
-    const heatmap = source('CalendarHeatmap.vue');
-    assert.match(heatmap, /<Bars [^>]*:items="weekdayProfile"/, 'the weekdays are not drawn by Bars');
-    assert.doesNotMatch(heatmap.slice(heatmap.indexOf('<style scoped>')), /\.bars__(track|bar|row)[^{]*\{[^}]*(inline-size|width|flex)\b/, 'the page changes the measure of the bars');
+    assert.match(source('CalendarHeatmap.vue'), /emit\('week', week\)/, 'the calendar hands nobody the shares it worked out');
+    const week = source('WeekShares.vue');
+    assert.match(week, /<Bars [^>]*:items="week"/, 'the weekdays are not drawn by Bars');
+    assert.doesNotMatch(week.slice(week.indexOf('<style scoped>')), /\.bars__(track|bar|row)[^{]*\{[^}]*(inline-size|width|flex)\b/, 'the page changes the measure of the bars');
 
     const bars = source('charts/Bars.vue');
     const track = bars.slice(bars.indexOf('class="bars__track"'), bars.indexOf('</span>', bars.indexOf('class="bars__track"')));
