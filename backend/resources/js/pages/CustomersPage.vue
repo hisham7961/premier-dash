@@ -271,7 +271,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
                 <Shoal :label="t('current.fieldNote')" :bodies="bodies" :say="short" :say-along="(n) => t('current.days', { n: count(n) })" :height="432" :off="nearWay === null ? [] : ways.map(({ key }) => key).filter((key) => key !== nearWay)">
                     <span class="field__axis field__axis--up">{{ t('current.axisOwes') }}</span><span class="field__axis field__axis--along">{{ t('current.axisLong') }}</span>
                 </Shoal>
-                <p class="field__note">{{ t('current.fieldNote') }}<template v-if="absent > 0"> {{ isolateFigures(t('current.outside', { n: count(absent) })) }}</template></p>
+                <p class="field__note">{{ t('current.fieldNote') }}<template v-if="absent > 0">{{ ' ' }}{{ isolateFigures(t('current.outside', { n: count(absent) })) }}</template></p>
             </Tile>
             <article v-if="debtors.length" class="owe on-signal">
                 <span class="owe__name">{{ t('current.mostOwed') }}</span>
