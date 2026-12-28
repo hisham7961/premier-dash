@@ -109,9 +109,10 @@ final readonly class EnterpriseSwitch implements CentersThatAreOff, SaysWhetherT
         }
 
         $since = $this->center()['since'];
-        $turned = $this->entities->runUnscoped(static fn (): mixed => EnterpriseSwitchRow::query()->whereIn('legal_entity_id', $on)->max('turned_at'));
+        // Whose switch it is stays with the scope: each is asked within its own company.
+        $turned = array_map(fn (int $one): ?string => $this->entities->runOnly($one, static fn (): mixed => EnterpriseSwitchRow::query()->where('legal_entity_id', $one)->toBase()->value('turned_at')), $on);
 
-        return max(array_map(static fn (string $one): CarbonImmutable => CarbonImmutable::parse($one), array_filter([$since, $turned])) ?: [null]);
+        return max(array_map(static fn (string $one): CarbonImmutable => CarbonImmutable::parse($one), array_filter([$since, ...$turned])) ?: [null]);
     }
 
     /**

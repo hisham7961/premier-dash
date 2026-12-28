@@ -32,8 +32,8 @@
         "digest": "e569b54e1f2772ab63e1abf216501cdf896c6deeb183f5c752c9883e8b83eec1"
     },
     "change_tried": {
-        "version": 1,
-        "digest": "b5e73bb129cba18121a194ea29d4254920150150dd33506d64e133028e7f0e78"
+        "version": 2,
+        "digest": "7d68c925dd2164d85923fba85e242dcb056b784ef3d4ec3b86e43c9c26a41016"
     },
     "commerce": {
         "version": 2,
@@ -84,8 +84,8 @@
         "digest": "b8457e8ca0af41c651a968ad7d9402ffcf551aeb26bc38875d992afe516d7cb9"
     },
     "figure_traced": {
-        "version": 1,
-        "digest": "0c9fb9f376ebdf330d83d6be0cd4f66919186863e69521fd9f0faf7f7d02e18a"
+        "version": 2,
+        "digest": "f33e8b475bcbdbd46518a0f9ab7dab54ad2a1b81dea7ab0825b67808ae4da9e3"
     },
     "filing_papers": {
         "version": 2,

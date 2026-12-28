@@ -40,13 +40,13 @@ final class Connected extends Shelf
             self::skill('source_checked', 'read_records', ['data', 'operations'], [Permissions::ENTERPRISE_VIEW], [self::tool('enterprise_sources', AsksATool::COMPANY), self::view('data.trust'), self::events()],
                 opens: array_values(array_unique([...self::opens('data.trust'), ...self::ofEvents()])), needs: [OfficeNeeds::ENTERPRISE], instead: ['figure_traced']),
             self::skill('figure_traced', 'read_records', ['finance', 'data', 'audit'], [Permissions::ENTERPRISE_VIEW, Permissions::ENTERPRISE_VIEW_TRUST], [self::tool('enterprise_trace', AsksATool::COMPANY, takes: ['figure'], requires: ['figure'], overDays: true)],
-                opens: self::whatFiguresRestOn(Permissions::ENTERPRISE_VIEW_TRUST), needs: [OfficeNeeds::ENTERPRISE], instead: ['source_checked']),
+                opens: self::whatFiguresRestOn(Permissions::ENTERPRISE_VIEW_TRUST), needs: [OfficeNeeds::ENTERPRISE], instead: ['source_checked'], version: 2),
             self::over('improvement_weighed', ['strategy', 'operations', 'finance'], ['excellence.improvements', 'excellence.value', 'excellence.learned'], instead: ['process_traced', 'losses_sought']),
             self::skill('promises_checked', 'read_records', ['legal', 'products', 'operations', 'finance'], [Permissions::ENTERPRISE_VIEW, Permissions::ENTERPRISE_VIEW_SUPPLY, Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],
                 [self::tool('enterprise_terms', AsksATool::COMPANY, takes: ['kind'], overDays: true)], opens: [Permissions::ENTERPRISE_VIEW_COMMERCE, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::PURCHASES_VIEW, Permissions::PURCHASES_VIEW_SUPPLIER_PRICING, Permissions::FINANCE_VIEW_PAYABLES, Permissions::ENTERPRISE_VIEW_TREASURY, Permissions::ENTERPRISE_VIEW_TECHNOLOGY, Permissions::FINANCE_VIEW_PROFIT],
                 needs: [OfficeNeeds::ENTERPRISE], instead: ['consignment_followed'], review: 'person'),
             self::skill('change_tried', 'read_records', ['strategy', 'finance', 'marketing', 'commercial'], [Permissions::ENTERPRISE_VIEW, Permissions::ENTERPRISE_SIMULATE],
-                [self::tool('enterprise_scenario', AsksATool::COMPANY, takes: ['question', 'suppose', 'currency'], requires: ['question'], overDays: true)], opens: self::whatFiguresRestOn(Permissions::ENTERPRISE_SIMULATE), needs: [OfficeNeeds::ENTERPRISE], instead: ['improvement_weighed', 'campaign_diagnosis']),
+                [self::tool('enterprise_scenario', AsksATool::COMPANY, takes: ['question', 'suppose', 'currency'], requires: ['question'], overDays: true)], opens: self::whatFiguresRestOn(Permissions::ENTERPRISE_SIMULATE), needs: [OfficeNeeds::ENTERPRISE], instead: ['improvement_weighed', 'campaign_diagnosis'], version: 2),
             self::over('losses_sought', ['finance', 'commercial', 'audit'], ['treasury.leaks', 'commerce.leaks'], cases: FabricCase::KINDS, instead: ['settlement_check', 'margin_explained'], more: array_merge(...array_map(LeakKinds::needsOf(...), [...LeakKinds::CASES, ...EnterpriseLeak::KINDS]))),
         ];
     }
@@ -94,10 +94,10 @@ final class Connected extends Shelf
         return array_values(array_unique(array_filter(array_map(static fn (string $type): ?string => EventType::of($type)->needs(), EventType::all()))));
     }
 
-    /** @return list<string> what any figure of the center may rest on, beside the right without which the skill does nothing */
+    /** @return list<string> what any figure of the center may rest on, beside the right without which the skill does nothing. None rests on a privileged paper. */
     private static function whatFiguresRestOn(string $beside): array
     {
-        return array_values(array_diff(EnterpriseGround::mayRestOn(), RightsOfEmployees::FOR_PEOPLE, [Permissions::ENTERPRISE_VIEW, $beside]));
+        return array_values(array_diff(EnterpriseGround::mayRestOn(), RightsOfEmployees::FOR_PEOPLE, [Permissions::ENTERPRISE_VIEW, Permissions::LEGAL_VIEW_PRIVILEGED, $beside]));
     }
 
     private static function view(string $key): AsksATool
