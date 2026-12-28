@@ -97,18 +97,22 @@ class PlaceBar extends StatelessWidget {
   /// from place to place.
   Widget _line(BuildContext context, double width) {
     final others = places.length - 1;
-    final style = context.type.labelMedium!.copyWith(fontWeight: FontWeight.w700);
+    final style = context.type.labelMedium!.copyWith(
+      fontSize: TypeStep.zero,
+      fontWeight: FontWeight.w700,
+    );
     final scaler = _scaler(context);
     // The rest give way as far as a thumb allows before the name of the place that is open is left out.
-    final asked = _width(places[chosen].name, style, scaler, Directionality.of(context)) + 34;
+    final name = _width(places[chosen].name, style, scaler, Directionality.of(context));
+    final asked = name + 34;
     final round = math.min(
       math.min(_round, (width - _between * others) / places.length),
       math.max(44.0, (width - _between * others - asked) / others),
     );
     final own = width - others * (round + _between);
-    bool isNamed(int index) =>
-        index == chosen &&
-        _width(places[index].name, style, scaler, Directionality.of(context)) + 34 <= own;
+    // The largest text leaves room for the name alone, and then the name is what stands there.
+    final isAlone = asked > own && name + 14 <= own && places[chosen].count == 0;
+    final isNamed = asked <= own || isAlone;
 
     return Stack(
       children: [
@@ -133,7 +137,8 @@ class PlaceBar extends StatelessWidget {
             child: PlaceKey(
               place,
               isChosen: index == chosen,
-              isNamed: isNamed(index),
+              isNamed: index == chosen && isNamed,
+              hasSign: index != chosen || !isAlone,
               isLying: true,
               says: MaterialLocalizations.of(context)
                   .tabLabel(tabIndex: index + 1, tabCount: places.length),
@@ -232,6 +237,7 @@ class PlaceKey extends StatelessWidget {
     required this.isChosen,
     required this.onTap,
     this.isNamed = true,
+    this.hasSign = true,
     this.isLying = false,
     this.says,
   });
@@ -242,6 +248,7 @@ class PlaceKey extends StatelessWidget {
   final Place place;
   final bool isChosen;
   final bool isNamed;
+  final bool hasSign;
 
   /// Which of how many it is.
   final String? says;
@@ -255,24 +262,28 @@ class PlaceKey extends StatelessWidget {
       direction: isLying ? Axis.horizontal : Axis.vertical,
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: isLying ? MainAxisSize.min : MainAxisSize.max,
-      spacing: isLying && isNamed ? 5 : 0,
+      spacing: isLying && isNamed && hasSign ? 5 : 0,
       children: [
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Icon(place.sign, size: 21, color: ink),
-            if (place.count > 0)
-              PositionedDirectional(
-                top: -2,
-                end: -5,
-                child: Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: context.hues.coral.hue),
+        if (hasSign)
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Icon(place.sign, size: 21, color: ink),
+              if (place.count > 0)
+                PositionedDirectional(
+                  top: -2,
+                  end: -5,
+                  child: Container(
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: context.hues.coral.hue,
+                    ),
+                  ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
         if (isNamed)
           Text(
             place.name,

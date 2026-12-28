@@ -198,7 +198,11 @@ void main() {
           findsOneWidget,
           reason: '$label is not on the bar',
         );
-        expect(find.byTooltip(label), findsWidgets, reason: '$label is not shown');
+        expect(
+          find.byWidgetPredicate((one) => one is Tooltip && one.message == label),
+          findsWidgets,
+          reason: '$label is not shown',
+        );
       }
     });
 
@@ -215,7 +219,11 @@ void main() {
           findsOneWidget,
           reason: '$label is not on the bar',
         );
-        expect(find.byTooltip(label), findsWidgets, reason: '$label is not shown');
+        expect(
+          find.byWidgetPredicate((one) => one is Tooltip && one.message == label),
+          findsWidgets,
+          reason: '$label is not shown',
+        );
       }
     });
 
