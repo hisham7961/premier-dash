@@ -5,9 +5,15 @@
  * There is no "create an account" link and there never will be: accounts are created by the
  * owner in Administration. The screen says so, so an invited colleague is not left looking
  * for a registration form that does not exist.
+ *
+ * It asks one thing at a time. What went wrong stands over the button that sends it again, with the way on beside it, and never
+ * says whether an account exists: the sentence is the server's, and it is the same for a name nobody has.
  */
-import { ref, computed } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import EntranceFrame from '../components/frame/EntranceFrame.vue';
+import SecretInput from '../components/ui/SecretInput.vue';
+import UiIcon from '../components/UiIcon.vue';
 import UiButton from '../components/UiButton.vue';
 import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
@@ -35,6 +41,40 @@ const fieldErrors = ref({});
 const inRecovery = ref(false);
 
 const stage = computed(() => (auth.twoFactorChallenge ? 'two-factor' : 'password'));
+
+/** The words of the boxes for a password, which know no dictionary of their own. */
+const secretWords = computed(() => ({ show: t('auth.show'), hide: t('auth.hide'), caps: t('auth.caps'), arabic: t('auth.arabicKeys') }));
+
+/** The box that is asked for now has the keyboard, and what stands in it is marked, so that typing it again replaces it. */
+async function goTo(id) {
+    await nextTick();
+    const box = document.getElementById(id);
+    box?.focus?.();
+    box?.select?.();
+}
+
+/** A phone is not asked to open its keyboard over a page nobody has read yet. */
+onMounted(() => { if (window.matchMedia('(pointer: fine)').matches) goTo(stage.value === 'password' ? 'email' : 'code'); });
+
+/** Another account, or the same one again after the second step ran out. */
+function startAgain() {
+    auth.twoFactorChallenge = null;
+    password.value = '';
+    code.value = '';
+    recoveryCode.value = '';
+    useRecovery.value = false;
+    formError.value = null;
+    fieldErrors.value = {};
+    inRecovery.value = false;
+    goTo('email');
+}
+
+function otherWay() {
+    useRecovery.value = !useRecovery.value;
+    formError.value = null;
+    fieldErrors.value = {};
+    goTo(useRecovery.value ? 'recovery' : 'code');
+}
 
 function deviceName() {
     // Identifies the token in "signed-in devices" without fingerprinting the browser.
@@ -65,11 +105,11 @@ async function submitPassword() {
     inRecovery.value = false;
     try {
         const result = await auth.signIn({ email: email.value, password: password.value, deviceName: deviceName() });
-        if (!result.twoFactorRequired) {
-            router.push(route.query.next ?? '/');
-        }
+        if (result.twoFactorRequired) goTo('code');
+        else router.push(route.query.next ?? '/');
     } catch (cause) {
         handleError(cause);
+        goTo(fieldErrors.value.email ? 'email' : 'password');
     } finally {
         busy.value = false;
     }
@@ -86,6 +126,7 @@ async function submitTwoFactor() {
         router.push(route.query.next ?? '/');
     } catch (cause) {
         handleError(cause);
+        goTo(useRecovery.value ? 'recovery' : 'code');
     } finally {
         busy.value = false;
     }
@@ -93,266 +134,87 @@ async function submitTwoFactor() {
 </script>
 
 <template>
-    <div class="login">
-        <!-- The first screen anyone sees, and the only one that says what this is. The panel is the
-             same graphite as the tile that leads the dashboard. -->
-        <aside class="login__panel ink">
-            <div class="login__brand">
-                <span class="login__mark" aria-hidden="true">P</span>
-                <span class="login__name">{{ t('app.name') }}</span>
-            </div>
-            <p class="login__lead">{{ t('auth.lead') }}</p>
-            <p class="t-body-sm login__panelNote">{{ t('auth.privateNotice') }}</p>
-        </aside>
+  <EntranceFrame :name="t('app.name')" :notice="t('auth.privateNotice')" :languages="LOCALES" :locale="locale" :label="t('app.language')" @choose="setLocale">
+    <form v-if="stage === 'password'" class="asked" @submit.prevent="submitPassword">
+      <h1 class="asked__title">{{ t('auth.signIn') }}</h1>
 
-        <div class="login__pane">
+      <!-- Why you are looking at this screen rather than the page you were on. -->
+      <p v-if="auth.endedReason === 'expired'" class="asked__said" role="status">
+        <UiIcon name="pending" :size="18" /><span>{{ returning ? t('auth.sessionEndedReturning') : t('auth.sessionEnded') }}</span>
+      </p>
 
-        <form v-if="stage === 'password'" class="login__card" @submit.prevent="submitPassword">
-            <h1 class="t-h2 login__title">{{ t('auth.signIn') }}</h1>
+      <!--
+          `type="text"`, not `type="email"`. An account the owner creates by hand may have
+          no address at all — his decision, so that he can make a colleague an account and
+          hand it over — and the browser's own validation on an email field refuses a bare
+          username before anything is sent, which would have made those accounts
+          unusable from this screen while the API accepted them perfectly well.
 
-            <!-- Why you are looking at this screen rather than the page you were on. -->
-            <p v-if="auth.endedReason === 'expired'" class="t-body-sm login__note" role="status">
-                {{ returning ? t('auth.sessionEndedReturning') : t('auth.sessionEnded') }}
-            </p>
+          The payload key stays `email` on purpose. It is the published contract, both
+          clients send it, and the login rate limiter buckets per account from
+          `$request->input('email')` — renaming the field would have dropped every attempt
+          into one shared bucket, which is a defect that limiter has already been fixed
+          for once. The field carries either identifier; only its name is historical.
+      -->
+      <UiField :label="t('auth.signInName')" for-id="email" :error="fieldErrors.email" required>
+        <UiInput id="email" v-model="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" :invalid="Boolean(fieldErrors.email)" />
+      </UiField>
 
-            <!--
-                `type="text"`, not `type="email"`. An account the owner creates by hand may have
-                no address at all — his decision, so that he can make a colleague an account and
-                hand it over — and the browser's own validation on an email field refuses a bare
-                username before anything is sent, which would have made those accounts
-                unusable from this screen while the API accepted them perfectly well.
+      <UiField :label="t('auth.password')" for-id="password" :error="fieldErrors.password" required>
+        <SecretInput id="password" v-model="password" autocomplete="current-password" :words="secretWords" :invalid="Boolean(fieldErrors.password)" />
+      </UiField>
 
-                The payload key stays `email` on purpose. It is the published contract, both
-                clients send it, and the login rate limiter buckets per account from
-                `$request->input('email')` — renaming the field would have dropped every attempt
-                into one shared bucket, which is a defect that limiter has already been fixed
-                for once. The field carries either identifier; only its name is historical.
-            -->
-            <UiField :label="t('auth.signInName')" for-id="email" :error="fieldErrors.email" required>
-                <UiInput id="email" v-model="email" type="text" autocomplete="username" :invalid="Boolean(fieldErrors.email)" />
-            </UiField>
+      <div v-if="formError" class="asked__said asked__said--wrong" role="alert">
+        <UiIcon name="alert" :size="18" />
+        <span>{{ formError }}
+          <!-- A page of its own and not a route: it stands outside the application, for somebody without a session. -->
+          <a v-if="inRecovery" class="asked__way" href="/recover/stop">{{ t('auth.stopRecovery') }}</a>
+        </span>
+      </div>
 
-            <UiField :label="t('auth.password')" for-id="password" :error="fieldErrors.password" required>
-                <UiInput
-                    id="password"
-                    v-model="password"
-                    type="password"
-                    autocomplete="current-password"
-                    :invalid="Boolean(fieldErrors.password)"
-                />
-            </UiField>
+      <UiButton type="submit" variant="primary" block :loading="busy">
+        {{ busy ? t('auth.signingIn') : t('auth.signIn') }}
+      </UiButton>
+    </form>
 
-            <p v-if="formError" class="t-body-sm login__error" role="alert">{{ formError }}</p>
-            <!-- A page of its own and not a route: it stands outside the application, for somebody without a session. -->
-            <a v-if="inRecovery" class="login__link login__link--start" href="/recover/stop">{{ t('auth.stopRecovery') }}</a>
+    <form v-else class="asked" @submit.prevent="submitTwoFactor">
+      <div class="asked__head">
+        <h1 class="asked__title">{{ t('auth.twoFactorTitle') }}</h1>
+        <!-- Which account this is, as it was typed, and the way back to the step before. -->
+        <p class="asked__who"><bdi>{{ email }}</bdi><button type="button" class="asked__way" @click="startAgain">{{ t('auth.asAnother') }}</button></p>
+      </div>
 
-            <UiButton type="submit" variant="primary" block :loading="busy">
-                {{ busy ? t('auth.signingIn') : t('auth.signIn') }}
-            </UiButton>
+      <UiField v-if="!useRecovery" :label="t('auth.code')" for-id="code" :error="fieldErrors.code" :hint="t('auth.twoFactorHint')" required>
+        <UiInput id="code" v-model="code" class="code-box" inputmode="numeric" autocomplete="one-time-code" numeric :invalid="Boolean(fieldErrors.code)" />
+      </UiField>
 
-        </form>
+      <UiField v-else :label="t('auth.recoveryCode')" for-id="recovery" :error="fieldErrors.recovery_code" required>
+        <UiInput id="recovery" v-model="recoveryCode" autocomplete="off" autocapitalize="none" spellcheck="false" :invalid="Boolean(fieldErrors.recovery_code)" />
+      </UiField>
 
-        <form v-else class="login__card" @submit.prevent="submitTwoFactor">
-            <h1 class="t-h2 login__title">{{ t('auth.twoFactorTitle') }}</h1>
-            <p class="t-body-sm login__hint">{{ t('auth.twoFactorHint') }}</p>
+      <div v-if="formError" class="asked__said asked__said--wrong" role="alert">
+        <UiIcon name="alert" :size="18" />
+        <span>{{ formError }}
+          <a v-if="inRecovery" class="asked__way" href="/recover/stop">{{ t('auth.stopRecovery') }}</a>
+        </span>
+      </div>
 
-            <UiField
-                v-if="!useRecovery"
-                :label="t('auth.code')"
-                for-id="code"
-                :error="fieldErrors.code"
-                required
-            >
-                <UiInput
-                    id="code"
-                    v-model="code"
-                    inputmode="numeric"
-                    autocomplete="one-time-code"
-                    numeric
-                    :invalid="Boolean(fieldErrors.code)"
-                />
-            </UiField>
+      <UiButton type="submit" variant="primary" block :loading="busy">{{ t('auth.verify') }}</UiButton>
 
-            <UiField v-else :label="t('auth.recoveryCode')" for-id="recovery" :error="fieldErrors.recovery_code" required>
-                <UiInput id="recovery" v-model="recoveryCode" :invalid="Boolean(fieldErrors.recovery_code)" />
-            </UiField>
-
-            <p v-if="formError" class="t-body-sm login__error" role="alert">{{ formError }}</p>
-            <a v-if="inRecovery" class="login__link login__link--start" href="/recover/stop">{{ t('auth.stopRecovery') }}</a>
-
-            <UiButton type="submit" variant="primary" block :loading="busy">{{ t('auth.verify') }}</UiButton>
-
-            <button type="button" class="login__link" @click="useRecovery = !useRecovery">
-                {{ useRecovery ? t('auth.useCode') : t('auth.useRecovery') }}
-            </button>
-
-            <details class="t-body-sm login__lost">
-                <summary>{{ t('auth.lostBoth') }}</summary>
-                <p>{{ t('auth.lostBothBody') }}</p>
-            </details>
-        </form>
-
-        <div class="login__locales">
-            <button
-                v-for="entry in LOCALES"
-                :key="entry.key"
-                type="button"
-                class="login__locale"
-                :class="{ 'login__locale--active': locale === entry.key }"
-                @click="setLocale(entry.key)"
-            >
-                {{ entry.label }}
-            </button>
-            </div>
-        </div>
-    </div>
+      <div class="else">
+        <button type="button" class="asked__way" @click="otherWay">{{ useRecovery ? t('auth.useCode') : t('auth.useRecovery') }}</button>
+        <details>
+          <summary>{{ t('auth.lostBoth') }}</summary>
+          <p>{{ t('auth.lostBothBody') }}</p>
+        </details>
+      </div>
+    </form>
+  </EntranceFrame>
 </template>
 
 <style scoped>
-.login {
-    width: 100%;
-    max-width: 920px;
-    display: grid;
-    grid-template-columns: 1fr;
-    border-radius: var(--radius-xl);
-    overflow: hidden;
-    box-shadow: var(--e3);
-    background: var(--surface);
-}
-.login__panel {
-    padding: var(--space-6);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-}
-.login__lead {
-    margin: 0;
-    font-size: var(--type-4);
-    line-height: var(--leading-body);
-    font-weight: 500;
-    max-width: 24ch;
-}
-.login__panelNote {
-    margin: 0;
-    color: var(--text-2);
-    max-width: 34ch;
-}
-.login__pane {
-    padding: var(--space-6);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    justify-content: center;
-}
-.login__brand {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-}
-.login__mark {
-    width: 36px;
-    height: 36px;
-    border-radius: var(--corner-inner);
-    background: var(--bone);
-    color: var(--on-bone);
-    display: grid;
-    place-items: center;
-    font-weight: 500;
-}
-.login__name {
-    font-weight: 500;
-    font-size: var(--type-3);
-}
-.login__card {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-}
-.login__title {
-    margin: 0;
-}
-.login__hint,
-.login__notice {
-    margin: 0;
-    color: var(--text-muted);
-}
-.login__notice {
-    text-align: center;
-    color: var(--text-subtle);
-}
-.login__error {
-    margin: 0;
-    color: var(--danger-text);
-}
-.login__note {
-    margin: 0;
-    padding: var(--space-3) var(--space-3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-sunken);
-    color: var(--text-muted);
-}
-.login__link {
-    border: 0;
-    background: transparent;
-    color: var(--brand-ink);
-    text-decoration-line: underline;
-    font: inherit;
-    font-size: var(--type-1);
-    font-weight: 500;
-    cursor: pointer;
-    min-height: 32px;
-}
-.login__link--start {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-}
-.login__lost {
-    color: var(--text-muted);
-}
-.login__lost summary {
-    min-height: 32px;
-    align-content: center;
-    cursor: pointer;
-}
-.login__lost p {
-    margin: var(--space-1) 0 0;
-    line-height: var(--leading-body);
-}
-.login__locales {
-    display: flex;
-    gap: var(--space-2);
-    justify-content: center;
-}
-
-/* Side by side once there is room for both; stacked below that, panel first. */
-@media (min-width: 820px) {
-    .login {
-        grid-template-columns: 5fr 6fr;
-    }
-    .login__panel {
-        padding: var(--space-6) var(--space-6);
-        justify-content: center;
-    }
-    .login__pane {
-        padding: var(--space-6) var(--space-6);
-    }
-}
-.login__locale {
-    border: 0;
-    background: transparent;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: var(--type-1);
-    font-weight: 500;
-    cursor: pointer;
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-sm);
-}
-.login__locale--active {
-    color: var(--brand-ink);
-    background: var(--brand-50);
-}
+.asked :deep(.code-box) { min-height: 64px; font-size: var(--type-5); font-weight: 300; }
+.else { display: grid; gap: var(--space-2); }
+.else details { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.else summary { min-height: 40px; align-content: center; color: var(--text); }
 </style>

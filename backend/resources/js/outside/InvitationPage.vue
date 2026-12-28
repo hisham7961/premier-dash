@@ -8,6 +8,7 @@
  */
 import { computed, nextTick, onMounted, ref } from 'vue';
 import UiButton from '../components/UiButton.vue';
+import UiIcon from '../components/UiIcon.vue';
 import { formatDateTime } from '../lib/format.js';
 import NewPassword from './NewPassword.vue';
 import OutsideFrame from './OutsideFrame.vue';
@@ -78,57 +79,36 @@ async function send() {
 </script>
 
 <template>
-    <OutsideFrame
-        :title="say('invitation.title')"
-        :lead="ready ? null : say('invitation.lead', { name: invited?.name ?? '' })"
-        :waiting="looking"
-        :refused="refused"
-        :passes="refusal?.passes"
-        @retry="look"
-    >
-        <div v-if="ready" class="invitation" role="status">
-            <p class="t-body invitation__said">{{ either(ready.meta?.message, ready.meta?.message_ar) }}</p>
-            <SignsInAs :name="ready.data?.signs_in_as" go />
-        </div>
+  <OutsideFrame
+    :title="say('invitation.title')"
+    :lead="ready ? null : say('invitation.lead', { name: invited?.name ?? '' })"
+    :waiting="looking"
+    :refused="refused"
+    :passes="refusal?.passes"
+    @retry="look"
+  >
+    <div v-if="ready" class="asked" role="status">
+      <p>{{ either(ready.meta?.message, ready.meta?.message_ar) }}</p>
+      <SignsInAs :name="ready.data?.signs_in_as" go />
+    </div>
 
-        <form v-else class="invitation" @submit.prevent="send">
-            <SignsInAs :name="invited?.signs_in_as" />
+    <form v-else class="asked" @submit.prevent="send">
+      <SignsInAs :name="invited?.signs_in_as" />
 
-            <NewPassword
-                ref="fields"
-                v-model="password"
-                v-model:again="again"
-                :policy="invited?.password_policy"
-                :signs-in-as="invited?.signs_in_as"
-                :error="wrong?.about('password')"
-            />
+      <NewPassword
+        ref="fields"
+        v-model="password"
+        v-model:again="again"
+        :policy="invited?.password_policy"
+        :signs-in-as="invited?.signs_in_as"
+        :error="wrong?.about('password')"
+      />
 
-            <p v-if="wrong && !wrong.about('password')" class="t-body-sm invitation__wrong" role="alert">{{ wrong.sentence }}</p>
+      <p v-if="wrong && !wrong.about('password')" class="asked__said asked__said--wrong" role="alert"><UiIcon name="alert" :size="18" /><span>{{ wrong.sentence }}</span></p>
 
-            <UiButton type="submit" variant="primary" block :loading="sending" :disabled="!password || !again">
-                {{ say('invitation.send') }}
-            </UiButton>
+      <UiButton type="submit" variant="primary" block :loading="sending" :disabled="!password || !again">{{ say('invitation.send') }}</UiButton>
 
-            <p class="t-body-sm invitation__until">{{ say('invitation.until', { when: formatDateTime(invited?.expires_at, locale) }) }}</p>
-        </form>
-    </OutsideFrame>
+      <p class="asked__quiet">{{ say('invitation.until', { when: formatDateTime(invited?.expires_at, locale) }) }}</p>
+    </form>
+  </OutsideFrame>
 </template>
-
-<style scoped>
-.invitation {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-}
-.invitation__said,
-.invitation__until,
-.invitation__wrong {
-    margin: 0;
-}
-.invitation__until {
-    color: var(--text-muted);
-}
-.invitation__wrong {
-    color: var(--danger-text);
-}
-</style>

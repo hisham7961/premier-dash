@@ -75,3 +75,6 @@ export function count(key, n) {
 
 /** One of the two the server sent, or the other where only that one was written. */
 export const either = (english, arabic) => isolateFigures(state.locale === 'ar' ? arabic || english : english || arabic) || null;
+
+/** The words of a box for a password (`components/ui/SecretInput.vue`), in the language of the moment. */
+export const secretWords = computed(() => ({ show: say('invitation.show'), hide: say('invitation.hide'), caps: say('invitation.caps'), arabic: say('invitation.arabicKeys') }));

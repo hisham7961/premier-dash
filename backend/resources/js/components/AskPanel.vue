@@ -16,7 +16,6 @@
  * for the block vocabulary and it is not this file.
  */
 import { computed, nextTick, ref, watch } from 'vue';
-import AlertBanner from './AlertBanner.vue';
 import AnswerTurn from './AnswerTurn.vue';
 import StateBlock from './StateBlock.vue';
 import UiButton from './UiButton.vue';
@@ -33,7 +32,7 @@ const panel = ref(null);
 const closer = ref(null);
 
 const subject = computed(() => ui.askSubject);
-const { messages, question, sending, speaking, thread, canReadAloud, offered, ask, readAloud, hush } = useAsking(subject);
+const { conversation, messages, question, sending, speaking, thread, canReadAloud, offered, ask, readAloud, hush } = useAsking(subject);
 
 /*
  * The heading names what is on the screen behind the panel, in the page's own words.
@@ -102,7 +101,7 @@ function onKeydown(event) {
                 :aria-label="t('app.close')"
                 @click="close"
             >
-                <UiIcon name="close" :size="16" />
+                <UiIcon name="close" :size="18" />
             </button>
         </header>
 
@@ -144,13 +143,13 @@ function onKeydown(event) {
 
             <!--
                 The assistant is working. The sweep says so without claiming a share of an
-                answer that nobody has measured; the banner says it in words, which is what
+                answer that nobody has measured; the words under it are what
                 carries under reduced motion.
             -->
-            <template v-if="sending">
-                <AlertBanner tone="info" :body="t('ask.thinking')" />
+            <div v-if="sending" class="ask__working">
                 <div class="busy-bar" role="progressbar" :aria-label="t('ask.thinking')" />
-            </template>
+                <p aria-hidden="true">{{ t('ask.thinking') }}</p>
+            </div>
         </div>
 
         <form class="ask__composer" @submit.prevent="ask()">
@@ -162,7 +161,7 @@ function onKeydown(event) {
                 rows="2"
                 :placeholder="t('ask.placeholder')"
                 :disabled="sending"
-                dir="auto"
+                :dir="question ? 'auto' : null"
                 @keydown.enter.exact.prevent="ask()"
             />
             <UiButton
@@ -177,11 +176,11 @@ function onKeydown(event) {
 
         <!--
             The way out to the full conversation. A panel is the right place for one question;
-            a thread, its files and its history belong on the page that keeps them.
+            a thread, its files and its history belong on the page that keeps them, which opens on this one.
         -->
         <p class="ask__more">
-            <router-link to="/assistant" class="ask__link" @click="close">
-                <UiIcon name="assistant" :size="13" />
+            <router-link :to="{ path: '/assistant', query: conversation ? { conversation: String(conversation.id) } : {} }" class="ask__link" @click="close">
+                <UiIcon name="assistant" :size="16" />
                 {{ t('ask.openFull') }}
             </router-link>
         </p>
@@ -190,162 +189,53 @@ function onKeydown(event) {
 
 <style scoped>
 /*
- * A column fixed to the end edge of the viewport, under the top bar.
- *
- * `inset-inline-end` rather than `right`, so the panel opens on the left of an Arabic page
- * without a second rule — it is the end of the reading direction either way.
+ * A sheet that lies over the end of the window. `inset-inline-end` rather than `right`, so that it opens on the left of an
+ * Arabic page without a second rule. What it is about leads, then what can be asked of it, then the answers.
  */
 .ask {
     position: fixed;
-    inset-block: 0;
-    inset-inline-end: 0;
+    inset-block: var(--space-4);
+    inset-inline-end: var(--space-4);
     z-index: 60;
-    width: min(26rem, 100vw);
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    background: var(--surface);
-    border-inline-start: 1px solid var(--border);
-    /* The one shadow on this screen: the panel really is above the page. */
-    box-shadow: -8px 0 24px -16px var(--panel-shade);
+    gap: var(--space-4);
+    width: min(28rem, calc(100vw - var(--space-6)));
+    padding: var(--space-5);
     overflow: hidden;
+    border-radius: var(--corner-tile);
+    background: var(--float);
+    box-shadow: var(--e3);
 }
+.ask__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.ask__who { min-width: 0; }
+.ask__eyebrow { margin: 0; color: var(--text-3); font-size: var(--type-1); }
+/* A long product name wraps; it does not widen the panel or get an ellipsis, because the part that identifies one variant
+   from another is usually at the end. */
+.ask__subject { margin: 0; font-size: var(--type-4); font-weight: 400; line-height: var(--leading-head); text-align: match-parent; overflow-wrap: anywhere; }
+.ask__close { display: grid; flex: none; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--corner-pill); background: var(--control); color: var(--text); cursor: pointer; }
+.ask__close:hover { background: var(--control-lit); }
 
-.ask__close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-1);
-    border: 0;
-    border-radius: var(--corner-mark);
-    background: none;
-    color: var(--text-muted);
-    cursor: pointer;
-}
+.ask__intents { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ask__intent { min-height: 40px; padding: var(--space-1) var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--control); color: var(--text); font: inherit; font-size: var(--type-1); text-align: start; cursor: pointer; }
+.ask__intent:hover:not(:disabled) { background: var(--control-lit); }
+.ask__intent:disabled { opacity: 0.55; cursor: default; }
 
-.ask__close:hover {
-    color: var(--text);
-    background: var(--surface-sunken, var(--brand-50));
-}
+.ask__thread { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); min-height: 0; overflow-y: auto; }
+.ask__working { display: grid; gap: var(--space-2); color: var(--text-2); font-size: var(--type-1); }
+.ask__working p { margin: 0; }
 
-.ask__head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-3);
-}
+.ask__composer { display: flex; align-items: flex-end; gap: var(--space-2); padding: var(--space-2); padding-inline-start: var(--space-4); border: 1px solid var(--edge); border-radius: var(--corner-tile); }
+.ask__composer:focus-within { border-color: var(--text-2); }
+.ask__input { flex: 1; min-width: 0; max-height: 30vh; padding: var(--space-1) 0; border: 0; outline: none; background: none; color: var(--text); font: inherit; font-size: var(--type-2); line-height: var(--leading-body); resize: none; field-sizing: content; }
+.ask__input::placeholder { color: var(--text-3); }
 
-.ask__who {
-    min-width: 0;
-}
+.ask__more { margin: 0; font-size: var(--type-1); }
+.ask__link { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; color: var(--text-2); text-decoration: none; }
+.ask__link:hover, .ask__link:focus-visible { color: var(--text); text-decoration: underline; text-underline-offset: 0.3em; }
 
-.ask__eyebrow {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--type-0);
-}
-
-.ask__subject {
-    margin: var(--space-1) 0 0;
-    font-size: var(--type-2);
-    font-weight: 500;
-    line-height: var(--leading-head);
-    /* A long product name wraps; it does not widen the panel or get an ellipsis, because the
-       part that identifies one variant from another is usually at the end. */
-    overflow-wrap: anywhere;
-}
-
-.ask__intents {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-}
-
-.ask__intent {
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--corner-mark);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: var(--type-1);
-    cursor: pointer;
-}
-
-.ask__intent:hover:not(:disabled) {
-    background: var(--surface-sunken, var(--brand-50));
-}
-
-.ask__intent:disabled {
-    opacity: 0.55;
-    cursor: default;
-}
-
-.ask__thread {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding-inline-end: var(--space-1);
-}
-
-.ask__composer {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--space-2);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border);
-}
-
-.ask__input {
-    flex: 1;
-    min-width: 0;
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--corner-mark);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: var(--type-1);
-    resize: none;
-}
-.ask__input::placeholder { color: var(--text-subtle); }
-
-.ask__more {
-    margin: 0;
-    font-size: var(--type-1);
-}
-
-.ask__link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    color: var(--text-muted);
-    text-decoration: none;
-}
-
-.ask__link:hover,
-.ask__link:focus-visible {
-    color: var(--text);
-}
-
-/*
- * On a phone the panel is a sheet, not a column: a 26rem column on a 390px screen is the
- * whole screen with a seam down one edge, and the figures it is about are behind it anyway.
- * Leaving the top quarter uncovered keeps the page's own heading in view.
- */
+/* On a phone it is a sheet from below. The top of the window stays free, so that the page's own name is still in sight. */
 @media (max-width: 640px) {
-    .ask {
-        inset-block: auto 0;
-        inset-inline: 0;
-        width: auto;
-        max-height: 78vh;
-        border-inline-start: 0;
-        border-top: 1px solid var(--border);
-        border-start-start-radius: var(--corner-inner);
-        border-start-end-radius: var(--corner-inner);
-        box-shadow: 0 -8px 24px -16px var(--panel-shade);
-    }
+    .ask { inset-block: auto 0; inset-inline: 0; width: auto; max-height: 82dvh; padding: var(--space-4); border-end-start-radius: 0; border-end-end-radius: 0; }
 }
 </style>

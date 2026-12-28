@@ -154,10 +154,6 @@ onBeforeUnmount(() => stopSessionWatch?.());
     }
     .shell__pages { padding-inline: 0; }
 }
-.shell--bare .shell__content {
-    display: grid;
-    place-items: center;
-    padding: var(--space-5) var(--space-4);
-}
+.shell--bare .shell__content { display: grid; }
 @media print { .shell.shell { max-width: none; padding: 0; } .shell__pages { display: none; } }
 </style>

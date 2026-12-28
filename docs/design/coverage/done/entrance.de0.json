@@ -1,0 +1,805 @@
+{
+  "web:login": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Is this mine, and what do I type",
+      "leads": "The mark and the name of the house, then the account",
+      "why": "The house got a tile of its own and the form a pane with one act. The sentence that praised the product went. The second step says whose account it is and offers another; what to do when both ways in are lost stays folded under it, and the way to stop a recovery stands where a refusal is read. A box for a password says when Caps Lock is on or Arabic letters are typed."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Every phrase, field, act and request of the file before was looked for in the new ones: nothing is lost, and what was reworded or left out is in known/entrance.de0.json"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Opened in the browser with answers of the server written by hand, in Arabic and English, dark and light, at 1440 and 375: no error of its own in the console and nothing wider than the window. Signed in with a wrong password, with too many tries, with a second step, and with that step refused"
+    },
+    "with": {
+      "form:LoginPage": "Two fields and one act across the pane; what went wrong stands under the field it is about, or over the act",
+      "form:LoginPage~2": "Six digits, or a recovery code behind one press; the account stands above with the way to another",
+      "panel:LoginPage": "Both ways in are lost: folded, because it is needed once in years, and whole when it is opened"
+    }
+  },
+  "web:password": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Why am I asked, and what is allowed",
+      "leads": "Who is asked and why",
+      "why": "The person and the way out stand at the top, what a new password has to have under its box, and two that differ are said so before anything is sent."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Every phrase, field, act and request of the file before was looked for in the new ones: nothing is lost, and what was reworded or left out is in known/entrance.de0.json"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Opened in the browser with answers of the server written by hand, in Arabic and English, dark and light, at 1440 and 375: no error of its own in the console and nothing wider than the window"
+    },
+    "with": {
+      "form:ForcePasswordPage": "Three boxes in the order they are thought of, with one eye for the new pair"
+    }
+  },
+  "web:unreached": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Is it me or the server",
+      "leads": "That the server is not answering, and when it was last asked",
+      "why": "It stands in the door of the house and not on a page without a name. Trying again is the one act, signing in again is quiet beside it."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Every phrase, field, act and request of the file before was looked for in the new ones: nothing is lost, and what was reworded or left out is in known/entrance.de0.json"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Opened in the browser with answers of the server written by hand, in Arabic and English, dark and light, at 1440 and 375: no error of its own in the console and nothing wider than the window. The server was cut off before the page was opened"
+    }
+  },
+  "web:forbidden": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Why not, and whom do I ask",
+      "leads": "What is closed to this role",
+      "why": "The permission is asked for outside this product, so the sentence to send is written out with the address and can be copied. The way home stays."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    }
+  },
+  "web:not-found": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Did I mistype, or is it gone",
+      "leads": "That there is no such page",
+      "why": "It shows the address as it was typed, up to three pages whose address is nearest to it, and opens the search over all of them, where it only led home before."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "with": {
+      "dialog:nav.map": {
+        "words": "All centres stand on one side and the pages of one on the other; a page is never cut between two columns, and in a small window each is as high as a finger needs",
+        "looked": "de0, opened from the dock and from the bar in both windows"
+      },
+      "filter:SearchBox": "The field ends its words with three dots before the keys that open it",
+      "part:SideNav": "Kept: nine places, the one that is open on bone, a mark where something waits, and all centres at its end. It is one press from anywhere",
+      "part:frame/PageMap": "As the dialog of all centres: the centres at one side, the pages of the one that is pressed at the other",
+      "part:frame/PagesRow": "Kept: the pages of the centre in one row, the one being read on bone, the rest behind one press where the window is small"
+    }
+  },
+  "form:InvitationPage": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "What do I choose, and what is allowed",
+      "leads": "The name to sign in by",
+      "why": "The switch over both boxes became an eye in the first, which holds for both. What the password needs stands under it."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Every phrase, field, act and request of the file before was looked for in the new ones: nothing is lost, and what was reworded or left out is in known/entrance.de0.json"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Opened in the browser with answers of the server written by hand, in Arabic and English, dark and light, at 1440 and 375: no error of its own in the console and nothing wider than the window. Filled in and sent; a pair that differs is stopped before it is sent"
+    }
+  },
+  "form:RecoverPage": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "What proves that the account is mine",
+      "leads": "The six digits that were told, then the password",
+      "why": "It is the first of three steps that are named above it. Digits that are wrong are said under them."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Every phrase, field, act and request of the file before was looked for in the new ones: nothing is lost, and what was reworded or left out is in known/entrance.de0.json"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Opened in the browser with answers of the server written by hand, in Arabic and English, dark and light, at 1440 and 375: no error of its own in the console and nothing wider than the window. Filled in and sent; its test sends wrong digits first"
+    }
+  },
+  "form:RecoverPage~2": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Is the new authenticator set up",
+      "leads": "The picture to scan, with the key for the same phone under it",
+      "why": "The code follows straight after what it comes from, and until when it can be done stands under the act."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Every phrase, field, act and request of the file before was looked for in the new ones: nothing is lost, and what was reworded or left out is in known/entrance.de0.json"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Opened in the browser with answers of the server written by hand, in Arabic and English, dark and light, at 1440 and 375: no error of its own in the console and nothing wider than the window. Filled in and sent up to the new recovery codes"
+    }
+  },
+  "form:StopRecoveryPage": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "How do I prove that it is my account",
+      "leads": "The three things that prove it",
+      "why": "The other proof stands under the first, as a way and not as a second act."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Every phrase, field, act and request of the file before was looked for in the new ones: nothing is lost, and what was reworded or left out is in known/entrance.de0.json"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Opened in the browser with answers of the server written by hand, in Arabic and English, dark and light, at 1440 and 375: no error of its own in the console and nothing wider than the window"
+    }
+  },
+  "outside:InvitationPage": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Who asks me in, and as whom",
+      "leads": "Whose house it is, then the name to sign in by",
+      "why": "The page stands in the same door as signing in. A link that opens nothing says so in one sentence, and what is done is said with the way on."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Every phrase, field, act and request of the file before was looked for in the new ones: nothing is lost, and what was reworded or left out is in known/entrance.de0.json"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Opened in the browser with answers of the server written by hand, in Arabic and English, dark and light, at 1440 and 375: no error of its own in the console and nothing wider than the window. Ready, done, shut and with half a link"
+    }
+  },
+  "outside:RecoverPage": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "What do I need, and how far am I",
+      "leads": "The step one is at, of three",
+      "why": "The steps are named over every form. Before the hour the link works from, that hour leads with its reason, and the way to stop a recovery nobody asked for is under it."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Every phrase, field, act and request of the file before was looked for in the new ones: nothing is lost, and what was reworded or left out is in known/entrance.de0.json"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Opened in the browser with answers of the server written by hand, in Arabic and English, dark and light, at 1440 and 375: no error of its own in the console and nothing wider than the window. Early, the first form, the authenticator and the new codes"
+    }
+  },
+  "outside:RoomPage": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Which papers, and what may I do with them",
+      "leads": "The papers, each with what may be done",
+      "why": "Who shares them, with whom, for what and until when went from a card above the papers to the tile of the house, the day first. The papers are rows with their acts at the end, and while one is read the house is a band and the paper has the window."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Every phrase, field, act and request of the file before was looked for in the new ones: nothing is lost, and what was reworded or left out is in known/entrance.de0.json"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Opened in the browser with answers of the server written by hand, in Arabic and English, dark and light, at 1440 and 375: no error of its own in the console and nothing wider than the window. The list, half a link and a room that is shut"
+    }
+  },
+  "outside:StopRecoveryPage": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "How do I stop somebody else",
+      "leads": "For whom the page is, then its form",
+      "why": "What to do without the app and without a code stands under the act, for whoever cannot fill it in."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Every phrase, field, act and request of the file before was looked for in the new ones: nothing is lost, and what was reworded or left out is in known/entrance.de0.json"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Opened in the browser with answers of the server written by hand, in Arabic and English, dark and light, at 1440 and 375: no error of its own in the console and nothing wider than the window"
+    }
+  },
+  "view:app": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "What is missing where nothing opens",
+      "leads": "The mark, and that the program is switched off",
+      "why": "It was a line in the letters of the device. It is the page of the house now, in both languages, one under the other. The rest of the view is untouched."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "The two sentences are the same as before"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Opened in a browser with scripts switched off"
+    }
+  },
+  "view:outside": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "What is missing where nothing opens",
+      "leads": "The mark, and that the program is switched off",
+      "why": "It shares the page without a program with the shell; the rest of the view is untouched."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "The two sentences are the same as before"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Opened in a browser with scripts switched off"
+    }
+  },
+  "view:legal": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "What is kept about me, and where is the part I look for",
+      "leads": "The name of the policy and the day it was last changed",
+      "why": "The paper lies on a tile, and its parts stand beside it as ways, in a small window behind one press. It keeps its light and dark by the device and runs no program."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "The text comes out of the same file as before and is not touched"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Opened in both languages, dark and light, at 1440 and 375, and its parts pressed"
+    }
+  },
+  "error:server": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Is it me or the house, and what now",
+      "leads": "What happened, in one sentence",
+      "why": "The page of the framework had a number in the middle and no way on. This one says what happened and what to do, Arabic first and English under it, because nobody knows yet whose language it is, with one act. It holds all it needs."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "The release before drew the page of the framework: a number and a word. The number is still there"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Rendered by the server itself and opened in the browser, dark and light, at 1440 and 375"
+    }
+  },
+  "view:403": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Is it me or the house, and what now",
+      "leads": "That it is closed",
+      "why": "The page of the framework had a number in the middle and no way on. This one says what happened and what to do, Arabic first and English under it, because nobody knows yet whose language it is, with one act. It holds all it needs."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "The release before drew the page of the framework: a number and a word. The number is still there"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Rendered by the server itself and opened in the browser, dark and light, at 1440 and 375"
+    }
+  },
+  "view:404": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Is it me or the house, and what now",
+      "leads": "That nothing is at this address",
+      "why": "The page of the framework had a number in the middle and no way on. This one says what happened and what to do, Arabic first and English under it, because nobody knows yet whose language it is, with one act. It holds all it needs."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "The release before drew the page of the framework: a number and a word. The number is still there"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Rendered by the server itself and opened in the browser, dark and light, at 1440 and 375"
+    }
+  },
+  "view:419": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Is it me or the house, and what now",
+      "leads": "That the page stood open too long",
+      "why": "The page of the framework had a number in the middle and no way on. This one says what happened and what to do, Arabic first and English under it, because nobody knows yet whose language it is, with one act. It holds all it needs."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "The release before drew the page of the framework: a number and a word. The number is still there"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Rendered by the server itself and opened in the browser, dark and light, at 1440 and 375"
+    }
+  },
+  "view:429": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Is it me or the house, and what now",
+      "leads": "That it was tried too often",
+      "why": "The page of the framework had a number in the middle and no way on. This one says what happened and what to do, Arabic first and English under it, because nobody knows yet whose language it is, with one act. It holds all it needs."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "The release before drew the page of the framework: a number and a word. The number is still there"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Rendered by the server itself and opened in the browser, dark and light, at 1440 and 375"
+    }
+  },
+  "view:500": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Is it me or the house, and what now",
+      "leads": "That something went wrong in the house",
+      "why": "The page of the framework had a number in the middle and no way on. This one says what happened and what to do, Arabic first and English under it, because nobody knows yet whose language it is, with one act. It holds all it needs."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "The release before drew the page of the framework: a number and a word. The number is still there"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Rendered by the server itself and opened in the browser, dark and light, at 1440 and 375"
+    }
+  },
+  "view:503": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Is it me or the house, and what now",
+      "leads": "That the house is shut for work",
+      "why": "The page of the framework had a number in the middle and no way on. This one says what happened and what to do, Arabic first and English under it, because nobody knows yet whose language it is, with one act. It holds all it needs."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "The release before drew the page of the framework: a number and a word. The number is still there"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Rendered by the server itself and opened in the browser, dark and light, at 1440 and 375"
+    }
+  },
+  "view:4xx": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Is it me or the house, and what now",
+      "leads": "That the page could not be opened",
+      "why": "The page of the framework had a number in the middle and no way on. This one says what happened and what to do, Arabic first and English under it, because nobody knows yet whose language it is, with one act. It holds all it needs."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "The release before drew the page of the framework: a number and a word. The number is still there"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Rendered by the server itself and opened in the browser, dark and light, at 1440 and 375"
+    }
+  },
+  "view:5xx": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Is it me or the house, and what now",
+      "leads": "That something went wrong in the house",
+      "why": "The page of the framework had a number in the middle and no way on. This one says what happened and what to do, Arabic first and English under it, because nobody knows yet whose language it is, with one act. It holds all it needs."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "The release before drew the page of the framework: a number and a word. The number is still there"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Rendered by the server itself and opened in the browser, dark and light, at 1440 and 375"
+    }
+  },
+  "view:layout": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "How is a page of an error built",
+      "leads": "Its sentence",
+      "why": "One order for all of them: the house, what happened, what to do, one act, the same in English, the number."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "It is new; what it took the place of is compared with the pages it stands in"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Seen and pressed in the pages it stands in"
+    }
+  },
+  "view:plain": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "What does a page of the server wear",
+      "leads": "The colours of the product",
+      "why": "The colours, letters and the tile of the house in one place for the policy and the errors; plain.test.mjs holds the colours beside those of the product."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "It is new; what it took the place of is compared with the pages it stands in"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Seen and pressed in the pages it stands in"
+    }
+  },
+  "view:mark": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Whose house is it",
+      "leads": "The mark",
+      "why": "The geometry the apps carry, once for every page of the server."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "It is new; what it took the place of is compared with the pages it stands in"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Seen and pressed in the pages it stands in"
+    }
+  },
+  "view:noscript": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "What is missing",
+      "leads": "The mark and two sentences",
+      "why": "One page without a program for the shell and for the pages of outside."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "It is new; what it took the place of is compared with the pages it stands in"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Seen and pressed in the pages it stands in"
+    }
+  },
+  "part:frame/EntranceFrame": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Am I in the right place",
+      "leads": "The mark and the name on graphite",
+      "why": "One door for signing in, a password, a server that is silent and all pages from outside: the house on one tile, what is asked on the other, a band over it in a small window."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "It is new; what it took the place of is compared with the pages it stands in"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Seen and pressed in the pages it stands in"
+    }
+  },
+  "part:frame/HouseMark": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Whose house is it",
+      "leads": "The mark",
+      "why": "The geometry of the sign on the phone, as high as it is told to be."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "It is new; what it took the place of is compared with the pages it stands in"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Seen and pressed in the pages it stands in"
+    }
+  },
+  "part:ui/SecretInput": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Did I type what I meant",
+      "leads": "The box",
+      "why": "An eye in the box and a word for Caps Lock and Arabic letters, which are why most passwords are refused."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "It is new; what it took the place of is compared with the pages it stands in"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Seen and pressed in the pages it stands in"
+    }
+  },
+  "part:outside/NewPassword": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "What may it be",
+      "leads": "The box, with what it has to have under it",
+      "why": "One eye shows both boxes; two that differ are said so under the second."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Every phrase, field, act and request of the file before was looked for in the new ones: nothing is lost, and what was reworded or left out is in known/entrance.de0.json"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Filled in and sent in the pages it stands in"
+    }
+  },
+  "part:outside/OutsideFrame": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "Where am I, and is it still coming",
+      "leads": "The house, then the name of the page",
+      "why": "It became the door that signing in has, with the words of the pages outside; waiting, a refusal and trying again stand in one place."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Every phrase, field, act and request of the file before was looked for in the new ones: nothing is lost, and what was reworded or left out is in known/entrance.de0.json"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Seen waiting, refused and open in the pages it stands in"
+    }
+  },
+  "part:outside/SignsInAs": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "By which name do I sign in",
+      "leads": "The name",
+      "why": "Its label is quiet and the name is large, since it is what is written down."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Every phrase, field, act and request of the file before was looked for in the new ones: nothing is lost, and what was reworded or left out is in known/entrance.de0.json"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "words": "Seen in the pages it stands in"
+    }
+  }
+}

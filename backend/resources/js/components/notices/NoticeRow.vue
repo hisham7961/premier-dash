@@ -2,7 +2,7 @@
 /*
  * One notice: what it says, where that can be read, and who has taken it on.
  *
- * Reading it is not answering it. A matter that waits for somebody says so until one of those who
+ * Reading it is not answering it. A notice nobody has read yet carries a mark before it and a heavier name. A matter that waits for somebody says so until one of those who
  * were told takes it on, and then says who.
  */
 import { computed } from 'vue';
@@ -10,9 +10,10 @@ import { useRouter } from 'vue-router';
 import RefusalNote from '../legal/RefusalNote.vue';
 import StatusChip from '../StatusChip.vue';
 import UiButton from '../UiButton.vue';
+import UiIcon from '../UiIcon.vue';
 import { isolateFigures } from '../figureText.js';
 import { asWritten } from '../../lib/bilingual.js';
-import { formatDateTime } from '../../lib/format.js';
+import { formatDateTime, formatTime } from '../../lib/format.js';
 import { inLanguage, NOTICE_TONES, pageOf } from '../../lib/notices.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -30,12 +31,17 @@ const say = (field) => inLanguage(props.item, field, locale.value);
 const page = computed(() => pageOf(props.item, router));
 const when = (date) => formatDateTime(date, locale.value);
 const severity = computed(() => props.item.severity ?? 'info');
+/** A notice for information is the usual one, and says no more of itself than whoever hears the page needs. */
+const isUsual = computed(() => (NOTICE_TONES[severity.value] ?? 'info') === 'info');
+const kind = computed(() => t(`notifications.severities.${severity.value}`, {}, severity.value));
 </script>
 
 <template>
-  <li class="notice" :class="{ 'notice--unread': !item.read_at }">
-    <StatusChip class="notice__chip" :tone="NOTICE_TONES[severity] ?? 'neutral'" :label="t(`notifications.severities.${severity}`, {}, severity)" />
+  <li class="notice" :class="{ 'notice--unread': !item.read_at, 'notice--asks': item.needs_answer }">
+    <time class="notice__time" :datetime="item.created_at" :title="when(item.created_at)"><bdi>{{ formatTime(item.created_at, locale) }}</bdi></time>
     <div class="notice__body">
+      <p v-if="isUsual" class="sr-only">{{ kind }}</p>
+      <StatusChip v-else :tone="NOTICE_TONES[severity]" :label="kind" />
       <p class="notice__title">
         <router-link v-if="page" :to="page" @click="$emit('open', $event)"><bdi>{{ say('title') }}</bdi></router-link>
         <bdi v-else>{{ say('title') }}</bdi>
@@ -44,36 +50,42 @@ const severity = computed(() => props.item.severity ?? 'info');
       <p class="notice__text">{{ isolateFigures(say('body') ?? '') }}</p>
       <!-- An alert whose limit could not be applied says so on its own face: held back in silence,
            it would read as nothing having happened. -->
-      <p v-if="item.data?.threshold_applied === false" class="notice__note">{{ item.data.threshold_note }}</p>
+      <p v-if="item.data?.threshold_applied === false" class="notice__note"><UiIcon name="watch" :size="16" />{{ item.data.threshold_note }}</p>
       <p v-if="item.level > 1" class="notice__quiet">{{ t('notifications.raised') }}</p>
       <p v-else-if="item.data?.asked_first" class="notice__quiet">{{ t('notifications.askedFirst') }}</p>
       <p v-if="item.acknowledged_by" class="notice__quiet">{{ isolateFigures(t('notifications.takenOn', { name: asWritten(item.acknowledged_by), date: when(item.acknowledged_at) })) }}</p>
-      <div v-if="item.needs_answer" class="notice__act">
-        <UiButton size="sm" :loading="busy" :aria-label="t('notifications.takeOnOf', { what: say('title') })" @click="$emit('take-on')">{{ t('notifications.takeOn') }}</UiButton>
-        <RefusalNote :reasons="refusals" />
-      </div>
     </div>
-    <time class="notice__time" :datetime="item.created_at"><bdi>{{ when(item.created_at) }}</bdi></time>
+    <div v-if="item.needs_answer" class="notice__act">
+      <UiButton :loading="busy" :aria-label="t('notifications.takeOnOf', { what: say('title') })" @click="$emit('take-on')">{{ t('notifications.takeOn') }}</UiButton>
+      <RefusalNote :reasons="refusals" />
+    </div>
   </li>
 </template>
 
 <style scoped>
-.notice { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); align-items: baseline; padding: var(--space-4) var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); }
-.notice--unread { background: var(--up); }
-.notice__chip { justify-self: start; }
-.notice__body { display: grid; gap: var(--space-1); min-width: 0; }
+.notice { position: relative; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: start; padding: var(--space-2) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
+/* A matter that waits for somebody is a thing one takes in hand, and stands on ground of its own. */
+.notice--asks { padding-block: var(--space-3); border-radius: var(--corner-inner); background: var(--up); }
+.notice__body { display: grid; gap: var(--space-1); min-width: 0; max-width: 80ch; }
 .notice__body p { margin: 0; }
-.notice__title { font-weight: 400; }
+.notice__title { font-size: var(--type-2); overflow-wrap: anywhere; }
 .notice--unread .notice__title { font-weight: 500; }
-.notice__title a { color: var(--text); text-decoration: none; }
+.notice__title a { color: inherit; text-decoration: none; }
+/* The whole notice is the way to its page; what can be pressed on it lies above that. */
+.notice__title a::after { content: ''; position: absolute; inset: 0; border-radius: var(--corner-inner); }
+.notice:not(.notice--asks):has(a:hover) { border-radius: var(--corner-inner); background: var(--up); }
 .notice__title a:hover { text-decoration: underline; }
-.notice__text, .notice__quiet { color: var(--text-3); }
-.notice__quiet { font-size: var(--type-1); }
-.notice__note { padding: var(--space-1) var(--space-3); font-size: var(--type-1); color: var(--text-3); background: var(--up); border-radius: var(--corner-inner); }
-.notice__act { display: grid; justify-items: start; gap: var(--space-2); margin-block-start: var(--space-2); }
-.notice__time { font-size: var(--type-1); color: var(--text-3); font-variant-numeric: tabular-nums; }
-@media (max-width: 720px) {
-    .notice { grid-template-columns: minmax(0, 1fr) auto; padding: var(--space-3) var(--space-4); }
-    .notice__body { grid-column: 1 / -1; order: 1; }
+.notice__text { color: var(--text-2); overflow-wrap: anywhere; }
+.notice__quiet { color: var(--text-3); }
+.notice__note { display: flex; align-items: baseline; gap: var(--space-2); color: var(--watch); }
+.notice__act { position: relative; z-index: 1; display: grid; justify-items: end; gap: var(--space-2); }
+.notice__time { position: relative; line-height: calc(var(--type-2) * var(--leading-body)); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.notice--unread .notice__time { color: var(--text); }
+.notice--unread::before { content: ''; position: absolute; inset-block-start: 1.35em; inset-inline-start: calc(-1 * var(--space-1)); width: 6px; height: 6px; border-radius: var(--corner-pill); background: var(--signal-ink); }
+.notice--asks.notice--unread::before { inset-block-start: 1.7em; }
+@media (max-width: 640px) {
+    .notice { grid-template-columns: 3rem minmax(0, 1fr); column-gap: var(--space-2); padding-inline: var(--space-2) 0; }
+    .notice--asks { padding-inline: var(--space-2); }
+    .notice__act { grid-column: 2; justify-items: start; margin-block-start: var(--space-2); }
 }
 </style>

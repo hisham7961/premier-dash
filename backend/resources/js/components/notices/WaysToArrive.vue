@@ -1,8 +1,7 @@
 <script setup>
 /* Each way an alert could reach a person, and why one that is not connected cannot be relied on. */
-import PageSection from '../PageSection.vue';
-import StatusChip from '../StatusChip.vue';
-import { isolateFigures } from '../figureText.js';
+import Sheet from '../layout/Sheet.vue';
+import UiIcon from '../UiIcon.vue';
 import { inLanguage } from '../../lib/notices.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -16,23 +15,23 @@ const { t, locale } = useI18n();
 </script>
 
 <template>
-  <PageSection :title="t('notifications.ways')">
+  <Sheet :title="t('notifications.ways')" :notes="quietHours ? [t('notifications.quiet', { from: quietHours.start, to: quietHours.end })] : []">
     <ul class="ways">
-      <li v-for="way in ways" :key="way.key">
-        <StatusChip :tone="way.available ? 'positive' : 'neutral'" :label="inLanguage(way, 'name', locale)" />
-        <p>{{ way.available ? t('notifications.reaches') : inLanguage(way, 'reason', locale) }}</p>
+      <li v-for="way in ways" :key="way.key" class="way" :class="{ 'way--shut': !way.available }">
+        <p class="way__name"><UiIcon :name="way.available ? 'done' : 'close'" :size="18" />{{ inLanguage(way, 'name', locale) }}</p>
+        <p class="way__said">{{ way.available ? t('notifications.reaches') : inLanguage(way, 'reason', locale) }}</p>
       </li>
     </ul>
-    <p v-if="quietHours" class="quiet">{{ isolateFigures(t('notifications.quiet', { from: quietHours.start, to: quietHours.end })) }}</p>
-  </PageSection>
+  </Sheet>
 </template>
 
 <style scoped>
-.ways { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.ways li { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: var(--space-1) var(--space-4); align-items: baseline; padding: var(--space-3) var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); }
-.ways li + li { border-block-start: 1px solid var(--border); }
-.ways li > :first-child { justify-self: start; }
-.ways p { margin: 0; color: var(--text-muted); }
-.quiet { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-@media (max-width: 720px) { .ways li { grid-template-columns: minmax(0, 1fr); padding: var(--space-3) var(--space-4); } }
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-4) var(--space-6); margin: 0; padding: var(--space-2) var(--table-inset) var(--space-5); list-style: none; }
+.way { display: grid; align-content: start; gap: var(--space-1); min-width: 0; }
+.way p { margin: 0; line-height: var(--leading-body); }
+.way__name { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-3); }
+.way__name svg { flex: none; color: var(--good); }
+.way--shut .way__name { color: var(--text-2); }
+.way--shut .way__name svg { color: var(--text-3); }
+.way__said { color: var(--text-3); font-size: var(--type-1); }
 </style>

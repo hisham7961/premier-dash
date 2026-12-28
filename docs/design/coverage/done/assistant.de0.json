@@ -1,0 +1,54 @@
+{
+  "web:assistant": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "What was answered, on what does it rest, what is not known",
+      "leads": "With nothing open the box to ask in; with one open the answer, its first figure at the size of a page",
+      "why": "The list of conversations stood beside every answer and took a quarter of it: it stands beside the box now, and an open conversation has the page, its address and a way back. The question is quiet, the answer large, and what it rests on stands in its margin, together with a word where nothing was read. The files stand in the box they belong to."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "with": {
+      "dialog:assistant.fileRemove": {
+        "words": "A dialog that names the file and says that it is deleted, in place of the question of the browser",
+        "looked": "de0, in the test of the page and in the browser"
+      },
+      "dialog:assistant.delete": {
+        "words": "A dialog that says that every turn goes with it and that nothing brings it back",
+        "looked": "de0, in the test of the page and in the browser, in both windows"
+      },
+      "form:AssistantPage@AssistantPage": "One box: the files, the words, what is attached or spoken at one side and the one act at the other. It is large where it leads and one line where it follows an answer",
+      "panel:AssistantPage": "The conversations are no panel any more but the second tile of the first face",
+      "part:assistant/EarlierTalks": "Rows with the question, its day, its length, and only where it is near when it goes or what keeps it; twelve in sight",
+      "part:assistant/FilesAsked": "The files a question is about and those that want attention are in sight, the rest behind one press"
+    },
+    "exceptions": [
+      {
+        "what": "a box in a box",
+        "why": "The box to ask in is a field, with the files and the acts that belong to one question; it stands on the tile it leads."
+      }
+    ]
+  },
+  "web:notifications": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-28",
+      "question": "What was I told, and what needs me",
+      "leads": "How many nobody has read, and one press that shows those alone",
+      "why": "The notices stand under the day they came, so a row needs only its hour. One that waits for somebody has ground of its own and its act at its end. In the rules the ways an alert arrives come before the rules, since a rule reaches nobody by a way that is not connected, and then what is switched off is counted and the rules stand by the side of the business."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-28"
+    },
+    "with": {
+      "tabs:NotificationsPage.tab": "What was told and what is to be told: two tabs under the row of pages, and an adviser has the first alone",
+      "form:AlertRule": "The switch, the name, what it tells, and its limit under it; an empty limit says that every case is told",
+      "part:notices/WaitingAlerts": "What is not told yet stands before the notices, because a quiet list would read as a quiet business",
+      "part:notices/WaysToArrive": "Four ways beside each other, each with whether it is there and why not"
+    }
+  }
+}

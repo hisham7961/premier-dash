@@ -348,25 +348,18 @@ test('a selection spanning a named and a same-named account names neither', () =
 });
 
 /*
- * The select-all's own ink, on the ground of the sheet and on the one behind it under the pointer. `lib/contrast.test.mjs`
- * holds the palette; which of its names this control reads is held here.
+ * What is chosen stands on bone and what can be chosen on the ground of a control, each with an ink that can be read on it.
  */
-test('the select-all is readable on the surfaces it is drawn on, in both themes', () => {
-    // The token the component actually reads, not one this test chose.
-    const declared = /\.group__all \{[^}]*?color:\s*var\((--[a-z0-9-]+)\)/s.exec(SHEET);
-    assert.ok(declared, 'the select-all no longer declares a colour; this test is reading the wrong thing');
+test('the select-all is readable on the ground of the sheet and where it is chosen, in both themes', () => {
+    const quiet = /\.group__all \{ min-height[^}]*?[^-]color: var\((--[a-z0-9-]+)\)/s.exec(SHEET)?.[1];
+    assert.ok(quiet, 'the select-all no longer declares a colour; this test is reading the wrong thing');
+    assert.match(SHEET, /\.group__all--active[^{]*\{ background: var\(--bone\); color: var\(--on-bone\); \}/);
 
     for (const theme of ['light', 'dark']) {
         const seen = palette(theme);
-        for (const surface of ['--surface', '--brand-50']) {
-            const measured = ratio(seen[declared[1]], seen[surface]);
-            assert.ok(measured >= 4.5, `${theme} ${declared[1]} on ${surface} is ${measured.toFixed(2)}:1, below 4.5:1`);
+        for (const [ink, ground] of [[quiet, '--float'], ['--on-bone', '--bone']]) {
+            const measured = ratio(seen[ink], seen[ground]);
+            assert.ok(measured >= 4.5, `${theme} ${ink} on ${ground} is ${measured.toFixed(2)}:1, below 4.5:1`);
         }
     }
-});
-
-test('the select-all uses the house ink for brand tints', () => {
-    // Which `lib/contrast.test.mjs` already holds against both tints, in both themes — so the
-    // control inherits that guarantee instead of restating it.
-    assert.match(SHEET, /\.group__all \{[^}]*?color:\s*var\(--brand-800\)/s);
 });

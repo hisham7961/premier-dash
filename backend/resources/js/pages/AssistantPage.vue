@@ -15,28 +15,35 @@
  *
  * **Warnings are part of the answer.** A figure the system did not measure, or a reference the
  * model invented, arrives as a note block in the same list. They are not styled away.
+ *
+ * The page has two faces. With no conversation open the box to ask in leads, and what was asked before stands beside it. An
+ * open one is read: the question quiet, its answer large, what it rests on in the margin, and the box at the foot of the window.
+ * Which one is open is in the address, so that going back leaves it.
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
-import PageBody from '../components/PageBody.vue';
 import AlertBanner from '../components/AlertBanner.vue';
 import AnswerTurn from '../components/AnswerTurn.vue';
-import PageCertainty from '../components/PageCertainty.vue';
-import StateBlock from '../components/StateBlock.vue';
-import OpenableLink from '../components/legal/OpenableLink.vue';
 import DictationNote from '../components/DictationNote.vue';
-import StatusChip from '../components/StatusChip.vue';
+import EarlierTalks from '../components/assistant/EarlierTalks.vue';
+import FilesAsked from '../components/assistant/FilesAsked.vue';
+import LegalDialog from '../components/legal/LegalDialog.vue';
+import OpenableLink from '../components/legal/OpenableLink.vue';
+import PageBody from '../components/PageBody.vue';
+import PageHeader from '../components/PageHeader.vue';
+import StateBlock from '../components/StateBlock.vue';
 import UiButton from '../components/UiButton.vue';
 import UiIcon from '../components/UiIcon.vue';
 import WhoWorksOn from '../components/workforce/shared/WhoWorksOn.vue';
 import { ai, conversations as api } from '../api/endpoints.js';
-import { isolateFigures } from '../components/figureText.js';
 import { saveResponse } from '../lib/download.js';
-import { formatDate, formatFacts } from '../lib/format.js';
+import { motionAllowed } from '../lib/motion.js';
 import { begunAnother, leftAt, noLongerWaits, placeOf, put, seen } from '../lib/openQuestions.js';
 import { reasonOf } from '../lib/refusals.js';
 import { canRecord, canSpeak, speak, spokenText, stopSpeaking } from '../lib/voice.js';
+import { useDialog } from '../composables/useDialog.js';
 import { useDictation } from '../composables/useDictation.js';
 import { useFilterStore } from '../stores/filters.js';
+import { useInAddress } from '../composables/useInAddress.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -60,6 +67,7 @@ const failed = ref(false);
 const gone = ref(false);
 const withheld = ref(0);
 const thread = ref(null);
+const box = ref(null);
 
 /*
  * Files attached to this conversation.
@@ -107,18 +115,6 @@ const blockers = computed(() => status.value?.blockers ?? []);
 const accepts = computed(() => (limits.value?.accepted_extensions ?? []).map((e) => `.${e}`));
 const maxFiles = computed(() => limits.value?.max_per_question ?? 4);
 const maxMegabytes = computed(() => Math.round((limits.value?.max_bytes ?? 0) / (1024 * 1024)));
-/*
- * Files that need the reader's attention first: one that could not be read at all, then one
- * carrying a warning, then the rest newest-first as the server returned them. The tray
- * scrolls once there are more than a handful, and the row that matters must not be the one
- * below the fold.
- */
-const sortedFiles = computed(() => {
-    const weight = (file) => (file.readable ? (file.warnings?.length ? 1 : 2) : 0);
-
-    return [...files.value].sort((a, b) => weight(a) - weight(b));
-});
-
 const canAttach = computed(() => ready.value && !uploading.value && files.value.length < (limits.value?.max_per_conversation ?? 20));
 
 function isCarried(id) {
@@ -257,9 +253,6 @@ async function upload(chosen) {
     uploading.value = false;
 }
 
-/** The malware scan found something in it or has not looked at it yet, so it opens for nobody. */
-const isShut = (file) => file.state === 'quarantined' || (file.state === 'waiting' && file.failure !== 'reading_queued');
-
 /*
  * A file nothing has read yet is asked about until it has been, so that it can be ticked without
  * leaving the page. The question is asked again only after an answer: one that fails ends it.
@@ -278,17 +271,21 @@ async function readFilesAgain() {
     if (body && current.value?.id === id) files.value = body.data.attachments ?? [];
 }
 
-async function detach(file) {
-    if (!window.confirm(t('assistant.removeFileAsk', { name: file.name }))) return;
+/** Nothing brings either of them back, so both are asked about first. */
+const dialog = useDialog();
 
-    try {
-        await api.detach(file.id);
+const detach = (file) => dialog.ask({
+    title: t('assistant.fileRemove'),
+    body: t('assistant.removeFileAsk', { name: file.name ?? t('assistant.fileNameWithheld') }),
+    action: t('assistant.fileRemove'),
+    danger: true,
+    send: () => api.detach(file.id),
+    said: t('assistant.fileGone'),
+    after() {
         files.value = files.value.filter((f) => f.id !== file.id);
         carried.value = carried.value.filter((id) => id !== file.id);
-    } catch {
-        ui.toast(t('assistant.failed'), 'danger');
-    }
-}
+    },
+});
 
 async function download(file) {
     try {
@@ -296,40 +293,6 @@ async function download(file) {
     } catch {
         ui.toast(t('assistant.failed'), 'danger');
     }
-}
-
-/**
- * What was actually read out of a file, for the files that were read: the shape Premier got,
- * not a sentence saying it went well. A reader comparing `5 rows` against the spreadsheet
- * they sent can tell at a glance that the last sheet was missed; "this file was read" tells
- * them nothing they could check.
- */
-/*
- * First-strong isolate and pop. A Latin run inside an Arabic line — the extension, `1 KB` —
- * is wrapped in one so the bidi algorithm cannot take it apart or move its pieces against
- * the surrounding sentence, and so the browser and the handset lay the same line out the
- * same way rather than each resolving the separators its own way.
- */
-const whole = (run) => `\u2068${run}\u2069`;
-
-function fileRead(file) {
-    const parts = [whole(file.extension.toUpperCase())];
-
-    if (file.sheets) parts.push(tn('assistant.fileSheets', file.sheets, { n: file.sheets }));
-    if (file.pages) parts.push(tn('assistant.filePages', file.pages, { n: file.pages }));
-    if (file.rows) parts.push(tn('assistant.fileRows', file.rows, { n: file.rows }));
-
-    parts.push(whole(fileSize(file.bytes)));
-
-    if (file.truncated) parts.push(t('assistant.fileTruncated'));
-
-    return formatFacts(parts, locale.value);
-}
-
-function fileSize(bytes) {
-    if (!bytes) return '';
-    const mb = bytes / (1024 * 1024);
-    return mb >= 0.1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
 /** A reader who may ask but cannot yet: the gateway is not configured or not verified. */
@@ -366,13 +329,13 @@ async function loadList() {
     listComing.value = false;
 }
 
-/** What a row says of its end: the day, when it is near, or what keeps it beyond that. */
-const SOON_DAYS = 14;
-function endOf(item) {
-    if (!item.goes_on || Date.parse(item.goes_on) - Date.now() > SOON_DAYS * 86400000) return null;
-
-    return item.needed_for ? t(`assistant.kept.neededFor.${item.needed_for}`) : t('assistant.kept.goesOn', { day: formatDate(item.goes_on, locale.value) });
-}
+/** The conversation the address names. Following a link to one, or going back, opens and closes it. */
+const inAddress = useInAddress('conversation');
+watch(inAddress, (id) => {
+    if (id === (current.value ? String(current.value.id) : null)) return;
+    if (id !== null) open(id);
+    else leaveConversation();
+});
 
 async function open(id) {
     if (!id) return;
@@ -386,11 +349,17 @@ async function open(id) {
     turnOf += 1;
     sending.value = false;
     const mine = turnOf;
+    // What was open is not named while another is fetched.
+    if (String(current.value?.id) !== String(id)) {
+        current.value = null;
+        messages.value = [];
+    }
 
     try {
         const body = await api.show(id);
         if (mine !== turnOf) return;
         current.value = body.data;
+        inAddress.value = body.data.id;
         messages.value = body.data.messages ?? [];
         withheld.value = body.meta?.withheld ?? 0;
         files.value = body.data.attachments ?? [];
@@ -414,6 +383,12 @@ function startNew() {
     (sending.value ? begunAnother : noLongerWaits)(here());
     leaveConversation();
     question.value = '';
+    focusBox();
+}
+
+async function focusBox() {
+    await nextTick();
+    box.value?.focus?.();
 }
 
 /** What is being written stays where it is. */
@@ -424,6 +399,7 @@ function leaveConversation() {
     failed.value = false;
     gone.value = false;
     current.value = null;
+    inAddress.value = null;
     messages.value = [];
     withheld.value = 0;
     files.value = [];
@@ -478,6 +454,7 @@ async function follow(place, asked, answer) {
             return;
         }
         current.value = body.data.conversation;
+        inAddress.value = body.data.conversation.id;
         /*
          * The server's own record of both halves. The question is not rebuilt from the text
          * in the composer: it carries what the server resolved — the files it accepted, and
@@ -517,30 +494,41 @@ function pickUp(id = null) {
     follow(place, one, one.answer);
 }
 
-async function remove(id) {
-    // Asked first. The turns go with the conversation and no endpoint returns them: there
-    // is no archive behind this, which is the point of it and the reason for the question.
-    if (!window.confirm(t('assistant.deleteAsk'))) return;
-
-    try {
-        await api.remove(id);
+/** The turns go with the conversation and no endpoint returns them: there is no archive behind this. */
+const remove = (id) => dialog.ask({
+    title: t('assistant.delete'),
+    body: t('assistant.deleteAsk'),
+    action: t('app.delete'),
+    danger: true,
+    send: () => api.remove(id),
+    said: t('assistant.deleted'),
+    after() {
         if (current.value?.id === id) startNew();
-        await loadList();
-        ui.toast(t('assistant.deleted'), 'success');
-    } catch {
-        ui.toast(t('assistant.failed'), 'danger');
-    }
-}
 
-/** Bring the newest turn into view after it lands. */
+        return loadList();
+    },
+});
+
+/** The newest question at the top of the window, and its answer below it: an answer is read from its beginning. */
 async function scroll() {
     await nextTick();
-    thread.value?.lastElementChild?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });
+    const asked = [...thread.value?.querySelectorAll?.('.turn--user') ?? []];
+    if (asked.length > 1) asked.at(-1).scrollIntoView?.({ behavior: motionAllowed() ? 'smooth' : 'auto', block: 'start' });
 }
 
-function noteTone(block) {
-    return block.tone === 'warning' ? 'warning' : 'info';
-}
+const example = (n) => {
+    question.value = t(`assistant.example${n}`);
+    focusBox();
+};
+
+/** What is open is named as in the list. */
+const nameOfOpen = computed(() => {
+    if (!current.value) return null;
+
+    return current.value.title_withheld ? t('assistant.titleWithheld') : current.value.title || t('assistant.untitled');
+});
+/** Something is being read, or was asked for and is on its way. */
+const isReading = computed(() => gone.value || failed.value || (loading.value && inAddress.value !== null) || messages.value.length > 0);
 
 async function loadLimits() {
     try {
@@ -556,8 +544,9 @@ async function loadLimits() {
 
 onMounted(async () => {
     await Promise.all([loadStatus(), loadList(), loadLimits()]);
-    loading.value = false;
-    if (!current.value && !sending.value) pickUp();
+    if (inAddress.value !== null) await open(inAddress.value);
+    else loading.value = false;
+    if (!current.value && !sending.value && inAddress.value === null) pickUp();
 });
 
 /*
@@ -588,649 +577,203 @@ watch(() => filters.companies, () => {
 </script>
 
 <template>
-    <PageBody>
-        <div class="assistant">
-            <!-- Earlier conversations. This reader's own; there is no sharing. -->
-            <aside class="rail">
-                <div class="rail__top">
-                    <h2 class="rail__title">{{ t('assistant.conversations') }}</h2>
-                    <UiButton variant="ghost" size="sm" @click="startNew">{{ t('assistant.new') }}</UiButton>
-                </div>
+  <PageBody>
+    <PageHeader :title="t('nav.assistant')" />
 
-                <p v-if="keptDays !== undefined && list.length" class="rail__empty">{{ keptDays === null ? t('assistant.kept.always') : isolateFigures(tn('assistant.kept.days', keptDays, { n: keptDays })) }}</p>
-                <StateBlock v-if="listFailed" state="error" @retry="loadList" />
-                <p v-else-if="!list.length && !listComing" class="rail__empty">{{ t('assistant.noConversations') }}</p>
+    <AlertBanner v-if="notReady && isReading" tone="warning" :title="t('assistant.notReady')" :body="blockers.join(' ')" />
 
-                <ul v-else class="rail__list">
-                    <li v-for="item in list" :key="item.id">
-                        <button
-                            type="button"
-                            class="rail__item"
-                            :class="{ 'rail__item--on': current && current.id === item.id }"
-                            @click="open(item.id)"
-                        >
-                            <!--
-                                `dir="auto"`: a conversation titled with an English question
-                                inside an Arabic page would otherwise be clipped from its
-                                first word rather than its last, because the ellipsis lands
-                                at the container's logical end.
-                            -->
-                            <!--
-                                Three states, not two. A conversation whose title covers a
-                                company the reader has lost comes back with the title null
-                                and `title_withheld` true — which is not the same as never
-                                having been named, and "Untitled" would misreport why.
-                            -->
-                            <span class="rail__item-title" dir="auto">
-                                {{
-                                    item.title_withheld
-                                        ? t('assistant.titleWithheld')
-                                        : item.title || t('assistant.untitled')
-                                }}
-                            </span>
-                            <span class="rail__item-meta">{{ item.message_count }}</span>
-                            <span v-if="endOf(item)" class="rail__item-end">{{ isolateFigures(endOf(item)) }}</span>
-                        </button>
-                    </li>
-                </ul>
-            </aside>
-
-            <section class="chat">
-                <AlertBanner
-                    v-if="notReady"
-                    tone="warning"
-                    :title="t('assistant.notReady')"
-                    :body="blockers.join(' ')"
-                />
-
-                <h1 v-if="loading || failed || gone || messages.length > 0" class="sr-only">{{ t('assistant.openerTitle') }}</h1>
-                <div ref="thread" class="thread">
-                    <StateBlock v-if="loading" state="loading" :rows="3" />
-                    <StateBlock v-else-if="gone" state="empty" :retryable="false" :title="t('assistant.gone')" :body="t('assistant.goneBody')" />
-                    <StateBlock v-else-if="failed" state="error" :retryable="true" @retry="open(current?.id)" />
-
-                    <div v-else-if="!messages.length" class="opener">
-                        <h1 class="opener__title">{{ t('assistant.openerTitle') }}</h1>
-                        <p class="opener__body">{{ t('assistant.openerBody') }}</p>
-                        <ul class="opener__examples">
-                            <li v-for="n in 4" :key="n">
-                                <!--
-                                    Disabled with the composer. An example that fills a box
-                                    nothing can be sent from is an invitation the screen
-                                    cannot honour.
-                                -->
-                                <button
-                                    type="button"
-                                    class="example"
-                                    :disabled="notReady"
-                                    @click="question = t(`assistant.example${n}`)"
-                                >
-                                    {{ t(`assistant.example${n}`) }}
-                                </button>
-                            </li>
-                        </ul>
-                        <p class="caution"><OpenableLink to="/strategy/workspace" class="strategy">{{ t('strategy.cso.fromAssistant') }}</OpenableLink></p>
-                    </div>
-
-                    <template v-else>
-                        <p v-if="withheld" class="withheld">{{ tn('assistant.withheld', withheld, { n: withheld }) }}</p>
-                        <AnswerTurn
-                            v-for="message in messages"
-                            :key="message.id"
-                            :message="message"
-                            :speaking="speaking"
-                            :can-read-aloud="canReadAloud"
-                            @speak="readAloud"
-                        />
-                        <WhoWorksOn kind="specialist" :which="answeredBy" />
-
-                        <!--
-                            The assistant is working: a sweep that claims no share of an answer
-                            nobody has measured. Announced to a screen reader as an
-                            indeterminate progress bar, and still under reduced motion.
-                        -->
-                        <div
-                            v-if="sending"
-                            class="busy-bar"
-                            role="progressbar"
-                            :aria-label="t('assistant.thinking')"
-                        />
-                    </template>
-                </div>
-
-                <!--
-                    Files on this conversation.
-
-                    Each row says what happened to its file in a sentence, not in a colour. A
-                    scan that could not be read is not a file with a warning icon on it — it is
-                    a file that says so, and says why. A reader not told that will assume the
-                    answer covers the invoice.
-
-                    The control is an ordinary checkbox: which files this question is about is
-                    a choice, it has to be keyboard-reachable and announced, and a checkbox is
-                    already both.
-                -->
-                <section v-if="files.length" class="files" :aria-label="t('assistant.filesTitle')">
-                    <h2 class="files__title">
-                        {{ t('assistant.filesTitle') }}
-                        <span class="files__hint">{{ t('assistant.filesHint', { n: maxFiles }) }}</span>
-                    </h2>
-
-                    <ul class="files__list">
-                        <li
-                            v-for="file in sortedFiles"
-                            :key="file.id"
-                            class="file"
-                            :class="{ 'file--unread': !file.readable, 'file--carried': isCarried(file.id) }"
-                        >
-                            <!--
-                                One line for a file that behaved: its name, and what Premier
-                                actually got out of it. The buttons sit on that line rather
-                                than under it, outside the label — a button inside a label
-                                toggles the checkbox when pressed.
-                            -->
-                            <div class="file__row">
-                                <label class="file__pick">
-                                    <input
-                                        type="checkbox"
-                                        :checked="isCarried(file.id)"
-                                        :disabled="!file.readable"
-                                        @change="toggleCarried(file)"
-                                    />
-                                    <span class="file__name" dir="auto">{{ file.name ?? t('assistant.fileNameWithheld') }}</span>
-                                </label>
-
-                                <span class="file__meta">{{ fileRead(file) }}</span>
-
-                                <span v-if="file.state !== 'withheld'" class="file__actions">
-                                    <button v-if="!isShut(file)" type="button" class="file__action" @click="download(file)">
-                                        {{ t('assistant.fileDownload') }}
-                                    </button>
-                                    <button type="button" class="file__action" @click="detach(file)">
-                                        {{ t('assistant.fileRemove') }}
-                                    </button>
-                                </span>
-                            </div>
-
-                            <!--
-                                A sentence only where there is something to say. A file that
-                                was read says so by being readable; a scan with no text layer,
-                                or one whose words came out of a picture, has to say it in
-                                words, because silence reads as success.
-                            -->
-                            <p v-if="!file.readable || file.recognition" class="file__detail">{{ file.detail }}</p>
-
-                            <p v-for="(warning, i) in file.warnings" :key="i" class="file__warning">
-                                {{ warning }}
-                            </p>
-                            <PageCertainty v-if="file.recognition" :recognition="file.recognition" />
-                        </li>
-                    </ul>
-                </section>
-
-                <form
-                    class="composer"
-                    :class="{ 'composer--drop': dragging }"
-                    @submit.prevent="ask"
-                    @dragover.prevent="dragging = canAttach"
-                    @dragleave="dragging = false"
-                    @drop.prevent="onDrop"
-                >
-                    <label class="sr-only" for="assistant-question">{{ t('assistant.ask') }}</label>
-                    <textarea
-                        id="assistant-question"
-                        v-model="question"
-                        class="composer__input"
-                        rows="2"
-                        maxlength="4000"
-                        :placeholder="dragging ? t('assistant.dropHere') : t('assistant.placeholder')"
-                        :disabled="sending || notReady"
-                        @keydown.enter.exact.prevent="ask"
-                    ></textarea>
-
-                    <!--
-                        The picker is driven by the server's own list of accepted extensions,
-                        so the dialogue offers exactly what will be accepted. It is a hint,
-                        not the gate: the gate reads the bytes.
-                    -->
-                    <input
-                        ref="picker"
-                        type="file"
-                        class="sr-only"
-                        multiple
-                        :accept="accepts.join(',')"
-                        @change="onPicked"
-                    />
-
-                    <UiButton
-                        variant="ghost"
-                        type="button"
-                        :loading="uploading"
-                        :disabled="!canAttach"
-                        :title="t('assistant.attachHint', { types: accepts.join(' '), mb: maxMegabytes })"
-                        @click="choose"
-                    >
-                        <UiIcon name="attach" :size="16" />
-                        <span class="sr-only">{{ t('assistant.attach') }}</span>
-                    </UiButton>
-
-                    <!--
-                        The microphone. Offered only when the browser can record *and* the
-                        owner's gateway has a model approved to hear confidential audio: a
-                        button that is always there and always refuses is worse than none.
-                    -->
-                    <UiButton
-                        v-if="canListen"
-                        variant="ghost"
-                        type="button"
-                        :loading="dictation.transcribing.value"
-                        :title="t('assistant.speakHint')"
-                        @click="dictation.listen()"
-                    >
-                        <UiIcon name="microphone" :size="16" />
-                        <span class="sr-only">{{ t('assistant.speak') }}</span>
-                    </UiButton>
-
-                    <UiButton
-                        type="submit"
-                        :loading="sending"
-                        :disabled="question.trim().length < 2 || notReady"
-                    >
-                        {{ t('assistant.send') }}
-                    </UiButton>
-                </form>
-
-                <DictationNote :dictation="dictation" />
-
-                <p class="caution">{{ t('assistant.caution') }}</p>
-                <p v-if="voiceBlocker" class="caution">{{ voiceBlocker }}</p>
-                <p v-if="strategyAt" class="caution"><OpenableLink :to="strategyAt" class="strategy">{{ t('strategy.cso.goOnThere') }}</OpenableLink></p>
-
-                <div v-if="current" class="chat__actions">
-                    <UiButton variant="ghost" size="sm" @click="remove(current.id)">
-                        {{ t('assistant.delete') }}
-                    </UiButton>
-                </div>
-            </section>
+    <div class="assistant" :class="isReading ? 'assistant--reads' : 'assistant--asks'">
+      <header v-if="isReading" class="open">
+        <router-link class="open__back" to="/assistant"><UiIcon name="chevron" :size="18" class="open__turned" />{{ t('assistant.conversations') }}</router-link>
+        <h2 class="open__name" dir="auto">{{ nameOfOpen }}</h2>
+        <div class="open__acts">
+          <UiButton @click="startNew"><UiIcon name="plus" :size="18" />{{ t('assistant.new') }}</UiButton>
+          <UiButton v-if="current" variant="danger-quiet" :aria-label="t('assistant.delete')" :title="t('assistant.delete')" @click="remove(current.id)"><UiIcon name="bin" :size="18" /></UiButton>
         </div>
-    </PageBody>
+      </header>
+
+      <section v-if="isReading" class="read" :aria-label="nameOfOpen ?? t('nav.assistant')">
+        <StateBlock v-if="loading" state="loading" :rows="4" />
+        <StateBlock v-else-if="gone" state="empty" :retryable="false" :title="t('assistant.gone')" :body="t('assistant.goneBody')" />
+        <StateBlock v-else-if="failed" state="error" :retryable="true" @retry="open(current?.id ?? inAddress)" />
+        <div v-else ref="thread" class="thread">
+          <p v-if="withheld" class="withheld"><UiIcon name="locked" :size="18" />{{ tn('assistant.withheld', withheld, { n: withheld }) }}</p>
+          <AnswerTurn
+            v-for="message in messages"
+            :key="message.id"
+            :message="message"
+            :speaking="speaking"
+            :can-read-aloud="canReadAloud"
+            @speak="readAloud"
+          />
+          <!--
+              The assistant is working: a sweep that claims no share of an answer nobody has measured. Announced to a screen
+              reader as an indeterminate progress bar, and in words under reduced motion.
+          -->
+          <div v-if="sending" class="working">
+            <div class="busy-bar" role="progressbar" :aria-label="t('assistant.thinking')" />
+            <p aria-hidden="true">{{ t('assistant.thinking') }}</p>
+          </div>
+          <WhoWorksOn kind="specialist" :which="answeredBy" />
+          <p v-if="strategyAt"><OpenableLink :to="strategyAt" class="way">{{ t('strategy.cso.goOnThere') }}</OpenableLink></p>
+        </div>
+      </section>
+
+      <section class="ask" :class="{ ink: !isReading }" :aria-label="t('assistant.ask')">
+        <h2 v-if="!isReading" class="ask__name">{{ t('assistant.openerTitle') }}</h2>
+        <!-- Why nothing can be typed is said where one would type. -->
+        <AlertBanner v-if="notReady && !isReading" tone="warning" :title="t('assistant.notReady')" :body="blockers.join(' ')" />
+
+        <form
+          class="composer"
+          :class="{ 'composer--drop': dragging }"
+          @submit.prevent="ask"
+          @dragover.prevent="dragging = canAttach"
+          @dragleave="dragging = false"
+          @drop.prevent="onDrop"
+        >
+          <FilesAsked v-if="files.length > 0" :files="files" :carried="carried" :most="maxFiles" @toggle="toggleCarried" @download="download" @remove="detach" />
+
+          <label class="sr-only" for="assistant-question">{{ t('assistant.ask') }}</label>
+          <textarea
+            id="assistant-question"
+            ref="box"
+            v-model="question"
+            class="composer__input"
+            :rows="isReading ? 1 : 3"
+            maxlength="4000"
+            :dir="question ? 'auto' : null"
+            :placeholder="dragging ? t('assistant.dropHere') : t('assistant.placeholder')"
+            :disabled="sending || notReady"
+            @keydown.enter.exact.prevent="ask"
+          ></textarea>
+
+          <!--
+              The picker offers what the server says it accepts. It is a hint, not the gate: the gate reads the bytes.
+          -->
+          <input ref="picker" type="file" class="sr-only" tabindex="-1" aria-hidden="true" multiple :accept="accepts.join(',')" @change="onPicked" />
+
+          <div class="composer__acts">
+            <UiButton variant="ghost" :loading="uploading" :disabled="!canAttach" :title="t('assistant.attachHint', { types: accepts.join(' '), mb: maxMegabytes })" @click="choose">
+              <UiIcon name="attach" :size="18" /><span class="sr-only">{{ t('assistant.attach') }}</span>
+            </UiButton>
+            <!--
+                Offered only where the browser can record and the owner's gateway has a model approved to hear confidential
+                audio: a button that is always there and always refuses is worse than none.
+            -->
+            <UiButton v-if="canListen" variant="ghost" :loading="dictation.transcribing.value" :title="t('assistant.speakHint')" @click="dictation.listen()">
+              <UiIcon name="microphone" :size="18" /><span class="sr-only">{{ t('assistant.speak') }}</span>
+            </UiButton>
+            <UiButton type="submit" variant="primary" class="composer__send" :loading="sending" :disabled="question.trim().length < 2 || notReady">{{ t('assistant.send') }}</UiButton>
+          </div>
+        </form>
+
+        <DictationNote :dictation="dictation" />
+
+        <template v-if="!isReading">
+          <!-- They fill the box, and are switched off with it: an example nothing can be sent from is no invitation. -->
+          <ul class="examples">
+            <li v-for="n in 4" :key="n"><button type="button" class="example" :disabled="notReady" @click="example(n)">{{ t(`assistant.example${n}`) }}</button></li>
+          </ul>
+          <p class="about">{{ t('assistant.openerBody') }}</p>
+        </template>
+        <p class="about">{{ t('assistant.caution') }}<template v-if="voiceBlocker"> {{ voiceBlocker }}</template></p>
+        <p v-if="!isReading" class="about"><OpenableLink to="/strategy/workspace" class="way">{{ t('strategy.cso.fromAssistant') }}</OpenableLink></p>
+      </section>
+
+      <EarlierTalks v-if="!isReading" class="earlier" :talks="list" :failed="listFailed" :coming="listComing" :kept-days="keptDays" @retry="loadList" />
+    </div>
+
+    <LegalDialog :dialog="dialog" />
+  </PageBody>
 </template>
 
 <style scoped>
-.assistant {
-    display: grid;
-    /*
-     * `minmax(0, 1fr)`, not `1fr`: a grid track's default minimum is the content's own
-     * minimum width, so a long answer or a wide table pushed the chat column past its track
-     * and the prose rendered underneath the conversation rail. The same reason `.chat` and
-     * `.rail__item-title` below carry `min-width: 0`.
-     */
-    grid-template-columns: 15rem minmax(0, 1fr);
-    gap: var(--space-4);
-    align-items: start;
-}
+.assistant { display: grid; gap: var(--space-2); min-width: 0; }
+.about { margin: 0; max-width: 68ch; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.way { display: inline-flex; align-items: center; min-height: 40px; color: inherit; text-decoration-color: var(--edge); }
 
-@media (max-width: 56rem) {
-    .assistant {
-        grid-template-columns: 1fr;
-    }
-
-    .rail {
-        order: 2;
-    }
-}
-
-.rail {
-    border: 1px solid var(--border);
-    border-radius: var(--corner-inner);
-    padding: var(--space-3);
-}
-
-.rail__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    margin-bottom: var(--space-2);
-}
-
-.rail__title {
-    margin: 0;
-    font-size: var(--type-1);
-    color: var(--text-muted);
-    font-weight: 500;
-}
-
-.rail__empty {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--type-1);
-}
-
-.rail__list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    /*
-     * One column that is allowed to be narrower than its content. A grid item's default
-     * minimum is its content's minimum width, so without this a conversation titled with a
-     * long question stretched the row past the rail and ran across the answer beside it —
-     * `text-overflow: ellipsis` on the label inside never got the chance to apply.
-     */
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
-}
-
-.rail__item {
-    min-width: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    width: 100%;
-    padding: var(--space-2) var(--space-2);
-    border: 0;
-    border-radius: var(--corner-mark);
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-size: var(--type-1);
-    text-align: start;
-    cursor: pointer;
-}
-
-.rail__item:hover,
-.rail__item:focus-visible {
-    background: var(--surface-sunken);
-}
-
-.rail__item--on {
-    background: var(--surface-raised);
-    font-weight: 500;
-}
-
-.rail__item-title {
-    flex: 1 1 0;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.rail__item-end { flex: 1 0 100%; color: var(--text-muted); font-size: var(--type-0); line-height: var(--leading-body); }
-.rail__item-meta {
-    color: var(--text-muted);
-    font-size: var(--type-0);
-    font-variant-numeric: tabular-nums;
-}
-
-.chat {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    min-width: 0;
-    /* A readable measure. Prose set across a 1600px column is not read, it is scanned past. */
-    max-width: 58rem;
-}
-
-/*
- * The page scrolls, not a panel inside it.
- *
- * An inner scroll region would keep the composer in view, and would also mean that a printed
- * page, an exported view or a full-page capture shows one screenful of a long conversation
- * and nothing else. The turns are the content; they scroll with everything else.
- */
-.thread {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    min-width: 0;
-}
-
-.opener {
-    padding: var(--space-6) 0;
-}
-
-.opener__title {
-    margin: 0 0 var(--space-2);
-    font-size: var(--type-4);
-}
-
-.opener__body {
-    margin: 0 0 var(--space-4);
-    max-width: 60ch;
-    color: var(--text-muted);
-    line-height: var(--leading-body);
-}
-
-.strategy { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); }
-
-.opener__examples {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-2);
-    max-width: 34rem;
-}
-
+/* Nothing open: the box leads, and what was asked before stands beside it. */
+.ask { display: grid; align-content: start; gap: var(--space-4); min-width: 0; }
+.assistant--asks .ask { padding: var(--space-6); border-radius: var(--corner-tile); background: var(--tile); color: var(--text); }
+.ask__name { margin: 0; font-size: var(--type-5); font-weight: 300; line-height: var(--leading-head); }
+.examples { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .example {
     width: 100%;
+    min-height: 44px;
+    margin-inline: calc(-1 * var(--space-3));
     padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border);
-    border-radius: var(--corner-mark);
-    background: transparent;
-    color: inherit;
+    border: 0;
+    border-radius: var(--corner-inner);
+    background: none;
+    color: var(--text-2);
     font: inherit;
-    font-size: var(--type-1);
+    font-size: var(--type-2);
+    line-height: var(--leading-body);
     text-align: start;
     cursor: pointer;
 }
+.example:hover:not(:disabled) { background: var(--up); color: var(--text); }
+/* A box nothing can be sent from looks like one. */
+.composer__input:disabled, .example:disabled { opacity: 0.55; cursor: not-allowed; }
 
-.example:hover,
-.example:focus-visible {
-    border-color: var(--brand-500, currentColor);
-}
-
-.withheld {
-    margin: 0;
-    padding: var(--space-2) var(--space-3);
-    border-inline-start: 2px solid var(--warning-text);
-    color: var(--text-muted);
-    font-size: var(--type-1);
-}
-
-.composer {
-    display: flex;
-    gap: var(--space-2);
-    align-items: flex-end;
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border);
-}
-
-/* While a file is over the composer, the whole strip says so and the placeholder changes. */
-.composer--drop {
-    border-top-color: var(--brand-500);
-    background: var(--brand-50);
-}
-
-/*
- * Files on the conversation.
- *
- * A bounded region with one quiet heading, as the design standard asks: the rows belong to one
- * question — which files is this about — and a divider above them beats a gap between cards.
- */
-.files {
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border);
-}
-
-.files__title {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    align-items: baseline;
-    margin: 0 0 var(--space-2);
-    font-size: var(--type-1);
-    font-weight: 500;
-}
-
-.files__hint {
-    color: var(--text-muted);
-    font-size: var(--type-0);
-    font-weight: 400;
-}
-
-.files__list {
-    display: grid;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    /* Four files is the ceiling on a question and twenty on a conversation. A healthy file
-       is one line, so the whole of a question's worth is visible without scrolling; past
-       that the list scrolls rather than pushing the composer off the screen. */
-    max-height: 17rem;
-    overflow-y: auto;
-}
-
-/*
- * On a narrow screen a file row wraps onto two or three lines, so a fixed ceiling cuts the
- * last one in half — a clipped row reads as a rendering fault rather than as more to scroll.
- * Nothing here is pinned to the viewport: the page itself scrolls and the composer sits in
- * the flow below, so letting the list run to its full height costs a longer page and no lost
- * control. This has to come after the rule it relaxes, not up with the other narrow-screen
- * rules, or the later plain selector wins on source order and the ceiling stays.
- */
-@media (max-width: 56rem) {
-    .files__list {
-        max-height: none;
-        overflow-y: visible;
-    }
-}
-
-.file {
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border);
-    border-radius: var(--corner-mark);
-    /* The structural marker, on the logical start edge so it mirrors with the page. */
-    border-inline-start-width: 3px;
-    border-inline-start-color: var(--border);
-}
-
-.file--carried {
-    border-inline-start-color: var(--brand-500);
-}
-
-.file--unread {
-    border-inline-start-color: var(--warning);
-}
-
-.file__row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-3);
-    align-items: baseline;
-}
-
-.file__pick {
-    display: flex;
-    gap: var(--space-2);
-    align-items: baseline;
-    cursor: pointer;
-    font-size: var(--type-1);
-}
-
-.file__pick input:disabled {
-    cursor: not-allowed;
-}
-
-.file__name {
-    font-weight: 500;
-    overflow-wrap: anywhere;
-}
-
-.file__meta {
-    margin-inline-start: auto;
-    color: var(--text-muted);
-    font-size: var(--type-0);
-    /* Figures that can change between files must not shift width between rows. */
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
-.file__detail {
-    margin: var(--space-1) 0 0;
-    color: var(--text-muted);
-    font-size: var(--type-0);
-    line-height: var(--leading-body);
-}
-
-.file__warning {
-    margin: var(--space-1) 0 0;
-    /* The readable value of the pair, not the fill: a warning sentence is body text and
-       #f59e0b on white does not measure 4.5:1. */
-    color: var(--warning-text);
-    font-size: var(--type-0);
-    line-height: var(--leading-body);
-}
-
-.file__actions {
-    display: flex;
-    gap: var(--space-3);
-    margin: var(--space-2) 0 0;
-}
-
-.file__action {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: var(--type-0);
-    text-decoration: underline;
-    cursor: pointer;
-}
-
-.file__action:hover,
-.file__action:focus-visible {
-    color: var(--text);
-}
-
-/*
- * A disabled control has to look disabled. Without this the composer on an assistant that is
- * not switched on was indistinguishable from a working one: the banner above said so, and
- * the box below invited a question anyway.
- */
-.composer__input:disabled,
-.example:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-}
-
+.composer { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px solid var(--edge); border-radius: var(--corner-tile); background: var(--tile); }
+.composer:focus-within { border-color: var(--text-2); }
+.composer--drop { border-style: dashed; border-color: var(--signal-ink); }
 .composer__input {
-    flex: 1;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border);
-    border-radius: var(--corner-mark);
-    background: transparent;
+    display: block;
+    width: 100%;
+    max-height: 40vh;
+    padding: var(--space-2) 0;
+    border: 0;
+    outline: none;
+    background: none;
     color: inherit;
     font: inherit;
+    font-size: var(--type-3);
     line-height: var(--leading-body);
-    resize: vertical;
+    resize: none;
+    field-sizing: content;
 }
-.composer__input::placeholder { color: var(--text-subtle); }
+.composer__input::placeholder { color: var(--text-3); }
+.composer__acts { display: flex; align-items: center; gap: var(--space-1); }
+.composer__send { margin-inline-start: auto; min-width: 96px; }
 
-.caution {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--type-0);
-}
+/* One open: its name and the ways out, the reading, and the box that stays at the foot of the window. */
+.open { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-1); }
+.open__back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; padding-inline: var(--space-2) var(--space-4); border-radius: var(--corner-pill); color: var(--text-2); font-size: var(--type-1); text-decoration: none; }
+.open__back:hover { background: var(--control); color: var(--text); }
+.open__turned { transform: rotate(180deg); }
+html[dir='rtl'] .open__turned { transform: none; }
+.open__name { margin: 0; overflow: hidden; font-size: var(--type-2); font-weight: 400; line-height: var(--leading-body); text-align: match-parent; text-overflow: ellipsis; white-space: nowrap; }
+.open__acts { display: flex; gap: var(--space-2); }
+.read { min-width: 0; padding: var(--space-6); border-radius: var(--corner-tile); background: var(--tile); }
+.thread { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
+.thread p { margin: 0; }
+/* The next question begins another matter. */
+.thread :deep(.turn--user:not(:first-child)) { margin-block-start: var(--space-7); scroll-margin-block-start: var(--space-8); }
+.withheld { display: flex; align-items: center; gap: var(--space-2); color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.withheld svg { flex: none; }
+.working { display: grid; gap: var(--space-2); max-width: 24rem; color: var(--text-2); font-size: var(--type-1); }
+.assistant--reads .ask { position: sticky; inset-block-end: 0; z-index: 5; gap: var(--space-2); padding-block: var(--space-2) var(--space-3); background: var(--page); }
+.assistant--reads .composer { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-block: var(--space-2); }
+.assistant--reads .composer__input { max-height: 30vh; font-size: var(--type-2); }
+.assistant--reads .about { max-width: none; }
+.assistant--reads .files { grid-column: 1 / -1; }
 
-.chat__actions {
-    display: flex;
-    justify-content: flex-end;
+@media (min-width: 1100px) {
+    .assistant--asks { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
 }
+@media (max-width: 899px) {
+    .open { grid-template-columns: minmax(0, 1fr) auto; }
+    .open__name { grid-row: 2; grid-column: 1 / -1; white-space: normal; }
+}
+@media (max-width: 640px) {
+    .assistant--asks .ask, .read { padding: var(--space-5) var(--space-4); }
+    .ask__name { font-size: var(--type-4); font-weight: 400; }
+    .assistant--reads .about { font-size: var(--type-0); }
+    .assistant--reads .files :deep(.files__list) { max-height: 20vh; }
+    .assistant--reads .composer:has(.files) { grid-template-columns: minmax(0, 1fr); }
+}
+@media print { .open__back, .open__acts, .ask { display: none; } }
 </style>

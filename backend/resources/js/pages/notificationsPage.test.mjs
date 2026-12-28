@@ -129,6 +129,19 @@ test('what could not be taken on says why under that notice', async () => {
     });
 });
 
+test('notices stand under the day they came, and those not read yet can be asked for alone', async () => {
+    const rows = [notice({ created_at: '2026-12-22T08:15:00+00:00' }), notice({ id: 8, title_en: 'Of the day before', created_at: '2026-12-21T07:00:00+00:00', read_at: '2026-12-21T08:00:00+00:00' })];
+    await read({ '/notifications': ({ query }) => feed(query.get('unread_only') === '1' ? rows.slice(0, 1) : rows) }, {
+        look: async (page) => {
+            assert.deepEqual(page.all('h2').map((one) => one.text()), ['Today', 'Yesterday']);
+            await page.click('Unread');
+            assert.equal(page.asked.at(-1).query.get('unread_only'), '1');
+            assert.equal(page.asked.at(-1).query.get('page'), '1');
+            assert.doesNotMatch(page.text(), /Of the day before/);
+        },
+    });
+});
+
 test('all of them are marked as read, and the count is of all of them and not of this page', async () => {
     const text = await told([notice()], {
         look: async (page) => {
@@ -137,7 +150,7 @@ test('all of them are marked as read, and the count is of all of them and not of
         },
     }, { total: 120, unread: 62, last_page: 3 });
 
-    assert.match(text, /62 unread/);
+    assert.match(text, /Unread\s*62/);
     assert.match(text, /Page 1 of 3/);
 });
 
@@ -181,7 +194,8 @@ test('saving an alert keeps what was chosen elsewhere, and names no channel that
 test('a way that is not connected says so, and nobody is told that an e-mail will come', async () => {
     const text = await read({ '/notifications': feed([]), '/notifications/rules': alerts([alert()]) }, { look: rulesOf });
 
-    assert.match(text, /How alerts reach you\nIn the app\nAlerts reach you this way\.\nE-mail\nNo mail service is connected\./);
+    assert.match(text, /In the app\nAlerts reach you this way\.\nE-mail\nNo mail service is connected\./);
+    assert.match(text, /How alerts reach you/);
     assert.match(text, /Nothing is pushed to a phone between 22:00 and 07:00/);
 });
 

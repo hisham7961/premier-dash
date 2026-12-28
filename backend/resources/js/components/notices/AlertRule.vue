@@ -52,21 +52,23 @@ async function save(enabled = Boolean(props.entry.enabled)) {
       <p>{{ inLanguage(entry, 'description', locale) }}</p>
       <RefusalNote :reasons="refusals" />
     </div>
-    <form v-if="limits.length > 0" class="alert__limits" @submit.prevent="save()">
+    <form v-if="limits.length > 0" class="alert__limits" :class="{ 'alert__limits--off': !entry.enabled }" @submit.prevent="save()">
       <UiField v-for="limit in limits" :key="limit.key" :label="limit.label" :for-id="`${id}-${limit.key}`">
-        <UiInput :id="`${id}-${limit.key}`" v-model="typed[limit.key]" :inputmode="limit.inputmode" numeric />
+        <UiInput :id="`${id}-${limit.key}`" v-model="typed[limit.key]" :inputmode="limit.inputmode" :placeholder="t('notifications.everyCase')" numeric />
       </UiField>
-      <UiButton v-if="isChanged" type="submit" variant="primary" size="sm" :loading="busy">{{ t('app.save') }}</UiButton>
+      <UiButton v-if="isChanged" type="submit" :loading="busy">{{ t('app.save') }}</UiButton>
     </form>
   </li>
 </template>
 
 <style scoped>
-.alert { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-5); padding: var(--space-3) var(--space-5); }
-.alert + .alert { border-block-start: 1px solid var(--border); }
-.alert__what { flex: 1 1 20rem; display: grid; gap: var(--space-1); min-width: 0; }
-.alert__what p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.alert__limits { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
+.alert { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
+.alert__what { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; }
+.alert__what :deep(.switch__label) { font-size: var(--type-2); }
+/* What it tells and its limit stand under its name and not under the switch. */
+.alert__what :deep(.switch) { display: grid; grid-template-columns: var(--space-7) minmax(0, 1fr); gap: 0; }
+.alert__what p, .alert__limits { padding-inline-start: var(--space-7); }
+.alert__what p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.alert__limits { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2) var(--space-3); }
 .alert__limits :deep(.field) { width: 9rem; }
-@media (max-width: 720px) { .alert { padding: var(--space-3) var(--space-4); } }
 </style>

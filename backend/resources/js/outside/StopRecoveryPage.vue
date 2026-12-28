@@ -7,11 +7,13 @@
  * else: nobody is signed in by it.
  */
 import { computed, nextTick, ref } from 'vue';
+import SecretInput from '../components/ui/SecretInput.vue';
 import UiButton from '../components/UiButton.vue';
 import UiField from '../components/UiField.vue';
+import UiIcon from '../components/UiIcon.vue';
 import UiInput from '../components/UiInput.vue';
 import OutsideFrame from './OutsideFrame.vue';
-import { either, say } from './language.js';
+import { either, say, secretWords } from './language.js';
 import { ask } from './request.js';
 
 const name = ref('');
@@ -25,6 +27,12 @@ const wrong = ref(null);
 const answer = ref(null);
 
 const filled = computed(() => Boolean(name.value.trim() && password.value && (byRecoveryCode.value ? recoveryCode.value : code.value).trim()));
+
+async function otherWay() {
+    byRecoveryCode.value = !byRecoveryCode.value;
+    await nextTick();
+    document.getElementById(byRecoveryCode.value ? 'recovery' : 'code')?.focus();
+}
 
 async function stop() {
     wrong.value = null;
@@ -53,76 +61,42 @@ async function stop() {
 </script>
 
 <template>
-    <OutsideFrame :title="say('stop.title')" :lead="answer ? null : say('stop.lead')">
-        <div v-if="answer" class="stop">
-            <p class="t-body" role="status">{{ either(answer.meta.message, answer.meta.message_ar) }}</p>
-            <p v-if="answer.data.stopped" class="t-body-sm stop__quiet">{{ say('stop.after') }}</p>
-            <a id="sign-in" class="stop__go" href="/login">{{ say('invitation.signIn') }}</a>
-        </div>
+  <OutsideFrame :title="say('stop.title')" :lead="answer ? null : say('stop.lead')">
+    <div v-if="answer" class="asked">
+      <p role="status">{{ either(answer.meta.message, answer.meta.message_ar) }}</p>
+      <p v-if="answer.data.stopped">{{ say('stop.after') }}</p>
+      <a id="sign-in" class="go" href="/login">{{ say('invitation.signIn') }}</a>
+    </div>
 
-        <form v-else class="stop" @submit.prevent="stop">
-            <UiField :label="say('stop.name')" for-id="name" :error="wrong?.about('email')" required>
-                <UiInput id="name" v-model="name" autocomplete="username" />
-            </UiField>
-            <UiField :label="say('stop.password')" for-id="password" :error="wrong?.about('password')" required>
-                <UiInput id="password" v-model="password" type="password" autocomplete="current-password" />
-            </UiField>
+    <form v-else class="asked" @submit.prevent="stop">
+      <UiField :label="say('stop.name')" for-id="name" :error="wrong?.about('email')" required>
+        <UiInput id="name" v-model="name" autocomplete="username" autocapitalize="none" spellcheck="false" :invalid="Boolean(wrong?.about('email'))" />
+      </UiField>
+      <UiField :label="say('stop.password')" for-id="password" :error="wrong?.about('password')" required>
+        <SecretInput id="password" v-model="password" autocomplete="current-password" :words="secretWords" :invalid="Boolean(wrong?.about('password'))" />
+      </UiField>
 
-            <UiField v-if="byRecoveryCode" :label="say('stop.recoveryCode')" for-id="recovery" :error="wrong?.about('recovery_code')" required>
-                <UiInput id="recovery" v-model="recoveryCode" autocomplete="off" />
-            </UiField>
-            <UiField v-else :label="say('stop.code')" for-id="code" :error="wrong?.about('code')" required>
-                <UiInput id="code" v-model="code" inputmode="numeric" autocomplete="one-time-code" numeric />
-            </UiField>
-            <button type="button" class="stop__other" @click="byRecoveryCode = !byRecoveryCode">
-                {{ say(byRecoveryCode ? 'stop.useCode' : 'stop.useRecovery') }}
-            </button>
+      <div class="proof">
+        <UiField v-if="byRecoveryCode" :label="say('stop.recoveryCode')" for-id="recovery" :error="wrong?.about('recovery_code')" required>
+          <UiInput id="recovery" v-model="recoveryCode" autocomplete="off" autocapitalize="none" spellcheck="false" :invalid="Boolean(wrong?.about('recovery_code'))" />
+        </UiField>
+        <UiField v-else :label="say('stop.code')" for-id="code" :error="wrong?.about('code')" required>
+          <UiInput id="code" v-model="code" inputmode="numeric" autocomplete="one-time-code" numeric :invalid="Boolean(wrong?.about('code'))" />
+        </UiField>
+        <button type="button" class="asked__way" @click="otherWay">{{ say(byRecoveryCode ? 'stop.useCode' : 'stop.useRecovery') }}</button>
+      </div>
 
-            <p v-if="wrong && !wrong.payload?.errors" class="t-body-sm stop__wrong" role="alert">{{ wrong.sentence }}</p>
+      <p v-if="wrong && !wrong.payload?.errors" class="asked__said asked__said--wrong" role="alert"><UiIcon name="alert" :size="18" /><span>{{ wrong.sentence }}</span></p>
 
-            <UiButton type="submit" variant="primary" block :loading="sending" :disabled="!filled">{{ say('stop.send') }}</UiButton>
-            <p class="t-body-sm stop__quiet">{{ say('stop.neither') }}</p>
-        </form>
-    </OutsideFrame>
+      <UiButton type="submit" variant="primary" block :loading="sending" :disabled="!filled">{{ say('stop.send') }}</UiButton>
+      <p class="asked__quiet">{{ say('stop.neither') }}</p>
+    </form>
+  </OutsideFrame>
 </template>
 
 <style scoped>
-.stop {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-}
-.stop p {
-    margin: 0;
-}
-.stop__quiet {
-    color: var(--text-muted);
-}
-.stop__wrong {
-    color: var(--danger-text);
-}
-.stop__other {
-    align-self: flex-start;
-    min-height: 32px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--brand-ink);
-    font: inherit;
-    font-size: var(--type-1);
-    font-weight: 500;
-    cursor: pointer;
-}
-.stop__go {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 40px;
-    padding-inline: var(--space-4);
-    border-radius: var(--radius-md);
-    background: var(--brand-fill);
-    color: var(--text-on-brand);
-    font-weight: 500;
-    text-decoration: none;
-}
+/* Either of the two proves the same, so the way from one to the other stands under it and not among the acts. */
+.proof { display: grid; gap: var(--space-1); }
+.go { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: var(--corner-pill); background: var(--signal); color: var(--on-signal); font-weight: 500; text-decoration: none; }
+.go:hover { background: color-mix(in srgb, var(--signal) 86%, var(--bone)); }
 </style>

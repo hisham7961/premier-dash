@@ -40,6 +40,9 @@ export default {
         password: { en: 'New password', ar: 'كلمة المرور الجديدة' },
         again: { en: 'The same password again', ar: 'كلمة المرور نفسها مرة أخرى' },
         show: { en: 'Show what I type', ar: 'إظهار ما أكتب' },
+        hide: { en: 'Hide what I type', ar: 'إخفاء ما أكتب' },
+        caps: { en: 'Caps Lock is on.', ar: 'الأحرف الكبيرة مفعّلة (Caps Lock).' },
+        arabicKeys: { en: 'Your keyboard is typing Arabic letters.', ar: 'لوحة المفاتيح تكتب حروفاً عربية.' },
         atLeast: {
             en: { one: 'At least 1 character', other: 'At least {n} characters' },
             ar: {
@@ -63,9 +66,14 @@ export default {
             en: '{name}, this takes two steps: your password, and then a new authenticator app. You sign in as usual afterwards.',
             ar: '{name}، يتم ذلك على خطوتين: كلمة مرورك، ثم تطبيق مصادقة جديد. وبعدهما تدخل كالمعتاد.',
         },
+        steps: { en: 'The steps', ar: 'الخطوات' },
+        stepPassword: { en: 'Your password', ar: 'كلمة مرورك' },
+        stepApp: { en: 'A new authenticator', ar: 'تطبيق مصادقة جديد' },
+        stepCodes: { en: 'Recovery codes', ar: 'رموز الاسترداد' },
+        worksFrom: { en: 'This link works from', ar: 'يعمل هذا الرابط من' },
         early: {
-            en: 'This link works from {when}. The wait is there so that whoever holds the account can stop this if they did not ask for it.',
-            ar: 'يعمل هذا الرابط من {when}. وُضع هذا الانتظار ليتمكن صاحب الحساب من إيقاف الاستعادة إن لم يطلبها.',
+            en: 'The wait is there so that whoever holds the account can stop this if they did not ask for it.',
+            ar: 'وُضع هذا الانتظار ليتمكن صاحب الحساب من إيقاف الاستعادة إن لم يطلبها.',
         },
         stay: { en: 'You can leave this page open. It goes on by itself when the time comes.', ar: 'يمكنك ترك هذه الصفحة مفتوحة، وستتابع تلقائياً حين يحين الوقت.' },
         look: { en: 'Look again now', ar: 'التحقق الآن' },

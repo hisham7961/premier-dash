@@ -266,7 +266,7 @@ test('a mandate that was refused says by whom and why, and is not told as approv
 
 test('the main assistant leads to the workspace with the same conversation', async () => {
     const view = await open('/assistant', { '/ai/conversations': fixture('conversations') });
-    await view.fire(view.all('button').find((one) => one.text().includes('What waits for a decision')), 'click');
+    await view.fire(view.all('a').find((one) => one.text().includes('What waits for a decision')), 'click');
 
     assert.ok(view.all('a').some((one) => String(one.props.href).endsWith('/strategy/workspace?entity=7&conversation=7001')));
     view.close();

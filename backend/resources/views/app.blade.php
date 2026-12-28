@@ -18,10 +18,6 @@
     {{-- The boot payload rides on the element rather than in an inline script: the content
          security policy admits first-party scripts only, and resources/js/boot.js reads it. --}}
     <div id="app" data-boot="{{ json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}"></div>
-    <noscript>
-        <p style="font-family: system-ui; padding: 2rem">
-            This dashboard needs JavaScript. / تحتاج هذه اللوحة إلى تفعيل الجافاسكربت.
-        </p>
-    </noscript>
+    @include('house.noscript', ['ar' => 'تحتاج هذه اللوحة إلى تفعيل الجافاسكربت.', 'en' => 'This dashboard needs JavaScript.'])
 </body>
 </html>

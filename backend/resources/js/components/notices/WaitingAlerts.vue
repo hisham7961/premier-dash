@@ -5,7 +5,7 @@
  *
  * It stands above the notices, because without it a quiet list reads as a quiet business.
  */
-import PageSection from '../PageSection.vue';
+import UiIcon from '../UiIcon.vue';
 import { isolateFigures } from '../figureText.js';
 import { formatList } from '../../lib/format.js';
 import { inLanguage } from '../../lib/notices.js';
@@ -22,8 +22,9 @@ const named = (alerts) => formatList(alerts.map((alert) => inLanguage(alert, 'na
 </script>
 
 <template>
-  <PageSection :title="t('notifications.waiting.title')">
-    <ul class="waiting">
+  <section class="waiting" aria-labelledby="alerts-that-wait">
+    <h2 id="alerts-that-wait" class="waiting__name"><UiIcon name="watch" :size="18" />{{ t('notifications.waiting.title') }}</h2>
+    <ul>
       <li v-for="(one, index) in waiting" :key="index">
         <p>{{ isolateFigures(inLanguage(one, 'message', locale)) }}</p>
         <p class="waiting__which">{{ t('notifications.waiting.which', { names: named(one.alerts) }) }}</p>
@@ -33,15 +34,16 @@ const named = (alerts) => formatList(alerts.map((alert) => inLanguage(alert, 'na
         </router-link>
       </li>
     </ul>
-  </PageSection>
+  </section>
 </template>
 
 <style scoped>
-.waiting { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); background: var(--surface); border-radius: var(--radius-lg); }
-.waiting li { padding: var(--space-3) var(--space-5); }
-.waiting li + li { border-block-start: 1px solid var(--border); }
-.waiting p { margin: 0; max-inline-size: 90ch; }
-.waiting__which { color: var(--text-muted); }
-.waiting a { color: var(--brand-ink); text-decoration-line: underline; }
-@media (max-width: 720px) { .waiting li { padding: var(--space-3) var(--space-4); } }
+.waiting { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--space-2) var(--space-4); padding: var(--space-5) var(--table-inset); border-block-end: 1px solid var(--line); font-size: var(--type-1); line-height: var(--leading-body); }
+.waiting__name { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; color: var(--watch); font-size: var(--type-2); font-weight: 400; line-height: var(--leading-body); }
+.waiting__name svg { flex: none; align-self: center; }
+.waiting ul { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.waiting p { margin: 0; max-inline-size: 80ch; }
+.waiting__which { color: var(--text-3); }
+.waiting a { display: inline-flex; align-items: center; min-height: 40px; color: inherit; text-decoration-color: var(--edge); }
+@media (max-width: 900px) { .waiting { grid-template-columns: minmax(0, 1fr); padding-block: var(--space-4); } }
 </style>
