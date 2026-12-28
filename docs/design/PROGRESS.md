@@ -44,12 +44,22 @@ Old parts still render, by the new ones, so that a page not yet redesigned stand
 | ViewContents, ModuleTabs | `frame/PagesRow` | `look="tabs"` within a page |
 | rows of filters | `legal/FilterBar` | search, filters, further choices |
 | StatementTable, TrendChart and the like | `components/charts` | see `CHARTS.md` |
+| a column of a register that repeats itself | `lib/sameForAll` | the column leaves the grid and is one line under the table; a cell that does not print is still read aloud |
 
 Mended in the shared parts while the finance centre was redrawn, so every centre has them: in
 `layout/LeadArea` a fact beside the leading figure says the word for what is missing and the lead
 alone carries the sentence; in `charts/Statement` the share column keeps its gap from the amount
 whichever way the page runs; in `charts/Plot` the figure of the chosen mark follows the direction
 the drawing is laid out in, which in a chart of days is not the page's.
+
+Added while the connectivity centre was redrawn, so every register in the product has them:
+`lib/sameForAll(columns, rows, { of, said, keep })` takes out the columns every row agrees on and
+gives back the lines that say so once, and `isUsual(value, usual)` says whether a cell adds
+anything to the line under its table. The naming column and the column the rows are sorted by
+never leave; a cell that does not print keeps its value for whoever hears the page. Beside it, two
+rules of `TableBlock` that want no new part: a column of words whose cells run past a line becomes
+the reading under the name of its row (`ui/NoteLine`), and a reading inside a cell is bounded so
+that it cannot widen the table past its sheet.
 
 Shared besides: `frame/InBar` (name, scope and state go to their place in the frame), `frame/BarField`, `ui/DropMenu`, `SlidingMark`, `MovingRows`, `OpensUnder`, the class `on-signal`, and `--table-inset`, `--control-ground`, `--ground` for what lies in a container.
 
