@@ -25,6 +25,7 @@ import DateRangePill from '../components/DateRangePill.vue';
 import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FigureText from '../components/ui/FigureText.vue';
+import LongValue from '../components/ui/LongValue.vue';
 import RecordHead from '../components/layout/RecordHead.vue';
 import Sheet from '../components/layout/Sheet.vue';
 import SheetPart from '../components/layout/SheetPart.vue';
@@ -250,7 +251,9 @@ watch(() => route.params.id, () => load());
                     </dl>
                 </SheetPart>
 
-                <SheetPart v-if="aging" :title="t('suppliers.aging')" beside>
+                <!-- One currency across these bands, named once in the heading. Only the total named it before, so four
+                     of five figures stood bare and the reader had to look down to the fifth to learn what they were in. -->
+                <SheetPart v-if="aging" :title="agingCurrency ? t('app.inCurrency', { label: t('suppliers.aging'), currency: agingCurrency }) : t('suppliers.aging')" beside>
                     <dl class="lines">
                         <div v-for="row in agingRows" :key="row.key">
                             <dt>{{ row.key === 'current' ? t('finance.ageingCurrent') : t(`finance.${row.key}`) }}</dt>
@@ -268,7 +271,7 @@ watch(() => route.params.id, () => load());
                         <!-- Only summed when every band converted; the server's own figures are never added up here otherwise. -->
                         <div v-if="agingTotal !== null" class="lines--leads">
                             <dt>{{ t('suppliers.agingTotal') }}</dt>
-                            <dd class="figure-column"><FigureText :value="agingTotal" :currency="agingCurrency" :decimals="agingDecimals" /></dd>
+                            <dd class="figure-column"><FigureText :value="agingTotal" :currency="agingCurrency" :decimals="agingDecimals" :show-currency="false" /></dd>
                         </div>
                     </dl>
                 </SheetPart>
@@ -334,9 +337,9 @@ watch(() => route.params.id, () => load());
 
                 <template #margin>
                     <dl class="facts">
-                        <div v-if="supplier.email"><dt>{{ t('suppliers.email') }}</dt><dd dir="ltr">{{ supplier.email }}</dd></div>
-                        <div v-if="supplier.phone"><dt>{{ t('suppliers.phone') }}</dt><dd dir="ltr">{{ supplier.phone }}</dd></div>
-                        <div v-if="supplier.vat"><dt>{{ t('suppliers.vat') }}</dt><dd dir="ltr">{{ supplier.vat }}</dd></div>
+                        <div v-if="supplier.email"><dt>{{ t('suppliers.email') }}</dt><dd dir="ltr"><LongValue :value="supplier.email" /></dd></div>
+                        <div v-if="supplier.phone"><dt>{{ t('suppliers.phone') }}</dt><dd dir="ltr"><LongValue :value="supplier.phone" /></dd></div>
+                        <div v-if="supplier.vat"><dt>{{ t('suppliers.vat') }}</dt><dd dir="ltr"><LongValue :value="supplier.vat" /></dd></div>
                         <div><dt>{{ t('suppliers.contacts') }}</dt><dd>{{ formatNumber(supplier.contacts, { locale, decimals: 0 }) }}</dd></div>
                         <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
                         <div><dt>{{ t('suppliers.firstOrder') }}</dt><dd>{{ formatDate(lifetime.first_order_at, locale) }}</dd></div>
@@ -358,10 +361,11 @@ watch(() => route.params.id, () => load());
     color: var(--text-3);
     margin-bottom: var(--space-1);
 }
+/* A value that is one long word breaks at its own separators, inside `LongValue`, and not in the middle of a word. */
 .facts dd {
     margin: 0;
     font-size: var(--type-1);
-    overflow-wrap: anywhere;
+    min-width: 0;
 }
 /* A money line of the sheet: the word at the start, the figure at the figures' edge, in both directions. */
 .lines { display: grid; margin: 0; gap: var(--space-2); }

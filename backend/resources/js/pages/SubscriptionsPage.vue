@@ -26,6 +26,8 @@ import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import DataTable from '../components/DataTable.vue';
+import FigureText from '../components/ui/FigureText.vue';
+import LeadArea from '../components/layout/LeadArea.vue';
 import UiCard from '../components/UiCard.vue';
 import { isolateFigures } from '../components/figureText.js';
 import { subscriptions as api } from '../api/endpoints.js';
@@ -216,6 +218,52 @@ const ratesReason = computed(() => {
         : bridge.value.rates_reason;
 });
 
+/*
+ * The lead of the movement view: what the book is worth at the end of the window, and in a sentence which way it
+ * moved. The page used to open with the coverage card and four tabs, so its own question — did the recurring book
+ * grow or shrink, and what moved it — was answered only by reading six rows of a table halfway down.
+ *
+ * The figure is the server's own `closing`; the sentence compares it with `opening` and says nothing more than the
+ * direction, because by how much is the fact beside it and the bridge below says where it came from. Where movement
+ * could not be measured the lead carries the server's own refusal in words and no figure at all.
+ */
+const closing = computed(() => (bridge.value?.available
+    ? { state: 'ok', value: bridge.value.closing, currency: bridge.value.currency, decimals: bridgeDecimals.value }
+    : null));
+const moved = computed(() => {
+    const data = bridge.value;
+    if (!data?.available || data.opening == null || data.closing == null) return null;
+
+    return Number(data.closing) - Number(data.opening);
+});
+const finding = computed(() => {
+    if (moved.value === null) return null;
+    if (moved.value === 0) return t('subscriptions.finding.flat');
+
+    return moved.value > 0 ? t('subscriptions.finding.grew') : t('subscriptions.finding.shrank');
+});
+const leadFacts = computed(() => {
+    const data = bridge.value;
+    if (!data?.available) return [];
+
+    return [
+        { key: 'new', label: t('subscriptions.bridge.new'), metric: { state: 'ok', value: data.new, currency: data.currency, decimals: bridgeDecimals.value }, kind: 'money' },
+        { key: 'churned', label: t('subscriptions.bridge.churned'), metric: { state: 'ok', value: data.churned, currency: data.currency, decimals: bridgeDecimals.value }, kind: 'money' },
+        ...(forRange.value?.days_observed
+            ? [{ key: 'observed', label: t('subscriptions.daysObservedLabel'), text: String(forRange.value.days_observed) }]
+            : []),
+    ];
+});
+
+/*
+ * What the coverage says, in words, wherever the reader is.
+ *
+ * It was a card of its own with a coloured chip on every tab, including the ordinary case: a book fully observed is
+ * the state nobody has to do anything about, and it was the loudest thing on the screen. The sentence the server
+ * writes is kept whole; only the state that is not ordinary still carries a mark.
+ */
+const coverIsUsual = computed(() => forRange.value?.state === 'covered');
+
 const renewalRows = computed(() => renewals.data.value?.data?.renewals ?? []);
 /*
  * The backlog, as its own list.
@@ -297,23 +345,20 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
             @open-filters="filterOpen = true"
         />
 
-        <!-- Coverage first, and on every tab. A movement figure read without it is a true
-             number that says something false. -->
-        <UiCard v-if="forRange" class="cover" padded>
-            <div class="cover__head">
-                <StatusChip
-                    :tone="COVER_TONE[forRange.state] ?? 'neutral'"
-                    :label="t(`subscriptions.coverage.${forRange.state}`, {}, forRange.state)"
-                />
-                <span v-if="forRange.days_observed" class="cover__days">
-                    {{ tn('subscriptions.daysObserved', forRange.days_observed, { n: forRange.days_observed }) }}
-                </span>
-                <span v-if="forRange.gap_days" class="cover__gap">
-                    {{ tn('subscriptions.gapDays', forRange.gap_days, { n: forRange.gap_days }) }}
-                </span>
-            </div>
-            <p class="cover__said">{{ said(forRange) }}</p>
-        </UiCard>
+        <!-- Coverage before any movement figure, and on every tab. A movement figure read without it is a true
+             number that says something false. The state that is ordinary carries no mark and no colour; what the
+             server wrote about the window is kept word for word. -->
+        <p v-if="forRange" class="cover">
+            <StatusChip
+                v-if="!coverIsUsual"
+                :tone="COVER_TONE[forRange.state] ?? 'neutral'"
+                :label="t(`subscriptions.coverage.${forRange.state}`, {}, forRange.state)"
+            />
+            <span v-if="forRange.gap_days" class="cover__gap">
+                {{ tn('subscriptions.gapDays', forRange.gap_days, { n: forRange.gap_days }) }}
+            </span>
+            <span class="cover__said">{{ said(forRange) }}</span>
+        </p>
 
         <SegmentedTabs v-model="view" :options="views" :aria-label="t('subscriptions.title')" />
 
@@ -328,6 +373,31 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                 />
             </template>
             <template v-else>
+                <!-- The answer first: what the book is worth now, and which way it went. -->
+                <!--
+                  The panel is named for what it holds and the figure leads; the sentence stands under the figure as
+                  a reading, never as the heading (SYSTEM.md, 28 December).
+                -->
+                <LeadArea
+                    :label="t('subscriptions.closingLabel')"
+                    :metric="closing"
+                    :facts="leadFacts"
+                >
+                    <template #change>
+                        <span v-if="finding" class="reading">{{ finding }}</span>
+                        <span v-if="moved !== null && moved !== 0" class="change">
+                            {{ t('subscriptions.netChange') }}
+                            <FigureText
+                                :value="String(moved)"
+                                :currency="bridge.currency"
+                                :decimals="bridgeDecimals"
+                                signed
+                                :tone="moved > 0 ? 'in' : 'out'"
+                            />
+                        </span>
+                    </template>
+                </LeadArea>
+
                 <!--
                   What the book has BEEN, before how it changed. Only the dates this platform
                   observed appear: Odoo keeps no history of a subscription's worth, so a smooth
@@ -663,8 +733,18 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 
 <style scoped>
 .cover {
-    margin-block-end: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
+    color: var(--text-muted);
 }
+
+.reading { font-size: var(--type-1); color: var(--text-2); }
+.change { display: inline-flex; align-items: baseline; gap: var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
 
 .cover__head {
     display: flex;
@@ -684,12 +764,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
     color: var(--warning-text);
 }
 
-.cover__said {
-    margin: var(--space-2) 0 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
+.cover__said { min-width: 0; }
 
 .bridge__chart {
     margin-block-end: var(--space-4);

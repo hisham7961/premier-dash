@@ -7,11 +7,12 @@ import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import FactList from '../../../components/legal/FactList.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
-import PageSection from '../../../components/PageSection.vue';
+import Sheet from '../../../components/layout/Sheet.vue';
+import SheetPart from '../../../components/layout/SheetPart.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import UiButton from '../../../components/UiButton.vue';
-import { STATE_TONES, stepsOf } from '../../../lib/enterprise/experiments.js';
+import { stepsOf } from '../../../lib/enterprise/experiments.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
@@ -54,10 +55,12 @@ const told = computed(() => ['conclusion', 'limits'].map((key) => ({ key, label:
     <ResourceState :resource="answer" :rows="8">
       <template v-if="one">
         <p class="standing">
-          <StatusChip :label="word(`states.${one.state}`)" :tone="STATE_TONES[one.state]" />
+          <!-- Only the state that wants somebody carries a colour; the rest are plain words (SYSTEM.md). -->
+          <StatusChip :label="word(`states.${one.state}`)" :tone="one.state === 'ended' ? 'warning' : 'neutral'" />
           <span>{{ word('writtenBy', { name: one.written_by ?? word('somebody') }) }}<template v-if="one.read_at">, {{ word('readBy', { name: one.read_by ?? word('somebody'), day: formatDate(one.read_at, locale) }) }}</template></span>
         </p>
-        <PageSection v-if="one.state === 'read'" :title="word('seen')">
+        <Sheet>
+        <SheetPart v-if="one.state === 'read'" :title="word('seen')">
           <p class="verdict">{{ word(`verdicts.${one.verdict}`) }}</p>
           <p class="how">{{ means }}<template v-if="one.measured?.draw_held === false && one.measured?.why_observed !== 'written_late'"> {{ word('drawDidNotHold') }}</template></p>
           <DataTable :columns="columns()" :rows="groups" framed>
@@ -67,18 +70,19 @@ const told = computed(() => ['conclusion', 'limits'].map((key) => ({ key, label:
             <template #cell-rate="{ row }">{{ row.rate === null ? word('notCompared') : number(row.rate, 2) }}</template>
           </DataTable>
           <FactList class="facts" :facts="[...seen, ...told]" />
-        </PageSection>
-        <PageSection :title="word('plan')">
+        </SheetPart>
+        <SheetPart :title="word('plan')">
           <FactList :facts="plan" />
-        </PageSection>
-        <PageSection v-if="one.decision" :title="word('follows')">
+        </SheetPart>
+        <SheetPart v-if="one.decision" :title="word('follows')">
           <p v-if="one.decision.id === null" class="how">{{ word('decisionHidden') }}</p>
           <template v-else>
             <p v-for="lesson in one.decision.lessons" :key="lesson.id" class="lesson" :lang="lesson.language">{{ lesson.text }}</p>
             <p v-if="one.decision.lessons.length === 0" class="how">{{ word('noLesson') }}</p>
             <OpenableLink class="way" :to="one.decision.link">{{ word('openDecision') }}</OpenableLink>
           </template>
-        </PageSection>
+        </SheetPart>
+        </Sheet>
       </template>
     </ResourceState>
     <LegalDialog :dialog="acts.dialog" />

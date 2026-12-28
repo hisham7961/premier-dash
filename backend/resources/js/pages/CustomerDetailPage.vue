@@ -24,6 +24,7 @@ import DateRangePill from '../components/DateRangePill.vue';
 import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FigureText from '../components/ui/FigureText.vue';
+import LongValue from '../components/ui/LongValue.vue';
 import RecordHead from '../components/layout/RecordHead.vue';
 import Sheet from '../components/layout/Sheet.vue';
 import SheetPart from '../components/layout/SheetPart.vue';
@@ -264,7 +265,9 @@ watch(() => route.params.id, () => load());
                     </dl>
                 </SheetPart>
 
-                <SheetPart v-if="aging" :title="t('customers.aging')" beside>
+                <!-- One currency across these bands, named once in the heading. Only the total named it before, so four
+                     of five figures stood bare and the reader had to look down to the fifth to learn what they were in. -->
+                <SheetPart v-if="aging" :title="agingCurrency ? t('app.inCurrency', { label: t('customers.aging'), currency: agingCurrency }) : t('customers.aging')" beside>
                     <dl class="lines">
                         <div v-for="row in agingRows" :key="row.key">
                             <dt>{{ row.key === 'current' ? t('finance.ageingCurrent') : t(`finance.${row.key}`) }}</dt>
@@ -282,7 +285,7 @@ watch(() => route.params.id, () => load());
                         <!-- Only summed when every bucket converted; the server's own figures are never added up here otherwise. -->
                         <div v-if="agingTotal !== null" class="lines--leads">
                             <dt>{{ t('customers.agingTotal') }}</dt>
-                            <dd class="figure-column"><FigureText :value="agingTotal" :currency="agingCurrency" :decimals="agingDecimals" /></dd>
+                            <dd class="figure-column"><FigureText :value="agingTotal" :currency="agingCurrency" :decimals="agingDecimals" :show-currency="false" /></dd>
                         </div>
                     </dl>
                 </SheetPart>
@@ -370,9 +373,9 @@ watch(() => route.params.id, () => load());
 
                 <template #margin>
                     <dl class="facts">
-                        <div v-if="customer.email"><dt>{{ t('customers.email') }}</dt><dd dir="ltr">{{ customer.email }}</dd></div>
-                        <div v-if="customer.phone"><dt>{{ t('customers.phone') }}</dt><dd dir="ltr">{{ customer.phone }}</dd></div>
-                        <div v-if="customer.vat"><dt>{{ t('customers.vat') }}</dt><dd dir="ltr">{{ customer.vat }}</dd></div>
+                        <div v-if="customer.email"><dt>{{ t('customers.email') }}</dt><dd dir="ltr"><LongValue :value="customer.email" /></dd></div>
+                        <div v-if="customer.phone"><dt>{{ t('customers.phone') }}</dt><dd dir="ltr"><LongValue :value="customer.phone" /></dd></div>
+                        <div v-if="customer.vat"><dt>{{ t('customers.vat') }}</dt><dd dir="ltr"><LongValue :value="customer.vat" /></dd></div>
                         <div><dt>{{ t('customers.contacts') }}</dt><dd>{{ formatNumber(customer.contacts, { locale, decimals: 0 }) }}</dd></div>
                         <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
                         <div><dt>{{ t('customers.firstOrder') }}</dt><dd>{{ formatDate(lifetime.first_order_at, locale) }}</dd></div>
@@ -397,6 +400,6 @@ watch(() => route.params.id, () => load());
 .lines__none { font-size: var(--type-1); color: var(--text-3); }
 .facts { display: grid; gap: var(--space-3); margin: 0; }
 .facts dt { font-size: var(--type-0); color: var(--text-3); }
-/* An email address is one long unbreakable word; without this it is clipped by the column rather than wrapped inside it. */
-.facts dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
+/* A value that is one long word breaks at its own separators, inside `LongValue`, and not in the middle of a word. */
+.facts dd { margin: 0; font-size: var(--type-1); min-width: 0; }
 </style>

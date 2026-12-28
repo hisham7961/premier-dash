@@ -7,8 +7,10 @@
  *         <template #beside><NeedsYou … /></template>
  *     </LeadArea>
  *
- * `finding` is the sentence the answer allows ("Of every 100 dinars 15.8 were left"); without one the label heads the tile.
- * The figure takes the largest step that has room. Slots: `change` under the figure, `acts` in the head.
+ * The tile is named for what it holds, always by `label`, in two or three words. `finding` is the sentence the answer
+ * allows ("Of every 100 dinars 15.8 were left"): it reads UNDER the figure, quietly, and is never the heading -- the
+ * owner settled that on 28 December. The figure takes the largest step that has room. Slots: `change` under the
+ * reading, `acts` in the head.
  */
 import { computed } from 'vue';
 import FigureText from '../ui/FigureText.vue';
@@ -32,16 +34,16 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 </script>
 
 <template>
-  <div class="area" :class="{ 'area--alone': !$slots.beside, 'area--finds': finding }">
-    <Tile class="area__lead" rank="lead" :title="finding ?? label" :period="period" :to="to" :wide="12">
+  <div class="area" :class="{ 'area--alone': !$slots.beside }">
+    <Tile class="area__lead" rank="lead" :title="label" :period="period" :to="to" :wide="12">
       <template v-if="$slots.acts" #acts><slot name="acts" /></template>
       <div class="area__top">
         <div class="area__answer">
-          <p v-if="finding" class="area__label">{{ label }}</p>
           <p class="area__figure" :class="{ 'area__figure--words': !isKnown }">
             <template v-if="statement !== null">{{ statement }}</template>
             <FigureText v-else :metric="metric" :kind="kind" reason />
           </p>
+          <p v-if="finding" class="area__reading">{{ finding }}</p>
           <div v-if="$slots.change" class="area__change"><slot name="change" /></div>
         </div>
         <dl v-if="facts.length > 0" class="area__facts">
@@ -66,11 +68,11 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 .area { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .area__lead { container-type: inline-size; grid-column: auto; }
 .area__lead :deep(.tile__body) { display: flex; flex-direction: column; }
-.area--finds .area__lead :deep(.tile__title) { font-size: var(--type-4); }
 .area__beside { display: flex; flex-direction: column; min-width: 0; }
 .area__top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4) var(--space-6); }
 .area__answer { flex: 1 1 auto; min-width: 0; }
-.area__label { margin: 0; color: var(--text-2); font-size: var(--type-1); }
+/* What the figure means, under it, never over it: a reading, not a heading. */
+.area__reading { max-width: 46ch; margin: var(--space-2) 0 0; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .area__figure { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; overflow-wrap: anywhere; }
 .area__figure :deep(.fig__code) { font-size: var(--type-4); font-weight: 400; }
 .area__figure--words { max-width: 32ch; font-size: var(--type-4); line-height: var(--leading-head); font-weight: 400; }
