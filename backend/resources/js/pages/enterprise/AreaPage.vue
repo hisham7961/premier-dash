@@ -10,7 +10,6 @@ import { useRoute, useRouter } from 'vue-router';
 import AreasOfTheCenter from '../../components/enterprise/AreasOfTheCenter.vue';
 import CompaniesOfTheCenter from '../../components/enterprise/CompaniesOfTheCenter.vue';
 import EnterprisePage from '../../components/enterprise/EnterprisePage.vue';
-import OpenableLink from '../../components/legal/OpenableLink.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import UiButton from '../../components/UiButton.vue';
 import StateBlock from '../../components/StateBlock.vue';
@@ -77,7 +76,8 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
 </script>
 
 <template>
-  <EnterprisePage :title="t(`enterprise.base.pages.${key}`)" :subtitle="sentenceOf(area?.about, locale)">
+  <!-- Where the area cannot answer, its question is said once, by the state that explains why; not twice, 150px apart. -->
+  <EnterprisePage :title="t(`enterprise.base.pages.${key}`)" :subtitle="area?.state === 'empty' ? null : wouldHold">
     <template v-if="begins" #actions><UiButton size="sm" variant="primary" @click="router.push(begins)">{{ t('enterprise.center.pages.catalogue') }}</UiButton></template>
     <StateBlock v-if="area === null" state="missing" :title="t('enterprise.base.area.missing')" />
     <div v-else class="area" :class="{ 'area--listed': isListed }">
@@ -91,7 +91,7 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
       <StateBlock v-else-if="area.state === 'empty'" state="empty" :title="t('enterprise.base.area.emptyTitle')" :body="wouldHold">
         <ul class="area__waits"><li v-for="one in waits" :key="one.why">{{ one.said }}</li></ul>
         <UiButton v-if="begins" size="sm" variant="primary" @click="router.push(begins)">{{ t('enterprise.center.pages.catalogue') }}</UiButton>
-        <OpenableLink v-else-if="hasFirstStep" class="area__way" to="/enterprise/integrations">{{ t('enterprise.base.area.toIntegrations') }}</OpenableLink>
+        <UiButton v-else-if="hasFirstStep && opens('/enterprise/integrations')" size="sm" variant="primary" @click="router.push('/enterprise/integrations')">{{ t('enterprise.base.area.toIntegrations') }}</UiButton>
       </StateBlock>
       <ResourceState v-else :resource="offered" :rows="6">
         <ViewPage v-if="open !== null && whose !== null" :key="open" class="area__view" :view="open" :companies="whose" />
@@ -106,7 +106,6 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
 </template>
 
 <style scoped>
-.area__way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
 .area__waits { max-inline-size: 60ch; margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .area__waits li + li { margin-block-start: var(--space-2); }
 .area { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }

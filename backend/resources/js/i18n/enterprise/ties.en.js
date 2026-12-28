@@ -8,6 +8,8 @@ export default {
     openCases: { one: '1 open case', other: '{n} open cases' }, onItsWay: 'On its way', order: 'Each currency stands by itself. Nothing is converted or added.',
     noCases: 'Nothing is open. What came in is compared every ten minutes, and what does not agree appears here.', noneFits: 'No case fits this choice.', showAll: 'Show all', follow: 'Follow the money of an order',
     what: 'What', expected: 'Expected', observed: 'Seen', difference: 'Difference', age: 'Age', days: { one: '1 day', other: '{n} days' }, none: 'Nothing yet',
+    noneSaidOnce: 'Expected and Seen: where a row carries no figure, nothing has come from that side yet.',
+    usualState: '{state}: every case here, unless the row says otherwise.',
     ofADay: { one: '1 record of {day}', other: '{n} records of {day}' }, openSince: { one: 'One day old.', other: '{n} days old.' }, dueOn: 'Due by {day}.', tolerated: 'May differ by', toleratedBy: 'May differ, by version {version}, by',
     wouldClose: 'What would close it', acceptedTitle: 'Why it stands', itself: 'What it is about', wayTitle: 'What was kept back', gross: 'Taken in', lessOf: 'What was kept back is taken off, what was added stands with a minus.',
     tiedTo: 'What is tied to it', nothingTied: 'Nothing is tied to it.', moreTies: 'More are tied to it. The 50 largest are shown.', couldBe: 'It could be one of these', couldBeNote: 'The same currency, close by amount and day. Nothing says that it is one of them.', rests: 'What rests on it', stepsTitle: 'What happened',
