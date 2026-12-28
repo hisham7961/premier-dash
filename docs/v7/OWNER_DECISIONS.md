@@ -20,6 +20,8 @@ Open, none of them stops the work:
 
 | 12 | Whether two entries of the centre's register of cases that mirror each other exactly -- the same amount owed one way and short the other, between the same two parties on the same day -- should be counted as one open case or as two. They are told as two today, side by side so that nobody misses the pair; counting them as one would change what "open cases" means | They stand as two, and the pair is sorted together |
 
+| 13 | A customer's open balance and the five ageing bands of the same debt are each rounded on their own, so on one screen they can differ by one fils: 39,679.119 against 39,679.120 summed. Making them agree means rounding both from one base, which is a change to a calculation and waits on the owner's word | Both are shown as they are computed today; neither figure was changed |
+
 Settled by us within what is approved, and open to a word of the owner at any time:
 
 | What | How it stands |
