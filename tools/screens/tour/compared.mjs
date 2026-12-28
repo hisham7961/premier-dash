@@ -121,7 +121,8 @@ export function compared(before, after, { renamed = [], around: round = [], form
     for (const { one, times } of count(mine.filter(({ kind }) => kind === 'figure'), ({ v, n }) => `${v} ${flat(n)}`).values()) {
         const label = name(one.n);
         const heading = name(one.in);
-        const same = there.figures.get(one.v) ?? [];
+        // A day that was written without its year and has it now is the same day.
+        const same = there.figures.get(one.v) ?? (String(one.v).startsWith('*-') ? there.pool.filter(({ kind, v }) => kind === 'figure' && /^\d{4}-/.test(v) && v.slice(4) === one.v.slice(1)) : []);
         const fits = (other) => {
             const round = ` ${[other.n, other.in, ...(other.also ?? [])].map(flat).join(' | ')} | ${other.round === undefined ? '' : there.rounds[other.round] ?? ''} `;
             return label === '' || round.includes(` ${label} `) || label.split(' ').every((word) => round.includes(` ${word} `)) || (one.also ?? []).some((more) => name(more) !== '' && round.includes(` ${name(more)} `) && heading !== '' && round.includes(` ${heading} `));

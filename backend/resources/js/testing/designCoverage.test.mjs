@@ -325,3 +325,9 @@ test('what was met of a page lies in the file of its center alone, whoever wrote
         rmSync(folder, { recursive: true, force: true });
     }
 });
+
+test('a day that has its year now is the same day, and one that lost it is not', () => {
+    const [short, long] = ['*-12-26', '2026-12-26'].map((v) => page({ things: [at('figure', { v, n: 'First day below nought', round: 0 })] }));
+    assert.equal(lost(compared(short, long)), 0);
+    assert.equal(lost(compared(long, short)), 1);
+});

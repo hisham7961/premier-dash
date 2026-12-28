@@ -697,8 +697,13 @@ class _Tour {
       if (part.widget is RichText && !_isIcon(part)) (part.widget as RichText).text.toPlainText(),
   ].join(' ').trim();
 
-  static bool _isIcon(Element element) =>
-      (element.widget as RichText).text.style?.fontFamily?.contains('Icons') ?? false;
+  /// A mark of any font: it is drawn with the signs that are nobody's letters.
+  static bool _isIcon(Element element) {
+    final text = (element.widget as RichText).text.toPlainText();
+
+    return text.isNotEmpty &&
+        text.runes.every((one) => (one >= 0xE000 && one <= 0xF8FF) || one >= 0xF0000);
+  }
 
   /// Everything that can be read on the page, to tell whether a press changed it.
   Set<String> _words() => {
