@@ -6050,6 +6050,30 @@
   ],
   "commit": "8249af99"
  },
+ "S15.5.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "tools/bench/center7-pages.php tools/bench/center7-works.php backend/storage/bench/center7-pages.json backend/storage/bench/center7-pages.txt backend/storage/bench/works-reading.json backend/storage/bench/works-again.json backend/storage/bench/works-file-none.json docs/v7/PERFORMANCE_AND_MIGRATION.md backend/storage/bench-against/before-business.json backend/storage/bench-against/business.json backend/storage/bench-against/five-before.json backend/storage/bench-against/five-now.json",
+  "tests": [
+   "test_with_five_thousand_open_findings_the_first_page_answers_in_time"
+  ],
+  "commit": "1a2d9b0f"
+ },
+ "S15.5.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/PERFORMANCE_AND_MIGRATION.md backend/storage/bench/center7-pages.txt backend/storage/bench-against/five-before.json backend/storage/bench-against/five-now.json backend/app/Domain/Enterprise/Planning/Commitments.php backend/tests/Feature/Enterprise/Planning/OnePaymentCountsOnceTest.php",
+  "tests": [
+   "a_tax_the_books_hold_as_an_entry_leaves_the_plan_standing",
+   "test_with_five_thousand_open_findings_the_first_page_answers_in_time"
+  ],
+  "remaining": "The aim is kept: an answer that is kept comes in under two seconds at every one of the 170 addresses, the slowest at 1,443 ms at the 95th over a million orders, and no page of V1 to V6 is more than a fifth slower. The exceptions are told apart and not averaged away: whoever asks first after new orders were read waits longer than two seconds on twelve pages of selling, advertising and supply, up to 92 seconds, and forty-two addresses ask the database more than ninety times. Those pages are not worked out in the background: whether they are, at night, is asked of the owner (OWNER_DECISIONS.md, 15).",
+  "commit": "1a2d9b0f"
+ },
  "S15.5.3": {
   "state": "TESTED",
   "flags": [
@@ -6535,16 +6559,16 @@
   "commit": "4ea6d3f2"
  },
  "T19": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "The part there and back: tools/upgrade/rehearse.sh and tools/upgrade/holds.php, docs/v7/PERFORMANCE_AND_MIGRATION.md parts 2 to 4.",
+  "evidence": "tools/bench/center7-works.php backend/storage/bench/works-break-provider.json backend/storage/bench/works-break-clock.json backend/storage/bench/works-break-redis.json backend/storage/bench/works-break-db.json backend/storage/bench/works-break-worker.json backend/storage/bench/works-file-disk.json docs/v7/PERFORMANCE_AND_MIGRATION.md backend/app/Domain/Fabric/Identity/Rules.php backend/app/Domain/Fabric/Identity/Matcher.php",
   "tests": [
-   "every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again"
+   "a_worker_that_failed_lets_go_of_its_own_lease_and_of_no_other",
+   "a_reading_that_broke_off_keeps_the_report_it_waited_for"
   ],
-  "remaining": "Speed, fair queues, time limits and faults put in belong to the piece speed.",
-  "commit": "e956c31f"
+  "commit": "1a2d9b0f"
  },
  "T20": {
   "state": "TESTED",

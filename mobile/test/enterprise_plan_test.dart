@@ -336,8 +336,11 @@ void main() {
   });
 
   test('a share at which to warn goes as it was typed, and is left out only where nothing was', () {
-    Object? at(String typed) =>
-        toWrite({'total': '1000', 'why': 'Agreed', 'alert_at_percent': typed}, 1)['alert_at_percent'];
+    Object? at(String typed) => toWrite({
+      'total': '1000',
+      'why': 'Agreed',
+      'alert_at_percent': typed,
+    }, 1)['alert_at_percent'];
 
     expect([at('72'), at('72.5'), at('')], [72, '72.5', null]);
   });

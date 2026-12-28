@@ -67,6 +67,10 @@ all of commerce, marketing and supply over a million orders:
 | `views/excellence.improvements` | 2,000 | 255 | 1,298 | 958 | 166 | 24 × | 13,095 | 25 |
 <!-- end -->
 
+One request may take 120 seconds in all ([../LIMITS.md](../LIMITS.md)). On a machine a third slower than this one, or over many more orders than a
+million, the heaviest of these pages would be cut off for whoever asks first, and nothing would be kept for the next. Whether they are worked out
+ahead of time, at night, is a question to the owner ([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 15).
+
 **Forty-two addresses ask the database more than 90 times** for one answer. The worst are
 `improvements/choices` (377), `views/treasury.ahead` (345), `views/treasury.plan` (340), `views/tower.today` (231) and
 `views/tower.report` (231). One statement of `views/figures/{figure}` is asked 72 times over, which is a question asked
@@ -74,14 +78,16 @@ once for every row it names, and `improvements/choices` asks one 224 times over.
 
 ### What was mended here, and what is left for the owner to weigh
 
-**Five views answered nothing at all** over this business: `treasury.plan`, `treasury.outlook`, `treasury.committed`,
-`treasury.due` and `excellence.plans` all answered 500. `Commitments` handed the tax liabilities themselves where the
+**Seven views answered nothing at all** over this business: `treasury.plan`, `treasury.outlook`, `treasury.committed`,
+`treasury.due`, `excellence.plans`, `tower.health` and `tower.targets` all answered 500. `Commitments` handed the tax liabilities themselves where the
 cost that repeats asks for the numbers of the entries they are, so the database was given an object where a string
 belongs. Mended in `161aac7da`, with a test that was red before it (`OnePaymentCountsOnceTest::a_tax_the_books_hold_as_an_entry_leaves_the_plan_standing`).
 Measured again afterwards, on the same quiet machine: `treasury.plan` 887 ms first and 874 ms next, `treasury.outlook`
 863 and 902, `treasury.committed` 638 and 650, `treasury.due` and `excellence.plans` answer. They are inside the aim of
 a view that asks every register (2,000 ms) and `plan` and `outlook` are over the aim of the next reader (700 ms),
 because they keep nothing: each of them still asks the database more than 330 times.
+`tower.targets` and `tower.health` were asked again on the same day beside other work (load 7): both answer, the first in 2.1 seconds with 412 questions and
+the second in 2.5 with 890, and whoever asks next waits 0.3 and 0.1. They are over the aim for whoever asks first, and are not among the sixteen of the table.
 
 Measured again after the mend over the same business, three runs an address, load 0.24 rising to 1.35: of the sixteen
 addresses of the treasury, three are over the aim of the next reader and six ask the database more than ninety times.
