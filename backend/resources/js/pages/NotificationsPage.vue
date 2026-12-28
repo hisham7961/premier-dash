@@ -10,7 +10,9 @@
  */
 import { computed, ref, watch } from 'vue';
 import AlertRule from '../components/notices/AlertRule.vue';
+import DaysAndHours from '../components/notices/DaysAndHours.vue';
 import NoticeRow from '../components/notices/NoticeRow.vue';
+import FigureText from '../components/ui/FigureText.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import Register from '../components/layout/Register.vue';
@@ -18,6 +20,7 @@ import ResourceState from '../components/ResourceState.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import Sheet from '../components/layout/Sheet.vue';
 import StateBlock from '../components/StateBlock.vue';
+import Tile from '../components/layout/Tile.vue';
 import TablePager from '../components/TablePager.vue';
 import UiButton from '../components/UiButton.vue';
 import WaitingAlerts from '../components/notices/WaitingAlerts.vue';
@@ -48,13 +51,14 @@ const only = ref('all');
 const feed = useResource(() => api.index({ page: page.value, per_page: perPage.value, ...(only.value === 'unread' ? { unread_only: 1 } : {}) }));
 const items = computed(() => feed.data.value?.data ?? []);
 const days = computed(() => daysOf(items.value, { t, locale: locale.value }));
+/** As many days as one takes in at a glance; the list holds them all. */
+const MOST_DAYS = 7;
 const meta = computed(() => feed.data.value?.meta ?? null);
 const waiting = computed(() => meta.value?.waiting ?? []);
 /** Every one of them, not only those on this page. */
 const unread = computed(() => meta.value?.unread ?? null);
-/** How many there are at all is known only while none is left out. */
 const lenses = computed(() => [
-    { key: 'all', label: t('notifications.all'), held: only.value === 'all' ? meta.value?.total ?? null : null },
+    { key: 'all', label: t('notifications.all') },
     { key: 'unread', label: t('notifications.isUnread') },
 ]);
 
@@ -103,8 +107,16 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
     </PageHeader>
 
     <ResourceState v-if="tab === 'inbox'" :resource="feed" :rows="6">
-      <Register :label="t('notifications.title')" :noun="t('notifications.isUnread')" :held="unread" :lenses="lenses" :on="only" @lens="narrow">
-        <template v-if="unread > 0" #acts><UiButton @click="markAllRead">{{ t('notifications.markAllRead') }}</UiButton></template>
+      <div class="first">
+        <Tile v-if="days.length > 0" rank="lead" :title="t('notifications.cameWhen')" :wide="12"><DaysAndHours :days="days.slice(0, MOST_DAYS)" /></Tile>
+        <Tile :rank="unread > 0 ? 'signal' : null" :title="t('notifications.isUnread')" :wide="12">
+          <div class="unread">
+            <p class="unread__many"><FigureText v-if="unread !== null" :value="unread" kind="count" /></p>
+            <UiButton v-if="unread > 0" variant="primary" size="lg" @click="markAllRead">{{ t('notifications.markAllRead') }}</UiButton>
+          </div>
+        </Tile>
+      </div>
+      <Register :label="t('notifications.title')" :noun="only === 'unread' ? t('notifications.isUnread') : t('notifications.title')" :held="meta?.total ?? null" :lenses="lenses" :on="only" @lens="narrow">
 
         <WaitingAlerts v-if="waiting.length > 0" :waiting="waiting" />
         <StateBlock v-if="items.length === 0" state="empty" :body="t('notifications.empty')" />
@@ -152,23 +164,27 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
 </template>
 
 <style scoped>
+.first { display: grid; gap: 10px; }
+.unread { display: grid; align-content: space-between; justify-items: start; gap: var(--space-5); block-size: 100%; }
+.unread__many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: 1; }
+@media (min-width: 1000px) { .first:has(> :nth-child(2)) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } .first > :deep(*) { grid-column: auto; } }
 /* The day at one side and its notices at the other, so that the eye goes down the days and stops at one. */
 .day { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 var(--space-4); padding: var(--space-3) var(--table-inset); }
 .day:first-of-type { padding-block-start: var(--space-5); }
 .day:last-of-type { padding-block-end: var(--space-5); }
-.day__name { position: sticky; inset-block-start: 88px; align-self: start; margin: 0; padding-block: var(--space-2); font-size: var(--type-2); font-weight: 400; line-height: var(--leading-body); }
+.day__name { position: sticky; inset-block-start: 88px; align-self: start; margin: 0; padding-block: var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .day__rows { display: grid; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; list-style: none; }
 
 .side { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--space-3) var(--space-4); padding: var(--space-5) var(--table-inset); }
-.side__name { margin: 0; padding-block: var(--space-1); font-size: var(--type-2); font-weight: 400; line-height: var(--leading-body); }
+.side__name { margin: 0; padding-block: var(--space-1); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .side__rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: var(--space-5) var(--space-6); min-width: 0; margin: 0; padding: 0; list-style: none; }
 
 .always { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: var(--space-4) var(--space-6); margin: 0; padding: var(--space-2) var(--table-inset) var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); }
-.always dt { font-size: var(--type-2); font-weight: 400; }
+.always dt { font-size: var(--type-2); font-weight: var(--weight-name); }
 .always dd { margin: 0; color: var(--text-3); }
 
 @media (max-width: 900px) {
     .day, .side { grid-template-columns: minmax(0, 1fr); padding-block: var(--space-4); }
-    .day__name, .side__name { position: static; font-weight: 500; }
+    .day__name, .side__name { position: static; }
 }
 </style>

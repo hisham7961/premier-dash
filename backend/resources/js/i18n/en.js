@@ -13496,6 +13496,7 @@ export default {
         business: 'Business',
         everyCase: 'Every case',
         title: 'Notifications',
+        cameWhen: 'When they came',
         markAllRead: 'Mark all as read',
         empty: 'Nothing to report.',
         rules: 'Alert rules',

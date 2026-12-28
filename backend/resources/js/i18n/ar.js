@@ -14060,6 +14060,7 @@ export default {
         business: 'الأعمال',
         everyCase: 'كل حالة',
         title: 'التنبيهات',
+        cameWhen: 'متى وصلت',
         markAllRead: 'تعليم الكل كمقروء',
         empty: 'لا جديد.',
         rules: 'قواعد التنبيه',

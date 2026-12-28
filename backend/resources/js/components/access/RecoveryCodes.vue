@@ -43,7 +43,8 @@ defineProps({
     gap: var(--space-2) var(--space-4);
     margin: var(--space-1) 0;
     list-style: none;
-    font-size: var(--type-2);
+    font-size: var(--type-3);
+    font-weight: var(--weight-word);
 }
 .codes__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 </style>

@@ -69,7 +69,7 @@ const kind = computed(() => t(`notifications.severities.${severity.value}`, {}, 
 .notice__body { display: grid; gap: var(--space-1); min-width: 0; max-width: 80ch; }
 .notice__body p { margin: 0; }
 .notice__title { font-size: var(--type-2); overflow-wrap: anywhere; }
-.notice--unread .notice__title { font-weight: 500; }
+.notice--unread .notice__title { font-weight: var(--weight-name); }
 .notice__title a { color: inherit; text-decoration: none; }
 /* The whole notice is the way to its page; what can be pressed on it lies above that. */
 .notice__title a::after { content: ''; position: absolute; inset: 0; border-radius: var(--corner-inner); }

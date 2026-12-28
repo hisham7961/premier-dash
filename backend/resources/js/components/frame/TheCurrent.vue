@@ -32,8 +32,8 @@ onMounted(() => {
     let first = true;
     watching = new ResizeObserver(() => { if (first) { first = false; return; } stop(); draw(host.value, asked()); });
     watching.observe(host.value);
-    theme = new MutationObserver(() => { stop(); requestAnimationFrame(() => host.value && draw(host.value, asked())); });
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'dir'] });
+    if (typeof MutationObserver !== 'undefined') theme = new MutationObserver(() => { stop(); requestAnimationFrame(() => host.value && draw(host.value, asked())); });
+    theme?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'dir'] });
 });
 onBeforeUnmount(() => { stop(); watching?.disconnect(); theme?.disconnect(); });
 </script>

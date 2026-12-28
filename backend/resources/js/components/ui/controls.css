@@ -54,3 +54,7 @@ input:where([type='radio']):not(.switch__input) { border-radius: var(--corner-pi
 :where(input[type='checkbox'], input[type='radio']):disabled { opacity: 0.45; cursor: not-allowed; }
 :where(input[type='checkbox'], input[type='radio']):not(.switch__input):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 8px; }
 :where(input[type='radio']):not(.switch__input):focus-visible { border-radius: var(--corner-pill); }
+
+/* In a row of filters the pill round the name and what is chosen is the hollow, and the control in it has none of its own. */
+.filters > .field { background: var(--well); box-shadow: inset 0 0 0 1px var(--well-rim); }
+.filters > .field > :is(.select, .input):not(.x) { background-color: transparent; box-shadow: none; }

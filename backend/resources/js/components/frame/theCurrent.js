@@ -59,7 +59,8 @@ export function wayOf({ room, width, toLeft = true }) {
 
 export function draw(canvas, { room, width, height, toLeft, shown = 1, lit = null, ratio = 1 }) {
     const pen = canvas.getContext?.('2d');
-    if (!pen) return;
+    // A window that is not laid out yet has no room for it.
+    if (!pen || !(width > 0 && height > 0 && room.w > 0)) return;
     const style = getComputedStyle(canvas);
     const hue = (name) => rgbOf(style.getPropertyValue(name) || '#2fd0bd');
     const light = style.getPropertyValue('--current-ground').trim() === 'light';

@@ -766,7 +766,7 @@ html[dir='rtl'] .composer { padding: var(--space-4) var(--space-5) var(--space-3
 html[dir='rtl'] .open__turned { transform: none; }
 .open__name { margin: 0; overflow: hidden; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); text-align: match-parent; text-overflow: ellipsis; white-space: nowrap; }
 .open__acts { display: flex; gap: var(--space-2); }
-.read { min-width: 0; padding: var(--space-6); border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a); }
+.read { min-width: 0; padding: var(--space-6); border-radius: var(--corner-tile); background: var(--tile); box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a); }
 .thread { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
 .thread p { margin: 0; }
 /* The next question begins another matter. */

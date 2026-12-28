@@ -29,6 +29,7 @@ defineProps({
 
 <style scoped>
 .chip {
+    inline-size: fit-content;
     display: inline-flex;
     align-items: center;
     gap: 6px;

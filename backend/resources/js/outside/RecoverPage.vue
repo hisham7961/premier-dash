@@ -14,6 +14,7 @@ import SecretInput from '../components/ui/SecretInput.vue';
 import UiButton from '../components/UiButton.vue';
 import UiField from '../components/UiField.vue';
 import UiIcon from '../components/UiIcon.vue';
+import CodeInput from '../components/ui/CodeInput.vue';
 import UiInput from '../components/UiInput.vue';
 import AuthenticatorSetup from '../components/access/AuthenticatorSetup.vue';
 import RecoveryCodes from '../components/access/RecoveryCodes.vue';
@@ -184,9 +185,9 @@ const lead = computed(() => {
       <AuthenticatorSetup :enrolment="enrolment" :say="word" heading="h2" />
 
       <UiField :label="say('recover.code')" for-id="code" :hint="say('recover.codeHint')" :error="wrong?.sentence" required>
-        <UiInput id="code" v-model="code" class="code-box" inputmode="numeric" autocomplete="one-time-code" numeric :invalid="Boolean(wrong)" />
+        <CodeInput id="code" v-model="code" :invalid="Boolean(wrong)" />
       </UiField>
-      <UiButton type="submit" variant="primary" block :loading="sending" :disabled="!code">{{ say('recover.finish') }}</UiButton>
+      <UiButton type="submit" variant="signal" size="lg" block :loading="sending" :disabled="!code">{{ say('recover.finish') }}</UiButton>
       <p class="asked__quiet">{{ say('recover.before', { when: formatDateTime(enrolment.expires_at, locale) }) }}</p>
     </form>
 
@@ -226,7 +227,7 @@ const lead = computed(() => {
 
       <p v-if="saidAtTheEnd" class="asked__said asked__said--wrong" role="alert"><UiIcon name="alert" :size="18" /><span>{{ saidAtTheEnd }}</span></p>
 
-      <UiButton type="submit" variant="primary" block :loading="sending" :disabled="!filledIn">{{ say('recover.next') }}</UiButton>
+      <UiButton type="submit" variant="signal" size="lg" block :loading="sending" :disabled="!filledIn">{{ say('recover.next') }}</UiButton>
       <p class="asked__quiet">{{ say('invitation.until', { when: formatDateTime(behind.expires_at, locale) }) }}</p>
       <a class="asked__way" href="/recover/stop">{{ say('recover.notMe') }}</a>
     </form>
@@ -234,8 +235,7 @@ const lead = computed(() => {
 </template>
 
 <style scoped>
-.from { display: grid; gap: var(--space-2); }
+.from { display: grid; gap: var(--space-2); padding: var(--space-5); border-radius: var(--corner-inner); background: var(--control); }
 .from__name { color: var(--text-3); font-size: var(--type-1); }
-.from__when { margin-block-end: var(--space-2); font-size: var(--type-4); line-height: var(--leading-head); }
-.asked :deep(.code-box) { min-height: 64px; font-size: var(--type-5); font-weight: 300; }
+.from__when { margin-block-end: var(--space-2); font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 </style>
