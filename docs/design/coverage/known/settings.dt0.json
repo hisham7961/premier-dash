@@ -1,0 +1,50 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "settings",
+      "what": "اليوم|أمس|آخر|هذا (الأسبوع|الشهر|الربع)|هذه السنة|الأسبوع الماضي|الشهر (الماضي|حتى)|الربع الماضي|السنة (الماضية|حتى)|مخصص|كل الشركات|الضريبة|تطبيق|عملة التقارير|^الفترة$|الافتراضية — |الشركات المعروضة|تغيير الشركات التي|Cedarline (Medical|Laboratories)",
+      "why": "The account has no figure that follows the companies or the days chosen, so the choice of them stands in the command bar of the pages that have one. Which companies the account reaches is said in the profile."
+    },
+    {
+      "page": "admin.companies",
+      "what": "الاسم من أودو|Name in Odoo|آخر تحديث|Last updated",
+      "why": "The day all companies were read is said once over the register, and a company says its own only where it differs. The name in Odoo stands under a company that is shown by another one, and in the form that changes it."
+    },
+    {
+      "page": "admin.companies",
+      "what": "تظهر في بريمير|الاسم المعروض|اللون المميز|الترتيب|PATCH /admin/companies",
+      "why": "The three boxes and the switch of a company stand in one form that opens from its row and is saved once; it sends the same request. The tour opens the first forms of the same kind and not every one."
+    },
+    {
+      "page": "admin.files",
+      "what": "^بانتظار قرار|مصيره",
+      "why": "The files that wait for a decision stand in a part of their own under those words, so no row says it again."
+    },
+    {
+      "page": "admin.recovery",
+      "what": "^اسم الدخول",
+      "why": "The address somebody signs in with stands under the name at the head of the page and needs no label there."
+    },
+    {
+      "page": "admin.recoveries",
+      "what": "storekeeper@|the column \"(الحساب|الحالة|وقت الفتح|وقت الانتهاء)\"|وقت الفتح|GET /admin/recoveries/1",
+      "why": "A recovery is one row: the name, its state at the end edge, and under the name who opened it and when. The row is the way to its page, which has the address, the time it runs out and every step."
+    },
+    {
+      "page": "admin.roles",
+      "what": "\\(checkbox\\)$|^[^\\d\"]*[\\u0621-\\u064a].*(\\.|…)$|^\"الاسم \\*\"|^(عرض|إدارة|تصدير|فتح|تشغيل|اعتماد|إعداد|طرح|استخدام) |^\"(عرض|فتح|تعديل)",
+      "why": "In the form of a role the rights stand in their groups, each folded and saying how many of it are chosen; every right has its sentence when its group is opened. What a role holds is named in its record, group by group. A role that comes with the platform and may not be changed offers no way to change it. The box for the identifier is called the identifier and says what it may hold."
+    },
+    {
+      "page": "admin.users",
+      "what": "^نعم|\"نشط\"|اطلب كلمة سر جديدة|(PATCH|DELETE) /admin/users/",
+      "why": "An account that works is the usual state and has no word; one that is turned off says so in its row and at its head. Turning off and removing stand in the record of the person, say what follows and ask once, so the tour, which opens the first records only, does not send them for this person."
+    },
+    {
+      "page": "frame",
+      "what": "^لوحة بريمير$|^الامتثال$|^المعروض الآن: |^\"?system\"?|^\"Owner\"",
+      "why": "The name of the product and of the centre stand in the menu and the command bar, and the ground is chosen between light, dark and as the machine has it in the menu of the account, which carries the word for the account."
+    }
+  ]
+}
