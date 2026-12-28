@@ -1,15 +1,18 @@
 <script setup>
 /*
  * Every company beside the others: what it owes, how much of that is shown to be met, and all of
- * them together. A count opens the duties it counted.
+ * them together. A count opens the duties it counted. One that owes nothing anybody knows of is named beneath.
  */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import FigureValue from '../../FigureValue.vue';
+import NameCell from '../NameCell.vue';
+import NoneIn from '../NoneIn.vue';
 import { useI18n } from '../../../i18n/index.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
 import { inOneLine } from '../../../lib/legalDuty.js';
+import { isAvailable } from '../../../lib/metric.js';
 
 const props = defineProps({
     companies: { type: Array, required: true },
@@ -49,6 +52,10 @@ const rows = computed(() => props.companies.map((company) => ({
     met: company.met,
 })));
 
+const hasNone = (row) => COUNTS.every(({ key }) => row[key] === 0) && !isAvailable(row.met);
+const owing = computed(() => rows.value.filter((row) => !hasNone(row)));
+const without = computed(() => rows.value.filter(hasNone).map((row) => ({ key: row.id, name: row.name, note: row.about, to: row.to })));
+
 const totals = computed(() => (rows.value.length < 2 ? null : {
     ...Object.fromEntries(COUNTS.map(({ key, all }) => [key, props.figures[all]?.value ?? null])),
     met: props.figures.compliance_score,
@@ -56,32 +63,22 @@ const totals = computed(() => (rows.value.length < 2 ? null : {
 </script>
 
 <template>
-  <div class="framed">
-    <DataTable :columns="columns" :rows="rows" :totals="totals" :totals-label="t('legal.tower.allCompanies')">
-      <template #cell-name="{ row }">
-        <router-link :to="row.to" class="name"><bdi>{{ row.name }}</bdi></router-link>
-        <span v-if="row.about" class="under">{{ row.about }}</span>
-      </template>
-      <template v-for="column in COUNTS" :key="column.key" #[`cell-${column.key}`]="{ row, value, isTotal }">
-        <router-link v-if="value > 0 && !isTotal" :to="row.links[column.key]" class="count" :class="column.tone && `count--${column.tone}`">
-          {{ formatNumber(value, { locale }) }}
-        </router-link>
-        <span v-else-if="value !== null" :class="{ quiet: value === 0 }">{{ formatNumber(value, { locale }) }}</span>
-      </template>
-      <template #cell-met="{ value }"><FigureValue :metric="value" kind="percent" /></template>
-    </DataTable>
-  </div>
+  <DataTable v-if="owing.length > 0" :columns="columns" :rows="owing" :totals="totals" :totals-label="t('legal.tower.allCompanies')">
+    <template #cell-name="{ row }"><NameCell :to="row.to" :name="row.name" :under="[row.about]" /></template>
+    <template v-for="column in COUNTS" :key="column.key" #[`cell-${column.key}`]="{ row, value, isTotal }">
+      <router-link v-if="value > 0 && !isTotal" :to="row.links[column.key]" class="count" :class="column.tone && `count--${column.tone}`">
+        {{ formatNumber(value, { locale }) }}
+      </router-link>
+      <span v-else-if="value !== null" :class="{ quiet: value === 0 }">{{ formatNumber(value, { locale }) }}</span>
+    </template>
+    <template #cell-met="{ value }"><FigureValue :metric="value" kind="percent" /></template>
+  </DataTable>
+  <NoneIn :label="t('legal.frame.noneIn')" :rows="without" />
 </template>
 
 <style scoped>
-.name { font-weight: 500; color: var(--text); text-decoration: none; }
-.name:hover, .count:hover { text-decoration: underline; }
-.under { display: block; font-size: var(--type-1); color: var(--text-muted); }
-.count { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.count--danger { color: var(--danger-text); }
-.count--warning { color: var(--warning-text); }
-.quiet { color: var(--text-muted); }
-@media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
-}
+.count { color: var(--text); }
+.count--danger { color: var(--critical); }
+.count--warning { color: var(--watch); }
+.quiet { color: var(--text-3); }
 </style>

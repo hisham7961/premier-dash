@@ -13,8 +13,10 @@
  * reading, `acts` in the head.
  */
 import { computed } from 'vue';
+import { RouterLink } from 'vue-router';
 import FigureText from '../ui/FigureText.vue';
 import Tile from './Tile.vue';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { isAvailable, isRange } from '../../lib/metric.js';
 
 const props = defineProps({
@@ -25,16 +27,20 @@ const props = defineProps({
     kind: { type: String, default: 'money' },
     /** Words where the answer is no figure. */
     statement: { type: String, default: null },
-    /** What stands beside the figure: { key, label, metric, kind } or { key, label, text }. Three or four. */
+    /** What stands beside the figure: { key, label, metric, kind, tone?, to? } or { key, label, text }. Three or four. With `to` a count opens what it counted. */
     facts: { type: Array, default: () => [] },
     to: { type: [String, Object], default: null },
+    /** What stands beside is read before the figure, and on a phone stands above it: what is confirmed wrong. */
+    besideFirst: Boolean,
 });
 
+const openable = useOpenable();
 const isKnown = computed(() => props.statement === null && (isAvailable(props.metric) || isRange(props.metric)));
 </script>
 
 <template>
-  <div class="area" :class="{ 'area--alone': !$slots.beside }">
+  <div class="area" :class="{ 'area--alone': !$slots.beside, 'area--after': besideFirst }">
+    <div v-if="$slots.beside && besideFirst" class="area__beside"><slot name="beside" /></div>
     <Tile class="area__lead" rank="lead" :title="label" :period="period" :to="to" :wide="12">
       <template v-if="$slots.acts" #acts><slot name="acts" /></template>
       <div class="area__top">
@@ -54,13 +60,16 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
                 carries that sentence, and where one hole in a chain stops three figures at once, three copies of the
                 same paragraph are the loudest thing on the page and say nothing the first did not.
             -->
-            <dd><template v-if="fact.text !== undefined">{{ fact.text }}</template><FigureText v-else :metric="fact.metric" :kind="fact.kind ?? 'money'" /></dd>
+            <dd :class="fact.tone ? `area__fact--${fact.tone}` : null">
+              <template v-if="fact.text !== undefined">{{ fact.text }}</template>
+              <component :is="fact.to && openable(fact.to) ? RouterLink : 'span'" v-else v-bind="fact.to && openable(fact.to) ? { to: openable(fact.to), 'aria-label': fact.label } : {}"><FigureText :metric="fact.metric" :kind="fact.kind ?? 'money'" /></component>
+            </dd>
           </div>
         </dl>
       </div>
       <div v-if="$slots.default" class="area__drawing"><slot /></div>
     </Tile>
-    <div v-if="$slots.beside" class="area__beside"><slot name="beside" /></div>
+    <div v-if="$slots.beside && !besideFirst" class="area__beside"><slot name="beside" /></div>
   </div>
 </template>
 
@@ -85,9 +94,12 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 .area__facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-3); }
 .area__facts dt { color: var(--text-2); }
 .area__facts dd { margin: 0; text-align: end; font-weight: 500; }
+.area__facts a { color: inherit; }
+.area__fact--danger { color: var(--critical); }
+.area__fact--warning { color: var(--watch); }
 .area__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
 @container (min-width: 480px) { .area__figure:not(.area__figure--words) { font-size: var(--type-6); } }
 @container (min-width: 820px) { .area__figure:not(.area__figure--words) { font-size: var(--type-7); } }
 @container (max-width: 560px) { .area__facts { max-inline-size: none; } }
-@media (min-width: 1100px) { .area:not(.area--alone) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+@media (min-width: 1100px) { .area:not(.area--alone) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .area--after > .area__lead { order: -1; } }
 </style>

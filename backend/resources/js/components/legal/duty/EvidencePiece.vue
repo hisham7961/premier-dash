@@ -78,8 +78,8 @@ const beneath = computed(() => [paper.value, entry.value].filter((one) => one &&
 </template>
 
 <style scoped>
-.piece { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.piece__line { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
-.piece a, .piece__line a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.piece__warn { font-weight: 500; color: var(--warning-text); }
+.piece { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.piece__line { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
+.piece a, .piece__line a { color: var(--text); }
+.piece__warn { color: var(--watch); }
 </style>

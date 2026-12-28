@@ -68,7 +68,7 @@ test('waiting, refused, offline and empty are drawn by the one state block', () 
     // Every page that asks the server something says what became of the question.
     const asking = SOURCES.filter((path) => /^pages\/legal\/\w+Page\.vue$/.test(path) && /\buse(?:Company|Entity)?(?:Resource|LegalList|ListQuery)\(/.test(read(path)));
     assert.ok(asking.length > 70, `only ${asking.length} pages ask`);
-    assert.deepEqual(asking.filter((path) => !/<(?:StateBlock|ResourceState|RecordState|DataTable|OptionalSection|BoxedRegion)\b/.test(read(path))), []);
+    assert.deepEqual(asking.filter((path) => !/<(?:StateBlock|ResourceState|RecordState|DataTable|OptionalSection|BoxedRegion|LegalRegister|Register)\b/.test(read(path))), []);
 });
 
 test('a chart is one of the application, in its colours', () => {

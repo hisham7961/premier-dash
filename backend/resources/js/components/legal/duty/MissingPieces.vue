@@ -40,24 +40,10 @@ const wayTo = ({ remediation: { path } }) => (opens(path) ? { to: path, label: w
 </template>
 
 <style scoped>
-.pieces {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.piece {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-5);
-    padding: var(--space-3) var(--space-4);
-}
-.piece + .piece { border-block-start: 1px solid var(--border); }
+.pieces { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.piece { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-5); }
 .piece__what { flex: 1 1 22rem; min-width: 0; }
-.piece__name { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.piece__line { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.piece__go { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.piece__name { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.piece__line { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.piece__go { font-size: var(--type-1); color: var(--text); }
 </style>

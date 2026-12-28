@@ -11,6 +11,7 @@
 import { computed } from 'vue';
 import DataTable from '../DataTable.vue';
 import ListNotes from './ListNotes.vue';
+import NoneIn from './NoneIn.vue';
 import PageSection from '../PageSection.vue';
 import { companyOf } from '../../lib/everyCompany.js';
 import { formatNumber } from '../../lib/format.js';
@@ -66,10 +67,7 @@ const notes = computed(() => {
           <span v-else :class="value > 0 ? ['count', figure.tone ? `count--${figure.tone}` : null] : 'quiet'">{{ counted(value) }}</span>
         </template>
       </DataTable>
-      <p v-if="without.length > 0" class="none">
-        <span>{{ t('legal.frame.noneIn') }}</span>
-        <router-link v-for="row in without" :key="row.id" :to="only(row)"><bdi>{{ row.name }}</bdi></router-link>
-      </p>
+      <NoneIn :label="t('legal.frame.noneIn')" :rows="without.map((row) => ({ key: row.id, name: row.name, to: only(row) }))" />
     </PageSection>
     <ListNotes :notes="notes" />
   </div>
@@ -82,14 +80,4 @@ const notes = computed(() => {
 .count--danger { color: var(--critical); }
 .count--warning { color: var(--watch); }
 .quiet { color: var(--text-3); }
-.none {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
-    margin: 0;
-    padding: var(--space-3) var(--table-inset, var(--space-5)) var(--space-4);
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-3);
-}
 </style>

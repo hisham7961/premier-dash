@@ -37,6 +37,8 @@ const props = defineProps({
     lenses: { type: Array, default: () => [] },
     /** Said where there is no row. */
     nothing: { type: String, required: true },
+    /** That sentence's title, where the page has one of its own. */
+    none: { type: String, default: null },
     /** The word for the way the list opens, where that leaves something out. */
     opensWith: { type: String, default: null },
     /** The register's own report, by the name the report centre has for it. */
@@ -64,7 +66,7 @@ function look(key) {
     <ResourceState :resource="list.resource">
       <div v-if="rows.length === 0" class="none">
         <HiddenByOpening v-if="hidden > 0 && opensWith" :list="list" :opens-with="opensWith" />
-        <StateBlock v-else state="empty" :body="nothing" :retryable="false"><slot name="nothing" /></StateBlock>
+        <StateBlock v-else state="empty" :title="none" :body="nothing" :retryable="false"><slot name="nothing" /></StateBlock>
       </div>
       <slot v-else :rows="rows" />
     </ResourceState>

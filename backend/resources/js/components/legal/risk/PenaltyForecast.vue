@@ -12,6 +12,7 @@ import ForecastChart from '../../ForecastChart.vue';
 import ResourceState from '../../ResourceState.vue';
 import SegmentedTabs from '../../SegmentedTabs.vue';
 import StateBlock from '../../StateBlock.vue';
+import Tile from '../../layout/Tile.vue';
 import { figure } from '../../figureText.js';
 import { risks as api } from '../../../api/endpoints.js';
 import { useEntityResource } from '../../../composables/useLegalScope.js';
@@ -85,53 +86,37 @@ const rules = computed(() => (answer.value.rules ?? []).map((rule) => said(rule,
 </script>
 
 <template>
-  <ResourceState :resource="forecast">
-    <StateBlock v-if="answer.exposure_withheld" state="forbidden" :body="t('legal.risk.forecastWithheld')" />
-    <div v-else class="forecast">
-      <SegmentedTabs v-model="ahead" :options="monthsAhead" :aria-label="t('legal.risk.ahead')" class="forecast__ahead" />
-
-      <template v-if="projection.available">
-        <ForecastChart
-          :history="history"
-          :points="projection.points"
-          :label="t('legal.risk.forecastChart')"
-          :currency="answer.currency"
-          :currency-decimals="answer.currency_decimals"
-          :height="260"
-        />
-        <p class="forecast__caption">{{ t('legal.risk.forecastChart') }} ({{ answer.currency }})</p>
-      </template>
-      <p v-else class="forecast__why">{{ why }}</p>
-
-      <ul v-if="remarks.length > 0" class="forecast__remarks">
-        <li v-for="remark in remarks" :key="remark">{{ remark }}</li>
-      </ul>
-
-      <ExplainNotes
-        :title="t('legal.risk.forecastHow')"
-        :notes="[said(answer, 'caveat'), said(projection, 'methodology'), said(projection, 'interval_basis'), rules.length > 0 && t('legal.risk.forecastRules', { rules: formatList(rules, locale) })]"
-      >
-        <DataTable v-if="methods.length > 0" :columns="columns" :rows="methods" />
-      </ExplainNotes>
-    </div>
-  </ResourceState>
+  <Tile :title="t('legal.risk.forecast')" :wide="12">
+    <template v-if="!answer.exposure_withheld" #acts><SegmentedTabs v-model="ahead" :options="monthsAhead" :aria-label="t('legal.risk.ahead')" /></template>
+    <ResourceState :resource="forecast">
+      <StateBlock v-if="answer.exposure_withheld" state="forbidden" :body="t('legal.risk.forecastWithheld')" />
+      <div v-else class="forecast">
+        <template v-if="projection.available">
+          <ForecastChart
+            :history="history"
+            :points="projection.points"
+            :label="t('legal.risk.forecastChart')"
+            :currency="answer.currency"
+            :currency-decimals="answer.currency_decimals"
+            :height="260"
+          />
+          <p class="forecast__caption">{{ t('legal.risk.forecastChart') }} ({{ answer.currency }})</p>
+        </template>
+        <p v-else class="forecast__why">{{ why }}</p>
+        <p v-for="remark in remarks" :key="remark" class="forecast__caption">{{ remark }}</p>
+        <ExplainNotes
+          :title="t('legal.risk.forecastHow')"
+          :notes="[said(answer, 'caveat'), said(projection, 'methodology'), said(projection, 'interval_basis'), rules.length > 0 && t('legal.risk.forecastRules', { rules: formatList(rules, locale) })]"
+        >
+          <DataTable v-if="methods.length > 0" :columns="columns" :rows="methods" />
+        </ExplainNotes>
+      </div>
+    </ResourceState>
+  </Tile>
 </template>
 
 <style scoped>
-.forecast {
-    display: grid;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.forecast__ahead { justify-self: start; }
-.forecast__caption, .forecast__why, .forecast__remarks {
-    margin: 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
-.forecast__why { max-width: 46rem; color: var(--text); }
-.forecast__remarks { padding: 0; list-style: none; }
+.forecast { display: grid; gap: var(--space-3); }
+.forecast__caption, .forecast__why { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.forecast__why { font-size: var(--type-2); color: var(--text); }
 </style>

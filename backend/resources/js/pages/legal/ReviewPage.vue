@@ -10,9 +10,10 @@ import { computed } from 'vue';
 import FactList from '../../components/legal/FactList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
-import PageSection from '../../components/PageSection.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import ReviewStep from '../../components/legal/workspace/ReviewStep.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalWorkspace as api } from '../../api/endpoints.js';
@@ -65,34 +66,24 @@ const facts = computed(() => {
 <template>
   <LegalPage :title="isolateFigures(title)" whose>
     <RecordState :resource="record" :title="words('notHere')" :body="words('notHereBody')">
-      <StandingLead :label="words('label')" v-bind="lead">
-        <template #answer>
-          <section v-if="doubts.length > 0" class="lead__part">
-            <h3 class="lead__heading">{{ words('because') }}</h3>
-            <ul class="lead__lines"><li v-for="(one, at) in doubts" :key="at">{{ isolateFigures(one) }}</li></ul>
-          </section>
-          <section v-if="open.length > 0" class="lead__part">
-            <h3 class="lead__heading">{{ words('open') }}</h3>
-            <ul class="lead__lines"><li v-for="(one, at) in open" :key="at">{{ isolateFigures(one) }}</li></ul>
-          </section>
-        </template>
-        <FactList :facts="facts" />
-      </StandingLead>
-
-      <PageSection :title="words('steps')">
-        <ol class="steps">
-          <ReviewStep v-for="(step, at) in review.steps" :key="step.step" :step="step" :at="at + 1" :entity="review.legal_entity_id" :worded="review.with_words" />
-        </ol>
-      </PageSection>
+      <StandingLead :label="words('label')" v-bind="lead" />
+      <Sheet>
+        <template #margin><FactList :facts="facts" /></template>
+        <!-- What it could not find out, and what it found open, before the steps that found it. -->
+        <SheetPart v-if="doubts.length > 0" :title="words('because')" :level="2"><ul class="lines"><li v-for="(one, at) in doubts" :key="at">{{ isolateFigures(one) }}</li></ul></SheetPart>
+        <SheetPart v-if="open.length > 0" :title="words('open')" :level="2"><ul class="lines"><li v-for="(one, at) in open" :key="at">{{ isolateFigures(one) }}</li></ul></SheetPart>
+        <SheetPart :title="words('steps')" :level="2">
+          <ol class="steps">
+            <ReviewStep v-for="(step, at) in review.steps" :key="step.step" :step="step" :at="at + 1" :entity="review.legal_entity_id" :worded="review.with_words" />
+          </ol>
+        </SheetPart>
+      </Sheet>
       <ListNotes :notes="[told(review.statement)]" />
     </RecordState>
   </LegalPage>
 </template>
 
 <style scoped>
-.lead__part { margin-block-start: var(--space-3); }
-.lead__heading { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); }
-.lead__lines { display: grid; gap: var(--space-1); margin: var(--space-1) 0 0; padding-inline-start: var(--space-4); max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-body); }
-.steps { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.steps > * + * { border-block-start: 1px solid var(--border); }
+.lines { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
+.steps { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
 </style>

@@ -4,6 +4,7 @@
  * rests on, and, folded, everything it read.
  */
 import { computed } from 'vue';
+import FirstFew from '../../FirstFew.vue';
 import RowList from '../RowList.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
@@ -47,28 +48,29 @@ const read = computed(() => of('read'));
   <li class="step">
     <header class="step__head">
       <h3 class="step__name">{{ said(step.name, locale) }}</h3>
-      <StatusChip :tone="STEP_TONES[step.state.code]" :label="said(step.state, locale)" />
+      <StatusChip v-if="step.state.code !== 'done'" :tone="STEP_TONES[step.state.code]" :label="said(step.state, locale)" />
+      <span v-else class="sr-only">{{ said(step.state, locale) }}</span>
     </header>
     <p class="step__quiet">{{ isolateFigures(words('under', { operation: said(step.operation, locale) })) }}</p>
     <ul v-if="counts.length > 0" class="step__counts">
       <li v-for="count in counts" :key="count">{{ isolateFigures(count) }}</li>
     </ul>
-    <RowList v-if="left.length > 0" :rows="left" class="step__rows" />
+    <FirstFew v-if="left.length > 0" v-slot="{ rows }" :rows="left" :most="6"><RowList :rows="rows" class="step__rows" bare /></FirstFew>
     <details v-if="read.length > 0" class="step__read">
       <summary>{{ isolateFigures(tn('legal.officer.run.readTitle', read.length)) }}</summary>
-      <RowList :rows="read" />
+      <FirstFew v-slot="{ rows }" :rows="read" :most="12"><RowList :rows="rows" bare /></FirstFew>
     </details>
     <p v-if="step.items_not_named > 0" class="step__quiet">{{ isolateFigures(tn('legal.officer.run.notNamed', step.items_not_named)) }}</p>
   </li>
 </template>
 
 <style scoped>
-.step { padding: var(--space-4); }
-.step__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.step { min-width: 0; }
+.step__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
 .step__name { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.step__quiet { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.step__counts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); font-variant-numeric: tabular-nums; }
-.step__rows { margin-block-start: var(--space-3); }
-.step__read { margin-block-start: var(--space-2); }
-.step__read summary { padding-block: var(--space-1); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--brand-ink); cursor: pointer; }
+.step__quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.step__counts { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: var(--space-1) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.step__rows { margin-block-start: var(--space-2); }
+.step__read summary { display: flex; align-items: center; min-height: 44px; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); cursor: pointer; }
+.step__read summary:hover { color: var(--text); }
 </style>

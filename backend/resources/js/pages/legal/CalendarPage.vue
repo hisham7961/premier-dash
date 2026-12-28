@@ -1,10 +1,7 @@
 <script setup>
 /*
- * Every date the center has on record: what passed with nothing done, what comes next, and what
- * should have a date and has none.
- *
- * An agenda on every screen. A wide one also has the months side by side above it, as a way about
- * the list.
+ * Every date the center has on record. The next one leads with the weight of a figure, beside it on the signal how many
+ * passed with nothing done, and beneath them the agenda with its months in the margin as a way about it.
  */
 import { computed } from 'vue';
 import AgendaDays from '../../components/legal/calendar/AgendaDays.vue';
@@ -12,13 +9,17 @@ import DatedItem from '../../components/legal/calendar/DatedItem.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import FirstFew from '../../components/FirstFew.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import DayLead from '../../components/legal/DayLead.vue';
+import FigureText from '../../components/ui/FigureText.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MonthsAhead from '../../components/legal/calendar/MonthsAhead.vue';
-import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import Tile from '../../components/layout/Tile.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiSelect from '../../components/UiSelect.vue';
@@ -27,12 +28,15 @@ import WorkingDays from '../../components/legal/calendar/WorkingDays.vue';
 import { legalCalendar as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useAcrossEntities } from '../../composables/useAcrossEntities.js';
+import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { useI18n } from '../../i18n/index.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { formatDate, toApiDate } from '../../lib/format.js';
 import { byMonth, daysFrom, leftThere, SPANS, whyNotCertain } from '../../lib/legalCalendar.js';
-import { counted, said } from '../../lib/legalDuty.js';
+import { inOneLine, said } from '../../lib/legalDuty.js';
 
 const { t, tn, locale } = useI18n();
+const opens = useOpenable();
 const OWN = 'own';
 
 /** What the filters ask of the server. A span is counted from today, which is the server's to say. */
@@ -60,6 +64,16 @@ const covers = computed(() => {
     ].filter(Boolean).map(isolateFigures);
 });
 
+/** The day that comes next, of those that still bind somebody. */
+const next = computed(() => dates.value.entries.find((entry) => !entry.is_settled && !entry.is_handed_in) ?? null);
+const lead = computed(() => (next.value === null ? { statement: t('legal.calendar.none') } : {
+    on: next.value.on,
+    left: next.value.days_left,
+    title: next.value.is_title_withheld ? t('legal.calendar.withheld') : said(next.value.title, locale.value) ?? said(next.value.kind, locale.value),
+    to: opens(next.value.link),
+    lines: [inOneLine([said(next.value.moment, locale.value), asWritten(inLocale(next.value.entity, 'name', locale.value) ?? ''), asWritten(inLocale(next.value.jurisdiction, 'name', locale.value) ?? '')], locale.value)],
+}));
+
 /** Each reason once under its list, and not on every row that shares it. */
 const reasonsFor = (entries) => [
     ...whyNotCertain(entries).map(({ words, count }) => tn('legal.calendar.because', count, { why: said(words, locale.value) })),
@@ -84,12 +98,17 @@ const chooseSpan = (span) => list.set(span === OWN
 
 <template>
   <LegalPage :title="t('legal.calendar.title')" :subtitle="t('legal.calendar.subtitle')" :follows="['place']">
-    <LeadFigure v-if="answer" :label="t('legal.calendar.missed')" :metric="counted(meta.counts.missed)" kind="count">
-      <ul class="covers figures"><li v-for="line in covers" :key="line">{{ line }}</li></ul>
-    </LeadFigure>
+    <TileGrid v-if="answer && wrongDays === null">
+      <DayLead :label="t('legal.calendar.next')" v-bind="lead" :wide="meta.counts.missed > 0 ? 8 : 12">
+        <ul class="covers figures"><li v-for="line in covers" :key="line">{{ line }}</li></ul>
+      </DayLead>
+      <Tile v-if="meta.counts.missed > 0" :title="t('legal.calendar.missed')" rank="signal" :wide="4" :to="{ query: $route.query, hash: '#passed' }">
+        <p class="missed"><FigureText :value="meta.counts.missed" kind="count" /></p>
+      </Tile>
+    </TileGrid>
 
     <div v-if="answer || wrongDays" class="narrow">
-      <FilterBar class="menus">
+      <FilterBar :clear="list.narrowed.value > 0 ? () => list.clear() : null" class="menus">
         <UiField v-if="list.entities.value.length > 0" :label="t('legal.frame.entity')" for-id="calendar-entity">
           <UiSelect id="calendar-entity" :model-value="filters.entity" :options="list.entities.value" @update:model-value="list.set({ entity: $event })" />
         </UiField>
@@ -107,36 +126,33 @@ const chooseSpan = (span) => list.set(span === OWN
             <UiInput id="calendar-to" type="date" :model-value="filters.to" @update:model-value="list.set({ to: $event })" />
           </UiField>
         </template>
-      </FilterBar>
-      <div class="narrow__also">
         <UiSwitch :model-value="filters.settled !== ''" :label="t('legal.calendar.withSettled')" @update:model-value="list.set({ settled: $event ? '1' : '' })" />
-        <button v-if="list.narrowed.value > 0" type="button" class="clear" @click="list.clear()">{{ t('legal.frame.clearFilters') }}</button>
-      </div>
+      </FilterBar>
     </div>
 
     <ResourceState v-if="wrongDays === null" :resource="list.resource" :rows="6">
       <div class="lists">
-        <PageSection v-if="dates.missed.length > 0" :title="t('legal.calendar.passed')" :subtitle="t('legal.calendar.passedIntro')">
-          <AgendaDays :months="byMonth(dates.missed)" :whose="whose" />
-          <ListNotes :notes="reasonsFor(dates.missed)" />
-        </PageSection>
-
-        <PageSection :title="t('legal.calendar.dated')">
-          <StateBlock v-if="dates.entries.length === 0" state="empty" :title="t('legal.calendar.none')" :body="t('legal.calendar.noneBody')" :retryable="false" />
-          <template v-else>
-            <MonthsAhead :today="meta.today" :entries="dates.entries" />
-            <AgendaDays :months="byMonth(dates.entries, dates.holidays)" :today="meta.today" :whose="whose" />
-          </template>
-          <ListNotes :notes="[cut && t('legal.calendar.firstOnly', { shown: dates.entries.length, total: meta.counts.entries }), ...reasonsFor(dates.entries)].filter(Boolean)" />
-        </PageSection>
-
-        <PageSection v-if="dates.undated.length > 0" :title="t('legal.calendar.noDate')" :subtitle="t('legal.calendar.noDateIntro')">
-          <FirstFew v-slot="{ rows: shown }" :rows="dates.undated" :most="8">
-            <ul class="undated">
-              <li v-for="entry in shown" :key="entry.key"><DatedItem :entry="entry" :whose="whose" /></li>
-            </ul>
-          </FirstFew>
-        </PageSection>
+        <Sheet>
+          <template v-if="dates.entries.length > 0" #margin><MonthsAhead :today="meta.today" :entries="dates.entries" /></template>
+          <SheetPart v-if="dates.missed.length > 0" id="passed" :title="t('legal.calendar.passed')" :note="t('legal.calendar.passedIntro')" :level="2" flush>
+            <AgendaDays :months="byMonth(dates.missed)" :whose="whose" :notes="reasonsFor(dates.missed)" />
+          </SheetPart>
+          <SheetPart :title="t('legal.calendar.dated')" :level="2" flush>
+            <StateBlock v-if="dates.entries.length === 0" state="empty" :title="t('legal.calendar.none')" :body="t('legal.calendar.noneBody')" :retryable="false" />
+            <AgendaDays
+              v-if="dates.entries.length > 0 || dates.holidays?.length > 0"
+              :months="byMonth(dates.entries, dates.entries.length > 0 ? dates.holidays : [])" :today="meta.today" :whose="whose"
+              :notes="[cut && t('legal.calendar.firstOnly', { shown: dates.entries.length, total: meta.counts.entries }), ...reasonsFor(dates.entries)].filter(Boolean)"
+            />
+          </SheetPart>
+          <SheetPart v-if="dates.undated.length > 0" :title="t('legal.calendar.noDate')" :note="t('legal.calendar.noDateIntro')" :level="2">
+            <FirstFew v-slot="{ rows: shown }" :rows="dates.undated" :most="8">
+              <ul class="undated">
+                <li v-for="entry in shown" :key="entry.key"><DatedItem :entry="entry" :whose="whose" /></li>
+              </ul>
+            </FirstFew>
+          </SheetPart>
+        </Sheet>
 
         <WorkingDays :known="meta.working_days" @changed="list.resource.load()" />
       </div>
@@ -147,16 +163,9 @@ const chooseSpan = (span) => list.set(span === OWN
 </template>
 
 <style scoped>
-.covers { margin: 0; padding: 0; list-style: none; }
-.narrow { display: grid; gap: var(--space-1); }
-.narrow__also { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); }
-.clear { min-height: 32px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
-.clear:hover { text-decoration: underline; }
+.covers { margin: 0; padding: 0; list-style: none; color: var(--text-3); }
+.missed { margin: 0; font-size: var(--type-6); font-weight: 300; line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
+.narrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .lists { display: grid; gap: var(--space-5); min-width: 0; }
-.undated { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.undated > li { padding: var(--space-3) var(--space-4); }
-.undated > li + li { border-block-start: 1px solid var(--border); }
-@media (min-width: 720px) {
-    .undated > li { padding-inline: var(--space-5); }
-}
+.undated { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 </style>

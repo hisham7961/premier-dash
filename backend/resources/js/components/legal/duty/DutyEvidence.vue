@@ -8,8 +8,7 @@
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import EvidencePiece from './EvidencePiece.vue';
-import DataTable from '../../DataTable.vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { duties as api } from '../../../api/endpoints.js';
@@ -33,13 +32,8 @@ const emit = defineEmits(['changed']);
 
 const { t, tn, locale } = useI18n();
 
-const columns = computed(() => [
-    { key: 'reference', label: t('legal.duty.evidence.kind'), primary: true, prose: true },
-    { key: 'shows', label: t('legal.duty.evidence.shows'), prose: true },
-    { key: 'occurred_on', label: t('legal.duty.evidence.on'), nowrap: true },
-    { key: 'standing', label: t('legal.duty.evidence.standing'), prose: true },
-    ...(props.mayWrite ? [{ key: 'acts', label: '', align: 'end' }] : []),
-]);
+/** A duty that is not met waits for the proof of it, so recording one is the act of the page until a piece waits for its decision. */
+const isNext = computed(() => !['compliant', 'not_applicable'].includes(props.duty.status.status) && !props.duty.evidence.some(({ review_state: state }) => state === 'awaiting'));
 
 /** What can still be done with a piece, by what became of it. */
 function actsOn(row) {
@@ -165,31 +159,31 @@ function decide(act, row) {
 </script>
 
 <template>
-  <PageSection :title="t('legal.duty.evidence.title')" :subtitle="duty.evidence.length === 0 ? t('legal.duty.evidence.none') : null" :framed="duty.evidence.length > 0">
-    <template v-if="mayWrite && duty.lifecycle_state !== 'closed'" #actions>
-      <UiButton variant="secondary" size="sm" @click="start()">{{ t('legal.duty.evidence.add') }}</UiButton>
+  <SheetPart :title="t('legal.duty.evidence.title')" :note="duty.evidence.length === 0 ? t('legal.duty.evidence.none') : null">
+    <template v-if="mayWrite && duty.lifecycle_state !== 'closed'" #acts>
+      <UiButton :variant="isNext ? 'primary' : 'secondary'" size="sm" @click="start()">{{ t('legal.duty.evidence.add') }}</UiButton>
     </template>
-    <DataTable v-if="duty.evidence.length > 0" :columns="columns" :rows="duty.evidence">
-      <template #cell-reference="{ row }"><EvidencePiece :piece="row" :entity="duty.legal_entity_id" /></template>
-      <template #cell-shows="{ value }">{{ t(`legal.duty.evidenceShows.${value}`) }}</template>
-      <template #cell-occurred_on="{ value }"><bdi v-if="value">{{ formatDate(value, locale) }}</bdi><template v-else>—</template></template>
-      <template #cell-standing="{ row }">
-        <span class="worth">
+    <ul v-if="duty.evidence.length > 0" class="pieces">
+      <li v-for="row in duty.evidence" :key="row.id" class="piece">
+        <div class="piece__is">
+          <EvidencePiece :piece="row" :entity="duty.legal_entity_id" />
+          <span class="quiet">{{ t('legal.duty.evidence.shows') }}: {{ t(`legal.duty.evidenceShows.${row.shows}`) }}</span>
+        </div>
+        <div class="piece__worth">
           <StatusChip v-if="row.freshness.running_out && row.standing.code === 'stands'" tone="warning" :label="lastsFor(row.freshness, { t, tn })" />
           <span>{{ said(row.standing, locale) }}</span>
-          <span v-if="row.reviewed_by" class="piece__line">
+          <span v-if="row.reviewed_by" class="quiet">
             {{ isolateFigures(t('legal.duty.evidence.decidedBy', { name: asWritten(row.reviewed_by), date: formatDate(row.reviewed_at, locale) })) }}<template v-if="row.accepted_by_its_recorder">{{ comma(locale) }}{{ t('legal.duty.evidence.sameHand') }}</template>
           </span>
-          <span v-else class="piece__line">{{ isolateFigures(t('legal.duty.evidence.recordedBy', { name: asWritten(row.recorded_by), date: formatDate(row.recorded_at, locale) })) }}</span>
-          <span v-if="row.legal_hold" class="piece__line">{{ t('legal.duty.evidence.held', { reason: asWritten(row.legal_hold_reason) }) }}</span>
-        </span>
-      </template>
-      <template #cell-acts="{ row }">
-        <span class="acts">
+          <span v-else class="quiet">{{ isolateFigures(t('legal.duty.evidence.recordedBy', { name: asWritten(row.recorded_by), date: formatDate(row.recorded_at, locale) })) }}</span>
+          <span v-if="row.legal_hold" class="quiet">{{ t('legal.duty.evidence.held', { reason: asWritten(row.legal_hold_reason) }) }}</span>
+        </div>
+        <p v-if="row.occurred_on" class="piece__on"><span class="quiet">{{ t('legal.duty.evidence.on') }}</span><bdi>{{ formatDate(row.occurred_on, locale) }}</bdi></p>
+        <div v-if="mayWrite && actsOn(row).length > 0" class="piece__acts">
           <UiButton v-for="act in actsOn(row)" :key="act" :variant="act === 'accept' ? 'primary' : 'ghost'" size="sm" @click="decide(act, row)">{{ t(`legal.duty.evidence.${act}`) }}</UiButton>
-        </span>
-      </template>
-    </DataTable>
+        </div>
+      </li>
+    </ul>
 
     <ActForm
       :open="recording"
@@ -214,15 +208,16 @@ function decide(act, row) {
       @close="deciding = null"
       @done="emit('changed')"
     />
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>
-.piece__line { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.worth { display: inline-grid; justify-items: start; gap: var(--space-1); }
-.acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1) var(--space-2); }
-.acts :deep(button) { white-space: nowrap; }
-@media (min-width: 641px) {
-    .acts { flex-direction: column; align-items: flex-end; }
-}
+.pieces { container-type: inline-size; display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.piece { display: grid; gap: var(--space-2) var(--space-5); }
+.piece > * { min-width: 0; }
+.piece__worth { display: grid; justify-items: start; align-content: start; line-height: var(--leading-body); }
+.piece__on { display: grid; align-content: start; margin: 0; white-space: nowrap; line-height: var(--leading-body); }
+.piece__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); grid-column: 1 / -1; }
+.quiet { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-3); }
+@container (min-width: 38rem) { .piece { grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) auto; } }
 </style>

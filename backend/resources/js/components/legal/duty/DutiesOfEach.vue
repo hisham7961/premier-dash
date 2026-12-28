@@ -2,12 +2,13 @@
 /*
  * What each company owes, a line each, what is confirmed wrong first.
  *
- * A company nothing was worked out for has no counts: a row of noughts would say that it owes
- * nothing. The share is each company's own and no share of all of them is given.
+ * A company nothing was worked out for has no counts and takes no row, because a row of noughts would say that it owes
+ * nothing: those are named together beneath, and each still opens. The share is each company's own and no share of all of them is given.
  */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import FigureValue from '../../FigureValue.vue';
+import NoneIn from '../NoneIn.vue';
 import { counted } from '../../../lib/legalDuty.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -27,8 +28,11 @@ const rows = computed(() => [...props.entities]
     .map((one) => {
         const known = (number) => (one.counts.total > 0 ? counted(number) : null);
 
-        return { ...one, confirmed: known(one.confirmed), risky: known(one.counts.at_risk), unknown: known(one.counts.unknown), score: known(1) && one.score };
+        return { ...one, isKnown: one.counts.total > 0, confirmed: known(one.confirmed), risky: known(one.counts.at_risk), unknown: known(one.counts.unknown), score: known(1) && one.score };
     }));
+
+const known = computed(() => rows.value.filter((row) => row.isKnown));
+const unknown = computed(() => rows.value.filter((row) => !row.isKnown));
 
 const columns = computed(() => [
     { key: 'name', label: t('legal.duty.entity'), primary: true, prose: true },
@@ -40,36 +44,24 @@ const columns = computed(() => [
 </script>
 
 <template>
-  <DataTable :columns="columns" :rows="rows">
+  <DataTable v-if="known.length > 0" :columns="columns" :rows="known">
     <template #cell-name="{ row }">
       <button v-if="row.id !== picked" type="button" class="pick" @click="emit('open', row.id)"><bdi>{{ inLocale(row, 'name', locale) }}</bdi></button>
       <bdi v-else class="picked">{{ inLocale(row, 'name', locale) }}</bdi>
       <span v-if="row.planned" class="under">{{ t('legal.duty.planned') }}</span>
     </template>
-    <template #cell-confirmed="{ value }"><FigureValue v-if="value" :metric="value" kind="count" :class="{ bad: value.value > 0 }" /><template v-else>—</template></template>
-    <template #cell-risky="{ value }"><FigureValue v-if="value" :metric="value" kind="count" /><template v-else>—</template></template>
-    <template #cell-unknown="{ value }"><FigureValue v-if="value" :metric="value" kind="count" /><template v-else>—</template></template>
-    <template #cell-score="{ value }">
-      <FigureValue v-if="value" :metric="value" kind="percent" />
-      <span v-else class="quiet">{{ t('legal.duty.nothingYet') }}</span>
-    </template>
+    <template #cell-confirmed="{ value }"><FigureValue :metric="value" kind="count" :class="{ bad: value.value > 0 }" /></template>
+    <template #cell-risky="{ value }"><FigureValue :metric="value" kind="count" /></template>
+    <template #cell-unknown="{ value }"><FigureValue :metric="value" kind="count" /></template>
+    <template #cell-score="{ value }"><FigureValue v-if="value" :metric="value" kind="percent" /><span v-else class="under">{{ t('legal.duty.nothingYet') }}</span></template>
   </DataTable>
+  <NoneIn :label="`${t('legal.duty.nothingYet')}:`" :rows="unknown.map((row) => ({ key: row.id, name: inLocale(row, 'name', locale), note: row.planned ? t('legal.duty.planned') : null, picks: row.id !== picked }))" @pick="emit('open', $event.key)" />
 </template>
 
 <style scoped>
-.pick {
-    padding: 0;
-    font: inherit;
-    font-weight: 500;
-    color: var(--text);
-    text-align: start;
-    background: none;
-    border: 0;
-    cursor: pointer;
-}
-.pick:hover { color: var(--brand-ink); text-decoration: underline; }
-.picked { font-weight: 500; color: var(--text-muted); }
-.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.quiet { color: var(--text-muted); }
-.bad { font-weight: 500; color: var(--danger-text); }
+.pick { padding: 0; font: inherit; color: var(--text); text-align: start; text-decoration: underline; text-decoration-color: var(--control); text-underline-offset: 4px; background: none; border: 0; cursor: pointer; }
+.pick:hover { text-decoration-color: currentcolor; }
+.picked { color: var(--text-3); }
+.under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.bad { color: var(--critical); }
 </style>

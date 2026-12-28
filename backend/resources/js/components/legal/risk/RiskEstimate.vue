@@ -107,6 +107,6 @@ async function submit() {
 </template>
 
 <style scoped>
-.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.note--terms { font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.note--terms { font-size: var(--type-3); color: var(--text); }
 </style>

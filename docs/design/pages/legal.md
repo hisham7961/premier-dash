@@ -1,0 +1,156 @@
+# Law and compliance
+
+How a page of this centre is built, and what its front rooms answer now. A person who opens the law asks one of three
+things: **what binds me next, what is wrong, and what does the paper say.** So the centre leads with the weight of a
+date and with what is said beside a clause. It is drawn in panels and in days on a calendar; it has no gauge, no score
+drawn as a dial, and no ruled paper.
+
+The parts are in `components/legal/` unless a folder is named. Look here before drawing anything: what is missing in
+this list was not needed by the first eighteen pages.
+
+## The six kinds of page
+
+### 1. A register: many of one thing, narrowed and opened
+
+```vue
+<LegalPage :title :subtitle entity>
+  <DayLead … />   or   <LeadArea … />          the one answer, where the list has one
+  <LegalRegister :list="list" :noun :nothing :exception :lenses report="…">
+    <template #acts>…</template>
+    <template #bar><FilterBar>…</FilterBar></template>
+    <template #default="{ rows }"><DataTable … /><ListNotes :notes="[...usual, ...same]" /></template>
+  </LegalRegister>
+</LegalPage>
+```
+
+- **What leads.** `DayLead` where the list is read for its next day (cases, the calendar): the day as a figure, how far
+  off it is, what is due on it. `layout/LeadArea` where it is read for a sum or a share (risks, the state of the law). A
+  list that is itself the work (the inbox, requests) has no figure over it: the register's own head is enough.
+- **What is confirmed wrong stands on the signal**, beside the leading figure (`ConfirmedFindings`, `CriticalBreaches`)
+  or in the register's head (`:exception`), and never both. While something stands on the signal, the page's own act is
+  `secondary`. Where nothing is wrong the one act is `primary`.
+- **`LegalRegister`** draws the count, the exception, the lenses, the bar, the rows, the pager and the way to the report.
+  It takes what `useLegalList` gives. A list over every company (`useAcrossEntities`) uses `layout/Register` itself.
+- **Lenses** are the two to five narrowings worth a press, the opening first. A menu that only repeats a lens is left out.
+  Everything asked for rarely stands behind the button of `FilterBar` (`#more`, `:hidden`).
+- **The row.** First column `NameCell`: the name, which opens the row, and one quiet line under it for what tells two of
+  the same name apart. Then what differs. Last the day (`DueDay`) or the figure, at the end edge.
+  `figure: true` on that column keeps it beside the name when the row folds on a phone.
+- **What every row agrees on is not a column.** `useQuietColumns` takes such a column out and says it in a line under the
+  rows, and with `usual` it also empties the cells of a value most rows share; `useUsualState` does the same for a state.
+  A reason three rows give is said once with the state it belongs to. A row in the colour of danger always keeps its word.
+- **Companies with nothing** of what a table counts are named together under it (`NoneIn`); a table a company
+  (`EachCompany`) does this by itself.
+
+### 2. A record: one thing, read and acted on
+
+```vue
+<LegalPage :title="name" :record="t('…')" :under :figure-label whose>
+  <template #figure><DueDay :on /></template>     the day, or the amount, that decides
+  <template #standing>…</template>                where it stands and why, in one line
+  <template #actions>…</template>
+  <RecordState :resource>
+    <Sheet>
+      <template #margin><FactList :facts /></template>
+      <SheetPart :title>…</SheetPart>
+    </Sheet>
+  </RecordState>
+</LegalPage>
+```
+
+- **One sheet, not a stack of boxes.** The parts come in the order of the questions: what it is, what was decided, what
+  has to be done about it, what shows it, what rule it rests on, and last its history (`RecordTrail`).
+- A part of a record that belongs to it alone draws its own `SheetPart`, so the page is a list of parts.
+- A table within a part is `flush`. A short part whose name fits beside it is `beside`.
+- The facts nobody decides by stand in the margin (`FactList`), and drop under the sheet in a narrow place.
+- A record whose first answer is a standing and not a figure (a review, a run of the officer) opens with `StandingLead`
+  over the sheet, and what it could not find out is the first part under it.
+
+### 3. A paper to be read
+
+`ReadList` with a `ReadRow` a clause. The clause has the wide column and is set to be read; before it stands what it was
+read as, how sure anybody is, and what may be done. In a narrow place the saying comes first and the clause under it.
+What a paper is about, its versions and its marks are parts of the same sheet. Words of a person are quoted with
+`QuoteText` or a `q`; words of the platform never are.
+
+### 4. A dated obligation
+
+A day is never a column of dates alone. `DueDay` prints the day and how far off it is; it is coloured when it is close
+and again when it has passed and is still open (`over` for what is finished, `left` where the server counted the days
+itself). In a register it is the last cell, in a record it is the figure of the head, over a list it is `DayLead`.
+Where no day is known the slot says so in words. Many days together are an agenda with its months in the margin
+(`calendar/AgendaDays`, `calendar/MonthsAhead`).
+
+### 5. A form
+
+- `PlainForm` for a page that is a form, `ActForm` for a dialog that is one, `FormFields` for the fields of either. A page
+  passes the fields as a list, in the order somebody thinks: what it is, whose, when, how much.
+- **The few that decide come first.** A long form folds the fields nobody has to fill behind one line that names them; `rest: true` sends a field there and `rest: false` keeps it in sight. A fold with something filled in it, or wrong in it, stands open.
+- What is wrong is said at its field. What will happen is said beside the button and not in a paragraph over the form.
+- `RowsField` holds rows that repeat, `PickField` and `PickSeveral` a record looked up, `UiField` with a control the rest.
+
+### 6. A dialog
+
+- `ActDialog` for one act with a question before it, `ActForm` where the act needs words, `ApprovalDialog` for a
+  decision, `LegalDialog` for something read. All stand on one window.
+- The title is the act. The effect is one line beside the button (`body` of `ActDialog`), so that both are read together.
+- An act that cannot be taken back has `danger`, and only such an act has it.
+- A request shows what is being approved before who asked for it (`RequestSummary`).
+
+## What to use for what
+
+| Need | Part |
+|---|---|
+| The page and its head | `LegalPage` (`record` for a record), `LegalNav` round it, `LegalTrail` within it |
+| The day that comes next, over a list | `DayLead` |
+| A figure over a list, with what it is made of | `layout/LeadArea`; its facts take `to` and `tone` |
+| A standing in words over a page | `StandingLead` |
+| A list with a count, lenses and a bar | `LegalRegister`, `FilterBar`; over every company `layout/Register` |
+| The first cell of a row | `NameCell` |
+| A day anywhere | `DueDay`; the distance alone `DaysAway` |
+| Things done or read one by one | `RowList` (`bare` within a sheet), `DatedRecords`, `FindingRows` |
+| Rows that open where they stand | `OpeningRows`, `FoldedPart`, `compliance/FoldedRow` |
+| Facts of a record | `FactList` in the margin of the sheet |
+| A clause and what is said beside it | `ReadList`, `ReadRow`, `QuoteText` |
+| Rates and rules in force | `RatesTable`, `LegalBasis` |
+| A record that is on its way, missing or closed to the reader | `RecordState`, `ResourceState` |
+| Nothing here yet, and what to do first | `NothingYet` in a page, `StateBlock` in a list |
+| What is said once under a list | `ListNotes`, `useUsualState`, `useQuietColumns`, `NoneIn` |
+| Every company with its own counts | `EachCompany` |
+| Work about a record | `work/WorkOn`, `work/HandOver` |
+| Work by the day it is due | `work/DueGroups` with `work/WorkRow` |
+| What happened to a record | `RecordTrail` |
+| A period | `PeriodPicker` |
+
+## Held to on every page
+
+- The signal colour is used once in a screen: for the exception, or for the one act.
+- A heading names its part in two or three words. It carries no figure and states no finding.
+- No line between two rows and no box in a box. Room holds rows apart; one hairline may stand under the head of a table.
+- An empty cell is empty. A state that is usual has no word and no colour.
+- A sentence stands under a name, not in a column.
+- At 375 the page is laid out for that width: the count and the exception side by side, the lenses in a row that is drawn
+  along, a row folded to name, line and day. Every press is 44 high.
+
+## What the front rooms answer now
+
+| Page | Its question | What leads now | What moved where |
+|---|---|---|---|
+| `/legal` the tower | Does the law stand well with us today, and where does it not? | The share of duties shown to be met, with the duties by standing beside it; on the signal, what is confirmed wrong | What waits for the reader and what is pressing among the companies are two panels side by side. Shares, amounts, work and what nobody measured are parts of one sheet. Companies that owe nothing are named under the table |
+| `/legal/status` | Which duties are shown to be met, and which are not? | The share met, each standing a press away; confirmed breaches on the signal | The days are lenses. Who holds a duty and what it rests on are said once where nearly all say the same, and so is a reason that three duties share. Missing pieces, earlier periods and subjects without a rule are one sheet |
+| `/legal/status/:duty` | When is this due, and what shows that it was met? | Its day, and its standing with the reason | Evidence comes first in the sheet, then who does it, whether it applies, somebody's judgement and how it came to stand so. What the date was worked out from is the margin |
+| `/legal/calendar` | What binds us next, and what passed with nothing done? | The next date with the weight of a figure; on the signal, how many passed | How far off a day is stands with the day, once for all that falls on it. The months are the margin of the agenda, each day darker the more falls on it, and are drawn along by a finger on a phone |
+| `/legal/inbox` | What do I do first? | The list itself, the late first, with their number on the signal | When it is due is a row of lenses; state and company are behind the button. How far along most of it is stands once under the list |
+| `/legal/inbox/everybody` | Who has the work, and what has nobody? | The list; on the signal, what nobody has | Nobody, late, next and stopped are lenses |
+| `/legal/approvals` | What waits for my decision? | The requests that are the reader's, counted on the signal | The states are lenses. Only a request that is the reader's to decide has a button; any other opens by its name |
+| `/legal/approvals/outside` | What was approved and is still to be done outside? | How many wait to be done, with what waits for a word and what ran out beside it | What is open, done, tried and possible are parts of one sheet |
+| `/legal/workspace` | What do I want to ask about this company? | The question and its answers | What was asked before stands beside it and not under it; a new question is the act of the panel |
+| `/legal/workspace/reviews` | What did the last review conclude? | The register, the conclusion beside each day | Why it was made stands under its day. An ended review has no word |
+| `/legal/workspace/reviews/:review` | What does it conclude, and what could it not find out? | The conclusion in words | What it could not find out and what it found open come before the steps. When, by whom and over which days are the margin |
+| `/legal/workspace/history` | What happened to this company, and when? | The days, latest first | What kind of thing it was stands under its name; who and how it stands are columns only where they differ |
+| `/legal/officer` | Does it work for us by itself, and on whose word? | Whether it has leave, and until when | What it put forward, what it did, and one sheet for what it may do alone and what takes a person |
+| `/legal/officer/runs/:run` | What did this run leave behind, and what could it not do? | How it ended | What could not be done comes before the steps; the facts of the run are the margin |
+| `/legal/risks` | What could this cost us, and what is confirmed? | The penalties that could be imposed, from the least to the most; on the signal, what is grave and confirmed | How grave against how likely is a panel of cells that narrow the list. Of penalties only one of which can fall, both are named beside it. Late is a lens |
+| `/legal/risks/:risk` | How much, by when, and what is being done? | The amount, with its day under it | One sheet: what is wrong, the fine, the work, what shows it, the rule, the closing, the history |
+| `/legal/cases` | Which hearing or answer comes next? | The next day of any case | Stage and who is responsible are the only columns between the name and the day |
+| `/legal/cases/:case` | Where does it stand, and what comes next? | The next day, over what was decided | What was decided comes before what it is about; claims, papers, costs and hearings are parts of one sheet |

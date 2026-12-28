@@ -14,13 +14,11 @@ defineProps({ reasons: { type: Array, default: () => [] } });
     display: grid;
     gap: var(--space-1);
     margin: 0;
-    padding: var(--space-3) var(--space-4);
+    padding-inline-start: var(--space-3);
     list-style: none;
     font-size: var(--type-1);
     line-height: var(--leading-body);
     color: var(--text);
-    background: var(--danger-tint);
-    border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);
-    border-radius: var(--radius-md);
+    border-inline-start: 2px solid var(--critical);
 }
 </style>

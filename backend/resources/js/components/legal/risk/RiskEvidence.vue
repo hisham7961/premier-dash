@@ -10,8 +10,10 @@ import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import DataTable from '../../DataTable.vue';
 import LegalDialog from '../LegalDialog.vue';
-import PageSection from '../../PageSection.vue';
+import ListNotes from '../ListNotes.vue';
+import NameCell from '../NameCell.vue';
 import RowList from '../RowList.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import UiButton from '../../UiButton.vue';
 import { risks as api } from '../../../api/endpoints.js';
 import { useChoices } from '../../../composables/useChoices.js';
@@ -38,9 +40,11 @@ const columns = computed(() => [
     { key: 'reference', label: word('reference'), primary: true, prose: true },
     { key: 'kind', label: word('kind') },
     { key: 'provenance', label: word('source') },
-    { key: 'content_digest', label: word('fingerprint'), nowrap: true },
-    { key: 'recorded_at', label: word('on'), nowrap: true },
+    ...(props.risk.evidence.some((one) => one.content_digest) ? [{ key: 'content_digest', label: word('fingerprint'), nowrap: true }] : []),
+    { key: 'recorded_at', label: word('on'), align: 'end', nowrap: true },
 ]);
+/** Where none of it is a file kept here, no row has a fingerprint, and that is said once. */
+const unprinted = computed(() => (props.risk.evidence.length > 0 && !props.risk.evidence.some((one) => one.content_digest) ? [`${word('fingerprint')}: ${word('noFingerprint')}`] : []));
 
 const titleOf = (row) => inLocale(row, 'title', locale.value) ?? word('paperOutOfSight');
 /** A paper goes by its title, and anything else by what it was called when it was put on record. */
@@ -93,38 +97,38 @@ const confirmFields = computed(() => {
 </script>
 
 <template>
-  <PageSection :title="word('title')" :subtitle="risk.evidence.length === 0 ? word('none') : null" framed>
-    <template v-if="mayAdd" #actions>
-      <UiButton v-if="next && risk.evidence.length > 0 && !risk.is_proposal" variant="secondary" size="sm" @click="confirming = true">{{ t(`legal.risk.confirm.${next}`) }}</UiButton>
-      <UiButton variant="secondary" size="sm" :loading="dialog.opening.value === 'evidence'" @click="add()">{{ word('add') }}</UiButton>
+  <SheetPart :title="word('title')" :note="risk.evidence.length === 0 ? word('none') : null" flush>
+    <template v-if="mayAdd" #acts>
+      <div class="acts">
+        <UiButton v-if="next && risk.evidence.length > 0 && !risk.is_proposal" variant="secondary" size="sm" @click="confirming = true">{{ t(`legal.risk.confirm.${next}`) }}</UiButton>
+        <UiButton variant="secondary" size="sm" :loading="dialog.opening.value === 'evidence'" @click="add()">{{ word('add') }}</UiButton>
+      </div>
     </template>
     <DataTable v-if="risk.evidence.length > 0" :columns="columns" :rows="risk.evidence">
-      <template #cell-reference="{ row }">
-        <router-link v-if="opens(row.document?.to)" :to="row.document.to" class="paper">{{ nameIn(named(row)) }}</router-link>
-        <span v-else class="paper">{{ nameIn(named(row)) }}</span>
-        <span v-if="row.description" class="under">{{ nameIn(row.description) }}</span>
-        <span v-if="row.affects.length > 0" class="under">{{ bearsOn(row) }}</span>
-      </template>
+      <template #cell-reference="{ row }"><NameCell :to="opens(row.document?.to)" :name="nameIn(named(row))" :under="[row.description && nameIn(row.description), row.affects.length > 0 && bearsOn(row)]" /></template>
       <template #cell-kind="{ value }">{{ t(`legal.risk.evidenceKind.${value}`) }}</template>
       <template #cell-provenance="{ value }">{{ t(`legal.risk.source.${value}`, {}, value) }}</template>
       <template #cell-content_digest="{ value }">
         <span v-if="value" class="mono" dir="ltr" :title="value">{{ value.slice(0, 12) }}</span>
-        <span v-else class="quiet">{{ word('noFingerprint') }}</span>
+        <span v-else class="under">{{ word('noFingerprint') }}</span>
       </template>
       <template #cell-recorded_at="{ row }">
         <bdi>{{ formatDate(row.recorded_at, locale) }}</bdi>
-        <bdi v-if="row.recorded_by" class="under">{{ row.recorded_by }}</bdi>
+        <span v-if="row.recorded_by" class="under"><bdi>{{ row.recorded_by }}</bdi></span>
       </template>
     </DataTable>
-  </PageSection>
+    <div v-if="unprinted.length > 0" class="once"><ListNotes :notes="unprinted" /></div>
 
-  <PageSection v-if="tied.length > 0" :title="word('tied')" :subtitle="word('tiedNote')">
-    <RowList :rows="tied">
-      <template v-if="mayAdd" #acts="{ row }">
-        <UiButton v-if="row.to" size="sm" variant="ghost" :loading="dialog.opening.value === `paper-${row.key}`" @click="add(row.one)">{{ word('take') }}</UiButton>
-      </template>
-    </RowList>
-  </PageSection>
+    <div v-if="tied.length > 0" class="tied">
+      <h4 class="tied__name">{{ word('tied') }}</h4>
+      <p class="under">{{ word('tiedNote') }}</p>
+      <RowList :rows="tied" bare>
+        <template v-if="mayAdd" #acts="{ row }">
+          <UiButton v-if="row.to" size="sm" variant="ghost" :loading="dialog.opening.value === `paper-${row.key}`" @click="add(row.one)">{{ word('take') }}</UiButton>
+        </template>
+      </RowList>
+    </div>
+  </SheetPart>
 
   <LegalDialog :dialog="dialog" />
   <ActForm
@@ -141,8 +145,9 @@ const confirmFields = computed(() => {
 </template>
 
 <style scoped>
-.paper { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-a.paper { color: var(--brand-ink); text-decoration-line: underline; }
-.under { display: block; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
-.quiet { color: var(--text-muted); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.under { display: block; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }
+.once { padding-block-end: var(--space-4); }
+.tied { padding: var(--space-3) var(--table-inset) var(--space-4); }
+.tied__name { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; }
 </style>

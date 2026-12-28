@@ -36,9 +36,9 @@ const reads = (page, path) => page.asked.filter((request) => request.method === 
 test('what waits is listed by when, the late ones first, and says what is asked, for what and by whom', async () => {
     const text = await read(inbox([toDecide(), work(), toStepIn()]), { answers: TWO });
 
-    assert.match(text, /Waiting for you\n3\n1 is overdue\n1 is due in the next 7 days\n1 has no date/);
-    assert.match(text, /\nOverdue\nSales tax return \(example\)\nYou were asked to step in, Q3 2026, First Trading\nNobody has started it\.\nFrom Example manager, Dec 20, 2026\n53 days ago\nOct 30, 2026/);
-    assert.match(text, /\nIn the next 7 days\nPrepare the return\nPrepare a filing, for Sales tax return \(example\), Q4 2026, First Trading\nFrom Example manager, Dec 20, 2026\nIn 5 days\nDec 27, 2026\nThe law gives until Jan 30, 2027\nNot started/);
+    assert.match(text, /Waiting for you\n3\nOverdue\s*1\nAny time\nOverdue\nIn the next 7 days\s*1\nNo date\s*1\n/);
+    assert.match(text, /\nOverdue\nSales tax return \(example\)\nYou were asked to step in, Q3 2026, First Trading\nNobody has started it\.\nFrom Example manager, Dec 20, 2026\nOct 30, 2026\n53 days ago/);
+    assert.match(text, /\nIn the next 7 days\nPrepare the return\nPrepare a filing, for Sales tax return \(example\), Q4 2026, First Trading\nFrom Example manager, Dec 20, 2026\nDec 27, 2026\nIn 5 days\nThe law gives until Jan 30, 2027\nNot started/);
     assert.match(text, /\nNo date\nAccept evidence that a duty was met\nWaits for your decision, First Trading\nFrom/);
     assert.ok(text.indexOf('53 days ago') < text.indexOf('In 5 days'));
 });
@@ -90,7 +90,7 @@ test('a title that can name somebody is withheld, and the work is still there to
 });
 
 test('work in companies that are not selected is counted and not described', async () => {
-    assert.match(await read(inbox([work()], { elsewhere: 2 })), /Waiting for you\n1\n1 is due in the next 7 days\n2 wait in companies you have not selected/);
+    assert.match(await read(inbox([work()], { elsewhere: 2 })), /Waiting for you\n1\n2 wait in companies you have not selected\nAny time\nIn the next 7 days\s*1\n/);
 
     // An empty list says so before anybody takes it for having nothing to do.
     const none = await read(inbox([], { elsewhere: 1 }));
@@ -110,7 +110,7 @@ test('it is narrowed by entity, company, kind, day and state, and each of them i
         look: async (page) => {
             await page.fill('Legal entity', '2');
             await page.fill('What is asked of you', 'task');
-            await page.fill('When', 'next_7_days');
+            await page.fire(page.all('button').find((button) => button.text().startsWith('In the next 7 days')), 'click');
             await page.fill('State', 'open');
             await page.fill('Company', '2');
             await page.settle();
@@ -305,7 +305,7 @@ test('in Arabic one\'s own work is Arabic, with Western digits that stay where t
         look: (page) => assert.deepEqual(page.driftingFigures(), []),
     });
 
-    assert.match(text, /أعمالي[^]*بانتظارك\n3\nواحد متأخر\nواحد موعده خلال 7 أيام\nواحد بلا تاريخ\n3 في شركات لم تخترها/);
+    assert.match(text, /أعمالي[^]*بانتظارك\n3\n3 في شركات لم تخترها\nمتأخر\s*1\nأي موعد\nمتأخر\nخلال 7 أيام\s*1\nبلا تاريخ\s*1\n/);
     assert.match(text, /يوم 1 من كل شهر الساعة 09:00، لدى Example clerk/);
     assert.match(text, /يوم الأحد من كل أسبوع الساعة 09:00/);
     assert.match(text, /10 يناير من كل سنة الساعة 09:00/);

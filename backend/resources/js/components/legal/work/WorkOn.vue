@@ -55,10 +55,9 @@ const done = (row) => (row.done_by
 
 <style scoped>
 .works { margin: 0; padding: 0; list-style: none; }
-.works__one { display: grid; justify-items: start; gap: var(--space-1); padding: var(--space-3) 0; }
-.works__one + .works__one { border-block-start: 1px solid var(--border); }
+.works__one { display: grid; justify-items: start; gap: 0; padding: var(--space-3) 0; }
 .works p { margin: 0; overflow-wrap: anywhere; }
-.works .works__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.works__line { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.works__said { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); white-space: pre-line; color: var(--text); }
+.works .works__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
+.works__line { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.works__said { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); white-space: pre-line; color: var(--text-2); }
 </style>

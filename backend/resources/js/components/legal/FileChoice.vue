@@ -39,32 +39,22 @@ function picked(event) {
 </template>
 
 <style scoped>
-.choice {
-    position: relative;
-    display: grid;
-    justify-items: start;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    background: var(--surface-sunken);
-    border: 1px dashed var(--border-control);
-    border-radius: var(--radius-md);
-}
+.choice { position: relative; display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-4); border: 1px dashed var(--control); border-radius: var(--corner-inner); }
 .choice__input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .choice__button {
     display: inline-flex;
     align-items: center;
-    min-height: 36px;
+    min-height: 44px;
     padding: 0 var(--space-4);
     font-size: var(--type-1);
-    font-weight: 500;
     color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
+    background: var(--up);
+    border: 1px solid var(--control);
+    border-radius: var(--corner-pill);
     cursor: pointer;
 }
-.choice__button:hover { background: var(--surface-raised); }
+.choice__button:hover { background: var(--float); }
 .choice__input:focus-visible + .choice__button { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
-.choice__name { margin: 0; font-size: var(--type-1); font-weight: 500; overflow-wrap: anywhere; }
-.choice__quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
+.choice__name { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
+.choice__quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }
 </style>

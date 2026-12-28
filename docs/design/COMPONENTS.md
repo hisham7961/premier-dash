@@ -23,6 +23,18 @@ Counted on 27 December 2026 at `eabc9b7b5`, over 1,621 Vue files and 1,041 Dart 
 | RowList, FactList | 155, 154 | 241, 183 | |
 | LeadFigure | 77 | 82 | |
 
+Added for the law and compliance centre, in `components/legal/` and `composables/`, and used by its registers and records (`pages/legal.md` says when):
+
+| Part | What it is |
+|---|---|
+| LegalRegister | `layout/Register` over what `useLegalList` gives: count, exception, lenses, bar, rows, pager, report |
+| DayLead | the next day with the weight of a figure, and what is due on it |
+| DueDay | a day and how far off it is, for the end of a row or the head of a record |
+| NameCell | the naming cell: a name that opens the row, one quiet line under it |
+| NoneIn | the companies that have nothing of what a table counts, named together under it |
+| useUsualState, useQuietColumns, usePageLine | the state most rows share, a column every row agrees on, a page's own line: said once |
+| layout/LeadArea | its `facts` take `to` and `tone` (`danger`, `warning`) |
+
 So **twelve files decide how nine pages in ten look**: `SideNav`, `TopBar`, `CenterNav`, `PageHeader`, `PageBody`, `UiButton`, `UiField` with its inputs, `StateBlock`, `StatusChip`, `PageSection`, `DataTable`, `app.css`. The page frames of the five centers (`LegalPage` 137, `StrategyPage` 73, `WorkforcePage` 70, `EnterprisePage` 66, `GroupPage` 14) are thin and all stand on `PageHeader` and `PageBody`.
 
 1,197 of the 1,621 files are components, and 722 of those are brought in by one file only: they are parts of a page, not a library.

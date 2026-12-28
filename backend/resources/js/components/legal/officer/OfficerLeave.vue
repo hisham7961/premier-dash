@@ -150,9 +150,9 @@ async function tell(act, words) {
 
 <style scoped>
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-4); }
-.last__name { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text-muted); }
-.last__when { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
-.last__none, .last__why { margin: var(--space-2) 0 0; line-height: var(--leading-body); color: var(--text-muted); }
+.last__name { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text-2); }
+.last__when { font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); font-variant-numeric: tabular-nums; }
+.last__none, .last__why { line-height: var(--leading-body); color: var(--text-3); }
 p { margin: 0; }
-p a { display: inline-block; margin-block-start: var(--space-2); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+p a { color: var(--text-2); }
 </style>

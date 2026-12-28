@@ -50,7 +50,7 @@ test('what is confirmed wrong stands above the share, however good the share is'
     const text = await status(statusReport({ rows: mixed(), confirmed_critical: findings(finding()), score: { state: 'ok', value: '98.00', meta: {} } }));
 
     assert.ok(before(text, 'Confirmed breaches', 'Duties shown to be met'));
-    assert.match(text, /Sales tax return \(example\)\nKuwait, Q3 2026\nAccepted evidence shows that the duty was not met\.\nDue: Oct 30, 2026/);
+    assert.match(text, /Sales tax return \(example\)\nKuwait, Q3 2026\nAccepted evidence shows that the duty was not met\.\nDue Oct 30\s*53 days ago/);
     assert.match(text, /98\.00%/);
 });
 
@@ -77,7 +77,7 @@ test('a duty shows what it rests on, how long that lasts, and never less than it
     assert.match(text, /Commercial licence \(example\)\s*Kuwait, 2026/);
     assert.match(text, /Document, Jan 14, 2026\s*Runs out in 19 days/);
     assert.match(text, /Non-compliant\s*Accepted evidence shows that the duty was not met\./);
-    assert.match(text, /Oct 30, 2026\s*Passed/);
+    assert.match(text, /Oct 30\s*53 days ago/);
     assert.match(text, /No date/);
     assert.ok(!text.includes('4711'), 'the number of a row in a table says nothing to a reader');
 });
@@ -186,7 +186,7 @@ test('an entity nothing was worked out for has no counts, because zeros would sa
         '/legal/entities': legalEntities({ name: 'First Trading' }, { name: 'Second Trading' }), '/legal/status': entities,
     });
 
-    assert.match(text.split('Every entity')[1], /First Trading\s*0\s*0\s*0\s*0\.00%\s*Second Trading\s*Planned\s*—\s*—\s*—\s*Nobody can say yet/);
+    assert.match(text.split('Every entity')[1], /First Trading\s*0\s*0\s*0\s*0\.00%\s*Nobody can say yet:\s*Second Trading\s*\(Planned\)/);
 });
 
 test('in Arabic the report reads in Arabic and no figure drifts', async () => {
@@ -209,11 +209,11 @@ test('the control tower lists what is confirmed wrong above its score, whose it 
     };
     const text = await read('/legal', { '/legal/control-tower': tower }, {}, (page) => {
         assert.ok(page.all('a').some((link) => link.props.href === '/legal/status/16?entity=1'), 'the finding does not open');
+        assert.ok(page.all('a').some((link) => /^\/legal\/status(\?|$)/.test(link.props.href)), 'the share does not lead to the duties behind it');
     });
 
     assert.ok(before(text, 'Confirmed breaches', '98.00%'));
     assert.match(text, /Sales tax return \(example\)\nFirst Trading, Kuwait, Q3 2026/);
-    assert.match(text, /Every duty and what it rests on/);
 });
 
 test('the amounts say when a year of books was last read for them', async () => {
@@ -231,8 +231,7 @@ test('the amounts say when a year of books was last read for them', async () => 
 test('a duty opens on its status, why, and how far off its date is', async () => {
     const text = await duty(wholeDuty({ evidence: [evidence()] }));
 
-    assert.match(text, /Pending\s*Kuwait, Q3 2026\nThe duty applies and nothing accepted shows yet that it was met\./);
-    assert.match(text, /Due\nDec 31, 2026\nIn 9 days/);
+    assert.match(text, /Kuwait, Q3 2026\nDue\nDec 31\s*In 9 days\nPending\s*The duty applies and nothing accepted shows yet that it was met\./);
     assert.match(text, /Counted from\nThe end of the period, Sep 30, 2026/);
     assert.match(text, /Dated by\nDate of the return, version 2026\.02/);
     assert.ok(!text.includes('Moved from'));
@@ -243,18 +242,18 @@ test('a date its rule moved says from which day off, and one the rule leaves the
     const moved = { day: { ...worded('working', 'Working day'), holiday: null }, moved_from: { on: '2026-12-30', day: holiday }, says: movedOn };
 
     const text = await duty(wholeDuty({ due_day: moved }));
-    assert.match(text, /Dec 31, 2026\nIn 9 days\nIt would have fallen on a day off there\. The rule that dates it moves it to the next working day\./);
+    assert.match(text, /Dec 31\s*In 9 days\n[^]*\nIt would have fallen on a day off there\. The rule that dates it moves it to the next working day\./);
     assert.match(text, /Dated by\nDate of the return, version 2026\.02\nMoved from\nExample holiday, Dec 30, 2026/);
 
     const kept = await duty(wholeDuty({ due_day: { day: holiday, moved_from: null, says: stays } }));
-    assert.match(kept, /In 9 days\nThis is a day off there\. The rule that dates it does not say whether the date moves, so it has not been moved\./);
+    assert.match(kept, /In 9 days\n[^]*\nThis is a day off there\. The rule that dates it does not say whether the date moves, so it has not been moved\./);
     assert.ok(!kept.includes('Moved from'));
 
     assert.match(await duty(wholeDuty({ due_day: moved }), { locale: 'ar' }), /نُقل من\nعطلة تجريبية، 30 ديسمبر 2026/);
 });
 
 test('a date that passed says how long ago, and a duty that is met says nothing of the kind', async () => {
-    assert.match(await duty(wholeDuty({ due_on: '2026-10-30', is_overdue: true, status: { status: 'at_risk' } })), /Oct 30, 2026\n53 days ago/);
+    assert.match(await duty(wholeDuty({ due_on: '2026-10-30', is_overdue: true, status: { status: 'at_risk' } })), /Oct 30\s*53 days ago/);
     assert.ok(!(await duty(wholeDuty({ due_on: '2026-10-30', status: { status: 'compliant' } }))).includes('days ago'));
 });
 
@@ -262,7 +261,7 @@ test('a duty without a date says which piece is missing and where it is supplied
     const gap = piece({ stops: 'date', input: null, fact_key: null, why: worded('the_filing_rule_names_no_dating_rule', 'The filing rule does not name the rule that dates it.'), remediation: { ...worded('correct_the_rule', 'The rule has to be corrected.'), path: '/legal/sources' } });
     const text = await duty(wholeDuty({ due_on: null, due_from: null, due_by_rule: null, missing: [gap] }));
 
-    assert.match(text, /Due\nNo date\nThe filing rule does not name the rule that dates it\./);
+    assert.match(text, /Due\nNo date\n[^]*\nThe filing rule does not name the rule that dates it\./);
     assert.match(text, /The due date\n.*The rule has to be corrected\.\nOpen the sources/);
 });
 
@@ -315,7 +314,7 @@ test('a judgement in place of the status is shown as one, with what the record i
     const text = await duty(wholeDuty({ status: { status: 'at_risk', worked_out_status: 'pending', override }, overrides: [override] }));
 
     assert.match(text, /Judged by Example owner on Dec 21, 2026: "The filing portal has been down for a week\." Worked out from the record it would read "Pending"\./);
-    assert.match(text, /"At risk" in place of "Pending"\s+In force/);
+    assert.match(text, /"At risk" in place of "Pending"\n[^]*\nIn force/);
 });
 
 test('another status can be asked for with a reason, and "met" is not among the choices', async () => {
@@ -331,7 +330,7 @@ test('an old answer is worked out again from what was kept with it', async () =>
     const replay = { data: { evaluation: 5, verdict: 'the_same', said: { en: 'The same rule on the same readings gives the same answer.', ar: 'الجواب نفسه.' }, status: 'pending', because: null, applicability: 'yes', problems: [] } };
 
     await duty(wholeDuty(), {}, async (page) => {
-        assert.match(page.text(), /Pending, as of Dec 22, 2026\n.*\nNightly check, /);
+        assert.match(page.text(), /Pending, as of Dec 22, 2026\n.*\nNightly check\n/);
         await page.click('Work it out again');
         assert.match(page.text(), /The same rule on the same readings gives the same answer\./);
     }, { '/legal/obligations/16/evaluations/5/replay': replay });

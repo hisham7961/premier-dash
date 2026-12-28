@@ -356,6 +356,8 @@ export default {
             history: 'History',
             noneIn: 'None of these in:',
             everyRow: '{state}: all of them.',
+            sameForAll: '{name}: {value}, on every line.',
+            sameForMost: '{name}: {value}, where nothing else is said.',
             mostRows: '{state}, where a line says nothing else.',
             was: '{now} (was {before})',
             takenOut: 'none',
@@ -5189,10 +5191,10 @@ export default {
                 taken_back: 'Taken back',
             },
             // What the list of requests says of each one.
-            forYou: 'For you to decide: {n}',
-            forOthers: 'For somebody else to decide: {n}',
+            forYou: 'For you to decide',
+            forOthers: 'For somebody else to decide',
             forOthersWhy: 'You asked for it and it needs a second person, or it needs an authority you do not hold.',
-            decidedAlready: 'Already decided: {n}',
+            decidedAlready: 'Already decided',
             decide: 'Read and decide',
             everybody: 'For every entity',
             askedBy: 'Asked by {who}, {when}',
@@ -7329,7 +7331,7 @@ export default {
             title: 'Compliance status',
             subtitle: 'What each duty rests on, how fresh that is, and what nobody can say yet.',
             confirmed: 'Confirmed breaches',
-            confirmedNote: 'Always shown first, whatever the share below says.',
+            confirmedNote: 'Always shown first, whatever the share says.',
             confirmedMore: { one: '1 more is not listed here.', other: '{n} more are not listed here.' },
             confirmedRisk: 'Critical risk',
             met: 'Duties shown to be met',
@@ -7660,6 +7662,7 @@ export default {
         calendar: {
             title: 'Calendar',
             subtitle: 'Every date on record, read from the record that holds it.',
+            next: 'The next date',
             missed: 'Passed and not settled',
             ahead: { one: 'One date from {from} to {to}', other: '{n} dates from {from} to {to}' },
             notCertain: { one: 'One of them is not certain', other: '{n} of them are not certain' },
@@ -9110,6 +9113,7 @@ export default {
         },
         // What reaches outside: asked for, approved, done by a person, and tried from here.
         outside: {
+            stands: { waiting: 'Waiting for approval', expired: 'Ran out before it was done', done: 'Done' },
             title: 'Acts outside the platform',
             subtitle: 'Paying, signing, sharing a document or dealing with an office. A person does it outside, once exactly that has been approved.',
             tabs: { requests: 'Requests', outside: 'Outside the platform' },

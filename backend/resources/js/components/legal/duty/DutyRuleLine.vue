@@ -40,9 +40,8 @@ const version = ({ version_label: label, effective_from: from }) => (from
 </template>
 
 <style scoped>
-.rule + .rule { margin-block-start: var(--space-2); padding-block-start: var(--space-2); border-block-start: 1px solid var(--border); }
-.rule__name { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.rule__name:hover { text-decoration: underline; }
-.rule__line { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
-.rule__text { color: var(--brand-ink); text-decoration-line: underline; }
+.rule + .rule { margin-block-start: var(--space-3); }
+.rule__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.rule__line { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
+.rule__text { color: var(--text-2); }
 </style>

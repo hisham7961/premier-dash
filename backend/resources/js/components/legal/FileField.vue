@@ -30,17 +30,16 @@ function chosen(event) {
 .file__choose {
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 var(--space-4);
     font-size: var(--type-1);
-    font-weight: 500;
     color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-md);
+    background: var(--up);
+    border: 1px solid var(--control);
+    border-radius: var(--corner-pill);
     cursor: pointer;
 }
-.file__choose:hover { background: var(--surface-sunken); }
-.file__input:focus-visible + .file__choose { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
-.file__name { font-size: var(--type-1); color: var(--text-muted); overflow-wrap: anywhere; }
+.file__choose:hover { background: var(--float); }
+.file__input:focus-visible + .file__choose { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
+.file__name { font-size: var(--type-1); color: var(--text-3); overflow-wrap: anywhere; }
 </style>

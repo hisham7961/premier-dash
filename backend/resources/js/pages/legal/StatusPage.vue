@@ -2,8 +2,8 @@
 /*
  * For one legal entity: what is met, on what evidence and how fresh that is, and what nobody knows.
  *
- * What is confirmed wrong stands above every figure and every filter. The share under it counts only
- * the duties accepted evidence shows were met, out of all those that apply.
+ * The share counts only the duties accepted evidence shows were met, out of all those that apply. What is confirmed wrong
+ * stands beside it on the signal, outside every filter, and the duties under them lead with the day each is due.
  *
  * Over every company the reader may open, the duties are one list and each company keeps its own
  * share. What nobody has recorded and what no rule covers are read of one company at a time.
@@ -12,23 +12,24 @@ import { computed, ref, shallowRef, watch } from 'vue';
 import AddDuty from '../../components/legal/duty/AddDuty.vue';
 import ConfirmedFindings from '../../components/legal/duty/ConfirmedFindings.vue';
 import DataTable from '../../components/DataTable.vue';
+import DueDay from '../../components/legal/DueDay.vue';
 import DutiesOfEach from '../../components/legal/duty/DutiesOfEach.vue';
 import EarlierPeriods from '../../components/legal/duty/EarlierPeriods.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
-import FigureStrip from '../../components/FigureStrip.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
-import OpenableName from '../../components/OpenableName.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import LegalRegister from '../../components/legal/LegalRegister.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MissingPieces from '../../components/legal/duty/MissingPieces.vue';
+import NameCell from '../../components/legal/NameCell.vue';
 import PageSection from '../../components/PageSection.vue';
-import ReportLink from '../../components/legal/ReportLink.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RestsOn from '../../components/legal/duty/RestsOn.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
-import TablePager from '../../components/TablePager.vue';
 import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import UncoveredSubjects from '../../components/legal/duty/UncoveredSubjects.vue';
@@ -36,6 +37,7 @@ import { duties as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useCompanyResource, useLegalEntity } from '../../composables/useLegalScope.js';
 import { useLegalList } from '../../composables/useLegalList.js';
+import { useQuietColumns } from '../../composables/useQuietColumns.js';
 import { useI18n } from '../../i18n/index.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { companyOf, EVERY, underItsCompany, withCompany } from '../../lib/everyCompany.js';
@@ -76,12 +78,12 @@ const covers = computed(() => [
     t('legal.duty.judgedOn', { date: formatDate(report.value.today, locale.value) }),
 ].filter(Boolean).map(isolateFigures));
 
-const strip = computed(() => STATUSES.filter((status) => !['compliant', 'not_applicable'].includes(status)).map((status) => ({
+const facts = computed(() => STATUSES.filter((status) => !['compliant', 'not_applicable'].includes(status)).map((status) => ({
     key: status,
     label: t(`legal.status.${status}`),
     metric: counted(counts.value[status]),
     kind: 'count',
-    tone: { non_compliant: 'danger', at_risk: 'warning' }[status],
+    tone: counts.value[status] > 0 ? { non_compliant: 'danger', at_risk: 'warning' }[status] : null,
     to: counts.value[status] > 0 ? { ...list.address({ status, topic: undefined, due: undefined }), hash: '#duties' } : undefined,
 })));
 
@@ -92,32 +94,47 @@ const total = computed(() => (every.value ? rows.value.length : list.resource.da
 /** There are duties to list, whatever the list is narrowed to. */
 const listed = computed(() => (every.value ? report.value.companies.some((one) => one.counts.counts.total > 0) : counts.value.total > 0));
 
-const columns = computed(() => withCompany([
-    { key: 'title', label: t('legal.duty.duty'), primary: true, prose: true },
-    { key: 'due_on', label: t('legal.duty.due'), nowrap: true },
-    { key: 'status', label: t('legal.duty.statusLabel') },
-    { key: 'rests_on', label: t('legal.duty.restsOn') },
-    { key: 'owner', label: t('legal.duty.heldBy') },
-], every.value, t('legal.frame.company')));
+/** What the register reads: over one company its duties come inside the report, and over all of them as the list itself. */
+const register = { ...list, rows, meta: computed(() => ({ ...meta.value, total: every.value ? meta.value?.total ?? total.value : total.value })) };
 
+const { columns, same, isUsual } = useQuietColumns(() => withCompany([
+    { key: 'title', label: t('legal.duty.duty'), primary: true, prose: true },
+    { key: 'status', label: t('legal.duty.statusLabel') },
+    { key: 'rests_on', label: t('legal.duty.restsOn'), prose: true, usual: true, of: (row) => (row.rests_on || row.evidence_awaiting > 0 || row.status === 'not_applicable' ? row.id : t('legal.duty.nothingAccepted')) },
+    { key: 'owner', label: t('legal.duty.heldBy'), usual: true, of: (row) => row.owner ?? t('legal.duty.nobody') },
+    { key: 'due_on', label: t('legal.duty.due'), align: 'end', nowrap: true, figure: true },
+], every.value, t('legal.frame.company')), () => rows.value);
+
+/** A reason two duties or more share is said once under the list, with the status it belongs to. */
+const shared = computed(() => {
+    const times = new Map();
+    rows.value.forEach((row) => {
+        const why = reasonOf(row, locale.value);
+        if (why) times.set(why, { status: row.status, count: (times.get(why)?.count ?? 0) + 1 });
+    });
+
+    return new Map([...times].filter(([, { count }]) => count >= 2));
+});
+const reasons = computed(() => [...shared.value].map(([why, { status }]) => `${t(`legal.status.${status}`)}: ${why}`));
+
+/** The days are what the list is looked at by; the status and the subject narrow it further. */
+const lenses = computed(() => [
+    { key: 'any', label: t('legal.duty.anyDay'), shows: {} },
+    { key: 'overdue', label: t('legal.duty.pastItsDay'), shows: { due: 'overdue' } },
+    { key: 'soon', label: t('legal.duty.withinDays', { days: meta.value?.due_soon_days ?? 30 }), shows: { due: 'soon' } },
+    { key: 'nothing_recorded', label: t('legal.duty.earlier.filter'), shows: { due: 'nothing_recorded' } },
+]);
 const menus = computed(() => [
     { key: 'status', label: t('legal.duty.statusLabel'), options: [{ value: '', label: t('legal.duty.anyStatus') }, ...optionsOf(STATUSES, t, 'legal.status')] },
     { key: 'topic', label: t('legal.duty.subject'), options: [{ value: '', label: t('legal.duty.anySubject') }, ...optionsOf(report.value.topics, t, 'legal.topic')] },
-    {
-        key: 'due', label: t('legal.duty.due'),
-        options: [
-            { value: '', label: t('legal.duty.anyDay') },
-            { value: 'overdue', label: t('legal.duty.pastItsDay') },
-            { value: 'soon', label: t('legal.duty.withinDays', { days: meta.value?.due_soon_days ?? 30 }) },
-            { value: 'nothing_recorded', label: t('legal.duty.earlier.filter') },
-        ],
-    },
 ]);
+const notes = computed(() => (total.value > rows.value.length ? [isolateFigures(t('legal.duty.firstOnly', { shown: rows.value.length, total: total.value }))] : []));
 
 const addressOf = (row) => ({ name: 'legal.duty', params: { duty: row.id }, query: underItsCompany(row, every.value) });
 /** Each company is judged by the day it is where that company is. */
 const todayOf = (row) => (every.value ? report.value.companies.find((one) => one.legal_entity_id === row.legal_entity_id)?.counts.today : report.value.today);
-const late = (row) => row.due_on !== null && row.due_on < todayOf(row) && !isUntold(row) && !['compliant', 'not_applicable'].includes(row.status);
+const isSettled = (row) => isUntold(row) || ['compliant', 'not_applicable'].includes(row.status);
+const late = (row) => row.due_on !== null && row.due_on < todayOf(row) && !isSettled(row);
 /** What earlier periods asked for is left out of the list until somebody asks for it. */
 const leftOut = computed(() => (every.value ? report.value.companies.map((one) => one.counts.counts) : [counts.value]).some((one) => one.nothing_recorded > 0));
 const none = computed(() => t(list.narrowed(NARROWS) === 0 && leftOut.value ? 'legal.duty.earlier.nothingElse' : 'legal.duty.noneMatch'));
@@ -143,83 +160,61 @@ function open(id) {
     <ResourceState v-if="report === null" :resource="list.resource" :rows="6" />
     <template v-else>
       <div ref="top" class="head">
-        <ConfirmedFindings :findings="report.confirmed_critical" :named="every" />
-
         <template v-if="every">
+          <ConfirmedFindings :findings="report.confirmed_critical" named />
           <PageSection v-if="entities.length > 0" :title="t('legal.frame.eachCompany')" :subtitle="t('legal.frame.eachCompanyNote')" framed>
             <DutiesOfEach :entities="entities" @open="open" />
           </PageSection>
           <ListNotes :notes="off > 0 ? [tn('legal.frame.turnedOffFor', off)] : []" />
           <StateBlock v-if="!listed" state="empty" :body="t(list.viewed.value ? 'legal.view.nothing' : 'legal.duty.nothingYetEvery')" />
         </template>
-        <StateBlock v-else-if="counts.total === 0 && list.viewed.value" state="empty" :body="t('legal.view.nothing')" />
-        <StateBlock v-else-if="counts.total === 0" state="unknown" :title="t('legal.duty.nothingYet')" :body="t('legal.duty.nothingYetBody')" />
-        <template v-else>
-          <LeadFigure :label="t('legal.duty.met')" :metric="report.score" kind="percent">
-            <ul class="covers figures"><li v-for="line in covers" :key="line">{{ line }}</li></ul>
-          </LeadFigure>
-          <FigureStrip :figures="strip" />
+        <template v-else-if="counts.total === 0">
+          <ConfirmedFindings :findings="report.confirmed_critical" />
+          <StateBlock v-if="list.viewed.value" state="empty" :body="t('legal.view.nothing')" />
+          <StateBlock v-else state="unknown" :title="t('legal.duty.nothingYet')" :body="t('legal.duty.nothingYetBody')" />
         </template>
+        <LeadArea v-else :label="t('legal.duty.met')" :metric="report.score" kind="percent" :facts="facts" beside-first>
+          <template #change><ul class="covers figures"><li v-for="line in covers" :key="line">{{ line }}</li></ul></template>
+          <template v-if="report.confirmed_critical?.count > 0" #beside><ConfirmedFindings :findings="report.confirmed_critical" /></template>
+        </LeadArea>
       </div>
 
-      <PageSection v-if="listed" id="duties" :title="t('legal.duty.list')">
-        <template v-if="list.narrowed(NARROWS) > 0" #actions>
-          <router-link :to="list.address(Object.fromEntries(NARROWS.map((name) => [name, undefined])))" class="clear">{{ t('legal.frame.clearFilters') }}</router-link>
+      <LegalRegister v-if="listed" id="duties" :list="register" :noun="t('legal.duty.list')" :notes="notes" :lenses="lenses" :nothing="none" report="legal_duties">
+        <template #bar>
+          <FilterBar :clear="list.narrowed(NARROWS) > 0 ? () => list.clear() : null">
+            <UiField v-for="menu in menus" :key="menu.key" :label="menu.label" :for-id="`duties-${menu.key}`">
+              <UiSelect :id="`duties-${menu.key}`" :model-value="filters[menu.key]" :options="menu.options" @update:model-value="list.set({ [menu.key]: $event })" />
+            </UiField>
+          </FilterBar>
         </template>
-        <FilterBar class="menus">
-          <UiField v-for="menu in menus" :key="menu.key" :label="menu.label" :for-id="`duties-${menu.key}`">
-            <UiSelect :id="`duties-${menu.key}`" :model-value="filters[menu.key]" :options="menu.options" @update:model-value="list.set({ [menu.key]: $event })" />
-          </UiField>
-        </FilterBar>
-        <ResourceState :resource="list.resource">
-          <StateBlock v-if="rows.length === 0" state="empty" :body="none" :retryable="false" />
-          <div v-else class="framed">
-            <DataTable :columns="columns" :rows="rows" :row-to="addressOf">
-              <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
-              <template #cell-title="{ row }">
-                <OpenableName :to="addressOf(row)" class="row__title" @click.stop>{{ said(row.title, locale) }}</OpenableName>
-                <span class="row__under">{{ isolateFigures(where(row)) }}</span>
-              </template>
-              <template #cell-due_on="{ row }">
-                <span v-if="row.due_on" class="row__cell">
-                  <bdi>{{ formatDate(row.due_on, locale) }}</bdi>
-                  <span v-if="late(row)" class="row__late">{{ t('legal.duty.passed') }}</span>
-                </span>
-                <span v-else class="row__quiet">{{ t('legal.duty.noDate') }}</span>
-              </template>
-              <template #cell-status="{ row }">
-                <span class="row__cell">
-                  <StatusChip :tone="STATUS_TONES[row.status]" :label="t(`legal.status.${row.status}`)" />
-                  <span v-if="reasonOf(row, locale)" class="row__under row__why">{{ reasonOf(row, locale) }}</span>
-                  <span v-if="row.override?.state === 'awaiting'" class="row__under row__why">{{ t('legal.duty.aRequest', { status: t(`legal.status.${row.override.status}`) }) }}</span>
-                </span>
-              </template>
-              <template #cell-rests_on="{ row }"><RestsOn :duty="row" /></template>
-              <template #cell-owner="{ value }">
-                <bdi v-if="value">{{ value }}</bdi>
-                <span v-else class="row__quiet">{{ t('legal.duty.nobody') }}</span>
-              </template>
-            </DataTable>
-          </div>
-          <TablePager v-if="every && meta?.last_page > 1" :meta="meta" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />
-          <p v-if="total > rows.length" class="more">{{ isolateFigures(t('legal.duty.firstOnly', { shown: rows.length, total })) }}</p>
-        </ResourceState>
-        <ReportLink report="legal_duties" :of="every ? 'every' : 'company'" />
-      </PageSection>
+        <template #default="{ rows: duties }">
+          <DataTable :columns="columns" :rows="duties" :row-to="addressOf">
+            <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
+            <template #cell-title="{ row }"><NameCell :to="addressOf(row)" :name="said(row.title, locale)" :under="[where(row)]" /></template>
+            <template #cell-status="{ row }">
+              <span class="stands">
+                <StatusChip :tone="STATUS_TONES[row.status]" :label="t(`legal.status.${row.status}`)" />
+                <span v-if="reasonOf(row, locale)" :class="shared.has(reasonOf(row, locale)) ? 'sr-only' : 'quiet'">{{ reasonOf(row, locale) }}</span>
+                <span v-if="row.override?.state === 'awaiting'" class="quiet">{{ t('legal.duty.aRequest', { status: t(`legal.status.${row.override.status}`) }) }}</span>
+              </span>
+            </template>
+            <template #cell-rests_on="{ row }"><RestsOn :duty="row" :class="{ 'sr-only': isUsual('rests_on', row) }" /></template>
+            <template #cell-owner="{ row, value }"><bdi v-if="value">{{ value }}</bdi><span v-else :class="isUsual('owner', row) ? 'sr-only' : 'quiet'">{{ t('legal.duty.nobody') }}</span></template>
+            <template #cell-due_on="{ row }"><DueDay :on="row.due_on" :over="!late(row) && isSettled(row)">{{ t('legal.duty.noDate') }}</DueDay></template>
+          </DataTable>
+          <ListNotes :notes="[...reasons, ...same]" />
+        </template>
+      </LegalRegister>
 
-      <EarlierPeriods
-        v-if="!every && report.earlier"
-        :earlier="report.earlier"
-        :to="{ ...list.address({ status: undefined, topic: undefined, due: 'nothing_recorded' }), hash: '#duties' }"
-      />
-
-      <PageSection v-if="!every && report.missing.items.length > 0" :title="t('legal.duty.missing')" :subtitle="t('legal.duty.missingIntro')">
-        <MissingPieces :pieces="report.missing.items" />
-      </PageSection>
-
-      <PageSection v-if="!every && report.uncovered.jurisdictions.length > 0" :title="t('legal.duty.uncovered')" :subtitle="said(report.uncovered.note, locale)">
-        <UncoveredSubjects :places="report.uncovered.jurisdictions" />
-      </PageSection>
+      <Sheet v-if="!every && (report.missing.items.length > 0 || report.earlier || report.uncovered.jurisdictions.length > 0)">
+        <SheetPart v-if="report.missing.items.length > 0" :title="t('legal.duty.missing')" :note="t('legal.duty.missingIntro')" beside><MissingPieces :pieces="report.missing.items" /></SheetPart>
+        <EarlierPeriods
+          v-if="report.earlier"
+          :earlier="report.earlier"
+          :to="{ ...list.address({ status: undefined, topic: undefined, due: 'nothing_recorded' }), hash: '#duties' }"
+        />
+        <SheetPart v-if="report.uncovered.jurisdictions.length > 0" :title="t('legal.duty.uncovered')" :note="said(report.uncovered.note, locale)" beside><UncoveredSubjects :places="report.uncovered.jurisdictions" /></SheetPart>
+      </Sheet>
 
       <PageSection v-if="!every && entities.length > 1" :title="t('legal.duty.entities')" framed>
         <DutiesOfEach :entities="entities" :picked="entityId" @open="open" />
@@ -233,21 +228,7 @@ function open(id) {
 
 <style scoped>
 .head { display: grid; gap: var(--space-3); }
-.covers { margin: 0; padding: 0; list-style: none; }
-.menus { margin-block-end: var(--space-3); }
-.clear { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.row__cell { display: inline-block; }
-.row__title { font-weight: 500; color: var(--text); text-decoration: none; }
-.row__title:hover { color: var(--brand-ink); text-decoration: underline; }
-.row__under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.row__why { max-width: 20rem; white-space: normal; }
-.row__late { display: block; font-size: var(--type-0); font-weight: 500; color: var(--danger-text); }
-.row__quiet { color: var(--text-muted); }
-.more { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
-@media (max-width: 640px) {
-    .row__cell { text-align: end; }
-}
-@media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
-}
+.covers { margin: 0; padding: 0; list-style: none; line-height: var(--leading-body); color: var(--text-3); }
+.stands { display: inline-grid; justify-items: start; max-width: 24rem; }
+.quiet { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-3); }
 </style>

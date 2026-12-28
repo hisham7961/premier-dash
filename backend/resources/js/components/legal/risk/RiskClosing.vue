@@ -71,7 +71,7 @@ const close = () => act(() => api.close(props.risk.legal_entity_id, props.risk.i
 <template>
   <div class="closing">
     <p class="closing__state">{{ sentence }}</p>
-    <blockquote v-if="closure.note" class="closing__words" dir="auto">{{ closure.note }}</blockquote>
+    <p v-if="closure.note" class="closing__words" dir="auto"><q>{{ closure.note }}</q></p>
     <p v-else-if="closure.note_withheld" class="closing__quiet">{{ t('legal.risk.closingWords.noteWithheld') }}</p>
     <p v-if="closure.decision_note" class="closing__state">{{ t('legal.risk.closingWords.answered', { note: closure.decision_note }) }}</p>
     <p v-if="closure.moved" class="closing__moved">{{ t(`legal.risk.closingWords.moved.${closure.moved}`) }}</p>
@@ -113,18 +113,10 @@ const close = () => act(() => api.close(props.risk.legal_entity_id, props.risk.i
 </template>
 
 <style scoped>
-.closing { display: grid; justify-items: start; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.closing { display: grid; justify-items: start; gap: var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); }
 .closing p { margin: 0; max-width: 46rem; }
-.closing__state { color: var(--text); }
-.closing__quiet { color: var(--text-muted); }
-.closing__moved { font-weight: 500; color: var(--warning-text); }
-.closing__words {
-    margin: 0;
-    max-width: 46rem;
-    padding-inline-start: var(--space-3);
-    color: var(--text);
-    overflow-wrap: anywhere;
-    border-inline-start: 2px solid var(--border-strong);
-}
-.closing__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-1); }
+.closing__quiet { font-size: var(--type-1); color: var(--text-3); }
+.closing__moved { font-weight: 500; color: var(--watch); }
+.closing__words { font-size: var(--type-3); line-height: var(--leading-read); overflow-wrap: anywhere; }
+.closing__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
 </style>

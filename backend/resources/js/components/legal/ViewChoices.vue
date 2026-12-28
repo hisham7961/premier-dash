@@ -125,6 +125,6 @@ const waits = computed(() => directory.state !== 'ready');
 
 <style scoped>
 .view { display: grid; gap: var(--space-4); }
-.view__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.view__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .view__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-3); }
 </style>

@@ -8,7 +8,8 @@ import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import FactList from '../FactList.vue';
 import HandOver from '../work/HandOver.vue';
-import PageSection from '../../PageSection.vue';
+import RowList from '../RowList.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import UiButton from '../../UiButton.vue';
 import { duties as api, legalWork } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
@@ -47,6 +48,15 @@ const whoAndWhen = (one) => inOneLine([
     one.name ? asWritten(one.name) : t('legal.duty.work.unheld'),
     one.target_on && t('legal.duty.work.by', { date: formatDate(one.target_on, locale.value) }),
 ], locale.value);
+
+const given = computed(() => props.duty.assignees.map((one) => ({ key: one.task_id, one, name: titleOf(one), about: [whoAndWhen(one)] })));
+const called = computed(() => props.duty.escalations.map((row) => ({
+    key: row.id,
+    row,
+    name: askedIn(row),
+    quote: row.reason,
+    about: [row.answered_at && t('legal.duty.work.answered', { name: asWritten(row.answered_by), date: formatDate(row.answered_at, locale.value) })],
+})));
 
 const handing = ref(null);
 const work = computed(() => handing.value && { id: handing.value.task_id, kind: handing.value.kind, entity: props.duty.legal_entity_id, title: handing.value.title, holder: handing.value.assigned_to });
@@ -95,34 +105,23 @@ const form = computed(() => {
 </script>
 
 <template>
-  <PageSection :title="t('legal.duty.work.title')">
-    <div class="boxed">
+  <SheetPart :title="t('legal.duty.work.title')">
+    <div class="held">
       <FactList :facts="facts" />
-      <ul v-if="duty.assignees.length > 0" class="calls">
-        <li v-for="one in duty.assignees" :key="one.task_id" class="call">
-          <div class="call__what">
-            <p class="call__who"><bdi>{{ titleOf(one) }}</bdi></p>
-            <p class="call__quiet">{{ isolateFigures(whoAndWhen(one)) }}</p>
-          </div>
+      <RowList v-if="given.length > 0" :rows="given" bare>
+        <template #acts="{ row: { one } }">
           <UiButton
             v-if="one.may_hand_on"
             size="sm"
-            variant="secondary"
+            variant="ghost"
             :aria-label="t('legal.inbox.stepOn', { step: t(one.name ? 'legal.handOver.act' : 'legal.duty.work.give'), what: titleOf(one) })"
             @click="handing = one"
           >{{ t(one.name ? 'legal.handOver.act' : 'legal.duty.work.give') }}</UiButton>
-        </li>
-      </ul>
-      <ul v-if="duty.escalations.length > 0" class="calls">
-        <li v-for="row in duty.escalations" :key="row.id" class="call">
-          <div class="call__what">
-            <p class="call__who">{{ isolateFigures(askedIn(row)) }}</p>
-            <p v-if="row.reason" class="call__quiet"><bdi>{{ row.reason }}</bdi></p>
-            <p v-if="row.answered_at" class="call__quiet">{{ isolateFigures(t('legal.duty.work.answered', { name: asWritten(row.answered_by), date: formatDate(row.answered_at, locale) })) }}</p>
-          </div>
-          <UiButton v-if="isMine(row)" size="sm" @click="start('answer', row)">{{ t('legal.duty.work.answer') }}</UiButton>
-        </li>
-      </ul>
+        </template>
+      </RowList>
+      <RowList v-if="called.length > 0" :rows="called" bare>
+        <template #acts="{ row: { row } }"><UiButton v-if="isMine(row)" size="sm" @click="start('answer', row)">{{ t('legal.duty.work.answer') }}</UiButton></template>
+      </RowList>
       <div v-if="mayWrite && !closed" class="acts">
         <UiButton variant="secondary" size="sm" @click="start('give')">{{ t('legal.duty.work.give') }}</UiButton>
         <UiButton v-if="steps.length > 0" variant="secondary" size="sm" @click="start('move')">{{ t('legal.duty.work.move') }}</UiButton>
@@ -132,21 +131,10 @@ const form = computed(() => {
     </div>
     <ActForm v-if="form" open :title="t(`legal.duty.work.${doing.act}`)" v-bind="form" @close="doing = null" @done="emit('changed')" />
     <HandOver :work="work" @close="handing = null" @done="handed" />
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>
-.boxed {
-    padding: var(--space-2) var(--space-4);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.calls { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--border); }
-.call { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-5); padding-block: var(--space-3); }
-.call + .call { border-block-start: 1px solid var(--border); }
-.call__what { flex: 1 1 20rem; min-width: 0; }
-.call__what p { margin: 0; }
-.call__who { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.call__quiet { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
-.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-3) var(--space-2); border-block-start: 1px solid var(--border); }
+.held { display: grid; gap: var(--space-3); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

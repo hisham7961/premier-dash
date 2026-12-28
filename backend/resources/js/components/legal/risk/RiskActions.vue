@@ -7,15 +7,16 @@
  */
 import { computed, ref, watch } from 'vue';
 import ActForm from '../ActForm.vue';
+import DueDay from '../DueDay.vue';
 import HandOn from '../work/HandOn.vue';
+import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { legalWork, risks as api } from '../../../api/endpoints.js';
 import { useResource } from '../../../composables/useResource.js';
 import { calledApart } from '../../../lib/bilingual.js';
-import { formatDate, formatNumber } from '../../../lib/format.js';
+import { formatNumber } from '../../../lib/format.js';
 import { choices, nameIn } from '../../../lib/legalRisk.js';
 import { noDeadlineOf } from '../../../lib/legalWork.js';
-import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -56,33 +57,33 @@ function standing(one) {
         : words;
 }
 
-const by = (one) => (one.target_on ? t('legal.risk.work.byDate', { date: formatDate(one.target_on, locale.value) }) : t('legal.risk.work.noDate'));
+const rows = computed(() => work.value.map((one) => ({
+    key: one.id,
+    one,
+    name: nameIn(one.title ?? t('legal.risk.titleWithheld')),
+    about: [
+        [standing(one), one.responsible ?? t('legal.risk.unassigned')].join(locale.value === 'ar' ? '، ' : ', '),
+        one.detail && nameIn(one.detail),
+        one.blocked_reason && { text: nameIn(one.blocked_reason), tone: 'danger' },
+        one.is_live && one.target_misses_the_deadline && { text: t('legal.risk.work.afterTheLaw'), tone: 'danger' },
+    ],
+})));
 </script>
 
 <template>
-  <div>
-    <p v-if="work.length === 0" class="none">{{ t('legal.risk.work.none') }}</p>
-    <p v-else-if="noDeadline" class="none why">{{ t(`legal.shared.noDeadline.${noDeadline}`) }}</p>
-    <ul v-if="work.length > 0" class="work">
-      <li v-for="one in work" :key="one.id" class="work__one" :class="{ 'work__one--over': !one.is_live }">
-        <div class="work__what">
-          <p class="work__title">{{ nameIn(one.title ?? t('legal.risk.titleWithheld')) }}</p>
-          <p v-if="one.detail" class="work__quiet">{{ nameIn(one.detail) }}</p>
-          <p v-if="one.blocked_reason" class="work__held">{{ nameIn(one.blocked_reason) }}</p>
-        </div>
-        <div class="work__who">
-          <p><bdi>{{ one.responsible ?? t('legal.risk.unassigned') }}</bdi></p>
-          <p class="work__quiet">{{ isolateFigures(by(one)) }}</p>
-          <p v-if="one.is_live && one.target_misses_the_deadline" class="work__late">{{ t('legal.risk.work.afterTheLaw') }}</p>
-        </div>
-        <div class="work__state">
-          <p>{{ isolateFigures(standing(one)) }}</p>
-          <button v-if="mayWrite && one.is_live" type="button" class="work__move" @click="moving = one">{{ t('legal.risk.work.change') }}</button>
-          <HandOn :work="one.hand_on" :title="one.title" @done="emit('changed')" />
-        </div>
-      </li>
-    </ul>
-    <UiButton v-if="mayWrite && !risk.is_closed" variant="secondary" class="add" @click="adding = true">{{ t('legal.risk.work.add') }}</UiButton>
+  <div class="work">
+    <p v-if="work.length === 0" class="note">{{ t('legal.risk.work.none') }}</p>
+    <RowList v-else :rows="rows" bare>
+      <template #aside="{ row }">
+        <DueDay :on="row.one.target_on" :over="!row.one.is_live">{{ t('legal.risk.work.noDate') }}</DueDay>
+      </template>
+      <template #acts="{ row }">
+        <UiButton v-if="mayWrite && row.one.is_live" size="sm" variant="ghost" :aria-label="`${t('legal.risk.work.change')}: ${row.name}`" @click="moving = row.one">{{ t('legal.risk.work.change') }}</UiButton>
+        <HandOn :work="row.one.hand_on" :title="row.one.title" @done="emit('changed')" />
+      </template>
+    </RowList>
+    <p v-if="noDeadline" class="note">{{ t(`legal.shared.noDeadline.${noDeadline}`) }}</p>
+    <UiButton v-if="mayWrite && !risk.is_closed" variant="secondary" size="sm" class="add" @click="adding = true">{{ t('legal.risk.work.add') }}</UiButton>
 
     <ActForm
       :open="adding"
@@ -108,42 +109,7 @@ const by = (one) => (one.target_on ? t('legal.risk.work.byDate', { date: formatD
 </template>
 
 <style scoped>
-.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.why { margin-block-end: var(--space-2); font-size: var(--type-1); }
-.work {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.work__one {
-    display: grid;
-    gap: var(--space-2) var(--space-5);
-    padding: var(--space-3) var(--space-4);
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-}
-.work__one + .work__one { border-block-start: 1px solid var(--border); }
-.work__one--over .work__title { font-weight: 400; color: var(--text-muted); }
-.work p { margin: 0; overflow-wrap: anywhere; }
-.work__title { font-weight: 500; color: var(--text); }
-.work__quiet { font-size: var(--type-1); color: var(--text-muted); }
-.work__held { font-size: var(--type-1); color: var(--warning-text); }
-.work__late { font-size: var(--type-1); font-weight: 500; color: var(--danger-text); }
-.work__move {
-    padding: var(--space-1) 0;
-    font: inherit;
-    font-size: var(--type-1);
-    font-weight: 500;
-    color: var(--brand-ink);
-    background: none;
-    border: 0;
-    cursor: pointer;
-}
-.work__move:hover { text-decoration: underline; }
-.add { margin-block-start: var(--space-3); }
-@media (min-width: 720px) {
-    .work__one { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.8fr); }
-}
+.work { display: grid; gap: var(--space-3); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.add { justify-self: start; }
 </style>

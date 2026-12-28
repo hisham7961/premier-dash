@@ -1,25 +1,24 @@
 <script setup>
 /*
  * What waits for one person: the work given to them, the decisions they may take and the duties
- * they were asked to step in on.
+ * they were asked to step in on. The list leads, the late first; how many are late stands on the signal over it.
  *
  * It keeps nothing of its own. A decision is taken on the approvals page and a duty is answered on
  * its own; only a piece of work is started, stopped and finished from here. What they were told
  * about the center and have not read stands beneath it.
  */
 import WorkBehind from '../../components/workforce/shared/WorkBehind.vue';
-import FirstFew from '../../components/FirstFew.vue';
 import { computed, ref, watch } from 'vue';
 import ActForm from '../../components/legal/ActForm.vue';
+import DueGroups from '../../components/legal/work/DueGroups.vue';
 import CenterAlerts from '../../components/legal/work/CenterAlerts.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import FinishWork from '../../components/legal/work/FinishWork.vue';
 import HandOver from '../../components/legal/work/HandOver.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import ListNotes from '../../components/legal/ListNotes.vue';
 import RecurringWork from '../../components/legal/work/RecurringWork.vue';
+import Register from '../../components/layout/Register.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiField from '../../components/UiField.vue';
@@ -30,7 +29,7 @@ import { legalWork as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { asWritten, saidIn } from '../../lib/bilingual.js';
 import { formatNumber } from '../../lib/format.js';
-import { counted, said } from '../../lib/legalDuty.js';
+import { said } from '../../lib/legalDuty.js';
 import { byDue, DUE_STATES, STEP_STATES } from '../../lib/legalWork.js';
 import { useAcrossEntities } from '../../composables/useAcrossEntities.js';
 import { useAct } from '../../composables/useAct.js';
@@ -52,8 +51,14 @@ const meta = computed(() => answer.value?.meta);
 watch(meta, () => auth.heardWaiting(meta.value?.waiting));
 const whose = computed(() => filters.value.entity === '' && list.entities.value.length > 0);
 
-const lines = computed(() => DUE_STATES.filter((code) => meta.value.counts[code] > 0)
-    .map((code) => isolateFigures(tn(`legal.inbox.count.${code}`, meta.value.counts[code]))));
+const total = computed(() => meta.value?.counts.total ?? 0);
+/** The day it is due in is the narrowing worth a press: each time that holds something, with how much. */
+const lenses = computed(() => [
+    { key: 'any', label: t('legal.inbox.anyTime') },
+    ...DUE_STATES.filter((code) => meta.value?.counts[code] > 0 || filters.value.due === code)
+        .map((code) => ({ key: code, label: said(meta.value?.due_states?.find((one) => one.code === code) ?? { en: code, ar: code }, locale.value), held: code === 'overdue' ? undefined : meta.value?.counts[code] })),
+]);
+const late = computed(() => ({ key: 'overdue', lens: 'overdue', label: lenses.value.find(({ key }) => key === 'overdue')?.label ?? '', held: meta.value?.counts.overdue }));
 /** Of what belongs to companies that are not chosen, only how much there is. */
 const elsewhere = computed(() => (meta.value?.elsewhere > 0 ? isolateFigures(tn('legal.inbox.elsewhere', meta.value.elsewhere)) : null));
 
@@ -61,7 +66,6 @@ const elsewhere = computed(() => (meta.value?.elsewhere > 0 ? isolateFigures(tn(
 
 const menu = (all, rows) => [{ value: '', label: t(`legal.inbox.${all}`) }, ...(rows ?? []).map((row) => ({ value: row.code, label: said(row, locale.value) }))];
 const kinds = computed(() => menu('anyKind', meta.value?.kinds));
-const days = computed(() => menu('anyTime', meta.value?.due_states));
 const states = computed(() => menu('anyState', meta.value?.states));
 
 /** Those chosen at the top of the page. One of them alone is no choice. */
@@ -121,71 +125,52 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('star
   <LegalPage :title="t('legal.inbox.title')" :subtitle="t('legal.inbox.subtitle')" :follows="['place']">
     <WorkTabs />
 
-    <LeadFigure v-if="answer && meta.counts.total > 0" :label="t('legal.inbox.waiting')" :metric="counted(meta.counts.total)" kind="count">
-      <ul class="lines figures"><li v-for="line in [...lines, elsewhere].filter(Boolean)" :key="line">{{ line }}</li></ul>
-    </LeadFigure>
-
-    <div v-if="answer && (meta.counts.total > 0 || list.narrowed.value > 0)" class="narrow">
-      <FilterBar class="menus" :hidden="tuckedAway">
-        <UiField v-if="list.entities.value.length > 0" :label="t('legal.frame.entity')" for-id="inbox-entity">
-          <UiSelect id="inbox-entity" :model-value="filters.entity" :options="list.entities.value" @update:model-value="list.set({ entity: $event })" />
-        </UiField>
-        <UiField :label="t('legal.inbox.kind')" for-id="inbox-kind">
-          <UiSelect id="inbox-kind" :model-value="filters.kind" :options="kinds" @update:model-value="list.set({ kind: $event })" />
-        </UiField>
-        <UiField :label="t('legal.inbox.due')" for-id="inbox-due">
-          <UiSelect id="inbox-due" :model-value="filters.due" :options="days" @update:model-value="list.set({ due: $event })" />
-        </UiField>
-        <template #more>
-          <UiField :label="t('legal.inbox.state')" for-id="inbox-state">
-            <UiSelect id="inbox-state" :model-value="filters.state" :options="states" @update:model-value="list.set({ state: $event })" />
+    <p v-if="followed && answer && !isThere" class="missing" role="status">{{ t('legal.inbox.notHere') }}</p>
+    <Register
+      v-if="answer && (total > 0 || list.narrowed.value > 0)"
+      :label="t('legal.inbox.title')"
+      :noun="t('legal.inbox.waiting')"
+      :held="cut.length === 0 && list.narrowed.value > 0 ? items.length : total"
+      :notes="[elsewhere].filter(Boolean)"
+      :exception="late.held > 0 ? late : null"
+      :lenses="lenses"
+      :on="filters.due || 'any'"
+      @lens="list.set({ due: $event === 'any' ? '' : $event })"
+    >
+      <template #bar>
+        <FilterBar :clear="list.narrowed.value > 0 ? () => list.clear() : null" :hidden="tuckedAway">
+          <UiField v-if="list.entities.value.length > 0" :label="t('legal.frame.entity')" for-id="inbox-entity">
+            <UiSelect id="inbox-entity" :model-value="filters.entity" :options="list.entities.value" @update:model-value="list.set({ entity: $event })" />
           </UiField>
-          <UiField v-if="companies.length > 1" :label="t('legal.inbox.company')" for-id="inbox-company">
-            <UiSelect
-              id="inbox-company"
-              :model-value="filters.company"
-              :options="[{ value: '', label: t('legal.inbox.everyCompany') }, ...companies.map(({ id, name }) => ({ value: String(id), label: name }))]"
-              @update:model-value="list.set({ company: $event })"
-            />
+          <UiField :label="t('legal.inbox.kind')" for-id="inbox-kind">
+            <UiSelect id="inbox-kind" :model-value="filters.kind" :options="kinds" @update:model-value="list.set({ kind: $event })" />
           </UiField>
-        </template>
-      </FilterBar>
-      <button v-if="list.narrowed.value > 0" type="button" class="clear" @click="list.clear()">{{ t('legal.frame.clearFilters') }}</button>
-    </div>
-
-    <ResourceState :resource="list.resource" :rows="5">
-      <p v-if="followed && !isThere" class="missing" role="status">{{ t('legal.inbox.notHere') }}</p>
-      <StateBlock
-        v-if="items.length === 0"
-        state="empty"
-        :title="t(meta.counts.total > 0 ? 'legal.inbox.noneMatch' : elsewhere ? 'legal.inbox.noneHere' : 'legal.inbox.none')"
-        :body="meta.counts.total > 0 ? null : (elsewhere ?? t('legal.inbox.noneBody'))"
-        :retryable="false"
-      />
-      <div v-else>
-        <div class="waiting">
-          <section v-for="group in byDue(items)" :key="group.code" class="waiting__group" :aria-label="said(group.words, locale)">
-            <h2 class="waiting__name" :class="{ 'waiting__name--late': group.code === 'overdue' }">{{ said(group.words, locale) }}</h2>
-            <FirstFew v-slot="{ rows: shown }" :rows="group.items" :most="group.code === 'overdue' ? group.items.length : 6" :named="group.items.findIndex(({ key }) => key === followed)" inset>
-            <ul>
-              <li v-for="item in shown" :id="item.key" :key="item.key">
-                <WorkRow
-                  :item="item"
-                  :whose="whose"
-                  :named="item.key === followed"
-                  :busy="busy"
-                  :refusals="refusedOn(item)"
-                  @step="take(item, $event)"
-                />
-              </li>
-            </ul>
-            </FirstFew>
-          </section>
-        </div>
-        <WorkBehind :tasks="items.filter((item) => String(item.key).startsWith('task:')).map(({ id, title }) => ({ id, title: saidIn(title, locale) }))" />
-        <ListNotes :notes="cut" />
-      </div>
+          <template #more>
+            <UiField :label="t('legal.inbox.state')" for-id="inbox-state">
+              <UiSelect id="inbox-state" :model-value="filters.state" :options="states" @update:model-value="list.set({ state: $event })" />
+            </UiField>
+            <UiField v-if="companies.length > 1" :label="t('legal.inbox.company')" for-id="inbox-company">
+              <UiSelect
+                id="inbox-company"
+                :model-value="filters.company"
+                :options="[{ value: '', label: t('legal.inbox.everyCompany') }, ...companies.map(({ id, name }) => ({ value: String(id), label: name }))]"
+                @update:model-value="list.set({ company: $event })"
+              />
+            </UiField>
+          </template>
+        </FilterBar>
+      </template>
+      <ResourceState :resource="list.resource" :rows="5">
+        <StateBlock v-if="items.length === 0" state="empty" :title="t('legal.inbox.noneMatch')" :retryable="false" />
+        <DueGroups v-else v-slot="{ item, state }" :groups="byDue(items)" :label="t('legal.inbox.title')" :named="followed" :notes="cut">
+          <WorkRow :item="item" :whose="whose" :state="state" :named="item.key === followed" :busy="busy" :refusals="refusedOn(item)" @step="take(item, $event)" />
+        </DueGroups>
+      </ResourceState>
+    </Register>
+    <ResourceState v-else :resource="list.resource" :rows="5">
+      <StateBlock state="empty" :title="t(elsewhere ? 'legal.inbox.noneHere' : 'legal.inbox.none')" :body="elsewhere ?? t('legal.inbox.noneBody')" :retryable="false" />
     </ResourceState>
+    <WorkBehind v-if="items.length > 0" :tasks="items.filter((item) => String(item.key).startsWith('task:')).map(({ id, title }) => ({ id, title: saidIn(title, locale) }))" />
 
     <CenterAlerts v-if="meta?.alerts?.unread > 0" :alerts="meta.alerts" @changed="list.resource.load()" />
 
@@ -220,19 +205,6 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('star
 </template>
 
 <style scoped>
-.lines { margin: 0; padding: 0; list-style: none; }
-.narrow { display: grid; gap: var(--space-1); justify-items: start; }
-.clear { min-height: 32px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
-.clear:hover { text-decoration: underline; }
-.missing { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.missing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .subject { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.waiting { background: var(--surface); border-radius: var(--radius-lg); overflow: hidden; }
-.waiting__group + .waiting__group { border-block-start: 1px solid var(--border); }
-.waiting__name { margin: 0; padding: var(--space-3) var(--space-4) 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text-muted); }
-.waiting__name--late { color: var(--danger-text); }
-.waiting ul { margin: 0; padding: 0; list-style: none; }
-.waiting li + li { border-block-start: 1px solid var(--border); }
-@media (min-width: 720px) {
-    .waiting__name { padding-inline: var(--space-5); }
-}
 </style>

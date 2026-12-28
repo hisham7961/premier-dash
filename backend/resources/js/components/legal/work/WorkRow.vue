@@ -7,15 +7,17 @@
  * everybody's work it says who has it, and it is only given to somebody else from there.
  */
 import { computed } from 'vue';
+import DaysAway from '../DaysAway.vue';
 import HandOn from './HandOn.vue';
 import OfficerMark from '../officer/OfficerMark.vue';
+import OpenableName from '../../OpenableName.vue';
 import RefusalNote from '../RefusalNote.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
-import { howFar, inOneLine, periodName, said } from '../../../lib/legalDuty.js';
+import { inOneLine, periodName, said } from '../../../lib/legalDuty.js';
 import { noDeadlineOf, stepsFor, WORK_TONES } from '../../../lib/legalWork.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
@@ -29,13 +31,15 @@ const props = defineProps({
     everybodys: { type: Boolean, default: false },
     /** The one an address asked for. */
     named: { type: Boolean, default: false },
+    /** How far along it is, where most of the list does not say the same. */
+    state: { type: Boolean, default: true },
     busy: { type: Boolean, default: false },
     /** Why the last thing said about it was refused. */
     refusals: { type: Array, default: () => [] },
 });
 defineEmits(['step', 'changed']);
 
-const { t, tn, locale } = useI18n();
+const { t, locale } = useI18n();
 const openable = useOpenable();
 
 /** What a decision is about, on its own page. The title opens the request, where it is decided. */
@@ -100,10 +104,7 @@ const finished = computed(() => {
 <template>
   <div class="work" :class="{ 'work--named': named }">
     <div class="work__what">
-      <p class="work__title" :class="{ 'work__title--withheld': item.is_title_withheld }">
-        <router-link v-if="openable(item.link)" :to="item.link"><bdi>{{ title }}</bdi></router-link>
-        <bdi v-else>{{ title }}</bdi>
-      </p>
+      <p class="work__title" :class="{ 'work__title--withheld': item.is_title_withheld }"><OpenableName :to="item.link"><bdi>{{ title }}</bdi></OpenableName></p>
       <p class="work__line">{{ isolateFigures(about) }}</p>
       <p v-if="everybodys" class="work__holder" :class="{ 'work__holder--none': adrift }">{{ holder }}</p>
       <p v-if="item.detail" class="work__detail"><bdi>{{ item.detail }}</bdi></p>
@@ -118,10 +119,13 @@ const finished = computed(() => {
       </p>
     </div>
     <div class="work__when">
-      <p v-if="item.on && !isOver" class="work__far figures" :class="{ 'work__far--late': item.due.code === 'overdue' }">{{ howFar(item.days_left, { t, tn }) }}</p>
-      <p v-if="item.on" class="work__line figures">{{ formatDate(item.on, locale) }}</p>
+      <p v-if="item.on" class="figures">{{ formatDate(item.on, locale) }}</p>
+      <p v-if="item.on && !isOver" class="work__line"><DaysAway :on="item.on" :left="item.days_left" :soon="7" /></p>
       <p v-if="law" class="work__line">{{ isolateFigures(law) }}</p>
-      <StatusChip v-if="WORK_TONES[item.state.code]" :tone="WORK_TONES[item.state.code]" :label="said(item.state, locale)" />
+      <template v-if="WORK_TONES[item.state.code]">
+        <StatusChip v-if="state" :tone="WORK_TONES[item.state.code]" :label="said(item.state, locale)" />
+        <span v-else class="sr-only">{{ said(item.state, locale) }}</span>
+      </template>
     </div>
     <HandOn v-if="everybodys" class="work__steps" :work="item.hand_on" :title="title" @done="$emit('changed')" />
     <div v-if="steps.length > 0" class="work__steps">
@@ -140,28 +144,29 @@ const finished = computed(() => {
 </template>
 
 <style scoped>
-.work { display: grid; gap: var(--space-2) var(--space-4); min-width: 0; padding: var(--space-4) var(--space-4); }
-.work--named { background: var(--brand-50); }
+.work { display: grid; gap: var(--space-2) var(--space-4); min-width: 0; padding: var(--space-3) var(--table-inset, var(--space-5)); }
+.work--named { background: var(--up); box-shadow: inset 3px 0 0 var(--bone); }
+[dir='rtl'] .work--named { box-shadow: inset -3px 0 0 var(--bone); }
 .work__what, .work__when { min-width: 0; }
 .work p { margin: 0; overflow-wrap: anywhere; }
-.work__title { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.work__title a { color: var(--brand-ink); text-decoration-line: underline; }
-.work__title a:hover { text-decoration: underline; }
-.work__title--withheld { font-weight: 500; color: var(--text-muted); }
-.work__line { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.work__line a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.work__holder { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.work__holder--none { color: var(--warning-text); }
-.work__detail { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.work__far { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.work__far--late { color: var(--danger-text); }
+.work__title { font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
+.work__title--withheld { color: var(--text-3); }
+.work__line { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.work__line a { color: var(--text-2); }
+.work__holder { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.work__holder--none { color: var(--watch); }
+.work__detail { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.work__when { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .work__steps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 @media (max-width: 719px) {
-    .work__when { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+    .work__when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }
 }
 @media (min-width: 720px) {
-    .work { grid-template-columns: minmax(0, 1fr) 10rem 12rem; padding-inline: var(--space-5); }
-    .work__steps { align-self: start; justify-content: flex-end; }
+    /* The day stands at the end edge of every row, and what can be done about it between the two. */
+    .work { grid-template-columns: minmax(0, 1fr) minmax(0, auto) 9.5rem; }
+    .work__what { grid-area: 1 / 1; }
+    .work__when { grid-area: 1 / 3; display: grid; align-content: start; justify-items: end; text-align: end; }
+    .work__steps { grid-area: 1 / 2; align-self: start; justify-content: flex-end; }
     .work__refused { grid-column: 1 / -1; }
 }
 </style>

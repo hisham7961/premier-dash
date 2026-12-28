@@ -1,20 +1,17 @@
 <script setup>
 /*
- * What happened to one legal entity, in one line of days: what was asked, written, decided, filed
+ * What happened to one legal entity, day by day, the latest first: what was asked, written, decided, filed
  * and put on file, each read from the record that holds it.
  *
  * A line the reader may no longer read keeps its day and its kind and says so. Left out, it would
  * read as a day on which nothing happened.
  */
 import { computed, useId } from 'vue';
-import DataTable from '../../components/DataTable.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import LegalRegister from '../../components/legal/LegalRegister.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
-import PageSection from '../../components/PageSection.vue';
-import ResourceState from '../../components/ResourceState.vue';
-import StateBlock from '../../components/StateBlock.vue';
-import TablePager from '../../components/TablePager.vue';
+import NameCell from '../../components/legal/NameCell.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
@@ -22,7 +19,6 @@ import UiSelect from '../../components/UiSelect.vue';
 import WorkspaceTabs from '../../components/legal/workspace/WorkspaceTabs.vue';
 import { legalWorkspace as api } from '../../api/endpoints.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
-import { isolateFigures } from '../../components/figureText.js';
 import { said } from '../../lib/legalDuty.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { useI18n } from '../../i18n/index.js';
@@ -33,20 +29,20 @@ const list = useLegalList(
     (entity, { kind, ...asked }, signal) => api.history(entity, { ...asked, ...(kind ? { kinds: [kind] } : {}) }, signal),
     ['kind', 'from', 'to'],
 );
-const { rows, meta, filters, resource } = list;
+const { rows, meta, filters } = list;
 
 const words = (key, values) => t(`legal.workspace.history.${key}`, values);
 const told = (one) => said(one, locale.value);
 const count = (value) => formatNumber(value, { locale: locale.value });
 
 const kinds = computed(() => (meta.value?.kinds ?? []).map((kind) => ({ value: kind.key, label: t('legal.workspace.review.counted', { what: told(kind), n: count(kind.count) }) })));
-const columns = computed(() => [
-    { key: 'on', label: words('day'), nowrap: true },
-    { key: 'what', label: words('what'), primary: true },
-    { key: 'title', label: words('about') },
-    { key: 'state', label: words('state') },
-    { key: 'by', label: words('by') },
-]);
+/** The lines of one page under their days, in the order the server gives them. */
+const days = computed(() => rows.value.reduce((all, row) => {
+    if (all.at(-1)?.on !== row.on) all.push({ on: row.on, lines: [] });
+    all.at(-1).lines.push(row);
+
+    return all;
+}, []));
 
 /** What a line is about: its title, or why there is none to read. */
 const about = (row) => (row.withheld ? told(row.note) : row.masked ? words('masked') : told(row.title) ?? words('untitled'));
@@ -61,59 +57,51 @@ const notes = computed(() => [
 <template>
   <LegalPage :title="t('legal.workspace.title')" :subtitle="t('legal.workspace.subtitle')" entity>
     <WorkspaceTabs />
-    <PageSection :title="words('title')" :subtitle="words('body')">
-      <FilterBar>
-        <UiField :label="words('show')" :for-id="`${id}-kind`">
-          <UiSelect :id="`${id}-kind`" :model-value="filters.kind" :options="kinds" :placeholder="words('all')" @update:model-value="list.set({ kind: $event })" />
-        </UiField>
-        <UiField :label="words('from')" :for-id="`${id}-from`">
-          <UiInput :id="`${id}-from`" type="date" :model-value="filters.from" @update:model-value="list.set({ from: $event })" />
-        </UiField>
-        <UiField :label="words('to')" :for-id="`${id}-to`">
-          <UiInput :id="`${id}-to`" type="date" :model-value="filters.to" @update:model-value="list.set({ to: $event })" />
-        </UiField>
-      </FilterBar>
-
-      <ResourceState :resource="resource" :rows="6">
-        <StateBlock
-          v-if="rows.length === 0"
-          state="empty"
-          :title="words(list.narrowed() > 0 ? 'noneOfThese' : 'none')"
-          :body="list.narrowed() > 0 ? '' : words('noneBody')"
-          :retryable="false"
-        >
-          <UiButton v-if="list.narrowed() > 0" size="sm" variant="secondary" @click="list.clear()">{{ t('legal.frame.clearFilters') }}</UiButton>
-        </StateBlock>
-        <template v-else>
-          <div class="frame">
-            <DataTable :columns="columns" :rows="rows" row-key="key">
-              <template #cell-on="{ row }">
-                <span class="day">{{ formatDate(row.on, locale) }}</span>
-                <span v-if="row.day_is === 'recorded'" class="quiet">{{ words('entered') }}</span>
-              </template>
-              <template #cell-what="{ row }">{{ told(row.what) }}</template>
-              <template #cell-title="{ row }">
-                <router-link v-if="row.href && !row.withheld" :to="row.href" class="open"><bdi>{{ about(row) }}</bdi></router-link>
-                <span v-else :class="{ quiet: row.withheld || row.masked || !row.title }"><bdi>{{ about(row) }}</bdi></span>
-                <span v-if="row.detail" class="quiet">{{ isolateFigures(told(row.detail)) }}</span>
-              </template>
-              <template #cell-state="{ row }">{{ told(row.state) ?? '—' }}</template>
-            </DataTable>
-          </div>
-          <TablePager v-if="meta.last_page > 1" :meta="meta" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />
-        </template>
+    <LegalRegister :list="list" :noun="words('title')" :notes="[words('body')]" :nothing="words(list.narrowed() > 0 ? 'noneOfThese' : 'noneBody')">
+      <template #bar>
+        <FilterBar :clear="list.narrowed() > 0 ? () => list.clear() : null">
+          <UiField :label="words('show')" :for-id="`${id}-kind`">
+            <UiSelect :id="`${id}-kind`" :model-value="filters.kind" :options="kinds" :placeholder="words('all')" @update:model-value="list.set({ kind: $event })" />
+          </UiField>
+          <UiField :label="words('from')" :for-id="`${id}-from`">
+            <UiInput :id="`${id}-from`" type="date" :model-value="filters.from" @update:model-value="list.set({ from: $event })" />
+          </UiField>
+          <UiField :label="words('to')" :for-id="`${id}-to`">
+            <UiInput :id="`${id}-to`" type="date" :model-value="filters.to" @update:model-value="list.set({ to: $event })" />
+          </UiField>
+        </FilterBar>
+      </template>
+      <template v-if="list.narrowed() > 0" #nothing><UiButton size="sm" variant="secondary" @click="list.clear()">{{ t('legal.frame.clearFilters') }}</UiButton></template>
+      <template #default>
+        <ol class="days">
+          <li v-for="day in days" :key="day.on" class="day">
+            <p class="day__on"><time :datetime="day.on">{{ formatDate(day.on, locale) }}</time></p>
+            <ul class="day__lines">
+              <li v-for="row in day.lines" :key="row.key" class="line">
+                <div><NameCell :to="row.withheld ? null : row.href" :name="about(row)" :under="[told(row.what), told(row.detail), row.day_is === 'recorded' ? words('entered') : null]" /></div>
+                <p class="line__stands">{{ told(row.state) }}<bdi v-if="row.by">{{ row.by }}</bdi></p>
+              </li>
+            </ul>
+          </li>
+        </ol>
         <ListNotes :notes="notes" />
-      </ResourceState>
-    </PageSection>
+      </template>
+    </LegalRegister>
   </LegalPage>
 </template>
 
 <style scoped>
-.frame { background: var(--surface); border-radius: var(--radius-lg); overflow: hidden; }
-.open { color: var(--brand-ink); text-decoration-line: underline; }
-.open:hover, .open:focus-visible { text-decoration: underline; }
-.quiet { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-@media (max-width: 640px) {
-    .frame { background: none; border: 0; border-radius: 0; overflow: visible; }
+.days, .day__lines { margin: 0; padding: 0; list-style: none; }
+.days { display: grid; gap: var(--space-6); padding: var(--space-4) var(--table-inset); }
+.day { display: grid; gap: var(--space-3) var(--space-5); }
+.day__on { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); font-variant-numeric: tabular-nums; }
+.day__lines { display: grid; gap: var(--space-4); min-width: 0; }
+.line { display: grid; gap: 0 var(--space-5); min-width: 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.line__stands { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.line__stands bdi { color: var(--text-3); }
+@media (min-width: 900px) {
+    .day { grid-template-columns: 10rem minmax(0, 1fr); }
+    .line { grid-template-columns: minmax(0, 1fr) 16rem; }
+    .line__stands { display: grid; justify-items: end; align-content: start; text-align: end; }
 }
 </style>

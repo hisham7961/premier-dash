@@ -4,12 +4,15 @@
  * decision anywhere among the companies.
  */
 import { computed } from 'vue';
-import PageSection from '../../PageSection.vue';
+import DueDay from '../DueDay.vue';
+import OpenableName from '../../OpenableName.vue';
+import Tile from '../../layout/Tile.vue';
+import TileGrid from '../../layout/TileGrid.vue';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
-import { howFar, inOneLine, periodName, said } from '../../../lib/legalDuty.js';
+import { inOneLine, periodName, said } from '../../../lib/legalDuty.js';
 
 const props = defineProps({
     /** The `today` block of the answer: `{ items, waiting, link }`. */
@@ -18,7 +21,7 @@ const props = defineProps({
     attention: { type: Object, default: null },
 });
 
-const { t, tn, locale } = useI18n();
+const { t, locale } = useI18n();
 
 const yours = computed(() => (props.today?.items ?? []).map((item) => ({
     key: item.key,
@@ -31,8 +34,8 @@ const yours = computed(() => (props.today?.items ?? []).map((item) => ({
         item.period_key && periodName(item.period_key, { t, locale: locale.value }),
         asWritten(inLocale(item.entity, 'name', locale.value) ?? ''),
     ], locale.value),
-    when: item.on ? howFar(item.days_left, { t, tn }) : t('legal.calendar.noDate'),
-    late: item.due.code === 'overdue',
+    on: item.on,
+    left: item.days_left,
 })));
 
 const wanted = computed(() => (props.attention?.rows ?? []).map((row) => ({
@@ -51,80 +54,59 @@ const wanted = computed(() => (props.attention?.rows ?? []).map((row) => ({
 </script>
 
 <template>
-  <PageSection :title="t('legal.tower.needsYou')">
-    <div class="wants">
-      <section v-if="today" class="wants__part" :aria-label="t('legal.tower.yours')">
-        <h3 class="wants__head">{{ t('legal.tower.yours') }}</h3>
-        <p v-if="yours.length === 0" class="wants__quiet">{{ t('legal.tower.yoursNone') }}</p>
-        <ul v-else class="wants__list">
-          <li v-for="item in yours" :key="item.key" class="wants__row">
-            <div class="wants__what">
-              <router-link :to="item.to" class="wants__name"><bdi>{{ item.title }}</bdi></router-link>
-              <p class="wants__line">{{ isolateFigures(item.about) }}</p>
-            </div>
-            <p class="wants__when figures" :class="{ 'wants__when--late': item.late }">{{ isolateFigures(item.when) }}</p>
-          </li>
-        </ul>
-        <router-link v-if="yours.length > 0" :to="today.link" class="wants__all">{{ t('legal.tower.yoursAll') }}</router-link>
-      </section>
+  <TileGrid :aria-label="t('legal.tower.needsYou')" role="group">
+    <Tile v-if="today" :title="t('legal.tower.yours')" :wide="attention ? 6 : 12">
+      <p v-if="yours.length === 0" class="quiet">{{ t('legal.tower.yoursNone') }}</p>
+      <ul v-else class="list">
+        <li v-for="item in yours" :key="item.key" class="row">
+          <div class="row__what">
+            <OpenableName :to="item.to" class="row__name"><bdi>{{ item.title }}</bdi></OpenableName>
+            <p class="quiet">{{ isolateFigures(item.about) }}</p>
+          </div>
+          <p class="row__when"><DueDay :on="item.on" :left="item.left" :soon="7">{{ t('legal.calendar.noDate') }}</DueDay></p>
+        </li>
+      </ul>
+      <template v-if="yours.length > 0" #foot><router-link :to="today.link" class="all">{{ t('legal.tower.yoursAll') }}</router-link></template>
+    </Tile>
 
-      <section v-if="attention" class="wants__part" :aria-label="t('legal.tower.across')">
-        <h3 class="wants__head">{{ t('legal.tower.across') }}</h3>
-        <ul v-if="wanted.length > 0" class="wants__list">
-          <li v-for="row in wanted" :key="row.key" class="wants__row">
-            <div class="wants__what">
-              <p class="wants__said" :class="{ 'wants__said--late': row.late }">
-                <router-link v-if="row.to" :to="row.to">{{ isolateFigures(row.said) }}</router-link>
-                <template v-else>{{ isolateFigures(row.said) }}</template>
-              </p>
-              <p v-if="row.about" class="wants__line">{{ isolateFigures(row.about) }}</p>
-              <ul v-if="row.companies.length > 0" class="wants__whose">
-                <li v-for="company in row.companies" :key="company.id">
-                  <router-link :to="company.to"><bdi>{{ company.name }}</bdi></router-link>
-                  <span v-if="company.count" class="figures">{{ company.count }}</span>
-                </li>
-              </ul>
-            </div>
-          </li>
-        </ul>
-        <p v-if="attention.none" class="wants__quiet">{{ said(attention.none, locale) }}</p>
-      </section>
-    </div>
-  </PageSection>
+    <Tile v-if="attention" :title="t('legal.tower.across')" :wide="today ? 6 : 12">
+      <ul v-if="wanted.length > 0" class="list">
+        <li v-for="row in wanted" :key="row.key" class="row">
+          <div class="row__what">
+            <p class="row__name" :class="{ 'row__name--late': row.late }">
+              <router-link v-if="row.to" :to="row.to">{{ isolateFigures(row.said) }}</router-link>
+              <template v-else>{{ isolateFigures(row.said) }}</template>
+            </p>
+            <p v-if="row.about" class="quiet">{{ isolateFigures(row.about) }}</p>
+            <ul v-if="row.companies.length > 0" class="whose">
+              <li v-for="company in row.companies" :key="company.id">
+                <router-link :to="company.to"><bdi>{{ company.name }}</bdi></router-link>
+                <span v-if="company.count" class="figures">{{ company.count }}</span>
+              </li>
+            </ul>
+          </div>
+        </li>
+      </ul>
+      <p v-if="attention.none" class="quiet">{{ said(attention.none, locale) }}</p>
+    </Tile>
+  </TileGrid>
 </template>
 
 <style scoped>
-.wants {
-    display: grid;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.wants__part { min-width: 0; padding: var(--space-4); }
-.wants__part + .wants__part { border-block-start: 1px solid var(--border); }
-.wants__head { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text-muted); }
-.wants__list, .wants__whose { margin: 0; padding: 0; list-style: none; }
-.wants__row { display: flex; align-items: flex-start; gap: var(--space-1) var(--space-4); padding-block: var(--space-3); }
-.wants__row + .wants__row { border-block-start: 1px solid var(--border); }
-.wants__what { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.wants__what p { margin: 0; line-height: var(--leading-body); }
-.wants__name { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.wants__said { font-size: var(--type-1); color: var(--text); }
-.wants__said--late { font-weight: 500; }
-.wants__said a { color: inherit; }
-.wants__name:hover, .wants__whose a:hover { text-decoration: underline; }
-.wants__line { font-size: var(--type-1); color: var(--text-muted); }
-.wants__when { flex: none; margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
-.wants__when--late { font-weight: 500; color: var(--danger-text); }
-.wants__whose { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
-.wants__whose li { display: inline-flex; gap: var(--space-2); }
-.wants__whose a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.wants__quiet { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
-.wants__all { display: inline-block; margin-block-start: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-
-@media (min-width: 900px) {
-    .wants { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .wants__part { padding: var(--space-4) var(--space-5); }
-    .wants__part + .wants__part { border-block-start: 0; border-inline-start: 1px solid var(--border); }
-    .wants__part:only-child { grid-column: 1 / -1; }
-}
+.list, .whose { margin: 0; padding: 0; list-style: none; }
+.list { display: grid; gap: var(--space-4); }
+.row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-4); }
+.row__what { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.row p { margin: 0; line-height: var(--leading-body); }
+.row__name { font-size: var(--type-2); color: var(--text); }
+.row__name a { color: inherit; }
+/* What is late is marked at its start, so that it is found without a red sentence on every other line. */
+.row__name--late::before { content: ''; display: inline-block; inline-size: var(--space-2); block-size: var(--space-2); margin-inline-end: var(--space-2); border-radius: var(--corner-pill); background: var(--critical); }
+.row .row__when { flex: none; text-align: end; font-size: var(--type-1); }
+.quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.list + .quiet { margin-block-start: var(--space-4); }
+.whose { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.whose li { display: inline-flex; gap: var(--space-2); }
+.whose a { color: var(--text-2); }
+.all { font-size: var(--type-1); color: var(--text-2); }
 </style>

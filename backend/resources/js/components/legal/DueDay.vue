@@ -18,6 +18,8 @@ const props = defineProps({
     /** Days before it at which it wants attention. */
     soon: { type: Number, default: 14 },
     over: { type: Boolean, default: false },
+    /** The days left as the server counted them, where it did. */
+    left: { type: Number, default: null },
 });
 
 const { locale } = useI18n();
@@ -27,7 +29,7 @@ const day = computed(() => formatDay(props.on, locale.value));
 <template>
   <span v-if="on" class="due">
     <bdi class="due__day">{{ day }}</bdi>
-    <DaysAway v-if="!over" :on="on" :soon="soon" class="due__away" />
+    <DaysAway v-if="!over" :on="on" :soon="soon" :left="left" class="due__away" />
   </span>
   <span v-else class="due due--none"><slot /></span>
 </template>

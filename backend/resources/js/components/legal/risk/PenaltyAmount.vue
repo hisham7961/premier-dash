@@ -7,12 +7,16 @@ import { computed } from 'vue';
 import FigureValue from '../../FigureValue.vue';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ risk: { type: Object, required: true } });
+const props = defineProps({
+    risk: { type: Object, required: true },
+    /** Off where the label over the figure says already what it rests on. */
+    saysBasis: { type: Boolean, default: true },
+});
 
 const { t } = useI18n();
 
 /** One worked out from a rule carries the mark of an estimate already. The others need a word. */
-const basis = computed(() => (props.risk.penalty?.basis === 'expected' ? null : props.risk.penalty?.basis));
+const basis = computed(() => (!props.saysBasis || props.risk.penalty?.basis === 'expected' ? null : props.risk.penalty?.basis));
 </script>
 
 <template>

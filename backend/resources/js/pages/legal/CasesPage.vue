@@ -98,7 +98,7 @@ const columns = computed(() => withCompany([
     { key: 'title', label: t('legal.case.one'), primary: true, prose: true },
     { key: 'stage', label: t('legal.case.stage') },
     { key: 'responsible', label: t('legal.risk.responsibleLabel') },
-    { key: 'next', label: t('legal.case.nextDate'), align: 'end', nowrap: true },
+    { key: 'next', label: t('legal.case.nextDate'), align: 'end', nowrap: true, figure: true },
 ], every.value, t('legal.frame.company')));
 
 const titled = (row) => titleOf(row, locale.value) ?? t('legal.risk.titleWithheld');
@@ -143,7 +143,7 @@ const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id
         <UiButton variant="secondary" @click="opening = true">{{ t('legal.case.open') }}</UiButton>
       </template>
       <template #bar>
-        <FilterBar :hidden="list.narrowed(BEHIND)">
+        <FilterBar :hidden="list.narrowed(BEHIND)" :clear="narrowed ? () => list.clear() : null">
           <UiField v-for="menu in menus.filter(({ key }) => !BEHIND.includes(key))" :key="menu.key" :label="menu.label" :for-id="`cases-${menu.key}`">
             <UiSelect :id="`cases-${menu.key}`" :model-value="filters[menu.key]" :options="menu.options" @update:model-value="list.set({ [menu.key]: $event })" />
           </UiField>

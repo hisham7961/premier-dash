@@ -3,14 +3,13 @@
  * Everybody's work: who has each piece and by when, and what nobody has.
  *
  * For whoever gives the work out. It is given to somebody else from here or from the page of what it
- * is about, and it is finished by whoever has it, on their own list.
+ * is about, and it is finished by whoever has it, on their own list. What nobody has stands on the signal.
  */
-import FirstFew from '../../components/FirstFew.vue';
 import { computed } from 'vue';
+import DueGroups from '../../components/legal/work/DueGroups.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import ListNotes from '../../components/legal/ListNotes.vue';
+import Register from '../../components/layout/Register.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import TablePager from '../../components/TablePager.vue';
@@ -19,17 +18,16 @@ import UiSelect from '../../components/UiSelect.vue';
 import WorkRow from '../../components/legal/work/WorkRow.vue';
 import WorkTabs from '../../components/legal/work/WorkTabs.vue';
 import { legalWork as api } from '../../api/endpoints.js';
-import { isolateFigures } from '../../components/figureText.js';
 import { calledApart } from '../../lib/bilingual.js';
 import { formatNumber } from '../../lib/format.js';
-import { counted, said } from '../../lib/legalDuty.js';
+import { said } from '../../lib/legalDuty.js';
 import { byDue, NOBODY, whoseWork } from '../../lib/legalWork.js';
 import { useAcrossEntities } from '../../composables/useAcrossEntities.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useI18n } from '../../i18n/index.js';
 
-const { t, tn, locale } = useI18n();
+const { t, locale } = useI18n();
 const auth = useAuthStore();
 const selection = useFilterStore();
 
@@ -44,8 +42,18 @@ const whose = computed(() => filters.value.entity === '' && list.entities.value.
 const isOver = computed(() => ['done', 'cancelled'].includes(filters.value.state));
 const groups = computed(() => (isOver.value ? [{ code: 'over', items: items.value, words: null }] : byDue(items.value)));
 
-const lines = computed(() => ['unassigned', 'overdue', 'blocked', 'next_7_days'].filter((code) => meta.value.counts[code] > 0)
-    .map((code) => isolateFigures(tn(`legal.${['unassigned', 'blocked'].includes(code) ? 'everybody' : 'inbox'}.count.${code}`, meta.value.counts[code]))));
+const counts = computed(() => meta.value?.counts ?? { total: 0 });
+const unassigned = computed(() => ({ key: 'nobody', lens: 'nobody', label: t('legal.everybody.nobody'), held: counts.value.unassigned }));
+/** The three things that go wrong with work: nobody has it, it is late, it is stopped. */
+const lenses = computed(() => [
+    { key: 'all', label: t('legal.everybody.stillToDo'), shows: {} },
+    { key: 'nobody', label: t('legal.everybody.nobody'), shows: { person: NOBODY }, when: counts.value.unassigned },
+    ...['overdue', 'next_7_days'].map((due) => ({ key: due, label: named(meta.value?.due_states, due), shows: { due }, when: counts.value[due], held: counts.value[due] })),
+    { key: 'blocked', label: named(meta.value?.states, 'blocked'), shows: { state: 'blocked' }, when: counts.value.blocked, held: counts.value.blocked },
+].filter(({ when = 1, shows }) => when > 0 || isOn(shows)));
+const named = (rows, code) => said(rows?.find((row) => row.code === code) ?? { en: code, ar: code }, locale.value);
+const isOn = (shows) => ['person', 'due', 'state'].every((name) => (filters.value[name] || '') === (shows[name] ?? ''));
+const look = (key) => ask({ person: '', due: '', state: '', ...lenses.value.find((lens) => lens.key === key)?.shows });
 
 /* ── Narrowing it ──────────────────────────────────────────────────────────────────────── */
 
@@ -76,79 +84,58 @@ const cut = computed(() => (meta.value?.is_cut
   <LegalPage :title="t('legal.everybody.title')" :subtitle="t('legal.everybody.subtitle')" :follows="['place']">
     <WorkTabs />
 
-    <LeadFigure v-if="answer && meta.counts.total > 0" :label="t('legal.everybody.stillToDo')" :metric="counted(meta.counts.total)" kind="count">
-      <ul class="lines figures"><li v-for="line in lines" :key="line">{{ line }}</li></ul>
-    </LeadFigure>
-
-    <div v-if="answer && (meta.counts.total > 0 || narrowed > 0)" class="narrow">
-      <FilterBar class="menus" :hidden="tuckedAway">
-        <UiField v-if="list.entities.value.length > 0" :label="t('legal.frame.entity')" for-id="everybody-entity">
-          <UiSelect id="everybody-entity" :model-value="filters.entity" :options="list.entities.value" @update:model-value="ask({ entity: $event })" />
-        </UiField>
-        <UiField :label="t('legal.everybody.person')" for-id="everybody-person">
-          <UiSelect id="everybody-person" :model-value="filters.person" :options="people" @update:model-value="ask({ person: $event })" />
-        </UiField>
-        <UiField :label="t('legal.everybody.work')" for-id="everybody-work">
-          <UiSelect id="everybody-work" :model-value="filters.work" :options="works" @update:model-value="ask({ work: $event })" />
-        </UiField>
-        <template #more>
-          <UiField :label="t('legal.inbox.due')" for-id="everybody-due">
-            <UiSelect id="everybody-due" :model-value="filters.due" :options="days" @update:model-value="ask({ due: $event })" />
+    <Register
+      v-if="answer && (counts.total > 0 || narrowed > 0)"
+      :label="t('legal.everybody.title')"
+      :noun="t('legal.everybody.stillToDo')"
+      :held="narrowed > 0 ? (meta.total ?? items.length) : counts.total"
+      :exception="unassigned.held > 0 ? unassigned : null"
+      :lenses="lenses"
+      :on="lenses.find(({ shows }) => isOn(shows))?.key ?? null"
+      @lens="look"
+    >
+      <template #bar>
+        <FilterBar :clear="narrowed > 0 ? () => list.clear() : null" :hidden="tuckedAway">
+          <UiField v-if="list.entities.value.length > 0" :label="t('legal.frame.entity')" for-id="everybody-entity">
+            <UiSelect id="everybody-entity" :model-value="filters.entity" :options="list.entities.value" @update:model-value="ask({ entity: $event })" />
           </UiField>
-          <UiField :label="t('legal.inbox.state')" for-id="everybody-state">
-            <UiSelect id="everybody-state" :model-value="filters.state" :options="states" @update:model-value="ask({ state: $event })" />
+          <UiField :label="t('legal.everybody.person')" for-id="everybody-person">
+            <UiSelect id="everybody-person" :model-value="filters.person" :options="people" @update:model-value="ask({ person: $event })" />
           </UiField>
-          <UiField v-if="companies.length > 1" :label="t('legal.inbox.company')" for-id="everybody-company">
-            <UiSelect
-              id="everybody-company"
-              :model-value="filters.company"
-              :options="[{ value: '', label: t('legal.inbox.everyCompany') }, ...companies.map(({ id, name }) => ({ value: String(id), label: name }))]"
-              @update:model-value="ask({ company: $event })"
-            />
+          <UiField :label="t('legal.everybody.work')" for-id="everybody-work">
+            <UiSelect id="everybody-work" :model-value="filters.work" :options="works" @update:model-value="ask({ work: $event })" />
           </UiField>
-        </template>
-      </FilterBar>
-      <button v-if="narrowed > 0" type="button" class="clear" @click="list.clear()">{{ t('legal.frame.clearFilters') }}</button>
-    </div>
-
-    <ResourceState :resource="list.resource" :rows="6">
-      <StateBlock
-        v-if="items.length === 0"
-        state="empty"
-        :title="t(narrowed > 0 ? 'legal.inbox.noneMatch' : 'legal.everybody.none')"
-        :body="narrowed > 0 ? null : t('legal.everybody.noneBody')"
-        :retryable="false"
-      />
-      <div v-else>
-        <div class="waiting">
-          <section v-for="group in groups" :key="group.code" class="waiting__group" :aria-label="group.words ? said(group.words, locale) : t('legal.everybody.title')">
-            <h2 v-if="group.words" class="waiting__name" :class="{ 'waiting__name--late': group.code === 'overdue' }">{{ said(group.words, locale) }}</h2>
-            <FirstFew v-slot="{ rows: shown }" :rows="group.items" :most="group.code === 'overdue' ? group.items.length : 6" inset><ul>
-              <li v-for="item in shown" :key="item.key">
-                <WorkRow :item="item" :whose="whose" everybodys @changed="list.resource.load()" />
-              </li>
-            </ul></FirstFew>
-          </section>
-        </div>
-        <ListNotes :notes="cut" />
-        <TablePager v-if="meta.last_page > 1" :meta="meta" @page="list.set({ page: String($event) })" @per-page="ask({ per_page: String($event) })" />
-      </div>
+          <template #more>
+            <UiField :label="t('legal.inbox.due')" for-id="everybody-due">
+              <UiSelect id="everybody-due" :model-value="filters.due" :options="days" @update:model-value="ask({ due: $event })" />
+            </UiField>
+            <UiField :label="t('legal.inbox.state')" for-id="everybody-state">
+              <UiSelect id="everybody-state" :model-value="filters.state" :options="states" @update:model-value="ask({ state: $event })" />
+            </UiField>
+            <UiField v-if="companies.length > 1" :label="t('legal.inbox.company')" for-id="everybody-company">
+              <UiSelect
+                id="everybody-company"
+                :model-value="filters.company"
+                :options="[{ value: '', label: t('legal.inbox.everyCompany') }, ...companies.map(({ id, name }) => ({ value: String(id), label: name }))]"
+                @update:model-value="ask({ company: $event })"
+              />
+            </UiField>
+          </template>
+        </FilterBar>
+      </template>
+      <ResourceState :resource="list.resource" :rows="6">
+        <StateBlock v-if="items.length === 0" state="empty" :title="t('legal.inbox.noneMatch')" :retryable="false" />
+        <DueGroups v-else v-slot="{ item, state }" :groups="groups" :label="t('legal.everybody.title')" :notes="cut">
+          <WorkRow :item="item" :whose="whose" :state="state" everybodys @changed="list.resource.load()" />
+        </DueGroups>
+      </ResourceState>
+      <template v-if="meta.last_page > 1" #foot><TablePager :meta="meta" @page="list.set({ page: String($event) })" @per-page="ask({ per_page: String($event) })" /></template>
+    </Register>
+    <ResourceState v-else :resource="list.resource" :rows="6">
+      <StateBlock state="empty" :title="t('legal.everybody.none')" :body="t('legal.everybody.noneBody')" :retryable="false" />
     </ResourceState>
   </LegalPage>
 </template>
 
 <style scoped>
-.lines { margin: 0; padding: 0; list-style: none; }
-.narrow { display: grid; gap: var(--space-1); justify-items: start; }
-.clear { min-height: 32px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
-.clear:hover { text-decoration: underline; }
-.waiting { background: var(--surface); border-radius: var(--radius-lg); overflow: hidden; }
-.waiting__group + .waiting__group { border-block-start: 1px solid var(--border); }
-.waiting__name { margin: 0; padding: var(--space-3) var(--space-4) 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text-muted); }
-.waiting__name--late { color: var(--danger-text); }
-.waiting ul { margin: 0; padding: 0; list-style: none; }
-.waiting li + li { border-block-start: 1px solid var(--border); }
-@media (min-width: 720px) {
-    .waiting__name { padding-inline: var(--space-5); }
-}
 </style>

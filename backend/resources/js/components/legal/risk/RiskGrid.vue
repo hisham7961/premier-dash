@@ -92,65 +92,37 @@ const list = computed(() => rows.value.flatMap((row) => row.cells.filter(({ cell
 </template>
 
 <style scoped>
-.grid { display: grid; gap: var(--space-3); }
-.grid__table {
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: separate;
-    border-spacing: 3px;
-    font-size: var(--type-1);
-}
-.grid__corner { width: 5.75rem; }
-.grid__table thead th {
-    padding: 0 var(--space-1) var(--space-2);
-    font-size: var(--type-0);
-    line-height: var(--leading-head);
-    font-weight: 500;
-    text-align: center;
-    vertical-align: bottom;
-    color: var(--text-muted);
-}
-.grid__table tbody th {
-    padding-inline-end: var(--space-2);
-    font-weight: 500;
-    text-align: start;
-    color: var(--text);
-}
-.grid__table td {
-    height: 52px;
-    padding: 0;
-    background: var(--surface-sunken);
-    border-radius: var(--radius-sm);
-}
+.grid { display: grid; gap: var(--space-4); }
+.grid__table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: var(--space-1); font-size: var(--type-1); }
+.grid__corner { width: 6rem; }
+.grid__table thead th { padding: 0 var(--space-1) var(--space-1); font-size: var(--type-0); line-height: var(--leading-head); font-weight: 400; text-align: center; vertical-align: bottom; color: var(--text-3); }
+.grid__table tbody th { padding-inline-end: var(--space-2); font-weight: 400; text-align: start; color: var(--text-2); }
+.grid__table td { height: var(--space-8); padding: 0; background: var(--up); border-radius: var(--corner-inner); }
 .cell {
     display: grid;
     place-content: center;
     justify-items: center;
     width: 100%;
     height: 100%;
-    min-height: 52px;
+    min-height: var(--space-8);
     padding: var(--space-1);
     font: inherit;
     line-height: var(--leading-head);
     color: var(--text);
     background: transparent;
     border: 1px solid transparent;
-    border-radius: var(--radius-sm);
+    border-radius: var(--corner-inner);
     cursor: pointer;
 }
-.cell--0 { border: 1px dashed var(--border-control); }
+.cell--0 { border: 1px dashed var(--control); }
 .cell--1 { background: var(--heat-1); }
 .cell--2 { background: var(--heat-2); }
-/* The page's own ground as the ink: white on the deep step by day, and dark on the pale one by night. */
-.cell--3 { color: var(--surface); background: var(--heat-4); }
-.cell:hover { border-color: var(--text-muted); }
+/* The tile's own ground as the ink: white on the deep step by day, and dark on the pale one by night. */
+.cell--3 { color: var(--tile); background: var(--heat-4); }
+.cell:hover { border-color: var(--text-3); }
 .cell:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
-.cell__count { font-size: var(--type-3); font-weight: 500; }
-.cell__remark { font-size: var(--type-0); font-weight: 500; text-align: center; }
+.cell__count { font-size: var(--type-4); font-weight: 400; }
+.cell__remark { font-size: var(--type-0); text-align: center; }
 
-@media (max-width: 480px) {
-    .grid__table { border-spacing: 2px; }
-    .grid__corner { width: 4rem; }
-    .grid__table thead th { font-size: var(--type-0); }
-}
+@media (max-width: 480px) { .grid__corner { width: 4rem; } }
 </style>
