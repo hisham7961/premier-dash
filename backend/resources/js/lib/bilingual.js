@@ -7,6 +7,9 @@ export const saidIn = (words, locale) => words?.[locale] ?? words?.en ?? null;
 /** A name inside a sentence of ours, which keeps the direction it is written in. */
 export const asWritten = (name) => (name ? `\u2068${name}\u2069` : '');
 
+/** The same in a list that turns over the line: a short last word (« FZ », « LLC ») stays with what it belongs to. */
+export const amongOthers = (name) => asWritten(name?.replace(/ (\S{1,4})$/u, '\u00a0$1'));
+
 /**
  * Which way a line of ours runs that a name of the other script may stand in: with its reader's language where it begins
  * in it or is mostly written in it. Null for anything else, such as a name alone, so that its own letters decide.

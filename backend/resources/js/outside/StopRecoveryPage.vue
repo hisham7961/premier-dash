@@ -11,6 +11,7 @@ import SecretInput from '../components/ui/SecretInput.vue';
 import UiButton from '../components/UiButton.vue';
 import UiField from '../components/UiField.vue';
 import UiIcon from '../components/UiIcon.vue';
+import CodeInput from '../components/ui/CodeInput.vue';
 import UiInput from '../components/UiInput.vue';
 import OutsideFrame from './OutsideFrame.vue';
 import { either, say, secretWords } from './language.js';
@@ -81,14 +82,14 @@ async function stop() {
           <UiInput id="recovery" v-model="recoveryCode" autocomplete="off" autocapitalize="none" spellcheck="false" :invalid="Boolean(wrong?.about('recovery_code'))" />
         </UiField>
         <UiField v-else :label="say('stop.code')" for-id="code" :error="wrong?.about('code')" required>
-          <UiInput id="code" v-model="code" inputmode="numeric" autocomplete="one-time-code" numeric :invalid="Boolean(wrong?.about('code'))" />
+          <CodeInput id="code" v-model="code" :invalid="Boolean(wrong?.about('code'))" />
         </UiField>
         <button type="button" class="asked__way" @click="otherWay">{{ say(byRecoveryCode ? 'stop.useCode' : 'stop.useRecovery') }}</button>
       </div>
 
       <p v-if="wrong && !wrong.payload?.errors" class="asked__said asked__said--wrong" role="alert"><UiIcon name="alert" :size="18" /><span>{{ wrong.sentence }}</span></p>
 
-      <UiButton type="submit" variant="primary" block :loading="sending" :disabled="!filled">{{ say('stop.send') }}</UiButton>
+      <UiButton type="submit" variant="signal" size="lg" block :loading="sending" :disabled="!filled">{{ say('stop.send') }}</UiButton>
       <p class="asked__quiet">{{ say('stop.neither') }}</p>
     </form>
   </OutsideFrame>
@@ -97,6 +98,6 @@ async function stop() {
 <style scoped>
 /* Either of the two proves the same, so the way from one to the other stands under it and not among the acts. */
 .proof { display: grid; gap: var(--space-1); }
-.go { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: var(--corner-pill); background: var(--signal); color: var(--on-signal); font-weight: 500; text-decoration: none; }
+.go { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: var(--corner-pill); background: var(--signal); color: var(--on-signal); font-weight: var(--weight-name); text-decoration: none; }
 .go:hover { background: color-mix(in srgb, var(--signal) 86%, var(--bone)); }
 </style>

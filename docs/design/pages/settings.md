@@ -49,6 +49,25 @@ these four and in this order.
 | `admin.recoveries` | Is somebody locked out and waiting? | The recoveries still open |
 | `admin.recovery` | How far is it, and whose step is next? | The person, the state and the next step with its act |
 
+## The drawing of each
+
+A page of the centre leads with one drawing of its own, on the piece that stays black in the light as well. The centre itself is graphite and teal; a colour of a matter stands only where the matter does.
+
+| Page | Drawing | Part |
+|---|---|---|
+| `settings` | Two gates, the second hatched until it is there | `access/TwoGates.vue` |
+| `admin.users` | A bead for each person, heaped by role | `access/PeopleByRole.vue` |
+| `admin.roles` | Roles across, parts of the product down, and how much of each part a role opens | `access/RoleMatrix.vue` |
+| `admin.permissions` | A bead for every right there is: held, held for some companies, held in vain, not held, sensitive | `access/PermissionDots.vue` |
+| `admin.companies` | A piece for each company in its own colour | the page |
+| `admin.odoo`, `admin.integrations` | A stream to every account or service: whole, held back, torn, or hatched where nothing is known | `access/Outlets.vue` |
+| `admin.sync` | A thread for every data set, together where they come in | `access/DataLoom.vue` |
+| `admin.ai` | A gate for each thing that has to be true before a question can be answered; the stream stops at the first that is shut | `access/WayThrough.vue` |
+| `admin.files` | The files on their way in, the scanner as a ring they pass, and beneath it a bead for each that was set aside; hatched where nothing scans | `access/Sieve.vue` |
+| `admin.audit` | A rope with a seal at every turn: whole, open where nobody has read it through, parted where something was changed | `access/SealedRope.vue` |
+
+The words beside a drawing say what it says; it is not read aloud.
+
 ## What moved where
 
 | Page | What | From | To |
@@ -75,6 +94,7 @@ these four and in this order.
 | `admin.audit` | Subject, address, what changed | Columns | The reading of the entry |
 | `admin.errors` | What can be done with a fault, and the reason | In each row, and under the table | The reading of the fault |
 | `admin.files` | Who, when, why | Columns | The reading of the file |
+| `admin.files` | The scanner: whether it answers, since when, what waits | The last part | The leading piece, since it decides what the list is worth |
 | `admin.recoveries` | What to do when one's own phone is lost | Over the table | A part of the sheet |
 
 ## Left out on purpose

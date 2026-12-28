@@ -2,7 +2,7 @@
  * The places of the application as this reader has them: the groups of the menu, each with its pages, and a center with the
  * groups of its own. The dock, the map and the row under the command bar are three drawings of this one list.
  *
- * What there is and whose it is stays with the register (`menuOf` and `leadsTo` in `components/SideNav.vue`, `navigationOf` of a center).
+ * What there is and whose it is stays with the register (`menuOf` and `leadsTo` in `lib/menu.js`, `navigationOf` of a center).
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';

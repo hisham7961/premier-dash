@@ -9,7 +9,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import EntranceFrame from '../components/frame/EntranceFrame.vue';
 import UiButton from '../components/UiButton.vue';
-import UiIcon from '../components/UiIcon.vue';
+import StateScene from '../components/ui/StateScene.vue';
 import { useWindowName } from '../composables/useWindowName.js';
 import { formatTime } from '../lib/format.js';
 import { LOCALES, useI18n } from '../i18n/index.js';
@@ -71,11 +71,11 @@ onBeforeUnmount(() => {
   <EntranceFrame :name="t('app.name')" :notice="t('auth.privateNotice')" :languages="LOCALES" :locale="locale" :label="t('app.language')" @choose="setLocale">
     <div class="asked">
       <div class="asked__head" role="status">
-        <UiIcon :name="isOffline ? 'offline' : 'alert'" :size="28" class="mark" :class="{ 'mark--offline': isOffline }" />
+        <StateScene class="mark" :state="isOffline ? 'offline' : 'error'" />
         <h1 class="asked__title">{{ t('nav.unreached') }}</h1>
         <p>{{ t(isOffline ? 'session.unreachedOffline' : 'session.unreachedBody') }}</p>
       </div>
-      <UiButton variant="primary" block :loading="trying" @click="tryAgain">{{ t('app.retry') }}</UiButton>
+      <UiButton variant="primary" size="lg" block :loading="trying" @click="tryAgain">{{ t('app.retry') }}</UiButton>
       <div class="foot">
         <p class="asked__quiet">{{ t('session.lastTried', { when: formatTime(lastTried, locale) }) }}</p>
         <button type="button" class="asked__way" @click="signOut">{{ t('session.signInAgain') }}</button>
@@ -85,7 +85,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.mark { color: var(--critical); }
-.mark--offline { color: var(--watch); }
+.mark { max-inline-size: 280px; margin-block-end: var(--space-3); }
 .foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); }
 </style>

@@ -71,12 +71,14 @@ const devices = computed(() => {
 
 <style scoped>
 .devices, .devices__each { margin: 0; padding: 0; list-style: none; }
-.devices { padding: var(--space-2) var(--table-inset) var(--space-4); }
-.devices__one { padding-block: var(--space-3); }
+.devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: var(--space-2); }
+.devices__one { align-self: start; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 5%, transparent); }
+.devices__one:has(> .devices__many[open]) { grid-column: 1 / -1; }
+.devices__row :deep(.btn) { flex: none; }
 .devices__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; }
 .devices__what { display: grid; gap: var(--space-1); min-width: 0; }
 .devices__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-2); font-weight: 500; overflow-wrap: anywhere; }
 .devices__when { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; font-size: var(--type-1); color: var(--text-3); }
 .devices__many summary { display: flex; align-items: center; min-height: 44px; }
-.devices__many .devices__each, .devices__many > :deep(.more-rows) { padding-inline-start: calc(14px + var(--space-2)); }
+.devices__many .devices__each, .devices__many > :deep(.more-rows) { padding-inline-start: var(--space-5); }
 </style>

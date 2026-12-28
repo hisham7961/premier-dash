@@ -6,7 +6,7 @@
 import { watchEffect } from 'vue';
 import EntranceFrame from '../components/frame/EntranceFrame.vue';
 import UiButton from '../components/UiButton.vue';
-import UiIcon from '../components/UiIcon.vue';
+import StateScene from '../components/ui/StateScene.vue';
 import { LANGUAGES, choose, locale, say } from './language.js';
 
 const props = defineProps({
@@ -44,8 +44,9 @@ watchEffect(() => {
       </div>
 
       <template v-else-if="refused">
-        <p class="asked__said shut" role="alert"><UiIcon :name="passes ? 'alert' : 'locked'" :size="18" /><span>{{ refused }}</span></p>
-        <UiButton v-if="passes" variant="primary" block @click="$emit('retry')">{{ say('frame.retry') }}</UiButton>
+        <StateScene :state="passes ? 'error' : 'forbidden'" class="shut__drawing" />
+        <p class="shut" role="alert">{{ refused }}</p>
+        <UiButton v-if="passes" variant="signal" size="lg" block @click="$emit('retry')">{{ say('frame.retry') }}</UiButton>
       </template>
 
       <slot v-else />
@@ -57,6 +58,6 @@ watchEffect(() => {
 .coming { display: grid; gap: var(--space-5); }
 .coming__box { height: 52px; border-radius: var(--corner-inner); }
 .coming__act { height: 52px; border-radius: var(--corner-pill); }
-.asked .shut { color: var(--text); font-size: var(--type-2); }
-.shut > .icon { color: var(--watch); }
+.asked .shut { color: var(--text); font-size: var(--type-3); line-height: var(--leading-body); }
+.shut__drawing { inline-size: 260px; max-inline-size: 100%; }
 </style>

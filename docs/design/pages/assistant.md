@@ -6,11 +6,13 @@
 
 The page has two faces, and which one is open is in the address (`?conversation=`), so that going back leaves a conversation and a link leads to it.
 
-**With nothing open** the box to ask in leads, on the ink tile, with four questions that fill it. What was asked before stands beside it as rows: the question, the day, how long it is, and only where it is near when it goes or what keeps it.
+**With nothing open** the box to ask in leads, on the ink tile, with four questions that fill it. Each has the colour of the matter it is about, and a stream runs from it into the box (`assistant/QuestionStreams.vue`). What was asked before stands beside it as rows: the question, the day, how long it is, and only where it is near when it goes or what keeps it.
 
 **With one open** it is read, not chatted. The question is quiet; the answer is large: its first figure at the size of a page's figure, then its words, its tables without lines between the rows, and its warnings where the server put them. In the margin of each answer stands what it rests on: the records that were read, how many times something was looked up, who answered, with which model and when. An answer for which nothing was looked up says so. In a narrow window, and in the panel beside a record, the margin follows the answer: it is the width of the answer that decides, since `AnswerTurn.vue` is drawn in both.
 
 A new question brings itself to the top of the window, so its answer is read from its beginning. The box stays at the foot.
+
+While an answer is being made, threads run together for as long as it takes (`assistant/ThinkingStream.vue`); it claims no share of what is done. A question stands on bone, so that what somebody asked and what was answered are never taken for each other. A question that was told to wait goes on in the conversation it waited for, and "New" stands beside the act for whoever means another.
 
 **The files** belong to the question and stand in its box: those it is about and those that want attention are in sight, the others behind one press. Each says what was read out of it, or why nothing was.
 
@@ -20,7 +22,7 @@ A new question brings itself to the top of the window, so its answer is read fro
 
 **The question.** What was I told, and what needs me.
 
-**What leads.** How many nobody has read yet, and one press that shows those alone. Under it what this person is not told yet, because a quiet list would read as a quiet business.
+**What leads.** When they came: a stream for each of the last seven days on the page, which widens at the hour something came in, with a bead for every notice in the colour of how grave it is (`notices/DaysAndHours.vue`). Beside it on lime how many nobody has read yet, and the one press that marks them. Under it what this person is not told yet, because a quiet list would read as a quiet business.
 
 **What moved.** The notices stand under the day they came, so a row needs only its hour. A notice for information says no more of itself; a warning and a critical one carry their word. One not read yet has a mark and a heavier name. One that waits for somebody stands on ground of its own with its act at its end. The whole row leads to its page.
 

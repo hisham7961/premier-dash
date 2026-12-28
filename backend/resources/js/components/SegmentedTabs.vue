@@ -53,7 +53,7 @@ function along(event) {
     max-width: 100%;
     padding: var(--space-1);
     overflow-x: auto;
-    background: var(--control);
+    background: var(--well-lit, var(--control));
     border-radius: var(--corner-pill);
     scrollbar-width: none;
 }
@@ -66,8 +66,8 @@ function along(event) {
 }
 .seg__item {
     position: relative;
-    min-height: 32px;
-    padding: 0 var(--space-3);
+    min-height: 36px;
+    padding: 0 var(--space-4);
     border: 0;
     border-radius: var(--corner-pill);
     background: transparent;
@@ -80,7 +80,7 @@ function along(event) {
 }
 .seg__item:hover { color: var(--text); }
 .seg__item--active,
-.seg__item--active:hover { color: var(--on-bone); font-weight: 500; }
+.seg__item--active:hover { color: var(--on-bone); font-weight: var(--weight-name); }
 .seg:not(.seg--marked) .seg__item--active { background: var(--bone); }
 .seg__item:focus-visible { outline-offset: -2px; border-radius: var(--corner-pill); }
 </style>

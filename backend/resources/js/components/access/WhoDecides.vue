@@ -43,7 +43,11 @@ const rows = computed(() => held.data.value.data.map((permission) => ({
 <template>
   <ResourceState :resource="held" :rows="4">
     <Sheet :title="word('title')" :notes="[word('note'), word('owners', { names: owners })]">
-      <SheetPart><FirstFew v-slot="{ rows: shown }" :rows="rows" :most="5"><RowList bare :rows="shown" /></FirstFew></SheetPart>
+      <SheetPart><FirstFew v-slot="{ rows: shown }" :rows="rows" :most="5"><RowList class="decides" bare :rows="shown" /></FirstFew></SheetPart>
     </Sheet>
   </ResourceState>
 </template>
+
+<style scoped>
+@media (min-width: 1100px) { .decides { columns: 2; column-gap: var(--space-6); } .decides > :deep(*) { break-inside: avoid; } }
+</style>

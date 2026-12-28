@@ -133,7 +133,7 @@ test('notices stand under the day they came, and those not read yet can be asked
     const rows = [notice({ created_at: '2026-12-22T08:15:00+00:00' }), notice({ id: 8, title_en: 'Of the day before', created_at: '2026-12-21T07:00:00+00:00', read_at: '2026-12-21T08:00:00+00:00' })];
     await read({ '/notifications': ({ query }) => feed(query.get('unread_only') === '1' ? rows.slice(0, 1) : rows) }, {
         look: async (page) => {
-            assert.deepEqual(page.all('h2').map((one) => one.text()), ['Today', 'Yesterday']);
+            assert.deepEqual(page.all('h2').map((one) => one.text()), ['When they came', 'Unread', 'Today', 'Yesterday']);
             await page.click('Unread');
             assert.equal(page.asked.at(-1).query.get('unread_only'), '1');
             assert.equal(page.asked.at(-1).query.get('page'), '1');

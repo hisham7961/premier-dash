@@ -81,9 +81,12 @@ const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== va
     display: inline-flex;
     align-items: center;
     max-width: 100%;
-    padding-inline-start: var(--space-3);
-    border: 1px solid var(--edge);
-    border-radius: var(--corner-inner);
+    min-height: 40px;
+    padding-inline-start: var(--space-4);
+    border-radius: var(--corner-pill);
+    background: var(--control-lit);
+    box-shadow: var(--pebble-lit);
+    font-weight: 500;
     font-size: var(--type-1);
     line-height: var(--leading-body);
     color: var(--text);
@@ -93,25 +96,28 @@ const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== va
     flex: none;
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     border: 0;
+    border-radius: var(--corner-pill);
     background: none;
     color: var(--text-2);
     font: inherit;
     font-size: var(--type-3);
     cursor: pointer;
 }
-.pick__drop:hover { color: var(--text); }
+.pick__drop:hover { background: var(--tile); color: var(--text); }
 .pick__box {
     width: 100%;
-    min-height: 44px;
-    padding: 0 var(--space-3);
-    border: 1px solid var(--edge);
+    min-height: 46px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--well-rim);
     border-radius: var(--corner-inner);
-    background: var(--control-ground, var(--tile));
+    background: var(--well);
+    box-shadow: var(--well-shade);
     color: var(--text);
     font: inherit;
 }
+.pick__box:focus-visible { outline: 1px solid var(--reached); outline-offset: 0; border-color: var(--reached); box-shadow: var(--halo); }
 .pick__box::placeholder { color: var(--text-3); }
 </style>

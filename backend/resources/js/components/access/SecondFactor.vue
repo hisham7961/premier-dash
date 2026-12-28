@@ -10,6 +10,7 @@
 import { computed, nextTick, ref } from 'vue';
 import AuthenticatorSetup from './AuthenticatorSetup.vue';
 import RecoveryCodes from './RecoveryCodes.vue';
+import TwoGates from './TwoGates.vue';
 import ActForm from '../legal/ActForm.vue';
 import PlainForm from '../legal/PlainForm.vue';
 import Tile from '../layout/Tile.vue';
@@ -18,6 +19,7 @@ import { auth as authApi } from '../../api/endpoints.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
+defineProps({ grips: { type: Object, default: () => ({}) } });
 const { t, tn } = useI18n();
 const auth = useAuthStore();
 
@@ -63,7 +65,7 @@ async function done(answer) {
 </script>
 
 <template>
-    <Tile :title="t('settings.twoFactor')" :wide="8">
+    <Tile rank="lead" :title="t('settings.twoFactor')" :wide="8" :grips="grips">
         <RecoveryCodes v-if="codes" :codes="codes" :say="word">
             <UiButton variant="primary" size="sm" @click="codes = null">{{ word('kept') }}</UiButton>
         </RecoveryCodes>
@@ -82,11 +84,12 @@ async function done(answer) {
 
             <template v-else>
                 <p class="second__lead">{{ word(auth.twoFactorEnabled ? 'whenOn' : 'whenOff') }}</p>
+                <TwoGates class="second__drawing" :second="Boolean(auth.twoFactorEnabled)" />
                 <p v-if="auth.twoFactorEnabled && left !== null" class="second__left" :class="{ 'second__left--none': left === 0 }">
                     {{ left === 0 ? word('noneLeft') : tn('settings.secondFactor.left', left) }}
                 </p>
                 <div class="second__acts">
-                    <UiButton v-if="!auth.twoFactorEnabled" variant="primary" @click="ask('on')">{{ t('settings.enableTwoFactor') }}</UiButton>
+                    <UiButton v-if="!auth.twoFactorEnabled" variant="signal" @click="ask('on')">{{ t('settings.enableTwoFactor') }}</UiButton>
                     <template v-else>
                         <UiButton :variant="left === 0 ? 'primary' : 'secondary'" @click="ask('codes')">{{ t('settings.regenerate') }}</UiButton>
                         <UiButton variant="danger-quiet" @click="ask('off')">{{ word('off') }}</UiButton>
@@ -106,14 +109,15 @@ async function done(answer) {
 </template>
 
 <style scoped>
-.second { display: flex; flex-direction: column; gap: var(--space-3); }
+.second { display: flex; flex-direction: column; gap: var(--space-3); block-size: 100%; }
 .second p { margin: 0; }
-.second__word { font-size: var(--type-5); line-height: var(--leading-head); font-weight: 300; }
+.second__word { max-inline-size: calc(100% - var(--reach, 0px)); font-size: var(--type-6); line-height: var(--leading-head); font-weight: var(--weight-lead); }
 .second__lead { max-width: 60ch; color: var(--text-2); }
-.second__left { font-size: var(--type-1); color: var(--text-2); }
-.second__left--none { font-weight: 500; color: var(--critical); }
+.second__drawing { max-inline-size: 720px; margin: auto; padding-block: var(--space-3); }
+.second__left { font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text-2); }
+.second__left--none { color: var(--critical); }
 .second__form { max-width: 22rem; }
-.second__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: var(--space-2); }
+.second__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .second__switch {
     justify-self: start;
     min-height: 32px;

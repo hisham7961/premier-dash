@@ -7,6 +7,7 @@
 import { ref, computed, watch } from 'vue';
 import UiModal from './UiModal.vue';
 import UiButton from './UiButton.vue';
+import DateRange from './ui/DateRange.vue';
 import UiField from './UiField.vue';
 import UiInput from './UiInput.vue';
 import UiSelect from './UiSelect.vue';
@@ -259,14 +260,7 @@ function apply() {
                         </button>
                     </div>
                 </div>
-                <div v-if="range === 'custom'" class="sheet__row">
-                    <UiField :label="t('filters.start')" for-id="range-start">
-                        <UiInput id="range-start" v-model="start" type="date" />
-                    </UiField>
-                    <UiField :label="t('filters.end')" for-id="range-end">
-                        <UiInput id="range-end" v-model="end" type="date" />
-                    </UiField>
-                </div>
+                <DateRange v-if="range === 'custom'" id="range" v-model:start="start" v-model:end="end" :names="[t('filters.start'), t('filters.end')]" />
             </section>
             <section v-else-if="auth.companies.length > 1" ref="companySection" class="sheet__section">
                 <h3 class="sheet__legend" :class="{ 'sr-only': at === 0 }">{{ t('filters.companies') }}</h3>

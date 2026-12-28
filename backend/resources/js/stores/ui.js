@@ -89,17 +89,29 @@ export const useUiStore = defineStore('ui', {
             this.askSubject = null;
         },
 
-        /** Stays long enough to be read: two sentences of a policy do not fit in five seconds. */
-        toast(message, tone = 'info', ttl = Math.max(5000, String(message).length * 70)) {
+        /**
+         * Stays long enough to be read: two sentences of a policy do not fit in five seconds. `act` is `{ label, run }`, for what can be
+         * taken back while it is said, and gives it a little longer.
+         */
+        toast(message, tone = 'info', ttl = Math.max(5000, String(message).length * 70), act = null) {
             const id = Date.now() + Math.random();
-            this.toasts.push({ id, message, tone });
-            if (ttl > 0) {
-                window.setTimeout(() => this.dismissToast(id), ttl);
-            }
+            const stays = act && ttl > 0 ? Math.max(ttl, 8000) : ttl;
+            this.toasts.push({ id, message, tone, act, ttl: stays, timer: stays > 0 ? window.setTimeout(() => this.dismissToast(id), stays) : null });
             return id;
         },
 
+        /** Whoever points at it or has the keyboard in it reads it to the end. */
+        holdToast(id) {
+            window.clearTimeout(this.toasts.find((toast) => toast.id === id)?.timer);
+        },
+
+        releaseToast(id) {
+            const toast = this.toasts.find((one) => one.id === id);
+            if (toast?.ttl > 0) toast.timer = window.setTimeout(() => this.dismissToast(id), 2500);
+        },
+
         dismissToast(id) {
+            this.holdToast(id);
             this.toasts = this.toasts.filter((toast) => toast.id !== id);
         },
 

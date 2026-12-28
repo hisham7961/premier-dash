@@ -12,6 +12,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import EntranceFrame from '../components/frame/EntranceFrame.vue';
+import CodeInput from '../components/ui/CodeInput.vue';
 import SecretInput from '../components/ui/SecretInput.vue';
 import UiIcon from '../components/UiIcon.vue';
 import UiButton from '../components/UiButton.vue';
@@ -19,6 +20,7 @@ import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n, LOCALES } from '../i18n/index.js';
+import { formatDate } from '../lib/format.js';
 import { ApiError } from '../api/client.js';
 
 const auth = useAuthStore();
@@ -39,6 +41,10 @@ const formError = ref(null);
 const fieldErrors = ref({});
 /** Somebody is recovering this account, which whoever holds it can stop. */
 const inRecovery = ref(false);
+
+/** The hour of whoever sits here, by their own clock. */
+const now = new Date();
+const early = now.getHours() >= 4 && now.getHours() < 12;
 
 const stage = computed(() => (auth.twoFactorChallenge ? 'two-factor' : 'password'));
 
@@ -116,6 +122,8 @@ async function submitPassword() {
 }
 
 async function submitTwoFactor() {
+    // The code is sent by itself with its last digit, and Enter may follow at once.
+    if (busy.value) return;
     busy.value = true;
     formError.value = null;
     inRecovery.value = false;
@@ -134,7 +142,7 @@ async function submitTwoFactor() {
 </script>
 
 <template>
-  <EntranceFrame :name="t('app.name')" :notice="t('auth.privateNotice')" :languages="LOCALES" :locale="locale" :label="t('app.language')" @choose="setLocale">
+  <EntranceFrame :name="t('app.name')" :notice="t('auth.privateNotice')" :greeting="t(early ? 'auth.morning' : 'auth.evening')" :day="formatDate(now, locale)" :languages="LOCALES" :locale="locale" :label="t('app.language')" @choose="setLocale">
     <form v-if="stage === 'password'" class="asked" @submit.prevent="submitPassword">
       <h1 class="asked__title">{{ t('auth.signIn') }}</h1>
 
@@ -172,7 +180,7 @@ async function submitTwoFactor() {
         </span>
       </div>
 
-      <UiButton type="submit" variant="primary" block :loading="busy">
+      <UiButton type="submit" variant="signal" size="lg" block :loading="busy">
         {{ busy ? t('auth.signingIn') : t('auth.signIn') }}
       </UiButton>
     </form>
@@ -185,7 +193,7 @@ async function submitTwoFactor() {
       </div>
 
       <UiField v-if="!useRecovery" :label="t('auth.code')" for-id="code" :error="fieldErrors.code" :hint="t('auth.twoFactorHint')" required>
-        <UiInput id="code" v-model="code" class="code-box" inputmode="numeric" autocomplete="one-time-code" numeric :invalid="Boolean(fieldErrors.code)" />
+        <CodeInput id="code" v-model="code" :invalid="Boolean(fieldErrors.code)" @full="submitTwoFactor" />
       </UiField>
 
       <UiField v-else :label="t('auth.recoveryCode')" for-id="recovery" :error="fieldErrors.recovery_code" required>
@@ -199,7 +207,7 @@ async function submitTwoFactor() {
         </span>
       </div>
 
-      <UiButton type="submit" variant="primary" block :loading="busy">{{ t('auth.verify') }}</UiButton>
+      <UiButton type="submit" variant="signal" size="lg" block :loading="busy">{{ t('auth.verify') }}</UiButton>
 
       <div class="else">
         <button type="button" class="asked__way" @click="otherWay">{{ useRecovery ? t('auth.useCode') : t('auth.useRecovery') }}</button>
@@ -213,7 +221,6 @@ async function submitTwoFactor() {
 </template>
 
 <style scoped>
-.asked :deep(.code-box) { min-height: 64px; font-size: var(--type-5); font-weight: 300; }
 .else { display: grid; gap: var(--space-2); }
 .else details { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .else summary { min-height: 40px; align-content: center; color: var(--text); }

@@ -17,6 +17,7 @@
  */
 import { computed, nextTick, ref, watch } from 'vue';
 import AnswerTurn from './AnswerTurn.vue';
+import ThinkingStream from './assistant/ThinkingStream.vue';
 import StateBlock from './StateBlock.vue';
 import UiButton from './UiButton.vue';
 import UiIcon from './UiIcon.vue';
@@ -146,10 +147,7 @@ function onKeydown(event) {
                 answer that nobody has measured; the words under it are what
                 carries under reduced motion.
             -->
-            <div v-if="sending" class="ask__working">
-                <div class="busy-bar" role="progressbar" :aria-label="t('ask.thinking')" />
-                <p aria-hidden="true">{{ t('ask.thinking') }}</p>
-            </div>
+<ThinkingStream v-if="sending" :label="t('ask.thinking')" />
         </div>
 
         <form class="ask__composer" @submit.prevent="ask()">
@@ -166,7 +164,7 @@ function onKeydown(event) {
             />
             <UiButton
                 type="submit"
-                variant="primary"
+                variant="signal"
                 size="sm"
                 :disabled="sending || question.trim().length < 2"
             >
@@ -205,14 +203,14 @@ function onKeydown(event) {
     overflow: hidden;
     border-radius: var(--corner-tile);
     background: var(--float);
-    box-shadow: var(--e3);
+    box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a), var(--e3);
 }
 .ask__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .ask__who { min-width: 0; }
 .ask__eyebrow { margin: 0; color: var(--text-3); font-size: var(--type-1); }
 /* A long product name wraps; it does not widen the panel or get an ellipsis, because the part that identifies one variant
    from another is usually at the end. */
-.ask__subject { margin: 0; font-size: var(--type-4); font-weight: 400; line-height: var(--leading-head); text-align: match-parent; overflow-wrap: anywhere; }
+.ask__subject { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); text-align: match-parent; overflow-wrap: anywhere; }
 .ask__close { display: grid; flex: none; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--corner-pill); background: var(--control); color: var(--text); cursor: pointer; }
 .ask__close:hover { background: var(--control-lit); }
 
@@ -222,11 +220,9 @@ function onKeydown(event) {
 .ask__intent:disabled { opacity: 0.55; cursor: default; }
 
 .ask__thread { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); min-height: 0; overflow-y: auto; }
-.ask__working { display: grid; gap: var(--space-2); color: var(--text-2); font-size: var(--type-1); }
-.ask__working p { margin: 0; }
 
 .ask__composer { display: flex; align-items: flex-end; gap: var(--space-2); padding: var(--space-2); padding-inline-start: var(--space-4); border: 1px solid var(--edge); border-radius: var(--corner-tile); }
-.ask__composer:focus-within { border-color: var(--text-2); }
+.ask__composer:focus-within { border-color: var(--reached); box-shadow: var(--halo); }
 .ask__input { flex: 1; min-width: 0; max-height: 30vh; padding: var(--space-1) 0; border: 0; outline: none; background: none; color: var(--text); font: inherit; font-size: var(--type-2); line-height: var(--leading-body); resize: none; field-sizing: content; }
 .ask__input::placeholder { color: var(--text-3); }
 

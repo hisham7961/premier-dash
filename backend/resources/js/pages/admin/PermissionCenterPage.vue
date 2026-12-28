@@ -33,6 +33,8 @@
 import { computed, ref, watch } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import PermissionDots from '../../components/access/PermissionDots.vue';
 import CompanyGrants from '../../components/access/CompanyGrants.vue';
 import WhoDecides from '../../components/access/WhoDecides.vue';
 import FactList from '../../components/legal/FactList.vue';
@@ -52,7 +54,7 @@ import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { isolateFigures } from '../../components/figureText.js';
-import { asWritten } from '../../lib/bilingual.js';
+import { amongOthers, asWritten } from '../../lib/bilingual.js';
 import { companiesHeld } from '../../lib/companiesHeld.js';
 import { formatList, formatNumber } from '../../lib/format.js';
 import {
@@ -168,6 +170,9 @@ const HELD = 'held';
 const DECIDED = 'decided';
 const SENSITIVE = 'sensitive';
 
+/** What a bead can say, in the words the rows use. */
+const KEYS = [{ stands: 'open', word: 'permissions.allowed' }, { stands: 'some', word: 'permissions.byCompany.some' }, { stands: 'vain', word: 'permissions.inert' }, { stands: 'closed', word: 'permissions.notAllowed' }];
+
 const filter = ref(ALL);
 const filterOptions = computed(() => [
     { value: ALL, label: t('permissions.filter.all') },
@@ -231,12 +236,14 @@ function standingOf(row) {
     return wouldHold(row) ? { key: 'vain', label: t('permissions.inert') } : { key: 'closed', label: t('permissions.notAllowed') };
 }
 
+const beads = (items) => items.map((row) => ({ key: row.key, stands: standingOf(row).key, sensitive: row.sensitive, changed: changed(row) }));
+
 /** Where they get to with it: the companies by their account, those that are not the reader's as a number. */
 const reached = computed(() => [
     ...reach.value.connections.map((one) => ({
         key: one.id,
         label: asWritten(one.name),
-        value: formatList(reach.value.companies.filter((company) => company.connection_id === one.id).map(({ name }) => asWritten(name)), locale.value),
+        value: formatList(reach.value.companies.filter((company) => company.connection_id === one.id).map(({ name }) => amongOthers(name)), locale.value),
         sentence: true,
     })).filter(({ value }) => value !== ''),
     ...(reach.value.other_companies > 0 ? [{ key: 'others', label: t('permissions.reachOthers'), value: tn('permissions.otherCompanies', reach.value.other_companies), sentence: true }] : []),
@@ -288,8 +295,9 @@ async function save() {
 
         <StateBlock v-if="people.state.value !== 'ready'" :state="people.state.value" page :rows="3" @retry="people.load()" />
         <template v-else>
-            <div class="first">
-                <Tile :title="t('permissions.person')" :wide="7">
+            <Gripping form="step" :rows="[210, 176]" :reach="150">
+                <template #lead="{ grips }">
+                <Tile rank="lead" :title="t('permissions.person')" :grips="grips">
                     <label class="sr-only" for="permission-person">{{ t('permissions.person') }}</label>
                     <UiSelect
                         id="permission-person"
@@ -300,13 +308,9 @@ async function save() {
                         @update:model-value="asked = $event"
                     />
                     <template v-if="counts && sheet.state.value === 'ready'">
-                        <p class="held"><bdi>{{ n(counts.held) }}</bdi><span class="held__of">{{ isolateFigures(t('permissions.ofAll', { total: n(counts.total) })) }}</span></p>
+                        <p class="held big"><bdi>{{ n(counts.held) }}</bdi><span class="held__of">{{ isolateFigures(t('permissions.ofAll', { total: n(counts.total) })) }}</span></p>
                         <p class="quiet">{{ t('permissions.heldSays') }}</p>
-                        <dl class="beside">
-                            <div><dt>{{ t('permissions.tally.sensitive') }}</dt><dd class="num">{{ n(counts.sensitive) }}</dd></div>
-                            <div><dt>{{ t('permissions.tally.overridden') }}</dt><dd class="num">{{ n(counts.overridden) }}</dd></div>
-                            <div><dt>{{ t('permissions.tally.conflicts') }}</dt><dd class="num">{{ n(counts.conflicts) }}</dd></div>
-                        </dl>
+                        <PermissionDots class="field" :items="beads(rows)" :size="16" />
                     </template>
                     <template #foot>
                         <NoteMark :title="t('permissions.how')">
@@ -315,14 +319,27 @@ async function save() {
                         </NoteMark>
                     </template>
                 </Tile>
+                </template>
 
                 <!-- The other half of the answer. -->
-                <Tile v-if="person" :title="t('permissions.reachTitle')" :wide="5">
-                    <p v-if="companiesOf(reach) === ''" class="quiet">{{ t('permissions.reachNone') }}</p>
-                    <FactList v-else :facts="reached" />
-                    <template v-if="note" #foot><NoteLine :notes="[note]" /></template>
+                <template v-if="person" #beside="{ grips }">
+                <Tile hue="petrol" :title="t('permissions.reachTitle')" :grips="grips">
+                    <div class="reach">
+                        <p v-if="companiesOf(reach) === ''" class="quiet">{{ t('permissions.reachNone') }}</p>
+                        <FactList v-else :facts="reached" />
+                        <NoteLine v-if="note" :notes="[note]" />
+                    </div>
                 </Tile>
-            </div>
+                </template>
+
+                <template v-if="counts && sheet.state.value === 'ready'" #default>
+                    <Tile hue="coral" :title="t('permissions.tally.sensitive')"><p class="count">{{ n(counts.sensitive) }}</p></Tile>
+                    <Tile :title="t('permissions.tally.overridden')" icon="sliders" tint="teal">
+                        <p class="count">{{ n(counts.overridden) }}</p>
+                        <p class="quiet">{{ t('permissions.tally.conflicts') }}: <b class="num">{{ n(counts.conflicts) }}</b></p>
+                    </Tile>
+                </template>
+            </Gripping>
 
             <StateBlock v-if="sheet.state.value !== 'ready'" :state="sheet.state.value" :rows="8" @retry="sheet.load()" />
             <template v-else-if="person">
@@ -335,12 +352,18 @@ async function save() {
                     <template #acts><SegmentedTabs v-model="filter" :options="filterOptions" :aria-label="t('permissions.filterLabel')" /></template>
 
                     <SheetPart>
+                    <p class="key" aria-hidden="true">
+                        <span v-for="one in KEYS" :key="one.stands"><PermissionDots :items="[{ key: one.stands, stands: one.stands }]" />{{ t(one.word) }}</span>
+                        <span><PermissionDots :items="[{ key: 's', stands: 'open', sensitive: true }]" />{{ t('permissions.filter.sensitive') }}</span>
+                    </p>
+                    <div class="parts">
                     <!-- Closed with their count while everything is asked for. What was changed here and not saved stays open. -->
-                    <details v-for="block in grouped" :key="`${filter}:${block.group}`" class="block" :open="filter !== ALL || block.items.some(changed)">
+                    <details v-for="block in grouped" :key="`${filter}:${block.group}`" class="part" :open="filter !== ALL || block.items.some(changed)">
                         <summary>
-                            <h3 class="block__title">{{ groupLabel(block.group) }}</h3>
-                            <span v-if="decidedIn(block.items) > 0" class="block__decided">{{ tn('permissions.decidedHere', decidedIn(block.items)) }}</span>
-                            <span class="block__held">{{ isolateFigures(t('permissions.heldOf', heldOf(block.items))) }}</span>
+                            <h3 class="part__title">{{ groupLabel(block.group) }}</h3>
+                            <PermissionDots class="part__dots" :items="beads(block.items)" />
+                            <span v-if="decidedIn(block.items) > 0" class="part__decided">{{ tn('permissions.decidedHere', decidedIn(block.items)) }}</span>
+                            <span class="part__held">{{ isolateFigures(t('permissions.heldOf', heldOf(block.items))) }}</span>
                         </summary>
 
                         <ul class="perms">
@@ -369,6 +392,7 @@ async function save() {
                             </li>
                         </ul>
                     </details>
+                    </div>
 
                     <p v-if="grouped.length === 0" class="quiet">{{ t('permissions.filterEmpty') }}</p>
                     </SheetPart>
@@ -387,7 +411,7 @@ async function save() {
                     </div>
                     <div class="unsaved__acts">
                         <UiButton variant="ghost" @click="discard">{{ t('permissions.discard') }}</UiButton>
-                        <UiButton variant="primary" :loading="saving" @click="save">{{ tn('permissions.save', changes.length) }}</UiButton>
+                        <UiButton variant="signal" :loading="saving" @click="save">{{ tn('permissions.save', changes.length) }}</UiButton>
                     </div>
                 </aside>
             </template>
@@ -396,25 +420,28 @@ async function save() {
 </template>
 
 <style scoped>
-.first { display: grid; gap: var(--space-4); }
-@media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
-.who { max-width: 28rem; }
-.held { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); margin: var(--space-5) 0 0; font-size: var(--type-6); font-weight: 500; line-height: var(--leading-tight); }
-.held__of { font-size: var(--type-3); font-weight: 400; color: var(--text-3); }
-.beside { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: var(--space-5) 0 0; }
-.beside div { display: flex; flex-direction: column-reverse; }
-.beside dt { font-size: var(--type-1); color: var(--text-3); }
-.beside dd { margin: 0; font-size: var(--type-4); font-weight: 500; }
+.who { max-width: 24rem; }
+.held { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); margin: var(--space-4) 0 0; font-size: var(--figure-great); font-weight: var(--weight-lead); }
+.held__of { font-size: var(--type-4); font-weight: var(--weight-text); color: var(--text-3); }
+.field { margin-block-start: var(--space-5); }
+.reach { display: grid; gap: var(--space-3); }
+.count { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-3); color: var(--text-2); font-size: var(--type-1); }
+.key > span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .stays { max-width: 60rem; }
 .stays h2 { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: 500; }
 .stays p { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
 
-.block summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); min-height: 44px; padding-block: var(--space-2); cursor: pointer; }
-.block__title { flex: 1 1 auto; margin: 0; font-size: var(--type-2); font-weight: 400; }
-.block[open] .block__title { font-weight: 500; }
-.block__decided { font-size: var(--type-1); color: var(--text); }
-.block__held { min-inline-size: 8.5rem; font-size: var(--type-1); color: var(--text-3); text-align: end; }
+/* Two beside each other, and the one that is open has the whole width. */
+.parts { display: grid; grid-auto-flow: dense; align-items: start; gap: var(--space-2); }
+@media (min-width: 1100px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .parts > [open] { grid-column: 1 / -1; } }
+.part { padding-inline: var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 5%, transparent); }
+.part summary { display: grid; grid-template-columns: auto minmax(7rem, 1fr) minmax(0, 2fr) auto; align-items: center; gap: var(--space-1) var(--space-3); min-height: 60px; padding-block: var(--space-2); cursor: pointer; }
+.part__title { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.part__decided { grid-column: 2 / span 2; grid-row: 2; font-size: var(--type-0); color: var(--text-2); }
+.part__held { grid-column: 4; grid-row: 1; font-size: var(--type-1); color: var(--text-2); text-align: end; }
+@media (max-width: 640px) { .part summary { grid-template-columns: auto minmax(0, 1fr) auto; } .part__dots { grid-column: 2 / -1; } .part__held { grid-column: 3; } .part__decided { grid-row: auto; } }
 
 .perms { display: grid; gap: var(--space-1); margin: 0; padding: 0 0 var(--space-5); list-style: none; }
 .perm { display: grid; gap: var(--space-2) var(--space-4); grid-template-columns: minmax(0, 1fr) auto; align-items: start; padding-block: var(--space-3); }
@@ -432,10 +459,10 @@ async function save() {
 .perm__why { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .perm__why--strong { color: var(--text-2); }
 .perm__now { margin: 0; padding-block: var(--space-2); font-size: var(--type-1); color: var(--text-3); }
-.perm__now--open { color: var(--text); }
+.perm__now--open { color: var(--good); font-weight: var(--weight-word); }
 .perm__now--vain, .perm__now--some { color: var(--warning-text); }
 
-.unsaved { position: sticky; inset-block-end: var(--space-3); z-index: 2; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-3) var(--space-5); padding: var(--space-4) var(--space-5); background: var(--tile); color: var(--text); border-radius: var(--corner-tile); }
+.unsaved { position: sticky; inset-block-end: var(--space-3); z-index: 2; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-3) var(--space-5); padding: var(--space-4) var(--space-5); color: var(--text); border-radius: var(--corner-tile); box-shadow: var(--e3); }
 .unsaved__what { flex: 1 1 24rem; }
 .unsaved p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .unsaved .unsaved__many { font-size: var(--type-2); font-weight: 500; color: var(--text); }

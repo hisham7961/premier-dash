@@ -148,10 +148,10 @@ onMounted(async () => {
 
       <Sheet>
         <SheetPart v-if="alone" beside :title="t('recovery.yourOwn')">
-          <p class="says"><strong>{{ t('recovery.alone.title') }}.</strong> {{ alone }}</p>
+          <p class="tells"><strong>{{ t('recovery.alone.title') }}.</strong> {{ alone }}</p>
         </SheetPart>
         <SheetPart beside :title="t('recovery.waitTitle')">
-          <p class="says">{{ isolateFigures(waits) }}</p>
+          <p class="tells">{{ isolateFigures(waits) }}</p>
           <UiButton v-if="meta.terms.may_change" class="change" size="sm" @click="changing = true">{{ t('recovery.terms.change') }}</UiButton>
         </SheetPart>
       </Sheet>
@@ -177,13 +177,13 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.first { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-5); border-radius: var(--corner-tile); }
+.first { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-5) var(--space-5) var(--space-6); border-radius: var(--corner-tile); }
 .first > * { margin: 0; max-width: 46rem; }
-.first h2 { font-size: var(--type-3); font-weight: 500; }
-.first__go { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; color: inherit; }
+.first h2 { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.first .first__go { display: inline-flex; align-items: center; min-height: 44px; margin-block-start: var(--space-2); padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--now); color: var(--on-now); font-weight: var(--weight-name); text-decoration: none; }
 .ground { display: grid; gap: var(--space-5); padding: var(--space-4) var(--space-5); background: var(--tile); border-radius: var(--corner-tile); --control-ground: var(--up); }
 .ground__part { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-3); }
-.says { margin: 0; max-width: 46rem; line-height: var(--leading-body); color: var(--text-2); }
-.says strong { font-weight: 500; color: var(--text); }
+.tells { margin: 0; max-width: 46rem; line-height: var(--leading-body); color: var(--text-2); }
+.tells strong { font-weight: 500; color: var(--text); }
 .change { margin-block-start: var(--space-3); }
 </style>

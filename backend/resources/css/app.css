@@ -13,6 +13,7 @@
 @import './fonts.css';
 @import './tokens.css';
 @import './office.css';
+@import '../js/components/ui/controls.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

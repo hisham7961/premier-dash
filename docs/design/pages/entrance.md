@@ -4,13 +4,13 @@ Three questions, in this order: am I in the right place, what do I type, what we
 
 ## One door
 
-`components/frame/EntranceFrame.vue` stands around signing in, choosing a password, a server that does not answer, and every page for somebody from outside. In a wide window it is two grounds beside each other: the tile of the house, graphite in both themes, with the mark (`HouseMark.vue`, the geometry of the app's own sign) and the name, large; and the pane with one thing to do. In a small one the house is a band over it. The house says its name and that it is private, and nothing else: no sentence about what the product can do.
+`components/frame/EntranceFrame.vue` stands around signing in, choosing a password, a server that does not answer, and every page for somebody from outside. The whole window is the letter of the house, written by a current that comes in at the edge, rises, turns and goes on into the pane where one signs in (`frame/TheCurrent.vue`): in the dark on black, in the light on chalk. It comes once and is then still. The pane floats on it with one thing to do. In a small window the letter stands above and the pane rises from the foot. The house says its name and that it is private, and nothing else: no sentence about what the product can do.
 
 `look` says how much of it there is: `door` for one short form, `room` where what is shown needs the width, `band` while a paper is read.
 
 A form within it follows one order, given by the classes the frame carries: what it is (`asked__title`), about whom (`asked__who`), the fields, what went wrong (`asked__said`), the one act on the signal across the whole width, and the ways out of it, quiet (`asked__way`). What went wrong stands straight over the act that is pressed again, and where one field is meant, under that field.
 
-A box for a password is `ui/SecretInput.vue`: an eye, and a word when Caps Lock is on or the keyboard types Arabic letters. Two boxes that are to hold the same share one eye.
+Six digits are typed into `ui/CodeInput.vue`, a cell for each. A link that no longer opens has the drawing of its state over the sentence that says why. A box for a password is `ui/SecretInput.vue`: an eye, and a word when Caps Lock is on or the keyboard types Arabic letters. Two boxes that are to hold the same share one eye.
 
 ## The pages
 

@@ -48,22 +48,29 @@ const asHeld = (typed) => (props.numeric || ['numeric', 'decimal'].includes(prop
 <style scoped>
 .input {
     width: 100%;
-    min-height: 44px;
-    padding: 0 var(--space-3);
-    border: 1px solid var(--edge);
+    min-height: 46px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--well-rim);
     border-radius: var(--corner-inner);
-    background: transparent;
+    background: var(--well);
+    box-shadow: var(--well-shade);
     color: var(--text);
     font: inherit;
     font-size: var(--type-1);
+    line-height: var(--leading-read);
+    transition: background-color var(--time-quick) var(--spring), border-color var(--time-quick) var(--spring), box-shadow var(--time-quick) var(--spring);
 }
+.input:hover:not(:disabled) { background: var(--well-lit); }
+.input:focus { outline: 1px solid var(--reached); outline-offset: 0; border-color: var(--reached); border-radius: var(--corner-inner); box-shadow: var(--halo); }
 /* Under 16 pixels a phone draws the page larger as soon as somebody writes. */
 @media (pointer: coarse) { .input { font-size: var(--type-3); } }
 .input::placeholder { color: var(--text-3); }
-.input:disabled { color: var(--text-3); border-color: var(--line); }
-.input--invalid { border-color: var(--critical); }
-.input[type='date'] { display: inline-flex; align-items: center; }
-.input[type='date']:not(:focus)::before { content: attr(data-day); flex: 1; }
+.input:disabled { color: var(--text-3); border-color: transparent; background: var(--control); box-shadow: none; cursor: not-allowed; }
+.input--invalid { border-color: var(--critical); background: color-mix(in srgb, var(--critical) 7%, transparent); }
+.input--invalid:focus { outline-color: var(--critical); border-color: var(--critical); box-shadow: 0 0 0 4px color-mix(in srgb, var(--critical) 22%, transparent); }
+.input[type='date'] { display: inline-flex; align-items: center; column-gap: var(--space-2); }
+.input[type='date']:not(:focus)::before { content: attr(data-day); flex: 1; margin-inline: var(--space-1); unicode-bidi: plaintext; text-align: start; }
+html[dir='rtl'] .input[type='date'] { direction: rtl; }
 .input[type='date']:not(:focus)::-webkit-datetime-edit { flex: 0 0 0; inline-size: 0; overflow: hidden; opacity: 0; }
 .input::-webkit-calendar-picker-indicator {
     inline-size: 16px;

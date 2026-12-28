@@ -41,7 +41,7 @@ const meant = computed(() => (auth.isFromOutside ? [] : nearestPages(asked, ever
 </template>
 
 <style scoped>
-.asked { margin: 0; color: var(--text-2); font-family: var(--font-mono); font-size: var(--type-1); overflow-wrap: anywhere; }
+.asked { margin: var(--space-3) 0 0; color: var(--text-2); font-family: var(--font-mono); font-size: var(--type-1); overflow-wrap: anywhere; }
 .meant { display: grid; justify-items: start; margin-block-start: var(--space-5); }
 .meant__name { margin: 0 0 var(--space-1); color: var(--text-3); font-size: var(--type-1); font-weight: 400; }
 .meant__page { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); min-height: 44px; align-content: center; color: var(--text); font-size: var(--type-3); }

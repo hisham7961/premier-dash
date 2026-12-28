@@ -31,6 +31,7 @@ import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiSwitch from '../../components/UiSwitch.vue';
+import { companyChipStyle } from '../../composables/companyChips.js';
 import { admin } from '../../api/endpoints.js';
 import { useAct } from '../../composables/useAct.js';
 import { useResource } from '../../composables/useResource.js';
@@ -169,15 +170,16 @@ onMounted(load);
                         <p>{{ tn('admin.companies.inAccount', group.companies.length) }}</p>
                     </header>
                     <ul>
-                        <li v-for="company in group.companies" :key="company.id" class="company" :class="{ 'company--out': !isShown(company) }">
-                            <span class="company__colour" :style="{ background: company.accent_color ?? 'var(--line)' }" aria-hidden="true" />
+                        <li v-for="company in group.companies" :key="company.id" class="company" :class="{ 'company--out': !isShown(company) }" :style="companyChipStyle(company)">
                             <div class="company__is">
                                 <p class="company__name"><bdi>{{ company.display_name }}</bdi></p>
                                 <p v-if="about(company)" class="company__about"><bdi>{{ about(company) }}</bdi></p>
                                 <p v-if="standing(company).length > 0" class="company__standing">{{ standing(company).join(' ') }}</p>
                             </div>
-                            <span class="company__money">{{ company.currency_code }}</span>
-                            <UiButton size="sm" :aria-label="`${t('app.edit')}: ${company.display_name}`" @click="change(company)">{{ t('app.edit') }}</UiButton>
+                            <div class="company__foot">
+                                <span class="company__money">{{ company.currency_code }}</span>
+                                <UiButton size="sm" :aria-label="`${t('app.edit')}: ${company.display_name}`" @click="change(company)">{{ t('app.edit') }}</UiButton>
+                            </div>
                         </li>
                     </ul>
                 </section>
@@ -218,16 +220,22 @@ onMounted(load);
 <style scoped>
 .accounts { display: grid; gap: var(--space-6); padding: var(--space-4) var(--space-5) var(--space-5); background: var(--tile); border-radius: var(--corner-tile); --control-ground: var(--up); }
 .account__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-3); margin-block-end: var(--space-2); }
-.account__head h2 { margin: 0; font-size: var(--type-2); font-weight: 500; overflow-wrap: anywhere; }
+.account__head h2 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .account__head p { margin: 0; font-size: var(--type-1); color: var(--text-3); }
-.account ul { margin: 0; padding: 0; list-style: none; }
-.company { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-1) var(--space-3); min-height: 56px; padding-block: var(--space-2); }
-.company__colour { inline-size: 10px; block-size: 10px; border-radius: var(--corner-pill); }
+.account ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+/* Each company is a piece in the colour it goes by everywhere. The colour is chosen by hand, so no word stands on it bare. */
+
+.company { --own: var(--company-ink-light); position: relative; display: grid; align-content: space-between; gap: var(--space-5); min-block-size: 210px; padding: var(--space-5); overflow: hidden; border-radius: var(--corner-tile); background: color-mix(in srgb, var(--own) 22%, var(--fill-b)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--own) 34%, transparent); }
+.company::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 8px; background: var(--own); }
+:root[data-theme='dark'] .company { --own: var(--company-ink-dark); }
 .company p { margin: 0; overflow-wrap: anywhere; }
-.company__about { font-size: var(--type-1); color: var(--text-3); }
-.company__standing { font-size: var(--type-1); color: var(--warning-text); }
-.company--out .company__name { color: var(--text-3); }
-.company__money { font-size: var(--type-1); color: var(--text-3); }
+.company__is { display: grid; gap: var(--space-1); }
+.company__name { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.company__about, .company__standing { font-size: var(--type-1); color: var(--text-2); line-height: var(--leading-body); }
+.company__standing { color: var(--warning-text); }
+.company__foot { display: flex; align-items: end; justify-content: space-between; gap: var(--space-3); }
+.company__money { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.company--out { background: var(--hatch); }
 .form { display: grid; gap: var(--space-4); }
 @media (min-width: 640px) { .form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .form__name, .form__shown { grid-column: 1 / -1; } }
 .form__shown p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

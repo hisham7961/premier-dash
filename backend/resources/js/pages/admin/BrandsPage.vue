@@ -182,7 +182,7 @@ onMounted(load);
             <template #acts><UiButton :variant="unassigned ? 'secondary' : 'primary'" @click="startCreate">{{ t('admin.brands.create') }}</UiButton></template>
 
             <StateBlock v-if="state === 'loading' && !brands.length" state="loading" :rows="4" />
-            <StateBlock v-else-if="!brands.length" state="empty" depth="line" :body="t('admin.brands.none')" />
+            <StateBlock v-else-if="!brands.length" state="empty" :body="t('admin.brands.none')" />
             <ul v-else class="brands">
                 <li v-for="brand in brands" :key="brand.id" class="brand">
                     <span class="brand__colour" :style="{ background: brand.color ?? 'var(--line)' }" aria-hidden="true" />
@@ -263,7 +263,7 @@ onMounted(load);
 .brands, .rules { margin: 0; padding: 0; list-style: none; }
 .brands { display: grid; gap: var(--space-6); padding-block: var(--space-2); }
 .brand { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-2) var(--space-3); }
-.brand__colour { inline-size: 12px; block-size: 12px; margin-block-start: 6px; border-radius: var(--corner-pill); }
+.brand__colour { inline-size: 12px; block-size: 12px; margin-block-start: var(--space-2); border-radius: var(--corner-pill); }
 .brand h2 { margin: 0; font-size: var(--type-3); font-weight: 500; line-height: var(--leading-head); }
 .brand p { margin: 0; line-height: var(--leading-body); }
 .brand__held { font-size: var(--type-3); text-align: end; }

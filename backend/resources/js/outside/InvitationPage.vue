@@ -106,7 +106,7 @@ async function send() {
 
       <p v-if="wrong && !wrong.about('password')" class="asked__said asked__said--wrong" role="alert"><UiIcon name="alert" :size="18" /><span>{{ wrong.sentence }}</span></p>
 
-      <UiButton type="submit" variant="primary" block :loading="sending" :disabled="!password || !again">{{ say('invitation.send') }}</UiButton>
+      <UiButton type="submit" variant="signal" size="lg" block :loading="sending" :disabled="!password || !again">{{ say('invitation.send') }}</UiButton>
 
       <p class="asked__quiet">{{ say('invitation.until', { when: formatDateTime(invited?.expires_at, locale) }) }}</p>
     </form>

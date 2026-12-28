@@ -82,9 +82,10 @@ onBeforeUnmount(() => clearTimeout(timer));
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    min-height: 44px;
-    padding-inline: var(--space-3) var(--space-1);
-    border: 1px solid var(--edge);
+    min-height: 46px;
+    padding-inline: var(--space-4) var(--space-1);
+    border: 1px solid var(--well-rim);
+    background: var(--control-lit);
     border-radius: var(--corner-inner);
 }
 .picked__name { min-width: 0; overflow-wrap: anywhere; font-weight: 500; font-size: var(--type-1); }
@@ -94,8 +95,9 @@ onBeforeUnmount(() => clearTimeout(timer));
     padding: var(--space-1);
     overflow-y: auto;
     list-style: none;
-    background: var(--up);
+    background: var(--float);
     border-radius: var(--corner-inner);
+    box-shadow: inset 0 0 0 1px var(--line), var(--e2);
 }
 .found__one {
     display: flex;
@@ -106,7 +108,7 @@ onBeforeUnmount(() => clearTimeout(timer));
     min-height: 44px;
     padding: var(--space-2) var(--space-3);
     border: 0;
-    border-radius: var(--corner-mark);
+    border-radius: var(--space-4);
     background: transparent;
     color: var(--text);
     font: inherit;

@@ -13,8 +13,8 @@ import PageHeader from '../../components/PageHeader.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import Register from '../../components/layout/Register.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import Sheet from '../../components/layout/Sheet.vue';
-import SheetPart from '../../components/layout/SheetPart.vue';
+import Sieve from '../../components/access/Sieve.vue';
+import Tile from '../../components/layout/Tile.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -98,6 +98,18 @@ const facts = computed(() => {
     <PageHeader :title="t('filesAside.title')" />
 
     <ResourceState :resource="list" :rows="6">
+      <Tile rank="lead" :title="t('filesAside.scanner')" :wide="12">
+        <div class="looks">
+          <Sieve :state="scanner.state.key === 'connected' ? 'answering' : scanner.state.key" :waiting="undecided.length" :decided="rows.length - undecided.length" />
+          <div>
+            <p class="looks__state"><StatusChip :tone="TONES[scanner.state.key]" :label="called(scanner.state)" /></p>
+            <p class="tells">{{ said(scanner.state) }}</p>
+            <p v-if="scanner.warning" class="tells tells--strong" role="status">{{ said(scanner.warning) }}</p>
+            <FactList :facts="about" />
+          </div>
+        </div>
+      </Tile>
+
       <Register
         :label="t('filesAside.found')"
         :noun="t('filesAside.found')"
@@ -137,15 +149,6 @@ const facts = computed(() => {
         <template v-if="meta.total > meta.per_page" #foot><TablePager :meta="meta" @page="setPage" @per-page="setPerPage" /></template>
       </Register>
 
-      <Sheet>
-        <SheetPart beside :title="t('filesAside.scanner')">
-          <StatusChip :tone="TONES[scanner.state.key]" :label="called(scanner.state)" />
-          <p class="says">{{ said(scanner.state) }}</p>
-          <p v-if="scanner.warning" class="says says--strong" role="status">{{ said(scanner.warning) }}</p>
-          <FactList :facts="about" />
-        </SheetPart>
-      </Sheet>
-
       <ActForm
         v-if="deciding"
         :open="deciding !== null"
@@ -166,6 +169,9 @@ const facts = computed(() => {
 </template>
 
 <style scoped>
+.looks { display: grid; gap: var(--space-5); align-items: center; }
+@media (min-width: 1000px) { .looks { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+.looks__state { margin: 0 0 var(--space-3); }
 .ground { display: grid; gap: var(--space-5); padding: var(--space-4) var(--space-5); background: var(--tile); border-radius: var(--corner-tile); --control-ground: var(--up); }
 .ground__part { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-3); }
 .ground ul { margin: 0; padding: 0; list-style: none; }
@@ -176,7 +182,7 @@ const facts = computed(() => {
 .file__size, .file .file__quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .file__decision { display: grid; align-content: start; gap: var(--space-1); }
 .file__acts { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); }
-.says { margin: var(--space-2) 0 var(--space-4); max-width: 46rem; line-height: var(--leading-body); color: var(--text-2); }
-.says--strong { color: var(--warning-text); }
+.tells { margin: var(--space-2) 0 var(--space-4); max-width: 46rem; line-height: var(--leading-body); color: var(--text-2); }
+.tells--strong { color: var(--warning-text); }
 .facts { margin-block-end: var(--space-3); }
 </style>

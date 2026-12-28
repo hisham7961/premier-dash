@@ -2,7 +2,7 @@
 /*
  * Roles: what each one opens, and how many people that is.
  *
- * The roles stand in a list with the people who hold them; the one that is open says beside it what is sensitive in it
+ * What leads is all of them at once, role against part of the platform. Under it stand the roles with the people who hold them; the one that is open says beside it what is sensitive in it
  * first, and the rest by the parts of the platform. Every permission as a mark of its own made each role a wall of words
  * in which the few that matter were nowhere.
  *
@@ -17,6 +17,8 @@ import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import Register from '../../components/layout/Register.vue';
 import RoleRecord from '../../components/access/RoleRecord.vue';
+import RoleMatrix from '../../components/access/RoleMatrix.vue';
+import Tile from '../../components/layout/Tile.vue';
 import RowLine from '../../components/layout/RowLine.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -169,7 +171,12 @@ onMounted(load);
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
-        <Register v-else :label="t('admin.roles.title')" :noun="t('admin.roles.title')" :held="data ? roles.length : null">
+        <Tile v-if="data && roles.length > 0" rank="lead" :title="t('admin.roles.matrix')" :wide="12">
+            <template #acts><span class="key"><i class="key__whole" />{{ t('admin.roles.wholePart') }}</span><span class="key"><i class="key__grave" />{{ t('admin.roles.sensitive') }}</span></template>
+            <RoleMatrix v-model:chosen="chosen" :roles="roles" :groups="groups" :name-of="nameOf" :caption="t('admin.roles.matrix')" />
+        </Tile>
+
+        <Register v-if="!blocked" :label="t('admin.roles.title')" :noun="t('admin.roles.title')" :held="data ? roles.length : null">
             <template #acts><UiButton variant="primary" @click="startCreate">{{ t('admin.roles.create') }}</UiButton></template>
 
             <StateBlock v-if="!data" state="loading" :rows="4" />
@@ -247,6 +254,10 @@ onMounted(load);
 </template>
 
 <style scoped>
+.key { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-2); font-size: var(--type-1); }
+.key + .key { margin-inline-start: var(--space-3); }
+.key i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-pill); background: var(--teal-hue); }
+.key .key__grave { background: var(--coral-hue); }
 .form { display: grid; gap: var(--space-5); }
 .form__row { display: grid; gap: var(--space-4); align-items: start; }
 @media (min-width: 640px) { .form__row { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }

@@ -290,11 +290,11 @@ onMounted(() => {
                         <RecordHead :level="3" :name="modelOf(run)" :under="t(`benchmarks.state.${run.state}`, {}, run.state)">
                             <template v-if="run.state === 'running'" #acts><UiButton size="sm" @click="stop(run)">{{ t('benchmarks.stop') }}</UiButton></template>
                         </RecordHead>
-                        <p class="says">{{ progressOf(run) }}</p>
+                        <p class="tells">{{ progressOf(run) }}</p>
                         <!-- What it cost, against what was authorised. A run with no budget was a local one; a hosted one cannot exist
                              without a budget. -->
-                        <p v-if="run.budget_micros" class="says">{{ t('benchmarks.spent', { spent: money(run.spent_micros), budget: money(run.budget_micros) }) }}</p>
-                        <p v-if="run.failure" class="says bad">{{ run.detail ?? run.failure }}</p>
+                        <p v-if="run.budget_micros" class="tells">{{ t('benchmarks.spent', { spent: money(run.spent_micros), budget: money(run.budget_micros) }) }}</p>
+                        <p v-if="run.failure" class="tells bad">{{ run.detail ?? run.failure }}</p>
                         <FactList v-if="run.measures" class="scores" :facts="scoresOf(run)" />
                         <template v-if="legalOf(run).length">
                             <h4>{{ t('benchmarks.failuresOf') }}</h4>
@@ -376,17 +376,17 @@ onMounted(() => {
 .first { display: grid; gap: var(--space-4); }
 @media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
 .first p { margin: 0; line-height: var(--leading-body); }
-.first .lead { margin-block-end: var(--space-2); font-size: var(--type-6); font-weight: 500; line-height: var(--leading-tight); }
+.first .lead { margin-block-end: var(--space-2); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .first .quiet { margin-block-start: var(--space-2); max-width: 46rem; }
 .under { display: block; }
 .bad { color: var(--warning-text); }
-.says { margin: var(--space-1) 0 0; line-height: var(--leading-body); }
+.tells { margin: var(--space-1) 0 0; line-height: var(--leading-body); }
 .scores { margin-block-start: var(--space-4); }
 h4 { margin: var(--space-5) 0 var(--space-2); font-size: var(--type-2); font-weight: 500; }
 .models { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .model { display: flex; align-items: flex-start; gap: var(--space-3); min-height: 44px; cursor: pointer; line-height: var(--leading-body); }
-.model input { flex: none; inline-size: 20px; block-size: 20px; margin: 3px 0 0; accent-color: var(--brand-600); }
+.model input { flex: none; inline-size: 20px; block-size: 20px; margin: var(--space-1) 0 0; accent-color: var(--brand-600); }
 .model .quiet { display: block; }
 .model__name { font-weight: 500; }
 .gate { display: grid; gap: var(--space-3); max-width: 46rem; }

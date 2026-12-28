@@ -61,6 +61,8 @@ import ProtocolCard from '../../components/odoo/ProtocolCard.vue';
 import KeyDialog from '../../components/odoo/KeyDialog.vue';
 import PrivateDestination from '../../components/odoo/PrivateDestination.vue';
 import ReleaseDifferences from '../../components/odoo/ReleaseDifferences.vue';
+import Outlets from '../../components/access/Outlets.vue';
+import Tile from '../../components/layout/Tile.vue';
 import { HEALTH_TONES, hostWithPort, keyTone, keysNeedingAttention, parseConnectionId, resolveSelection } from '../../components/odoo/connections.js';
 import { admin } from '../../api/endpoints.js';
 import { useAsk } from '../../composables/useAsk.js';
@@ -166,6 +168,14 @@ const expiring = computed(() => keysNeedingAttention(accounts.value));
  * What is not ordinary about an account, in its row: that it is not read, that it shows invented figures, that it does not
  * answer, that its key needs somebody, that readings of it failed. One that is read and answers says nothing.
  */
+/** Which accounts are read, and how each stands: one that is switched off is held back, and one nobody has asked yet is unknown. */
+const reading = computed(() => accounts.value.filter((account) => account.is_active));
+const STANDS = { healthy: 'on', degraded: 'wrong', failing: 'wrong' };
+const ends = computed(() => accounts.value.map((account) => ({
+    key: account.id, name: account.name, state: account.is_active ? STANDS[account.health?.state] ?? 'none' : 'off',
+    says: account.is_active ? t(`admin.odoo.health.${account.health?.state ?? 'unknown'}`, {}, account.health?.state ?? '') : t('admin.odoo.accountDisabled'),
+})));
+
 function standingOf(account) {
     const { health: how, api_key: held } = account;
     const attention = expiring.value.find((entry) => entry.id === account.id);
@@ -716,6 +726,12 @@ onMounted(async () => {
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
         <template v-else>
+            <Tile v-if="accounts.length > 0" rank="lead" :title="t('admin.odoo.accountActive')" :wide="12">
+                <div class="comes">
+                    <p class="comes__many"><bdi>{{ formatNumber(reading.length, { locale }) }}</bdi><span>{{ t('admin.sync.ofAll', { total: formatNumber(accounts.length, { locale }) }) }}</span></p>
+                    <Outlets :services="ends" />
+                </div>
+            </Tile>
             <Register
                 :label="t('admin.odoo.accounts')"
                 :noun="t('admin.odoo.accounts')"
@@ -723,7 +739,7 @@ onMounted(async () => {
                 :notes="[t('admin.odoo.readOnlyNote'), t('admin.odoo.accountsHint')]"
                 :exception="data && expiring.length > 0 ? { key: 'keys', label: t('admin.odoo.keysAttentionTitle'), held: expiring.length } : null"
             >
-                <template #acts><UiButton :variant="accounts.length ? 'secondary' : 'primary'" :disabled="busy" @click="addOpen = true">{{ t('admin.odoo.addAccount') }}</UiButton></template>
+                <template #acts><UiButton :variant="data && !accounts.length ? 'signal' : 'secondary'" :disabled="busy" @click="addOpen = true">{{ t('admin.odoo.addAccount') }}</UiButton></template>
 
                 <StateBlock v-if="!data" state="loading" :rows="4" />
                 <ListAndReading v-else :chosen="chosen" :items="accounts" :label="t('admin.odoo.accounts')" :name-of="(one) => one.name" @update:chosen="choose">
@@ -952,4 +968,8 @@ onMounted(async () => {
 .retire { display: grid; justify-items: start; gap: var(--space-2); margin-block-start: var(--space-6); }
 .untested { margin-block-start: var(--space-4); }
 .error { color: var(--critical); }
+.comes { display: grid; gap: var(--space-5); align-items: center; }
+.comes__many { margin: 0; display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.comes__many span { color: var(--text-3); font-size: var(--type-4); font-weight: var(--weight-text); }
+@media (min-width: 900px) { .comes { grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr); } }
 </style>

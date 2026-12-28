@@ -19,7 +19,7 @@ defineProps({
 <style scoped>
 .who { display: grid; gap: var(--space-1); margin: 0; }
 .who dt { color: var(--text-3); font-size: var(--type-1); font-weight: 400; }
-.who dd { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.who dd { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 /* The one act that is left, and it is a page: a link with the look of the button. */
 .go {
     display: flex;
@@ -30,7 +30,7 @@ defineProps({
     border-radius: var(--corner-pill);
     background: var(--signal);
     color: var(--on-signal);
-    font-weight: 500;
+    font-weight: var(--weight-name);
     text-decoration: none;
 }
 .go:hover { background: color-mix(in srgb, var(--signal) 86%, var(--bone)); }

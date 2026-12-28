@@ -92,6 +92,9 @@ export function noLongerWaits(place) {
     waitsFor.delete(place);
 }
 
+/** Whether what is asked next here goes on in a conversation that still waits for its first answer. */
+export const goesOnWaiting = (place) => waitsFor.get(place)?.of === null;
+
 /** They belong to whoever asked them. */
 registerReaderScopedReset(() => {
     left.clear();

@@ -122,7 +122,7 @@ defineExpose({ close });
     padding: var(--space-2);
     border-radius: var(--corner-tile);
     background: var(--float);
-    box-shadow: var(--e3);
+    box-shadow: inset 0 0 0 1px var(--lit-b, transparent), inset 0 1px 0 var(--lit-a, transparent), var(--e3);
     color: var(--text);
 }
 .drop__panel--end { inset-inline-end: 0; }
@@ -131,8 +131,8 @@ defineExpose({ close });
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    min-height: 40px;
-    padding: var(--space-2) var(--space-3);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
     border: 0;
     border-radius: var(--corner-inner);
     background: transparent;
@@ -143,6 +143,6 @@ defineExpose({ close });
     text-decoration: none;
     cursor: pointer;
 }
-.drop__panel :slotted(:is(a, button):hover) { background: var(--up); }
+.drop__panel :slotted(:is(a, button):hover) { background: var(--control); }
 .drop__panel :slotted([aria-current='page']) { background: var(--bone); color: var(--on-bone); }
 </style>

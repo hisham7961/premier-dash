@@ -26,10 +26,11 @@ const { t, locale } = useI18n();
 </template>
 
 <style scoped>
-.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-4) var(--space-6); margin: 0; padding: var(--space-2) var(--table-inset) var(--space-5); list-style: none; }
-.way { display: grid; align-content: start; gap: var(--space-1); min-width: 0; }
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-2); margin: 0; padding: var(--space-2) var(--table-inset) var(--space-5); list-style: none; }
+.way { display: grid; align-content: start; gap: var(--space-1); min-width: 0; padding: var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--teal-hue) 14%, transparent); }
+.way--shut { background: var(--hatch); }
 .way p { margin: 0; line-height: var(--leading-body); }
-.way__name { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-3); }
+.way__name { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); }
 .way__name svg { flex: none; color: var(--good); }
 .way--shut .way__name { color: var(--text-2); }
 .way--shut .way__name svg { color: var(--text-3); }

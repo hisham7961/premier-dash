@@ -183,7 +183,7 @@ const lasts = computed(() => {
 
         <template #footer>
             <UiButton variant="ghost" :disabled="busy" @click="cancel">{{ t('app.cancel') }}</UiButton>
-            <UiButton variant="primary" :disabled="busy || !password" @click="confirm">
+            <UiButton variant="signal" :loading="busy" :disabled="!password" @click="confirm">
                 {{ busy ? t('reauth.confirming') : t('reauth.confirm') }}
             </UiButton>
         </template>

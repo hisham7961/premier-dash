@@ -28,10 +28,10 @@ defineProps({
 
 <style scoped>
 .walk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; }
-.walk__step { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-1); color: var(--text-3); }
+.walk__step { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-3); }
 .walk__mark { inline-size: 10px; block-size: 10px; border-radius: var(--corner-pill); box-shadow: inset 0 0 0 1px var(--text-3); }
 .walk__step--done { color: var(--text); }
-.walk__step--done .walk__mark { background: var(--text); box-shadow: none; }
+.walk__step--done .walk__mark { background: var(--teal-hue); box-shadow: none; }
 .walk__step--part { color: var(--text); }
 /* Half filled, the way the page runs: what is behind is on the side the reading begins. */
 .walk__step--part .walk__mark { background: linear-gradient(to left, transparent 50%, var(--text) 50%); box-shadow: inset 0 0 0 1px var(--text-3); }

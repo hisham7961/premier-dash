@@ -211,7 +211,7 @@ const DYNAMIC_ONLY = {
     'search.groups.order': ['components/SearchBox.vue'],
     'search.groups.product': ['components/SearchBox.vue'],
     'admin.sync.steps.products': ['pages/admin/SyncPage.vue'],
-    'permissions.group.products': ['components/access/RoleRecord.vue', 'pages/admin/PermissionCenterPage.vue', 'pages/admin/RolesPage.vue'],
+    'permissions.group.products': ['components/access/RoleMatrix.vue', 'components/access/RoleRecord.vue', 'pages/admin/PermissionCenterPage.vue', 'pages/admin/RolesPage.vue'],
     'quality.dataset.customers': ['pages/admin/DataQualityPage.vue'],
     // What a check found its evidence in, by the keys the check itself writes.
     'quality.evidence.product': ['pages/admin/DataQualityPage.vue'],

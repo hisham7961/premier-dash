@@ -1,5 +1,6 @@
 <script setup>
-/* Choosing one file: the browser's own box, under a button that says it in the reader's language. */
+/* Choosing one file, as a box of a form. */
+import FileDrop from '../ui/FileDrop.vue';
 import { useI18n } from '../../i18n/index.js';
 
 defineProps({
@@ -9,37 +10,8 @@ defineProps({
 });
 const file = defineModel({ default: null });
 const { t } = useI18n();
-
-function chosen(event) {
-    // Closing the browser's window without choosing leaves the file that was there.
-    file.value = event.target.files?.[0] ?? file.value;
-}
 </script>
 
 <template>
-  <div class="file">
-    <input :id="id" type="file" class="file__input" :accept="accept" @change="chosen" />
-    <label :for="id" class="file__choose">{{ t(file ? 'legal.form.changeFile' : 'legal.form.chooseFile') }}</label>
-    <bdi v-if="file" class="file__name">{{ file.name }}</bdi>
-  </div>
+  <FileDrop :id="id" :files="file ? [file] : []" :accept="accept" :choose="t('legal.form.chooseFile')" :again="t('legal.form.changeFile')" @chosen="([one]) => { file = one; }" />
 </template>
-
-<style scoped>
-.file { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.file__input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
-.file__choose {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 var(--space-4);
-    font-size: var(--type-1);
-    color: var(--text);
-    background: var(--up);
-    border: 1px solid var(--control);
-    border-radius: var(--corner-pill);
-    cursor: pointer;
-}
-.file__choose:hover { background: var(--float); }
-.file__input:focus-visible + .file__choose { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
-.file__name { font-size: var(--type-1); color: var(--text-3); overflow-wrap: anywhere; }
-</style>

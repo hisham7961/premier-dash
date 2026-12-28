@@ -190,11 +190,12 @@ test('a password is changed from here, and why it was not is said beside it', as
     });
 
     await look(mine, 'en', async (page) => {
+        await page.click('Change password');
         const type = async (current) => {
             await page.fill('Current password', current);
             await page.fill('New password', 'a new one');
             await page.fill('Confirm new password', 'a new one');
-            await send(page, 'Change password');
+            await page.fire(page.all('button').findLast((one) => one.text() === 'Change password'), 'click');
         };
 
         await type('not it');

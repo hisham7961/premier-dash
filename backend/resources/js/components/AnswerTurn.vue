@@ -213,7 +213,7 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 
                 <dl v-else-if="block.type === 'figures'" class="block-figures">
                     <!-- The first is the one the answer is about. -->
-                    <div v-for="(figure, j) in block.items" :key="j" class="block-figures__pair" :class="{ 'block-figures__pair--first': j === 0 }">
+                    <div v-for="(figure, j) in block.items" :key="j" class="block-figures__pair" :class="{ 'block-figures__pair--first block block--petrol': j === 0 }">
                         <dt>{{ figure.label }}</dt>
                         <dd dir="ltr">{{ figure.value }}</dd>
                     </div>
@@ -373,7 +373,7 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .turn--user { display: grid; justify-items: start; gap: var(--space-1); }
 
 /* The question is what the answer is read by. It is somebody's own words, in the direction they were written in. */
-.turn__asked { max-width: 60ch; margin: 0; color: var(--text-2); font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; white-space: pre-line; }
+.turn__asked { max-width: 46ch; margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); border-end-start-radius: var(--corner-mark); background: var(--bone); color: var(--on-bone); font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-body); overflow-wrap: anywhere; white-space: pre-line; }
 
 /* Asked from where: one line over the question, smaller than it. */
 .turn__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; color: var(--text-3); font-size: var(--type-0); }
@@ -391,22 +391,24 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .turn__answer { display: grid; gap: var(--space-5); min-width: 0; }
 .turn__said { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); min-width: 0; }
 
+.turn__said > .chip { justify-self: start; }
 .block-p, .block-list { max-width: 68ch; margin: 0; font-size: var(--type-2); line-height: var(--leading-read); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .block-list { display: grid; gap: var(--space-2); padding-inline-start: 1.35em; list-style: disc; }
 .block-list li::marker { color: var(--text-3); }
 
 /* The first figure of the answer, and what stands beside it. */
-.block-figures { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4) var(--space-6); margin: 0; }
-.block-figures__pair { min-width: 0; }
-.block-figures__pair--first { flex: 1 0 100%; }
-.block-figures dt { color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
-.block-figures dd { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-variant-numeric: tabular-nums; text-align: start; overflow-wrap: anywhere; }
+.block-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-2); margin: 0; }
+.block-figures__pair { display: grid; align-content: space-between; gap: var(--space-2); min-width: 0; padding: var(--space-4); border-radius: var(--corner-inner); }
+.block-figures__pair:not(.block) { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.block-figures__pair--first { grid-column: 1 / -1; padding: var(--space-5); border-radius: var(--corner-tile); }
+.block-figures dt { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.block-figures dd { margin: 0; font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); font-variant-numeric: tabular-nums; text-align: start; overflow-wrap: anywhere; }
 .block-figures dd { unicode-bidi: isolate; width: fit-content; }
-.block-figures__pair--first dd { font-size: var(--type-4); }
+.block-figures__pair--first dd { font-size: var(--type-5); font-weight: var(--weight-lead); }
 
-.block-table-wrap { overflow-x: auto; }
+.block-table-wrap { overflow-x: auto; padding: var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 4%, transparent); }
 .block-table { width: 100%; border-collapse: collapse; font-size: var(--type-1); }
-.block-table caption { padding-block-end: var(--space-2); font-size: var(--type-2); text-align: start; }
+.block-table caption { padding-block-end: var(--space-3); font-size: var(--type-2); font-weight: var(--weight-name); text-align: start; }
 .block-table th, .block-table td { padding: var(--space-2) var(--space-4); text-align: start; font-variant-numeric: tabular-nums; }
 .block-table :is(th, td):first-child { padding-inline-start: 0; }
 .block-table :is(th, td):last-child { padding-inline-end: 0; }
@@ -419,10 +421,10 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .block-table__note { margin: var(--space-3) 0 0; color: var(--text-3); font-size: var(--type-0); }
 
 /* A report the application ran: what it is stands before the figures it gave, and what can be done with it under that. */
-.block-report { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--corner-inner); background: var(--up); }
+.block-report { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 6%, transparent); }
 .block-report__head { display: grid; gap: var(--space-1); margin: 0; }
 .block-report__kicker { color: var(--text-3); font-size: var(--type-0); }
-.block-report__name { font-size: var(--type-3); line-height: var(--leading-head); }
+.block-report__name { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .block-report__how { max-width: 68ch; margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .block-report__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .block-report__open { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-4); border-radius: var(--corner-pill); background: var(--control); color: inherit; font-size: var(--type-1); font-weight: 500; text-decoration: none; }
@@ -431,9 +433,10 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 /* What it rests on. */
 .turn__ground { display: grid; align-content: start; justify-items: start; gap: var(--space-3); min-width: 0; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
 .turn__ground p { margin: 0; }
-.turn__groundName { font-size: var(--type-1); }
+.turn__groundName { color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-name); }
 .sources { display: grid; gap: var(--space-2); margin: 0; padding: 0; color: var(--text-2); font-size: var(--type-1); list-style: none; }
-.sources li { overflow-wrap: anywhere; }
+.sources li { position: relative; padding-inline-start: var(--space-4); overflow-wrap: anywhere; }
+.sources li::before { content: ''; position: absolute; inset-block-start: 0.5em; inset-inline-start: 0; inline-size: 8px; block-size: 8px; border-radius: var(--corner-pill); background: var(--teal-hue); }
 .sources a { color: var(--text); text-decoration-color: var(--edge); }
 .sources a:hover { text-decoration-color: currentColor; }
 .turn__foot { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-variant-numeric: tabular-nums; }
@@ -447,11 +450,12 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
     .block-table { font-size: var(--type-1); }
 }
 @container (min-width: 60rem) {
-    .turn__asked { font-size: var(--type-3); }
-    .turn__answer--grounded { grid-template-columns: minmax(0, 1fr) 15rem; gap: var(--space-6); }
+    .turn__asked { font-size: var(--type-4); }
+    .turn__answer--grounded { grid-template-columns: minmax(0, 1fr) 16rem; gap: var(--space-5); }
+    .turn__ground { padding: var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 5%, transparent); }
     .turn__foot { flex-direction: column; align-items: flex-start; }
     .block-p, .block-list { font-size: var(--type-3); }
     .block-figures dd { font-size: var(--type-4); }
-    .block-figures__pair--first dd { font-size: var(--type-6); font-weight: 300; line-height: var(--leading-tight); }
+    .block-figures__pair--first dd { font-size: var(--figure-great); line-height: var(--leading-tight); }
 }
 </style>

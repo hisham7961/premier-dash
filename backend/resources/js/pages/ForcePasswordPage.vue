@@ -132,7 +132,7 @@ async function submit() {
 
       <p v-if="wrong" class="asked__said asked__said--wrong" role="alert"><UiIcon name="alert" :size="18" /><span>{{ wrong }}</span></p>
 
-      <UiButton type="submit" variant="primary" block :loading="busy">{{ t('auth.changePassword') }}</UiButton>
+      <UiButton type="submit" variant="signal" size="lg" block :loading="busy">{{ t('auth.changePassword') }}</UiButton>
     </form>
   </EntranceFrame>
 </template>

@@ -37,6 +37,8 @@ import SearchField from '../../components/legal/SearchField.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
+import Tile from '../../components/layout/Tile.vue';
+import PeopleByRole from '../../components/access/PeopleByRole.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiModal from '../../components/UiModal.vue';
 import UiSelect from '../../components/UiSelect.vue';
@@ -321,8 +323,10 @@ onMounted(load);
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
+        <Tile v-if="people.length > 0" rank="lead" :title="t('admin.users.byRole')" :wide="12"><PeopleByRole :people="people.filter((one) => !one.is_deactivated)" :role-of="roleOf" :stands="(one) => (isLocked(one) ? 'locked' : one.is_active ? 'open' : 'closed')" /></Tile>
+
         <Register
-            v-else
+            v-if="!blocked"
             :label="t('admin.users.title')"
             :noun="t('admin.users.title')"
             :held="data ? rows.length : null"
