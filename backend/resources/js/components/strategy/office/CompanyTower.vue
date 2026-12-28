@@ -69,6 +69,10 @@ const groups = computed(() => (tower.value?.questions ?? []).map(({ key, name, c
 })));
 const threads = computed(() => groups.value.reduce((sum, { rows }) => sum + rows.length, 0));
 
+/* What the threads come to, counted from the cards the server sent. */
+const heldBy = (state) => formatNumber(groups.value.reduce((sum, { rows }) => sum + rows.filter((one) => one.state === state).length, 0), { locale: locale.value });
+const tells = computed(() => t('current.pressing', { act: heldBy('act'), watch: heldBy('watch'), n: formatNumber(threads.value, { locale: locale.value }) }));
+
 /* What other parts of the center say in their own answers. A part that is closed to this reader leaves its place out. */
 const opens = useOpenable();
 const health = useStrategyResource((ask) => ask('/strategic-health'));
@@ -109,8 +113,9 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
       <AlertBanner v-if="tower.parts_failed > 0" tone="warning" :body="tn('strategy.office.tower.failed', tower.parts_failed)" />
 
       <TileGrid>
-        <Tile class="great" rank="lead" :title="t('current.pressures')" :period="`${formatNumber(threads, { locale })} ${t('current.cards')}`" :wide="9">
+        <Tile class="great" rank="lead" :title="t('current.pressures')" :wide="9">
           <template #acts><slot name="days" /></template>
+          <p v-if="threads > 0" class="great__tells">{{ isolateFigures(tells) }}</p>
           <div class="great__way"><Weave :label="t('current.pressuresNote')" :groups="groups" :states="states" /></div>
         </Tile>
         <WaitingList class="wait" :waiting="tower.waiting" />
@@ -184,6 +189,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 
 <style scoped>
 .tower-page, .questions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.great__tells { margin: -6px 0 14px; font-size: 23px; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; }
 .great__way { overflow-x: auto; overflow-y: clip; }
 @media (min-width: 900px) { .great__way { overflow: visible; } }
 .asked { display: block; block-size: 200px; border-radius: 16px; }

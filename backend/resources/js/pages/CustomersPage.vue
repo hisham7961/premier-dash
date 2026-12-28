@@ -29,6 +29,7 @@ import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
 import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
+import { isolateFigures } from '../components/figureText.js';
 import Shoal from '../components/current/Shoal.vue';
 import Ring from '../components/current/Ring.vue';
 import Tile from '../components/layout/Tile.vue';
@@ -151,6 +152,16 @@ const bodies = computed(() => {
         };
     });
 });
+/** The field in one sentence, said only while every customer is in it. */
+const tells = computed(() => {
+    const all = crowd.data.value?.data ?? [];
+    const total = crowd.data.value?.meta?.total ?? null;
+    if (total === null || all.length !== total || all.some((row) => !isAvailable(row.open_balance))) return null;
+    const [owe, held] = [all.filter((row) => Number(row.open_balance.value) > 0).length, all.filter((row) => Number(row.open_balance.value) < 0).length];
+
+    return t(held > 0 ? 'current.balances' : 'current.balancesOnly', { owe: count(owe), held: count(held), n: count(total) });
+});
+const absent = computed(() => (crowd.data.value?.data ?? []).length - bodies.value.length);
 const ways = computed(() => PAYS.map(([key, hue, word]) => ({ key, hue, name: t(`current.${word}`), held: bodies.value.filter(({ kind }) => kind === key).length })).filter(({ held }) => held > 0));
 const nearWay = ref(null);
 const top = computed(() => { const rows = (crowd.data.value?.data ?? []).filter((row) => isAvailable(row.revenue) && Number(row.revenue.value) > 0).slice(0, 8); const most = Number(rows[0]?.revenue.value ?? 1); return rows.map((row) => ({ key: row.id, name: row.name, value: row.revenue.value, share: Number(row.revenue.value) / most })); });
@@ -256,16 +267,17 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
                 <template #acts>
                     <span v-for="one in ways" :key="one.key" class="way" :class="{ 'is-quiet': nearWay !== null && nearWay !== one.key }" @pointerenter="nearWay = one.key" @pointerleave="nearWay = null"><i :class="{ 'is-none': !one.hue }" :style="one.hue ? { '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` } : null" />{{ one.name }} <b class="num">{{ count(one.held) }}</b></span>
                 </template>
-                <Shoal :label="t('current.fieldNote')" :bodies="bodies" :say="short" :say-along="(n) => t('current.days', { n: count(n) })" :height="462" :off="nearWay === null ? [] : ways.map(({ key }) => key).filter((key) => key !== nearWay)">
+                <p v-if="tells" class="field__tells">{{ isolateFigures(tells) }}</p>
+                <Shoal :label="t('current.fieldNote')" :bodies="bodies" :say="short" :say-along="(n) => t('current.days', { n: count(n) })" :height="432" :off="nearWay === null ? [] : ways.map(({ key }) => key).filter((key) => key !== nearWay)">
                     <span class="field__axis field__axis--up">{{ t('current.axisOwes') }}</span><span class="field__axis field__axis--along">{{ t('current.axisLong') }}</span>
                 </Shoal>
-                <p class="field__note">{{ t('current.fieldNote') }}</p>
+                <p class="field__note">{{ t('current.fieldNote') }}<template v-if="absent > 0"> {{ isolateFigures(t('current.outside', { n: count(absent) })) }}</template></p>
             </Tile>
             <article v-if="debtors.length" class="owe on-signal">
                 <span class="owe__name">{{ t('current.mostOwed') }}</span>
                 <router-link class="owe__first" :to="`/customers/${debtors[0].key}`"><strong class="num">{{ short(debtors[0].value) }}</strong><span dir="auto">{{ debtors[0].name }}</span></router-link>
                 <ul><li v-for="one in debtors" :key="one.key" :title="one.name"><i :style="{ blockSize: `${one.share * 100}%` }" /></li></ul>
-                <button type="button" class="owe__all" @click="setFilter('view', 'outstanding')">{{ t('customers.lenses.outstanding') }}<b class="num">{{ count(owingCount) }}</b></button>
+                <button type="button" class="owe__all" @click="setFilter('view', 'outstanding')">{{ t('current.openLens') }}<span aria-hidden="true">{{ locale === 'ar' ? '‹' : '›' }}</span></button>
             </article>
             <Tile v-if="kinds.length" :title="t('current.kinds')" :wide="3" hue="lime">
                 <div class="kinds">
@@ -375,6 +387,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
 
 <style scoped>
 .field :deep(.tile__body) { display: flex; flex-direction: column; }
+.field__tells { margin: -8px 0 12px; font-size: 23px; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; }
 .field__note { margin: 8px 0 0; font-size: var(--type-0); color: var(--text-3); }
 .field__axis { position: absolute; font-size: var(--type-0); font-weight: 600; color: var(--text-2); }
 .field__axis--up { inset-block-start: 0; inset-inline-start: 0; }

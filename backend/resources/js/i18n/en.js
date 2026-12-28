@@ -12509,6 +12509,11 @@ export default {
         howCalculated: 'How is this calculated?',
     },
     current: {
+        outside: 'Not in the field, with no known order: {n}.',
+        openLens: 'Who has something outstanding',
+        pressing: '{act} of {n} call for action, {watch} for watching',
+        balances: '{owe} of {n} owe a balance, {held} hold one with us',
+        balancesOnly: '{owe} of {n} owe a balance',
         waiting: 'matters wait',
         mostOwed: 'Owes the most',
         states: { act: 'Act', watch: 'Watch', plain: 'As it is', good: 'Well', unknown: 'Not known' },

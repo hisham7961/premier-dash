@@ -13073,6 +13073,11 @@ export default {
         howCalculated: 'كيف يُحتسب هذا الرقم؟',
     },
     current: {
+        outside: 'خارج الحقل لأنهم بلا طلب معروف: {n}.',
+        openLens: 'من عليهم مستحق',
+        pressing: '{act} من {n} تستدعي التصرف، و{watch} تستدعي المتابعة',
+        balances: '{owe} من {n} عليهم رصيد، و{held} لهم رصيد',
+        balancesOnly: '{owe} من {n} عليهم رصيد',
         waiting: 'أمراً ينتظر',
         mostOwed: 'الأكثر مديونية',
         states: { act: 'تصرَّف', watch: 'راقب', plain: 'كما هو', good: 'بخير', unknown: 'غير معروف' },
