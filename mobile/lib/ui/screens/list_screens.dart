@@ -51,6 +51,7 @@ class PagedList<T> extends StatefulWidget {
     this.metaHeader,
     this.picks = const [],
     this.counts,
+    this.cautions,
   });
 
   final Future<api.Page<T>> Function(int page) fetch;
@@ -64,6 +65,11 @@ class PagedList<T> extends StatefulWidget {
   /// What is counted, in the reader's language and in the plural of the server's own total: "1,179 invoices".
   /// Without it the head says "{n} results", which tells a reader nothing about what was counted.
   final String Function(BuildContext context, int total)? counts;
+
+  /// What has to be known before the rows are read, on the register's own line: the server's own sentence about
+  /// what this register leaves out, what a figure in it means, how it is narrowed. [meta] is the API's own, so a
+  /// sentence the server wrote is said in the server's words and not in a copy of them kept here.
+  final List<Caution> Function(BuildContext context, Map<String, dynamic> meta)? cautions;
 
   /// Above the rows, and above the words for there being none: what a reader has to know before an
   /// empty list means anything.
@@ -280,6 +286,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
                         }),
                     picks: widget.picks,
                     cautions: [
+                      ...?widget.cautions?.call(context, _meta),
                       // The same words `StaleNotice` says, on the register's own line instead of in a box
                       // of its own above it.
                       if (_notRefreshed case final ended?)

@@ -26,8 +26,12 @@ import '../../models/segmentation.dart';
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
-import '../kit/field.dart' show FindField;
+import '../kit/figure.dart' show Figure;
 import '../kit/head.dart';
+import '../kit/page/register.dart' show FindPick;
+import '../kit/rows.dart' show EntryRow;
+import '../kit/scope.dart';
+import '../kit/sheet.dart' show Choices, openSheet;
 import '../kit/panes.dart';
 import '../kit/passage.dart';
 import '../kit/signs.dart';
@@ -106,24 +110,65 @@ class _CustomersScreenState extends State<CustomersScreen> {
         title: ScreenTitle(strings('customers.title')),
         actions: [if (_view == 'list') FilterButton(filters: widget.filters)],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: _Toggle(
-                options: [
-                  (id: 'list', label: strings('segments.viewList')),
-                  (id: 'segments', label: strings('segments.viewSegments')),
-                ],
-                selected: _view,
-                onSelect: (value) => setState(() => _view = value),
-              ),
-            ),
-          ),
-          Expanded(child: _view == 'segments' ? _segmentsView(context) : _listView(context)),
-        ],
+      body: _view == 'segments' ? _segmentsView(context) : _listView(context),
+    );
+  }
+
+  /// Which of the two questions this screen answers: who the customers are, or what kinds of customer there are.
+  /// It stands on the register's own line with the rest of the picks, so the screen opens on customers and not
+  /// on controls.
+  Widget _viewPick(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return ScopePick(
+      label: strings('list.view'),
+      value: _view == 'segments' ? strings('segments.viewSegments') : strings('segments.viewList'),
+      sign: Signs.layers,
+      onTap: () => openSheet<void>(
+        context,
+        title: strings('list.view'),
+        fits: true,
+        builder: (sheet) => Choices<String>(
+          choices: [
+            ('list', strings('segments.viewList'), null),
+            ('segments', strings('segments.viewSegments'), strings('segments.selectHint')),
+          ],
+          chosen: _view,
+          onChoose: (value) {
+            Navigator.of(sheet).pop();
+            setState(() => _view = value);
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Which customers the register is about. Seven of them, each with the server's own sentence for what it
+  /// leaves out: the sentence belongs beside the choice it describes, not on a line of the page under a row of
+  /// chips that said the same words with no explanation at all.
+  Widget _whichPick(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return ScopePick(
+      label: strings('customers.title'),
+      value: strings('customers.view.$_customerView'),
+      sign: Signs.filter,
+      onTap: () => openSheet<void>(
+        context,
+        title: strings('customers.title'),
+        builder: (sheet) => Choices<String>(
+          choices: [
+            for (final view in _customerViews)
+              (view, strings('customers.view.$view'), strings('customers.viewNote.$view')),
+          ],
+          chosen: _customerView,
+          onChoose: (value) {
+            Navigator.of(sheet).pop();
+            if (value == _customerView) return;
+            setState(() => _customerView = value);
+            _reload();
+          },
+        ),
       ),
     );
   }
@@ -159,6 +204,11 @@ class _CustomersScreenState extends State<CustomersScreen> {
         return ListView(
           padding: pageRoom(context),
           children: [
+            // The way back to the register stands where every other pick of this screen stands.
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.three),
+              child: ScopeLine([_viewPick(context)]),
+            ),
             SectionCard(
               // Not "Segments" again: the chip above already says which view this is, and
               // a card headed with the same word tells the reader nothing twice.
@@ -247,7 +297,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
               ),
             ] else
               Padding(
-                padding: const EdgeInsets.only(top: 12),
+                padding: const EdgeInsets.only(top: Space.three),
                 child: Text(
                   strings('segments.selectHint'),
                   style: Theme.of(context).textTheme.bodySmall,
@@ -262,46 +312,19 @@ class _CustomersScreenState extends State<CustomersScreen> {
   Widget _listView(BuildContext context) {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
-    final colors = PremierColors.of(context);
     final canSeeBalances = widget.auth.user?.can('finance.view_receivables') ?? false;
 
     return PagedList<CustomerRow>(
       key: _list,
       emptyText: strings('customers.empty'),
-      header: Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FindField(
-              says: strings('customers.searchPlaceholder'),
-              controller: _search,
-              onSubmitted: _onSearch,
-            ),
-            const SizedBox(height: 8),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: _Toggle(
-                options: [
-                  for (final view in _customerViews)
-                    (id: view, label: strings('customers.view.$view')),
-                ],
-                selected: _customerView,
-                onSelect: (value) {
-                  if (value == _customerView) return;
-                  setState(() => _customerView = value);
-                  _reload();
-                },
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              strings('customers.viewNote.$_customerView'),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
-          ],
-        ),
-      ),
+      counts: (context, total) => strings.plural('customers.counted', total),
+      // One line in place of five rows. The two views, which customers, and the search are picks on it; what
+      // each view leaves out is the server's own sentence beside the choice it belongs to, in the sheet.
+      picks: [
+        _viewPick(context),
+        _whichPick(context),
+        FindPick(term: _term, says: strings('customers.searchPlaceholder'), onFind: _onSearch),
+      ],
       fetch: (page) => widget.auth.records.customers({
         'page': page,
         'per_page': 25,
@@ -311,92 +334,59 @@ class _CustomersScreenState extends State<CustomersScreen> {
         if (_term.isNotEmpty) 'search': _term,
         ...widget.filters.query,
       }),
-      itemBuilder: (context, customer) => Card(
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-          title: Text(
-            customer.name,
-            // A Latin company name inside an Arabic layout otherwise has its trailing
-            // punctuation moved to the other end: "AlNahda Trading Co." reads as
-            // ".AlNahda Trading Co". The direction is taken from the name itself.
-            textAlign: readersEdge(context),
-            textDirection: directionOf(customer.name),
-            style: Theme.of(context).textTheme.titleMedium,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  customer.place(formats) ?? '—',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 4),
-                FigureRow(
-                  start: MetricText(customer.revenue, strong: true),
-                  end: Text(
-                    // "1 orders" is not English and "1 طلب" is not Arabic.
-                    strings.plural('customers.ordersCount', customer.orders, {
-                      'count': formats.count(customer.orders),
-                    }),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
-                  ),
-                ),
-                if (canSeeBalances && customer.openBalance.isAvailable) ...[
-                  const SizedBox(height: 2),
-                  FigureRow(
-                    start: Text(
-                      strings('customers.openBalance'),
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: TypeStep.zero),
+      // The name leads, where they are and how many orders they placed are the quiet line, and what they
+      // bought stands as the figure with what they still owe under it: the register is sorted by revenue, so
+      // the figure the order is by is the figure the eye follows down the column.
+      itemBuilder: (context, customer) => EntryRow(
+        name: customer.name,
+        about: formats.facts([
+          ?customer.place(formats),
+          strings.plural('customers.ordersCount', customer.orders, {
+            'count': formats.count(customer.orders),
+          }),
+        ]),
+        figure: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Figure(customer.revenue, style: EntryRow.figureStyle(context)),
+            if (canSeeBalances && customer.openBalance.isAvailable)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    strings('customers.openBalance'),
+                    style: context.type.bodySmall?.copyWith(
+                      fontSize: TypeStep.zero,
+                      color: context.shades.text3,
                     ),
-                    end: MetricText(customer.openBalance),
+                  ),
+                  const SizedBox(width: Space.one + 1),
+                  Figure(
+                    customer.openBalance,
+                    style: context.type.bodySmall?.copyWith(
+                      fontSize: TypeStep.zero,
+                      color: context.shades.text3,
+                    ),
+                    marked: false,
                   ),
                 ],
-              ],
-            ),
-          ),
-          onTap: () => openPage(
-            context,
-            CustomerDetailScreen(
-              auth: widget.auth,
-              filters: widget.filters,
-              id: customer.id,
-              title: customer.name,
-            ),
+              ),
+          ],
+        ),
+        goesOn: true,
+        onTap: () => openPage(
+          context,
+          CustomerDetailScreen(
+            auth: widget.auth,
+            filters: widget.filters,
+            id: customer.id,
+            title: customer.name,
           ),
         ),
       ),
     );
   }
-}
-
-/// Two words and a choice, for a screen that answers two questions about the same list.
-class _Toggle extends StatelessWidget {
-  const _Toggle({required this.options, required this.selected, required this.onSelect});
-
-  final List<({String id, String label})> options;
-  final String selected;
-  final void Function(String) onSelect;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    runSpacing: 6,
-    children: [
-      for (final option in options)
-        ChoiceChip(
-          label: Text(option.label),
-          selected: option.id == selected,
-          onSelected: (_) => onSelect(option.id),
-        ),
-    ],
-  );
 }
 
 /// One customer: lifetime beside the period, then where they stand, then aging, then what

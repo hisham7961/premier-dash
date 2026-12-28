@@ -62,9 +62,15 @@ News deliveryNews(String state) => switch (state) {
   _ => News.calm,
 };
 
-/// How much of a purchase order has arrived.
+/// How much of a purchase order has arrived. What arrived in full is the end of the matter and is plain; part
+/// of a delivery is the thing worth seeing.
 News receiptNews(String? status) => switch (status) {
-  'full' => News.calm,
   'partial' => News.watch,
+  _ => News.calm,
+};
+
+/// Whether the supplier has billed for a purchase order.
+News billingNews(String? status) => switch (status) {
+  'to invoice' => News.watch,
   _ => News.calm,
 };
