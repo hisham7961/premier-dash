@@ -55,6 +55,7 @@ return [
         'marketplace_fee' => 'For :n of :of marketplace orders it is not told yet what was kept.',
         'delivery' => 'For :n of :of orders it is not known what sending them cost.',
         'way_back' => 'For :n of :of orders that came back the cost of the way is not known.',
+        'dispute' => ':n of :of disputed orders do not say yet what is lost of them.',
         'returned' => 'For :n of :of orders it is not told how much was given back.',
     ],
 

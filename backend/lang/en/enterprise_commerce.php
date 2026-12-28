@@ -217,6 +217,7 @@ return [
         'payment_fee' => 'The fee the payment company told for the payment of this order. For cash at the door, what the carrier took for it, known once its settlement names the parcel.',
         'delivery' => 'The price the carrier told for the parcels of this order, or what the marketplace took for sending it.',
         'way_back' => 'The price the carrier told for parcels that came back.',
+        'dispute' => 'What the bank of the customer took back for good, less what came again, with what the payment company charged for the dispute. It is not known until the dispute is over.',
         'advertising' => 'Shared out equally over the orders of a month that name the same campaign, and shown with the order. Nobody approved this rule, so it is always marked as assumed and is not in the totals above.',
     ],
     'orders' => [

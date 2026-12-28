@@ -10,7 +10,6 @@ use App\Domain\Budgeting\Versions\PlanSubject;
 use App\Domain\Enterprise\Trust\FigureNow;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
-use App\Domain\Money\Money;
 use App\Models\LegalEntity;
 
 /** The rates a plan is made with: what one unit of each currency the figure came in lately is in the currency of the plan. */
@@ -39,7 +38,7 @@ final readonly class RatesOfAPlan
             }
 
             try {
-                $found[$from] = (string) $this->rates->convert(Money::of('1', $from), $currency, $today, $subject->company)->amount->strippedOfTrailingZeros();
+                $found[$from] = (string) $this->rates->rateBetween($from, $currency, $today, $subject->company);
             } catch (MissingExchangeRateException) {
                 // Without a rate of the plan the part of a difference that comes from it stays unknown, and is told so.
             }

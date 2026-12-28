@@ -147,7 +147,7 @@ final class Questions implements AsksForAGuardian
             'ads_run_without_stock' => $make(Ask\SpendWithoutStock::class, P::ENTERPRISE_VIEW_MARKETING, ['also' => [P::ENTERPRISE_VIEW_COMMERCE, P::ENTERPRISE_VIEW_SUPPLY]]),
             'less_is_left_by_advertising' => $left(P::ENTERPRISE_VIEW_MARKETING, [CostsOfASale::ADVERTISING], [P::ENTERPRISE_VIEW_COMMERCE]),
             'store_sales_fell' => $make(Ask\SalesFell::class, P::ENTERPRISE_VIEW_COMMERCE),
-            'less_is_left_of_a_sale' => $left(P::ENTERPRISE_VIEW_COMMERCE, [Ask\LessIsLeft::WHOLE, 'price', 'marketplace_fee', 'way_back']),
+            'less_is_left_of_a_sale' => $left(P::ENTERPRISE_VIEW_COMMERCE, [Ask\LessIsLeft::WHOLE, 'price', 'marketplace_fee', 'way_back', 'dispute']),
             'sold_below_its_cost' => $selling(Audit::BELOW_COST),
             'an_offer_loses' => $selling(Audit::OFFER_LOSES),
             'little_is_left' => $selling(Audit::LITTLE_LEFT),

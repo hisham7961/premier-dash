@@ -6,6 +6,7 @@ namespace App\Domain\Enterprise\Assurance;
 
 use App\Domain\Enterprise\Contracts\WhatWasPromisedUs;
 use App\Domain\Fabric\Reconcile\FirstHand;
+use App\Domain\Money\GivenBack;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -31,7 +32,7 @@ final readonly class WhatCameIn
             DB::insert('insert into leaks_elsewhere values (?, ?)', [$id, $amount]);
         }
 
-        $question = strtr(self::CAME, ['{sale}' => SalesBehind::ofOrder('k.about_origin', 'k.about_key'), '{bill}' => SalesBehind::ofBill("'source:' || b.connect_source_id", 'b.key'), '{period}' => SalesBehind::isOfPeriod('b', 'k.period', "k.evidence -> 'terms' ->> 'until'"), '{ranks}' => FirstHand::rows($company, 'charges'), '{zone}' => DB::escape($zone)]);
+        $question = strtr(self::CAME, ['{sale}' => SalesBehind::ofOrder('k.about_origin', 'k.about_key'), '{bill}' => SalesBehind::ofBill("'source:' || b.connect_source_id", 'b.key'), '{period}' => SalesBehind::isOfPeriod('b', 'k.period', "k.evidence -> 'terms' ->> 'until'"), '{ranks}' => FirstHand::rows($company, 'charges'), '{zone}' => DB::escape($zone), '{given_back}' => GivenBack::of('c')]);
         DB::statement(str_replace('{c}', (string) $company, $question));
     }
 
@@ -100,7 +101,7 @@ final readonly class WhatCameIn
                 greatest(0, least(coalesce(b.paid, case when b.state = 'paid' then b.total - coalesce(b.credit, 0) end, 0), coalesce(b.total - coalesce(b.credit, 0), b.paid, 0)) - coalesce(r.amount, 0)) as amount
             from bills its join k on k.id = its.leak join fabric_bills b on b.id = its.bill and b.gone_at is null and b.state not in ('void', 'draft')
             -- A refund a credit was written for is that credit.
-            left join lateral (select greatest(0, max(of_one.amount) - coalesce(b.credit, 0)) as amount from (select sum(coalesce(c.refunded, 0) + coalesce((select sum(d.amount - coalesce(d.recovered, 0)) from fabric_disputes d where d.legal_entity_id = {c} and d.connect_source_id = c.connect_source_id and d.charge_key = c.key and d.state = 'lost' and d.gone_at is null), 0)) as amount from fabric_ties t join fabric_charges c on c.legal_entity_id = {c} and c.connect_source_id = t.to_source_id and c.key = t.to_key and c.gone_at is null and c.currency = b.currency
+            left join lateral (select greatest(0, max(of_one.amount) - coalesce(b.credit, 0)) as amount from (select sum({given_back} + coalesce((select sum(d.amount - coalesce(d.recovered, 0)) from fabric_disputes d where d.legal_entity_id = {c} and d.connect_source_id = c.connect_source_id and d.charge_key = c.key and d.state = 'lost' and d.gone_at is null), 0)) as amount from fabric_ties t join fabric_charges c on c.legal_entity_id = {c} and c.connect_source_id = t.to_source_id and c.key = t.to_key and c.gone_at is null and c.currency = b.currency
                 where t.legal_entity_id = {c} and t.from_kind = 'invoice' and t.from_origin = 'source:' || b.connect_source_id and t.from_key = b.key and t.to_kind = 'charge' and t.state = 'tied' and t.valid_to is null group by c.connect_source_id) of_one) r on true
         ), by_bills as (
             select k.id, least(k.suspected, greatest(0, least(coalesce(sum(b.amount) filter (where b.is_after), 0), sum(b.amount) - coalesce(k.was_there, 0)))) as amount, sum(b.amount) - coalesce(k.was_there, 0) as ever from billed b join k on k.id = b.id group by k.id, k.suspected, k.was_there

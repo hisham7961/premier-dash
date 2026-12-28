@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Told;
 
+use App\Domain\Money\CurrencyPrecision;
+use App\Domain\Money\GivenBack;
+
 /**
  * What the orders of some days came to and what each of them cost, as rows: one for each kind of money of an order, in
  * the currency it was told in.
@@ -13,7 +16,9 @@ namespace App\Domain\Intelligence\Told;
  * counted as not known and never taken for nought. A cost the order cannot have has no row.
  *
  * What a payment cost is heard from whoever took it, a parcel from its carrier, and either from the shop only where
- * nobody else tells it: one fee told by both is one fee. Goods leave the cost together with their money and never before
+ * nobody else tells it: one fee told by both is one fee. A payment that several orders were paid with is shared among them
+ * by what each has of it, the last fils to the last of them, and so are its fee, what was given back of it and what was
+ * lost to a dispute; where nobody knows how much of it is whose, neither is any of these. Goods leave the cost together with their money and never before
  * it: a piece that came back and is not refunded yet, or was exchanged, still costs what it cost. What never reached the
  * customer is taken as back in stock as far as it was given back, and told as assumed. What is tied to an order that is
  * the same sale is told of it too.
@@ -37,7 +42,10 @@ final class WhatAnOrderLeaves
     /** What came back and what that journey cost. */
     public const string WAY_BACK = 'way_back';
 
-    public const array COSTS = [self::GOODS, self::MARKETPLACE_FEE, self::PAYMENT_FEE, self::DELIVERY, self::WAY_BACK];
+    /** What the bank of a customer took back for good, less what came again, and what the dispute itself cost. One that is not over has no amount. */
+    public const string DISPUTE = 'dispute';
+
+    public const array COSTS = [self::GOODS, self::MARKETPLACE_FEE, self::PAYMENT_FEE, self::DELIVERY, self::WAY_BACK, self::DISPUTE];
 
     /** @param  string  $companies  their numbers, or 0 */
     public static function from(string $companies, string $from, string $to): string
@@ -62,6 +70,9 @@ final class WhatAnOrderLeaves
         // What was given back had the tax of its order in it.
         $net = 'case when w.total = 0 then 1 else (w.total - w.tax) / w.total end';
         [$back, $own] = [self::cameBack('taken_out'), self::ownCost()];
+        [$givenBack, $places] = [GivenBack::of('c'), CurrencyPrecision::inSql('c.currency')];
+        // Its part of an amount of the payment `h`. All parts of one payment come to the whole of it.
+        $part = static fn (string $whole): string => "(case when h.upper = 1 then {$whole} else round(({$whole}) * h.upper, h.places) end - round(({$whole}) * h.lower, h.places))";
 
         return <<<SQL
             with o as materialized (
@@ -79,22 +90,77 @@ final class WhatAnOrderLeaves
                 join fabric_entity_links other on other.fabric_entity_id = t.fabric_entity_id and other.kind = 'order' and other.state = 'linked' and other.valid_to is null and other.origin <> its.origin
                 left join fabric_orders twin on twin.connect_source_id = other.connect_source_id and twin.key = other.key
             ), tied as materialized (
-                select n.id, n.key, n.number, t.legal_entity_id, t.to_kind, t.to_source_id, t.to_origin, t.to_key
+                select n.id, n.key, n.number, t.legal_entity_id, t.to_kind, t.to_source_id, t.to_origin, t.to_key, t.amount
                 from named n join fabric_ties t on t.legal_entity_id = n.legal_entity_id and t.from_kind = 'order' and t.from_origin = n.origin and t.from_key = n.key
-                where t.state = 'tied' and t.valid_to is null and t.to_kind in ('charge', 'parcel', 'payout', 'invoice')
-            ), charged as (
-                select distinct id, to_source_id, to_key from tied where to_kind = 'charge'
+                where t.state = 'tied' and t.valid_to is null and t.to_kind in ('charge', 'parcel', 'payout', 'invoice', 'refund')
+            ), charged as materialized (
+                select distinct id, legal_entity_id, to_source_id, to_key from tied where to_kind = 'charge'
                 union
-                select i.id, t.to_source_id, t.to_key from tied i join fabric_ties t on t.legal_entity_id = i.legal_entity_id and t.from_kind = 'invoice' and t.from_origin = i.to_origin and t.from_key = i.to_key and t.to_kind = 'charge' and t.state = 'tied' and t.valid_to is null where i.to_kind = 'invoice'
-            ), paid as (
-                select id, min(currency) as currency, count(distinct currency) as currencies, sum(fee) as fee, count(*) filter (where fee is null) as untold, sum(refunded) as refunded
-                from (
-                    select p.id, c.currency, c.refunded, rank() over (partition by p.id order by {$rank('payment_account')}) as place, coalesce(c.fee, (
-                        select sum(coalesce(i.fee, case when i.kind in ('fee', 'commission') then -i.amount end)) from fabric_payout_items i where i.legal_entity_id = c.legal_entity_id and i.for_key = c.key and i.connect_source_id = c.connect_source_id and i.for_kind is distinct from 'order'
-                    )) as fee
+                select i.id, i.legal_entity_id, t.to_source_id, t.to_key from tied i join fabric_ties t on t.legal_entity_id = i.legal_entity_id and t.from_kind = 'invoice' and t.from_origin = i.to_origin and t.from_key = i.to_key and t.to_kind = 'charge' and t.state = 'tied' and t.valid_to is null where i.to_kind = 'invoice'
+            ), payers as materialized (
+                -- Every order a payment was made for, also one of other days. What the invoice says of it is nearer than the number that stands beside the payment.
+                select p.to_source_id, p.to_key, t.legal_entity_id, t.from_origin, t.from_key, t.amount, t.currency, 1 as way
+                from (select distinct legal_entity_id, to_source_id, to_key from charged) p join fabric_ties t on t.legal_entity_id = p.legal_entity_id and t.to_kind = 'charge' and t.to_origin = 'source:' || p.to_source_id and t.to_key = p.to_key and t.from_kind = 'order' and t.state = 'tied' and t.valid_to is null
+                union all
+                select p.to_source_id, p.to_key, t.legal_entity_id, t.from_origin, t.from_key, t.amount, t.currency, 0
+                from (select distinct legal_entity_id, to_source_id, to_key from charged) p join fabric_ties i on i.legal_entity_id = p.legal_entity_id and i.to_kind = 'charge' and i.to_origin = 'source:' || p.to_source_id and i.to_key = p.to_key and i.from_kind = 'invoice' and i.state = 'tied' and i.valid_to is null
+                join fabric_ties t on t.legal_entity_id = i.legal_entity_id and t.to_kind = 'invoice' and t.to_origin = i.from_origin and t.to_key = i.from_key and t.from_kind = 'order' and t.state = 'tied' and t.valid_to is null
+            ), of_sales as (
+                -- Two orders that are one sale have one part of it.
+                select y.*, coalesce('sale ' || l.fabric_entity_id, y.from_origin || ' ' || y.from_key) as sale
+                from (select to_source_id, to_key from payers group by to_source_id, to_key having count(distinct (from_origin, from_key)) > 1) several join payers y using (to_source_id, to_key)
+                left join fabric_entity_links l on l.legal_entity_id = y.legal_entity_id and l.kind = 'order' and l.origin = y.from_origin and l.key = y.from_key and l.state = 'linked' and l.valid_to is null
+            ), by_sale as (
+                select to_source_id, to_key, sale, max(amount) as amount, min(currency) as currency, count(distinct currency) as currencies from (
+                    select to_source_id, to_key, sale, from_origin, from_key, case when count(*) = count(amount) then sum(amount) end as amount, min(currency) as currency
+                    from (select s.*, min(way) over (partition by to_source_id, to_key, sale) as nearest from of_sales s) near where way = nearest group by to_source_id, to_key, sale, from_origin, from_key
+                ) one group by to_source_id, to_key, sale
+            ), parted as materialized (
+                select s.to_source_id, s.to_key, s.sale, case when is_known then (up_to - amount) / whole end as lower, case when is_known then case when up_to = whole then 1 else up_to / whole end end as upper
+                from (select b.*, sum(amount) over its as whole, sum(amount) over (partition by to_source_id, to_key order by sale rows unbounded preceding) as up_to,
+                    count(*) over its = count(amount) over its and min(amount) over its > 0 and max(currencies) over its = 1 and min(currency) over its = max(currency) over its as is_known, count(*) over its as sales from by_sale b window its as (partition by to_source_id, to_key)) s
+                where sales > 1
+            ), parts as materialized (
+                select distinct n.id, p.to_source_id, p.to_key, p.lower, p.upper from parted p join of_sales s using (to_source_id, to_key, sale) join named n on n.legal_entity_id = s.legal_entity_id and n.origin = s.from_origin and n.key = s.from_key
+            ), heard as materialized (
+                select * from (
+                    select p.id, c.legal_entity_id, c.connect_source_id, c.key, c.currency, c.on_day, coalesce(c.captured, case when c.state = 'captured' then c.amount end) as captured, c.refunded is null as is_told_apart, {$givenBack} as given, {$places} as places, case when x.id is null then 0 else x.lower end as lower, case when x.id is null then 1 else x.upper end as upper,
+                        rank() over (partition by p.id order by {$rank('payment_account')}) as place, coalesce(c.fee, (
+                            select sum(coalesce(i.fee, case when i.kind in ('fee', 'commission') then -i.amount end)) from fabric_payout_items i where i.legal_entity_id = c.legal_entity_id and i.for_key = c.key and i.connect_source_id = c.connect_source_id and i.for_kind is distinct from 'order'
+                        )) as fee
                     from charged p join fabric_charges c on c.connect_source_id = p.to_source_id and c.key = p.to_key join connect_sources s on s.id = c.connect_source_id
+                    left join parts x on x.id = p.id and x.to_source_id = p.to_source_id and x.to_key = p.to_key
                     where c.gone_at is null and c.is_test is not true and c.state in ('captured', 'partly_captured')
-                ) heard where place = 1 group by id
+                ) told where place = 1
+            ), refunds as materialized (
+                -- Those that name an order are its own, however the payment was shared.
+                select t.id, r.connect_source_id, r.charge_key, r.currency, least(t.amount, r.amount) as amount, rank() over (partition by t.id order by {$rank('payment_account')}) as place
+                from (select id, to_source_id, to_key, max(abs(amount)) as amount from tied where to_kind = 'refund' group by id, to_source_id, to_key) t
+                join fabric_refunds r on r.connect_source_id = t.to_source_id and r.key = t.to_key join connect_sources s on s.id = r.connect_source_id where r.gone_at is null and r.state = 'done'
+            ), nameless as (
+                select r.connect_source_id, r.currency, max(r.on_day) as until from fabric_refunds r where r.legal_entity_id in ({companies}) and r.gone_at is null and r.state = 'done' and r.charge_key is null
+                    and not exists (select 1 from fabric_ties t where t.legal_entity_id = r.legal_entity_id and t.to_kind = 'refund' and t.to_origin = 'source:' || r.connect_source_id and t.to_key = r.key and t.state = 'tied' and t.valid_to is null) group by 1, 2
+            ), lost as materialized (
+                -- What was given back already cannot be taken back again.
+                select h.id, d.currency, d.state in ('open', 'in_review', 'unknown') as is_open, sum({$part("case when d.state = 'lost' then least(greatest(d.amount - coalesce(d.recovered, 0), 0), case when d.currency = h.currency then greatest(h.captured - h.given, 0) end) else 0 end")}) as amount, sum({$part('coalesce(d.fee, 0)')}) as fee
+                from heard h join fabric_disputes d on d.legal_entity_id = h.legal_entity_id and d.connect_source_id = h.connect_source_id and d.charge_key = h.key where d.gone_at is null and (d.state in ('open', 'in_review', 'unknown', 'lost') or d.fee > 0) group by 1, 2, 3
+            ), paid as (
+                select h.id, min(h.currency) as currency, count(distinct h.currency) as currencies, sum(h.fee) as fee, count(*) filter (where h.fee is null) as untold, sum(h.given) as refunded, bool_or(h.is_untold) as is_back_untold
+                from (
+                    select h.id, h.currency, {$part('h.fee')} as fee, coalesce(f.own, 0) + case when h.given > coalesce(f.named, 0) then {$part('h.given - coalesce(f.named, 0)')} else 0 end as given,
+                        h.is_told_apart and n.until >= h.on_day or h.upper is null and h.given > coalesce(f.named, 0) as is_untold
+                    from heard h left join nameless n on n.connect_source_id = h.connect_source_id and n.currency = h.currency
+                    left join lateral (
+                        select sum(r.amount) as named, case when count(*) > 0 then (select sum(m.amount) from refunds m where m.id = h.id and m.connect_source_id = h.connect_source_id and m.charge_key = h.key and m.currency = h.currency) end as own
+                        from fabric_refunds r where (h.lower <> 0 or h.upper <> 1 or h.upper is null) and r.legal_entity_id = h.legal_entity_id and r.connect_source_id = h.connect_source_id and r.charge_key = h.key and r.currency = h.currency and r.gone_at is null and r.state = 'done'
+                            and exists (select 1 from fabric_ties t where t.legal_entity_id = r.legal_entity_id and t.from_kind = 'order' and t.to_kind = 'refund' and t.to_origin = 'source:' || r.connect_source_id and t.to_key = r.key and t.state = 'tied' and t.valid_to is null)
+                    ) f on true
+                ) h group by h.id
+            ), beside as (
+                -- A refund that names the order alone: of a payment that does not say what was given back of it, or told of the same money once more.
+                select r.id, sum(r.amount) filter (where r.charge_key is null and h.is_told_apart) as more, sum(r.amount) filter (where r.place = 1 and not (r.charge_key is null and h.is_told_apart is true)) as again, bool_or(r.amount is null) as untold
+                from refunds r join o on o.id = r.id and o.currency = r.currency left join (select id, connect_source_id, bool_or(is_told_apart) as is_told_apart from heard group by 1, 2) h on h.id = r.id and h.connect_source_id = r.connect_source_id
+                left join heard its on its.id = r.id and its.connect_source_id = r.connect_source_id and its.key = r.charge_key where its.id is null group by r.id
             ), in_payout as materialized (
                 select t.id, p.id as payout, p.currency, any_name.name from (select distinct id, to_source_id, to_key, key, number from tied where to_kind = 'payout') t
                 join fabric_payouts p on p.connect_source_id = t.to_source_id and p.key = t.to_key and p.gone_at is null and p.state not in ('failed', 'cancelled')
@@ -122,9 +188,11 @@ final class WhatAnOrderLeaves
                 select o.id, sum(r.amount) filter (where coalesce(r.currency, o.currency) = o.currency) as amount, count(*) filter (where r.amount is null or r.currency <> o.currency) as untold
                 from o join fabric_returns r on r.legal_entity_id = o.legal_entity_id and r.connect_source_id = o.connect_source_id and r.order_key = o.key where r.gone_at is null and r.stage = 'refunded' group by o.id
             ), taken_out as materialized (
-                select o.id as parent_id, r.untold > 0 as untold_return, least(o.total, greatest(coalesce(r.amount, 0), case when p.currency = o.currency and p.currencies = 1 then coalesce(p.refunded, 0) else 0 end,
-                    case when d.came_back and o.pay_way = 'cod' or o.state = 'returned' and coalesce(r.amount, 0) = 0 and coalesce(p.refunded, 0) = 0 then o.total else 0 end)) as given
-                from o left join returned r on r.id = o.id left join paid p on p.id = o.id left join sent d on d.id = o.id
+                -- What a dispute took is told as such, and nobody gave it back beside.
+                select o.id as parent_id, r.untold > 0 or p.is_back_untold or b.untold as untold_return, least(o.total, greatest(m.of_payments, greatest(coalesce(r.amount, 0), coalesce(b.again, 0),
+                    case when d.came_back and o.pay_way = 'cod' or o.state = 'returned' and coalesce(r.amount, 0) = 0 and coalesce(p.refunded, 0) = 0 and m.of_payments = 0 and coalesce(b.again, 0) = 0 then o.total else 0 end) - coalesce(l.amount, 0))) as given
+                from o left join returned r on r.id = o.id left join paid p on p.id = o.id left join beside b on b.id = o.id left join sent d on d.id = o.id left join lost l on l.id = o.id and l.currency = o.currency and not l.is_open
+                cross join lateral (select case when p.currency = o.currency and p.currencies = 1 then coalesce(p.refunded, 0) else 0 end + coalesce(b.more, 0) as of_payments) m
             ), {$back}, undelivered as materialized (
                 select o.id, case when min(g.given) > 0 then coalesce(least(1, min(g.given) / nullif(least(sum(f.total), min(o.total)), 0)), 1) else 0 end as part
                 from o join taken_out g on g.parent_id = o.id join fabric_order_lines f on f.parent_id = o.id left join sent d on d.id = o.id
@@ -161,6 +229,8 @@ final class WhatAnOrderLeaves
             from whole w where w.is_sent or w.channel is distinct from 'shop'
             union all
             select w.legal_entity_id, w.connect_source_id, w.id, 'way_back', coalesce(w.sent_currency, w.currency), case when w.untold_back = 0 then w.back end, false, w.untaxed, w.costed from whole w where w.back is not null or w.untold_back > 0
+            union all
+            select w.legal_entity_id, w.connect_source_id, w.id, 'dispute', l.currency, case when not l.is_open then l.amount + l.fee end, false, w.untaxed, w.costed from whole w join lost l on l.id = w.id where l.is_open or (l.amount + l.fee = 0) is not true
             union all
             select o.legal_entity_id, o.connect_source_id, o.id, 'goods', g.currency, g.amount, g.assumed, o.untaxed, true from goods g join o on o.id = g.id join known k on k.id = g.id where k.costed
             SQL;

@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence\Metrics;
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\Told\ToldSources;
 use App\Domain\Intelligence\ValueType;
+use App\Domain\Money\GivenBack;
 
 /** What was paid, as whoever took the payment tells it. Taken is not settled, and settled has not reached the bank. */
 final class OfMoneyTaken implements MetricsOfAnArea
@@ -32,7 +33,7 @@ final class OfMoneyTaken implements MetricsOfAnArea
         $isWaiting = "{$isOpen} and not {$isUnclear}";
         $ofRefunds = "from fabric_refunds r where r.legal_entity_id = f.legal_entity_id and r.connect_source_id = f.connect_source_id and r.gone_at is null and r.state = 'done'";
         // Where the payment does not say what was given back of it, its refunds do. One that names no payment can be of any before it.
-        $givenBack = "coalesce(f.refunded, (select sum(r.amount) {$ofRefunds} and r.charge_key = f.key and r.currency = f.currency), 0)";
+        $givenBack = GivenBack::of('f');
         $isBackUntold = "f.refunded is null and exists (select 1 {$ofRefunds} and r.charge_key is null and r.on_day >= f.on_day)";
         $count = "count(*) filter (where {$taken})";
         // Taken whole is the whole amount, where only that is told. Taken in part without saying how much is not known.

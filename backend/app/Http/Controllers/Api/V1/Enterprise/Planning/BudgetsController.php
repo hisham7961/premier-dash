@@ -23,6 +23,7 @@ use App\Domain\Enterprise\Trust\FigureNow;
 use App\Domain\Fabric\Authority\NotSettled;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Strategy\Said;
 use App\Http\Controllers\Controller;
@@ -135,7 +136,7 @@ final class BudgetsController extends Controller
             // What a revision of it is written with.
             'about' => ['measure' => $version->measure, 'scope' => $version->scope, 'books' => $version->company_id, 'member' => $version->scope === BudgetScope::COMPANY ? null : ($version->covers === null ? $version->member_key : $version->member_label), 'period_type' => $version->period_type, 'starts_on' => $version->starts_on->toDateString(), 'currency' => trim($version->currency_code)]
                 + ($version->covers === null ? [] : ['dimension' => $version->covers['dimension'], 'members' => array_column($version->covers['members'], 'key')]),
-            'ground' => $version->ground === [] ? null : $version->ground, 'rates' => $version->rates, 'counts' => $version->counted_by === null ? null : self::figure($version->counted_by),
+            'ground' => $version->ground === [] ? null : $version->ground, 'rates' => array_map(CurrencyConverter::rateToRead(...), $version->rates), 'counts' => $version->counted_by === null ? null : self::figure($version->counted_by),
             'may_count' => ($counts = Pieces::countedBy($version->measure)) === null ? null : self::figure($counts),
             'periods' => self::periods($version, array_column($before, null, 'start')),
             'versions' => $its->map(static fn (BudgetVersion $one): array => self::told($one) + ['periods' => $one->periods->map(static fn (BudgetVersionPeriod $its): array => ['start' => $its->period_start->toDateString(), 'amount' => (string) $its->amount])->all()])->all(),

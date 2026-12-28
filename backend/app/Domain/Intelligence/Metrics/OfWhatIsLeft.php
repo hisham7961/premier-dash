@@ -67,6 +67,10 @@ final class OfWhatIsLeft implements MetricsOfAnArea
                 'en' => 'What carriers charge for bringing parcels of these orders back.',
                 'ar' => 'ما تتقاضاه شركات التوصيل مقابل إعادة طرود هذه الطلبات.',
             ], $left, ValueType::MONEY, $sum(Kind::WAY_BACK), $cost('way_back', Kind::WAY_BACK)),
+            self::read('store_lost_to_disputes', ['en' => 'Lost to disputes of these orders', 'ar' => 'خسائر الاعتراضات على هذه الطلبات'], [
+                'en' => 'What the banks of customers took back for good of the payments of these orders, less what came back of it, and what the payment companies charged for the disputes. Of one that is not over it is not known. It is no return: the goods are gone, and the tax of the sale is still owed.',
+                'ar' => 'ما استعادته بنوك العملاء نهائياً من مدفوعات هذه الطلبات بعد خصم ما عاد منه، مع ما تقاضته شركات الدفع عن الاعتراضات. والاعتراض الذي لم يُحسم بعد لا تُعرف خسارته. وليس هذا مرتجعاً، فالبضاعة لم تعد وضريبة البيع ما زالت مستحقة.',
+            ], $left, ValueType::MONEY, $sum(Kind::DISPUTE), $cost('dispute', Kind::DISPUTE)),
             ...self::ofArticles(),
         ];
     }

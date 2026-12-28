@@ -144,7 +144,7 @@ final readonly class CommercialAudit
         foreach ((clone $sold)->whereColumn('l.currency', '<>', 'l.cost_currency')->distinct()->get(['l.company', 'l.currency', 'l.cost_currency']) as $pair) {
             $book = FactSource::bookOf((int) $pair->company);
             $on = $context->range->end;
-            $turn[] = [(int) $pair->company, $pair->cost_currency, $pair->currency, $this->rates->canConvert($pair->cost_currency, $pair->currency, $on, ...$book) ? (string) $this->rates->convert(Money::of('1', $pair->cost_currency), $pair->currency, $on, $book['companyId'], connectionId: $book['connectionId'])->amount : null];
+            $turn[] = [(int) $pair->company, $pair->cost_currency, $pair->currency, $this->rates->canConvert($pair->cost_currency, $pair->currency, $on, ...$book) ? (string) $this->rates->rateBetween($pair->cost_currency, $pair->currency, $on, ...$book) : null];
         }
 
         $rate = $turn === [] ? 'case when l.currency = l.cost_currency then 1 end' : 'case when l.currency = l.cost_currency then 1 else (select t.rate from (values '.implode(', ', array_fill(0, count($turn), '(?::bigint, ?::text, ?::text, ?::numeric)')).') as t (company, one, other, rate) where t.company = l.company and t.one = l.cost_currency and t.other = l.currency) end';
