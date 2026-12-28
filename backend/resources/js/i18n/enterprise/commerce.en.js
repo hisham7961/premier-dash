@@ -35,5 +35,11 @@ export default {
     endMeans: 'From now on the audit asks about this price again.',
     ended: 'It no longer holds.',
     endedOnes: 'No longer in force',
+    rules: 'Rules about prices',
+    waiting: 'Waiting for a second person',
+    lenses: { all: 'All of them', proposed: 'Waiting', holds: 'In force', over: 'No longer in force' },
+    state: 'State',
+    noneHere: 'No rule of this kind.',
+    atMost: 'The most recent {n} rules stand here.',
     openAudit: 'Open the audit of selling',
 };

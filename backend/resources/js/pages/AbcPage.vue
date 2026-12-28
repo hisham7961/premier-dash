@@ -1,32 +1,57 @@
 <script setup>
 /*
- * ABC Analysis — V3 §32.
+ * ABC concentration — V3 §32.
  *
- * A Pareto curve is the chart that most invites a lie, because a plausible-looking one can be
- * drawn over a total that should never have been added up. The engine refuses to classify
- * anything it was unwilling to total — quantities in units that do not convert, amounts with no
- * rate on the transaction's own date, a distinct count whose parts overlap — and this screen's
- * job is to show the refusal as prominently as it would have shown the curve.
+ * **The question.** Of all of these, how few carry most of the figure — and which few?
  *
- * The class boundary rule is published rather than implied: an entity belongs to the class the
- * cumulative share stood in *before* it was added, so the one that carries the cumulative past a
- * threshold sits in the class below it. Without that sentence two readers counting class A from
- * the same table get different answers and both think the other cannot read.
+ * **What leads.** The answer in a sentence, with the share class A carries set alone beside it: *"9 of 24 carry
+ * 80.47% of what is measured."* A band of five equal boxes led this page before, one per class, and two of them were
+ * a bare per-cent sign over a figure the engine deliberately does not state. A class is not a finding; the
+ * concentration is.
+ *
+ * **What moves.**
+ *
+ * - The five boxes become **one line per class** under the lead — name, how many, what share, what it comes to —
+ *   where the figures stand in one column and the two classes outside the share say so in words instead of printing
+ *   a unit with nothing in front of it.
+ * - The hand-drawn curve becomes **`charts/Bars`, ranked**: the same order, the same figures, each bar carrying its
+ *   share, the largest eight at first and the rest behind a press. It is the product's own drawing, so it has the
+ *   figure under the pointer, the table for whoever cannot see it, its own states, and a way to the entity's record
+ *   where the reader may open one. The cumulative share, which is what made the old drawing a curve, is the column
+ *   the table is read down and the figure the finding above states.
+ * - The paragraph about what may be classified, and the seven paragraphs about how the classes are drawn, stand
+ *   behind one mark each. Every sentence is kept.
+ * - The class is a quiet word on the row, not a tinted chip on all twenty-four.
+ *
+ * A Pareto curve is the chart that most invites a lie, because a plausible-looking one can be drawn over a total that
+ * should never have been added up. The engine refuses to classify anything it was unwilling to total — quantities in
+ * units that do not convert, amounts with no rate on the transaction's own date, a distinct count whose parts overlap
+ * — and this screen's job is to show the refusal as prominently as it would have shown the drawing.
+ *
+ * The class boundary rule is published rather than implied: an entity belongs to the class the cumulative share stood
+ * in *before* it was added, so the one that carries the cumulative past a threshold sits in the class below it.
+ * Without that sentence two readers counting class A from the same table get different answers and both think the
+ * other cannot read.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
-import MoneyText from '../components/MoneyText.vue';
+import Bars from '../components/charts/Bars.vue';
+import FigureText from '../components/ui/FigureText.vue';
+import NoteMark from '../components/ui/NoteMark.vue';
+import LeadArea from '../components/layout/LeadArea.vue';
+import Sheet from '../components/layout/Sheet.vue';
+import SheetPart from '../components/layout/SheetPart.vue';
 import StateBlock from '../components/StateBlock.vue';
-import StatusChip from '../components/StatusChip.vue';
-import UiCard from '../components/UiCard.vue';
-import UiField from '../components/UiField.vue';
 import UiSelect from '../components/UiSelect.vue';
+import BarField from '../components/frame/BarField.vue';
 import { abc as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
+import { theUsual } from '../lib/sameForAll.js';
 import { useI18n } from '../i18n/index.js';
+import { formatPercent } from '../lib/money.js';
 
 const { t, locale } = useI18n();
 const filters = useFilterStore();
@@ -43,17 +68,16 @@ const ranking = useResource((signal) =>
     ),
 );
 
+const said = (row, key) => (locale.value === 'ar' ? (row?.[`${key}_ar`] ?? row?.[key]) : row?.[key]);
+
 const metrics = computed(() =>
-    (options.data.value?.data?.metrics ?? []).map((row) => ({
-        value: row.id,
-        label: locale.value === 'ar' ? row.label_ar : row.label,
-    })),
+    (options.data.value?.data?.metrics ?? []).map((row) => ({ value: row.id, label: said(row, 'label') })),
 );
 
 const entities = computed(() =>
     (options.data.value?.data?.entities ?? [])
         .filter((row) => row.available !== false)
-        .map((row) => ({ value: row.id, label: locale.value === 'ar' ? row.label_ar : row.label })),
+        .map((row) => ({ value: row.id, label: said(row, 'label') })),
 );
 
 const data = computed(() => ranking.data.value?.data ?? null);
@@ -61,60 +85,116 @@ const entries = computed(() => data.value?.entries ?? []);
 const classes = computed(() => data.value?.classes ?? {});
 const catalogue = computed(() => data.value?.class_catalogue ?? []);
 
-const CLASS_TONE = { a: 'brand', b: 'info', c: 'neutral', zero: 'neutral', negative: 'warning', excluded: 'neutral' };
-
 /*
  * Only the classes something is actually in.
  *
- * The engine answers with all six every time, so a tidy business with no negative contributors
- * and nothing excluded opens this screen behind three tiles reading "0" and "not available".
- * They are not findings. The catalogue at the foot still names and defines every class, which
- * is where a reader goes to ask what `negative` would have meant.
+ * The engine answers with all six every time, so a tidy business with no negative contributors and nothing excluded
+ * would read three lines of "0" and "not available". They are not findings. The catalogue behind the mark at the foot
+ * still names and defines every class, which is where a reader goes to ask what `negative` would have meant.
  */
 const occupied = computed(() =>
-    Object.fromEntries(Object.entries(classes.value).filter(([, row]) => Number(row.count ?? 0) > 0)),
+    Object.entries(classes.value).filter(([, row]) => Number(row.count ?? 0) > 0),
 );
+
+function classLabel(key, row) {
+    if (row && (row.label ?? row.label_ar)) return said(row, 'label');
+    const found = catalogue.value.find((entry) => entry.class === key);
+
+    return found ? said(found, 'label') : key;
+}
+
+/** One line per class: how many, what share of the figure, what it comes to. */
+const spread = computed(() => occupied.value.map(([key, row]) => ({
+    key,
+    label: classLabel(key, row),
+    count: row.count,
+    /* A class the engine kept out of the denominator has no share, and says so in words rather than as a bare `%`. */
+    share: row.share ?? null,
+    contribution: row.contribution,
+})));
+
+/*
+ * The finding. Class A is the few that carry the first share of the figure, so the sentence the page leads with is
+ * how few they are, out of how many were ranked, and how much they carry. Where no entity carries a positive share
+ * there is no concentration to state, and the page says that instead.
+ */
+const leading = computed(() => classes.value.a ?? null);
+const finding = computed(() => {
+    if (!data.value?.available) return null;
+    if (!leading.value || Number(leading.value.count ?? 0) === 0) return t('abc.findingNone');
+
+    return t('abc.finding', {
+        few: leading.value.count,
+        all: data.value.ranked_entities,
+        share: formatPercent(leading.value.share, { locale: locale.value }),
+    });
+});
+
+const leadMetric = computed(() => (leading.value && leading.value.share !== null
+    ? { state: 'ok', value: leading.value.share, decimals: 2 }
+    : null));
+
+const facts = computed(() => (data.value ? [
+    { key: 'in', label: classLabel('a', leading.value), text: leading.value ? String(leading.value.count) : '—' },
+    { key: 'carries', label: t('abc.column.contribution'), metric: leading.value?.contribution },
+    { key: 'all', label: t('abc.rankedLabel'), text: t('abc.ofAll', { n: data.value.ranked_entities, total: data.value.entities }) },
+] : []));
 
 function label(entry) {
     const labels = entry.labels ?? {};
+
     return labels[dimension.value] ?? Object.values(labels)[0] ?? '—';
 }
 
-function classLabel(key, row) {
-    if (row) return locale.value === 'ar' ? (row.label_ar ?? row.label) : row.label;
-    const found = catalogue.value.find((entry) => entry.class === key);
-    return found ? (locale.value === 'ar' ? found.label_ar : found.label) : key;
-}
+/** Where the entity's own record is, for the dimensions that have one. An address nobody may open is not a link. */
+const RECORD_OF = { customer: 'customers', product: 'products', supplier: 'suppliers' };
+const addressOf = (entry) => {
+    const place = RECORD_OF[dimension.value];
+    const id = entry.keys?.[dimension.value];
 
-function described(row) {
-    return locale.value === 'ar' ? (row.description_ar ?? row.description) : row.description;
-}
+    return place && id ? `/${place}/${id}` : null;
+};
 
 /*
- * The curve: a bar per entity by share, with the cumulative share as a line above it. Capped at
- * the first forty so the bars stay distinguishable — the table below holds every row, and the
- * cap is stated rather than silent.
+ * The drawing: the same ranking, as the product's own bars. Shares are the engine's own — a share of the positive
+ * contribution — and are passed rather than worked out from the bars, which would make them shares of the eight that
+ * are drawn.
  */
-const CURVE_MAX = 40;
+/*
+ * The class the drawn entities mostly belong to, which is not drawn under their names.
+ *
+ * The eight largest are nearly all in class A by what the classes mean, so printing the word under eight names in a
+ * row says nothing and hides the one that is not. It is said once, under the figure the panel leads with.
+ */
+const usualClass = computed(() => theUsual(entries.value.slice(0, 8).map((entry) => entry.class)));
 
-const curve = computed(() => entries.value.slice(0, CURVE_MAX));
+const bars = computed(() => entries.value.map((entry) => ({
+    key: entry.rank,
+    name: label(entry),
+    note: entry.class === usualClass.value ? null : said(entry, 'class_label'),
+    value: entry.contribution?.value ?? null,
+    share: entry.share === null || entry.share === undefined ? null : Number(entry.share) / 100,
+    to: addressOf(entry),
+})));
 
-const curvePath = computed(() => {
-    const rows = curve.value;
-    if (rows.length < 2) return '';
+const currency = computed(() => data.value?.net_total?.currency ?? null);
+const decimals = computed(() => data.value?.net_total?.decimals ?? 3);
 
-    const step = 100 / (rows.length - 1);
-
-    return rows
-        .map((row, index) => {
-            const x = index * step;
-            const y = 100 - Math.min(Number(row.cumulative_share ?? 0), 100);
-            return `${index === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`;
-        })
-        .join(' ');
-});
-
-const tallest = computed(() => Math.max(...curve.value.map((row) => Number(row.share ?? 0)), 1));
+/** The table the drawing hands to whoever cannot see it: the page's own, because it carries the cumulative share. */
+const table = computed(() => ({
+    head: [t('abc.column.rank'), t('abc.column.entity'), t('abc.column.class'), t('abc.column.contribution'), t('abc.column.share'), t('abc.column.cumulative')],
+    rows: entries.value.map((entry) => ({
+        key: entry.rank,
+        cells: [
+            String(entry.rank),
+            label(entry),
+            said(entry, 'class_label'),
+            entry.contribution?.value ?? '',
+            formatPercent(entry.share, { locale: locale.value }),
+            formatPercent(entry.cumulative_share, { locale: locale.value }),
+        ],
+    })),
+}));
 
 function reload() {
     ranking.load();
@@ -132,133 +212,87 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 
 <template>
     <PageBody>
-        <PageHeader
-            :title="t('abc.title')"
-            :subtitle="t('abc.subtitle')"
-            show-range
-            @open-filters="filterOpen = true"
-        />
+        <PageHeader :title="t('abc.title')" show-range @open-filters="filterOpen = true" />
 
-        <UiCard class="picker" padded>
-            <div class="picker__row">
-                <UiField :label="t('abc.metricLabel')">
-                    <UiSelect v-model="metric" :options="metrics" />
-                </UiField>
-                <UiField :label="t('abc.dimensionLabel')">
-                    <UiSelect v-model="dimension" :options="entities" />
-                </UiField>
-            </div>
-            <p v-if="options.data.value?.meta" class="definition">
-                {{ locale === 'ar' ? options.data.value.meta.eligibility_ar : options.data.value.meta.eligibility }}
-            </p>
-        </UiCard>
+        <!-- What the ranking is of and what it is grouped by change every figure on the page, so they stand in the row
+             where whose figures and which days are asked, and not in a card of their own above the answer. -->
+        <BarField :label="t('abc.metricLabel')"><UiSelect v-model="metric" :options="metrics" /></BarField>
+        <BarField :label="t('abc.dimensionLabel')"><UiSelect v-model="dimension" :options="entities" /></BarField>
 
-        <StateBlock v-if="ranking.state.value !== 'ready'" :state="ranking.state.value" :rows="4" @retry="ranking.load()" />
-
-        <template v-else-if="!data?.available">
-            <StateBlock
-                state="empty"
-                :title="t('abc.unavailableTitle')"
-                :body="locale === 'ar' ? data?.basis_ar : data?.basis"
-            />
-        </template>
+        <StateBlock v-if="ranking.state.value !== 'ready' && ranking.state.value !== 'loading'" :state="ranking.state.value" page @retry="ranking.load()" />
 
         <template v-else>
-            <!-- The classes, as the answer. Counts and shares together: a class is only
-                 meaningful as "how few carry how much". -->
-            <div class="classes">
-                <UiCard v-for="(row, key) in occupied" :key="key" padded>
-                    <div class="classes__head">
-                        <StatusChip :tone="CLASS_TONE[key] ?? 'neutral'" :label="classLabel(key)" />
-                        <span class="classes__count" dir="ltr">{{ row.count }}</span>
-                    </div>
-                    <p class="classes__share" dir="ltr">{{ row.share }}%</p>
-                    <p class="classes__value"><MoneyText :metric="row.contribution" compact /></p>
-                </UiCard>
-            </div>
-
-            <UiCard
-                :title="t('abc.curveTitle')"
-                :subtitle="t('abc.curveSubtitle', { n: entries.length, total: data.ranked_entities })"
-                padded
+            <!--
+              The panel is named for what it holds and the figure leads; the sentence the answer allows stands under
+              the figure as a reading, never as the heading (SYSTEM.md, 28 December).
+            -->
+            <LeadArea
+                :label="t('abc.leadLabel')"
+                :metric="leadMetric"
+                kind="percent"
+                :statement="data?.available === false ? t('abc.unavailableTitle') : null"
+                :facts="data?.available ? facts : []"
             >
-                <div class="curve" role="img" :aria-label="t('abc.curveTitle')">
-                    <svg class="curve__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                        <rect
-                            v-for="(row, index) in curve"
-                            :key="`bar-${index}`"
-                            :x="index * (100 / curve.length) + 0.3"
-                            :y="100 - (Number(row.share) / tallest) * 92"
-                            :width="Math.max(100 / curve.length - 0.6, 0.4)"
-                            :height="(Number(row.share) / tallest) * 92"
-                            class="curve__bar"
-                            :class="`curve__bar--${row.class}`"
-                        />
-                        <path :d="curvePath" class="curve__line" vector-effect="non-scaling-stroke" />
-                    </svg>
-                    <p class="curve__axis">
-                        <span dir="ltr">{{ data.net_total?.currency }}</span>
-                        <span>{{ t('abc.cumulativeLegend') }}</span>
-                        <span v-if="entries.length > curve.length" class="curve__cap">
-                            {{ t('abc.curveCapped', { n: curve.length }) }}
-                        </span>
-                    </p>
-                </div>
+                <template v-if="finding" #change><span class="reading">{{ finding }}</span></template>
 
-                <!-- The accessible equivalent, and the thing a printed export keeps. -->
-                <div class="ranked__room" role="region" tabindex="0" :aria-label="t('abc.curveTitle')"><table class="ranked">
-                    <caption class="sr-only">{{ t('abc.curveTitle') }}</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ t('abc.column.rank') }}</th>
-                            <th scope="col">{{ t('abc.column.entity') }}</th>
-                            <th scope="col">{{ t('abc.column.class') }}</th>
-                            <th scope="col">{{ t('abc.column.contribution') }}</th>
-                            <th scope="col">{{ t('abc.column.share') }}</th>
-                            <th scope="col">{{ t('abc.column.cumulative') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="entry in entries" :key="entry.rank">
-                            <td dir="ltr">{{ entry.rank }}</td>
-                            <th scope="row">{{ label(entry) }}</th>
-                            <td>
-                                <StatusChip
-                                    :tone="CLASS_TONE[entry.class] ?? 'neutral'"
-                                    :label="locale === 'ar' ? entry.class_label_ar : entry.class_label"
-                                />
-                            </td>
-                            <td><MoneyText :metric="entry.contribution" /></td>
-                            <td dir="ltr">{{ entry.share }}%</td>
-                            <td dir="ltr">{{ entry.cumulative_share }}%</td>
-                        </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td />
-                            <th scope="row">{{ t('abc.total') }}</th>
-                            <td />
-                            <td><MoneyText :metric="data.net_total" /></td>
-                            <td colspan="2" />
-                        </tr>
-                    </tfoot>
-                </table></div>
-            </UiCard>
+                <Bars
+                    v-if="data?.available"
+                    :items="bars"
+                    :currency="currency"
+                    :decimals="decimals"
+                    :label="t('abc.ranked')"
+                    :first="8"
+                    :table="table"
+                    :state="ranking.state.value === 'loading' ? 'loading' : 'ready'"
+                    ranked
+                    shares
+                    bare
+                />
+            </LeadArea>
 
-            <UiCard :title="t('abc.boundaryTitle')" padded>
-                <p class="definition">
-                    {{ locale === 'ar' ? data.thresholds?.boundary_ar : data.thresholds?.boundary }}
-                </p>
-                <ul class="plain">
-                    <li v-for="row in catalogue" :key="row.class">
-                        <strong>{{ classLabel(row.class, row) }}</strong>
-                        <span class="definition">{{ described(row) }}</span>
-                    </li>
-                    <!-- The separator is in the stylesheet, not the markup: an em dash typed
-                         here would be read out by a screen reader as part of the class name. -->
-                </ul>
-                <p class="definition">{{ locale === 'ar' ? data.basis_ar : data.basis }}</p>
-            </UiCard>
+            <Sheet>
+                <SheetPart :title="t('abc.spread')" beside>
+                    <!-- Each class on a line: how many are in it, what share of the figure it carries, and what that
+                         comes to. The two classes the engine keeps out of the denominator say so in words. -->
+                    <dl class="spread">
+                        <div v-for="row in spread" :key="row.key">
+                            <dt>
+                                {{ row.label }}
+                                <span class="spread__count">{{ t('abc.inClass', { n: row.count }) }}</span>
+                            </dt>
+                            <dd class="figure-column">
+                                <span class="spread__share">
+                                    <FigureText v-if="row.share !== null" :value="row.share" kind="percent" />
+                                    <span v-else class="spread__outside">{{ t('abc.outsideShare') }}</span>
+                                </span>
+                                <span class="spread__money"><FigureText :metric="row.contribution" /></span>
+                            </dd>
+                        </div>
+                        <div class="spread--leads">
+                            <dt>{{ t('abc.total') }}</dt>
+                            <dd class="figure-column">
+                                <span class="spread__share" />
+                                <span class="spread__money"><FigureText :metric="data?.net_total" /></span>
+                            </dd>
+                        </div>
+                    </dl>
+                </SheetPart>
+
+                <SheetPart :title="t('abc.boundaryTitle')" beside>
+                    <p class="said">{{ said(data?.thresholds, 'boundary') }}</p>
+                    <NoteMark :title="t('abc.classesMark')">
+                        <p v-for="row in catalogue" :key="row.class">
+                            <strong>{{ classLabel(row.class, row) }}</strong>
+                            <span class="said">{{ said(row, 'description') }}</span>
+                        </p>
+                    </NoteMark>
+                    <NoteMark :title="t('abc.basisMark')">
+                        <p class="said">{{ said(data, 'basis') }}</p>
+                        <p v-if="options.data.value?.meta" class="said">{{ said(options.data.value.meta, 'eligibility') }}</p>
+                    </NoteMark>
+                </SheetPart>
+
+            </Sheet>
         </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
@@ -266,160 +300,17 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 </template>
 
 <style scoped>
-.picker {
-    margin-block-end: var(--space-4);
-}
-
-.picker__row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3) var(--space-4);
-}
-
-.definition {
-    margin: var(--space-2) 0 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
-
-.classes {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-    gap: var(--space-3);
-    margin-block-end: var(--space-4);
-}
-
-.classes__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-}
-
-.classes__count {
-    font-size: var(--type-1);
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-}
-
-.classes__share {
-    margin: var(--space-2) 0 0;
-    font-size: var(--type-5);
-    font-weight: 500;
-    line-height: var(--leading-tight);
-    font-variant-numeric: tabular-nums;
-    color: var(--text);
-}
-
-.classes__value {
-    margin: var(--space-1) 0 0;
-    font-size: var(--type-1);
-    color: var(--text-muted);
-}
-
-.curve {
-    margin-block-end: var(--space-4);
-}
-
-.curve__svg {
-    inline-size: 100%;
-    block-size: 180px;
-    overflow: visible;
-}
-
-.curve__bar {
-    fill: var(--brand-300);
-}
-
-.curve__bar--a {
-    fill: var(--brand-600);
-}
-
-.curve__bar--b {
-    fill: var(--brand-300);
-}
-
-.curve__bar--negative {
-    fill: var(--warning-text);
-}
-
-.curve__line {
-    fill: none;
-    stroke: var(--text);
-    stroke-width: 1.5;
-    stroke-dasharray: 4 3;
-}
-
-.plain li strong::after {
-    content: ' — ';
-    font-weight: 400;
-    color: var(--text-subtle);
-}
-
-.curve__cap {
-    margin-inline-start: auto;
-}
-
-.curve__axis {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin: var(--space-2) 0 0;
-    font-size: var(--type-0);
-    color: var(--text-subtle);
-}
-
-/* Six columns are wider than a phone. */
-.ranked__room {
-    overflow-x: auto;
-}
-
-.ranked {
-    width: 100%;
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
-    font-size: var(--type-1);
-}
-
-.ranked th,
-.ranked td {
-    padding: var(--space-2) var(--space-2);
-    text-align: var(--side-of-figures);
-}
-
-.ranked thead th {
-    border-block-end: 1px solid var(--border);
-    color: var(--text-muted);
-    font-weight: 500;
-    font-size: var(--type-1);
-}
-
-.ranked tbody th {
-    text-align: start;
-    font-weight: 500;
-}
-
-.ranked tfoot th,
-.ranked tfoot td {
-    border-block-start: 1px solid var(--border-strong);
-    font-weight: 500;
-}
-
-.plain {
-    list-style: none;
-    margin: var(--space-3) 0 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-2);
-}
-
-.sr-only {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
+/* What the figure means, under it: a reading, not a heading. */
+.reading { font-size: var(--type-1); color: var(--text-2); }
+.spread { display: grid; gap: var(--space-2); margin: 0; }
+.spread > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-4); }
+.spread dt { font-size: var(--type-1); color: var(--text-2); }
+.spread dd { display: flex; align-items: baseline; justify-content: flex-end; gap: var(--space-4); margin: 0; font-size: var(--type-2); }
+.spread__count { margin-inline-start: var(--space-2); font-size: var(--type-0); color: var(--text-3); }
+.spread__share { min-inline-size: 6ch; text-align: end; }
+.spread__money { min-inline-size: 12ch; text-align: end; }
+.spread__outside { font-size: var(--type-1); color: var(--text-3); }
+.spread--leads { padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
+.spread--leads dt { color: var(--text); }
+.said { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
 </style>

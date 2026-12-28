@@ -125,10 +125,14 @@ const SUBSTITUTED = {
     'products.title': ['products', {
         'pages/CustomerDetailPage.vue': 1,
         'pages/ProductsPage.vue': 3,
+        // The register of what is held names its first view with the catalogue's own plural.
+        'pages/StockPage.vue': 1,
     }],
     'products.name': ['product', {
         'components/customer/CustomerProductsPanel.vue': 1,
         'pages/ProductsPage.vue': 1,
+        // What a suggestion's row is named for, read out where the name itself is not a label.
+        'pages/ReorderPage.vue': 1,
         'pages/StockPage.vue': 2,
     }],
     'customers.name': ['customer', {
