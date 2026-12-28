@@ -142,8 +142,7 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
     .bar__one { flex: 1 1 100%; }
     .bar__pill { flex-wrap: wrap; padding: 6px 0 0 0; border-radius: 22px; }
     .bar__pill label { flex-basis: 100%; padding-inline: 18px; font-size: var(--type-0); line-height: 16px; }
-    .bar__pill :deep(select), .bar__open { min-height: 36px; padding-inline: 18px var(--space-3); font-size: 14px; }
-    .bar__pill :deep(select) { padding-inline-end: 38px; }
+    .bar__pill :deep(select), .bar__open { min-height: 36px; padding-inline: 18px 14px; font-size: 14px; }
     .bar__acts { flex: 1 1 100%; justify-content: space-between; }
 }
 </style>
