@@ -72,7 +72,7 @@ const whose = (fact) => fact.source_name ?? fact.entered_by;
 .what { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
 .what b { font-weight: 500; }
 .what small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.what .what__apart { font-weight: 500; color: var(--warning-text); }
+.what .what__apart { font-weight: 500; color: var(--watch); }
 .what a { color: var(--text); text-decoration-line: underline; }
 .value { display: grid; gap: var(--space-1); max-width: 11rem; margin-inline-start: auto; white-space: normal; }
 .value > bdi { font-weight: 500; white-space: normal; }

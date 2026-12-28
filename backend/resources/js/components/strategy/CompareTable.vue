@@ -57,8 +57,10 @@ const usual = provideUsual(() => grid.value.flatMap((line) => (slots[`cell-${lin
           <tr>
             <th scope="col" class="compare__line"><span class="sr-only">{{ t('strategy.parts.compare.line') }}</span></th>
             <th v-for="thing in things" :key="thing.key" scope="col" :class="{ 'is-chosen': thing.chosen }">
-              <OpenableName class="compare__name" :to="thing.to ?? null"><bdi>{{ thing.name }}</bdi></OpenableName>
-              <span v-if="typeof thing.chosen === 'string'" class="compare__chosen">{{ thing.chosen }}</span>
+              <span class="compare__head">
+                <OpenableName class="compare__name" :to="thing.to ?? null"><bdi>{{ thing.name }}</bdi></OpenableName>
+                <span v-if="typeof thing.chosen === 'string'" class="compare__chosen">{{ thing.chosen }}</span>
+              </span>
               <span v-if="thing.note" class="compare__note">{{ isolateFigures(thing.note) }}</span>
             </th>
           </tr>
@@ -114,7 +116,8 @@ a.compare__name:hover { text-decoration-color: currentColor; }
 /* What a line is about stays in view while the columns are moved. */
 .compare__line { position: sticky; inset-inline-start: 0; z-index: 1; width: 11rem; padding-inline-start: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-2); background: var(--tile); }
 .compare__note { display: block; white-space: pre-line; margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }
-.compare__chosen { display: inline-block; margin-block-start: var(--space-1); padding: 2px var(--space-3); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); line-height: var(--leading-body); }
+.compare__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.compare__chosen { padding: 2px var(--space-3); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); line-height: var(--leading-body); }
 .is-chosen { background: var(--up); }
 thead .is-chosen { border-start-start-radius: var(--corner-inner); border-start-end-radius: var(--corner-inner); }
 tbody tr:last-child .is-chosen, .compare__says.is-chosen { border-end-start-radius: var(--corner-inner); border-end-end-radius: var(--corner-inner); }

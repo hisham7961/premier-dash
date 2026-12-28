@@ -18,7 +18,8 @@ What is null is shown as not known. Texts of a page are handed over translated.
 | Part | Takes | When |
 |---|---|---|
 | `StrategyPage` | `title, subtitle, whose, within`; slot `actions` | Around every page: heading, trail, the view |
-| `CenterRegion` | `title, subtitle, resource, is-empty, empty, withheld, stale, framed, rows`; slots `default="{ answer }"`, `actions`, `empty` | Around everything that is asked for. It says waiting, empty, failed, offline, refused and off, so a page writes none of these |
+| `CenterRegion` | `title, subtitle, resource, is-empty, empty, withheld, stale, framed, plain, quiet, rows`; slots `default="{ answer }"`, `actions`, `empty` | Around everything that is asked for. It says waiting, empty, failed, offline, refused and off, so a page writes none of these. `framed`: a table that runs to its edges; `plain`: tiles beside each other |
+| `CenterRegister` | `label, list` (of `useStrategyList`), `notes, exception` (`label, held, lens`), `lenses, on, lacks, withheld`; slots `acts, bar, default` | A list of the centre with its count, those that want somebody, its narrowings and its pages |
 
 ## Saying
 
@@ -26,7 +27,8 @@ What is null is shown as not known. Texts of a page are handed over translated.
 |---|---|---|
 | `SaidLines` | `said` (list), `title`, `tone` (`danger` for what blocks) | Any sentences of the server |
 | `GapsNote` | `gaps` | What is not known yet, under an answer |
-| `StandingChip` | `standing` | Whether a statement is recorded, stated, seen, estimated or unknown |
+| `StandingChip` | `standing` | Whether a statement is recorded, stated, seen, estimated or unknown, in a word |
+| `UsualLine` | what `useUsual` gave | What most statements over it share: how known, as of when, how sure. A row that differs says so itself |
 | `SeverityChip` | `severity` | Critical, high, medium, low, and nothing else |
 | `ConfidenceNote` | `confidence` | How sure, with the reasons folded |
 | `FreshNote` | `as-of, stale` | As of when, and whether that is too old |
@@ -37,7 +39,7 @@ What is null is shown as not known. Texts of a page are handed over translated.
 | Part | Takes | When |
 |---|---|---|
 | `CenterFigure` | `label, figure, lead, source, as-of, stale` | One figure with its days. `lead` for the one a page is about |
-| `TowerCard` | `card` | One matter that leads elsewhere: title, state, a figure or a count, a sentence |
+| `TowerCard` | `card, first` | One matter that leads elsewhere: title, state, a figure or a count, a sentence |
 | `ScoreCard` | `title, score, name-of(key), confidence, as-of, stale` | A score with its parts, and the reason when there is none |
 | `StatementList` | `rows` of `{ key, title, says, note }`, `evidence-at(row, fact)` (the address that answers); slot `acts` | What is known about something, line by line; two sayings that disagree stand side by side |
 | `FactValue` | `fact` | One value of a statement in a cell of one's own |
@@ -47,7 +49,9 @@ What is null is shown as not known. Texts of a page are handed over translated.
 | `LawLink` | `link, may, keep(link)`; emits `done` | A question for the compliance center, and the address where it was taken up there. It decides nothing |
 | `ModelWords` | `words, by` | Something put into words by a model, with who wrote it, from what and when. It is kept nowhere |
 | `ProjectFigures` | `figures, name` | What the feasibility engine made of a project: its cases side by side, what they rest on, what each lever would change. Its form is `lib/strategy/project.js` |
-| `CompareTable` | `things, lines, caption`; slots `cell-<line>` | Two or more things beside one another; on a phone a card for each line |
+| `CompareTable` | `things` (with `chosen`, and `says` for one sentence in place of its lines), `lines` (with `keep`), `caption`; slots `cell-<line>` | Two or more things beside one another. What is the same for all is said under it, what nobody knows is named in a sentence; on a phone a block for each line |
+| `CasesRange` | `cases` of `{ key, name, worst, base, best }`, `currency, label, goals, write` | The cases of several things on one scale, in one currency |
+| `plans/GoalWay` | a key result | Its way from the start to the target: solid as far as it came, hatched as far as it is expected |
 | `StageBar` | `steps, at, stopped` | The step something is at |
 
 ## Charts
@@ -60,6 +64,11 @@ What is null is shown as not known. Texts of a page are handed over translated.
 
 `TrendChart`, `ForecastChart`, `BarList` and `WaterfallChart` of `components/` serve for time, an expectation,
 a ranking and a change taken apart.
+
+## Said once
+
+`useTellApart(columns, rows, { keep, of })` gives the `columns` that tell the rows of a table apart, the `notes` for those that
+do not, and `isQuiet(row, key)` for a cell that says the usual thing and is only read aloud. `useUsual` does it for statements.
 
 ## Acting
 

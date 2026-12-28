@@ -1,7 +1,7 @@
 <script setup>
 /*
- * The strategic workspace: the one assistant with one company of the center in view, and what this reader asked
- * about that company before. Nothing is kept here. Without a model, or without the right, it says which of them is
+ * The strategic workspace: the one assistant with one company of the center in view. What can be asked at once leads, and
+ * what this reader asked about that company before stands beside it. Nothing is kept here. Without a model, or without the right, it says which of them is
  * missing, and what is open without the assistant.
  *
  * `?conversation=` opens one of the reader's own conversations. Another company is another conversation.
@@ -122,25 +122,26 @@ const NAMES = { tower: 'office.pages.tower', briefings: 'office.pages.briefings'
 </template>
 
 <style scoped>
-.columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-6); align-items: start; }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 .main, .shut { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .shut { gap: var(--space-2); }
 .shut__ways { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .talk { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); }
-.talk__title { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; }
+.talk__title { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); text-wrap: balance; font-weight: 500; }
 .talk__body { max-width: 46rem; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-3); }
-.talk__first { display: grid; margin: var(--space-3) 0 0; padding: 0; list-style: none; }
-.talk__question { width: 100%; min-height: 44px; padding: var(--space-2) var(--space-1); border: 0; background: none; font: inherit; font-size: var(--type-2); line-height: var(--leading-body); text-align: start; color: var(--text); cursor: pointer; }
-.talk__question:hover:not(:disabled) { background: var(--up); }
+.talk__first { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-2); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
+.talk__question { width: 100%; height: 100%; min-height: 44px; padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--corner-inner); background: var(--up); font: inherit; font-size: var(--type-2); line-height: var(--leading-body); text-align: start; color: var(--text); cursor: pointer; }
+.talk__question:hover:not(:disabled) { background: var(--control-lit); }
 .talk__question:disabled { color: var(--text-3); cursor: default; }
 .talk__foot { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; }
-.link { display: inline-flex; align-items: center; min-height: 40px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--type-1); color: var(--text); text-decoration: none; cursor: pointer; }
+.link { display: inline-flex; align-items: center; min-height: 40px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--type-1); color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; cursor: pointer; }
 .link:hover, .link:focus-visible { text-decoration: underline; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.way { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-3); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 @media (min-width: 1100px) {
     .columns { grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); }
 }
 @media (max-width: 640px) {
     .talk { padding: var(--space-4); }
+    .talk__title { font-size: var(--type-4); }
 }
 </style>

@@ -81,7 +81,7 @@ const bars = computed(() => dated.value.map((one) => {
 .bars__bar--info { background: var(--body); }
 .bars__bar--positive { background: var(--positive); }
 .bars__bar--warning { background: var(--warning); }
-.bars__bar--danger { background: var(--danger); }
+.bars__bar--danger { background: var(--critical); }
 .bars__stone { position: absolute; inset-block-start: calc(50% - 6px); inline-size: 12px; block-size: 12px; margin-inline-start: calc(-1 * var(--space-2)); rotate: 45deg; background: var(--tile); border: 2px solid var(--text); }
 .bars__stone--done { background: var(--text); }
 .bars__how { margin: var(--space-2) 0 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }

@@ -56,12 +56,15 @@ const next = computed(() => {
     <CenterRegion :title="t('strategy.board.matrix.title')" :subtitle="t('strategy.board.matrix.subtitle')"><BoardMatrix :result="result" /></CenterRegion>
     <CenterRegion v-if="hasMoney" :title="t('strategy.board.money.title')" :subtitle="t('strategy.board.money.subtitle')"><MoneyOfOptions whole :leads="result.recommended" :facts="session.facts" :options="session.version.options" /></CenterRegion>
     <CenterRegion :title="t('strategy.board.turns.title')" :subtitle="t('strategy.board.turns.subtitle')"><BoardTurns :turns="result.sensitivity" /></CenterRegion>
+    <div class="beside">
     <CenterRegion :title="t('strategy.board.words.title')" :subtitle="t('strategy.board.words.subtitle')"><BoardWords :session="session" :voice="null" @done="emit('done')" /></CenterRegion>
+    <BoardMarks v-if="session.state === 'heard' && !session.result_withheld" :session="session" @done="emit('done')" />
+    </div>
   </template>
-  <BoardMarks v-if="session.state === 'heard' && !session.result_withheld" :session="session" @done="emit('done')" />
 </template>
 
 <style scoped>
+.beside { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--space-4); min-width: 0; }
 .answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .answer__label { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-3); }
 .answer__says { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }

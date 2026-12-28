@@ -39,7 +39,7 @@ const isPublic = ref(false);
 <style scoped>
 .chosen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); min-height: 44px; margin-block-end: var(--space-2); font-size: var(--type-1); color: var(--text); }
 .chosen__tick { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; cursor: pointer; }
-.chosen__tick input { width: 18px; height: 18px; accent-color: var(--brand-600); }
+.chosen__tick input { width: 18px; height: 18px; accent-color: var(--bone); }
 .chosen__count { color: var(--text-3); }
 .chosen__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

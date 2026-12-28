@@ -114,7 +114,7 @@ function done(answer) {
     <div class="top">
       <div class="top__is">
         <div class="top__stands">
-          <StatusChip :tone="VERSION_TONES[plan.state.value] ?? 'neutral'" :label="word('planIs', { state: sentenceOf(plan.state.label, locale) })" />
+          <StatusChip :tone="plan.state.value === 'in_force' ? 'neutral' : VERSION_TONES[plan.state.value] ?? 'neutral'" :label="word('planIs', { state: sentenceOf(plan.state.label, locale) })" />
           <StatusChip v-if="version.state.value !== plan.state.value" :tone="VERSION_TONES[version.state.value]" :label="word('versionIs', { state: sentenceOf(version.state.label, locale) })" />
         </div>
         <p v-if="version.summary" class="top__for"><bdi>{{ version.summary }}</bdi></p>

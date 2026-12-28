@@ -67,7 +67,7 @@ export default {
     matrix: {
         title: 'الخيارات جنباً إلى جنب', subtitle: 'نقاط من 0 إلى 100 لكل معيار. وإبقاء الأمور كما هي له 50 دائماً.', caption: 'الخيارات والمعايير', recommended: 'موصى به',
         score: 'النقاط', scoreNote: 'من 100', known: 'المعروف مما يؤثر', span: 'قد يصل إلى', spanNote: 'إذا جاء كل ما هو غير معروف ضده أو معه', fixed: 'لا شيء مجهول', between: 'من {low} إلى {high}',
-        blocked: 'هناك ما يمنعه.', tooLittle: 'المعروف عنه قليل جداً.', blockers: 'ما يمنعه', noBlockers: 'لا شيء', weighs: 'وزنه {share}', mark: '{points}. {why}', inTheWay: '{points}، وهو مانع. {why}',
+        blocked: 'هناك ما يمنعه.', tooLittle: 'المعروف عنه قليل جداً.', blockers: 'ما يمنعه', noBlockers: 'لا شيء', weighs: 'وزنه {share}', stands: 'وهو مانع.',
     },
     money: {
         title: 'ما قد يدرّه كل خيار أو يكلفه', subtitle: 'خلال أشهر خطته. تظهر الحالات جنباً إلى جنب ولا يُحسب لها متوسط.', caption: 'أموال الخيارات', base: 'الحالة المرجحة', worst: 'الحالة السيئة', best: 'الحالة الجيدة', lowest_cash: 'أدنى نقد خلال التنفيذ',

@@ -123,7 +123,7 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
 .offer header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .offer h3, .room h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
 .offer__acts { margin-inline-start: auto; }
-.tried { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3); background: var(--up); border-radius: var(--radius-sm); }
+.tried { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3); background: var(--up); border-radius: var(--corner-inner); }
 .tried h4 { margin: 0; font-size: var(--type-1); font-weight: 500; }
 .tried p, .room p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .tried__price { font-weight: 500; }

@@ -107,6 +107,6 @@ async function keep() {
 
 <style scoped>
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.older { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--edge); border-radius: var(--radius-md); font-size: var(--type-1); line-height: var(--leading-body); }
+.older { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--edge); border-radius: var(--corner-inner); font-size: var(--type-1); line-height: var(--leading-body); }
 .older a { font-weight: 500; color: var(--text); text-decoration-line: underline; }
 </style>

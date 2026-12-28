@@ -17,6 +17,8 @@ import { WORK_TONES } from '../../../lib/strategy/officer.js';
 const props = defineProps({
     steps: { type: Array, required: true },
     mayAnswer: { type: Boolean, default: false },
+    /** The heading over them says how they stand, so a row says it only for whoever hears it. */
+    isSaid: { type: Boolean, default: false },
     /** The step an answer is on its way for. */
     busy: { type: Number, default: null },
 });
@@ -35,7 +37,7 @@ function line(step) {
 
     return {
         key: step.id, step, more: came.slice(FIRST),
-        name: sentenceOf(step.work, locale.value), state: sentenceOf(step.state, locale.value), tone: WORK_TONES[step.state.key],
+        name: sentenceOf(step.work, locale.value), state: props.isSaid ? null : sentenceOf(step.state, locale.value), tone: WORK_TONES[step.state.key],
         about: [
             sentenceOf(step.why, locale.value), ...came.slice(0, FIRST), step.withheld ? word('withheld') : null,
             step.answered_by ? word('answered', { who: asWritten(step.answered_by) }) : null,
@@ -51,6 +53,7 @@ const asks = (step) => props.mayAnswer && step.state.key === 'waits_for_a_yes';
 <template>
   <RowList :rows="rows">
     <template #within="{ row }">
+      <span v-if="isSaid" class="sr-only">{{ sentenceOf(row.step.state, locale) }}</span>
       <FoldedPart v-if="row.more.length > 0" :label="word('more')">
         <ul class="more"><li v-for="one in row.more" :key="one">{{ isolateFigures(one) }}</li></ul>
       </FoldedPart>
@@ -65,5 +68,5 @@ const asks = (step) => props.mayAnswer && step.state.key === 'waits_for_a_yes';
 </template>
 
 <style scoped>
-.more { display: grid; gap: var(--space-1); margin: 0; padding-inline-start: var(--space-5); list-style: disc; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.more { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

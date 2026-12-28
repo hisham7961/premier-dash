@@ -1,7 +1,7 @@
 <script setup>
 /*
- * The strategy adviser of one company: how it stands, what it did and what asks for an answer, what it may do by
- * itself and on whose authority. `?run=` opens another day, and `?mandate=` names one of the mandates.
+ * The strategy adviser of one company. How it stands leads, with the mandate it works under beside it; then what asks for an
+ * answer and what it did that day, its other days, and what it may do by itself, prepare, and never do. `?run=` opens another day, and `?mandate=` names one of the mandates.
  */
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
@@ -51,8 +51,10 @@ function changed() {
     <template #actions><OpenableLink class="way" to="/strategy/workspace">{{ word('ask') }}</OpenableLink></template>
     <ResourceState :resource="read" :rows="8">
       <div v-if="officer" class="officer">
-        <WhoWorksOn kind="officer" which="strategy" :entity="company?.id ?? null" />
-        <OfficerStands :officer="officer" @changed="changed" />
+        <div class="officer__top">
+          <OfficerStands :officer="officer" @changed="changed"><WhoWorksOn kind="officer" which="strategy" :entity="company?.id ?? null" /></OfficerStands>
+          <OfficerMandate :officer="officer" :turn="turn" @changed="changed" />
+        </div>
         <MandateWaiting v-if="officer.proposed" :key="officer.proposed.id" :mandate="officer.proposed" @changed="changed" />
         <div ref="place" class="officer__day">
           <NothingYet v-if="isAnother && day.error.value?.status === 404" :text="word('day.missing')"><UiButton size="sm" @click="set({ run: null })">{{ word('day.back') }}</UiButton></NothingYet>
@@ -65,14 +67,15 @@ function changed() {
         </div>
         <OfficerDays v-if="officer.today" :at="(id) => address({ run: id })" :turn="turn" />
         <OfficerLists :lists="officer.lists" :duties="officer.choices.duties.map(({ key }) => key)" />
-        <OfficerMandate :officer="officer" :turn="turn" @changed="changed" />
       </div>
     </ResourceState>
   </StrategyPage>
 </template>
 
 <style scoped>
-.officer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.officer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.officer__top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+@media (min-width: 1100px) { .officer__top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .officer__day { scroll-margin-block: 80px; min-width: 0; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); padding-inline: var(--space-3); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 </style>

@@ -48,7 +48,7 @@ const outside = computed(() => props.worked.outside.map((one) => ({ key: one.id,
 .ties__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
 .ties h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 .ties p { margin: 0; }
-.ties__ask { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-3) var(--space-4); color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-md); }
+.ties__ask { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-3) var(--space-4); color: var(--watch); background: var(--warning-tint); border-radius: var(--corner-inner); }
 .ties__pair { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-weight: 500; }
 .ties__none { color: var(--text-3); }
 </style>

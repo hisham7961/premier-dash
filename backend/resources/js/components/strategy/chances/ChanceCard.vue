@@ -37,11 +37,11 @@ const next = computed(() => {
 </template>
 
 <style scoped>
-.chance { padding: var(--space-3) var(--space-3); border-radius: var(--radius-md); background: var(--tile); }
+.chance { padding: var(--space-3) var(--space-3); border-radius: var(--corner-inner); background: var(--tile); }
 .chance p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .chance__name { display: block; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 .chance__name:hover { text-decoration: underline; }
 .chance__about { color: var(--text-3); }
 .chance__priority { color: var(--text); font-variant-numeric: tabular-nums; }
-.chance__blocker { color: var(--danger-text); }
+.chance__blocker { color: var(--critical); }
 </style>

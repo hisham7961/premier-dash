@@ -95,7 +95,7 @@ const act = (key, body) => props.forms.center.post(`/decisions/${props.one.id}/$
         <p v-if="mayPrepare && mayBeWritten(one) && !one.version" class="note">{{ word('writeFirst') }}</p>
         <p v-if="sits" class="note">{{ word('sits') }}</p>
         <DecisionBar :acts="acts" :act="act" :approval="approval" @done="emit('done', $event)" />
-        <blockquote v-if="one.version?.decided_note" class="stands__said"><bdi>{{ one.version.decided_note }}</bdi><footer>{{ word('decidedNote', { who: asWritten(one.version.decided_by?.name ?? '') }) }}</footer></blockquote>
+        <blockquote v-if="one.version?.decided_note" class="stands__said"><p>{{ word('decidedNote', { who: asWritten(one.version.decided_by?.name ?? '') }) }}</p><bdi>{{ one.version.decided_note }}</bdi></blockquote>
       </div>
       <div class="stands__facts">
         <FactList :facts="facts" />
@@ -119,7 +119,7 @@ const act = (key, body) => props.forms.center.post(`/decisions/${props.one.id}/$
 .stands__lead .stands__chosen { font-size: var(--type-5); line-height: var(--leading-head); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .stands__lead .stands__why { max-width: 46rem; font-size: var(--type-3); color: var(--text); overflow-wrap: anywhere; }
 .stands__said { margin: 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
-.stands__said footer { font-size: var(--type-1); color: var(--text-3); }
+.stands__said p { margin: 0; font-size: var(--type-1); color: var(--text-3); }
 .stands__ways { display: grid; justify-items: start; margin-block-start: var(--space-3); }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .way { display: inline-flex; align-items: center; min-height: 40px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; text-align: start; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; color: var(--text); background: none; border: 0; cursor: pointer; }

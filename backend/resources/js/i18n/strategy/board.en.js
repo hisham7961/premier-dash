@@ -67,7 +67,7 @@ export default {
     matrix: {
         title: 'The options side by side', subtitle: 'Points from 0 to 100 for each criterion. Leaving things as they are always has 50.', caption: 'Options and criteria', recommended: 'Recommended',
         score: 'Points', scoreNote: 'Out of 100', known: 'Known of what counts', span: 'Could come to', spanNote: 'If all that is not known went against it, or for it', fixed: 'Nothing is open', between: '{low} to {high}',
-        blocked: 'Something stands in the way.', tooLittle: 'Too little is known.', blockers: 'In the way', noBlockers: 'Nothing', weighs: 'Weighs {share}', mark: '{points}. {why}', inTheWay: '{points}, and it stands in the way. {why}',
+        blocked: 'Something stands in the way.', tooLittle: 'Too little is known.', blockers: 'In the way', noBlockers: 'Nothing', weighs: 'Weighs {share}', stands: 'It stands in the way.',
     },
     money: {
         title: 'What each may bring or cost', subtitle: 'Over the months of its own plan. The cases stand beside one another and are not averaged.', caption: 'Money of the options', base: 'Likely case', worst: 'Bad case', best: 'Good case', lowest_cash: 'Lowest cash on the way',

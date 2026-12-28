@@ -109,16 +109,16 @@ async function nobodyKnows() {
 </template>
 
 <style scoped>
-.question { display: grid; gap: var(--space-3); padding: var(--space-5); min-width: 0; background: var(--tile); border: 1px solid var(--edge); border-radius: var(--corner-tile); }
-.question h2 { margin: calc(-1 * var(--space-2)) 0 0; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.question h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.question { --box-inset: 0px; --box-ground: transparent; --table-inset: 0px; --table-ground: transparent; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-6); min-width: 0; background: var(--tile); border-radius: var(--corner-tile); }
+.question h2 { max-width: 40rem; margin: calc(-1 * var(--space-3)) 0 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: 400; text-wrap: balance; color: var(--text); }
+.question h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-3); }
 .question__part, .question__why { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .question__why { max-width: 46rem; }
-.question__parts { display: grid; gap: var(--space-4); min-width: 0; }
-.question footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
+.question__parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); min-width: 0; }
+.question footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); padding-block-start: var(--space-2); }
 .question footer:not(:has(button)) { display: none; }
 .ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-.ways a, .way a { font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration-line: underline; }
+.ways a, .way a { font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 .way { margin: var(--space-2) 0 0; }
-@media (max-width: 40rem) { .question { padding: var(--space-4); } }
+@media (max-width: 40rem) { .question { padding: var(--space-5) var(--space-4); } .question h2 { font-size: var(--type-4); } }
 </style>

@@ -66,6 +66,7 @@ const ways = computed(() => settings.value.channels.map((one) => ({
   <ResourceState :resource="read" :rows="8">
     <div v-if="answer" class="settings">
       <CenterRegion :title="word('rhythms')" :subtitle="word('rhythmsNote', { zone: settings.zone })"><BriefRhythms :settings="settings" :keep="keep" /></CenterRegion>
+      <div class="settings__beside">
       <CenterRegion :title="word('mine')">
         <SaidLines v-if="gone" :said="gone" tone="danger" />
         <PlainForm :action="word('save')" :fields="fields" :held="held" :send="send" :said="word('saved')" />
@@ -74,11 +75,13 @@ const ways = computed(() => settings.value.channels.map((one) => ({
         <template #actions><OpenableLink class="settings__way" to="/notifications">{{ word('toNotifications') }}</OpenableLink></template>
         <RowList :rows="ways" />
       </CenterRegion>
+      </div>
     </div>
   </ResourceState>
 </template>
 
 <style scoped>
-.settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-.settings__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.settings, .settings__beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; }
+@media (min-width: 1100px) { .settings { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.settings__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 </style>

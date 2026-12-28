@@ -55,7 +55,7 @@ const says = computed(() => [...props.notes, props.withheld ? t('strategy.parts.
 </template>
 
 <style scoped>
-.lacks { padding: var(--space-4) var(--table-inset) 0; }
+.lacks { padding: var(--space-4) var(--table-inset); }
 .held { min-width: 0; }
 /* A list read beside its rows stands in the register and is no second tile in it. */
 .held :deep(.both) { border-radius: 0; background: none; }

@@ -74,6 +74,6 @@ const lines = computed(() => {
 .cell__value { font-size: var(--type-2); font-weight: 500; }
 .cell__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
 .cell__same { font-size: var(--type-1); }
-.cell .cell__apart { font-size: var(--type-1); font-weight: 500; color: var(--warning-text); }
+.cell .cell__apart { font-size: var(--type-1); font-weight: 500; color: var(--watch); }
 .cell__none { font-size: var(--type-1); color: var(--text-3); }
 </style>

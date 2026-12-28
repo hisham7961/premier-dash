@@ -68,7 +68,10 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
       <div class="questions">
         <CenterRegion v-for="one in questions" :key="one.key" :title="one.name">
           <NothingYet v-if="one.known.length + one.unknown.length === 0" :text="word('nothing')" />
-          <div v-if="one.known.length > 0" class="matters"><div><TowerCard v-for="(card, at) in one.known" :key="card.key" :card="card" :first="at === 0" /></div></div>
+          <div v-if="one.known.length > 0" class="matters"><div>
+            <TowerCard :card="one.known[0]" first />
+            <div v-if="one.known.length > 1" class="matters__next"><TowerCard v-for="card in one.known.slice(1)" :key="card.key" :card="card" /></div>
+          </div></div>
           <section v-if="one.unknown.length > 0" class="unknown">
             <h3>{{ word('unknown') }}</h3>
             <ul>
@@ -90,11 +93,11 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .tower-page, .first, .questions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .first { align-items: stretch; }
 .matters { container-type: inline-size; }
-.matters > div { display: grid; gap: var(--space-5) var(--space-6); }
+.matters > div, .matters__next { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-6); }
 /* What leads keeps a column of its own, and the lines beside it run down the two others. */
 @container (min-width: 52rem) {
-    .matters > div { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(0, 6fr); align-items: start; }
-    .matters > div > :first-child { grid-row: 1 / span 9; }
+    .matters > div { grid-template-columns: minmax(0, 5fr) minmax(0, 12fr); align-items: start; }
+    .matters__next { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 .unknown h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }
 .unknown ul { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }

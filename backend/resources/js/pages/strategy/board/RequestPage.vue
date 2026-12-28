@@ -1,7 +1,7 @@
 <script setup>
 /*
- * One request for a yes, in full before anybody answers it: what is asked, by whom, on which version, and what has
- * changed under it since. The answer is bound to what was read here; if that moved, the gate refuses.
+ * One request for a yes, in full before anybody answers it: what is asked leads, and beside it stand who asks, until when
+ * it holds and the answer. What has changed under it since is said above both. The answer is bound to what was read here; if that moved, the gate refuses.
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
@@ -75,6 +75,7 @@ const steps = computed(() => one.value.steps.map((step, index) => ({
         <SaidLines :said="[...since.changed, ...since.cannot_be_checked]" />
         <p v-if="since.is_the_same" class="note">{{ word('theSame') }}</p>
       </template>
+      <div class="request">
       <CenterRegion :title="word('asked')">
         <template v-if="one.record" #actions><OpenableLink class="way" :to="one.record.link">{{ word('toDecision') }}</OpenableLink></template>
         <NothingYet v-if="one.withheld" :text="word('withheld')" />
@@ -87,6 +88,7 @@ const steps = computed(() => one.value.steps.map((step, index) => ({
           <DecisionBar :acts="acts" :act="act" @done="read.load()" />
         </div>
       </CenterRegion>
+      </div>
       <CenterRegion :title="word('steps')">
         <RowList :rows="steps" />
         <FoldedPart v-if="one.digest" :label="word('digest')"><p class="note">{{ word('digestNote') }}</p><bdi class="mono digest">{{ one.digest }}</bdi></FoldedPart>
@@ -96,8 +98,9 @@ const steps = computed(() => one.value.steps.map((step, index) => ({
 </template>
 
 <style scoped>
-.answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.request, .answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+@media (min-width: 1100px) { .request { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; } }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .digest { font-size: var(--type-1); overflow-wrap: anywhere; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.way { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-3); font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 </style>

@@ -2,9 +2,9 @@
 /* How the adviser stands now, since when and by whom, and the acts that hold at once: pause, stop, let it go on. */
 import { computed } from 'vue';
 import AlertBanner from '../../AlertBanner.vue';
+import CenterRegion from '../CenterRegion.vue';
 import DecisionBar from '../DecisionBar.vue';
 import FactList from '../../legal/FactList.vue';
-import LeadFigure from '../../LeadFigure.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -46,17 +46,21 @@ const acts = computed(() => {
 </script>
 
 <template>
-  <LeadFigure :label="word('stands.label')" :statement="word(`stands.${officer.state}`)">
+  <CenterRegion :title="word('stands.label')">
     <div class="stands">
+      <p class="stands__now">{{ word(`stands.${officer.state}`) }}</p>
       <p class="stands__means">{{ word(`means.${officer.state}`) }}</p>
       <FactList v-if="rests.length > 0" :facts="rests" />
       <AlertBanner v-if="officer.limit_reached" tone="warning" :title="word('limit')" :body="sentenceOf(officer.limit_reached, locale)" />
       <DecisionBar :acts="acts" :act="(key, body) => center.post(`/officer/${key}`, body)" @done="$emit('changed')" />
+      <slot />
     </div>
-  </LeadFigure>
+  </CenterRegion>
 </template>
 
 <style scoped>
-.stands { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-.stands__means { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.stands { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.stands__now { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: 400; color: var(--text); text-wrap: balance; }
+.stands__means { margin: 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
+@media (max-width: 640px) { .stands__now { font-size: var(--type-4); } }
 </style>

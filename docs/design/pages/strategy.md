@@ -1,0 +1,116 @@
+# The strategic centre
+
+Said before a page is built: what question it answers, what leads it, what moves, and why. The first part holds for
+all 73 pages of the centre; the second goes page by page.
+
+Its character (`SYSTEM.md`): **options side by side, ranges; wide tiles, few words.** A reader comes here to choose
+between a few things, and is asked to believe something that nobody can know for certain. So two things are always in
+view: what decides between the options, and how far the truth may lie from the likely case.
+
+## How it looks here
+
+### Two to five options
+
+`CompareTable` draws them, and what it holds differs from what a table holds.
+
+- **What tells them apart is the grid, and nothing else.** A line that says the same of every option leaves it and is
+  said once under it. A line nobody knows anything of is named in one sentence and takes no row.
+- **The figure is what the eye compares**: large, on one baseline across the options, the best of a line in full ink
+  and the others a step quieter. Its day and how sure it is stand under it only where they differ.
+- **The one that was chosen or is recommended** stands on its own ground from its name to its last line, with the
+  word for it at its head. No colour, no mark on the others.
+- **To leave things as they are** is an option like the others, and says one sentence instead of a dash on every line.
+- **Before the grid** stands what decides: the cases of the options on one scale, where they are in one currency.
+- **On a phone** each line is a small block with the options under one another, so that what is compared stays
+  together. Nothing is scrolled sideways.
+
+### A range
+
+`CasesRange`, on `charts/Range`: from the worst case to the best, hatched, because none of it has happened, with a
+mark where the likely case lies. Several stand on one scale under one another, and only what is in one currency shares
+a scale. The three figures are in the table beneath, in full. A way that is half gone and half hoped for
+(`plans/GoalWay`) is solid as far as it came, hatched as far as it is expected, with a tick where it should be today.
+
+### How sure we are
+
+Nearly everything here is an estimate or was read somewhere, and a mark on every line says nothing any more.
+
+- What most lines share (how it is known, its day, how sure) is **said once under them**: `useUsual` and `UsualLine`
+  for statements, `useTellApart` for a table, `components/legal/RowList` for a list by itself.
+- A line that stands **otherwise** says so in a word, in the quiet ink. A colour only where it must not be relied on.
+- The reasons for a confidence, and what a figure rests on, are a press away: `NoteMark`, `EvidenceDialog`.
+- What is not known is said as not known, in the place where it would stand. It is never a nought.
+
+### What a reader meets again and again
+
+| | Leads | Then | Where it is acted on |
+|---|---|---|---|
+| **A register** (`CenterRegister`) | how many, and those that want somebody, on the signal | the narrowings worth a press, each with its count; the rows | a row opens its record |
+| **A matter** that waits | its name | one quiet line: from whom, since when, until when | in the reading beside the list (`layout/ListAndReading`), never on the row |
+| **A finding** | what was found, as a sentence at reading size | its day and what it rests on, folded; how grave, where that is more than usual | follow-up beside it, quiet |
+| **A case** | the likely figure, large | how far it may lie either way; what it takes for granted | |
+| **A decision** | what was chosen, or why it is asked where nothing is chosen yet | how far along it is, who decides and until when beside it; then the options | under what leads |
+| **A plan** | what it is for | its days, who looks after it and its money beside it; in a list, one piece of a bar for each key result | at the head |
+| **A key result** | how it stands now, large | its way from the start to the target | on its line |
+
+### The page
+
+- Its name is in the command bar, and under it stands one line at most. The content starts at once.
+- Panels are named in two or three words. A figure never stands in a heading: it leads the panel.
+- No rule between rows of a kind. A hairline stands under a head and over a total.
+- Two panels share a row where one is read against the other: what leads takes three of five parts, what it is read
+  against takes two. Under 1100 pixels they follow one another in the same order.
+- The signal is on one thing: what waits for this reader. The chosen one is on bone.
+
+## The parts, and what each is for
+
+`components/strategy/README.md` holds what each takes. What changed for the whole centre:
+
+| Part | Now |
+|---|---|
+| `CenterRegion` | A panel. What stands in it has no ground of its own. `framed` lets a table run to the edges, `plain` is for tiles beside each other |
+| `CenterRegister` | A list of the centre, whole: count, exception, lenses, bar, rows, pages. It takes what `useStrategyList` gave |
+| `CompareTable` | As above. `chosen` names the one on its own ground, `says` gives an option one sentence for all lines, `keep` holds a line even where all agree |
+| `CasesRange` | The cases of several things on one scale |
+| `useTellApart` | The columns of a table that tell its rows apart, and the sentence for those that do not |
+| `useUsual`, `UsualLine` | The standing, day and confidence most statements share, once under them |
+| `StatementList`, `EvidenceList`, `FactValue`, `StandingChip`, `FreshNote` | Words in quiet ink; a colour only for what must not be relied on |
+| `ScoreCard` | The score large, its parts as bars in the order in which they pull it down, how it is reckoned folded |
+| `TowerCard` | The question, its answer large, one line. `first` for the one that leads |
+| `DecisionBar` | One act on bone, the others quiet; what will happen is said in the dialog, beside its button |
+| `StepMatrix`, `ScatterPlot`, `StageBar` | Drawn with the strokes of `components/charts`: hatched for what is expected |
+
+## Front rooms
+
+| Page | Asks | Leads now | What moved where |
+|---|---|---|---|
+| `strategy.tower` | What wants me today, and how does each company stand? | The matter that waits, on the signal; then the questions as tiles, the first of them twice as wide | The cards nothing is known of are one sentence at the end; the lines over time stand beside each other |
+| `strategy.officer` | What is the adviser doing, and on whose authority? | How it stands, large, with the mandate in force beside it | The three lists (alone, prepares, never) are three tiles beside each other; a heading over the steps says how they stand, and the rows say it no more |
+| `strategy.workspace` | What can I ask about this company? | The box and the first questions as tiles | Earlier conversations stand beside it |
+| `strategy.briefing` | What came of yesterday? | What the brief came to, with what is critical now beside it | What waits stands under what it came to; the points are read in two columns, after the figures over time |
+| `strategy.briefings` | Which briefs are there, and which did nobody take on? | How many, and those not taken on | The choice of kind is a row of presses with counts; what was sent is a list whose ways are words |
+| `strategy.brief` | What did it find? | What it came to, at the size of a head | The chart comes before the points; the points stand in two columns; not known and unchanged at the end |
+| `strategy.office` | What do I ask this morning? | The six answers, each larger than its question | Asking on and the reports stand beside them |
+| `strategy.warRoom` | Which question is before the board? | How many are open | The state is a row of presses; a room nobody closed is on the signal |
+| `strategy.boardSession` | What do the voices say, and where do they part? | What the hearing came to | The options beside each other, their cases on one scale, the recommended one on its own ground |
+| `strategy.decisions` | What waits for a yes, and what was decided? | What waits, past its day first | A matter is read beside its list and answered there; the state is a row of presses |
+| `strategy.decision` | What was chosen, and on what? | The chosen option, or why it is asked | The options come first, then what it reaches, what it takes for granted, and the weights beside each other |
+| `strategy.request` | May this be done? | What is asked, in full | Who asks, until when, and the answer stand beside it; what changed since is over both |
+| `strategy.plans` | Which plans are off their way? | How many, and those that are late | A row carries a bar of its key results; the kind is a row of presses |
+| `strategy.plan` | Does it get there? | What it is for, with days, owner and money beside it | Each key result shows its way from the start to the target; what is open and the steps stand beside each other |
+| `strategy.objectives` | Where do the goals stand? | How each key result stands now | The same line as in a plan |
+| `strategy.health` | How healthy is the company, and which way does it go? | The score, with its course beside it | How it is reckoned stands beneath both |
+| `strategy.settings` | Is the centre on, and what may I do in it? | Whether it is on, for whom | The rights that can do harm have a heading of their own instead of a mark each; the other settings are a row of ways |
+| `strategy.onboarding` | What is still to be said about this company? | One question, large, with what was found for it | How far one is, what it is needed for, and the questions to come stand beside it; what is settled is folded |
+
+## For whoever takes the next room
+
+1. A register: `CenterRegister`. Three things are asked first: which state is the exception (`held` counts it, `lens` narrows
+   to it), which two to four narrowings are worth a press, what all rows share (`useTellApart`, whose `notes` go into `notes`).
+2. A record: a panel of two columns that leads with the answer, then panels in pairs. `RecordHead` is not used here,
+   because the name stands in the command bar.
+3. Two or more things with the same questions: `CompareTable`; three cases of anything: `CasesRange`.
+4. A list whose rows are acted on: `layout/ListAndReading`, the acts in the reading.
+5. Words for a lens or a head go into the file of the room (`i18n/strategy/<room>.{en,ar}.js`), in both languages.
+6. What is left of the older look is named by `node docs/design/coverage.mjs --borrowed=strategy`, and the older names
+   of colours and corners (`--radius-*`, `--warning-*`, `--info-*`) are replaced as a page is built.

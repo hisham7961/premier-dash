@@ -99,6 +99,7 @@ export default {
         found: 'جديد: {new}. معروف من قبل: {known}.', nothingNew: 'لم يوجد جديد. معروف من قبل: {known}.', couldNot: 'ما تعذّرت قراءته',
     },
     onboarding: {
+        far: 'أين وصلت',
         title: 'التعريف بالشركة', subtitle: 'أكّد ما تقوله السجلات، وأجب فقط عمّا لم يقله أحد. توقف متى شئت.', purpose: 'الغرض', purposeHint: 'يحدد الأسئلة التي تأتي أولًا.', done: 'حُسم {done} من {of} سؤالًا',
         finished: 'لكل سؤال جواب', finishedNote: 'راجع التغييرات وأنشئ إصدارًا من ملف الشركة ليبدأ منه البحث والمقارنة.', toVersion: 'عرض التغييرات', toKnowledge: 'كل ما يُعرف عن الشركة',
         groups: { first: 'مطلوب أولًا', then: 'يحسّن النتيجة', later: 'يمكن أن ينتظر', done: 'محسوم' }, states: { to_confirm: 'للتأكيد', to_answer: 'مفتوح', not_known: 'لا أحد يعرف', done: 'محسوم' },

@@ -69,7 +69,7 @@ const readings = (book) => {
 </template>
 
 <style scoped>
-.stock { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3); background: var(--up); border-radius: var(--radius-sm); }
+.stock { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3); background: var(--up); border-radius: var(--corner-inner); }
 .stock h4, .stock h5 { margin: 0; font-size: var(--type-1); font-weight: 500; }
 .stock__book, .stock__one { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .stock__unit { margin-inline-start: var(--space-2); font-weight: 400; color: var(--text-3); }

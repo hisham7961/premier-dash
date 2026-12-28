@@ -75,9 +75,9 @@ const partName = (key) => t(`strategy.markets.ranking.parts.${key}`);
 .score { font-weight: 500; }
 .points { display: grid; gap: var(--space-1); white-space: normal; }
 .points small { font-size: var(--type-1); color: var(--text-3); }
-.assumed { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
+.assumed { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--watch); }
 .none { color: var(--text-3); }
-.why { scroll-margin-block: 80px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.why { scroll-margin-block: 80px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--corner-inner); }
 .why__beside { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); }
 @media (min-width: 960px) { .why { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
 </style>
