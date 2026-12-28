@@ -256,6 +256,13 @@ function read(job) {
 function take(job) {
     const [width] = job.widths;
     const part = job.part.split('/')[0];
+    // A page that broke while it was told says so itself.
+    for (const file of readdirSync(job.folder).filter((name) => name.startsWith(`look-${part}-`) && name.endsWith('.json'))) {
+        const look = parsed(readFileSync(join(job.folder, file), 'utf8'));
+        if (look === null) continue;
+        for (const fault of look.faults) faults.push({ ...fault, address: look.address ?? look.name, page: null, name: look.name, reader: job.reader, language: job.language, width, state: 'ordinary', from: null });
+        rmSync(join(job.folder, file));
+    }
     for (const file of readdirSync(job.folder).filter((name) => name.startsWith(`told-${part}-`) && name.endsWith('.json'))) {
         const told = parsed(readFileSync(join(job.folder, file), 'utf8'));
         if (told === null) continue; // It is being written.

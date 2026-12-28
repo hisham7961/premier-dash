@@ -7,11 +7,11 @@
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { needs, repeated, takeIn } from '../../../../docs/design/coverage.mjs';
+import { keepFound, needs, repeated, takeIn, together } from '../../../../docs/design/coverage.mjs';
 import { closes, keysIn, phone, phoneNames } from '../../../../docs/design/surfaces.mjs';
 import { comparedAll, written } from '../../../../tools/screens/compare.mjs';
 import { compared, explained, flat, lost } from '../../../../tools/screens/tour/compared.mjs';
@@ -309,6 +309,18 @@ test('the clock under the app begins at the time asked for, and what takes long 
         assert.equal(new Date(day).toISOString().slice(0, 16), '2026-12-28T06:00');
         assert.ok(ofTheDay < 100, `${ofTheDay}`);
         assert.ok(waited >= 290, `${waited}`);
+    } finally {
+        rmSync(folder, { recursive: true, force: true });
+    }
+});
+
+test('what was met of a page lies in the file of its center alone, whoever wrote it', async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'found-'));
+    try {
+        writeFileSync(join(folder, 'supply.json'), JSON.stringify({ PaymentsScreen: { left: 1 }, StockScreen: { left: 0 } }));
+        await keepFound({ PaymentsScreen: { left: 0 } }, { folder, lines: [{ kind: 'screen', name: 'PaymentsScreen', center: 'treasury' }, { kind: 'part', name: 'PaymentsScreen', center: 'supply' }] });
+        assert.deepEqual(together(folder), { PaymentsScreen: { left: 0 }, StockScreen: { left: 0 } });
+        assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(folder, 'treasury.json'), 'utf8'))), ['PaymentsScreen']);
     } finally {
         rmSync(folder, { recursive: true, force: true });
     }

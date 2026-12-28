@@ -13,7 +13,7 @@
  * (`tools/screens/prove.mjs`), so that nobody's word stands for a picture or a comparison that was not made.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CENTERS, HERE, nameOf, papers, phone, web } from './surfaces.mjs';
@@ -201,6 +201,25 @@ export function takeIn(records) {
     return pages;
 }
 
+/** Writes what was met into the file of each page's center, and takes it out of any other. */
+export async function keepFound(pages, { lines = null, folder = join(HOME, 'found') } = {}) {
+    const whose = new Map((lines ?? await register(ROOT, { found: null, before: null })).filter(({ kind }) => ['page', 'screen'].includes(kind)).map(({ name, center }) => [name, center]));
+    const files = new Map((existsSync(folder) ? readdirSync(folder) : []).filter((name) => name.endsWith('.json')).map((name) => [name.slice(0, -5), json(join(folder, name))]));
+    const changed = new Set();
+    for (const [name, one] of Object.entries(pages)) {
+        const center = whose.get(name) ?? 'entrance';
+        for (const [other, all] of files) if (other !== center && all[name]) { delete all[name]; changed.add(other); }
+        if (!files.has(center)) files.set(center, {});
+        files.get(center)[name] = one;
+        changed.add(center);
+    }
+    mkdirSync(folder, { recursive: true });
+    for (const center of changed) {
+        const all = files.get(center);
+        writeFileSync(join(folder, `${center}.json`), `{\n${Object.keys(all).sort().map((name) => `${JSON.stringify(name)}:${JSON.stringify(all[name])}`).join(',\n')}\n}\n`);
+    }
+}
+
 /* ── Said ────────────────────────────────────────────────────────────────────────────────── */
 
 const KINDS = {
@@ -277,12 +296,7 @@ async function main() {
     if (flags.found) {
         const { toldIn } = await import('../../tools/screens/tour/kept.mjs');
         const pages = takeIn(toldIn(flags.found).filter(({ reader }) => reader === 'owner' || reader === 'guest'));
-        const whose = new Map([...(await web(ROOT)).pages, ...phone(ROOT).screens].map(({ name, center }) => [name, center]));
-        for (const [center, names] of Map.groupBy(Object.keys(pages), (name) => whose.get(name) ?? 'entrance')) {
-            const file = join(HOME, `found/${center}.json`);
-            const all = { ...json(file), ...Object.fromEntries(names.map((name) => [name, pages[name]])) };
-            writeFileSync(file, `{\n${Object.keys(all).sort().map((name) => `${JSON.stringify(name)}:${JSON.stringify(all[name])}`).join(',\n')}\n}\n`);
-        }
+        await keepFound(pages);
         console.log(`${Object.keys(pages).length} pages were taken in.`);
     }
 

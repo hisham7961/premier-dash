@@ -177,10 +177,14 @@ class _Teller {
         : _isAfterPages
         ? _mostForPages
         : _mostTold;
-    await _sight(const [], pictures: true);
-    if (_env['TOUR_PRESS'] != '0') await _within(stop, const [], const [], _open.length, 0, {});
-    if (tour._states.isNotEmpty && isFirst) await _heldBack(stop);
-    _write(stop, page);
+    try {
+      await _sight(const [], pictures: true);
+      if (_env['TOUR_PRESS'] != '0') await _within(stop, const [], const [], _open.length, 0, {});
+      if (tour._states.isNotEmpty && isFirst) await _heldBack(stop);
+    } finally {
+      // Where the page broke, what was told of it until then is kept, and the fault with it.
+      if (_sights.isNotEmpty) _write(stop, page);
+    }
   }
 
   /// What takes how long, for whoever asks with `TOUR_TRACE`.
@@ -578,10 +582,12 @@ class _Teller {
         if (render is RenderOpacity && render.opacity == 0) return null;
         if (render is RenderAnimatedOpacity && render.opacity.value == 0) return null;
         if (render is RenderBox && _Tour._isLaidOut(render)) {
-          final box = MatrixUtils.transformRect(
+          final place = MatrixUtils.transformRect(
             render.getTransformTo(null),
             Offset.zero & render.size,
           );
+          // What is still drawn at the size of nothing stands nowhere.
+          final box = place.isFinite ? place : Rect.zero;
           if (widget is RichText && !_Tour._isIcon(element) && !box.isEmpty) {
             final text = widget.text.toPlainText(includePlaceholders: false);
             if (text.trim().isNotEmpty) {

@@ -29,7 +29,7 @@ import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hashes, register, takeIn } from '../../docs/design/coverage.mjs';
+import { hashes, keepFound, register, takeIn } from '../../docs/design/coverage.mjs';
 import { CENTERS } from '../../docs/design/surfaces.mjs';
 import { comparedAll, knownIn, written } from './compare.mjs';
 import { lost } from './tour/compared.mjs';
@@ -218,10 +218,9 @@ for (const line of mine) {
 mkdirSync(SHEETS, { recursive: true });
 const byLine = (all) => `{\n${Object.keys(all).sort().map((id) => `${JSON.stringify(id)}:${JSON.stringify(all[id])}`).join(',\n')}\n}\n`;
 if (!flags.dry) {
-    for (const folder of ['proven', 'found']) mkdirSync(join(DESIGN, folder), { recursive: true });
+    mkdirSync(join(DESIGN, 'proven'), { recursive: true });
     writeFileSync(join(DESIGN, `proven/${center}.json`), byLine(proven));
-    const known = existsSync(join(DESIGN, `found/${center}.json`)) ? JSON.parse(readFileSync(join(DESIGN, `found/${center}.json`), 'utf8')) : {};
-    writeFileSync(join(DESIGN, `found/${center}.json`), byLine({ ...known, ...takeIn(after.filter(({ reader }) => reader === 'owner')) }));
+    await keepFound(takeIn(after.filter(({ reader }) => reader === 'owner')), { lines });
 }
 
 if (!flags.quick || flags.sheets) {
