@@ -59,6 +59,20 @@ and into the repository `coverage/proven/<center>.json` and `coverage/found/<cen
 
 The release before is the commit `eabc9b7b5`. What it says is taken down once for each page and kept in `PROOF_HOME/before` and `before-phone`; what a center still lacks there its first proof takes down by itself, or `--before` ahead of it. `prove.mjs --keep` packs what was said, without the pictures, into `coverage/before/web-<center>.json.br` and `phone-<center>.json.br`. Where no tree of the release before is at hand, a center is held against those. To make all of it again: a worktree of that commit with its built web files, a copy of the invented world, `proof.json`, and `prove.mjs CENTER --before` for each center, with `--phone` for the app: its first run walks through the whole app once, to learn which presses lead to which screen.
 
+### On the machines of GitHub
+
+One machine goes through all pages and screens in a day. The job `proof` of `.github/workflows/ci.yml` deals them out to as many as there are, over the branch as it was pushed:
+
+```bash
+gh workflow run ci.yml --ref BRANCH -f only=proof -f pages='sales phone/sales'          # everything, or legal:^legal\.risk for some pages
+```
+
+It makes the invented world from nothing (`tools/screens/proof/world.sh`, a quarter of an hour, kept until its recipe changes), opens the release before and this one over the same world and prints `whole.md`, `faults.md` and `clothes.md` into its log. What the pages said comes as `told-<part>`, the pictures and sheets as `seen-<part>`, for five days. The release before is there what V7 ended with (`BEFORE` in the job). Nothing is written into the repository by it: whoever has looked lays the `told-` of a whole center into one folder (`before/`, `after-<tree>/<center>/`, a `proof.json` that names no `before`) and writes the last word with
+
+```bash
+PROOF_HOME=/that/folder node tools/screens/prove.mjs sales --compare
+```
+
 What a person writes:
 
 - `coverage/known/<center>.json`, for what `whole.md` names and was meant: `{"renamed": [{"before": "Old name", "after": "New name", "why": "…"}], "reasons": [{"page": "orders", "what": "a pattern of the line in whole.md", "why": "…"}]}`. Whatever has no reason goes back on the page.
