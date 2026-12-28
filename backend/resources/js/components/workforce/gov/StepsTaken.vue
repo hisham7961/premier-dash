@@ -1,6 +1,6 @@
 <script setup>
 /* What happened with a request, from the asking to the last answer, a refused attempt with its reasons. */
-import PageSection from '../../PageSection.vue';
+import WorkforceRegion from '../WorkforceRegion.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/workforce/gov.js';
@@ -14,7 +14,7 @@ const nameOf = (one) => t(`workforce.gov.steps.${KNOWN.includes(one.action) ? on
 </script>
 
 <template>
-  <PageSection :title="t('workforce.gov.steps.title')">
+  <WorkforceRegion :title="t('workforce.gov.steps.title')">
     <ol class="steps">
       <li v-for="(one, at) in steps" :key="at">
         <strong>{{ nameOf(one) }}</strong>
@@ -23,7 +23,7 @@ const nameOf = (one) => t(`workforce.gov.steps.${KNOWN.includes(one.action) ? on
         <p v-for="why in one.because" :key="why.code">{{ sentenceOf(why, locale) }}</p>
       </li>
     </ol>
-  </PageSection>
+  </WorkforceRegion>
 </template>
 
 <style scoped>

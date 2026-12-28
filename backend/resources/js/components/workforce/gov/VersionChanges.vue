@@ -2,7 +2,7 @@
 /* What a version of an employee changes against the one in force: before and after, or added and taken away. A first one changes nothing and is said to be the first. */
 import { computed } from 'vue';
 import MoneyText from '../../MoneyText.vue';
-import PageSection from '../../PageSection.vue';
+import WorkforceRegion from '../WorkforceRegion.vue';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { namesOf } from '../../../lib/workforce/gov.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -23,7 +23,7 @@ const paid = computed(() => amounts(props.version.budget));
 </script>
 
 <template>
-  <PageSection :title="isFirst ? word('first') : word('title', { n: number(version.before) })" :subtitle="isFirst ? word('firstNote') : null">
+  <WorkforceRegion :title="isFirst ? word('first') : word('title', { n: number(version.before) })" :subtitle="isFirst ? word('firstNote') : null">
     <dl v-if="changes.length > 0" class="changes">
       <div v-for="one in changes" :key="one.what">
         <dt>{{ word(`what.${one.what}`) }}</dt>
@@ -43,7 +43,7 @@ const paid = computed(() => amounts(props.version.budget));
       <p v-if="paid.length > 0"><span v-for="its in paid" :key="its.span" class="changes__amount">{{ word('atMost') }} <MoneyText :value="its.value" :currency="its.currency" /> {{ t(`workforce.cost.windows.${its.span}`) }}</span></p>
       <p v-else>{{ word('costsNothing') }}</p>
     </div>
-  </PageSection>
+  </WorkforceRegion>
 </template>
 
 <style scoped>

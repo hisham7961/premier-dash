@@ -82,7 +82,7 @@ const newFor = (one) => ({ path: '/workforce/studio/new', query: { from: `role:$
 <style scoped>
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .proposals, .aside, .proposal__why { list-style: none; margin: 0; padding: 0; }
-.proposal { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) auto; gap: var(--space-3) var(--space-5); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
+.proposal { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) auto; gap: var(--space-3) var(--space-5); padding: var(--space-4) 0; }
 .proposal h3 { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); }
 .proposal__why { margin-block-start: var(--space-2); display: grid; gap: var(--space-1); line-height: var(--leading-body); }
 .proposal__why small, .aside small { font-size: var(--type-0); color: var(--text-muted); }

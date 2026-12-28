@@ -46,8 +46,7 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.known { padding: var(--space-4) var(--space-4); }
-.known + .known { border-block-start: 1px solid var(--border); }
+.known { padding-block: var(--space-3); }
 .known__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-3); }
 .known__name { margin: 0; flex: 1 1 200px; min-width: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .known__text { margin: var(--space-1) 0 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; white-space: pre-line; }

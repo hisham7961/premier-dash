@@ -1,10 +1,10 @@
 <script setup>
 /* One result in a line: what it says first, whether it counts yet, who made it and when. Only one that passed looks finished. */
 import { computed } from 'vue';
+import OneLine from '../shared/OneLine.vue';
 import OpenableName from '../../OpenableName.vue';
 import SinceWhen from '../shared/SinceWhen.vue';
 import StateMark from '../shared/StateMark.vue';
-import WhoLine from '../shared/WhoLine.vue';
 import { isolateFigures } from '../../figureText.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -22,27 +22,19 @@ const title = computed(() => (props.result.is_closed_to_you ? word('closed') : p
 </script>
 
 <template>
-  <li class="made">
-    <div class="made__what">
-      <p class="made__title"><OpenableName :to="result.is_closed_to_you ? null : result.to"><bdi>{{ isolateFigures(title) }}</bdi></OpenableName></p>
-      <p v-if="result.first_line" class="made__says">{{ isolateFigures(inLocale(result.first_line, 'text', locale)) }}</p>
-      <div class="made__about">
-        <StateMark of="result" :state="result.state" :why="result.why" />
-        <span>{{ t(`workforce.work.form.${result.form}`, {}, '') }}</span>
-        <span v-if="result.is_of_a_former_aim">{{ word('former') }}</span>
-        <SinceWhen :on="result.at" />
-      </div>
-    </div>
-    <WhoLine v-if="!own" :who="result.who" :size="32" />
-  </li>
+  <OneLine :who="own ? undefined : result.who ?? null" :to="result.is_closed_to_you ? null : result.to">
+    <template #name><OpenableName :to="result.is_closed_to_you ? null : result.to"><bdi>{{ isolateFigures(title) }}</bdi></OpenableName></template>
+    <template #under>
+      <p v-if="result.first_line" class="says">{{ isolateFigures(inLocale(result.first_line, 'text', locale)) }}</p>
+      <OpenableName v-if="!own && result.who" :to="result.who.to ?? null"><bdi>{{ inLocale(result.who, 'name', locale) }}</bdi></OpenableName>
+      <span>{{ t(`workforce.work.form.${result.form}`, {}, '') }}</span>
+      <span v-if="result.is_of_a_former_aim">{{ word('former') }}</span>
+      <SinceWhen :on="result.at" />
+    </template>
+    <template #end><StateMark of="result" :state="result.state" :why="result.why" /></template>
+  </OneLine>
 </template>
 
 <style scoped>
-.made { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
-.made:last-child { border-block-end: 0; }
-.made p { margin: 0; }
-.made__title { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.made__says { max-width: 72ch; margin-block-start: var(--space-1) !important; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
-.made__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-block-start: var(--space-1); font-size: var(--type-1); color: var(--text-muted); }
-@media (min-width: 760px) { .made:has(> :nth-child(2)) { grid-template-columns: minmax(0, 1fr) minmax(180px, 260px); align-items: center; } }
+.says { flex: 1 0 100%; max-width: 72ch; color: var(--text-2); }
 </style>

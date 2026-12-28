@@ -35,11 +35,9 @@ const about = computed(() => {
 </template>
 
 <style scoped>
-.paper { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--border); }
-.paper:last-child { border-block-end: 0; }
+.paper { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--table-inset, var(--space-4)); }
 .paper > div { flex: 1 1 18rem; min-width: 0; }
 .paper p { margin: 0; line-height: var(--leading-body); }
 .paper__name { font-size: var(--type-2); font-weight: 500; overflow-wrap: anywhere; }
 .paper__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
-@media (max-width: 640px) { .paper { padding-inline: 0; } }
 </style>

@@ -31,7 +31,7 @@ const groups = computed(() => [...props.departments.map((one) => ({
         <p v-if="one.over">{{ word('managedBy') }} <bdi>{{ inLocale(one.over, 'name', locale) }}</bdi></p>
       </header>
       <ul v-if="one.team.length > 0">
-        <li v-for="who in one.team" :key="who.id"><WhoLine :who="who" :size="32" /><span v-if="who.id === one.lead" class="group__lead">{{ word('leads') }}</span><StateMark v-if="who.being === 'ai'" of="deployment" :state="who.state" /></li>
+        <li v-for="who in one.team" :key="who.id"><WhoLine :who="who" :size="32" /><span v-if="who.id === one.lead" class="group__lead">{{ word('leads') }}</span><StateMark v-if="who.being === 'ai' && who.state !== 'active'" of="deployment" :state="who.state" /></li>
       </ul>
       <p v-else class="group__none">{{ word('nobodyHere') }}</p>
     </section>
@@ -41,13 +41,12 @@ const groups = computed(() => [...props.departments.map((one) => ({
 <style scoped>
 .groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--space-4); align-items: start; }
 .group { min-width: 0; border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
-.group header { padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--border); background: var(--surface-sunken); }
-.group h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.group header p { margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
-.group ul { margin: 0; padding: 0; list-style: none; }
-.group li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--space-4); }
+.group header { padding: var(--space-4) var(--space-5) var(--space-2); }
+.group h3 { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: 500; color: var(--text); }
+.group header p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.group ul { margin: 0; padding: 0 var(--space-5) var(--space-3); list-style: none; }
+.group li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-2) 0; }
 .group li > :first-child { flex: 1 1 170px; }
-.group li + li { border-block-start: 1px solid var(--border); }
-.group__lead { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); }
-.group__none { margin: 0; padding: var(--space-4) var(--space-4); font-size: var(--type-1); color: var(--text-muted); }
+.group__lead { font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.group__none { margin: 0; padding: 0 var(--space-5) var(--space-4); font-size: var(--type-1); color: var(--text-muted); }
 </style>

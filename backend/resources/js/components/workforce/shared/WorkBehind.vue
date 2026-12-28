@@ -47,8 +47,7 @@ const found = computed(() => (isOpen.value ? read.data.value?.data ?? [] : []).m
 .behind { margin-block-start: var(--space-3); }
 .behind h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 .behind ul { margin: 0; padding: 0; list-style: none; }
-.behind li { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(0, 2fr); align-items: center; gap: var(--space-1) var(--space-4); min-height: 44px; padding: var(--space-2) 0; border-block-end: 1px solid var(--border); }
-.behind li:last-child { border-block-end: 0; }
+.behind li { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(0, 2fr); align-items: center; gap: var(--space-1) var(--space-4); min-height: 44px; padding: var(--space-2) 0; }
 .behind__work { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-width: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
 .behind__work a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
 @media (max-width: 640px) { .behind li { grid-template-columns: minmax(0, 1fr); } }

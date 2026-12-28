@@ -41,8 +41,7 @@ const write = useWriting();
 </template>
 
 <style scoped>
-.about { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.about { margin: 0; padding: 0; list-style: none; }
 .about__more { margin: var(--space-2) 0 0; font-size: var(--type-1); }
 .about__more a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-@media (max-width: 640px) { .about { padding-inline: var(--space-4); } }
 </style>

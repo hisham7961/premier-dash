@@ -34,7 +34,7 @@ const called = (run) => inLocale(run, 'name', locale.value) ?? known('ran', run.
 </script>
 
 <template>
-  <WorkforceRegion v-if="one.officer" :title="word('title')" :subtitle="word('body')" :resource="read" framed>
+  <WorkforceRegion v-if="one.officer" :title="word('title')" :subtitle="word('body')" :resource="read">
     <div class="officers">
       <section v-for="its in read.data.value.data.companies" :key="its.company.id">
         <h3 v-if="read.data.value.data.companies.length > 1"><bdi>{{ inLocale(its.company, 'name', locale) }}</bdi></h3>
@@ -53,13 +53,11 @@ const called = (run) => inLocale(run, 'name', locale.value) ?? known('ran', run.
 
 <style scoped>
 .officers { display: grid; }
-.officers section { padding: var(--space-4) var(--space-4); }
-.officers section + section { border-block-start: 1px solid var(--border); }
+.officers section { padding: var(--space-4) var(--table-inset, var(--space-4)); }
 .officers h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--text); }
 .officers h4 { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 .officers ul { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); }
 .officers a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); }
-@media (max-width: 640px) { .officers section { padding-inline: 0; } }
 </style>

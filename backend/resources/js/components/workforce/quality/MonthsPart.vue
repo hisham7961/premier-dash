@@ -53,7 +53,7 @@ const columns = computed(() => [
       <TrendChart :points="points" :label="inLocale(about, 'name', locale)" grain="month" :decimals="decimals" currency="%" :height="220" />
     </ChartFigure>
     <p v-else class="months__note">{{ word('noLine') }}</p>
-    <DataTable :columns="columns" :rows="[...rows].reverse()" :most="6" framed>
+    <DataTable :columns="columns" :rows="[...rows].reverse()" :most="6">
       <template #cell-month="{ row }">{{ month(row) }}</template>
       <template #cell-version="{ row }">{{ row.version === null ? t('strategy.parts.notKnown') : formatNumber(row.version, { locale }) }}</template>
       <template #cell-share="{ row }">{{ shareText(row.measure.share, locale) ?? t('strategy.parts.notKnown') }}</template>

@@ -39,8 +39,7 @@ const howFar = ({ person, told_at: at, read_at: read }) => word(read ? 'read' : 
 </template>
 
 <style scoped>
-.whole { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
-.whole:last-child { border-block-end: 0; }
+.whole { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4) 0; }
 .whole p { margin: 0; }
 .whole h3 { margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; }
 .whole__words { max-width: 68ch; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }

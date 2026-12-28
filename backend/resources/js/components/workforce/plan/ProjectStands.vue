@@ -74,7 +74,7 @@ const said = computed(() => ['verdict', 'outcome'].filter((key) => props.project
 </template>
 
 <style scoped>
-.now { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.now { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: 0; }
 .now p { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 .now__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3) var(--space-5); }
 .now__state { display: grid; gap: var(--space-1); min-width: 0; }

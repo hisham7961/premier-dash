@@ -44,27 +44,20 @@ const elsewhere = [{ key: 'person', to: '/workforce/preferences' }, { key: 'publ
 </template>
 
 <style scoped>
-.layers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1.15fr)) repeat(2, minmax(0, 1fr)); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
+/* The layers a memory is made of: two or three of this center to choose between, and two that live elsewhere. The chosen one is bone. */
+.layers { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .layer { min-width: 0; display: grid; }
-.layer + .layer { border-inline-start: 1px solid var(--border); }
-.layer__pick, .layer--else { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); width: 100%; padding: var(--space-4) var(--space-4); text-align: start; }
-.layer__pick { font: inherit; color: inherit; background: none; border: 0; border-block-end: 3px solid transparent; cursor: pointer; }
-.layer__pick:hover { background: var(--surface-sunken); }
-.layer__pick:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -2px; }
-.layer__pick[aria-pressed='true'] { background: var(--brand-50); border-block-end-color: var(--brand-500); }
-.layer--else { background: var(--surface-sunken); }
-.layer__name { font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
-.layer__count { font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
-.layer__waits { font-size: var(--type-1); font-weight: 500; color: var(--warning-text); }
-.layer__says { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
-.layer__open { display: inline-flex; align-items: center; min-height: 32px; margin-block-start: auto; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
-@media (max-width: 1000px) {
-    .layers { grid-template-columns: minmax(0, 1fr); }
-    .layer + .layer { border-inline-start: 0; border-block-start: 1px solid var(--border); }
-    .layer__pick, .layer--else { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); padding: var(--space-3) var(--space-4); }
-    .layer__pick { border-block-end: 0; border-inline-start: 3px solid transparent; }
-    .layer__pick[aria-pressed='true'] { border-inline-start-color: var(--brand-500); }
-    .layer__pick .layer__says, .layer__waits { grid-column: 1 / -1; }
-    .layer__open { grid-row: 1 / 3; grid-column: 2; align-self: center; min-height: 44px; margin: 0; }
-}
+.layer__pick, .layer--else { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: var(--space-1) var(--space-3); width: 100%; padding: var(--space-4); text-align: start; border-radius: var(--corner-tile); }
+.layer__pick { font: inherit; color: var(--text); background: var(--tile); border: 0; cursor: pointer; }
+.layer__pick:hover { background: var(--up); }
+.layer__pick:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
+.layer__name { font-size: var(--type-1); font-weight: 500; }
+.layer__count { grid-column: 1 / -1; font-size: var(--type-4); line-height: var(--leading-head); font-weight: 300; font-variant-numeric: tabular-nums; }
+.layer__waits { grid-column: 1 / -1; font-size: var(--type-1); font-weight: 500; color: var(--watch); }
+.layer__says { grid-column: 1 / -1; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
+.layer__pick[aria-pressed='true'] { color: var(--on-bone); background: var(--bone); }
+.layer__pick[aria-pressed='true'] :is(.layer__says, .layer__waits) { color: inherit; }
+.layer--else { padding-inline: var(--space-3); }
+.layer__open { grid-area: 1 / 2; display: inline-flex; align-items: center; min-height: 24px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+@media (min-width: 1000px) { .layers { grid-template-columns: repeat(3, minmax(0, 1.15fr)) repeat(2, minmax(0, 1fr)); } }
 </style>

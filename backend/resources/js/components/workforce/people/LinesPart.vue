@@ -1,7 +1,7 @@
 <script setup>
 /* Whom an employee manages, whom it reviews and which departments it leads. Not there where it is none of these. */
 import { computed } from 'vue';
-import PageSection from '../../PageSection.vue';
+import WorkforceRegion from '../WorkforceRegion.vue';
 import WhoLine from '../shared/WhoLine.vue';
 import { formatList } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
@@ -17,8 +17,8 @@ const leads = computed(() => formatList(props.one.leads.map((one) => inLocale(on
 </script>
 
 <template>
-  <PageSection v-if="leads" :title="word('leads')"><p class="leads"><bdi>{{ leads }}</bdi></p></PageSection>
-  <PageSection v-for="key in lines" :key="key" :title="word(key)"><ul class="lines"><li v-for="who in one[key]" :key="who.id"><WhoLine :who="whoOf(who)" :size="32" /></li></ul></PageSection>
+  <WorkforceRegion v-if="leads" :title="word('leads')"><p class="leads"><bdi>{{ leads }}</bdi></p></WorkforceRegion>
+  <WorkforceRegion v-for="key in lines" :key="key" :title="word(key)"><ul class="lines"><li v-for="who in one[key]" :key="who.id"><WhoLine :who="whoOf(who)" :size="32" /></li></ul></WorkforceRegion>
 </template>
 
 <style scoped>

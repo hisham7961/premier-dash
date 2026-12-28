@@ -31,7 +31,7 @@ const why = (one) => (one.why === null || one.why.code === 'too_few_to_say' ? nu
 </script>
 
 <template>
-  <DataTable :columns="columns" :rows="rows" framed>
+  <DataTable :columns="columns" :rows="rows">
     <template #cell-name="{ row }"><span class="lines">{{ inLocale(row, 'name', locale) }}<small>{{ inLocale(row, 'how', locale) }}</small></span></template>
     <template #cell-value="{ row }"><strong v-if="measured(row, t, locale)" class="figures">{{ isolateFigures(measured(row, t, locale)) }}</strong><span v-else>{{ t('strategy.parts.notKnown') }}</span></template>
     <template #cell-target="{ row }"><span class="lines">{{ isolateFigures(goal(row)) }}<small v-if="row.reaches !== null">{{ word(row.reaches ? 'reached' : 'short') }}</small></span></template>

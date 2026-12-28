@@ -57,8 +57,7 @@ const end = (one, field) => dialog.ask({ title: word('endTitle', { name: asWritt
 
 <style scoped>
 .fields { list-style: none; margin: 0; padding: 0; }
-.fields > li { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: start; padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
-.fields > li:last-child { border-block-end: 0; }
+.fields > li { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: start; padding: var(--space-3) 0; }
 .fields__who { display: grid; gap: var(--space-2); }
 .fields__none { margin: 0; color: var(--text-muted); line-height: var(--leading-body); }
 .fields__one { display: grid; grid-template-columns: minmax(180px, 2fr) minmax(0, 3fr) auto; gap: var(--space-2) var(--space-4); align-items: center; }

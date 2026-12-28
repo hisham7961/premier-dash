@@ -36,8 +36,8 @@ const day = (value) => formatDate(value, locale.value);
 </template>
 
 <style scoped>
-.told { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); min-width: 0; }
-.told p { margin: 0; max-width: 72ch; font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; overflow-wrap: anywhere; }
+.told { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
+.told p { margin: 0; max-width: 72ch; font-size: var(--type-2); line-height: var(--leading-read); text-align: match-parent; white-space: pre-line; overflow-wrap: anywhere; }
 .told h4 { margin: var(--space-2) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 .told ul { margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-2); line-height: var(--leading-read); }
 .told .told__none { font-size: var(--type-1); color: var(--text-muted); }

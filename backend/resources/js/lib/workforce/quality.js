@@ -108,3 +108,10 @@ export function ruleFields({ choices, bounds, least_drawn: least, departments, h
         { key: 'why', type: 'long', label: word('why'), hint: word('whyHint'), required: true },
     ];
 }
+
+/** The one measure that speaks for an employee in a drawing: what was accepted the first time, and where nobody looked yet the first that was counted and is better the more it is. */
+export function theMeasure(measures) {
+    const counted = (measures ?? []).filter((one) => one.more_is_better && one.numerator !== null && one.denominator > 0);
+
+    return counted.find(({ key }) => key === 'accepted_first_time') ?? counted[0] ?? null;
+}

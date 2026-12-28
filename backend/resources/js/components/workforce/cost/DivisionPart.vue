@@ -60,7 +60,7 @@ const change = () => dialog.ask(async () => {
     <template v-if="mayDivide" #actions><UiButton size="sm" :loading="dialog.opening.value === 'divide'" @click="change">{{ say('change') }}</UiButton></template>
     <p class="rule"><span v-for="line in rule" :key="line">{{ isolateFigures(line) }}</span> <bdi v-if="division.rule?.because">{{ division.rule.because }}</bdi></p>
     <p v-for="line in ahead" :key="line" class="rule">{{ isolateFigures(line) }}</p>
-    <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" :totals="{ amount: division.total }" :totals-label="say('total')" framed>
+    <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" :totals="{ amount: division.total }" :totals-label="say('total')">
       <template #cell-parts="{ row }">{{ row.parts === null || row.parts === undefined ? '' : formatNumber(row.parts, { locale }) }}</template>
       <template #cell-amount="{ row }"><MoneyText :value="row.amount" currency="USD" :decimals="digits" :show-currency="false" /></template>
     </DataTable>

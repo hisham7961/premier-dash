@@ -67,8 +67,8 @@ async function send() {
 </template>
 
 <style scoped>
-.answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--warning-tint); border-radius: var(--radius-md); }
-.answer__question { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
+.answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); inline-size: min(34rem, 100%); }
+.answer__question { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
 .answer__words { display: grid; gap: var(--space-3); }
 .answer__words > button { justify-self: start; }
 .answer__fields { margin: 0; padding-inline-start: var(--space-5); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }

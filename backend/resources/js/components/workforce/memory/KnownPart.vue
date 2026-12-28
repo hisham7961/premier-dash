@@ -33,7 +33,7 @@ const groups = computed(() => besideWhatDisagrees(found.data.value?.data ?? []))
       <UiField :label="word('since')" for-id="known-since"><UiInput id="known-since" type="date" :model-value="filters.since" @update:model-value="set({ since: $event })" /></UiField>
     </QuestionForm>
     <NothingYet v-if="!isAsked" :text="word('begin')" />
-    <WorkforceRegion v-else framed :title="word('results')" :resource="found" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
+    <WorkforceRegion v-else :title="word('results')" :resource="found" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
       <template v-for="group in groups" :key="group.key">
         <section v-if="group.items.length > 1" class="apart" :aria-label="word('disagree')">
           <p class="apart__title">{{ word('disagree') }}</p>
@@ -50,8 +50,7 @@ const groups = computed(() => besideWhatDisagrees(found.data.value?.data ?? []))
 .part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .lead { margin: 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 ul { list-style: none; margin: 0; padding: 0; }
-.alone + .alone, .apart + .alone, .alone + .apart, .apart + .apart { border-block-start: 1px solid var(--border); }
-.apart { border-inline-start: 3px solid var(--warning-text); }
-.apart__title { margin: 0; padding: var(--space-3) var(--space-4) 0; font-size: var(--type-1); font-weight: 500; color: var(--warning-text); }
-.apart__note { margin: 0; padding: 0 var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.apart { padding: var(--space-4); background: var(--up); border-radius: var(--corner-inner); }
+.apart__title { margin: 0;  font-size: var(--type-1); font-weight: 500; color: var(--warning-text); }
+.apart__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

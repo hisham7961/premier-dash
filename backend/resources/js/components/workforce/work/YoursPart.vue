@@ -1,12 +1,18 @@
 <script setup>
 /*
- * What waits for the reader in this office, by what is asked of them, with the way to do it. It stands above
- * everything else and is one quiet line where nothing waits.
+ * What waits for the reader in this office, by what is asked of them: how many of each, the first on the signal with
+ * the way to do it, and beside it every one of them behind the name of what it asks. Nothing waiting is one line.
  */
 import { computed } from 'vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
+import LineRows from '../shared/LineRows.vue';
+import NeedsYou from '../../layout/NeedsYou.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
+import WayTo from '../shared/WayTo.vue';
 import WorkRow from './WorkRow.vue';
 import { inLocale } from '../../../lib/bilingual.js';
+import { formatNumber } from '../../../lib/format.js';
+import { rowOf } from '../../../lib/workforce/work.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -16,30 +22,36 @@ const props = defineProps({
 
 const { t, tn, locale } = useI18n();
 const waiting = computed(() => props.groups.filter(({ total }) => total > 0));
+/** What the reader does already is no question to them: it stands beside what waits. */
+const ASKS = ['asks_you', 'to_approve', 'to_review'];
+const items = computed(() => waiting.value.filter(({ what }) => ASKS.includes(what)).map((group) => {
+    const order = group.rows[0] ? rowOf(group.rows[0], (key) => t(`workforce.work.${key}`)) : null;
+
+    return { key: group.what, kind: inLocale(group, 'label', locale.value), figure: { metric: { value: group.total, state: 'ok' }, kind: 'count' }, title: order && inLocale(order, 'title', locale.value), to: order?.to ?? null };
+}));
 const act = (what) => t(`workforce.work.yours.act.${what}`);
 </script>
 
 <template>
-  <p v-if="waiting.length === 0" class="nothing">{{ t('workforce.work.yours.none') }}</p>
-  <div v-else class="yours">
-    <section v-for="group in waiting" :key="group.what" class="yours__group">
-      <h3>{{ inLocale(group, 'label', locale) }} <span class="num yours__many">{{ group.total }}</span></h3>
-      <ul>
-        <WorkRow v-for="row in group.rows" :key="row.id" v-slot="{ order }" :row="row" :own="group.what === 'yours'">
-          <OpenableLink v-if="order.to && ['asks_you', 'to_approve', 'to_review'].includes(group.what)" class="yours__act" :to="order.to" :aria-label="`${act(group.what)}: ${order.title}`">{{ act(group.what) }}</OpenableLink>
-        </WorkRow>
-      </ul>
-      <OpenableLink v-if="group.what === 'yours' && group.total > group.rows.length" class="yours__act" to="/workforce/work?as=list&who=me">{{ tn('workforce.work.yours.all', group.total) }}</OpenableLink>
-    </section>
+  <div class="yours" :class="{ 'yours--two': waiting.length > 0 }">
+    <NeedsYou :title="t('workforce.work.yours.title')" :items="items" :nothing="t('workforce.work.yours.none')">
+      <template #acts="{ item }"><WayTo v-if="item.to" :aria-label="`${act(item.key)}: ${item.title}`" :to="item.to">{{ act(item.key) }}</WayTo></template>
+    </NeedsYou>
+    <div v-if="waiting.length > 0" class="yours__all">
+      <FoldedPart v-for="(group, at) in waiting" :key="group.what" :label="inLocale(group, 'label', locale)" :says="formatNumber(group.total, { locale })" :open="at === 0">
+        <LineRows :label="inLocale(group, 'label', locale)">
+          <WorkRow v-for="row in group.rows" :key="row.id" v-slot="{ order }" :row="row" :own="group.what === 'yours'">
+            <OpenableLink v-if="order.to && ASKS.includes(group.what)" class="yours__act" :to="order.to" :aria-label="`${act(group.what)}: ${order.title}`">{{ act(group.what) }}</OpenableLink>
+          </WorkRow>
+        </LineRows>
+        <OpenableLink v-if="group.what === 'yours' && group.total > group.rows.length" class="yours__act" to="/workforce/work?as=list&who=me">{{ tn('workforce.work.yours.all', group.total) }}</OpenableLink>
+      </FoldedPart>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.nothing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.yours { padding: var(--space-1) var(--space-4); background: var(--surface); border: 1px solid var(--warning); border-radius: var(--radius-lg); }
-.yours__group + .yours__group { border-block-start: 1px solid var(--border); }
-.yours__group h3 { margin: 0; padding-block-start: var(--space-3); font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.yours__many { color: var(--text-muted); font-weight: 500; }
-.yours__group ul { list-style: none; margin: 0; padding: 0; }
-.yours__act { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-size: var(--type-1); font-weight: 500; }
+.yours, .yours__all { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; }
+.yours__act { display: inline-flex; align-items: center; min-height: 32px; color: var(--text); font-size: var(--type-1); font-weight: 500; text-decoration-line: underline; }
+@media (min-width: 1000px) { .yours--two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 </style>

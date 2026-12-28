@@ -53,9 +53,8 @@ const stops = () => props.told.details.filter(({ code }) => !(props.handed && co
 
 <style scoped>
 .move { display: grid; gap: var(--space-2); }
-.move__changes { margin: 0; border: 1px solid var(--border); border-radius: var(--radius-md); }
-.move__changes > div { display: grid; grid-template-columns: minmax(110px, 30%) minmax(0, 1fr); gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
-.move__changes > div + div { border-block-start: 1px solid var(--border); }
+.move__changes { display: grid; gap: var(--space-3); margin: 0; }
+.move__changes > div { display: grid; grid-template-columns: minmax(110px, 30%) minmax(0, 1fr); gap: var(--space-1) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .move__changes dt { color: var(--text-muted); }
 .move__changes dd { margin: 0; display: grid; gap: 0; overflow-wrap: anywhere; }
 .move__was { color: var(--text-muted); text-decoration: line-through; text-decoration-thickness: 1px; }

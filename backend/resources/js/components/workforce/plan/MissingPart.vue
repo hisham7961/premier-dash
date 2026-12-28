@@ -52,9 +52,8 @@ const offered = computed(() => rows.value.filter(({ instead }) => instead.length
 <style scoped>
 .fine { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .gaps { margin: 0 0 var(--space-3); padding: 0; list-style: none; }
-.gaps li { padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
+.gaps li { padding: var(--space-3) 0; }
 .gaps li:first-child { padding-block-start: 0; }
-.gaps li:last-child { border-block-end: 0; }
 .gaps h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 .gaps p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 .gaps .gaps__stops { color: var(--danger-text); }

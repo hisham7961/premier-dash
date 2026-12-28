@@ -118,7 +118,9 @@ test('a result that nobody reviewed and whose coverage is not known says both', 
 test('a request is decided by whoever may, and read by everybody else', async () => {
     const approval = { id: 9, title: 'A new version of Nura Salem', status: 'pending', by: sami, on_behalf_of: 'Sami Hadi', risk: 'sensitive', asked_at: '2026-12-21T08:00:00Z', may_decide: true };
     const row = await part('ApprovalRow');
-    assert.match(await told('ApprovalRow', { approval }), /Waits for a decision\s*Sensitive[\s\S]*Decide/);
+    // A request that waits is the usual case in a list of requests: what is said is how much hangs on it and what to do.
+    assert.match(await told('ApprovalRow', { approval }), /Sensitive[\s\S]*Decide/);
+    assert.match(await told('ApprovalRow', { approval: { ...approval, status: 'rejected' } }), /Turned down/);
     assert.doesNotMatch(await told('ApprovalRow', { approval: { ...approval, may_decide: false } }), /Decide\b/);
     assert.doesNotMatch(await told('ApprovalRow', { approval: { ...approval, status: 'rejected' } }), /Decide\b/);
     assert.match(await told('ApprovalRow', { approval: { ...approval, may_decide: false, kind: 'Set or raise a budget', why_not: 'You prepared this yourself.' } }), /Set or raise a budget[\s\S]*You prepared this yourself\./);
@@ -182,5 +184,32 @@ test('stopping asks once more, wants a reason, and says nothing is stopped befor
     refuses = false;
     await page.click('Stop');
     assert.deepEqual(done, [true]);
+    page.close();
+});
+
+test('a record that waits for its reader opens on the signal, and any other on a tile', async () => {
+    const tile = await part('LeadTile');
+    for (const asks of [true, false]) {
+        const page = await shown(() => h(tile, { who: nura, over: 'Finance', asks }, { state: () => 'Waits for a decision', acts: () => h('button', 'Decide'), default: () => 'It is yours to decide.' }));
+        assert.match(page.text(), /Finance[\s\S]*Waits for a decision[\s\S]*It is yours to decide\.[\s\S]*Decide/);
+        assert.equal(page.all('section').some((one) => /\bon-signal\b/.test(String(one.props.class))), asks);
+        page.close();
+    }
+});
+
+test('how good the work was is told against its goal where a share is known, as so many of so many where it is not, and not at all where nothing was counted', async () => {
+    const measure = { key: 'accepted_first_time', name: 'Accepted the first time', name_ar: 'قُبل من المرة الأولى', more_is_better: true, numerator: 7, denominator: 8, share: 87.5, target: 90 };
+    assert.match(await told('HowGood', { measures: [measure] }), /Accepted the first time[\s\S]*87\.5%[\s\S]*90%/);
+    const few = await told('HowGood', { measures: [{ ...measure, numerator: 2, denominator: 3, share: null }] });
+    assert.match(few, /2[\s\S]*3/);
+    assert.doesNotMatch(few, /%/);
+    assert.doesNotMatch(await told('HowGood', { measures: [{ ...measure, numerator: null, denominator: 0, share: null }] }), /Accepted/);
+});
+
+test('an act that is a way to another page is a link, and is not offered to whoever cannot open it', async () => {
+    const way = await part('WayTo');
+    const page = await shown(() => [h(way, { to: '/workforce/settings' }, () => 'Open the settings'), h(way, { to: '/workforce/tower' }, () => 'Open the tower')]);
+    assert.ok(page.all('a').some((one) => one.text().trim() === 'Open the settings'));
+    assert.doesNotMatch(page.text(), /Open the tower/);
     page.close();
 });

@@ -30,7 +30,7 @@ const send = () => { if (words.value.trim() !== '') emit('ask', words.value.trim
 </template>
 
 <style scoped>
-.question { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-md); }
+.question { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); padding: 0; }
 .question > * { flex: 0 1 200px; min-width: 0; }
 .question > .question__about { flex: 1 1 280px; }
 .question > .question__ask { flex: none; }

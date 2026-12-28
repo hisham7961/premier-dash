@@ -53,8 +53,7 @@ const steps = computed(() => [...new Set(props.changes.map(({ step }) => step))]
 </template>
 
 <style scoped>
-.changes__step { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-1) var(--space-5); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
-.changes__step:last-child { border-block-end: 0; }
+.changes__step { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-1) var(--space-5); padding: var(--space-4) 0; }
 .changes__step h3 { margin: 0; font-weight: 500; font-size: var(--type-2); line-height: var(--leading-body); }
 .changes__these { display: grid; gap: var(--space-3); min-width: 0; }
 .change { min-width: 0; line-height: var(--leading-body); }

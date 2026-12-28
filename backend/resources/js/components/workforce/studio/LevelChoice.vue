@@ -40,9 +40,9 @@ const begins = computed(() => props.choices.may_begin.map((one) => ({ value: one
 <style scoped>
 .level { display: grid; gap: var(--space-3); }
 fieldset { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
-.level__one { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); cursor: pointer; }
-.level__one:hover { border-color: var(--border-strong); }
-.level__one--on { border-color: var(--brand-ink); background: var(--brand-50); }
+.level__one { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); cursor: pointer; }
+.level__one:hover { background: var(--up); }
+.level__one--on { background: var(--up); }
 .level__one input { margin-block-start: var(--space-1); }
 .level__words { display: grid; gap: var(--space-1); line-height: var(--leading-body); }
 .level__words span { font-size: var(--type-1); color: var(--text-muted); }

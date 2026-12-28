@@ -27,7 +27,7 @@ const word = (key, values) => t(`workforce.talk.meeting.${key}`, values);
 </template>
 
 <style scoped>
-.short { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.short { display: grid; gap: var(--space-3); padding: 0; }
 .short h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; }
 .short__lines { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
 .short__yours { padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }

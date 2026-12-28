@@ -87,7 +87,7 @@ export const peopleAnswers = () => ({
     [`${O}/deployments/13`]: whole(), [`${O}/deployments/15`]: whole(15, { officer: 'legal' }),
     [`${O}/deployments/13/history`]: history(), [`${O}/deployments/15/officer`]: officer(),
     [`${O}/deployments/13/moves`]: { data: { can: true, why: [], details: [], open_orders: 2, needs: { held: true, approval: true, handover: false }, changes: [{ what: 'level', from: 2, to: 3 }, { what: 'department', from: { id: 1, name: 'Finance', name_ar: 'المالية' }, to: { id: 2, name: 'Purchasing', name_ar: 'المشتريات' } }] } },
-    [`${O}/performance/13`]: { data: { measures: measures() } },
+    [`${O}/performance/13`]: { data: { measures: measures() } }, [`${O}/performance/15`]: { data: { measures: [] } }, [`${O}/performance`]: { data: { rows: [] } }, [`${O}/now`]: { data: { figures: [] } },
     [`${O}/orders`]: page([order(31), order(33, { stage: 'running', steps_done: 2, steps_known: 5 })]),
     [`${O}/results`]: page([{ id: 8, title: 'Week of the bank', is_closed_to_you: false, state: 'accepted', state_text: { text: 'Accepted', text_ar: 'مقبولة' }, first_line: { text: 'Three items are open.', text_ar: 'ثلاثة بنود معلقة.' }, who: employee(13), at: '2027-07-06T08:00:00+00:00', to: '/workforce/results/8' }]),
     [`${O}/knowledge`]: page([]),

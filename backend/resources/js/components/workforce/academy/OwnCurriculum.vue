@@ -32,13 +32,11 @@ const says = computed(() => [['holds', props.one.holds_days], ['papersClosed', p
 </template>
 
 <style scoped>
-.own { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-4) var(--space-4); border-block-end: 1px solid var(--border); }
-.own:last-child { border-block-end: 0; }
+.own { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-4) var(--table-inset, var(--space-4)); }
 .own__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-4); font-size: var(--type-2); line-height: var(--leading-body); }
 .own ul { margin: var(--space-1) 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); }
 .own__line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); margin: 0; min-height: 32px; font-size: var(--type-1); line-height: var(--leading-body); }
 .own__line span { color: var(--text-muted); }
 .own__line a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .own__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block-start: var(--space-2); }
-@media (max-width: 640px) { .own { padding-inline: 0; } }
 </style>

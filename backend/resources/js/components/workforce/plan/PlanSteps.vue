@@ -49,7 +49,7 @@ const decides = computed(() => props.plan.understood.decides);
 .parts__title { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
 .parts__alone { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(232px, 100%), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .parts__alone > li { display: grid; min-width: 0; }
-.joined { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+.joined { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--up); border-radius: var(--corner-inner); }
 .joined h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 .joined p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 .joined__way { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }

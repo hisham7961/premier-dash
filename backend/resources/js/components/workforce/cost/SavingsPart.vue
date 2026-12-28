@@ -44,7 +44,7 @@ const says = (model, digits) => [
     <p v-if="rows.length === 0" class="note">{{ say('none') }}</p>
     <template v-else>
       <h3 class="head">{{ say('cheaper') }}</h3>
-      <DataTable :columns="columns" :rows="rows" framed>
+      <DataTable :columns="columns" :rows="rows">
         <template #cell-work="{ row }"><bdi>{{ inLocale(row.work, 'name', locale) }}</bdi></template>
         <template v-for="side in ['now', 'proposed']" :key="side" #[`cell-${side}`]="{ row }">
           <span class="model"><bdi>{{ inLocale(row[side], 'name', locale) }}</bdi><small v-for="line in says(row[side], digitsFor([row.now, row.proposed].filter((one) => one.cost_micros != null).map((one) => price(one.cost_micros))))" :key="line">{{ isolateFigures(line) }}</small></span>

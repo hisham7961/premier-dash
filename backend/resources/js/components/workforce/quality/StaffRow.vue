@@ -52,8 +52,7 @@ const below = (measure) => [
 </template>
 
 <style scoped>
-.staff { display: grid; grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr); gap: var(--space-3) var(--space-5); padding: var(--space-4); border-block-end: 1px solid var(--border); }
-.staff:last-child { border-block-end: 0; }
+.staff { display: grid; grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr); gap: var(--space-3) var(--space-5); padding: var(--space-4) var(--table-inset, var(--space-4)); }
 .staff p { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .staff__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 .staff dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: var(--space-3) var(--space-4); margin: 0; }

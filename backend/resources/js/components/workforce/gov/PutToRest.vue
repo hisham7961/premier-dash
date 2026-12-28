@@ -1,7 +1,7 @@
 <script setup>
 /* What can be put to rest here, from the whole office to one piece of work. Which one is chosen in the dialog, that says what it would do. */
 import { computed } from 'vue';
-import PageSection from '../../PageSection.vue';
+import WorkforceRegion from '../WorkforceRegion.vue';
 import UiButton from '../../UiButton.vue';
 import { nameOf } from '../../../lib/workforce/gov.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -32,7 +32,7 @@ const rows = computed(() => ['office', 'department', 'employee', 'run', 'budget'
 </script>
 
 <template>
-  <PageSection :title="word('put')" :subtitle="word('putNote')">
+  <WorkforceRegion :title="word('put')" :subtitle="word('putNote')">
     <ul class="scopes">
       <li v-for="one in rows" :key="one.scope">
         <div><h3>{{ word(`scopes.${one.scope}.name`) }}</h3><p>{{ word(`scopes.${one.scope}.says`) }}</p></div>
@@ -44,13 +44,12 @@ const rows = computed(() => ['office', 'department', 'employee', 'run', 'budget'
         </div>
       </li>
     </ul>
-  </PageSection>
+  </WorkforceRegion>
 </template>
 
 <style scoped>
 .scopes { margin: 0; padding: 0; list-style: none; }
-.scopes > li { display: grid; gap: var(--space-2) var(--space-5); align-items: center; padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
-.scopes > li:last-child { border-block-end: 0; }
+.scopes > li { display: grid; gap: var(--space-2) var(--space-5); align-items: center; padding: var(--space-3) 0; }
 .scopes h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .scopes p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .scopes__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }

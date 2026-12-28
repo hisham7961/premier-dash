@@ -52,8 +52,7 @@ const says = (one) => [
 <style scoped>
 .checks { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .checks ul { list-style: none; margin: 0; padding: 0; }
-.checks li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); padding: var(--space-2) 0; border-block-end: 1px solid var(--border); }
-.checks li:last-child { border-block-end: 0; }
+.checks li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); padding: var(--space-2) 0; }
 .checks__name { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; }
 .checks p { margin: 0; }
 .checks li p { flex: 1 0 100%; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }

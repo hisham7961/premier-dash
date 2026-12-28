@@ -1,0 +1,83 @@
+# The AI workforce
+
+The centre is read as one thing: **the fleet and what waits**. Whoever opens a page of it asks one of three questions:
+who is at work and at what, what waits for me, and was it done well. An employee has a face, a state as word and shape,
+work now, what is done of what was given as dots, and quality on a gauge against its goal.
+
+What follows is how each kind of page is built. The parts are in `backend/resources/js/components/workforce/`; what they
+take is in the `README.md` there.
+
+## The six kinds of page
+
+| Kind | Opens with | Then | Built of | Example |
+|---|---|---|---|---|
+| **The moment** (tower, day, health) | One light figure with its faces or its sentence, and beside it on the signal the first thing that waits | What is wrong, what is finished, what comes: a panel each, side by side | `layout/LeadArea`, `shared/FleetNow`, `layout/NeedsYou`, `ops/CountLinks` | `ops/ThisTower.vue` |
+| **What waits for the reader** (approvals, my work, reviews) | The first matter on the signal, with its act | The next five, then what others wait for behind its filters | `NeedsYou`, or `LineRows` whose first row is `prime` | `pages/…/gov/ApprovalsPage.vue`, `people/MyWorkPage.vue` |
+| **A list of records** (employees, results, meetings, messages) | How many there are, as the server counted them (`meta.total`) | Tabs, search and filters in one line; the rows; the pager only where there is more than one page | `layout/Register` with `#bar`, the rows, `#foot` | `work/ResultsPage.vue`; with a table `people/EmployeesPage.vue` |
+| **One record** (an employee, a piece of work, a result, a request, a meeting) | A tile with the face, the state as the largest word, why, since when, and what its reader can do | What it holds, in the wide column; what it rests on, what it cost and who has to do with it, in the narrow one | `shared/LeadTile`, `WorkforceRegion` | `work/OrderPage.vue`, `work/ResultPage.vue` |
+| **A form that is a page** (asking the chief of staff, a new employee) | The first field, in the size of a sentence, with examples that can be taken | What can be asked for, two columns | a tile with `ui/UiTextArea`, then `LineRows two` | `chief/AskPage.vue` |
+| **A picture** (the office, the rooms, one's own look) | The model or the plan, in its own light | Panels of the Control Room round it | `components/office/*` on the `--hq-…` palette, the panels on the tokens of every page | `office/OfficePage.vue` |
+
+## What each thing looks like
+
+| Thing | How it stands | Part |
+|---|---|---|
+| **An employee** | Down the edge of a list run the faces, beside them the names. Alone at 72 or 96 in its tile; a colleague without a picture has initials in a circle | `WhoFace`, `WhoLine`, `OneLine :who` |
+| **The fleet** | Faces standing with the others that are at the same, what waits for somebody first, whoever is free last | `FleetNow` |
+| **A state** | Icon and word. What is usual in the list has no colour and is not said: an active employee, a request that waits among requests that wait | `StateMark` |
+| **A piece of work** | Title, who has it and when it is due under it; at the end the dots of its steps and its state | `OrderRow`; for work of every centre `work/WorkRow` |
+| **Done of given** | Dots up to twelve, words above that. Never a percentage | `StepsDone` |
+| **Quality** | A gauge against its goal where a share is known, else dots: so many of so many. Nothing where nothing was counted | `HowGood` |
+| **A result** | Its title, its first line, the kind and the day; `draft` is said, `final` is quiet | `work/ResultRow`; the answer itself in `work/ResultAnswer`, where how much a finding matters is said once over all that matter as much |
+| **A question that waits** | On the signal where it is the reader's and it is the first. In a list the first row is `prime` and takes the one act | `NeedsYou`, `LeadTile asks`, `MineRow prime` |
+| **A request for approval** | What is asked, for whom, how much hangs on it, until when | `ApprovalRow`; alone `LeadTile asks` |
+| **A cost against its budget** | The amount light and large, a thin line of used of allowed, and what is left in words. What nothing is counted against is said and has no line | `CostOf`, `LimitLine`, `cost/BudgetCard` |
+| **A trial** | A record: how it went as the largest word, how many of the questions held as dots, then the questions, those that did not hold first | `LeadTile`, `StepsDone`, `CheckRows` |
+| **A rule** | A sentence under the name of what it is about. Rules with the same columns are a table alone in its panel | `WorkforceRegion framed` with `DataTable`, else `LineRows` |
+| **A time** | Meetings and schedules run by their day down the edge, the number light, the month under it | the `mark` of `OneLine`, as in `talk/MeetingRow` |
+| **What changes** | What it was struck through, what it becomes under it, without a box | `MoveChanges` |
+| **A choice of a few that say something** | Tiles in a row; the chosen one is bone | `memory/LayerStrip` |
+| **Who stands under whom** | Faces and names, one hairline down from each to those that stand under them, all of one weight | `people/OrgNode` |
+
+## Rules a page can be measured by
+
+1. **One thing on the signal.** What waits for the reader takes it. The act of the page is then `secondary`. A page where nothing waits gives the signal to its one act.
+2. **A region is a panel, and there is no panel in a panel.** `WorkforceRegion` is the panel. `framed` is for one table alone, that runs to the edges. `plain` is for tiles beside each other. `quiet` keeps the heading for whoever listens, where the tab or the page has the same name.
+3. **No line between two rows.** Rows are `LineRows` and `OneLine`; the room between them holds them apart. In a table one hairline lies under the head.
+4. **A heading is a name.** It carries no count and no finding. The count stands across from it, light, in `#actions`.
+5. **What is empty is short.** Three regions with nothing in them are one region that names the three, each with its sentence, as the minutes of a meeting have it.
+6. **A way elsewhere is a link.** `WayTo` looks like a button and is a link, and is not there for a reader who cannot open it. `OpenableLink` is the quiet one. A `UiButton` does something here.
+7. **What a page asks for besides is allowed to be closed.** The state now and the quality of an employee come from `/now` and `/performance`; without the right to them the column is not there and nothing is said.
+8. **At 375 a row is the name, what differs, and its end below.** `OneLine` does that by the width of its panel, not of the window. No page writes a query for its rows. Filters stand in the body of a panel and not beside its heading.
+9. **Space:** `--space-4` between panels, `--space-5` inside one, `LeadArea` and `LeadTile` have their own.
+
+## The front rooms
+
+| Page | It answers | What leads | What moved where |
+|---|---|---|---|
+| `/workforce`, `/workforce/office` | Who is at which desk, and does anybody need me | The house in its own light | The panels, the signs at the foot and the tools are of the Control Room; the paper of the model is on the model alone |
+| `/workforce/tower` | Who is at work now, and what waits for me | How many are at work, their faces by state; beside it the first matter on the signal | The other matters stand under the first; what is wrong, finished and next share a row; the numbers of the clock went to the foot |
+| `/workforce/tower/:count` | Which are they | The number that was pressed, and what it counts | The rows are those of their kind everywhere |
+| `/workforce/organisation` | Who stands under whom, and where is somebody missing | The gaps, each with its sign | The tree has faces and one hairline instead of boxes; `active` is not said |
+| `/workforce/employees` | Whom do we have, what are they at, how good is it | How many | State now and quality are columns; the usual state is quiet |
+| `/workforce/employees/:id` | Who is it, what is it at, can it be relied on | Face and state, with its open work and its quality | Manager, reviewer and who answers for it share a tile beside it |
+| `/workforce/people`, `/workforce/people/:id` | Which colleagues belong here, and what may they do | How many; for one, face and standing | Former ones are behind one press |
+| `/workforce/my-work` | What do I do first | The first thing asked of me, with its act on the signal | Each group says its name once |
+| `/workforce/day` | How did the day go | How many were finished, with the sentence of the day | Tomorrow and what is due stand beside what was finished, failed and is open |
+| `/workforce/approvals`, `/:id` | What do I decide | The first request on the signal; for one, what it is and where it stands | Decided ones are behind the filters; `waits for a decision` is not said on every row |
+| `/workforce/work`, `/:id` | Where does the work stand | What waits for me, then the board; for one, the state with the way out of it | The answer to a question is written in the tile that asks it |
+| `/workforce/results`, `/:id` | What came out, and may I rely on it | How many; for one, whether it is a draft or final and the way to its review | How much a finding matters is said once for all of its weight |
+| `/workforce/messages`, `/:id` | What was written to me | How many in this box | Box, search and choice share one line |
+| `/workforce/meetings`, `/:id` | What is on, and what came of it | How many are on or coming, by their day; for one, state and aim | What nothing was written on is one region that names it |
+| `/workforce/ask` | What do I want to know or have done | The field, in the size of a sentence, with examples | What can be asked for stands under it in two columns |
+
+## What the other rooms take
+
+| Rooms | Kind | To begin with |
+|---|---|---|
+| `studio`, `studio.templates`, `skills`, `materials`, `exercises`, `lessons`, `feedback`, `memory`, `publicKnowledge`, `quality.reviews`, `projects`, `schedules`, `costs.lines`, `trail` | A list of records | Take the markup of `ResultsPage.vue`: `Register`, `LineRows`, one row part. The rows of schedules, projects, reviews and knowledge are `OneLine` already |
+| `studio.version`, `studio.template`, `skill`, `material`, `lesson`, `memoryItem`, `quality.item`, `projects.item`, `schedules.item`, `trial`, `performance.item`, `academyEmployee` | One record | `LeadTile` with the state as the largest word; what is decided there `asks` where it is the reader's |
+| `costs`, `costs.load`, `performance.advice`, `health`, `academy` | The moment | `LeadArea` with the one figure, its drawing under it, `NeedsYou` where something waits |
+| `studio.new`, `studio.compare`, `studio.preview`, `rooms.arrange` | A form that is a page | The field that decides comes first; what will be is beside the button |
+| `governance`, `quality.rules`, `settings`, `preferences`, `models`, `costs.budgets`, `emergency` | Rules | A panel for each thing that is ruled, a sentence under its name, the change behind one press. On `emergency` what rests now leads, and stopping is `danger` and never on the signal |
+| `look`, `employee.look`, `rooms`, `rooms.versions` | A picture | The figure or the plan leads, the choices stand beside it |

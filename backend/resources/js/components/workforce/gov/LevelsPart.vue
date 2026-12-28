@@ -5,7 +5,7 @@
  */
 import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
-import PageSection from '../../PageSection.vue';
+import WorkforceRegion from '../WorkforceRegion.vue';
 import { byLevel, namesOf, nameOf } from '../../../lib/workforce/gov.js';
 import { formatList } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
@@ -21,7 +21,7 @@ const onlyAsked = computed(() => props.acts.filter((one) => one.by_itself_from =
 </script>
 
 <template>
-  <PageSection :title="word('title')" :subtitle="word('note')">
+  <WorkforceRegion :title="word('title')" :subtitle="word('note')">
     <ol class="levels">
       <li v-for="one in rows" :key="one.level">
         <div class="levels__head">
@@ -44,12 +44,12 @@ const onlyAsked = computed(() => props.acts.filter((one) => one.by_itself_from =
       <p>{{ word('neverNote') }}</p>
       <ul><li v-for="one in never" :key="one.key">{{ nameOf(one, locale) }}</li></ul>
     </div>
-  </PageSection>
+  </WorkforceRegion>
 </template>
 
 <style scoped>
 .levels { margin: 0; padding: 0; list-style: none; }
-.levels > li { display: grid; gap: var(--space-2) var(--space-6); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
+.levels > li { display: grid; gap: var(--space-2) var(--space-6); padding: var(--space-4) 0; }
 .levels h3, .never h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .levels p, .never p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .levels dl { display: grid; gap: var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
@@ -58,7 +58,7 @@ const onlyAsked = computed(() => props.acts.filter((one) => one.by_itself_from =
 .levels ul, .never ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; }
 .levels__none { color: var(--text-muted); }
 .levels__asked { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.never { margin-block-start: var(--space-4); padding: var(--space-4) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.never { margin-block-start: var(--space-5); }
 .never ul { gap: var(--space-1) var(--space-4); margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 @media (min-width: 900px) { .levels > li { grid-template-columns: minmax(220px, 1fr) minmax(0, 2.2fr); } }
 </style>

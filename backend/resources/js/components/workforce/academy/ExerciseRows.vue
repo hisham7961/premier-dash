@@ -32,8 +32,7 @@ const NOT_YET = () => ({ tone: 'neutral', icon: 'free', en: word('last.none'), a
 
 <style scoped>
 .tasks { margin: 0; padding: 0; list-style: none; }
-.tasks li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-3) 0; border-block-start: 1px solid var(--border); }
-.tasks li:first-child { border-block-start: 0; }
+.tasks li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-3) 0; }
 .tasks p { margin: 0; line-height: var(--leading-body); }
 .tasks__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-4); }
 .tasks__head p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); font-size: var(--type-2); }

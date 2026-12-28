@@ -52,5 +52,5 @@ const aside = computed(() => props.result.reviews.flatMap(({ set_aside: one }) =
 .way__result h4 { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .way__parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: var(--space-4) var(--space-6); }
 .way__reviews { display: grid; gap: var(--space-4); }
-.way__reviews > * + * { padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
+.way__reviews > * + * { padding-block-start: var(--space-4); }
 </style>

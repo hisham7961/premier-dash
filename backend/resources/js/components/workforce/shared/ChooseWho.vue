@@ -66,15 +66,14 @@ const found = computed(() => {
 .choose legend { padding: 0; margin-block-end: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .choose__by { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-end: var(--space-2); }
 .choose__by > :first-child { flex: 1 1 200px; }
-.choose__list { max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
-.choose__one { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: 52px; padding: var(--space-2) var(--space-3); cursor: pointer; }
-.choose__one + .choose__one { border-block-start: 1px solid var(--border); }
+.choose__list { max-height: 320px; overflow-y: auto; }
+.choose__one { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: 52px; padding: var(--space-2) var(--space-3); border-radius: var(--corner-inner); cursor: pointer; }
 .choose__one:hover { background: var(--surface-sunken); }
-.choose__one:has(:checked) { background: var(--brand-50); }
+.choose__one:has(:checked) { background: var(--up); }
 .choose__one:has(:focus-visible) { outline: 2px solid var(--signal-ink); outline-offset: -2px; }
 .choose__one--held { cursor: default; }
 .choose__one input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--brand-ink); }
 .choose__one > :nth-child(2) { flex: 1 1 180px; }
 .choose__why { flex-basis: 100%; padding-inline-start: var(--space-6); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.choose__none { margin: 0; padding: var(--space-4); font-size: var(--type-1); color: var(--text-muted); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); }
+.choose__none { margin: 0; padding-block: var(--space-3); font-size: var(--type-1); color: var(--text-2); }
 </style>

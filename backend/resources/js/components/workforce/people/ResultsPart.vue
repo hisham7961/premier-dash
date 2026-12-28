@@ -1,8 +1,9 @@
 <script setup>
 /* The latest results of an employee. Each opens on its own page, where it says what it rests on. */
 import { computed } from 'vue';
+import LineRows from '../shared/LineRows.vue';
+import OneLine from '../shared/OneLine.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
-import OpenableName from '../../OpenableName.vue';
 import StateMark from '../shared/StateMark.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
@@ -23,24 +24,17 @@ const total = computed(() => read.data.value?.meta?.total ?? 0);
 
 <template>
   <WorkforceRegion :title="word('results')" :resource="read" :is-empty="(answer) => answer.data.length === 0" :empty="word('resultsNone')">
-    <ul class="results">
-      <li v-for="made in rows" :key="made.id">
-        <p class="results__name"><OpenableName :to="made.is_closed_to_you ? null : made.to"><bdi>{{ made.is_closed_to_you ? word('closedWork') : made.title }}</bdi></OpenableName></p>
-        <p v-if="inLocale(made.first_line, 'text', locale)" class="results__says"><bdi>{{ inLocale(made.first_line, 'text', locale) }}</bdi></p>
-        <p class="results__about"><StateMark of="result" :state="made.state" /> <time :datetime="made.at">{{ formatDateTime(made.at, locale) }}</time></p>
-      </li>
-    </ul>
+    <LineRows :label="word('results')">
+      <OneLine v-for="made in rows" :key="made.id" :name="made.is_closed_to_you ? word('closedWork') : made.title" :to="made.is_closed_to_you ? null : made.to">
+        <template #under><bdi v-if="inLocale(made.first_line, 'text', locale)" class="says">{{ inLocale(made.first_line, 'text', locale) }}</bdi><time :datetime="made.at">{{ formatDateTime(made.at, locale) }}</time></template>
+        <template #end><StateMark of="result" :state="made.state" /></template>
+      </OneLine>
+    </LineRows>
     <OpenableLink class="way" :to="{ path: '/workforce/results', query: { who } }">{{ word('resultsAll') }}<template v-if="total > rows.length"> ({{ formatNumber(total) }})</template></OpenableLink>
   </WorkforceRegion>
 </template>
 
 <style scoped>
-.results { margin: 0; padding: 0; list-style: none; }
-.results li { padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
-.results li:last-child { border-block-end: 0; }
-.results p { margin: 0; overflow-wrap: anywhere; }
-.results__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.results__says { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.results__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.says { flex: 1 1 100%; color: var(--text-2); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text-2); }
 </style>

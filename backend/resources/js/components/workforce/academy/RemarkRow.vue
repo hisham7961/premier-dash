@@ -49,8 +49,7 @@ const ways = computed(() => [
 </template>
 
 <style scoped>
-.remark { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--space-2) var(--space-5); padding: var(--space-4); border-block-end: 1px solid var(--border); }
-.remark:last-child { border-block-end: 0; }
+.remark { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--table-inset, var(--space-4)); }
 .remark > div { display: grid; align-content: start; justify-items: start; gap: var(--space-2); min-width: 0; }
 .remark p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .remark p > span { font-size: var(--type-1); color: var(--text-muted); }
@@ -59,5 +58,4 @@ const ways = computed(() => [
 .remark__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
 .remark__ways a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 @media (max-width: 760px) { .remark { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) { .remark { padding-inline: 0; } }
 </style>

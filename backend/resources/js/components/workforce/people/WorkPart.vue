@@ -1,6 +1,7 @@
 <script setup>
 /* What somebody has in hand in this office, the latest first, with the way to all of it. */
 import { computed } from 'vue';
+import LineRows from '../shared/LineRows.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import OrderRow from '../shared/OrderRow.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
@@ -25,12 +26,11 @@ const total = computed(() => read.data.value?.meta?.total ?? rows.value.length);
 
 <template>
   <WorkforceRegion :title="word('work')" :resource="read" :is-empty="(answer) => answer.data.length === 0" :empty="word('workNone')">
-    <ul class="rows"><OrderRow v-for="one in rows" :key="one.id" :order="one" own /></ul>
+    <LineRows :label="word('work')"><OrderRow v-for="one in rows" :key="one.id" :order="one" own /></LineRows>
     <OpenableLink class="way" :to="{ path: '/workforce/work', query: { who } }">{{ word('workAll') }}<template v-if="total > rows.length"> ({{ formatNumber(total) }})</template></OpenableLink>
   </WorkforceRegion>
 </template>
 
 <style scoped>
-.rows { margin: 0; padding: 0; list-style: none; }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

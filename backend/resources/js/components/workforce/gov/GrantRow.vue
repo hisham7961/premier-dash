@@ -50,8 +50,7 @@ const lines = computed(() => {
 </template>
 
 <style scoped>
-.lent { padding: var(--space-4) 0; font-size: var(--type-1); line-height: var(--leading-body); border-block-end: 1px solid var(--border); }
-.lent:last-child { border-block-end: 0; }
+.lent { padding: var(--space-4) 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .lent p { margin: 0; overflow-wrap: anywhere; }
 .lent__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-end: var(--space-2); }
 .lent__what { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; padding: 0; font-weight: 500; list-style: none; }
