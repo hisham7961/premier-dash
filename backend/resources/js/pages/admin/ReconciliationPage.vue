@@ -33,6 +33,8 @@ import FactList from '../../components/legal/FactList.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import ProgressBar from '../../components/ProgressBar.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import TwoBooks from '../../components/access/TwoBooks.vue';
 import RecordHead from '../../components/layout/RecordHead.vue';
 import RowLine from '../../components/layout/RowLine.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -351,7 +353,6 @@ onBeforeUnmount(() => {
                     <UiSelect id="compared-company" class="choice" :model-value="String(shown[0]?.id ?? '')" :options="companyOptions" @update:model-value="chooseCompany" />
                 </template>
                 <UiButton v-if="rows.length" :loading="exporting" @click="exportCsv">{{ t('reconciliation.export') }}</UiButton>
-                <UiButton v-if="canRun" variant="primary" :loading="starting" @click="start">{{ t('reconciliation.run') }}</UiButton>
             </template>
         </PageHeader>
 
@@ -360,28 +361,45 @@ onBeforeUnmount(() => {
         <template v-else>
             <Tile v-if="refusal" rank="signal" :title="t('reconciliation.notStarted')" :wide="12"><p class="tells" role="alert">{{ refusal }}</p></Tile>
 
-            <!-- Nothing has been compared. Said in words, with the distinction spelled out, because the alternative reading is the
-                 dangerous one. -->
-            <Tile v-if="!run" :title="account?.name ?? t('reconciliation.title')" :wide="12">
-                <StateBlock state="unknown" :title="t('reconciliation.neverTitle')" :body="(locale === 'ar' ? meta?.note_ar : meta?.note) ?? meta?.note" :retryable="false" />
-                <p v-if="!canRun" class="quiet">{{ t('reconciliation.needsPermission') }}</p>
-            </Tile>
-
-            <template v-else>
-                <div class="first">
-                    <Tile :title="t('reconciliation.headline')" :rank="differing.length ? 'signal' : null" :wide="5">
-                        <p class="lead lead--figure"><bdi>{{ number(summary.differs) }}</bdi><span class="lead__of">{{ t('reconciliation.ofComparisons', { n: number(rows.length) }) }}</span></p>
-                        <p v-if="outcomes" class="tells">{{ outcomes }}</p>
-                        <p v-if="differing.length" class="tells">{{ t('reconciliation.differBody') }}</p>
-                        <template v-if="run.state === 'running'">
-                            <ProgressBar class="bar" :percent="donePercent" :label="t('reconciliation.progressLabel')" :height="6" />
-                            <p class="tells" role="status">{{ t('reconciliation.progress', { done: number(run.units_done), total: number(run.units_total) }) }}</p>
-                        </template>
+            <Gripping form="bay" :wide="5" :reach="96" :rows="run ? [330, 170] : [400, 240]">
+                <template #lead="{ grips }">
+                    <Tile rank="lead" :title="account?.name ?? t('reconciliation.title')" :wide="12" :grips="grips">
+                        <div class="sides">
+                            <!-- Nothing has been compared. Said in words, with the distinction spelled out, because the alternative
+                                 reading is the dangerous one. -->
+                            <div v-if="!run">
+                                <p class="never">{{ t('reconciliation.neverTitle') }}</p>
+                                <p class="tells">{{ (locale === 'ar' ? meta?.note_ar : meta?.note) ?? meta?.note }}</p>
+                            </div>
+                            <div v-else>
+                                <p class="lead lead--figure"><bdi>{{ number(summary.differs) }}</bdi><span class="lead__of">{{ t('reconciliation.ofComparisons', { n: number(rows.length) }) }}</span></p>
+                                <p class="tells tells--name">{{ t('reconciliation.headline') }}</p>
+                                <p v-if="outcomes" class="tells">{{ outcomes }}</p>
+                                <template v-if="run.state === 'running'">
+                                    <ProgressBar class="bar" :percent="donePercent" :label="t('reconciliation.progressLabel')" :height="6" />
+                                    <p class="tells" role="status">{{ t('reconciliation.progress', { done: number(run.units_done), total: number(run.units_total) }) }}</p>
+                                </template>
+                            </div>
+                            <TwoBooks :state="!run || !rows.length ? 'never' : differing.length ? 'differs' : 'agrees'" :one="t('reconciliation.column.odoo')" :other="t('reconciliation.column.mirror')" />
+                        </div>
                     </Tile>
-                    <!-- Whose books: a second account looks exactly like the first without this. -->
-                    <Tile :title="account?.name ?? t('reconciliation.title')" :wide="7"><FactList :facts="about" /></Tile>
-                </div>
+                </template>
+                <template #beside>
+                    <Tile :hue="!run && canRun ? 'lime' : differing.length ? 'coral' : 'teal'" :title="t(run ? 'reconciliation.what' : 'reconciliation.first')" :wide="12">
+                        <p class="tells">{{ run && differing.length ? t('reconciliation.differBody') : t('reconciliation.runSays') }}</p>
+                        <p v-if="!canRun" class="tells">{{ t('reconciliation.needsPermission') }}</p>
+                        <UiButton v-else class="at-foot" variant="primary" :loading="starting" @click="start">{{ t('reconciliation.run') }}</UiButton>
+                    </Tile>
+                </template>
+                <!-- Whose books: a second account looks exactly like the first without this. -->
+                <Tile v-if="run" :title="t('reconciliation.thisRun')" :wide="12"><FactList :facts="about" /></Tile>
+                <Tile v-else :title="t('reconciliation.whatIsAsked')" :wide="12">
+                    <ul v-if="measures.length" class="asks"><li v-for="one in measures" :key="one.key">{{ measureName(one.key) }}</li></ul>
+                    <p v-else class="tells">{{ t('reconciliation.subtitle') }}</p>
+                </Tile>
+            </Gripping>
 
+            <template v-if="run">
                 <StateBlock v-if="!rows.length" state="empty" :title="t('reconciliation.emptyTitle')" :body="emptyBecause" :retryable="false" />
 
                 <!-- One line per measure and company, which is the shape of the question. The periods of one stand beside it. -->
@@ -426,11 +444,16 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.sides { display: grid; align-items: center; gap: var(--space-5); }
+@media (min-width: 900px) { .sides { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.is-gripping .sides { padding-block-end: 70px; }
+.never { margin: 0 0 var(--space-3); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.at-foot { align-self: start; margin-block-start: auto; }
+.asks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.asks li { padding: var(--space-2) var(--space-3); border-radius: var(--corner-pill); background: var(--up); font-size: var(--type-1); }
 .choice { width: auto; min-width: 180px; }
-.first { display: grid; gap: var(--space-4); }
-@media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
 .lead { margin: 0 0 var(--space-2); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.lead--figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.lead--figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .lead__of { font-size: var(--type-3); font-weight: 400; }
 .tells { margin: 0; max-width: 46rem; line-height: var(--leading-body); }
 .tells + .tells { margin-block-start: var(--space-2); }

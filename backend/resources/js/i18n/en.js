@@ -13533,6 +13533,11 @@ export default {
         daysElapsed: { one: '{elapsed} of {total} day', other: '{elapsed} of {total} days' },
     },
     notifications: {
+        limits: 'Limits',
+        someOf: '{n} of {total}',
+        latestOf: 'the latest {n} of {total}',
+        gravest: 'The gravest unread',
+        toNotices: 'To the notifications',
         severities: {
             danger: 'Critical',
             warning: 'Warning',
@@ -14516,6 +14521,9 @@ export default {
         thinking: 'Reading the figures…',
     },
     assistant: {
+        beforeActing: 'Before you act on an answer',
+        shut: 'Not switched on yet',
+        askOn: 'Ask on…',
         conversations: 'Earlier',
         // Said while an answer is being assembled, beside the indeterminate sweep.
         thinking: 'Reading the figures…',
@@ -14664,6 +14672,10 @@ export default {
         notThrough: 'not read',
     },
     filesAside: {
+        whatFor: 'What this is for',
+        allDecided: 'Every file has been decided on.',
+        lastFindOff: 'The last find was on {at}, when a scanner was connected. None is connected now, so nothing is looked at.',
+        lastFind: 'The last find was on {at}.',
         title: 'Files set aside',
         subtitle: 'Uploaded files a malware scan found something in. Nobody can open, read or download one of them. You decide whether it is kept shut or destroyed.',
         scanner: 'The scanner',
@@ -14699,6 +14711,14 @@ export default {
         foundOn: 'Found {at}',
     },
     recovery: {
+        gate: {
+            usual: 'One person opens it',
+            longer: 'A second person has to agree',
+        },
+        expiredNote: 'Their time is up and their links open nothing. Withdrawing one lets the person sign in as before.',
+        expired: 'Expired, to be withdrawn',
+        whatFor: 'What this is for',
+        first: 'First',
         title: 'Account recovery',
         subtitle: 'For a colleague who lost their phone and their recovery codes. You make sure who they are, and they set up a new authenticator with a link you hand them.',
         open: 'Open a recovery',
@@ -14807,6 +14827,8 @@ export default {
     admin: {
         title: 'Administration',
         users: {
+            inviteSays: 'You choose what they may do and which companies they read.',
+            showThem: 'Show them',
             title: 'Users',
             name: 'Name',
             email: 'Email',
@@ -14902,6 +14924,10 @@ export default {
             removeBody: 'The role is deleted for good. A role somebody holds is not deleted: move them to another one first.',
         },
         companies: {
+            warehouses: { one: 'one warehouse', other: '{n} warehouses' },
+            currencies: 'The money of the books',
+            fromOdoo: 'They come from Odoo, and nothing is written back to it.',
+            lastRead: 'Last read',
             title: 'Companies',
             name: 'Name from Odoo',
             displayName: 'Display name',
@@ -14928,6 +14954,15 @@ export default {
             },
         },
         odoo: {
+            readsOnly: 'Reading only',
+            goLiveNeedsKey: 'The live connection waits for the key of this account.',
+            theAccount: 'The account itself',
+            whatIsRead: 'What is read',
+            wayIn: 'The way in',
+            someNotAsked: { one: 'One account has not been asked yet.', other: '{n} accounts have not been asked yet.' },
+            allAsked: 'Counted from the last time each was asked.',
+            noneAsked: 'None of them has been asked yet. Test one to know.',
+            answering: 'Accounts that answer',
             inside: {
                 title: 'Odoo inside your own network',
                 hint: 'For an Odoo that cannot be reached from the internet. One address is opened for this account alone, and nothing else on this platform can use it.',
@@ -15306,6 +15341,14 @@ export default {
             testConfirmFor: 'Send a live, read-only test request to the account {name} now?',
         },
         sync: {
+            matters: {
+                money: 'Money and books',
+                sales: 'Sales',
+                purchases: 'Purchases',
+                goods: 'Goods and stock',
+                people: 'People, companies and papers',
+            },
+            latest: 'Waiting longest',
             control: {
                 title: 'Synchronisation control',
                 start: 'Start',
@@ -15542,6 +15585,8 @@ export default {
             },
         },
         brands: {
+            howJoins: 'How a product joins a brand',
+            eachPoint: 'Each point is {n} products.',
             title: 'Brands',
             none: 'No brand yet. Add one, then a rule that says which products belong to it.',
             noRule: 'No rule. Only products chosen by hand belong to it.',
@@ -15633,6 +15678,10 @@ export default {
             none: 'Neither',
         },
         thresholds: {
+            expirySays: 'So long before it expires a batch is told of.',
+            lowSays: 'Fewer than this in stock counts as low.',
+            whatItSays: 'What a threshold says',
+            noneOnLevel: 'None set',
             title: 'Stock thresholds',
             inForce: 'Thresholds',
             none: 'No threshold yet. Every product is reported as unmonitored.',
@@ -15662,11 +15711,13 @@ export default {
             setByTheOwner: 'Set by the owner',
             anyProduct: 'Any product',
             anyBrand: 'Any brand',
-            precedence: 'Precedence',
+            precedence: 'The order they are asked in',
         },
         errors: {
             // Whether the legal work itself is running, above what broke.
             legalWork: {
+                under: { one: 'One is under its limit', other: '{n} are under their limit' },
+                reached: 'kinds of legal work have reached their limit',
                 title: 'Legal work',
                 subtitle: 'Counted every hour. Somebody is told as soon as a count reaches its limit.',
                 what: 'What is watched',
@@ -15738,6 +15789,9 @@ export default {
             },
         },
         integrations: {
+            howItGoes: 'Before you set one up',
+            nothing: 'Nothing',
+            leaving: 'What may leave with a fault',
             title: 'Outside services',
             turnedOn: 'In use',
             noneOn: 'Nothing leaves this platform for another service.',
@@ -18046,6 +18100,11 @@ export default {
         inCompanyCurrency: 'In the company\'s own currency',
     },
     reconciliation: {
+        whatIsAsked: 'What is compared',
+        thisRun: 'The last comparison',
+        runSays: 'A comparison only reads: the source is added up in passes, and nothing is written to Odoo.',
+        what: 'What to do now',
+        first: 'First',
         title: 'Source reconciliation',
         subtitle: 'The same figure asked of Odoo and of the mirror, side by side. Neither is adjusted to meet the other.',
         headline: 'Comparisons that disagree',
@@ -18365,6 +18424,10 @@ export default {
     },
 
     benchmarks: {
+        madeWithSays: 'Fingerprints of the questions, the tools and the prompts',
+        madeWith: 'Made with',
+        chooseModels: 'Choose the models',
+        toModels: 'Open the AI settings',
         title: 'Model benchmarks',
         passed: 'Questions answered right',
         ofAll: 'right of {total}',

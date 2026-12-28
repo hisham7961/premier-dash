@@ -2,7 +2,8 @@
 /*
  * Stock thresholds: when stock counts as low, and for what.
  *
- * They stand in the order they are asked in, the most specific first, so the order is seen and not only told. What a
+ * What leads is the order they are asked in, drawn from the narrowest to the widest, with how many stand on each level: it is as
+ * true before the first of them is set as after it. In the list they stand in the same order. What a
  * threshold is for leads its row, and beside it stand its two figures; that it is off, or the owner's, stands under the name.
  *
  * A threshold says when a product counts as low. They are layered: a rule for one product
@@ -20,7 +21,11 @@ import FoldedPart from '../../components/legal/FoldedPart.vue';
 import ClosedPart from '../../components/ClosedPart.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import Register from '../../components/layout/Register.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import Tile from '../../components/layout/Tile.vue';
+import UiIcon from '../../components/UiIcon.vue';
+import WhoIsAsked from '../../components/access/WhoIsAsked.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
@@ -72,6 +77,8 @@ const brandOptions = computed(() => [
     })),
 ]);
 
+/** Every level by how many thresholds stand on it, the one asked first on top. */
+const levels = computed(() => ASKED.map((scope) => ({ key: scope, name: levelOf({ scope }), held: rows.value.filter((row) => row.scope === scope && row.is_active).length })));
 const columns = computed(() => [
     { key: 'target', label: t('admin.thresholds.target'), primary: true, prose: true },
     { key: 'low_stock_qty', label: t('admin.thresholds.lowStockQty'), align: 'end', numeric: true, nothing: (row) => row.low_stock_qty === null },
@@ -190,9 +197,32 @@ onMounted(() => {
         <PageHeader :title="t('admin.thresholds.title')" />
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
-        <Register v-else :label="t('admin.thresholds.title')" :noun="t('admin.thresholds.inForce')" :held="data ? rows.length : null" :notes="[precedence ?? t('admin.thresholds.hint'), t('admin.thresholds.hint')]">
-            <template #acts><UiButton variant="primary" @click="startCreate">{{ t('admin.thresholds.create') }}</UiButton></template>
+        <template v-else>
+            <Gripping form="step" :rows="rows.length ? [210, 170] : [300, 270]">
+                <template #lead="{ grips }">
+                    <Tile rank="lead" :title="t('admin.thresholds.precedence')" :wide="12" :grips="grips">
+                        <div class="order">
+                            <WhoIsAsked :levels="levels" :none="t('admin.thresholds.noneOnLevel')" />
+                            <p>{{ t('admin.thresholds.hint') }}</p>
+                        </div>
+                    </Tile>
+                </template>
+                <template #beside="{ grips }">
+                    <Tile :hue="data && rows.length === 0 ? 'lime' : 'teal'" :title="t('admin.thresholds.inForce')" :wide="12" :grips="grips">
+                        <p class="many"><bdi>{{ data ? formatNumber(rows.length, { locale }) : '' }}</bdi></p>
+                        <p v-if="data && rows.length === 0" class="tells">{{ t('admin.thresholds.none') }}</p>
+                        <UiButton class="at-foot" variant="primary" icon="plus" @click="startCreate">{{ t('admin.thresholds.create') }}</UiButton>
+                    </Tile>
+                </template>
+                <Tile hue="amber" :title="t('admin.thresholds.whatItSays')" :wide="12">
+                    <ul class="says">
+                        <li><UiIcon name="inventory" :size="22" /><span><b>{{ t('admin.thresholds.lowStockQty') }}</b> {{ t('admin.thresholds.lowSays') }}</span></li>
+                        <li><UiIcon name="calendar" :size="22" /><span><b>{{ t('admin.thresholds.expiryDays') }}</b> {{ t('admin.thresholds.expirySays') }}</span></li>
+                    </ul>
+                </Tile>
+            </Gripping>
 
+            <Sheet v-if="rows.length > 0" :title="t('admin.thresholds.title')" :notes="precedence ? [precedence] : []">
             <DataTable :columns="columns" :rows="rows" :loading="state === 'loading' && !rows.length" :state="state" row-key="id" :empty-text="t('admin.thresholds.none')" @retry="load">
                 <template #cell-target="{ row }">
                     <bdi>{{ targetLabel(row) }}</bdi>
@@ -209,7 +239,8 @@ onMounted(() => {
                     </div>
                 </template>
             </DataTable>
-        </Register>
+            </Sheet>
+        </template>
 
         <ActDialog
             :open="open"
@@ -257,6 +288,14 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.order { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); }
+.order p, .tells { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
+.many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.at-foot { align-self: start; margin-block-start: auto; }
+.says { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.says li { display: flex; gap: var(--space-3); line-height: var(--leading-body); }
+.says b { display: block; font-weight: var(--weight-name); }
+.says svg { flex: none; }
 .under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .under--off { color: var(--warning-text); }
 .acts { display: flex; justify-content: flex-end; gap: var(--space-1); }

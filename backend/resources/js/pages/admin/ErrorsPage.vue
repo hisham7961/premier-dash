@@ -38,7 +38,9 @@ import FactList from '../../components/legal/FactList.vue';
 import FoldedPart from '../../components/legal/FoldedPart.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import RecordHead from '../../components/layout/RecordHead.vue';
-import Register from '../../components/layout/Register.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import Tile from '../../components/layout/Tile.vue';
 import RowLine from '../../components/layout/RowLine.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
@@ -202,16 +204,23 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
         <template v-else>
             <!--
                 Two counts, and they answer different questions: how much is broken, and how much was declared fixed and came
-                back. The second is what somebody has to act on tonight, so it is the one that stands on the signal.
+                back. The second is what somebody has to act on tonight, so it stands on the signal wherever there is one.
             -->
-            <Register
-                :label="t('admin.errors.title')"
-                :noun="t('admin.errors.openTotal')"
-                :held="meta ? meta.open_total ?? 0 : null"
-                :exception="{ key: 'regressed', label: t('admin.errors.regressedTotal'), held: meta ? meta.regressed_total ?? 0 : null }"
-                :notes="[locale === 'ar' ? meta?.note_ar : meta?.note]"
-            >
-                <template #bar>
+            <Gripping form="step" :wide="8" :reach="150" :rows="[190, 170]" beside-first>
+                <template #lead="{ grips }"><LegalWorkHealth :grips="grips" /></template>
+                <template #beside="{ grips }">
+                    <Tile :hue="meta?.regressed_total > 0 ? 'lime' : 'teal'" :title="t('admin.errors.regressedTotal')" :wide="12" :grips="grips">
+                        <p class="many"><bdi>{{ meta ? count(meta.regressed_total) : '' }}</bdi></p>
+                    </Tile>
+                </template>
+                <Tile :hue="meta?.open_total > 0 ? 'coral' : 'graphite'" :title="t('admin.errors.openTotal')" :wide="12">
+                    <p class="many"><bdi>{{ meta ? count(meta.open_total) : '' }}</bdi></p>
+                    <p v-if="meta" class="many__says">{{ locale === 'ar' ? meta.note_ar : meta.note }}</p>
+                </Tile>
+            </Gripping>
+
+            <Sheet :title="t('admin.errors.title')">
+                <div class="narrow">
                     <FilterBar>
                         <UiField :label="t('admin.errors.search')">
                             <UiInput :model-value="filters.search" type="search" :placeholder="t('admin.errors.searchHint')" @update:model-value="setFilter('search', $event)" />
@@ -223,7 +232,7 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
                             <UiSelect :model-value="filters.surface" :options="surfaceOptions" @update:model-value="setFilter('surface', $event)" />
                         </UiField>
                     </FilterBar>
-                </template>
+                </div>
 
                 <StateBlock v-if="state === 'loading' && !rows.length" state="loading" :rows="5" />
                 <ListAndReading v-else v-model:chosen="chosen" :items="rows" :label="t('admin.errors.title')" :name-of="headOf" @reading="read">
@@ -289,14 +298,15 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
                         </section>
                     </template>
                 </ListAndReading>
-            </Register>
-
-            <LegalWorkHealth />
+            </Sheet>
         </template>
     </PageBody>
 </template>
 
 <style scoped>
+.many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.many__says { margin: auto 0 0; line-height: var(--leading-body); color: var(--text-2); }
+.narrow { padding: 0 var(--table-inset) var(--space-4); }
 .fault :deep(.line__name) { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .whole { margin: 0; overflow-wrap: anywhere; }
 .people { display: block; font-size: var(--type-1); font-weight: 400; color: var(--text-3); }

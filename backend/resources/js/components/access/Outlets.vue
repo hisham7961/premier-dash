@@ -10,7 +10,8 @@
  *
  *     <Outlets :services="[{ key, name, says, state }]" />
  *
- * With `chosen` every end is a press that opens it. The slot `end` stands under the words of an end, `act` at the far side of it.
+ * A service with an `own` colour (`--company-ink-dark` and its like, as `companyChipStyle` gives them) has its stream and its mark in it.
+ * The slot `house` puts something else at the start. With `chosen` every end is a press that opens it. The slot `end` stands under the words of an end, `act` at the far side of it.
  */
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import UiIcon from '../UiIcon.vue';
@@ -69,7 +70,7 @@ const threads = computed(() => props.services.flatMap((service, i) => [-2, -1, 0
     const share = REACH[service.state] - (service.state === 'none' ? Math.abs(k) * 0.05 : service.state === 'wrong' ? (k + 2) * 0.03 : 0);
     const points = curve(from, to, share);
 
-    return { key: `${service.key}${k}`, state: service.state, d: d(points), tip: points[3], service: service.key, k };
+    return { key: `${service.key}${k}`, state: service.state, d: d(points), tip: points[3], service: service.key, k, own: service.own ?? null };
 })));
 /** Where a stream that is held back stands before its bar. */
 const bars = computed(() => threads.value.filter((one) => one.state === 'off' && one.k === 0).map((one) => ({ key: one.service, x: one.tip[0] + 5, y: one.tip[1] })));
@@ -77,17 +78,17 @@ const bars = computed(() => threads.value.filter((one) => one.state === 'off' &&
 
 <template>
   <div class="outlets" :style="{ '--row': `${row}px` }">
-    <span class="outlets__house" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M14 33V8h8.5a8 8 0 0 1 0 16H14" /></svg></span>
+    <span class="outlets__house" aria-hidden="true"><slot name="house"><svg viewBox="0 0 40 40"><path d="M14 33V8h8.5a8 8 0 0 1 0 16H14" /></svg></slot></span>
     <div ref="way" class="outlets__ways" aria-hidden="true">
       <svg :width="wide" :height="high" :viewBox="`0 0 ${wide} ${high}`">
         <defs><linearGradient :id="id" gradientUnits="userSpaceOnUse" x1="0" :x2="wide" y1="0" y2="0"><stop offset="0" class="outlets__a" /><stop offset="1" class="outlets__b" /></linearGradient></defs>
-        <path v-for="one in threads" :key="one.key" :d="one.d" class="outlets__way" :class="`outlets__way--${one.state}`" :stroke="one.state === 'on' ? `url(#${id})` : null" />
+        <path v-for="one in threads" :key="one.key" :d="one.d" class="outlets__way" :class="[`outlets__way--${one.state}`, { outlets__own: one.own }]" :style="one.own" :stroke="one.state === 'on' && !one.own ? `url(#${id})` : null" />
         <path v-for="bar in bars" :key="bar.key" :d="`M${bar.x} ${bar.y - 19}V${bar.y + 19}`" class="outlets__bar" />
       </svg>
     </div>
     <ul ref="ends" class="outlets__ends" :aria-label="label">
       <li v-for="service in services" :key="service.key" class="outlets__end" :class="{ 'outlets__end--on': presses && service.key === chosen }">
-        <span class="outlets__mark" :class="`outlets__mark--${service.state}`" aria-hidden="true"><UiIcon :name="MARK[service.state]" :size="20" /></span>
+        <span class="outlets__mark" :class="[`outlets__mark--${service.state}`, { outlets__own: service.own }]" :style="service.own" aria-hidden="true"><UiIcon :name="service.icon ?? MARK[service.state]" :size="20" /></span>
         <span class="outlets__words">
           <button v-if="presses" type="button" class="outlets__press" :aria-pressed="String(service.key === chosen)" @click="chosen = service.key"><bdi>{{ service.name }}</bdi></button>
           <b v-else><bdi>{{ service.name }}</bdi></b>
@@ -114,6 +115,11 @@ html[dir='rtl'] .outlets__ways svg { transform: scaleX(-1); }
 .outlets__way--on { stroke-width: 3.5; }
 .outlets__way--unknown { stroke-dasharray: 0.1 8; stroke: var(--text-3); }
 .outlets__way--wrong { stroke: var(--coral-hue); }
+.outlets__own { --own: var(--company-ink-dark); }
+:root[data-theme='light'] .outlets:not(.ink *) .outlets__own { --own: var(--company-ink-light); }
+path.outlets__own { stroke: var(--own); }
+.outlets__mark.outlets__own { border-color: var(--own); color: var(--own); }
+.outlets__mark--on.outlets__own { background: var(--own); color: var(--on-bone); }
 .outlets__bar { stroke: var(--text); stroke-width: 5; stroke-linecap: round; }
 .outlets__ends { position: relative; display: grid; min-inline-size: 0; margin: 0; padding: 0; list-style: none; }
 .outlets__end { display: flex; align-items: center; gap: var(--space-4); min-block-size: var(--row); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-3); border-radius: var(--corner-tile); }

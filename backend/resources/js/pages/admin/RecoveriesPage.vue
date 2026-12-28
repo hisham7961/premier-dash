@@ -3,19 +3,22 @@
  * Letting colleagues back in who lost their phone and their recovery codes: every recovery that was
  * opened, and the form that opens another.
  *
- * The ones that are still open stand first, because each of them waits for somebody; what is over follows. What stands in
- * the reader's own way is said before the form: opening one takes a second factor of their own. That nobody but two others
- * could do the same for them stands under the list with how long a link waits, which is set once and read for years.
+ * What leads is how long a link waits before it opens, drawn: it is what protects everybody here. In its shoulder stands what is to
+ * be done first, which is a second factor of the reader's own where they have none. In the list the ones that are still open stand
+ * first, because each of them waits for somebody; then those whose time ran out, with the act that ends them; then what is over.
  */
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import ActDialog from '../../components/legal/ActDialog.vue';
 import ActForm from '../../components/legal/ActForm.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import OpenRecovery from '../../components/recovery/OpenRecovery.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import RecoveryLink from '../../components/recovery/RecoveryLink.vue';
-import Register from '../../components/layout/Register.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Tile from '../../components/layout/Tile.vue';
+import WaitGate from '../../components/recovery/WaitGate.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -28,6 +31,7 @@ import { asWritten } from '../../lib/bilingual.js';
 import { formatDateTime } from '../../lib/format.js';
 import { lengthOf, toneOf, word } from '../../lib/recoveries.js';
 import { useI18n } from '../../i18n/index.js';
+import { useAct } from '../../composables/useAct.js';
 import { useListQuery } from '../../composables/useListQuery.js';
 import { useResource } from '../../composables/useResource.js';
 import { useUiStore } from '../../stores/ui.js';
@@ -54,11 +58,34 @@ const line = (row) => ({
     state: word(row.state, locale.value),
     tone: toneOf(row.state),
 });
-/** Each that is open waits for somebody, so they come first; what is over is there to be looked up. */
+/** Its time ran out and nobody ended it: the account stays shut until somebody does. */
+const hasExpired = (row) => !row.ended_at && row.state?.code === 'expired';
+/** Each that is open waits for somebody, so they come first; then what only waits to be withdrawn; what is over is there to be looked up. */
 const parts = computed(() => [
-    { key: 'open', label: t('recovery.stillOpen'), rows: rows.value.filter((row) => !row.ended_at).map(line) },
-    { key: 'over', label: t('recovery.over'), rows: rows.value.filter((row) => row.ended_at).map(line) },
+    { key: 'open', label: t('recovery.stillOpen'), note: null, rows: rows.value.filter((row) => !row.ended_at && !hasExpired(row)).map(line) },
+    { key: 'expired', label: t('recovery.expired'), note: t('recovery.expiredNote'), rows: rows.value.filter(hasExpired).map(line) },
+    { key: 'over', label: t('recovery.over'), note: null, rows: rows.value.filter((row) => row.ended_at).map(line) },
 ].filter((part) => part.rows.length > 0));
+
+const { busy, refusals, run, forget } = useAct();
+const withdrawing = ref(null);
+
+function askToWithdraw(row) {
+    forget();
+    withdrawing.value = row;
+}
+
+async function withdraw() {
+    if (!await run(() => api.withdraw(withdrawing.value.key))) return;
+    withdrawing.value = null;
+    ui.toast(t('recovery.one.withdrawn'), 'success');
+    await list.load();
+}
+
+const gates = computed(() => [
+    { key: 'usual', minutes: meta.value.terms.wait_minutes, length: lengthOf(meta.value.terms.wait_minutes, tn), name: t('recovery.gate.usual') },
+    { key: 'longer', minutes: meta.value.terms.wait_minutes_privileged, length: lengthOf(meta.value.terms.wait_minutes_privileged, tn), name: t('recovery.gate.longer') },
+]);
 
 /** Fewer than two others leave this reader with no way back into their own account. */
 const alone = computed(() => {
@@ -127,35 +154,57 @@ onMounted(async () => {
     <PageHeader :title="t('recovery.title')" />
 
     <ResourceState :resource="list" :rows="6">
-      <!-- Without it nothing on this page can be done, so it stands before the list and is the way out. -->
-      <section v-if="!meta.has_second_factor" class="first on-signal">
-        <h2>{{ t('recovery.yours.title') }}</h2>
-        <p>{{ t('recovery.yours.body') }}</p>
-        <router-link to="/settings" class="first__go">{{ t('recovery.yours.go') }}</router-link>
-      </section>
+      <Gripping form="step" :rows="[190, 170]">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="t('recovery.waitTitle')" :wide="12" :grips="grips">
+            <div class="wait">
+              <WaitGate :waits="gates" />
+              <p class="tells">{{ isolateFigures(waits) }}</p>
+              <UiButton v-if="meta.terms.may_change" class="change" @click="changing = true">{{ t('recovery.terms.change') }}</UiButton>
+            </div>
+          </Tile>
+        </template>
+        <template #beside="{ grips }">
+          <!-- Without it nothing on this page can be done, so it is the one thing on lime and the way out. -->
+          <Tile v-if="!meta.has_second_factor" rank="signal" :title="t('recovery.first')" :wide="12" :grips="grips">
+            <p class="says">{{ t('recovery.yours.title') }}</p>
+            <p class="tells">{{ t('recovery.yours.body') }}</p>
+            <UiButton class="at-foot" variant="primary" @click="router.push('/settings')">{{ t('recovery.yours.go') }}</UiButton>
+          </Tile>
+          <Tile v-else hue="teal" :title="t('recovery.open')" :wide="12" :grips="grips">
+            <p class="tells">{{ t('recovery.subtitle') }}</p>
+            <UiButton class="at-foot" variant="primary" icon="plus" @click="openFor(null)">{{ t('recovery.open') }}</UiButton>
+          </Tile>
+        </template>
+        <Tile v-if="alone" hue="amber" :title="t('recovery.yourOwn')" :wide="12">
+          <p class="says">{{ t('recovery.alone.title') }}</p>
+          <p class="tells">{{ alone }}</p>
+        </Tile>
+        <Tile v-else-if="!meta.has_second_factor" hue="petrol" :title="t('recovery.whatFor')" :wide="12"><p class="tells">{{ t('recovery.subtitle') }}</p></Tile>
+      </Gripping>
 
-      <Register :label="t('recovery.title')" :noun="t('recovery.title')" :held="meta.total" :notes="[t('recovery.subtitle')]">
-        <template v-if="meta.has_second_factor" #acts><UiButton variant="primary" @click="openFor(null)">{{ t('recovery.open') }}</UiButton></template>
-        <div class="ground">
-          <NothingYet v-if="rows.length === 0" :text="t('recovery.none')" />
-          <section v-for="part in parts" :key="part.key">
-            <h2 class="ground__part">{{ part.label }}</h2>
-            <RowList bare :rows="part.rows" />
-          </section>
-        </div>
+      <Sheet :title="t('recovery.title')">
+        <NothingYet v-if="rows.length === 0" class="none" :text="t('recovery.none')" />
+        <SheetPart v-for="part in parts" :key="part.key" :title="part.label" :note="part.note">
+          <RowList bare :rows="part.rows">
+            <template v-if="part.key === 'expired'" #acts="{ row }"><UiButton :aria-label="`${t('recovery.one.withdraw')}: ${row.name}`" @click="askToWithdraw(row)">{{ t('recovery.one.withdraw') }}</UiButton></template>
+          </RowList>
+        </SheetPart>
         <template v-if="meta.total > meta.per_page" #foot><TablePager :meta="meta" @page="setPage" @per-page="setPerPage" /></template>
-      </Register>
-
-      <Sheet>
-        <SheetPart v-if="alone" beside :title="t('recovery.yourOwn')">
-          <p class="tells"><strong>{{ t('recovery.alone.title') }}.</strong> {{ alone }}</p>
-        </SheetPart>
-        <SheetPart beside :title="t('recovery.waitTitle')">
-          <p class="tells">{{ isolateFigures(waits) }}</p>
-          <UiButton v-if="meta.terms.may_change" class="change" size="sm" @click="changing = true">{{ t('recovery.terms.change') }}</UiButton>
-        </SheetPart>
       </Sheet>
 
+      <ActDialog
+        :open="withdrawing !== null"
+        size="sm"
+        danger
+        :title="t('recovery.one.withdrawTitle')"
+        :body="t('recovery.one.ends', { name: withdrawing?.name ?? '' })"
+        :action="t('recovery.one.withdraw')"
+        :busy="busy"
+        :refusals="refusals"
+        @close="withdrawing = null"
+        @done="withdraw"
+      />
       <OpenRecovery :open="opening" :meta="meta" :person="person" @opened="opened" @close="opening = false" />
       <ActForm
         :open="changing"
@@ -177,13 +226,10 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.first { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-5) var(--space-5) var(--space-6); border-radius: var(--corner-tile); }
-.first > * { margin: 0; max-width: 46rem; }
-.first h2 { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
-.first .first__go { display: inline-flex; align-items: center; min-height: 44px; margin-block-start: var(--space-2); padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--now); color: var(--on-now); font-weight: var(--weight-name); text-decoration: none; }
-.ground { display: grid; gap: var(--space-5); padding: var(--space-4) var(--space-5); background: var(--tile); border-radius: var(--corner-tile); --control-ground: var(--up); }
-.ground__part { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-3); }
+.at-foot { align-self: start; margin-block-start: auto; }
+.wait { display: grid; gap: var(--space-4); align-content: space-between; flex: 1; }
 .tells { margin: 0; max-width: 46rem; line-height: var(--leading-body); color: var(--text-2); }
-.tells strong { font-weight: 500; color: var(--text); }
-.change { margin-block-start: var(--space-3); }
+.says { margin: 0 0 var(--space-2); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.change { justify-self: start; }
+.none { padding: var(--space-2) var(--table-inset) var(--space-5); }
 </style>

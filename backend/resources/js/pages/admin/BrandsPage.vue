@@ -14,7 +14,10 @@ import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import AskOnce from '../../components/legal/AskOnce.vue';
-import Register from '../../components/layout/Register.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import Tile from '../../components/layout/Tile.vue';
+import WhatBelongs from '../../components/access/WhatBelongs.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
@@ -171,19 +174,28 @@ onMounted(load);
         <PageHeader :title="t('admin.brands.title')" />
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
-        <Register
-            v-else
-            :label="t('admin.brands.title')"
-            :noun="t('admin.brands.title')"
-            :held="data ? brands.length : null"
-            :exception="unassigned > 0 ? { key: 'none', label: t('admin.brands.unassigned'), held: unassigned } : null"
-            :notes="[t('admin.brands.locked'), t('admin.brands.keptWithProducts')]"
-        >
-            <template #acts><UiButton :variant="unassigned ? 'secondary' : 'primary'" @click="startCreate">{{ t('admin.brands.create') }}</UiButton></template>
-
-            <StateBlock v-if="state === 'loading' && !brands.length" state="loading" :rows="4" />
-            <StateBlock v-else-if="!brands.length" state="empty" :body="t('admin.brands.none')" />
-            <ul v-else class="brands">
+        <StateBlock v-else-if="!data" state="loading" :rows="4" />
+        <template v-else>
+            <Gripping form="step" :wide="8" :rows="brands.length ? [200, 180] : [290, 270]">
+                <template #lead="{ grips }">
+                    <Tile rank="lead" :title="t('admin.brands.products')" :wide="12" :grips="grips">
+                        <WhatBelongs :groups="brands.map((brand) => ({ key: brand.id, name: named(brand), colour: brand.color, held: brand.product_count }))" :without="unassigned" :words="{ without: t('admin.brands.unassigned'), each: (n) => t('admin.brands.eachPoint', { n: formatNumber(n, { locale }) }) }" />
+                    </Tile>
+                </template>
+                <template #beside="{ grips }">
+                    <Tile :hue="brands.length === 0 ? 'lime' : 'teal'" :title="t('admin.brands.title')" :wide="12" :grips="grips">
+                        <p class="many"><bdi>{{ formatNumber(brands.length, { locale }) }}</bdi></p>
+                        <p v-if="!brands.length" class="tells">{{ t('admin.brands.none') }}</p>
+                        <UiButton class="at-foot" variant="primary" icon="plus" @click="startCreate">{{ t('admin.brands.create') }}</UiButton>
+                    </Tile>
+                </template>
+                <Tile hue="petrol" :title="t('admin.brands.howJoins')" :wide="12">
+                    <ul class="ways"><li v-for="kind in ['explicit', ...matchTypes.filter((one) => one !== 'explicit')]" :key="kind">{{ t(`admin.brands.types.${kind}`) }}</li></ul>
+                    <p class="tells at-foot">{{ t('admin.brands.locked') }}</p>
+                </Tile>
+            </Gripping>
+            <Sheet v-if="brands.length" :title="t('admin.brands.mappings')" :notes="[t('admin.brands.keptWithProducts')]">
+            <ul class="brands">
                 <li v-for="brand in brands" :key="brand.id" class="brand">
                     <span class="brand__colour" :style="{ background: brand.color ?? 'var(--line)' }" aria-hidden="true" />
                     <div class="brand__is">
@@ -206,7 +218,8 @@ onMounted(load);
                     </div>
                 </li>
             </ul>
-        </Register>
+            </Sheet>
+        </template>
 
         <ActDialog
             :open="open"
@@ -260,8 +273,13 @@ onMounted(load);
 </template>
 
 <style scoped>
+.many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.tells { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
+.at-foot { align-self: start; margin-block-start: auto; }
+.ways { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+.ways li { padding: var(--space-2) var(--space-3); border-radius: var(--corner-pill); background: var(--control); font-weight: var(--weight-word); }
 .brands, .rules { margin: 0; padding: 0; list-style: none; }
-.brands { display: grid; gap: var(--space-6); padding-block: var(--space-2); }
+.brands { display: grid; gap: var(--space-6); padding: var(--space-2) var(--table-inset) var(--space-5); }
 .brand { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-2) var(--space-3); }
 .brand__colour { inline-size: 12px; block-size: 12px; margin-block-start: var(--space-2); border-radius: var(--corner-pill); }
 .brand h2 { margin: 0; font-size: var(--type-3); font-weight: 500; line-height: var(--leading-head); }
