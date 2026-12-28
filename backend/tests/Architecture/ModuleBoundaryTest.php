@@ -77,7 +77,9 @@ final class ModuleBoundaryTest extends TestCase
         'Access' => ['Platform'],
         // V4 §27's legal officer reads `Legal\Workspace`, so a legal answer comes from recorded
         // obligations and cited rules. `Legal` knows nothing about a model, and neither does `Strategy`.
-        'Ai' => ['Access', 'Analytics', 'Business', 'Intelligence', 'Legal', 'Quality', 'Reporting', 'Research', 'Strategy'],
+        // V7: an employee of the connectivity center reads it through tools of its own, and only reads.
+        // What it may ever reach stands in `EnterpriseBoundaryTest`; `Workforce` is reached through ports alone.
+        'Ai' => ['Access', 'Analytics', 'Business', 'Enterprise', 'Fabric', 'Intelligence', 'Legal', 'Quality', 'Reporting', 'Research', 'Strategy'],
         'Analytics' => ['Access', 'Intelligence', 'Money', 'Odoo', 'Sync'],
         'Approvals' => ['Access'],
         'Budgeting' => ['Access', 'Analytics', 'Business', 'Intelligence', 'Money'],
@@ -121,7 +123,7 @@ final class ModuleBoundaryTest extends TestCase
         'Sync' => ['Business', 'Money', 'Odoo', 'Tax'],
         'Tax' => ['Access'],
         // Above all others: none of them knows it. What it may ever use is in `WorkforceBoundaryTest`.
-        'Workforce' => ['Access', 'Ai', 'Approvals', 'Business', 'Intelligence', 'Legal', 'Money', 'Notifications', 'Reporting', 'Research', 'Strategy'],
+        'Workforce' => ['Access', 'Ai', 'Approvals', 'Business', 'Enterprise', 'Fabric', 'Intelligence', 'Legal', 'Money', 'Notifications', 'Reporting', 'Research', 'Strategy'],
     ];
 
     /**
