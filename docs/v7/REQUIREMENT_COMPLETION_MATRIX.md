@@ -6,17 +6,17 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | State | Rows |
 |---|---:|
-| NOT_STARTED | 18 |
+| NOT_STARTED | 11 |
 | PARTIAL | 9 |
 | IMPLEMENTED | 0 |
-| TESTED | 417 |
+| TESTED | 424 |
 | VERIFIED | 0 |
 | EXTERNAL_BLOCKED | 10 |
 | **all** | **454** |
 
 | Tried on | Rows |
 |---|---:|
-| invented records (`fixture`) | 420 |
+| invented records (`fixture`) | 427 |
 | a trial system of a provider (`sandbox`) | 0 |
 | an account of the owner (`live`) | 0 |
 | and by somebody who did not build it (`independent`) | 0 |
@@ -594,13 +594,13 @@ shown of it is a row of its own too, under the test family, the worked example o
 | Row | Asked | State | Tried on | What proves it | Missing or limited | Commit and reader |
 |---|---|---|---|---|---|---|
 | P0 | Ground verified, gates, inventory, requirements mapped, tests and evidence planned | TESTED |  | docs/v7/READINESS_BEFORE_V7.md docs/v7/ARCHITECTURE_AND_REUSE.md docs/v7/REQUIREMENT_COMPLETION_MATRIX.md docs/v7/handoff/briefs/README.md<br>Tests: `every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it`, `every_piece_with_rows_has_a_brief`, `what_a_document_of_the_center_names_is_there` |  | `89bbbda7` |
-| P1 | Contracts and life of connectors, scope, provenance, figures, security, events and trust: isolation, no writing, migration, replay and figures tried | NOT_STARTED |  |  |  |  |
-| P2 | One shop, one platform of advertising, one gateway, files and order to cash from source to report, nothing counted twice, honest states | NOT_STARTED |  |  |  |  |
-| P3 | Marketing and commerce whole, leaks and terms, scenarios, guardians | NOT_STARTED |  |  |  |  |
-| P4 | Treasury and supply whole, bank files, settlements, COD, landed cost, lots, budgets | NOT_STARTED |  |  |  |  |
-| P5 | Technology and operations whole, cloud costs, projects, processes, savings, continuity, procedures | NOT_STARTED |  |  |  |  |
-| P6 | Tower and workforce whole, alerts, tools, approvals, schedules, budgets, outcomes | NOT_STARTED |  |  |  |  |
-| P7 | The rest of the connectors or their named obstacles; phone and web alike; accessible in both languages | NOT_STARTED |  |  |  |  |
+| P1 | Contracts and life of connectors, scope, provenance, figures, security, events and trust: isolation, no writing, migration, replay and figures tried | TESTED | fixture | Waves A and B stand whole, 82 rows all tried: `base` (modules, doors, rights, the switch, the loaders, the menu, the invented world), `ground`, `facts` (datasets, records, intake), `wire` (manifest, gate, reader, accounts and secrets), `runs` (a reading as a job, going on, playing again), `links` (which things are one), `ties` (what follows from what and where two do not agree), `hub`, `builder`, `trust` (provenance, reconciliation, how sure) and `metrics` (the figures and their derivations). Isolation, the refusal to write, migration, playing again and the figures are each tried: EveryTableIsIsolatedTest, ConnectReachesOnlyThroughTheGateTest, NothingOfWhatIsConnectedIsChangedTest, ProvenanceSourceTest, DerivationCoverageTest and the seven files of tests/Feature/Enterprise/Isolation<br>Tests: `whatever_the_center_uses_comes_to_no_other_door_than_these`, `the_center_asks_odoo_nothing_and_signs_nobody_in`, `no_file_outside_freshness_takes_the_newest_sync_off_the_checkpoints` |  | `0cac691f` |
+| P2 | One shop, one platform of advertising, one gateway, files and order to cash from source to report, nothing counted twice, honest states | TESTED | fixture | One of each kind of source answers from end to end: one shop (`shops`), one platform of advertising (`ads`), one gateway of payment (`pay`), what people bring by hand (`files`, 8 rows) and the whole way from an order to the money and into a report (`commerce`, 18 rows). Nothing is counted twice -- the same sale read by a shop and by a gateway settles to one fact -- and a state that is not known is told as not known. The other providers of each kind, and what blocks them, belong to P7<br>Tests: `work_that_names_the_records_of_another_company_reaches_none_of_them`, `what_is_kept_of_a_view_and_its_file_are_told_to_nobody_else` |  | `0cac691f` |
+| P3 | Marketing and commerce whole, leaks and terms, scenarios, guardians | TESTED | fixture | `marketing` (17 rows) and `commerce` (18) stand whole, with the leaks in the way from a visit to a sale, `terms` (4) over what a contract promises, `guard` (7) over what watches, and the scenarios A to G as eleven tests in tests/Feature/Enterprise/Scenarios with docs/v7/TEST_FAMILIES.md saying which test holds what<br>Tests: `every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it` |  | `0cac691f` |
+| P4 | Treasury and supply whole, bank files, settlements, COD, landed cost, lots, budgets | TESTED | fixture | `treasury` (16 rows) and `supply` (19) stand whole: the files of a bank read as MT940, CAMT.053, OFX, Excel and CSV, settlements reconciled, cash on delivery followed to the money, landed cost spread over what was bought, lots and their life, and the budgets against what was spent<br>Tests: `every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it` |  | `0cac691f` |
+| P5 | Technology and operations whole, cloud costs, projects, processes, savings, continuity, procedures | TESTED | fixture | `tech` (20 rows tried, 1 partial), `ops` (17), `keep` (6) and `plan` (5) stand: the cost of the cloud by service and by project, the projects and what they spent, the processes and where they wait, what could be saved, continuity and the procedures. The one row short is how many people are still there after so many days: no source of app stores tells it, so the page shows the change of use and says no more<br>Tests: `every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it` | D07.10 names no source that tells retention; the page says what it knows | `0cac691f` |
+| P6 | Tower and workforce whole, alerts, tools, approvals, schedules, budgets, outcomes | TESTED | fixture | `tower` (21 rows), `crew` (26), `whatif` (20) and `assure` (10) stand whole: what is wrong and who must see it, the nine reading tools of the employees with the right each asks, the seventeen approvals and the four levels of autonomy, the schedules, the budgets of what an employee may spend, and the outcome of each procedure measured after it ran. Every tool only reads, and a critical event is told first and never hidden behind later warnings<br>Tests: `a_tool_exposes_nothing_beyond_the_interface`, `what_a_tool_adds_to_the_interface_is_a_list_of_permissions` |  | `0cac691f` |
+| P7 | The rest of the connectors or their named obstacles; phone and web alike; accessible in both languages | TESTED | fixture | The rest of the connectors are either built or their obstacle is named in docs/v7/CONNECTORS.md, provider by provider, with what the owner must ask for and what is read by file until then: 78 connectors and kinds of file in all, of which 10 wait on something only the owner can obtain (five banks and gateways, five carriers) and 9 answer in part, each with the sentence that says why. Every page of the centre stands on the web and on the phone alike, and every word of them is in Arabic and in English, which FiguresSpeakBothLanguagesTest, RefusalsSpeakBothLanguagesTest, EveryStateHasWordsTest and the phone's own frame tests hold<br>Tests: `a_figure_given_its_reason_in_english_is_given_it_in_arabic`, `every_state_the_database_allows_is_said_in_both_languages`, `a_refusal_written_out_in_english_has_its_arabic_beside_it` | 10 connectors blocked outside and 9 partial, each named with what is needed in docs/v7/CONNECTORS.md | `0cac691f` |
 | P8 | Complete regression, upgrade, independent review, speed, reports, classification | NOT_STARTED |  |  |  |  |
 
 ## Test families (section 17.2)

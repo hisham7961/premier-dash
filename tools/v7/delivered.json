@@ -6077,6 +6077,91 @@
   "remaining": "",
   "commit": "89bbbda7"
  },
+ "P1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "Waves A and B stand whole, 82 rows all tried: `base` (modules, doors, rights, the switch, the loaders, the menu, the invented world), `ground`, `facts` (datasets, records, intake), `wire` (manifest, gate, reader, accounts and secrets), `runs` (a reading as a job, going on, playing again), `links` (which things are one), `ties` (what follows from what and where two do not agree), `hub`, `builder`, `trust` (provenance, reconciliation, how sure) and `metrics` (the figures and their derivations). Isolation, the refusal to write, migration, playing again and the figures are each tried: EveryTableIsIsolatedTest, ConnectReachesOnlyThroughTheGateTest, NothingOfWhatIsConnectedIsChangedTest, ProvenanceSourceTest, DerivationCoverageTest and the seven files of tests/Feature/Enterprise/Isolation",
+  "tests": [
+   "whatever_the_center_uses_comes_to_no_other_door_than_these",
+   "the_center_asks_odoo_nothing_and_signs_nobody_in",
+   "no_file_outside_freshness_takes_the_newest_sync_off_the_checkpoints"
+  ],
+  "commit": "0cac691f"
+ },
+ "P2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "One of each kind of source answers from end to end: one shop (`shops`), one platform of advertising (`ads`), one gateway of payment (`pay`), what people bring by hand (`files`, 8 rows) and the whole way from an order to the money and into a report (`commerce`, 18 rows). Nothing is counted twice -- the same sale read by a shop and by a gateway settles to one fact -- and a state that is not known is told as not known. The other providers of each kind, and what blocks them, belong to P7",
+  "tests": [
+   "work_that_names_the_records_of_another_company_reaches_none_of_them",
+   "what_is_kept_of_a_view_and_its_file_are_told_to_nobody_else"
+  ],
+  "commit": "0cac691f"
+ },
+ "P3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "`marketing` (17 rows) and `commerce` (18) stand whole, with the leaks in the way from a visit to a sale, `terms` (4) over what a contract promises, `guard` (7) over what watches, and the scenarios A to G as eleven tests in tests/Feature/Enterprise/Scenarios with docs/v7/TEST_FAMILIES.md saying which test holds what",
+  "tests": [
+   "every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it"
+  ],
+  "commit": "0cac691f"
+ },
+ "P4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "`treasury` (16 rows) and `supply` (19) stand whole: the files of a bank read as MT940, CAMT.053, OFX, Excel and CSV, settlements reconciled, cash on delivery followed to the money, landed cost spread over what was bought, lots and their life, and the budgets against what was spent",
+  "tests": [
+   "every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it"
+  ],
+  "commit": "0cac691f"
+ },
+ "P5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "`tech` (20 rows tried, 1 partial), `ops` (17), `keep` (6) and `plan` (5) stand: the cost of the cloud by service and by project, the projects and what they spent, the processes and where they wait, what could be saved, continuity and the procedures. The one row short is how many people are still there after so many days: no source of app stores tells it, so the page shows the change of use and says no more",
+  "remaining": "D07.10 names no source that tells retention; the page says what it knows",
+  "tests": [
+   "every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it"
+  ],
+  "commit": "0cac691f"
+ },
+ "P6": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "`tower` (21 rows), `crew` (26), `whatif` (20) and `assure` (10) stand whole: what is wrong and who must see it, the nine reading tools of the employees with the right each asks, the seventeen approvals and the four levels of autonomy, the schedules, the budgets of what an employee may spend, and the outcome of each procedure measured after it ran. Every tool only reads, and a critical event is told first and never hidden behind later warnings",
+  "tests": [
+   "a_tool_exposes_nothing_beyond_the_interface",
+   "what_a_tool_adds_to_the_interface_is_a_list_of_permissions"
+  ],
+  "commit": "0cac691f"
+ },
+ "P7": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "The rest of the connectors are either built or their obstacle is named in docs/v7/CONNECTORS.md, provider by provider, with what the owner must ask for and what is read by file until then: 78 connectors and kinds of file in all, of which 10 wait on something only the owner can obtain (five banks and gateways, five carriers) and 9 answer in part, each with the sentence that says why. Every page of the centre stands on the web and on the phone alike, and every word of them is in Arabic and in English, which FiguresSpeakBothLanguagesTest, RefusalsSpeakBothLanguagesTest, EveryStateHasWordsTest and the phone's own frame tests hold",
+  "remaining": "10 connectors blocked outside and 9 partial, each named with what is needed in docs/v7/CONNECTORS.md",
+  "tests": [
+   "a_figure_given_its_reason_in_english_is_given_it_in_arabic",
+   "every_state_the_database_allows_is_said_in_both_languages",
+   "a_refusal_written_out_in_english_has_its_arabic_beside_it"
+  ],
+  "commit": "0cac691f"
+ },
  "T01": {
   "state": "TESTED",
   "flags": [
