@@ -91,12 +91,18 @@ const notes = computed(() => [unclassifiedNote.value, scopeNote.value, amountsNo
  */
 const { showCompanyChips } = useCompanyChips();
 
-/* The narrowings worth a press, each one a filter the endpoint already takes and a role that opens it. */
+/*
+ * The narrowings worth a press, each one a filter the endpoint already takes.
+ *
+ * Direction is asked once, in the bar, and not here. The two are different questions and a reader narrowing by one
+ * means to keep the other: "show me what came in" and "show me what nobody has matched" are a pair somebody asks
+ * together, and a lens row holds one answer at a time. So the lens says only whether the payment was matched, and it
+ * leaves `payment_type` where the reader put it — pressing the unmatched count in the lead no longer silently widens
+ * the register back to both directions.
+ */
 const LENSES = computed(() => [
-    { key: 'all', set: { reconciled: null, payment_type: null } },
-    { key: 'unmatched', set: { reconciled: 0, payment_type: null } },
-    ...(auth.can('finance.view_receivables') ? [{ key: 'inbound', set: { reconciled: null, payment_type: 'inbound' } }] : []),
-    ...(auth.can('finance.view_payables') ? [{ key: 'outbound', set: { reconciled: null, payment_type: 'outbound' } }] : []),
+    { key: 'all', set: { reconciled: null } },
+    { key: 'unmatched', set: { reconciled: 0 } },
 ]);
 
 const asText = (value) => (value === null || value === undefined || value === '' ? null : String(value));
