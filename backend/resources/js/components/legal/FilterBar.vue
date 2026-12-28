@@ -75,6 +75,8 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
 }
 .filters > :deep(.field) > .field__label { flex: none; font-size: var(--type-1); font-weight: 400; color: var(--text-3); }
 .filters > :deep(.field) > :is(.select, .input) { flex: 1 1 auto; width: auto; min-width: 0; border: 0; padding-inline: var(--space-1) var(--space-3); border-radius: var(--corner-pill); }
+/* The letters that go under the line are Arabic ones for the most part, and a field cuts off at its line. */
+.filters :deep(.input) { line-height: var(--leading-read); }
 .filters > :deep(.field) > .select { max-width: 260px; }
 .filters > :deep(.field) > .select--chosen { font-weight: 500; }
 .filters > :deep(.field:has(.select--chosen)) { box-shadow: inset 0 0 0 1px var(--edge); }
