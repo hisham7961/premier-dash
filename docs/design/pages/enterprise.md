@@ -349,10 +349,24 @@ and an account's one box per source, became one sheet with a part each.
 company means that company is not like the rest. What is set on its own pages and what is set
 elsewhere were two boxes under the switch; they are the later parts of one sheet.
 
+## The Control Room alone, mended
+
+The order of 28 December arrived while this half was being built. Of the three things that go, this
+half had made one: **a heading that states the finding**. Ten pages led with the sentence as the
+headline of the panel — the catalogue, one provider, what is kept, who holds a right, what an event
+sets off, the questions, which source is believed, what difference may pass, the money and the
+matches. All ten are mended: the panel is named for what it holds in two or three words, the figure
+under the name leads, and the sentence stands under the figure as a reading in `text-3`. No heading
+here is a sentence and none carries a figure.
+
+The other two were never made here: no surface of this half draws a flow, and the ruling inside a
+register comes from the product's one table, which this half did not author; see the findings.
+
 ## What moved where
 
 | It was | It is |
 |---|---|
+| a headline that stated the finding, on ten pages | the panel's name, the figure, the reading under it |
 | seven framed tables of providers | one sheet, a part per area |
 | "Proven" on 51 of 66 providers | one line over the table; the word only where it differs |
 | what a provider costs, a column | the reading under its name |

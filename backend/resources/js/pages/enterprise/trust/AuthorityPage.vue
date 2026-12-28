@@ -109,8 +109,10 @@ const expect = () => dialog.ask({
 <template>
   <EnterprisePage :title="t('enterprise.trust.pages.authority')" :subtitle="word('authoritySays')">
     <ResourceState :resource="answer" :rows="7">
-      <LeadArea v-if="facts.length > 0" :label="word('factsFact')" :finding="finding" :metric="{ state: 'ok', value: facts.length }" kind="count"
-                :facts="approved > 0 ? [{ key: 'approved', label: word('approvedFact'), metric: { state: 'ok', value: approved }, kind: 'count' }] : []" />
+      <LeadArea v-if="facts.length > 0" :label="word('factsFact')" :metric="{ state: 'ok', value: facts.length }" kind="count"
+                :facts="approved > 0 ? [{ key: 'approved', label: word('approvedFact'), metric: { state: 'ok', value: approved }, kind: 'count' }] : []">
+        <template #change><p class="reads">{{ finding }}</p></template>
+      </LeadArea>
       <Sheet :title="word('facts')" :notes="forAll">
         <SheetPart flush>
         <RowList :rows="rows" bare>
@@ -146,6 +148,8 @@ const expect = () => dialog.ask({
 </template>
 
 <style scoped>
+/* The sentence that explains the figure stands under it as a reading, never as the heading (SYSTEM, 28 December). */
+.reads { margin: 0; max-inline-size: 60ch; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .looked { margin: var(--space-3) 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--brand-500); border-radius: var(--radius-lg); }
 .looked h3 { margin: 0; font-size: var(--type-2); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }

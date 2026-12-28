@@ -84,7 +84,9 @@ const look = (id) => dialog.ask({
 
 <template>
   <EnterprisePage :title="t('enterprise.trust.pages.questions')" :subtitle="word('questionsSay')">
-    <LeadArea :label="word('waitingFact')" :finding="finding" :metric="{ state: 'ok', value: waits }" kind="count" />
+    <LeadArea :label="word('waitingFact')" :metric="{ state: 'ok', value: waits }" kind="count">
+      <template #change><p class="reads">{{ finding }}</p></template>
+    </LeadArea>
     <Sheet :title="word('conflicts')">
       <SheetPart>
         <FilterBar class="narrow">
@@ -112,5 +114,7 @@ const look = (id) => dialog.ask({
 </template>
 
 <style scoped>
+/* The sentence that explains the figure stands under it as a reading, never as the heading (SYSTEM, 28 December). */
+.reads { margin: 0; max-inline-size: 60ch; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .narrow { margin-block-end: var(--space-4); }
 </style>

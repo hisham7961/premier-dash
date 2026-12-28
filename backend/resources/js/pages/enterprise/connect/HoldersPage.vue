@@ -73,7 +73,9 @@ const columns = computed(() => [
   <EnterprisePage :title="t('enterprise.center.pages.holders')" :subtitle="word('subtitle', { company: asWritten(inLocale(store.company, 'name', locale)) })">
     <template #actions><OpenableLink class="to" to="/admin/permissions">{{ word('open') }}</OpenableLink></template>
     <ResourceState :resource="holders" :rows="10">
-      <LeadArea v-if="rights.length > 0" :label="word('peopleFact')" :finding="finding" :metric="{ state: 'ok', value: everybody.size }" kind="count" :facts="facts" />
+      <LeadArea v-if="rights.length > 0" :label="word('peopleFact')" :metric="{ state: 'ok', value: everybody.size }" kind="count" :facts="facts">
+        <template #change><p class="reads">{{ finding }}</p></template>
+      </LeadArea>
       <Sheet :title="word('right')" :notes="forAll">
         <SheetPart flush>
           <DataTable :columns="columns" :rows="rights">
@@ -95,6 +97,8 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
+/* The sentence that explains the figure stands under it as a reading, never as the heading (SYSTEM, 28 December). */
+.reads { margin: 0; max-inline-size: 60ch; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .to { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 .name { font-weight: 500; }
 /* A reading under a name keeps to the width a sentence wants, so that it cannot widen the table past its sheet. */

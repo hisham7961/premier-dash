@@ -90,7 +90,9 @@ async function look() {
   <EnterprisePage :title="t('enterprise.links.pages.matches')" :subtitle="word('subtitle')">
     <template #actions><UiButton variant="secondary" :loading="looking" @click="look">{{ word('look') }}</UiButton></template>
     <ResourceState :resource="list.resource" :rows="6">
-      <LeadArea v-if="rows.length > 0" :label="word('waitingFact')" :finding="word('waitingSay')" :metric="{ state: 'ok', value: waiting }" kind="count" />
+      <LeadArea v-if="rows.length > 0" :label="word('waitingFact')" :metric="{ state: 'ok', value: waiting }" kind="count">
+        <template #change><p class="reads">{{ word('waitingSay') }}</p></template>
+      </LeadArea>
       <FilterBar>
         <UiField :label="word('kind')" for-id="matches-kind"><UiSelect id="matches-kind" :model-value="filters.kind" :options="kinds" @update:model-value="set({ kind: $event })" /></UiField>
         <UiField :label="word('sure')" for-id="matches-sure"><UiSelect id="matches-sure" :model-value="filters.sureness" :options="sureness" @update:model-value="set({ sureness: $event })" /></UiField>
@@ -119,6 +121,8 @@ async function look() {
 </template>
 
 <style scoped>
+/* The sentence that explains the figure stands under it as a reading, never as the heading (SYSTEM, 28 December). */
+.reads { margin: 0; max-inline-size: 60ch; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .matches { list-style: none; margin: 0; padding: 0; }
 .several { position: sticky; top: 64px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--brand-500); border-radius: var(--radius-lg); font-weight: 500; }
 .several span { margin-inline-end: auto; }

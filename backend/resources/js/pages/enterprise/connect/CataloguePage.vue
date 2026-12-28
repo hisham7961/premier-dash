@@ -131,7 +131,9 @@ const columns = computed(() => [
 <template>
   <EnterprisePage :title="t('enterprise.center.pages.catalogue')" :subtitle="word('subtitle')">
     <ResourceState :resource="known" :rows="10">
-      <LeadArea v-if="all.length > 0" :label="word('leadLabel')" :finding="finding" :metric="counted(all.length)" kind="count" :facts="facts" />
+      <LeadArea v-if="all.length > 0" :label="word('leadLabel')" :metric="counted(all.length)" kind="count" :facts="facts">
+        <template #change><p class="reads">{{ finding }}</p></template>
+      </LeadArea>
       <FilterBar>
         <SearchField id="catalogue-search" :model-value="search" :label="word('search')" :placeholder="word('searchHint')" @update:model-value="set({ search: $event })" />
         <UiField :label="word('area')" for-id="catalogue-area"><UiSelect id="catalogue-area" :model-value="area" :options="areas" @update:model-value="set({ area: $event })" /></UiField>
@@ -171,6 +173,8 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
+/* The sentence that explains the figure stands under it as a reading, never as the heading (SYSTEM, 28 December). */
+.reads { margin: 0; max-inline-size: 60ch; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .name { font-weight: 500; }
 .line { display: block; font-size: var(--type-1); line-height: var(--leading-body); }
 .quiet { color: var(--text-muted); }
