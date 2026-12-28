@@ -105,7 +105,7 @@ export function dressed() {
     const tokens = JSON.parse(readFileSync(file, 'utf8'));
     const known = JSON.parse(readFileSync(new URL('clothes-known.json', import.meta.url), 'utf8'));
 
-    return async (page, { theme, width }) => (await page.evaluate(clothes, { tokens, theme, phone: width === 'phone' }))
+    return async (page, { theme, width }) => (await page.evaluate(clothes, { tokens, theme, phone: /phone|narrow/.test(width) }))
         .filter((one) => !known.some(({ kind, file: of, what }) => kind === one.kind && (!of || new RegExp(of).test(one.file ?? '')) && (!what || new RegExp(what).test(one.what))))
         .map((one) => ({ ...one, theme }));
 }

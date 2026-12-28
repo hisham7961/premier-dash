@@ -1,0 +1,213 @@
+/*
+ * The tools that prove the redesign: what counts as gone, and what a line needs to be closed.
+ *
+ * A comparison that finds nothing is only worth something where it finds what is missing, so each kind of
+ * thing is taken out here once. The same is tried on pages of the application itself by
+ * `tools/screens/prove.mjs --self-test`.
+ */
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { needs, repeated, takeIn } from '../../../../docs/design/coverage.mjs';
+import { closes, keysIn } from '../../../../docs/design/surfaces.mjs';
+import { comparedAll, written } from '../../../../tools/screens/compare.mjs';
+import { compared, explained, flat, lost } from '../../../../tools/screens/tour/compared.mjs';
+import { fileName } from '../../../../tools/screens/tour/kept.mjs';
+import { paired, read, sizeIn } from '../../../../tools/screens/tour/sheets.mjs';
+
+const at = (kind, more) => ({ kind, part: 'page', in: 'Cash', ...more });
+const page = (more = {}) => ({
+    name: 'cash-flow', address: '/cash-flow', reader: 'owner', language: 'en', width: 'desktop',
+    asks: [{ method: 'GET', to: '/analytics/cash-flow?horizon=30' }],
+    rounds: ['closing balance 4,100.500 kwd', 'opening balance 6,000 kwd'],
+    things: [
+        at('figure', { v: '4100.5', n: 'Closing balance', unit: 'KWD', round: 0 }),
+        at('figure', { v: '6000', n: 'Opening balance', unit: 'KWD', round: 1 }),
+        at('word', { n: 'What the books already hold, spread over the days ahead.' }),
+        at('note', { n: 'Money that is not dated is left out' }),
+        at('link', { n: 'Open the ledger', to: '/legal/tax-ledger?entity=1' }),
+        at('act', { n: 'Plan an amount', role: 'button' }),
+        at('field', { n: 'Range', type: 'choice', choices: ['30 days', '60 days', 'A year'] }),
+        at('table', { n: 'By period', columns: ['Period', 'In', 'Out'], rows: 12 }),
+        at('drawing', { n: 'The balance day by day' }),
+    ],
+    presses: [{ path: ['Plan an amount'], over: 'Plan an amount', asks: [{ method: 'POST', to: '/plans', sent: '{"amount":"7"}' }], things: [at('field', { n: 'Amount', type: 'number', asked: true })] }],
+    opening: { opened: true },
+    ...more,
+});
+const without = (kind, from = page()) => ({ ...from, things: from.things.filter((one) => one.kind !== kind) });
+const kindsOf = (found) => [...found.gone, ...found.changed, ...found.less].map(({ kind }) => kind);
+
+test('a page beside itself has nothing missing', () => {
+    const found = compared(page(), page());
+    assert.equal(lost(found), 0);
+    assert.deepEqual([found.added, found.hidden, found.asks], [[], [], []]);
+});
+
+test('each kind of thing that is taken out is found, and nothing else', () => {
+    for (const kind of ['figure', 'word', 'note', 'link', 'act', 'field', 'drawing']) assert.ok(kindsOf(compared(page(), without(kind))).includes(kind), kind);
+    const columns = compared(page(), { ...page(), things: page().things.map((one) => (one.kind === 'table' ? { ...one, columns: ['Period', 'In'] } : one)) });
+    assert.deepEqual(columns.gone.map(({ what }) => what), ['the column "Out" of the table "By period"']);
+    const rows = compared(page(), { ...page(), things: page().things.map((one) => (one.kind === 'table' ? { ...one, rows: 5 } : one)) });
+    assert.match(rows.changed[0].what, /12 rows and has 5/);
+    const choice = compared(page(), { ...page(), things: page().things.map((one) => (one.kind === 'field' ? { ...one, choices: ['30 days', '60 days'] } : one)) });
+    assert.match(choice.changed[0].what, /does not offer "A year"/);
+});
+
+test('one figure of two that are the same is missed', () => {
+    const twice = page({ things: [at('figure', { v: '0', n: 'Late' }), at('figure', { v: '0', n: 'Late today' })], rounds: [] });
+    assert.equal(lost(compared(twice, twice)), 0);
+    assert.equal(lost(compared(twice, { ...twice, things: twice.things.slice(1) })), 1);
+});
+
+test('a figure that is another, stands under another name or lost its currency has changed', () => {
+    const figure = (more) => compared(page(), { ...page(), things: page().things.map((one) => (one.v === '4100.5' ? { ...one, ...more } : one)) });
+    assert.match(figure({ v: '4100.6' }).changed[0].what, /4100\.5 .* is 4100\.6 now/);
+    assert.match(figure({ n: 'Something else', in: 'Elsewhere', round: undefined }).changed[0].what, /under another name/);
+    assert.match(figure({ unit: undefined, round: undefined }).changed[0].what, /without its currency/);
+});
+
+test('another layout of the same things is whole: another order, other headings, behind a press', () => {
+    const { things, presses } = page();
+    const moved = page({ things: things.slice(0, 5).reverse().map((one) => ({ ...one, in: 'Today' })), presses: [{ path: ['More'], asks: [], things: things.slice(5) }, ...presses] });
+    const found = compared(page(), moved);
+    assert.equal(lost(found), 0);
+    assert.ok(found.hidden.length > 0, 'what lies behind a press now is said');
+});
+
+test('a name that was changed on purpose is no loss, and one that was not is', () => {
+    const after = { ...page(), things: page().things.map((one) => (one.kind === 'act' ? { ...one, n: 'Add a plan' } : one)), presses: [{ ...page().presses[0], over: 'Add a plan' }] };
+    assert.deepEqual(kindsOf(compared(page(), after)), ['act']);
+    assert.equal(lost(compared(page(), after, { renamed: [{ before: 'Plan an amount', after: 'Add a plan' }] })), 0);
+    const { open, told } = explained(compared(page(), after), 'cash-flow', [{ page: 'cash-flow', what: 'Plan an amount', why: 'it is part of the bar of acts now' }]);
+    assert.deepEqual([lost(open), told.length], [0, 1]);
+    assert.equal(lost(explained(compared(page(), after), 'budgets', [{ page: 'cash-flow', what: 'Plan an amount', why: 'it is part of the bar of acts now' }]).open), 1);
+});
+
+test('what a page asks for, and what it would send, is compared as well', () => {
+    const asks = (more) => compared(page(), { ...page(), ...more }).asks.map(({ kind }) => kind);
+    assert.deepEqual(asks({ asks: [] }), ['gone']);
+    assert.deepEqual(asks({ asks: [...page().asks, ...page().asks] }), ['more']);
+    assert.deepEqual(asks({ presses: [{ ...page().presses[0], asks: [{ method: 'POST', to: '/plans', sent: '{"amount":"7","company":1}' }] }] }), ['changed']);
+    assert.equal(lost(compared(page(), { ...page(), asks: [], presses: [{ ...page().presses[0], asks: [...page().presses[0].asks, ...page().asks] }] })), 0, 'asked by a press instead of at once');
+});
+
+test('a form many pages share is looked for where it was gone through', () => {
+    const shared = { path: ['Period'], over: 'Period', form: 'aa', asks: [], things: [at('act', { n: 'Last month', role: 'button' })] };
+    const [one, other] = [page({ presses: [...page().presses, shared] }), page({ name: 'budgets', address: '/budgets' })];
+    const after = [page({ presses: [...page().presses, { ...shared, things: [], told: 'elsewhere' }] }), { ...other, presses: [...other.presses, shared] }];
+    assert.deepEqual(comparedAll([one, other], after).filter(({ whole }) => !whole), []);
+    assert.deepEqual(comparedAll([one, other], [after[0], other]).filter(({ whole }) => !whole).map((each) => each.page), ['cash-flow'], 'and is missed where nobody went through it');
+});
+
+test('a page that is not there any more is said', () => {
+    const [found] = comparedAll([page()], []);
+    assert.equal(found.whole, false);
+    assert.match(written([found]), /Gone/);
+});
+
+test('words are compared bare, and Arabic as it is written with and without its marks', () => {
+    assert.equal(flat('  الدفعاتُ: 12 (مؤكَّدة)…'), 'الدفعات مؤكدة');
+    assert.equal(flat('Overdue · 14 days'), 'overdue days');
+});
+
+test('two ways through a page never share a file', () => {
+    const view = { reader: 'owner', address: '/legal/risks?entity=1', language: 'ar', width: 'desktop' };
+    const long = 'a very long name of a button that goes on and on '.repeat(3);
+    const names = [fileName(view, 'light'), fileName(view, 'dark'), fileName(view, 'light', ['One']), fileName(view, 'light', [`${long}1`]), fileName(view, 'light', [`${long}2`]), fileName({ ...view, state: 'error' }, 'light')];
+    assert.equal(new Set(names).size, names.length);
+    assert.deepEqual(read(`${fileName({ ...view, state: 'error' }, 'dark')}.jpg`), { reader: 'owner', page: read(`${names[0]}.jpg`).page, way: null, state: 'error', language: 'ar', theme: 'dark', width: 'desktop' });
+});
+
+test('pictures are put in pairs, and what has another name is put beside what is left', () => {
+    const [before, after] = [mkdtempSync(join(tmpdir(), 'pairs-')), mkdtempSync(join(tmpdir(), 'pairs-'))];
+    try {
+        const put = (folder, names) => names.forEach((name, order) => { writeFileSync(join(folder, `${name}.jpg`), ''); utimesSync(join(folder, `${name}.jpg`), order, order); });
+        put(before, ['owner.sales.ar.light.desktop', 'owner.sales.old-name.ar.light.desktop', 'owner.sales.gone.ar.light.desktop']);
+        put(after, ['owner.sales.ar.light.desktop', 'owner.sales.new-name.ar.light.desktop', 'owner.orders.ar.light.desktop']);
+        const pairs = paired(before, after);
+        assert.equal(pairs.length, 4);
+        assert.ok(pairs.find(({ way, page: of }) => of === 'sales' && way === null).after);
+        assert.equal(pairs.find(({ way }) => way === 'old-name').now, 'new-name');
+        assert.equal(pairs.find(({ way }) => way === 'gone').after, null);
+    } finally { for (const folder of [before, after]) rmSync(folder, { recursive: true }); }
+    assert.deepEqual(sizeIn(Buffer.from('ffd8ffe000040000ffc0001108012c02580300000000000000', 'hex')), { height: 300, width: 600 });
+});
+
+/* ── The register ────────────────────────────────────────────────────────────────────────── */
+
+const line = { id: 'web:sales', kind: 'page', name: 'sales', on: ['sales'], states: ['loading', 'error', 'empty'] };
+const corners = ['ar', 'en'].flatMap((language) => ['light', 'dark'].flatMap((theme) => ['desktop', 'narrow'].map((width) => `${language} ${theme} ${width}`)));
+const proven = { pictures: corners, states: ['error', 'loading'], whole: { of: 'h1', open: 0 }, works: { of: 'h1', open: 0 }, clothes: 0 };
+const done = {
+    rethought: { by: 'one', on: '2026-12-29', question: 'What sold, and to whom', leads: 'the month against its target', why: 'the ranking was joined with the chart, and the filters stand in one row' },
+    seen: { by: 'one', on: '2026-12-29' }, judged: { by: 'another', on: '2026-12-30', words: 'every figure is there and the first screen answers its question' },
+};
+const open = (more = {}) => needs(line, { done, proven, hash: 'h1', ...more });
+
+test('a line is done when all five are there, and open for each that is not', () => {
+    assert.deepEqual(open(), []);
+    assert.match(open({ done: {} }).join('\n'), /rethought[\s\S]*seen[\s\S]*judged/);
+    assert.match(open({ proven: {} }).join('\n'), /no pictures of it[\s\S]*whole: not proven[\s\S]*works: not proven/);
+    assert.match(open({ proven: { ...proven, pictures: corners.slice(1) } }).join(), /ar light desktop/);
+    assert.match(open({ proven: { ...proven, states: ['loading'] } }).join(), /while error/);
+    assert.match(open({ proven: { ...proven, whole: { of: 'h1', open: 3 } } }).join(), /3 found and not explained/);
+    assert.match(open({ proven: { ...proven, clothes: 2 } }).join(), /old clothes/);
+});
+
+test('nobody closes their own line, and a page that changed is proven anew', () => {
+    assert.match(open({ done: { ...done, judged: { ...done.judged, by: 'One' } } }).join(), /by the one who made it/);
+    assert.match(open({ hash: 'h2' }).join(), /changed after it was proven/);
+});
+
+test('an exception holds with its reason, and not without', () => {
+    const lacks = { ...proven, pictures: corners.slice(1) };
+    assert.deepEqual(open({ proven: lacks, done: { ...done, exceptions: [{ what: 'ar light desktop', why: 'this page is opened on a phone alone, by its own link' }] } }), []);
+    assert.match(open({ proven: lacks, done: { ...done, exceptions: [{ what: 'ar light desktop', why: 'no' }] } }).join('\n'), /without its reason/);
+});
+
+test('what is seen only in a page is spoken of in its line, and opened by a person where no press did', () => {
+    const within = [{ id: 'dialog:sales.add', kind: 'dialog' }, { id: 'part:SalesRow', kind: 'part' }];
+    assert.match(open({ within }).join(), /2 of its 2/);
+    const said = { 'dialog:sales.add': 'two steps became one, the amount leads', 'part:SalesRow': 'the row is a line of the table now' };
+    assert.deepEqual(open({ within, done: { ...done, with: said }, met: new Set(['dialog:sales.add']) }), []);
+    assert.match(open({ within, done: { ...done, with: said } }).join(), /no press of the tour reached/);
+    assert.deepEqual(open({ within, done: { ...done, with: { ...said, 'dialog:sales.add': { words: said['dialog:sales.add'], looked: 'opened by hand with an order that waits' } } } }), []);
+});
+
+test('a shared part is proven with the pages it is on, and what is on none by a person', () => {
+    const part = { id: 'part:DataTable', kind: 'table', on: ['sales', 'orders'] };
+    const by = { rethought: done.rethought, seen: done.seen, judged: done.judged };
+    assert.deepEqual(needs(part, { done: by, pages: [proven, undefined] }), []);
+    assert.match(needs(part, { done: by, pages: [undefined] }).join(), /none of the 2 pages/);
+    const letter = { id: 'letter:email', kind: 'letter', on: [] };
+    assert.match(needs(letter, { done: by }).join(), /whole: by whom/);
+    assert.deepEqual(needs(letter, { done: { ...by, whole: { by: 'one', on: '2026-12-29', words: 'each of the kinds was read beside the old one' }, works: { by: 'one', on: '2026-12-29', words: 'sent to an invented address and read there' } } }), []);
+});
+
+test('what was there before and is not there now says where it went', () => {
+    assert.equal(needs({ ...line, gone: true }).length, 1);
+    assert.deepEqual(needs({ ...line, gone: true }, { done: { joined: { into: 'web:orders', why: 'both answered the same question about orders' } } }), []);
+});
+
+test('one sentence closes three lines at the most', () => {
+    const same = (count) => Object.fromEntries(Array.from({ length: count }, (_, i) => [`web:${i}`, { rethought: { why: 'Took the new parts everywhere.' } }]));
+    assert.deepEqual(repeated(same(3)), []);
+    assert.equal(repeated(same(4))[0].ids.length, 4);
+});
+
+test('the words of a form are read out of its source', () => {
+    const source = "const word = (key, values) => t(`legal.tax.${key}`, values);";
+    assert.deepEqual(keysIn("t('app.save')", source), ['app.save']);
+    assert.deepEqual(keysIn("word('add', { name: row.name })", source), ['legal.tax.add']);
+    assert.deepEqual(keysIn("word(one ? 'change' : 'add')", source), ['legal.tax.change', 'legal.tax.add']);
+    assert.equal(keysIn('named(row)', source), null);
+    assert.equal(closes("{ a: '}', b: { c: 1 } } rest", 0), 22);
+});
+
+test('what a tour met of a page is kept once, whatever it was opened with', () => {
+    const met = takeIn([page({ surfaces: { tabs: [], dialogs: [{ n: 'Plan an amount', by: ['Plan an amount'] }] }, parts: ['a.vue'] }), page({ address: '/cash-flow?horizon=60', left: 2, surfaces: { tabs: [], dialogs: [{ n: 'Plan an amount', by: ['x'] }] }, parts: ['b.vue'] })]);
+    assert.deepEqual(met['cash-flow'], { opened: true, addresses: ['/cash-flow', '/cash-flow?horizon=60'], tabs: [], dialogs: [['Plan an amount', ['Plan an amount']]], parts: ['a.vue', 'b.vue'], states: [], left: 2 });
+});

@@ -78,6 +78,8 @@ function indexOf(pool, record) {
 function isSaid(words, there) {
     if (words === '') return { at: null };
     if (there.said.has(words)) return there.said.get(words);
+    // One word alone is in many a sentence, and is said by a short text that has it and not by a long one.
+    if (!words.includes(' ')) return [...there.said].find(([one]) => one.length < words.length + 30 && one.split(' ').length <= 5 && ` ${one} `.includes(` ${words} `))?.[1] ?? null;
     if (` ${there.whole} `.includes(` ${words} `)) return [...there.said].find(([one]) => ` ${one} `.includes(` ${words} `))?.[1] ?? { at: null };
     const parts = words.split(' ').filter((one) => one.length > 2);
     if (parts.length < 4) return null;

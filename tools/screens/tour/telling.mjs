@@ -62,7 +62,11 @@ export async function tellAll({ page, arrive, comeAgain = async () => false, set
     const taken = () => requests.splice(0).map((one) => asked(one.method, one.url, one.body));
     let sight = new Set();
     const surfaces = { tabs: [], dialogs: [] };
+    const parts = new Set();
+    const states = new Set();
     const meet = (reading, by) => {
+        for (const file of reading.files) parts.add(file.replace('backend/resources/js/', ''));
+        for (const state of reading.states) states.add(state);
         for (const kind of ['tabs', 'dialogs']) for (const one of reading[kind]) {
             const same = surfaces[kind].find((other) => JSON.stringify([other.n, other.file, other.tabs]) === JSON.stringify([one.n, one.file, one.tabs]));
             if (!same) surfaces[kind].push({ ...one, by });
@@ -81,7 +85,7 @@ export async function tellAll({ page, arrive, comeAgain = async () => false, set
     });
 
     const first = await page.evaluate(reads, {});
-    const told = { heading: first.heading, window: first.window, tall: first.tall, asks: taken(), things: [], states: first.states, presses: [], forms: [], left: 0, loads: 1 };
+    const told = { heading: first.heading, window: first.window, tall: first.tall, asks: taken(), things: [], presses: [], forms: [], left: 0, loads: 1 };
     told.things = take(first);
     meet(first, null);
     await shot([]);
@@ -199,7 +203,7 @@ export async function tellAll({ page, arrive, comeAgain = async () => false, set
         await explore([]);
     }
 
-    return { ...told, rounds, surfaces, ...(clothes ? { clothes } : {}), seconds: Math.round((Date.now() - began) / 1000) };
+    return { ...told, rounds, surfaces, states: [...states], parts: [...parts].sort(), ...(clothes ? { clothes } : {}), seconds: Math.round((Date.now() - began) / 1000) };
 }
 
 export { keyOf };

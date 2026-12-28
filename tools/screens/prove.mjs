@@ -1,0 +1,190 @@
+/**
+ * Prove a center: open every page of it as it was and as it is, and lay the two beside each other.
+ *
+ *   node tools/screens/prove.mjs sales                        a whole center
+ *   node tools/screens/prove.mjs legal --only=legal.risks     some of its pages, by a pattern of their names
+ *   node tools/screens/prove.mjs sales --quick                one window and no states, for whoever is still at work
+ *   node tools/screens/prove.mjs sales --before               only what the release before still lacks
+ *   node tools/screens/prove.mjs --self-test                  whether what is taken off a page is found
+ *
+ *   --steps=pressed,windows,states,readers   these alone      --go-on       keep what a run that was stopped has already
+ *   --tree=FOLDER     the tree to prove, this one if none is named; its web files are built (`npm run build`)
+ *   --dry             writes nothing into `docs`, as for a trial over another tree
+ *   --home=FOLDER     where `proof.json` lies and the pictures go, PROOF_HOME unless said otherwise
+ *
+ * `proof.json` says what is outside the repository: `{ "before": the tree of the release before, "world": the
+ * database with the invented world, "world_before": a copy of it for that release, "tokens": the file of its people, "letters": a folder with the letters of the
+ * font server, "now": the time it is there, "playwright": where the browser's library lies }`.
+ *
+ * Each run looks at a copy of the world, so nothing one page does reaches another run. Written are
+ *   HOME/before, HOME/after-<tree>/<center>    pictures and what the pages say
+ *   HOME/sheets/<tree>/<center>                before beside after (`index.html` for a person), `whole.md`, `clothes.md`, `faults.md`
+ *   docs/design/coverage/proven/<center>.json  for `coverage.mjs`; docs/design/coverage/found/<center>.json what a press met
+ */
+import { execFileSync, spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { createServer } from 'node:net';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { hashes, register, takeIn } from '../../docs/design/coverage.mjs';
+import { CENTERS } from '../../docs/design/surfaces.mjs';
+import { comparedAll, knownIn, written } from './compare.mjs';
+import { lost } from './tour/compared.mjs';
+import { fileName, toldIn } from './tour/kept.mjs';
+import { draw, paired, sizeIn } from './tour/sheets.mjs';
+
+const OWN = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const flags = Object.fromEntries(process.argv.slice(2).filter((one) => one.startsWith('--')).map((one) => { const [key, ...rest] = one.slice(2).split('='); return [key, rest.length > 0 ? rest.join('=') : true]; }));
+const center = process.argv.slice(2).find((one) => !one.startsWith('--')) ?? null;
+const stop = (why) => { console.error(why); process.exit(2); };
+if (!flags['self-test'] && !CENTERS.some(([key]) => key === center)) stop(`Which center: ${CENTERS.map(([key]) => key).join(', ')}`);
+
+const HOME = resolve(String(flags.home ?? process.env.PROOF_HOME ?? stop('Where is proof.json? Say it with --home or PROOF_HOME.')));
+const set = JSON.parse(readFileSync(join(HOME, 'proof.json'), 'utf8'));
+const TREE = resolve(typeof flags.tree === 'string' ? flags.tree : OWN);
+const NAME = basename(TREE);
+const DESIGN = join(OWN, 'docs/design/coverage');
+const PSQL = ['-U', set.superuser ?? 'postgres', '-h', '127.0.0.1', '-qAt'];
+
+/** Whoever opens a center besides the owner: somebody of another company, and somebody who may not. */
+const OTHERS = { workforce: ['workforce_half', 'workforce_without'], enterprise: ['enterprise_marketing', 'enterprise_without'] };
+const readersOf = (name) => OTHERS[name] ?? ['reader', 'few'];
+
+/** How a center is gone through: once with everything pressed, then in every other window, held back, and as somebody else. */
+const STEPS = {
+    pressed: { corners: 'ar-light-desktop,ar-dark-desktop', more: ['--press'] },
+    windows: { corners: 'en-light-desktop,en-dark-desktop,ar-light-narrow,ar-dark-narrow,en-light-narrow,en-dark-narrow', more: [] },
+    states: { corners: 'ar-light-desktop,ar-dark-narrow', more: ['--states=loading,error,forbidden,offline'] },
+    readers: { corners: 'ar-light-desktop', more: [`--as=${readersOf(center).join(',')}`] },
+};
+const steps = flags.quick ? ['pressed'] : typeof flags.steps === 'string' ? flags.steps.split(',') : Object.keys(STEPS);
+for (const one of steps) if (!STEPS[one]) stop(`Which steps: ${Object.keys(STEPS).join(', ')}`);
+
+/* ── Its own copy of the world, and a free door ──────────────────────────────────────────── */
+
+const copies = new Set();
+function copyOf(name) {
+    const run = (sql) => execFileSync('psql', [...PSQL, '-c', sql], { stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim();
+    if (run(`select 1 from pg_database where datname = '${name}'`) === '1') return name;
+    try { run(`create database ${name} template ${set.world} owner ${set.owner ?? 'premier'}`); } catch (error) { stop(`No copy of ${set.world} could be made: ${error.stderr ?? error.message}`); }
+
+    return name;
+}
+const drop = (name) => { try { execFileSync('psql', [...PSQL, '-c', `drop database if exists ${name}`], { stdio: 'ignore' }); } catch { /* Somebody still looks at it; the next run takes it. */ } };
+const freePort = () => new Promise((done) => { const server = createServer().listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => done(port)); }); });
+
+let child = null;
+const minutes = () => Math.round((Date.now() - began) / 6000) / 10;
+const began = Date.now();
+async function tour(out, tree, database, only, { corners, more }, extra = []) {
+    mkdirSync(out, { recursive: true });
+    const port = await freePort();
+    child = spawn('nice', ['-n', '5', 'node', join(OWN, 'tools/screens/tour.mjs'), `--serve=${port}`, '--says', '--pictures', '--go-on', `--workers=${flags.workers ?? 2}`, `--only=${only}`, `--corners=${corners}`, ...(set.now ? [`--now=${set.now}`] : []), ...(set.letters ? [`--letters=${set.letters}`] : []), ...more, ...extra], {
+        stdio: ['ignore', 'pipe', 'pipe'], detached: true,
+        env: { ...process.env, TOUR_TREE: tree, DB_DATABASE: database, SHOT_TOKENS: set.tokens, SHOT_DIR: out, ...(set.playwright ? { PLAYWRIGHT_PATH: set.playwright } : {}) },
+    });
+    let said = '';
+    for (const pipe of [child.stdout, child.stderr]) pipe.on('data', (text) => { said = `${said}${text}`.slice(-2000); });
+    const code = await new Promise((done) => { child.on('close', done); });
+    child = null;
+    if (code !== 0 && code !== 1) stop(`The tour could not be made:\n${said}`);
+}
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { if (child) try { process.kill(-child.pid, 'SIGINT'); } catch { /* It is gone. */ } setTimeout(() => { for (const one of copies) drop(one); process.exit(2); }, 4000); });
+
+if (flags['self-test']) { const { selfTest } = await import('./tour/taken-out.mjs'); process.exit(await selfTest({ set, tree: TREE, port: await freePort(), copyOf, drop, addresses: typeof flags['self-test'] === 'string' ? flags['self-test'].split(',') : undefined })); }
+
+/* ── Which pages, and what both releases say of them ─────────────────────────────────────── */
+
+const lines = await register(OWN);
+const wanted = typeof flags.only === 'string' ? new RegExp(flags.only) : null;
+const mine = lines.filter((line) => line.kind === 'page' && !line.gone && line.center === center && (!wanted || wanted.test(line.name)));
+if (mine.length === 0) stop('No page of this center is called so.');
+const names = new Set(mine.map(({ name }) => name));
+const only = `^(?:${[...names].map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$`;
+
+const BEFORE = join(HOME, 'before');
+const AFTER = join(HOME, `after-${NAME}`, center);
+if (!flags.after) {
+    const base = copyOf(set.world_before ?? `${set.world}_before`);
+    for (const one of steps) await tour(BEFORE, set.before, base, only, STEPS[one]);
+    console.log(`${mine.length} pages as they were, ${minutes()} minutes.`);
+}
+if (flags.before) process.exit(0);
+
+const inCenter = (one) => names.has(one.name);
+const before = toldIn(BEFORE).filter(inCenter);
+if (!flags['go-on'] && !flags.compare) for (const folder of ['says', 'held', 'pictures']) for (const file of existsSync(join(AFTER, folder)) ? readdirSync(join(AFTER, folder)) : []) if (!wanted || before.some((one) => file.startsWith(`${fileName(one).split('.').slice(0, 2).join('.')}.`))) rmSync(join(AFTER, folder, file));
+if (!flags.compare) {
+    const copy = copyOf(`${set.world}_${NAME.replace(/\W/g, '_')}_${center}`);
+    copies.add(copy);
+    for (const one of steps) await tour(AFTER, TREE, copy, only, STEPS[one], [`--like=${BEFORE}`, '--clothes', ...(one === 'windows' ? ['--judged'] : [])]);
+    drop(copy);
+    console.log(`${mine.length} pages as they are, ${minutes()} minutes.`);
+}
+const after = toldIn(AFTER).filter(inCenter);
+
+/* ── Whole, working, and in the new clothes ──────────────────────────────────────────────── */
+
+const SHEETS = join(HOME, 'sheets', NAME, center);
+const { renamed, reasons } = knownIn();
+const pages = comparedAll(before, after, { renamed, reasons, fits: ({ name }) => names.has(name) });
+const kindsOfFaults = new Set(['broken', 'answer', 'waits', 'closed']);
+const faultsOf = (records) => new Set(records.flatMap(({ opening }) => (opening?.faults ?? []).map(({ kind, what }) => `${kind}: ${what}`)));
+const held = (folder) => (existsSync(join(folder, 'held')) ? readdirSync(join(folder, 'held')).map((name) => JSON.parse(readFileSync(join(folder, 'held', name), 'utf8'))).filter(inCenter) : []);
+const heldAfter = held(AFTER);
+const hash = hashes(lines);
+const today = new Date().toISOString().slice(0, 10);
+const proven = existsSync(join(DESIGN, `proven/${center}.json`)) ? JSON.parse(readFileSync(join(DESIGN, `proven/${center}.json`), 'utf8')) : {};
+const clothes = [];
+const broken = [];
+for (const line of mine) {
+    const [was, is] = [before, after].map((all) => all.filter((one) => one.name === line.name));
+    const found = pages.filter(({ page }) => page === line.name);
+    const old = faultsOf(was);
+    const others = readersOf(center);
+    // Whoever may not open a page is refused, before as after.
+    const fresh = is.flatMap(({ reader, address, language, width, opening }) => (opening?.faults ?? []).filter(({ kind, what }) => !old.has(`${kind}: ${what}`) && !(others.includes(reader) && kind === 'answer' && /^40[34] /.test(what))).map((fault) => ({ ...fault, address, reader, language, width })));
+    broken.push(...fresh);
+    const marks = [...Map.groupBy(is.flatMap((one) => (one.clothes ?? []).map((mark) => ({ ...mark, page: line.name, address: one.address, width: one.width }))), ({ kind, what, file }) => `${kind} ${what} ${file}`).values()].map(([one]) => one);
+    clothes.push(...marks);
+    const made = new Set();
+    for (const one of is) for (const theme of ['light', 'dark']) if (one.reader === 'owner' && existsSync(join(AFTER, 'pictures', `${fileName(one, theme)}.jpg`)) && (was.length === 0 || existsSync(join(BEFORE, 'pictures', `${fileName(one, theme)}.jpg`)))) made.add(`${one.language} ${theme} ${one.width}`);
+    if (is.length === 0 && was.length === 0) continue;
+    const states = [...new Set(heldAfter.filter((one) => one.name === line.name).map(({ state }) => state))].sort();
+    const kept = flags.quick || steps.length < 4 ? proven[line.id] ?? {} : {};
+    proven[line.id] = {
+        ...kept, on: today,
+        pictures: [...new Set([...(kept.pictures ?? []), ...made])].sort(), states: [...new Set([...(kept.states ?? []), ...states])].sort(),
+        whole: { of: hash.get(line.id), open: found.reduce((sum, one) => sum + lost(one), 0) + (was.length > 0 && is.length === 0 ? 1 : 0), said: found.reduce((sum, one) => sum + one.told.length, 0), windows: found.length, ...(found.some(({ left }) => left) ? { left: Math.max(...found.map(({ left }) => left ?? 0)) } : {}) },
+        works: { of: hash.get(line.id), open: fresh.length, readers: [...new Set(is.map(({ reader }) => reader))].sort(), pressed: is.reduce((sum, { presses = [] }) => sum + presses.length, 0) },
+        clothes: marks.length,
+    };
+}
+mkdirSync(SHEETS, { recursive: true });
+const byLine = (all) => `{\n${Object.keys(all).sort().map((id) => `${JSON.stringify(id)}:${JSON.stringify(all[id])}`).join(',\n')}\n}\n`;
+if (!flags.dry) {
+    for (const folder of ['proven', 'found']) mkdirSync(join(DESIGN, folder), { recursive: true });
+    writeFileSync(join(DESIGN, `proven/${center}.json`), byLine(proven));
+    const known = existsSync(join(DESIGN, `found/${center}.json`)) ? JSON.parse(readFileSync(join(DESIGN, `found/${center}.json`), 'utf8')) : {};
+    writeFileSync(join(DESIGN, `found/${center}.json`), byLine({ ...known, ...takeIn(after.filter(({ reader }) => reader === 'owner')) }));
+}
+
+if (!flags.quick || flags.sheets) {
+    const { chromium } = createRequire(import.meta.url)(set.playwright ?? 'playwright');
+    const browser = await chromium.launch();
+    const those = new Set([...before, ...after].map((one) => fileName(one).split('.').slice(0, 2).join('.')));
+    const sizes = new Map();
+    const sizeOf = (file) => { if (!sizes.has(file)) sizes.set(file, sizeIn(readFileSync(file))); return sizes.get(file); };
+    const sheets = await draw(browser, SHEETS, paired(join(BEFORE, 'pictures'), join(AFTER, 'pictures'), ({ reader, page }) => those.has(`${reader}.${page}`)), sizeOf);
+    await browser.close();
+    console.log(`${sheets.length} sheets in ${SHEETS}`);
+}
+writeFileSync(join(SHEETS, 'whole.md'), written(pages, { all: Boolean(flags.all) }));
+writeFileSync(join(SHEETS, 'faults.md'), ['# What does not work', '', ...[...Map.groupBy(broken, ({ kind, what, file }) => `${kind}: ${what}${file ? ` (${file})` : ''}`)].map(([what, all]) => `- ${what}; ${all.length} times, first at ${all[0].address} (${all[0].reader}, ${all[0].language}, ${all[0].width})`), ''].join('\n'));
+writeFileSync(join(SHEETS, 'clothes.md'), ['# What is left of the old clothes', '', ...[...Map.groupBy(clothes, ({ kind }) => kind)].sort(([, a], [, b]) => b.length - a.length).flatMap(([kind, all]) => [`## ${kind} (${all.length})`, '', ...[...Map.groupBy(all, ({ what, file }) => `${what}${file ? ` in ${file.replace('backend/resources/js/', '')}` : ''}`)].map(([what, some]) => `- ${what}: ${[...new Set(some.map(({ page }) => page))].slice(0, 6).join(', ')}${some.length > 6 ? ' …' : ''}`), ''])].join('\n'));
+
+const sum = (of) => pages.reduce((all, one) => all + one[of].length, 0);
+const worst = broken.filter(({ kind }) => kindsOfFaults.has(kind)).length;
+console.log(`${pages.filter(({ whole }) => whole).length} of ${pages.length} openings are whole: gone ${sum('gone')}, changed ${sum('changed')}, fewer ${sum('less')}, explained ${sum('told')}. ${broken.length} faults that were not there before, ${worst} of them break something. ${clothes.length} marks of the old clothes. ${minutes()} minutes. ${SHEETS}/whole.md, faults.md, clothes.md`);
+process.exit(pages.every(({ whole }) => whole) && broken.length === 0 ? 0 : 1);

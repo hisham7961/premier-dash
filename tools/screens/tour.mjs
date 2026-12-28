@@ -14,7 +14,7 @@
  *   --only=REGEX      pages whose address or name in the router fits, as `--only='^/legal/tax'`
  *   --as=NAMES        whose tokens of the file, `owner` unless said otherwise; `all` is every one of
  *                     READERS below, and `guest` is somebody who is not signed in
- *   --languages=ar,en  --themes=light,dark  --widths=desktop,phone (and tablet)
+ *   --languages=ar,en  --themes=light,dark  --widths=desktop,phone (and tablet, and narrow for 375 points)
  *   --corners=...     `ar-light-desktop,en-dark-phone`: these alone, in place of the three above
  *   --records=2       how many records of one kind are opened, those that differ most from each other
  *   --offices=trading  which offices of the AI Workforce Center its pages are opened in, by the names in the
@@ -61,7 +61,8 @@ let ended = null;
 
 /** Where what the pages say is written, and what another run opened. */
 const SAYS = flags.says ? join(OUT, 'says') : null;
-if (SAYS) mkdirSync(SAYS, { recursive: true });
+const HELD = join(OUT, 'held'); // With its answers held back a page is a picture, and what it says is not compared.
+if (SAYS) for (const folder of [SAYS, HELD]) mkdirSync(folder, { recursive: true });
 const LIKE = typeof flags.like === 'string' ? toldIn(flags.like) : null;
 const NOW = typeof flags.now === 'string' ? flags.now : null;
 if (NOW) process.env.TOUR_NOW = NOW; // For the server, where this starts one.
@@ -129,7 +130,8 @@ const met = new Set();
 
 /** Opens one view and takes down what came of it. */
 async function visit(lane, view, options) {
-    const kept = SAYS && (view.state ?? 'ordinary') === 'ordinary' ? join(SAYS, `${fileName(view)}.json`) : null;
+    const isHeld = (view.state ?? 'ordinary') !== 'ordinary';
+    const kept = SAYS ? join(isHeld ? HELD : SAYS, `${fileName(view)}.json`) : null;
     const isThere = Boolean(flags['go-on']) && kept !== null && existsSync(kept);
     const kind = [view.reader, view.language, view.width, view.page].join(' ');
     const most = !SAYS ? undefined : { ...(view.most ?? (met.has(kind) ? AGAIN : MOST)), ...(flags.presses ? { presses: Number(flags.presses) } : {}) };
@@ -137,8 +139,8 @@ async function visit(lane, view, options) {
     const { faults: found, ...result } = isThere ? JSON.parse(readFileSync(kept, 'utf8')).opening : await open(lane, { ...view, most }, options);
     const { told, asked: paths, ...opening } = result;
     // What was cut off is taken down by the next run, and whoever goes on has to find nothing of it.
-    if (kept && !isThere && told && ended === null) {
-        writeFileSync(kept, JSON.stringify({ address: view.address, page: view.page, name: view.name, reader: view.reader, language: view.language, width: view.width, from: view.found ?? null, most, ...told, opening: { ...opening, asked: [...paths], faults: found } }));
+    if (kept && !isThere && (told || (isHeld && opening.opened)) && ended === null) {
+        writeFileSync(kept, JSON.stringify({ address: view.address, page: view.page, name: view.name, reader: view.reader, language: view.language, width: view.width, ...(isHeld ? { state: view.state } : {}), from: view.found ?? null, most, ...told, opening: { ...opening, asked: [...paths], faults: found } }));
     }
     const { reader, address, page, name, language, width, themes, found: from = null, state = 'ordinary' } = view;
     // An address out of the list of records that no page of this reader's led to: that it is refused
@@ -193,7 +195,8 @@ async function find(reader, wanted = fits) {
     if (who?.is_owner === true) owners.add(reader);
     const route = await first(reader);
     // The same records as another run opened, whatever this one would have chosen, and what the router has besides.
-    const like = LIKE?.filter((one) => one.reader === reader && one.language === WINDOWS[0].language && one.width === WINDOWS[0].width) ?? null;
+    const isHere = (one) => one.language === WINDOWS[0].language && one.width === WINDOWS[0].width;
+    const like = LIKE ? [...new Map(LIKE.filter((one) => one.reader === reader).sort((a, b) => isHere(a) - isHere(b)).map((one) => [one.address, one])).values()] : null;
     const seen = (one) => ({ ...one, reader, ...WINDOWS[0] });
     const queue = [];
     const judged = new Map();
@@ -219,7 +222,7 @@ async function find(reader, wanted = fits) {
         }
     };
 
-    if (like) {
+    if (like?.length > 0) {
         const names = new Set(like.map(({ name }) => name));
         queue.push(...like.filter(wanted).map(({ address, page, name, from, most }) => seen({ address, page, name, found: from, most })), ...route.all().filter((one) => wanted(one) && !names.has(one.name)).map(seen));
         await through(queue, visit);

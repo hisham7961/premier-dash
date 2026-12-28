@@ -1,6 +1,6 @@
 # Audit of the design, before anything is changed
 
-27 December 2026, tree at `eabc9b7b5`. Seen with an invented business: 68 web pictures and the phone pictures listed in `BEFORE.md`, all looked at, and the running pages measured in the browser. What each part reaches is counted in `COMPONENTS.md`, every page is in `INVENTORY.md`: **428 web pages, 452 phone screens, 36 phone sheets.**
+27 December 2026, tree at `eabc9b7b5`. Seen with an invented business: 68 web pictures and the phone pictures listed in `BEFORE.md`, all looked at, and the running pages measured in the browser. What each part reaches is counted in `COMPONENTS.md`, every page is in `coverage/web.md`: **428 web pages, 452 phone screens, 36 phone sheets.**
 
 ## In one paragraph
 

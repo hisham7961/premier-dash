@@ -24,6 +24,8 @@ export function whereabouts(marks) {
 
         return { file, at: steps.join(' > ') };
     };
+    /** The files whose parts stand on the page now. One without a style of its own bears no mark and is not among them. */
+    globalThis.__filesHere = () => [...new Set([...document.querySelectorAll('body *')].flatMap((el) => el.getAttributeNames().map((name) => (name.startsWith('data-v-') ? marks[name.slice(7, 15)] : null)).filter(Boolean)))];
 }
 
 export function judge({ locale, theme, phone, signs, aName, letters }) {

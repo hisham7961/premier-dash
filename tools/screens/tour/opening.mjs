@@ -12,7 +12,8 @@ import { A_NAME, LETTERS, SIGNS } from './signs.mjs';
 import { tellAll } from './telling.mjs';
 import { faultOf, isSaid, READ_IN, textsOf } from './words.mjs';
 
-export const SIZES = { desktop: { width: 1440, height: 1000 }, phone: { width: 390, height: 844 }, tablet: { width: 820, height: 1180 } };
+export const SIZES = { desktop: { width: 1440, height: 1000 }, phone: { width: 390, height: 844 }, narrow: { width: 375, height: 812 }, tablet: { width: 820, height: 1180 } };
+export const HELD_IN_A_HAND = new Set(['phone', 'narrow']);
 const PATIENCE = 45_000;
 /** As the server refuses and as it fails, in `bootstrap/app.php`. */
 const ANSWERS = {
@@ -42,7 +43,7 @@ export class Lane {
         if (this.#key !== key) {
             await this.leave();
             this.#key = key;
-            this.#window = await this.browser.newContext({ viewport: SIZES[width], locale: language, reducedMotion: 'reduce', deviceScaleFactor: 1, hasTouch: width === 'phone', acceptDownloads: true });
+            this.#window = await this.browser.newContext({ viewport: SIZES[width], locale: language, reducedMotion: 'reduce', deviceScaleFactor: 1, hasTouch: HELD_IN_A_HAND.has(width), acceptDownloads: true });
             await this.#window.addInitScript(whereabouts, this.marks);
             if (this.now) await this.#window.addInitScript(isNow, Date.parse(this.now));
             await this.letters?.(this.#window);
@@ -224,7 +225,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
                     await page.emulateMedia({ colorScheme: theme });
                     await settled(page, pending, { heedful: false, patience: 2000 });
                 }
-                const seen = await page.evaluate(judge, { locale: language, theme, phone: width === 'phone', signs: SIGNS, aName: A_NAME, letters: LETTERS });
+                const seen = await page.evaluate(judge, { locale: language, theme, phone: HELD_IN_A_HAND.has(width), signs: SIGNS, aName: A_NAME, letters: LETTERS });
                 for (const fault of seen.faults) {
                     const ofTheme = ['contrast', 'theme'].includes(fault.kind);
                     // What looks like a key and came with an answer is the server's code, and no word that is missing here.

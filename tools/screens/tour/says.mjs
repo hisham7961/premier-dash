@@ -302,7 +302,7 @@ export function reads({ folded = false } = {}) {
     const dialogs = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')].filter(shown).map((el) => ({ n: nameOf(el), file: whereOf(el).file, inner: [...new Set([...el.querySelectorAll('*')].map((one) => whereOf(one).file).filter(Boolean))].slice(0, 8), form: el.querySelector('form') !== null }));
     const states = [...document.querySelectorAll('[role="status"], [role="alert"]')].filter((el) => shown(el) && partOf(el) !== 'frame').map((el) => cut(clean(el.textContent), 80)).filter(Boolean);
 
-    return { things, rounds: texts, tabs, dialogs, states, heading: clean(headings.find((one) => one.tagName === 'H1')?.textContent), window: document.title, tall: document.documentElement.scrollHeight };
+    return { things, rounds: texts, tabs, dialogs, states, files: globalThis.__filesHere?.() ?? [], heading: clean(headings.find((one) => one.tagName === 'H1')?.textContent), window: document.title, tall: document.documentElement.scrollHeight };
 }
 
 /** What makes two things the same thing, wherever on the page and however often they stand. */

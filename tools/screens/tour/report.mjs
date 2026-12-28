@@ -124,7 +124,7 @@ export function write(folder, { faults: found, views, pageless = [], awaited = [
         lines.push('');
     }
 
-    const long = [...Map.groupBy(views.filter(({ tall, width }) => tall > LONG[width ?? 'phone']), ({ page, width }) => `${page} ${width}`).values()]
+    const long = [...Map.groupBy(views.filter(({ tall, width }) => tall > (LONG[width] ?? LONG.phone)), ({ page, width }) => `${page} ${width}`).values()]
         .map((mine) => mine.reduce((most, one) => (one.tall > most.tall ? one : most))).sort((a, b) => b.tall - a.tall);
     if (long.length > 0) {
         lines.push('## The longest pages', '', `Above ${LONG.desktop} points at a desk and ${LONG.phone} on a phone, which is no fault by itself.`, '');
