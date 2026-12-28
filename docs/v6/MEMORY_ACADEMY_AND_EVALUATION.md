@@ -112,7 +112,7 @@ A result and a decision that is over lead to a lesson that is tied to them.
 
 ## 6. Quality and evaluation
 
-**Three counts that are never added.** The exercises of the Academy ask whether an employee may begin. The 436 questions of
+**Three counts that are never added.** The exercises of the Academy ask whether an employee may begin. The 445 questions of
 `premier:ai-evaluation` ask about the assistant. The cases of this section ask whether employees do their work as it was worked out
 by hand. Each has its own rules, and the page the command writes gives each its own line.
 

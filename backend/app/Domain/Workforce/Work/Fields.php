@@ -23,6 +23,8 @@ final readonly class Fields
     private const CALLED_IN = [
         'about' => ['legal_rules.kind'], 'contract_type' => ['legal_contracts.types'], 'type' => ['strategy_chances.types'],
         'kind' => ['strategy_board.kinds', 'strategy_look.kinds'],
+        // A question that is tried over the center is called by the question itself, as the page of it calls it.
+        'question' => ['enterprise_whatif.questions'],
     ];
 
     /** What an order says in general and a skill asks for by its own name. */

@@ -44,7 +44,7 @@ final class TheCommandThatJudgesTest extends TestCase
         $cases = array_filter(Cases::all(), static fn (JudgedCase $one): bool => $one->role === 'expense_controller');
         $this->assertStringContainsString(count($cases).' cases of their own', $page);
 
-        foreach (['| expense_controller | ', '| expense_analysis | ', '| prepared: good | ', '| no model | ', '**No provider was asked.**', 'none, nobody was asked', 'too small to say anything', 'Not looked at by an accountant', 'Questions of the assistant: 436'] as $words) {
+        foreach (['| expense_controller | ', '| expense_analysis | ', '| prepared: good | ', '| no model | ', '**No provider was asked.**', 'none, nobody was asked', 'too small to say anything', 'Not looked at by an accountant', 'Questions of the assistant: 445'] as $words) {
             $this->assertStringContainsString($words, $page);
         }
 

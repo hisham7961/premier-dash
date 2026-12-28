@@ -38,6 +38,21 @@ final readonly class EnterpriseGround
     }
 
     /**
+     * Whether any company of the center stands open to this reader at all, whatever is in view now.
+     *
+     * Asked before a tool of the center is offered and before one is run, so that a reader with no such
+     * company is neither shown the nine nor answered by them. It is about the reader and not about the
+     * question: which of the companies open to them the question reaches is {@see one()}, and that is
+     * where several in view, one that was turned off and one whose books they only half hold are told
+     * apart. A company of the center need have no books in Odoo; one that is not of the center has
+     * nothing here whether or not it has books.
+     */
+    public function anyOpenTo(User $reader): bool
+    {
+        return OpenCompanies::of($reader) !== [];
+    }
+
+    /**
      * Every right something in the center can rest on. One asked for by a page or a tool that is missing here would leave
      * what was kept open after it is taken away, so `NothingKeptOutlivesItsRightTest` asks all of them for theirs.
      *

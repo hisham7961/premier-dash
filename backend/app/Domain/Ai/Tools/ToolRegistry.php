@@ -9,8 +9,10 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Privacy\Minimiser;
+use App\Domain\Ai\Tools\Enterprise\EnterpriseGround;
 use App\Domain\Ai\Tools\Enterprise\EnterpriseTool;
 use App\Domain\Ai\Tools\Strategy\StrategyTool;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Support\Redactor;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
@@ -146,24 +148,28 @@ final class ToolRegistry
      */
     public function definitions(ToolContext $context): array
     {
-        $out = [];
+        // Nine of them stand on the same companies of the same center, and each would otherwise ask the
+        // database whose they are again. Nothing here writes, so one answer holds for the whole pass.
+        return ReadOnce::during(function () use ($context): array {
+            $out = [];
 
-        foreach ($this->tools as $tool) {
-            if (! $this->isOpenIn($context, $tool)) {
-                continue;
+            foreach ($this->tools as $tool) {
+                if (! $this->isOpenIn($context, $tool)) {
+                    continue;
+                }
+
+                $out[] = [
+                    'type' => 'function',
+                    'function' => [
+                        'name' => $tool->key(),
+                        'description' => $tool->purpose(),
+                        'parameters' => $tool->schema(),
+                    ],
+                ];
             }
 
-            $out[] = [
-                'type' => 'function',
-                'function' => [
-                    'name' => $tool->key(),
-                    'description' => $tool->purpose(),
-                    'parameters' => $tool->schema(),
-                ],
-            ];
-        }
-
-        return $out;
+            return $out;
+        });
     }
 
     /**
@@ -181,15 +187,17 @@ final class ToolRegistry
      */
     public function ceiling(ToolContext $context): string
     {
-        $levels = [];
+        return ReadOnce::during(function () use ($context): string {
+            $levels = [];
 
-        foreach ($this->tools as $tool) {
-            if ($this->isOpenIn($context, $tool)) {
-                $levels[] = $tool->ceiling();
+            foreach ($this->tools as $tool) {
+                if ($this->isOpenIn($context, $tool)) {
+                    $levels[] = $tool->ceiling();
+                }
             }
-        }
 
-        return $levels === [] ? Classification::NONE : Classification::highest($levels);
+            return $levels === [] ? Classification::NONE : Classification::highest($levels);
+        });
     }
 
     /** Whether this reader holds what it asks for, and it has anything to read in this scope. */
@@ -198,7 +206,30 @@ final class ToolRegistry
         $permission = $tool->permission();
 
         return ($permission === null || $context->user->hasPermission($permission))
-            && ! ($context->companies->isEmpty() && self::readsTheBooks($tool));
+            && ! self::hasNothingToRead($context, $tool);
+    }
+
+    /**
+     * Whether there is nothing at all for it to read here, whatever the question.
+     *
+     * Two kinds of nothing. A tool of the books has nothing without a company from Odoo in scope.
+     *
+     * Every tool of the connectivity center reads a company **of that center** and has nothing whatever to
+     * say without one: its answer is a page of the center, its coverage and the sources behind it. Its
+     * permission is one of a legal person's records, so by that name alone it would look like something a
+     * reader with no books at all could still use, and it is not — a legal person the center is off for
+     * has no page there whether or not Odoo has its books. So the center is asked whose it is open to, by
+     * {@see EnterpriseGround::anyOpenTo()}, which is the one place that knows. Which of those the question
+     * reaches is asked again when the tool runs, and that is where several in view, one turned off and
+     * books only half held are told apart.
+     */
+    private static function hasNothingToRead(ToolContext $context, AiTool $tool): bool
+    {
+        if ($tool instanceof EnterpriseTool) {
+            return ! app(EnterpriseGround::class)->anyOpenTo($context->user);
+        }
+
+        return $context->companies->isEmpty() && self::readsTheBooks($tool);
     }
 
     /**
@@ -304,7 +335,7 @@ final class ToolRegistry
             throw ToolRefused::notPermitted($permission, $context->user);
         }
 
-        if ($context->companies->isEmpty() && self::readsTheBooks($tool)) {
+        if (self::hasNothingToRead($context, $tool)) {
             throw ToolRefused::noCompanies();
         }
 
