@@ -52,7 +52,7 @@ const written = computed(() => thinned(props.periods.map((one) => one.short ?? o
       <component
         :is="opens(way.to) ? 'router-link' : 'span'" v-for="way in ways.filter(({ last }) => last)" :key="way.key" :to="opens(way.to) ?? undefined" class="ranks__name" :class="{ 'is-quiet': near !== null && near !== way.key }"
         :style="{ inlineSize: `${end - 8}px`, insetBlockStart: `${way.last[1]}px` }" @pointerenter="near = way.key" @focus="near = way.key" @blur="near = null"
-      ><b dir="auto">{{ way.name }}</b><small class="num"><span v-if="way.moved" :class="way.moved > 0 ? 'is-up' : 'is-down'">{{ way.moved > 0 ? '▲' : '▼' }}{{ Math.abs(way.moved) }}</span><span>{{ way.say }}</span></small></component>
+      ><b dir="auto">{{ way.name }}</b><small class="num"><span v-if="way.moved" :class="way.moved > 0 ? 'is-up' : 'is-down'"><svg class="way__sign" viewBox="0 0 8 7" width="8" height="7" aria-hidden="true"><path :d="way.moved > 0 ? 'M4 0L8 7H0z' : 'M4 7L0 0H8z'" /></svg>{{ way.moved > 0 ? '+' : '−' }}{{ Math.abs(way.moved) }}</span><span>{{ way.say }}</span></small></component>
     </div>
     <div class="ranks__periods" aria-hidden="true"><span v-for="(period, n) in periods" v-show="written.has(n)" :key="period.key" :style="{ left: `${x(n)}px` }">{{ period.short ?? period.name }}</span></div>
     <p v-for="way in outside" :key="`o${way.key}`" class="ranks__out"><i :style="{ background: `var(--${way.hue}-hue)` }" /><span dir="auto">{{ way.name }}</span> {{ missing() }}</p>
@@ -77,7 +77,8 @@ const written = computed(() => thinned(props.periods.map((one) => one.short ?? o
 .ranks__name small { display: flex; gap: 10px; font-size: var(--type-0); color: var(--text-2); }
 .ranks__name:is(a):hover b { text-decoration: underline; text-underline-offset: 3px; }
 .is-up { color: var(--good); }
-.is-down { color: var(--bad); }
+.is-down { color: var(--out); }
+.ranks .way__sign { position: static; display: inline-block; overflow: visible; margin-inline-end: 3px; fill: currentColor; vertical-align: 0; }
 .ranks__periods { position: relative; block-size: 18px; margin-block-start: 6px; font-size: var(--type-0); color: var(--text-3); }
 .ranks__periods span { position: absolute; translate: -50% 0; white-space: nowrap; }
 .ranks__out { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: var(--type-0); color: var(--text-2); }
