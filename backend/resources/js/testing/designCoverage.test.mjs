@@ -349,5 +349,8 @@ test('pages that are proven on many machines are dealt out once each, and what n
     assert.deepEqual(all.map(({ name, pages }) => [name, pages]), [['legal 1 of 3', 8], ['legal 2 of 3', 8], ['legal 3 of 3', 7], ['sales', 1]]);
     for (const { kind, name, center, gone } of register) assert.equal(all.filter((one) => one.center === center && new RegExp(one.only).test(name)).length, kind === 'page' && !gone ? 1 : 0, name);
     assert.deepEqual(parts('legal:page-1$ sales', register).map(({ center, pages }) => [center, pages]), [['legal', 1], ['sales', 1]]);
-    for (const asked of ['', 'nowhere', 'sales:legal']) assert.throws(() => parts(asked, register));
+    const app = [...register, { kind: 'screen', name: 'plans/PlanScreen', center: 'legal' }, { kind: 'screen', name: 'RiskScreen', center: 'legal' }, { kind: 'screen', name: 'HomeScreen', center: 'dashboard' }];
+    assert.deepEqual(parts('phone/everything', app).map(({ key, phone, pages }) => [key, phone, pages]), [['phone-legal-1-1', true, 2], ['phone-dashboard-1-1', true, 1]], 'the screens of the app are asked for by themselves');
+    assert.deepEqual(parts('phone/legal:Plan legal:page-2$', app).map(({ phone, only }) => [phone, only]), [[true, '^(?:plans/PlanScreen)$'], [false, '^(?:legal\\.page-2)$']]);
+    for (const asked of ['', 'nowhere', 'sales:legal', 'phone/sales']) assert.throws(() => parts(asked, app));
 });

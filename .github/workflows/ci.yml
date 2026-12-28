@@ -41,7 +41,7 @@ on:
         default: everything
         options: [everything, backend, backend-tests, frontend, mobile, android, secrets, dependencies, deployment, upgrade, proof]
       pages:
-        description: 'With "proof": which pages, as "sales customers", "legal:^legal\.risk" or "everything"'
+        description: 'With "proof": which pages, as "sales customers", "legal:^legal\.risk", "phone/sales" or "everything"'
         type: string
         default: ''
       clock:
@@ -1184,7 +1184,7 @@ jobs:
   # a day on one machine. Here the pages are dealt out to as many as there are. Everything in it is invented: the world
   # is made by `tools/screens/proof/world.sh` and nothing of anybody's is in it.
   #
-  #   gh workflow run ci.yml --ref BRANCH -f only=proof -f pages='sales customers'
+  #   gh workflow run ci.yml --ref BRANCH -f only=proof -f pages='sales customers phone/sales'
   proof-world:
     name: Proof — the invented world, and which pages where
     runs-on: ubuntu-latest
@@ -1290,6 +1290,7 @@ jobs:
       DB_USERNAME: premier
       DB_PASSWORD: premier
       REDIS_PASSWORD: ''
+      PHONE: ${{ matrix.phone && '--phone' || '' }}
 
     services: *world-services
 
@@ -1306,8 +1307,8 @@ jobs:
         id: before
         uses: actions/cache/restore@v4
         with:
-          path: ${{ runner.temp }}/home/before
-          key: proof-before-${{ env.BEFORE }}-${{ matrix.key }}-${{ hashFiles('tools/screens/proof/**', 'tools/screens/tour/**', 'tools/screens/tour.mjs') }}-${{ needs.proof-world.outputs.world }}
+          path: ${{ runner.temp }}/home/before${{ matrix.phone && '-phone' || '' }}
+          key: proof-before-${{ env.BEFORE }}-${{ matrix.key }}-${{ hashFiles('tools/screens/proof/**', 'tools/screens/tour/**', 'tools/screens/tour*.mjs', 'mobile/test/live_*.dart') }}-${{ needs.proof-world.outputs.world }}
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -1321,6 +1322,13 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: backend/package-lock.json
+
+      - uses: subosito/flutter-action@v2
+        if: matrix.phone
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
 
       - name: Cache Composer packages
         uses: actions/cache@v4
@@ -1348,20 +1356,20 @@ jobs:
         if: steps.before.outputs.cache-hit != 'true'
         env:
           PROOF_HOME: ${{ runner.temp }}/home
-        run: node tools/screens/prove.mjs '${{ matrix.center }}' --only='${{ matrix.only }}' --workers=4 --before
+        run: node tools/screens/prove.mjs '${{ matrix.center }}' --only='${{ matrix.only }}' --workers=4 $PHONE --before
 
       - name: Keep that for the next time
         if: steps.before.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: ${{ runner.temp }}/home/before
+          path: ${{ runner.temp }}/home/before${{ matrix.phone && '-phone' || '' }}
           key: ${{ steps.before.outputs.cache-primary-key }}
 
       - name: The pages as they are, held against that
         env:
           PROOF_HOME: ${{ runner.temp }}/home
         # 1 says that something is gone or broken, which is for whoever designs the page. Only 2 says that there is no proof.
-        run: node tools/screens/prove.mjs '${{ matrix.center }}' --only='${{ matrix.only }}' --workers=4 --after --dry || test $? = 1
+        run: node tools/screens/prove.mjs '${{ matrix.center }}' --only='${{ matrix.only }}' --workers=4 $PHONE --after --dry || test $? = 1
 
       - name: What was found
         env:
@@ -1376,8 +1384,8 @@ jobs:
         with:
           name: told-${{ matrix.key }}
           path: |
-            ${{ runner.temp }}/home/before/says
-            ${{ runner.temp }}/home/before/held
+            ${{ runner.temp }}/home/before*/says
+            ${{ runner.temp }}/home/before*/held
             ${{ runner.temp }}/home/after/*/says
             ${{ runner.temp }}/home/after/*/held
             ${{ runner.temp }}/home/found/*.md
@@ -1388,8 +1396,9 @@ jobs:
         with:
           name: seen-${{ matrix.key }}
           path: |
-            ${{ runner.temp }}/home/before/pictures
+            ${{ runner.temp }}/home/before*/pictures
             ${{ runner.temp }}/home/after/*/pictures
             ${{ runner.temp }}/home/found/*.jpg
+            ${{ runner.temp }}/home/found/*.png
           compression-level: 0
           retention-days: 5

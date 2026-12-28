@@ -4,7 +4,8 @@
  *
  *   node tools/screens/proof/parts.mjs 'sales customers'                 every page of two centers
  *   node tools/screens/proof/parts.mjs 'legal:^legal\.(risk|duty)'       some pages of one, by a pattern of their names
- *   node tools/screens/proof/parts.mjs everything
+ *   node tools/screens/proof/parts.mjs 'phone/sales phone/legal:^Risk'   the same of the app: its screens
+ *   node tools/screens/proof/parts.mjs 'everything phone/everything'
  *
  * The pages are those of the register (`docs/design/coverage/register.json`). A part has a name that says what is in it, so the
  * same pages come together again the next time, and what the release before said of them is not taken down twice.
@@ -14,27 +15,31 @@ import { fileURLToPath } from 'node:url';
 
 /** So many pages take one machine about a quarter of an hour, opened in every window as they were and as they are. */
 const TOGETHER = 10;
+const PHONE = 'phone/';
 
 /** @param {{id: string, kind: string, name: string, center: string, gone?: boolean}[]} register */
 export function parts(asked, register, together = TOGETHER) {
-    const pages = register.filter(({ kind, gone }) => kind === 'page' && !gone);
-    const centers = [...new Set(pages.map(({ center }) => center))];
-    const words = asked.split(/\s+/).filter(Boolean).flatMap((word) => (word === 'everything' ? centers : [word]));
-    if (words.length === 0) throw new Error(`Say what is to be proven: everything, or ${centers.join(', ')}.`);
+    const [pages, screens] = ['page', 'screen'].map((of) => register.filter(({ kind, gone }) => kind === of && !gone));
+    const centersOf = (some) => [...new Set(some.map(({ center }) => center))];
+    const words = asked.split(/\s+/).filter(Boolean).flatMap((word) => (word === 'everything' ? centersOf(pages) : word === `${PHONE}everything` ? centersOf(screens).map((one) => PHONE + one) : [word]));
+    if (words.length === 0) throw new Error(`Say what is to be proven: everything, or ${centersOf(pages).join(', ')}.`);
 
     return words.flatMap((word) => {
-        const [center, ...pattern] = word.split(':');
-        if (!centers.includes(center)) throw new Error(`There is no center "${center}": ${centers.join(', ')}.`);
+        const phone = word.startsWith(PHONE);
+        const all = phone ? screens : pages;
+        const [center, ...pattern] = word.slice(phone ? PHONE.length : 0).split(':');
+        if (!centersOf(all).includes(center)) throw new Error(`There is no center "${center}": ${centersOf(all).join(', ')}.`);
         const fits = new RegExp(pattern.join(':'));
-        const names = pages.filter((one) => one.center === center && fits.test(one.name)).map(({ name }) => name).sort();
+        const names = all.filter((one) => one.center === center && fits.test(one.name)).map(({ name }) => name).sort();
         if (names.length === 0) throw new Error(`No page of ${center} is called so: ${pattern.join(':')}`);
         const many = Math.ceil(names.length / together);
+        const [title, key] = phone ? [`the phone, ${center}`, `phone-${center}`] : [center, center];
 
         // Dealt out one by one: neighbours in the alphabet are alike, and as long as each other.
         return Array.from({ length: many }, (_, at) => {
             const mine = names.filter((name, place) => place % many === at);
 
-            return { name: many === 1 ? center : `${center} ${at + 1} of ${many}`, key: `${center}-${at + 1}-${many}`, center, only: `^(?:${mine.map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$`, pages: mine.length };
+            return { name: many === 1 ? title : `${title} ${at + 1} of ${many}`, key: `${key}-${at + 1}-${many}`, center, phone, only: `^(?:${mine.map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$`, pages: mine.length };
         });
     });
 }
