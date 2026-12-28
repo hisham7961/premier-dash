@@ -4,13 +4,16 @@ import { computed } from 'vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import MessageRow from '../../../components/workforce/talk/MessageRow.vue';
+import LineRows from '../../../components/workforce/shared/LineRows.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
+import Register from '../../../components/layout/Register.vue';
+import ResourceState from '../../../components/ResourceState.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import TablePager from '../../../components/TablePager.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
-import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { useDialog } from '../../../composables/useDialog.js';
@@ -43,22 +46,30 @@ const write = useWriting();
 <template>
   <WorkforcePage :title="t('workforce.talk.pages.messages')" :subtitle="word('subtitle')">
     <template v-if="meta?.may?.includes('write')" #actions><UiButton variant="primary" :loading="dialog.opening.value !== null" @click="dialog.ask(write({ may: meta.may }))">{{ t('workforce.talk.write.open') }}</UiButton></template>
-    <SegmentedTabs :model-value="box" :options="boxes" :aria-label="word('boxes')" @update:model-value="set({ box: $event === 'inbox' ? '' : $event })" />
-    <FilterBar>
-      <UiField :label="word('kind')" for-id="messages-kind"><UiSelect id="messages-kind" :model-value="filters.kind" :options="kinds" @update:model-value="set({ kind: $event })" /></UiField>
-    </FilterBar>
-    <p v-if="narrowed" class="narrowed"><span>{{ word(`only.${narrowed}`) }}</span><UiButton size="sm" variant="ghost" @click="set({ [narrowed]: '' })">{{ word('showAll') }}</UiButton></p>
-    <WorkforceRegion quiet :title="word(`box.${box}`)" :resource="list.resource" :rows="6" :is-empty="(answer) => answer.data.length === 0" :empty="word(isNarrowed ? 'noneFits' : `none.${box}`)">
-      <ul class="messages"><MessageRow v-for="one in rows" :key="one.id" :message="one" /></ul>
-      <TablePager v-if="meta && meta.total > 25" :meta="meta" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" />
-    </WorkforceRegion>
+    <Register :label="word(`box.${box}`)" :noun="word(`box.${box}`)" :held="meta?.total ?? null">
+      <template #bar>
+        <div class="bar">
+          <SegmentedTabs :model-value="box" :options="boxes" :aria-label="word('boxes')" @update:model-value="set({ box: $event === 'inbox' ? '' : $event })" />
+              <FilterBar>
+          <UiField :label="word('kind')" for-id="messages-kind"><UiSelect id="messages-kind" :model-value="filters.kind" :options="kinds" @update:model-value="set({ kind: $event })" /></UiField>
+        </FilterBar>
+          <p v-if="narrowed" class="narrowed"><span>{{ word(`only.${narrowed}`) }}</span><UiButton size="sm" variant="ghost" @click="set({ [narrowed]: '' })">{{ word('showAll') }}</UiButton></p>
+        </div>
+      </template>
+      <ResourceState :resource="list.resource" :rows="6">
+        <NothingYet v-if="rows.length === 0" class="none" :text="word(isNarrowed ? 'noneFits' : `none.${box}`)" />
+        <LineRows v-else class="list" :label="word(`box.${box}`)"><MessageRow v-for="one in rows" :key="one.id" :message="one" /></LineRows>
+      </ResourceState>
+      <template v-if="meta && meta.total > 25" #foot><TablePager :meta="meta" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" /></template>
+    </Register>
     <p class="narrowed">{{ word('inHouse') }}</p>
     <LegalDialog :dialog="dialog" />
   </WorkforcePage>
 </template>
 
 <style scoped>
-.messages { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
+.list { padding-block: var(--space-2); }
+.none { background: none; }
 .narrowed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-@media (max-width: 640px) { .messages { padding-inline: var(--space-4); } }
 </style>

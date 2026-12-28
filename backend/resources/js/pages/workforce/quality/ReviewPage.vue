@@ -57,7 +57,7 @@ const setAside = () => dialog.ask(read.asked({
   <WorkforcePage :title="review?.order.title ?? t('workforce.quality.pages.review')" :subtitle="review ? saidIn(review.kind, locale) : null">
     <RecordState :resource="asked" :title="word('notThere')" :body="word('notThereBody')">
       <div v-if="review" class="parts">
-        <WorkforceRegion v-if="!waits" :title="word('verdict')" framed><ReviewSaid class="within" :review="review" /></WorkforceRegion>
+        <WorkforceRegion v-if="!waits" :title="word('verdict')"><ReviewSaid class="within" :review="review" /></WorkforceRegion>
 
         <section class="about" :aria-label="word('about')">
           <div><span class="about__label">{{ word('madeBy') }}</span><WhoLine :who="review.made_by" :size="32" /></div>
@@ -73,12 +73,12 @@ const setAside = () => dialog.ask(read.asked({
             <template #actions><SinceWhen class="when" :on="review.result.made_at" /></template>
             <ResultInWhole :result="review.result.content" />
           </WorkforceRegion>
-          <WorkforceRegion :title="t('workforce.quality.checks.title')" framed>
+          <WorkforceRegion :title="t('workforce.quality.checks.title')">
             <div class="within"><CheckRows :checks="review.checks" :aside="aside" /><UiButton v-if="may('set_aside')" class="aside" size="sm" @click="setAside">{{ word('asideAct') }}</UiButton></div>
           </WorkforceRegion>
         </div>
 
-        <WorkforceRegion v-if="waits" :title="t('workforce.quality.give.title')" :subtitle="may('give') ? t('workforce.quality.give.how') : null" framed>
+        <WorkforceRegion v-if="waits" :title="t('workforce.quality.give.title')" :subtitle="may('give') ? t('workforce.quality.give.how') : null">
           <GiveReview v-if="may('give')" class="within give" :review="review" @given="asked.load()" @changed="asked.load()" />
           <SaidLines v-else class="within" :title="word('notYours')" :said="whyNot" />
         </WorkforceRegion>
@@ -99,10 +99,9 @@ const setAside = () => dialog.ask(read.asked({
 .about .about__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
 .about__ways a { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .read { display: grid; grid-template-columns: minmax(0, 5fr) minmax(18rem, 3fr); align-items: start; gap: var(--space-5); }
-.within { padding: var(--space-4); }
+.within { padding: var(--space-4) var(--table-inset, var(--space-4)); }
 .when { font-size: var(--type-1); color: var(--text-muted); }
 .aside { margin-block-start: var(--space-3); }
 .give { max-width: 52rem; }
 @media (max-width: 1080px) { .read { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) { .within { padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); } }
 </style>

@@ -3,14 +3,15 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ApprovalRow from '../../../components/workforce/shared/ApprovalRow.vue';
+import FigureText from '../../../components/ui/FigureText.vue';
+import LineRows from '../../../components/workforce/shared/LineRows.vue';
+import OneLine from '../../../components/workforce/shared/OneLine.vue';
 import OrderRow from '../../../components/workforce/shared/OrderRow.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import ScheduleRow from '../../../components/workforce/ops/ScheduleRow.vue';
 import SinceWhen from '../../../components/workforce/shared/SinceWhen.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
-import OpenableName from '../../../components/OpenableName.vue';
 import TablePager from '../../../components/TablePager.vue';
-import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { asRow, hereOf } from '../../../lib/workforce/gov.js';
@@ -42,18 +43,21 @@ const employeeOf = (row) => ({ ...row, id: `d${row.id}`, being: 'ai', department
 <template>
   <WorkforcePage :title="title" :subtitle="isKnown ? t(`workforce.ops.how.${count}`) : null">
     <RecordState :resource="resource" :rows="6" :title="t('workforce.ops.pages.count')" :body="word('notThere')">
-      <p v-if="meta" class="total"><strong>{{ isolateFigures(tn('workforce.ops.list.total', meta.total)) }}</strong> <SinceWhen :as-of="meta.as_of" /></p>
+      <header v-if="meta" class="total"><strong class="total__many"><FigureText :value="meta.total" kind="count" /></strong><p>{{ isolateFigures(tn('workforce.ops.list.total', meta.total)) }} <SinceWhen :as-of="meta.as_of" /></p></header>
       <WorkforceRegion quiet :title="title" :is-empty="() => rows.length === 0" :empty="word('none')">
-        <ul class="rows">
+        <LineRows :label="title">
           <template v-if="kind === 'work'"><OrderRow v-for="row in rows" :key="row.id" :order="orderOf(row)"><p v-if="row.others?.length > 0" class="others">{{ isolateFigures(word('others', { names: othersOf(row) })) }}</p></OrderRow></template>
           <template v-else-if="kind === 'approvals'"><ApprovalRow v-for="row in rows" :key="row.id" :approval="asRow(row, t, locale)" @open="(id) => router.push(`/workforce/approvals/${id}`)" /></template>
           <template v-else-if="kind === 'schedules'"><ScheduleRow v-for="row in rows" :key="row.id" :schedule="row" /></template>
-          <li v-for="row in kind === 'employees' ? rows : []" :key="row.id" class="line"><WhoLine :who="employeeOf(row)" /><StateMark of="deployment" :state="row.state" /></li>
-          <li v-for="row in ['quality', 'projects'].includes(kind) ? rows : []" :key="row.id" class="line">
-            <OpenableName v-if="saidIn(row.title, locale)" :to="hereOf(row.to)"><bdi>{{ saidIn(row.title, locale) }}</bdi></OpenableName><span v-else>{{ word('closedLook') }}</span>
-            <span class="line__more"><StateMark :of="kind === 'quality' ? 'look' : 'project'" :state="row.state" /><SinceWhen v-if="row.at" :since="row.at" /></span>
-          </li>
-        </ul>
+          <OneLine v-for="row in kind === 'employees' ? rows : []" :key="row.id" :who="employeeOf(row)" :name="inLocale(row, 'name', locale)" :to="employeeOf(row).to">
+            <template #under><bdi v-for="one in [inLocale(row, 'title', locale), inLocale(row.department, 'name', locale)].filter(Boolean)" :key="one">{{ one }}</bdi></template>
+            <template #end><StateMark of="deployment" :state="row.state" /></template>
+          </OneLine>
+          <OneLine v-for="row in ['quality', 'projects'].includes(kind) ? rows : []" :key="row.id" :name="saidIn(row.title, locale) ?? word('closedLook')" :to="saidIn(row.title, locale) ? hereOf(row.to) : null">
+            <template v-if="row.at" #under><SinceWhen :since="row.at" /></template>
+            <template #end><StateMark :of="kind === 'quality' ? 'look' : 'project'" :state="row.state" /></template>
+          </OneLine>
+        </LineRows>
         <TablePager v-if="meta && meta.total > 25" :meta="meta" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" />
       </WorkforceRegion>
     </RecordState>
@@ -61,10 +65,8 @@ const employeeOf = (row) => ({ ...row, id: `d${row.id}`, being: 'ai', department
 </template>
 
 <style scoped>
-.total { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
-.rows { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.others { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; }
-.line:last-child { border-block-end: 0; }
-.line__more { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.total { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
+.total p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.total__many { font-size: var(--type-6); line-height: 1; font-weight: 300; }
+.others { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

@@ -91,9 +91,8 @@ const facts = computed(() => {
 .answer--approval { color: var(--warning-text); }
 .answer--no { color: var(--text-muted); }
 .lines { list-style: none; margin: 0; padding: 0; }
-.lines li { display: grid; gap: var(--space-1); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); line-height: var(--leading-body); }
+.lines li { display: grid; gap: var(--space-1); padding: var(--space-3) 0; line-height: var(--leading-body); }
 .lines a { color: var(--brand-ink); text-decoration-line: underline; }
-.lines li:last-child { border-block-end: 0; }
 .lines li > span { font-size: var(--type-1); color: var(--text-muted); }
 .lines li > .beyond { color: var(--warning-text); }
 .way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }

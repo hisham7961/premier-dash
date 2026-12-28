@@ -17,6 +17,8 @@ import RecordState from '../../../components/legal/RecordState.vue';
 import RefList from '../../../components/workforce/talk/RefList.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WhoWasThere from '../../../components/workforce/talk/WhoWasThere.vue';
+import LineRows from '../../../components/workforce/shared/LineRows.vue';
+import OneLine from '../../../components/workforce/shared/OneLine.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import WritePoint from '../../../components/workforce/talk/WritePoint.vue';
@@ -47,6 +49,12 @@ const questions = computed(() => [...points('questions')].sort((one, other) => (
 const there = computed(() => [...minutes.value.people, ...minutes.value.employees].map(({ who }) => who.id));
 // Employees give their part at their own pace, also after it ended; others write while it runs.
 useWhileUnderWay(() => isOpen.value || (minutes.value?.employees.some(({ did }) => ['works_on_it', 'waits_for_somebody'].includes(did)) ?? false), () => record.again(), 8000);
+/** The parts of the minutes in the order they are read: what is asked, where they differ, what may be done, what was decided and who does it. */
+const laid = computed(() => [
+    { kind: 'question', points: questions.value, empty: word('none.questions') }, { kind: 'disagreement', points: points('disagreements'), empty: word('none.disagreements') },
+    ...(minutes.value.options.length > 0 ? [{ kind: 'option', points: points('options'), empty: word('none.options') }] : []),
+    { kind: 'decision', points: points('decisions'), empty: word('none.decisions'), note: word('decisionsNote') }, { kind: 'action', points: points('actions'), empty: word('none.actions') },
+]);
 </script>
 
 <template>
@@ -61,11 +69,11 @@ useWhileUnderWay(() => isOpen.value || (minutes.value?.employees.some(({ did }) 
 
           <template v-if="hasBegun">
             <RecordPart :minutes="minutes" :empty="word(isOpen ? 'none.recordYet' : 'none.record')" @act="acts.withPoint" />
-            <PointList kind="question" :points="questions" :minutes="minutes" :empty="word('none.questions')" @act="acts.withPoint" />
-            <PointList kind="disagreement" :points="points('disagreements')" :minutes="minutes" :empty="word('none.disagreements')" @act="acts.withPoint" />
-            <PointList v-if="minutes.options.length > 0" kind="option" :points="points('options')" :minutes="minutes" :empty="word('none.options')" @act="acts.withPoint" />
-            <PointList kind="decision" :points="points('decisions')" :minutes="minutes" :empty="word('none.decisions')" :subtitle="minutes.decisions.length > 0 ? word('decisionsNote') : null" @act="acts.withPoint" />
-            <PointList kind="action" :points="points('actions')" :minutes="minutes" :empty="word('none.actions')" @act="acts.withPoint" />
+            <PointList v-for="part in laid.filter(({ points: some }) => some.length > 0)" :key="part.kind" :kind="part.kind" :points="part.points" :minutes="minutes" :empty="part.empty" :subtitle="part.note" @act="acts.withPoint" />
+            <!-- What has nothing in it yet is told in one place, each by its name. -->
+            <WorkforceRegion v-if="laid.some(({ points: some }) => some.length === 0)" :title="word('parts.empty')">
+              <LineRows :label="word('parts.empty')" two><OneLine v-for="part in laid.filter(({ points: some }) => some.length === 0)" :key="part.kind" :name="word(`parts.${part.kind}`)"><template #under><span>{{ part.empty }}</span></template></OneLine></LineRows>
+            </WorkforceRegion>
             <p v-if="minutes.withheld > 0" class="minutes__note">{{ isolateFigures(tn('workforce.talk.meeting.withheld', minutes.withheld)) }}</p>
           </template>
           <MessagesAbout v-if="hasBegun" :about="{ kind: 'meeting', id: meeting.id, name: meeting.subject }" />
@@ -87,8 +95,8 @@ useWhileUnderWay(() => isOpen.value || (minutes.value?.employees.some(({ did }) 
 </template>
 
 <style scoped>
-.minutes, .minutes__main, .minutes__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-content: start; }
+.minutes, .minutes__main, .minutes__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; }
 .minutes__note { max-width: 68ch; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .minutes__agenda { display: grid; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-5); font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
-@media (min-width: 1100px) { .minutes { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: var(--space-6); } }
+@media (min-width: 1100px) { .minutes { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: var(--space-4); } }
 </style>

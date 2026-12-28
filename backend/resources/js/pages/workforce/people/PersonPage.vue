@@ -7,13 +7,14 @@ import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import FactList from '../../../components/legal/FactList.vue';
 import GiveWork from '../../../components/workforce/work/GiveWork.vue';
+import LeadTile from '../../../components/workforce/shared/LeadTile.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import MayApprove from '../../../components/workforce/people/MayApprove.vue';
-import PageSection from '../../../components/PageSection.vue';
+import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import StandingMark from '../../../components/workforce/people/StandingMark.vue';
 import UiButton from '../../../components/UiButton.vue';
-import WhoFace from '../../../components/workforce/shared/WhoFace.vue';
+import UiIcon from '../../../components/UiIcon.vue';
 import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
 import WorkPart from '../../../components/workforce/people/WorkPart.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
@@ -63,26 +64,23 @@ const lines = computed(() => [['answersFor', one.value.answers_for], ['assistant
 <template>
   <WorkforcePage v-if="one" :title="inLocale(one.who, 'name', locale)">
     <template v-if="part?.here && auth.can('workforce.assign')" #actions><UiButton variant="primary" @click="isGiving = true">{{ t('workforce.people.employee.give') }}</UiButton></template>
-    <section class="card">
-      <WhoFace :who="one.who" :size="72" />
-      <div class="card__words">
-        <p class="card__title"><span>{{ t('workforce.parts.being.human') }}</span> <span v-if="one.is_an_owner">{{ word('isOwner') }}</span> <bdi v-if="inLocale(one.who, 'title', locale)">{{ inLocale(one.who, 'title', locale) }}</bdi></p>
-        <StandingMark v-if="part && part.here" :one="part" />
-        <p v-if="part && !part.here" class="card__note">{{ isolateFigures(part.begins_later ? word('beginsOn', { day: day(part.from_on) }) : word('leftOn', { day: day(part.until_on) })) }}</p>
-        <p v-if="part && !part.here && part.may.includes('leave')" class="card__warn" role="note">{{ word('stillTheirs') }}</p>
-        <p v-if="!part" class="card__note">{{ word('noColleague') }}</p>
-        <p v-if="!one.reaches_the_office" class="card__warn" role="note">{{ word('lost') }}</p>
-        <p v-if="one.answered_for > 0" class="card__note">{{ isolateFigures(tn('workforce.people.person.answered', one.answered_for, { n: formatNumber(one.answered_for) })) }}</p>
-      </div>
-      <div v-if="acts.length > 0" class="card__acts"><UiButton v-for="[act, run] in acts" :key="act" size="sm" :variant="act === 'leave' ? 'danger-quiet' : 'secondary'" :loading="dialog.opening.value === act" @click="run">{{ named(act) }}</UiButton></div>
-    </section>
+    <LeadTile :who="one.who" :size="96" :over="[t('workforce.parts.being.human'), inLocale(one.who, 'title', locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')">
+      <template v-if="part?.here" #state><StandingMark :one="part" /></template>
+      <p v-if="one.is_an_owner">{{ word('isOwner') }}</p>
+      <p v-if="part && !part.here">{{ isolateFigures(part.begins_later ? word('beginsOn', { day: day(part.from_on) }) : word('leftOn', { day: day(part.until_on) })) }}</p>
+      <p v-if="part && !part.here && part.may.includes('leave')" class="warns" role="note"><UiIcon name="alert" :size="16" />{{ word('stillTheirs') }}</p>
+      <p v-if="!part">{{ word('noColleague') }}</p>
+      <p v-if="!one.reaches_the_office" class="warns" role="note"><UiIcon name="alert" :size="16" />{{ word('lost') }}</p>
+      <p v-if="one.answered_for > 0">{{ isolateFigures(tn('workforce.people.person.answered', one.answered_for, { n: formatNumber(one.answered_for) })) }}</p>
+      <template v-if="acts.length > 0" #acts><UiButton v-for="[act, run] in acts" :key="act" size="sm" :variant="act === 'leave' ? 'danger-quiet' : 'secondary'" :loading="dialog.opening.value === act" @click="run">{{ named(act) }}</UiButton></template>
+    </LeadTile>
     <div class="two">
       <div class="two__column">
         <WorkPart :key="one.open_orders" :who="`u${user}`" words="person" />
-        <PageSection v-for="[key, list] in lines" :key="key" :title="word(key)"><ul class="lines"><li v-for="who in list" :key="who.id"><WhoLine :who="whoOf(who)" :size="32" /></li></ul></PageSection>
+        <WorkforceRegion v-for="[key, list] in lines" :key="key" :title="word(key)"><ul class="lines"><li v-for="who in list" :key="who.id"><WhoLine :who="whoOf(who)" :size="32" /></li></ul></WorkforceRegion>
       </div>
       <div class="two__column">
-        <PageSection v-if="facts.length > 0" :title="word('about')"><FactList :facts="facts" /></PageSection>
+        <WorkforceRegion v-if="facts.length > 0" :title="word('about')"><FactList :facts="facts" /></WorkforceRegion>
         <MayApprove v-if="one.may_approve" :list="one.may_approve" :you="one.is_you" />
       </div>
     </div>
@@ -93,16 +91,8 @@ const lines = computed(() => [['answersFor', one.value.answers_for], ['assistant
 </template>
 
 <style scoped>
-.card { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-4); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); }
-.card__words { display: grid; flex: 1 1 260px; justify-items: start; gap: var(--space-2); min-width: 0; }
-.card p { margin: 0; }
-.card__title { font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.card__title span { display: block; font-size: var(--type-0); font-weight: 500; color: var(--text-muted); }
-.card__note { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.card__warn { padding: var(--space-2) var(--space-3); border-inline-start: 3px solid var(--warning); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.card__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.two { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: var(--space-5) var(--space-6); align-items: start; }
-.two__column { display: grid; gap: var(--space-5); min-width: 0; align-content: start; }
-.lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--space-3) var(--space-4); margin: 0; padding: 0; list-style: none; }
-@media (max-width: 1000px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.warns { display: flex; gap: var(--space-2); color: var(--watch); }
+.two, .two__column { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; align-content: start; align-items: start; }
+.lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 1000px) { .two { grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); } }
 </style>

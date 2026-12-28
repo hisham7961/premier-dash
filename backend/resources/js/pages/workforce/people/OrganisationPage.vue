@@ -9,9 +9,12 @@ import DepartmentsPart from '../../../components/workforce/people/DepartmentsPar
 import FormerPart from '../../../components/workforce/people/FormerPart.vue';
 import MoveDialog from '../../../components/workforce/shared/MoveDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
+import LineRows from '../../../components/workforce/shared/LineRows.vue';
+import OneLine from '../../../components/workforce/shared/OneLine.vue';
 import OrgNode from '../../../components/workforce/people/OrgNode.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import UiButton from '../../../components/UiButton.vue';
+import UiIcon from '../../../components/UiIcon.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -49,16 +52,19 @@ function moved() {
 
 <template>
   <WorkforcePage :title="t('workforce.people.pages.organisation')" :subtitle="word('subtitle')">
-    <WorkforceRegion :title="word('tree')" :resource="read" :is-empty="(answer) => answer.data.nodes.length === 0" :empty="word('empty')" :rows="6">
+    <WorkforceRegion :title="word('tree')" :plain="way !== 'lines'" :resource="read" :is-empty="(answer) => answer.data.nodes.length === 0" :empty="word('empty')" :rows="6">
       <template #actions><SegmentedTabs v-model="way" :options="ways" :aria-label="word('view')" /></template>
       <ul v-if="way === 'lines'" class="tree"><OrgNode v-for="one in top" :key="one.id" :node="one" :everybody="everybody" :movable="staffs" @move="move($event.id)" /></ul>
       <ByDepartment v-else :nodes="office.nodes" :departments="office.departments" />
     </WorkforceRegion>
     <template v-if="office">
       <WorkforceRegion :title="word('gaps')">
-        <ul v-if="office.empty.length > 0" class="gaps">
-          <li v-for="(one, index) in office.empty" :key="index"><bdi>{{ says(one) }}</bdi><UiButton v-if="fills(one)" size="sm" :aria-label="`${word('fill')}: ${says(one)}`" @click="fills(one)()">{{ word('fill') }}</UiButton></li>
-        </ul>
+        <LineRows v-if="office.empty.length > 0" :label="word('gaps')" two>
+          <OneLine v-for="(one, index) in office.empty" :key="index" :name="says(one)">
+            <template #mark><UiIcon name="alert" :size="18" class="gap" /></template>
+            <template v-if="fills(one)" #acts><UiButton size="sm" :aria-label="`${word('fill')}: ${says(one)}`" @click="fills(one)()">{{ word('fill') }}</UiButton></template>
+          </OneLine>
+        </LineRows>
         <NothingYet v-else :text="word('gapsNone')" />
       </WorkforceRegion>
       <DepartmentsPart ref="departments" :tree="office" @changed="read.load()" />
@@ -69,8 +75,6 @@ function moved() {
 </template>
 
 <style scoped>
-.tree { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.gaps { margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-md); list-style: none; }
-.gaps li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); min-height: 48px; padding: var(--space-2) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.gaps li + li { border-block-start: 1px solid var(--border); }
+.tree { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.gap { margin-block-start: 1px; color: var(--watch); }
 </style>

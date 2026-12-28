@@ -43,7 +43,7 @@ const seconds = (milliseconds) => t('workforce.quality.models.seconds', { n: for
   <WorkforcePage :title="t('workforce.quality.pages.models')" :subtitle="word('subtitle')">
     <WorkforceRegion :title="word('overview')" :resource="list.resource" :is-empty="(answer) => answer.data.every((one) => one.models.length === 0)" :empty="word('none')" :rows="8">
       <div class="parts">
-        <DataTable :columns="overview" :rows="kinds" framed>
+        <DataTable :columns="overview" :rows="kinds">
           <template #cell-kind="{ row }"><span class="lines"><strong>{{ saidIn(row.kind, locale) }}</strong><small v-if="never.includes(row.id)">{{ word('neverCheaper') }}</small></span></template>
           <template #cell-good="{ row }">{{ row.good.length > 0 ? formatList(row.good.map(nameOf), locale) : word('noneFits') }}</template>
           <template #cell-floor="{ row }">{{ shareText(row.floor, locale) }}</template>
@@ -53,7 +53,7 @@ const seconds = (milliseconds) => t('workforce.quality.models.seconds', { n: for
           <h3>{{ word('rests') }}</h3>
           <SegmentedTabs :model-value="shown.id" :options="tabs" :aria-label="word('kind')" @update:model-value="(kind) => list.set({ kind })" />
           <p class="note">{{ isolateFigures(word('least', { n: count(shown.least_cases), days: count(list.meta.value.most_days) })) }}</p>
-          <DataTable :columns="columns" :rows="shown.models" framed>
+          <DataTable :columns="columns" :rows="shown.models">
             <template #cell-name="{ row }"><span class="lines"><bdi>{{ nameOf(row) }}</bdi><small v-if="row.provider"><bdi>{{ row.provider }}</bdi></small></span></template>
             <template #cell-state="{ row }"><StateMark :told="markOf('fit', row.state)" :why="row.why ? { text: row.why.en, text_ar: row.why.ar } : null" /></template>
             <template #cell-share="{ row }"><span class="lines lines--end"><strong class="figures">{{ shareText(row.share, locale) ?? missing }}</strong><small v-if="row.cases > 0">{{ isolateFigures(countsOf({ numerator: row.right, denominator: row.cases }, t, locale)) }}</small><small v-if="row.broke > 0">{{ isolateFigures(word('broke', { n: count(row.broke) })) }}</small></span></template>

@@ -92,6 +92,6 @@ const ways = computed(() => [['memory', paper.value.knowledge_id, '/workforce/me
 .one__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
 .one p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .one__state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.one__words { max-height: 60vh; overflow-y: auto; padding: var(--space-4) var(--space-4); font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; overflow-wrap: anywhere; background: var(--surface); border-radius: var(--radius-lg); }
+.one__words { max-height: 60vh; overflow-y: auto; padding: 0; font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; overflow-wrap: anywhere; }
 @media (max-width: 1000px) { .one { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -71,7 +71,7 @@ function act(name, one) {
       <SearchField id="common-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />
       <UiField :label="word('kind')" for-id="common-kind"><UiSelect id="common-kind" :model-value="filters.kind" :options="kinds" @update:model-value="set({ kind: $event })" /></UiField>
     </FilterBar>
-    <WorkforceRegion framed quiet :title="word('title')" :resource="list.resource" :rows="6" :is-empty="(answer) => answer.data.length === 0" :empty="word(isNarrowed ? 'noneSo' : state === 'approved' ? 'none' : state === 'proposed' ? 'noneWaiting' : 'noneSo')">
+    <WorkforceRegion quiet :title="word('title')" :resource="list.resource" :rows="6" :is-empty="(answer) => answer.data.length === 0" :empty="word(isNarrowed ? 'noneSo' : state === 'approved' ? 'none' : state === 'proposed' ? 'noneWaiting' : 'noneSo')">
       <ul class="items">
         <li v-for="one in rows" :key="one.id" class="one">
           <div class="one__head"><h3 class="one__title"><bdi :dir="directionOf(titleOf(one), locale)">{{ isolateFigures(titleOf(one)) }}</bdi></h3><StateMark v-if="state !== 'approved'" of="knowledge" :state="one.state" /></div>
@@ -101,8 +101,7 @@ function act(name, one) {
 <style scoped>
 .states { max-width: 100%; overflow-x: auto; }
 .items, .one__facts { list-style: none; margin: 0; padding: 0; }
-.one { padding: var(--space-4) var(--space-4); }
-.one + .one { border-block-start: 1px solid var(--border); }
+.one { padding: var(--space-4) var(--table-inset, var(--space-4)); }
 .one__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-3); }
 .one__title { margin: 0; flex: 1 1 200px; min-width: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .one__text { margin: var(--space-1) 0 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }

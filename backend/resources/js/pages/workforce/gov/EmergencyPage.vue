@@ -8,7 +8,6 @@ import { computed, ref } from 'vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import HoldRow from '../../../components/workforce/gov/HoldRow.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import PageSection from '../../../components/PageSection.vue';
 import PutToRest from '../../../components/workforce/gov/PutToRest.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RestDialog from '../../../components/workforce/shared/RestDialog.vue';
@@ -84,9 +83,9 @@ function turn(one) {
           <ul class="rows"><HoldRow v-for="one in standing" :key="one.id" :hold="one" @lift="lift(one)" /></ul>
         </WorkforceRegion>
         <PutToRest v-if="now.may.length > 0" :may="now.may" :standing="now.standing" @put="put" />
-        <PageSection v-if="mayAll" :title="word('everything')" :subtitle="word('everythingNote')">
+        <WorkforceRegion v-if="mayAll" :title="word('everything')" :subtitle="word('everythingNote')">
           <UiButton variant="danger" @click="put('everything', 'stop')">{{ word('stopEverything') }}</UiButton>
-        </PageSection>
+        </WorkforceRegion>
         <SwitchList v-if="now.switches.length > 0" :switches="now.switches" @turn="turn" />
         <FoldedPart v-if="now.before.length > 0" :label="word('before')"><ul class="rows"><HoldRow v-for="one in now.before" :key="one.id" :hold="one" /></ul></FoldedPart>
       </div>

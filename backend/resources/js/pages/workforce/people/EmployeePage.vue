@@ -70,10 +70,11 @@ const done = async () => { await advised.done(); moved(); };
       <UiButton v-if="toLook" variant="ghost" @click="router.push(toLook)">{{ t('workforce.arrange.look.change') }}</UiButton>
       <UiButton v-if="mayGive" variant="primary" @click="isGiving = true">{{ word('give') }}</UiButton>
     </template>
-    <EmployeeHead :one="one" />
-    <div v-if="acts.length > 0" class="acts" role="group" :aria-label="word('more')">
-      <UiButton v-for="key in acts" :key="key" size="sm" :variant="key === 'retired' ? 'danger-quiet' : 'secondary'" @click="act(key)">{{ name(key) }}</UiButton>
-    </div>
+    <EmployeeHead :key="one.lock_version" :one="one">
+      <template v-if="acts.length > 0" #acts>
+        <div class="acts" role="group" :aria-label="word('more')"><UiButton v-for="key in acts" :key="key" size="sm" :variant="key === 'retired' ? 'danger-quiet' : 'secondary'" @click="act(key)">{{ name(key) }}</UiButton></div>
+      </template>
+    </EmployeeHead>
     <SegmentedTabs :model-value="tab" :options="tabs" :aria-label="word('parts')" @update:model-value="go" />
     <!-- What was done may have changed any of it, so the parts are read again with the employee. -->
     <div :key="`${tab}-${one.lock_version}`" class="parts" :class="{ 'parts--two': parts.some(({ side }) => side) }">
@@ -91,8 +92,8 @@ const done = async () => { await advised.done(); moved(); };
 
 <style scoped>
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.parts { display: grid; gap: var(--space-5) var(--space-6); align-items: start; }
+.parts { display: grid; gap: var(--space-4); align-items: start; }
 .parts--two { grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); }
-.parts__column { display: grid; gap: var(--space-5); min-width: 0; align-content: start; }
+.parts__column { display: grid; gap: var(--space-4); min-width: 0; align-content: start; }
 @media (max-width: 1000px) { .parts--two { grid-template-columns: minmax(0, 1fr); } }
 </style>

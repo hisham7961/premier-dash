@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import FilterBar from '../../../components/legal/FilterBar.vue';
+import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import ProjectRow from '../../../components/workforce/plan/ProjectRow.vue';
 import SearchField from '../../../components/legal/SearchField.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
@@ -57,7 +58,7 @@ useWhileUnderWay(() => rows.value.some(({ state }) => state === 'running'), () =
       <UiField :label="word('which')" for-id="projects-who"><UiSelect id="projects-who" :model-value="filters.who" :options="mine" @update:model-value="set({ who: $event || null })" /></UiField>
     </FilterBar>
     <WorkforceRegion quiet :title="word('title')" :resource="resource" :rows="6" :is-empty="(answer) => answer.data.length === 0" :empty="nothingAtAll ? `${word('none')} ${word('noneSays')}` : word('nothing')">
-      <ul class="rows"><ProjectRow v-for="one in rows" :key="one.id" :project="one" /></ul>
+      <LineRows><ProjectRow v-for="one in rows" :key="one.id" :project="one" /></LineRows>
       <TablePager v-if="meta && meta.total > 25" :meta="meta" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" />
       <template #empty>
         <UiButton v-if="isNarrowed" size="sm" @click="set({ q: null, state: null, who: null })">{{ word('showAll') }}</UiButton>
@@ -68,5 +69,4 @@ useWhileUnderWay(() => rows.value.some(({ state }) => state === 'running'), () =
 </template>
 
 <style scoped>
-.rows { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 </style>

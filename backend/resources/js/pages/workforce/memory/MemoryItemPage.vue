@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import FactList from '../../../components/legal/FactList.vue';
 import ItemStanding from '../../../components/workforce/memory/ItemStanding.vue';
 import KnowledgeRow from '../../../components/workforce/memory/KnowledgeRow.vue';
@@ -12,7 +13,7 @@ import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OpenableName from '../../../components/OpenableName.vue';
-import PageSection from '../../../components/PageSection.vue';
+import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
@@ -83,30 +84,30 @@ const toldTo = (one) => (one.through ? word('through', { name: asWritten(inLocal
     <div class="item">
       <div class="item__main">
         <ItemStanding :item="item" />
-        <PageSection :title="word('source')">
+        <WorkforceRegion :title="word('source')">
           <FactList v-if="source.length > 0" :facts="source" />
           <p v-else class="quiet">{{ item.withheld ? t(`workforce.memory.withheld.${item.withheld}`) : word('noSource') }}</p>
-        </PageSection>
-        <PageSection :title="word('history')" :subtitle="item.history.length > 1 ? word('historyNote') : null" :framed="item.history.length > 1">
-          <ul v-if="item.history.length > 1" class="list"><KnowledgeRow v-for="one in item.history" :key="one.id" :item="one" :current="one.id === item.id" /></ul>
+        </WorkforceRegion>
+        <WorkforceRegion :title="word('history')" :subtitle="item.history.length > 1 ? word('historyNote') : null" :framed="item.history.length > 1">
+          <LineRows v-if="item.history.length > 1"><KnowledgeRow v-for="one in item.history" :key="one.id" :item="one" :current="one.id === item.id" /></LineRows>
           <p v-else class="quiet">{{ word('onlyOne') }}</p>
-        </PageSection>
+        </WorkforceRegion>
       </div>
       <aside class="item__side">
-        <PageSection :title="word('about')"><FactList :facts="facts" /><p class="quiet item__said"><bdi>{{ isolateFigures(said) }}</bdi></p></PageSection>
-        <PageSection :title="word('made')">
+        <WorkforceRegion :title="word('about')"><FactList :facts="facts" /><p class="quiet item__said"><bdi>{{ isolateFigures(said) }}</bdi></p></WorkforceRegion>
+        <WorkforceRegion :title="word('made')">
           <ul v-if="item.made_from_it.length > 0" class="list list--plain">
             <li v-for="one in item.made_from_it" :key="one.id"><OpenableName :to="`/workforce/memory/${one.id}`"><bdi>{{ one.about ?? word('madeClosed') }}</bdi></OpenableName> <span class="quiet">{{ wordOf(t, 'kind', one.kind) }}</span></li>
           </ul>
           <p v-else class="quiet">{{ word('madeNone') }}</p>
-        </PageSection>
-        <PageSection v-if="item.use" :title="word('use')" :subtitle="item.use.times > 0 ? isolateFigures(tn('workforce.memory.item.times', item.use.times, { n: formatNumber(item.use.times, { locale }) })) : null">
+        </WorkforceRegion>
+        <WorkforceRegion v-if="item.use" :title="word('use')" :subtitle="item.use.times > 0 ? isolateFigures(tn('workforce.memory.item.times', item.use.times, { n: formatNumber(item.use.times, { locale }) })) : null">
           <ul v-if="item.use.times > 0" class="list list--plain">
             <li v-for="(one, index) in item.use.last" :key="index"><bdi>{{ toldTo(one) }}</bdi> <span class="quiet"><bdi>{{ moment(one.at) }}</bdi></span></li>
           </ul>
           <NothingYet v-else :text="word('useNone')" />
           <OpenableLink v-if="item.use.times > 0" class="way" :to="{ path: '/workforce/memory', query: { part: 'reads', 'log.knowledge_id': item.id } }">{{ word('allReads') }}</OpenableLink>
-        </PageSection>
+        </WorkforceRegion>
       </aside>
     </div>
     <LegalDialog :dialog="dialog" />

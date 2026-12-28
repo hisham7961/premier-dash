@@ -50,7 +50,7 @@ const REGIONS = [['waiting', waiting], ['off', off]];
 </template>
 
 <style scoped>
-.list { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: var(--radius-lg); }
+.list { list-style: none; margin: 0; padding: 0; }
 .off { margin: var(--space-5) 0 var(--space-2); font-size: var(--type-2); }
 .bar { position: sticky; inset-block-end: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-4); padding: var(--space-3) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 </style>

@@ -54,6 +54,6 @@ const toOne = (one) => ({ path: `/workforce/performance/${one.who.id.slice(1)}`,
 .days { width: 100%; max-width: 15rem; }
 .parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .parts h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); }
-.parts ul { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: var(--radius-lg); }
+.parts ul { list-style: none; margin: 0; padding: 0; }
 .note { margin: 0; max-width: 60rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

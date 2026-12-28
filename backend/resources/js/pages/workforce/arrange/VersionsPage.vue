@@ -116,7 +116,6 @@ const lines = computed(() => {
 h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; }
 .versions { margin: 0; padding: 0; list-style: none; }
 .versions li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; }
-.versions li + li { border-block-start: 1px solid var(--border); }
 .versions p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .versions strong { margin-inline-start: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--corner-pill); background: var(--positive-tint); font-size: var(--type-0); }
 .versions small { font-size: var(--type-0); color: var(--text-muted); }

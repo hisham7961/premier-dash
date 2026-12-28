@@ -43,7 +43,7 @@ const answer = () => dialog.ask(write({ about: { ...about.value, name: name.valu
   <WorkforcePage :title="t('workforce.talk.pages.message')">
     <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <p class="subject"><span>{{ word(`subject.${about.kind}`) }}</span><strong><OpenableName :to="about.to ?? null"><bdi>{{ name ?? word(`closedAbout.${about.kind}`) }}</bdi></OpenableName></strong></p>
-      <WorkforceRegion quiet :title="word('thread')">
+      <WorkforceRegion :title="word('thread')">
         <ol class="thread"><MessageWhole v-for="one in thread" :key="one.id" :message="one" /></ol>
       </WorkforceRegion>
       <p v-if="may.includes('write')" class="acts"><UiButton variant="primary" :loading="dialog.opening.value !== null" @click="answer">{{ word('answer') }}</UiButton></p>
@@ -53,10 +53,9 @@ const answer = () => dialog.ask(write({ about: { ...about.value, name: name.valu
 </template>
 
 <style scoped>
-.subject { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-3); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.subject { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-4); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .subject span { font-size: var(--type-1); color: var(--text-muted); }
 .subject strong { font-weight: 500; }
-.thread { margin: 0; padding: var(--space-1) var(--space-5); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.thread { margin: 0; padding: 0; list-style: none; }
 .acts { margin: 0; }
-@media (max-width: 640px) { .thread { padding-inline: var(--space-4); } }
 </style>

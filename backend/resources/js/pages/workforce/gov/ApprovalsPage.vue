@@ -7,12 +7,20 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import ApprovalRow from '../../../components/workforce/shared/ApprovalRow.vue';
+import FigureText from '../../../components/ui/FigureText.vue';
+import FirstFew from '../../../components/FirstFew.vue';
+import LineRows from '../../../components/workforce/shared/LineRows.vue';
+import NeedsYou from '../../../components/layout/NeedsYou.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import TablePager from '../../../components/TablePager.vue';
+import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { asRow } from '../../../lib/workforce/gov.js';
+import { formatDateTime } from '../../../lib/format.js';
+import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
@@ -28,6 +36,12 @@ const list = useWorkforceList((ask, params) => ask('/approvals', params), ['stat
 const everything = computed(() => list.rows.value.filter((one) => one.status !== 'pending' || !waits.value.some(({ id }) => id === one.id)));
 const isLast = computed(() => everything.value.length === 0 && !list.isNarrowed.value && (list.meta.value?.last_page ?? 1) === 1);
 
+/** The one that ends first is asked first, on the signal; the others stand under it as rows of their own. */
+const first = computed(() => waits.value.slice(0, 1).map((one) => {
+    const row = asRow(one, t, locale.value);
+
+    return { key: row.id, kind: row.kind ?? word('mine'), title: inLocale(row, 'title', locale.value), note: row.by && `${t('workforce.gov.approval.who')}: ${inLocale(row.by, 'name', locale.value)}`, when: row.expires_at && t('workforce.parts.approval.until', { when: formatDateTime(row.expires_at, locale.value) }), to: one.answered_here ? `/workforce/approvals/${row.id}` : row.to };
+}));
 const open = (id) => router.push(`/workforce/approvals/${id}`);
 const choices = (keys, name) => [{ value: '', label: word(`${name}.all`) }, ...keys.map((key) => ({ value: key, label: name === 'status' ? t(`workforce.parts.states.approval.${key}`) : word(`${name}.${key}`) }))];
 const states = computed(() => choices(['pending', 'approved', 'rejected', 'withdrawn', 'superseded'], 'status'));
@@ -36,26 +50,36 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'busines
 
 <template>
   <WorkforcePage :title="t('workforce.gov.pages.approvals')" :subtitle="word('subtitle')">
-    <WorkforceRegion :title="word('mine')" :resource="mine" :is-empty="() => waits.length === 0" :empty="word('mineNone')" :rows="3">
-      <ul class="rows"><ApprovalRow v-for="one in waits" :key="one.id" :approval="asRow(one, t, locale)" @open="open" /></ul>
-      <p v-if="beyond > 0" class="more">{{ tn('workforce.gov.approvals.beyond', beyond) }}</p>
+    <WorkforceRegion :title="word('mine')" plain quiet :resource="mine" :rows="3">
+      <div class="mine" :class="{ 'mine--two': waits.length > 1 }">
+        <NeedsYou :title="word('mine')" :items="first" :nothing="word('mineNone')">
+          <template #acts="{ item }"><UiButton v-if="item.to" :aria-label="`${t('workforce.parts.approval.decide')}: ${item.title}`" @click="router.push(item.to)">{{ t('workforce.parts.approval.decide') }}</UiButton></template>
+        </NeedsYou>
+        <WorkforceRegion v-if="waits.length > 1" :title="word('next')">
+          <template #actions><strong class="many"><FigureText :value="mine.data.value.meta.total" kind="count" /></strong></template>
+          <FirstFew v-slot="{ rows }" :rows="waits.slice(1)" :most="5"><LineRows :label="word('mine')"><ApprovalRow v-for="one in rows" :key="one.id" :approval="asRow(one, t, locale)" @open="open" /></LineRows></FirstFew>
+          <p v-if="beyond > 0" class="more">{{ tn('workforce.gov.approvals.beyond', beyond) }}</p>
+        </WorkforceRegion>
+      </div>
     </WorkforceRegion>
 
-    <WorkforceRegion class="others" :title="word('others')" :subtitle="word('othersNote')" :resource="list.resource" :is-empty="() => everything.length === 0" :empty="word(list.isNarrowed.value ? 'noneOfThese' : isLast ? 'othersNone' : 'pageNone')">
-      <template #actions>
-        <div class="narrow">
+    <WorkforceRegion class="others" :title="word('others')" :subtitle="word('othersNote')" :resource="list.resource">
+      <div class="narrow">
           <UiField :label="word('status.label')" for-id="approvals-status"><UiSelect id="approvals-status" :model-value="list.filters.value.status" :options="states" @update:model-value="(status) => list.set({ status })" /></UiField>
           <UiField :label="word('of.label')" for-id="approvals-of"><UiSelect id="approvals-of" :model-value="list.filters.value.of" :options="centers" @update:model-value="(of) => list.set({ of })" /></UiField>
-        </div>
-      </template>
-      <ul class="rows"><ApprovalRow v-for="one in everything" :key="one.id" :approval="asRow(one, t, locale)" @open="open" /></ul>
+      </div>
+      <NothingYet v-if="everything.length === 0" class="none" :text="word(list.isNarrowed.value ? 'noneOfThese' : isLast ? 'othersNone' : 'pageNone')" />
+      <LineRows v-else :label="word('others')"><ApprovalRow v-for="one in everything" :key="one.id" :approval="asRow(one, t, locale)" @open="open" /></LineRows>
+      <TablePager v-if="list.meta.value" :meta="list.meta.value" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" />
     </WorkforceRegion>
-    <TablePager v-if="list.meta.value" :meta="list.meta.value" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" />
   </WorkforcePage>
 </template>
 
 <style scoped>
-.rows { margin: 0; padding: 0; list-style: none; }
+.mine { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.many { font-size: var(--type-5); line-height: 1; font-weight: 300; }
 .more { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
-.narrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); inline-size: 400px; max-inline-size: 100%; }
+.narrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); max-inline-size: 440px; margin-block-end: var(--space-3); }
+.none { padding-inline: 0; background: none; }
+@media (min-width: 1000px) { .mine--two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 </style>

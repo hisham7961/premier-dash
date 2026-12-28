@@ -19,10 +19,10 @@ const refused = (status, code, en) => () => new Response(JSON.stringify({ messag
 const linkOf = (page, words) => page.all('a').find((one) => words.test(one.text().replace(/\s+/g, ' ')));
 const leadsTo = (page, words) => String(linkOf(page, words)?.props?.href ?? linkOf(page, words)?.attributes?.href ?? linkOf(page, words)?.getAttribute?.('href')).split('?')[0];
 
-test('what is wrong stands first, then what waits for the reader and what was finished, each number with its own list', async () => {
+test('the fleet and what waits for the reader stand first, then what is wrong and what was finished, each number with its own list', async () => {
     const page = await open('/workforce/tower?office=21');
     const text = page.text();
-    const at = ['Is anything wrong?', 'Waits for you', 'Finished today', 'Beside this, now'].map((one) => text.indexOf(one));
+    const at = ['The fleet now', 'requests for you to decide', 'Is anything wrong?', 'Finished today', 'Beside this, now'].map((one) => text.indexOf(one));
     assert.ok(at.every((one, n) => one >= 0 && (n === 0 || one > at[n - 1])), String(at));
     for (const [words, list] of [[/^3 stuck$/, 'work.stuck'], [/^1 late$/, 'work.late'], [/^2 due within a day and not begun$/, 'work.at_risk'], [/^2 requests for you to decide$/, 'approvals.for_you'], [/^1 result for you to review$/, 'quality.for_you'], [/^5 finished today$/, 'work.done_today'], [/^4 of them with a result/, 'work.done_with_a_result'], [/^6 at work$/, 'employees.at_work']]) {
         assert.equal(leadsTo(page, words), `/workforce/tower/${list}`, String(words));
@@ -215,7 +215,7 @@ test('what was heard of says what came of it, and no fact of it is printed raw',
 
 test('a day says its sentence first, what a person closed without a result, and how many more there are', async () => {
     const page = await open('/workforce/day?office=21');
-    says(page, /Finished: 3\. Did not succeed: 1\./, /Until now/, /Finished \(3\)/, /Closed by a person, without a result/, /Failed\s*It went wrong three times/, /and 58 more\s*See all/, /Tomorrow[\s\S]*By schedule[\s\S]*Due \(1\)/, /Work you may not see/);
+    says(page, /Finished: 3\. Did not succeed: 1\./, /Until now/, /Finished\s*3\s*The week of sales/, /Closed by a person, without a result/, /Failed\s*1\s*Read the price lists[\s\S]*It went wrong three times/, /and 58 more\s*See all/, /Tomorrow[\s\S]*By schedule[\s\S]*Due\s*1\s*Renew the licence/, /Work you may not see/);
     await page.click('The day before');
     assert.equal(page.where().query.on, '2026-12-21');
     says(page, /The whole day/, /As it is now, not as it was on that day/, /The day after it\s*What was set for the day after is not kept/);

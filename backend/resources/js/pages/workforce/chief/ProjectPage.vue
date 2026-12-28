@@ -11,6 +11,7 @@ import CostOf from '../../../components/workforce/shared/CostOf.vue';
 import EventLine from '../../../components/workforce/shared/EventLine.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import MessagesAbout from '../../../components/workforce/shared/MessagesAbout.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import PlanPart from '../../../components/workforce/plan/PlanPart.vue';
@@ -68,7 +69,7 @@ const LEDS = { order: 'led_order', approval: 'led_approval' };
         <WorkforceRegion v-if="project.result" :title="word('result')">
           <p v-if="project.result.is_closed_to_you" class="project__note">{{ word('closed') }}</p>
           <div v-else class="project__result">
-            <ul><ResultRow :result="project.result" own /></ul>
+            <LineRows><ResultRow :result="project.result" own /></LineRows>
             <template v-if="result"><ResultAnswer :result="result" /><ResultBasis :result="result" /></template>
             <OpenableLink class="project__way" :to="project.result.to">{{ word('openResult') }}</OpenableLink>
           </div>
@@ -104,7 +105,7 @@ const LEDS = { order: 'led_order', approval: 'led_approval' };
 .project, .project__beside, .project__beside > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-content: start; }
 .project ul { margin: 0; padding: 0; list-style: none; }
 .project__note { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.project__result { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) var(--space-4) var(--space-3); background: var(--surface); border-radius: var(--radius-lg); }
+.project__result { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: 0; }
 .project__way { display: inline-flex; align-items: center; justify-self: start; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 @media (min-width: 1000px) { .project__beside { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); } }
 </style>

@@ -1,9 +1,13 @@
 <script setup>
-/* What one day of an office came to: a sentence first, then what was finished, what failed, what is open, and what the day after brings. */
+/*
+ * What one day of an office came to: how much was finished leads, with the sentence of the day under it, then each part
+ * of the day with its work, and what the day after brings.
+ */
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DayPart from '../../../components/workforce/ops/DayPart.vue';
 import DueDay from '../../../components/workforce/shared/DueDay.vue';
+import LeadArea from '../../../components/layout/LeadArea.vue';
 import NextTimes from '../../../components/workforce/ops/NextTimes.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ResourceState from '../../../components/ResourceState.vue';
@@ -38,6 +42,8 @@ function go(day) {
     const on = day === null || day >= today.value ? undefined : day < dayFrom(today.value, -BACK) ? dayFrom(today.value, -BACK) : day;
     router.replace({ query: { ...route.query, on } });
 }
+const many = (n) => ({ metric: { value: n, state: 'ok' }, kind: 'count' });
+const facts = computed(() => [['failed', day.value.counts.failed], ['open', day.value.counts.open], ['due', day.value.tomorrow?.due.length > 0 ? day.value.counts.due_tomorrow : 0]].filter(([key, n]) => key === 'open' || n > 0).map(([key, n]) => ({ key, label: word(key), ...many(n) })));
 const name = computed(() => `${new Intl.DateTimeFormat(locale.value, { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${day.value.day}T00:00:00Z`))}${locale.value === 'ar' ? '' : ','} ${formatBucket(day.value.day, 'day', locale.value, { long: true })}`);
 /** Only of today a number of the tower is the number of the day. */
 const all = (count) => (isToday.value ? listOf(count) : null);
@@ -55,12 +61,11 @@ const noTomorrow = computed(() => day.value.tomorrow === null || day.value.tomor
           <UiButton size="sm" :disabled="isToday" @click="go(dayFrom(day.day, 1))">{{ word('after') }}</UiButton>
           <UiButton v-if="!isToday" size="sm" variant="ghost" @click="go(null)">{{ word('today') }}</UiButton>
         </div>
-        <section class="lead" :aria-label="name">
-          <h2>{{ isolateFigures(name) }} <small>{{ word(day.is_over ? 'over' : 'soFar') }}</small></h2>
-          <p class="lead__says">{{ isolateFigures(saidIn(day.sentence, locale)) }}</p>
-          <SinceWhen :as-of="day.as_of" />
-        </section>
-
+        <LeadArea :label="name" :period="word(day.is_over ? 'over' : 'soFar')" :metric="many(day.counts.finished).metric" kind="count" :finding="saidIn(day.sentence, locale)" :facts="facts">
+          <template #change><SinceWhen :as-of="day.as_of" /></template>
+        </LeadArea>
+        <div class="parts parts--two">
+          <div class="parts">
         <DayPart :title="word('finished')" :rows="day.finished" :count="day.counts.finished" :empty="word('noFinished')" :all="all('work.done_today')">
           <template #default="{ row }"><OpenableLink v-if="row.result" :to="`/workforce/results/${row.result}`">{{ word('result') }}</OpenableLink><span v-else class="note">{{ word('noResult') }}</span></template>
         </DayPart>
@@ -70,29 +75,26 @@ const noTomorrow = computed(() => day.value.tomorrow === null || day.value.tomor
         <DayPart :title="word('open')" :subtitle="day.is_over ? word('openNote') : null" :rows="day.open" :count="day.counts.open" :empty="word('noOpen')" :all="listOf('work.open')">
           <template #default="{ row }"><span class="note"><DueDay :on="row.due_on" :late="row.is_overdue" /></span> <StateMark of="order" :state="row.stage" /></template>
         </DayPart>
-        <WorkforceRegion :title="word(isToday ? 'tomorrow' : 'next')" :is-empty="() => noTomorrow" :empty="saidIn(day.why_no_tomorrow, locale) ?? word('noTomorrow')">
-          <div class="tomorrow">
-            <div v-if="day.tomorrow.schedules.length > 0"><h3>{{ word('comes') }}</h3><NextTimes bare :next="day.tomorrow.schedules" :zone="day.zone" /></div>
-            <DayPart v-if="day.tomorrow.due.length > 0" :title="word('due')" :rows="day.tomorrow.due" :count="day.counts.due_tomorrow" :empty="word('noTomorrow')" />
           </div>
-        </WorkforceRegion>
+          <div class="parts">
+          <WorkforceRegion v-if="noTomorrow || day.tomorrow.schedules.length > 0" :title="word(isToday ? 'tomorrow' : 'next')" :subtitle="noTomorrow ? null : word('comes')" :is-empty="() => noTomorrow" :empty="saidIn(day.why_no_tomorrow, locale) ?? word('noTomorrow')">
+            <NextTimes bare :next="day.tomorrow.schedules" :zone="day.zone" />
+          </WorkforceRegion>
+          <DayPart v-if="day.tomorrow?.due.length > 0" :title="word('due')" :rows="day.tomorrow.due" :count="day.counts.due_tomorrow" :empty="word('noTomorrow')" />
+          </div>
+        </div>
       </div>
     </ResourceState>
   </WorkforcePage>
 </template>
 
 <style scoped>
-.parts, .tomorrow { display: grid; gap: var(--space-5); }
-.parts > *, .tomorrow > * { min-width: 0; }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 .which { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
+.note { font-size: var(--type-1); color: var(--text-3); }
 @media (max-width: 520px) {
     .which { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .which > :nth-child(2) { grid-column: 1 / -1; order: -1; }
 }
-.lead h2, .lead p { margin: 0; }
-.lead h2 { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.lead small { font-weight: 400; font-size: var(--type-1); color: var(--text-muted); }
-.lead__says { max-width: 64ch; margin-block: var(--space-1) var(--space-2) !important; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.tomorrow h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
-.note { font-size: var(--type-1); color: var(--text-muted); }
+@media (min-width: 1100px) { .parts--two { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 </style>

@@ -2,6 +2,7 @@
 /* What comes again in an office: each schedule as a sentence with its next and last time, the days ahead, and the events that were heard of. */
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import ComingPart from '../../../components/workforce/ops/ComingPart.vue';
 import FitsPart from '../../../components/workforce/ops/FitsPart.vue';
 import HeardPart from '../../../components/workforce/ops/HeardPart.vue';
@@ -60,7 +61,7 @@ const { opening } = acts.dialog;
           <UiButton v-else-if="may('add')" size="sm" @click="acts.add()">{{ word('add') }}</UiButton>
         </template>
         <UiField class="state" :label="word('state')" for-id="schedules-state"><UiSelect id="schedules-state" :model-value="filters.state" :options="states" @update:model-value="set({ state: $event || null })" /></UiField>
-        <ul class="rows"><ScheduleRow v-for="one in rows" :key="one.id" :schedule="one" offers :opening="opening" @act="(what) => acts.act(what, one)" /></ul>
+        <LineRows><ScheduleRow v-for="one in rows" :key="one.id" :schedule="one" offers :opening="opening" @act="(what) => acts.act(what, one)" /></LineRows>
         <TablePager v-if="meta && meta.total > meta.per_page" :meta="meta" :per-page-options="[25, 50, 100]" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" />
         <p class="note">{{ word('gives') }}</p>
       </WorkforceRegion>
@@ -74,6 +75,6 @@ const { opening } = acts.dialog;
 .clock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .clock p { margin: 0; flex: 1 1 320px; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
 .state { max-width: 260px; margin-block-end: var(--space-3); }
-.rows { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.rows { list-style: none; margin: 0; padding: 0; }
 .note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

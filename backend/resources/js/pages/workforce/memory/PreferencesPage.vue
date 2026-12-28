@@ -69,7 +69,7 @@ const number = (n) => formatNumber(n, { locale: locale.value });
 <template>
   <WorkforcePage :title="t('workforce.memory.pages.preferences')" :subtitle="word('subtitle')">
     <template v-if="all.length > 0 && !isFull" #actions><UiButton variant="primary" @click="add">{{ word('add') }}</UiButton></template>
-    <WorkforceRegion quiet :title="t('workforce.memory.pages.preferences')" :resource="said">
+    <WorkforceRegion plain quiet :title="t('workforce.memory.pages.preferences')" :resource="said">
       <NothingYet v-if="all.length === 0" :text="word('none')"><UiButton variant="primary" @click="add">{{ word('add') }}</UiButton></NothingYet>
       <PageSection v-for="group in groups" :key="group.key" class="where" :title="group.title" :subtitle="group.note">
         <RowList :rows="group.rows">

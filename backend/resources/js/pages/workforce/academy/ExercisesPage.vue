@@ -31,12 +31,12 @@ const onCurriculum = (act, one) => (act === 'change' ? curriculum(one) : act ===
   <WorkforcePage :title="t('workforce.academy.pages.academy')" :subtitle="word('subtitle')">
     <AcademyTabs />
     <RefusalNote :reasons="refusals" />
-    <WorkforceRegion :title="t('workforce.academy.pages.exercises')" :subtitle="word('ownNote')" framed :resource="exercises.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
+    <WorkforceRegion :title="t('workforce.academy.pages.exercises')" :subtitle="word('ownNote')" :resource="exercises.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
       <template v-if="exercises.meta.value?.may?.teach" #actions><UiButton size="sm" variant="primary" :loading="dialog.opening.value === 'exercise'" @click="add">{{ word('add') }}</UiButton></template>
       <ul class="rows"><OwnExercise v-for="one in exercises.rows.value" :key="one.id" :one="one" @act="(act) => onExercise(act, one)" /></ul>
       <TablePager :meta="exercises.meta.value" :per-page-options="[25, 50]" @page="(page) => exercises.set({ page })" @per-page="(size) => exercises.set({ per_page: size })" />
     </WorkforceRegion>
-    <WorkforceRegion :title="word('curricula')" :subtitle="word('curriculaNote')" framed :resource="curricula.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('curriculaNone')">
+    <WorkforceRegion :title="word('curricula')" :subtitle="word('curriculaNote')" :resource="curricula.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('curriculaNone')">
       <template v-if="curricula.meta.value?.may?.teach" #actions><UiButton size="sm" :loading="dialog.opening.value === 'curriculum'" @click="curriculum()">{{ word('addCurriculum') }}</UiButton></template>
       <ul class="rows"><OwnCurriculum v-for="one in curricula.rows.value" :key="one.id" :one="one" @act="(act) => onCurriculum(act, one)" /></ul>
       <TablePager :meta="curricula.meta.value" :per-page-options="[25, 50]" @page="(page) => curricula.set({ page })" @per-page="(size) => curricula.set({ per_page: size })" />

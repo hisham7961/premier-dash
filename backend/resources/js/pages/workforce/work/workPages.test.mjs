@@ -29,7 +29,7 @@ const told = (page) => page.all('button').map((piece) => piece.text());
 test('the board says first what waits for the reader, then what goes on, what is held up and why, and what comes', async () => {
     const page = await open('/workforce/work', { [`${HERE}/tasks/board`]: board() });
     const text = read(page);
-    for (const said of [/Waits for you.*Asks you a question 1.*أرقام الربع الأخير.*Answer/, /Now 1.*تكلفة التوصيل.*2 of 6/, /Held up 11 All 11/, /Legal center/, /بانتظار الوزارة/, /Next 2.*قراءة سوق جدة.*Strategic center/, /Work about a record that is not open to you/, /Done 0 Nothing was finished yet/]) assert.match(text, said);
+    for (const said of [/Waits for you.*Asks you a question 1.*أرقام الربع الأخير.*Answer/, /Now 1.*تكلفة التوصيل.*2 of 6/, /Held up 11 ?All 11/, /Legal center/, /بانتظار الوزارة/, /Next 2.*قراءة سوق جدة.*Strategic center/, /Work about a record that is not open to you/, /Done 0 Nothing was finished yet/]) assert.match(text, said);
     assert.equal(leads(page, '/legal/status/4'), true, 'work of the law leads to its own page');
     page.close();
 });

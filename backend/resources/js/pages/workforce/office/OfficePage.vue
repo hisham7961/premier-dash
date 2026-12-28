@@ -123,6 +123,15 @@ function open(key) {
     --above: 354px;
 }
 .hq.hq { display: grid; gap: var(--space-3); max-width: 1760px; padding: var(--space-3) var(--space-4) var(--space-5); }
+/*
+ * The model and the plan keep the light of the office. What stands round them is of the Control Room like every other
+ * page: its tiles, its ink, and bone for what is chosen.
+ */
+.hq__head, .hq__note, .hq__side, .hq > :deep(.counts), .hq__main > :deep(:not(.stage)), .hq__main :deep(.tools) {
+    --hq-card: var(--tile); --hq-ink: var(--text); --hq-muted: var(--text-2); --hq-line: transparent; --hq-edge: var(--edge); --hq-tint: var(--up);
+    --hq-teal: var(--bone); --hq-on-teal: var(--on-bone); --hq-teal-ink: var(--text); --hq-brass: var(--text-3);
+}
+.hq__side > :deep(.card), .hq > :deep(.counts) { border-radius: var(--corner-tile); }
 .hq__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
 .hq__head h1 { margin: 0; }
 .hq__head p { margin: 0; }

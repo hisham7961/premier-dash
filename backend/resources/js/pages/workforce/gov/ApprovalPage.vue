@@ -11,9 +11,10 @@ import DecidesPart from '../../../components/workforce/gov/DecidesPart.vue';
 import EvidencePart from '../../../components/workforce/gov/EvidencePart.vue';
 import FactList from '../../../components/legal/FactList.vue';
 import LessonTold from '../../../components/workforce/academy/LessonTold.vue';
+import LeadTile from '../../../components/workforce/shared/LeadTile.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
-import PageSection from '../../../components/PageSection.vue';
+import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RequestSummary from '../../../components/legal/RequestSummary.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
@@ -24,6 +25,7 @@ import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDateTime } from '../../../lib/format.js';
+import { isolateFigures } from '../../../components/figureText.js';
 import { nameOf, sentenceOf, whoOf, whyNotOf } from '../../../lib/workforce/gov.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -42,6 +44,9 @@ const about = computed(() => request.value.about);
 const waits = computed(() => request.value.status === 'pending');
 /** What stands where a button would. */
 const against = computed(() => [whyNotOf(request.value, t, locale.value), ...request.value.in_the_way.map((one) => sentenceOf(one, locale.value))].filter(Boolean));
+
+/** It waits for the word of this reader and nothing stands in its way: then it stands on the signal. */
+const isMine = computed(() => waits.value && request.value.waits_for_you && request.value.answered_here && against.value.length === 0);
 
 /** The print of what was read stands behind the request and is nothing to read. */
 const isNumber = (version) => /^\d+$/.test(String(version ?? ''));
@@ -86,34 +91,35 @@ function act(what) {
 
 <template>
   <WorkforcePage v-if="request" :title="title">
-    <template v-if="acts.length > 0" #actions><UiButton v-for="[key, look] in acts" :key="key" :variant="look" @click="act(key)">{{ word(key) }}</UiButton></template>
-    <div class="stands">
-      <StateMark of="approval" :state="request.status" />
-      <p v-if="waits && request.waits_for_you && request.answered_here && against.length === 0">{{ word('waitsForYou') }}</p>
+    <LeadTile :who="whoOf(request.asked_by)" :asks="isMine" :over="nameOf(request.operation, locale)">
+      <template #state><StateMark of="approval" :state="request.status" /></template>
+      <p v-if="isMine">{{ word('waitsForYou') }}</p>
       <ul v-else-if="against.length > 0"><li v-for="one in against" :key="one">{{ one }}</li></ul>
-    </div>
+      <p v-if="waits && request.expires_at">{{ isolateFigures(t('workforce.parts.approval.until', { when: when(request.expires_at) })) }}</p>
+      <template v-if="acts.length > 0" #acts><UiButton v-for="[key, look] in acts" :key="key" :variant="isMine && look === 'primary' ? 'secondary' : look" @click="act(key)">{{ word(key) }}</UiButton></template>
+    </LeadTile>
     <div class="ask">
       <div class="ask__main">
-        <PageSection v-if="!request.answered_here" :title="word('elsewhere')">
+        <WorkforceRegion v-if="!request.answered_here" :title="word('elsewhere')">
           <p class="quiet">{{ word(`elsewhereBody.${request.of}`) }}</p>
           <OpenableLink class="way" :to="request.to">{{ word(`elsewhereWay.${request.of}`) }}</OpenableLink>
-        </PageSection>
+        </WorkforceRegion>
         <template v-else>
-          <PageSection :title="word('what')">
+          <WorkforceRegion :title="word('what')">
             <RequestSummary :lines="request.asked" />
             <p v-if="request.note" class="note"><bdi>{{ request.note }}</bdi></p>
-          </PageSection>
+          </WorkforceRegion>
           <VersionChanges v-if="about?.kind === 'version'" :version="about" />
           <LessonTold v-if="about?.kind === 'lesson'" :lesson="about" />
           <EvidencePart :request="request" />
-          <PageSection v-if="about?.kind !== 'version' && about?.kind !== 'work'" :title="word('cost')"><p class="quiet">{{ word(request.operation.key === 'workforce.budget.raise' ? 'costIsAsked' : 'costNone') }}</p></PageSection>
+          <WorkforceRegion v-if="about?.kind !== 'version' && about?.kind !== 'work'" :title="word('cost')"><p class="quiet">{{ word(request.operation.key === 'workforce.budget.raise' ? 'costIsAsked' : 'costNone') }}</p></WorkforceRegion>
         </template>
         <CostOf v-if="about?.kind === 'work'" what="order" :id="about.id" />
       </div>
       <aside class="ask__side">
         <DecidesPart :request="request" />
-        <PageSection :title="word('who')"><WhoLine :who="whoOf(request.asked_by)" /><p v-if="about?.employee" class="for">{{ word('about') }}</p><WhoLine v-if="about?.employee" :who="whoOf(about.employee)" /></PageSection>
-        <PageSection :title="word('facts')"><FactList :facts="facts" /></PageSection>
+        <WorkforceRegion :title="word('who')"><WhoLine :who="whoOf(request.asked_by)" /><p v-if="about?.employee" class="for">{{ word('about') }}</p><WhoLine v-if="about?.employee" :who="whoOf(about.employee)" /></WorkforceRegion>
+        <WorkforceRegion :title="word('facts')"><FactList :facts="facts" /></WorkforceRegion>
         <StepsTaken :steps="request.steps" />
       </aside>
     </div>
@@ -123,14 +129,10 @@ function act(what) {
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); border: 1px solid var(--border); border-radius: var(--radius-md); }
-.stands p, .stands ul { margin: 0; }
-.stands ul { padding: 0; list-style: none; }
-.ask { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: var(--space-5) var(--space-6); align-items: start; }
-.ask__main, .ask__side { min-width: 0; display: grid; gap: var(--space-5); align-content: start; }
-.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
-.for { margin: var(--space-3) 0 var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); }
-@media (max-width: 1000px) { .ask { grid-template-columns: minmax(0, 1fr); } }
+.ask, .ask__main, .ask__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; align-items: start; align-content: start; }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.note { margin: var(--space-3) 0 0; font-size: var(--type-2); line-height: var(--leading-read); overflow-wrap: anywhere; }
+.for { margin: var(--space-3) 0 var(--space-2); font-size: var(--type-1); color: var(--text-3); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--text); }
+@media (min-width: 1000px) { .ask { grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); } }
 </style>

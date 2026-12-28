@@ -37,7 +37,7 @@ const inUse = ({ materials: papers, exercises, lessons }) => isolateFigures(word
 <template>
   <WorkforcePage :title="t('workforce.academy.pages.academy')" :subtitle="word('subtitle')">
     <AcademyTabs />
-    <WorkforceRegion :title="t('workforce.academy.tabs.staff')" quiet :resource="read" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')" :rows="6">
+    <WorkforceRegion :title="t('workforce.academy.tabs.staff')" plain quiet :resource="read" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')" :rows="6">
       <template #empty><OpenableLink class="way" to="/workforce/studio/new">{{ word('bring') }}</OpenableLink></template>
       <div class="academy">
         <section class="waits" :aria-label="word('waits')">
