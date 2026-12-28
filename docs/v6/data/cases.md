@@ -165,7 +165,7 @@ The cases run in the suite as well, one class a field, beside `CasesOfEmployeesT
 A sample counts from 20 cases on. These two are other questions with other rules, and are added to nothing above.
 
 - Exercises of the Academy, which an employee passes before beginning: 86. They are run by `php artisan test tests/Feature/Workforce/Academy`.
-- Questions of the assistant: 436. They are run by `php artisan premier:ai-evaluation`.
+- Questions of the assistant: 445. They are run by `php artisan premier:ai-evaluation`.
 
 ## What came out otherwise
 
