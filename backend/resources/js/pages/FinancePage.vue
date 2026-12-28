@@ -569,7 +569,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .owed__says { flex: 0 0 190px; }
 .owed__figure { margin: 4px 0 10px; font-size: 30px; line-height: 1.12; font-weight: 600; }
 .owed__old { margin: 0; font-size: var(--type-1); line-height: 1.45; }
-.owed__ages { flex: 1; align-self: end; }
+.owed__ages { flex: 1; align-self: end; margin-inline-end: 66px; }
 .owe__figure { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 600; }
 .owe__of { margin: 8px 0 0; font-size: var(--type-0); color: var(--text-2); }
 
