@@ -134,15 +134,16 @@ final readonly class ImprovementTold
         }
 
         $at = '?entity='.$company->id;
-        $plain = static fn (?string $what): Said => Said::of('enterprise_assure.as_told', ['what' => (string) $what]);
+        // A person wrote it in one language; a guardian and a finder of chances tell what they found in both.
+        $plain = static fn (string|array|null $what): Said => Said::of('enterprise_assure.as_told', ['what' => $what ?? '']);
 
         [$name, $link] = match (true) {
             $record instanceof Task => [$plain($record->title), '/legal/inbox?task='.$record->id],
             $record instanceof FabricCase => [Said::of('enterprise_ties.kinds.'.$record->kind), '/enterprise/cases/'.$record->id.$at],
             $record instanceof EnterpriseLeak => [LeakTold::kind($record->kind), LeakTold::page($record)],
             $record instanceof StrategyDecision => [$record->question === null ? Said::fromKept($record->asked) : $plain($record->question), BoardPages::decision($record, (int) $company->id)],
-            $record instanceof StrategyIncident => [Said::fromKept($record->titled), '/strategy/incidents/'.$record->id.$at],
-            $record instanceof StrategyOpportunity => [Said::fromKept($record->titled), '/strategy/pipeline/'.$record->id.$at],
+            $record instanceof StrategyIncident => [$plain($record->titled), '/strategy/incidents/'.$record->id.$at],
+            $record instanceof StrategyOpportunity => [$plain($record->titled), '/strategy/pipeline/'.$record->id.$at],
             $record instanceof StrategyInitiative => [$plain($record->name), null],
             $record instanceof WhatIfScenario => [$plain($record->name), '/what-if'],
             default => [null, null],
