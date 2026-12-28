@@ -44,8 +44,8 @@ final class WhatIsLeftOfTheSalesTest extends TestCase
         $this->takeIn($this->of['store'], 'returns', [['key' => 'r2', 'order_key' => '2', 'kind' => 'cancellation', 'stage' => 'refunded', 'currency' => 'KWD', 'amount' => '100', 'made_at' => '2026-05-11T09:00:00Z', 'closed_at' => '2026-05-11T09:00:00Z']]);
 
         [$left, $pays] = $this->marketing();
-        // 100 were sold, 40 went for the goods and 10 for advertising.
-        self::assertSame(['from' => '100.000', 'store_given_back_of_orders' => '0.000', 'store_goods_cost' => '-40.000', 'store_marketplace_fees' => '0.000', 'store_way_back_cost' => '0.000', 'ad_spend' => '-10.000', 'to' => '50.000'], $left);
+        // 100 were sold, 40 went for the goods and 10 for advertising. Nothing was lost to a dispute, and that is said too.
+        self::assertSame(['from' => '100.000', 'store_given_back_of_orders' => '0.000', 'store_goods_cost' => '-40.000', 'store_marketplace_fees' => '0.000', 'store_way_back_cost' => '0.000', 'store_lost_to_disputes' => '0.000', 'ad_spend' => '-10.000', 'to' => '50.000'], $left);
         self::assertSame('60', self::whole($pays['margin']));
         self::assertSame('60.000', $this->ofCommerce());
     }
@@ -60,7 +60,7 @@ final class WhatIsLeftOfTheSalesTest extends TestCase
             'children' => ['return_lines' => [['key' => 'a', 'line_key' => 'l0', 'sku' => 'SKU-1', 'quantity' => 1, 'amount' => '115', 'condition' => 'sellable']]]]]);
 
         [$left, $pays] = $this->marketing();
-        self::assertSame(['from' => '200.000', 'store_given_back_of_orders' => '-100.000', 'store_goods_cost' => '-40.000', 'store_marketplace_fees' => '0.000', 'store_way_back_cost' => '0.000', 'ad_spend' => '-10.000', 'to' => '50.000'], $left);
+        self::assertSame(['from' => '200.000', 'store_given_back_of_orders' => '-100.000', 'store_goods_cost' => '-40.000', 'store_marketplace_fees' => '0.000', 'store_way_back_cost' => '0.000', 'store_lost_to_disputes' => '0.000', 'ad_spend' => '-10.000', 'to' => '50.000'], $left);
         // Of 200 that were ordered 60 are left: what an ordered dinar may cost in advertising.
         self::assertSame('30', self::whole($pays['margin']));
         self::assertSame('60.000', $this->ofCommerce());

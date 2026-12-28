@@ -54,7 +54,11 @@ final class WhatOneShipmentComesToTest extends TestCase
         $told = function (string $from): array {
             [$row] = $this->page('landed', ['start' => $from])['blocks']['articles']['rows'];
 
-            return array_map(static fn (string $one): ?string => is_array($row['cells'][$one]) ? $row['cells'][$one]['value'] : $row['cells'][$one], ['consignments', 'last_each', 'before_each', 'each_arrived']);
+            return array_map(static function (string $one) use ($row): ?string {
+                $said = is_array($row['cells'][$one]) ? $row['cells'][$one]['value'] : $row['cells'][$one];
+
+                return $said === null ? null : (string) $said;
+            }, ['consignments', 'last_each', 'before_each', 'each_arrived']);
         };
 
         $this->assertSame(['1', '1.350', null, '1.500'], $told('2026-05-01'), 'In May there was one.');
