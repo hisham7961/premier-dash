@@ -6,7 +6,8 @@ What the product looks like from here on, on the web and on the phone. It replac
 
 | When | What |
 |---|---|
-| 27 December 2026 | **The Control Room** is the identity of the whole product (`directions/b`). From **the Ledger** (`directions/a`) come statements, registers and papers. From **the Current** (`directions/c`) come the drawing of a flow and the headline that says the finding. |
+| 27 December 2026 | **The Control Room** is the identity of the whole product (`directions/b`). |
+| 28 December 2026 | **The Control Room alone**, in the owner's words: ب. غرفة القيادة اعتمده وحده. Nothing is taken from the other two directions: no ruled paper inside a sheet, no drawing of a flow, and no headline that states the finding. A panel is named for what it holds, and the figure leads. |
 | the same day | A figure runs from the value that stood there to the new one in 240 ms or less. Never up from zero. |
 | the same day | No map. Countries are compared by columns. |
 
@@ -22,7 +23,10 @@ What stays as it was, without exception: calculations, definitions of figures, p
 
 1. **Page.** Most things lie on it: headings, lists that belong to the page.
 2. **Tile** (corner 26). One matter that leads or that opens. At most six in the first screen, never two of equal size beside a third of equal size: a tile has a rank. The tile that leads keeps graphite in the light theme (`.ink`). A tile that opens into a page has its corner cut out for the round button.
-3. **Sheet** (corner 26 outside, ruled inside). Registers, statements, records and papers: one large tile whose inside is the Ledger: hairlines, columns, no box in the box. A statement is table and waterfall in one; a row opens in its place.
+3. **Panel** (corner 26). Registers, statements, records and papers: one large tile holding a reading of the instrument.
+   Inside it there is no paper and no ruling: rows stand apart by space and by alignment, one hairline under the head that
+   stays while the rows run under it, figures aligned at the point, the naming column keeping the start. No box inside a box.
+   A statement is the panel's table with its total at the foot; a row opens in its place.
 4. **Float.** Dialog, menu, tooltip, side panel, sheet of the phone. Only these have a shadow.
 
 ## Colour says something or is not there
@@ -39,7 +43,9 @@ What stays as it was, without exception: calculations, definitions of figures, p
 
 Alexandria for both scripts, served by ourselves, tabular digits. Figures that lead: 72 or 44, weight 300, the places after the point and the currency in `text-3`. Headline of a page or tile 20 or 15, weight 500. Text 15, dense tables 13, notes 12, papers to be read 17 with leading 1.85. No size under 12, no capitals, no spaced letters.
 
-**The headline says the finding** where the answer of the server holds what it takes ("Of every 100 dinars 15.8 were left"). It is a sentence out of the translations with figures in it, for each case one, and where a figure is missing it says that. Where there is no finding, the name of the page stands.
+**A panel is named for what it holds**, in two or three words, and the figure under the name leads. What the figure means
+stands under it as a reading in `text-3`, never as the heading, and where a figure is missing the reading says so. No
+heading is a sentence, and no heading carries a figure in it.
 
 ## Figures
 
@@ -53,9 +59,9 @@ One part, `Figure` (web `components/ui/FigureText.vue`, phone `ui/kit/figure.dar
 
 ## Drawings
 
-Thick pill columns with a cap; the chosen one bone with grooves; stepped lines (no curve that invents a value); a balance over its daily in and out; waterfall with a magnified second half that says by how much; half gauges against a marked goal, their scale written; dot fields for countable pieces of work; bands of a flow as thick as what they carry; small multiples on one scale; heat calendar; treemap; funnel; radar only for up to six measures on one scale; range of a forecast hatched. Never a donut over three parts, never two scales, never a map.
+Thick pill columns with a cap; the chosen one bone with grooves; stepped lines (no curve that invents a value); a balance drawn as the columns of its days with the running total stepped over them; waterfall with a magnified second half that says by how much; half gauges against a marked goal, their scale written; dot fields for countable pieces of work; small multiples on one scale; heat calendar; treemap; funnel; radar only for up to six measures on one scale; range of a forecast hatched. Never a donut over three parts, never two scales, never a map.
 
-Each has: a title that says the finding, period and currency beside it, a legend only when names cannot stand at the marks, a figure under the pointer or finger, a way to the records where the server has one, a table for the screen reader and by a button for everybody, and its words when there is nothing.
+Each has: a title that names what is drawn, period and currency beside it, a legend only when names cannot stand at the marks, a figure under the pointer or finger, a way to the records where the server has one, a table for the screen reader and by a button for everybody, and its words when there is nothing.
 
 ## Movement
 
@@ -81,3 +87,18 @@ The people of the AI workforce have a face (their portrait of today stays), a st
 | Enterprise | flows between systems, what is reconciled | bands, matrices |
 | Workforce | the fleet and what waits | gauges, dots, the office |
 | Settings | what is on and whether it is well | one sheet with sections |
+
+## The Control Room alone, 28 December
+
+The owner settled the direction a second time, in their own words: **ب. غرفة القيادة اعتمده وحده**. The three things this
+work had taken from the other two directions go, wherever they stand:
+
+| What goes | Where it was | What stands instead |
+|---|---|---|
+| The ruled paper of a ledger inside a sheet | statements, registers, legal papers | a panel: space and alignment hold the rows apart, one hairline under the head that stays |
+| The drawing of a flow (a river of money, bands as thick as what they carry) | home, finance, the AI workforce | the columns of the days with the running total stepped over them, or a waterfall that says by how much |
+| A heading that states the finding ("Of every 100 dinars 15.8 were left") | every page that leads with a figure | the panel is named for what it holds; the figure leads; the sentence stands under it as a reading |
+
+Nothing else changes: the grounds, the colours, the type, the frame, the movement and the six states are the Control
+Room's own and were never borrowed. Whoever redesigns a surface from now on builds only in this language, and whoever
+finds one of the three on a surface already done mends it there.
