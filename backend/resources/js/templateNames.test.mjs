@@ -9,6 +9,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { compileScript, compileTemplate, parse } from 'vue/compiler-sfc';
+// The modules read a browser as they load, and this is where one is made up.
+import './testing/openPage.mjs';
 
 const HERE = new URL('.', import.meta.url);
 const components = readdirSync(fileURLToPath(HERE), { recursive: true }).filter((file) => file.endsWith('.vue'));
