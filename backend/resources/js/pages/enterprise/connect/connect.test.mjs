@@ -141,6 +141,30 @@ test('the days that are missing are asked for as they stand', async () => {
     await page.close();
 });
 
+test('what its connector does not tell any more can be turned off, and nothing else is asked about it', async () => {
+    let sent = null;
+    const [one, ...others] = TOLD['sources/1/streams'].data;
+    const gone = { ...TOLD['sources/1/streams'], data: [{ ...one, offers: null, every_minutes: null, may: ['choose'] }, ...others] };
+    const page = await open(`${HERE}/accounts/${ACCOUNTS['Avenues store']}`, { [`${at}sources/1/streams`]: gone, [`PUT ${at}sources/1/streams/orders`]: ({ body }) => { sent = body; return { data: one }; } });
+    assert.match(read(page), /Orders of a store/);
+    // Nobody knows how often it was read, so no rhythm is told of it.
+    assert.equal(page.all('li').find((row) => row.text().includes('Orders of a store')).text().includes('Every'), false);
+    await page.click('Do not read it any more');
+    assert.match(read(page), /Its connector does not tell this any more\. What was read stays\./);
+    await page.click('Do not read it any more');
+    assert.deepEqual(sent, { is_on: false, every_minutes: null, from_day: null });
+    page.close();
+});
+
+test('the readings of an account name whoever asked, and the words nobody described yet', async () => {
+    const [run] = TOLD['runs?account=1'].data;
+    const told = { ...run, asked_by: { id: 5, name: 'Example Reader' }, unknown: { words: { 'status: held_back': 3, 'kind: gift': 1 }, left: [] } };
+    const page = await open(`${HERE}/accounts/${ACCOUNTS['Avenues store']}?part=runs`, { [`${at}runs`]: { ...TOLD['runs?account=1'], data: [told, { ...run, id: 99 }] } });
+    assert.match(read(page), /Example Reader/);
+    assert.equal(read(page).split('status: held_back, kind: gift').length, 2);
+    page.close();
+});
+
 test('a row that was not taken in is told in words and can be left out with a reason', async () => {
     let sent = null;
     const id = ACCOUNTS['Avenues store'];

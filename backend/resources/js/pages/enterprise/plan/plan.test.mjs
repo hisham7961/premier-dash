@@ -54,6 +54,9 @@ test('a department is written in two steps: what it is made of, and then its amo
     await page.fill('Periods', 'quarter');
     await page.click('Next');
     says(page, 'It is a draft until you ask');
+    // What it is made of is asked for as it was answered, beside whose budget it is.
+    const again = page.asked.filter(({ path }) => path === `${budgets}/choices`).at(-1).query;
+    assert.deepEqual(['measure', 'scope', 'dimension'].map((key) => again.get(key)), ['ad_spend', 'department', 'campaign']);
     await page.fill('Name', 'Online');
     await page.fill('Spring', true);
     await page.fill('How it is spread', 'by_hand');

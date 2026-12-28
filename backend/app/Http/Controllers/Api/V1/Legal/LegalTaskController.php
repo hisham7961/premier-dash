@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Refusal;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\TaskSubjects;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WhoHasIt;
 use App\Domain\Legal\Work\WorkHolder;
@@ -137,7 +138,7 @@ class LegalTaskController extends Controller
      * Every form that names somebody asks here. It is a list of colleagues, so it costs what giving
      * that work out costs.
      */
-    public function people(Request $request, CompanyContext $companies): JsonResponse
+    public function people(Request $request, CompanyContext $companies, TaskSubjects $others): JsonResponse
     {
         // Looked up before anything is checked: somebody else's number reads like one nobody has.
         $named = static fn (string $name): ?int => is_numeric($request->query($name)) ? (int) $request->query($name) : null;
@@ -152,14 +153,19 @@ class LegalTaskController extends Controller
             ->stillReachedWith($companies->grantedIds())->where('legal_entity_id', $named('entity'))->find($named('letter'));
         abort_if($named('letter') !== null && $letter === null, 404);
 
+        // Work that another module gives out stands on the board as well, and is handed on from there like the rest.
+        $another = is_string($request->query('kind')) ? $others->kind($request->query('kind')) : null;
+        $ofNoCompany = $task !== null && $task->legal_entity_id === null && $task->company_id === null;
+
         // An adviser's verdict stays with the adviser who was asked for it.
         $asked = $request->validate([
-            'kind' => ['required', Rule::in(array_diff(Task::KINDS, [Task::ADVISER_REVIEW]))],
-            // An official text belongs to no company, whether it changed or has to be compared. All other work does.
-            'entity' => [Rule::requiredIf(! in_array($request->query('kind'), [Task::SOURCE_REVIEW, Task::RULE_REVIEW], true) && $named('company') === null), 'nullable', 'integer'],
+            'kind' => ['required', Rule::in($another !== null ? [$another->key] : array_diff(Task::KINDS, [Task::ADVISER_REVIEW]))],
+            // An official text belongs to no company, whether it changed or has to be compared, and nor does what
+            // is done for a whole group. All other work does.
+            'entity' => [Rule::requiredIf(! in_array($request->query('kind'), [Task::SOURCE_REVIEW, Task::RULE_REVIEW], true) && $named('company') === null && ! $ofNoCompany), 'nullable', 'integer'],
             'company' => ['nullable', 'integer'],
             'task' => ['nullable', 'integer'],
-            'area' => ['nullable', 'string', Rule::in(ComplianceModuleRegistry::keys())],
+            'area' => ['nullable', 'string', Rule::in(array_keys(ComplianceModuleRegistry::every()))],
             'letter' => ['nullable', 'integer'],
         ]);
 

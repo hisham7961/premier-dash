@@ -12,6 +12,7 @@ import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { RUN } from '../../../lib/enterprise/connecting.js';
+import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { listOver } from '../../../composables/centerList.js';
@@ -40,7 +41,8 @@ const came = (row) => {
     return [seen === 0 ? word('nothingNew') : word('rows', { seen: n(seen), fresh: n(fresh), changed: n(changed) }), refused > 0 ? tn('enterprise.center.runs.refused', refused, { n: n(refused) }) : null, gone > 0 ? tn('enterprise.center.runs.gone', gone, { n: n(gone) }) : null].filter(Boolean);
 };
 const daysOf = (row) => (row.from ? [formatDate(row.from, locale.value), row.to ? formatDate(row.to, locale.value) : null].filter(Boolean).join(locale.value === 'ar' ? ' إلى ' : ' to ') : null);
-const words = (row) => row.unknown.words.map((one) => (typeof one === 'string' ? one : one.word)).filter(Boolean);
+/** Words of the provider that nobody described yet, each with how often it was told. */
+const words = (row) => Object.keys(row.unknown.words);
 const columns = computed(() => [
     { key: 'what', label: word('what'), primary: true }, { key: 'state', label: word('state') }, { key: 'came', label: word('came'), nothing: (row) => came(row).length === 0 }, { key: 'when', label: word('when') },
     ...(rows.value.some(({ may }) => may.length > 0) ? [{ key: 'act', label: '', nothing: ({ may }) => may.length === 0 }] : []),

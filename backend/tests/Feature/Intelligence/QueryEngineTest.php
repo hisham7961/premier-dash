@@ -548,6 +548,26 @@ final class QueryEngineTest extends TestCase
     }
 
     #[Test]
+    public function every_column_the_tax_switch_shows_can_be_ranked_by_and_no_other(): void
+    {
+        foreach ([TaxPresentation::INCLUDING => ['revenue_incl_tax'], TaxPresentation::TAX_ONLY => ['sales_tax'], TaxPresentation::BREAKDOWN => ['revenue', 'revenue_incl_tax', 'sales_tax']] as $tax => $shown) {
+            foreach ($shown as $column) {
+                $rows = $this->ask(['revenue'], dimensions: ['product'], sort: $column, direction: 'asc', tax: $tax)->rows;
+                $figures = array_map(static fn (ResultRow $row): float => (float) ($row->metrics[$column]->money()?->toResponseString() ?? '0'), $rows);
+                $ranked = $figures;
+                sort($ranked);
+
+                self::assertGreaterThan(1, count($rows));
+                self::assertSame($ranked, $figures, "{$column} under {$tax}");
+            }
+        }
+
+        // Without the switch there is no such column, and what nobody sees nobody ranks by.
+        $this->expectException(InvalidAnalyticsQuery::class);
+        $this->ask(['revenue'], dimensions: ['product'], sort: 'sales_tax');
+    }
+
+    #[Test]
     public function the_tax_switch_does_not_touch_a_metric_that_has_no_tax_meaning(): void
     {
         $excluding = $this->ask(['order_count', 'qty_ordered'], tax: TaxPresentation::EXCLUDING);

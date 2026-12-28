@@ -147,13 +147,23 @@ const basisNote = computed(() => {
     return null;
 });
 
+/** The bucket the question is asked in. A balance has none, whatever was chosen before it. */
+const bucket = computed(() => (grainBlocked.value ? null : question.grain || null));
+
 const sortOptions = computed(() => [
-    { value: '', label: question.dimensions.length ? t('explorer.sortByLabel') : t('explorer.sortByTime') },
+    ...(bucket.value ? [{ value: 'time', label: t('explorer.sortByTime') }] : []),
+    ...(question.dimensions.length ? [{ value: 'label', label: t('explorer.sortByLabel') }] : []),
     ...question.metrics
         .map((id) => metrics.value.find((m) => m.id === id))
         .filter((metric) => metric?.sortable)
         .map((metric) => ({ value: metric.id, label: metricLabel(metric, locale.value) })),
 ]);
+
+/** What was chosen to sort by, as long as the question still has it. */
+const chosenSort = computed(() => (sortOptions.value.some(({ value }) => value === question.sort) ? question.sort : null));
+
+/** Where nothing was chosen the engine goes by the days of a series, and by the first figure of anything else. */
+const sortInForce = computed(() => chosenSort.value ?? (bucket.value ? 'time' : (question.metrics[0] ?? null)));
 
 const grainOptions = computed(() => [
     { value: '', label: t('explorer.noBucket') },
@@ -217,7 +227,6 @@ function toggleMetric(id) {
     } else if (question.metrics.length < 12) {
         question.metrics.push(id);
     }
-    if (question.sort && !question.metrics.includes(question.sort)) question.sort = null;
     // Dropping a figure can make a chosen grouping impossible; drop those too rather than
     // sending a question the server will refuse.
     question.dimensions = question.dimensions.filter((dimension) =>
@@ -238,9 +247,9 @@ function definition() {
     return {
         metrics: [...question.metrics],
         dimensions: [...question.dimensions],
-        grain: grainBlocked.value ? null : question.grain || null,
+        grain: bucket.value,
         tax: filters.tax,
-        sort: question.sort || null,
+        sort: chosenSort.value,
         direction: question.direction,
         limit: Number(question.limit) || 20,
         range: filters.range,
@@ -258,7 +267,7 @@ async function run() {
 }
 
 function onSort(event) {
-    question.sort = event.sort === '__label' ? null : event.sort;
+    question.sort = event.sort;
     question.direction = event.direction;
     run();
 }
@@ -411,9 +420,9 @@ watch(viewOptions, (options) => {
 
                         <UiField :label="t('explorer.sortBy')">
                             <UiSelect
-                                :model-value="question.sort ?? ''"
+                                :model-value="sortInForce"
                                 :options="sortOptions"
-                                @update:model-value="question.sort = $event || null"
+                                @update:model-value="question.sort = $event"
                             />
                         </UiField>
 
@@ -460,7 +469,7 @@ watch(viewOptions, (options) => {
                     :result="result"
                     :meta="meta"
                     :view="question.visualisation"
-                    :sort="question.sort"
+                    :sort="sortInForce"
                     :direction="question.direction"
                     :loading="answer.isLoading.value"
                     :error="answer.blocked.value"

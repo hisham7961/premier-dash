@@ -18,6 +18,7 @@ import 'package:premier_dashboard/ui/screens/enterprise/connect/keeping_screen.d
 import 'package:premier_dashboard/ui/screens/enterprise/connect/provider_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/source_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/stops_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show RowTile;
 
 import 'enterprise_screen.dart';
 import 'legal_screen.dart' show Asked, LegalScreen;
@@ -234,6 +235,42 @@ void main() {
     final asked = screen.asked.lastWhere((one) => one.method == 'POST');
     expect(asked.path, endsWith('/sources/1/streams/${stream['dataset']['code']}/runs'));
     expect(asked.body, {'mode': 'backfill', 'from': hole['first_day'], 'to': hole['last_day']});
+  });
+
+  testWidgets('what its connector does not tell any more can only be turned off', (tester) async {
+    final streams = _copy(_told['sources/1/streams']);
+    ((streams['data'] as List).first as Map<String, dynamic>).addAll({
+      'offers': null,
+      'every_minutes': null,
+      'may': ['choose'],
+    });
+    (streams['data'] as List).removeRange(1, (streams['data'] as List).length);
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(1, auth, filters),
+      permissions: _all,
+      size: const Size(390, 5000),
+      answers: _answers(
+        over: {
+          '$_at/sources/1/streams': streams,
+          'PUT $_at/sources/1/streams/orders': <String, Object>{},
+        },
+      ),
+    );
+    // Nobody knows how often it was read, so no rhythm is told of it.
+    expect(_words(tester), isNot(contains('Read: ')));
+    final row = find.widgetWithText(RowTile, 'Orders of a store');
+    await tester.tap(find.descendant(of: row, matching: find.byTooltip('Actions')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Do not read it any more'));
+    await tester.pumpAndSettle();
+    expect(_words(tester), contains('Its connector does not tell this any more.'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Do not read it any more').last);
+    await tester.pumpAndSettle();
+
+    final asked = screen.asked.lastWhere((one) => one.method == 'PUT');
+    expect(asked.path, endsWith('/sources/1/streams/orders'));
+    expect(asked.body, containsPair('is_on', false));
   });
 
   testWidgets(

@@ -259,6 +259,9 @@ const Map<String, String> centerEn = {
   'enterprise.center.reading.fromHint.all': 'Empty: as far as the provider goes back.',
   'enterprise.center.reading.chosen': 'It is chosen.',
   'enterprise.center.reading.turnedOff': 'It is no longer read. What was read stays.',
+  'enterprise.center.reading.turnOff': 'Do not read it any more',
+  'enterprise.center.reading.turnOffSays':
+      'Its connector does not tell this any more. What was read stays.',
   'enterprise.center.reading.now': 'Read now',
   'enterprise.center.reading.days': 'Read days',
   'enterprise.center.reading.fill': 'Read what is missing',
@@ -781,6 +784,8 @@ const Map<String, String> centerAr = {
   'enterprise.center.reading.fromHint.all': 'فارغ: أقصى ما يعود إليه المزود.',
   'enterprise.center.reading.chosen': 'تم الاختيار.',
   'enterprise.center.reading.turnedOff': 'لم يعد يُقرأ. وما قُرئ يبقى.',
+  'enterprise.center.reading.turnOff': 'لا تقرأه بعد الآن',
+  'enterprise.center.reading.turnOffSays': 'لم يعد الموصل يقدّم هذا. وما قُرئ يبقى.',
   'enterprise.center.reading.now': 'اقرأ الآن',
   'enterprise.center.reading.days': 'اقرأ أياماً',
   'enterprise.center.reading.fill': 'اقرأ الناقص',

@@ -41,6 +41,8 @@ import { useUiStore } from '../../stores/ui.js';
 
 const { t, tn, locale } = useI18n();
 const { operation, operations: allOperations, options, pick, sentence, withWords, word } = useGuardrailWords();
+/** What the assistant only suggested is on no decision, so there is nothing to look for by it. */
+const found = () => options('finding').filter(({ value }) => value !== 'proposed');
 const { entityId } = useLegalEntity();
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -242,7 +244,7 @@ const any = (label) => ({ value: '', label });
         </UiField>
         <template #more>
           <UiField :label="t('legal.guardrail.found')" for-id="guardrail-finding">
-            <UiSelect id="guardrail-finding" :model-value="filters.finding" :options="[any(t('legal.guardrail.anyFinding')), ...options('finding')]" @update:model-value="history.set({ finding: $event })" />
+            <UiSelect id="guardrail-finding" :model-value="filters.finding" :options="[any(t('legal.guardrail.anyFinding')), ...found()]" @update:model-value="history.set({ finding: $event })" />
           </UiField>
           <UiField :label="t('legal.guardrail.fromDay')" for-id="guardrail-from">
             <UiInput id="guardrail-from" type="date" :model-value="filters.from" @update:model-value="history.set({ from: $event })" />
