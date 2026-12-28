@@ -64,6 +64,13 @@ final class EnterpriseCenter
     /** What the clock does with what was read. */
     private const OF_THE_CLOCK = ['premier:things-match', 'premier:ties-work --all', 'premier:trust-look'];
 
+    /**
+     * The days the registers are written on, as shares of how far the world reaches back: six rungs over its months.
+     * At the end of each day of a world the clock does its work, which costs minutes in a large one, so a register
+     * that wants its rows spread over months takes a rung and not a day of its own. What a row is *about* is free.
+     */
+    public const RUNGS = [0.08, 0.36, 0.64, 0.90];
+
     private static ?self $one = null;
 
     /** The world was made before: nothing of it is made again, and what comes now is put on top of it. */
@@ -154,6 +161,29 @@ final class EnterpriseCenter
     private static function begins(int $until, int $months): int
     {
         return Calendar::month($until - 14, 1 - $months);
+    }
+
+    /**
+     * How many days back the business of this world reaches, so that a register spreads its rows over months and not
+     * over one day. Known before the days are lived, because a section says on which day it does what.
+     */
+    public function spans(): int
+    {
+        [$size, $until] = $this->madeAs;
+
+        return $until - self::begins($until, self::SIZES[$size][0]);
+    }
+
+    /** A day of the world, as a share of how far it reaches back: `0.0` its first day, `1.0` yesterday. */
+    public function partWayBack(float $share): int
+    {
+        return max(1, (int) round($this->spans() * (1.0 - $share)));
+    }
+
+    /** One of the six rungs the registers are written on, by its number; see `RUNGS`. */
+    public function rung(int $which): int
+    {
+        return $this->partWayBack(self::RUNGS[$which % count(self::RUNGS)]);
     }
 
     /**
