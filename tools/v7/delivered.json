@@ -5559,6 +5559,18 @@
   "remaining": "",
   "commit": "89bbbda7"
  },
+ "T01": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "Tests by another clock (tools/v5/lead/server-by-another-clock.sh): 79 files begun minutes before midnight in Kuwait, 42 of them also at the end of a month and a year, on 29 February and as Europe moves its clocks. None failed.",
+  "tests": [
+   "every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again"
+  ],
+  "remaining": "Only the part about time and the way there and back. The whole of the older tests is run at the gate.",
+  "commit": "e956c31f"
+ },
  "T02": {
   "state": "TESTED",
   "flags": [
@@ -5590,6 +5602,18 @@
   "remaining": "Tried with invented answers. That a provider changes nothing when it is asked a reading is the word of its documentation.",
   "commit": "dcce526b"
  },
+ "T19": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "The part there and back: tools/upgrade/rehearse.sh and tools/upgrade/holds.php, docs/v7/PERFORMANCE_AND_MIGRATION.md parts 2 to 4.",
+  "tests": [
+   "every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again"
+  ],
+  "remaining": "Speed, fair queues, time limits and faults put in belong to the piece speed.",
+  "commit": "e956c31f"
+ },
  "T20": {
   "state": "TESTED",
   "flags": [
@@ -5607,6 +5631,21 @@
   ],
   "remaining": "Nobody from outside has tried to break in.",
   "commit": "dcce526b"
+ },
+ "H": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "tools/upgrade/rehearse.sh from fe8ed395 (V6) and d52fdb57 (V5), and from a restored V6 in use: 839 addresses with their records answer word for word as before the upgrade and on the way back. backend/app/Domain/Platform/Upgrade/MattersInOlderWords.php, WordsOfThisRelease.php, WorkSetAside.php; docs/v7/PERFORMANCE_AND_MIGRATION.md parts 2 to 4, docs/UPGRADE.md, docs/v7/RUNBOOKS.md. In containers from both releases: run 52196322078 of ci.yml over e956c31f8",
+  "tests": [
+   "nothing_of_the_center_stands_in_a_table_the_older_release_reads_and_all_of_it_comes_back",
+   "every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again",
+   "test_a_matter_from_before_that_a_new_guardian_goes_on_with_is_there_again_as_its_own_last_said_it",
+   "test_the_release_before_reads_the_part_of_its_own_guardian_and_afterwards_both_are_there"
+  ],
+  "remaining": "",
+  "commit": "e956c31f"
  },
  "S18.3": {
   "state": "TESTED",

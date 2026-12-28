@@ -5,6 +5,7 @@ There is one autopilot, `Strategy\Guard`. This piece gave it eight guardians mor
 | What | Kept in |
 |---|---|
 | What each guardian saw of one matter: how grave, its own sentence, what it takes to read it | `parts` of `strategy_incidents` |
+| What a guardian of before last said of a matter only a new one goes on with, for a release that knows no other | `as_before` of `strategy_incidents` |
 | How long a guardian may look and how many tasks it may open in a day, set by the company | `minutes_a_day` and `tasks_a_day` of `strategy_guardians` |
 | How long it worked in a look, without what others did meanwhile | `worked_ms` of `strategy_guard_runs` |
 

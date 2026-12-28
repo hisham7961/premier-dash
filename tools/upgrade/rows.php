@@ -5,8 +5,9 @@ declare(strict_types=1);
 /**
  * Whether every record that was there is still there, unchanged.
  *
- *   php tools/upgrade/rows.php DATABASE FILE      the first time writes down what each table holds
- *                                                 every later time compares with that
+ *   php tools/upgrade/rows.php DATABASE FILE           the first time writes down what each table holds
+ *                                                      every later time compares with that
+ *   php tools/upgrade/rows.php DATABASE FILE --in-use  the same, where people and guardians worked with it since
  *
  * A record is what stands in the columns its table had when the file was written, so a column an upgrade
  * adds changes nothing. New records are counted and are no fault: an upgrade writes some. A record that is
@@ -45,7 +46,17 @@ const ON_PURPOSE = [
     'tasks' => [['assigned_to', 'assigned_by', 'assigned_at', 'assigned_deployment_id', 'updated_at'], 'which an AI employee had, and the person who answers for it has since an older release ran'],
 ];
 
-[, $database, $file] = $argv + [1 => '', 2 => ''];
+/** What use rewrites besides, in a rehearsal that lets the invented business go through it. None of it may be gone. */
+const IN_USE = [
+    'strategy_guardians' => [['heard', 'heard_since', 'heard_last', 'updated_at'], 'which listened to the world outside'],
+    'strategy_incidents' => [['seen_times', 'last_seen_at', 'last_changed_at', 'updated_at'], 'which a guardian saw once more'],
+    'research_hosts' => [['updated_at'], 'which were asked again'],
+    'sales_orders' => [['client_order_ref'], 'which carry the number of a store, as the invented business has it'],
+    'sync_checkpoints' => [['last_success_at', 'last_attempt_at'], 'because the invented Odoo was read again'],
+];
+
+[, $database, $file, $since] = $argv + [1 => '', 2 => '', 3 => ''];
+$onPurpose = [...ON_PURPOSE, ...($since === '--in-use' ? IN_USE : [])];
 $pdo = rehearsal($database);
 $pdo->exec("set timezone to 'UTC'");
 $before = is_file($file) ? json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR) : null;
@@ -114,8 +125,8 @@ $faults = [];
 foreach ($lost as $table => $count) {
     $changed = isset($away[$table]) ? [] : array_keys(array_diff_assoc($sums($table, $columns[$table], $before['last'][$table]), $before['sums'][$table]));
 
-    if (isset(ON_PURPOSE[$table]) && $changed !== [] && array_diff($changed, ON_PURPOSE[$table][0]) === []) {
-        printf("   changed on purpose: %d in %s, %s. Apart from that\n", $count, $table, ON_PURPOSE[$table][1]);
+    if (isset($onPurpose[$table]) && $changed !== [] && array_diff($changed, $onPurpose[$table][0]) === []) {
+        printf("   changed on purpose: %d in %s, %s. Apart from that\n", $count, $table, $onPurpose[$table][1]);
         $new[$table] -= $count;
         unset($lost[$table]);
     } else {

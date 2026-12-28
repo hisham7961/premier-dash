@@ -98,6 +98,7 @@ final class WorkSetAside
             $rules = WordsOfThisRelease::in($to);
             $to === self::TO_V6 || $this->saysItInOlderWords($rules['tasks']);
             $this->judgesInOlderWords();
+            (new MattersInOlderWords($this->kept))->say();
             $moved = [];
 
             foreach ($rules as $table => $which) {
@@ -112,7 +113,7 @@ final class WorkSetAside
             foreach (array_diff(array_reverse($tables), WordsOfThisRelease::BETWEEN) as $table) {
                 $this->rememberWhatPointsAt($table);
                 in_array($table, WordsOfThisRelease::OF_A_PERSON, true) && $this->rememberTheAccount($table);
-                $this->pastHistory($table, fn (): int => DB::delete('delete from '.$table.' where id in (select record_id from '.$this->kept." where what = 'record' and kept_in = ?)", [$table]));
+                self::pastHistory($table, fn (): int => DB::delete('delete from '.$table.' where id in (select record_id from '.$this->kept." where what = 'record' and kept_in = ?)", [$table]));
             }
 
             return $moved;
@@ -125,7 +126,6 @@ final class WorkSetAside
      */
     public static function letGo(string $to = self::TO_V5): void
     {
-        $work = new self;
         $ids = [];
 
         // All of them are named before the first goes, because what is behind a record is found by it.
@@ -135,7 +135,7 @@ final class WorkSetAside
 
         foreach (array_reverse($ids) as $table => $these) {
             foreach (array_chunk($these, 1000) as $some) {
-                $work->pastHistory($table, static fn (): int => DB::table($table)->whereIn('id', $some)->delete());
+                self::pastHistory($table, static fn (): int => DB::table($table)->whereIn('id', $some)->delete());
             }
         }
     }
@@ -154,15 +154,20 @@ final class WorkSetAside
                     continue;
                 }
 
+                $matters = new MattersInOlderWords($this->kept);
+                $twice = $matters->foundAgainMeanwhile();
+
                 foreach (array_keys(WordsOfThisRelease::in(self::TO_V4)) as $table) {
                     $this->withoutWhatIsGone($table);
                     $left += in_array($table, WordsOfThisRelease::OF_A_PERSON, true) ? $this->withoutRightsOfAnotherAccount($table) : 0;
                     $records[$table] = ($records[$table] ?? 0) + DB::affectingStatement("insert into {$table} select it.* from (select record from {$this->kept} where what = 'record' and kept_in = ? order by record_id) one,
                         jsonb_populate_record(null::{$table}, one.record) it", [$table]);
                     $this->pointAgainAt($table);
+                    $table === 'strategy_incidents' && $matters->makeOneOf($twice);
                 }
 
                 $this->saysItAsBefore();
+                $matters->sayAsBefore();
 
                 foreach (DB::table($this->kept)->where('what', 'key')->orderBy('id')->pluck('record') as $key) {
                     $key = json_decode((string) $key, true, flags: JSON_THROW_ON_ERROR);
@@ -308,7 +313,7 @@ final class WorkSetAside
     }
 
     /** @param  Closure(): int  $move */
-    private function pastHistory(string $table, Closure $move): void
+    public static function pastHistory(string $table, Closure $move): void
     {
         $guard = WordsOfThisRelease::HISTORY[$table] ?? null;
 

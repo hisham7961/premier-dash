@@ -100,8 +100,10 @@ final readonly class IncidentBook
             $findings = array_values(array_filter($findings, static fn (Finding $one): bool => $one->events === [] || array_diff(array_column($one->events, 'id'), $over) !== [])) ?: $findings;
             $first = $findings[0];
             $was = $isNew ? null : $incident->severity;
-            $sawIt = array_keys($incident->parts ?? []);
+            $had = $isNew ? [] : self::partsOf($incident);
+            $sawIt = array_keys($had);
             $parts = $this->partsNow($incident, $guardian, $findings, $clues, $now);
+            $asBefore = self::ofBefore($parts) === [] ? $incident->as_before ?? self::asBefore($incident, $had, $incident->state === StrategyIncident::SETTLED ? $incident->closed_at : null) : null;
             $gravest = self::gravest($parts, $first->question->owner(), InPart::teller($incident));
             $digest = count($parts) === 1 ? $gravest['digest'] : hash('sha256', implode('|', array_column($parts, 'digest')));
             $changed = $isNew || $digest !== $incident->digest;
@@ -111,7 +113,7 @@ final readonly class IncidentBook
             // What was closed stands as it was judged, so that worse means worse than that and not than yesterday.
             if ($incident->state === StrategyIncident::CLOSED) {
                 $parts[$guardian->guardian]['judged'] = $judged ?? $first->size;
-                $incident->forceFill(['seen_times' => $incident->seen_times + 1, 'last_seen_at' => $now, 'events' => $events, 'parts' => $parts])->save();
+                $incident->forceFill(['seen_times' => $incident->seen_times + 1, 'last_seen_at' => $now, 'events' => $events, 'parts' => $parts, 'as_before' => $asBefore])->save();
 
                 return [$incident, $what];
             }
@@ -119,7 +121,7 @@ final readonly class IncidentBook
             $incident->forceFill([
                 // It stands here until somebody was told, whatever becomes of the look that found it.
                 'news' => $what === self::SAME || ($incident->news === self::DUE && ! in_array($what, [self::WORSE, self::MORE], true)) || $incident->news === self::MORE ? $incident->news : $what,
-                ...self::told($gravest), 'parts' => $parts,
+                ...self::told($gravest), 'parts' => $parts, 'as_before' => $asBefore,
                 'detectors' => array_values(array_unique([...$incident->detectors ?? [], ...array_map(static fn (Finding $one): string => $one->question->key, $findings)])),
                 'digest' => $digest, 'events' => $events,
                 'seen_times' => $incident->seen_times + 1, 'last_seen_at' => $now,
@@ -175,7 +177,7 @@ final readonly class IncidentBook
 
             if ($left !== []) {
                 $gravest = self::gravest($left, (string) array_key_first($left), InPart::teller($incident));
-                $incident->forceFill([...self::told($gravest), 'parts' => $left, 'digest' => count($left) === 1 ? $gravest['digest'] : hash('sha256', implode('|', array_column($left, 'digest')))])->save();
+                $incident->forceFill([...self::told($gravest), 'parts' => $left, 'as_before' => self::ofBefore($left) === [] ? $incident->as_before ?? self::asBefore($incident, self::partsOf($incident), CarbonImmutable::now()) : null, 'digest' => count($left) === 1 ? $gravest['digest'] : hash('sha256', implode('|', array_column($left, 'digest')))])->save();
                 self::step($incident, 'part_over', ['guardian' => GuardWords::guardian($guardian->guardian)]);
 
                 continue;
@@ -200,7 +202,7 @@ final readonly class IncidentBook
     {
         $first = $findings[0];
         // What is over begins again with whoever found it, and not with what others saw then.
-        $others = $incident->state === StrategyIncident::SETTLED ? [] : $this->ofThoseWhoAsk($incident, array_diff_key($incident->parts ?? [], [$guardian->guardian => true]));
+        $others = $incident->state === StrategyIncident::SETTLED ? [] : $this->ofThoseWhoAsk($incident, array_diff_key(self::partsOf($incident), [$guardian->guardian => true]));
 
         return [...$others, $guardian->guardian => [
             'at' => $now->toIso8601String(), 'severity' => $first->severity, 'digest' => hash('sha256', implode('|', array_map(static fn (Finding $one): string => $one->digest(), $findings))),
@@ -214,6 +216,45 @@ final readonly class IncidentBook
             'needs' => array_values(array_unique(array_merge(...array_map(static fn (Finding $one): array => $one->needs, $findings)))),
             'size' => $first->size, 'is_whole' => $first->question->tellsTheWhole,
         ]];
+    }
+
+    /** @return array<string, array<string, mixed>> what each guardian saw. A matter from before the parts were kept is one part, that of whoever found it */
+    private static function partsOf(StrategyIncident $incident): array
+    {
+        return $incident->parts ?? ($incident->exists ? [$incident->guardian => [
+            'at' => $incident->last_seen_at->toIso8601String(), 'size' => null, 'is_whole' => false,
+            'on_day' => $incident->on_day?->toDateString(), 'data_as_of' => $incident->data_as_of?->toIso8601String(),
+        ] + $incident->only(['severity', 'digest', 'urgency', 'direction', 'titled', 'told', 'confidence', 'diagnosis', 'impact', 'missing', 'objective', 'needs'])] : []);
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $parts
+     * @return array<string, array<string, mixed>>
+     */
+    private static function ofBefore(array $parts): array
+    {
+        return array_filter($parts, static fn (string $by): bool => ! Guardians::isConnected($by), ARRAY_FILTER_USE_KEY);
+    }
+
+    /**
+     * What the guardians of before last said of a matter only one of a connected area goes on with. A release that knows
+     * none but them is told that.
+     *
+     * @param  array<string, array<string, mixed>>  $parts
+     * @param  CarbonImmutable|null  $over  since when none of them sees it, or null where it was open when it was taken over
+     * @return array<string, mixed>|null
+     */
+    private static function asBefore(StrategyIncident $incident, array $parts, ?CarbonImmutable $over): ?array
+    {
+        if (($theirs = self::ofBefore($parts)) === []) {
+            return null;
+        }
+
+        $said = self::gravest($theirs, $incident->guardian, null);
+
+        return ['guardian' => array_search($said, $theirs, true), 'digest' => $said['digest'], 'detectors' => $incident->detectors, 'events' => $incident->events]
+            + self::told($said)
+            + ($over === null ? [] : ['state' => StrategyIncident::SETTLED, 'closed_at' => $over->toIso8601String(), 'closed_why' => 'not_found_any_more', 'quiet_until' => null, 'news' => null]);
     }
 
     /**
