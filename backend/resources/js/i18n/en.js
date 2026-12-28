@@ -13050,7 +13050,12 @@ export default {
         // What the register leads with, and the narrowings behind it. Each is a filter the endpoint already takes.
         unmatched: 'Not matched',
         lenses: {
-            all: 'Settled',
+            /*
+             * The lens that clears the narrowing is named for that and not for the state the bar is set to: it was
+             * "Settled", which is the value of the state select beside it, so the row offered that narrowing twice
+             * and pressing it looked as though it would change the state.
+             */
+            all: 'All of them',
             unmatched: 'Not matched',
         },
         pickRow: 'Choose a payment to read it here.',

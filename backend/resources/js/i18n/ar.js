@@ -13606,7 +13606,7 @@ export default {
         state: 'الحالة',
         unmatched: 'غير مطابقة',
         lenses: {
-            all: 'المسددة',
+            all: 'كلها',
             unmatched: 'غير المطابقة',
         },
         pickRow: 'اختر دفعة لقراءتها هنا.',
