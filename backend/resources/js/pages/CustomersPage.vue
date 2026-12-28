@@ -129,7 +129,7 @@ const short = (value) => (value === null || value === undefined ? t('metric.unav
 const count = (value) => formatNumber(value, { locale: locale.value, decimals: 0 });
 const crowd = useResource((signal) => records.customers({ ...filters.query, per_page: 100, sort: 'revenue', direction: 'desc' }, signal));
 const habits = useResource((signal) => records.paymentBehaviour({}, signal));
-const PAYS = [['on', 'teal', 'paysOn'], ['late', 'gold', 'paysLate'], ['very', 'coral', 'paysVery'], ['unknown', null, 'paysUnknown']];
+const PAYS = [['on', 'teal', 'paysOn'], ['late', 'amber', 'paysLate'], ['very', 'coral', 'paysVery'], ['unknown', null, 'paysUnknown']];
 const DAY = 86_400_000;
 const bodies = computed(() => {
     const until = crowd.data.value?.meta?.range?.end;
@@ -426,7 +426,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
 .lands li > i { grid-column: 1 / -1; display: flex; gap: 2px; block-size: 14px; }
 .lands i i { min-inline-size: 3px; border-radius: 4px; box-shadow: inset 0 2px 0 -0.5px var(--shine); }
 .lands__paid { background: linear-gradient(180deg, var(--teal-a), var(--teal-b)); }
-.lands__left { background: linear-gradient(180deg, var(--gold-a), var(--gold-b)); }
+.lands__left { background: linear-gradient(180deg, var(--amber-a), var(--amber-b)); }
 .lands small { font-size: var(--type-0); }
 .lands b { color: var(--text); }
 .still { overflow: hidden; }
@@ -437,7 +437,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
 .still__water path { fill: none; stroke: #7ff0e0; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 .cell { display: inline-block; inline-size: 92px; block-size: 9px; margin-inline-end: 12px; border-radius: 5px; background: color-mix(in srgb, var(--text) 6%, transparent); vertical-align: middle; }
 .cell i { display: block; block-size: 100%; border-radius: 5px; background: linear-gradient(180deg, var(--teal-a), var(--teal-b)); }
-.cell--owed i { background: linear-gradient(180deg, var(--gold-a), var(--gold-b)); }
+.cell--owed i { background: linear-gradient(180deg, var(--amber-a), var(--amber-b)); }
 @media (min-width: 1100px) { .owe { grid-column: span 3; } }
 .name { font-weight: 600; }
 .name__kind {

@@ -61,8 +61,8 @@ const questions = computed(() => tower.value.questions.map(({ key, name, cards }
 provideUsual(() => (tower.value?.questions ?? []).flatMap(({ cards }) => cards.map((card) => ({ as_of: card.as_of }))), () => tower.value?.days.to ?? null);
 
 /* The tower as threads: a card a thread, from the question it answers to how it stands. */
-const ASKED = { inside: 'teal', outside: 'sky', next: 'gold', todo: 'coral' };
-const STANDS = [['act', 'ember'], ['watch', 'gold'], ['plain', 'sky'], ['good', 'teal'], ['unknown', 'mute']];
+const ASKED = { inside: 'teal', outside: 'sky', next: 'amber', todo: 'coral' };
+const STANDS = [['act', 'coral'], ['watch', 'amber'], ['plain', 'sky'], ['good', 'teal'], ['unknown', 'graphite']];
 const states = computed(() => STANDS.map(([key, hue]) => ({ key, hue, name: t(`current.states.${key}`), isUnsure: key === 'unknown' })));
 const groups = computed(() => (tower.value?.questions ?? []).map(({ key, name, cards }) => ({
     key, name: sentenceOf(name, locale.value), hue: ASKED[key] ?? 'petrol',
@@ -158,7 +158,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
         <Tile v-if="stages.length" :title="t('current.stages')" :wide="3" tint="aqua" to="/strategy/pipeline">
           <ul class="steps"><li v-for="(one, n) in stages" :key="one.key"><i :style="{ inlineSize: `${Math.max(16, one.share * 100)}%`}"><b class="num">{{ formatNumber(one.total, { locale }) }}</b></i><span>{{ one.name }}</span></li></ul>
         </Tile>
-        <Tile v-if="decisions.length" :title="t('current.decisions')" :wide="4" tint="gold" to="/strategy/decisions">
+        <Tile v-if="decisions.length" :title="t('current.decisions')" :wide="4" tint="amber" to="/strategy/decisions">
           <ol class="decide">
             <li v-for="one in decisions" :key="one.key" :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined" dir="auto">{{ one.title }}</component><small>{{ one.state }}<bdi :class="{ 'is-dated': one.isDated }">{{ one.when }}</bdi></small></li>
           </ol>
