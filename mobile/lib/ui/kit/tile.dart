@@ -147,7 +147,10 @@ class Tile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (title != null || beside != null) ...[
+        // A panel that is named only by what stands quietly over it — a currency, a period — keeps that
+        // line. It used to be dropped unless the panel also had a heading, which lost a figure's currency
+        // without saying so.
+        if (title != null || about != null || beside != null) ...[
           Padding(
             padding: EdgeInsetsDirectional.only(end: onOpen != null && !isBare ? 44 : 0),
             child: Headline(title ?? '', about: about, beside: beside, ink: ink),
@@ -220,7 +223,7 @@ class Headline extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(whole(title), style: type),
+          if (title.isNotEmpty) Text(whole(title), style: type),
           if (about != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),

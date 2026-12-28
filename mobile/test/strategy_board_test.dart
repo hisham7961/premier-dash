@@ -464,7 +464,6 @@ void main() {
       // Nothing failed, so nothing is drawn as if it had.
       final tones = tester.widgetList<NoteBox>(find.byType(NoteBox)).map((one) => one.tone);
       expect(tones, isNot(contains(Urgency.danger)));
-      await screen.tap('Filters');
       await screen.tap('What it is');
       expect(screen.says('more than'), isTrue);
     });

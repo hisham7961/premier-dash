@@ -56,6 +56,7 @@ class CenterList extends StatefulWidget {
     this.together,
     this.notes,
     this.counted,
+    this.act,
   });
 
   /// What the register is of. Said to whoever hears the page, and the fall-back name of its count.
@@ -97,6 +98,10 @@ class CenterList extends StatefulWidget {
   /// What is counted, in this register's own words and in the plural of the server's total: "545
   /// movements". Without it the line says the plain count, which gives the how many but not the of what.
   final String Function(BuildContext context, int total)? counted;
+
+  /// Beside what the line says folded: the one press that answers it, where the page has one — the way
+  /// back to all the records of a register a link opened on one of them.
+  final Widget? act;
 
   @override
   State<CenterList> createState() => _CenterListState();
@@ -194,11 +199,23 @@ class _CenterListState extends State<CenterList> {
   List<Widget> _picks(BuildContext context) {
     final strings = Strings.of(context);
     final asks = widget.filters;
-    final onTheLine = asks.length > _picksOnTheLine + 1 ? _picksOnTheLine : asks.length;
-    final rest = asks.skip(onTheLine).toList();
-    final narrowed = [
-      for (final ask in rest)
+
+    // What the register is actually narrowed by stands on the line by its own name, however many there
+    // are: a reader who cannot see which field holds "Gulf region" cannot see what they are looking at.
+    // The rest of the fields fill the line up to three and then go behind the last pick.
+    final set = [
+      for (final ask in asks)
         if (_filters[ask.name] != null) ask,
+    ];
+    final free = [
+      for (final ask in asks)
+        if (_filters[ask.name] == null) ask,
+    ];
+    final room = (_picksOnTheLine - set.length).clamp(0, _picksOnTheLine);
+    final onTheLine = [...set, ...free.take(free.length > room + 1 ? room : free.length)];
+    final rest = [
+      for (final ask in free)
+        if (!onTheLine.contains(ask)) ask,
     ];
 
     return [
@@ -208,9 +225,12 @@ class _CenterListState extends State<CenterList> {
           says: says,
           onFind: (words) => _narrow({..._filters, 'q': words}),
         ),
-      for (final ask in asks.take(onTheLine))
+      for (final ask in onTheLine)
         ScopePick(
           label: ask.label,
+          // A field nobody has set stands under its own name: two pills both reading "All" say which
+          // of them is which to nobody. Once it is set the name is its tooltip and what a screen reader
+          // hears, and the pill gives its room to the answer.
           value: switch (_filters[ask.name]) {
             final value? => _said(ask, value),
             null => ask.label,
@@ -218,19 +238,12 @@ class _CenterListState extends State<CenterList> {
           onClear: _filters[ask.name] == null ? null : () => _narrow({..._filters, ask.name: ''}),
           onTap: () => _choose(ask),
         ),
+      // Only fields nobody has set stand behind this, so it says what it opens and not what is chosen.
       if (rest.isNotEmpty)
         ScopePick(
           label: strings('filters.title'),
-          value: narrowed.isEmpty
-              ? strings('list.narrow')
-              : [for (final ask in narrowed) _said(ask, _filters[ask.name]!)].join(' · '),
+          value: strings('list.narrow'),
           sign: Signs.tune,
-          onClear: narrowed.isEmpty
-              ? null
-              : () => _narrow({
-                  ..._filters,
-                  for (final ask in narrowed) ask.name: '',
-                }),
           onTap: () => _more(rest),
         ),
     ];
@@ -266,6 +279,7 @@ class _CenterListState extends State<CenterList> {
                   Strings.of(context).plural('list.count', total),
         picks: _picks(context),
         cautions: cautions,
+        act: widget.act,
       );
 
   @override

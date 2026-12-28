@@ -19,6 +19,8 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart' show TextInputAction;
+
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +32,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show ScopePick, StateLine;
+import 'package:premier_dashboard/ui/kit/kit.dart' show ScopePick, Signs, StateLine;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -357,7 +359,7 @@ class LegalScreen {
       ],
     for (final one in tester.widgetList<ScopePick>(find.byType(ScopePick))) ...[
       one.label,
-      '${one.label}: ${one.value}',
+      if (one.value != one.label) '${one.label}: ${one.value}',
     ],
   ];
 
@@ -399,6 +401,29 @@ class LegalScreen {
     description: 'text "$label"',
   );
 
+  /// Looks for something in a register. The field stands in a sheet behind the choice that says what can
+  /// be looked for, so it costs no row of the page to the readers — most of them — who are not typing.
+  Future<void> look(String words) async {
+    final pick = find.byWidgetPredicate(
+      (widget) => widget is ScopePick && widget.sign == Signs.search,
+      description: 'the choice that searches',
+    );
+    expect(pick, findsWidgets, reason: 'this register cannot be searched');
+    await tester.tap(pick.last);
+    await settle();
+    await tester.enterText(find.byType(TextField).last, words);
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await settle();
+  }
+
+  /// Reads on in a register: the reader comes down the page, and the next page comes while they are
+  /// looking at the rows above it. A register no longer keeps a button at its foot for this.
+  Future<void> readOn() async {
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+    await tester.pump();
+    await settle();
+  }
+
   /// Takes back what one choice of a register's line narrows it to, by the press that choice carries. A
   /// register is widened from the choice that narrowed it, which is where a reader's eye and thumb are,
   /// and no longer from a button at the head of the sheet below.
@@ -409,7 +434,11 @@ class LegalScreen {
     );
     expect(pick, findsWidgets, reason: 'no choice of the line says "$label"');
     final clear = find.descendant(of: pick.last, matching: find.byType(IconButton));
-    expect(clear, findsWidgets, reason: 'the choice "$label" is not set, so there is nothing to take back');
+    expect(
+      clear,
+      findsWidgets,
+      reason: 'the choice "$label" is not set, so there is nothing to take back',
+    );
     await tester.tap(clear.last);
     await settle();
   }

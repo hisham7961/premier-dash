@@ -369,6 +369,9 @@ void main() {
         final screen = await _open(
           tester,
           'research',
+          // As tall as the handset it is read on, so that reading on in the register is reading on: the
+          // next page comes while the reader is looking at the rows above it, and not from a button.
+          size: const Size(390, 844),
           answers: {
             '$_at/research/runs': (Asked one) =>
                 one.query['page'] == '2' ? next.future : (firsts++ == 0 ? page(1) : renewed.future),
@@ -378,8 +381,7 @@ void main() {
 
         await tester.pump(const Duration(seconds: 5));
         expect(firsts, 2);
-        await tester.tap(find.text('Load more'));
-        await tester.pump();
+        await screen.readOn();
 
         final inOrder = order == 'before' ? [(renewed, 1), (next, 2)] : [(next, 2), (renewed, 1)];
         for (final (answer, number) in inOrder) {

@@ -24,6 +24,7 @@ class SubjectHead extends StatelessWidget {
     this.states = const [],
     this.about,
     this.figure,
+    this.reading,
     this.lead,
   });
 
@@ -38,6 +39,11 @@ class SubjectHead extends StatelessWidget {
   /// The quiet line: until when, with whom.
   final String? about;
   final Widget? figure;
+
+  /// Under the figure: what it is, in a few quiet words. The heading names the subject and the figure
+  /// leads; what the figure means is read beneath it and is never the heading
+  /// (`docs/design/SYSTEM.md`, 28 December).
+  final String? reading;
 
   /// A face, a letter, a picture.
   final Widget? lead;
@@ -92,6 +98,11 @@ class SubjectHead extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: Space.three),
               child: Align(alignment: AlignmentDirectional.centerStart, child: figure),
+            ),
+          if (reading case final said?)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.one),
+              child: Text(said, style: quiet),
             ),
         ],
       ),

@@ -620,8 +620,10 @@ class PagedRowsState extends State<PagedRows> with Acts {
     final drawn = _rows.isEmpty ? null : widget.together?.call(_rows);
     final notes = widget.notes?.call(_rows) ?? const <String>[];
 
-    // A register with a line of its own carries its rows on one sheet: hairlines between them, the
-    // corners kept by the first and the last, and no box drawn around each row inside the box.
+    // A register with a line of its own carries its rows in one panel: one ground, the corners kept by the
+    // first row and the last, and nothing drawn between them. What tells one record from the next is the
+    // room it stands in and the column its figure shares with the figures above and below it — the rule
+    // across the row is the ledger's paper, which the Control Room does not use.
     if (widget.line case final line?) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -641,12 +643,7 @@ class PagedRowsState extends State<PagedRows> with Acts {
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (at, row) in _rows.indexed) ...[
-                      if (at > 0) const Divider(indent: 18, endIndent: 18, height: 1),
-                      widget.row(row),
-                    ],
-                  ],
+                  children: [for (final row in _rows) widget.row(row)],
                 ),
               ),
             ),

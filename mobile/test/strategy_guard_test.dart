@@ -362,7 +362,7 @@ void main() {
       expect(screen.lines, contains('100.0% of revenue comes from one customer'));
       expect(screen.lines, contains('One open incident rests on figures you may not see.'));
 
-      await screen.tap('Show all');
+      await screen.widen('State');
       expect(screen.asked.last.query['state'], 'all');
     });
 
