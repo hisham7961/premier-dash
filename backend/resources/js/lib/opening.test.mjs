@@ -47,7 +47,7 @@ test('every list that opens narrowed says what it opens with', () => {
     const open = pages.filter(([, text]) => /use(Strategy|Legal)List\([^;]*opens: /s.test(text));
 
     assert.ok(open.length >= 20, `${open.length} lists open narrowed`);
-    assert.deepEqual(open.filter(([, text]) => !/<(NothingHere|HiddenByOpening|PresenceList)[^\n]*:opens-with=/s.test(text)).map(([name]) => name), []);
+    assert.deepEqual(open.filter(([, text]) => !/<(NothingHere|HiddenByOpening|PresenceList)[^\n]*:opens-with=|<LegalRegister\s(?:=>|[^>])*:opens-with=/s.test(text)).map(([name]) => name), []);
     assert.deepEqual(pages.filter(([name, text]) => /<(NothingHere|PresenceList)[^\n]*:opens-with=/s.test(text) && !name.endsWith('PresenceList.vue') && !/opens: /.test(text)).map(([name]) => name), []);
 });
 

@@ -163,7 +163,7 @@ test('work is started at once, stopped only with a reason, and finished after a 
             assert.match(page.text(), /Stopped: Waiting for the bank letter\./);
 
             await page.click('Finish: Prepare the return');
-            assert.match(page.text(), /Is it finished\?\nIt leaves your list, and finished work is not opened again\.\nPrepare the return/);
+            assert.match(page.text(), /Is it finished\?\nPrepare the return\n[^]*It leaves your list, and finished work is not opened again\.\nCancel\nFinish/);
             await press(page, 'Finish');
             await page.settle();
             assert.deepEqual(sent(page).body, { state: 'done' });

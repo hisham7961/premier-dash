@@ -35,18 +35,12 @@ const parts = (fact) => written(fact).split(/(?<=\S@)(?=\S)/);
 </template>
 
 <style scoped>
-.facts { display: grid; gap: 0; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.facts__row {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    gap: var(--space-1) var(--space-3);
-    padding-block: var(--space-2);
-    border-block-end: 1px solid var(--border);
-}
-.facts__row:last-child { border-block-end: 0; }
-.facts dt { color: var(--text-muted); }
+.facts { container-type: inline-size; display: grid; gap: var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+/* In a narrow column the label stands over what it says, and from there on beside it. */
+.facts__row { display: grid; gap: 0 var(--space-4); }
+.facts dt { color: var(--text-3); }
 .facts dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.facts a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .facts .mono { font-size: var(--type-0); }
-.facts__note { font-size: var(--type-1); color: var(--text-muted); }
+.facts__note { color: var(--text-3); }
+@container (min-width: 24rem) { .facts__row { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
 </style>

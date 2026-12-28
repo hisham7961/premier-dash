@@ -10,16 +10,17 @@ import CaseChain from '../../components/legal/case/CaseChain.vue';
 import CaseForm from '../../components/legal/case/CaseForm.vue';
 import CaseMove from '../../components/legal/case/CaseMove.vue';
 import CasePapers from '../../components/legal/case/CasePapers.vue';
+import DueDay from '../../components/legal/DueDay.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FineList from '../../components/legal/risk/FineList.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import PageSection from '../../components/PageSection.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RecordTrail from '../../components/legal/RecordTrail.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
 import { isolateFigures } from '../../components/figureText.js';
@@ -60,19 +61,15 @@ const side = computed(() => (one.value.counterparty
     ? t(`legal.case.sideWith.${one.value.posture}`, { name: nameIn(one.value.counterparty) })
     : t(`legal.risk.casePosture.${one.value.posture}`)));
 
-/** While it is open, the day to answer by. Once it is over, how it ended. */
+/** While it is open, the day to answer by. Once it is over, the day it ended and how. */
 const lead = computed(() => {
     const now = one.value;
 
-    if (!now.is_closed) {
-        return { label: t('legal.case.deadline'), says: now.action_deadline ? formatDate(now.action_deadline, locale.value) : t('legal.case.noDeadline') };
-    }
-    if (now.stage !== 'decided') return { label: t('legal.case.ended'), says: t(`legal.risk.caseStage.${now.stage}`) };
+    if (now === null) return null;
+    if (!now.is_closed) return { label: t('legal.case.deadline'), on: now.action_deadline, none: t('legal.case.noDeadline') };
+    if (now.stage !== 'decided') return { label: t('legal.case.ended'), none: t(`legal.risk.caseStage.${now.stage}`) };
 
-    return {
-        label: now.decision_on ? t('legal.case.decidedOn', { date: formatDate(now.decision_on, locale.value) }) : t('legal.case.decided'),
-        says: now.masked ? t('legal.risk.withheld') : words('decision_summary'),
-    };
+    return { label: t('legal.case.decided'), on: now.decision_on, over: true, none: t('legal.risk.caseStage.decided') };
 });
 
 const facts = computed(() => {
@@ -148,35 +145,42 @@ const said = (field, value) => ({
 </script>
 
 <template>
-  <LegalPage :title="isolateFigures(title)" whose>
-    <template v-if="mayWrite && one?.may_move_to?.length > 0" #actions>
-      <UiButton v-if="one.stage === 'draft'" variant="secondary" @click="doing = 'revise'">{{ t('legal.case.form.revise') }}</UiButton>
-      <UiButton v-else variant="secondary" :loading="dialog.opening.value === 'correct'" @click="correct(one)">{{ t('legal.case.correct.title') }}</UiButton>
-      <UiButton variant="primary" @click="doing = 'move'">{{ t('legal.case.move.title') }}</UiButton>
+  <LegalPage
+    :title="isolateFigures(title)"
+    :record="one ? t(`legal.risk.caseType.${one.type}`) : t('legal.case.one')"
+    :under="one ? side : null"
+    :figure-label="lead?.label"
+    whose
+  >
+    <template v-if="lead" #figure><DueDay :on="lead.on" :over="lead.over">{{ lead.none }}</DueDay></template>
+    <template v-if="one" #standing>
+      <span class="stands">
+        <StatusChip :tone="stageTone(one)" :label="t(`legal.risk.caseStage.${one.stage}`)" />
+        <StatusChip v-if="one.is_proposal" tone="brand" :label="t('legal.risk.proposed')" />
+        <span v-if="!one.is_closed && !one.action_deadline" class="quiet">{{ t('legal.case.noDeadlineNote') }}</span>
+      </span>
     </template>
+    <template v-if="mayWrite && (one?.may_move_to?.length > 0 || one?.stage === 'decided')" #actions>
+      <template v-if="one.may_move_to.length > 0">
+        <UiButton v-if="one.stage === 'draft'" variant="secondary" @click="doing = 'revise'">{{ t('legal.case.form.revise') }}</UiButton>
+        <UiButton v-else variant="secondary" :loading="dialog.opening.value === 'correct'" @click="correct(one)">{{ t('legal.case.correct.title') }}</UiButton>
+        <UiButton variant="primary" @click="doing = 'move'">{{ t('legal.case.move.title') }}</UiButton>
+      </template>
+      <UiButton v-if="one.stage === 'decided'" variant="secondary" @click="doing = 'object'">{{ t(`legal.case.contestDecision.${next}`) }}</UiButton>
+    </template>
+
     <RecordState :resource="record" :title="t('legal.case.notHere')" :body="t('legal.case.notHereBody')">
-      <div class="about">
-        <p class="about__where">
-          <strong>{{ t(`legal.risk.caseType.${one.type}`) }}</strong>
-          <StatusChip v-if="one.is_proposal" tone="brand" :label="t('legal.risk.proposed')" />
-          <StatusChip :tone="stageTone(one)" :label="t(`legal.risk.caseStage.${one.stage}`)" />
-          <span>{{ side }}</span>
-        </p>
-        <p v-if="one.masked" class="about__quiet">{{ t('legal.risk.partiesWithheld') }}</p>
-        <p v-else class="about__what">{{ nameIn(words('description')) }}</p>
-      </div>
+      <Sheet>
+        <SheetPart v-if="one.stage === 'decided' && (one.masked || words('decision_summary'))" :title="t('legal.case.decided')">
+          <p class="reads">{{ one.masked ? t('legal.risk.withheld') : words('decision_summary') }}</p>
+        </SheetPart>
 
-      <LeadFigure :label="lead.label" :statement="lead.says">
-        <FactList :facts="facts" />
-        <template #answer>
-          <p v-if="one.is_overdue" class="late">{{ t('legal.risk.passed') }}</p>
-          <p v-else-if="!one.is_closed && !one.action_deadline" class="about__quiet">{{ t('legal.case.noDeadlineNote') }}</p>
-          <UiButton v-if="mayWrite && one.stage === 'decided'" variant="secondary" class="contest" @click="doing = 'object'">{{ t(`legal.case.contestDecision.${next}`) }}</UiButton>
-        </template>
-      </LeadFigure>
+        <SheetPart :title="t('legal.case.form.about')">
+          <p v-if="one.masked" class="quiet">{{ t('legal.risk.partiesWithheld') }}</p>
+          <p v-else class="reads">{{ nameIn(words('description')) }}</p>
+        </SheetPart>
 
-      <PageSection v-if="one.fines.length > 0 || fineOn.length > 0 || lacksARisk" :title="t('legal.case.fine.title')" :subtitle="lacksARisk ? t('legal.case.fine.linkFirst') : null">
-        <div class="fines">
+        <SheetPart v-if="one.fines.length > 0 || fineOn.length > 0 || lacksARisk" :title="t('legal.case.fine.title')" :note="lacksARisk ? t('legal.case.fine.linkFirst') : null">
           <FineList v-if="one.fines.length > 0" :fines="one.fines" @changed="changed" />
           <RowList v-if="fineOn.length > 0" :rows="fineOn">
             <template #acts="{ row }">
@@ -185,25 +189,24 @@ const said = (field, value) => ({
               </UiButton>
             </template>
           </RowList>
-        </div>
-      </PageSection>
+        </SheetPart>
 
-      <PageSection :title="t('legal.case.chain')" :subtitle="one.chain.whole.length === 0 ? t('legal.case.chainAlone') : null">
-        <template v-if="mayWrite" #actions>
-          <UiButton v-if="mayContest" variant="secondary" size="sm" @click="start('contest', others)">{{ t('legal.case.contest.title') }}</UiButton>
-          <UiButton variant="secondary" size="sm" @click="start('link', register)">{{ t('legal.case.link.title') }}</UiButton>
-        </template>
-        <template v-if="one.chain.whole.length > 0">
-          <CaseChain :steps="one.chain.whole" :links="one.chain.risks" />
-          <p class="about__quiet">{{ t('legal.case.chainNote') }}</p>
-        </template>
-      </PageSection>
+        <SheetPart :title="t('legal.case.chain')" :note="t(one.chain.whole.length === 0 ? 'legal.case.chainAlone' : 'legal.case.chainNote')">
+          <template v-if="mayWrite" #acts>
+            <UiButton v-if="mayContest" variant="secondary" size="sm" @click="start('contest', others)">{{ t('legal.case.contest.title') }}</UiButton>
+            <UiButton variant="secondary" size="sm" @click="start('link', register)">{{ t('legal.case.link.title') }}</UiButton>
+          </template>
+          <CaseChain v-if="one.chain.whole.length > 0" :steps="one.chain.whole" :links="one.chain.risks" />
+        </SheetPart>
 
-      <CasePapers v-if="auth.can('legal.view_privileged')" :one="one" />
+        <CasePapers v-if="auth.can('legal.view_privileged')" :one="one" />
 
-      <PageSection :title="t('legal.frame.history')">
-        <ResourceState :resource="trail" :rows="3"><div class="boxed"><RecordTrail :rows="trail.data.value.data" :words="said" /></div></ResourceState>
-      </PageSection>
+        <SheetPart :title="t('legal.frame.history')">
+          <ResourceState :resource="trail" :rows="3"><RecordTrail :rows="trail.data.value.data" :words="said" /></ResourceState>
+        </SheetPart>
+
+        <template #margin><FactList :facts="facts" /></template>
+      </Sheet>
 
       <LegalDialog :dialog="dialog" />
       <CaseMove :open="doing === 'move'" :one="one" @close="doing = null" @done="changed" />
@@ -232,18 +235,7 @@ const said = (field, value) => ({
 </template>
 
 <style scoped>
-.about { display: grid; gap: var(--space-2); }
-.about p { margin: 0; }
-.about__where { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.about__where strong { color: var(--text); }
-.about__what { max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
-.about__quiet { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.late { margin: var(--space-1) 0 0; font-size: var(--type-1); font-weight: 500; color: var(--danger-text); }
-.contest { margin-block-start: var(--space-3); }
-.fines { display: grid; gap: var(--space-3); }
-.boxed {
-    padding: var(--space-2) var(--space-4);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
+.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
+.reads { max-width: 68ch; margin: 0; font-size: var(--type-3); line-height: var(--leading-read); overflow-wrap: anywhere; }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

@@ -42,17 +42,16 @@ const { t, locale } = useI18n();
 </template>
 
 <style scoped>
-.dated { container-type: inline-size; margin: 0; padding: 0; list-style: none; }
+.dated { container-type: inline-size; display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .dated > li {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-1) var(--space-3);
-    padding-block: var(--space-2);
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
 }
-.dated > li + li { border-block-start: 1px solid var(--border); }
-.dated__says { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.dated__when, .dated__note { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.dated__says { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.dated__when { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.dated__note { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .dated__acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1); margin-inline-start: calc(-1 * var(--space-1)); }
 .dated__acts:empty { display: none; }
 @container (min-width: 36rem) {

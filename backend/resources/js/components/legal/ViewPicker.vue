@@ -14,6 +14,7 @@ import { placeName } from '../../lib/legalPlaces.js';
 import { formatDate } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 import UiIcon from '../UiIcon.vue';
+import { usePageLine } from '../../composables/usePageLine.js';
 
 const props = defineProps({
     follows: { type: Array, required: true }, // place | activity | day | form
@@ -53,10 +54,11 @@ const words = computed(() => {
 const hint = computed(() => (props.follows.includes('place') && place.value && country.value && place.value.id !== country.value.id
     ? t('legal.view.partOnly', { country: inLocale(country.value, 'name', locale.value) })
     : null));
+const said = usePageLine('view', hint);
 </script>
 
 <template>
-  <BarField :label="t('legal.view.shownFor')" :hint="hint" :for-id="id">
+  <BarField :label="t('legal.view.shownFor')" :hint="said ? null : hint" :for-id="id">
     <button :id="id" type="button" class="picker" aria-haspopup="dialog" @click="open = true">
       <span class="picker__words"><template v-for="(word, index) in words" :key="index">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}<bdi>{{ word }}</bdi></template></span>
       <UiIcon class="picker__caret" name="down" :size="14" />

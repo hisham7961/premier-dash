@@ -23,6 +23,7 @@ import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { opensPage } from '../../lib/outsider.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
+import { usePageLine } from '../../composables/usePageLine.js';
 
 const props = defineProps({
     /** The list of this page can be read over every company the reader may open. */
@@ -65,10 +66,12 @@ const books = computed(() => {
 });
 
 const hint = computed(() => (ofEvery.value ? t('legal.frame.everyCompanyNote') : [instead.value, books.value].filter(Boolean).join(' ') || null));
+/** That the books of an Odoo company stand behind it is how it usually is. */
+const said = usePageLine('entity', hint, { last: () => !ofEvery.value && instead.value === null && entity.value !== null && entity.value.kind !== 'planned' && booksOf(entity.value).length > 0 });
 </script>
 
 <template>
-  <BarField :label="t('legal.frame.entity')" :hint="hint" :for-id="id">
+  <BarField :label="t('legal.frame.entity')" :hint="said ? null : hint" :for-id="id">
     <UiSelect :id="id" :model-value="ofEvery ? EVERY : entityId" :options="options" @update:model-value="choose($event)" />
   </BarField>
 </template>

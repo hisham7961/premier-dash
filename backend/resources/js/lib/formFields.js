@@ -166,3 +166,35 @@ export function sendable(fields, values, held = {}) {
 
     return body;
 }
+
+/** A form no longer than this is read at one glance, and folding a part of it would only hide something. */
+const AT_ONE_GLANCE = 6;
+/** Fewer than this are not worth a line of their own. */
+const WORTH_FOLDING = 3;
+
+/**
+ * What of a form stands in sight, and the rest that waits behind one line.
+ *
+ * The rest is the run at its end that nobody has to fill. A box that came because of an answer above it is about that
+ * answer and stays beside it. `rest` on a field settles it either way.
+ *
+ * @param {object[]} shown the fields drawn now, in their order
+ * @returns {{ inSight: object[], rest: object[] }}
+ */
+export function inSightAndRest(shown) {
+    if (shown.some(({ rest }) => rest)) return { inSight: shown.filter(({ rest }) => !rest), rest: shown.filter(({ rest }) => rest) };
+
+    const mayWait = ({ rest, required, when }) => rest === undefined && !required && !when;
+    let from = shown.length;
+    while (from > 0 && mayWait(shown[from - 1])) from -= 1;
+    if (from === 0 || shown.length <= AT_ONE_GLANCE || shown.length - from < WORTH_FOLDING) return { inSight: shown, rest: [] };
+
+    return { inSight: shown.slice(0, from), rest: shown.slice(from) };
+}
+
+/** Whether a box holds anything, with its second language where it has one. */
+export const isFilled = (field, values) => twoOf(field).some((key) => {
+    const held = values[key];
+
+    return Array.isArray(held) ? held.some((one) => typeof one !== 'object' || Object.values(one ?? {}).some((value) => !unsaid(value) && value.length !== 0)) : !unsaid(held);
+});

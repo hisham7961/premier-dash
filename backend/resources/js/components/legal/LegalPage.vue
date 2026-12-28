@@ -7,6 +7,10 @@
  * to show for nobody. One whose list can be read over every company at once says `several`; any other
  * goes on showing one. The way back from a record stands above its title without being asked for. See
  * `README.md` beside this file.
+ *
+ * A list, a room and a step put their name into the command bar, and under it stands one line at most. A record says
+ * what kind of record it is (`record`) and is named where it is read: its name large, whose it is (`under`), the one
+ * figure or day that decides beside it (`figure`), and where it stands with what may be done about it.
  */
 import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -15,7 +19,11 @@ import LegalTrail from './LegalTrail.vue';
 import PeriodPicker from './PeriodPicker.vue';
 import ViewPicker from './ViewPicker.vue';
 import PageBody from '../PageBody.vue';
+import InBar from '../frame/InBar.vue';
+import NoteLine from '../ui/NoteLine.vue';
 import PageHeader from '../PageHeader.vue';
+import RecordHead from '../layout/RecordHead.vue';
+import ScopePill from '../ScopePill.vue';
 import StateBlock from '../StateBlock.vue';
 import WhatItNeeds from './WhatItNeeds.vue';
 import { legalModuleAt, NEEDS_NOTHING } from '../../lib/legalModules.js';
@@ -25,6 +33,8 @@ import { useFilterStore } from '../../stores/filters.js';
 import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { useEveryEntity, useLegalEntity } from '../../composables/useLegalScope.js';
 import { EVERY, followedOver } from '../../lib/everyCompany.js';
+import { keepPageLine } from '../../composables/usePageLine.js';
+import { tabShown, useWindowName } from '../../composables/useWindowName.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -42,9 +52,18 @@ const props = defineProps({
     whose: { type: [Boolean, String], default: false },
     /** What only the record knows of the list it belongs to: what it is called (`label`), and what narrows it (`query`). */
     within: { type: Object, default: null },
+    /** The page is one record, and this is the word for its kind: a case, a risk, a letter. */
+    record: { type: String, default: null },
+    /** Under a record's name: whose it is, or where it belongs. One line. */
+    under: { type: String, default: null },
+    /** What the figure beside a record's name is. */
+    figureLabel: { type: String, default: null },
 });
 
 const { t } = useI18n();
+const line = keepPageLine(() => (props.record ? [] : [props.subtitle]));
+/* A record keeps its own name out of the bar, which goes on naming the list it is in, and gives it to the window. */
+if (props.record) useWindowName(() => [tabShown.value, props.title, props.record]);
 const directory = useLegalEntityStore();
 const route = useRoute();
 
@@ -90,9 +109,16 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
 <template>
   <PageBody>
     <LegalTrail :whose="owner" :within="within" />
-    <PageHeader :title="title" :subtitle="subtitle" :show-scope="!entity || isNarrowed">
+    <InBar v-if="record" place="scope"><ScopePill v-if="!entity || isNarrowed" /></InBar>
+    <RecordHead v-if="record" :kind="record" :name="title" :under="under" :figure-label="figureLabel">
+      <template v-if="$slots.figure" #figure><slot name="figure" /></template>
+      <template v-if="$slots.standing" #standing><slot name="standing" /></template>
+      <template v-if="$slots.actions" #acts><slot name="actions" /></template>
+    </RecordHead>
+    <PageHeader v-else :title="title" :show-scope="!entity || isNarrowed">
       <template #actions><slot name="actions" /></template>
     </PageHeader>
+    <NoteLine v-if="line.length > 0" class="line" :notes="line" />
 
     <StateBlock
       v-if="waiting"
@@ -121,6 +147,8 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
 </template>
 
 <style scoped>
+/* It belongs to the name above it. */
+.line { margin-block-start: calc(-1 * var(--space-2)); }
 .choices {
     display: flex;
     flex-wrap: wrap;

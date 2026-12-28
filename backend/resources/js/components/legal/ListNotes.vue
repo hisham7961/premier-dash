@@ -10,5 +10,6 @@ defineProps({ notes: { type: Array, default: () => [] } });
 </template>
 
 <style scoped>
-.notes { margin-block-start: var(--space-2); }
+/* On a sheet it keeps to the line of the text above it, and on the page it stands where the page does. */
+.notes { margin-block-start: var(--space-2); padding-inline: var(--table-inset, 0); }
 </style>

@@ -50,7 +50,7 @@ const shown = computed(() => steps.value.filter((step) => step.isBefore || says(
     flex-wrap: wrap;
     align-items: center;
     gap: 0 var(--space-4);
-    margin-block: calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
+    margin-block: calc(-1 * var(--space-3));
     font-size: var(--type-1);
     line-height: var(--leading-body);
 }
@@ -58,12 +58,13 @@ const shown = computed(() => steps.value.filter((step) => step.isBefore || says(
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    min-height: 32px;
+    min-height: 44px;
     font-weight: 500;
-    color: var(--brand-ink);
-    text-decoration-line: underline;
+    color: var(--text-2);
+    text-decoration: none;
 }
-.trail__whose { margin: 0; color: var(--text-muted); }
+.trail__step:hover { color: var(--text); text-decoration: underline; }
+.trail__whose { margin: 0; color: var(--text-3); }
 
 /* The chevron points the way the page reads, and this one leads back. */
 .trail__mark { transform: scaleX(-1); }

@@ -14,6 +14,8 @@ import { useI18n } from '../../i18n/index.js';
 const props = defineProps({
     /** `{ quote, quote_withheld, cited_page, cited_line, cited_section }`. */
     passage: { type: Object, required: true },
+    /** It is what the reader came for, and is set to be read. */
+    reads: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
@@ -24,7 +26,7 @@ const about = computed(() => [
 </script>
 
 <template>
-  <figure class="quote">
+  <figure class="quote" :class="{ 'quote--reads': reads }">
     <blockquote v-if="passage.quote" dir="auto">{{ passage.quote }}</blockquote>
     <figcaption v-if="about">{{ isolateFigures(about) }}</figcaption>
   </figure>
@@ -32,14 +34,10 @@ const about = computed(() => [
 
 <style scoped>
 .quote { margin: 0; }
-.quote blockquote {
-    margin: 0;
-    padding-inline-start: var(--space-3);
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text);
-    overflow-wrap: anywhere;
-    border-inline-start: 2px solid var(--border-strong);
-}
-.quote figcaption { margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.quote blockquote { margin: 0; max-width: 68ch; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
+/* The marks of a quotation say whose words they are, in the marks of the language they are written in. */
+.quote blockquote::before { content: open-quote; }
+.quote blockquote::after { content: close-quote; }
+.quote--reads blockquote { font-size: var(--type-3); }
+.quote figcaption { margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

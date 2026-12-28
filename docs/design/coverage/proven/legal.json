@@ -1,0 +1,8 @@
+{
+"web:legal.approvals":{"on":"2026-12-28","pictures":["ar dark desktop","ar light desktop"],"states":[],"whole":{"of":"60abeb34979c","open":21,"said":0,"windows":2},"works":{"of":"60abeb34979c","open":0,"readers":["owner"],"pressed":57},"clothes":1,"borrowed":{"paper":3,"finding":2}},
+"web:legal.calendar":{"on":"2026-12-28","pictures":["ar dark desktop","ar light desktop"],"states":[],"whole":{"of":"022d9d28c48a","open":19,"said":0,"windows":1},"works":{"of":"022d9d28c48a","open":0,"readers":["owner"],"pressed":46},"clothes":1,"borrowed":{"paper":4}},
+"web:legal.duty":{"on":"2026-12-28","pictures":["ar dark desktop","ar light desktop"],"states":[],"whole":{"of":"f09ef3dbc67f","open":60,"said":0,"windows":3},"works":{"of":"f09ef3dbc67f","open":0,"readers":["owner"],"pressed":40},"clothes":2,"borrowed":{}},
+"web:legal.inbox":{"on":"2026-12-28","pictures":["ar dark desktop","ar light desktop"],"states":[],"whole":{"of":"6fd020285cc8","open":118,"said":0,"windows":2,"left":4},"works":{"of":"6fd020285cc8","open":0,"readers":["owner"],"pressed":65},"clothes":2,"borrowed":{"paper":5,"finding":1}},
+"web:legal.status":{"on":"2026-12-28","pictures":["ar dark desktop","ar light desktop"],"states":[],"whole":{"of":"7ecf166ba253","open":113,"said":0,"windows":6},"works":{"of":"7ecf166ba253","open":0,"readers":["owner"],"pressed":103},"clothes":5,"borrowed":{}},
+"web:legal.workspace":{"on":"2026-12-28","pictures":["ar dark desktop","ar light desktop"],"states":[],"whole":{"of":"d65303348bba","open":19,"said":0,"windows":1},"works":{"of":"d65303348bba","open":0,"readers":["owner"],"pressed":5},"clothes":1,"borrowed":{}}
+}
