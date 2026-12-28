@@ -154,7 +154,7 @@ const exceptionCounted = computed(() => props.exception !== null && props.except
 }
 .reg__lens:hover { background: var(--control); color: var(--text); }
 .reg__lens--on { background: var(--bone); color: var(--on-bone); }
-.reg__many { font-size: var(--type-0); opacity: 0.7; }
+.reg__many { font-size: var(--type-0); }
 .reg__bar { flex: 1 1 20rem; min-width: 0; }
 
 .reg__rows { min-width: 0; border-block-start: 1px solid var(--line); }
