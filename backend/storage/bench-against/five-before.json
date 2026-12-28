@@ -1,0 +1,132 @@
+{
+    "commit": "",
+    "changed_since": false,
+    "measured_on": "2026-12-28",
+    "machine": {
+        "processors": 4,
+        "memory_mb": 16087,
+        "postgresql": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+        "shared_buffers": "128MB",
+        "cache_store": "array"
+    },
+    "holds": {
+        "odoo_accounts": 2,
+        "companies": 4,
+        "invoices": 300000,
+        "invoice_items": 1500000,
+        "sales_orders": 240000,
+        "accounting_entry_lines": 1582120,
+        "legal_entities": 0,
+        "legal_obligations": 0,
+        "legal_documents": 0,
+        "compliance_records": 0,
+        "compliance_evidence": 0
+    },
+    "database": "pd_bench7",
+    "runs": 3,
+    "cache": "warm",
+    "load": [
+        1.4,
+        1.5
+    ],
+    "php": "8.3.6",
+    "bcmath": true,
+    "opcache": true,
+    "period": {
+        "month": [
+            "2026-12-01",
+            "2026-12-26"
+        ],
+        "quarter": [
+            "2026-10-01",
+            "2026-12-26"
+        ],
+        "year": [
+            "2025-12-27",
+            "2026-12-26"
+        ],
+        "all": [
+            "2021-12-27",
+            "2026-12-26"
+        ]
+    },
+    "results": {
+        "query: revenue by product": {
+            "p50": 4960.6,
+            "p95": 5239.7,
+            "max": 5239.7,
+            "work": 4857.9,
+            "target": 1000,
+            "queries": 18,
+            "least": 16,
+            "rows": 50,
+            "figures": 101,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "report: sales by product": {
+            "p50": 6707.9,
+            "p95": 7272,
+            "max": 7272,
+            "work": 6540.6,
+            "target": 1500,
+            "queries": 20,
+            "least": 18,
+            "rows": 50,
+            "figures": 298,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "customers (by balance)": {
+            "p50": 2799.1,
+            "p95": 2843.6,
+            "max": 2843.6,
+            "work": 2771.3,
+            "target": 500,
+            "queries": 18,
+            "least": 16,
+            "rows": 25,
+            "figures": 50,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": [
+                1,
+                2,
+                20000001,
+                20000002
+            ]
+        },
+        "panel: product ranking": {
+            "p50": 7166.7,
+            "p95": 7172.3,
+            "max": 7172.3,
+            "work": 6638.3,
+            "target": 1000,
+            "queries": 18,
+            "least": 16,
+            "rows": 20,
+            "figures": 98,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "abc: revenue by product": {
+            "p50": 3637.1,
+            "p95": 4001.9,
+            "max": 4001.9,
+            "work": 3323.1,
+            "target": 1000,
+            "queries": 13,
+            "least": 13,
+            "rows": 7,
+            "figures": 506,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        }
+    },
+    "empty": [],
+    "failed": []
+}

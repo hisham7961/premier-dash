@@ -1,0 +1,21 @@
+{
+    "work": "a file of 200000 lines",
+    "break": "none",
+    "said": "",
+    "seconds": 74,
+    "looked_seconds": 0.9,
+    "rows": 200000,
+    "rows_a_second": 2703,
+    "bytes": 10066819,
+    "statements": 3676,
+    "mb": 140,
+    "state": "taken",
+    "rows_read": 200000,
+    "rows_fresh": 200000,
+    "rows_changed": 0,
+    "rows_same": 0,
+    "rows_refused": 0,
+    "in_the_fabric": 200000,
+    "load": 1.3955078125,
+    "database": "pd_speed"
+}

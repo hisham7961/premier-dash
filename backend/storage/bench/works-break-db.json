@@ -1,0 +1,23 @@
+{
+    "work": "a reading of 20000 rows",
+    "break": "db",
+    "said": "postgres stopped: * Stopping PostgreSQL 16 database server ...done. (0), slept 8, started: * Starting PostgreSQL 16 database server ...done. (0)",
+    "seconds": 24.5,
+    "rows": 20000,
+    "rows_a_second": 817,
+    "slices": 1,
+    "broke": 0,
+    "statements": 445,
+    "mb": 85,
+    "written": 20000,
+    "state": "whole",
+    "rows_fresh": 20000,
+    "rows_changed": 0,
+    "given_by_the_provider": 20000,
+    "stream": 76,
+    "threw": [],
+    "took_up_a_reading_left_behind": false,
+    "run": 241,
+    "load": 0.87744140625,
+    "database": "pd_speed"
+}
