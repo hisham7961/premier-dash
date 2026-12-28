@@ -6,56 +6,63 @@
  * two, and nothing needs a label to be understood.
  */
 import StatusChip from '../StatusChip.vue';
+import ListNotes from './ListNotes.vue';
 import { isolateFigures } from '../figureText.js';
+import { useUsualState } from '../../composables/useUsualState.js';
 
-defineProps({
+defineOptions({ inheritAttrs: false });
+
+const props = defineProps({
     /** `{ key, name, about?, state, tone, says?, to? }`: `state` is the word on the chip. */
     rows: { type: Array, required: true },
 });
+
+const { isSaid, usual } = useUsualState(() => props.rows);
 </script>
 
 <template>
-  <ul class="findings">
+  <ul v-bind="$attrs" class="findings">
     <li v-for="row in rows" :key="row.key">
       <div class="findings__what">
         <router-link v-if="row.to" :to="row.to" class="findings__name"><bdi>{{ row.name }}</bdi></router-link>
         <span v-else class="findings__name"><bdi>{{ row.name }}</bdi></span>
         <span v-if="row.about" class="findings__about">{{ isolateFigures(row.about) }}</span>
       </div>
-      <StatusChip class="findings__state" :tone="row.tone" :label="row.state" />
+      <StatusChip v-if="isSaid(row)" class="findings__state" :tone="row.tone" :label="row.state" />
+      <span v-else class="sr-only">{{ row.state }}</span>
       <p v-if="row.says" class="findings__says"><bdi>{{ isolateFigures(row.says) }}</bdi></p>
       <div v-if="$slots.act" class="findings__act"><slot name="act" :row="row" /></div>
     </li>
   </ul>
+  <ListNotes v-if="usual.length > 0" :notes="usual" />
 </template>
 
 <style scoped>
 .findings {
     container-type: inline-size;
     margin: 0;
-    padding: 0;
+    padding: var(--space-2) 0;
     list-style: none;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
+    background: var(--table-ground, var(--tile));
+    border-radius: var(--corner-tile);
 }
 .findings > li {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
-    gap: var(--space-1) var(--space-3);
-    padding: var(--space-3) var(--space-4);
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-3) var(--table-inset, var(--space-5));
 }
-.findings > li + li { border-block-start: 1px solid var(--border); }
-.findings__name { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); text-decoration: none; }
-a.findings__name:hover { color: var(--brand-ink); text-decoration: underline; }
-.findings__about { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
-.findings__says { grid-column: 1 / -1; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.findings__name { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); text-decoration: none; }
+a.findings__name:hover { text-decoration: underline; }
+.findings__about { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.findings__says { grid-column: 1 / -1; margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .findings__act { grid-column: 1 / -1; margin-inline-start: calc(-1 * var(--space-3)); }
 .findings__act:empty { display: none; }
 @container (min-width: 44rem) {
-    .findings > li { grid-template-columns: minmax(0, 5fr) 10.5rem minmax(0, 6fr) auto; align-items: center; }
-    .findings__state { justify-self: start; }
-    .findings__says { grid-column: 3; }
-    .findings__act { grid-column: 4; margin: 0; }
+    .findings > li { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto auto; }
+    .findings__says { grid-column: 2; grid-row: 1; }
+    .findings__state { grid-column: 3; grid-row: 1; }
+    .findings__act { grid-column: 4; grid-row: 1; margin: 0; }
 }
 </style>

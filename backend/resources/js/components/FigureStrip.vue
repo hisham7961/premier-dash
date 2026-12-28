@@ -1,6 +1,6 @@
 <script setup>
 /*
- * Several figures that answer one question, on one sheet ruled by hairlines.
+ * Several figures that answer one question, on one sheet.
  *
  * A figure that is not available says so in its cell in two words, and why is said beneath, once,
  * naming every figure it holds for. A nought is set quieter than a figure, so that the one count
@@ -69,23 +69,19 @@ function weight({ metric, tone }) {
 .strip {
     container-type: inline-size;
     overflow: hidden;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
+    background: var(--tile);
+    border-radius: var(--corner-tile);
 }
 .strip__figures {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin: 0;
 }
-/* Each cell draws the line before it and the line above it; the outer pair falls under the edge. */
+/* Each figure stands over the same start as its label; room parts it from the next one, and no line does. */
 .strip__figure {
     position: relative;
     min-width: 0;
-    margin-block-start: -1px;
-    margin-inline-start: -1px;
     padding: var(--space-4) var(--space-4);
-    border-block-start: 1px solid var(--border);
-    border-inline-start: 1px solid var(--border);
 }
 .strip__figure:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* In a narrow place each figure has a line of its own, and all of them end at one edge. */
@@ -109,18 +105,18 @@ function weight({ metric, tone }) {
 }
 .strip__value--nought { color: var(--text-3); }
 .strip__value--none { font-size: var(--type-1); line-height: var(--leading-body); }
-.strip__value--danger { color: var(--danger-text); }
-.strip__value--warning { color: var(--warning-text); }
+.strip__value--danger { color: var(--critical); }
+.strip__value--warning { color: var(--watch); }
 .strip__link { color: inherit; text-decoration: none; }
 .strip__link::after { content: ''; position: absolute; inset: 0; }
 .strip__link:focus-visible { outline: none; }
-.strip__link:focus-visible::after { outline: 2px solid var(--signal-ink); outline-offset: -3px; border-radius: var(--radius-sm); }
-.strip__figure--link:hover { background: var(--surface-sunken); }
+.strip__link:focus-visible::after { outline: 2px solid var(--signal-ink); outline-offset: -3px; border-radius: var(--corner-mark); }
+.strip__figure--link:hover { background: var(--up); }
 .strip__note {
     margin: var(--space-1) 0 0;
     font-size: var(--type-0);
     line-height: var(--leading-head);
-    color: var(--text-muted);
+    color: var(--text-3);
 }
 .strip__why { padding: var(--space-3) var(--space-5); border-block-start: 1px solid var(--line); }
 .strip__about { font-weight: 500; color: var(--text); }

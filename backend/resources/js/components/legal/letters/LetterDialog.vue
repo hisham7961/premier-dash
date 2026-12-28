@@ -104,17 +104,6 @@ async function save() {
     @done="save"
   >
     <ProofFields v-if="entity !== null" v-model="proof" :entity="entity" :ways="arrived ? ['file', 'document', 'reference'] : ['file', 'document']" />
-    <FormFields v-model="values" :fields="first" />
-    <details class="more">
-      <summary>{{ t('legal.letter.form.more') }}</summary>
-      <FormFields v-model="values" class="more__fields" :fields="rest" />
-    </details>
+    <FormFields v-model="values" :fields="[...first, ...rest]" />
   </ActDialog>
 </template>
-
-<style scoped>
-.more { font-size: var(--type-1); }
-.more summary { padding-block: var(--space-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
-.more summary:hover { color: var(--text); }
-.more__fields { padding-block-start: var(--space-3); }
-</style>

@@ -19,21 +19,21 @@ defineProps({ label: { type: String, required: true }, says: { type: String, def
 </template>
 
 <style scoped>
-.fold summary { width: fit-content; padding-block: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
+.fold summary { width: fit-content; min-height: 44px; padding-block: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-2); cursor: pointer; }
 .fold summary:hover { color: var(--text); }
 .fold__within { margin-block-start: var(--space-2); }
-.fold--part { background: var(--surface); border-radius: var(--radius-lg); }
+.fold--part { background: var(--table-ground, var(--tile)); border-radius: var(--corner-tile); }
 .fold--part summary {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     width: auto;
     min-height: 56px;
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-4) var(--table-inset, var(--space-5));
 }
 .fold--part summary::before { grid-row: 1 / span 2; }
 .fold--part .fold__label { grid-column: 2; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
-.fold--part .fold__says { grid-column: 2; font-weight: 400; font-size: var(--type-1); line-height: var(--leading-body); }
-.fold--part > .fold__within { margin: 0; padding: 0 var(--space-4) var(--space-4); }
-@media (max-width: 640px) { .fold--part > .fold__within { padding: 0 var(--space-3) var(--space-3); } }
+.fold--part .fold__says { grid-column: 2; font-weight: 400; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.fold--part > .fold__within { margin: 0; padding: 0 var(--table-inset, var(--space-5)) var(--space-5); }
+@media (max-width: 640px) { .fold--part summary, .fold--part > .fold__within { padding-inline: var(--table-inset, var(--space-4)); } }
 </style>

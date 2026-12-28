@@ -1,5 +1,5 @@
 <script setup>
-/* The same few fields asked for as many times as there are things to describe. */
+/* The same few fields asked for as many times as there are things to describe, each under its number. */
 import FormFields from './FormFields.vue';
 import UiButton from '../UiButton.vue';
 import { openWith } from '../../lib/formFields.js';
@@ -26,33 +26,26 @@ const change = (index, row) => { rows.value = rows.value.map((held, at) => (at =
     <legend class="t-label rows__label">{{ label }}<span v-if="required" class="rows__must" aria-hidden="true"> *</span></legend>
     <p v-if="hint" class="t-body-sm rows__hint">{{ hint }}</p>
     <div v-for="(row, index) in rows" :key="index" class="rows__one">
+      <p v-if="rows.length > 1" class="rows__head">
+        <span class="rows__nth" aria-hidden="true">{{ formatNumber(index + 1, { locale }) }}</span>
+        <button type="button" class="rows__drop" @click="rows = rows.filter((held, at) => at !== index)">{{ t('legal.form.removeRow', { n: formatNumber(index + 1, { locale }) }) }}</button>
+      </p>
       <FormFields :model-value="row" :fields="of" @update:model-value="change(index, $event)" />
-      <button v-if="rows.length > 1" type="button" class="rows__drop" @click="rows = rows.filter((held, at) => at !== index)">
-        {{ t('legal.form.removeRow', { n: formatNumber(index + 1, { locale }) }) }}
-      </button>
     </div>
     <UiButton size="sm" class="rows__add" @click="rows = [...rows, openWith(of)]">{{ add }}</UiButton>
   </fieldset>
 </template>
 
 <style scoped>
-.rows { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
-.rows__label { padding: 0 0 var(--space-2); color: var(--text-muted); }
-.rows__must { color: var(--danger-text); }
-.rows__hint { margin: 0; color: var(--text-subtle); }
-.rows__one { display: grid; gap: var(--space-2); padding-block-end: var(--space-3); border-block-end: 1px solid var(--border); }
-.rows__drop {
-    justify-self: start;
-    min-height: 32px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--brand-ink);
-    font: inherit;
-    font-size: var(--type-1);
-    font-weight: 500;
-    cursor: pointer;
-}
-.rows__drop:hover { text-decoration: underline; }
+.rows { display: grid; gap: var(--space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
+.rows__label { padding: 0 0 var(--space-2); color: var(--text-2); }
+.rows__must { color: var(--critical); }
+.rows__hint { margin: 0; color: var(--text-3); }
+.rows__one { display: grid; gap: var(--space-2); }
+.rows__one + .rows__one { margin-block-start: var(--space-4); }
+.rows__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: 0; font-size: var(--type-1); }
+.rows__nth { font-size: var(--type-3); font-weight: 300; color: var(--text); }
+.rows__drop { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; cursor: pointer; }
+.rows__drop:hover { color: var(--text); text-decoration-color: currentColor; }
 .rows__add { justify-self: start; }
 </style>

@@ -82,8 +82,8 @@ const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== va
     align-items: center;
     max-width: 100%;
     padding-inline-start: var(--space-3);
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-md);
+    border: 1px solid var(--edge);
+    border-radius: var(--corner-inner);
     font-size: var(--type-1);
     line-height: var(--leading-body);
     color: var(--text);
@@ -93,11 +93,11 @@ const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== va
     flex: none;
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
     border: 0;
     background: none;
-    color: var(--text-muted);
+    color: var(--text-2);
     font: inherit;
     font-size: var(--type-3);
     cursor: pointer;
@@ -105,13 +105,13 @@ const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== va
 .pick__drop:hover { color: var(--text); }
 .pick__box {
     width: 100%;
-    min-height: 38px;
+    min-height: 44px;
     padding: 0 var(--space-3);
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-md);
-    background: var(--surface);
+    border: 1px solid var(--edge);
+    border-radius: var(--corner-inner);
+    background: var(--control-ground, var(--tile));
     color: var(--text);
     font: inherit;
 }
-.pick__box::placeholder { color: var(--text-subtle); }
+.pick__box::placeholder { color: var(--text-3); }
 </style>

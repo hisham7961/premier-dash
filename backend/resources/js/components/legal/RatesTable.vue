@@ -57,13 +57,13 @@ const percent = (rate) => formatPercent(rate, { locale: locale.value, decimals: 
     display: block;
     font-size: var(--type-1);
     line-height: var(--leading-body);
-    color: var(--text-muted);
+    color: var(--text-3);
 }
 .key {
     display: block;
     font-family: var(--font-mono);
     font-size: var(--type-0);
     font-weight: 500;
-    color: var(--text-muted);
+    color: var(--text-3);
 }
 </style>
