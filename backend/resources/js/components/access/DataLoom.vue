@@ -36,7 +36,7 @@ const shown = computed(() => ['on', 'late', 'wrong', 'never'].filter((state) => 
 
 <style scoped>
 .loom { display: grid; gap: var(--space-4); }
-.loom__in { position: relative; block-size: 230px; margin-inline-end: 84px; }
+.loom__in { position: relative; block-size: 230px; inline-size: calc(100% - 84px); }
 .loom__in > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
 html[dir='rtl'] .loom__in > svg { transform: scaleX(-1); }
 .loom__way { fill: none; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
@@ -47,14 +47,14 @@ html[dir='rtl'] .loom__in > svg { transform: scaleX(-1); }
 .loom__b { stop-color: var(--aqua-hue); }
 .loom__c { stop-color: var(--now); }
 .loom__bead { flex: none; inline-size: 10px; block-size: 10px; border-radius: var(--corner-pill); background: var(--teal-hue); }
-.loom__in .loom__bead { position: absolute; inset-inline-start: 0; inline-size: 8px; block-size: 8px; margin-block-start: -4px; }
+.loom__in .loom__bead { position: absolute; inset-inline-start: 0; inline-size: 8px; block-size: 8px; translate: 0 -50%; }
 .loom__bead--late { background: var(--amber-hue); }
 .loom__bead--wrong { background: var(--coral-hue); }
 .loom__bead--never { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-3); }
-.loom__house { position: absolute; inset-block-start: 50%; inset-inline-end: -84px; display: grid; place-items: center; inline-size: 92px; block-size: 92px; margin-block-start: -46px; border-radius: var(--corner-tile); background: var(--teal-fill); color: var(--teal-on); }
+.loom__house { position: absolute; inset-block: 0; inset-inline-end: -84px; display: grid; place-items: center; inline-size: 92px; block-size: 92px; margin-block: auto; border-radius: var(--corner-tile); background: var(--teal-fill); color: var(--teal-on); }
 .loom__house svg { inline-size: 52px; }
 .loom__house path { fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .loom__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; padding: 0; color: var(--text-2); font-size: var(--type-1); list-style: none; }
 .loom__key li { display: flex; align-items: center; gap: var(--space-2); }
-@media (max-width: 640px) { .loom__in { block-size: 170px; margin-inline-end: 60px; } .loom__house { inset-inline-end: -60px; inline-size: 66px; block-size: 66px; margin-block-start: -33px; } .loom__house svg { inline-size: 38px; } }
+@media (max-width: 640px) { .loom__in { block-size: 170px; inline-size: calc(100% - 60px); } .loom__house { inset-inline-end: -60px; inline-size: 66px; block-size: 66px; } .loom__house svg { inline-size: 38px; } }
 </style>

@@ -263,7 +263,7 @@ onMounted(load);
 .brands, .rules { margin: 0; padding: 0; list-style: none; }
 .brands { display: grid; gap: var(--space-6); padding-block: var(--space-2); }
 .brand { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-2) var(--space-3); }
-.brand__colour { inline-size: 12px; block-size: 12px; margin-block-start: 6px; border-radius: var(--corner-pill); }
+.brand__colour { inline-size: 12px; block-size: 12px; margin-block-start: var(--space-2); border-radius: var(--corner-pill); }
 .brand h2 { margin: 0; font-size: var(--type-3); font-weight: 500; line-height: var(--leading-head); }
 .brand p { margin: 0; line-height: var(--leading-body); }
 .brand__held { font-size: var(--type-3); text-align: end; }

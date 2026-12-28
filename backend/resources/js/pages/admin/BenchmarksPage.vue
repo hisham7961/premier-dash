@@ -386,7 +386,7 @@ onMounted(() => {
 h4 { margin: var(--space-5) 0 var(--space-2); font-size: var(--type-2); font-weight: 500; }
 .models { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .model { display: flex; align-items: flex-start; gap: var(--space-3); min-height: 44px; cursor: pointer; line-height: var(--leading-body); }
-.model input { flex: none; inline-size: 20px; block-size: 20px; margin: 3px 0 0; accent-color: var(--brand-600); }
+.model input { flex: none; inline-size: 20px; block-size: 20px; margin: var(--space-1) 0 0; accent-color: var(--brand-600); }
 .model .quiet { display: block; }
 .model__name { font-weight: 500; }
 .gate { display: grid; gap: var(--space-3); max-width: 46rem; }

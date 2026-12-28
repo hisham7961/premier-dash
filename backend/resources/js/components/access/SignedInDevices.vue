@@ -80,5 +80,5 @@ const devices = computed(() => {
 .devices__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-2); font-weight: 500; overflow-wrap: anywhere; }
 .devices__when { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; font-size: var(--type-1); color: var(--text-3); }
 .devices__many summary { display: flex; align-items: center; min-height: 44px; }
-.devices__many .devices__each, .devices__many > :deep(.more-rows) { padding-inline-start: calc(14px + var(--space-2)); }
+.devices__many .devices__each, .devices__many > :deep(.more-rows) { padding-inline-start: var(--space-5); }
 </style>

@@ -35,7 +35,7 @@ const torn = computed(() => long.value !== null && long.value < 1);
 <style scoped>
 .span { display: grid; grid-template-columns: minmax(0, 1fr) minmax(56px, auto) minmax(0, 1fr); align-items: start; }
 .span__way { position: relative; display: grid; place-items: center; align-self: start; block-size: 46px; margin-block-start: calc(var(--type-1) * 1.5 + var(--space-2)); }
-.span__way::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: 6px; margin-block-start: -3px; background: var(--hatch); }
+.span__way::before { content: ''; position: absolute; inset-inline: 0; inset-block: 0; block-size: 6px; margin-block: auto; background: var(--hatch); }
 .span--whole .span__way::before { background: linear-gradient(to left, var(--now), var(--teal-hue)); }
 html:not([dir='rtl']) .span--whole .span__way::before { background: linear-gradient(to right, var(--teal-hue), var(--now)); }
 .span--torn .span__way::before { inset-inline-end: 60%; background: var(--coral-hue); }
