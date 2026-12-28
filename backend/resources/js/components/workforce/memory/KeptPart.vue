@@ -1,6 +1,7 @@
 <script setup>
 /* What an office remembers: its layers, how it is narrowed, and the items one by one. */
 import { computed } from 'vue';
+import LineRows from '../shared/LineRows.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import KnowledgeRow from './KnowledgeRow.vue';
 import LayerStrip from './LayerStrip.vue';
@@ -49,9 +50,9 @@ const clear = () => set({ layer: null, kind: null, department_id: null, deployme
         </UiField>
       </template>
     </FilterBar>
-    <WorkforceRegion framed quiet :title="word('title')" :resource="resource" :rows="6" :is-empty="(answer) => answer.data.length === 0" :empty="isNarrowed ? word('noneSo') : word(`none.${stand}`)">
+    <WorkforceRegion quiet :title="word('title')" :resource="resource" :rows="6" :is-empty="(answer) => answer.data.length === 0" :empty="isNarrowed ? word('noneSo') : word(`none.${stand}`)">
       <p v-if="meta && !meta.is_whole" class="whole" role="status">{{ word(stand === 'outdated' ? 'notWhole' : 'notAllFound') }}</p>
-      <ul class="items"><KnowledgeRow v-for="item in rows" :key="item.id" :item="item" :stated="!['holds', 'outdated'].includes(stand)" /></ul>
+      <LineRows><KnowledgeRow v-for="item in rows" :key="item.id" :item="item" :stated="!['holds', 'outdated'].includes(stand)" /></LineRows>
       <TablePager v-if="meta && meta.last_page > 1" :meta="meta" :per-page-options="[25, 50]" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
       <template #empty><UiButton v-if="isNarrowed" size="sm" @click="clear">{{ word('showAll') }}</UiButton></template>
     </WorkforceRegion>
@@ -62,5 +63,5 @@ const clear = () => set({ layer: null, kind: null, department_id: null, deployme
 .part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .stands { max-width: 100%; overflow-x: auto; }
 .items { list-style: none; margin: 0; padding: 0; }
-.whole { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); background: var(--warning-tint); }
+.whole { margin: 0; padding: var(--space-3) var(--table-inset, var(--space-4)); font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); background: var(--warning-tint); }
 </style>

@@ -27,7 +27,7 @@ export default {
     },
 
     employees: {
-        subtitle: 'من يعمل هنا من تلقاء نفسه، ولصالح من، وإلى أي مدى.', find: 'الاسم أو المسمى', state: 'الوضع', anyState: 'كل الأوضاع', none: 'لا يعمل هنا أي موظف ذكاء اصطناعي بعد.',
+        now: 'يعمل الآن على', good: 'جودة عمله', subtitle: 'من يعمل هنا من تلقاء نفسه، ولصالح من، وإلى أي مدى.', find: 'الاسم أو المسمى', state: 'الوضع', anyState: 'كل الأوضاع', none: 'لا يعمل هنا أي موظف ذكاء اصطناعي بعد.',
         name: 'الموظف', department: 'القسم', manager: 'المدير', level: 'المستوى', stands: 'الوضع', since: 'منذ', studio: 'تعيين موظف', organisation: 'الهيكل التنظيمي', held: 'لا يعمل اليوم',
     },
     employee: {
@@ -83,6 +83,7 @@ export default {
         workforce_budget_raise: 'زيادة ميزانية القوى العاملة', workforce_grant_give: 'صلاحية مؤقتة', workforce_lesson_adopt: 'درس لجميع الموظفين', other: 'طلب آخر',
     },
 
+    load: { open: 'عمل مفتوح', late: 'متأخر', in_review: 'قيد المراجعة', stuck: 'متعثر' },
     mine: {
         subtitle: 'ما أُسند إليك في مكاتبك وما ينتظر كلمتك. مهام القانون والاستراتيجية في صفحة العمل.', none: 'لا شيء ينتظرك.', group: { asks_you: 'لا أحد يسألك عن شيء.', to_review: 'لا شيء للمراجعة.', yours: 'لا عمل بين يديك.', declined: 'لم يُعتذر عن أي عمل.', stands_still: 'لا شيء متوقف.' },
         accepted: 'قُبل {when}', office: 'المكتب', more: 'عرض الكل ({n})', of: '{n} من {of}', open: 'فتح',

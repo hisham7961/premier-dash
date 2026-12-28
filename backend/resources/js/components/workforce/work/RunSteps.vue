@@ -34,7 +34,7 @@ const about = (step) => [
   <ol class="steps">
     <li v-for="step in steps" :key="step.position" :class="{ 'steps--coming': step.state === 'waiting' }">
       <p class="steps__title">{{ isolateFigures(inLocale(step, 'title', locale) ?? word(`kinds.${step.kind}`)) }}</p>
-      <StateMark of="step" :state="step.state" :why="step.why" />
+      <StateMark v-if="step.state !== 'done' || step.why" of="step" :state="step.state" :why="step.why" />
       <!-- What the work came to a halt at is told above. This one was left out, and the work went on. -->
       <WaysOut v-if="step.state === 'skipped'" :ways="step.ways" />
       <p v-if="gave(step)" class="steps__about">{{ isolateFigures(gave(step)) }}</p>
@@ -45,9 +45,8 @@ const about = (step) => [
 </template>
 
 <style scoped>
-.steps { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.steps li { padding: var(--space-3) 0; border-block-end: 1px solid var(--border); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.steps li:last-child { border-block-end: 0; }
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li { padding: var(--space-3) 0; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .steps p { margin: 0; }
 .steps__title { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 .steps--coming .steps__title { font-weight: 500; color: var(--text-muted); }

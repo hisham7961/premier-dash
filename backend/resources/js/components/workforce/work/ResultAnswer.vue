@@ -1,6 +1,7 @@
 <script setup>
 /* What a result says: the answer in a few lines, what differs and what stands out, what is advised, and the words of a model beside it. */
 import { computed } from 'vue';
+import FirstFew from '../../FirstFew.vue';
 import ModelWords from '../../strategy/ModelWords.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
@@ -17,6 +18,9 @@ const isADispute = ({ key }) => String(key).startsWith('disagree');
 const groups = computed(() => [
     ['disagree', props.result.findings.filter(isADispute)], ['findings', props.result.findings.filter((one) => !isADispute(one))],
 ].filter(([, rows]) => rows.length > 0));
+/** How much a thing matters is said once over all that matter as much, the gravest first. */
+const bySeverity = (rows) => ['urgent', 'notable', ...new Set(rows.map((one) => one.severity))].filter((one, at, all) => all.indexOf(one) === at)
+    .map((severity) => ({ severity, told: rows.filter((one) => one.severity === severity) })).filter(({ told }) => told.length > 0);
 </script>
 
 <template>
@@ -27,12 +31,10 @@ const groups = computed(() => [
     </section>
     <section v-for="[name, rows] in groups" :key="name" :class="{ 'says--dispute': name === 'disagree' }">
       <h3>{{ word(name) }}</h3>
-      <ul>
-        <li v-for="(one, at) in rows" :key="`${one.key}-${at}`">
-          <StatusChip :tone="TONES[one.severity] ?? 'neutral'" :label="t(`workforce.work.result.severity.${one.severity}`, {}, '') || word('severity.other')" />
-          <span dir="auto">{{ isolateFigures(saidIn(one.words, locale)) }}</span>
-        </li>
-      </ul>
+      <div v-for="{ severity, told } in bySeverity(rows)" :key="severity" class="says__group">
+        <StatusChip :tone="TONES[severity] ?? 'neutral'" :label="t(`workforce.work.result.severity.${severity}`, {}, '') || word('severity.other')" />
+        <FirstFew v-slot="{ rows: some }" :rows="told" :most="5"><ul><li v-for="(one, at) in some" :key="`${one.key}-${at}`" dir="auto">{{ isolateFigures(saidIn(one.words, locale)) }}</li></ul></FirstFew>
+      </div>
     </section>
     <section v-if="result.advice.length > 0">
       <h3>{{ word('advice') }}</h3>
@@ -47,11 +49,13 @@ const groups = computed(() => [
 </template>
 
 <style scoped>
-.says { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.says { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); }
+.says__group { display: grid; gap: var(--space-2); justify-items: start; }
+.says__group + .says__group { margin-block-start: var(--space-4); }
 .says h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 .says p, .says ul { margin: 0; padding: 0; }
 .says ul { list-style: none; display: grid; gap: var(--space-2); }
-.says li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.says li { max-width: 72ch; font-size: var(--type-2); line-height: var(--leading-read); text-align: match-parent; color: var(--text); overflow-wrap: anywhere; }
 .says__line { max-width: 72ch; font-size: var(--type-3); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
 .says__note { margin-block-end: var(--space-2) !important; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .says--dispute { padding: var(--space-3) var(--space-4); background: var(--warning-tint); border-radius: var(--radius-md); }

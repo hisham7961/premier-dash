@@ -139,15 +139,15 @@ const correct = () => dialog.ask(() => {
 </template>
 
 <style scoped>
-.ask { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); max-width: 58rem; }
-.ask__words { font-size: var(--type-3); line-height: var(--leading-body); }
+.ask { --control-ground: var(--up); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); }
+.ask__words { font-size: var(--type-4); line-height: var(--leading-body); }
 .ask__foot, .ask__examples { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .ask__foot p { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 .ask__examples span { font-size: var(--type-1); color: var(--text-muted); }
 .ask__closed { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .answer__correct { margin-block-start: var(--space-3); }
 .answer--old > :deep(.plan) { opacity: 0.55; }
-.model { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border-radius: var(--radius-md); }
+.model { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); background: var(--tile); border-radius: var(--corner-tile); }
 .model p { flex: 1 1 280px; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

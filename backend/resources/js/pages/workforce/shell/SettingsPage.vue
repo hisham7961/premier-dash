@@ -7,7 +7,6 @@ import { computed } from 'vue';
 import DataTable from '../../../components/DataTable.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
-import PageSection from '../../../components/PageSection.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
@@ -106,9 +105,9 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
       </DataTable>
     </WorkforceRegion>
 
-    <PageSection v-if="links.length > 0" :title="word('elsewhere')">
+    <WorkforceRegion v-if="links.length > 0" :title="word('elsewhere')">
       <ul class="links"><li v-for="[key, to] in links" :key="key"><OpenableLink :to="to">{{ word(`links.${key}`) }}</OpenableLink></li></ul>
-    </PageSection>
+    </WorkforceRegion>
     <LegalDialog :dialog="dialog" />
   </WorkforcePage>
 </template>

@@ -2,7 +2,7 @@
 /* The figures and tables of a result, each figure with its day and where it was read, and one that is not known with the reason. */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
-import PageSection from '../../PageSection.vue';
+import WorkforceRegion from '../WorkforceRegion.vue';
 import ResultValue from './ResultValue.vue';
 import { isolateFigures } from '../../figureText.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
@@ -26,18 +26,18 @@ const tables = computed(() => props.result.tables.map((table) => ({
 
 <template>
   <div class="figures">
-    <PageSection v-if="figures.length > 0" :title="word('figures')">
-      <DataTable framed :columns="columns" :rows="figures" :most="12">
+    <WorkforceRegion v-if="figures.length > 0" :title="word('figures')">
+      <DataTable :columns="columns" :rows="figures" :most="12">
         <template #cell-label="{ row }">{{ isolateFigures(saidIn(row.label, locale)) }}</template>
         <template #cell-value="{ row }"><ResultValue :value="row" /><span v-if="row.said" class="figures__why">{{ isolateFigures(inLocale(row.said, 'text', locale)) }}</span></template>
         <template #cell-as_of="{ row }">{{ row.as_of ? formatDate(row.as_of, locale) : '' }}</template>
       </DataTable>
-    </PageSection>
-    <PageSection v-for="table in tables" :key="table.id" :title="table.title">
-      <DataTable framed :columns="table.columns" :rows="table.rows" row-key="__row" :most="10">
+    </WorkforceRegion>
+    <WorkforceRegion v-for="table in tables" :key="table.id" :title="table.title">
+      <DataTable :columns="table.columns" :rows="table.rows" row-key="__row" :most="10">
         <template v-for="column in table.columns" :key="column.key" #[`cell-${column.key}`]="{ row }"><ResultValue :value="row[column.key]" :kind="column.kind" /></template>
       </DataTable>
-    </PageSection>
+    </WorkforceRegion>
   </div>
 </template>
 

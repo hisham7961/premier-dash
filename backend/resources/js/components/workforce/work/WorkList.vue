@@ -2,6 +2,7 @@
 /* All the work of the office as one list, whichever center it stands in, narrowed by the address of the page. */
 import { computed } from 'vue';
 import FilterBar from '../../legal/FilterBar.vue';
+import LineRows from '../shared/LineRows.vue';
 import SearchField from '../../legal/SearchField.vue';
 import TablePager from '../../TablePager.vue';
 import UiButton from '../../UiButton.vue';
@@ -47,12 +48,8 @@ const showAll = () => set({ part: null, from: null, who: null, q: null });
     </template>
   </FilterBar>
   <WorkforceRegion quiet :title="word('title')" :resource="resource" :rows="8" :is-empty="(answer) => answer.data.length === 0" :empty="isNarrowed ? word('none') : t('workforce.work.board.nothingSays')">
-    <ul class="rows"><WorkRow v-for="row in rows" :key="row.id" :row="row" /></ul>
+    <LineRows><WorkRow v-for="row in rows" :key="row.id" :row="row" /></LineRows>
     <TablePager v-if="meta && meta.total > 25" :meta="meta" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" />
     <template #empty><UiButton v-if="isNarrowed" size="sm" @click="showAll">{{ word('showAll') }}</UiButton></template>
   </WorkforceRegion>
 </template>
-
-<style scoped>
-.rows { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-</style>

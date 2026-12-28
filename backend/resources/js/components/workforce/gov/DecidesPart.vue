@@ -1,7 +1,7 @@
 <script setup>
 /* Who may say yes to a request: the right it takes, whether a second person has to, and who they are now. */
 import { computed } from 'vue';
-import PageSection from '../../PageSection.vue';
+import WorkforceRegion from '../WorkforceRegion.vue';
 import { formatList } from '../../../lib/format.js';
 import { namesOf } from '../../../lib/workforce/gov.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -14,7 +14,7 @@ const told = computed(() => props.request.decides);
 </script>
 
 <template>
-  <PageSection :title="word('title')">
+  <WorkforceRegion :title="word('title')">
     <div class="who">
       <p>{{ tn('workforce.gov.decides.takes', told.permissions.length, { permissions: formatList(namesOf(told.permissions, locale).map((name) => word('named', { name })), locale) }) }}</p>
       <p v-if="told.second_person">{{ word('second') }}</p>
@@ -24,7 +24,7 @@ const told = computed(() => props.request.decides);
         <p v-if="told.more > 0">{{ tn('workforce.gov.decides.more', told.more) }}</p>
       </template>
     </div>
-  </PageSection>
+  </WorkforceRegion>
 </template>
 
 <style scoped>

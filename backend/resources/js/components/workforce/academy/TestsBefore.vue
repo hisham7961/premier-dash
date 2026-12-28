@@ -34,8 +34,7 @@ const read = useWorkforceResource((ask) => ask('/academy/trials', { deployment_i
 
 <style scoped>
 .tests { margin: 0; padding: 0; list-style: none; }
-.tests li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-height: 44px; padding: var(--space-2) 0; font-size: var(--type-1); border-block-end: 1px solid var(--border); }
-.tests li:last-child { border-block-end: 0; }
+.tests li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-height: 44px; padding: var(--space-2) 0; font-size: var(--type-1); }
 .tests a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .tests span { color: var(--text-muted); }
 </style>

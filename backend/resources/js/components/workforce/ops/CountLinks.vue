@@ -1,5 +1,6 @@
 <script setup>
 /* Numbers that each lead to exactly the list they were counted from: the number large, its words beside it. */
+import UiIcon from '../../UiIcon.vue';
 import { formatNumber } from '../../../lib/format.js';
 import { listOf } from '../../../lib/workforce/ops.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -25,7 +26,7 @@ const BENDS = new Set(['work.needs_answer', 'work.needs_approval', 'projects.stu
     <li v-for="one in counts" :key="one.key">
       <router-link :to="listOf(one.key, office)" class="counts__one">
         <span class="counts__number" :class="`counts__number--${one.tone ?? 'plain'}`"><strong class="num">{{ formatNumber(one.count, { locale }) }}</strong></span>{{ ' ' }}
-        <span class="counts__words">{{ BENDS.has(one.key) ? tn(`workforce.ops.counts.said.${one.key}`, one.count) : t(`workforce.ops.counts.${one.key}`) }}</span>
+        <span class="counts__words"><UiIcon v-if="['bad', 'waits'].includes(one.tone)" name="alert" :size="14" class="counts__sign" :class="`counts__sign--${one.tone}`" />{{ BENDS.has(one.key) ? tn(`workforce.ops.counts.said.${one.key}`, one.count) : t(`workforce.ops.counts.${one.key}`) }}</span>
       </router-link>
     </li>
   </ul>
@@ -35,10 +36,11 @@ const BENDS = new Set(['work.needs_answer', 'work.needs_approval', 'projects.stu
 .counts { display: grid; margin: 0; padding: 0; list-style: none; }
 .counts__one { display: flex; align-items: baseline; gap: var(--space-3); min-height: 48px; padding: var(--space-1) 0; color: var(--text); text-decoration: none; }
 .counts__one:hover .counts__words, .counts__one:focus-visible .counts__words { text-decoration: underline; text-underline-offset: 3px; }
-.counts__number { flex: none; min-width: 1em; font-size: var(--type-5); line-height: var(--leading-head); font-weight: 500; }
-.counts__number--bad { color: var(--danger-text); }
-.counts__number--waits { color: var(--warning-text); }
-.counts__number--good { color: var(--positive-text); }
+.counts__number { flex: none; min-width: 1.6em; font-size: var(--type-5); line-height: var(--leading-head); }
+.counts__number strong { font-weight: 300; }
+.counts__sign { display: inline-block; vertical-align: -2px; margin-inline-end: var(--space-1); }
+.counts__sign--bad, .counts__number--bad { color: var(--critical); }
+.counts__sign--waits, .counts__number--waits { color: var(--watch); }
 .counts__words { font-size: var(--type-2); line-height: var(--leading-body); }
 .counts--small .counts__one { min-height: 44px; gap: var(--space-2); align-items: center; }
 .counts--small .counts__number { font-size: var(--type-3); line-height: var(--leading-head); }

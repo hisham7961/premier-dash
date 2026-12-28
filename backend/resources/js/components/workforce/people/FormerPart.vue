@@ -18,7 +18,7 @@ const days = ({ from_on: from, until_on: until }) => (from ? word('formerDays', 
 
 <template>
   <FoldedPart v-if="former.total > 0" :label="word('former')" :says="formatNumber(former.total)">
-    <ul class="former"><li v-for="one in rows" :key="one.id"><WhoLine :who="one" :size="32" /><span>{{ isolateFigures(days(one) ?? '') }}</span></li></ul>
+    <ul class="former"><li v-for="one in rows" :key="one.id"><WhoLine :who="one" :size="36" /><span>{{ isolateFigures(days(one) ?? '') }}</span></li></ul>
     <p v-if="rows.length < former.total" class="former__more">{{ isolateFigures(word('formerMore', { n: formatNumber(rows.length), of: formatNumber(former.total) })) }}</p>
   </FoldedPart>
 </template>
@@ -26,7 +26,6 @@ const days = ({ from_on: from, until_on: until }) => (from ? word('formerDays', 
 <style scoped>
 .former { margin: 0; padding: 0; list-style: none; }
 .former li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); padding: var(--space-3) 0; }
-.former li + li { border-block-start: 1px solid var(--border); }
 .former span:last-child, .former__more { font-size: var(--type-1); color: var(--text-muted); }
 .former__more { margin: var(--space-2) 0 0; }
 </style>

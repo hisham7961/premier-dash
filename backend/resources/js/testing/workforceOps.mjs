@@ -156,7 +156,7 @@ export const OPS_PAGES = ['workforce.tower', 'workforce.tower.count', 'workforce
 export const opsAnswers = (over = {}) => ({
     '/workforce/center/running': running(), '/workforce/mine/tower': beside(),
     ...Object.fromEntries(Object.entries({
-        '/tower': tower(), ...Object.fromEntries(Object.entries(LISTS).map(([count, rows]) => [`/tower/${count}`, { data: rows, meta: listMeta(count, rows) }])), '/day': day, '/heard': heard(), '/health': health(),
+        '/tower': tower(), ...Object.fromEntries(Object.entries(LISTS).map(([count, rows]) => [`/tower/${count}`, { data: rows, meta: listMeta(count, rows) }])), '/day': day, '/now': { data: { figures: [{ id: 'd12', being: 'ai', name: 'Layla', name_ar: 'ليلى', state: 'working', to: '/workforce/employees/12' }] } }, '/heard': heard(), '/health': health(),
         '/schedules': schedules(), '/schedules/coming': coming(), '/schedules/fits': fits(), '/schedules/when': when(), ...Object.fromEntries(Object.values(SCHEDULES).map((one) => [`/schedules/${one.id}`, schedule(one)])),
         '/schedules/whom': { data: [LAYLA], meta: { may: ['give'] } },
         '/methods': { data: [{ key: 'sales_review', name: 'Review of sales', name_ar: 'مراجعة المبيعات', is_ready: true, fields: [] }, { key: 'compare_two', name: 'Compare two offers', name_ar: 'مقارنة عرضين', is_ready: true, fields: [{ name: 'first', type: 'text', is_needed: true, label: say('First', 'الأول') }] }] }, ...over,

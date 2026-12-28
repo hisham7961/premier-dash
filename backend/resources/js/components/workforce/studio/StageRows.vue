@@ -43,8 +43,7 @@ const isYours = ({ next }) => Boolean(next?.you_may) && next.in_the_way.length =
 
 <style scoped>
 .stage { list-style: none; margin: 0; padding: 0; }
-.stage li { display: grid; grid-template-columns: minmax(220px, 5fr) minmax(0, 7fr) auto; gap: var(--space-2) var(--space-5); align-items: center; padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
-.stage li:last-child { border-block-end: 0; }
+.stage li { display: grid; grid-template-columns: minmax(220px, 5fr) minmax(0, 7fr) auto; gap: var(--space-2) var(--space-5); align-items: center; padding: var(--space-3) 0; }
 .stage__says { margin: 0; display: grid; line-height: var(--leading-body); }
 .stage__says--yours > span { font-weight: 500; }
 .stage__says small { font-size: var(--type-0); color: var(--text-muted); }

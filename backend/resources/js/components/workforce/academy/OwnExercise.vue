@@ -36,8 +36,7 @@ const says = computed(() => [props.one.skill?.name[locale.value], props.one.kind
 </template>
 
 <style scoped>
-.own { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-4) var(--space-4); border-block-end: 1px solid var(--border); }
-.own:last-child { border-block-end: 0; }
+.own { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-4) var(--table-inset, var(--space-4)); }
 .own__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-4); font-size: var(--type-2); line-height: var(--leading-body); }
 .own__note { margin: 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .own__note strong { color: var(--text); }
@@ -46,5 +45,4 @@ const says = computed(() => [props.one.skill?.name[locale.value], props.one.kind
 .own dt { color: var(--text-muted); }
 .own dd { margin: 0; font-weight: 500; }
 .own__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block-start: var(--space-2); }
-@media (max-width: 640px) { .own { padding-inline: 0; } }
 </style>

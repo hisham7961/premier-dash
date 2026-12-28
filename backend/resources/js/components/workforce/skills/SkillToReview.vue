@@ -56,8 +56,7 @@ function toggle() {
 </template>
 
 <style scoped>
-.skill { padding: var(--space-4) var(--space-4); border-block-end: 1px solid var(--border); }
-.skill:last-child { border-block-end: 0; }
+.skill { padding: var(--space-4) var(--table-inset, var(--space-4)); }
 .skill__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
 .skill__head > button { flex: none; }
 .skill__words { display: grid; gap: var(--space-1); min-width: 0; line-height: var(--leading-body); }

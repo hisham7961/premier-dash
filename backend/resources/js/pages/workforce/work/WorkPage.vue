@@ -60,15 +60,15 @@ function close() {
 
 <template>
   <WorkforcePage :title="word('pages.work')" :subtitle="word('subtitle')">
-    <template v-if="mayGive" #actions><UiButton variant="primary" @click="isGiving = true">{{ word('give.open') }}</UiButton></template>
+    <template v-if="mayGive" #actions><UiButton @click="isGiving = true">{{ word('give.open') }}</UiButton></template>
 
-    <WorkforceRegion v-if="shown === 'board'" :title="word('yours.title')" :resource="board" :rows="3"><YoursPart :groups="now.yours" /></WorkforceRegion>
+    <WorkforceRegion v-if="shown === 'board'" plain quiet :title="word('yours.title')" :resource="board" :rows="3"><YoursPart :groups="now.yours" /></WorkforceRegion>
 
     <div class="ways">
       <SegmentedTabs :options="ways" :model-value="shown" :aria-label="word('board.label')" @update:model-value="list.set({ as: $event === 'list' ? 'list' : null, part: null, from: null, who: null, q: null, sort: null })" />
       <p v-if="shown === 'board' && meta" class="ways__when">{{ isolateFigures(word('board.asOf', { when: formatTime(meta.as_of, locale) })) }}</p>
     </div>
-    <WorkforceRegion v-if="shown === 'board' && now" quiet :title="word('pages.work')" :resource="board" :is-empty="(answer) => !isNarrowed && isEmpty(answer)" :empty="word('board.nothingSays')">
+    <WorkforceRegion v-if="shown === 'board' && now" plain quiet :title="word('pages.work')" :resource="board" :is-empty="(answer) => !isNarrowed && isEmpty(answer)" :empty="word('board.nothingSays')">
       <WorkBoard :parts="now.parts" :to-list="(part) => list.address({ as: 'list', part })" />
       <template #empty><UiButton v-if="mayGive" size="sm" @click="isGiving = true">{{ word('give.open') }}</UiButton></template>
     </WorkforceRegion>

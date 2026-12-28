@@ -23,11 +23,14 @@ export default [
 
 ```vue
 <script setup>
+import LineRows from '../../../components/workforce/shared/LineRows.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import OrderRow from '../../../components/workforce/shared/OrderRow.vue';
+import Register from '../../../components/layout/Register.vue';
+import ResourceState from '../../../components/ResourceState.vue';
 import SearchField from '../../../components/legal/SearchField.vue';
 import TablePager from '../../../components/TablePager.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
-import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -37,14 +40,19 @@ const list = useWorkforceList((ask, params) => ask('/orders', params), ['q']);
 
 <template>
   <WorkforcePage :title="t('workforce.work.pages.work')">
-    <SearchField id="work-q" :model-value="list.filters.value.q" :label="t('workforce.work.find')" @update:model-value="(q) => list.set({ q })" />
-    <WorkforceRegion :title="t('workforce.work.open')" :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="t('workforce.work.none')">
-      <ul><OrderRow v-for="order in list.rows.value" :key="order.id" :order="order" /></ul>
-      <TablePager :meta="list.meta.value" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" />
-    </WorkforceRegion>
+    <Register :label="t('workforce.work.open')" :noun="t('workforce.work.open')" :held="list.meta.value?.total ?? null">
+      <template #bar><SearchField id="work-q" :model-value="list.filters.value.q" :label="t('workforce.work.find')" @update:model-value="(q) => list.set({ q })" /></template>
+      <ResourceState :resource="list.resource">
+        <NothingYet v-if="list.rows.value.length === 0" :text="t('workforce.work.none')" />
+        <LineRows v-else :label="t('workforce.work.open')"><OrderRow v-for="order in list.rows.value" :key="order.id" :order="order" /></LineRows>
+      </ResourceState>
+      <template v-if="list.meta.value?.total > 25" #foot><TablePager :meta="list.meta.value" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" /></template>
+    </Register>
   </WorkforcePage>
 </template>
 ```
+
+How each kind of page looks, what leads it and which of the parts below it is made of: `docs/design/pages/workforce.md`.
 
 Waiting, empty, nothing for this choice, failed, offline, refused, off and an older answer are said by `WorkforceRegion`. Off, paused, stopped, held in part and a stranger's office are said by the frame.
 
@@ -65,6 +73,18 @@ Waiting, empty, nothing for this choice, failed, offline, refused, off and an ol
 - The names `office, entity, department, role, range, start, end, view, picked` in an address belong to the frame. No list filter is called so.
 - A link inside the center needs no office. One from outside, a notice or another center, names it: `/workforce/work/4?office=21`, or `?entity=7` for the office of a company. A link gives no right.
 - No page imports `api/client.js` or `api/workforce.js`. An answer of the server that the office is off has the error `workforce_is_off`.
+
+## What a page is built of
+
+| Part | Takes | When |
+|---|---|---|
+| `WorkforceRegion` | `title, subtitle, resource, is-empty, empty, withheld, stale`; `framed`, `plain`, `quiet`; slot `actions` | A panel with every state it can be in. `framed` for one table that runs to the edges, `plain` for tiles beside each other, `quiet` where the page has the same name |
+| `shared/LineRows` | `label, two` | The `ul` round rows of one kind. It measures its own width, so a row knows how much room there is |
+| `shared/OneLine` | `who` (null where nobody has it, left out where it is about nobody), `name, to, size, pictured`; slots `mark, name, under, end, acts` and what stands beneath | One row. A row of its own kind is a part that fills this one, and writes no layout |
+| `shared/LeadTile` | `who, size, over, asks, label`; slots `state, figure, acts` and what is said | How a record opens. `asks` puts it on the signal: it waits for its reader |
+| `shared/FleetNow` | nothing; exposes `again` | Everybody at work as faces, by state |
+| `shared/HowGood` | `measures` of one employee, `short` | Quality on a gauge against its goal, or as dots where no share is known |
+| `shared/WayTo` | `to, variant, size` | The act of a tile that is done on another page: the look of a button, and a link |
 
 ## Shared parts (`shared/`)
 

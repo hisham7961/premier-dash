@@ -105,7 +105,7 @@ export const talkAnswers = (over = {}) => ({
     '/ai/conversations': { data: [], meta: { kept_days: null } }, '/ai/capabilities': { data: {} },
     ...Object.fromEntries(Object.entries({
         '/messages': messages(), '/messages/51': thread(), 'POST /messages/51/read': { data: { inbox: 2, unread: 0 } }, '/meetings': meetings(), '/meetings/now': now(), '/meetings/70': meeting(), '/assistant': assistant(), '/employees/40/talk': talk({ who: HALA, context: { kind: 'workforce_assistant', id: '40' } }),
-        '/employees/12/talk': talk(), '/whom': whom(), '/choices': choices(), '/tasks': tasks(), '/results': results([resultLine(9, 'passed', { title: 'Glove prices' })]), ...over,
+        '/employees/12/talk': talk(), '/performance/12': { data: { measures: [] } }, '/whom': whom(), '/choices': choices(), '/tasks': tasks(), '/results': results([resultLine(9, 'passed', { title: 'Glove prices' })]), ...over,
     }).filter(([at]) => !at.includes('/ai/')).map(([path, answer]) => { const [method, at] = path.includes(' ') ? path.split(' ') : [null, path]; return [`${method ? `${method} ` : ''}/workforce/offices/21${at}`, answer]; })),
     ...Object.fromEntries(Object.entries(over).filter(([at]) => at.includes('/ai/'))),
 });

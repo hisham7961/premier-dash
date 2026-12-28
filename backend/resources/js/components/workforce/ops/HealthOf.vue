@@ -1,11 +1,11 @@
 <script setup>
 /* How the running stands, of one office or of the whole installation: what wants a look first, then the figures, small and in tables. */
 import { computed } from 'vue';
+import LeadArea from '../../layout/LeadArea.vue';
 import DataTable from '../../DataTable.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import OpenableName from '../../OpenableName.vue';
 import SinceWhen from '../shared/SinceWhen.vue';
-import UiIcon from '../../UiIcon.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -51,14 +51,10 @@ const rules = computed(() => [{ key: 'what', label: word('what') }, { key: 'done
 
 <template>
   <div class="health">
-    <section class="lead" :aria-label="word('alarms')">
-      <p v-if="trouble.length === 0" class="lead__good"><UiIcon name="check" :size="22" />{{ word('good') }}</p>
-      <template v-else>
-        <h2 class="lead__bad">{{ isolateFigures(tn('workforce.ops.health.bad', trouble.length)) }}</h2>
-        <ul class="trouble"><li v-for="one in trouble" :key="one.key"><OpenableName :to="one.to">{{ isolateFigures(one.text) }}</OpenableName></li></ul>
-      </template>
-      <SinceWhen :as-of="now.as_of" />
-    </section>
+    <LeadArea :label="word('alarms')" :metric="trouble.length > 0 ? { value: trouble.length, state: 'ok' } : null" kind="count" :statement="trouble.length > 0 ? null : word('good')">
+      <template #change><SinceWhen :as-of="now.as_of" /></template>
+      <ul v-if="trouble.length > 0" class="trouble"><li v-for="one in trouble" :key="one.key"><OpenableName :to="one.to">{{ isolateFigures(one.text) }}</OpenableName></li></ul>
+    </LeadArea>
 
     <div class="groups">
       <WorkforceRegion v-for="[group, lines] in groups" :key="group" :title="word(group)">
@@ -92,20 +88,15 @@ const rules = computed(() => [{ key: 'what', label: word('what') }, { key: 'done
 </template>
 
 <style scoped>
-.health { display: grid; gap: var(--space-5); }
+.health { display: grid; gap: var(--space-4); }
 .health > * { min-width: 0; }
-.lead { display: grid; gap: var(--space-2); }
-.lead__good, .lead__bad { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; }
-.lead__good { color: var(--positive-text); }
-.lead__bad { color: var(--danger-text); }
-.trouble { display: grid; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-5); list-style: disc; max-width: 72ch; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
-.groups > * { break-inside: avoid; margin-block-end: var(--space-5); min-width: 0; }
+.trouble { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; max-width: 72ch; font-size: var(--type-3); line-height: var(--leading-body); color: var(--text); }
+.groups > * { break-inside: avoid; margin-block-end: var(--space-4); min-width: 0; }
 .lines { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); }
-.lines > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-4); padding: var(--space-2) 0; border-block-end: 1px solid var(--border); }
-.lines > div:last-child { border-block-end: 0; }
+.lines > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-4); padding: var(--space-2) 0; }
 .lines dt { color: var(--text-muted); }
 .lines dd { margin: 0; text-align: end; font-weight: 500; color: var(--text); }
 .lines .lines__note { grid-column: 1 / -1; text-align: start; font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
 .lines .bad, .bad { color: var(--danger-text); }
-@media (min-width: 900px) { .groups { columns: 2; column-gap: var(--space-7); } }
+@media (min-width: 900px) { .groups { columns: 2; column-gap: var(--space-4); } }
 </style>

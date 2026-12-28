@@ -42,7 +42,7 @@ const assumptions = computed(() => props.result.assumptions.map(({ words }) => (
 </template>
 
 <style scoped>
-.basis { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.basis { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: 0; }
 .basis h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 .basis p, .basis ul { margin: 0; padding: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .basis ul { list-style: none; }

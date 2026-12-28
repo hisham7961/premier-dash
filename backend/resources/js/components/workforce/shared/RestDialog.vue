@@ -112,8 +112,8 @@ async function go() {
 .rest p, .rest ul { margin: 0; }
 .rest ul { padding-inline-start: var(--space-4); }
 .rest ul.rest__no { padding: var(--space-3) var(--space-3); list-style: none; color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-sm); }
-.rest__warn { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3); border: 1px solid var(--warning-text); border-radius: var(--radius-md); }
-.rest__warn legend { padding-inline: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--warning-text); }
+.rest__warn { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.rest__warn legend { padding: 0; margin-block-end: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--warning-text); }
 .rest__warn label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); align-items: start; cursor: pointer; }
 .rest__warn input { width: 18px; height: 18px; margin-block-start: var(--space-1); }
 .rest .rest__missing { font-weight: 500; color: var(--danger-text); }

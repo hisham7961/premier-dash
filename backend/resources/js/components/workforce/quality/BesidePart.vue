@@ -22,7 +22,7 @@ const columns = computed(() => [{ key: 'name', label: t('workforce.quality.measu
 <template>
   <SaidLines v-if="!beside.comparable" :title="t('workforce.quality.beside.not')" :said="saidIn(beside.why, locale)" />
   <div v-else class="beside">
-    <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" framed>
+    <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows">
       <template #cell-name="{ row }">{{ inLocale(row.one, 'name', locale) }}</template>
       <template v-for="key in ['this', 'other']" :key="key" #[`cell-${key}`]="{ row }">
         <span class="beside__cell"><strong v-if="row[key] && measured(row[key], t, locale)" class="figures">{{ isolateFigures(measured(row[key], t, locale)) }}</strong><span v-else>{{ t('strategy.parts.notKnown') }}</span><small v-if="row[key]?.share">{{ isolateFigures(countsOf(row[key], t, locale)) }}</small></span>

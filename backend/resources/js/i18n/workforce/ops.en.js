@@ -2,7 +2,7 @@
 export default {
     pages: { tower: 'Control tower', count: 'What is counted', day: 'The day', schedules: 'Schedules', schedule: 'Schedule', health: 'Health' },
     tower: {
-        subtitle: 'What is so in this office at this moment.', counted: 'Counted {when}. Each number opens the list it was counted from.',
+        fleet: 'The fleet now', open: 'Open the list', subtitle: 'What is so in this office at this moment.', counted: 'Counted {when}. Each number opens the list it was counted from.',
         wrong: 'Is anything wrong?', nothingWrong: 'Nothing is stuck, late or missed.', yours: 'Waits for you', nothingYours: 'Nothing waits for you.', others: 'Waits for somebody',
         done: 'Finished today', nothingDone: 'Nothing was finished yet today.', withResult: { one: '{n} of them with a result that passed its checks', other: '{n} of them with a result that passed their checks' }, toDay: 'The whole day',
         now: 'Beside this, now', next: 'What comes next', noNext: 'No schedule is on.', allTimes: 'All times', rests: 'What this rests on',

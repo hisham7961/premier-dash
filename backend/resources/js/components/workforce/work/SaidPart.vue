@@ -27,9 +27,8 @@ const word = (kind) => t(`workforce.work.said.${kind}`, {}, '') || t('workforce.
 </template>
 
 <style scoped>
-.said { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.said li { display: grid; gap: var(--space-2); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
-.said li:last-child { border-block-end: 0; }
+.said { list-style: none; margin: 0; padding: 0; }
+.said li { display: grid; gap: var(--space-2); padding: var(--space-3) 0; }
 .said p { margin: 0; }
 .said__kind { font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .said__kind span { font-weight: 400; color: var(--text-muted); }

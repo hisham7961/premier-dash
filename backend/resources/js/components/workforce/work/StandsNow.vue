@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import AnswerForm from './AnswerForm.vue';
+import LeadTile from '../shared/LeadTile.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
 import SinceWhen from '../shared/SinceWhen.vue';
@@ -12,8 +13,8 @@ import StateMark from '../shared/StateMark.vue';
 import StepsDone from '../shared/StepsDone.vue';
 import UiButton from '../../UiButton.vue';
 import WaysOut from '../shared/WaysOut.vue';
-import WhoLine from '../shared/WhoLine.vue';
 import WorkIsHeld from './WorkIsHeld.vue';
+import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { noteOf } from '../../../lib/workforce/work.js';
@@ -62,15 +63,10 @@ const isCounted = computed(() => isRunning.value || steps.value.known !== null);
 </script>
 
 <template>
-  <div class="now">
-    <div class="now__head">
-      <div class="now__state">
-        <StateMark of="order" :state="order.stage" :why="order.why" />
-        <SinceWhen :since="order.since" />
-        <SinceWhen v-if="isRunning" :heard="order.run.heard_at" />
-      </div>
-      <WhoLine :who="order.who" :size="40" />
-    </div>
+  <LeadTile :who="order.who" :to="order.who?.to ?? null" :over="order.who ? [inLocale(order.who, 'name', locale), inLocale(order.who, 'title', locale), inLocale(order.who, 'department', locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ') : t('workforce.parts.nobody')" :label="word('order.stands')">
+    <template #state><StateMark of="order" :state="order.stage" /></template>
+    <p v-if="order.why">{{ isolateFigures(saidIn({ en: order.why.text, ar: order.why.text_ar }, locale)) }}</p>
+    <p class="now__since"><SinceWhen :since="order.since" /> <SinceWhen v-if="isRunning" :heard="order.run.heard_at" /></p>
     <StepsDone v-if="isCounted" :done="steps.done" :known="steps.known" />
     <p v-if="waits" class="now__waits">{{ isolateFigures(waits) }}<template v-if="order.waits_for.what === 'answer' && !mayAnswer">. {{ word('waits.another') }}</template></p>
     <WorkIsHeld v-if="order.hold" :hold="order.hold" />
@@ -80,22 +76,21 @@ const isCounted = computed(() => isRunning.value || steps.value.known !== null);
     <OpenableLink v-if="order.decided_at" class="now__link" :to="order.decided_at.to">{{ word(`waits.open.${order.decided_at.what}`) }}</OpenableLink>
     <AnswerForm v-if="order.waits_for?.what === 'answer'" :question="noteOf({ ...order, note: order.waits_for.asked }, locale)" :asks="asks" :may="mayAnswer" :acts="acts" @answered="$emit('answered')" />
     <RefusalNote :reasons="acts.refusals.value" />
-    <div v-if="offered.length > 0" class="now__acts" role="group" :aria-label="word('acts.label')">
-      <UiButton
-        v-for="act in offered" :key="act" :variant="FORWARD.includes(acts.called(act)) ? 'primary' : act === 'cancel' ? 'danger-quiet' : 'secondary'"
-        :loading="acts.dialog.opening.value === act" :disabled="acts.busy.value" @click="act === 'add_part' ? $emit('part') : acts.act(act)"
-      >{{ word(`acts.${acts.called(act)}`) }}</UiButton>
-    </div>
-  </div>
+    <template v-if="offered.length > 0" #acts>
+      <div class="now__acts" role="group" :aria-label="word('acts.label')">
+        <UiButton
+          v-for="act in offered" :key="act" :variant="FORWARD.includes(acts.called(act)) ? 'primary' : act === 'cancel' ? 'danger-quiet' : 'secondary'"
+          :loading="acts.dialog.opening.value === act" :disabled="acts.busy.value" @click="act === 'add_part' ? $emit('part') : acts.act(act)"
+        >{{ word(`acts.${acts.called(act)}`) }}</UiButton>
+      </div>
+    </template>
+  </LeadTile>
 </template>
 
 <style scoped>
-.now { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.now p { margin: 0; }
-.now__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3) var(--space-5); }
-.now__state { display: grid; gap: var(--space-1); min-width: 0; }
 .now__waits { font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
-.now__note { padding: var(--space-3) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); white-space: pre-line; overflow-wrap: anywhere; color: var(--text); background: var(--surface-sunken); border-radius: var(--radius-md); }
-.now__link { justify-self: start; display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
-.now__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }
+.now__since { color: var(--text-3); }
+.now__note { padding: var(--space-3) var(--space-4) !important; white-space: pre-line; overflow-wrap: anywhere; color: var(--text); background: var(--up); border-radius: var(--corner-inner); }
+.now__link { display: inline-flex; align-items: center; min-height: 40px; color: var(--text); font-weight: 500; }
+.now__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

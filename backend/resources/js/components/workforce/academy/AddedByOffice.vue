@@ -30,8 +30,7 @@ const first = (one) => one.waits_for.map(nameOf).filter(Boolean);
 
 <style scoped>
 .added { margin: 0; padding: 0; list-style: none; }
-.added > li { display: grid; gap: var(--space-1); padding: var(--space-3) 0; border-block-start: 1px solid var(--border); }
-.added > li:first-child { border-block-start: 0; }
+.added > li { display: grid; gap: var(--space-1); padding: var(--space-3) 0; }
 .added p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .added__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); font-size: var(--type-2); line-height: var(--leading-body); }
 .added ul { margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); }

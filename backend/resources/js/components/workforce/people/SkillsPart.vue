@@ -12,7 +12,7 @@ const word = (key) => t(`workforce.people.employee.${key}`);
 </script>
 
 <template>
-  <WorkforceRegion :title="word('skills')" :is-empty="() => one.skills.length === 0" :empty="word('skillsNone')" framed>
+  <WorkforceRegion :title="word('skills')" :is-empty="() => one.skills.length === 0" :empty="word('skillsNone')">
     <ul class="skills">
       <li v-for="skill in one.skills" :key="skill.key"><OpenableName :to="`/workforce/skills/${skill.key}`"><bdi>{{ inLocale(skill, 'name', locale) ?? skill.key }}</bdi></OpenableName><StatusChip :tone="skill.ready ? 'positive' : 'warning'" :label="word(skill.ready ? 'ready' : 'notReady')" /></li>
     </ul>
@@ -21,9 +21,6 @@ const word = (key) => t(`workforce.people.employee.${key}`);
 
 <style scoped>
 .skills { margin: 0; padding: 0; list-style: none; }
-.skills li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); min-height: 44px; padding: var(--space-2) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.skills li + li { border-block-start: 1px solid var(--border); }
+.skills li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); min-height: 44px; padding: var(--space-2) var(--table-inset, var(--space-4)); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .skills a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-/* The frame around it is gone on a phone, and so is the room it needed. */
-@media (max-width: 640px) { .skills li { padding-inline: 0; } }
 </style>

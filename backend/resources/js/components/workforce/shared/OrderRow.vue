@@ -1,17 +1,17 @@
 <script setup>
 /*
- * One piece of work in a line: what, who has it, where it stands, how far it is and until when. It leads to
- * the one page of that task. `rows` of them stand in a `ul`; a long list is a `DataTable`.
+ * One piece of work in a line: whose it is, what, until when, and at the end where it stands and how far it is. It
+ * leads to the one page of that task. Rows of it stand in `LineRows`.
  */
 import { computed } from 'vue';
+import DueDay from './DueDay.vue';
+import OneLine from './OneLine.vue';
 import OpenableName from '../../OpenableName.vue';
 import StateMark from './StateMark.vue';
 import StatusChip from '../../StatusChip.vue';
 import StepsDone from './StepsDone.vue';
-import WhoLine from './WhoLine.vue';
 import { isolateFigures } from '../../figureText.js';
 import { inLocale } from '../../../lib/bilingual.js';
-import { formatDate } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -19,11 +19,11 @@ const props = defineProps({
     order: { type: Object, required: true },
     /** Without who has it, on the page of that person. */
     own: { type: Boolean, default: false },
-    /** In a narrow column, on a screen of any width. */
-    compact: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
+const of = (one, key) => inLocale(one, key, locale.value);
+const why = computed(() => (typeof props.order.why === 'object' ? of(props.order.why, 'text') : props.order.why));
 const isMarked = computed(() => ['high', 'urgent'].includes(props.order.priority));
 const isOver = computed(() => ['completed', 'closed', 'cancelled'].includes(props.order.stage) || props.order.noSteps === true);
 /** In a line only what was counted is told, and for work under way that nobody has counted it. Its own page says it always. */
@@ -31,33 +31,24 @@ const hasSteps = computed(() => !isOver.value && (props.order.steps_known > 0 ||
 </script>
 
 <template>
-  <li class="order" :class="{ 'order--wide': !compact, 'order--own': own && !compact }">
-    <div class="order__what">
-      <p class="order__title"><OpenableName :to="order.to ?? null"><bdi>{{ inLocale(order, 'title', locale) }}</bdi></OpenableName></p>
-      <p class="order__about">
-        <StateMark :of="order.of ?? 'order'" :state="order.stage" :why="order.why" />
-        <span v-if="order.from" class="order__from">{{ order.from }}</span>
-        <StatusChip v-if="isMarked" :tone="order.priority === 'urgent' ? 'danger' : 'warning'" :label="t(`workforce.parts.priority.${order.priority}`)" />
-        <span v-if="order.due" class="order__due" :class="{ 'order__due--late': order.is_overdue }">{{ isolateFigures(t(order.is_overdue ? 'workforce.parts.order.late' : 'workforce.parts.order.due', { day: formatDate(order.due, locale) })) }}</span>
-      </p>
-      <slot />
-    </div>
-    <WhoLine v-if="!own" :who="order.who" :size="32" />
-    <StepsDone v-if="hasSteps" :done="order.steps_done ?? null" :known="order.steps_known ?? null" />
-  </li>
+  <OneLine :who="own ? undefined : order.who ?? null" :name="of(order, 'title')" :to="order.to ?? null">
+    <template #under>
+      <OpenableName v-if="!own && order.who" :to="order.who.to ?? null"><bdi>{{ of(order.who, 'name') }}</bdi></OpenableName>
+      <bdi v-if="!own && order.who && of(order.who, 'title')">{{ of(order.who, 'title') }}</bdi>
+      <span v-else-if="!own">{{ t('workforce.parts.nobody') }}</span>
+      <span v-if="order.from">{{ order.from }}</span>
+      <DueDay v-if="order.due" :on="order.due" :late="order.is_overdue" />
+      <StatusChip v-if="isMarked" :tone="order.priority === 'urgent' ? 'danger' : 'warning'" :label="t(`workforce.parts.priority.${order.priority}`)" />
+      <p v-if="why" class="why">{{ isolateFigures(why) }}</p>
+    </template>
+    <template #end>
+      <StepsDone v-if="hasSteps" :done="order.steps_done ?? null" :known="order.steps_known ?? null" />
+      <StateMark :of="order.of ?? 'order'" :state="order.stage" />
+    </template>
+    <template v-if="$slots.default" #default><slot /></template>
+  </OneLine>
 </template>
 
 <style scoped>
-.order { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
-.order:last-child { border-block-end: 0; }
-.order p { margin: 0; }
-.order__title { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.order__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); margin-block-start: var(--space-1) !important; }
-.order__from { font-size: var(--type-1); color: var(--text-muted); }
-.order__due { font-size: var(--type-1); color: var(--text-muted); }
-.order__due--late { color: var(--danger-text); font-weight: 500; }
-@media (min-width: 760px) {
-    .order--wide { grid-template-columns: minmax(0, 1fr) minmax(180px, 260px) 150px; align-items: center; }
-    .order--own { grid-template-columns: minmax(0, 1fr) 150px; }
-}
+.why { flex: 1 0 100%; max-width: 72ch; color: var(--text-2); }
 </style>

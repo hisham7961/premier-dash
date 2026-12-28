@@ -65,7 +65,7 @@ const change = () => dialog.ask(read.asked({
     <ResourceState :resource="rules" :rows="8">
       <div v-if="now" class="parts">
         <WorkforceRegion :title="word('who')" :subtitle="word('whoHow')">
-          <DataTable :columns="columns" :rows="kinds" framed>
+          <DataTable :columns="columns" :rows="kinds">
             <template #cell-kind="{ row }"><strong>{{ saidIn(row, locale) }}</strong></template>
             <template v-for="risk in RISKS" :key="risk" #[`cell-${risk}`]="{ row }">
               <span class="look">{{ saidIn(row.look[risk], locale) }}<small>{{ isolateFigures(word('drawn', { n: count(row.sample[risk]) })) }}</small></span>
@@ -75,7 +75,7 @@ const change = () => dialog.ask(read.asked({
         </WorkforceRegion>
         <WorkforceRegion :title="word('numbers')"><FactList :facts="facts" /></WorkforceRegion>
         <WorkforceRegion :title="t('workforce.quality.checks.title')" :subtitle="word('checksHow')">
-          <DataTable :columns="checkColumns" :rows="checks" :most="8" framed>
+          <DataTable :columns="checkColumns" :rows="checks" :most="8">
             <template #cell-name="{ row }"><span class="look">{{ inLocale(row, 'name', locale) }}<small>{{ inLocale(row, 'how', locale) }}</small></span></template>
             <template #cell-severity="{ row }"><StateMark v-if="row.severity" :told="markOf('severity', now.choices.severities.find(({ code }) => code === row.severity))" /></template>
             <template #cell-aside="{ row }">{{ word(row.may_be_set_aside ? 'maySetAside' : 'neverSetAside') }}</template>

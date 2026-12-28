@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import GiveFeedback from '../../../components/workforce/shared/GiveFeedback.vue';
+import LeadTile from '../../../components/workforce/shared/LeadTile.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
@@ -15,13 +16,13 @@ import ResultFigures from '../../../components/workforce/work/ResultFigures.vue'
 import SinceWhen from '../../../components/workforce/shared/SinceWhen.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
 import UiButton from '../../../components/UiButton.vue';
-import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
+import WayTo from '../../../components/workforce/shared/WayTo.vue';
 import WorkQuality from '../../../components/workforce/shared/WorkQuality.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { exportsApi } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../../components/figureText.js';
-import { saidIn } from '../../../lib/bilingual.js';
+import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { saveResponse, tokenOf } from '../../../lib/download.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -56,15 +57,18 @@ const takeFile = () => dialog.ask({
     <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <div class="result">
         <div class="result__main">
-          <div class="result__head">
-            <div>
-              <StateMark of="result" :state="result.state" :why="result.why" />
-              <p v-if="!result.is_final" class="result__draft">{{ word('draft') }}</p>
-              <p v-if="result.is_of_a_former_aim" class="result__draft">{{ word('former') }}</p>
-              <SinceWhen :on="result.at" />
-            </div>
-            <WhoLine :who="result.who" :size="40" />
-          </div>
+          <LeadTile :who="result.who" :to="result.who?.to ?? null" :over="[inLocale(result.who, 'name', locale), inLocale(result.who, 'title', locale), inLocale(result.who, 'department', locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ') || null">
+            <template #state><StateMark of="result" :state="result.state" /></template>
+            <p v-if="result.why">{{ isolateFigures(typeof result.why === 'string' ? result.why : saidIn({ en: result.why.text, ar: result.why.text_ar }, locale)) }}</p>
+            <p v-if="!result.is_final" class="result__draft">{{ word('draft') }}</p>
+            <p v-if="result.is_of_a_former_aim" class="result__draft">{{ word('former') }}</p>
+            <SinceWhen :on="result.at" />
+            <template #acts>
+              <WayTo v-if="result.to_review" variant="primary" :to="result.to_review">{{ word('review') }}</WayTo>
+              <OpenableLink class="result__way" :to="result.to_order">{{ word('toWork') }}</OpenableLink>
+              <OpenableLink class="result__way" :to="`/workforce/lessons?result=${result.id}&of=${result.order_id}`">{{ t('workforce.academy.lessons.fromResult') }}</OpenableLink>
+            </template>
+          </LeadTile>
           <ResultAnswer :result="result" />
           <ResultFigures v-if="result.figures.length > 0 || result.tables.length > 0" :result="result" />
           <p v-else class="result__none">{{ word('noFigures') }}</p>
@@ -72,11 +76,6 @@ const takeFile = () => dialog.ask({
           <WorkQuality :order="result.order_id" :result="result.id" @changed="record.load()" />
         </div>
         <div class="result__side">
-          <p class="result__ways">
-            <OpenableLink :to="result.to_order">{{ word('toWork') }}</OpenableLink>
-            <OpenableLink v-if="result.to_review" :to="result.to_review">{{ word('review') }}</OpenableLink>
-            <OpenableLink :to="`/workforce/lessons?result=${result.id}&of=${result.order_id}`">{{ t('workforce.academy.lessons.fromResult') }}</OpenableLink>
-          </p>
           <WorkforceRegion :title="word('basis')"><ResultBasis :result="result" /></WorkforceRegion>
         </div>
       </div>
@@ -86,13 +85,9 @@ const takeFile = () => dialog.ask({
 </template>
 
 <style scoped>
-.result, .result__main, .result__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-content: start; }
-.result p { margin: 0; }
-.result__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3) var(--space-5); }
-.result__head > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
-.result__draft { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.result__none { font-size: var(--type-1); color: var(--text-muted); }
-.result__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
-.result__ways a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
-@media (min-width: 1100px) { .result { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: var(--space-6); } }
+.result, .result__main, .result__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; }
+.result__draft { color: var(--text); }
+.result__none { margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.result__way { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+@media (min-width: 1100px) { .result { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); } }
 </style>

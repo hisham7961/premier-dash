@@ -20,13 +20,13 @@ const props = defineProps({
 
 const { locale } = useI18n();
 const isAi = computed(() => props.who.being === 'ai');
-/** Its letters are wider, and end where the mark stands. */
-const isArabic = computed(() => /[\u0600-\u06ff]/.test(inLocale(props.who, 'name', locale.value) ?? ''));
+/** The letters are of the scale, as large as two of them have room. */
+const letters = computed(() => `var(--type-${[[90, 5], [60, 4], [44, 2], [34, 1], [0, 0]].find(([from]) => props.size >= from)[1]})`);
 const picture = computed(() => (isAi.value || props.pictured ? faceOf(props.who.look) : null));
 </script>
 
 <template>
-  <span class="face" :class="{ 'face--ai': isAi }" :style="{ width: `${size}px`, height: `${size}px`, fontSize: `${Math.round(size * (isArabic ? 0.32 : 0.36))}px` }" aria-hidden="true">
+  <span class="face" :class="{ 'face--ai': isAi }" :style="{ width: `${size}px`, height: `${size}px`, fontSize: letters }" aria-hidden="true">
     <img v-if="picture" class="face__picture" :src="picture" alt="" loading="lazy" />
     <span v-else>{{ initialsOf(inLocale(who, 'name', locale)) }}</span>
     <span v-if="isAi" class="face__mark"><UiIcon name="assistant" :size="Math.max(10, Math.round(size * 0.3))" /></span>

@@ -14,6 +14,7 @@ import EventLine from '../../../components/workforce/shared/EventLine.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import GiveWork from '../../../components/workforce/work/GiveWork.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import MessagesAbout from '../../../components/workforce/shared/MessagesAbout.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
@@ -63,11 +64,11 @@ useWhileUnderWay(() => isMoving(order.value), () => record.again());
       <div class="work">
         <div class="work__main">
           <p v-if="order.is_closed_to_you" class="work__note">{{ word('closed') }}</p>
-          <WorkforceRegion quiet :title="word('stands')"><StandsNow :order="order" :run="run" :asks="now.asks" :acts="acts" @part="isGiving = true" @answered="record.load()" /></WorkforceRegion>
+          <StandsNow :order="order" :run="run" :asks="now.asks" :acts="acts" @part="isGiving = true" @answered="record.load()" />
           <p v-if="order.links.length > 0" class="work__note"><OpenableLink v-for="link in order.links.filter(({ to }) => to)" :key="link.to" :to="link.to">{{ word('elsewhere') }}</OpenableLink></p>
 
           <WorkforceRegion v-if="now.results.length > 0 || order.who?.being === 'ai'" :title="word('results')" :is-empty="() => now.results.length === 0" :empty="word('noResults')" :withheld="now.withheld > 0">
-            <ul class="work__rows"><ResultRow v-for="one in now.results" :key="one.id" :result="one" own /></ul>
+            <LineRows><ResultRow v-for="one in now.results" :key="one.id" :result="one" own /></LineRows>
           </WorkforceRegion>
           <WorkQuality v-if="now.results.length > 0 && !order.is_closed_to_you" :order="order.id" @changed="record.load()" />
           <WorkforceRegion v-if="run || !byHand" :title="word('steps')" :is-empty="() => (run?.steps.length ?? 0) === 0" :empty="word('stepsNone')"><RunSteps :steps="run.steps" /></WorkforceRegion>
@@ -90,9 +91,8 @@ useWhileUnderWay(() => isMoving(order.value), () => record.again());
 </template>
 
 <style scoped>
-.work, .work__main, .work__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-content: start; }
+.work, .work__main, .work__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; }
 .work__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .work__note a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
-.work__rows { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-@media (min-width: 1100px) { .work { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: var(--space-6); } }
+@media (min-width: 1100px) { .work { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: var(--space-4); } }
 </style>

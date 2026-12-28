@@ -59,7 +59,7 @@ const former = computed(() => props.order.aims.filter(({ number }) => number !==
 
 <style scoped>
 .former { list-style: none; margin: 0; padding: 0; }
-.former li + li { margin-block-start: var(--space-3); padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }
+.former li + li { margin-block-start: var(--space-3); padding-block-start: var(--space-3); }
 .former p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 .former .former__when { font-size: var(--type-1); color: var(--text-muted); }
 </style>

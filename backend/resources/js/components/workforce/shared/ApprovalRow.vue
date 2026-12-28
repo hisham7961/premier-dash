@@ -7,9 +7,9 @@
 import { computed } from 'vue';
 import MoneyText from '../../MoneyText.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
+import OneLine from './OneLine.vue';
 import StateMark from './StateMark.vue';
 import UiButton from '../../UiButton.vue';
-import WhoLine from './WhoLine.vue';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDateTime } from '../../../lib/format.js';
@@ -34,33 +34,30 @@ const says = computed(() => [
 </script>
 
 <template>
-  <li class="ask">
-    <div class="ask__what">
-      <p class="ask__title" dir="auto">{{ title }}</p>
-      <p v-if="approval.kind" class="ask__about"><bdi>{{ approval.kind }}</bdi></p>
-      <p class="ask__about">
-        <StateMark of="approval" :state="approval.status" />
-        <span v-if="['routine', 'moderate', 'sensitive'].includes(approval.risk)">{{ t(`workforce.parts.risk.${approval.risk}`) }}</span>
-        <MoneyText v-if="approval.amount != null" :value="approval.amount" :currency="approval.currency" />
-      </p>
-      <p class="ask__about"><span v-for="one in says" :key="one">{{ isolateFigures(one) }}</span></p>
-      <p v-if="approval.why_not" class="ask__not">{{ isolateFigures(approval.why_not) }}</p>
-    </div>
-    <WhoLine :who="approval.by ?? null" :size="32" />
-    <OpenableLink v-if="approval.to" class="ask__way" :to="approval.to">{{ t('workforce.parts.approval.ownPage') }}<span class="sr-only">: {{ title }}</span></OpenableLink>
-    <UiButton v-else size="sm" :variant="isOpen && approval.may_decide ? 'primary' : 'secondary'" :aria-label="`${t(isOpen && approval.may_decide ? 'workforce.parts.approval.decide' : 'workforce.parts.approval.read')}: ${title}`" @click="$emit('open', approval.id)">
-      {{ t(isOpen && approval.may_decide ? 'workforce.parts.approval.decide' : 'workforce.parts.approval.read') }}
-    </UiButton>
-  </li>
+  <OneLine :who="approval.by ?? null" :name="title">
+    <template #under>
+      <span v-if="approval.kind"><bdi>{{ approval.kind }}</bdi></span>
+      <span><bdi>{{ approval.by ? inLocale(approval.by, 'name', locale) : t('workforce.parts.nobody') }}</bdi></span>
+      <span v-for="one in says" :key="one">{{ isolateFigures(one) }}</span>
+      <p v-if="approval.why_not" class="not">{{ isolateFigures(approval.why_not) }}</p>
+    </template>
+    <template #end>
+      <span v-if="['routine', 'moderate', 'sensitive'].includes(approval.risk)" :class="{ risk: approval.risk === 'sensitive' }">{{ t(`workforce.parts.risk.${approval.risk}`) }}</span>
+      <MoneyText v-if="approval.amount != null" class="amount" :value="approval.amount" :currency="approval.currency" />
+      <StateMark v-if="!isOpen" of="approval" :state="approval.status" />
+    </template>
+    <template #acts>
+      <OpenableLink v-if="approval.to" class="way" :to="approval.to">{{ t('workforce.parts.approval.ownPage') }}<span class="sr-only">: {{ title }}</span></OpenableLink>
+      <UiButton v-else size="sm" :aria-label="`${t(isOpen && approval.may_decide ? 'workforce.parts.approval.decide' : 'workforce.parts.approval.read')}: ${title}`" @click="$emit('open', approval.id)">
+        {{ t(isOpen && approval.may_decide ? 'workforce.parts.approval.decide' : 'workforce.parts.approval.read') }}
+      </UiButton>
+    </template>
+  </OneLine>
 </template>
 
 <style scoped>
-.ask { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
-.ask:last-child { border-block-end: 0; }
-.ask p { margin: 0; }
-.ask__title { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.ask .ask__not { margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.ask__way { display: inline-flex; align-items: center; min-height: 36px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
-.ask__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-@media (min-width: 760px) { .ask { grid-template-columns: minmax(0, 1fr) minmax(180px, 260px) auto; align-items: center; } }
+.not { flex: 0 0 100%; padding-inline-end: max(0px, 100% - 72ch); color: var(--text-2); }
+.risk { color: var(--text); font-weight: 500; }
+.amount { font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.way { display: inline-flex; align-items: center; min-height: 36px; font-weight: 500; color: var(--text); }
 </style>

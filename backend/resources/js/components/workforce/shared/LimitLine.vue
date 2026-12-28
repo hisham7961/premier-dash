@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import MoneyText from '../../MoneyText.vue';
+import UiIcon from '../../UiIcon.vue';
 import ProgressBar from '../../ProgressBar.vue';
 import { formatNumber } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -32,7 +33,7 @@ const count = (value) => formatNumber(value, { locale: locale.value });
 
 <template>
   <div class="limit">
-    <p class="limit__label">{{ label }}<span v-if="isOver" class="limit__over">{{ t('workforce.parts.limit.over') }}</span></p>
+    <p class="limit__label">{{ label }}<span v-if="isOver" class="limit__over"><UiIcon name="alert" :size="14" />{{ t('workforce.parts.limit.over') }}</span></p>
     <p v-if="says !== null" class="limit__says"><span class="limit__used">{{ says }}</span></p>
     <p v-else class="limit__says">
       <span v-if="used === null">{{ t('workforce.parts.limit.unknown') }}</span>
@@ -50,7 +51,7 @@ const count = (value) => formatNumber(value, { locale: locale.value });
 .limit { display: grid; gap: var(--space-1); }
 .limit p { margin: 0; }
 .limit__label { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
-.limit__over { font-weight: 500; color: var(--danger-text); }
+.limit__over { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 500; color: var(--danger-text); }
 .limit__says { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
 .limit__note { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .limit__used { font-size: var(--type-2); font-weight: 500; color: var(--text); }

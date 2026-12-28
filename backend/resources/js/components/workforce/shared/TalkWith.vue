@@ -153,8 +153,7 @@ function given(order) {
 .talk__work li { display: grid; gap: var(--space-1); }
 .talk__work p { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 .talk__before { margin: 0; padding: 0; list-style: none; }
-.talk__before button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); width: 100%; min-height: 44px; padding: var(--space-2) 0; border: 0; border-block-end: 1px solid var(--border); background: none; font: inherit; font-size: var(--type-1); text-align: start; color: var(--brand-ink); cursor: pointer; }
-.talk__before li:last-child button { border-block-end: 0; }
+.talk__before button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); width: 100%; min-height: 44px; padding: var(--space-2) 0; border: 0; background: none; font: inherit; font-size: var(--type-1); text-align: start; color: var(--brand-ink); cursor: pointer; }
 .talk__before span { font-size: var(--type-1); color: var(--text-muted); }
 @container (min-width: 820px) { .talk__with:not(.talk__with--alone) { grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); } }
 </style>

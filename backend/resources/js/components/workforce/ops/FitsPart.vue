@@ -38,9 +38,8 @@ defineExpose({ load: () => fits.load() });
 </template>
 
 <style scoped>
-.fits { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.fits__one { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
-.fits__one:last-child { border-block-end: 0; }
+.fits { margin: 0; padding: 0; list-style: none; }
+.fits__one { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; }
 .fits__one > div { flex: 1 1 280px; min-width: 0; }
 .fits__one p { margin: 0; line-height: var(--leading-body); overflow-wrap: anywhere; }
 .fits__name { font-size: var(--type-2); font-weight: 500; color: var(--text); }

@@ -122,12 +122,12 @@ defineExpose({ open });
 .board__count { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 .rail { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--space-2); align-items: start; width: 100%; min-height: 40px; padding: var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font: inherit; font-size: var(--type-1); line-height: var(--leading-body); text-align: start; cursor: pointer; }
 .rail:hover { background: var(--surface-sunken); color: var(--text); }
-.rail--on { background: var(--brand-50); color: var(--text); font-weight: 500; }
+.rail--on, .rail--on:hover { background: var(--bone); color: var(--on-bone); font-weight: 500; }
 .rail__n { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--border-strong); border-radius: var(--corner-pill); font-size: var(--type-0); font-variant-numeric: tabular-nums; }
-.rail--on .rail__n { border-color: var(--brand-ink); }
+.rail--on .rail__n { border-color: currentcolor; }
 .rail__words small { display: block; font-weight: 400; font-size: var(--type-0); color: var(--warning-text); }
-.all__one { padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
-.all__one:last-child { border-block-end: 0; }
+.rail--on .rail__words small { color: inherit; }
+.all__one { padding: var(--space-4) 0; }
 .all__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-block-end: var(--space-1); }
 .all__head h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
 .all__head > button { margin-inline-start: auto; }

@@ -26,7 +26,7 @@ export default {
     },
 
     employees: {
-        subtitle: 'Who works here by itself, for whom, and how far it may go.', find: 'Name or title', state: 'Standing', anyState: 'Any standing', none: 'No AI employee works here yet.',
+        now: 'At work on', good: 'How good it was', subtitle: 'Who works here by itself, for whom, and how far it may go.', find: 'Name or title', state: 'Standing', anyState: 'Any standing', none: 'No AI employee works here yet.',
         name: 'Employee', department: 'Department', manager: 'Manager', level: 'Level', stands: 'Standing', since: 'Since', studio: 'Take in an employee', organisation: 'Organisation', held: 'Not at work today',
     },
     employee: {
@@ -82,6 +82,7 @@ export default {
         workforce_budget_raise: 'More money for the workforce', workforce_grant_give: 'A permission lent for a time', workforce_lesson_adopt: 'A lesson for every employee', other: 'Another request',
     },
 
+    load: { open: 'Open work', late: 'Late', in_review: 'In review', stuck: 'Stuck' },
     mine: {
         subtitle: 'What was given to you in your offices and what waits for your word. Tasks of law and strategy stand on the page of work.', none: 'Nothing waits for you.', group: { asks_you: 'Nobody asks you anything.', to_review: 'Nothing is there to be reviewed.', yours: 'Nothing is in your hands.', declined: 'Nothing was declined.', stands_still: 'Nothing stands still.' },
         accepted: 'Accepted {when}', office: 'Office', more: 'Show {n}', of: '{n} of {of}', open: 'Open it',

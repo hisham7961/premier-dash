@@ -7,7 +7,7 @@ import { computed } from 'vue';
 import FactList from '../../legal/FactList.vue';
 import MoneyText from '../../MoneyText.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
-import PageSection from '../../PageSection.vue';
+import WorkforceRegion from '../WorkforceRegion.vue';
 import { formatDateTime, formatList } from '../../../lib/format.js';
 import { limitSays } from '../../../lib/workforce/cost.js';
 import { isolateFigures } from '../../figureText.js';
@@ -59,7 +59,7 @@ const way = computed(() => (about.value?.kind === 'work' ? { to: `/workforce/wor
 </script>
 
 <template>
-  <PageSection v-if="about" :title="word('title')">
+  <WorkforceRegion v-if="about" :title="word('title')">
     <div class="rests">
       <FactList v-if="facts.length > 0" :facts="facts" />
       <p v-if="about.kind === 'work' && Number(about.limits?.money) > 0" class="rests__money"><span>{{ word('atMost') }}</span> <MoneyText :value="about.limits.money" :currency="about.limits.currency" /></p>
@@ -69,7 +69,7 @@ const way = computed(() => (about.value?.kind === 'work' ? { to: `/workforce/wor
       <p v-if="about.kind === 'grant'" class="rests__quiet">{{ word(about.asked_by_itself ? 'grantItself' : 'grant') }}</p>
       <OpenableLink v-if="way" class="rests__way" :to="way.to">{{ way.says }}</OpenableLink>
     </div>
-  </PageSection>
+  </WorkforceRegion>
 </template>
 
 <style scoped>

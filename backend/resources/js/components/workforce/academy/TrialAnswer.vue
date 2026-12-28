@@ -41,8 +41,7 @@ const about = computed(() => [props.answer.skill?.name[locale.value], props.answ
 </template>
 
 <style scoped>
-.ans { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4); border-block-end: 1px solid var(--border); }
-.ans:last-child { border-block-end: 0; }
+.ans { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4) var(--table-inset, var(--space-4)); }
 .ans p, .ans h3 { margin: 0; line-height: var(--leading-body); }
 .ans h3 { font-size: var(--type-2); font-weight: 500; }
 .ans header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-4); }
@@ -51,5 +50,4 @@ const about = computed(() => [props.answer.skill?.name[locale.value], props.answ
 .ans__how { max-width: 76ch; font-size: var(--type-1); color: var(--text-muted); }
 .ans__how strong { color: var(--text); font-weight: 500; }
 .ans .is-wrong { font-weight: 500; }
-@media (max-width: 640px) { .ans { padding-inline: 0; } }
 </style>

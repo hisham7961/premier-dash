@@ -26,7 +26,7 @@ const as = (row, value) => ({ value, currency: row.currency, unit: row.unit, unk
 <template>
   <div class="two">
     <p v-if="review.beside_is_hidden" class="two__note">{{ word('hidden') }}</p>
-    <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" framed>
+    <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows">
       <template #cell-label="{ row }">{{ saidIn(row.label, locale) }}</template>
       <template #cell-as_of="{ row }">{{ row.as_of ? formatDate(row.as_of, locale) : t('strategy.parts.notKnown') }}</template>
       <template v-for="key in ['this', 'other']" :key="key" #[`cell-${key}`]="{ row }"><ResultValue :value="as(row, row[key])" /></template>

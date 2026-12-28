@@ -50,8 +50,7 @@ const lines = computed(() => {
 </template>
 
 <style scoped>
-.hold { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
-.hold:last-child { border-block-end: 0; }
+.hold { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; }
 .hold__words { flex: 1 1 260px; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .hold p { margin: 0; overflow-wrap: anywhere; }
 .hold__name, .hold__state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }

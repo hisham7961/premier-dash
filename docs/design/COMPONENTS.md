@@ -57,6 +57,17 @@ So **twelve files decide how nine pages in ten look**: `SideNav`, `TopBar`, `Cen
 | Notes on a figure | ExplainNotes 48, ListNotes 78, MetricNotes 7, GapsNote 7, ConfidenceNote 15, CoverageNote 3, FreshNote 6, RowNotes 4 | one note, folded behind its figure |
 | Same name, two files | LedgerTable, StageBar, StepForm, ConditionTree, EvidenceList, FactValue, WaysOut and 17 more | |
 
+## Web: the parts of the AI workforce
+
+| Part | One thing it is for |
+|---|---|
+| `workforce/WorkforceRegion` | A panel with its states; what stands in it has no ground of its own |
+| `workforce/shared/LineRows`, `OneLine` | Rows of people, work, requests and times, with the face down the edge |
+| `workforce/shared/LeadTile` | How a record opens: face, state as the largest word, acts; on the signal where it waits for its reader |
+| `workforce/shared/FleetNow` | The faces of everybody at work, by state |
+| `workforce/shared/HowGood` | Quality on a gauge against its goal, or as dots |
+| `workforce/shared/WayTo` | An act that is a way to another page |
+
 ## Web: values outside the tokens
 
 | Kind | Count | Worst |

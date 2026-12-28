@@ -37,8 +37,7 @@ const about = computed(() => inLocale(props.message.about, 'title', locale.value
 </template>
 
 <style scoped>
-.line { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
-.line:last-child { border-block-end: 0; }
+.line { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-4) 0; }
 .line p { margin: 0; }
 .line__words { font-size: var(--type-2); line-height: var(--leading-body); }
 .line__words a { color: var(--text); text-decoration: none; }

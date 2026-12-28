@@ -95,7 +95,7 @@ const versionColumns = computed(() => [{ key: 'number', label: word('versionNumb
         </WorkforceRegion>
         <WorkforceRegion :title="word('work')"><FactList :facts="facts" /></WorkforceRegion>
         <WorkforceRegion :title="word('versions')" :is-empty="() => now.versions.length === 0" :empty="word('noVersions')">
-          <DataTable :columns="versionColumns" :rows="now.versions" framed>
+          <DataTable :columns="versionColumns" :rows="now.versions">
             <template #cell-number="{ row }">{{ isolateFigures(versionName(row.number)) }}</template>
             <template #cell-state="{ row }">{{ t(`workforce.quality.versionStates.${row.state}`) }}</template>
             <template #cell-results="{ row }">{{ count(row.results) }}</template>

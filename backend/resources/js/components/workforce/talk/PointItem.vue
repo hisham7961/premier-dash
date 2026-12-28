@@ -65,8 +65,7 @@ const acts = computed(() => (props.point.may ?? []).flatMap((act) => ACTS[act] ?
 </template>
 
 <style scoped>
-.point { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
-.point:last-child { border-block-end: 0; }
+.point { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4) 0; }
 .point p { margin: 0; }
 .point__words { max-width: 68ch; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
 .point__words--gone, .point--gone > .point__words { color: var(--text-muted); }

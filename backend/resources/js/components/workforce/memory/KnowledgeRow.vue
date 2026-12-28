@@ -1,6 +1,7 @@
 <script setup>
 /* One thing an office remembers, in a list: its words, whose they are, what they rest on, and whether they are out of date. */
 import { computed } from 'vue';
+import OneLine from '../shared/OneLine.vue';
 import OpenableName from '../../OpenableName.vue';
 import StateMark from '../shared/StateMark.vue';
 import { calledOf, placeOf, wordOf } from '../../../lib/workforce/memory.js';
@@ -32,37 +33,27 @@ const facts = computed(() => [
 </script>
 
 <template>
-  <li class="kept">
-    <div class="kept__head">
-      <p class="kept__name" :class="{ 'kept__name--none': item.withheld }">
-        <span v-if="current"><bdi :dir="directionOf(title, locale)">{{ isolateFigures(title) }}</bdi> <span class="kept__now">{{ word('item.now') }}</span></span>
-        <OpenableName v-else :to="`/workforce/memory/${item.id}`"><bdi :dir="directionOf(title, locale)">{{ isolateFigures(title) }}</bdi></OpenableName>
-      </p>
-      <StateMark v-if="stated" of="knowledge" :state="item.state" />
-    </div>
-    <p v-if="item.withheld" class="kept__text kept__text--none">{{ word(`withheld.${item.withheld}`) }}</p>
-    <p v-else class="kept__text"><bdi>{{ item.text }}</bdi></p>
-    <p v-if="item.out_of_date" class="kept__late">{{ wordOf(t, 'outOfDate', item.out_of_date) }}</p>
-    <p v-if="item.flags.length > 0 && !item.withheld" class="kept__late">{{ word('flagged') }}</p>
-    <ul class="kept__facts">
-      <li v-for="fact in facts" :key="fact"><bdi :dir="directionOf(fact, locale)">{{ isolateFigures(fact) }}</bdi></li>
-      <li v-if="item.hold" class="kept__hold">{{ word('list.held') }}</li>
-    </ul>
-  </li>
+  <OneLine>
+    <template #name>
+      <span v-if="current"><bdi :dir="directionOf(title, locale)">{{ isolateFigures(title) }}</bdi> <small class="now">{{ word('item.now') }}</small></span>
+      <OpenableName v-else :to="`/workforce/memory/${item.id}`"><bdi :dir="directionOf(title, locale)">{{ isolateFigures(title) }}</bdi></OpenableName>
+    </template>
+    <template #under>
+      <p v-if="item.withheld" class="text">{{ word(`withheld.${item.withheld}`) }}</p>
+      <p v-else class="text"><bdi>{{ item.text }}</bdi></p>
+      <p v-if="item.out_of_date" class="late">{{ wordOf(t, 'outOfDate', item.out_of_date) }}</p>
+      <p v-if="item.flags.length > 0 && !item.withheld" class="late">{{ word('flagged') }}</p>
+      <bdi v-for="fact in facts" :key="fact" :dir="directionOf(fact, locale)">{{ isolateFigures(fact) }}</bdi>
+      <strong v-if="item.hold">{{ word('list.held') }}</strong>
+    </template>
+    <template v-if="stated" #end><StateMark of="knowledge" :state="item.state" /></template>
+  </OneLine>
 </template>
 
 <style scoped>
-.kept { padding: var(--space-4) var(--space-4); }
-.kept + .kept { border-block-start: 1px solid var(--border); }
-.kept__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-3); }
-.kept__name { margin: 0; flex: 1 1 200px; min-width: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.kept__name a { color: var(--brand-ink); text-decoration-line: underline; }
-.kept__name--none { font-weight: 500; }
-.kept__now { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); }
-.kept__text { margin: var(--space-1) 0 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
-.kept__text--none { color: var(--text-muted); }
-.kept__late { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
-.kept__facts { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
-.kept__facts li { min-width: 0; overflow-wrap: anywhere; }
-.kept__hold { font-weight: 500; color: var(--text); }
+.now { font-size: var(--type-0); font-weight: 500; color: var(--text-3); }
+.text, .late { flex: 0 0 100%; padding-inline-end: max(0px, 100% - 78ch); }
+.text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; line-height: var(--leading-read); color: var(--text-2); }
+.late { color: var(--watch); }
+strong { font-weight: 500; color: var(--text); }
 </style>

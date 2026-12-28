@@ -40,9 +40,8 @@ const entries = computed(() => recordOf(props.minutes));
 </template>
 
 <style scoped>
-.record { container-type: inline-size; margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.record > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-5); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
-.record > li:last-child { border-block-end: 0; }
+.record { container-type: inline-size; margin: 0; padding: 0; list-style: none; }
+.record > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-5); padding: var(--space-4) 0; }
 .record__who { display: grid; gap: var(--space-1); align-content: start; min-width: 0; }
 .record__when { padding-inline-start: var(--space-7); font-size: var(--type-1); color: var(--text-muted); }
 .record__what { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-width: 0; margin: 0; padding: 0; list-style: none; }
@@ -50,5 +49,4 @@ const entries = computed(() => recordOf(props.minutes));
 .record__asked span { color: var(--text-muted); }
 /* By its own width: beside the two columns of the shell it is narrow on a wide screen as well. */
 @container (min-width: 620px) { .record > li { grid-template-columns: 15rem minmax(0, 1fr); } }
-@media (max-width: 640px) { .record { padding-inline: var(--space-4); } }
 </style>

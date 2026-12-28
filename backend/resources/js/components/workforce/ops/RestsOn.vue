@@ -51,8 +51,7 @@ const off = computed(() => switches.value.filter(({ on }) => !on).map(({ name })
 
 <style scoped>
 .rests { display: grid; margin: 0; font-size: var(--type-1); line-height: var(--leading-read); }
-.rests > div { display: grid; gap: 0 var(--space-4); padding: var(--space-2) 0; border-block-end: 1px solid var(--border); }
-.rests > div:last-child { border-block-end: 0; }
+.rests > div { display: grid; gap: 0 var(--space-4); padding: var(--space-2) 0; }
 .rests dt { font-weight: 500; color: var(--text); }
 .rests dd { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; color: var(--text-muted); overflow-wrap: anywhere; }
 .rests .bad { color: var(--warning-text); }

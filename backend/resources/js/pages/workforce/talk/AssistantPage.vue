@@ -120,9 +120,8 @@ const waits = computed(() => [
 .ticks__change { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border-radius: var(--radius-md); }
 .ticks__change p { font-size: var(--type-1); color: var(--text); }
 .ticks__do { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
-.mine__list, .mine__limits { display: grid; margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
-.mine__list li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 44px; border-block-end: 1px solid var(--border); }
-.mine__list li:last-child { border-block-end: 0; }
+.mine__list, .mine__limits { display: grid; margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.mine__list li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 44px; }
 .mine__limits { gap: var(--space-2); padding: var(--space-3) var(--space-4); color: var(--text-muted); }
 @media (min-width: 1100px) { .mine { grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: var(--space-6); } }
 </style>

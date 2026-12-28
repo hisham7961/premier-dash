@@ -67,14 +67,14 @@ const more = computed(() => now.value.waiting.all - now.value.needs_a_look.lengt
         <div class="pair">
           <WorkforceRegion :title="word('checks')" :subtitle="isolateFigures(tn('workforce.quality.overview.results', now.results, { days: now.days }))" :is-empty="() => checks.length === 0" :empty="word('noChecks')">
             <p v-if="failing === 0" class="note">{{ word('noneFailed') }}</p>
-            <DataTable :columns="checkColumns" :rows="checks" :most="8" framed>
+            <DataTable :columns="checkColumns" :rows="checks" :most="8">
               <template #cell-name="{ row }"><span class="named">{{ inLocale(row, 'name', locale) }}<small>{{ inLocale(row, 'how', locale) }}</small></span></template>
               <template #cell-failed="{ row }"><strong v-if="row.failed > 0">{{ count(row.failed) }}</strong><template v-else>{{ count(0) }}</template></template>
               <template #cell-made="{ row }">{{ count(row.made) }}</template>
             </DataTable>
           </WorkforceRegion>
           <WorkforceRegion :title="word('issues')" :subtitle="isolateFigures(word('inDays', { n: now.days }))" :is-empty="() => issues.length === 0" :empty="word('noIssues')">
-            <DataTable :columns="issueColumns" :rows="issues" :most="8" framed>
+            <DataTable :columns="issueColumns" :rows="issues" :most="8">
               <template #cell-issue="{ row }">{{ saidIn(row, locale) }}</template>
               <template #cell-count="{ row }">{{ count(row.count) }}</template>
             </DataTable>

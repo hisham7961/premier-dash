@@ -38,8 +38,7 @@ const where = computed(() => [
 </template>
 
 <style scoped>
-.rule { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
-.rule:last-child { border-block-end: 0; }
+.rule { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) 0; }
 .rule > button { flex: none; }
 .rule__words { min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .rule p { margin: 0; overflow-wrap: anywhere; }

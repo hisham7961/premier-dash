@@ -56,7 +56,7 @@ const setExercise = (one) => forASkill({
   <WorkforcePage :title="t('workforce.academy.pages.academy')" :subtitle="word('subtitle')">
     <AcademyTabs />
     <NarrowBy :by="by" :list="list" />
-    <WorkforceRegion :title="t('workforce.academy.pages.feedback')" :subtitle="list.meta.value?.may?.teach === false ? word('mine') : null" :quiet="list.meta.value?.may?.teach !== false" framed :resource="list.resource" :is-empty="(answered) => answered.data.length === 0" :empty="list.isNarrowed.value ? t('workforce.academy.nothingFits') : word('none')" :rows="5">
+    <WorkforceRegion :title="t('workforce.academy.pages.feedback')" :subtitle="list.meta.value?.may?.teach === false ? word('mine') : null" :quiet="list.meta.value?.may?.teach !== false" :resource="list.resource" :is-empty="(answered) => answered.data.length === 0" :empty="list.isNarrowed.value ? t('workforce.academy.nothingFits') : word('none')" :rows="5">
       <template v-if="list.isNarrowed.value" #empty><UiButton size="sm" @click="list.clear()">{{ t('workforce.academy.clear') }}</UiButton></template>
       <ul class="rows"><RemarkRow v-for="one in list.rows.value" :key="one.id" :one="one" @answer="answer(one)" /></ul>
       <TablePager :meta="list.meta.value" :per-page-options="[25, 50]" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" />

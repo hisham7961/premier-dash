@@ -1,5 +1,6 @@
 <script setup>
 /* Reviews under one another, in the order the server gave them. */
+import LineRows from '../shared/LineRows.vue';
 import ReviewRow from './ReviewRow.vue';
 import { useAuthStore } from '../../../stores/auth.js';
 
@@ -10,9 +11,5 @@ const isMine = (review) => review.state.code === 'waiting' && review.reviewer?.i
 </script>
 
 <template>
-  <ul class="list"><ReviewRow v-for="one in reviews" :key="one.id" :review="one" :mine="isMine(one)" /></ul>
+  <LineRows><ReviewRow v-for="one in reviews" :key="one.id" :review="one" :mine="isMine(one)" /></LineRows>
 </template>
-
-<style scoped>
-.list { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: var(--radius-lg); }
-</style>

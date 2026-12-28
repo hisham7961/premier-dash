@@ -44,14 +44,12 @@ const hour = (at) => formatDateTime(at, locale.value, meta.value.zone).split(/[,
 <style scoped>
 .far { margin-block-end: var(--space-3); }
 .days, .days ul { margin: 0; padding: 0; list-style: none; }
-.days { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.days__one { display: grid; gap: var(--space-1) var(--space-5); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
-.days__one:last-child { border-block-end: 0; }
+.days__one { display: grid; gap: var(--space-1) var(--space-5); padding: var(--space-3) 0; }
 .days__name { margin: 0; font-size: var(--type-2); line-height: var(--leading-read); font-weight: 500; color: var(--text); }
 .days__name small { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
 .days__one--none .days__name { font-weight: 400; color: var(--text-muted); }
 .days__one ul li { display: flex; align-items: baseline; gap: var(--space-3); min-height: 32px; font-size: var(--type-1); line-height: var(--leading-read); }
-.days__hour { flex: none; color: var(--text-muted); }
+.days__hour { flex: none; font-size: var(--type-2); font-weight: 300; color: var(--text-muted); }
 .days__what { overflow-wrap: anywhere; }
 .days__what small { font-size: var(--type-1); color: var(--text-muted); }
 .days__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }

@@ -1,6 +1,7 @@
 <script setup>
 /* Where a meeting stands and since when, what it is for, and what its reader may do now: those acts and no others. */
 import { computed } from 'vue';
+import LeadTile from '../shared/LeadTile.vue';
 import OpenableName from '../../OpenableName.vue';
 import StateMark from '../shared/StateMark.vue';
 import UiButton from '../../UiButton.vue';
@@ -33,36 +34,26 @@ const confirmed = computed(() => (minutes.value.confirmed === null ? null : word
 </script>
 
 <template>
-  <section class="stands">
-    <p class="stands__state">
-      <StateMark of="meeting" :state="meeting.state" />
-      <span>{{ t(`workforce.talk.meetingKinds.${meeting.kind}`) }}</span>
-      <span v-for="one in times" :key="one">{{ isolateFigures(one) }}</span>
-    </p>
-    <p v-if="meeting.outcome === 'went_quiet'" class="stands__note">{{ word('wentQuiet') }}</p>
-    <p v-if="confirmed" class="stands__note">{{ isolateFigures(confirmed) }}</p>
-    <p v-else-if="meeting.state === 'ended'" class="stands__note">{{ word('notConfirmed') }}</p>
-    <p v-if="meeting.why" class="stands__note"><span>{{ word('because') }}</span>{{ ' ' }}<bdi>{{ meeting.why }}</bdi></p>
+  <LeadTile :over="t(`workforce.talk.meetingKinds.${meeting.kind}`)">
+    <template #state><StateMark of="meeting" :state="meeting.state" /></template>
+    <p v-for="one in times" :key="one">{{ isolateFigures(one) }}</p>
     <p class="stands__aim"><bdi>{{ meeting.aim }}</bdi></p>
-    <p v-if="about" class="stands__about">
-      <span>{{ word('isAbout') }}</span>{{ ' ' }}<OpenableName :to="about.to ?? null"><bdi>{{ inLocale(about, 'title', locale) ?? t(`workforce.talk.refs.${about.kind}`) }}</bdi></OpenableName>
-    </p>
-    <div class="stands__who">
-      <div><p>{{ word(meeting.asked_by ? 'askedBy' : 'calledBy') }}</p><WhoLine :who="meeting.asked_by ?? meeting.called_by" :size="32" /></div>
-      <div v-if="meeting.asked_by && meeting.called_by"><p>{{ word('answersFor') }}</p><WhoLine :who="meeting.called_by" :size="32" /></div>
-    </div>
-    <div v-if="buttons.length > 0" class="stands__acts"><UiButton v-for="act in buttons" :key="act" :variant="LOOKS[act]" :loading="acts.doing.value === act" @click="acts.does(act)">{{ word(`acts.${act}`) }}</UiButton></div>
-  </section>
+    <p v-if="meeting.outcome === 'went_quiet'">{{ word('wentQuiet') }}</p>
+    <p v-if="confirmed">{{ isolateFigures(confirmed) }}</p>
+    <p v-else-if="meeting.state === 'ended'">{{ word('notConfirmed') }}</p>
+    <p v-if="meeting.why"><span>{{ word('because') }}</span>{{ ' ' }}<bdi>{{ meeting.why }}</bdi></p>
+    <p v-if="about"><span>{{ word('isAbout') }}</span>{{ ' ' }}<OpenableName :to="about.to ?? null"><bdi>{{ inLocale(about, 'title', locale) ?? t(`workforce.talk.refs.${about.kind}`) }}</bdi></OpenableName></p>
+    <template v-if="buttons.length > 0" #acts><UiButton v-for="act in buttons" :key="act" :variant="LOOKS[act]" :loading="acts.doing.value === act" @click="acts.does(act)">{{ word(`acts.${act}`) }}</UiButton></template>
+    <template #figure>
+      <div class="stands__who"><p>{{ word(meeting.asked_by ? 'askedBy' : 'calledBy') }}</p><WhoLine :who="meeting.asked_by ?? meeting.called_by" :size="40" /></div>
+      <div v-if="meeting.asked_by && meeting.called_by" class="stands__who"><p>{{ word('answersFor') }}</p><WhoLine :who="meeting.called_by" :size="40" /></div>
+    </template>
+  </LeadTile>
 </template>
 
 <style scoped>
-.stands { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.stands p { margin: 0; }
-.stands__state, .stands__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.stands__about { gap: var(--space-1) var(--space-2); overflow-wrap: anywhere; }
-.stands__note { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
-.stands__aim { max-width: 68ch; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
-.stands__who { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); }
-.stands__who p { margin-block-end: var(--space-1); font-size: var(--type-1); color: var(--text-muted); }
-.stands__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
+.stands__aim { font-size: var(--type-3); line-height: var(--leading-read); color: var(--text); white-space: pre-line; }
+.stands__who { display: grid; gap: var(--space-2); justify-items: start; }
+.stands__who + .stands__who { margin-block-start: var(--space-4); }
+.stands__who p { margin: 0; font-size: var(--type-1); color: var(--text-3); }
 </style>

@@ -72,9 +72,8 @@ const drop = (key) => { skills.value = skills.value.filter((one) => one !== key)
 
 <style scoped>
 .skills { display: grid; gap: var(--space-3); }
-.skills__held { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-md); }
-.skills__held li { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: var(--space-2); align-items: start; padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--border); }
-.skills__held li:last-child { border-block-end: 0; }
+.skills__held { list-style: none; margin: 0; padding: 0; }
+.skills__held li { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: var(--space-2); align-items: start; padding-block: var(--space-2); }
 .skills__words { display: grid; gap: var(--space-1); line-height: var(--leading-body); }
 .skills__words > span:not(:last-child), .skills__words > strong + span { font-size: var(--type-1); color: var(--text-muted); }
 .skills__drop { width: 40px; height: 40px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font-size: var(--type-4); line-height: var(--leading-tight); cursor: pointer; }

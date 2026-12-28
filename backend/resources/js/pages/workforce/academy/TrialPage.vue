@@ -64,8 +64,8 @@ const counts = computed(() => [['right', trial.value.counts.right], ['wrong', tr
             <dl v-if="trial.answers.length > 0"><div v-for="[key, count] in counts" :key="key"><dt>{{ word(key) }}</dt><dd>{{ isolateFigures(String(count)) }}</dd></div></dl>
           </div>
           <p class="trial__note">{{ word('invented') }}</p>
-          <WorkforceRegion v-if="of('wrong').length > 0" :title="word('wrongOnes')" framed><TrialAnswer v-for="one in of('wrong')" :key="one.exercise" :answer="one" /></WorkforceRegion>
-          <WorkforceRegion v-if="of('not_run').length > 0" :title="word('notRunOnes')" :subtitle="word('notRunNote')" framed><TrialAnswer v-for="one in of('not_run')" :key="one.exercise" :answer="one" /></WorkforceRegion>
+          <WorkforceRegion v-if="of('wrong').length > 0" :title="word('wrongOnes')"><TrialAnswer v-for="one in of('wrong')" :key="one.exercise" :answer="one" /></WorkforceRegion>
+          <WorkforceRegion v-if="of('not_run').length > 0" :title="word('notRunOnes')" :subtitle="word('notRunNote')"><TrialAnswer v-for="one in of('not_run')" :key="one.exercise" :answer="one" /></WorkforceRegion>
           <FoldedPart v-if="of('right').length > 0" :label="tn('workforce.academy.trial.rightOnes', of('right').length)" says=""><TrialAnswer v-for="one in of('right')" :key="one.exercise" :answer="one" /></FoldedPart>
         </template>
       </div>

@@ -31,7 +31,7 @@ const by = computed(() => [
     <template v-if="list.meta.value?.may?.teach" #actions><UiButton variant="primary" :loading="dialog.opening.value === 'add'" @click="add()">{{ t('workforce.academy.papers.add') }}</UiButton></template>
     <AcademyTabs />
     <NarrowBy :by="by" :list="list" />
-    <WorkforceRegion :title="t('workforce.academy.pages.materials')" quiet framed :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="list.isNarrowed.value ? t('workforce.academy.nothingFits') : t('workforce.academy.papers.none')">
+    <WorkforceRegion :title="t('workforce.academy.pages.materials')" quiet :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="list.isNarrowed.value ? t('workforce.academy.nothingFits') : t('workforce.academy.papers.none')">
       <template v-if="list.isNarrowed.value" #empty><UiButton size="sm" @click="list.clear()">{{ t('workforce.academy.clear') }}</UiButton></template>
       <ul class="rows"><PaperRow v-for="paper in list.rows.value" :key="paper.id" :paper="paper" /></ul>
       <TablePager :meta="list.meta.value" :per-page-options="[25, 50]" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" />

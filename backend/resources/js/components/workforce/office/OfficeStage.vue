@@ -119,7 +119,7 @@ defineExpose({ isModel, goTo, show, bring: (errand) => model.value?.bring(errand
 </template>
 
 <style scoped>
-.stage { position: relative; height: 100%; min-width: 0; overflow: hidden; background: var(--hq-paper); border-radius: 18px; }
+.stage { position: relative; height: 100%; min-width: 0; overflow: hidden; background: var(--hq-paper); border-radius: var(--corner-tile); }
 .stage__tools { position: absolute; inset-block-end: 14px; inset-inline: 0; z-index: 4; margin-inline: auto; }
 .stage__said { position: absolute; inset-block-start: 12px; inset-inline: 12px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: fit-content; max-width: 560px; margin: 0 auto; padding: 8px 14px; font-size: 13.5px; line-height: 1.5; background: var(--hq-card); border: 1px solid var(--hq-line); border-radius: 12px; box-shadow: var(--e2); }
 .stage__said button { min-height: 32px; padding: 2px 6px; font: inherit; font-weight: 600; color: var(--hq-teal-ink); background: none; border: 0; border-radius: 8px; cursor: pointer; }

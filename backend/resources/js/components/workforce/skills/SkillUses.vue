@@ -27,7 +27,7 @@ const seconds = (ms) => word('seconds', { n: formatNumber(ms / 1000, { locale: l
 
 <template>
   <p class="count">{{ uses.count === 0 ? word(`none.${uses.of}`, { days: uses.days }) : tn(`workforce.skills.uses.count.${uses.of}`, uses.count, { days: uses.days }) }}</p>
-  <DataTable v-if="rows.length > 0" framed :columns="columns" :rows="rows" :most="8">
+  <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" :most="8">
     <template #cell-when="{ row }">{{ formatDateTime(row.used_at, locale) }}</template>
     <template #cell-who="{ row }"><bdi v-if="row.employee">{{ inLocale(row.employee, 'name', locale) }}</bdi><template v-else>{{ word('byThemselves') }}</template></template>
     <template #cell-ended="{ row }"><StateMark of="use" :state="row.state" :why="row.said" /></template>

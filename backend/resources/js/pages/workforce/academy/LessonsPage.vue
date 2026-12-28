@@ -36,7 +36,7 @@ onMounted(() => { if (numberIn(result) || numberIn(decision)) write(null, { resu
   <WorkforcePage :title="t('workforce.academy.pages.lessons')" :subtitle="word('subtitle')">
     <template v-if="list.meta.value?.may?.write" #actions><UiButton variant="primary" @click="write()">{{ word('add') }}</UiButton></template>
     <NarrowBy :by="by" :list="list" />
-    <WorkforceRegion :title="t('workforce.academy.pages.lessons')" quiet framed :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="list.isNarrowed.value ? t('workforce.academy.nothingFits') : word('none')">
+    <WorkforceRegion :title="t('workforce.academy.pages.lessons')" quiet :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="list.isNarrowed.value ? t('workforce.academy.nothingFits') : word('none')">
       <template v-if="list.isNarrowed.value" #empty><UiButton size="sm" @click="list.clear()">{{ t('workforce.academy.clear') }}</UiButton></template>
       <ul class="rows">
         <li v-for="one in list.rows.value" :key="one.id">
@@ -53,13 +53,11 @@ onMounted(() => { if (numberIn(result) || numberIn(decision)) write(null, { resu
 
 <style scoped>
 .rows { list-style: none; margin: 0; padding: 0; }
-.rows li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.8fr) minmax(9rem, .8fr); gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-4); border-block-end: 1px solid var(--border); }
-.rows li:last-child { border-block-end: 0; }
+.rows li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.8fr) minmax(9rem, .8fr); gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--table-inset, var(--space-4)); }
 .rows li > div { min-width: 0; }
 .rows p { margin: 0; line-height: var(--leading-body); }
 .rows__what { display: grid; align-content: start; gap: var(--space-2); font-size: var(--type-2); font-weight: 500; overflow-wrap: anywhere; }
 .rows__how { display: grid; align-content: start; justify-items: start; gap: var(--space-1); }
 .rows .rows__of { font-size: var(--type-1); color: var(--text-muted); }
 @media (max-width: 900px) { .rows li { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) { .rows li { padding-inline: 0; } }
 </style>

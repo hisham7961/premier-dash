@@ -1,7 +1,9 @@
 <script setup>
-/* How far work is: the steps done of the steps that are known. Where nobody has counted them it says that, and never guesses a share. */
+/*
+ * How far work is: a dot for each step, full where it is done, and the count in words. Where nobody has counted the
+ * steps it says that and draws nothing, and where there are more than an eye takes in the words stand alone.
+ */
 import { computed } from 'vue';
-import ProgressBar from '../../ProgressBar.vue';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -12,6 +14,8 @@ const props = defineProps({
 
 const { t, tn } = useI18n();
 const isCounted = computed(() => props.done !== null && props.known !== null && props.known > 0);
+/** More dots than this are not counted by looking. */
+const MOST = 12;
 const says = computed(() => {
     if (isCounted.value) return tn('workforce.parts.steps.of', props.known, { done: props.done });
 
@@ -21,12 +25,15 @@ const says = computed(() => {
 
 <template>
   <span class="steps">
-    <ProgressBar v-if="isCounted" :percent="(done / known) * 100" :height="6" aria-hidden="true" />
+    <span v-if="isCounted && known <= MOST" class="steps__dots" aria-hidden="true"><i v-for="n in known" :key="n" :class="{ done: n <= done }" /></span>
     <span class="steps__says">{{ isolateFigures(says) }}</span>
   </span>
 </template>
 
 <style scoped>
-.steps { display: grid; gap: var(--space-1); min-width: 96px; max-width: 220px; }
-.steps__says { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.steps { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.steps__dots { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.steps__dots i { inline-size: 8px; block-size: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--edge); }
+.steps__dots .done { background: var(--text); box-shadow: none; }
+.steps__says { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

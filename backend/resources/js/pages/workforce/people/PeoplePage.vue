@@ -3,11 +3,13 @@
 import { computed, ref } from 'vue';
 import DataTable from '../../../components/DataTable.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
+import Register from '../../../components/layout/Register.vue';
+import ResourceState from '../../../components/ResourceState.vue';
 import StandingMark from '../../../components/workforce/people/StandingMark.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
-import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { formatDate } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { partOf, whoIs } from '../../../lib/workforce/colleagues.js';
@@ -31,16 +33,23 @@ const columns = computed(() => [
 <template>
   <WorkforcePage :title="t('workforce.people.pages.people')" :subtitle="word('subtitle')">
     <template v-if="mayTakeIn" #actions><UiButton variant="primary" :loading="dialog.opening.value === 'take-in'" @click="takeIn()">{{ word('takeIn') }}</UiButton></template>
-    <WorkforceRegion :title="past ? word('former') : t('workforce.people.pages.people')" framed :resource="read" :is-empty="(answer) => answer.data.people.length === 0" :empty="word('none')" :rows="5">
-      <template #actions><UiButton size="sm" :aria-pressed="past" @click="past = !past">{{ word('past') }}</UiButton></template>
-      <DataTable :columns="columns" :rows="people">
-        <template #cell-name="{ row }"><WhoLine :who="row.who" /></template>
-        <template #cell-part="{ row }">{{ partOf(row, t) }}</template>
-        <template #cell-manager="{ row }"><bdi>{{ inLocale(row.manager, 'name', locale) ?? t('workforce.parts.nobody') }}</bdi></template>
-        <template #cell-stands="{ row }"><StandingMark :one="row" /></template>
-        <template #cell-until="{ row }">{{ formatDate(row.until_on, locale) }}</template>
-      </DataTable>
-    </WorkforceRegion>
+    <Register :label="t('workforce.people.pages.people')" :noun="past ? word('former') : t('workforce.people.pages.people')" :held="read.data.value ? people.length : null">
+      <template #acts><UiButton size="sm" :aria-pressed="past" @click="past = !past">{{ word('past') }}</UiButton></template>
+      <ResourceState :resource="read" :rows="5">
+        <NothingYet v-if="people.length === 0" class="none" :text="word('none')" />
+        <DataTable v-else :columns="columns" :rows="people">
+          <template #cell-name="{ row }"><WhoLine :who="row.who" /></template>
+          <template #cell-part="{ row }">{{ partOf(row, t) }}</template>
+          <template #cell-manager="{ row }"><bdi>{{ inLocale(row.manager, 'name', locale) ?? t('workforce.parts.nobody') }}</bdi></template>
+          <template #cell-stands="{ row }"><StandingMark :one="row" /></template>
+          <template #cell-until="{ row }">{{ formatDate(row.until_on, locale) }}</template>
+        </DataTable>
+      </ResourceState>
+    </Register>
     <LegalDialog :dialog="dialog" />
   </WorkforcePage>
 </template>
+
+<style scoped>
+.none { background: none; }
+</style>
