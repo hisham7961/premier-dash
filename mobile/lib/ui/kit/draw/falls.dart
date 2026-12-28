@@ -219,6 +219,7 @@ class _FallRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final shades = context.shades;
     final isSum = fall.kind == FallKind.total || fall.kind == FallKind.net;
+    final isWhole = isChosen || MediaQuery.textScalerOf(context).scale(10) > 11.5;
 
     return Semantics(
       button: true,
@@ -242,8 +243,8 @@ class _FallRow extends StatelessWidget {
                         width: nameWidth,
                         child: Text(
                           fall.name,
-                          maxLines: isChosen ? null : 2,
-                          overflow: isChosen ? null : TextOverflow.ellipsis,
+                          maxLines: isWhole ? null : 2,
+                          overflow: isWhole ? null : TextOverflow.ellipsis,
                           style: context.type.bodySmall?.copyWith(
                             color: isSum ? shades.text : shades.text2,
                             fontWeight: isSum ? FontWeight.w500 : FontWeight.w400,

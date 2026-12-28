@@ -20,6 +20,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show PlaceBar;
 import 'package:premier_dashboard/ui/screens/analytics_screens.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_pages.dart';
 import 'package:premier_dashboard/ui/screens/named_pages.dart';
@@ -202,7 +203,7 @@ void main() {
   }
 
   List<NamedPage> pages(WidgetTester tester) {
-    final context = tester.element(find.byType(NavigationBar));
+    final context = tester.element(find.byType(PlaceBar));
 
     return [
       ...ShellScreen.pagesAt(context),
@@ -311,7 +312,7 @@ void main() {
     testWidgets('go when this account may no longer read them', (tester) async {
       await finance(tester);
       server.status = (_) => 403;
-      await tester.drag(find.text(_margin), const Offset(0, 400));
+      await tester.dragFrom(const Offset(400, 300), const Offset(0, 400));
       await settle(tester);
       expect(find.text(_margin), findsNothing);
     });
@@ -321,7 +322,7 @@ void main() {
     ) async {
       await finance(tester);
       server.status = (_) => 503;
-      await tester.drag(find.text(_margin), const Offset(0, 400));
+      await tester.dragFrom(const Offset(400, 300), const Offset(0, 400));
       await settle(tester);
       expect(find.text(_margin), findsOneWidget);
       expect(find.textContaining('not refreshed'), findsOneWidget);

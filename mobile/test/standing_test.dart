@@ -446,7 +446,8 @@ void main() {
       await start();
       await open(tester, FinanceScreen(auth: auth, filters: filters));
 
-      expect(find.text('Slowest to settle'), findsOneWidget);
+      // Over its rows, and among the names of the sections at the top of the page.
+      expect(find.text('Slowest to settle'), findsNWidgets(2));
       // Contains, not equals: a name is wrapped in a first-strong isolate so an Arabic
       // one keeps its own shaping without dragging the column's alignment with it.
       expect(find.textContaining('Crescent Distribution'), findsOneWidget);

@@ -40,7 +40,11 @@ class StatementLine {
     this.about,
     this.parts = const [],
     this.onOpen,
+    this.mark,
   });
+
+  /// Behind the name: the way to what it means.
+  final Widget? mark;
 
   final String name;
 
@@ -287,25 +291,29 @@ class _Row extends StatelessWidget {
                   children: [
                     SizedBox(width: depth * 14),
                     Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(text: line.name),
-                            if (isOpen case final isOpen?)
-                              WidgetSpan(
-                                alignment: PlaceholderAlignment.middle,
-                                child: Padding(
-                                  padding: const EdgeInsetsDirectional.only(start: 6),
-                                  child: Icon(
-                                    isOpen ? Signs.up : Signs.down,
-                                    size: 16,
-                                    color: shades.text3,
+                      child: _named(
+                        line.mark,
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(text: line.name),
+                              if (isOpen case final isOpen?)
+                                WidgetSpan(
+                                  alignment: PlaceholderAlignment.middle,
+                                  child: Padding(
+                                    padding: const EdgeInsetsDirectional.only(start: 6),
+                                    child: Icon(
+                                      isOpen ? Signs.up : Signs.down,
+                                      size: 16,
+                                      color: shades.text3,
+                                    ),
                                   ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
+                          style: name,
+                          textWidthBasis: TextWidthBasis.longestLine,
                         ),
-                        style: name,
                       ),
                     ),
                     const SizedBox(width: Space.three),
@@ -349,6 +357,16 @@ class _Row extends StatelessWidget {
     );
   }
 
+  /// The mark stands beside the words, and never on a line of its own.
+  static Widget _named(Widget? mark, Widget words) => mark == null
+      ? words
+      : Row(
+          children: [
+            Flexible(child: words),
+            mark,
+          ],
+        );
+
   Widget _figure(BuildContext context, Metric metric) {
     final style = switch (line.kind) {
       LineKind.total || LineKind.sum => context.type.titleSmall!,
@@ -370,8 +388,6 @@ class _Row extends StatelessWidget {
 
     return Row(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
       children: [
         if (metric.isEstimate)
           Padding(

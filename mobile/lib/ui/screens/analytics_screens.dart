@@ -9,31 +9,22 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/freshness.dart';
-import '../../models/json.dart';
 import '../../models/metric.dart';
-import '../../models/segmentation.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../kit/head.dart';
 import '../kit/panes.dart';
-import '../kit/passage.dart';
 import '../widgets/calendar.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/metric_hint.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/ranking.dart';
-import '../widgets/standing.dart';
 import '../widgets/states.dart';
 import '../widgets/own_page.dart';
-import 'account_kinds_screen.dart';
-import 'customers_screen.dart';
 import 'assistant_screen.dart';
 import 'filter_sheet.dart';
-import 'legal/act_sheet.dart' show openPage;
-import 'legal/legal_modules.dart';
-import 'legal/market_pieces.dart' show Rights;
-import 'legal/paper_pieces.dart' show LinkText;
+import 'finance_page.dart';
 import 'search_screen.dart';
 
 /// Shared plumbing: load on build, reload when a filter changes, show the banners first.
@@ -51,7 +42,9 @@ abstract class _AnalyticsState<T extends _AnalyticsScreen> extends State<T> {
 
   Future<Map<String, dynamic>> fetch();
 
-  List<Widget> blocks(BuildContext context, Map<String, dynamic> data, AnalyticsMeta meta);
+  /// Under one another, for a page that has not been given an arrangement of its own in [page].
+  List<Widget> blocks(BuildContext context, Map<String, dynamic> data, AnalyticsMeta meta) =>
+      const [];
 
   @override
   void initState() {
@@ -66,6 +59,24 @@ abstract class _AnalyticsState<T extends _AnalyticsScreen> extends State<T> {
   }
 
   void reload() => view.currentState?.refresh();
+
+  Widget page(
+    BuildContext context,
+    Map<String, dynamic> data,
+    AnalyticsMeta meta,
+    LoadState state,
+  ) => ListView(
+    padding: pageRoom(context),
+    children: [
+      if (state == LoadState.offline)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: StateBlock(state: LoadState.offline, onRetry: () async => reload()),
+        ),
+      FreshnessBanners(meta.freshness),
+      ...blocks(context, data, meta),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -92,18 +103,7 @@ abstract class _AnalyticsState<T extends _AnalyticsScreen> extends State<T> {
           load: fetch,
           builder: (context, data, state) {
             final meta = AnalyticsMeta.from(data['meta']);
-            return ListView(
-              padding: pageRoom(context),
-              children: [
-                if (state == LoadState.offline)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: StateBlock(state: LoadState.offline, onRetry: () async => reload()),
-                  ),
-                FreshnessBanners(meta.freshness),
-                ...blocks(context, data, meta),
-              ],
-            );
+            return page(context, data, meta, state);
           },
         ),
       ),
@@ -254,315 +254,18 @@ class _FinanceState extends _AnalyticsState<FinanceScreen> {
   Future<Map<String, dynamic>> fetch() => widget.auth.analytics.finance(widget.filters.query);
 
   @override
-  List<Widget> blocks(BuildContext context, Map<String, dynamic> data, AnalyticsMeta meta) {
-    final strings = Strings.of(context);
-    final working = (data['working_capital'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final ageing = (working['receivables_ageing'] as Map?)?.cast<String, dynamic>() ?? const {};
-    // Nearly every company has no expense of a kind not known, and is shown no figure for it.
-    final unknown =
-        (num.tryParse(
-              '${mapOf(mapOf(data['profitability'])['unclassified_expenses'])['value'] ?? ''}',
-            ) ??
-            0) !=
-        0;
-
-    return [
-      for (final (key, titleKey) in const [
-        ('revenue', 'finance.revenue'),
-        ('profitability', 'finance.profitability'),
-        ('cash', 'finance.cash'),
-      ])
-        if (data[key] is Map) ...[
-          SectionCard(
-            title: strings(titleKey),
-            child: MetricGrid(
-              children: [
-                for (final entry in (data[key] as Map).cast<String, dynamic>().entries)
-                  if (entry.key != 'unclassified_expenses' || unknown)
-                    MetricTile(
-                      label: strings('kpi.${entry.key}'),
-                      metricKey: entry.key,
-                      metric: Metric.from(entry.value),
-                      dense: true,
-                    ),
-              ],
-            ),
-          ),
-          if (key == 'profitability' && unknown && widget.auth.opensPage('account-kinds'))
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: () => openPage<void>(
-                  context,
-                  AccountKindsScreen(auth: widget.auth, filters: widget.filters),
-                ),
-                child: Text(strings('accountKinds.give')),
-              ),
-            ),
-          const SizedBox(height: 14),
-        ],
-      if (working.isNotEmpty)
-        SectionCard(
-          title: strings('finance.workingCapital'),
-          child: MetricGrid(
-            children: [
-              for (final entry in working.entries)
-                if (entry.key != 'receivables_ageing')
-                  MetricTile(
-                    label: strings('kpi.${entry.key}'),
-                    metricKey: entry.key,
-                    metric: Metric.from(entry.value),
-                    dense: true,
-                  ),
-            ],
-          ),
-        ),
-      if (ageing.isNotEmpty) ...[
-        const SizedBox(height: 14),
-        SectionCard(
-          title: strings('finance.ageing'),
-          subtitle: meta.reportingCurrency,
-          // The buckets are rows rather than tiles, so the card carries the entry — the same
-          // place the web puts it.
-          metrics: const ['receivables_ageing'],
-          child: Column(
-            children: [
-              for (final entry in ageing.entries)
-                _AgeingRow(bucket: entry.key, metric: Metric.from(entry.value)),
-            ],
-          ),
-        ),
-      ],
-      // Settlement history answers "who makes me wait", which the ageing buckets above
-      // cannot: a customer can owe nothing today and still have taken sixty days over
-      // every invoice they ever paid. It is not scoped to the period, so it loads itself
-      // once rather than on every filter change.
-      const SizedBox(height: 14),
-      widget.auth.user?.closedPart('finance', 'latePayers') == null
-          ? _SlowPayers(auth: widget.auth, filters: widget.filters)
-          : ClosedSection(auth: widget.auth, page: 'finance', part: 'latePayers'),
-      // The way in for whoever works with tax and has nothing to do in the compliance center.
-      if (widget.auth.opens(LegalModule.tax)) ...[
-        const SizedBox(height: 6),
-        LinkText(
-          strings('admin.tax.title'),
-          onTap: () => openPage<void>(context, LegalModule.tax.screen(widget.auth, widget.filters)),
-        ),
-      ],
-    ];
-  }
-}
-
-/// The customers who take longest to settle, each with the figures behind the average.
-class _SlowPayers extends StatelessWidget {
-  const _SlowPayers({required this.auth, required this.filters});
-
-  final AuthController auth;
-  final FiltersController filters;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-
-    final company = filters.query['company_id'];
-
-    // A part of a page that scrolls, asked for anew where another company was chosen.
-    return AsyncSection<SlowPayers>(
-      key: ValueKey(company),
-      title: strings('payment.slowest'),
-      load: () => auth.records.paymentBehaviour({'company_id': ?company}),
-      builder: (context, payers) {
-        if (!payers.isAvailable) {
-          return SectionCard(
-            title: strings('payment.slowest'),
-            child: Text(
-              strings('payment.notPermitted'),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
-          );
-        }
-
-        final note = [
-          if (payers.excludedTooFew > 0)
-            strings.plural('payment.excludedTooFew', payers.excludedTooFew, {
-              'count': formats.count(payers.excludedTooFew),
-            }),
-          payers.caveatText(strings.isArabic),
-        ].join(' ');
-
-        return SectionCard(
-          title: strings('payment.slowest'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (payers.rows.isEmpty)
-                Text(
-                  strings('payment.rankEmpty'),
-                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                )
-              else
-                for (final payer in payers.rows)
-                  _SlowPayerRow(payer: payer, auth: auth, filters: filters),
-              const SizedBox(height: 8),
-              Text(
-                note,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.subtle,
-                  fontSize: TypeStep.zero,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _SlowPayerRow extends StatelessWidget {
-  const _SlowPayerRow({required this.payer, required this.auth, required this.filters});
-
-  final SlowPayer payer;
-  final AuthController auth;
-  final FiltersController filters;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-    final name = payer.name ?? '—';
-
-    final average = delayText(context, strings, formats, num.tryParse(payer.averageDays));
-
-    // One line of meta rather than a second delay phrase per fact: the headline above
-    // already says "late", so the worst case only needs its day count. A worst case that
-    // is still early keeps the full wording, because there the direction is the news.
-    final worst = payer.worstDays < 0
-        ? delayText(context, strings, formats, payer.worstDays).text
-        : strings.plural('payment.days', payer.worstDays, {
-            'count': formats.count(payer.worstDays),
-          });
-
-    return InkWell(
-      onTap: auth.opensPage('customer')
-          ? () => openPage(
-              context,
-              CustomerDetailScreen(auth: auth, filters: filters, id: payer.id, title: name),
-            )
-          : null,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Expanded(child: Text(isolated(name), style: theme.textTheme.titleSmall)),
-                const SizedBox(width: 10),
-                Text(
-                  '${average.arrow} ${average.text}'.trim(),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
-                    // Every row in a list of the slowest payers is late, so colouring them
-                    // all red says nothing and makes the card hard to read. The colour is
-                    // kept for the row that is not late, which is the one worth noticing.
-                    color: average.tone == PremierColors.of(context).negative ? null : average.tone,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 2),
-            Text(
-              strings('payment.rowSummary', {
-                'invoices': formats.count(payer.invoices),
-                'onTime': formats.count(payer.onTime),
-                'worst': worst,
-              }),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.muted,
-                fontSize: TypeStep.zero,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AgeingRow extends StatelessWidget {
-  const _AgeingRow({required this.bucket, required this.metric});
-
-  final String bucket;
-  final Metric metric;
-
-  static const _labels = {
-    'current': 'Current',
-    'overdue_1_30': '1–30',
-    'overdue_31_60': '31–60',
-    'overdue_61_90': '61–90',
-    'overdue_90_plus': '90+',
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final records = metric.meta['records'];
-    final overdue = bucket != 'current';
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 72,
-            child: StatusChip(
-              _labels[bucket] ?? bucket,
-              tone: overdue
-                  ? (bucket == 'overdue_90_plus'
-                        ? PremierColors.of(context).negative
-                        : PremierColors.of(context).warning)
-                  : PremierColors.of(context).positive,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (metric.isAvailable)
-                  MoneyText(
-                    metric.decimal,
-                    decimals: metric.decimals,
-                    style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(fontWeight: FontWeight.w500, fontSize: TypeStep.two),
-                  )
-                else
-                  Text(
-                    strings('metric.unavailable'),
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: PremierColors.of(context).subtle),
-                  ),
-                if (records != null)
-                  Text(
-                    '$records ${strings('finance.invoices')}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget page(
+    BuildContext context,
+    Map<String, dynamic> data,
+    AnalyticsMeta meta,
+    LoadState state,
+  ) => FinancePage(
+    data: data,
+    meta: meta,
+    auth: widget.auth,
+    filters: widget.filters,
+    onRetry: state == LoadState.offline ? reload : null,
+  );
 }
 
 class InventoryScreen extends _AnalyticsScreen {

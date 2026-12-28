@@ -234,7 +234,11 @@ class Readout extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 10,
       children: [
-        figure,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: figure,
+        ),
         Text(name, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
       ],
     ),
