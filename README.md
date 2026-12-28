@@ -2,9 +2,9 @@
 
 A private executive management platform for the owner's companies: sales, finance, stock and customers
 in one dashboard, one Legal & Compliance Center beside them, one Strategic Intelligence Center over
-both, and one AI Workforce Center whose digital employees work with all three. One more center, for the
-systems beside Odoo and what they mean together, is being built on a branch of its own (V7). It reads
-Odoo and is **strictly read-only** there.
+both, one AI Workforce Center whose digital employees work with all three, and one Enterprise Connectivity &
+Operational Intelligence Center for the systems beside Odoo and what they mean together. It reads Odoo and those
+systems and is **strictly read-only** there.
 
 | Surface | Stack |
 |---|---|
@@ -23,21 +23,26 @@ authoritative source of business data, and this platform **never writes to it**.
 
 | Document | What it covers |
 |---|---|
-| [docs/v6/FINAL_OWNER_REPORT_AR.md](docs/v6/FINAL_OWNER_REPORT_AR.md) | The state of this release, in Arabic: what is built, tested and open, and what the owner has to do and decide |
-| [docs/v7/RESUME_HERE.md](docs/v7/RESUME_HERE.md), [docs/v7/ARCHITECTURE_AND_REUSE.md](docs/v7/ARCHITECTURE_AND_REUSE.md), [docs/v7/REQUIREMENT_COMPLETION_MATRIX.md](docs/v7/REQUIREMENT_COMPLETION_MATRIX.md) | V7, the Enterprise Connectivity & Operational Intelligence Center, while it is built: where the work stands, its design, and every requirement with its state |
+| [docs/v7/FINAL_OWNER_REPORT_AR.md](docs/v7/FINAL_OWNER_REPORT_AR.md) | The state of this release, V7, in Arabic: what is built, tested and open, and what the owner has to do and decide |
+| [docs/v7/USER_GUIDE.md](docs/v7/USER_GUIDE.md), [docs/v7/RUNBOOKS.md](docs/v7/RUNBOOKS.md) | The Enterprise Connectivity & Operational Intelligence Center for whoever uses it, with pictures, and what to do when something is not as it should be |
+| [docs/v7/CONNECTORS.md](docs/v7/CONNECTORS.md), [docs/v7/OWN_SYSTEMS_CONTRACT.md](docs/v7/OWN_SYSTEMS_CONTRACT.md) | Every system that can be connected, what it tells and does not tell, the rights to choose there, and the shape an own system answers in |
+| [docs/v7/ARCHITECTURE_AND_REUSE.md](docs/v7/ARCHITECTURE_AND_REUSE.md), [docs/v7/FIGURES_AND_TRUST.md](docs/v7/FIGURES_AND_TRUST.md), [docs/v7/SECURITY_AND_PRIVACY.md](docs/v7/SECURITY_AND_PRIVACY.md) | Its design, how a figure comes about and how sure it is, and what keeps companies, keys and people apart |
+| [docs/v7/REQUIREMENT_COMPLETION_MATRIX.md](docs/v7/REQUIREMENT_COMPLETION_MATRIX.md), [docs/v7/TEST_EVIDENCE.md](docs/v7/TEST_EVIDENCE.md), [docs/v7/INDEPENDENT_REVIEW.md](docs/v7/INDEPENDENT_REVIEW.md) | Every requirement of V7 with its state and evidence, what was run and found, and what the independent review found |
+| [docs/v7/RESUME_HERE.md](docs/v7/RESUME_HERE.md) | Where the work stands, for whoever goes on |
+| [docs/v6/FINAL_OWNER_REPORT_AR.md](docs/v6/FINAL_OWNER_REPORT_AR.md) | The release before, V6, in Arabic |
 | [docs/v6/REQUIREMENT_COMPLETION_MATRIX.md](docs/v6/REQUIREMENT_COMPLETION_MATRIX.md), [docs/v6/TEST_CLUSTERS.md](docs/v6/TEST_CLUSTERS.md) | Every requirement of V6 with its state, evidence and tests |
 | [docs/v6/OPERATORS_GUIDE.md](docs/v6/OPERATORS_GUIDE.md) | The AI Workforce Center day by day: turning it on, stopping it, its workers, its clock, models and money |
 | [docs/v6/UPGRADE.md](docs/v6/UPGRADE.md), [docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md](docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md) | From the release before to V6, the ways back, and what it asks of the machine |
 | [docs/v6/WORKFORCE_ORGANIZATION_AND_STUDIO.md](docs/v6/WORKFORCE_ORGANIZATION_AND_STUDIO.md), [docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md](docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md), [docs/v6/MEMORY_ACADEMY_AND_EVALUATION.md](docs/v6/MEMORY_ACADEMY_AND_EVALUATION.md) | Who works in an office and how one is written, how work is planned, shared and handed on, and what is remembered, taught and tested |
 | [docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md](docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md), [docs/v6/ARCHITECTURE_AND_REUSE.md](docs/v6/ARCHITECTURE_AND_REUSE.md) | What an AI employee may do and who decides it, and what V6 reuses of the platform and added to it |
 | [docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md](docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md), [docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md](docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md) | The virtual office: which record is drawn as what, and where every file of it comes from, with its licence |
-| [docs/v5/FINAL_OWNER_REPORT_AR.md](docs/v5/FINAL_OWNER_REPORT_AR.md), [docs/v5/REQUIREMENT_COMPLETION_MATRIX.md](docs/v5/REQUIREMENT_COMPLETION_MATRIX.md) | The release before, V5, and every requirement of it with its state, evidence and tests |
+| [docs/v5/FINAL_OWNER_REPORT_AR.md](docs/v5/FINAL_OWNER_REPORT_AR.md), [docs/v5/REQUIREMENT_COMPLETION_MATRIX.md](docs/v5/REQUIREMENT_COMPLETION_MATRIX.md) | The release before V6, V5, and every requirement of it with its state, evidence and tests |
 | [docs/UPGRADE.md](docs/UPGRADE.md), [docs/v5/UPGRADE.md](docs/v5/UPGRADE.md), [docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md](docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md) | From the release before to this one, turning the strategic center on, and the ways back |
 | [docs/v5/NAVIGATION_AND_PARITY.md](docs/v5/NAVIGATION_AND_PARITY.md) | The pages of the Strategic Intelligence Center on both clients |
 | [docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md](docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md), [docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md](docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md) | What is read on public pages and how, what leaves the platform, and what holds each threat |
 | [docs/v5/ARCHITECTURE_AND_REUSE.md](docs/v5/ARCHITECTURE_AND_REUSE.md) | What V5 reuses of the platform, and what it added |
 | [docs/pre-v5-review/READINESS_DECISION.md](docs/pre-v5-review/READINESS_DECISION.md) | The round before V5: what was found, corrected, decided and measured |
-| [docs/v4/FINAL_OWNER_REPORT_AR.md](docs/v4/FINAL_OWNER_REPORT_AR.md), [docs/v4/REQUIREMENT_COMPLETION_MATRIX.md](docs/v4/REQUIREMENT_COMPLETION_MATRIX.md) | The release before that, V4 |
+| [docs/v4/FINAL_OWNER_REPORT_AR.md](docs/v4/FINAL_OWNER_REPORT_AR.md), [docs/v4/REQUIREMENT_COMPLETION_MATRIX.md](docs/v4/REQUIREMENT_COMPLETION_MATRIX.md) | The release before V5, V4 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System shape, module boundaries, read-only guarantee, decisions |
 | [SECURITY.md](SECURITY.md) | Threat model, Odoo user setup, key rotation, hardening checklist |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | VPS deployment, Docker, backups, rollback |
