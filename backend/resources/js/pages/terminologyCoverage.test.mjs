@@ -173,7 +173,7 @@ const LEFT_BARE = {
     // Plural. The registry declares "Shopper" / "المتسوّق", not its plural, and pluralising an
     // Arabic noun from a singular is guesswork rather than translation.
     'nav.customers': { 'lib/menu.js': 1 },
-    'customers.title': { 'pages/CustomersPage.vue': 4 },
+    'customers.title': { 'pages/CustomersPage.vue': 5 },
     // How many orders a customer placed, under the pointer: the name of a count.
     'current.ordersWord': { 'pages/CustomersPage.vue': 1 },
     'subscriptions.renewalsCustomers': { 'pages/SubscriptionsPage.vue': 1 },

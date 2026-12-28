@@ -17,7 +17,8 @@
  *
  * A row opens beside the list and stands in the address (`?open=`). `/payments/:id` draws the same record.
  */
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, watch } from 'vue';
+import NothingFound from '../components/records/NothingFound.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -30,25 +31,30 @@ import ListAndReading from '../components/layout/ListAndReading.vue';
 import Register from '../components/layout/Register.vue';
 import RowLine from '../components/layout/RowLine.vue';
 import PaymentRecord from '../components/records/PaymentRecord.vue';
+import Beads from '../components/records/Beads.vue';
+import HeadFigure from '../components/records/HeadFigure.vue';
 import StateBlock from '../components/StateBlock.vue';
 import TablePager from '../components/TablePager.vue';
 import CompanyChip from '../components/CompanyChip.vue';
-import { records } from '../api/endpoints.js';
+import { analytics, records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useOpened } from '../composables/useOpened.js';
+import { useCounts } from '../composables/useCounts.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useAuthStore } from '../stores/auth.js';
+import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
 import { moneyDecimals } from '../lib/money.js';
 
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
+const filters = useFilterStore();
 
 const switchedOn = (value) => value === '1' || value === 1 || value === true;
 
-const { query, params, setPage, setPerPage, setFilter } = useListQuery({
+const { query, params, setPage, setPerPage, setFilter, isNarrowed, letAll } = useListQuery({
     defaults: { sort: 'date', direction: 'desc' },
     aside: ['open'],
     onChange: () => load(),
@@ -67,6 +73,20 @@ const meta = computed(() => data.value?.meta ?? null);
 /* How many are still unmatched: the same address under the filter it already takes, asked for one row so only its count comes back. */
 const loose = useResource((signal) => records.payments({ reconciled: 0, per_page: 1 }, signal));
 const looseCount = computed(() => loose.data.value?.meta?.total ?? null);
+
+/*
+ * What came in and what went out, one bead for a payment, and among them those nobody has matched: each count is the endpoint's own, and
+ * only the directions this reader may see are asked for.
+ */
+const WAYS = [['inbound', 'azure', 'finance.view_receivables'], ['outbound', 'coral', 'finance.view_payables']].filter(([, , right]) => auth.can(right));
+const ways = useCounts(records.payments, Object.fromEntries(WAYS.flatMap(([way]) => [[way, { payment_type: way }], [`${way}Loose`, { payment_type: way, reconciled: 0 }]])));
+const groups = computed(() => WAYS.filter(([way]) => ways.counts.value[way] !== null).map(([way, hue]) => ({
+    key: way, hue, name: t(`payments.${way}`), held: ways.counts.value[way],
+    part: { held: ways.counts.value[`${way}Loose`], hue: 'lime', name: t('payments.unmatched') },
+})));
+const type = computed({ get: () => query.payment_type ?? null, set: (way) => setFilter('payment_type', way) });
+const cash = useResource((signal) => analytics.finance({ ...filters.query, range: 'this_year' }, signal));
+const collected = computed(() => cash.data.value?.data?.cash?.collections ?? null);
 
 /* The server writes these sentences in both languages; show the reader's own. */
 const note = (key) => computed(() => (locale.value === 'ar' ? meta.value?.[`${key}_ar`] : meta.value?.[key]));
@@ -140,8 +160,8 @@ const stateOptions = computed(() => [
  * had already filled the line and pushed the word onto a third.
  */
 const standingOf = (row) => [
-    t(row.payment_type === 'inbound' ? 'payments.inbound' : 'payments.outbound'),
-    row.is_internal_transfer ? t('payments.transfer') : null,
+    { word: t(row.payment_type === 'inbound' ? 'payments.inbound' : 'payments.outbound'), rests: true },
+    row.is_internal_transfer ? { word: t('payments.transfer'), rests: true } : null,
     row.is_internal_transfer === null ? t('payments.transferUnknown') : null,
 ].filter(Boolean);
 
@@ -151,7 +171,10 @@ const payment = computed(() => opened.data.value?.data ?? null);
 onMounted(() => {
     load();
     loose.load();
+    ways.load();
+    cash.load();
 });
+watch(() => filters.query, () => { ways.load(); cash.load(); }, { deep: true });
 </script>
 
 <template>
@@ -169,8 +192,11 @@ onMounted(() => {
             :exception="{ key: 'unmatched', label: t('payments.unmatched'), held: looseCount, lens: 'unmatched' }"
             :lenses="lenses"
             :on="on"
+            :drawn="t('records.inAndOut')"
             @lens="choose"
         >
+            <template v-if="groups.length" #drawing><Beads v-model="type" :label="t('records.inAndOut')" :groups="groups" :deep="8" :picks="groups.length > 1" :each="(n) => t('records.eachBead', { n })" /></template>
+            <template v-if="groups.length && collected" #second><HeadFigure :label="t('records.collectedThisYear')" :metric="collected" /></template>
             <template #bar>
                 <FilterBar>
                     <UiField :label="t('app.search')">
@@ -203,6 +229,10 @@ onMounted(() => {
                         :name-label="t('payments.partner')"
                         :mark="item.number"
                         :when="formatDate(item.date, locale)"
+                        :day="item.date"
+                        :gone="[item.is_reconciled ? 'done' : 'none']"
+                        :gone-said="item.is_reconciled ? t('payments.reconciled') : t('payments.unmatched')"
+                        :hue="item.payment_type === 'inbound' ? 'azure' : 'coral'"
                         :standing="standingOf(item)"
                         :figure-label="t('payments.amount')"
                     >
@@ -214,7 +244,8 @@ onMounted(() => {
                 </template>
 
                 <template #nothing>
-                    <StateBlock :state="state === 'loading' ? 'loading' : 'empty'" :rows="6" :body="state === 'loading' ? null : t('payments.empty')" :retryable="false" />
+                    <StateBlock v-if="state === 'loading'" state="loading" :rows="6" />
+                    <NothingFound v-else :narrowed="isNarrowed" :nothing="t('payments.empty')" @all="letAll" />
                 </template>
 
                 <template #reading="{ item }">

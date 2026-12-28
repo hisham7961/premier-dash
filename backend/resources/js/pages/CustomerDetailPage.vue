@@ -24,11 +24,10 @@ import DateRangePill from '../components/DateRangePill.vue';
 import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FigureText from '../components/ui/FigureText.vue';
-import Bars from '../components/charts/Bars.vue';
 import Columns from '../components/charts/Columns.vue';
 import OpenableLink from '../components/legal/OpenableLink.vue';
 import RecordFacts from '../components/records/RecordFacts.vue';
-import LeadArea from '../components/layout/LeadArea.vue';
+import Passage from '../components/records/Passage.vue';
 import NeedsYou from '../components/layout/NeedsYou.vue';
 import Tile from '../components/layout/Tile.vue';
 import TileGrid from '../components/layout/TileGrid.vue';
@@ -218,16 +217,15 @@ const seesBalance = computed(() => customer.value?.open_balance !== null && cust
 const facts = computed(() => [
     ...(seesBalance.value ? [{ key: 'lifetimeRevenue', label: t('customers.lifetimeRevenue'), metric: lifetime.value.revenue }] : []),
     { key: 'lifetimeOrders', label: t('customers.lifetimeOrders'), metric: { state: 'ok', value: String(lifetime.value.orders ?? 0) }, kind: 'count' },
-    { key: 'lastOrder', label: t('customers.lastOrder'), text: formatDate(lifetime.value.last_order_at, locale.value) },
+    { key: 'lastOrder', label: t('customers.lastOrder'), value: formatDate(lifetime.value.last_order_at, locale.value) },
 ]);
 
 /** From the order to the cash, in the days chosen above. Each is the server's own figure, which can refuse to convert. */
 const passed = computed(() => [
-    { key: 'ordered', name: t('customers.periodRevenue'), metric: window.value.revenue },
-    { key: 'invoiced', name: t('customers.periodInvoiced'), metric: window.value.invoiced },
-    { key: 'collected', name: t('customers.periodCollected'), metric: window.value.collected },
-].filter(({ metric }) => metric).map((one) => ({ ...one, value: isAvailable(one.metric) ? one.metric.value : null })));
-const passedCurrency = computed(() => passed.value.find(({ metric }) => metric.currency)?.metric.currency ?? null);
+    { key: 'ordered', name: t('customers.periodRevenue'), metric: window.value.revenue, hue: 'violet' },
+    { key: 'invoiced', name: t('customers.periodInvoiced'), metric: window.value.invoiced, hue: 'orchid' },
+    { key: 'collected', name: t('customers.periodCollected'), metric: window.value.collected, hue: 'azure' },
+]);
 
 const whoTheyAre = computed(() => [
     { key: 'email', label: t('customers.email'), value: customer.value.email, isMark: true },
@@ -260,36 +258,40 @@ watch(() => route.params.id, () => load());
             </InBar>
 
             <RecordHead
+                hue="orchid"
                 :kind="terminology.term('customer', t('customers.name'))"
                 :name="customer.name"
                 :under="formatFacts([customer.city, customer.country_name], locale) || null"
+                :figure-label="t(seesBalance ? 'customers.openBalance' : 'customers.lifetimeRevenue')"
+                :told="facts"
+                :stands="176"
             >
+                <template #figure><FigureText :metric="seesBalance ? customer.open_balance : lifetime.revenue" reason /></template>
+                <template v-if="oldShare" #says>{{ oldShare }}</template>
+                <template #standing><Passage :title="t('customers.inPeriod')" :period="periodSaid(window.range ?? meta?.range, t, locale)" :items="passed" /></template>
                 <template #acts><AskButton kind="customer" :id="customer.id" :label="customer.name" /></template>
             </RecordHead>
 
-            <LeadArea :label="t(seesBalance ? 'customers.openBalance' : 'customers.lifetimeRevenue')" :metric="seesBalance ? customer.open_balance : lifetime.revenue" :finding="oldShare" :facts="facts">
-                <Columns
-                    v-if="ageColumns.length"
-                    v-model:at="atAge"
-                    :items="ageColumns"
-                    :is-time="false"
-                    :zoom="false"
-                    :currency="agingCurrency"
-                    :decimals="agingDecimals"
-                    :label="t('customers.aging')"
-                    :height="220"
-                />
-                <template #beside>
-                    <NeedsYou v-if="seesBalance || waiting.length > 0" :title="t('finance.needsYou')" :items="waiting" :nothing="t('customers.nothingWaits')">
+            <TileGrid v-if="ageColumns.length || seesBalance || waiting.length > 0">
+                <Tile v-if="ageColumns.length" rank="lead" :title="t('customers.aging')" :wide="8">
+                    <Columns
+                        v-model:at="atAge"
+                        :items="ageColumns"
+                        :is-time="false"
+                        :zoom="false"
+                        hue="coral"
+                        :currency="agingCurrency"
+                        :decimals="agingDecimals"
+                        :label="t('customers.aging')"
+                        :height="220"
+                    />
+                </Tile>
+                <div v-if="seesBalance || waiting.length > 0" class="waits" :style="{ '--of-twelve': ageColumns.length ? 4 : 12 }">
+                    <NeedsYou :title="t('finance.needsYou')" :items="waiting" :nothing="t('customers.nothingWaits')">
                         <template #acts="{ item }"><OpenableLink v-if="item.to" class="waits__act" :to="item.to">{{ t('customers.openInvoices') }}</OpenableLink></template>
                     </NeedsYou>
-                    <Tile :title="t('customers.inPeriod')" :period="periodSaid(window.range ?? meta?.range, t, locale)" :wide="12">
-                        <Bars :items="passed" :currency="passedCurrency" :decimals="meta?.currency_decimals ?? 3" :label="t('customers.inPeriod')" class="passed" bare>
-                            <template #figure="{ item }"><FigureText :metric="item.metric" /></template>
-                        </Bars>
-                    </Tile>
-                </template>
-            </LeadArea>
+                </div>
+            </TileGrid>
 
             <TileGrid>
                 <CustomerStanding
@@ -299,7 +301,7 @@ watch(() => route.params.id, () => load());
                 />
             </TileGrid>
 
-            <Sheet>
+            <Sheet apart>
                 <SheetPart :title="t('customers.activity')" flush>
                     <template #acts>
                         <SegmentedTabs v-model="tab" :options="tabs" :aria-label="t('customers.documents')" />
@@ -364,7 +366,7 @@ watch(() => route.params.id, () => load());
                 />
                 </SheetPart>
 
-                <template #margin><RecordFacts :facts="whoTheyAre" /></template>
+                <template #margin><SheetPart :title="t('records.reach')"><RecordFacts :facts="whoTheyAre" /></SheetPart></template>
             </Sheet>
 
             <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
@@ -373,8 +375,11 @@ watch(() => route.params.id, () => load());
 </template>
 
 <style scoped>
-/* Three short names: each gives its bar the room it does not need. */
-.passed :deep(.bars__list) { grid-template-columns: [name] auto [track] minmax(0, 1fr) [figure] auto; }
+.waits { container-type: inline-size; display: grid; min-width: 0; }
+/* The block is large beside the ages, and its figure is as large as the block lets it be. */
+.waits :deep(.needs__figure) { margin-block-start: var(--space-1); font-size: clamp(var(--type-5), 9.6cqi, var(--figure-lead)); line-height: var(--leading-tight); }
+@media (min-width: 720px) { .waits { grid-column: 1 / -1; } }
+@media (min-width: 1100px) { .waits { grid-column: span var(--of-twelve); } }
 .waits__act { color: inherit; font-weight: 500; text-decoration-line: underline; text-underline-offset: 4px; }
 .papers__usual { padding: var(--space-3) var(--table-inset) var(--space-5); }
 </style>

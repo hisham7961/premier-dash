@@ -37,6 +37,7 @@
  */
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import NothingFound from '../components/records/NothingFound.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -44,6 +45,9 @@ import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import UiSelect from '../components/UiSelect.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
+import Beads from '../components/records/Beads.vue';
+import HeadFigure from '../components/records/HeadFigure.vue';
+import Party from '../components/records/Party.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import StatusChip from '../components/StatusChip.vue';
@@ -53,8 +57,10 @@ import StateBlock from '../components/StateBlock.vue';
 import MetricNotes from '../components/MetricNotes.vue';
 import Register from '../components/layout/Register.vue';
 import StockItemRow from '../components/inventory/StockItemRow.vue';
-import { records } from '../api/endpoints.js';
+import { analytics, records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useFilterStore } from '../stores/filters.js';
+import { useCounts } from '../composables/useCounts.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useNarrow } from '../composables/useNarrow.js';
@@ -70,10 +76,12 @@ import { formatNumber, formatDate } from '../lib/format.js';
  */
 import { moneyDecimals } from '../lib/money.js';
 import { sharedCurrency } from '../lib/columns.js';
+import { inView } from '../lib/share.js';
 import { useAuthStore } from '../stores/auth.js';
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
+const filters = useFilterStore();
 /** Under this the columns of an item stand under its name (`StockItemRow`), and each figure carries its own code. */
 const isNarrow = useNarrow();
 
@@ -95,7 +103,7 @@ const route = useRoute();
 // An address that asks for the batches past their day is about batches.
 const tab = ref(route.query.expired_only === undefined ? 'items' : 'lots');
 
-const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
+const { query, params, setPage, setPerPage, setSort, setFilter, isNarrowed, letAll } = useListQuery({
     defaults: { sort: 'quantity', direction: 'desc' },
     onChange: () => load(),
 });
@@ -224,7 +232,7 @@ const balanceColumns = computed(() => {
         list.splice(1, 0, { key: 'company', label: t('stock.company') });
     }
     if (valuationVisible.value) {
-        list.push({ key: 'value', label: inCurrency(t('stock.value')), align: 'end', numeric: true });
+        list.push({ key: 'value', label: inCurrency(t('stock.value')), align: 'end', numeric: true, hue: 'amber', share: inView(rows.value, (row) => row.value, (row) => row.value_currency) });
     }
     return list;
 });
@@ -289,6 +297,19 @@ const lenses = computed(() => LENSES.value.map((lens) => ({ key: lens.key, label
 const expired = useResource((signal) => records.lots({ expired_only: 1, per_page: 1 }, signal));
 const expiredCount = computed(() => expired.data.value?.meta?.total ?? null);
 
+/*
+ * The three views drawn as what they are made of, one bead for a line of each: pressed, one of them is the view that is read. Among the
+ * batches those past their day are apart. What the stock is worth stands beside it for whoever may see a valuation.
+ */
+const all = { items: useCounts(records.stockByItem, { n: {} }), balances: useCounts(records.balances, { n: {} }), lots: useCounts(records.lots, { n: {} }) };
+const groups = computed(() => [['items', 'amber'], ['balances', 'teal'], ['lots', 'sky']].map(([key, hue]) => ({
+    key, hue, name: tabs.value.find(({ value }) => value === key).label, held: all[key].counts.value.n,
+    part: key === 'lots' ? { held: expiredCount.value, hue: 'coral', name: t('inventory.expired') } : null,
+})).filter(({ held }) => held !== null));
+const drawnView = computed({ get: () => tab.value, set: (key) => { if (key && key !== tab.value) switchTab(key); } });
+const position = useResource((signal) => analytics.inventory({ ...filters.query, range: 'this_year' }, signal));
+const worth = computed(() => (auth.can('inventory.view_valuation') ? position.data.value?.data?.position?.stock_value ?? null : null));
+
 function choose(key) {
     if (key === 'expired' && tab.value !== 'lots') switchTab('lots');
     const lens = LENSES.value.find((one) => one.key === key);
@@ -325,6 +346,8 @@ onMounted(() => {
     load();
     warehouses.load();
     expired.load();
+    Object.values(all).forEach((one) => one.load());
+    if (auth.can('inventory.view_valuation')) position.load();
 });
 </script>
 
@@ -345,12 +368,13 @@ onMounted(() => {
             :exception="{ key: 'expired', label: t('inventory.pastDate'), held: expiredCount, lens: 'expired' }"
             :lenses="lenses"
             :on="on"
+            :drawn="t('records.inStock')"
             @lens="choose"
         >
-            <template #acts>
-                <SegmentedTabs :model-value="tab" :options="tabs" @update:model-value="switchTab" />
-            </template>
+            <template v-if="groups.length" #drawing><Beads v-model="drawnView" :label="t('records.inStock')" :groups="groups" :deep="7" picks always :each="(n) => t('records.eachBead', { n })" /></template>
+            <template v-if="groups.length && worth" #second><HeadFigure :label="t('stock.value')" :metric="worth" /></template>
 
+            <template #views><SegmentedTabs class="views" :model-value="tab" :options="tabs" :aria-label="t('stock.pageTitle')" @update:model-value="switchTab" /></template>
             <template #bar>
                 <FilterBar>
                     <UiField :label="t('app.search')">
@@ -386,13 +410,7 @@ onMounted(() => {
             -->
             <template v-if="tab === 'items'">
                 <StateBlock v-if="state === 'loading' && !rows.length" state="loading" :rows="6" />
-                <StateBlock
-                    v-else-if="!rows.length"
-                    state="empty"
-                    depth="panel"
-                    :body="t('stock.empty')"
-                    :retryable="false"
-                />
+                <NothingFound v-else-if="!rows.length" :narrowed="isNarrowed" :nothing="t('stock.empty')" @all="letAll" />
 
                 <div v-else class="items" :class="{ 'items--worth': valued }">
                     <div class="items__head" aria-hidden="true">
@@ -425,11 +443,9 @@ onMounted(() => {
                 @sort="setSort"
                 @retry="load"
             >
+                <template #nothing><NothingFound :narrowed="isNarrowed" :nothing="t('stock.empty')" @all="letAll" /></template>
                 <template #cell-product="{ row }">
-                    <span class="cell">
-                        <span dir="auto">{{ row.product?.name ?? '—' }}</span>
-                        <span class="cell__sub mono">{{ row.product?.sku ?? '' }}</span>
-                    </span>
+                    <Party :name="row.product?.name ?? '—'" hue="amber" icon="products" :under="row.product?.sku ?? null" />
                 </template>
                 <template #cell-lot="{ row }">{{ row.lot ?? '—' }}</template>
                 <!-- `labelled` off: `DataTable` already gives the column a `<th scope="col">`
@@ -458,7 +474,7 @@ onMounted(() => {
             </DataTable>
 
             <template #foot>
-                <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
+                <TablePager :rows="tab !== 'items'" :meta="meta" @page="setPage" @per-page="setPerPage" />
                 <!-- What the three quantities are, once for the screen, behind one mark: each row's own panel repeats
                      them beside its figures, and this is for a reader who has not opened one. -->
                 <MetricNotes
@@ -474,6 +490,8 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* Three choices stand in this bar: they have a line of their own where the views leave them too little. */
+.reg { --bar-least: min(100%, 46rem); }
 /* The head and the rows are laid on the same columns; the first is the mark that says which way a row turns. */
 .items { --stock-columns: 1.25rem minmax(0, 1.2fr) minmax(0, 1fr) 13rem; }
 .items--worth { --stock-columns: 1.25rem minmax(0, 1.2fr) minmax(0, 1fr) 9rem 13rem; }
@@ -489,8 +507,6 @@ onMounted(() => {
 }
 .items__first { grid-column: 2; }
 .items__figure { text-align: var(--side-of-figures); }
-.items__figure--unit { margin-inline-end: calc(4.75rem + var(--space-2)); }
+.items__figure--unit { margin-inline-end: calc(var(--space-8) + var(--space-3) + var(--space-2)); }
 @media (max-width: 899px) { .items__head { display: none; } }
-.cell { display: flex; flex-direction: column; }
-.cell__sub { color: var(--text-subtle); font-size: var(--type-0); }
 </style>

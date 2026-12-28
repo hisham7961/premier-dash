@@ -85,7 +85,7 @@ test('the batches in stock are ordered by the day each expires', async () => {
     const list = (rows) => ({ query }) => ({ data: rows, meta: { total: rows.length, current_page: 1, last_page: 1, per_page: 25, sort: query.get('sort'), direction: query.get('direction') } });
 
     const answers = {
-        '/inventory/lots': list([lot]), '/inventory/warehouses': { data: [] }, '/inventory/by-item': list([]), '/inventory/balances': list([]),
+        '/inventory': { data: { state: 'unknown' }, meta: {} }, '/inventory/lots': list([lot]), '/inventory/warehouses': { data: [] }, '/inventory/by-item': list([]), '/inventory/balances': list([]),
         '/analytics/metrics': { data: [], meta: {} }, '/kpis/definitions': { data: [], meta: {} },
     };
 

@@ -12,6 +12,7 @@
  * A row opens beside the list and stands in the address (`?open=`). `/purchase-orders/:id` draws the same record.
  */
 import { computed, onMounted } from 'vue';
+import NothingFound from '../components/records/NothingFound.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -23,6 +24,8 @@ import ListAndReading from '../components/layout/ListAndReading.vue';
 import Register from '../components/layout/Register.vue';
 import RowLine from '../components/layout/RowLine.vue';
 import PurchaseOrderRecord from '../components/records/PurchaseOrderRecord.vue';
+import HeadFigure from '../components/records/HeadFigure.vue';
+import Slabs from '../components/records/Slabs.vue';
 import StateBlock from '../components/StateBlock.vue';
 import SortField from '../components/SortField.vue';
 import TablePager from '../components/TablePager.vue';
@@ -31,6 +34,7 @@ import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useOpened } from '../composables/useOpened.js';
+import { useCounts } from '../composables/useCounts.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatList } from '../lib/format.js';
@@ -38,7 +42,7 @@ import { moneyDecimals } from '../lib/money.js';
 
 const { t, locale } = useI18n();
 
-const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
+const { query, params, setPage, setPerPage, setSort, setFilter, isNarrowed, letAll } = useListQuery({
     defaults: { sort: 'date', direction: 'desc' },
     aside: ['open'],
     onChange: () => load(),
@@ -62,6 +66,15 @@ const meta = computed(() => data.value?.meta ?? null);
  */
 const waiting = useResource((signal) => records.purchaseOrders({ receipt_status: 'partial', per_page: 1 }, signal));
 const waitingCount = computed(() => waiting.data.value?.meta?.total ?? null);
+
+/*
+ * How far the goods of all of them have come, as Odoo's own three words, each asked for by itself: what has arrived is solid, what arrived in
+ * part is hatched and what nobody has seen yet is an outline. Pressed, one of them is what the list is narrowed to.
+ */
+const CAME = [['full', 'teal', 'done'], ['partial', 'amber', 'part'], ['pending', 'amber', 'none']];
+const came = useCounts(records.purchaseOrders, { ...Object.fromEntries(CAME.map(([key]) => [key, { receipt_status: key }])), toBill: { invoice_status: 'to invoice' } });
+const parts = computed(() => CAME.map(([key, hue, at]) => ({ key, hue, at, name: t(`purchases.receiptStates.${key}`), held: came.counts.value[key] })).filter(({ held }) => held !== null));
+const receipt = computed({ get: () => query.receipt_status ?? null, set: (key) => setFilter('receipt_status', key) });
 
 /*
  * Note 6's company label. One supplier commonly sells to more than one of the owner's companies, so the supplier's
@@ -125,11 +138,14 @@ const notes = computed(() => [
  * the one that differs, so the ordinary case says nothing.
  */
 const standingOf = (row) => {
-    if (!['purchase', 'done'].includes(row.state)) return [t(`purchases.states.${row.state}`, {}, row.state)];
+    if (!['purchase', 'done'].includes(row.state)) return [{ word: t(`purchases.states.${row.state}`, {}, row.state), rests: true }];
     if (row.receipt_status === 'pending') return [t('purchases.receiptStates.pending')];
     if (row.invoice_status === 'to invoice') return [t('purchases.invoiceStates.to invoice')];
     return [];
 };
+
+/** How far it has come in two short bars, its goods and its bill. The words stand in the record. */
+const goneOf = (row) => [{ full: 'done', partial: 'part' }[row.receipt_status] ?? 'none', { invoiced: 'done', no: 'off' }[row.invoice_status] ?? 'none'];
 
 const opened = useOpened('open', (id) => records.purchaseOrder(id));
 const order = computed(() => opened.data.value?.data ?? null);
@@ -137,6 +153,7 @@ const order = computed(() => opened.data.value?.data ?? null);
 onMounted(() => {
     load();
     waiting.load();
+    came.load();
 });
 </script>
 
@@ -155,8 +172,11 @@ onMounted(() => {
             :exception="{ key: 'partial', label: t('purchases.waiting'), held: waitingCount, lens: 'partial' }"
             :lenses="lenses"
             :on="on"
+            :drawn="t('records.howFarCame')"
             @lens="choose"
         >
+            <template v-if="parts.length" #drawing><Slabs v-model="receipt" :label="t('records.howFarCame')" :parts="parts" picks /></template>
+            <template v-if="parts.length && came.counts.value.toBill !== null" #second><HeadFigure :label="t('purchases.lenses.toBill')" :metric="{ state: 'ok', value: came.counts.value.toBill }" kind="count" /></template>
             <template #bar>
                 <FilterBar>
                     <UiField :label="t('app.search')">
@@ -185,6 +205,9 @@ onMounted(() => {
                         :name-label="t('purchases.supplier')"
                         :mark="item.number"
                         :when="item.expected_date ? formatDate(item.expected_date, locale) : null"
+                        :day="item.expected_date"
+                        :gone="goneOf(item)"
+                        hue="amber"
                         :standing="standingOf(item)"
                         :figure-label="t('purchases.amount')"
                     >
@@ -196,7 +219,8 @@ onMounted(() => {
                 </template>
 
                 <template #nothing>
-                    <StateBlock :state="state === 'loading' ? 'loading' : 'empty'" :rows="6" :body="state === 'loading' ? null : t('purchases.empty')" :retryable="false" />
+                    <StateBlock v-if="state === 'loading'" state="loading" :rows="6" />
+                    <NothingFound v-else :narrowed="isNarrowed" :nothing="t('purchases.empty')" @all="letAll" />
                 </template>
 
                 <template #reading="{ item }">

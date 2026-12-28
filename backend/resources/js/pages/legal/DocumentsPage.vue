@@ -8,14 +8,13 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import DocumentRows from '../../components/legal/documents/DocumentRows.vue';
+import Beads from '../../components/records/Beads.vue';
 import EachCompany from '../../components/legal/EachCompany.vue';
-import FigureStrip from '../../components/FigureStrip.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import ListNotes from '../../components/legal/ListNotes.vue';
+import Register from '../../components/layout/Register.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
-import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import SearchField from '../../components/legal/SearchField.vue';
 import StateBlock from '../../components/StateBlock.vue';
@@ -29,7 +28,7 @@ import { legal as api } from '../../api/endpoints.js';
 import { useContractBeginning } from '../../composables/useContractBeginning.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
-import { counted, nameOf, viewOf } from '../../lib/legalWords.js';
+import { nameOf, viewOf } from '../../lib/legalWords.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useLegalVocabulary } from '../../stores/legalVocabulary.js';
 import { useI18n } from '../../i18n/index.js';
@@ -64,19 +63,27 @@ const { resource, meta, filters, rows, every } = list;
 const horizon = computed(() => words.read('documents')?.default_expiry_window_days ?? 60);
 const viewName = (key) => t(`legal.document.view.${key}`, { n: horizon.value });
 
-const figures = computed(() => {
-    const summary = meta.value.summary;
-    const figure = (key, count, tone) => ({
-        key, label: viewName(key), metric: counted(count), kind: 'count', tone, to: list.address(VIEWS[key], { alone: true }),
-    });
+/** The views as things that can be counted: each opens its own papers, and pressing the one that is open goes back to them all. */
+const groups = computed(() => {
+    const summary = every.value ? null : meta.value?.summary;
 
-    return [
-        figure('to_check', summary.awaiting_review, 'warning'),
-        figure('lapsed', summary.lapsed, 'danger'),
-        figure('lapsing', summary.lapsing, 'warning'),
-        figure('current', summary.current),
-        figure('on_hold', summary.on_hold),
-    ];
+    return summary ? [
+        { key: 'current', name: viewName('current'), held: summary.current, hue: 'sky' },
+        { key: 'to_check', name: viewName('to_check'), held: summary.awaiting_review, hue: 'lime' },
+        { key: 'lapsing', name: viewName('lapsing'), held: summary.lapsing, hue: 'amber' },
+        { key: 'lapsed', name: viewName('lapsed'), held: summary.lapsed, hue: 'coral' },
+        { key: 'on_hold', name: viewName('on_hold'), held: summary.on_hold, hue: 'graphite' },
+    ] : [];
+});
+const goTo = (key) => router.push(list.address(key ? VIEWS[key] : {}, { alone: true }));
+/** What wants somebody first: a paper that has lapsed, or else one nobody has checked. */
+const first = computed(() => {
+    const summary = every.value ? null : meta.value?.summary;
+    if (!summary || summary.lapsed + summary.awaiting_review === 0) return null;
+
+    return summary.lapsed > 0
+        ? { key: 'lapsed', label: viewName('lapsed'), held: summary.lapsed, lens: 'lapsed', hue: 'coral' }
+        : { key: 'to_check', label: viewName('to_check'), held: summary.awaiting_review, lens: 'to_check' };
 });
 
 /** The same, company by company, where the list is of them all. */
@@ -135,8 +142,18 @@ function added(document) {
     </template>
 
     <EachCompany v-if="every" :meta="meta" :address="list.address" :figures="each" />
-    <FigureStrip v-else-if="hasAny" :figures="figures" />
-
+    <Register
+      :label="t('legal.document.title')"
+      :noun="heading"
+      :held="meta?.total ?? null"
+      :notes="notes"
+      :exception="first"
+      :drawn="groups.length ? t('records.papersByView') : null"
+      :on="view"
+      @lens="goTo($event === view ? null : $event)"
+    >
+      <template v-if="hasAny && groups.length" #drawing><Beads :model-value="view" :label="t('records.papersByView')" :groups="groups" :deep="7" picks :each="(n) => t('records.eachBead', { n })" @update:model-value="goTo" /></template>
+      <template #bar>
     <FilterBar v-if="meta && (hasAny || narrowed)" :hidden="list.narrowed(BEHIND)">
       <SearchField
         id="documents-q"
@@ -175,27 +192,22 @@ function added(document) {
         </UiField>
       </template>
     </FilterBar>
-
+        <router-link v-if="narrowed" :to="list.address({}, { alone: true })" class="all">{{ t('legal.document.showAll') }}</router-link>
+      </template>
     <StateBlock
       v-if="resource.isReady.value && meta && !hasAny && !narrowed && rows.length === 0"
       state="empty"
       :title="auth.isFromOutside ? null : t('legal.document.emptyTitle')"
       :body="t(auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.document.emptyBody')"
     />
-    <PageSection v-else :title="heading" framed>
-      <template #actions>
-        <router-link v-if="narrowed" :to="list.address({}, { alone: true })" class="all">{{ t('legal.document.showAll') }}</router-link>
-      </template>
-      <ResourceState :resource="resource" :rows="6">
-        <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.document.noMatchTitle')" :body="t(auth.isFromOutside && !narrowed ? 'legal.portal.assigned.none' : 'legal.document.noMatchBody')" />
-        <DocumentRows v-else :rows="rows" :several="every" />
-      </ResourceState>
-    </PageSection>
+    <ResourceState v-else :resource="resource" :rows="6">
+      <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.document.noMatchTitle')" :body="t(auth.isFromOutside && !narrowed ? 'legal.portal.assigned.none' : 'legal.document.noMatchBody')" />
+      <DocumentRows v-else :rows="rows" :several="every" />
+    </ResourceState>
 
-    <div v-if="resource.isReady.value">
-      <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />
-      <ListNotes :notes="notes" />
-    </div>
+      <template #foot><TablePager v-if="resource.isReady.value && meta?.last_page > 1" :meta="meta" rows @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" /></template>
+
+    </Register>
 
     <UploadDialog v-if="!every" :open="adding" :entity="entityId" @close="adding = false" @added="added" />
     <LegalDialog :dialog="drafting" />
@@ -203,6 +215,6 @@ function added(document) {
 </template>
 
 <style scoped>
-.all { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.all { font-size: var(--type-1); font-weight: var(--weight-word); color: inherit; text-decoration-line: underline; text-underline-offset: 3px; }
 .drafts { align-self: center; }
 </style>

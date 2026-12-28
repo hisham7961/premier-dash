@@ -2,84 +2,155 @@
 /*
  * The first screen of a record: what it is, where it stands, and what to do about it.
  *
- *     <RecordHead :kind="t('orders.number')" :name="order.number" :under="order.customer.name"
- *                 :figure-label="t('orders.amount')" back-to="/orders" :back-label="t('orders.title')">
+ *     <RecordHead :kind="t('orders.number')" :name="order.number" :under="order.customer.name" hue="violet"
+ *                 :figure-label="t('orders.amount')" :told="[{ key, label, value }]" back-to="/orders" :back-label="t('orders.title')" :alone="'/orders/7'">
  *         <template #figure><FigureText … /></template>
- *         <template #standing><Progression … /></template>
+ *         <template #standing><Way … /></template>
  *         <template #acts>…</template>
  *     </RecordHead>
  *
- * The three answers stand together above the sheet and not as three boxes: the name and the one figure that decides
- * share the first line, where it stands runs under them, and the acts sit at the end of that line, so that what can be
- * done is seen with the state it is done from.
+ * The record is a block of the colour of its matter: an order is violet, what is owed coral, money in hand azure, a customer orchid,
+ * goods amber, what comes from outside sky, a paper of the law graphite. On it stand the name, whose it is, the one figure that decides
+ * and at most three things said of it. Where it stands grips into its corner on a page of its own, and stands under it beside a list.
  *
- * `backTo` is the register this record was opened from, for a record whose register is not one of the pages of its
- * centre. Where it is — every register of sales, customers, stock and supply — the row of pages under the command bar
- * already stands on it and leads back, and a third copy of the same word under two others is noise, not a way out.
+ * The corner that is taken out holds the way to the record's own page (`alone`), or to the register it was opened from (`backTo`): the
+ * register is named only where it is not one of the pages in the row above. The neighbours of the record in its list are two round
+ * buttons (`useTurns`).
  */
+import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
+import Piece from './Piece.vue';
+import ChangeBadge from '../ChangeBadge.vue';
+import FigureText from '../ui/FigureText.vue';
+import RoundWay from './RoundWay.vue';
 import UiIcon from '../UiIcon.vue';
+import { formatNumber } from '../../lib/format.js';
+import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
+import { useGripping } from '../../composables/useGripping.js';
+import { useTurns } from '../../composables/useTurns.js';
 
-defineProps({
+const props = defineProps({
     /** The word for this kind of record, quiet above its name. */
     kind: { type: String, default: null },
     name: { type: String, required: true },
     /** Whose it is, or where it belongs: one line. */
     under: { type: String, default: null },
+    /** The colour of its matter: a hue of `design/tokens.json`. */
+    hue: { type: String, default: 'graphite' },
     /** What the figure beside the name is. */
     figureLabel: { type: String, default: null },
+    /** Two or three things said of it in the head: `[{ key, label, value }]`, or a figure `{ metric, kind, change }`. What the server did not send is left out. */
+    told: { type: Array, default: () => [] },
     backTo: { type: [String, Object], default: null },
     backLabel: { type: String, default: null },
+    /** Its own page, for a record that is read beside its list. */
+    alone: { type: String, default: null },
     level: { type: Number, default: 1 },
+    /** How tall what stands in its corner is, on a wide page. */
+    stands: { type: Number, default: 134 },
+    /** The colour of that corner where it says something of its own: lime for what wants somebody. */
+    standsIn: { type: String, default: null },
 });
 
+const { t, locale } = useI18n();
 const openable = useOpenable();
+const turns = useTurns();
+const back = computed(() => (props.backTo ? openable(props.backTo) : null));
+const opens = computed(() => (props.alone ? openable(props.alone) : null));
+const facts = computed(() => props.told.filter((fact) => fact && (fact.metric || !['', null, undefined].includes(fact.value))));
+const ways = computed(() => [
+    { key: 'before', to: turns.value?.before, icon: 'up', label: t('records.before') },
+    { key: 'after', to: turns.value?.after, icon: 'down', label: t('records.after') },
+]);
+const n = (value) => formatNumber(value, { locale: locale.value, decimals: 0 });
+const host = ref(null);
+const isWide = useGripping(host);
+const BUTTON = [62, 62];
+/** Where it stands takes the corner of the head on a page of its own. */
+const corner = computed(() => [560, props.stands]);
 </script>
 
 <template>
-  <header class="rec">
-    <p v-if="backTo && openable(backTo)" class="rec__back">
-      <RouterLink :to="openable(backTo)"><UiIcon name="chevron" class="rec__mark" :size="16" />{{ backLabel }}</RouterLink>
-    </p>
-    <div class="rec__top">
-      <div class="rec__is">
-        <p v-if="kind" class="rec__kind">{{ kind }}</p>
-        <component :is="`h${level}`" class="rec__name"><bdi>{{ name }}</bdi></component>
-        <p v-if="under" class="rec__under"><bdi>{{ under }}</bdi></p>
+  <header ref="host" class="rec" :class="{ 'is-wide': isWide, 'rec--stands': $slots.standing }">
+    <Piece class="rec__piece" :hue="hue" :cuts="opens ? { te: BUTTON } : {}" :grips="$slots.standing ? { be: corner } : {}">
+      <p v-if="back" class="rec__back">
+        <RouterLink :to="back"><UiIcon name="chevron" class="rec__mark" :size="16" />{{ backLabel }}</RouterLink>
+      </p>
+      <div class="rec__top">
+        <div class="rec__is">
+          <p v-if="kind" class="rec__kind">{{ kind }}</p>
+          <component :is="`h${level}`" class="rec__name"><bdi>{{ name }}</bdi></component>
+          <p v-if="under" class="rec__under"><bdi>{{ under }}</bdi></p>
+        </div>
+        <div v-if="$slots.acts || turns" class="rec__acts" :class="{ 'rec__acts--cut': opens }">
+          <slot name="acts" />
+          <div v-if="turns" class="rec__turns">
+            <span class="rec__at num">{{ n(turns.at) }}/{{ n(turns.of) }}</span>
+            <template v-for="way in ways" :key="way.key">
+              <RouterLink v-if="typeof way.to === 'string'" class="rec__turn" :to="way.to" :aria-label="way.label" :title="way.label"><UiIcon :name="way.icon" :size="18" /></RouterLink>
+              <button v-else type="button" class="rec__turn" :disabled="!way.to" :aria-label="way.label" :title="way.label" @click="way.to?.()"><UiIcon :name="way.icon" :size="18" /></button>
+            </template>
+          </div>
+        </div>
       </div>
-      <div v-if="$slots.figure" class="rec__figure">
-        <p v-if="figureLabel" class="rec__label">{{ figureLabel }}</p>
-        <p class="rec__value figure-column"><slot name="figure" /></p>
+      <div v-if="$slots.figure || facts.length" class="rec__foot">
+        <div v-if="$slots.figure" class="rec__figure">
+          <p v-if="figureLabel" class="rec__label">{{ figureLabel }}</p>
+          <p class="rec__value"><slot name="figure" /></p>
+          <p v-if="$slots.says" class="rec__says"><slot name="says" /></p>
+        </div>
+        <dl v-if="facts.length" class="rec__told">
+          <div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><FigureText v-if="fact.metric" :metric="fact.metric" :kind="fact.kind ?? 'money'" /><bdi v-else>{{ fact.value }}</bdi> <ChangeBadge v-if="fact.change" class="rec__moved" v-bind="fact.change" /></dd></div>
+        </dl>
       </div>
-    </div>
-    <div v-if="$slots.standing || $slots.acts" class="rec__row">
-      <div v-if="$slots.standing" class="rec__standing"><slot name="standing" /></div>
-      <div v-if="$slots.acts" class="rec__acts"><slot name="acts" /></div>
-    </div>
+      <template v-if="opens" #cut><RoundWay :to="opens" :label="t('record.openAlone')" on /></template>
+    </Piece>
+    <Piece v-if="$slots.standing" class="rec__standing" :hue="standsIn" :style="{ '--stands': `${stands - 10}px` }"><slot name="standing" /></Piece>
   </header>
 </template>
 
 <style scoped>
-.rec { min-width: 0; }
-.rec__back { margin: 0 0 var(--space-2); font-size: var(--type-1); }
-.rec__back a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; color: var(--text-2); text-decoration: none; }
+.rec { position: relative; display: grid; gap: var(--frame-gap); min-width: 0; }
+.rec__piece { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) var(--space-5) var(--space-5); }
+.rec__back { margin: 0 0 calc(var(--space-3) * -1); font-size: var(--type-1); }
+.rec__back a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; color: var(--text-2); text-decoration: none; }
 .rec__back a:hover { text-decoration: underline; }
 html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
-.rec__top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); }
-.rec__is { flex: 1 1 18rem; min-width: 0; }
-.rec__kind { margin: 0; font-size: var(--type-1); color: var(--text-3); }
-.rec__name { margin: 0; font-size: var(--type-5); font-weight: 500; line-height: var(--leading-head); overflow-wrap: anywhere; }
-.rec__under { margin: var(--space-1) 0 0; font-size: var(--type-2); color: var(--text-2); overflow-wrap: anywhere; }
-.rec__figure { flex: 0 1 auto; min-width: 0; text-align: end; }
-.rec__label { margin: 0; font-size: var(--type-1); color: var(--text-3); }
-.rec__value { margin: 0; font-size: var(--type-5); font-weight: 300; line-height: var(--leading-tight); white-space: nowrap; }
-.rec__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-block-start: var(--space-4); }
-.rec__standing { flex: 1 1 16rem; min-width: 0; }
-.rec__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.rec__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3) var(--space-4); }
+.rec__is { flex: 1 1 auto; min-width: 0; }
+.rec__kind { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
+.rec__name { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.rec__under { margin: var(--space-1) 0 0; font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); overflow-wrap: anywhere; }
+.rec__acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+.rec__acts--cut { margin-inline-end: var(--space-7); }
+.rec__turns { display: flex; align-items: center; gap: var(--space-1); }
+.rec__at { padding-inline: var(--space-1); font-size: var(--type-0); color: var(--text-2); }
+.rec__turn { display: grid; place-items: center; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: var(--corner-pill); background: var(--up); color: var(--text); cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
+.rec__turn:hover:not(:disabled) { background: var(--bone); color: var(--on-bone); }
+.rec__turn:disabled { opacity: 0.45; cursor: default; }
+.rec__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); margin-block-start: auto; }
+.rec__label { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
+.rec__value { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); white-space: nowrap; }
+.rec__value :deep(.fig__after), .rec__value :deep(.fig__code) { font-size: 0.5em; }
+.rec__says { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); max-inline-size: 60ch; margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
+.rec__moved { font-size: var(--type-0); }
+.rec__told { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; }
+.rec__told dt { font-size: var(--type-0); color: var(--text-2); }
+.rec__told dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.rec__standing { padding: var(--space-4) var(--space-5); }
+.is-wide .rec__piece { min-block-size: 256px; }
+.is-wide .rec__name { font-size: var(--figure-large); }
+.is-wide .rec__value { font-size: var(--figure-lead); }
+.is-wide.rec--stands .rec__standing { position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: 550px; block-size: var(--stands); display: grid; align-content: center; }
+.is-wide.rec--stands .rec__foot { max-inline-size: calc(100% - 580px); }
 @media (max-width: 640px) {
-    .rec__name { font-size: var(--type-4); }
-    .rec__value { font-size: var(--type-4); }
-    .rec__figure { text-align: start; }
+    .rec__piece { gap: var(--space-3); padding: var(--space-4); }
+    .rec__top { flex-wrap: wrap; }
+    .rec__value { font-size: var(--figure-large); }
+    .rec__standing { padding: var(--space-4); }
+    .rec__at { display: none; }
 }
+/* On black ground a black button has no edge: there it is of the block it belongs to. */
+html[data-theme='dark'] .rec :deep(.way--on) { --way-a: var(--fill-a); --way-b: var(--fill-b); --way-ink: var(--on); }
 </style>

@@ -14,7 +14,11 @@
  * The same part draws the row in a narrow window, where a table cannot stand: it is already two lines and no cell of
  * it is a column of its own.
  */
-defineProps({
+import { computed } from 'vue';
+import { formatDate, formatNumber } from '../../lib/format.js';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({
     name: { type: String, required: true },
     /**
      * What the name is, for a screen reader: the customer, the supplier, the party. A register read as lines has no
@@ -27,42 +31,75 @@ defineProps({
     /** The day it bears. */
     when: { type: String, default: null },
     /** What is not ordinary about it, in the server's own words. Empty on an ordinary row. */
+    /** Words, or `{ word, rests: true }` for one that only says what the row is and asks for nothing: it has no lime. */
     standing: { type: Array, default: () => [] },
+    /** The day it bears as the server sent it: it then stands before the row as a leaf of the calendar, and `when` is only read aloud. */
+    day: { type: String, default: null },
+    /** How far it has gone, one mark for each step it has: `done`, `part`, `none`, `off`. */
+    gone: { type: Array, default: () => [] },
+    /** The same in words. */
+    goneSaid: { type: String, default: null },
+    hue: { type: String, default: 'teal' },
     /** Said of the figure where the column needs naming, for a screen reader. */
     figureLabel: { type: String, default: null },
+});
+
+const { locale } = useI18n();
+/** The day and the month of the leaf, taken out of the date as it is written everywhere else, so that the zone is the same. */
+const leaf = computed(() => {
+    if (!props.day) return null;
+    const words = formatDate(props.day, locale.value).replace(/[\u200e\u200f\u2066-\u2069]/g, '');
+    const [year, number] = [words.match(/\d{4}/)?.[0] ?? '', words.match(/(?<!\d)\d{1,2}(?!\d)/)?.[0]];
+    if (!number) return null;
+
+    return { number: formatNumber(Number(number), { locale: locale.value }), month: words.replace(year, '').replace(/(?<!\d)\d{1,2}(?!\d)/, '').replace(/[,،\s]+/g, ' ').trim(), year: year === String(new Date().getFullYear()) ? null : year };
 });
 </script>
 
 <template>
-  <span class="line">
-    <span class="line__name" dir="auto"><span v-if="nameLabel" class="sr-only">{{ nameLabel }}</span>{{ name }}</span>
+  <span class="line" :class="[`hue-${hue}`, { 'line--day': leaf }]">
+    <span v-if="leaf" class="line__leaf" aria-hidden="true"><b class="num">{{ leaf.number }}</b><span>{{ leaf.month }}</span></span>
+    <span class="line__name" dir="auto"><span v-if="nameLabel" class="sr-only">{{ nameLabel }}</span><bdi>{{ name }}</bdi></span>
     <span class="line__figure figure-column">
       <span v-if="figureLabel" class="sr-only">{{ figureLabel }}</span>
       <slot />
     </span>
     <span class="line__under">
       <bdi v-if="mark" class="line__mark num">{{ mark }}</bdi>
-      <span v-if="when" class="line__when"><bdi>{{ when }}</bdi></span>
+      <span v-if="when" class="line__when" :class="{ 'sr-only': leaf && !leaf.year }"><bdi>{{ when }}</bdi></span>
+      <span v-if="gone.length" class="line__gone"><i v-for="(at, n) in gone" :key="n" :class="`is-${at}`" aria-hidden="true" /><span v-if="goneSaid" class="sr-only">{{ goneSaid }}</span></span>
       <slot name="under" />
     </span>
     <span v-if="standing.filter(Boolean).length > 0" class="line__standing">
-      <span v-for="word in standing.filter(Boolean)" :key="word">{{ word }}</span>
+      <span v-for="one in standing.filter(Boolean)" :key="one.word ?? one" :class="{ 'is-resting': one.rests }">{{ one.word ?? one }}</span>
     </span>
   </span>
 </template>
 
 <style scoped>
-.line {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-4);
-    min-width: 0;
-}
-.line__name { font-size: var(--type-2); font-weight: 500; overflow-wrap: anywhere; }
-.line__figure { font-size: var(--type-2); text-align: end; white-space: nowrap; }
-.line__under { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); min-width: 0; font-size: var(--type-1); color: var(--text-3); }
+.line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-4); min-width: 0; }
+.line--day { grid-template-columns: 52px minmax(0, 1fr) auto; column-gap: var(--space-3); }
+/* A leaf of the calendar. On the row that is read it takes the hue of what is chosen. */
+.line__leaf { grid-row: 1 / span 2; align-self: center; display: grid; align-content: center; justify-items: center; block-size: 48px; padding-block-end: var(--space-1); border-radius: var(--corner-small); background: var(--up); font-size: var(--type-0); line-height: var(--leading-tight); color: var(--text-2); white-space: nowrap; }
+.line__leaf b { font-size: var(--type-3); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
+[aria-current='true'] .line__leaf, [aria-current='true'] .line__leaf b { background-color: var(--accent); color: var(--on-accent); }
+.line__name { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+/* As wide in every row, and kept to the side of the figures, so that the points stand under each other in both languages. */
+.line__figure { min-inline-size: 142px; font-size: var(--type-2); font-weight: var(--weight-figure); text-align: var(--side-of-figures); white-space: nowrap; }
+.line__figure :deep(.fig__after) { font-weight: var(--weight-text); }
+.line__under { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-width: 0; font-size: var(--type-0); color: var(--text-3); }
 .line__mark { font-variant-numeric: tabular-nums; }
 .line__when { white-space: nowrap; }
-.line__standing { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1) var(--space-3); font-size: var(--type-1); color: var(--text-2); text-align: end; }
+/* The way of the document in short: one bar for each of its stations. */
+.line__gone { display: inline-flex; gap: var(--space-1); }
+.line__gone i { inline-size: 20px; block-size: 7px; border-radius: var(--corner-pill); background: var(--ring-rest); }
+.line__gone .is-done { background: linear-gradient(180deg, var(--hue-lit), var(--hue)); }
+.line__gone .is-part { background: repeating-linear-gradient(135deg, var(--hue) 0 2px, transparent 2px 4px); box-shadow: inset 0 0 0 1px var(--hue); }
+.line__gone .is-off { opacity: 0.4; }
+.line__standing { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--type-0); font-weight: var(--weight-word); color: var(--text-2); text-align: end; }
+.line__standing > span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.line__standing > span::before { content: ''; flex: none; inline-size: 8px; block-size: 8px; border-radius: var(--corner-pill); background: var(--signal); box-shadow: inset 0 0 0 1.5px var(--signal-ink); }
+.line__standing > .is-resting::before { background: none; box-shadow: inset 0 0 0 1.5px var(--text-3); }
+/* A card stands by itself: its name has the room, and its amount is as wide as it is. */
+@media (max-width: 640px) { .line__figure { min-inline-size: 0; } }
 </style>
