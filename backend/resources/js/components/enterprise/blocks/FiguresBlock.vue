@@ -115,7 +115,7 @@ a.lead__link:focus-visible::after { outline: 2px solid var(--signal-ink); outlin
 a.rest__link::after { content: ''; position: absolute; inset: 0; }
 a.rest__link:focus-visible { outline: none; }
 a.rest__link:focus-visible::after { outline: 2px solid var(--signal-ink); outline-offset: -3px; border-radius: var(--radius-sm); }
-.rest__note { display: block; margin-block-start: 2px; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.rest__note { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .rest__course { margin: 0; line-height: 0; }
 .rest__moved { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--type-0); color: var(--text-muted); }
 .rest__value { margin: 0; font-size: var(--type-2); font-weight: 400; color: var(--text); font-variant-numeric: tabular-nums; text-align: end; }

@@ -165,7 +165,7 @@ const nameOf = (cells) => {
  * A reading under a name is one line long and never widens the table: a cell that does not wrap makes the grid as wide
  * as its longest sentence, which pushed a glossary of 25 readings sideways out of its own sheet.
  */
-.rows__notes { max-inline-size: 64ch; margin-block-start: 2px; font-size: var(--type-0); color: var(--text-muted); }
+.rows__notes { max-inline-size: 64ch; margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-muted); }
 /* A name and its notes want the room a sentence was taking in a column of its own. */
 @media (min-width: 641px) { .rows:has(.rows__notes) :deep(td:first-child) { min-width: 22rem; } }
 /* Where the reading is all the row has beside its name, it has the width the columns were taking. */
