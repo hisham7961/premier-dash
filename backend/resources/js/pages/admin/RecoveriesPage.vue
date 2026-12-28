@@ -3,25 +3,28 @@
  * Letting colleagues back in who lost their phone and their recovery codes: every recovery that was
  * opened, and the form that opens another.
  *
- * What stands in the reader's own way is said before the form: opening one takes a second factor of
- * their own, and nobody but two others could do the same for them.
+ * The ones that are still open stand first, because each of them waits for somebody; what is over follows. What stands in
+ * the reader's own way is said before the form: opening one takes a second factor of their own. That nobody but two others
+ * could do the same for them stands under the list with how long a link waits, which is set once and read for years.
  */
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ActForm from '../../components/legal/ActForm.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
-import DataTable from '../../components/DataTable.vue';
+import NothingYet from '../../components/legal/NothingYet.vue';
 import OpenRecovery from '../../components/recovery/OpenRecovery.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import RecoveryLink from '../../components/recovery/RecoveryLink.vue';
+import Register from '../../components/layout/Register.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import RowList from '../../components/legal/RowList.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import TablePager from '../../components/TablePager.vue';
 import UiButton from '../../components/UiButton.vue';
-import UiCard from '../../components/UiCard.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { recoveries as api } from '../../api/endpoints.js';
+import { asWritten } from '../../lib/bilingual.js';
 import { formatDateTime } from '../../lib/format.js';
 import { lengthOf, toneOf, word } from '../../lib/recoveries.js';
 import { useI18n } from '../../i18n/index.js';
@@ -39,13 +42,23 @@ const list = useResource((signal) => api.list(params(), signal));
 const rows = computed(() => list.data.value?.data ?? []);
 const meta = computed(() => list.data.value?.meta ?? null);
 
-const columns = computed(() => [
-    { key: 'account', label: t('recovery.who'), primary: true },
-    { key: 'state', label: t('recovery.state') },
-    { key: 'opened_by', label: t('recovery.openedBy') },
-    { key: 'opened_at', label: t('recovery.openedAt'), nowrap: true },
-    { key: 'ended_at', label: t('recovery.ended'), nowrap: true },
-]);
+const at = (moment) => formatDateTime(moment, locale.value);
+const line = (row) => ({
+    key: row.id,
+    name: asWritten(row.account.name),
+    to: `/admin/recoveries/${row.id}`,
+    about: [
+        t('recovery.openedByAt', { name: asWritten(row.opened_by), at: at(row.opened_at) }),
+        row.ended_at ? t('recovery.endedOn', { at: at(row.ended_at) }) : null,
+    ],
+    state: word(row.state, locale.value),
+    tone: toneOf(row.state),
+});
+/** Each that is open waits for somebody, so they come first; what is over is there to be looked up. */
+const parts = computed(() => [
+    { key: 'open', label: t('recovery.stillOpen'), rows: rows.value.filter((row) => !row.ended_at).map(line) },
+    { key: 'over', label: t('recovery.over'), rows: rows.value.filter((row) => row.ended_at).map(line) },
+].filter((part) => part.rows.length > 0));
 
 /** Fewer than two others leave this reader with no way back into their own account. */
 const alone = computed(() => {
@@ -111,43 +124,37 @@ onMounted(async () => {
 
 <template>
   <PageBody>
-    <PageHeader :title="t('recovery.title')" :subtitle="t('recovery.subtitle')">
-      <template #actions>
-        <UiButton v-if="meta?.has_second_factor" variant="primary" @click="openFor(null)">{{ t('recovery.open') }}</UiButton>
-      </template>
-    </PageHeader>
+    <PageHeader :title="t('recovery.title')" />
 
     <ResourceState :resource="list" :rows="6">
-      <AlertBanner v-if="!meta.has_second_factor" tone="warning" :title="t('recovery.yours.title')" :body="t('recovery.yours.body')">
-        <template #actions><router-link to="/settings" class="go">{{ t('recovery.yours.go') }}</router-link></template>
-      </AlertBanner>
-      <AlertBanner v-else-if="alone" tone="info" :title="t('recovery.alone.title')" :body="alone" />
+      <!-- Without it nothing on this page can be done, so it stands before the list and is the way out. -->
+      <section v-if="!meta.has_second_factor" class="first on-signal">
+        <h2>{{ t('recovery.yours.title') }}</h2>
+        <p>{{ t('recovery.yours.body') }}</p>
+        <router-link to="/settings" class="first__go">{{ t('recovery.yours.go') }}</router-link>
+      </section>
 
-      <UiCard :padded="false">
-        <DataTable
-          :columns="columns"
-          :rows="rows"
-          :empty-text="t('recovery.none')"
-          :row-to="(row) => `/admin/recoveries/${row.id}`"
-        >
-          <template #cell-account="{ row }">
-            <router-link :to="`/admin/recoveries/${row.id}`" class="name" @click.stop><bdi>{{ row.account.name }}</bdi></router-link>
-            <bdi class="under">{{ row.account.signs_in_as }}</bdi>
-          </template>
-          <template #cell-state="{ row }"><StatusChip :tone="toneOf(row.state)" :label="word(row.state, locale)" /></template>
-          <template #cell-opened_by="{ row }"><bdi>{{ row.opened_by }}</bdi></template>
-          <template #cell-opened_at="{ row }">{{ formatDateTime(row.opened_at, locale) }}</template>
-          <template #cell-ended_at="{ row }">{{ row.ended_at ? formatDateTime(row.ended_at, locale) : t('recovery.stillOpen') }}</template>
-        </DataTable>
-        <template v-if="meta.total > meta.per_page" #footer>
-          <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
-        </template>
-      </UiCard>
+      <Register :label="t('recovery.title')" :noun="t('recovery.title')" :held="meta.total" :notes="[t('recovery.subtitle')]">
+        <template v-if="meta.has_second_factor" #acts><UiButton variant="primary" @click="openFor(null)">{{ t('recovery.open') }}</UiButton></template>
+        <div class="ground">
+          <NothingYet v-if="rows.length === 0" :text="t('recovery.none')" />
+          <section v-for="part in parts" :key="part.key">
+            <h2 class="ground__part">{{ part.label }}</h2>
+            <RowList bare :rows="part.rows" />
+          </section>
+        </div>
+        <template v-if="meta.total > meta.per_page" #foot><TablePager :meta="meta" @page="setPage" @per-page="setPerPage" /></template>
+      </Register>
 
-      <div class="terms">
-        <p>{{ isolateFigures(waits) }}</p>
-        <UiButton v-if="meta.terms.may_change" size="sm" @click="changing = true">{{ t('recovery.terms.change') }}</UiButton>
-      </div>
+      <Sheet>
+        <SheetPart v-if="alone" beside :title="t('recovery.yourOwn')">
+          <p class="says"><strong>{{ t('recovery.alone.title') }}.</strong> {{ alone }}</p>
+        </SheetPart>
+        <SheetPart beside :title="t('recovery.waitTitle')">
+          <p class="says">{{ isolateFigures(waits) }}</p>
+          <UiButton v-if="meta.terms.may_change" class="change" size="sm" @click="changing = true">{{ t('recovery.terms.change') }}</UiButton>
+        </SheetPart>
+      </Sheet>
 
       <OpenRecovery :open="opening" :meta="meta" :person="person" @opened="opened" @close="opening = false" />
       <ActForm
@@ -170,10 +177,13 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.go { font-weight: 500; font-size: var(--type-1); color: var(--brand-ink); text-decoration-line: underline; }
-.name { font-weight: 500; color: var(--text); text-decoration: none; }
-.name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; font-size: var(--type-0); color: var(--text-muted); overflow-wrap: anywhere; }
-.terms { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.terms p { flex: 1 1 20rem; margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.first { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-5); border-radius: var(--corner-tile); }
+.first > * { margin: 0; max-width: 46rem; }
+.first h2 { font-size: var(--type-3); font-weight: 500; }
+.first__go { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; color: inherit; }
+.ground { display: grid; gap: var(--space-5); padding: var(--space-4) var(--space-5); background: var(--tile); border-radius: var(--corner-tile); --control-ground: var(--up); }
+.ground__part { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-3); }
+.says { margin: 0; max-width: 46rem; line-height: var(--leading-body); color: var(--text-2); }
+.says strong { font-weight: 500; color: var(--text); }
+.change { margin-block-start: var(--space-3); }
 </style>

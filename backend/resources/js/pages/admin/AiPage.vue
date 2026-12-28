@@ -1,13 +1,11 @@
 <script setup>
 /*
- * The AI Control Center.
+ * The assistant's connection: can a question be answered, what does it cost, and what may leave.
  *
- * The design problem here is honesty about state. "AI: on" would be a lie five different ways,
- * so the top of the page is a row of the five facts that have to be true before a question can
- * be answered — configured, switched on, connection checked, a model has answered, a provider
- * is approved for something — and each one that is false appears again, as a sentence, in the
- * list of what is in the way. A reader should be able to tell from the top of the screen which
- * single thing to do next.
+ * "AI: on" would be a lie five different ways, so what leads is one word, ready or not, and beside it on the signal exactly
+ * what is in the way, a sentence each. A reader can tell from the top of the screen which single thing to do next. What was
+ * spent of the limit stands with it. Then who receives what, which models answer and who is asked first, each a row that
+ * says only what differs; the address, the key and the waiting times are written once and are folded.
  *
  * Three things this page is careful about:
  *
@@ -22,27 +20,32 @@
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import UiCard from '../../components/UiCard.vue';
+import ActDialog from '../../components/legal/ActDialog.vue';
+import AskOnce from '../../components/legal/AskOnce.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
+import NothingYet from '../../components/legal/NothingYet.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
-import UiModal from '../../components/UiModal.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import UiSwitch from '../../components/UiSwitch.vue';
-import StatusChip from '../../components/StatusChip.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
 import ConversationsKept from '../../components/ConversationsKept.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import ProgressBar from '../../components/ProgressBar.vue';
 import { ai } from '../../api/endpoints.js';
+import { useAsk } from '../../composables/useAsk.js';
 import { useResource } from '../../composables/useResource.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatDate } from '../../lib/format.js';
+import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { ApiError } from '../../api/client.js';
 
 const ui = useUiStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
+const { asked, ask, answer } = useAsk();
 
 const { data, state, load, blocked } = useResource(() => ai.status());
 
@@ -66,15 +69,17 @@ const verifyBusy = ref(false);
 
 const discoverFor = ref('');
 
-/* Each of the five facts, as a chip. A false one is not hidden — it is the answer. */
+/* The four facts that have to be true before a question can be answered, and where the gateway stands. A false one is not hidden. */
 const facts = computed(() => {
     const g = gateway.value;
     if (!g) return [];
+
     return [
-        { on: g.configured, yes: t('ai.gateway.configured'), no: t('ai.gateway.notConfigured') },
-        { on: g.enabled, yes: t('ai.gateway.enabled'), no: t('ai.gateway.disabled') },
-        { on: g.connection_checked, yes: t('ai.gateway.checked'), no: t('ai.gateway.notChecked') },
-        { on: g.generation_verified, yes: t('ai.gateway.generated'), no: t('ai.gateway.notGenerated') },
+        { key: 'set', on: g.configured, value: t(g.configured ? 'ai.gateway.configured' : 'ai.gateway.notConfigured') },
+        { key: 'on', on: g.enabled, value: t(g.enabled ? 'ai.gateway.enabled' : 'ai.gateway.disabled') },
+        { key: 'checked', on: g.connection_checked, value: t(g.connection_checked ? 'ai.gateway.checked' : 'ai.gateway.notChecked'), when: g.checked_at },
+        { key: 'answered', on: g.generation_verified, value: t(g.generation_verified ? 'ai.gateway.generated' : 'ai.gateway.notGenerated'), when: g.generated_at },
+        ...(g.configured ? [{ key: 'where', on: g.on_private_network, value: t(g.on_private_network ? (g.on_loopback ? 'ai.gateway.onLoopback' : 'ai.gateway.onPrivateNetwork') : 'ai.gateway.offPrivateNetwork') }] : []),
     ];
 });
 
@@ -157,6 +162,9 @@ async function discover() {
 }
 
 async function savePrivacy(mode) {
+    if (mode === 'approved' && !await ask({
+        title: t('ai.privacy.approved'), body: t('ai.privacy.approvedWarning'), action: t('ai.privacy.approve'), danger: true,
+    })) return;
     busy.value = true;
     try {
         await ai.savePrivacy({ mode });
@@ -243,7 +251,8 @@ function editProfile(profile) {
             purpose: profile.purpose,
             max_classification: profile.carries_up_to,
             is_enabled: profile.enabled,
-            models: [],
+            // The whole order goes with every save, so what stands in it is what is on record.
+            models: (profile.steps ?? []).map((step) => String(step.ai_model_id)),
         }
         : { key: '', name: '', name_ar: '', purpose: 'chat', max_classification: 'internal', is_enabled: false, models: [] };
 }
@@ -255,6 +264,49 @@ function editBudget(budget) {
         ? { scope: budget.scope, period: budget.period, limit_usd: budget.limit, warn_at_fraction: '0.8', is_enabled: true }
         : { scope: 'global', period: 'monthly', limit_usd: '', warn_at_fraction: '0.8', is_enabled: true };
 }
+
+/* ── The order models are asked in ──────────────────────────────────────────────────────── */
+
+const nameOfModel = (id) => modelOptions.value.find(({ value }) => value === id)?.label ?? id;
+const addable = computed(() => modelOptions.value.filter(({ value }) => !(draft.value.models ?? []).includes(value)));
+function askAlso(id) {
+    if (id) draft.value.models = [...draft.value.models, id];
+}
+function askEarlier(at) {
+    const order = [...draft.value.models];
+    [order[at - 1], order[at]] = [order[at], order[at - 1]];
+    draft.value.models = order;
+}
+function askNoMore(at) {
+    draft.value.models = draft.value.models.filter((id, index) => index !== at);
+}
+
+const yesOrNo = computed(() => [
+    { value: '', label: t('ai.models.unknown') },
+    { value: 'true', label: t('app.yes') },
+    { value: 'false', label: t('app.no') },
+]);
+/** The three things a model may or may not do. Unknown is a third answer, not a no. */
+const CAN = [
+    { field: 'supports_tools', id: 'd-tools', label: 'ai.models.supportsTools', hint: null },
+    { field: 'supports_transcription', id: 'd-transcribe', label: 'ai.models.supportsTranscription', hint: 'ai.models.supportsTranscriptionHint' },
+    { field: 'supports_web_search', id: 'd-web-search', label: 'ai.models.supportsWebSearch', hint: 'ai.models.supportsWebSearchHint' },
+];
+
+/** What saving comes to, beside its button. */
+const editorSays = computed(() => {
+    const { kind } = editing.value ?? {};
+    if (kind === 'provider') {
+        const level = classification(draft.value.max_classification);
+        if (!draft.value.is_enabled) return t('ai.providers.saysOff');
+
+        return draft.value.max_classification === 'none' ? t('ai.providers.saysNothing') : t(draft.value.is_local ? 'ai.providers.saysLocal' : 'ai.providers.saysUpTo', { level });
+    }
+    if (kind === 'model') return blank(draft.value.cost_input_per_million) === null || blank(draft.value.cost_output_per_million) === null ? t('ai.models.priceUnknownHint') : null;
+    if (kind === 'profile') return t('ai.profiles.orderHint');
+
+    return kind === 'budget' ? t('ai.budgets.says') : null;
+});
 
 const editorTitle = computed(() => {
     if (!editing.value) return '';
@@ -348,6 +400,49 @@ function usd(value) {
     return `${trimmed} USD`;
 }
 
+/* ── What each row says ─────────────────────────────────────────────────────────────────── */
+
+const said = (parts) => parts.filter(Boolean).join('. ');
+const number = (value) => formatNumber(value, { locale: locale.value });
+
+/** What a provider receives. That it is in use is the usual state and is not said. */
+const providerSays = (provider) => said([
+    provider.enabled ? null : t('ai.notInUse'),
+    provider.approved_for_nothing ? t('ai.providers.approvedForNothing') : `${t('ai.providers.approvedFor')}: ${classification(provider.approved_for)}`,
+    provider.approved_for_nothing || provider.effective_ceiling === provider.approved_for ? null : `${t('ai.providers.effectiveCeiling')}: ${classification(provider.effective_ceiling)}`,
+    provider.local ? t('ai.providers.local') : null,
+    provider.approved_at ? `${t('ai.providers.approvedAt')} ${formatDate(provider.approved_at, locale.value)}` : null,
+]);
+/** What a model is known to do, and what nobody has established. */
+const modelCan = (model) => {
+    const names = (answer) => CAN.filter(({ field }) => model[field] === answer).map(({ label }) => t(label));
+    const can = names(true);
+    const open = names(null);
+
+    return said([
+        can.length ? t('ai.models.can', { what: formatList(can, locale.value) }) : null,
+        open.length ? t('ai.models.notKnown', { what: formatList(open, locale.value) }) : null,
+        model.context_window ? `${t('ai.models.contextWindow')} ${number(model.context_window)}` : null,
+    ]);
+};
+const modelStands = (model) => said([
+    model.enabled === false ? t('ai.notInUse') : null,
+    model.generation_verified ? null : t(model.listed ? 'ai.models.listed' : 'ai.models.notListed'),
+    model.price_known ? null : t('ai.models.priceUnknown'),
+]);
+const profileSays = (profile) => said([
+    profile.enabled ? null : t('ai.notInUse'),
+    `${t('ai.profiles.carriesUpTo')}: ${classification(profile.carries_up_to)}`,
+    (profile.steps ?? []).length ? `${t('ai.profiles.order')}: ${profile.steps.map((step) => step.gateway_name ?? step.model).join(locale.value === 'ar' ? '، ثم ' : ', then ')}` : tn('ai.profiles.modelCount', profile.models ?? 0),
+]);
+
+/* ── What was spent ─────────────────────────────────────────────────────────────────────── */
+
+const isSpent = (budget) => budget.remaining === '0.000000';
+const budgetName = (budget) => `${t(budget.scope === 'global' ? 'ai.budgets.global' : 'ai.budgets.perUser')}, ${t(budget.period === 'daily' ? 'ai.budgets.daily' : 'ai.budgets.monthly')}`;
+/** The limit closest to its end leads. */
+const tightest = computed(() => [...budgets.value].sort((one, other) => Number(other.fraction) - Number(one.fraction))[0] ?? null);
+
 function classification(level) {
     return t(`ai.classification.${level}`, {}, level);
 }
@@ -360,735 +455,292 @@ onMounted(async () => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('ai.title')" :subtitle="t('ai.subtitle')" />
+        <PageHeader :title="t('ai.title')" />
 
-        <StateBlock v-if="blocked" :state="state" @retry="load" />
+        <StateBlock v-if="blocked" :state="state" page @retry="load" />
         <StateBlock v-else-if="!picture" state="loading" :rows="5" />
 
         <template v-else>
-            <UiCard>
-                <template #header>
-                    <div class="ai-state">
-                        <StatusChip
-                            :tone="picture.ready ? 'positive' : 'warning'"
-                            :label="picture.ready ? t('ai.ready') : t('ai.notReady')"
-                        />
-                        <StatusChip
-                            v-for="(fact, index) in facts"
-                            :key="index"
-                            :tone="fact.on ? 'positive' : 'neutral'"
-                            :label="fact.on ? fact.yes : fact.no"
-                        />
-                        <StatusChip
-                            v-if="gateway.configured"
-                            :tone="gateway.on_private_network ? 'positive' : 'danger'"
-                            :label="gateway.on_private_network
-                                ? (gateway.on_loopback ? t('ai.gateway.onLoopback') : t('ai.gateway.onPrivateNetwork'))
-                                : t('ai.gateway.offPrivateNetwork')"
-                        />
-                    </div>
-                </template>
-
-                <div v-if="blockers.length" class="ai-blockers">
-                    <p class="t-label ai-blockers__title">{{ t('ai.inTheWay') }}</p>
-                    <ul class="ai-blockers__list">
-                        <li v-for="(line, index) in blockers" :key="index" class="t-body-sm">{{ line }}</li>
+            <div class="first">
+                <Tile :title="t('ai.state')" :wide="picture.ready ? 7 : 4">
+                    <p class="lead">{{ t(picture.ready ? 'ai.answers' : 'ai.answersNot') }}</p>
+                    <ul class="facts">
+                        <li v-for="fact in facts" :key="fact.key" :class="{ 'facts--no': !fact.on }">{{ fact.value }}<span v-if="fact.when" class="quiet">{{ ' ' }}<bdi>{{ formatDate(fact.when, locale) }}</bdi></span></li>
                     </ul>
-                </div>
-                <p v-else class="t-body-sm ai-muted">{{ picture.privacy.explained }}</p>
-            </UiCard>
+                    <template #foot>
+                        <UiButton :loading="probing" :disabled="!gateway.configured" @click="probe">{{ t('ai.gateway.probe') }}</UiButton>
+                        <p class="quiet">{{ t('ai.gateway.probeNote') }}</p>
+                    </template>
+                </Tile>
 
-            <!-- ── Gateway ───────────────────────────────────────────────────────────── -->
-            <UiCard :title="t('ai.gateway.title')">
-                <template #actions>
-                    <StatusChip
-                        :tone="gateway.key ? 'positive' : 'neutral'"
-                        :label="gateway.key ? t('ai.gateway.keySaved') : t('ai.gateway.keyMissing')"
-                    />
-                    <UiButton :loading="probing" :disabled="!gateway.configured" @click="probe">
-                        {{ t('ai.gateway.probe') }}
-                    </UiButton>
-                </template>
+                <Tile v-if="blockers.length" rank="signal" :title="t('ai.inTheWay')" :wide="4">
+                    <ul class="way"><li v-for="(line, index) in blockers" :key="index">{{ line }}</li></ul>
+                </Tile>
 
-                <form class="ai-form" @submit.prevent="saveGateway">
-                    <UiField
-                        :label="t('ai.gateway.address')"
-                        :hint="t('ai.gateway.addressHint')"
-                        :error="errors.url"
-                        for-id="ai-url"
-                        required
-                    >
-                        <UiInput
-                            id="ai-url"
-                            v-model="form.url"
-                            dir="ltr"
-                            placeholder="http://litellm:4000"
-                            :invalid="Boolean(errors.url)"
-                        />
+                <Tile :title="t('ai.budgets.title')" :period="tightest ? budgetName(tightest) : null" :wide="picture.ready ? 5 : 4">
+                    <template #acts><UiButton size="sm" @click="editBudget(tightest)">{{ t(tightest ? 'app.edit' : 'app.add') }}</UiButton></template>
+                    <p v-if="!tightest">{{ t('ai.budgets.empty') }}</p>
+                    <template v-else>
+                        <p class="lead"><bdi dir="ltr" class="num">{{ usd(tightest.committed) }}</bdi><span class="lead__of">{{ t('ai.budgets.of', { limit: usd(tightest.limit) }) }}</span></p>
+                        <ProgressBar class="bar" :height="6" :percent="Number(tightest.fraction) * 100" :tone="tightest.warn ? 'warning' : 'brand'" :label="t('ai.budgets.committed')" />
+                        <p>{{ t('ai.budgets.remaining') }} <bdi dir="ltr">{{ usd(tightest.remaining) }}</bdi></p>
+                        <p v-if="isSpent(tightest) || tightest.warn" class="bad">{{ t(isSpent(tightest) ? 'ai.budgets.spent' : 'ai.budgets.nearLimit') }}</p>
+                        <p v-if="tightest.unmeasured !== '0.000000'" class="quiet">{{ t('ai.budgets.unmeasured') }} <bdi dir="ltr">{{ usd(tightest.unmeasured) }}</bdi>. {{ t('ai.budgets.unmeasuredHint') }}</p>
+                    </template>
+                </Tile>
+            </div>
+
+            <Sheet :title="t('ai.whoAnswers')">
+                <SheetPart beside :title="t('ai.providers.title')">
+                    <NothingYet v-if="!providers.length" :text="t('ai.providers.empty')" />
+                    <ul v-else class="rows">
+                        <li v-for="provider in providers" :key="provider.key">
+                            <div>
+                                <p class="rows__name"><bdi>{{ provider.name }}</bdi></p>
+                                <p class="quiet"><bdi dir="ltr">{{ provider.kind }}</bdi>. {{ tn('ai.profiles.modelCount', provider.models ?? 0) }}</p>
+                                <p class="quiet" :class="{ bad: provider.enabled && provider.approved_for_nothing }">{{ providerSays(provider) }}</p>
+                            </div>
+                            <UiButton size="sm" :aria-label="`${t('app.edit')}: ${provider.name}`" @click="editProvider(provider)">{{ t('app.edit') }}</UiButton>
+                        </li>
+                    </ul>
+                    <UiButton class="add" size="sm" @click="editProvider(null)">{{ t('ai.providers.add') }}</UiButton>
+                </SheetPart>
+
+                <SheetPart beside :title="t('ai.models.title')" :note="t('ai.models.discoverNote')">
+                    <NothingYet v-if="!models.length" :text="t('ai.models.empty')" />
+                    <ul v-else class="rows">
+                        <li v-for="model in models" :key="model.gateway_name">
+                            <div>
+                                <p class="rows__name"><bdi dir="ltr">{{ model.gateway_name }}</bdi></p>
+                                <p class="quiet"><bdi dir="ltr">{{ model.provider ?? '—' }}</bdi>. {{ modelCan(model) }}</p>
+                                <p v-if="modelStands(model)" class="quiet bad">{{ modelStands(model) }}</p>
+                            </div>
+                            <div class="rows__acts">
+                                <UiButton size="sm" :aria-label="`${t('app.edit')}: ${model.gateway_name}`" @click="editModel(model)">{{ t('app.edit') }}</UiButton>
+                                <UiButton size="sm" variant="ghost" :aria-label="`${t('ai.models.verify')}: ${model.gateway_name}`" :disabled="!model.id || busy" @click="askToVerify(model)">{{ t('ai.models.verify') }}</UiButton>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="add read">
+                        <UiSelect v-model="discoverFor" class="read__of" :aria-label="t('ai.providers.title')" :options="providerOptions" :placeholder="t('ai.providers.title')" :disabled="!providers.length" />
+                        <UiButton :disabled="!discoverFor || busy || !gateway.configured" @click="discover">{{ t('ai.models.discover') }}</UiButton>
+                    </div>
+                </SheetPart>
+
+                <SheetPart beside :title="t('ai.profiles.title')" :note="t('ai.profiles.orderHint')">
+                    <NothingYet v-if="!profiles.length" :text="t('ai.profiles.empty')" />
+                    <ul v-else class="rows">
+                        <li v-for="profile in profiles" :key="profile.key">
+                            <div>
+                                <p class="rows__name">{{ t(`ai.purpose.${profile.purpose}`, {}, profile.purpose) }}</p>
+                                <p class="quiet"><bdi>{{ profile.name }}</bdi>. {{ profileSays(profile) }}</p>
+                            </div>
+                            <UiButton size="sm" :aria-label="`${t('app.edit')}: ${profile.name}, ${t(`ai.purpose.${profile.purpose}`, {}, profile.purpose)}`" @click="editProfile(profile)">{{ t('app.edit') }}</UiButton>
+                        </li>
+                    </ul>
+                    <UiButton class="add" size="sm" :disabled="!models.length" @click="editProfile(null)">{{ t('ai.profiles.add') }}</UiButton>
+                </SheetPart>
+            </Sheet>
+
+            <Sheet :title="t('ai.rules')">
+                <SheetPart beside :title="t('ai.privacy.title')">
+                    <p class="now">{{ t(privacy.protected ? 'ai.privacy.protected' : 'ai.privacy.approved') }}</p>
+                    <p>{{ privacy.explained }}</p>
+                    <p class="quiet">{{ t('ai.privacy.hostedCeiling') }}: {{ classification(privacy.hosted_ceiling) }}</p>
+                    <p v-if="!privacy.protected" class="bad">{{ t('ai.privacy.approvedWarning') }}</p>
+                    <!-- One act, the one that would change it: widening asks once, going back to protected does not. -->
+                    <UiButton v-if="privacy.protected" class="add" size="sm" :disabled="busy" @click="savePrivacy('approved')">{{ t('ai.privacy.approve') }}</UiButton>
+                    <UiButton v-else class="add" variant="primary" :disabled="busy" @click="savePrivacy('protected')">{{ t('ai.privacy.protected') }}</UiButton>
+                </SheetPart>
+                <ConversationsKept />
+                <SheetPart v-if="budgets.length" beside :title="t('ai.budgets.title')">
+                    <ul class="rows">
+                        <li v-for="budget in budgets" :key="`${budget.scope}-${budget.period}`">
+                            <div>
+                                <p class="rows__name">{{ budgetName(budget) }}</p>
+                                <p class="quiet">{{ t('ai.budgets.committed') }} <bdi dir="ltr">{{ usd(budget.committed) }}</bdi> {{ t('ai.budgets.of', { limit: usd(budget.limit) }) }}</p>
+                                <p v-if="isSpent(budget) || budget.warn" class="quiet bad">{{ t(isSpent(budget) ? 'ai.budgets.spent' : 'ai.budgets.nearLimit') }}</p>
+                            </div>
+                            <UiButton size="sm" :aria-label="`${t('app.edit')}: ${budgetName(budget)}`" @click="editBudget(budget)">{{ t('app.edit') }}</UiButton>
+                        </li>
+                    </ul>
+                    <UiButton class="add" size="sm" @click="editBudget(null)">{{ t('app.add') }}</UiButton>
+                </SheetPart>
+            </Sheet>
+
+            <!-- Written once: open until it is set up, one line from then on. -->
+            <FoldedPart :label="t('ai.gateway.title')" :says="gateway.configured ? `${gateway.address}. ${t(gateway.key ? 'ai.gateway.keySaved' : 'ai.gateway.keyMissing')}` : t('ai.gateway.notConfigured')" :open="!gateway.configured">
+                <form class="form" @submit.prevent="saveGateway">
+                    <UiField :label="t('ai.gateway.address')" :hint="t('ai.gateway.addressHint')" :error="errors.url" for-id="ai-url" required>
+                        <UiInput id="ai-url" v-model="form.url" dir="ltr" placeholder="http://litellm:4000" :invalid="Boolean(errors.url)" />
                     </UiField>
-
                     <UiField :label="t('ai.gateway.key')" :hint="t('ai.gateway.keyHint')" :error="errors.key" for-id="ai-key">
-                        <UiInput
-                            id="ai-key"
-                            v-model="form.key"
-                            type="password"
-                            dir="ltr"
-                            autocomplete="off"
-                            :placeholder="gateway.key || '—'"
-                            :invalid="Boolean(errors.key)"
-                        />
+                        <UiInput id="ai-key" v-model="form.key" type="password" dir="ltr" autocomplete="off" :placeholder="gateway.key || '—'" :invalid="Boolean(errors.key)" />
                     </UiField>
-
-                    <div class="ai-form__pair">
-                        <UiField :label="t('ai.gateway.connectTimeout')" for-id="ai-connect">
-                            <UiInput id="ai-connect" v-model="form.timeout_connect" type="number" numeric />
-                        </UiField>
-                        <UiField :label="t('ai.gateway.readTimeout')" for-id="ai-read">
-                            <UiInput id="ai-read" v-model="form.timeout_read" type="number" numeric />
-                        </UiField>
+                    <div class="form__pair">
+                        <UiField :label="t('ai.gateway.connectTimeout')" :error="errors.timeout_connect" for-id="ai-connect"><UiInput id="ai-connect" v-model="form.timeout_connect" type="number" numeric /></UiField>
+                        <UiField :label="t('ai.gateway.readTimeout')" :error="errors.timeout_read" for-id="ai-read"><UiInput id="ai-read" v-model="form.timeout_read" type="number" numeric /></UiField>
                     </div>
-
-                    <UiSwitch v-model="form.enabled" :label="t('ai.gateway.enabled')" />
-                    <p class="t-body-sm ai-muted">{{ t('ai.gateway.enabledHint') }}</p>
-
-                    <p v-if="errors._" class="t-body-sm ai-error" role="alert">{{ errors._ }}</p>
-
-                    <div class="ai-actions">
-                        <UiButton variant="primary" type="submit" :loading="busy">{{ t('app.save') }}</UiButton>
-                        <span v-if="gateway.checked_at" class="t-body-sm ai-muted">
-                            {{ t('ai.gateway.checkedAt') }}: {{ formatDate(gateway.checked_at, locale) }}
-                        </span>
+                    <div>
+                        <UiSwitch v-model="form.enabled" :label="t('ai.gateway.enabled')" />
+                        <p class="quiet">{{ t('ai.gateway.enabledHint') }}</p>
                     </div>
+                    <p v-if="errors._" class="bad" role="alert">{{ errors._ }}</p>
+                    <div><UiButton variant="primary" type="submit" :loading="busy">{{ t('app.save') }}</UiButton></div>
                 </form>
-            </UiCard>
-
-            <!-- ── Privacy ───────────────────────────────────────────────────────────── -->
-            <UiCard :title="t('ai.privacy.title')">
-                <template #actions>
-                    <StatusChip
-                        :tone="privacy.protected ? 'positive' : 'warning'"
-                        :label="privacy.protected ? t('ai.privacy.protected') : t('ai.privacy.approved')"
-                    />
-                </template>
-
-                <p class="t-body-sm">{{ privacy.explained }}</p>
-                <p class="t-body-sm ai-muted">
-                    {{ t('ai.privacy.hostedCeiling') }}: {{ classification(privacy.hosted_ceiling) }}
-                </p>
-
-                <AlertBanner
-                    v-if="!privacy.protected"
-                    tone="warning"
-                    :title="t('ai.privacy.approved')"
-                    :body="t('ai.privacy.approvedWarning')"
-                />
-
-                <div class="ai-actions">
-                    <UiButton
-                        :variant="privacy.protected ? 'primary' : 'secondary'"
-                        :disabled="privacy.protected || busy"
-                        @click="savePrivacy('protected')"
-                    >
-                        {{ t('ai.privacy.protected') }}
-                    </UiButton>
-                    <UiButton :disabled="!privacy.protected || busy" @click="savePrivacy('approved')">
-                        {{ t('ai.privacy.approved') }}
-                    </UiButton>
-                </div>
-            </UiCard>
-
-            <ConversationsKept />
-
-            <!-- ── Providers ─────────────────────────────────────────────────────────── -->
-            <UiCard :title="t('ai.providers.title')">
-                <template #actions>
-                    <UiButton @click="editProvider(null)">{{ t('ai.providers.add') }}</UiButton>
-                </template>
-
-                <StateBlock v-if="!providers.length" state="empty" :body="t('ai.providers.empty')" :retryable="false" />
-                <div v-else class="ai-table__scroll">
-                    <table class="ai-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ t('ai.providers.name') }}</th>
-                            <th scope="col">{{ t('ai.providers.kind') }}</th>
-                            <th scope="col">{{ t('ai.providers.approvedFor') }}</th>
-                            <th scope="col">{{ t('ai.providers.effectiveCeiling') }}</th>
-                            <th scope="col" class="ai-num">{{ t('ai.providers.models') }}</th>
-                            <th scope="col">{{ t('ai.providers.enabled') }}</th>
-                            <th scope="col"><span class="sr-only">{{ t('app.edit') }}</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="provider in providers" :key="provider.key">
-                            <th scope="row">
-                                {{ provider.name }}
-                                <StatusChip v-if="provider.local" tone="info" :label="t('ai.providers.local')" />
-                            </th>
-                            <td><bdi dir="ltr">{{ provider.kind }}</bdi></td>
-                            <td>
-                                <StatusChip
-                                    :tone="provider.approved_for_nothing ? 'warning' : 'positive'"
-                                    :label="provider.approved_for_nothing
-                                        ? t('ai.providers.approvedForNothing')
-                                        : classification(provider.approved_for)"
-                                />
-                            </td>
-                            <td>{{ classification(provider.effective_ceiling) }}</td>
-                            <td class="ai-num">{{ provider.models }}</td>
-                            <td>
-                                <StatusChip
-                                    :tone="provider.enabled ? 'positive' : 'neutral'"
-                                    :label="provider.enabled ? t('app.yes') : t('app.no')"
-                                />
-                            </td>
-                            <td><UiButton size="sm" @click="editProvider(provider)">{{ t('app.edit') }}</UiButton></td>
-                        </tr>
-                    </tbody>
-                    </table>
-                </div>
-            </UiCard>
-
-            <!-- ── Models ────────────────────────────────────────────────────────────── -->
-            <UiCard :title="t('ai.models.title')">
-                <template #actions>
-                    <UiSelect
-                        v-model="discoverFor"
-                        :aria-label="t('ai.providers.title')"
-                        :options="providerOptions"
-                        :placeholder="t('ai.providers.title')"
-                        :disabled="!providers.length"
-                    />
-                    <UiButton :disabled="!discoverFor || busy || !gateway.configured" @click="discover">
-                        {{ t('ai.models.discover') }}
-                    </UiButton>
-                </template>
-
-                <p class="t-body-sm ai-muted">{{ t('ai.models.discoverNote') }}</p>
-
-                <StateBlock v-if="!models.length" state="empty" :body="t('ai.models.empty')" :retryable="false" />
-                <div v-else class="ai-table__scroll">
-                    <table class="ai-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ t('ai.models.gatewayName') }}</th>
-                            <th scope="col">{{ t('ai.providers.title') }}</th>
-                            <th scope="col">{{ t('ai.models.supportsTools') }}</th>
-                            <th scope="col">{{ t('ai.models.supportsTranscription') }}</th>
-                            <th scope="col">{{ t('ai.models.supportsWebSearch') }}</th>
-                            <th scope="col" class="ai-num">{{ t('ai.models.contextWindow') }}</th>
-                            <th scope="col">{{ t('ai.models.priceKnown') }}</th>
-                            <th scope="col">{{ t('ai.models.state') }}</th>
-                            <th scope="col"><span class="sr-only">{{ t('ai.models.verify') }}</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="model in models" :key="model.gateway_name">
-                            <th scope="row"><bdi dir="ltr">{{ model.gateway_name }}</bdi></th>
-                            <td><bdi dir="ltr">{{ model.provider ?? '—' }}</bdi></td>
-                            <td>
-                                <!-- Unknown is a third answer, not a no. -->
-                                <StatusChip
-                                    :tone="model.supports_tools === null ? 'neutral' : (model.supports_tools ? 'positive' : 'neutral')"
-                                    :label="model.supports_tools === null
-                                        ? t('ai.models.unknown')
-                                        : (model.supports_tools ? t('app.yes') : t('app.no'))"
-                                />
-                            </td>
-                            <td>
-                                <!-- Until this says yes, a spoken question has nowhere to go. -->
-                                <StatusChip
-                                    :tone="model.supports_transcription ? 'positive' : 'neutral'"
-                                    :label="model.supports_transcription === null
-                                        ? t('ai.models.unknown')
-                                        : (model.supports_transcription ? t('app.yes') : t('app.no'))"
-                                />
-                            </td>
-                            <td>
-                                <StatusChip
-                                    :tone="model.supports_web_search ? 'positive' : 'neutral'"
-                                    :label="model.supports_web_search === null
-                                        ? t('ai.models.unknown')
-                                        : (model.supports_web_search ? t('app.yes') : t('app.no'))"
-                                />
-                            </td>
-                            <td class="ai-num">
-                                <bdi dir="ltr">{{ model.context_window ?? '—' }}</bdi>
-                            </td>
-                            <td>
-                                <StatusChip
-                                    :tone="model.price_known ? 'positive' : 'warning'"
-                                    :label="model.price_known ? t('ai.models.priceKnown') : t('ai.models.priceUnknown')"
-                                />
-                            </td>
-                            <td>
-                                <StatusChip
-                                    :tone="model.generation_verified ? 'positive' : 'neutral'"
-                                    :label="model.generation_verified
-                                        ? t('ai.models.answered')
-                                        : (model.listed ? t('ai.models.listed') : t('ai.models.notListed'))"
-                                />
-                            </td>
-                            <td class="ai-row-actions">
-                                <UiButton size="sm" @click="editModel(model)">{{ t('app.edit') }}</UiButton>
-                                <UiButton
-                                    size="sm"
-                                    :disabled="!model.id || busy"
-                                    @click="askToVerify(model)"
-                                >
-                                    {{ t('ai.models.verify') }}
-                                </UiButton>
-                            </td>
-                        </tr>
-                    </tbody>
-                    </table>
-                </div>
-            </UiCard>
-
-            <!-- ── Routing ───────────────────────────────────────────────────────────── -->
-            <UiCard :title="t('ai.profiles.title')">
-                <template #actions>
-                    <UiButton :disabled="!models.length" @click="editProfile(null)">{{ t('ai.profiles.add') }}</UiButton>
-                </template>
-
-                <p class="t-body-sm ai-muted">{{ t('ai.profiles.orderHint') }}</p>
-
-                <StateBlock v-if="!profiles.length" state="empty" :body="t('ai.profiles.empty')" :retryable="false" />
-                <div v-else class="ai-table__scroll">
-                    <table class="ai-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ t('ai.providers.name') }}</th>
-                            <th scope="col">{{ t('ai.profiles.purpose') }}</th>
-                            <th scope="col">{{ t('ai.profiles.carriesUpTo') }}</th>
-                            <th scope="col" class="ai-num">{{ t('ai.providers.models') }}</th>
-                            <th scope="col">{{ t('ai.providers.enabled') }}</th>
-                            <th scope="col"><span class="sr-only">{{ t('app.edit') }}</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="profile in profiles" :key="profile.key">
-                            <th scope="row">{{ profile.name }}</th>
-                            <td>{{ t(`ai.purpose.${profile.purpose}`, {}, profile.purpose) }}</td>
-                            <td>{{ classification(profile.carries_up_to) }}</td>
-                            <td class="ai-num">{{ profile.models }}</td>
-                            <td>
-                                <StatusChip
-                                    :tone="profile.enabled ? 'positive' : 'neutral'"
-                                    :label="profile.enabled ? t('app.yes') : t('app.no')"
-                                />
-                            </td>
-                            <td><UiButton size="sm" @click="editProfile(profile)">{{ t('app.edit') }}</UiButton></td>
-                        </tr>
-                    </tbody>
-                    </table>
-                </div>
-            </UiCard>
-
-            <!-- ── Spending ──────────────────────────────────────────────────────────── -->
-            <UiCard :title="t('ai.budgets.title')">
-                <template #actions>
-                    <UiButton @click="editBudget(null)">{{ t('app.add') }}</UiButton>
-                </template>
-
-                <StateBlock v-if="!budgets.length" state="empty" :body="t('ai.budgets.empty')" :retryable="false" />
-                <div v-else class="ai-budgets">
-                    <div v-for="budget in budgets" :key="`${budget.scope}-${budget.period}`" class="ai-budget">
-                        <div class="ai-budget__head">
-                            <p class="t-label facts-line">
-                                <span>{{ budget.scope === 'global' ? t('ai.budgets.global') : t('ai.budgets.perUser') }}</span>
-                                <span>{{ budget.period === 'daily' ? t('ai.budgets.daily') : t('ai.budgets.monthly') }}</span>
-                            </p>
-                            <StatusChip
-                                v-if="budget.remaining === '0.000000'"
-                                tone="danger"
-                                :label="t('ai.budgets.spent')"
-                            />
-                            <StatusChip v-else-if="budget.warn" tone="warning" :label="t('ai.budgets.nearLimit')" />
-                            <UiButton size="sm" @click="editBudget(budget)">{{ t('app.edit') }}</UiButton>
-                        </div>
-                        <ProgressBar
-                            :percent="Number(budget.fraction) * 100"
-                            :tone="budget.warn ? 'warning' : 'brand'"
-                            :label="t('ai.budgets.committed')"
-                        />
-                        <dl class="ai-budget__figures">
-                            <div>
-                                <dt class="t-body-sm ai-muted">{{ t('ai.budgets.limit') }}</dt>
-                                <dd class="t-body-sm ai-figure"><bdi dir="ltr">{{ usd(budget.limit) }}</bdi></dd>
-                            </div>
-                            <div>
-                                <dt class="t-body-sm ai-muted">{{ t('ai.budgets.committed') }}</dt>
-                                <dd class="t-body-sm ai-figure"><bdi dir="ltr">{{ usd(budget.committed) }}</bdi></dd>
-                            </div>
-                            <div>
-                                <dt class="t-body-sm ai-muted">{{ t('ai.budgets.remaining') }}</dt>
-                                <dd class="t-body-sm ai-figure"><bdi dir="ltr">{{ usd(budget.remaining) }}</bdi></dd>
-                            </div>
-                            <div v-if="budget.unmeasured !== '0.000000'">
-                                <dt class="t-body-sm ai-muted">{{ t('ai.budgets.unmeasured') }}</dt>
-                                <dd class="t-body-sm ai-figure"><bdi dir="ltr">{{ usd(budget.unmeasured) }}</bdi></dd>
-                            </div>
-                        </dl>
-                        <p v-if="budget.unmeasured !== '0.000000'" class="t-body-sm ai-muted">
-                            {{ t('ai.budgets.unmeasuredHint') }}
-                        </p>
-                    </div>
-                </div>
-            </UiCard>
+            </FoldedPart>
         </template>
 
-        <!-- Providers, models, routing and limits: four short forms over endpoints that do the
-             validating, so the screen sends what was typed rather than second-guessing it. -->
-        <UiModal :open="editing !== null" :title="editorTitle" size="lg" @close="editing = null">
-            <template v-if="editing">
-                <form class="ai-form" @submit.prevent="saveDraft">
-                    <UiField
-                        v-if="editing.kind !== 'budget' && editing.id === null"
-                        :label="t('ai.models.gatewayName')"
-                        :error="draftErrors.key"
-                        for-id="d-key"
-                        required
-                    >
-                        <UiInput id="d-key" v-model="draft.key" dir="ltr" placeholder="openai" />
+        <!--
+            Providers, models, routing and limits: four short forms over endpoints that do the
+            validating, so the screen sends what was typed rather than second-guessing it. What decides stands first; names
+            that are written once are folded.
+        -->
+        <ActDialog
+            :open="editing !== null"
+            holds
+            :title="editorTitle"
+            :body="editorSays"
+            :action="t('app.save')"
+            :busy="draftBusy"
+            :refusals="draftErrors._ ? [draftErrors._] : []"
+            @close="editing = null"
+            @done="saveDraft"
+        >
+            <div v-if="editing" class="form">
+                <UiField v-if="editing.kind !== 'budget' && editing.id === null" :label="t('ai.models.gatewayName')" :hint="t('ai.models.newHint')" :error="draftErrors.key" for-id="d-key" required>
+                    <UiInput id="d-key" v-model="draft.key" dir="ltr" placeholder="openai" />
+                </UiField>
+
+                <template v-if="editing.kind === 'provider'">
+                    <UiField :label="t('ai.providers.approvedFor')" :hint="t('ai.privacy.protectedHint')" :error="draftErrors.max_classification" for-id="d-level">
+                        <UiSelect id="d-level" v-model="draft.max_classification" :options="levelOptions" />
                     </UiField>
-
-                    <template v-if="editing.kind !== 'budget'">
-                        <UiField :label="t('ai.providers.name')" :error="draftErrors.name" for-id="d-name" required>
-                            <UiInput id="d-name" v-model="draft.name" />
-                        </UiField>
-                        <UiField :label="`${t('ai.providers.name')} (العربية)`" :error="draftErrors.name_ar" for-id="d-name-ar" required>
-                            <UiInput id="d-name-ar" v-model="draft.name_ar" />
-                        </UiField>
-                    </template>
-
-                    <template v-if="editing.kind === 'provider'">
-                        <UiField :label="t('ai.providers.kind')" :error="draftErrors.kind" for-id="d-kind">
-                            <UiSelect id="d-kind" v-model="draft.kind" :options="kindOptions" />
-                        </UiField>
+                    <UiField :label="t('ai.providers.kind')" :error="draftErrors.kind" for-id="d-kind">
+                        <UiSelect id="d-kind" v-model="draft.kind" :options="kindOptions" />
+                    </UiField>
+                    <div>
                         <UiSwitch v-model="draft.is_local" :label="t('ai.providers.local')" />
-                        <p class="t-body-sm ai-muted">{{ t('ai.providers.localHint') }}</p>
-                        <UiField
-                            :label="t('ai.providers.approvedFor')"
-                            :hint="t('ai.privacy.protectedHint')"
-                            :error="draftErrors.max_classification"
-                            for-id="d-level"
-                        >
-                            <UiSelect id="d-level" v-model="draft.max_classification" :options="levelOptions" />
-                        </UiField>
-                    </template>
+                        <p class="quiet">{{ t('ai.providers.localHint') }}</p>
+                    </div>
+                </template>
 
-                    <template v-if="editing.kind === 'model'">
-                        <UiField :label="t('ai.models.contextWindow')" :error="draftErrors.context_window" for-id="d-ctx">
-                            <UiInput id="d-ctx" v-model="draft.context_window" type="number" numeric />
+                <template v-if="editing.kind === 'model'">
+                    <div class="form__pair">
+                        <UiField :label="t('ai.models.costIn')" :error="draftErrors.cost_input_per_million" for-id="d-cost-in">
+                            <UiInput id="d-cost-in" v-model="draft.cost_input_per_million" dir="ltr" inputmode="decimal" />
                         </UiField>
-                        <div class="ai-form__pair">
-                            <UiField
-                                :label="t('ai.models.costIn')"
-                                :hint="t('ai.models.priceUnknownHint')"
-                                :error="draftErrors.cost_input_per_million"
-                                for-id="d-cost-in"
-                            >
-                                <UiInput id="d-cost-in" v-model="draft.cost_input_per_million" dir="ltr" inputmode="decimal" />
-                            </UiField>
-                            <UiField :label="t('ai.models.costOut')" :error="draftErrors.cost_output_per_million" for-id="d-cost-out">
-                                <UiInput id="d-cost-out" v-model="draft.cost_output_per_million" dir="ltr" inputmode="decimal" />
-                            </UiField>
-                        </div>
-                        <UiField :label="t('ai.models.supportsTools')" for-id="d-tools">
-                            <UiSelect
-                                id="d-tools"
-                                :model-value="draft.supports_tools === null ? '' : String(draft.supports_tools)"
-                                :options="[
-                                    { value: '', label: t('ai.models.unknown') },
-                                    { value: 'true', label: t('app.yes') },
-                                    { value: 'false', label: t('app.no') },
-                                ]"
-                                @update:model-value="draft.supports_tools = $event === '' ? null : $event === 'true'"
-                            />
+                        <UiField :label="t('ai.models.costOut')" :error="draftErrors.cost_output_per_million" for-id="d-cost-out">
+                            <UiInput id="d-cost-out" v-model="draft.cost_output_per_million" dir="ltr" inputmode="decimal" />
                         </UiField>
-                        <UiField
-                            :label="t('ai.models.supportsTranscription')"
-                            :hint="t('ai.models.supportsTranscriptionHint')"
-                            for-id="d-transcribe"
-                        >
-                            <UiSelect
-                                id="d-transcribe"
-                                :model-value="draft.supports_transcription === null ? '' : String(draft.supports_transcription)"
-                                :options="[
-                                    { value: '', label: t('ai.models.unknown') },
-                                    { value: 'true', label: t('app.yes') },
-                                    { value: 'false', label: t('app.no') },
-                                ]"
-                                @update:model-value="draft.supports_transcription = $event === '' ? null : $event === 'true'"
-                            />
-                        </UiField>
-                        <UiField
-                            :label="t('ai.models.supportsWebSearch')"
-                            :hint="t('ai.models.supportsWebSearchHint')"
-                            :error="draftErrors.supports_web_search"
-                            for-id="d-web-search"
-                        >
-                            <UiSelect
-                                id="d-web-search"
-                                :model-value="draft.supports_web_search === null ? '' : String(draft.supports_web_search)"
-                                :options="[
-                                    { value: '', label: t('ai.models.unknown') },
-                                    { value: 'true', label: t('app.yes') },
-                                    { value: 'false', label: t('app.no') },
-                                ]"
-                                @update:model-value="draft.supports_web_search = $event === '' ? null : $event === 'true'"
-                            />
-                        </UiField>
-                        <UiField
-                            v-if="draft.supports_web_search"
-                            :label="t('ai.models.costSearch')"
-                            :hint="t('ai.models.costSearchHint')"
-                            :error="draftErrors.cost_per_web_search"
-                            for-id="d-cost-search"
-                        >
-                            <UiInput id="d-cost-search" v-model="draft.cost_per_web_search" dir="ltr" inputmode="decimal" />
-                        </UiField>
-                    </template>
-
-                    <template v-if="editing.kind === 'profile'">
-                        <UiField :label="t('ai.profiles.purpose')" :error="draftErrors.purpose" for-id="d-purpose">
-                            <UiSelect id="d-purpose" v-model="draft.purpose" :options="purposeOptions" />
-                        </UiField>
-                        <UiField :label="t('ai.profiles.carriesUpTo')" :error="draftErrors.max_classification" for-id="d-carries">
-                            <UiSelect id="d-carries" v-model="draft.max_classification" :options="levelOptions" />
-                        </UiField>
-                        <UiField
-                            :label="t('ai.profiles.order')"
-                            :hint="t('ai.profiles.orderHint')"
-                            :error="draftErrors.models"
-                            for-id="d-models"
-                        >
-                            <select id="d-models" v-model="draft.models" class="select ai-multi" multiple size="5">
-                                <option v-for="option in modelOptions" :key="option.value" :value="option.value">
-                                    {{ option.label }}
-                                </option>
-                            </select>
-                        </UiField>
-                    </template>
-
-                    <template v-if="editing.kind === 'budget'">
-                        <UiField :label="t('ai.budgets.scope')" :error="draftErrors.scope" for-id="d-scope">
-                            <UiSelect
-                                id="d-scope"
-                                v-model="draft.scope"
-                                :options="[
-                                    { value: 'global', label: t('ai.budgets.global') },
-                                    { value: 'user', label: t('ai.budgets.perUser') },
-                                ]"
-                            />
-                        </UiField>
-                        <UiField :label="t('ai.budgets.period')" :error="draftErrors.period" for-id="d-period">
-                            <UiSelect
-                                id="d-period"
-                                v-model="draft.period"
-                                :options="[
-                                    { value: 'monthly', label: t('ai.budgets.monthly') },
-                                    { value: 'daily', label: t('ai.budgets.daily') },
-                                ]"
-                            />
-                        </UiField>
-                        <div class="ai-form__pair">
-                            <UiField :label="t('ai.budgets.limit')" :error="draftErrors.limit_usd" for-id="d-limit" required>
-                                <UiInput id="d-limit" v-model="draft.limit_usd" dir="ltr" inputmode="decimal" />
-                            </UiField>
-                            <UiField :label="t('ai.budgets.warnAt')" :error="draftErrors.warn_at_fraction" for-id="d-warn">
-                                <UiInput id="d-warn" v-model="draft.warn_at_fraction" dir="ltr" inputmode="decimal" />
-                            </UiField>
-                        </div>
-                    </template>
-
-                    <UiSwitch v-model="draft.is_enabled" :label="t('ai.providers.enabled')" />
-                    <p v-if="draftErrors._" class="t-body-sm ai-error" role="alert">{{ draftErrors._ }}</p>
-                </form>
-            </template>
-
-            <template #footer>
-                <UiButton @click="editing = null">{{ t('app.cancel') }}</UiButton>
-                <UiButton variant="primary" :loading="draftBusy" @click="saveDraft">{{ t('app.save') }}</UiButton>
-            </template>
-        </UiModal>
-
-        <!-- The one dialog in this application that spends money. -->
-        <UiModal :open="verifying !== null" :title="t('ai.models.verifyTitle')" @close="verifying = null">
-            <template v-if="verifying">
-                <p v-if="verifying.mock" class="t-body-sm">{{ t('ai.models.verifyMock') }}</p>
-                <template v-else>
-                    <!-- The banner names the model, so a dialog opened from the wrong row is
-                         visibly the wrong dialog before anything is typed into it. -->
-                    <AlertBanner
-                        tone="warning"
-                        :title="verifying.gateway_name"
-                        :body="t('ai.models.verifyBody', { provider: verifying.provider })"
-                    />
-                    <UiField :label="t('ai.models.verifyConfirm')" for-id="ai-confirm" required>
-                        <UiInput id="ai-confirm" v-model="confirmName" dir="ltr" autocomplete="off" />
+                    </div>
+                    <UiField v-for="can in CAN" :key="can.field" :label="t(can.label)" :hint="can.hint ? t(can.hint) : null" :error="draftErrors[can.field]" :for-id="can.id">
+                        <UiSelect
+                            :id="can.id"
+                            :model-value="draft[can.field] === null ? '' : String(draft[can.field])"
+                            :options="yesOrNo"
+                            @update:model-value="draft[can.field] = $event === '' ? null : $event === 'true'"
+                        />
+                    </UiField>
+                    <UiField v-if="draft.supports_web_search" :label="t('ai.models.costSearch')" :hint="t('ai.models.costSearchHint')" :error="draftErrors.cost_per_web_search" for-id="d-cost-search">
+                        <UiInput id="d-cost-search" v-model="draft.cost_per_web_search" dir="ltr" inputmode="decimal" />
+                    </UiField>
+                    <UiField :label="t('ai.models.contextWindow')" :error="draftErrors.context_window" for-id="d-ctx">
+                        <UiInput id="d-ctx" v-model="draft.context_window" type="number" numeric />
                     </UiField>
                 </template>
-            </template>
 
-            <template #footer>
-                <UiButton @click="verifying = null">{{ t('app.cancel') }}</UiButton>
-                <UiButton
-                    variant="primary"
-                    :loading="verifyBusy"
-                    :disabled="verifying && !verifying.mock && confirmName !== verifying.gateway_name"
-                    @click="verify"
-                >
-                    {{ t('ai.models.verify') }}
-                </UiButton>
-            </template>
-        </UiModal>
+                <template v-if="editing.kind === 'profile'">
+                    <UiField :label="t('ai.profiles.purpose')" :error="draftErrors.purpose" for-id="d-purpose">
+                        <UiSelect id="d-purpose" v-model="draft.purpose" :options="purposeOptions" />
+                    </UiField>
+                    <UiField :label="t('ai.profiles.carriesUpTo')" :error="draftErrors.max_classification" for-id="d-carries">
+                        <UiSelect id="d-carries" v-model="draft.max_classification" :options="levelOptions" />
+                    </UiField>
+                    <UiField :label="t('ai.profiles.order')" :error="draftErrors.models" for-id="d-models">
+                        <ol v-if="draft.models.length" class="order">
+                            <li v-for="(id, index) in draft.models" :key="id">
+                                <bdi dir="ltr">{{ nameOfModel(id) }}</bdi>
+                                <UiButton v-if="index > 0" size="sm" variant="ghost" :aria-label="`${t('ai.profiles.askEarlier')}: ${nameOfModel(id)}`" @click="askEarlier(index)">{{ t('ai.profiles.askEarlier') }}</UiButton>
+                                <UiButton size="sm" variant="ghost" :aria-label="`${t('ai.profiles.askNoMore')}: ${nameOfModel(id)}`" @click="askNoMore(index)">{{ t('ai.profiles.askNoMore') }}</UiButton>
+                            </li>
+                        </ol>
+                        <UiSelect id="d-models" model-value="" :options="addable" :placeholder="t('ai.profiles.askAlso')" :disabled="!addable.length" @update:model-value="askAlso" />
+                    </UiField>
+                </template>
+
+                <template v-if="editing.kind === 'budget'">
+                    <UiField :label="t('ai.budgets.limit')" :error="draftErrors.limit_usd" for-id="d-limit" required>
+                        <UiInput id="d-limit" v-model="draft.limit_usd" dir="ltr" inputmode="decimal" />
+                    </UiField>
+                    <div class="form__pair">
+                        <UiField :label="t('ai.budgets.scope')" :error="draftErrors.scope" for-id="d-scope">
+                            <UiSelect id="d-scope" v-model="draft.scope" :options="[{ value: 'global', label: t('ai.budgets.global') }, { value: 'user', label: t('ai.budgets.perUser') }]" />
+                        </UiField>
+                        <UiField :label="t('ai.budgets.period')" :error="draftErrors.period" for-id="d-period">
+                            <UiSelect id="d-period" v-model="draft.period" :options="[{ value: 'monthly', label: t('ai.budgets.monthly') }, { value: 'daily', label: t('ai.budgets.daily') }]" />
+                        </UiField>
+                    </div>
+                    <UiField :label="t('ai.budgets.warnAt')" :hint="t('ai.budgets.warnHint')" :error="draftErrors.warn_at_fraction" for-id="d-warn">
+                        <UiInput id="d-warn" v-model="draft.warn_at_fraction" dir="ltr" inputmode="decimal" />
+                    </UiField>
+                </template>
+
+                <div v-if="editing.kind !== 'budget'" class="form__pair">
+                    <UiField :label="t('ai.providers.name')" :error="draftErrors.name" for-id="d-name" required><UiInput id="d-name" v-model="draft.name" /></UiField>
+                    <UiField :label="`${t('ai.providers.name')} (العربية)`" :error="draftErrors.name_ar" for-id="d-name-ar" required><UiInput id="d-name-ar" v-model="draft.name_ar" /></UiField>
+                </div>
+                <UiSwitch v-model="draft.is_enabled" :label="t('ai.providers.enabled')" />
+            </div>
+        </ActDialog>
+
+        <!-- The one dialog in this application that spends money. -->
+        <ActDialog
+            :open="verifying !== null"
+            :title="verifying?.gateway_name ?? ''"
+            :body="verifying?.mock ? t('ai.models.verifyMock') : t('ai.models.verifyBody', { provider: verifying?.provider ?? '' })"
+            :action="t('ai.models.verify')"
+            :busy="verifyBusy"
+            :disabled="verifying !== null && !verifying.mock && confirmName !== verifying.gateway_name"
+            @close="verifying = null"
+            @done="verify"
+        >
+            <p v-if="verifying?.mock">{{ t('ai.models.verifyTitle') }}</p>
+            <UiField v-else :label="t('ai.models.verifyConfirm')" for-id="ai-confirm" required>
+                <UiInput id="ai-confirm" v-model="confirmName" dir="ltr" autocomplete="off" />
+            </UiField>
+        </ActDialog>
+        <AskOnce :asked="asked" @answer="answer" />
     </PageBody>
 </template>
 
 <style scoped>
-.ai-state {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-}
-
-.ai-blockers__title {
-    color: var(--warning-text);
-    margin-block-end: var(--space-2);
-}
-
-.ai-blockers__list {
-    margin: 0;
-    padding-inline-start: var(--space-4);
-    display: grid;
-    gap: var(--space-1);
-}
-
-.ai-form {
-    display: grid;
-    gap: var(--space-3);
-    max-width: 560px;
-}
-
-.ai-form__pair {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-3);
-}
-
-.ai-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-}
-
-.ai-muted {
-    color: var(--text-muted);
-}
-
-.ai-error {
-    color: var(--danger-text);
-}
-
-.ai-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
-}
-
-.ai-table th,
-.ai-table td {
-    text-align: start;
-    padding: var(--space-2) var(--space-3);
-    border-block-end: 1px solid var(--border);
-    vertical-align: middle;
-}
-
-.ai-table thead th {
-    color: var(--text-muted);
-    font-weight: 500;
-    white-space: nowrap;
-}
-
-.ai-num {
-    text-align: var(--side-of-figures);
-}
-
-.ai-row-actions {
-    display: flex;
-    gap: var(--space-2);
-}
-
-.ai-multi {
-    min-height: 120px;
-    padding: var(--space-2);
-}
-
-.ai-figure {
-    font-variant-numeric: tabular-nums;
-    font-weight: 500;
-}
-
-.ai-budgets {
-    display: grid;
-    gap: var(--space-4);
-}
-
-.ai-budget__head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-block-end: var(--space-2);
-}
-
-.ai-budget__figures {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-    margin: var(--space-2) 0 0;
-}
-
-.ai-budget__figures dd {
-    margin: 0;
-}
-
-.ai-table__scroll {
-    /* A grid or flex item will not go below its content's min-content width without this,
-       and the content here is a table that is wider than a phone. */
-    min-width: 0;
-    max-width: 100%;
-    /*
-     * And `position: relative`, which is not decoration. An absolutely positioned descendant
-     * is clipped by a scroll container only when that container is its containing block, and
-     * these tables carry `.sr-only` labels, which are `position: absolute`. Without this they
-     * sat at their static position inside the scrolled table, escaped the scroller, and
-     * stretched `documentElement.scrollWidth` to 908 px on a 390 px phone — the whole page
-     * sliding sideways because of three one-pixel spans nobody can see.
-     */
-    position: relative;
-}
-
-@media (max-width: 640px) {
-    .ai-form__pair {
-        grid-template-columns: 1fr;
-    }
-
-    /*
-     * The scroll belongs to a wrapper, not to the table.
-     *
-     * `display: block; overflow-x: auto` on the `<table>` itself does not contain it: a block
-     * box with `overflow: auto` still takes its min-content width from its contents, and a
-     * table's min-content width is the sum of its columns' minimums. So each of these three
-     * tables sized the document and /admin/ai scrolled sideways as a whole page at 375 px and
-     * 390 px, against the repository's own rule that no page does between 375 and 1280. It
-     * also cost the table its semantics: `display: block` on a `<table>` drops the table role
-     * in several screen readers, so the three admin tables stopped being tables.
-     */
-    .ai-table__scroll {
-        overflow-x: auto;
-    }
-}
+.first { display: grid; gap: var(--space-4); }
+@media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+.first p { margin: 0; line-height: var(--leading-body); }
+.first .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--type-4); font-weight: 500; line-height: var(--leading-head); }
+.lead__of { font-size: var(--type-2); font-weight: 400; color: var(--text-3); }
+.facts, .way, .rows, .order { margin: 0; padding: 0; list-style: none; }
+.facts { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); }
+.facts--no { color: var(--warning-text); }
+.way { display: grid; gap: var(--space-2); font-weight: 500; line-height: var(--leading-body); }
+.bar { margin-block: var(--space-3) var(--space-2); }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.bad, .quiet.bad { color: var(--warning-text); }
+.now { margin: 0; font-weight: 500; }
+.now ~ p { margin: var(--space-1) 0 0; max-width: 46rem; line-height: var(--leading-body); }
+.rows { display: grid; gap: var(--space-4); }
+.rows li { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+.rows p { margin: 0; overflow-wrap: anywhere; }
+.rows__name { font-weight: 500; line-height: var(--leading-body); }
+.rows__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+.add { margin-block-start: var(--space-4); }
+.read { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.read__of { width: auto; min-width: 180px; }
+.form { display: grid; gap: var(--space-4); max-width: 560px; }
+.form__pair { display: grid; gap: var(--space-4); }
+@media (min-width: 600px) { .form__pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; } }
+.order { display: grid; gap: var(--space-1); margin-block-end: var(--space-2); counter-reset: order; }
+.order li { display: flex; align-items: center; gap: var(--space-1); }
+.order li > bdi { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 </style>

@@ -26,7 +26,7 @@ test('a rule on a category names its account, and one without an account says it
         assert.match(page.text(), /Dressings \(Account 1\)/);
         assert.match(page.text(), /This rule is off/);
 
-        await page.click('Add a rule');
+        await page.click('Add a rule: Aster');
         const choose = (value) => page.fire(Object.assign(page.all('select').find((one) => one.all('option').some((option) => option._value === value)), { value, _value: value }), 'change');
         await choose('category');
         await choose('2:7');

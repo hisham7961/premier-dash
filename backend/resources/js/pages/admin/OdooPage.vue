@@ -21,29 +21,37 @@
  * assumption did was make a second account invisible: it could be created through the API and
  * then never seen, tested, re-keyed or disabled from the screen again.
  *
- * So the screen is a list of accounts with one of them being administered, and EVERY call
+ * So the screen is a register of accounts with one of them open beside it, and EVERY call
  * carries that account's id — settings, name, enabling, key, provider, test, capabilities,
  * inventory, removal. No figure on this screen is combined across accounts: two Odoo
  * databases are two sets of books, and combining them is an accounting decision rather than a
  * layout one. Which account is being administered is also kept in the address bar, so the
  * key-expiry reminder can link to the account whose key is expiring rather than to whichever
  * one happens to sort first.
+ *
+ * What leads is how many accounts there are and how many of their keys need somebody. An account opens with whether it
+ * answers, what is left before it can be read, and the test; what is set once and read for years is folded under it, each
+ * part with what it stands at, and stands open by itself where it needs somebody. An act that others feel is asked about
+ * once, with what follows from it beside its button.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import UiCard from '../../components/UiCard.vue';
 import AuthorizedHosts from '../../components/odoo/AuthorizedHosts.vue';
 import UiButton from '../../components/UiButton.vue';
-import UiModal from '../../components/UiModal.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiSwitch from '../../components/UiSwitch.vue';
 import StatusChip from '../../components/StatusChip.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
+import ActDialog from '../../components/legal/ActDialog.vue';
+import AskOnce from '../../components/legal/AskOnce.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
+import ListAndReading from '../../components/layout/ListAndReading.vue';
+import RecordHead from '../../components/layout/RecordHead.vue';
+import Register from '../../components/layout/Register.vue';
+import RowLine from '../../components/layout/RowLine.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import ConnectionList from '../../components/odoo/ConnectionList.vue';
 import ConnectionCompanies from '../../components/odoo/ConnectionCompanies.vue';
 import AddConnectionDialog from '../../components/odoo/AddConnectionDialog.vue';
 import RemoveConnectionDialog from '../../components/odoo/RemoveConnectionDialog.vue';
@@ -55,10 +63,11 @@ import PrivateDestination from '../../components/odoo/PrivateDestination.vue';
 import ReleaseDifferences from '../../components/odoo/ReleaseDifferences.vue';
 import { HEALTH_TONES, hostWithPort, keyTone, keysNeedingAttention, parseConnectionId, resolveSelection } from '../../components/odoo/connections.js';
 import { admin } from '../../api/endpoints.js';
+import { useAsk } from '../../composables/useAsk.js';
 import { useResource } from '../../composables/useResource.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatDate, formatDateTime, formatList } from '../../lib/format.js';
+import { formatDate, formatDateTime, formatNumber } from '../../lib/format.js';
 import { saidIn } from '../../lib/bilingual.js';
 import { ApiError } from '../../api/client.js';
 import { isolateFigures } from '../../components/figureText.js';
@@ -67,6 +76,7 @@ const ui = useUiStore();
 const route = useRoute();
 const router = useRouter();
 const { t, tn, locale } = useI18n();
+const { asked, ask, answer } = useAsk();
 
 const { data, state, load, blocked } = useResource(() => admin.odooConnections());
 const capabilities = useResource(() => admin.capabilities(selectedId.value));
@@ -150,17 +160,49 @@ function rungTitle(rung) {
 
 const companies = computed(() => connection.value?.companies ?? []);
 
-/* Worth saying only when there is more than one: with one account every figure on the page
-   is already about it, and a heading naming it is noise. */
-const several = computed(() => accounts.value.length > 1);
-
 const expiring = computed(() => keysNeedingAttention(accounts.value));
-const expiringNote = computed(() => formatList(
-    expiring.value.map((entry) => (entry.expired
-        ? t('admin.odoo.keyExpiredFor', { name: entry.name })
-        : tn('admin.odoo.keyExpiringFor', entry.days_remaining, { name: entry.name, days: entry.days_remaining }))),
-    locale.value,
-));
+
+/**
+ * What is not ordinary about an account, in its row: that it is not read, that it shows invented figures, that it does not
+ * answer, that its key needs somebody, that readings of it failed. One that is read and answers says nothing.
+ */
+function standingOf(account) {
+    const { health: how, api_key: held } = account;
+    const attention = expiring.value.find((entry) => entry.id === account.id);
+
+    return [
+        account.is_active ? null : t('admin.odoo.accountDisabled'),
+        account.is_demo ? t('admin.odoo.providerMock') : null,
+        how?.state && how.state !== 'healthy' ? t(`admin.odoo.health.${how.state}`, {}, how.state) : null,
+        !held?.installed && !account.is_demo ? t('admin.odoo.keyMissing') : null,
+        attention ? (attention.expired
+            ? t('admin.odoo.keyExpiredFor', { name: account.name })
+            : tn('admin.odoo.keyExpiringFor', attention.days_remaining, { name: account.name, days: attention.days_remaining })) : null,
+        account.unresolved_errors > 0 ? tn('admin.odoo.errorsOutstanding', account.unresolved_errors) : null,
+    ];
+}
+
+/** Which account is open as the address says it: in a small window the list stands until one is chosen. */
+const chosen = computed(() => (route.query.connection === undefined ? null : selectedId.value));
+
+function choose(id) {
+    if (id !== null) return select(id);
+    const { connection: left, ...query } = route.query;
+
+    return router.replace({ query });
+}
+
+const models = computed(() => capabilities.data.value?.data ?? []);
+const modelsSay = computed(() => (capabilities.data.value === null ? '' : t('admin.odoo.modelsReadable', {
+    n: formatNumber(models.value.filter((one) => one.readable).length, { locale: locale.value }),
+    total: formatNumber(models.value.length, { locale: locale.value }),
+})));
+/** The models by how each stands: read today, closed to this user, not there or not needed. */
+const modelGroups = computed(() => [
+    { key: 'readable', models: models.value.filter((one) => one.readable) },
+    { key: 'closed', models: models.value.filter((one) => !one.readable && one.available && one.needed !== false) },
+    { key: 'absent', models: models.value.filter((one) => !one.readable && !(one.available && one.needed !== false)) },
+].filter((group) => group.models.length > 0));
 
 const settings = ref({ base_url: '', database_name: '', timeout_seconds: 60, page_size: 200 });
 const settingsBusy = ref(false);
@@ -340,6 +382,8 @@ onBeforeUnmount(() => window.clearTimeout(follow));
 /** The field of this page in which something is still to be entered. */
 function reach(id) {
     const field = document.getElementById(id);
+    // What is settled is folded, and what has to be filled in may lie in such a part.
+    field?.closest('details')?.setAttribute('open', '');
 
     field?.scrollIntoView({ block: 'center' });
     field?.focus({ preventScroll: true });
@@ -348,7 +392,7 @@ function reach(id) {
 /** What the button of the next step does. */
 function actOn(step) {
     switch (step) {
-        case 'inside': return document.getElementById('odoo-inside')?.scrollIntoView({ block: 'start' });
+        case 'inside': return reach('odoo-inside');
         case 'host_authorized': return authoriseHost();
         case 'host_approved': return approveHost();
         case 'credential': openKey('key'); return null;
@@ -370,7 +414,9 @@ const hostsDrawn = ref(0);
 
 async function authoriseHost() {
     const { host, port } = connection.value?.host ?? {};
-    if (!host || busy.value || !window.confirm(t('admin.odoo.setup.authoriseConfirm', { host: hostWithPort(connection.value.host) }))) return;
+    const named = hostWithPort(connection.value?.host);
+    if (!host || busy.value) return;
+    if (!await ask({ title: t('admin.odoo.setup.act.authorise'), body: t('admin.odoo.setup.authoriseConfirm', { host: named }), action: t('admin.odoo.hosts.authorize') })) return;
 
     busy.value = true;
 
@@ -471,6 +517,19 @@ async function installKey(payload) {
     }
 }
 
+/** What is shown instead of its books is invented, and everybody sees it. */
+async function goBack() {
+    if (await ask({ title: t('admin.odoo.setup.act.goBack'), body: t('admin.odoo.setup.goBackBody', { name: connection.value.name }), action: t('admin.odoo.setup.goBackNow'), danger: true })) switchProvider('mock');
+}
+
+const clearRefusals = ref([]);
+
+function askToClear() {
+    clearPassword.value = '';
+    clearRefusals.value = [];
+    clearOpen.value = true;
+}
+
 async function clearKey() {
     busy.value = true;
     try {
@@ -479,7 +538,7 @@ async function clearKey() {
         clearOpen.value = false;
         await load();
     } catch (cause) {
-        ui.toast(cause.message, 'danger');
+        clearRefusals.value = [cause.message];
     } finally {
         busy.value = false;
     }
@@ -521,8 +580,8 @@ async function switchProvider(provider) {
 async function testConnection() {
     // The account is named in the question. With several connected, "test the connection" is
     // not a question anybody can answer.
-    if (!window.confirm(t('admin.odoo.testConfirmFor', { name: connection.value?.name ?? '' }))) return;
     const asked = selectedId.value;
+    if (!await ask({ title: t('admin.odoo.testConnection'), body: t('admin.odoo.testConfirmFor', { name: connection.value?.name ?? '' }), action: t('admin.odoo.testNow') })) return;
     busy.value = true;
     testFailure.value = null;
     try {
@@ -586,7 +645,7 @@ const ladderSays = computed(() => {
 async function approveHost() {
     const host = connection.value?.host?.host;
     if (!host || busy.value) return;
-    if (!window.confirm(t('admin.odoo.approval.confirm', { host, name: connection.value.name }))) return;
+    if (!await ask({ title: t('admin.odoo.approval.approve'), body: t('admin.odoo.approval.confirm', { host, name: connection.value.name }), action: t('admin.odoo.approval.approveNow') })) return;
 
     busy.value = true;
 
@@ -604,7 +663,7 @@ async function approveHost() {
 async function revokeHostApproval() {
     const host = connection.value?.host?.host;
     if (!host || busy.value) return;
-    if (!window.confirm(t('admin.odoo.approval.revokeConfirm', { host, name: connection.value.name }))) return;
+    if (!await ask({ title: t('admin.odoo.approval.revoke'), body: t('admin.odoo.approval.revokeConfirm', { host, name: connection.value.name }), action: t('admin.odoo.approval.revokeNow'), danger: true })) return;
 
     busy.value = true;
 
@@ -652,415 +711,245 @@ onMounted(async () => {
 
 <template>
     <PageBody>
-        <PageHeader
-            :title="t('admin.odoo.title')"
-            :subtitle="several ? tn('admin.odoo.accountCount', accounts.length) : null"
-        />
+        <PageHeader :title="t('admin.odoo.title')" />
 
-        <AlertBanner tone="info" :title="t('admin.odoo.title')" :body="t('admin.odoo.readOnlyNote')" />
-
-        <StateBlock v-if="blocked" :state="state" @retry="load" />
-        <StateBlock v-else-if="state === 'loading' && accounts.length === 0" state="loading" :rows="4" />
+        <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
         <template v-else>
-            <!--
-                One banner for every account whose key needs attention, naming the accounts.
-                A count on its own — "two keys expiring" — would send the reader hunting down
-                the list, which with several accounts connected is the very complaint this
-                screen exists to answer.
-            -->
-            <AlertBanner
-                v-if="expiring.length > 0"
-                :tone="expiring.some((entry) => entry.expired) ? 'danger' : 'warning'"
-                :title="t('admin.odoo.keysAttentionTitle')"
-                :body="isolateFigures(expiringNote)"
-            />
+            <Register
+                :label="t('admin.odoo.accounts')"
+                :noun="t('admin.odoo.accounts')"
+                :held="data ? accounts.length : null"
+                :notes="[t('admin.odoo.readOnlyNote'), t('admin.odoo.accountsHint')]"
+                :exception="data && expiring.length > 0 ? { key: 'keys', label: t('admin.odoo.keysAttentionTitle'), held: expiring.length } : null"
+            >
+                <template #acts><UiButton variant="primary" :disabled="busy" @click="addOpen = true">{{ t('admin.odoo.addAccount') }}</UiButton></template>
+
+                <StateBlock v-if="!data" state="loading" :rows="4" />
+                <ListAndReading v-else :chosen="chosen" :items="accounts" :label="t('admin.odoo.accounts')" :name-of="(one) => one.name" @update:chosen="choose">
+                    <template #nothing>
+                        <StateBlock state="empty" :title="t('admin.odoo.noAccounts')" :body="t('admin.odoo.noAccountsBody')" :retryable="false" />
+                    </template>
+                    <template #item="{ item }">
+                        <RowLine :name="item.name" :mark="item.base_url" :standing="standingOf(item)">
+                            <span class="quiet">{{ tn('admin.odoo.companyCount', item.companies?.length ?? 0) }}</span>
+                        </RowLine>
+                    </template>
+                    <template #reading>
+                        <div v-if="connection" class="account">
+                            <RecordHead
+                                :level="2"
+                                :kind="connection.is_demo ? t('admin.odoo.providerMock') : t('admin.odoo.providerJson2')"
+                                :name="connection.name"
+                                :under="connection.base_url"
+                            >
+                                <template #standing>
+                                    <StatusChip :tone="HEALTH_TONES[health?.state] ?? 'neutral'" :label="t(`admin.odoo.health.${health?.state ?? 'unknown'}`, {}, health?.state ?? '')" />
+                                </template>
+                            </RecordHead>
+                            <p v-if="connection.is_demo" class="quiet">{{ t('freshness.demo') }}. {{ t('admin.odoo.notAuthorised') }}</p>
+                            <AccountHealth :health="health" evidence />
+
+                            <SetupGuide
+                                v-if="setupIsOpen"
+                                :guide="shownGuide"
+                                :account="connection"
+                                :failure="testFailure"
+                                :busy="busy"
+                                @act="actOn"
+                            />
+
+                            <div class="acts">
+                                <UiButton :loading="busy" @click="testConnection">{{ t('admin.odoo.testConnection') }}</UiButton>
+                                <UiButton
+                                    variant="ghost"
+                                    :disabled="busy || (!key?.installed && connection.provider === 'mock')"
+                                    @click="connection.provider === 'mock' ? (providerOpen = true) : goBack()"
+                                >{{ connection.provider === 'mock' ? t('admin.odoo.setup.act.goLive') : t('admin.odoo.setup.act.goBack') }}</UiButton>
+                            </div>
+                            <div>
+                                <UiSwitch :model-value="connection.is_active" :label="t('admin.odoo.accountActive')" :disabled="busy" @update:model-value="setActive" />
+                                <p class="quiet">{{ t('admin.odoo.accountActiveHint') }}</p>
+                            </div>
+
+                            <!-- What is settled once: each part says what it stands at, and opens by itself where it needs somebody. -->
+                            <div class="parts">
+                                <FoldedPart
+                                    :label="t('admin.odoo.apiKey')"
+                                    :says="key?.installed ? `${t('admin.odoo.keyInstalled', { last4: key.last_four })}. ${keyEnds}` : t('admin.odoo.keyMissing')"
+                                    :open="keyTone(key) !== 'positive' && !connection.is_demo"
+                                >
+                                    <p v-if="key?.asks?.says" class="quiet">{{ saidIn(key.asks.says, locale) }}</p>
+                                    <p class="quiet">{{ t('admin.odoo.keyPerAccount') }}</p>
+                                    <div class="acts">
+                                        <UiButton size="sm" @click="openKey('key')">{{ key?.installed ? t('admin.odoo.replaceKey') : t('admin.odoo.installKey') }}</UiButton>
+                                        <!-- Odoo shows a key once, so its end can be put right without it. -->
+                                        <UiButton v-if="key?.installed && key.asks?.have_an_end !== false" size="sm" variant="ghost" @click="openKey('end')">{{ t('admin.odoo.keyCorrectEnd') }}</UiButton>
+                                        <UiButton v-if="key?.installed" size="sm" variant="danger-quiet" @click="askToClear">{{ t('admin.odoo.clearKey') }}</UiButton>
+                                    </div>
+                                </FoldedPart>
+
+                                <!-- The second host question, for this account alone. It has to be answered before a key is worth installing. -->
+                                <FoldedPart
+                                    :label="t('admin.odoo.approval.title')"
+                                    :says="hostWithPort(connection.host) ?? t('admin.odoo.approval.noHost')"
+                                    :open="!connection.host?.approved && !connection.is_demo"
+                                >
+                                    <p>{{ locale === 'ar' ? connection.host?.message_ar : connection.host?.message }}</p>
+                                    <!-- The other yes: whether this installation may reach the address at all, and who said so. -->
+                                    <p v-if="connection.host?.installation">{{ locale === 'ar' ? connection.host.installation.message_ar : connection.host.installation.message }}</p>
+                                    <p class="quiet">{{ t('admin.odoo.approval.hint') }}</p>
+                                    <p v-if="connection.host?.approved_at" class="quiet">{{ t('admin.odoo.approval.approvedAt', { when: formatDate(connection.host.approved_at, locale) }) }}</p>
+                                    <div class="acts">
+                                        <UiButton v-if="connection.host?.host && !connection.host?.approved_by_a_person" size="sm" :loading="busy" @click="approveHost">{{ t('admin.odoo.approval.approve') }}</UiButton>
+                                        <UiButton v-if="connection.host?.approved" size="sm" variant="danger-quiet" :disabled="busy" @click="revokeHostApproval">{{ t('admin.odoo.approval.revoke') }}</UiButton>
+                                    </div>
+                                </FoldedPart>
+
+                                <!-- The account's companies, under the account: two databases can hold companies with the same name and number. -->
+                                <FoldedPart :label="t('admin.odoo.companies')" :says="tn('admin.odoo.companyCount', companies.length)">
+                                    <p class="quiet">{{ t('admin.odoo.companiesHint') }}</p>
+                                    <ConnectionCompanies :companies="companies" />
+                                </FoldedPart>
+
+                                <!-- What this connection was shown to be able to do, rung by rung, and never summarised into one word. -->
+                                <FoldedPart v-if="shownLadder" :label="t('admin.odoo.capabilityLadder')" :says="ladderSays">
+                                    <ul class="ladder">
+                                        <li v-for="rung in shownLadder" :key="rung.capability">
+                                            <!--
+                                                Through the dictionary, not through the row: a ladder written by an older version need not
+                                                carry a `title`, and reaching into one that is not there takes the whole screen down.
+                                            -->
+                                            <span class="ladder__name">{{ rungTitle(rung) }}<small v-if="rung.required">{{ t('admin.odoo.capabilityRequired') }}</small></span>
+                                            <StatusChip :tone="LADDER_TONES[rung.state] ?? 'neutral'" :label="t(`admin.odoo.capabilityState.${rung.state}`, {}, rung.state)" />
+                                            <span v-if="rung.detail" class="ladder__detail">{{ locale === 'ar' ? rung.detail_ar : rung.detail }}</span>
+                                        </li>
+                                    </ul>
+                                </FoldedPart>
+
+                                <FoldedPart :label="t('admin.odoo.capabilities')" :says="modelsSay">
+                                    <StateBlock v-if="capabilities.isLoading.value" state="loading" :rows="3" />
+                                    <!-- The names Odoo gives its own tables, which is how whoever set the access knows them. -->
+                                    <section v-for="group in modelGroups" v-else :key="group.key" class="models" data-code>
+                                        <h3>{{ t(`admin.odoo.models.${group.key}`) }}</h3>
+                                        <p dir="ltr">{{ group.models.map((one) => one.model).join(', ') }}</p>
+                                    </section>
+                                </FoldedPart>
+
+                                <ProtocolCard :key="connection.id" :account="connection" :choices="data?.meta?.choices" @saved="protocolSaved" />
+                                <ReleaseDifferences v-if="capabilities.data.value?.meta?.release" :release="capabilities.data.value.meta.release" />
+                                <PrivateDestination :connection-id="connection.id" :name="connection.name" @changed="load" />
+
+                                <FoldedPart :label="t('admin.odoo.address')" :says="connection.database_name || connection.base_url" :open="Object.keys(settingsErrors).length > 0">
+                                    <form class="form" @submit.prevent="saveSettings">
+                                        <UiField class="form__wide" :label="t('admin.odoo.baseUrl')" :error="settingsErrors.base_url" required>
+                                            <UiInput v-model="settings.base_url" type="url" />
+                                        </UiField>
+                                        <UiField class="form__wide" :label="t('admin.odoo.database')" :error="settingsErrors.database_name" for-id="odoo-database-name">
+                                            <UiInput id="odoo-database-name" v-model="settings.database_name" />
+                                        </UiField>
+                                        <UiField :label="t('admin.odoo.timeout')" :error="settingsErrors.timeout_seconds">
+                                            <UiInput v-model="settings.timeout_seconds" inputmode="numeric" numeric />
+                                        </UiField>
+                                        <UiField :label="t('admin.odoo.pageSize')" :error="settingsErrors.page_size">
+                                            <UiInput v-model="settings.page_size" inputmode="numeric" numeric />
+                                        </UiField>
+                                        <p v-if="settingsErrors._" class="error form__wide" role="alert">{{ settingsErrors._ }}</p>
+                                        <div class="form__wide"><UiButton type="submit" size="sm" :loading="settingsBusy" @click.prevent="saveSettings">{{ t('app.save') }}</UiButton></div>
+                                    </form>
+                                </FoldedPart>
+
+                                <FoldedPart :label="t('admin.odoo.nameAndEnd')" :says="connection.name" :open="nameError !== ''">
+                                    <form class="form" @submit.prevent="saveName">
+                                        <UiField class="form__wide" :label="t('admin.odoo.accountName')" :hint="t('admin.odoo.accountNameHint')" :error="nameError" for-id="odoo-account-rename">
+                                            <UiInput id="odoo-account-rename" v-model="nameDraft" :invalid="!!nameError" />
+                                        </UiField>
+                                        <div class="form__wide">
+                                            <UiButton size="sm" type="submit" :loading="nameBusy" :disabled="!nameDraft.trim() || nameDraft.trim() === connection.name" @click.prevent="saveName">{{ t('admin.odoo.renameAccount') }}</UiButton>
+                                        </div>
+                                    </form>
+                                    <div class="retire">
+                                        <h3>{{ t('admin.odoo.retireAccount') }}</h3>
+                                        <p class="quiet">{{ t('admin.odoo.retireBody') }}</p>
+                                        <UiButton size="sm" variant="danger-quiet" :disabled="busy" @click="removeOpen = true">{{ t('admin.odoo.removeAccountAction') }}</UiButton>
+                                    </div>
+                                </FoldedPart>
+                            </div>
+                        </div>
+                    </template>
+                </ListAndReading>
+            </Register>
 
             <!--
-                Above the accounts, not inside one: authorising a host is a precondition for
-                adding an account, not a property of an account that already exists. It is the
-                first thing an owner needs and the last thing they could do.
+                Not inside an account: authorising a host is a precondition for adding one, not a property of an account that
+                already exists.
             -->
             <AuthorizedHosts :key="hostsDrawn" />
-
-            <UiCard :title="t('admin.odoo.accounts')" :subtitle="t('admin.odoo.accountsHint')">
-                <ConnectionList
-                    :accounts="accounts"
-                    :selected-id="selectedId"
-                    :busy="busy"
-                    @select="select"
-                    @add="addOpen = true"
-                />
-            </UiCard>
-
-            <StateBlock
-                v-if="accounts.length === 0"
-                state="empty"
-                :title="t('admin.odoo.noAccounts')"
-                :body="t('admin.odoo.noAccountsBody')"
-            />
-
-            <template v-else-if="connection">
-                <SetupGuide
-                    v-if="setupIsOpen"
-                    :guide="shownGuide"
-                    :account="connection"
-                    :failure="testFailure"
-                    :busy="busy"
-                    @act="actOn"
-                />
-
-                <UiCard :title="connection.name" :subtitle="several ? t('admin.odoo.administering') : null">
-                    <template #actions>
-                        <StatusChip
-                            :tone="connection.is_demo ? 'warning' : 'positive'"
-                            :label="connection.is_demo ? t('admin.odoo.providerMock') : t('admin.odoo.providerJson2')"
-                        />
-                        <StatusChip
-                            :tone="HEALTH_TONES[health?.state] ?? 'neutral'"
-                            :label="health?.state ? t(`admin.odoo.health.${health.state}`, {}, health.state) : '—'"
-                        />
-                        <StatusChip
-                            v-if="connection.read_only_verified_at"
-                            tone="positive"
-                            :label="t('admin.odoo.readOnlyVerified')"
-                        />
-                    </template>
-
-                    <AlertBanner
-                        v-if="connection.is_demo"
-                        tone="warning"
-                        :title="t('freshness.demo')"
-                        :body="t('admin.odoo.notAuthorised')"
-                    />
-
-                    <AccountHealth class="health" :health="health" evidence />
-
-                    <div class="form">
-                        <UiField :label="t('admin.odoo.baseUrl')" :error="settingsErrors.base_url" required>
-                            <UiInput v-model="settings.base_url" type="url" />
-                        </UiField>
-                        <UiField :label="t('admin.odoo.database')" :error="settingsErrors.database_name" for-id="odoo-database-name">
-                            <UiInput id="odoo-database-name" v-model="settings.database_name" />
-                        </UiField>
-                        <UiField :label="t('admin.odoo.timeout')" :error="settingsErrors.timeout_seconds">
-                            <UiInput v-model="settings.timeout_seconds" inputmode="numeric" numeric />
-                        </UiField>
-                        <UiField :label="t('admin.odoo.pageSize')" :error="settingsErrors.page_size">
-                            <UiInput v-model="settings.page_size" inputmode="numeric" numeric />
-                        </UiField>
-                        <div class="form__submit">
-                            <UiButton variant="primary" :loading="settingsBusy" @click="saveSettings">{{ t('app.save') }}</UiButton>
-                        </div>
-                    </div>
-
-                    <p v-if="settingsErrors._" class="t-body-sm error">{{ settingsErrors._ }}</p>
-
-                    <div class="account">
-                        <UiField
-                            :label="t('admin.odoo.accountName')"
-                            :hint="t('admin.odoo.accountNameHint')"
-                            :error="nameError"
-                            for-id="odoo-account-rename"
-                        >
-                            <UiInput id="odoo-account-rename" v-model="nameDraft" :invalid="!!nameError" />
-                        </UiField>
-                        <div class="account__submit">
-                            <UiButton
-                                size="sm"
-                                :loading="nameBusy"
-                                :disabled="!nameDraft.trim() || nameDraft.trim() === connection.name"
-                                @click="saveName"
-                            >{{ t('admin.odoo.renameAccount') }}</UiButton>
-                        </div>
-                        <div class="account__state">
-                            <UiSwitch
-                                :model-value="connection.is_active"
-                                :label="t('admin.odoo.accountActive')"
-                                :disabled="busy"
-                                @update:model-value="setActive"
-                            />
-                            <p class="t-body-sm muted">{{ t('admin.odoo.accountActiveHint') }}</p>
-                        </div>
-                    </div>
-                </UiCard>
-
-                <ProtocolCard :key="connection.id" :account="connection" :choices="data?.meta?.choices" @saved="protocolSaved" />
-
-                <ReleaseDifferences v-if="capabilities.data.value?.meta?.release" :release="capabilities.data.value.meta.release" />
-
-                <!--
-                    The account's companies, under the account. This is the "organised" half
-                    of the request: a company read out of one Odoo database means nothing
-                    without the account it came from, and two databases can hold companies
-                    with the same name and the same internal id.
-                -->
-                <UiCard :title="t('admin.odoo.companies')" :subtitle="t('admin.odoo.companiesHint')">
-                    <ConnectionCompanies :companies="companies" />
-                </UiCard>
-
-                <!--
-                    The second host question, for this account alone. The server has recorded the
-                    answer since V3 and `present()` has always sent it; nothing ever drew it, so
-                    an account created from this screen was refused at its first live request with
-                    no way to see why or to put it right. It sits above the key because it has to
-                    be answered before a key is worth installing.
-                -->
-                <UiCard :title="t('admin.odoo.approval.title')" :subtitle="t('admin.odoo.approval.hint')">
-                    <AlertBanner
-                        :tone="connection.host?.approved ? (connection.host.approved_by_a_person ? 'positive' : 'warning') : 'warning'"
-                        :title="hostWithPort(connection.host) ?? t('admin.odoo.approval.noHost')"
-                        :body="locale === 'ar' ? connection.host?.message_ar : connection.host?.message"
-                    >
-                        <!-- The other yes: whether this installation may reach the address at all, and who said so. -->
-                        <p v-if="connection.host?.installation" class="t-body-sm approval__other">
-                            {{ locale === 'ar' ? connection.host.installation.message_ar : connection.host.installation.message }}
-                        </p>
-                    </AlertBanner>
-
-                    <div class="approval">
-                        <UiButton
-                            v-if="connection.host?.host && !connection.host?.approved_by_a_person"
-                            :loading="busy"
-                            @click="approveHost"
-                        >
-                            {{ t('admin.odoo.approval.approve') }}
-                        </UiButton>
-                        <UiButton
-                            v-if="connection.host?.approved"
-                            variant="ghost"
-                            :disabled="busy"
-                            @click="revokeHostApproval"
-                        >
-                            {{ t('admin.odoo.approval.revoke') }}
-                        </UiButton>
-                        <p v-if="connection.host?.approved_at" class="approval__when">
-                            {{ t('admin.odoo.approval.approvedAt', { when: formatDate(connection.host.approved_at, locale) }) }}
-                        </p>
-                    </div>
-                </UiCard>
-
-                <PrivateDestination :connection-id="connection.id" :name="connection.name" @changed="load" />
-
-                <UiCard :title="t('admin.odoo.apiKey')" :subtitle="saidIn(key?.asks?.says, locale)">
-                    <div class="key">
-                        <div class="key__status">
-                            <StatusChip
-                                v-if="key?.installed"
-                                :tone="keyTone(key)"
-                                :label="t('admin.odoo.keyInstalled', { last4: key.last_four })"
-                            />
-                            <StatusChip v-else tone="warning" :label="t('admin.odoo.keyMissing')" />
-                            <p v-if="key?.installed" class="t-body-sm muted figures">{{ keyEnds }}</p>
-                            <!-- Each account carries its own key with its own expiry, so the
-                                 date above is about this account and nothing else. -->
-                            <p v-if="several" class="t-body-sm muted">{{ t('admin.odoo.keyPerAccount') }}</p>
-                        </div>
-
-                        <div class="key__actions">
-                            <UiButton variant="primary" size="sm" @click="openKey('key')">
-                                {{ key?.installed ? t('admin.odoo.replaceKey') : t('admin.odoo.installKey') }}
-                            </UiButton>
-                            <!-- Odoo shows a key once, so its end can be put right without it. -->
-                            <UiButton v-if="key?.installed && key.asks?.have_an_end !== false" size="sm" @click="openKey('end')">
-                                {{ t('admin.odoo.keyCorrectEnd') }}
-                            </UiButton>
-                            <UiButton v-if="key?.installed" size="sm" variant="danger" @click="clearOpen = true">
-                                {{ t('admin.odoo.clearKey') }}
-                            </UiButton>
-                            <UiButton size="sm" :loading="busy" @click="testConnection">{{ t('admin.odoo.testConnection') }}</UiButton>
-                            <UiButton
-                                size="sm"
-                                :disabled="!key?.installed && connection.provider === 'mock'"
-                                @click="connection.provider === 'mock' ? (providerOpen = true) : switchProvider('mock')"
-                            >
-                                {{ connection.provider === 'mock' ? t('admin.odoo.setup.act.goLive') : t('admin.odoo.setup.act.goBack') }}
-                            </UiButton>
-                        </div>
-                    </div>
-
-                </UiCard>
-
-                <!-- What this connection was shown to be able to do, rung by rung. A green tick
-                     over a connection whose field discovery fails is the thing this replaces, so
-                     the rungs are drawn and never summarised into one word. -->
-                <UiCard
-                    v-if="shownLadder"
-                    :title="t('admin.odoo.capabilityLadder')"
-                    :subtitle="ladderSays"
-                >
-                    <ul class="ladder">
-                        <li v-for="rung in shownLadder" :key="rung.capability">
-                            <StatusChip
-                                :tone="LADDER_TONES[rung.state] ?? 'neutral'"
-                                :label="t(`admin.odoo.capabilityState.${rung.state}`, {}, rung.state)"
-                            />
-                            <span class="ladder__name">
-                                <!--
-                                    Through the dictionary, not through the row. The stored ladder
-                                    is JSON on the connection, so a row written by an older
-                                    version — or by a repair that filled the column directly —
-                                    need not carry a `title`, and `rung.title.en` on one that does
-                                    not takes the whole screen down. The server still sends the
-                                    pair and it is preferred; this is the floor beneath it.
-                                -->
-                                {{ rungTitle(rung) }}
-                                <small v-if="rung.required">{{ t('admin.odoo.capabilityRequired') }}</small>
-                            </span>
-                            <span v-if="rung.detail" class="ladder__detail">{{ locale === 'ar' ? rung.detail_ar : rung.detail }}</span>
-                        </li>
-                    </ul>
-                </UiCard>
-
-                <UiCard :title="t('admin.odoo.capabilities')" :subtitle="t('admin.odoo.capabilitiesHint')">
-                    <StateBlock v-if="capabilities.isLoading.value" state="loading" :rows="3" />
-                    <!-- The names Odoo gives its own tables, which is how whoever set the access knows them. -->
-                    <div v-else class="caps" data-code>
-                        <StatusChip
-                            v-for="model in capabilities.data.value?.data ?? []"
-                            :key="model.model"
-                            :tone="model.readable ? 'positive' : model.available && model.needed !== false ? 'warning' : 'neutral'"
-                            :label="model.model"
-                        />
-                    </div>
-                </UiCard>
-
-                <UiCard :title="t('admin.odoo.retireAccount')" :subtitle="t('admin.odoo.retireHint')">
-                    <div class="retire">
-                        <p class="t-body-sm muted">{{ t('admin.odoo.retireBody') }}</p>
-                        <UiButton size="sm" variant="danger" :disabled="busy" @click="removeOpen = true">
-                            {{ t('admin.odoo.removeAccountAction') }}
-                        </UiButton>
-                    </div>
-                </UiCard>
-            </template>
         </template>
 
         <KeyDialog :mode="keyDialog" :account="connection" :busy="keyBusy" :errors="keyErrors" @close="keyDialog = null" @save="installKey" />
 
-        <UiModal :open="clearOpen" :title="t('admin.odoo.clearKey')" size="sm" @close="clearOpen = false">
-            <p class="t-body-sm muted">{{ t('admin.odoo.keyForAccount', { name: connection?.name ?? '' }) }}</p>
-            <UiField :label="t('admin.odoo.currentPassword')" required>
-                <UiInput v-model="clearPassword" type="password" autocomplete="current-password" />
+        <ActDialog
+            :open="clearOpen"
+            size="sm"
+            danger
+            :title="`${t('admin.odoo.clearKey')}: ${connection?.name ?? ''}`"
+            :body="t('admin.odoo.clearKeyBody')"
+            :action="t('admin.odoo.clearKey')"
+            :busy="busy"
+            :refusals="clearRefusals"
+            :disabled="clearPassword === ''"
+            @close="clearOpen = false"
+            @done="clearKey"
+        >
+            <UiField :label="t('admin.odoo.currentPassword')" :hint="t('admin.odoo.currentPasswordHint')" for-id="odoo-clear-password" required>
+                <UiInput id="odoo-clear-password" v-model="clearPassword" type="password" autocomplete="current-password" />
             </UiField>
-            <template #footer>
-                <UiButton variant="ghost" @click="clearOpen = false">{{ t('app.cancel') }}</UiButton>
-                <UiButton variant="danger" :loading="busy" @click="clearKey">{{ t('app.confirm') }}</UiButton>
-            </template>
-        </UiModal>
+        </ActDialog>
 
-        <UiModal :open="providerOpen" :title="t('admin.odoo.setup.act.goLive')" size="sm" @close="closeProvider">
-            <AlertBanner tone="warning" :title="t('freshness.demo')" :body="t('admin.odoo.setup.goLiveBody', { name: connection?.name ?? '' })" />
-            <div class="ack">
-                <UiSwitch v-model="providerAck" :label="t('admin.odoo.setup.goLiveAck')" />
+        <ActDialog
+            :open="providerOpen"
+            size="sm"
+            :title="t('admin.odoo.setup.act.goLive')"
+            :body="t('admin.odoo.setup.goLiveBody', { name: connection?.name ?? '' })"
+            :action="t('admin.odoo.setup.act.goLive')"
+            :busy="busy"
+            :disabled="!providerAck || (untested !== null && !untestedAck)"
+            @close="closeProvider"
+            @done="switchProvider('json2')"
+        >
+            <UiSwitch v-model="providerAck" :label="t('admin.odoo.setup.goLiveAck')" />
+            <div v-if="untested" class="untested" role="status">
+                <h3>{{ t('admin.odoo.setup.untested') }}</h3>
+                <p>{{ locale === 'ar' ? untested.ar : untested.en }}</p>
+                <UiSwitch v-model="untestedAck" :label="t('admin.odoo.setup.untestedAck')" />
             </div>
-            <template v-if="untested">
-                <AlertBanner class="ack" tone="warning" :title="t('admin.odoo.setup.untested')" :body="locale === 'ar' ? untested.ar : untested.en" />
-                <div class="ack">
-                    <UiSwitch v-model="untestedAck" :label="t('admin.odoo.setup.untestedAck')" />
-                </div>
-            </template>
-            <template #footer>
-                <UiButton variant="ghost" @click="closeProvider">{{ t('app.cancel') }}</UiButton>
-                <UiButton
-                    variant="primary"
-                    :disabled="!providerAck || (untested !== null && !untestedAck)"
-                    :loading="busy"
-                    @click="switchProvider('json2')"
-                >{{ t('admin.odoo.setup.act.goLive') }}</UiButton>
-            </template>
-        </UiModal>
+        </ActDialog>
 
         <AddConnectionDialog :open="addOpen" @close="addOpen = false" @added="onAdded" />
-
-        <RemoveConnectionDialog
-            :open="removeOpen"
-            :account="connection"
-            @close="removeOpen = false"
-            @removed="onRemoved"
-        />
+        <RemoveConnectionDialog :open="removeOpen" :account="connection" @close="removeOpen = false" @removed="onRemoved" />
+        <AskOnce :asked="asked" @answer="answer" />
     </PageBody>
 </template>
 
 <style scoped>
-.approval {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    flex-wrap: wrap;
-    margin-top: var(--space-3);
-}
-.approval__other { margin: var(--space-1) 0 0; }
-.health { margin-block-end: var(--space-4); }
-.approval__when {
-    margin: 0;
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-
-.form {
-    display: grid;
-    gap: var(--space-3);
-    grid-template-columns: 1fr;
-    align-items: end;
-}
-@media (min-width: 900px) {
-    .form { grid-template-columns: 2fr 1fr 1fr 1fr auto; }
-}
-.form__submit { display: flex; }
-.account {
-    display: grid;
-    gap: var(--space-3);
-    grid-template-columns: 1fr;
-    align-items: end;
-    margin-top: var(--space-4);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--border);
-}
-@media (min-width: 900px) {
-    .account { grid-template-columns: 2fr auto 3fr; }
-}
-.account__submit { display: flex; }
-.account__state { display: flex; flex-direction: column; gap: var(--space-2); }
-.key {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    flex-wrap: wrap;
-}
-.key__status { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
-.key__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-.ladder {
-    display: grid;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-.ladder li {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-1) var(--space-2);
-    align-items: baseline;
-}
-.ladder__name {
-    font-weight: 500;
-}
-.ladder__name small {
-    margin-inline-start: var(--space-2);
-    font-weight: 400;
-    color: var(--text-muted);
-}
-.ladder__detail {
-    grid-column: 2;
-    color: var(--text-muted);
-    font-size: var(--type-0);
-}
-
-.caps { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.retire { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
-.muted { margin: 0; color: var(--text-muted); }
-.error { color: var(--danger-text); margin: var(--space-2) 0 0; }
-.ack { margin-top: var(--space-3); }
+.account { display: grid; gap: var(--space-5); }
+.account h3, .untested h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; }
+.account p, .untested p { margin: 0; max-width: 46rem; line-height: var(--leading-body); }
+.account p + p { margin-block-start: var(--space-2); }
+.quiet { font-size: var(--type-1); color: var(--text-3); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.parts .acts { margin-block-start: var(--space-3); }
+.parts { display: grid; }
+.form { display: grid; gap: var(--space-4); align-items: start; max-width: 40rem; }
+@media (min-width: 640px) { .form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .form__wide { grid-column: 1 / -1; } }
+.ladder { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.ladder li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); align-items: baseline; }
+.ladder__name small { margin-inline-start: var(--space-2); font-size: var(--type-0); color: var(--text-3); }
+.ladder__detail { grid-column: 1 / -1; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.models + .models { margin-block-start: var(--space-4); }
+.models p { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--type-0); color: var(--text-2); overflow-wrap: anywhere; text-align: start; }
+.retire { display: grid; justify-items: start; gap: var(--space-2); margin-block-start: var(--space-6); }
+.untested { margin-block-start: var(--space-4); }
+.error { color: var(--critical); }
 </style>

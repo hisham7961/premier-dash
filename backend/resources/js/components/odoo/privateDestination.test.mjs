@@ -100,10 +100,11 @@ test('closing asks once whether it is meant, and for no password', async () => {
     const done = request('open', { approved: someone, opened: someone, tested: { ...request('x').tested, ...someone, passed: true } });
 
     for (const [means, requests] of [[false, 0], [true, 1]]) {
-        globalThis.window.confirm = () => means;
         await open(answer(done), { [`DELETE ${AT}`]: answer({ ...done, state: 'closed', closed: someone }, { close: false }) }, async (page) => {
             assert.match(page.text(), /that page may still arrive/);
             await page.click('Close now');
+            assert.equal(sent(page).length, 0, 'nothing is sent before it is meant');
+            await page.click(means ? 'Close now' : 'Cancel');
             assert.equal(sent(page).length, requests);
             assert.equal(/Closed by .*Example person/.test(page.text()), means);
         });

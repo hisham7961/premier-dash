@@ -40,7 +40,7 @@ test('the template never reads the raw ladder ref', () => {
 
     assert.ok(template.includes('v-if="shownLadder"'), 'the panel is drawn through the guard');
     assert.ok(template.includes('in shownLadder"'), 'and so are its rungs');
-    assert.ok(template.includes(':subtitle="ladderSays"'), 'the verdict stands above them');
+    assert.ok(template.includes(':says="ladderSays"'), 'the verdict stands above them');
     assert.match(page, /const ladderSays = computed\(\(\) => \{[^}]*shownLadderVerified\.value \?/, 'and is read through the guard as well');
     assert.ok(!template.includes('ladderVerified'), 'the template does not read the raw one');
 });
@@ -98,6 +98,6 @@ test('an answer that arrives after another account was chosen is kept for neithe
     // The account is named before the question is sent, and compared when the answer is there. The
     // stamp alone would put the first account's rungs under whichever account is open by then.
     assert.ok(keeper.indexOf('if (selectedId.value !== asked) return;') < keeper.indexOf('ladder.value ='));
-    assert.match(script, /const asked = selectedId\.value;[\s\S]{0,200}await admin\.testOdoo\(asked\)/);
+    assert.match(script, /const asked = selectedId\.value;[\s\S]{0,400}await admin\.testOdoo\(asked\)/);
     assert.match(script, /if \(selectedId\.value === asked\) testFailure\.value = meta\.failure;/);
 });

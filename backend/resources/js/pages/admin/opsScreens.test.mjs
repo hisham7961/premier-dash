@@ -5,14 +5,12 @@ import test from 'node:test';
 
 import en from '../../i18n/en.js';
 import ar from '../../i18n/ar.js';
+import { openPage } from '../../testing/openPage.mjs';
 
 /*
- * The two V4-OPS screens, held to the properties their server halves already enforce.
- *
- * Read from the real files rather than from a mounted component, which is how `helperImports` and
- * `odooLadderBinding` check the same class of thing: there is no component harness here, and the
- * properties that matter are properties of the source. A key the screen renders, a privacy switch
- * the screen defaults to on, a state shown as a tone alone — each is visible in the file.
+ * The faults and the outside services, held to the properties their server halves already enforce. What is a property of the
+ * source is read there: a key the screen renders, a privacy switch it defaults to on, a state shown as a tone alone. What
+ * happens when somebody opens a page or presses something is tried on the page itself, further down.
  */
 const errors = readFileSync(fileURLToPath(new URL('./ErrorsPage.vue', import.meta.url)), 'utf8');
 const integrations = readFileSync(fileURLToPath(new URL('./IntegrationsPage.vue', import.meta.url)), 'utf8');
@@ -45,9 +43,11 @@ test('every fault state reaches the reader as a word, not only as a colour', () 
 
     assert.match(
         template,
-        /:tone="stateTone\(row\)" :label="stateLabel\(row\)"/,
-        'a state chip carries a tone without a label',
+        /:data-tone="stateTone\(row\)">\{\{ stateLabel\(row\) \}\}</,
+        'a state carries a tone without a word',
     );
+    // In the list the usual state, open, is not said; every other one is.
+    assert.match(template, /row\.is_regressed \|\| row\.state !== 'open' \? \[stateLabel\(row\)\]/);
 
     /*
      * And a label exists for every state the server can send, including the derived one. The page
@@ -88,7 +88,8 @@ test('the explorer shows both counts, because forty by one is not forty by forty
     const template = templateOf(errors);
 
     assert.match(template, /count\(row\.occurrences\)/);
-    assert.match(template, /count\(row\.affected_users\)/);
+    assert.match(errors, /count\(row\.affected_users\)/);
+    assert.equal(template.match(/peopleOf\(row\)/g).length, 2, 'the people are said in the list and in the reading');
     assert.match(template, /occurrences--widespread/, 'nothing marks a fault that is hitting many people');
 });
 
@@ -105,8 +106,8 @@ test('the services screen never renders a stored key, only its last four', () =>
         'the template reaches for a key the server does not return',
     );
 
-    assert.match(template, /provider\.secret_last_four/, 'nothing says which key is stored');
-    assert.match(integrations, /secret: '',/, 'the draft seeds its key box from somewhere');
+    assert.match(integrations, /provider\.secret_last_four/, 'nothing says which key is stored');
+    assert.match(integrations, /secret: ''/, 'the draft seeds its key box from somewhere');
 });
 
 test('an untouched key box leaves the stored key alone', () => {
@@ -116,7 +117,7 @@ test('an untouched key box leaves the stored key alone', () => {
      */
     assert.match(
         integrations,
-        /if \(draft\.secret\.trim\(\)\) payload\.secret = draft\.secret\.trim\(\);/,
+        /if \(draft\.value\.secret\.trim\(\)\) payload\.secret = draft\.value\.secret\.trim\(\);/,
         'Save sends the key box whatever is in it',
     );
 });
@@ -132,7 +133,7 @@ test('saving, enabling and privacy are three requests, not one', () => {
     }
 
     // And enabling is not reachable until a key is stored, which is the server's own rule.
-    assert.match(integrations, /:disabled="!provider\.is_configured \|\| busy/);
+    assert.match(integrations, /<UiSwitch\s+v-if="provider\.is_configured"\s+:model-value="provider\.is_enabled"/);
 });
 
 test('the screen reads the privacy policy off the payload and defaults nothing on', () => {
@@ -166,7 +167,7 @@ test('the three readiness states are reported separately', () => {
      * Collapsing them is how a key with a trailing space gets a green tick: "configured" says a key
      * is stored, "on" says reports are being sent, and only "checked" is evidence that the key works.
      */
-    const readiness = integrations.slice(integrations.indexOf('function readiness'));
+    const readiness = integrations.slice(integrations.indexOf('function standing('));
 
     assert.match(readiness, /!provider\.is_configured/);
     assert.match(readiness, /!provider\.is_enabled/);
@@ -176,9 +177,71 @@ test('the three readiness states are reported separately', () => {
 test('both screens read a bilingual note off the payload rather than hardcoding one', () => {
     for (const [name, source] of [['errors', errors], ['integrations', integrations]]) {
         assert.match(
-            templateOf(source),
-            /locale === 'ar' \? meta\?\.note_ar : meta\?\.note/,
+            source,
+            /locale(?:\.value)? === 'ar' \? (?:data\.value\?\.)?meta\?\.note_ar : (?:data\.value\?\.)?meta\?\.note/,
             `${name} does not carry the server's own note`,
         );
     }
+});
+
+/* ── What both screens do when they are opened ─────────────────────────────────────────────────── */
+
+const service = (over = {}) => ({
+    provider: 'sentry', label: 'Monitoring', label_ar: 'المراقبة', what_it_does: 'Collects faults.', what_it_does_ar: 'تجمع الأعطال.',
+    public_fields: { dsn: { label: 'Address', label_ar: 'العنوان', required: true } }, secret_field: { label: 'Token', label_ar: 'الرمز', required: false },
+    privacy_fields: ['send_sql', 'scrub_money'], privacy_policy: { send_sql: false, scrub_money: true },
+    is_configured: true, is_enabled: true, verified_at: null, public_config: { dsn: 'https://reports.example.com/1' },
+    secret_last_four: 'k9f2', secret_set_at: '2026-12-01T08:00:00+00:00', last_error_code: null, last_error_detail: null, last_checked_at: null, ...over,
+});
+const services = (over) => ({ data: [service(over)], meta: { note: 'A key is never shown again.', note_ar: 'لا يُعرض المفتاح مرة أخرى.' } });
+const at = '/admin/integrations';
+const writes = (page) => page.asked.filter(({ method }) => method !== 'GET');
+
+test('the services are asked for as soon as the page is opened, and one never proven is on the signal', async () => {
+    const page = await openPage(at, { answers: { [at]: services() } });
+
+    assert.match(page.text(), /In use\n1of 1/);
+    assert.match(page.text(), /Nobody has proven that the key works/);
+    assert.match(page.text(), /Key ending k9f2|k9f2/);
+    page.close();
+});
+
+test('sending more with a fault asks once and says what has left cannot be fetched back; sending less asks nothing', async () => {
+    const page = await openPage(at, { answers: { [at]: services(), [`PUT ${at}/sentry/privacy`]: services({ privacy_policy: { send_sql: true, scrub_money: true } }) } });
+    const press = (nth, on) => page.fire(page.all('input').filter((one) => one.props.type === 'checkbox')[nth], 'change', { target: { checked: on } });
+
+    await press(1, true);
+    assert.match(page.text(), /what has left cannot be fetched back/);
+    assert.equal(writes(page).length, 0, 'nothing is sent before it is meant');
+    await page.click('Send it with every fault');
+    assert.deepEqual(writes(page)[0].body, { privacy_policy: { send_sql: true, scrub_money: true } });
+
+    await press(2, false);
+    assert.equal(writes(page).length, 2);
+    page.close();
+});
+
+test('a field the server misses says so beside itself, and what was typed stays', async () => {
+    const page = await openPage(at, { answers: { [at]: services({ is_configured: false, is_enabled: false, public_config: {} }), [`PUT ${at}/sentry`]: () => new Response(JSON.stringify({ error: 'unprocessable', problems: ['missing:dsn'] }), { status: 422 }) } });
+
+    await page.click('Set up: Monitoring');
+    await page.click('Save');
+    assert.match(page.text(), /A required field is empty/);
+    assert.match(page.text(), /Required/);
+    page.close();
+});
+
+test('the faults are asked for as soon as the page is opened, those that came back first', async () => {
+    const fault = (id, over) => ({ id, title: `Fault ${id}`, surface: 'web', state: 'open', is_regressed: false, occurrences: 40, affected_users: 1, is_widespread: false, top_frame: null, last_seen_at: '2026-12-22T08:00:00+00:00', state_changed_by: null, ...over });
+    const page = await openPage('/admin/errors', {
+        answers: {
+            '/admin/errors': { data: [fault(1), fault(2, { state: 'resolved', is_regressed: true })], meta: { open_total: 1, regressed_total: 1, states: ['open', 'resolved'], surfaces: ['web'], note: 'Kept here.', note_ar: 'محفوظ هنا.' } },
+            '/admin/legal-work': { data: [], gave_up: [], meta: { days: 1 } },
+            '/admin/errors/2': { data: { id: 2, title: 'Fault 2', kind: 'TypeError', events: [], occurrences_shown: 0 } },
+        },
+    });
+
+    assert.ok(page.text().indexOf('Fault 2') < page.text().indexOf('Fault 1'), page.text());
+    assert.match(page.text(), /Came back/);
+    page.close();
 });

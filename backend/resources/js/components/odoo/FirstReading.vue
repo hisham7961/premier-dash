@@ -6,8 +6,8 @@
  * An alert that is held back says nothing by itself, so a quiet list would read as a quiet business.
  */
 import { computed } from 'vue';
-import UiCard from '../UiCard.vue';
-import StatusChip from '../StatusChip.vue';
+import Sheet from '../layout/Sheet.vue';
+import SheetPart from '../layout/SheetPart.vue';
 import { formatDate, formatList } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -34,11 +34,11 @@ const subtitle = computed(() => {
     return tn('admin.sync.first.endedWithout', missing.value.length, { date: formatDate(endedAt, locale.value) });
 });
 
-const TONES = { on_its_way: 'info', refused: 'danger', keeps_failing: 'danger' };
 </script>
 
 <template>
-    <UiCard v-if="reading.state !== 'ended' || missing.length" :title="t('admin.sync.first.title')" :subtitle="subtitle">
+    <Sheet v-if="reading.state !== 'ended' || missing.length" :title="t('admin.sync.first.title')"><SheetPart>
+        <p class="line line--first">{{ subtitle }}</p>
         <progress
             v-if="reading.state === 'under_way'"
             class="bar"
@@ -50,7 +50,7 @@ const TONES = { on_its_way: 'info', refused: 'danger', keeps_failing: 'danger' }
         <ul v-if="inTheWay.length" class="rows">
             <li v-for="one in inTheWay" :key="one.dataset">
                 <span class="rows__name">{{ said(one.name) }}</span>
-                <StatusChip :tone="TONES[one.state] ?? 'neutral'" :label="t(`admin.sync.first.${one.state}`, {}, one.state)" />
+                <span class="rows__state" :class="{ 'rows__state--bad': one.state !== 'on_its_way' }">{{ t(`admin.sync.first.${one.state}`, {}, one.state) }}</span>
                 <p v-if="one.reason">{{ said(one.reason.title) }} {{ said(one.reason.fix) }}</p>
             </li>
         </ul>
@@ -66,7 +66,7 @@ const TONES = { on_its_way: 'info', refused: 'danger', keeps_failing: 'danger' }
                 {{ t(reading.state === 'ended' ? 'admin.sync.first.waitingWithout' : 'admin.sync.first.waitingWhy') }}
             </p>
         </template>
-    </UiCard>
+    </SheetPart></Sheet>
 </template>
 
 <style scoped>
@@ -78,12 +78,14 @@ const TONES = { on_its_way: 'info', refused: 'danger', keeps_failing: 'danger' }
     align-items: center;
     gap: var(--space-1) var(--space-3);
     padding-block: var(--space-2);
-    border-block-end: 1px solid var(--border);
 }
 .rows__name { font-weight: 500; }
-.rows p { flex-basis: 100%; margin: 0; font-size: var(--type-1); color: var(--text-muted); max-inline-size: 72ch; }
+.rows p { flex-basis: 100%; margin: 0; font-size: var(--type-1); color: var(--text-3); max-inline-size: 72ch; }
+.rows__state { font-size: var(--type-1); color: var(--text-3); }
+.rows__state--bad { color: var(--critical); }
 .line { margin: var(--space-2) 0 0; font-size: var(--type-1); max-inline-size: 90ch; }
 .line--head { font-weight: 500; }
 .line + .line { margin-block-start: var(--space-1); }
-.line--muted { color: var(--text-muted); }
+.line--muted { color: var(--text-3); }
+.line.line--first { margin: 0 0 var(--space-2); font-size: var(--type-2); }
 </style>

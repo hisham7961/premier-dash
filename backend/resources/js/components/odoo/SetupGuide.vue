@@ -1,16 +1,14 @@
 <script setup>
 /*
- * What is left before one Odoo account can be synchronised: every step with its state, the one to do
- * next with its reason, and what Odoo said this account's user may do.
+ * What is left before one Odoo account can be synchronised: the one step to do next, with its reason and its button, and
+ * what Odoo said this account's user may do. All the steps lie behind one line that says how many are done.
  *
  * The server decides the order, the state and the sentences, and this draws them. It never offers two
  * things to do, because the later one is refused until the earlier one is done.
  */
 import { computed } from 'vue';
-import UiCard from '../UiCard.vue';
+import FoldedPart from '../legal/FoldedPart.vue';
 import UiButton from '../UiButton.vue';
-import StatusChip from '../StatusChip.vue';
-import AlertBanner from '../AlertBanner.vue';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -26,8 +24,6 @@ const emit = defineEmits(['act']);
 
 const { t, locale } = useI18n();
 
-const TONES = { done: 'positive', waiting: 'warning', blocked: 'neutral' };
-
 const steps = computed(() => {
     const said = new Map((props.guide.meta?.steps ?? []).map((step) => [step.key, step]));
 
@@ -36,6 +32,7 @@ const steps = computed(() => {
 
 const next = computed(() => steps.value.find((step) => step.key === props.guide.data?.next) ?? null);
 const check = computed(() => props.guide.meta?.check ?? {});
+const said = (pair) => (locale.value === 'ar' ? pair.ar : pair.en);
 const reading = computed(() => check.value.state === 'reading');
 
 /** What Odoo said about the user of this account, each list only where it has something in it. */
@@ -70,31 +67,22 @@ const act = computed(() => {
 </script>
 
 <template>
-    <UiCard
-        :title="t('admin.odoo.setup.title', { name: account.name })"
-        :subtitle="t('admin.odoo.setup.progress', { done: guide.data.done, total: guide.data.total })"
-    >
-        <AlertBanner
-            v-if="failure"
-            tone="danger"
-            :title="locale === 'ar' ? failure.title.ar : failure.title.en"
-            :body="locale === 'ar' ? failure.fix.ar : failure.fix.en"
-        >
+    <section class="guide" :aria-label="t('admin.odoo.setup.title', { name: account.name })">
+        <div v-if="failure" class="guide__failed" role="alert">
+            <p class="guide__what">{{ said(failure.title) }}</p>
+            <p>{{ said(failure.fix) }}</p>
             <!-- Where the next step below does not lead there already. -->
-            <template v-if="failure.category === 'protocol_not_there' && todo !== 'protocol'" #actions>
-                <UiButton size="sm" @click="emit('act', 'protocol')">{{ t('admin.odoo.setup.act.protocol') }}</UiButton>
-            </template>
-        </AlertBanner>
-        <AlertBanner v-if="guide.meta?.carried_over" tone="info" :body="guide.meta.carried_over" />
-        <AlertBanner v-if="check.says" :tone="reading ? 'info' : 'warning'" :body="check.says" />
-
-        <div v-if="next" class="next">
-            <div>
-                <p class="next__title">{{ next.title }}</p>
-                <p v-if="next.says && !reading" class="next__why">{{ next.says }}</p>
-            </div>
-            <UiButton v-if="act" variant="primary" size="sm" :loading="busy" @click="emit('act', todo)">{{ act }}</UiButton>
+            <UiButton v-if="failure.category === 'protocol_not_there' && todo !== 'protocol'" size="sm" @click="emit('act', 'protocol')">{{ t('admin.odoo.setup.act.protocol') }}</UiButton>
         </div>
+
+        <div v-if="next" class="guide__next">
+            <p class="guide__quiet">{{ t('admin.odoo.setup.nextStep') }}</p>
+            <p class="guide__what">{{ next.title }}</p>
+            <p v-if="next.says && !reading">{{ next.says }}</p>
+            <UiButton v-if="act" variant="primary" :loading="busy" @click="emit('act', todo)">{{ act }}</UiButton>
+        </div>
+        <p v-if="check.says" role="status">{{ check.says }}</p>
+        <p v-if="guide.meta?.carried_over" class="guide__quiet">{{ guide.meta.carried_over }}</p>
 
         <dl v-if="rights.length" class="rights">
             <div v-for="group in rights" :key="group.key">
@@ -103,62 +91,32 @@ const act = computed(() => {
             </div>
         </dl>
 
-        <ol class="steps">
-            <li v-for="step in steps" :key="step.key">
-                <span>{{ step.title }}</span>
-                <StatusChip :tone="TONES[step.state] ?? 'neutral'" :label="guide.meta?.states?.[step.state] ?? step.state" />
-            </li>
-        </ol>
-    </UiCard>
+        <FoldedPart :label="t('admin.odoo.setup.progress', { done: guide.data.done, total: guide.data.total })">
+            <ol class="steps">
+                <li v-for="step in steps" :key="step.key" :class="`steps__${step.state}`">
+                    <span>{{ step.title }}</span>
+                    <span class="steps__state">{{ guide.meta?.states?.[step.state] ?? step.state }}</span>
+                </li>
+            </ol>
+        </FoldedPart>
+    </section>
 </template>
 
 <style scoped>
-.next {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-3) var(--space-5);
-    flex-wrap: wrap;
-    padding-block-end: var(--space-4);
-}
-.next > div { flex: 1 1 320px; }
-.next__title { margin: 0; font-weight: 500; }
-.next__why { margin: var(--space-1) 0 0; color: var(--text-muted); max-inline-size: 72ch; }
-.rights {
-    display: grid;
-    gap: var(--space-2) var(--space-5);
-    margin: 0 0 var(--space-3);
-}
-@media (min-width: 900px) {
-    .rights { grid-template-columns: repeat(3, 1fr); }
-}
-.rights dt { font-weight: 500; font-size: var(--type-1); }
-.rights dd { display: flex; flex-direction: column; margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-muted); }
-.rights bdi { unicode-bidi: isolate; text-align: start; }
-.steps {
-    display: grid;
-    gap: 0 var(--space-6);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: step;
-    border-block-start: 1px solid var(--border);
-}
-@media (min-width: 900px) {
-    .steps { grid-template-columns: 1fr 1fr; }
-}
-.steps li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding-block: var(--space-2);
-    border-block-end: 1px solid var(--border);
-    counter-increment: step;
-}
-.steps li > span:first-child::before {
-    content: counter(step) '. ';
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-}
+.guide { display: grid; gap: var(--space-4); padding: var(--space-4); background: var(--up); border-radius: var(--corner-inner); --control-ground: var(--tile); }
+.guide p { margin: 0; max-width: 46rem; line-height: var(--leading-body); }
+.guide__next, .guide__failed { display: grid; justify-items: start; gap: var(--space-2); }
+.guide .guide__what { font-size: var(--type-3); font-weight: 500; line-height: var(--leading-head); }
+.guide__failed .guide__what { color: var(--critical); }
+.guide .guide__quiet { font-size: var(--type-1); color: var(--text-3); }
+.rights { display: grid; gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-1); }
+@media (min-width: 1100px) { .rights { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.rights dt { font-weight: 500; }
+.rights dd { display: flex; flex-direction: column; margin: var(--space-1) 0 0; color: var(--text-3); }
+.rights bdi { unicode-bidi: isolate; text-align: start; overflow-wrap: anywhere; }
+.steps { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; counter-increment: step; }
+.steps li::before { content: counter(step); min-inline-size: 1.5em; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.steps__state { font-size: var(--type-1); color: var(--text-3); }
+.steps__waiting .steps__state { color: var(--warning-text); }
 </style>

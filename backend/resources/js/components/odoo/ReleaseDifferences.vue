@@ -7,7 +7,7 @@
  * and until then by the release as it is published.
  */
 import { computed } from 'vue';
-import UiCard from '../UiCard.vue';
+import FoldedPart from '../legal/FoldedPart.vue';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -23,9 +23,7 @@ const otherwise = computed(() => props.release.otherwise ?? []);
 </script>
 
 <template>
-    <UiCard :title="t('admin.odoo.release.title')">
-        <p class="says">{{ said(release.says) }}</p>
-
+    <FoldedPart :label="t('admin.odoo.release.title')" :says="said(release.says)" :open="unknown.length > 0">
         <template v-if="unknown.length">
             <h3 class="heading">{{ t('admin.odoo.release.unknown') }}</h3>
             <dl class="rows">
@@ -48,25 +46,23 @@ const otherwise = computed(() => props.release.otherwise ?? []);
                 </div>
             </dl>
         </details>
-    </UiCard>
+    </FoldedPart>
 </template>
 
 <style scoped>
-.says { margin: 0; color: var(--text-muted); max-inline-size: 72ch; }
-.heading { margin: var(--space-4) 0 0; font-size: var(--type-1); font-weight: 500; }
+.heading { margin: 0; font-size: var(--type-1); font-weight: 500; }
 .rows { margin: var(--space-1) 0 0; }
 .rows > div {
     display: grid;
     gap: var(--space-1) var(--space-5);
     padding-block: var(--space-2);
-    border-block-end: 1px solid var(--border);
     font-size: var(--type-1);
 }
 @media (min-width: 900px) {
     .rows > div { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 }
 .rows dt { font-weight: 500; }
-.rows dd { margin: 0; color: var(--text-muted); max-inline-size: 72ch; }
+.rows dd { margin: 0; color: var(--text-3); max-inline-size: 72ch; }
 .names { margin-block-start: var(--space-4); }
 .names summary { cursor: pointer; font-size: var(--type-1); font-weight: 500; }
 .name {

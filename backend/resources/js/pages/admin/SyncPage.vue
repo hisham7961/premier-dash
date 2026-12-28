@@ -1,6 +1,11 @@
 <script setup>
 /*
- * Synchronisation health.
+ * Synchronisation health: how much of one Odoo account arrives on time, how old it is, and what keeps the rest.
+ *
+ * What leads is how many data sets are up to date, and beside it on the signal the one thing that stops the others, with
+ * what to do about it. Under them the data sets themselves, the failing ones first, and a data set that is well says only
+ * when it was read and how much of it is held. The last run, the errors, the comparison with Odoo and the heavy actions
+ * are looked up and not watched, so they are folded, and each stands open where something is wrong in it.
  *
  * A step is "stale" after three times its own interval without a success — the API decides
  * that, not this page, so the mobile app and the dashboard agree on what behind means.
@@ -20,18 +25,22 @@ import { useRoute, useRouter } from 'vue-router';
 import FirstFew from '../../components/FirstFew.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import UiCard from '../../components/UiCard.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import DataTable from '../../components/DataTable.vue';
-import StatusChip from '../../components/StatusChip.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
+import AskOnce from '../../components/legal/AskOnce.vue';
+import FactList from '../../components/legal/FactList.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
+import Tile from '../../components/layout/Tile.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import AccountHealth from '../../components/odoo/AccountHealth.vue';
 import FirstReading from '../../components/odoo/FirstReading.vue';
 import InvoiceLines from '../../components/odoo/InvoiceLines.vue';
-import { HEALTH_TONES, parseConnectionId } from '../../components/odoo/connections.js';
+import { parseConnectionId } from '../../components/odoo/connections.js';
 import { admin } from '../../api/endpoints.js';
+import { useAsk } from '../../composables/useAsk.js';
 import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
@@ -43,6 +52,8 @@ const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
 const { t, tn, locale } = useI18n();
+const { asked, ask, answer } = useAsk();
+const n = (value) => formatNumber(value, { locale: locale.value });
 
 /*
  * Which account this page is reporting on. `null` means "whichever the server considers the
@@ -99,18 +110,10 @@ const checks = computed(() => worstFirst(completeness.data.value?.data ?? [], ({
 const checksMeta = computed(() => completeness.data.value?.meta ?? null);
 const canRun = computed(() => auth.can('admin.run_sync'));
 
-const COVERAGE_TONES = {
-    full_import_complete: 'positive', incremental_only: 'warning', in_progress: 'info', failed: 'danger',
-    access_restricted: 'danger', unavailable: 'neutral', never_synced: 'neutral',
-};
 const CHECK_TONES = {
     complete: 'positive', incomplete: 'danger', incremental_only: 'warning', diverged: 'warning',
     in_progress: 'info', failed: 'danger', access_restricted: 'danger', unavailable: 'neutral', unverifiable: 'neutral',
 };
-const RUN_TONES = {
-    queued: 'neutral', running: 'info', succeeded: 'positive', partial: 'warning', failed: 'danger', abandoned: 'danger',
-};
-
 /*
  * The heavy actions. Each one is confirmed in words that say what it does, and none of them
  * can be started while another run holds the connection: the server answers 409 and this
@@ -139,8 +142,9 @@ async function start(call, said = 'admin.sync.control.queued', words = {}) {
     }
 }
 
-function control(action) {
-    if (window.confirm(t(`admin.sync.control.${action.confirm}`))) start(action.call);
+async function control(action) {
+    const name = t(`admin.sync.control.${action.key}`);
+    if (await ask({ title: name, body: t(`admin.sync.control.${action.confirm}`), action: name })) start(action.call);
 }
 
 /* While a run is active the page refreshes itself, so progress is visible without reloading. */
@@ -158,17 +162,6 @@ watch(activeRun, (run) => {
 onBeforeUnmount(() => { if (poll) window.clearInterval(poll); });
 
 const runLabel = (run) => t(`admin.sync.run.modes.${run.mode}`, {}, run.mode);
-
-// The server's own vocabulary for a checkpoint and for a job, each with the colour it
-// should wear. `fresh` and `never_synced` are what the API actually sends; the older
-// spellings stay so a stored job from before does not come out grey.
-const STATE_TONES = {
-    fresh: 'positive', healthy: 'positive', stale: 'warning', failing: 'danger',
-    never_synced: 'neutral', never: 'neutral',
-};
-const JOB_TONES = {
-    succeeded: 'positive', completed: 'positive', running: 'info', queued: 'neutral', failed: 'danger',
-};
 
 /*
  * `sales_order_lines` is a table name, not a thing a person asked for. The reader sees
@@ -221,20 +214,68 @@ const dominantFailure = computed(() => {
     return [...byCategory.values()].sort((a, b) => b.datasets - a.datasets)[0] ?? null;
 });
 
+/** The evidence the advice points at: what threw, where, and what it said. */
+const evidence = computed(() => [
+    { key: 'message', label: t('admin.sync.diagnosis.message'), value: lastError.value?.message },
+    { key: 'threw', label: t('admin.sync.diagnosis.threw'), value: lastError.value?.exception },
+    { key: 'stage', label: t('admin.sync.diagnosis.stage'), value: lastError.value?.stage },
+    { key: 'model', label: t('admin.sync.step'), value: lastError.value?.model },
+].filter(({ value }) => value));
+
+/* ── What leads ─────────────────────────────────────────────────────────────────────────── */
+
+const isWell = ({ state }) => state === 'fresh' || state === 'healthy';
+const onTime = computed(() => steps.value.filter(isWell).length);
+/** Seconds since anything of this account arrived, or null where nothing ever did. */
+const newest = computed(() => {
+    const ages = steps.value.map((step) => step.seconds_since_success).filter((age) => typeof age === 'number');
+
+    return ages.length ? Math.min(...ages) : null;
+});
+const wrong = computed(() => blocking.value !== null || dominantFailure.value !== null || (meta.value?.overall !== 'healthy' && (meta.value?.stale_steps ?? []).length > 0));
+
+/** What is known of the account itself. That it is read live and answers is the usual state, and is said by the figure. */
+const about = computed(() => {
+    const { connection } = payload.value;
+    const days = connection?.api_key_days_remaining ?? null;
+
+    return [
+        { key: 'state', label: t('admin.sync.state'), value: connection?.health_state ? t(`admin.odoo.health.${connection.health_state}`, {}, connection.health_state) : null, sentence: true },
+        { key: 'provider', label: t('admin.odoo.accounts'), value: t(connection?.provider === 'mock' ? 'admin.odoo.providerMock' : 'admin.odoo.providerJson2'), note: connection?.is_demo ? t('freshness.demoBody') : null, sentence: true },
+        { key: 'off', label: t('admin.odoo.accountActive'), value: connection?.is_active === false ? t('admin.odoo.accountDisabled') : null, sentence: true },
+        { key: 'reads', label: t('admin.sync.readsOnly'), value: connection?.read_only_verified ? t('admin.odoo.readOnlyVerified') : null, sentence: true },
+        { key: 'key', label: t('admin.odoo.apiKey'), value: days === null ? null : `${n(days)} ${t('inventory.daysRemaining')}`, sentence: true },
+        { key: 'scope', label: t('admin.sync.account'), value: accountOptions.value.length > 1 ? t('admin.sync.accountScope') : null, sentence: true },
+    ];
+});
+
+/** Whether the whole history was read, in one sentence, where that is known. */
+const historySays = computed(() => {
+    if (history.value?.complete) return t('admin.sync.history.completeBody', { date: formatDateTime(history.value.completed_at, locale.value) });
+    if (!history.value || payload.value.connection?.is_demo || firstReading.value?.state !== 'ended') return null;
+
+    return `${t('admin.sync.history.incompleteTitle')}. ${t('admin.sync.history.incompleteBody', { done: history.value.steps_complete, total: history.value.steps_applicable })}`;
+});
+
+/* ── The tables ─────────────────────────────────────────────────────────────────────────── */
+
+/** What is not ordinary about a data set: that it lags or fails, and how much of its history is missing. */
+function standingOf(row) {
+    return [
+        isWell(row) ? null : t(`admin.sync.${row.state}`, {}, row.state),
+        row.coverage && row.coverage !== 'full_import_complete' ? t(`admin.sync.coverage.${row.coverage}`, {}, row.coverage) : null,
+    ].filter(Boolean).join('. ');
+}
+
 const stepColumns = computed(() => [
-    { key: 'step_key', label: t('admin.sync.step') },
-    { key: 'state', label: t('admin.sync.state'), align: 'center' },
+    { key: 'step_key', label: t('admin.sync.step'), primary: true, prose: true },
     { key: 'last_success_at', label: t('admin.sync.lastSuccess'), nowrap: true },
-    { key: 'coverage', label: t('admin.sync.coverage.title'), align: 'center' },
     { key: 'unique_records', label: t('admin.sync.mirrored'), align: 'end', numeric: true },
-    { key: 'consecutive_failures', label: t('admin.sync.errors'), align: 'end', numeric: true },
-    // What it is failing on, in words. The count beside it says how persistent; this says what.
-    { key: 'last_failure', label: t('admin.sync.diagnosis.title'), sentence: true },
+    { key: 'consecutive_failures', label: t('admin.sync.errors'), align: 'end', numeric: true, nothing: (row) => !row.consecutive_failures },
 ]);
 
 const jobColumns = computed(() => [
-    { key: 'step_key', label: t('admin.sync.step') },
-    { key: 'status', label: t('admin.sync.state'), align: 'center' },
+    { key: 'step_key', label: t('admin.sync.step'), primary: true, prose: true },
     { key: 'started_at', label: t('admin.sync.lastRun'), nowrap: true },
     { key: 'records_read', label: t('admin.sync.run.read'), align: 'end', numeric: true },
     { key: 'records_inserted', label: t('admin.sync.run.inserted'), align: 'end', numeric: true },
@@ -244,22 +285,33 @@ const jobColumns = computed(() => [
 ]);
 
 const checkColumns = computed(() => [
-    { key: 'step_key', label: t('admin.sync.step') },
-    { key: 'company_name', label: t('admin.sync.completeness.company') },
-    { key: 'status', label: t('admin.sync.state'), align: 'center' },
+    { key: 'step_key', label: t('admin.sync.step'), primary: true, prose: true },
     { key: 'source_count', label: t('admin.sync.completeness.source'), align: 'end', numeric: true },
     { key: 'local_count', label: t('admin.sync.completeness.mirror'), align: 'end', numeric: true },
     { key: 'missing_count', label: t('admin.sync.completeness.missing'), align: 'end', numeric: true },
     { key: 'unexpected_count', label: t('admin.sync.completeness.unexpected'), align: 'end', numeric: true },
     { key: 'demo_count', label: t('admin.sync.completeness.demo'), align: 'end', numeric: true },
 ]);
+const checksSay = computed(() => (checksMeta.value?.checked_at
+    ? t('admin.sync.completeness.checkedAt', { date: formatDateTime(checksMeta.value.checked_at, locale.value) })
+    : t('admin.sync.completeness.none')));
 
 const errorColumns = computed(() => [
-    { key: 'model', label: t('admin.sync.step'), mono: true },
-    { key: 'severity', label: t('admin.sync.state'), align: 'center' },
-    { key: 'message', label: t('admin.audit.context') },
+    { key: 'message', label: t('admin.audit.context'), primary: true, prose: true },
     { key: 'occurred_at', label: t('admin.audit.when'), nowrap: true },
 ]);
+
+/** What a run came to, a line each. */
+const factsOf = (run) => [
+    { key: 'steps', label: t('admin.sync.step'), value: `${t('admin.sync.run.steps', { done: run.steps_done, total: run.steps_total })}. ${t('admin.sync.run.succeeded', { n: run.steps_succeeded ?? run.steps_done })}`, note: run.steps_failed > 0 ? t('admin.sync.run.failed', { n: run.steps_failed }) : null, sentence: true },
+    ...[['pages', 'pages_processed'], ['read', 'records_read'], ['inserted', 'records_inserted'], ['updated', 'records_updated'], ['skipped', 'records_skipped']]
+        .map(([key, field]) => ({ key, label: t(`admin.sync.run.${key}`), value: n(run[field]) })),
+];
+const lastRunSays = computed(() => [
+    runLabel(lastRun.value),
+    t(`admin.sync.run.statuses.${lastRun.value.status}`, {}, lastRun.value.status),
+    lastRun.value.finished_at ? formatDateTime(lastRun.value.finished_at, locale.value) : null,
+].filter(Boolean).join('. '));
 
 const runNow = () => start(() => admin.runSync({ mode: 'incremental', ...scope() }), 'admin.sync.running');
 
@@ -327,350 +379,220 @@ onMounted(async () => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.sync.title')" :subtitle="staleAfter">
-            <template #actions>
-                <!--
-                    Which account this page is about. Drawn only when more than one is
-                    connected: with one, every figure below is already about it and a picker
-                    with a single entry would only suggest there is a choice to make. The
-                    label is `sr-only` because the control sits beside the run buttons with no
-                    room for a visible one, and an unlabelled select is a select a screen
-                    reader announces as nothing.
-                -->
-                <template v-if="accountOptions.length > 1">
-                    <label class="sr-only" for="sync-account">{{ t('admin.sync.account') }}</label>
-                    <UiSelect
-                        id="sync-account"
-                        class="account"
-                        :model-value="connectionId === null ? '' : String(connectionId)"
-                        :options="accountOptions"
-                        :disabled="running || !!activeRun"
-                        @update:model-value="chooseAccount"
-                    />
-                </template>
-                <UiButton v-if="canRun && failedSteps.length" size="sm" :loading="running" :disabled="!!activeRun" @click="retryFailed">
-                    {{ t('admin.sync.retryFailed', { n: failedSteps.length }) }}
-                </UiButton>
-                <UiButton v-if="canRun" variant="primary" size="sm" :loading="running" :disabled="!!activeRun" :title="t('admin.sync.control.incrementalHint')" @click="runNow">
-                    {{ t('admin.sync.control.incremental') }}
-                </UiButton>
-            </template>
-        </PageHeader>
+        <PageHeader :title="t('admin.sync.title')" />
 
-        <StateBlock v-if="status.blocked.value" :state="status.state.value" @retry="status.load" />
+        <StateBlock v-if="status.blocked.value" :state="status.state.value" page @retry="status.load" />
         <StateBlock v-else-if="!payload" state="loading" :rows="5" />
 
         <template v-else>
-            <AlertBanner
-                v-if="payload.connection?.is_demo"
-                tone="warning"
-                :title="t('freshness.demo')"
-                :body="t('freshness.demoBody')"
-            />
-            <!-- Nothing is read until this is done, by hand or on schedule. The rest below follows from it. -->
-            <AlertBanner v-if="blocking" tone="warning" :title="t('admin.sync.diagnosis.blockedTitle')">
-                <p class="t-body-sm">{{ said(blocking.reason_text) }}</p>
-                <p class="t-body-sm"><strong>{{ t('admin.sync.diagnosis.nextStep') }}:</strong> {{ said(blocking.step_title) }}</p>
-                <template v-if="auth.can('admin.manage_odoo')" #actions>
-                    <UiButton size="sm" @click="router.push(setupLink)">{{ t('admin.sync.diagnosis.open') }}</UiButton>
-                </template>
-            </AlertBanner>
-            <AlertBanner
-                v-else-if="meta?.overall !== 'healthy'"
-                tone="warning"
-                :title="t('admin.sync.stale')"
-                :body="formatList((meta?.stale_steps ?? []).map(stepName), locale)"
-            />
+            <div class="first">
+                <Tile :title="payload.connection?.name ?? t('admin.sync.account')" :wide="wrong ? 7 : 12">
+                    <!--
+                        Which account this page is about. Drawn only when more than one is connected: with one, every figure
+                        below is already about it.
+                    -->
+                    <template v-if="accountOptions.length > 1" #acts>
+                        <label class="sr-only" for="sync-account">{{ t('admin.sync.account') }}</label>
+                        <UiSelect
+                            id="sync-account"
+                            class="pick"
+                            :model-value="connectionId === null ? '' : String(connectionId)"
+                            :options="accountOptions"
+                            :disabled="running || !!activeRun"
+                            @update:model-value="chooseAccount"
+                        />
+                    </template>
 
-            <AlertBanner
-                v-if="history && !history.complete && !payload.connection?.is_demo && firstReading?.state === 'ended'"
-                tone="warning"
-                :title="t('admin.sync.history.incompleteTitle')"
-                :body="t('admin.sync.history.incompleteBody', { done: history.steps_complete, total: history.steps_applicable })"
-            />
-            <AlertBanner
-                v-else-if="history?.complete"
-                tone="positive"
-                :title="t('admin.sync.history.completeTitle')"
-                :body="t('admin.sync.history.completeBody', { date: formatDateTime(history.completed_at, locale) })"
-            />
+                    <p class="lead num"><bdi>{{ n(onTime) }}</bdi><span class="lead__of">{{ t('admin.sync.ofAll', { total: n(steps.length) }) }}</span></p>
+                    <p>{{ t('admin.sync.onTime') }}</p>
+                    <p class="quiet">{{ newest === null ? t('admin.sync.diagnosis.neverSynchronised') : t('admin.sync.newest', { age: formatAge(newest, tn) }) }}</p>
+                    <AccountHealth class="health" :health="payload.connection?.health" />
+
+                    <template #foot>
+                        <div v-if="canRun" class="acts">
+                            <UiButton variant="primary" :loading="running" :disabled="!!activeRun" :title="t('admin.sync.control.incrementalHint')" @click="runNow">{{ t('admin.sync.control.incremental') }}</UiButton>
+                            <UiButton v-if="failedSteps.length" :loading="running" :disabled="!!activeRun" @click="retryFailed">{{ t('admin.sync.retryFailed', { n: failedSteps.length }) }}</UiButton>
+                        </div>
+                        <FactList :facts="about" class="about" />
+                    </template>
+                </Tile>
+
+                <!-- Nothing is read until this is done, by hand or on schedule. The rest below follows from it. -->
+                <Tile v-if="blocking" rank="signal" :title="t('admin.sync.diagnosis.blockedTitle')" :wide="5">
+                    <p class="wrong">{{ said(blocking.step_title) }}</p>
+                    <p>{{ said(blocking.reason_text) }}</p>
+                    <template v-if="auth.can('admin.manage_odoo')" #foot><UiButton @click="router.push(setupLink)">{{ t('admin.sync.diagnosis.open') }}</UiButton></template>
+                </Tile>
+                <!-- One cause, said once: how many data sets are on it, whether it mends itself, and what to do. -->
+                <Tile v-else-if="dominantFailure" rank="signal" :title="t('admin.sync.diagnosis.failingTitle')" :wide="5">
+                    <p class="wrong">{{ said(dominantFailure.title) }}</p>
+                    <p>{{ tn('admin.sync.diagnosis.datasets', dominantFailure.datasets, { n: dominantFailure.datasets }) }}. {{ t(`admin.sync.diagnosis.${dominantFailure.permanent ? 'permanent' : 'transient'}`) }}.</p>
+                    <p>{{ t('admin.sync.diagnosis.whatToDo') }}: {{ said(dominantFailure.fix) }}</p>
+                    <!-- The evidence that advice points at, already redacted where it is stored. -->
+                    <template v-if="evidence.length" #foot>
+                        <details class="evidence">
+                            <summary>{{ t('admin.sync.diagnosis.message') }}</summary>
+                            <dl><div v-for="one in evidence" :key="one.key"><dt>{{ one.label }}</dt><dd><bdi>{{ one.value }}</bdi></dd></div></dl>
+                        </details>
+                    </template>
+                </Tile>
+                <Tile v-else-if="wrong" :title="t('admin.sync.stale')" :wide="5">
+                    <p>{{ formatList((meta?.stale_steps ?? []).map(stepName), locale) }}</p>
+                    <template v-if="staleAfter" #foot><p class="quiet">{{ staleAfter }}</p></template>
+                </Tile>
+            </div>
+
+            <!--
+                Processed is not succeeded. `steps_done` counts the data sets that finished, failures included, which is progress
+                through a queue and not through the work. The bar is drawn from the ones that succeeded, and what failed is a
+                figure of its own.
+            -->
+            <Sheet v-if="activeRun" :title="t('admin.sync.run.title')" :period="runLabel(activeRun)">
+                <SheetPart>
+                    <p role="status">{{ t('admin.sync.run.steps', { done: activeRun.steps_done, total: activeRun.steps_total }) }}<template v-if="activeRun.current_step">. {{ t('admin.sync.run.current') }}: {{ stepName(activeRun.current_step) }}</template></p>
+                    <progress v-if="activeRun.steps_total > 0" class="bar" :max="activeRun.steps_total" :value="activeRun.steps_succeeded ?? activeRun.steps_done" :aria-label="t('admin.sync.run.title')" />
+                    <FactList :facts="factsOf(activeRun)" />
+                </SheetPart>
+            </Sheet>
 
             <FirstReading v-if="firstReading" :reading="firstReading" />
 
-            <UiCard v-if="canRun" :title="t('admin.sync.control.title')">
-                <p class="hint">{{ t('admin.sync.control.body') }}</p>
-                <div class="controls">
-                    <div v-for="action in CONTROL_ACTIONS" :key="action.key" class="control">
-                        <UiButton size="sm" :loading="running" :disabled="!!activeRun" @click="control(action)">
-                            {{ t(`admin.sync.control.${action.key}`) }}
-                        </UiButton>
-                        <span class="hint">{{ t(`admin.sync.control.${action.key}Hint`) }}</span>
-                    </div>
-                </div>
-            </UiCard>
-
-            <UiCard v-for="run in [activeRun ?? lastRun].filter(Boolean)" :key="run.id" :title="activeRun ? t('admin.sync.run.title') : t('admin.sync.run.lastTitle')">
-                <div class="chips">
-                    <StatusChip tone="neutral" :label="runLabel(run)" />
-                    <StatusChip :tone="RUN_TONES[run.status] ?? 'neutral'" :label="t(`admin.sync.run.statuses.${run.status}`, {}, run.status)" />
-                    <StatusChip v-if="run.current_step" tone="info" :label="`${t('admin.sync.run.current')}: ${stepName(run.current_step)}`" />
-                </div>
-                <!--
-                    Blocked before it began: no data set was attempted, so the counts below describe
-                    nothing. Said first and in words, with the step that unblocks it.
-                -->
-                <AlertBanner v-if="run.blocked_by_step && !blocking" tone="warning" :title="t('admin.sync.diagnosis.blockedTitle')">
-                    <p>{{ t('admin.sync.diagnosis.blockedBody') }}</p>
-                    <p><strong>{{ t('admin.sync.diagnosis.nextStep') }}:</strong> {{ said(run.blocked_by_step_title) }}</p>
-                    <p>{{ said(run.blocked_reason_text) }}</p>
-                </AlertBanner>
-
-                <!--
-                    Processed is not succeeded. `steps_done` counts the data sets that finished,
-                    failures included — which is progress through a queue and not progress through
-                    the work — and a run in which all thirty failed read thirty of thirty with a
-                    full bar beside it. The bar is now drawn from the ones that actually succeeded,
-                    and what failed is a second, red figure rather than nothing at all.
-                -->
-                <dl class="progress">
-                    <div><dt>{{ t('admin.sync.run.steps', { done: run.steps_done, total: run.steps_total }) }}</dt>
-                        <!-- No bar over a run that attempted nothing: an empty bar on 0 of 0 reads
-                             as a run that is about to start, and this one never will. -->
-                        <dd v-if="run.steps_total > 0"><progress :max="run.steps_total" :value="run.steps_succeeded ?? run.steps_done" :class="{ failing: run.steps_failed > 0 }" /></dd>
-                        <dd v-else>—</dd></div>
-                    <div><dt>{{ t('admin.sync.run.succeeded', { n: run.steps_succeeded ?? run.steps_done }) }}</dt>
-                        <dd :class="{ bad: run.steps_failed > 0 }">{{ t('admin.sync.run.failed', { n: run.steps_failed }) }}</dd></div>
-                    <div><dt>{{ t('admin.sync.run.pages') }}</dt><dd>{{ formatNumber(run.pages_processed, { locale }) }}</dd></div>
-                    <div><dt>{{ t('admin.sync.run.read') }}</dt><dd>{{ formatNumber(run.records_read, { locale }) }}</dd></div>
-                    <div><dt>{{ t('admin.sync.run.inserted') }}</dt><dd>{{ formatNumber(run.records_inserted, { locale }) }}</dd></div>
-                    <div><dt>{{ t('admin.sync.run.updated') }}</dt><dd>{{ formatNumber(run.records_updated, { locale }) }}</dd></div>
-                    <div><dt>{{ t('admin.sync.run.skipped') }}</dt><dd>{{ formatNumber(run.records_skipped, { locale }) }}</dd></div>
-                </dl>
-                <!-- Every data set processed and nothing stored is not a finished synchronisation. -->
-                <p v-if="run.anything_synchronised === false && !run.blocked_by_step && run.finished_at" class="warn">
-                    {{ t('admin.sync.run.nothingSynchronised') }}
-                </p>
-            </UiCard>
-
-            <InvoiceLines
-                :connection-id="connectionId"
-                :can-run="canRun"
-                :busy="running || !!activeRun"
-                @run="(payload) => start(() => admin.runSync({ ...payload, ...scope() }))"
-            />
-
-            <!-- The account every figure on this page belongs to, said once, in words. -->
-            <UiCard
-                :title="payload.connection?.name"
-                :subtitle="accountOptions.length > 1 ? t('admin.sync.accountScope') : null"
-            >
-                <div class="chips">
-                    <StatusChip :tone="HEALTH_TONES[payload.connection?.health_state] ?? 'neutral'" :label="payload.connection?.health_state ? t(`admin.odoo.health.${payload.connection.health_state}`, {}, payload.connection.health_state) : '—'" />
-                    <StatusChip tone="neutral" :label="payload.connection?.provider === 'mock' ? t('admin.odoo.providerMock') : t('admin.odoo.providerJson2')" />
-                    <StatusChip
-                        v-if="payload.connection?.read_only_verified"
-                        tone="positive"
-                        :label="t('admin.odoo.readOnlyVerified')"
-                    />
-                    <StatusChip
-                        v-if="payload.connection?.api_key_days_remaining !== null"
-                        :tone="payload.connection.api_key_days_remaining <= 14 ? 'warning' : 'neutral'"
-                        :label="`${payload.connection.api_key_days_remaining} ${t('inventory.daysRemaining')}`"
-                    />
-                    <StatusChip v-if="payload.connection?.is_active === false" tone="neutral" :label="t('admin.odoo.accountDisabled')" />
-                </div>
-                <AccountHealth class="health" :health="payload.connection?.health" />
-            </UiCard>
-
-            <!--
-                One cause, said once. The table below says it per data set; this says how many are
-                on it and what to do, which is the sentence the owner was missing.
-            -->
-            <UiCard v-if="dominantFailure" :title="t('admin.sync.diagnosis.failingTitle')">
-                <div class="chips">
-                    <StatusChip tone="neutral" :label="tn('admin.sync.diagnosis.datasets', dominantFailure.datasets, { n: dominantFailure.datasets })" />
-                    <StatusChip
-                        :tone="dominantFailure.permanent ? 'danger' : 'warning'"
-                        :label="t(`admin.sync.diagnosis.${dominantFailure.permanent ? 'permanent' : 'transient'}`)"
-                    />
-                </div>
-                <p><strong>{{ said(dominantFailure.title) }}</strong></p>
-                <p class="t-label">{{ t('admin.sync.diagnosis.whatToDo') }}</p>
-                <p>{{ said(dominantFailure.fix) }}</p>
-
-                <!--
-                    The evidence that advice points at. Every category's `fix` ends by naming the
-                    sanitised message and the stage, and until an owner photographed a real account
-                    in this state neither was on this screen — so "the cause has not been classified"
-                    was a true sentence nobody could act on. The three facts are already redacted
-                    where they are stored.
-                -->
-                <dl v-if="lastError" class="evidence">
-                    <div v-if="lastError.exception">
-                        <dt>{{ t('admin.sync.diagnosis.threw') }}</dt><dd><code>{{ lastError.exception }}</code></dd>
-                    </div>
-                    <div v-if="lastError.stage">
-                        <dt>{{ t('admin.sync.diagnosis.stage') }}</dt><dd>{{ lastError.stage }}</dd>
-                    </div>
-                    <div v-if="lastError.model">
-                        <dt>{{ t('admin.sync.step') }}</dt><dd><code>{{ lastError.model }}</code></dd>
-                    </div>
-                    <div v-if="lastError.message" class="evidence__wide">
-                        <dt>{{ t('admin.sync.diagnosis.message') }}</dt><dd>{{ lastError.message }}</dd>
-                    </div>
-                </dl>
-            </UiCard>
-
-            <UiCard :title="t('admin.sync.step')" :padded="false">
-                <DataTable :columns="stepColumns" :rows="steps" row-key="step_key" :most="many(steps, ({ state }) => state === 'failing')">
-                    <template #cell-step_key="{ row }">
-                        <span :title="row.step_key">{{ stepName(row.step_key) }}</span>
-                    </template>
-                    <template #cell-state="{ row }">
-                        <StatusChip :tone="STATE_TONES[row.state] ?? 'neutral'" :label="t(`admin.sync.${row.state}`, {}, row.state)" />
-                    </template>
-                    <!--
-                        What this data set is failing on, said by the server in the reader's own
-                        language, with whether it will fix itself. A dash where it has not failed —
-                        the field is absent, never a token, and an absent field reads as a dash and
-                        not as `undefined`.
-                    -->
-                    <template #cell-last_failure="{ row }">
-                        <template v-if="row.last_failure && row.consecutive_failures">
-                            <span>{{ said(row.last_failure.title) }}</span>
-                            <StatusChip
-                                :tone="row.last_failure.permanent ? 'danger' : 'warning'"
-                                :label="t(`admin.sync.diagnosis.${row.last_failure.permanent ? 'permanent' : 'transient'}`)"
-                            />
+            <Sheet :title="t('admin.sync.step')" :notes="[historySays, staleAfter, t('admin.sync.mirroredHint')]">
+                <SheetPart flush>
+                    <DataTable :columns="stepColumns" :rows="steps" row-key="step_key" :most="many(steps, ({ state }) => state === 'failing')">
+                        <!-- What a data set is failing on stands under its name, with whether it will mend itself. -->
+                        <template #cell-step_key="{ row }">
+                            <span :title="row.step_key">{{ stepName(row.step_key) }}</span>
+                            <span v-if="standingOf(row)" class="under" :class="{ 'under--bad': row.state === 'failing' }">{{ standingOf(row) }}</span>
+                            <span v-if="row.last_failure && row.consecutive_failures" class="under">{{ said(row.last_failure.title) }}. {{ t(`admin.sync.diagnosis.${row.last_failure.permanent ? 'permanent' : 'transient'}`) }}.</span>
                         </template>
-                        <span v-else>—</span>
-                    </template>
-                    <template #cell-last_success_at="{ row }">
-                        <span :title="formatDateTime(row.last_success_at, locale)">
-                            {{ formatAge(row.seconds_since_success, tn) }}
-                        </span>
-                    </template>
-                    <template #cell-coverage="{ row }">
-                        <!--
-                            A dash when the server sent no coverage, never a translation key.
-                            `t(key, {}, fallback)` falls back to the third argument, and the
-                            fallback here was `row.coverage` itself — which, when the field is
-                            the one that is missing, is `undefined`, so the reader was shown
-                            `admin.sync.coverage.undefined` on every row. A missing field reads
-                            as the same em-dash every other column uses for one.
-                        -->
-                        <StatusChip
-                            v-if="row.coverage"
-                            :tone="COVERAGE_TONES[row.coverage] ?? 'neutral'"
-                            :label="t(`admin.sync.coverage.${row.coverage}`, {}, row.coverage)"
-                        />
-                        <span v-else class="muted">—</span>
-                    </template>
-                    <template #cell-unique_records="{ row }">
-                        <span :title="t('admin.sync.mirroredHint')">{{ row.unique_records === null ? '—' : formatNumber(row.unique_records, { locale }) }}</span>
-                    </template>
-                </DataTable>
-            </UiCard>
+                        <template #cell-last_success_at="{ row }"><span :title="formatDateTime(row.last_success_at, locale)">{{ formatAge(row.seconds_since_success, tn) }}</span></template>
+                        <template #cell-unique_records="{ row }">{{ row.unique_records === null || row.unique_records === undefined ? '—' : n(row.unique_records) }}</template>
+                        <template #cell-consecutive_failures="{ row }">{{ row.consecutive_failures ? n(row.consecutive_failures) : '' }}</template>
+                    </DataTable>
+                </SheetPart>
+            </Sheet>
 
-            <UiCard v-if="notOffered.length" :title="t('admin.sync.notOffered.title')" :subtitle="t('admin.sync.notOffered.hint')">
-                <FirstFew v-slot="{ rows: shown }" :rows="notOffered" :most="IN_VIEW">
-                    <p v-for="row in shown" :key="row.step_key" class="t-body-sm">
-                        {{ t(`admin.sync.notOffered.${row.reason}`, { name: stepName(row.step_key) }) }}
-                    </p>
-                </FirstFew>
-            </UiCard>
+            <!-- What is looked up and not watched: each part says what it stands at, and stands open where something is wrong in it. -->
+            <div class="parts">
+                <FoldedPart v-if="lastRun && !activeRun" :label="t('admin.sync.run.lastTitle')" :says="lastRunSays" :open="Boolean(lastRun.blocked_by_step && !blocking) || (lastRun.anything_synchronised === false && !lastRun.blocked_by_step)">
+                    <!-- Blocked before it began: no data set was attempted, so the counts below describe nothing. -->
+                    <div v-if="lastRun.blocked_by_step && !blocking" class="told">
+                        <p>{{ t('admin.sync.diagnosis.blockedBody') }}</p>
+                        <p>{{ t('admin.sync.diagnosis.nextStep') }}: {{ said(lastRun.blocked_by_step_title) }}. {{ said(lastRun.blocked_reason_text) }}</p>
+                    </div>
+                    <!-- Every data set processed and nothing stored is not a finished synchronisation. -->
+                    <p v-else-if="lastRun.anything_synchronised === false && lastRun.finished_at" class="told">{{ t('admin.sync.run.nothingSynchronised') }}</p>
+                    <FactList :facts="factsOf(lastRun)" />
+                </FoldedPart>
 
-            <UiCard :title="t('admin.sync.lastRun')" :padded="false">
-                <DataTable :columns="jobColumns" :rows="jobs" :most="IN_VIEW">
-                    <template #cell-step_key="{ row }">
-                        <span :title="row.step_key">{{ stepName(row.step_key) }}</span>
-                    </template>
-                    <template #cell-status="{ row }">
-                        <StatusChip :tone="JOB_TONES[row.status] ?? 'neutral'" :label="t(`admin.sync.job${row.status.charAt(0).toUpperCase()}${row.status.slice(1)}`, {}, row.status)" />
-                    </template>
-                    <template #cell-started_at="{ row }">{{ formatDateTime(row.started_at, locale) }}</template>
-                    <template #cell-records_read="{ row }">{{ formatNumber(row.records_read, { locale }) }}</template>
-                    <template #cell-records_inserted="{ row }">{{ formatNumber(row.records_inserted, { locale }) }}</template>
-                    <template #cell-records_updated="{ row }">{{ formatNumber(row.records_updated, { locale }) }}</template>
-                    <template #cell-records_skipped="{ row }">
-                        <span :title="row.skipped_sample?.length ? `${t('admin.sync.completeness.sample')}: ${row.skipped_sample.join(', ')}` : ''">
-                            {{ formatNumber(row.records_skipped, { locale }) }}
-                        </span>
-                        <StatusChip v-if="row.truncated" tone="warning" :label="t('admin.sync.truncated')" />
-                        <!-- Odoo left out so much of a table that nothing in it was marked as gone. -->
-                        <StatusChip
-                            v-if="row.records_removal_refused"
-                            tone="warning"
-                            :label="t('admin.sync.notMarked', { n: formatNumber(row.records_removal_refused, { locale }) })"
-                            :title="t('admin.sync.notMarkedHint')"
-                        />
-                    </template>
-                    <template #cell-duration_ms="{ row }">{{ formatNumber(row.duration_ms, { locale }) }}</template>
-                </DataTable>
-            </UiCard>
+                <InvoiceLines
+                    :connection-id="connectionId"
+                    :can-run="canRun"
+                    :busy="running || !!activeRun"
+                    @run="(sent) => start(() => admin.runSync({ ...sent, ...scope() }))"
+                />
 
-            <UiCard :title="t('admin.sync.completeness.title')" :subtitle="checksMeta?.checked_at ? t('admin.sync.completeness.checkedAt', { date: formatDateTime(checksMeta.checked_at, locale) }) : null" :padded="false">
-                <DataTable
-                    :columns="checkColumns"
-                    :rows="checks"
-                    :most="many(checks, ({ status }) => CHECK_TONES[status] === 'danger')"
-                    :loading="completeness.isLoading.value && !checks.length"
-                    :empty-text="t('admin.sync.completeness.none')"
-                >
-                    <template #cell-step_key="{ row }">
-                        <span :title="row.missing_sample?.length ? `${t('admin.sync.completeness.sample')}: ${row.missing_sample.join(', ')}` : row.step_key">{{ stepName(row.step_key) }}</span>
-                    </template>
-                    <template #cell-company_name="{ row }">{{ row.company_id === null ? t('admin.sync.completeness.all') : row.company_name }}</template>
-                    <template #cell-status="{ row }">
-                        <StatusChip :tone="CHECK_TONES[row.status] ?? 'neutral'" :label="t(`admin.sync.completeness.statuses.${row.status}`, {}, row.status)" :title="row.note ?? ''" />
-                    </template>
-                    <template #cell-source_count="{ row }">{{ row.source_count === null ? '—' : formatNumber(row.source_count, { locale }) }}</template>
-                    <template #cell-local_count="{ row }">{{ formatNumber(row.local_count, { locale }) }}</template>
-                    <template #cell-missing_count="{ row }">{{ row.missing_count === null ? '—' : formatNumber(row.missing_count, { locale }) }}</template>
-                    <template #cell-unexpected_count="{ row }">{{ row.unexpected_count === null ? '—' : formatNumber(row.unexpected_count, { locale }) }}</template>
-                    <template #cell-demo_count="{ row }">{{ formatNumber(row.demo_count, { locale }) }}</template>
-                </DataTable>
-            </UiCard>
+                <FoldedPart :label="t('admin.sync.errors')" :says="errors.data.value ? (errorRows.length ? tn('admin.sync.openErrors', errorRows.length) : t('admin.sync.noErrors')) : ''" :open="errorRows.length > 0">
+                    <DataTable :columns="errorColumns" :rows="errorRows" :most="IN_VIEW" :loading="errors.isLoading.value && !errorRows.length" :state="errors.state.value" :empty-text="t('admin.sync.noErrors')" @retry="errors.load">
+                        <template #cell-message="{ row }">
+                            <bdi>{{ row.message }}</bdi>
+                            <span class="under"><bdi class="mono">{{ row.model }}</bdi><template v-if="row.severity === 'critical'">. {{ t('admin.sync.severityCritical') }}</template></span>
+                        </template>
+                        <template #cell-occurred_at="{ row }">{{ formatDateTime(row.occurred_at, locale) }}</template>
+                    </DataTable>
+                    <div v-if="errorRows.length" class="acts acts--after">
+                        <UiButton size="sm" @click="resolveVisible">{{ t('admin.sync.resolve') }}</UiButton>
+                        <p class="quiet">{{ t('admin.sync.resolveSays') }}</p>
+                    </div>
+                </FoldedPart>
 
-            <UiCard :title="t('admin.sync.errors')" :padded="false">
-                <template #actions>
-                    <UiButton v-if="errorRows.length" size="sm" @click="resolveVisible">{{ t('admin.sync.resolve') }}</UiButton>
-                </template>
-                <DataTable
-                    :columns="errorColumns"
-                    :rows="errorRows"
-                    :most="IN_VIEW"
-                    :loading="errors.isLoading.value && !errorRows.length"
-                    :empty-text="t('admin.sync.noErrors')"
-                >
-                    <template #cell-severity="{ row }">
-                        <StatusChip :tone="row.severity === 'critical' ? 'danger' : 'warning'" :label="row.severity === 'critical' ? t('admin.sync.severityCritical') : t('admin.sync.severityWarning')" />
-                    </template>
-                    <template #cell-occurred_at="{ row }">{{ formatDateTime(row.occurred_at, locale) }}</template>
-                </DataTable>
-            </UiCard>
+                <FoldedPart :label="t('admin.sync.completeness.title')" :says="checksSay" :open="checks.some(({ status: how }) => CHECK_TONES[how] === 'danger')">
+                    <DataTable
+                        :columns="checkColumns"
+                        :rows="checks"
+                        :most="many(checks, ({ status: how }) => CHECK_TONES[how] === 'danger')"
+                        :loading="completeness.isLoading.value && !checks.length"
+                        :empty-text="t('admin.sync.completeness.none')"
+                    >
+                        <template #cell-step_key="{ row }">
+                            <span :title="row.missing_sample?.length ? `${t('admin.sync.completeness.sample')}: ${row.missing_sample.join(', ')}` : row.step_key">{{ stepName(row.step_key) }}</span>
+                            <span class="under">{{ row.company_id === null ? t('admin.sync.completeness.all') : row.company_name }}</span>
+                            <span v-if="row.status !== 'complete'" class="under" :class="{ 'under--bad': CHECK_TONES[row.status] === 'danger' }" :title="row.note ?? ''">{{ t(`admin.sync.completeness.statuses.${row.status}`, {}, row.status) }}</span>
+                        </template>
+                        <template #cell-source_count="{ row }">{{ row.source_count === null ? '—' : n(row.source_count) }}</template>
+                        <template #cell-local_count="{ row }">{{ n(row.local_count) }}</template>
+                        <template #cell-missing_count="{ row }">{{ row.missing_count === null ? '—' : n(row.missing_count) }}</template>
+                        <template #cell-unexpected_count="{ row }">{{ row.unexpected_count === null ? '—' : n(row.unexpected_count) }}</template>
+                        <template #cell-demo_count="{ row }">{{ n(row.demo_count) }}</template>
+                    </DataTable>
+                </FoldedPart>
+
+                <FoldedPart :label="t('admin.sync.lastRun')" :says="jobs[0] ? formatDateTime(jobs[0].started_at, locale) : t('admin.sync.never_synced')">
+                    <DataTable :columns="jobColumns" :rows="jobs" :most="IN_VIEW">
+                        <template #cell-step_key="{ row }">
+                            <span :title="row.step_key">{{ stepName(row.step_key) }}</span>
+                            <span v-if="!['succeeded', 'completed'].includes(row.status)" class="under" :class="{ 'under--bad': row.status === 'failed' }">{{ t(`admin.sync.job${row.status.charAt(0).toUpperCase()}${row.status.slice(1)}`, {}, row.status) }}</span>
+                            <span v-if="row.truncated" class="under under--bad">{{ t('admin.sync.truncated') }}</span>
+                            <!-- Odoo left out so much of a table that nothing in it was marked as gone. -->
+                            <span v-if="row.records_removal_refused" class="under under--bad" :title="t('admin.sync.notMarkedHint')">{{ t('admin.sync.notMarked', { n: n(row.records_removal_refused) }) }}</span>
+                        </template>
+                        <template #cell-started_at="{ row }">{{ formatDateTime(row.started_at, locale) }}</template>
+                        <template #cell-records_read="{ row }">{{ n(row.records_read) }}</template>
+                        <template #cell-records_inserted="{ row }">{{ n(row.records_inserted) }}</template>
+                        <template #cell-records_updated="{ row }">{{ n(row.records_updated) }}</template>
+                        <template #cell-records_skipped="{ row }"><span :title="row.skipped_sample?.length ? `${t('admin.sync.completeness.sample')}: ${row.skipped_sample.join(', ')}` : ''">{{ n(row.records_skipped) }}</span></template>
+                        <template #cell-duration_ms="{ row }">{{ n(row.duration_ms) }}</template>
+                    </DataTable>
+                </FoldedPart>
+
+                <FoldedPart v-if="notOffered.length" :label="t('admin.sync.notOffered.title')" :says="t('admin.sync.notOffered.hint')">
+                    <FirstFew v-slot="{ rows: shown }" :rows="notOffered" :most="IN_VIEW">
+                        <p v-for="row in shown" :key="row.step_key" class="quiet">{{ t(`admin.sync.notOffered.${row.reason}`, { name: stepName(row.step_key) }) }}</p>
+                    </FirstFew>
+                </FoldedPart>
+
+                <FoldedPart v-if="canRun" :label="t('admin.sync.control.title')" :says="t('admin.sync.control.body')">
+                    <ul class="controls">
+                        <li v-for="action in CONTROL_ACTIONS" :key="action.key">
+                            <div>
+                                <p>{{ t(`admin.sync.control.${action.key}`) }}</p>
+                                <p class="quiet">{{ t(`admin.sync.control.${action.key}Hint`) }}</p>
+                            </div>
+                            <UiButton size="sm" :loading="running" :disabled="!!activeRun" :aria-label="t(`admin.sync.control.${action.key}`)" @click="control(action)">{{ t('admin.sync.control.start') }}</UiButton>
+                        </li>
+                    </ul>
+                </FoldedPart>
+            </div>
         </template>
+        <AskOnce :asked="asked" @answer="answer" />
     </PageBody>
 </template>
 
 <style scoped>
-/* Wide enough for an account name without stretching the header's action row. */
-.account { width: auto; min-width: 180px; }
-.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.health { margin-block-start: var(--space-3); }
-.hint { color: var(--text-muted, inherit); font-size: 0.85em; margin: 0; }
-.controls { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
-.control { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
-.progress { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--space-3); margin: var(--space-3) 0 0; }
-.progress dt { font-size: 0.8em; color: var(--text-muted, inherit); }
-.progress dd { margin: var(--space-1) 0 0; font-variant-numeric: tabular-nums; }
-.progress progress { width: 100%; }
-/* A bar over a run with failures must not read as a finished one. */
-.progress progress.failing { accent-color: var(--danger, #b42318); }
-.progress dd.bad { color: var(--danger, #b42318); }
-.warn { margin: var(--space-3) 0 0; color: var(--danger, #b42318); }
-.evidence { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-2) var(--space-4); margin: var(--space-3) 0 0; }
-.evidence dt { font-size: 0.8em; color: var(--text-muted, inherit); }
-.evidence dd { margin: var(--space-1) 0 0; }
-.evidence__wide { grid-column: 1 / -1; }
+.first { display: grid; gap: var(--space-4); }
+@media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+.first p { margin: 0; line-height: var(--leading-body); }
+.first p + p { margin-block-start: var(--space-1); }
+.pick { width: auto; min-width: 180px; }
+.first .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--type-6); font-weight: 500; line-height: var(--leading-tight); }
+.lead__of { font-size: var(--type-3); font-weight: 400; color: var(--text-3); }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.health { margin-block-start: var(--space-4); }
+.about { margin-block-start: var(--space-5); }
+.wrong { font-size: var(--type-3); font-weight: 500; line-height: var(--leading-head); }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.acts--after { margin-block-start: var(--space-4); }
+.evidence summary { min-height: 32px; font-size: var(--type-1); cursor: pointer; }
+.evidence dl { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-1); }
+.evidence dd { margin: 0; overflow-wrap: anywhere; }
+.bar { inline-size: 100%; margin-block: var(--space-2) var(--space-4); }
+.under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); white-space: normal; }
+.under--bad { color: var(--warning-text); }
+.parts { display: grid; gap: var(--space-2); }
+.told { margin: 0 0 var(--space-4); max-width: 46rem; color: var(--warning-text); line-height: var(--leading-body); }
+.told p { margin: 0; }
+.controls { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.controls li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.controls p { margin: 0; }
 </style>

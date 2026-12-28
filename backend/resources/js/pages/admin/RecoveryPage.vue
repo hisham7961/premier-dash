@@ -1,7 +1,7 @@
 <script setup>
 /*
- * One recovery: where it stands, what the reader may do about it now, how the person was checked, and
- * every step of it.
+ * One recovery: whose it is and where it stands, what the reader may do about it now, and then what somebody has to read
+ * before they do: how the person was checked, who asked, and every step of it.
  *
  * What somebody agrees to is what is on this page. The digest of it goes back with the answer, and the
  * server refuses where it has changed since.
@@ -13,11 +13,13 @@ import AskedOfYou from '../../components/recovery/AskedOfYou.vue';
 import FactList from '../../components/legal/FactList.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import PageSection from '../../components/PageSection.vue';
+import RecordHead from '../../components/layout/RecordHead.vue';
 import RecoveryLink from '../../components/recovery/RecoveryLink.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -73,7 +75,6 @@ const facts = computed(() => {
     const one = recovery.value;
 
     return [
-        { key: 'who', label: t('recovery.one.signsInAs'), value: one.account.signs_in_as },
         { key: 'password', label: t('recovery.one.password'), value: said(one.password_mode), sentence: true },
         { key: 'opened_by', label: t('recovery.openedBy'), value: one.opened_by },
         { key: 'opened_at', label: t('recovery.openedAt'), value: at(one.opened_at) },
@@ -148,18 +149,21 @@ async function end() {
 
 <template>
   <PageBody>
-    <router-link to="/admin/recoveries" class="back">{{ t('recovery.one.back') }}</router-link>
     <PageHeader :title="recovery ? t('recovery.one.title', { name }) : t('recovery.title')">
       <template #actions>
         <UiButton v-if="recovery?.is_open" variant="ghost" :loading="resource.isLoading.value" @click="resource.load()">{{ t('app.refresh') }}</UiButton>
       </template>
     </PageHeader>
 
-    <StateBlock v-if="resource.error.value?.status === 404" state="empty" :title="t('recovery.one.notHere')" :body="t('recovery.one.notHereBody')" :retryable="false" />
+    <StateBlock v-if="resource.error.value?.status === 404" state="empty" :title="t('recovery.one.notHere')" :body="t('recovery.one.notHereBody')" :retryable="false">
+      <router-link to="/admin/recoveries">{{ t('recovery.one.back') }}</router-link>
+    </StateBlock>
     <ResourceState v-else :resource="resource" :rows="6">
       <section class="now">
-        <StatusChip :tone="toneOf(recovery.state)" :label="said(recovery.state)" />
-        <p v-for="line in next.filter(Boolean)" :key="line">{{ isolateFigures(line) }}</p>
+        <RecordHead :level="2" :kind="t('recovery.title')" :name="recovery.account.name" :under="recovery.account.signs_in_as" back-to="/admin/recoveries" :back-label="t('recovery.one.back')">
+          <template #standing><StatusChip :tone="toneOf(recovery.state)" :label="said(recovery.state)" /></template>
+        </RecordHead>
+        <div class="now__next"><p v-for="line in next.filter(Boolean)" :key="line">{{ isolateFigures(line) }}</p></div>
         <AskedOfYou v-if="recovery.person_told?.ask" :title="t('recovery.one.tellThem')" :lines="[said(recovery.person_told.ask)]" />
 
         <div v-if="recovery.may.make_link || recovery.may.answer || recovery.may.withdraw" class="now__acts">
@@ -172,22 +176,17 @@ async function end() {
           </template>
           <UiButton v-if="recovery.may.withdraw" variant="ghost" @click="askToEnd('withdraw')">{{ t('recovery.one.withdraw') }}</UiButton>
         </div>
-        <p v-if="recovery.may.make_link && recovery.link.made > 0" class="now__quiet">{{ isolateFigures(t('recovery.one.made', { n: recovery.link.made, most: recovery.link.at_most })) }}</p>
+        <p v-if="recovery.may.make_link" class="now__quiet">
+          {{ recovery.link.made > 0 ? isolateFigures(t('recovery.one.made', { n: recovery.link.made, most: recovery.link.at_most })) : t('recovery.one.makeBody') }}
+        </p>
         <RefusalNote v-if="ending === null" :reasons="refusals" />
       </section>
 
-      <div class="two">
-        <PageSection :title="t('recovery.one.checked')">
-          <div class="box"><FactList :facts="check" /></div>
-        </PageSection>
-        <PageSection :title="t('recovery.one.about')">
-          <div class="box"><FactList :facts="facts" /></div>
-        </PageSection>
-      </div>
-
-      <PageSection :title="t('recovery.one.steps')">
-        <RowList :rows="steps" />
-      </PageSection>
+      <Sheet>
+        <SheetPart beside :title="t('recovery.one.checked')"><FactList :facts="check" /></SheetPart>
+        <SheetPart beside :title="t('recovery.one.about')"><FactList :facts="facts" /></SheetPart>
+        <SheetPart beside :title="t('recovery.one.steps')"><RowList bare :rows="steps" /></SheetPart>
+      </Sheet>
 
       <ActDialog
         :open="ending !== null"
@@ -208,23 +207,11 @@ async function end() {
 </template>
 
 <style scoped>
-.back { justify-self: start; align-self: flex-start; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.back:hover { text-decoration: underline; }
-.now {
-    display: grid;
-    justify-items: start;
-    gap: var(--space-2);
-    padding: var(--space-4) var(--space-5);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.now p { margin: 0; max-width: 52rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
-.now p + p { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.now .now__quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.now__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
-.two { display: grid; gap: var(--space-4); }
-.box { padding: var(--space-2) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-@media (min-width: 960px) {
-    .two { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-}
+.now { display: grid; gap: var(--space-4); padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); --control-ground: var(--up); }
+.now p { margin: 0; max-width: 52rem; overflow-wrap: anywhere; }
+.now__next { display: grid; gap: var(--space-2); }
+.now__next p { font-size: var(--type-2); line-height: var(--leading-read); }
+.now__next p + p { color: var(--text-2); }
+.now .now__quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.now__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

@@ -24,7 +24,6 @@
  */
 import { computed } from 'vue';
 import CompanyChip from '../CompanyChip.vue';
-import StatusChip from '../StatusChip.vue';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -45,46 +44,24 @@ const rows = computed(() => props.companies ?? []);
                  this account", so the chip's own "Company:" prefix would say it twice. -->
             <CompanyChip :company="company" :labelled="false" />
 
-            <span class="company__chips">
-                <StatusChip tone="neutral" :label="company.currency_code" />
-                <!--
-                    Two different questions, deliberately both answered. `is_active` is Odoo's
-                    own answer and the sync rewrites it on every run; `is_selected` is the
-                    owner's, and a company they have taken out of Premier is still in Odoo.
-                    Showing only one of them would make a hidden company look deleted.
-                -->
-                <StatusChip
-                    v-if="!company.is_active"
-                    tone="neutral"
-                    :label="t('admin.odoo.companyInactive')"
-                />
-                <StatusChip
-                    v-if="company.is_selected === false"
-                    tone="warning"
-                    :label="t('admin.odoo.companyHidden')"
-                />
+            <span class="company__money">{{ company.currency_code }}</span>
+            <!--
+                Two different questions, deliberately both answered. `is_active` is Odoo's own answer and the sync
+                rewrites it on every run; `is_selected` is the owner's, and a company they have taken out of Premier is
+                still in Odoo. Showing only one of them would make a hidden company look deleted.
+            -->
+            <span v-if="!company.is_active || company.is_selected === false" class="company__standing">
+                <span v-if="!company.is_active">{{ t('admin.odoo.companyInactive') }}</span>
+                <span v-if="company.is_selected === false">{{ t('admin.odoo.companyHidden') }}</span>
             </span>
         </li>
     </ul>
 </template>
 
 <style scoped>
-.none { margin: 0; color: var(--text-muted); }
-.companies {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-2);
-}
-.company {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-    padding: var(--space-2) 0;
-    border-bottom: 1px solid var(--border);
-}
-.company:last-child { border-bottom: 0; }
-.company__chips { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-inline-start: auto; }
+.none { margin: 0; color: var(--text-3); }
+.companies { display: grid; gap: var(--space-3); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.company { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); align-items: baseline; }
+.company__money { font-size: var(--type-1); color: var(--text-3); }
+.company__standing { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--warning-text); }
 </style>

@@ -1,6 +1,10 @@
 <script setup>
 /*
- * Source reconciliation — V3 §31.
+ * Source reconciliation: how many figures disagree with Odoo, and in which measure.
+ *
+ * The count of comparisons that disagree leads, on the signal while there are any, beside whose books were compared, over
+ * which days and when. Each measure is a row that says how many of its periods differ and by how much at most; its periods
+ * stand in the reading beside the list, both sides of each, and one that agrees has no word about it.
  *
  * This is the page that answers "is the mirror telling me the truth?", and the only way to
  * answer it honestly is to ask Odoo the same question and put both figures side by side. So two
@@ -23,17 +27,22 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
+import AskOnce from '../../components/legal/AskOnce.vue';
 import DataTable from '../../components/DataTable.vue';
+import FactList from '../../components/legal/FactList.vue';
+import ListAndReading from '../../components/layout/ListAndReading.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import ProgressBar from '../../components/ProgressBar.vue';
+import RecordHead from '../../components/layout/RecordHead.vue';
+import RowLine from '../../components/layout/RowLine.vue';
+import Sheet from '../../components/layout/Sheet.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
-import UiCard from '../../components/UiCard.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import { parseConnectionId } from '../../components/odoo/connections.js';
 import { reconciliation } from '../../api/endpoints.js';
+import { useAsk } from '../../composables/useAsk.js';
 import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
@@ -43,7 +52,8 @@ import { formatDate, formatDateTime, formatList, formatNumber } from '../../lib/
 import { asWritten, saidIn } from '../../lib/bilingual.js';
 import { saveResponse } from '../../lib/download.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
+const { asked: question, ask, answer } = useAsk();
 const auth = useAuthStore();
 const filters = useFilterStore();
 const ui = useUiStore();
@@ -126,28 +136,15 @@ const rows = computed(() => data.value?.rows ?? []);
 const summary = computed(() => data.value?.summary ?? {});
 const measures = computed(() => data.value?.measures ?? []);
 
+const number = (value) => formatNumber(value ?? 0, { locale: locale.value });
 const canRun = computed(() => auth.can('admin.run_sync'));
 const starting = ref(false);
 
 /* The engine's own vocabulary, worst first, each with a colour and a word of its own. */
 const STATUSES = ['differs', 'agrees', 'source_unavailable', 'access_restricted', 'unverifiable', 'not_attempted'];
-const STATUS_TONE = {
-    agrees: 'positive',
-    differs: 'danger',
-    source_unavailable: 'warning',
-    access_restricted: 'danger',
-    unverifiable: 'neutral',
-    not_attempted: 'neutral',
-};
-const RUN_TONE = { running: 'info', complete: 'positive', failed: 'danger', stopped: 'warning' };
-
-const statusChips = computed(() =>
-    STATUSES.filter((key) => Number(summary.value[key] ?? 0) > 0).map((key) => ({
-        key,
-        count: Number(summary.value[key]),
-        tone: STATUS_TONE[key],
-    })),
-);
+/** What the comparisons came to besides differing, each by its own word: what did not answer is not agreement. */
+const outcomes = computed(() => STATUSES.filter((key) => key !== 'differs' && Number(summary.value[key] ?? 0) > 0)
+    .map((key) => `${t(`reconciliation.status.${key}`)}: ${number(summary.value[key])}`).join(locale.value === 'ar' ? '، ' : ', '));
 
 /* A measure's own name, in the reader's language, keyed for the table. */
 const measureName = (key) => {
@@ -185,16 +182,11 @@ const said = (row) => (locale.value === 'ar' ? row.note_said?.ar : row.note_said
 
 /* Its own column where the rows are of more than one, and each company adds up on its own. */
 const several = computed(() => new Set(rows.value.map((row) => row.company_id)).size > 1);
-const companyColumn = computed(() => (several.value ? [{ key: 'company_name', label: t('reconciliation.column.company') }] : []));
-
 const columns = computed(() => [
-    { key: 'measure', label: t('reconciliation.column.measure') },
-    ...companyColumn.value,
-    { key: 'period', label: t('reconciliation.column.period') },
-    { key: 'odoo_value', label: t('reconciliation.column.odoo'), numeric: true },
-    { key: 'mirror_value', label: t('reconciliation.column.mirror'), numeric: true },
-    { key: 'difference', label: t('reconciliation.column.difference'), numeric: true },
-    { key: 'status', label: t('reconciliation.column.status') },
+    { key: 'period', label: t('reconciliation.column.period'), primary: true, prose: true },
+    { key: 'odoo_value', label: t('reconciliation.column.odoo'), align: 'end', numeric: true },
+    { key: 'mirror_value', label: t('reconciliation.column.mirror'), align: 'end', numeric: true },
+    { key: 'difference', label: t('reconciliation.column.difference'), align: 'end', numeric: true },
 ]);
 
 const differing = computed(() => rows.value.filter((row) => row.status === 'differs'));
@@ -252,32 +244,26 @@ const byMeasure = computed(() => {
     return [...groups.values()].sort((a, b) => (b.differs > 0) - (a.differs > 0));
 });
 
-const measureColumns = computed(() => [
-    { key: 'measure', label: t('reconciliation.column.measure') },
-    ...companyColumn.value,
-    { key: 'compared', label: t('reconciliation.column.compared'), numeric: true },
-    { key: 'agrees', label: t('reconciliation.status.agrees'), numeric: true },
-    { key: 'differs', label: t('reconciliation.status.differs'), numeric: true },
-    { key: 'worst', label: t('reconciliation.column.worst'), numeric: true },
-]);
-
 const openMeasure = ref(null);
+const nameOf = (group) => [measureName(group.measure), several.value ? asWritten(group.company_name) : null].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ');
+const periodsOf = (group) => group.rows.map((row, index) => ({ ...row, id: `${row.measure}-${row.company_id}-${row.period_start}-${index}` }));
+/** What a measure came to, in words: that its periods agree is the usual state, and is said quietly. */
+const outcomeOf = (group) => [
+    group.differs ? tn('reconciliation.differIn', group.differs) : null,
+    group.unverified ? tn('reconciliation.notCompared', group.unverified) : null,
+];
 
-/* A measure that disagrees opens itself; everything else waits to be asked for. */
-watch(byMeasure, (groups) => {
-    if (openMeasure.value === null) openMeasure.value = groups.find((group) => group.differs > 0)?.id ?? null;
-});
-
-const openGroup = computed(() => byMeasure.value.find((candidate) => candidate.id === openMeasure.value) ?? null);
-const openRows = computed(() => {
-    const group = openGroup.value;
-    if (!group) return [];
-
-    return group.rows.map((row, index) => ({
-        ...row,
-        id: `${row.measure}-${row.company_id}-${row.period_start}-${index}`,
-    }));
-});
+const about = computed(() => [
+    { key: 'of', label: t('reconciliation.column.company'), value: shown.value.length ? formatList(shown.value.map((company) => asWritten(company.name)), locale.value) : null },
+    { key: 'days', label: t('reconciliation.window'), value: `${formatDate(run.value.from, locale.value)} – ${formatDate(run.value.to, locale.value)}` },
+    { key: 'state', label: t('reconciliation.column.status'), value: t(`reconciliation.state.${run.value.state}`, {}, run.value.state), note: run.value.finished_at ? formatDateTime(run.value.finished_at, locale.value) : null, sentence: true },
+    { key: 'demo', label: t('admin.odoo.accounts'), value: [account.value?.is_demo ? t('admin.odoo.providerMock') : null, account.value?.is_active === false ? t('admin.odoo.accountDisabled') : null].filter(Boolean).join('. '), sentence: true },
+    { key: 'reads', label: t('reconciliation.sourceReads'), value: number(run.value.source_reads), note: `${t('reconciliation.passes')}: ${number(run.value.passes)}` },
+]);
+const notes = computed(() => [
+    (locale.value === 'ar' ? meta.value?.note_ar : meta.value?.note) ?? meta.value?.note,
+    (locale.value === 'ar' ? run.value?.note_ar : run.value?.note) ?? run.value?.note,
+]);
 
 /** A comparison with nothing in it for this reader: whose companies they are, or how far it came. */
 const emptyBecause = computed(() => {
@@ -299,7 +285,7 @@ const refusal = ref(null);
 
 async function start() {
     const name = asWritten(account.value?.name);
-    if (!window.confirm(t('reconciliation.runConfirm', { name }))) return;
+    if (!await ask({ title: `${t('reconciliation.run')}: ${name}`, body: t('reconciliation.runConfirm', { name }), action: t('reconciliation.run') })) return;
 
     starting.value = true;
     refusal.value = null;
@@ -354,315 +340,104 @@ onBeforeUnmount(() => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('reconciliation.title')" :subtitle="t('reconciliation.subtitle')">
+        <PageHeader :title="t('reconciliation.title')">
             <template #actions>
                 <template v-if="accountOptions.length > 1">
                     <label class="sr-only" for="compared-account">{{ t('admin.sync.account') }}</label>
-                    <UiSelect
-                        id="compared-account"
-                        class="choice"
-                        :model-value="String(account?.id ?? '')"
-                        :options="accountOptions"
-                        :disabled="starting"
-                        @update:model-value="chooseAccount"
-                    />
+                    <UiSelect id="compared-account" class="choice" :model-value="String(account?.id ?? '')" :options="accountOptions" :disabled="starting" @update:model-value="chooseAccount" />
                 </template>
                 <template v-if="companyOptions.length">
                     <label class="sr-only" for="compared-company">{{ t('reconciliation.column.company') }}</label>
-                    <UiSelect
-                        id="compared-company"
-                        class="choice"
-                        :model-value="String(shown[0]?.id ?? '')"
-                        :options="companyOptions"
-                        @update:model-value="chooseCompany"
-                    />
+                    <UiSelect id="compared-company" class="choice" :model-value="String(shown[0]?.id ?? '')" :options="companyOptions" @update:model-value="chooseCompany" />
                 </template>
-                <UiButton v-if="rows.length" variant="ghost" :loading="exporting" @click="exportCsv">{{ t('reconciliation.export') }}</UiButton>
-                <UiButton v-if="canRun" variant="primary" :loading="starting" @click="start">
-                    {{ t('reconciliation.run') }}
-                </UiButton>
+                <UiButton v-if="rows.length" :loading="exporting" @click="exportCsv">{{ t('reconciliation.export') }}</UiButton>
+                <UiButton v-if="canRun" variant="primary" :loading="starting" @click="start">{{ t('reconciliation.run') }}</UiButton>
             </template>
         </PageHeader>
 
-        <StateBlock v-if="latest.state.value !== 'ready'" :state="latest.state.value" :rows="5" @retry="latest.load()" />
+        <StateBlock v-if="latest.state.value !== 'ready'" :state="latest.state.value" page :rows="5" @retry="latest.load()" />
 
         <template v-else>
-            <AlertBanner v-if="refusal" class="refusal" tone="warning" :title="t('reconciliation.notStarted')" :body="refusal" />
+            <Tile v-if="refusal" rank="signal" :title="t('reconciliation.notStarted')" :wide="12"><p class="says" role="alert">{{ refusal }}</p></Tile>
 
-            <!-- Nothing has been compared. Said in words, with the distinction spelled out,
-                 because the alternative reading is the dangerous one. -->
-            <UiCard v-if="!run" padded class="never">
-                <p class="whose"><bdi>{{ account?.name }}</bdi></p>
-                <h2 class="never__title">{{ t('reconciliation.neverTitle') }}</h2>
-                <p class="never__body">{{ (locale === 'ar' ? meta?.note_ar : meta?.note) ?? meta?.note }}</p>
-                <p v-if="!canRun" class="never__body never__body--muted">{{ t('reconciliation.needsPermission') }}</p>
-            </UiCard>
+            <!-- Nothing has been compared. Said in words, with the distinction spelled out, because the alternative reading is the
+                 dangerous one. -->
+            <Tile v-if="!run" :title="account?.name ?? t('reconciliation.title')" :wide="12">
+                <p class="lead">{{ t('reconciliation.neverTitle') }}</p>
+                <p class="says">{{ (locale === 'ar' ? meta?.note_ar : meta?.note) ?? meta?.note }}</p>
+                <p v-if="!canRun" class="quiet">{{ t('reconciliation.needsPermission') }}</p>
+            </Tile>
 
             <template v-else>
-                <UiCard padded raised class="head">
-                    <!-- Whose books: a second account looks exactly like the first without this line. -->
-                    <p class="whose">
-                        <bdi>{{ account?.name }}</bdi>
-                        <span v-if="shown.length" class="whose__companies">{{ formatList(shown.map((company) => asWritten(company.name)), locale) }}</span>
-                    </p>
-                    <div class="head__top">
-                        <StatusChip v-if="account?.is_demo" tone="warning" :label="t('admin.odoo.providerMock')" />
-                        <StatusChip v-if="account?.is_active === false" tone="neutral" :label="t('admin.odoo.accountDisabled')" />
-                        <StatusChip :tone="RUN_TONE[run.state] ?? 'neutral'" :label="t(`reconciliation.state.${run.state}`, {}, run.state)" />
-                        <span class="head__window">
-                            {{ formatDate(run.from, locale) }} – {{ formatDate(run.to, locale) }}
-                        </span>
-                    </div>
+                <div class="first">
+                    <Tile :title="t('reconciliation.headline')" :rank="differing.length ? 'signal' : null" :wide="5">
+                        <p class="lead lead--figure num"><bdi>{{ number(summary.differs) }}</bdi><span class="lead__of">{{ t('reconciliation.ofComparisons', { n: number(rows.length) }) }}</span></p>
+                        <p v-if="outcomes" class="says">{{ outcomes }}</p>
+                        <p v-if="differing.length" class="says">{{ t('reconciliation.differBody') }}</p>
+                        <template v-if="run.state === 'running'">
+                            <ProgressBar class="bar" :percent="donePercent" :label="t('reconciliation.progressLabel')" :height="6" />
+                            <p class="says" role="status">{{ t('reconciliation.progress', { done: number(run.units_done), total: number(run.units_total) }) }}</p>
+                        </template>
+                    </Tile>
+                    <!-- Whose books: a second account looks exactly like the first without this. -->
+                    <Tile :title="account?.name ?? t('reconciliation.title')" :wide="7"><FactList :facts="about" /></Tile>
+                </div>
 
-                    <!-- The headline is how many comparisons disagreed, because that is the
-                         number that costs the owner something. -->
-                    <p class="head__label t-label">{{ t('reconciliation.headline') }}</p>
-                    <p class="head__figure" dir="ltr">{{ formatNumber(summary.differs ?? 0, { locale }) }}</p>
-                    <p class="head__of">{{ t('reconciliation.ofComparisons', { n: rows.length }) }}</p>
+                <StateBlock v-if="!rows.length" state="empty" :title="t('reconciliation.emptyTitle')" :body="emptyBecause" :retryable="false" />
 
-                    <ul v-if="statusChips.length" class="head__statuses">
-                        <li v-for="chip in statusChips" :key="chip.key">
-                            <StatusChip
-                                :tone="chip.tone"
-                                :label="`${t(`reconciliation.status.${chip.key}`)}: ${formatNumber(chip.count, { locale })}`"
-                            />
-                        </li>
-                    </ul>
-
-                    <!-- Progress, only while it means something. -->
-                    <div v-if="run.state === 'running'" class="head__progress">
-                        <ProgressBar :percent="donePercent" :label="t('reconciliation.progressLabel')" :height="6" />
-                        <p class="head__progress-text">
-                            {{ t('reconciliation.progress', { done: run.units_done, total: run.units_total }) }}
-                        </p>
-                    </div>
-
-                    <dl class="head__facts">
-                        <div class="head__pair">
-                            <dt>{{ t('reconciliation.sourceReads') }}</dt>
-                            <dd dir="ltr">{{ formatNumber(run.source_reads ?? 0, { locale }) }}</dd>
-                        </div>
-                        <div class="head__pair">
-                            <dt>{{ t('reconciliation.passes') }}</dt>
-                            <dd dir="ltr">{{ formatNumber(run.passes ?? 0, { locale }) }}</dd>
-                        </div>
-                        <div v-if="run.finished_at" class="head__pair">
-                            <dt>{{ t('reconciliation.finished') }}</dt>
-                            <dd>{{ formatDateTime(run.finished_at, locale) }}</dd>
-                        </div>
-                    </dl>
-                </UiCard>
-
-                <!-- What a difference means, before the table that shows them. -->
-                <AlertBanner
-                    v-if="differing.length"
-                    tone="warning"
-                    :title="t('reconciliation.differTitle', { n: differing.length })"
-                    :body="t('reconciliation.differBody')"
-                />
-
-                <StateBlock
-                    v-if="!rows.length"
-                    state="empty"
-                    :title="t('reconciliation.emptyTitle')"
-                    :body="emptyBecause"
-                    :retryable="false"
-                />
-
-                <template v-else>
-                    <!-- The roll-up: one line per measure, which is the shape of the question.
-                         Everything below it is the answer to "show me". -->
-                    <UiCard padded class="table-card">
-                        <DataTable :columns="measureColumns" :rows="byMeasure" row-key="id">
-                            <template #cell-measure="{ row }">
-                                <button type="button" class="pick" :aria-expanded="openMeasure === row.id" @click="openMeasure = openMeasure === row.id ? null : row.id">
-                                    <span dir="auto">{{ measureName(row.measure) }}</span>
-                                </button>
-                            </template>
-
-                            <template #cell-compared="{ row }">
-                                <span dir="ltr">{{ formatNumber(row.compared, { locale }) }}</span>
-                            </template>
-
-                            <template #cell-agrees="{ row }">
-                                <span dir="ltr">{{ formatNumber(row.agrees, { locale }) }}</span>
-                            </template>
-
-                            <!-- Nought differences is the good answer and is written as a dash,
-                                 so the eye finds the measures that are not nought. -->
-                            <template #cell-differs="{ row }">
-                                <span v-if="row.differs" class="differs" dir="ltr">{{ formatNumber(row.differs, { locale }) }}</span>
-                                <span v-else class="muted">—</span>
-                            </template>
-
-                            <template #cell-worst="{ row }">
-                                <span v-if="row.worst && row.withheld" class="muted">{{ t('legal.shared.withheld') }}</span>
-                                <MoneyText
-                                    v-else-if="row.worst && measureUnit(row.measure) === 'money'"
-                                    :value="row.worst.difference"
-                                    :currency="row.worst.currency"
-                                    signed
-                                />
-                                <span v-else-if="row.worst" dir="ltr">{{ quantity(row.worst.difference) }}</span>
-                                <span v-else class="muted">—</span>
-                            </template>
-                        </DataTable>
-                    </UiCard>
-
-                    <UiCard v-if="openGroup" padded class="table-card">
-                        <h2 class="periods__head" dir="auto">
-                            {{ measureName(openGroup.measure) }}
-                            <bdi v-if="several">{{ openGroup.company_name }}</bdi>
-                            <span class="periods__count">{{ t('reconciliation.periods', { n: openRows.length }) }}</span>
-                        </h2>
-                        <p v-if="openGroup.withheld" class="periods__why">{{ t('reconciliation.withheld', { why: saidIn(openGroup.withheld, locale) }) }}</p>
-
-                        <DataTable :columns="columns" :rows="openRows" row-key="id">
-                            <template #cell-measure="{ row }">
-                                <span dir="auto">{{ measureName(row.measure) }}</span>
-                            </template>
-
-                            <template #cell-period="{ row }">
-                                <span>{{ formatDate(row.period_start, locale) }}</span>
-                            </template>
-
-                            <!-- Each side's own figure, at its own currency's precision. A quantity
-                                 is not money and is not given a currency. -->
-                            <template #cell-odoo_value="{ row }">
-                                <span v-if="row.withheld_because" class="muted">{{ t('legal.shared.withheld') }}</span>
-                                <MoneyText
-                                    v-else-if="measureUnit(row.measure) === 'money'"
-                                    :value="row.odoo_value"
-                                    :currency="row.currency"
-                                />
-                                <span v-else dir="ltr">{{ quantity(row.odoo_value) }}</span>
-                            </template>
-
-                            <template #cell-mirror_value="{ row }">
-                                <span v-if="row.withheld_because" class="muted">{{ t('legal.shared.withheld') }}</span>
-                                <MoneyText
-                                    v-else-if="measureUnit(row.measure) === 'money'"
-                                    :value="row.mirror_value"
-                                    :currency="row.currency"
-                                />
-                                <span v-else dir="ltr">{{ quantity(row.mirror_value) }}</span>
-                            </template>
-
-                            <template #cell-difference="{ row }">
-                                <span v-if="row.withheld_because" class="muted">{{ t('legal.shared.withheld') }}</span>
-                                <MoneyText
-                                    v-else-if="measureUnit(row.measure) === 'money'"
-                                    :value="row.difference"
-                                    :currency="row.currency"
-                                    signed
-                                />
-                                <span v-else dir="ltr">{{ quantity(row.difference) }}</span>
-                            </template>
-
-                            <template #cell-status="{ row }">
-                                <StatusChip
-                                    :tone="STATUS_TONE[row.status] ?? 'neutral'"
-                                    :label="t(`reconciliation.status.${row.status}`, {}, row.status)"
-                                />
-                                <!-- The reason the row reads as it does, in the reader's own
-                                     language. `note` stays English for the export; `note_said`
-                                     is the same reason said in both. -->
-                                <p v-if="said(row)" class="row__note">{{ said(row) }}</p>
-                            </template>
-                        </DataTable>
-                    </UiCard>
-                </template>
-
-                <UiCard padded class="footnotes">
-                    <p>{{ (locale === 'ar' ? meta?.note_ar : meta?.note) ?? meta?.note }}</p>
-                    <p v-if="run.note" class="footnotes__note">{{ (locale === 'ar' ? run.note_ar : run.note) ?? run.note }}</p>
-                </UiCard>
+                <!-- One line per measure and company, which is the shape of the question. The periods of one stand beside it. -->
+                <Sheet v-else :title="t('reconciliation.measures')" :notes="notes">
+                    <ListAndReading v-model:chosen="openMeasure" :items="byMeasure" :label="t('reconciliation.measures')" :name-of="nameOf">
+                        <template #item="{ item: group }">
+                            <RowLine :name="measureName(group.measure)" :standing="outcomeOf(group)" :figure-label="t('reconciliation.column.worst')">
+                                <template v-if="group.worst">
+                                    <span v-if="group.withheld" class="quiet">{{ t('legal.shared.withheld') }}</span>
+                                    <MoneyText v-else-if="measureUnit(group.measure) === 'money'" :value="group.worst.difference" :currency="group.worst.currency" signed />
+                                    <span v-else dir="ltr">{{ quantity(group.worst.difference) }}</span>
+                                </template>
+                                <template #under><bdi v-if="several">{{ group.company_name }}</bdi><span>{{ tn('reconciliation.agreeIn', group.agrees) }}</span></template>
+                            </RowLine>
+                        </template>
+                        <template #reading="{ item: group }">
+                            <RecordHead :level="3" :name="measureName(group.measure)" :under="several ? group.company_name : null" />
+                            <p v-if="group.withheld" class="says">{{ t('reconciliation.withheld', { why: saidIn(group.withheld, locale) }) }}</p>
+                            <DataTable class="periods" :columns="columns" :rows="periodsOf(group)" row-key="id">
+                                <!-- Agreement has no word. Whatever else a period came to stands under its day, with the reason in the
+                                     reader's own language. -->
+                                <template #cell-period="{ row }">
+                                    <span>{{ formatDate(row.period_start, locale) }}</span>
+                                    <span v-if="row.status !== 'agrees'" class="under under--bad">{{ t(`reconciliation.status.${row.status}`, {}, row.status) }}</span>
+                                    <span v-if="said(row)" class="under">{{ said(row) }}</span>
+                                </template>
+                                <!-- Each side's own figure, at its own currency's precision. A quantity is not money and is not given a
+                                     currency. -->
+                                <template v-for="side in ['odoo_value', 'mirror_value', 'difference']" :key="side" #[`cell-${side}`]="{ row }">
+                                    <span v-if="row.withheld_because" class="quiet">{{ t('legal.shared.withheld') }}</span>
+                                    <MoneyText v-else-if="measureUnit(row.measure) === 'money'" :value="row[side]" :currency="row.currency" :signed="side === 'difference'" />
+                                    <span v-else dir="ltr">{{ quantity(row[side]) }}</span>
+                                </template>
+                            </DataTable>
+                        </template>
+                    </ListAndReading>
+                </Sheet>
             </template>
         </template>
+        <AskOnce :asked="question" @answer="answer" />
     </PageBody>
 </template>
 
 <style scoped>
-.never { margin-block-start: var(--space-4); }
-.never__title { margin: 0; font-size: var(--type-3); font-weight: 500; }
-.never__body { margin-block: var(--space-2) 0; color: var(--text-muted); }
-.never__body--muted { font-size: var(--type-1); color: var(--text-subtle); }
-
 .choice { width: auto; min-width: 180px; }
-.refusal { margin-block-start: var(--space-4); }
-.whose { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0 0 var(--space-2); font-weight: 500; }
-.whose__companies { color: var(--text-muted); font-weight: 400; }
-
-.head { margin-block: var(--space-4); }
-.head__top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.head__window { color: var(--text-muted); font-size: var(--type-1); font-variant-numeric: tabular-nums; }
-.head__label { color: var(--text-muted); margin-block-start: var(--space-3); }
-.head__figure {
-    font-size: var(--type-6);
-    font-weight: 500;
-    line-height: var(--leading-tight);
-    font-variant-numeric: tabular-nums;
-    margin-block: var(--space-1) 0;
-}
-.head__of { color: var(--text-muted); margin: 0; }
-.head__statuses {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    list-style: none;
-    margin: var(--space-3) 0 0;
-    padding: 0;
-}
-
-.head__progress { margin-block-start: var(--space-3); }
-.head__progress-text { margin-block: var(--space-2) 0; color: var(--text-muted); font-size: var(--type-1); }
-
-.head__facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-5);
-    margin-block: var(--space-3) 0;
-    padding-block-start: var(--space-3);
-    border-block-start: 1px solid var(--border);
-}
-.head__pair { display: flex; gap: var(--space-2); font-size: var(--type-1); }
-.head__pair dt { color: var(--text-muted); }
-.head__pair dd { margin: 0; font-variant-numeric: tabular-nums; }
-
-.table-card { margin-block-start: var(--space-4); }
-.row__note { margin-block: var(--space-1) 0; color: var(--text-subtle); font-size: var(--type-0); }
-
-.pick {
-    background: none;
-    border: 0;
-    padding: 0;
-    font: inherit;
-    color: var(--brand-ink);
-    cursor: pointer;
-    text-align: start;
-}
-.pick[aria-expanded='true'] { color: var(--text); font-weight: 500; }
-
-.differs { color: var(--danger-text); font-weight: 500; }
-.muted { color: var(--text-subtle); }
-
-.periods__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2);
-    margin: 0 0 var(--space-2);
-    font-size: var(--type-2);
-    font-weight: 500;
-}
-.periods__count { color: var(--text-muted); font-weight: 400; font-size: var(--type-1); }
-.periods__why { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-
-.footnotes { margin-block-start: var(--space-4); }
-.footnotes p { margin: 0; color: var(--text-muted); font-size: var(--type-1); }
-.footnotes__note {
-    margin-block-start: var(--space-2) !important;
-    padding-block-start: var(--space-2);
-    border-block-start: 1px solid var(--border);
-}
+.first { display: grid; gap: var(--space-4); }
+@media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+.lead { margin: 0 0 var(--space-2); font-size: var(--type-4); font-weight: 500; line-height: var(--leading-head); }
+.lead--figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--type-6); line-height: var(--leading-tight); }
+.lead__of { font-size: var(--type-3); font-weight: 400; }
+.says { margin: 0; max-width: 46rem; line-height: var(--leading-body); }
+.says + .says { margin-block-start: var(--space-2); }
+.quiet { margin: 0; font-size: var(--type-1); color: var(--text-3); }
+.bar { margin-block: var(--space-3) var(--space-2); }
+.under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); white-space: normal; }
+.under--bad { color: var(--warning-text); }
+.periods { margin-block-start: var(--space-4); }
 </style>

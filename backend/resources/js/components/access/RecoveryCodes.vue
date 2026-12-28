@@ -30,19 +30,18 @@ defineProps({
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-2);
-    padding: var(--space-4);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
 }
 .codes :is(h2, h3, p) { margin: 0; }
 .codes :is(h2, h3):focus { outline: none; }
 .codes ul {
     align-self: stretch;
     display: grid;
+    padding: var(--space-4);
+    border-radius: var(--corner-inner);
+    background: var(--up);
     grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
     gap: var(--space-2) var(--space-4);
     margin: var(--space-1) 0;
-    padding: 0;
     list-style: none;
     font-size: var(--type-2);
 }

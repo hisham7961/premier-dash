@@ -103,6 +103,7 @@ function save() {
         </form>
 
         <template #footer>
+            <p v-if="mode === 'key'" class="does">{{ t(account?.api_key?.installed ? 'admin.odoo.keyReplaces' : 'admin.odoo.keyKept') }}</p>
             <UiButton variant="ghost" @click="emit('close')">{{ t('app.cancel') }}</UiButton>
             <UiButton variant="primary" type="submit" form="odoo-key" :loading="busy">{{ t('app.save') }}</UiButton>
         </template>
@@ -114,4 +115,5 @@ function save() {
 .stack p { margin: 0; }
 .muted { color: var(--text-muted); }
 .error { color: var(--danger-text); }
+.does { flex: 1 1 100%; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

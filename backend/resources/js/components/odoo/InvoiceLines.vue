@@ -8,12 +8,12 @@
  * and the server refuses it again if clearly more have gone missing since.
  */
 import { computed, onMounted, watch } from 'vue';
-import UiCard from '../UiCard.vue';
+import AskOnce from '../legal/AskOnce.vue';
+import FoldedPart from '../legal/FoldedPart.vue';
 import UiButton from '../UiButton.vue';
-import StatusChip from '../StatusChip.vue';
-import AlertBanner from '../AlertBanner.vue';
 import StateBlock from '../StateBlock.vue';
 import { admin } from '../../api/endpoints.js';
+import { useAsk } from '../../composables/useAsk.js';
 import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDateTime, formatNumber } from '../../lib/format.js';
@@ -35,10 +35,6 @@ const lines = useResource(() => admin.syncInvoiceLines(props.connectionId === nu
 const now = computed(() => lines.data.value?.data ?? null);
 const n = (value) => (value === null || value === undefined ? '—' : formatNumber(value, { locale: locale.value }));
 
-const TONES = {
-    done: 'positive', under_way: 'info', read_again: 'warning', allow_the_removal: 'warning', odoo_does_not_say: 'neutral',
-    down_payments_not_read: 'warning', down_payments_not_said: 'neutral',
-};
 /* The states another reading of the lines can end. */
 const READING_HELPS = ['read_again', 'allow_the_removal', 'down_payments_not_read'];
 /* Whether what Odoo is asked for matters now: another reading helps, or one is being made. */
@@ -80,14 +76,18 @@ const facts = computed(() => {
     ];
 });
 
-function readAgain() {
-    if (!window.confirm(t('admin.sync.invoiceLines.readAgainConfirm', { n: n(now.value.expected.requests) }))) return;
+const { asked, ask, answer } = useAsk();
+
+async function readAgain() {
+    const name = t('admin.sync.invoiceLines.readAgain');
+    if (!await ask({ title: name, body: t('admin.sync.invoiceLines.readAgainConfirm', { n: n(now.value.expected.requests) }), action: name })) return;
     emit('run', { steps: ['invoice_items'], mode: 'reconcile', confirm: true });
 }
 
-function allow() {
+async function allow() {
     const { refused } = now.value.last_pass;
-    if (!window.confirm(t('admin.sync.invoiceLines.allowConfirm', { n: n(refused) }))) return;
+    const name = t('admin.sync.invoiceLines.allow', { n: n(refused) });
+    if (!await ask({ title: name, body: t('admin.sync.invoiceLines.allowConfirm', { n: n(refused) }), action: name, danger: true })) return;
     emit('run', { steps: ['invoice_items'], mode: 'reconcile', confirm: true, allow_large_removal: true, at_most: refused });
 }
 
@@ -98,27 +98,24 @@ onMounted(() => lines.load());
 </script>
 
 <template>
-    <UiCard v-if="lines.blocked.value" :title="t('admin.sync.invoiceLines.title')">
+    <FoldedPart v-if="lines.blocked.value" :label="t('admin.sync.invoiceLines.title')" says="" open>
         <StateBlock :state="lines.state.value" @retry="lines.load" />
-    </UiCard>
+    </FoldedPart>
 
-    <UiCard
+    <!-- Open while it waits for somebody, and otherwise one line that says how it stands. -->
+    <FoldedPart
         v-else-if="now && now.state !== 'nothing_held'"
-        :title="t('admin.sync.invoiceLines.title')"
-        :subtitle="t('admin.sync.invoiceLines.subtitle')"
+        :label="t('admin.sync.invoiceLines.title')"
+        :says="t(`admin.sync.invoiceLines.states.${now.state}`)"
+        :open="canRun && READING_HELPS.includes(now.state)"
     >
-        <template #actions>
-            <StatusChip :tone="TONES[now.state] ?? 'neutral'" :label="t(`admin.sync.invoiceLines.states.${now.state}`)" />
-        </template>
-
+        <p class="says says--quiet">{{ t('admin.sync.invoiceLines.subtitle') }}</p>
         <p class="says">{{ says }}</p>
 
         <template v-if="now.would_go">
-            <AlertBanner
-                v-if="now.would_go.documents_whose_money_would_change > 0"
-                tone="danger"
-                :body="t('admin.sync.invoiceLines.moneyChanges', { changed: n(now.would_go.documents_whose_money_would_change), documents: n(now.would_go.documents) })"
-            />
+            <p v-if="now.would_go.documents_whose_money_would_change > 0" class="says says--strong" role="alert">
+                {{ t('admin.sync.invoiceLines.moneyChanges', { changed: n(now.would_go.documents_whose_money_would_change), documents: n(now.would_go.documents) }) }}
+            </p>
             <p v-else class="says">{{ t('admin.sync.invoiceLines.moneySame', { documents: n(now.would_go.documents) }) }}</p>
         </template>
         <p v-if="now.not_asked_for > 0 && asks" class="says">
@@ -140,7 +137,8 @@ onMounted(() => lines.load());
                 {{ t('admin.sync.invoiceLines.readAgain') }}
             </UiButton>
         </div>
-    </UiCard>
+        <AskOnce :asked="asked" @answer="answer" />
+    </FoldedPart>
 </template>
 
 <style scoped>
@@ -150,10 +148,10 @@ onMounted(() => lines.load());
     grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     gap: var(--space-2) var(--space-5);
     margin: 0;
-    padding-block-start: var(--space-3);
-    border-block-start: 1px solid var(--border);
 }
-.facts dt { font-size: var(--type-1); color: var(--text-muted); }
+.facts dt { font-size: var(--type-1); color: var(--text-3); }
 .facts dd { margin: var(--space-1) 0 0; font-variant-numeric: tabular-nums; }
 .act { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
+.says--quiet { color: var(--text-3); }
+.says--strong { color: var(--critical); }
 </style>

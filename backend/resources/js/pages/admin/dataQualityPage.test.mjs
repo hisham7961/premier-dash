@@ -43,7 +43,7 @@ const report = (group, row) => ({
 
 test('each of the amounts is named, and the finding opens the page that shows both', async () => {
     const page = await openPage('/admin/data-quality', { answers: report('warnings', finding()), permissions: [...READER, 'legal.view', 'tax.view_exposure'] });
-    await page.click('Warnings (1)');
+    await page.click('Warnings1');
 
     for (const pair of ['In the books\n70.000 KWD', 'By the approved rules\n60.000 KWD', 'Difference\n10.000 KWD', 'Periods that differ\n1']) {
         assert.ok(page.text().includes(pair), `${pair}\n\nis not in\n\n${page.text()}`);
@@ -54,7 +54,7 @@ test('each of the amounts is named, and the finding opens the page that shows bo
 
     // Whoever may not open that page reads the finding all the same, and is shown no way to it.
     const without = await openPage('/admin/data-quality', { answers: report('warnings', finding()), permissions: READER });
-    await without.click('Warnings (1)');
+    await without.click('Warnings1');
     assert.match(without.text(), /Difference\n10\.000 KWD/);
     assert.ok(!without.all('a').some((link) => link.props.href === finding().link));
     without.close();
@@ -62,7 +62,7 @@ test('each of the amounts is named, and the finding opens the page that shows bo
 
 test('it is told in Arabic, with every figure kept where it stands', async () => {
     const page = await openPage('/admin/data-quality', { answers: report('warnings', finding()), permissions: READER, locale: 'ar' });
-    await page.click('تحذيرات (1)');
+    await page.click('تحذيرات1');
 
     for (const pair of ['في الدفاتر\n70.000 KWD', 'وفق القواعد المعتمدة\n60.000 KWD', 'الفرق\n10.000 KWD', 'الفترات المختلفة\n1']) {
         assert.ok(page.text().includes(pair), `${pair}\n\nis not in\n\n${page.text()}`);
@@ -82,7 +82,7 @@ test('what could not be compared stands among the unknown ones, with its reason'
         })),
         permissions: READER,
     });
-    await page.click('Unknown (1)');
+    await page.click('Unknown1');
 
     assert.match(page.text(), /No approved rule states a rate of this tax for these days/);
     assert.ok(page.text().includes('Periods not compared\n1'));
@@ -111,7 +111,7 @@ test('the figures a finding spoils go by their names, in the language of the rea
         affected_figures: [{ key: 'revenue', name: 'Revenue (orders)', name_ar: 'الإيراد (حسب أوامر البيع)' }],
     });
 
-    for (const [locale, tab, name] of [['en', 'Warnings (1)', 'Revenue (orders)'], ['ar', 'تحذيرات (1)', 'الإيراد (حسب أوامر البيع)']]) {
+    for (const [locale, tab, name] of [['en', 'Warnings1', 'Revenue (orders)'], ['ar', 'تحذيرات1', 'الإيراد (حسب أوامر البيع)']]) {
         const page = await openPage('/admin/data-quality', { answers: report('warnings', row), permissions: READER, locale });
         await page.click(tab);
         assert.ok(page.text().includes(name), page.text());

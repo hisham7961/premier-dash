@@ -59,8 +59,8 @@ const ask = computed(() => word(props.made?.data.person_told?.ask, locale.value)
     display: grid;
     gap: var(--space-2);
     padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
+    background: var(--up);
+    border-radius: var(--corner-inner);
 }
 .number > * { margin: 0; }
 .number__label { font-size: var(--type-1); font-weight: 500; color: var(--text); }

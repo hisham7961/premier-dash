@@ -1,6 +1,10 @@
 <script setup>
 /*
- * Outside services — V4-OPS.
+ * Outside services: what this platform sends to somebody else's, to whom, and whether it was ever proven.
+ *
+ * How many are turned on leads, with the one that needs somebody beside it. Each service is then one part of one sheet: how
+ * it stands, which key it holds and since when, what may leave with a fault, and its two acts. The address and the key are
+ * written in a dialog, because they are written once and not read.
  *
  * The owner asked to connect monitoring without editing a server file, which is the whole reason
  * this screen exists: *"Do not instruct ordinary users to edit server environment variables when a
@@ -30,124 +34,117 @@
 import { computed, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import UiCard from '../../components/UiCard.vue';
+import AskOnce from '../../components/legal/AskOnce.vue';
+import ActDialog from '../../components/legal/ActDialog.vue';
+import FactList from '../../components/legal/FactList.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiSwitch from '../../components/UiSwitch.vue';
-import StatusChip from '../../components/StatusChip.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import { admin } from '../../api/endpoints.js';
+import { useAsk } from '../../composables/useAsk.js';
 import { useResource } from '../../composables/useResource.js';
+import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatDateTime } from '../../lib/format.js';
+import { formatDateTime, formatList, formatNumber } from '../../lib/format.js';
 
 const { t, locale } = useI18n();
+const ui = useUiStore();
+const { asked, ask, answer } = useAsk();
 
-const { data, state, load, blocked } = useResource((signal) => admin.integrations(signal));
+const { data, state, load, blocked } = useResource((signal) => admin.integrations(signal), { immediate: true });
 
 const providers = computed(() => data.value?.data ?? []);
-const meta = computed(() => data.value?.meta ?? null);
+const note = computed(() => (locale.value === 'ar' ? data.value?.meta?.note_ar : data.value?.meta?.note) ?? null);
 
-/** Per-provider form state, held outside the payload so a reload does not wipe a half-typed key. */
-const drafts = ref({});
 const busy = ref(null);
-const problem = ref(null);
+/** What the server would not have, as codes: `missing:FIELD` belongs beside that field, the rest beside the act. */
+const problems = ref([]);
+const problemAt = ref(null);
+/** What the last test came to, by service. */
 const verified = ref({});
 
-function draftOf(provider) {
-    if (!drafts.value[provider.provider]) {
-        drafts.value = {
-            ...drafts.value,
-            [provider.provider]: {
-                public: { ...(provider.public_config ?? {}) },
+/*
+ * What is being written, and of which service. The key is empty, always, and never seeded from the answer: there is nothing
+ * to seed it from. A blank box that means "leave the stored key alone" is the only honest rendering of a key the server will
+ * not return.
+ */
+const writing = ref(null);
+const draft = ref({ public: {}, secret: '' });
 
-                /*
-                 * Empty, always, and never seeded from the payload: there is nothing to seed it
-                 * from. A blank box that means "leave the stored key alone" is the only honest
-                 * rendering of a key the server will not return.
-                 */
-                secret: '',
-            },
-        };
-    }
-
-    return drafts.value[provider.provider];
-}
-
-function setPublic(provider, key, value) {
-    const draft = draftOf(provider);
-    drafts.value = {
-        ...drafts.value,
-        [provider.provider]: { ...draft, public: { ...draft.public, [key]: value } },
-    };
-}
-
-function setSecret(provider, value) {
-    const draft = draftOf(provider);
-    drafts.value = { ...drafts.value, [provider.provider]: { ...draft, secret: value } };
+function write(provider) {
+    problems.value = [];
+    draft.value = { public: { ...(provider.public_config ?? {}) }, secret: '' };
+    writing.value = provider;
 }
 
 async function act(provider, key, run) {
-    problem.value = null;
+    problems.value = [];
+    problemAt.value = provider.provider;
     busy.value = `${provider.provider}:${key}`;
 
     try {
         const response = await run();
-        if (response?.data) data.value = response;
+        if (Array.isArray(response?.data)) data.value = response;
         return response;
     } catch (error) {
-        problem.value = error?.payload?.problems?.[0] ?? 'request_failed';
+        problems.value = error?.payload?.problems ?? ['request_failed'];
         return null;
     } finally {
         busy.value = null;
     }
 }
 
-async function save(provider) {
-    const draft = draftOf(provider);
-
-    const payload = { public_config: draft.public };
+async function save() {
+    const provider = writing.value;
+    const payload = { public_config: draft.value.public };
 
     // An untouched box leaves the stored key alone. Sending '' would clear it, and a reader who
     // pressed Save after changing an unrelated field would have disconnected their monitoring.
-    if (draft.secret.trim()) payload.secret = draft.secret.trim();
+    if (draft.value.secret.trim()) payload.secret = draft.value.secret.trim();
 
-    const response = await act(provider, 'save', () => admin.updateIntegration(provider.provider, payload));
-
-    if (response) setSecret(provider, '');
+    if (!await act(provider, 'save', () => admin.updateIntegration(provider.provider, payload))) return;
+    writing.value = null;
+    ui.toast(t('app.saved'), 'success');
 }
 
 function toggleEnabled(provider, next) {
     return act(provider, 'enabled', () => admin.setIntegrationEnabled(provider.provider, { is_enabled: next }));
 }
 
-function togglePrivacy(provider, field, next) {
-    return act(provider, `privacy:${field}`, () => admin.setIntegrationPrivacy(provider.provider, {
+/** A switch that was pressed and not meant, or not taken by the server, is drawn anew as it stands on record. */
+const drawn = ref(0);
+
+/** What has left cannot be fetched back, so widening asks once. Narrowing does not. */
+async function togglePrivacy(provider, field, next) {
+    if (next && WIDENS.includes(field)) {
+        const yes = await ask({
+            title: t(`admin.integrations.privacy.${field}`),
+            body: t('admin.integrations.widenConfirm', { what: t(`admin.integrations.privacyWhat.${field}`), name: label(provider, 'label') }),
+            action: t('admin.integrations.widen'),
+            danger: true,
+        });
+        if (!yes) {
+            drawn.value += 1;
+            return;
+        }
+    }
+    await act(provider, `privacy:${field}`, () => admin.setIntegrationPrivacy(provider.provider, {
         privacy_policy: { ...(provider.privacy_policy ?? {}), [field]: next },
     }));
+    drawn.value += 1;
 }
 
 async function verify(provider) {
     const response = await act(provider, 'verify', () => admin.verifyIntegration(provider.provider));
-
-    if (response) {
-        verified.value = { ...verified.value, [provider.provider]: response.data ?? null };
-        await load();
-    }
-}
-
-/*
- * Three states reported separately, because collapsing them is how a key with a trailing space gets
- * a green tick. "Configured" says a key is stored. "On" says reports are being sent. "Checked" says
- * somebody proved the key works — and only the third is evidence.
- */
-function readiness(provider) {
-    if (!provider.is_configured) return { tone: 'neutral', label: t('admin.integrations.notConfigured') };
-    if (!provider.is_enabled) return { tone: 'info', label: t('admin.integrations.configuredOff') };
-    if (!provider.verified_at) return { tone: 'warning', label: t('admin.integrations.onUnverified') };
-    return { tone: 'positive', label: t('admin.integrations.onVerified') };
+    if (response) verified.value = { ...verified.value, [provider.provider]: response.data ?? null };
+    // Why a test failed is on record with the service, so it is read again either way.
+    await load();
 }
 
 /** The switches that widen what leaves this platform, as against the two that narrow it. */
@@ -161,255 +158,170 @@ const WIDENS = [
 ];
 
 const label = (row, key) => (locale.value === 'ar' ? row[`${key}_ar`] : row[key]);
+/** A service that takes reports, and not one that signs people in: only the first can be tried without a person. */
+const takesReports = (provider) => (provider.privacy_fields ?? []).length > 0;
+const at = (moment) => formatDateTime(moment, locale.value);
+
+/*
+ * Three states reported separately, because collapsing them is how a key with a trailing space gets
+ * a green tick. "Set up" says a key is stored. "On" says it is used. "Checked" says somebody proved
+ * the key works, and only the third is evidence.
+ */
+function standing(provider) {
+    if (!provider.is_configured) return t('admin.integrations.notConfigured');
+    if (!provider.is_enabled) return t(takesReports(provider) ? 'admin.integrations.configuredOff' : 'admin.integrations.signInOff');
+    if (!takesReports(provider)) return t('admin.integrations.signInOn');
+
+    return t(provider.verified_at ? 'admin.integrations.onVerified' : 'admin.integrations.onUnverified');
+}
+
+const isWrong = (provider) => Boolean(provider.last_error_code) || (provider.is_enabled && takesReports(provider) && !provider.verified_at);
+const failure = (provider) => t(`admin.integrations.errors.${provider.last_error_code}`, {}, provider.last_error_code);
+
+const factsOf = (provider) => [
+    { key: 'how', label: t('admin.integrations.standing'), value: standing(provider), sentence: true },
+    ...Object.entries(provider.public_fields ?? {}).map(([key, spec]) => ({ key, label: label(spec, 'label'), value: provider.public_config?.[key] })),
+    { key: 'secret', label: t('admin.integrations.storedKey'), value: provider.secret_last_four ? t('admin.odoo.keyInstalled', { last4: provider.secret_last_four }) : null, note: provider.secret_set_at ? `${t('admin.integrations.storedOn')} ${at(provider.secret_set_at)}` : null, sentence: true },
+    { key: 'checked', label: t('admin.integrations.lastChecked'), value: provider.last_checked_at ? at(provider.last_checked_at) : null },
+];
+
+/** What leaves with a fault, by name, or that nothing does beyond the fault. */
+function leaves(provider) {
+    const wide = WIDENS.filter((field) => provider.privacy_policy?.[field]);
+
+    return wide.length === 0
+        ? t('admin.integrations.onlyTheFault')
+        : formatList(wide.map((field) => t(`admin.integrations.privacy.${field}`)), locale.value);
+}
+
+/* ── What leads ─────────────────────────────────────────────────────────────────────────── */
+
+const on = computed(() => providers.value.filter((provider) => provider.is_enabled));
+const waits = computed(() => providers.value.find(isWrong) ?? null);
+
+const isMissing = (field) => problems.value.includes(`missing:${field}`);
+/** The test of a service says why it failed on the service's own line, so that is not repeated here. */
+const problemSaid = computed(() => {
+    const [first] = problems.value;
+    if (first === undefined || busy.value !== null) return null;
+    const code = first.startsWith('missing:') ? 'missing_required_field' : first;
+
+    return t(`admin.integrations.problems.${code}`, {}, t('admin.integrations.problems.request_failed'));
+});
 </script>
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.integrations.title')" :subtitle="t('admin.integrations.subtitle')" />
+        <PageHeader :title="t('admin.integrations.title')" />
 
-        <StateBlock v-if="blocked" :state="state" @retry="load" />
+        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <StateBlock v-else-if="!data" state="loading" :rows="4" />
 
         <template v-else>
-            <AlertBanner tone="warning" :body="locale === 'ar' ? meta?.note_ar : meta?.note" />
+            <div class="first">
+                <Tile :title="t('admin.integrations.turnedOn')" :wide="waits ? 7 : 12">
+                    <p class="lead num"><bdi>{{ formatNumber(on.length, { locale }) }}</bdi><span class="lead__of">{{ t('admin.sync.ofAll', { total: formatNumber(providers.length, { locale }) }) }}</span></p>
+                    <p>{{ on.length ? formatList(on.map((provider) => label(provider, 'label')), locale) : t('admin.integrations.noneOn') }}</p>
+                </Tile>
+                <Tile v-if="waits" rank="signal" :title="label(waits, 'label')" :wide="5">
+                    <p class="wrong">{{ waits.last_error_code ? failure(waits) : t('admin.integrations.onUnverified') }}</p>
+                    <p>{{ waits.last_error_code ? waits.last_error_detail : t('admin.integrations.neverChecked') }}</p>
+                </Tile>
+            </div>
 
-            <AlertBanner
-                v-if="problem"
-                tone="danger"
-                :body="t(`admin.integrations.problems.${problem}`, {}, t('admin.integrations.problems.request_failed'))"
-            />
+            <Sheet :title="t('admin.integrations.title')" :notes="[note]">
+                <SheetPart v-for="provider in providers" :key="provider.provider" beside :title="label(provider, 'label')" :note="label(provider, 'what_it_does')">
+                    <FactList :facts="factsOf(provider)" />
 
-            <UiCard v-for="provider in providers" :key="provider.provider">
-                <template #header>
-                    <div class="head">
-                        <div>
-                            <h2 class="head__name">{{ label(provider, 'label') }}</h2>
-                            <p class="head__what">{{ label(provider, 'what_it_does') }}</p>
-                        </div>
-                        <StatusChip v-bind="readiness(provider)" />
-                    </div>
-                </template>
+                    <p v-if="provider.last_error_code" class="wrong-line" role="alert">{{ failure(provider) }} <bdi v-if="provider.last_error_detail">{{ provider.last_error_detail }}</bdi></p>
+                    <p v-if="problemSaid && problemAt === provider.provider && !writing" class="wrong-line" role="alert">{{ problemSaid }}</p>
+                    <p v-if="verified[provider.provider]" role="status" :class="{ 'wrong-line': !verified[provider.provider].ok }">
+                        {{ (locale === 'ar' ? verified[provider.provider].detail_ar : verified[provider.provider].detail) ?? '' }}
+                    </p>
 
-                <!-- What is stored, and never the key itself. -->
-                <dl v-if="provider.secret_last_four" class="stored">
-                    <div>
-                        <dt>{{ t('admin.integrations.storedKey') }}</dt>
-                        <dd>{{ t('admin.odoo.keyInstalled', { last4: provider.secret_last_four }) }}</dd>
-                    </div>
-                    <div v-if="provider.secret_set_at">
-                        <dt>{{ t('admin.integrations.storedOn') }}</dt>
-                        <dd>{{ formatDateTime(provider.secret_set_at, locale) }}</dd>
-                    </div>
-                </dl>
-
-                <div class="fields">
-                    <UiField
-                        v-for="(spec, key) in provider.public_fields"
-                        :key="key"
-                        :label="label(spec, 'label')"
-                        :hint="spec.required ? t('admin.integrations.required') : null"
-                    >
-                        <UiInput
-                            :model-value="draftOf(provider).public[key] ?? ''"
-                            @update:model-value="setPublic(provider, key, $event)"
-                        />
-                    </UiField>
-
-                    <UiField
-                        v-if="provider.secret_field"
-                        :label="label(provider.secret_field, 'label')"
-                        :hint="provider.secret_last_four
-                            ? t('admin.integrations.secretReplaceHint')
-                            : t('admin.integrations.secretHint')"
-                    >
-                        <UiInput
-                            :model-value="draftOf(provider).secret"
-                            type="password"
-                            autocomplete="off"
-                            :placeholder="provider.secret_last_four ? t('admin.integrations.unchanged') : ''"
-                            @update:model-value="setSecret(provider, $event)"
-                        />
-                    </UiField>
-                </div>
-
-                <!--
-                    What this platform may send with a fault. Off by default, each one the owner's
-                    own decision, and the six that widen are grouped apart from the two that narrow
-                    — so nobody turns off a scrubber while looking for a thing to turn on.
-                -->
-                <section v-if="provider.privacy_fields?.length" class="privacy">
-                    <h3>{{ t('admin.integrations.privacyHeading') }}</h3>
-                    <p class="privacy__why">{{ t('admin.integrations.privacyWhy') }}</p>
-
-                    <div class="switches">
-                        <div
-                            v-for="field in provider.privacy_fields"
-                            :key="field"
-                            class="switch-row"
-                            :class="{ 'switch-row--widens': WIDENS.includes(field) && provider.privacy_policy?.[field] }"
-                        >
-                            <UiSwitch
-                                :model-value="Boolean(provider.privacy_policy?.[field])"
-                                :label="t(`admin.integrations.privacy.${field}`)"
-                                :disabled="busy === `${provider.provider}:privacy:${field}`"
-                                @update:model-value="togglePrivacy(provider, field, $event)"
-                            />
-                            <p class="switch-row__what">{{ t(`admin.integrations.privacyWhat.${field}`) }}</p>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Why the last attempt failed, by cause: a refused key, a missing project, a
-                     redirect and a rate limit have different fixes. -->
-                <AlertBanner
-                    v-if="provider.last_error_code"
-                    tone="danger"
-                    :title="t(`admin.integrations.errors.${provider.last_error_code}`, {}, provider.last_error_code)"
-                    :body="provider.last_error_detail ?? ''"
-                />
-
-                <AlertBanner
-                    v-if="verified[provider.provider]"
-                    :tone="verified[provider.provider].ok ? 'positive' : 'warning'"
-                    :body="locale === 'ar'
-                        ? verified[provider.provider].detail_ar ?? ''
-                        : verified[provider.provider].detail ?? ''"
-                />
-
-                <template #footer>
-                    <div class="actions">
-                        <UiButton
-                            variant="primary"
-                            :loading="busy === `${provider.provider}:save`"
-                            @click="save(provider)"
-                        >
-                            {{ t('admin.integrations.save') }}
-                        </UiButton>
-
-                        <UiButton
-                            :disabled="!provider.is_configured"
-                            :loading="busy === `${provider.provider}:verify`"
-                            @click="verify(provider)"
-                        >
-                            {{ t('admin.integrations.verify') }}
-                        </UiButton>
-
+                    <div class="acts">
                         <UiSwitch
+                            v-if="provider.is_configured"
                             :model-value="provider.is_enabled"
-                            :label="t('admin.integrations.enabled')"
-                            :disabled="!provider.is_configured || busy === `${provider.provider}:enabled`"
+                            :label="t(takesReports(provider) ? 'admin.integrations.enabled' : 'admin.integrations.signInEnabled')"
+                            :disabled="busy === `${provider.provider}:enabled`"
                             @update:model-value="toggleEnabled(provider, $event)"
                         />
-
-                        <p class="actions__note">{{ t('admin.integrations.verifySends') }}</p>
+                        <UiButton :aria-label="`${t(provider.is_configured ? 'app.edit' : 'admin.integrations.setUp')}: ${label(provider, 'label')}`" @click="write(provider)">{{ t(provider.is_configured ? 'app.edit' : 'admin.integrations.setUp') }}</UiButton>
+                        <UiButton v-if="provider.is_configured && takesReports(provider)" :loading="busy === `${provider.provider}:verify`" @click="verify(provider)">{{ t('admin.integrations.verify') }}</UiButton>
                     </div>
-                </template>
-            </UiCard>
+                    <!-- Said before it is pressed: the only way to prove an address is to send something to it. -->
+                    <p v-if="provider.is_configured" class="quiet">{{ takesReports(provider) ? t('admin.integrations.verifySends') : t('admin.integrations.errors.needs_a_real_sign_in') }}</p>
+
+                    <!-- Off by default, each one the owner's own decision, and the six that widen stand apart from the two that narrow. -->
+                    <FoldedPart v-if="takesReports(provider)" :label="t('admin.integrations.privacyHeading')" :says="leaves(provider)">
+                        <p class="quiet">{{ t('admin.integrations.privacyWhy') }}</p>
+                        <ul v-for="group in [provider.privacy_fields.filter((field) => WIDENS.includes(field)), provider.privacy_fields.filter((field) => !WIDENS.includes(field))]" :key="group[0]" class="switches">
+                            <li v-for="field in group" :key="`${field}:${drawn}`">
+                                <UiSwitch
+                                    :model-value="Boolean(provider.privacy_policy?.[field])"
+                                    :label="t(`admin.integrations.privacy.${field}`)"
+                                    :disabled="busy === `${provider.provider}:privacy:${field}`"
+                                    @update:model-value="togglePrivacy(provider, field, $event)"
+                                />
+                                <p class="quiet">{{ t(`admin.integrations.privacyWhat.${field}`) }}</p>
+                            </li>
+                        </ul>
+                    </FoldedPart>
+                </SheetPart>
+            </Sheet>
         </template>
+
+        <ActDialog
+            :open="writing !== null"
+            holds
+            :title="writing ? label(writing, 'label') : ''"
+            :body="t('admin.integrations.saveSays')"
+            :action="t('app.save')"
+            :busy="busy === `${writing?.provider}:save`"
+            :refusals="writing && problemSaid ? [problemSaid] : []"
+            @close="writing = null"
+            @done="save"
+        >
+            <div v-if="writing" class="form">
+                <UiField
+                    v-for="(spec, key) in writing.public_fields"
+                    :key="key"
+                    :label="label(spec, 'label')"
+                    :required="spec.required"
+                    :for-id="`service-${key}`"
+                    :error="isMissing(key) ? t('admin.integrations.required') : null"
+                >
+                    <UiInput :id="`service-${key}`" v-model="draft.public[key]" dir="ltr" />
+                </UiField>
+                <UiField
+                    v-if="writing.secret_field"
+                    :label="label(writing.secret_field, 'label')"
+                    :hint="t(writing.secret_last_four ? 'admin.integrations.secretReplaceHint' : 'admin.integrations.secretHint')"
+                    for-id="service-secret"
+                    :error="isMissing('secret') ? t('admin.integrations.required') : null"
+                >
+                    <UiInput id="service-secret" v-model="draft.secret" type="password" dir="ltr" autocomplete="off" :placeholder="writing.secret_last_four ? t('admin.integrations.unchanged') : ''" />
+                </UiField>
+            </div>
+        </ActDialog>
+        <AskOnce :asked="asked" @answer="answer" />
     </PageBody>
 </template>
 
 <style scoped>
-.head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-4);
-}
-
-.head__name {
-    margin: 0;
-    font-size: var(--type-2);
-}
-
-.head__what {
-    margin: var(--space-1) 0 0;
-    font-size: var(--type-1);
-    color: var(--text-subtle);
-    max-inline-size: 70ch;
-}
-
-.stored {
-    display: flex;
-    gap: var(--space-5);
-    margin: 0 0 var(--space-4);
-    padding: var(--space-3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-}
-
-.stored dt {
-    font-size: var(--type-0);
-    color: var(--text-subtle);
-}
-
-.stored dd {
-    margin: var(--space-1) 0 0;
-}
-
-.fields {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: var(--space-3);
-}
-
-.privacy {
-    margin-block-start: var(--space-4);
-    padding-block-start: var(--space-4);
-    border-block-start: 1px solid var(--border);
-}
-
-.privacy h3 {
-    margin: 0;
-    font-size: var(--type-1);
-}
-
-.privacy__why {
-    margin: var(--space-1) 0 var(--space-3);
-    font-size: var(--type-1);
-    color: var(--text-subtle);
-    max-inline-size: 70ch;
-}
-
-.switches {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--space-3);
-}
-
-.switch-row {
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-}
-
-/* A switch that is sending something out of this platform is marked, not merely on. */
-.switch-row--widens {
-    border-color: var(--warning-text);
-}
-
-.switch-row__what {
-    margin: var(--space-1) 0 0;
-    font-size: var(--type-0);
-    color: var(--text-subtle);
-}
-
-.actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-}
-
-.actions__note {
-    margin: 0;
-    font-size: var(--type-0);
-    color: var(--text-subtle);
-    flex-basis: 100%;
-}
-
-.mono {
-    font-family: var(--font-mono);
-    direction: ltr;
-    unicode-bidi: isolate;
-}
+.first { display: grid; gap: var(--space-4); }
+@media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+.first p { margin: 0; line-height: var(--leading-body); }
+.first .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--type-6); font-weight: 500; line-height: var(--leading-tight); }
+.lead__of { font-size: var(--type-3); font-weight: 400; color: var(--text-3); }
+.first .wrong { font-size: var(--type-3); font-weight: 500; line-height: var(--leading-head); }
+.wrong-line { margin: var(--space-3) 0 0; color: var(--critical); line-height: var(--leading-body); }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block-start: var(--space-4); }
+.quiet { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.form { display: grid; gap: var(--space-4); }
+.switches { display: grid; gap: var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.switches + .switches { margin-block-start: var(--space-6); }
+.switches .quiet { margin-block-start: var(--space-1); }
+@media (min-width: 900px) { .switches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

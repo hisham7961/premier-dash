@@ -2,18 +2,19 @@
 /*
  * The files a malware scan found something in, and what becomes of each: kept shut, or destroyed.
  *
- * Nothing here opens one. The scanner itself stands above the list, because an empty list means one
- * thing where every file is looked at and nothing at all where none is.
+ * What waits for a decision leads, as a count and as the first rows. Beside it stands the scanner itself, because an empty
+ * list means one thing where every file is looked at and nothing at all where none is. Nothing here opens a file.
  */
 import { computed, onMounted, ref } from 'vue';
 import ActForm from '../../components/legal/ActForm.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
-import DataTable from '../../components/DataTable.vue';
 import FactList from '../../components/legal/FactList.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import PageSection from '../../components/PageSection.vue';
+import NothingYet from '../../components/legal/NothingYet.vue';
+import Register from '../../components/layout/Register.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -61,15 +62,11 @@ const about = computed(() => {
 
 /* ── What it found ──────────────────────────────────────────────────────────────────────── */
 
-const columns = computed(() => [
-    { key: 'finding', label: t('filesAside.finding'), primary: true },
-    { key: 'file', label: t('filesAside.file') },
-    { key: 'place', label: t('filesAside.place') },
-    { key: 'standing', label: t('filesAside.standing') },
-    { key: 'acts', label: '' },
-]);
-
-const STANDINGS = { undecided: 'warning', kept: 'neutral', destroyed: 'neutral' };
+const undecided = computed(() => rows.value.filter((row) => row.standing.key === 'undecided'));
+const parts = computed(() => [
+    { key: 'undecided', label: t('filesAside.undecided'), rows: undecided.value },
+    { key: 'decided', label: t('filesAside.decided'), rows: rows.value.filter((row) => row.standing.key !== 'undecided') },
+].filter((part) => part.rows.length > 0));
 const fileOf = (row) => row.name ?? t('filesAside.nameless', { type: (row.extension ?? '').toUpperCase() });
 
 /* ── Deciding about one ─────────────────────────────────────────────────────────────────── */
@@ -97,54 +94,59 @@ const facts = computed(() => {
 
 <template>
   <PageBody>
-    <PageHeader :title="t('filesAside.title')" :subtitle="t('filesAside.subtitle')">
+    <PageHeader :title="t('filesAside.title')">
       <template #actions>
         <UiButton variant="ghost" :loading="list.isLoading.value" @click="list.load()">{{ t('app.refresh') }}</UiButton>
       </template>
     </PageHeader>
 
     <ResourceState :resource="list" :rows="6">
-      <PageSection :title="t('filesAside.scanner')">
-        <div class="scanner">
-          <div class="scanner__state">
-            <StatusChip :tone="TONES[scanner.state.key]" :label="called(scanner.state)" />
-            <p>{{ said(scanner.state) }}</p>
-          </div>
-          <FactList :facts="about" />
+      <Register
+        :label="t('filesAside.found')"
+        :noun="t('filesAside.found')"
+        :held="meta.total"
+        :notes="[t('filesAside.subtitle')]"
+        :exception="undecided.length > 0 ? { key: 'undecided', label: t('filesAside.undecided'), held: undecided.length } : null"
+      >
+        <div class="ground">
+          <NothingYet v-if="rows.length === 0" :text="t(scanner.state.key === 'off' ? 'filesAside.noneOff' : 'filesAside.none')" />
+          <section v-for="part in parts" :key="part.key">
+            <h2 class="ground__part">{{ part.label }}</h2>
+            <ul>
+              <li v-for="row in part.rows" :key="row.id" class="file">
+                <div class="file__is">
+                  <p class="file__finding"><bdi>{{ row.finding }}</bdi></p>
+                  <p><bdi v-if="row.name">{{ row.name }}</bdi><template v-else>{{ fileOf(row) }}</template> <bdi class="file__size">{{ fileSize(row.bytes, locale) }}</bdi></p>
+                  <p class="file__quiet">{{ called(row.place) }}, <bdi>{{ together(row.brought_by, at(row.brought_at)) }}</bdi></p>
+                  <p class="file__quiet">{{ t('filesAside.foundOn', { at: at(row.found_at) }) }}</p>
+                </div>
+                <div class="file__decision">
+                  <template v-if="part.key === 'decided'">
+                    <p>{{ called(row.standing) }}</p>
+                    <p v-if="row.decided_at" class="file__quiet"><bdi>{{ together(row.decided_by, at(row.decided_at)) }}</bdi></p>
+                    <p v-if="row.reason" class="file__quiet"><bdi>{{ row.reason }}</bdi></p>
+                  </template>
+                  <div v-if="row.may.keep || row.may.destroy" class="file__acts">
+                    <UiButton v-if="row.may.keep" size="sm" @click="deciding = { row, decision: 'kept' }">{{ t('filesAside.keep') }}</UiButton>
+                    <UiButton v-if="row.may.destroy" size="sm" variant="danger-quiet" @click="deciding = { row, decision: 'destroyed' }">{{ t('filesAside.destroy') }}</UiButton>
+                  </div>
+                  <p v-for="why in row.why_not_destroyed" :key="why.key" class="file__quiet">{{ said(why) }}</p>
+                </div>
+              </li>
+            </ul>
+          </section>
         </div>
-        <AlertBanner v-if="scanner.warning" class="old" tone="warning" :body="said(scanner.warning)" />
-      </PageSection>
+        <template v-if="meta.total > meta.per_page" #foot><TablePager :meta="meta" @page="setPage" @per-page="setPerPage" /></template>
+      </Register>
 
-      <PageSection :title="t('filesAside.found')" framed>
-        <DataTable :columns="columns" :rows="rows" :empty-text="t(scanner.state.key === 'off' ? 'filesAside.noneOff' : 'filesAside.none')">
-          <template #cell-finding="{ row }">
-            <bdi class="finding">{{ row.finding }}</bdi>
-            <span class="under">{{ at(row.found_at) }}</span>
-          </template>
-          <template #cell-file="{ row }">
-            <bdi v-if="row.name" class="file">{{ row.name }}</bdi>
-            <span v-else>{{ fileOf(row) }}</span>
-            <span class="under"><bdi>{{ fileSize(row.bytes, locale) }}</bdi></span>
-          </template>
-          <template #cell-place="{ row }">
-            {{ called(row.place) }}
-            <span class="under"><bdi>{{ together(row.brought_by, at(row.brought_at)) }}</bdi></span>
-          </template>
-          <template #cell-standing="{ row }">
-            <StatusChip :tone="STANDINGS[row.standing.key]" :label="called(row.standing)" />
-            <span v-if="row.decided_at" class="under"><bdi>{{ together(row.decided_by, at(row.decided_at)) }}</bdi></span>
-            <span v-if="row.reason" class="under"><bdi>{{ row.reason }}</bdi></span>
-          </template>
-          <template #cell-acts="{ row }">
-            <div v-if="row.may.keep || row.may.destroy" class="acts">
-              <UiButton v-if="row.may.keep" size="sm" @click="deciding = { row, decision: 'kept' }">{{ t('filesAside.keep') }}</UiButton>
-              <UiButton v-if="row.may.destroy" size="sm" variant="ghost" @click="deciding = { row, decision: 'destroyed' }">{{ t('filesAside.destroy') }}</UiButton>
-            </div>
-            <span v-for="why in row.why_not_destroyed" :key="why.key" class="under">{{ said(why) }}</span>
-          </template>
-        </DataTable>
-      </PageSection>
-      <TablePager v-if="meta.total > meta.per_page" :meta="meta" @page="setPage" @per-page="setPerPage" />
+      <Sheet>
+        <SheetPart beside :title="t('filesAside.scanner')">
+          <StatusChip :tone="TONES[scanner.state.key]" :label="called(scanner.state)" />
+          <p class="says">{{ said(scanner.state) }}</p>
+          <p v-if="scanner.warning" class="says says--strong" role="status">{{ said(scanner.warning) }}</p>
+          <FactList :facts="about" />
+        </SheetPart>
+      </Sheet>
 
       <ActForm
         v-if="deciding"
@@ -166,19 +168,17 @@ const facts = computed(() => {
 </template>
 
 <style scoped>
-.scanner {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    gap: var(--space-3) var(--space-6);
-    padding: var(--space-4) var(--space-4);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.scanner__state p { margin: var(--space-2) 0 0; max-width: 40rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.old { margin-block-start: var(--space-2); }
-.finding { font-weight: 500; overflow-wrap: anywhere; }
-.file { overflow-wrap: anywhere; }
-.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
-.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; }
+.ground { display: grid; gap: var(--space-5); padding: var(--space-4) var(--space-5); background: var(--tile); border-radius: var(--corner-tile); --control-ground: var(--up); }
+.ground__part { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-3); }
+.ground ul { margin: 0; padding: 0; list-style: none; }
+.file { display: grid; gap: var(--space-2) var(--space-6); padding-block: var(--space-3); }
+@media (min-width: 900px) { .file { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.file p { margin: 0; overflow-wrap: anywhere; }
+.file__finding { font-weight: 500; }
+.file__size, .file .file__quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.file__decision { display: grid; align-content: start; gap: var(--space-1); }
+.file__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.says { margin: var(--space-2) 0 var(--space-4); max-width: 46rem; line-height: var(--leading-body); color: var(--text-2); }
+.says--strong { color: var(--warning-text); }
 .facts { margin-block-end: var(--space-3); }
 </style>

@@ -26,7 +26,6 @@ import UiModal from '../UiModal.vue';
 import UiButton from '../UiButton.vue';
 import UiField from '../UiField.vue';
 import UiInput from '../UiInput.vue';
-import AlertBanner from '../AlertBanner.vue';
 import { admin } from '../../api/endpoints.js';
 import { useI18n } from '../../i18n/index.js';
 import { ApiError } from '../../api/client.js';
@@ -90,12 +89,6 @@ async function submit() {
 <template>
     <UiModal :open="open" :title="t('admin.odoo.addAccount')" @close="emit('close')">
         <div class="form">
-            <AlertBanner
-                tone="info"
-                :title="t('admin.odoo.addAccount')"
-                :body="t('admin.odoo.addAccountBody')"
-            />
-
             <UiField
                 :label="t('admin.odoo.accountName')"
                 :hint="t('admin.odoo.accountNameHint')"
@@ -118,13 +111,14 @@ async function submit() {
         </div>
 
         <template #footer>
+            <p class="does">{{ t('admin.odoo.addAccountBody') }}</p>
             <UiButton variant="ghost" @click="emit('close')">{{ t('app.cancel') }}</UiButton>
             <UiButton
                 variant="primary"
                 :loading="busy"
                 :disabled="!form.name || !form.base_url"
                 @click="submit"
-            >{{ t('app.save') }}</UiButton>
+            >{{ t('admin.odoo.addNow') }}</UiButton>
         </template>
     </UiModal>
 </template>
@@ -132,4 +126,5 @@ async function submit() {
 <style scoped>
 .form { display: flex; flex-direction: column; gap: var(--space-3); }
 .error { color: var(--danger-text); margin: 0; }
+.does { flex: 1 1 100%; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

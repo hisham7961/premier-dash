@@ -38,26 +38,21 @@ const key = computed(() => props.enrolment.secret.match(/.{1,4}/g).join(' '));
 </template>
 
 <style scoped>
-.setup { display: flex; flex-direction: column; gap: var(--space-4); }
-.setup__part { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.setup { display: flex; flex-wrap: wrap; gap: var(--space-5) var(--space-6); }
+.setup__part { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; }
+.setup__part + .setup__part { flex: 1 1 16rem; }
 .setup :is(h2, h3, p) { margin: 0; }
 .setup :is(h2, h3):focus { outline: none; }
 .setup__key {
     align-self: stretch;
-    padding: var(--space-3) var(--space-3);
-    border-radius: var(--radius-md);
-    background: var(--surface-sunken);
+    padding: var(--space-3);
+    border-radius: var(--corner-inner);
+    background: var(--up);
     font-size: var(--type-2);
     line-height: var(--leading-body);
     overflow-wrap: anywhere;
 }
-.setup__quiet { color: var(--text-muted); }
+.setup__quiet { color: var(--text-3); }
 .setup__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-.setup__app {
-    padding-block: var(--space-2);
-    font-size: var(--type-1);
-    font-weight: 500;
-    color: var(--brand-ink);
-    text-decoration-line: underline;
-}
+.setup__app { padding-block: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

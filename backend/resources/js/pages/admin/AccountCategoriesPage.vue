@@ -1,6 +1,10 @@
 <script setup>
 /*
- * Which account means what — V3 §26 and §37.
+ * Which account means what, and which of them nobody has said it of yet.
+ *
+ * The accounts nobody has classified stand first and lead, because every figure by category is short by whatever they hold.
+ * The others stand under the category they were given, so that "what is payroll here" is read in one place: a category says
+ * once what it means and, where it decides who may see the account, that it does. A category without an account is folded.
  *
  * Odoo files every trading expense under one group called `expense` and every trading revenue
  * under one called `income`. Payroll, rent, marketing, product sales, commission: none of that
@@ -24,15 +28,17 @@ import { useRoute } from 'vue-router';
 import AccountRoleSheet from '../../components/AccountRoleSheet.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
+import AskOnce from '../../components/legal/AskOnce.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
+import Tile from '../../components/layout/Tile.vue';
 import SegmentedTabs from '../../components/SegmentedTabs.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
-import UiCard from '../../components/UiCard.vue';
-import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import { classification } from '../../api/endpoints.js';
+import { useAsk } from '../../composables/useAsk.js';
 import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
@@ -40,6 +46,7 @@ import { useI18n } from '../../i18n/index.js';
 import { formatNumber } from '../../lib/format.js';
 
 const { t, locale } = useI18n();
+const { asked, ask, answer } = useAsk();
 const auth = useAuthStore();
 const ui = useUiStore();
 
@@ -97,19 +104,19 @@ const options = computed(() =>
     })),
 );
 
-/* Accounts nobody has classified first: they are the work this page exists for. */
-const ordered = computed(() =>
-    [...accounts.value].sort((a, b) => {
-        const left = a.source === 'unclassified' ? 0 : 1;
-        const right = b.source === 'unclassified' ? 0 : 1;
+const byCode = (one, other) => String(one.code).localeCompare(String(other.code));
+const open = computed(() => accounts.value.filter(({ source }) => source === 'unclassified').sort(byCode));
+/** The rest under the category each was given, in the order the server names the categories. */
+const groups = computed(() => {
+    const given = accounts.value.filter(({ source }) => source !== 'unclassified').sort(byCode);
+    const named = [...new Set([...categories.value.map(({ id }) => id), ...given.map(({ category }) => category)])];
 
-        return left - right || String(a.code).localeCompare(String(b.code));
-    }),
-);
+    return named.map((id) => ({ id, accounts: given.filter(({ category }) => category === id) })).filter((group) => group.accounts.length > 0);
+});
+const unused = computed(() => categories.value.filter(({ id }) => !groups.value.some((group) => group.id === id)));
 
-/* The three the server sends: `unclassified`, `discovered` from Odoo's own account type,
-   and `manual` where somebody said so here. */
-const SOURCE_TONE = { unclassified: 'warning', discovered: 'info', manual: 'positive' };
+const n = (value) => formatNumber(value, { locale: locale.value });
+const footnote = computed(() => (locale.value === 'ar' ? (meta.value?.note_ar ?? meta.value?.note) : meta.value?.note) ?? null);
 
 async function classify(account, category) {
     if (category === account.category) return;
@@ -117,8 +124,13 @@ async function classify(account, category) {
     // Moving an account into or out of payroll changes who may see it. Said before it happens,
     // in a sentence that names the account, rather than reported afterwards.
     if (isDisclosure(category) || isDisclosure(account.category)) {
-        const question = t('accounts.disclosureConfirm', { account: `${account.code} ${account.name}` });
-        if (!window.confirm(question)) {
+        const yes = await ask({
+            title: `${account.code} ${account.name}`,
+            body: t('accounts.disclosureConfirm', { account: `${account.code} ${account.name}` }),
+            action: t('accounts.move'),
+            danger: true,
+        });
+        if (!yes) {
             // Put the select back where it was: the row is the server's answer, not the input.
             await sheet.load();
 
@@ -163,11 +175,9 @@ async function discover() {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('accounts.title')" :subtitle="t('accounts.subtitle')">
+        <PageHeader :title="t('accounts.title')">
             <template #actions>
-                <UiButton v-if="canManage && side !== 'roles'" variant="ghost" :loading="discovering" @click="discover">
-                    {{ t('accounts.discover') }}
-                </UiButton>
+                <UiButton v-if="canManage && side !== 'roles'" :loading="discovering" @click="discover">{{ t('accounts.discover') }}</UiButton>
             </template>
         </PageHeader>
 
@@ -178,137 +188,90 @@ async function discover() {
         <StateBlock v-else-if="sheet.state.value !== 'ready'" :state="sheet.state.value" :rows="5" @retry="sheet.load()" />
 
         <template v-else-if="data">
-            <!-- Which company's chart of accounts this is. Two companies number their accounts
-                 differently, so the name is not decoration. -->
-            <p class="ledger">
-                <span>{{ data.company_name }}</span>
-                <span>{{ t('accounts.ofAccounts', { n: accounts.length }) }}</span>
-            </p>
+            <div class="first">
+                <Tile v-if="unclassified > 0" rank="signal" :title="t('accounts.source.unclassified')" :wide="5">
+                    <p class="lead num"><bdi>{{ n(unclassified) }}</bdi></p>
+                    <p>{{ t(`accounts.unclassifiedBody.${side}`) }}</p>
+                </Tile>
+                <!-- Whose chart of accounts this is. Two companies number their accounts differently, so the name is not decoration. -->
+                <Tile :title="data.company_name" :wide="unclassified > 0 ? 7 : 12">
+                    <p class="lead num"><bdi>{{ n(accounts.length) }}</bdi><span class="lead__of">{{ t(`accounts.side.${side}`) }}</span></p>
+                    <p v-if="footnote" class="quiet">{{ footnote }}</p>
+                </Tile>
+            </div>
 
-            <AlertBanner
-                v-if="unclassified > 0"
-                tone="warning"
-                :title="t('accounts.unclassifiedTitle', { n: unclassified })"
-                :body="t(`accounts.unclassifiedBody.${side}`)"
-            />
+            <StateBlock v-if="!accounts.length" state="empty" :title="t(`accounts.empty.${side}`)" :body="t('accounts.emptyBody')" />
 
-            <ol class="rows">
-                <li v-for="account in ordered" :key="account.account_id">
-                    <UiCard padded>
-                        <div class="row">
-                            <div class="row__who">
-                                <p class="row__code" dir="ltr">{{ account.code }}</p>
-                                <p class="row__name" dir="auto">{{ account.name }}</p>
-                                <StatusChip
-                                    :tone="SOURCE_TONE[account.source] ?? 'neutral'"
-                                    :label="t(`accounts.source.${account.source}`, {}, account.source)"
-                                />
+            <Sheet v-else :title="t(`accounts.side.${side}`)">
+                <SheetPart v-if="open.length" :title="t('accounts.source.unclassified')">
+                    <ul class="rows">
+                        <li v-for="account in open" :key="account.account_id">
+                            <p class="rows__is"><bdi class="rows__code">{{ account.code }}</bdi> <bdi>{{ account.name }}</bdi></p>
+                            <UiSelect
+                                class="rows__set"
+                                :aria-label="`${t('accounts.category')}: ${account.code} ${account.name}`"
+                                :model-value="account.category"
+                                :options="options"
+                                :disabled="!canManage || saving === account.account_id"
+                                @update:model-value="(value) => classify(account, value)"
+                            />
+                        </li>
+                    </ul>
+                </SheetPart>
+                <SheetPart
+                    v-for="group in groups"
+                    :key="group.id"
+                    :title="categoryName(group.id)"
+                    :note="[categoryBody(group.id), isDisclosure(group.id) ? t('accounts.disclosureNote') : null].filter(Boolean).join(' ')"
+                >
+                    <ul class="rows">
+                        <li v-for="account in group.accounts" :key="account.account_id">
+                            <div class="rows__is">
+                                <p><bdi class="rows__code">{{ account.code }}</bdi> <bdi>{{ account.name }}</bdi></p>
+                                <p v-if="account.source === 'discovered'" class="quiet">{{ t('accounts.source.discovered') }}</p>
                             </div>
+                            <UiSelect
+                                class="rows__set"
+                                :aria-label="`${t('accounts.category')}: ${account.code} ${account.name}`"
+                                :model-value="account.category"
+                                :options="options"
+                                :disabled="!canManage || saving === account.account_id"
+                                @update:model-value="(value) => classify(account, value)"
+                            />
+                        </li>
+                    </ul>
+                </SheetPart>
+            </Sheet>
 
-                            <div class="row__set">
-                                <UiField :label="t('accounts.category')" :for-id="`cat-${account.account_id}`">
-                                    <UiSelect
-                                        :id="`cat-${account.account_id}`"
-                                        :model-value="account.category"
-                                        :options="options"
-                                        :disabled="!canManage || saving === account.account_id"
-                                        @update:model-value="(value) => classify(account, value)"
-                                    />
-                                </UiField>
-                                <p v-if="categoryBody(account.category)" class="row__explain">
-                                    {{ categoryBody(account.category) }}
-                                </p>
-                                <p v-if="isDisclosure(account.category)" class="row__disclosure">
-                                    {{ t('accounts.disclosureNote') }}
-                                </p>
-                            </div>
-                        </div>
-                    </UiCard>
-                </li>
-            </ol>
-
-            <StateBlock
-                v-if="!accounts.length"
-                state="empty"
-                :title="t(`accounts.empty.${side}`)"
-                :body="t('accounts.emptyBody')"
-            />
-
-            <!-- The category catalogue, so a reader choosing one can see what the others mean
-                 without opening every select. -->
-            <UiCard padded class="catalogue">
-                <h2 class="t-label">{{ t('accounts.catalogue') }}</h2>
-                <dl class="catalogue__rows">
-                    <template v-for="row in categories" :key="row.id">
-                        <dt>
-                            {{ categoryName(row.id) }}
-                            <StatusChip v-if="row.permission" tone="info" :label="t('accounts.restricted')" />
-                        </dt>
-                        <dd dir="auto">{{ categoryBody(row.id) }}</dd>
+            <!-- What the others mean, so that one can be chosen without opening every list. -->
+            <FoldedPart v-if="unused.length" :label="t('accounts.unused')" :says="n(unused.length)">
+                <dl class="catalogue">
+                    <template v-for="row in unused" :key="row.id">
+                        <dt>{{ categoryName(row.id) }}</dt>
+                        <dd>{{ categoryBody(row.id) }}<template v-if="row.permission"> {{ t('accounts.disclosureNote') }}</template></dd>
                     </template>
                 </dl>
-            </UiCard>
-
-            <UiCard v-if="meta?.note" padded class="footnotes">
-                <p dir="auto">{{ locale === 'ar' ? (meta.note_ar ?? meta.note) : meta.note }}</p>
-            </UiCard>
+            </FoldedPart>
         </template>
+        <AskOnce :asked="asked" @answer="answer" />
     </PageBody>
 </template>
 
 <style scoped>
-.ledger {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
-    margin-block: var(--space-4) var(--space-3);
-    color: var(--text-muted);
-    font-size: var(--type-1);
-}
-
-.rows { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-2); }
-
-.row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-3) var(--space-5);
-}
-.row__who { min-width: 14rem; flex: 1 1 14rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
-.row__code {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    color: var(--text-muted);
-    font-size: var(--type-1);
-}
-.row__name { margin: 0; font-weight: 500; flex: 1 1 8rem; }
-.row__set { flex: 0 1 20rem; min-width: 14rem; }
-.row__explain { margin-block: var(--space-2) 0; color: var(--text-subtle); font-size: var(--type-0); line-height: var(--leading-body); }
-.row__disclosure {
-    margin-block: var(--space-2) 0;
-    color: var(--warning-text);
-    font-size: var(--type-0);
-    line-height: var(--leading-body);
-}
-
-.catalogue { margin-block-start: var(--space-4); }
-.catalogue__rows {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-2) var(--space-4);
-    margin-block: var(--space-3) 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-}
-.catalogue__rows dt { font-weight: 500; display: flex; align-items: baseline; gap: var(--space-2); }
-.catalogue__rows dd { margin: 0; color: var(--text-muted); }
-
-.footnotes { margin-block-start: var(--space-4); }
-.footnotes p { margin: 0; color: var(--text-muted); font-size: var(--type-1); }
-
-@media (max-width: 640px) {
-    .row__set { flex: 1 1 100%; }
-}
+.first { display: grid; gap: var(--space-4); }
+@media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+.first p { margin: 0; line-height: var(--leading-body); }
+.first .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--type-6); font-weight: 500; line-height: var(--leading-tight); }
+.lead__of { font-size: var(--type-3); font-weight: 400; color: var(--text-3); }
+.quiet { font-size: var(--type-1); color: var(--text-3); }
+.rows { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.rows li { display: grid; gap: var(--space-1) var(--space-4); align-items: center; }
+.rows p { margin: 0; line-height: var(--leading-body); overflow-wrap: anywhere; }
+.rows__is { min-width: 0; }
+.rows__code { color: var(--text-3); font-variant-numeric: tabular-nums; margin-inline-end: var(--space-2); }
+@media (min-width: 700px) { .rows li { grid-template-columns: minmax(0, 1fr) 16rem; } }
+.catalogue { display: grid; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.catalogue dt { font-weight: 500; }
+.catalogue dd { margin: 0 0 var(--space-2); color: var(--text-3); }
+@media (min-width: 700px) { .catalogue { grid-template-columns: 14rem minmax(0, 1fr); } }
 </style>

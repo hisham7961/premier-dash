@@ -1,45 +1,57 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+/*
+ * Whether a company appears here at all is the owner's own answer, and this page is the only one that asks for it: the
+ * setup guide of an Odoo account sends people here to give it. Taking one out says what follows from it beside its button.
+ */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { openPage } from '../../testing/openPage.mjs';
 
-/*
- * Whether a company appears here at all is the owner's own answer, and this page is the only one
- * that asks for it: the setup guide of an Odoo account sends people here to give it. The server
- * took the answer for months while no page offered it.
- *
- * Read from the real file, as the other tests of this folder do: there is no component harness.
- */
-const read = (name) => readFileSync(fileURLToPath(new URL(name, import.meta.url)), 'utf8');
-const page = read('./CompaniesPage.vue');
-const script = page.slice(0, page.indexOf('<template>'));
-const template = page.slice(page.indexOf('<template>'));
-const save = script.slice(script.indexOf('async function save('), script.indexOf('onMounted(load)'));
+const company = (over = {}) => ({
+    id: 1, odoo_id: 11, name: 'First Trading', legal_name: null, display_name: 'First Trading', display_name_override: null, accent_color: '#335577',
+    currency_code: 'JOD', country_code: 'JO', vat: null, is_active: true, is_selected: true, sequence: 10, warehouse_count: 0,
+    synced_at: '2026-12-22T09:00:00Z', connection: { id: 4, name: 'Example account', provider: 'odoo' }, ...over,
+});
+const out = company({ id: 2, name: 'Second Trading', display_name: 'Second Trading', is_selected: false });
+const says = {
+    en: /Take First Trading out of Premier\? It leaves every page, report and notice at once, for everybody\. Nothing is deleted/,
+    ar: /هل تريد إخراج First Trading من بريمير؟/,
+};
 
-test('each company can be taken out and brought back', () => {
-    assert.match(template, /<UiSwitch v-model="draftFor\(company\)\.is_selected"/);
-    assert.match(save, /is_selected: draft\.is_selected/, 'and what was chosen is sent');
-    assert.match(template, /company\.is_selected === false[^>]*companyHidden/, 'and one that is out says so');
+const open = async (answers, options, look) => {
+    const page = await openPage('/admin/companies', { permissions: ['admin.view', 'admin.manage_companies'], ...options, answers: { '/admin/companies': { data: [company(), out], meta: {} }, ...answers } });
+    try { await look(page); } finally { page.close(); }
+};
+const shown = (page) => page.all('input').find((one) => one.props.type === 'checkbox');
+
+test('each company can be taken out and brought back, and what was chosen is sent', async () => {
+    const sent = [];
+    const patch = (id) => ({ [`PATCH /admin/companies/${id}`]: (request) => { sent.push([id, request]); return { data: {} }; } });
+
+    await open({ ...patch(1), ...patch(2) }, {}, async (page) => {
+        assert.match(page.text(), /1 company is taken out/, 'one that is out says so');
+
+        await page.click('Edit: First Trading');
+        assert.doesNotMatch(page.text(), says.en, 'the question stands only where one that is shown is taken out');
+        await page.fire(shown(page), 'change', { target: { checked: false } });
+        assert.match(page.text(), says.en);
+        assert.equal(page.asked.filter(({ method }) => method === 'PATCH').length, 0, 'nothing is sent before it is pressed');
+        await page.click('Take it out');
+        const request = page.asked.find(({ method }) => method === 'PATCH');
+        assert.equal(request?.body?.is_selected, false);
+    });
 });
 
-test('taking one out is asked about first, and leaving it as it is changes nothing', () => {
-    const asked = save.indexOf('window.confirm(');
+test('a refusal puts the switch back to what the server holds, and says why where it was asked', async () => {
+    const refused = { error: 'last_company', message: 'The last company stays.', message_ar: 'تبقى آخر شركة.' };
+    const answers = { 'PATCH /admin/companies/1': () => new Response(JSON.stringify(refused), { status: 422, headers: { 'Content-Type': 'application/json' } }) };
 
-    assert.ok(asked > 0 && asked < save.indexOf('admin.updateCompany('), 'the question comes before the request');
-    assert.match(save, /wasShown && !draft\.is_selected/, 'and only where one that is shown is taken out');
-});
-
-test('a refusal puts the switch back to what the server holds', () => {
-    assert.match(save.slice(save.indexOf('catch (cause)')), /draft\.is_selected = wasShown/);
-});
-
-test('both languages say what taking a company out does and does not do', () => {
-    for (const language of ['en', 'ar']) {
-        const words = read(`../../i18n/${language}.js`);
-        const companies = words.slice(words.indexOf('\n        companies: {', words.indexOf('\n    admin: {')));
-
-        for (const key of ['shown', 'shownHint', 'takeOutConfirm']) {
-            assert.match(companies.slice(0, companies.indexOf('\n        },')), new RegExp(`\\b${key}: '`), `${language}: ${key}`);
-        }
-    }
+    await open(answers, { locale: 'ar' }, async (page) => {
+        await page.click('تعديل: First Trading');
+        await page.fire(shown(page), 'change', { target: { checked: false } });
+        assert.match(page.text(), says.ar);
+        await page.click('إخراجها');
+        assert.match(page.text(), /تبقى آخر شركة\./);
+        assert.doesNotMatch(page.text(), says.ar);
+        assert.deepEqual(page.driftingFigures(), []);
+    });
 });

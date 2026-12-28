@@ -37,8 +37,7 @@ onBeforeUnmount(letGo);
 .qr {
     display: block;
     padding: var(--space-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border-radius: var(--corner-inner);
     background: #fff;
 }
 </style>

@@ -9,20 +9,20 @@
  * *"Preview effective permissions. Identify conflicting or inherited grants. Test effective
  * permission behavior rather than only testing stored role values."*
  *
- * So every row carries its provenance rather than a tick:
+ * What leads is how much of the platform this person has, beside the companies it counts for: a permission is half of
+ * what somebody reaches, and the company grant the stronger half. Under it stand the permissions by the parts of the
+ * platform, each part closed with its count; a part in which something was decided for this person says how much.
  *
- *   From role (allowed) → nothing decided here; the role answers.
- *   Always allow        → a decision about this person, over the role.
- *   Always deny         → the same, the other way. Marked as differing from the role, because
- *                         "off" from a role and "off" from a decision are undone differently.
+ *   From the role → nothing decided here; the role answers.
+ *   Always allow  → a decision about this person, over the role.
+ *   Always deny   → the same, the other way. A row that differs from its role says what the role would say, because
+ *                   "off" from a role and "off" from a decision are undone differently.
  *
- * Two things on the screen are not permissions and belong there anyway:
+ * Granting a permission you do not hold yourself, or one that only an owner gives, is refused on save, so the option is
+ * closed here rather than offered and then rejected, and a row that only an owner gives says so.
  *
- * - The companies. A permission is half of what somebody reaches; §4–§8 make the company grant
- *   the stronger half. An administrator reading the permission list alone reads half the answer.
- * - What this administrator may hand out. Granting a permission you do not hold yourself, or one
- *   that only an owner gives, is refused on save, so the option is disabled here rather than
- *   offered and then rejected, and a row that only an owner gives says so.
+ * What was changed and not saved stands at the foot of the window until it is saved or thrown away: how much of it there
+ * is, what it comes to, and that saving signs the person out.
  *
  * What was given for named companies stands apart from the rows (`CompanyGrants`), because it is
  * given and ended on its own and not with the rest. Its rows name the companies all the same.
@@ -33,17 +33,19 @@
 import { computed, ref, watch } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
 import CompanyGrants from '../../components/access/CompanyGrants.vue';
 import WhoDecides from '../../components/access/WhoDecides.vue';
+import FactList from '../../components/legal/FactList.vue';
+import NoteLine from '../../components/ui/NoteLine.vue';
+import NoteMark from '../../components/ui/NoteMark.vue';
 import SegmentedTabs from '../../components/SegmentedTabs.vue';
+import Sheet from '../../components/layout/Sheet.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
-import UiCard from '../../components/UiCard.vue';
-import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import { admin } from '../../api/endpoints.js';
+import { useInAddress } from '../../composables/useInAddress.js';
 import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
@@ -72,14 +74,16 @@ const ui = useUiStore();
 /* Who there is to look at. Deactivated accounts are left out: a matrix for an account that
    cannot sign in answers nothing, and the users screen is where one is restored. */
 const people = useResource(() => admin.users(), { immediate: true });
-const chosen = ref('');
-
+/** Whose permissions these are stands in the address, so that a link leads to the very person. */
+const asked = useInAddress('person');
+const fallback = ref('');
 const roster = computed(() => (people.data.value?.data ?? []).filter((row) => !row.is_deactivated));
 
-watch(roster, (rows) => {
-    if (chosen.value !== '' || rows.length === 0) return;
+/** Whoever is named in the address, and otherwise the first who is no owner: an owner holds everything. */
+const chosen = computed(() => (roster.value.some(({ id }) => String(id) === asked.value) ? asked.value : fallback.value));
 
-    chosen.value = String((rows.find((row) => !row.is_owner) ?? rows[0]).id);
+watch(roster, (rows) => {
+    if (rows.length > 0) fallback.value = String((rows.find((row) => !row.is_owner) ?? rows[0]).id);
 }, { immediate: true });
 
 const peopleOptions = computed(() =>
@@ -194,6 +198,9 @@ const grouped = computed(() => {
 });
 
 const heldOf = (items) => { const { held, total } = summarise(items, chosenState); return { held: n(held), total: n(total) }; };
+const decidedIn = (items) => items.filter((row) => chosenState(row) !== INHERIT).length;
+/** What the unsaved changes come to, permission by permission. */
+const pendingSaid = computed(() => changes.value.map((row) => t('permissions.pendingOne', { name: nameOf(row), state: t(`permissions.state.${chosenState(row)}`) })));
 const groupLabel = (group) => t(`permissions.group.${group}`, {}, group);
 
 const optionsFor = (row) => [
@@ -217,11 +224,22 @@ const nameOf = (row) => (locale.value === 'ar' ? row.label_ar : row.label);
 
 /** How it stands with every edit applied: for every company, for some of them, held in vain, or not. */
 function standingOf(row) {
-    if (opens(row)) return { tone: 'positive', label: t('permissions.allowed') };
-    if (companiesOf(row) !== '') return { tone: 'info', label: t('permissions.byCompany.some') };
+    if (opens(row)) return { key: 'open', label: t('permissions.allowed') };
+    if (companiesOf(row) !== '') return { key: 'some', label: t('permissions.byCompany.some') };
 
-    return wouldHold(row) ? { tone: 'warning', label: t('permissions.inert') } : { tone: 'neutral', label: t('permissions.notAllowed') };
+    return wouldHold(row) ? { key: 'vain', label: t('permissions.inert') } : { key: 'closed', label: t('permissions.notAllowed') };
 }
+
+/** Where they get to with it: the companies by their account, those that are not the reader's as a number. */
+const reached = computed(() => [
+    ...reach.value.connections.map((one) => ({
+        key: one.id,
+        label: asWritten(one.name),
+        value: formatList(reach.value.companies.filter((company) => company.connection_id === one.id).map(({ name }) => asWritten(name)), locale.value),
+        sentence: true,
+    })).filter(({ value }) => value !== ''),
+    ...(reach.value.other_companies > 0 ? [{ key: 'others', label: t('permissions.reachOthers'), value: tn('permissions.otherCompanies', reach.value.other_companies), sentence: true }] : []),
+]);
 
 /** What a word cannot say: the companies it was given for, or what it opens nothing without. */
 function whyOf(row) {
@@ -265,287 +283,159 @@ async function save() {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('permissions.title')" :subtitle="t('permissions.subtitle')">
-            <template #actions>
-                <UiButton v-if="changes.length > 0" variant="ghost" @click="discard">
-                    {{ t('permissions.discard') }}
-                </UiButton>
-                <UiButton
-                    v-if="!readOnly"
-                    variant="primary"
-                    :disabled="changes.length === 0"
-                    :loading="saving"
-                    @click="save"
-                >
-                    {{ changes.length === 0 ? t('permissions.saveIdle') : tn('permissions.save', changes.length) }}
-                </UiButton>
-            </template>
-        </PageHeader>
+        <PageHeader :title="t('permissions.title')" />
 
-        <UiCard padded>
-            <UiField :label="t('permissions.person')" for-id="permission-person" :hint="t('permissions.personHint')">
-                <UiSelect
-                    id="permission-person"
-                    :model-value="chosen"
-                    :options="peopleOptions"
-                    :disabled="people.state.value !== 'ready' || peopleOptions.length === 0"
-                    @update:model-value="chosen = $event"
-                />
-            </UiField>
-        </UiCard>
+        <StateBlock v-if="people.state.value !== 'ready'" :state="people.state.value" page :rows="3" @retry="people.load()" />
+        <template v-else>
+            <div class="first">
+                <Tile :title="t('permissions.person')" :wide="7">
+                    <label class="sr-only" for="permission-person">{{ t('permissions.person') }}</label>
+                    <UiSelect
+                        id="permission-person"
+                        class="who"
+                        :model-value="chosen"
+                        :options="peopleOptions"
+                        :disabled="peopleOptions.length === 0"
+                        @update:model-value="asked = $event"
+                    />
+                    <template v-if="counts && sheet.state.value === 'ready'">
+                        <p class="held num"><bdi>{{ n(counts.held) }}</bdi><span class="held__of">{{ isolateFigures(t('permissions.ofAll', { total: n(counts.total) })) }}</span></p>
+                        <p class="quiet">{{ t('permissions.heldSays') }}</p>
+                        <dl class="beside">
+                            <div><dt>{{ t('permissions.tally.sensitive') }}</dt><dd class="num">{{ n(counts.sensitive) }}</dd></div>
+                            <div><dt>{{ t('permissions.tally.overridden') }}</dt><dd class="num">{{ n(counts.overridden) }}</dd></div>
+                            <div><dt>{{ t('permissions.tally.conflicts') }}</dt><dd class="num">{{ n(counts.conflicts) }}</dd></div>
+                        </dl>
+                    </template>
+                    <template #foot>
+                        <NoteMark :title="t('permissions.how')">
+                            <p>{{ t('permissions.personHint') }}</p>
+                            <p>{{ t('permissions.closing') }}</p>
+                        </NoteMark>
+                    </template>
+                </Tile>
 
-        <StateBlock
-            v-if="people.state.value !== 'ready'"
-            :state="people.state.value"
-            :rows="3"
-            @retry="people.load()"
-        />
-        <StateBlock
-            v-else-if="sheet.state.value !== 'ready'"
-            :state="sheet.state.value"
-            :rows="8"
-            @retry="sheet.load()"
-        />
+                <!-- The other half of the answer. -->
+                <Tile v-if="person" :title="t('permissions.reachTitle')" :wide="5">
+                    <p v-if="companiesOf(reach) === ''" class="quiet">{{ t('permissions.reachNone') }}</p>
+                    <FactList v-else :facts="reached" />
+                    <template v-if="note" #foot><NoteLine :notes="[note]" /></template>
+                </Tile>
+            </div>
 
-        <template v-else-if="person">
-            <!-- What is true now, in four figures. The count of decisions made about this person
-                 is the one an administrator is usually looking for: it is the part that will not
-                 be explained by the role. -->
-            <UiCard v-if="counts" padded>
-                <ul class="tally">
-                    <li>
-                        <span class="tally__figure num">{{ n(counts.held) }}<span class="tally__of">/{{ n(counts.total) }}</span></span>
-                        <span class="tally__label">{{ t('permissions.tally.held') }}</span>
-                    </li>
-                    <li>
-                        <span class="tally__figure num">{{ n(counts.sensitive) }}</span>
-                        <span class="tally__label">{{ t('permissions.tally.sensitive') }}</span>
-                    </li>
-                    <li>
-                        <span class="tally__figure num">{{ n(counts.overridden) }}</span>
-                        <span class="tally__label">{{ t('permissions.tally.overridden') }}</span>
-                    </li>
-                    <li>
-                        <span class="tally__figure num">{{ n(counts.conflicts) }}</span>
-                        <span class="tally__label">{{ t('permissions.tally.conflicts') }}</span>
-                    </li>
-                </ul>
-            </UiCard>
+            <StateBlock v-if="sheet.state.value !== 'ready'" :state="sheet.state.value" :rows="8" @retry="sheet.load()" />
+            <template v-else-if="person">
+                <section v-if="isOwner || isOutside" class="stays">
+                    <h2>{{ t(isOwner ? 'permissions.ownerTitle' : 'permissions.outsideTitle') }}</h2>
+                    <p>{{ t(isOwner ? 'permissions.ownerBody' : 'permissions.outsideBody') }}</p>
+                </section>
 
-            <AlertBanner
-                v-if="isOwner"
-                tone="info"
-                :title="t('permissions.ownerTitle')"
-                :body="t('permissions.ownerBody')"
-            />
+                <Sheet :title="t('admin.roles.permissions')">
+                    <template #acts><SegmentedTabs v-model="filter" :options="filterOptions" :aria-label="t('permissions.filterLabel')" /></template>
 
-            <AlertBanner
-                v-if="isOutside"
-                tone="info"
-                :title="t('permissions.outsideTitle')"
-                :body="t('permissions.outsideBody')"
-            />
+                    <!-- Closed with their count while everything is asked for. What was changed here and not saved stays open. -->
+                    <details v-for="block in grouped" :key="`${filter}:${block.group}`" class="block" :open="filter !== ALL || block.items.some(changed)">
+                        <summary>
+                            <h3 class="block__title">{{ groupLabel(block.group) }}</h3>
+                            <span v-if="decidedIn(block.items) > 0" class="block__decided">{{ tn('permissions.decidedHere', decidedIn(block.items)) }}</span>
+                            <span class="block__held num">{{ isolateFigures(t('permissions.heldOf', heldOf(block.items))) }}</span>
+                        </summary>
 
-            <AlertBanner
-                v-if="changes.length > 0"
-                tone="warning"
-                :title="tn('permissions.pendingTitle', changes.length)"
-                :body="t('permissions.pendingBody')"
-            />
+                        <ul class="perms">
+                            <li v-for="row in block.items" :key="row.key" class="perm" :class="{ 'perm--changed': changed(row) }">
+                                <div class="perm__what">
+                                    <p class="perm__label" dir="auto">{{ nameOf(row) }}</p>
+                                    <p v-if="says(row)" class="perm__why" dir="auto">{{ says(row) }}</p>
+                                    <p v-if="row.sensitive" class="perm__why">{{ t('permissions.sensitive') }}</p>
+                                    <p v-if="whyOf(row)" class="perm__why perm__why--strong">{{ isolateFigures(whyOf(row)) }}</p>
+                                    <p v-if="conflicts(row, chosenState(row))" class="perm__why perm__why--strong">{{ t('permissions.differs') }}: {{ roleWord(row) }}</p>
+                                    <p v-if="!readOnly && isAnOwnersToGive(row)" class="perm__why perm__why--strong">{{ t('permissions.byAnOwner') }}</p>
+                                </div>
 
-            <SegmentedTabs
-                v-model="filter"
-                :options="filterOptions"
-                :aria-label="t('permissions.filterLabel')"
-            />
+                                <p class="perm__now" :class="`perm__now--${standingOf(row).key}`">{{ standingOf(row).label }}</p>
 
-            <!-- The other half of the answer. -->
-            <UiCard padded>
-                <h2 class="t-h4 reach__title">{{ t('permissions.reachTitle') }}</h2>
-                <p v-if="companiesOf(reach) === ''" class="t-body reach__none">
-                    {{ t('permissions.reachNone') }}
-                </p>
-                <ul v-else-if="reach.companies.length > 0" class="reach">
-                    <li v-for="connection in reach.connections" :key="connection.id">
-                        <p class="reach__connection"><bdi>{{ connection.name }}</bdi></p>
-                        <ul class="reach__companies">
-                            <li
-                                v-for="company in reach.companies.filter((c) => c.connection_id === connection.id)"
-                                :key="company.id"
-                            ><bdi>{{ company.name }}</bdi></li>
+                                <div v-if="!isOwner && !isOutside" class="perm__set">
+                                    <label class="sr-only" :for="`perm-${row.key}`">{{ nameOf(row) }}</label>
+                                    <UiSelect
+                                        :id="`perm-${row.key}`"
+                                        :model-value="chosenState(row)"
+                                        :options="optionsFor(row)"
+                                        :disabled="readOnly"
+                                        @update:model-value="choose(row, $event)"
+                                    />
+                                </div>
+                            </li>
                         </ul>
-                    </li>
-                </ul>
-                <p v-if="reach.other_companies > 0" class="t-body reach__none">{{ tn('permissions.otherCompanies', reach.other_companies) }}</p>
-                <p v-if="note" class="t-caption reach__note">{{ note }}</p>
-            </UiCard>
+                    </details>
 
-            <CompanyGrants :person="chosen" :may="!readOnly" @changed="reload()" />
+                    <p v-if="grouped.length === 0" class="quiet">{{ t('permissions.filterEmpty') }}</p>
+                </Sheet>
 
-            <!-- Closed with their count while everything is asked for. What was changed here and not saved stays open. -->
-            <details v-for="block in grouped" :key="`${filter}:${block.group}`" class="block" :open="filter !== ALL || block.items.some(changed)">
-                <summary>
-                    <h2 class="t-h4 block__title">{{ groupLabel(block.group) }}</h2>
-                    <span class="block__held">{{ isolateFigures(t('permissions.heldOf', heldOf(block.items))) }}</span>
-                </summary>
+                <CompanyGrants :person="chosen" :may="!readOnly" @changed="reload()" />
+                <WhoDecides ref="decides" />
 
-                <ul class="perms">
-                    <li
-                        v-for="row in block.items"
-                        :key="row.key"
-                        class="perm"
-                        :class="{ 'perm--changed': changed(row) }"
-                    >
-                        <div class="perm__what">
-                            <p class="perm__label" dir="auto">
-                                {{ nameOf(row) }}
-                                <StatusChip
-                                    v-if="row.sensitive"
-                                    tone="warning"
-                                    :label="t('permissions.sensitive')"
-                                />
-                            </p>
-                            <p v-if="says(row)" class="perm__why" dir="auto">{{ says(row) }}</p>
-                            <p v-if="whyOf(row)" class="perm__why perm__why--strong">{{ isolateFigures(whyOf(row)) }}</p>
-                            <p v-if="!readOnly && isAnOwnersToGive(row)" class="perm__why perm__why--strong">{{ t('permissions.byAnOwner') }}</p>
-                        </div>
-
-                        <p class="perm__role">
-                            <span class="perm__roleLabel">{{ t('permissions.role.heading') }}</span>
-                            <span>{{ roleWord(row) }}</span>
-                        </p>
-
-                        <div class="perm__set">
-                            <label class="sr-only" :for="`perm-${row.key}`">{{ nameOf(row) }}</label>
-                            <UiSelect
-                                :id="`perm-${row.key}`"
-                                :model-value="chosenState(row)"
-                                :options="optionsFor(row)"
-                                :disabled="readOnly"
-                                @update:model-value="choose(row, $event)"
-                            />
-                        </div>
-
-                        <div class="perm__now">
-                            <StatusChip :tone="standingOf(row).tone" :label="standingOf(row).label" />
-                            <span v-if="conflicts(row, chosenState(row))" class="perm__differs">
-                                {{ t('permissions.differs') }}
-                            </span>
-                        </div>
-                    </li>
-                </ul>
-            </details>
-
-            <p v-if="grouped.length === 0" class="t-body closing">{{ t('permissions.filterEmpty') }}</p>
-
-            <WhoDecides ref="decides" />
-
-            <p class="t-caption closing">{{ t('permissions.closing') }}</p>
+                <!-- What is not saved yet, wherever on the page it was changed. -->
+                <aside v-if="changes.length > 0" class="unsaved ink" role="status">
+                    <div class="unsaved__what">
+                        <p class="unsaved__many">{{ tn('permissions.pendingTitle', changes.length) }}</p>
+                        <p v-for="line in pendingSaid.slice(0, 3)" :key="line">{{ line }}</p>
+                        <p v-if="pendingSaid.length > 3">{{ tn('permissions.pendingMore', pendingSaid.length - 3) }}</p>
+                        <p class="unsaved__follows">{{ t('permissions.pendingBody') }}</p>
+                    </div>
+                    <div class="unsaved__acts">
+                        <UiButton variant="ghost" @click="discard">{{ t('permissions.discard') }}</UiButton>
+                        <UiButton variant="primary" :loading="saving" @click="save">{{ tn('permissions.save', changes.length) }}</UiButton>
+                    </div>
+                </aside>
+            </template>
         </template>
     </PageBody>
 </template>
 
 <style scoped>
-.tally {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3) var(--space-4);
-}
-@media (min-width: 720px) {
-    .tally { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-.tally li { display: flex; flex-direction: column; gap: var(--space-1); }
-.tally__figure { font-size: var(--type-5); font-weight: 500; line-height: var(--leading-tight); color: var(--text); }
-.tally__of { font-size: var(--type-2); font-weight: 500; color: var(--text-subtle); }
-.tally__label { font-size: var(--type-0); color: var(--text-muted); }
+.first { display: grid; gap: var(--space-4); }
+@media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+.who { max-width: 28rem; }
+.held { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); margin: var(--space-5) 0 0; font-size: var(--type-6); font-weight: 500; line-height: var(--leading-tight); }
+.held__of { font-size: var(--type-3); font-weight: 400; color: var(--text-3); }
+.beside { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: var(--space-5) 0 0; }
+.beside div { display: flex; flex-direction: column-reverse; }
+.beside dt { font-size: var(--type-1); color: var(--text-3); }
+.beside dd { margin: 0; font-size: var(--type-4); font-weight: 500; }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.stays { max-width: 60rem; }
+.stays h2 { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: 500; }
+.stays p { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
 
-.reach__title { margin: 0 0 var(--space-2); }
-.reach__none { margin: 0; color: var(--text-muted); }
-.reach { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
-.reach li { display: grid; gap: 0; }
-.reach__connection { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.reach__companies {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-2);
-}
-.reach__companies li {
-    font-size: var(--type-0);
-    color: var(--text-muted);
-    background: var(--surface-sunken);
-    border-radius: var(--radius-sm);
-    padding: var(--space-1) var(--space-2);
-}
-.reach__note { margin: var(--space-2) 0 0; color: var(--text-subtle); }
+.block summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); min-height: 44px; padding-block: var(--space-2); cursor: pointer; }
+.block__title { flex: 1 1 auto; margin: 0; font-size: var(--type-2); font-weight: 400; }
+.block[open] .block__title { font-weight: 500; }
+.block__decided { font-size: var(--type-1); color: var(--text); }
+.block__held { min-inline-size: 8.5rem; font-size: var(--type-1); color: var(--text-3); text-align: end; }
 
-.block summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); min-height: 44px; padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
-.block[open] summary { border-block-end-color: transparent; }
-.block__title { margin: 0; }
-.block__held { color: var(--text-muted); font-size: var(--type-1); }
-
-.perms {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    overflow: hidden;
-}
-.perm {
-    display: grid;
-    gap: var(--space-2) var(--space-4);
-    padding: var(--space-3) var(--space-4);
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-        'what what'
-        'set now'
-        'role role';
-    align-items: center;
-}
-.perm__what { grid-area: what; }
-.perm__role { grid-area: role; }
-.perm__set { grid-area: set; }
-.perm__now { grid-area: now; }
-.perm + .perm { border-top: 1px solid var(--border); }
-.perm--changed {
-    background: var(--warning-tint);
-    box-shadow: inset 3px 0 0 var(--warning);
-}
-html[dir='rtl'] .perm--changed { box-shadow: inset -3px 0 0 var(--warning); }
-
+.perms { display: grid; gap: var(--space-1); margin: 0; padding: 0 0 var(--space-5); list-style: none; }
+.perm { display: grid; gap: var(--space-2) var(--space-4); grid-template-columns: minmax(0, 1fr) auto; align-items: start; padding-block: var(--space-3); }
+.perm__what { grid-column: 1 / -1; min-width: 0; }
+.perm__set { grid-area: 2 / 1; }
+.perm__now { grid-area: 2 / 2; }
 @media (min-width: 860px) {
-    .perm {
-        grid-template-columns: minmax(0, 1fr) 150px 220px 160px;
-        grid-template-areas: 'what role set now';
-    }
+    .perm { grid-template-columns: minmax(0, 1fr) 10rem 220px; }
+    .perm__what { grid-column: 1; }
+    .perm__now { grid-area: 1 / 2; }
+    .perm__set { grid-area: 1 / 3; }
 }
+.perm--changed { margin-inline: calc(-1 * var(--space-3)); padding-inline: var(--space-3); background: var(--up); border-radius: var(--corner-inner); }
+.perm__label { margin: 0; overflow-wrap: anywhere; }
+.perm__why { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.perm__why--strong { color: var(--text-2); }
+.perm__now { margin: 0; padding-block: var(--space-2); font-size: var(--type-1); color: var(--text-3); }
+.perm__now--open { color: var(--text); }
+.perm__now--vain, .perm__now--some { color: var(--warning-text); }
 
-.perm__what { min-width: 0; }
-.perm__label {
-    margin: 0;
-    font-size: var(--type-1);
-    font-weight: 500;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-}
-.perm__why { margin: var(--space-1) 0 0; font-size: var(--type-0); color: var(--text-muted); }
-.perm__why--strong { font-weight: 500; color: var(--text); }
-
-/* The label stays at every width: without it the column is a word with nothing to attach it to. */
-.perm__role { margin: 0; font-size: var(--type-0); color: var(--text-muted); display: flex; gap: var(--space-2); }
-.perm__roleLabel { color: var(--text-subtle); }
-
-.perm__now { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-.perm__differs { font-size: var(--type-0); color: var(--warning-text); }
-
-.closing { margin: var(--space-1) 0 0; color: var(--text-subtle); }
+.unsaved { position: sticky; inset-block-end: var(--space-3); z-index: 2; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-3) var(--space-5); padding: var(--space-4) var(--space-5); background: var(--tile); color: var(--text); border-radius: var(--corner-tile); }
+.unsaved__what { flex: 1 1 24rem; }
+.unsaved p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.unsaved .unsaved__many { font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.unsaved .unsaved__follows { margin-block-start: var(--space-1); color: var(--text-3); }
+.unsaved__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>
