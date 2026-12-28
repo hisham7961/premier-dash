@@ -26,7 +26,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 const KEEPS_WHAT_WAS = ['api/v1/admin/audit-log', 'api/v1/admin/errors'];
 
 /** A name an older release has itself: a record of the law on working hours, and what somebody is called. */
-const ITS_OWN = '/workforce_document|[\w.+-]*workforce[\w.+-]*@[\w.-]+/i';
+const ITS_OWN = '/workforce_document|[\w.+-]*(?:workforce|enterprise)[\w.+-]*@[\w.-]+/i';
 
 /** The connectivity center. Alone, the word is also what Odoo calls an edition of itself. */
 const CONNECTIVITY = '"group":"enterprise"|enterprise[._\/]\w';

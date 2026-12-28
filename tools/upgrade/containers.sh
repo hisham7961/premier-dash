@@ -2,10 +2,10 @@
 #
 # The way from the release before to this one in containers, and each way back: what sections 1, 2, 4
 # and 7 of docs/v4/DEPLOYMENT_AND_ROLLBACK.md say for Docker, the same commands in the same order, and part 3 of
-# docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md.
+# docs/v7/PERFORMANCE_AND_MIGRATION.md.
 #
-#   bash tools/upgrade/containers.sh             from main before this release, d52fdb57 (V5)
-#   bash tools/upgrade/containers.sh COMMIT      from another one, such as fb44e9e6, the release before that
+#   bash tools/upgrade/containers.sh             from main before this release, fe8ed395 (V6)
+#   bash tools/upgrade/containers.sh COMMIT      from another one, such as d52fdb57 (V5), the release before that
 #
 # It is for a machine nothing else runs on. The older release is built and started from a checkout of
 # its own, its owner signs in, and its tables are filled with invented records. After every step that
@@ -20,7 +20,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-OLD="$(git -C "$ROOT" rev-parse "${1:-d52fdb57}^{commit}")"
+OLD="$(git -C "$ROOT" rev-parse "${1:-fe8ed395}^{commit}")"
 NEW="$(git -C "$ROOT" rev-parse HEAD)"
 WORK="$(mktemp -d)"
 KEPT="$WORK/backups"
@@ -225,6 +225,7 @@ says lanes 'reading.*running'
 says lanes 'strategy.*running'
 says lanes 'research.*running'
 says lanes 'workforce.*running'
+says lanes 'connect.*running'
 must clock compose exec -T scheduler php artisan premier:heartbeat --check
 must audit compose exec -T php php artisan premier:check-audit-trail
 says audit 'Nothing in the audit log was changed or removed'

@@ -532,6 +532,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'the entities nothing was ever worked out for and lists the countries they are in, to say '
                 .'what is left for a person; the evaluation is queued by its own command.',
         ],
+        'Console/Commands/SettleAfterRestore.php::stopsOfReading' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A restore is of the installation, and nobody is signed in while its command runs on the '
+                .'server. It counts the stops on reading from outside that stand, of every company together, '
+                .'so that whoever restored looks at them. One number comes out, and no company with it.',
+        ],
         'Domain/Platform/Restore/CutOffWork.php::everyEntity' => [
             'kinds' => ['enumerates'],
             'why' => 'After a restore somebody closes what the backup says is still under way, for the whole '

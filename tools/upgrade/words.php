@@ -8,7 +8,7 @@ declare(strict_types=1);
  *   php tools/upgrade/words.php DATABASE
  *
  * The question behind an approval, the kind of a piece of work, what a notice is about, the name of a report,
- * of a part of a dashboard and of a specialist: the database takes any word there, and an older release meets
+ * of a part of a dashboard, of a specialist and of a guardian: the database takes any word there, and an older release meets
  * them once this one has written. The words are read from this release, so one that comes later is among them.
  * The schema has to be this release's, and its new tables have to hold records already.
  */
@@ -18,6 +18,8 @@ use App\Domain\Dashboards\WidgetKind;
 use App\Domain\Legal\Work\TaskSubjects;
 use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Strategy\Guard\Guardians;
+use App\Models\StrategyRemedy;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
@@ -56,7 +58,8 @@ DB::transaction(static function () use ($app, $owner, $entity, $times, $ofEntity
     foreach ($about as $kind => $named) {
         $class = Relation::getMorphedModel($named) ?? $named;
         $record = DB::table((new $class)->getTable())->min((new $class)->getKeyName());
-        DB::table('tasks')->insert(['kind' => $kind, 'title' => 'Invented', 'subject_type' => $record === null ? null : $named, 'subject_id' => $record, 'state' => 'open', 'origin' => 'person'] + $ofEntity + $times);
+        // In a database in use there may be such a piece of work already.
+        DB::table('tasks')->insertOrIgnore(['kind' => $kind, 'title' => 'Invented', 'subject_type' => $record === null ? null : $named, 'subject_id' => $record, 'state' => 'open', 'origin' => 'person'] + $ofEntity + $times);
     }
 
     foreach (NotificationTypes::keys() as $type) {
@@ -78,8 +81,41 @@ DB::transaction(static function () use ($app, $owner, $entity, $times, $ofEntity
     $widgets = array_map(static fn (string $kind): array => ['id' => $kind, 'kind' => $kind, 'width' => 1, 'height' => 1], array_keys(WidgetKind::catalogue()));
     DB::table('dashboards')->insert(['user_id' => $owner, 'name' => 'Invented', 'widgets' => json_encode($widgets, JSON_THROW_ON_ERROR)] + $times);
 
+    // One more like a record there is, with other words. What fill.php invented obeys the database already.
+    $like = static fn (string $table, array $but, int $of = 0): int => (int) DB::selectOne("insert into {$table} select one.* from {$table} it, jsonb_populate_record(null::{$table}, to_jsonb(it) || ?::jsonb || jsonb_build_object('id', nextval(pg_get_serial_sequence('{$table}', 'id')))) one
+        where it.id = coalesce(nullif(?, 0), (select min(id) from {$table})) returning id", [json_encode($but, JSON_THROW_ON_ERROR), $of])->id;
+    $matter = DB::table('strategy_incidents')->orderBy('id')->first();
+
+    foreach (Guardians::CONNECTED as $guardian) {
+        $watch = ['guardian' => $guardian, 'legal_entity_id' => $matter->legal_entity_id];
+        // In a database in use it may stand there already.
+        $of = ['guardian_id' => DB::table('strategy_guardians')->where($watch)->value('id') ?? $like('strategy_guardians', $watch)] + $watch;
+        $run = $like('strategy_guard_runs', ['slot' => 'words-'.$guardian] + $of);
+        $its = $like('strategy_incidents', ['key' => hash('sha256', $guardian), 'verdict' => 'not_worth_it'] + $of, (int) $matter->id);
+        $like('strategy_findings', ['incident_id' => $its, 'run_id' => $run, 'legal_entity_id' => $matter->legal_entity_id]);
+        $like('strategy_incident_steps', ['incident_id' => $its, 'legal_entity_id' => $matter->legal_entity_id, 'step' => 'part_new']);
+        DB::table('tasks')->insert(['kind' => 'strategy.guard.remedy', 'title' => 'Invented', 'subject_type' => StrategyRemedy::class, 'subject_id' => $like('strategy_remedies', ['incident_id' => $its, 'legal_entity_id' => $matter->legal_entity_id, 'approval_id' => null, 'task_id' => null]),
+            'state' => 'open', 'origin' => 'person', 'scope_kind' => 'legal_entity', 'legal_entity_id' => $matter->legal_entity_id] + $times);
+    }
+
+    // An older guardian's matter that somebody closed with a word that is new.
+    $like('strategy_incidents', ['key' => hash('sha256', 'judged'), 'verdict' => 'not_worth_it', 'parts' => null], (int) $matter->id);
+
+    // Figures of this release where people plan, aim and ask. The release before knows none of these names.
+    $company = DB::table('companies')->min('id');
+    $figure = 'store_sales';
+    $period = ['period_type' => 'month', 'period_start' => '2026-12-01', 'period_end' => '2026-12-31'];
+    DB::table('budget_plans')->insert(['company_id' => $company, 'name' => 'Invented', 'measure' => $figure, 'scope' => 'company', 'member_key' => '', 'fiscal_year' => 2026, 'cadence' => 'monthly', 'amount' => 1200, 'currency_code' => 'KWD'] + $times);
+    DB::table('budgets')->insert(['company_id' => $company, 'measure' => $figure, 'scope' => 'company', 'member_key' => '', 'amount' => 100, 'currency_code' => 'KWD'] + $period + $times);
+    DB::table('sales_targets')->insert(['company_id' => $company, 'metric' => $figure, 'target_amount' => 100, 'currency_code' => 'KWD'] + $period + $times);
+
+    foreach (['{"metrics": ["store_sales"], "range": "last_30_days"}' => 'analysis', '{"report": "enterprise_view", "range": "last_30_days"}' => 'report'] as $definition => $kind) {
+        $saved = DB::table('saved_analyses')->insertGetId(['user_id' => $owner, 'name' => 'Invented', 'kind' => $kind, 'definition' => $definition, 'definition_version' => 1] + $times);
+        DB::table('report_schedules')->insert(['user_id' => $owner, 'name' => 'Invented '.$kind, 'saved_report_id' => $saved, 'definition' => $definition, 'definition_version' => 1, 'format' => 'pdf', 'cadence' => 'daily', 'hour' => 7] + $times);
+    }
+
     $wrote = ['questions' => count(ApprovalOperation::keys()), 'kinds of work' => count($about), 'notices' => count(NotificationTypes::keys()),
-        'reports' => count(ReportCatalogue::ids()), 'specialists' => count($agents), 'parts of a dashboard' => count($widgets)];
+        'reports' => count(ReportCatalogue::ids()), 'specialists' => count($agents), 'parts of a dashboard' => count($widgets), 'guardians' => count(Guardians::CONNECTED)];
 });
 
 echo '   one record for each of ', implode(', ', array_map(static fn (string $what, int $n): string => "{$n} {$what}", array_keys($wrote), $wrote)), "\n";
