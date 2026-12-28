@@ -143,6 +143,11 @@
     },
     {
       "page": "strategy\\.settings",
+      "what": "^\"(Turn on|Turn off|تشغيل|إيقاف)\"",
+      "why": "In a narrow window a company is one line with its state, and a press opens it with its act."
+    },
+    {
+      "page": "strategy\\.settings",
       "what": "^PUT /strategy/center/switch",
       "why": "The form that asks for a reason before something is stopped is the one of the adviser, letter for letter, and the tour fills in and sends the same form once, there. What it sends for one company is sent here as before."
     },

@@ -17,7 +17,7 @@ const props = defineProps({
 
 const { locale } = useI18n();
 const lines = computed(() => sentencesOf(props.said ?? [], locale.value));
-/** Many that are a few words each stand in two columns, so that what comes after them is not pushed out of sight. */
+/** Many that are a few words each stand in two columns where each has room for its line, so that what comes after them is not pushed out of sight. */
 const isShort = computed(() => lines.value.length > 5 && lines.value.every((line) => line.length <= 48));
 </script>
 
@@ -36,7 +36,7 @@ const isShort = computed(() => lines.value.length > 5 && lines.value.every((line
 .said__title { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-1); font-weight: 500; color: var(--text); }
 .said__line { margin: 0; overflow-wrap: anywhere; }
 .said ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.said .said__short { display: block; columns: 8.5rem 2; column-gap: var(--space-4); }
+.said .said__short { display: block; columns: 14rem 2; column-gap: var(--space-4); }
 .said__short li { break-inside: avoid; }
 /* What stands in the way: its mark and its name in the colour, the sentences in full ink. */
 .said--danger { color: var(--text); }
