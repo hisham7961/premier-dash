@@ -16,7 +16,7 @@ const KEYS = [['N', 'next'], ['Enter', 'into'], ['Esc', 'out'], ['↑ ↓ ← �
 </template>
 
 <style scoped>
-.keys { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.keys { padding-inline: 14px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 summary { cursor: pointer; font-weight: 600; }
 summary:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
 p { margin: 6px 0; max-width: 80ch; }

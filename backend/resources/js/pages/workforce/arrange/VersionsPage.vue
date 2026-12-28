@@ -70,7 +70,7 @@ const lines = computed(() => {
 </script>
 
 <template>
-  <WorkforcePage class="as-it-was" :title="t('workforce.arrange.pages.versions')" :subtitle="word('subtitle')">
+  <WorkforcePage :title="t('workforce.arrange.pages.versions')" :subtitle="word('subtitle')">
     <WorkforceRegion :title="word('compare')" :subtitle="word('compareHow')">
       <div class="pick">
         <UiField :label="word('from')" for-id="v-from"><UiSelect id="v-from" :model-value="list.filters.value.older" :options="numbers" :placeholder="word('choose')" @update:model-value="(older) => list.set({ older })" /></UiField>
@@ -112,13 +112,14 @@ const lines = computed(() => {
 .between { display: grid; gap: 16px; }
 .between p { margin: 0; }
 .between__lines { margin: 0; padding-inline-start: 18px; font-size: 14px; line-height: 1.8; }
-.between__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
-h3 { margin: 0 0 8px; font-size: 14px; font-weight: 650; }
+.between__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.between__two > section { padding: 18px 20px 28px; border-radius: 24px; background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); color: var(--hq-ink); }
+h3 { margin: 0 0 10px; font-size: 17px; font-weight: 700; }
 .versions { margin: 0; padding: 0; list-style: none; }
 .versions li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 12px 0; }
 .versions li + li { border-block-start: 1px solid var(--border); }
 .versions p { margin: 0; font-size: 14px; line-height: 1.6; }
-.versions strong { margin-inline-start: 6px; padding: 1px 9px; border-radius: 999px; background: var(--positive-tint); font-size: 12px; }
+.versions strong { margin-inline-start: 6px; padding: 3px 12px; border-radius: 999px; background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); color: var(--hq-on-day); font-size: 12px; }
 .versions small { font-size: 12.5px; color: var(--text-muted); }
 .versions__acts { display: flex; flex-wrap: wrap; gap: 6px; }
 </style>

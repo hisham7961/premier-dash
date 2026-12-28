@@ -114,7 +114,7 @@ defineExpose({ isModel, goTo, show, bring: (errand) => model.value?.bring(errand
 
     <p v-if="said" class="stage__said" role="status">{{ word(`trouble.${said}`) }} <button type="button" @click="said = null">{{ word('understood') }}</button></p>
     <StageTools
-      v-model:names="names" v-model:rounds="rounds" v-model:houses="houses" v-model:full="isFull" class="stage__tools" :drawing="isModel ? 'model' : 'plan'" :can-round="canRound" :has-houses="all !== null"
+      v-model:names="names" v-model:rounds="rounds" v-model:houses="houses" v-model:full="isFull" class="stage__tools" :style="{ '--from': `${rims.top ?? 0}px`, '--to': `${rims.bottom ?? 0}px` }" :drawing="isModel ? 'model' : 'plan'" :can-round="canRound" :has-houses="all !== null"
       @nearer="nearer" @whole="whole" @draw="draw"
     />
   </section>
@@ -128,7 +128,7 @@ defineExpose({ isModel, goTo, show, bring: (errand) => model.value?.bring(errand
 .stage__said button:focus-visible { outline: 2px solid var(--hq-lead); }
 @media (min-width: 1000px) {
     /* At the edge the reading starts from, one above another. */
-    .stage__tools { inset-block: 0 0; inset-inline: 14px auto; margin-block: auto; height: fit-content; }
+    .stage__tools { inset-block: var(--from) var(--to); inset-inline: 14px auto; margin-block: auto; height: fit-content; }
     .stage__said { inset-block-start: 132px; inset-inline: 80px 336px; }
 }
 </style>

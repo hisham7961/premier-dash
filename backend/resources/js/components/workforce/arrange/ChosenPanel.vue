@@ -84,12 +84,12 @@ const set = (fields) => props.tools.set(props.taken.id, fields);
 <style scoped>
 .panel { display: grid; gap: 14px; }
 .panel header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-h3 { margin: 0; font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+h3 { margin: 0; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
 .panel__note { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
 .panel__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .panel__acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .panel__rooms { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.panel__rooms button { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px; text-align: start; cursor: pointer; }
-.panel__rooms button:hover { border-color: var(--hq-chosen); }
+.panel__rooms button { width: 100%; min-height: 44px; padding: 9px 16px; border: 0; border-radius: 20px; background: var(--up); color: var(--text); font: inherit; font-size: 13.5px; text-align: start; cursor: pointer; }
+.panel__rooms button:hover { color: var(--on-bone); background: var(--bone); }
 .panel__rooms button:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 1px; }
 </style>

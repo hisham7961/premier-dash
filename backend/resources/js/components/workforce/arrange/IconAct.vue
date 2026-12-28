@@ -21,11 +21,11 @@ defineProps({
 </template>
 
 <style scoped>
-.tool { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--text); cursor: pointer; }
+.tool { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 99px; background: transparent; color: var(--text); cursor: pointer; }
 .tool:hover:not(:disabled) { background: var(--surface-sunken); }
 .tool:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 1px; }
 .tool:disabled { color: var(--text-subtle); opacity: 0.55; cursor: default; }
-.tool--on { border-color: var(--brand-ink); color: var(--brand-ink); }
+.tool--on, .tool--on:hover:not(:disabled) { color: var(--on-bone); background: var(--bone); }
 .tool--danger { color: var(--danger-text); }
 @media (pointer: coarse) { .tool { width: 44px; height: 44px; } }
 </style>

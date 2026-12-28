@@ -15,6 +15,13 @@ export const UPRIGHT = `matrix(1, 0, ${f(-LEAN / DEEP)}, ${f(1 / DEEP)}, 0, 0)`;
 export const ASIDE = -LEAN;
 export const LEFT = DEEP;
 
+/** Of a plan `wide` and `deep`: the shape it has laid down, and in it the width of the plan and how far it stands aside. */
+export function laidShape(wide, deep) {
+    const all = wide + ASIDE * deep;
+
+    return { shape: (all / (LEFT * deep)).toFixed(3), wide: `${((wide / all) * 100).toFixed(2)}%`, aside: `${(((ASIDE * deep) / all) * 100).toFixed(2)}%` };
+}
+
 /** Where a point goes that is lifted by so many metres, in the measure of the plan. */
 export const lifted = (point, by) => [point[0] + (LEAN / DEEP) * HIGH * by, point[1] - (HIGH / DEEP) * by];
 

@@ -12,7 +12,7 @@ import WhoFace from '../shared/WhoFace.vue';
 import { floorOf, othersIn, signOf, whoIs } from '../../../lib/workforce/office.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { readPlan } from '../../../office/plan.js';
-import { ASIDE, LAID, LEFT, UPRIGHT } from '../../../office/standing.js';
+import { LAID, UPRIGHT, laidShape } from '../../../office/standing.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -64,7 +64,7 @@ const sheets = computed(() => (props.place.building ? [...plan.value.floors].rev
     const at = ({ x, z }) => ({ left: `${((x + RIM) / wide) * 100}%`, top: `${((z + RIM) / deep) * 100}%` });
 
     return {
-        floor, shape: (wide / deep).toFixed(3), laid: { shape: ((wide + ASIDE * deep) / (LEFT * deep)).toFixed(3), wide: `${((wide / (wide + ASIDE * deep)) * 100).toFixed(2)}%`, aside: `${(((ASIDE * deep) / (wide + ASIDE * deep)) * 100).toFixed(2)}%` }, name: nameOf.value.get(floor.id), count: props.picture.counts.floors[floor.id] ?? null,
+        floor, shape: (wide / deep).toFixed(3), laid: laidShape(wide, deep), name: nameOf.value.get(floor.id), count: props.picture.counts.floors[floor.id] ?? null,
         seats: picturedSeats.value.filter((seat) => seat.floor === floor.id && !['stand', 'entry', 'lift'].includes(seat.kind)),
         rooms: floor.rooms.map((room) => ({ ...room, style: { ...at({ x: room.centre.x, z: room.z }), maxWidth: `${(room.w / wide) * 104}%` } })),
         people: people.value.filter((one) => one.floor === floor.id).map(({ one, at: where }) => ({ one, style: at(where) })),
@@ -118,6 +118,7 @@ onMounted(bring);
 .flat--laid .sheet__paper { position: absolute; top: 0; margin: 0; transform-origin: 0 0; }
 .sheet__plate { position: absolute; display: flex; justify-content: center; width: max-content; transform: translate(-50%, -58%); }
 .sheet__plate > * { max-width: 100%; }
+.sheet__plate :deep(.plate__name) { white-space: normal; overflow: visible; text-align: center; line-height: 1.35; }
 .one { position: absolute; display: grid; justify-items: center; padding: 0; font: inherit; color: var(--hq-ink); background: none; border: 0; border-radius: 12px; cursor: pointer; transform: translate(-50%, -17px); }
 .one__face { position: relative; display: block; border-radius: 12px; box-shadow: 0 0 0 2px var(--hq-sign-paper), 0 6px 12px -2px rgb(30 18 8 / 0.5); transition: transform 140ms var(--enter); }
 /* Whoever is at work has light round them, and whoever waits for somebody a ring of the colour of their sign. */
@@ -128,7 +129,7 @@ onMounted(bring);
 .one:hover { z-index: 2; }
 .one:hover .one__face { transform: scale(1.08); }
 .one:focus-visible { outline: 3px solid var(--hq-lead); outline-offset: 3px; }
-.one--chosen { z-index: 3; }
+.one--chosen { z-index: 6; }
 .one--chosen .one__face { outline: 3px solid var(--hq-chosen); outline-offset: 3px; }
 .one--quiet { opacity: 0.4; }
 .one__name { margin-block-start: 5px; padding: 0 8px; font-size: 11.5px; line-height: 18px; font-weight: 600; white-space: nowrap; background: var(--hq-card); border-radius: 9px; box-shadow: 0 4px 10px rgb(6 30 40 / 0.25); }
@@ -138,5 +139,9 @@ onMounted(bring);
 @container (max-width: 860px) { .flat--laid .one { scale: 0.8; } }
 @container (max-width: 560px) { .one, .flat--laid .one { scale: 0.56; } .one__face::after { content: ''; position: absolute; inset: -9px; } }
 .flat__none { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--hq-muted); }
+@media (max-width: 699px) {
+    .flat--laid .flat__free { gap: 44px; }
+    .flat--laid .sheet__head { inset: -30px auto auto 0; }
+}
 @media (max-width: 999px) { .flat { padding: 22px 10px 70px !important; } .flat__free { gap: 14px; } }
 </style>

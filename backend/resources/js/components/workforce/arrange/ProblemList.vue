@@ -30,7 +30,7 @@ const count = computed(() => isolateFigures(tn('workforce.arrange.problems.count
 </template>
 
 <style scoped>
-.wrong { padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent); border-radius: var(--radius-md); background: var(--danger-tint); }
+.wrong { padding: 16px 20px; border-radius: 24px; background: var(--danger-tint); }
 h3 { margin: 0 0 6px; font-size: 14px; font-weight: 650; color: var(--danger-text); }
 ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; line-height: 1.6; }

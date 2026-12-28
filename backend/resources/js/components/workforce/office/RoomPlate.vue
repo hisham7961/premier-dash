@@ -62,7 +62,7 @@ const told = computed(() => [isCounted.value ? t('workforce.office.atWorkOf', { 
 @media (max-width: 699px) {
     .plate { gap: 6px; padding: 2px 9px; font-size: 11.5px; line-height: 18px; max-width: 150px; }
     .plate__count { font-size: 11px; }
-    .plate--floor { min-width: 0; padding: 5px 11px; font-size: 12.5px; }
+    .plate--floor { min-width: 0; max-width: 200px; padding: 5px 11px; font-size: 12.5px; }
 }
 /* Over a small plan the count stands under the name, so that the name is read whole. */
 @container (max-width: 760px) {

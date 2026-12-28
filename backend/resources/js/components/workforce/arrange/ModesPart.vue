@@ -55,7 +55,7 @@ const isBusy = (id) => busy.value && under.value === id;
 
 <style scoped>
 .modes { display: grid; gap: 10px; }
-.modes__floor { padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.modes__floor { padding: 0 18px; border-radius: 20px; background: var(--up); }
 summary { padding: 12px 0; font-size: 14px; font-weight: 600; cursor: pointer; }
 summary:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
 summary small { margin-inline-start: 10px; font-size: 12.5px; font-weight: 400; color: var(--text-muted); }

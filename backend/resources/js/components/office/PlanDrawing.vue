@@ -133,7 +133,7 @@ const rugs = computed(() => pieces.value.filter(({ shape }) => shape === 'rug'))
 .plan__plant circle { fill: var(--hq-plan-leaf); }
 .plan__plant .plan__crown { fill: var(--hq-plan-plant); }
 .plan__plant path { fill: none; stroke: var(--hq-plan-leaf); stroke-width: 0.045; stroke-linecap: round; }
-.plan__floor_lamp circle { fill: var(--hq-plan-lamp); }
+.plan__floor_lamp circle:not(.plan__halo) { fill: var(--hq-plan-lamp); }
 .plan__lift rect, .plan__lift path { fill: none; stroke: var(--hq-plan-line); stroke-width: 0.05; }
 .plan__desk .plan__screen { fill: var(--hq-plan-chair); stroke: none; }
 .plan__desk .plan__screen--lit { fill: var(--hq-plan-lamp); }

@@ -185,6 +185,7 @@ const drawnAs = computed(() => `${as.value} ${isWide.value}`);
     <div class="shop__work">
       <div class="shop__stage">
         <StageBar
+          class="shop__bar"
           v-model:look="look" v-model:snap="snap" v-model:whole="whole" :as="as" :can-draw="!cannotDraw" :wide="isWide" :ready="tools !== null" :steps="steps" @as="other"
           @undo="tools?.undo()" @redo="tools?.redo()" @nearer="(by) => stage?.nearer(by)" @turn="(by) => stage?.turnBy(by)" @home="stage?.whole()"
         />
@@ -192,8 +193,7 @@ const drawnAs = computed(() => `${as.value} ${isWide.value}`);
           :key="drawnAs" ref="stage" class="shop__picture" :layout="layout" :seats="house.seats" :names="names" :as="as" :look="how" :floor="place.floor" :snap="snap" :office="inView" :saying="saying"
           @change="changed" @problems="(list) => { problems = list; }" @pick="picked" @place="placed" @ready="(ready) => { tools = ready; }" @trouble="trouble" @held="(yes) => { isHeld = yes; }" @remove="remove()"
         />
-        <SegmentedTabs v-if="layout.floors.length > 1" :model-value="place.floor" :options="layout.floors.map(({ id }) => ({ value: id, label: names.get(id) }))" :aria-label="t('workforce.arrange.rooms.floors')" @update:model-value="(id) => stage?.show(id)" />
-        <KeysHelp v-if="isWide" />
+        <SegmentedTabs v-if="layout.floors.length > 1" class="shop__floors" :model-value="place.floor" :options="layout.floors.map(({ id }) => ({ value: id, label: names.get(id) }))" :aria-label="t('workforce.arrange.rooms.floors')" @update:model-value="(id) => stage?.show(id)" />
       </div>
       <aside v-if="isWide" class="shop__side" :aria-label="word('tools')">
         <SegmentedTabs v-model="tab" :options="tabs" :aria-label="word('tools')" />
@@ -203,6 +203,7 @@ const drawnAs = computed(() => `${as.value} ${isWide.value}`);
         <BuildingPart v-else :layout="layout" :tools="tools" :character="choices.character" :most="choices.most" />
       </aside>
     </div>
+    <KeysHelp v-if="isWide" />
     <p class="sr-only" role="status">{{ said }}</p>
     <LegalDialog :dialog="dialog" />
     <PublishDialog :open="isPublishing" :draft="kept.draft.value" :send="publish" :since="since" :since-says="since ? versionSays(since) : null" @close="isPublishing = false" @done="published" />
@@ -210,17 +211,19 @@ const drawnAs = computed(() => `${as.value} ${isWide.value}`);
 </template>
 
 <style scoped>
+/* The office is the table one works at: it has the window, the tools lie over it, and the shelf stands beside it. */
 .shop {
-  --stage-height: min(70vh, 740px);
-  display: grid; gap: 12px;
+  --stage-height: max(460px, calc(100dvh - 262px));
+  display: grid; gap: 10px;
 }
-.shop--whole { --stage-height: calc(100vh - 190px); position: fixed; inset: 0; z-index: 55; align-content: start; padding: 14px 18px; overflow: auto; background: var(--bg); }
-.shop__work { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
-.shop__stage { container-type: inline-size; display: grid; gap: 10px; min-width: 0; }
-/* Never higher than it is wide: a high picture shows the house from its side, and left would be the back. */
-.shop__picture { height: min(var(--stage-height), 74cqi); }
-.shop__side { display: grid; align-content: start; gap: 14px; max-height: calc(var(--stage-height) + 56px); padding: 14px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-.shop__note a { color: var(--brand-ink); font-weight: 600; }
-.shop__note { margin: 0; padding: 9px 12px; border-inline-start: 3px solid var(--warning); background: var(--warning-tint); font-size: 13.5px; line-height: 1.7; }
-@media (max-width: 999px) { .shop { --stage-height: 60vh; } .shop__work { grid-template-columns: minmax(0, 1fr); } }
+.shop--whole { --stage-height: calc(100dvh - 84px); position: fixed; inset: 0; z-index: 55; align-content: start; padding: 12px 14px; overflow: auto; background: var(--bg); }
+.shop__work { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 10px; align-items: start; }
+.shop__stage { position: relative; min-width: 0; }
+.shop__picture { height: var(--stage-height); }
+.shop__bar { position: absolute; inset-block-start: 12px; inset-inline: 12px; z-index: 3; }
+.shop__floors { position: absolute; inset-block-end: 14px; inset-inline: 0; z-index: 3; margin-inline: auto; background: var(--hq-glass); box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); }
+.shop__side { display: grid; align-content: start; gap: 14px; height: var(--stage-height); padding: 14px; overflow: auto; border-radius: 28px; background: var(--surface); scrollbar-width: thin; }
+.shop__note a { color: inherit; font-weight: 600; }
+.shop__note { margin: 0; padding: 12px 18px; border-radius: 20px; background: var(--surface); font-size: 13.5px; line-height: 1.7; }
+@media (max-width: 999px) { .shop { --stage-height: 60dvh; } .shop__work { grid-template-columns: minmax(0, 1fr); } }
 </style>

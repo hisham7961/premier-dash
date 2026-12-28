@@ -43,8 +43,8 @@ const isWrong = computed(() => ['offline', 'refused', 'elsewhere', 'gone', 'clos
 <style scoped>
 .stands { display: grid; gap: 10px; }
 .stands__line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+p { margin: 0; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
 .stands--wrong { font-weight: 600; color: var(--danger-text); }
 .stands__acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.stands__since { padding: 9px 12px; border-inline-start: 3px solid var(--warning); background: var(--warning-tint); color: var(--text); }
+.stands__since { padding: 12px 18px; border-radius: 20px; background: linear-gradient(165deg, var(--amber-from), var(--amber-to)); color: var(--amber-on); }
 </style>

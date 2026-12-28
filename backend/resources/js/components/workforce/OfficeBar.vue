@@ -139,6 +139,9 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 @media (max-width: 899px) { .bar { padding-inline: var(--space-4); } }
 @media (max-width: 599px) {
     .bar__one { flex: 1 1 100%; }
+    .bar__pill { flex-wrap: wrap; padding: 6px 0 0 0; border-radius: 22px; }
+    .bar__pill label { flex-basis: 100%; padding-inline: 18px; font-size: 12px; line-height: 16px; }
+    .bar__pill :deep(select), .bar__open { min-height: 36px; padding-inline: 18px 8px; }
     .bar__acts { flex: 1 1 100%; justify-content: space-between; }
 }
 </style>

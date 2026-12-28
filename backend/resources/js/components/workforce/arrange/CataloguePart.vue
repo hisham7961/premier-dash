@@ -68,18 +68,23 @@ const place = (event, what) => { if (event.detail) return; if (typeof what === '
 </template>
 
 <style scoped>
-.cat { display: grid; gap: 12px; }
-.cat__groups { flex-wrap: wrap; border-radius: var(--radius-md); }
-.cat__how { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-h3 { margin: 4px 0 0; font-size: 13px; font-weight: 650; color: var(--text); }
+.cat { display: grid; gap: 14px; }
+.cat__groups { flex-wrap: wrap; border-radius: 22px; }
+.cat__how { margin: 0; padding-inline: 4px; font-size: 12.5px; line-height: 1.6; color: var(--text-3); }
+h3 { margin: 4px 4px 0; font-size: 14px; font-weight: 700; color: var(--text); }
 ul { margin: 0; padding: 0; list-style: none; }
-.cat__tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
-.tile { display: grid; justify-items: center; align-content: start; gap: 4px; width: 100%; height: 100%; padding: 6px 4px 8px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--hq-card); color: var(--text); font: inherit; font-size: 12px; line-height: 1.4; cursor: grab; touch-action: none; user-select: none; }
-.tile img { width: 100%; max-width: 96px; height: auto; pointer-events: none; }
-.tile:hover:not(:disabled), .room:hover:not(:disabled) { border-color: var(--hq-chosen); }
-.tile:focus-visible, .room:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
-.tile:disabled, .room:disabled { cursor: default; opacity: 0.6; }
+.cat__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+/* A thing on its shelf, with the light on it. It comes towards the hand. */
+.tile { display: grid; justify-items: center; align-content: end; gap: 6px; width: 100%; height: 100%; padding: 10px 8px 12px; border: 0; border-radius: 20px; background: radial-gradient(90% 70% at 50% 38%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); color: var(--hq-ink); font: inherit; font-size: 12.5px; line-height: 1.4; font-weight: 600; cursor: grab; touch-action: none; user-select: none; transition: scale 180ms var(--enter); }
+.tile img { width: 100%; max-width: 124px; height: auto; pointer-events: none; filter: drop-shadow(0 8px 7px rgb(20 30 36 / 0.26)); transition: transform 220ms var(--enter); }
+.tile:hover:not(:disabled) img { transform: translateY(-4px) scale(1.05); }
+.tile:active:not(:disabled) { cursor: grabbing; scale: 0.97; }
+.tile:focus-visible, .room:focus-visible { outline: 3px solid var(--hq-chosen); outline-offset: 2px; }
+.tile:disabled, .room:disabled { cursor: default; }
+.tile:disabled img { opacity: 0.55; }
 .cat__rooms { display: grid; gap: 6px; }
-.room { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px; text-align: start; cursor: grab; touch-action: none; user-select: none; }
-.room small { font-size: 12px; color: var(--text-muted); }
+.room { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; width: 100%; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 20px; background: var(--up); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; text-align: start; cursor: grab; touch-action: none; user-select: none; }
+.room:hover:not(:disabled) { color: var(--on-bone); background: var(--bone); }
+.room small { font-size: 12px; font-weight: 500; color: inherit; opacity: 0.8; }
+@media (prefers-reduced-motion: reduce) { .tile, .tile img { transition: none; } }
 </style>
