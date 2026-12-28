@@ -25,16 +25,17 @@
 | `LeadTile` | the figure of the page over its days; the finger puts a day in its place | `LeadTile(name: 'Net profit', metric: net, moved: Moved(series), plots: plotsOf(strings, points))` |
 | `LeadFinding` | where the answer is a sentence and no figure | `LeadFinding('Three papers end this month', act: ...)` |
 | `Matters`, `Matter`, `Answer` | what waits, one at a time, answered with the finger or the button | `Matters([Matter(key: 1, what: '...', yes: Answer('Approve', Signs.check, give))], title: ..., emptySays: ...)` |
-| `SubjectHead` | a person, a company, a document: name, state, figure | `SubjectHead('Dana Trading', kind: 'Customer', states: [...])` |
+| `SubjectHead` | a person, a company, a document: name, state, figure, and under the figure what it is | `SubjectHead('Dana Trading', kind: 'Customer', figure: Figure(free), reading: 'Free to use, KWD')` |
 
 ## Rows and figures
 
 | Part | What for | Example |
 |---|---|---|
 | `Tile` | a ground; `Rank.lead`, `.signal` (one on a page), `.usual`, `.quiet`; inside another tile it draws no second box | `Tile(title: 'Cash', onOpen: (tile) => ..., child: ...)` |
-| `RowSheet`, `EntryRow` | names and figures; the figure goes under a name it would break | `RowSheet(title: 'Position', children: [EntryRow(name: 'Cash', figure: Figure(cash))])` |
+| `RowSheet`, `EntryRow` | names and figures; the figure goes under a name it would break. A panel: one hairline under the head, no rule between the rows | `RowSheet(title: 'Position', children: [EntryRow(name: 'Cash', figure: Figure(cash))])` |
+| `NameAndFigure` | that rule on its own, for a line that is not a row: the figure beside a name that would read there in two lines, under it otherwise | `NameAndFigure(least: column, way: Directionality.of(context), children: [name, figure])` |
 | `MatterRow`, `Swipe` | a row that is answered where it stands | `MatterRow(what: 'Rent', due: 'Today', acts: [...])` |
-| `Statement`, `StatementLine` | heads, lines, sums, a total; two periods beside each other where there is room | `Statement(currency: 'KWD', lines: [StatementLine('Revenue', figures: [m])])` |
+| `Statement`, `StatementLine` | heads, lines, sums, a total; two periods beside each other where there is room; a line breaks the way a row does | `Statement(currency: 'KWD', about: 'As of 15 May', lines: [StatementLine('Revenue', figures: [m])])` — a panel keeps a head of a day and a currency without a title |
 | `Pairs` | the facts of a record | `Pairs([('Number', '114'), ('Due', '3 March')])` |
 | `Figure`, `Digits`, `Delta`, `Moved` | a metric with its state, bare digits, a movement, a movement with what it was before | `Figure(metric, size: FigureSize.head)` |
 | `Basis` | what the estimates of a tile rest on, folded; a sentence true of several is said once | `Basis([('Gross profit', metric)])` |
@@ -46,7 +47,9 @@
 
 Each has a sentence for whoever hears the page, a readout under the finger and a table behind one press. Solid happened, hatched did not (plan, estimate, not known). Time runs left to right in both languages; bars grow the way the page is read.
 
-`Columns` amounts of days or months · `River` a balance, with what came in and went out · `Falls` from a sum to what is left · `Bars` names on one scale · `Bullet` one bar against its goal, and with `from` one step hanging where the last one ended · `Parts` parts of a whole · `Reach` from the least to the most · `Gauge` a score with its scale · `Dots` pieces of work · `FlowDown` how many go on to the next step · `Spark` beside a figure.
+`Columns` amounts of days or months · ~~`River` a balance, with what came in and went out~~ (the
+direction of 28 December rules out the drawing of a flow: the columns of the days with the running
+total stepped over them, or a waterfall that says by how much — see `docs/design/SYSTEM.md`) · `Falls` from a sum to what is left · `Bars` names on one scale · `Bullet` one bar against its goal, and with `from` one step hanging where the last one ended · `Parts` parts of a whole · `Reach` from the least to the most · `Gauge` a score with its scale · `Dots` pieces of work · `FlowDown` how many go on to the next step · `Spark` beside a figure.
 
 `Bars([Bar('Receivables', amount, about: '28 invoices')], measure: Measure(currency: 'KWD', decimals: 3))`
 
@@ -85,7 +88,7 @@ They still stand, as covers over the kit, so that a page nobody has rebuilt yet 
 | `ExplainNotes`, the notes under a grid | `Basis`, `explains` |
 | `StatusChip`, `StateChip`, `ToneMark` | `NewsMark` |
 | `ProgressBar` | `Bullet`, `Gauge`, `Dots` |
-| `TrendChart`, `ForecastChart`, `AnalysisSeries` | `Columns(plotsOf(...))`, `River(daysOf(...))` |
+| `TrendChart`, `ForecastChart`, `AnalysisSeries` | `Columns(plotsOf(...))`; the `River` the screens still draw is to be carried to `Columns` with a running total |
 | `BarList` | `Bars` |
 | `RecordHead`, `PageHead` | `SubjectHead` |
 | `ActBar`, `PageAct` | `Doing` in `PageFrame.doings` |
