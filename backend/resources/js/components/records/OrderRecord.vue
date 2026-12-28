@@ -11,21 +11,21 @@
  * Every figure of one document is in the document's own currency, which the headings carry once rather than each cell.
  */
 import { computed } from 'vue';
-import { RouterLink } from 'vue-router';
 import AskButton from '../AskButton.vue';
 import DataTable from '../DataTable.vue';
 import FigureText from '../ui/FigureText.vue';
 import NoteLine from '../ui/NoteLine.vue';
-import Progression from '../ui/Progression.vue';
 import Related from '../layout/Related.vue';
 import RecordFacts from './RecordFacts.vue';
+import Share from './Share.vue';
+import Sums from './Sums.vue';
+import Way from './Way.vue';
 import RecordHead from '../layout/RecordHead.vue';
 import Sheet from '../layout/Sheet.vue';
 import SheetPart from '../layout/SheetPart.vue';
 import StateBlock from '../StateBlock.vue';
 import { moneyDecimals } from '../../lib/money.js';
 import { useTerminologyStore } from '../../stores/terminology.js';
-import { useOpenable } from '../../composables/useOpenable.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 
@@ -37,12 +37,6 @@ const props = defineProps({
 
 const { t, locale } = useI18n();
 
-/*
- * Where this record is beside its register, the way to its own address is a link like any other: it is drawn only for
- * a reader whose places include that page, and is a line of text for anybody else.
- */
-const opens = useOpenable();
-const alone = computed(() => opens(`/orders/${props.order.id}`));
 const terminology = useTerminologyStore();
 terminology.load();
 
@@ -74,11 +68,15 @@ const sourceFacts = computed(() => {
     return rows;
 });
 
-const facts = computed(() => [
-    ...sourceFacts.value,
+/** Said in the head: the day, the day it is promised for, and whose sale it is. */
+const told = computed(() => [
     { key: 'date', label: t('orders.date'), value: formatDate(props.order.date_order, locale.value) },
     { key: 'delivery', label: t('orders.delivery'), value: props.order.commitment_date ? formatDate(props.order.commitment_date, locale.value) : null },
     { key: 'salesperson', label: t('orders.salesperson'), value: props.order.salesperson ?? '—' },
+]);
+
+const facts = computed(() => [
+    ...sourceFacts.value,
     { key: 'reference', label: t('orders.reference'), value: props.order.customer_reference },
     { key: 'read', label: t('record.lastRead'), value: props.order.synced_at ? formatDate(props.order.synced_at, locale.value) : null },
 ]);
@@ -96,15 +94,16 @@ const steps = computed(() => {
     const order = props.order;
     const walk = [{
         key: 'state',
+        icon: 'orders',
         label: t(`orders.states.${order.state}`, {}, order.state),
         at: order.state === 'cancel' ? 'off' : (['sale', 'done'].includes(order.state) ? 'done' : 'none'),
     }];
 
     if (order.invoice_status) {
-        walk.push({ key: 'invoice', label: t(`orders.invoiceStates.${order.invoice_status}`, {}, order.invoice_status), at: INVOICE_AT[order.invoice_status] ?? 'none' });
+        walk.push({ key: 'invoice', icon: 'invoices', label: t(`orders.invoiceStates.${order.invoice_status}`, {}, order.invoice_status), at: INVOICE_AT[order.invoice_status] ?? 'none' });
     }
     if (order.delivery_status) {
-        walk.push({ key: 'delivery', label: t(`orders.deliveryStates.${order.delivery_status}`, {}, order.delivery_status), at: DELIVERY_AT[order.delivery_status] ?? 'none' });
+        walk.push({ key: 'delivery', icon: 'deliveries', label: t(`orders.deliveryStates.${order.delivery_status}`, {}, order.delivery_status), at: DELIVERY_AT[order.delivery_status] ?? 'none' });
     }
 
     return walk;
@@ -140,10 +139,14 @@ const columns = computed(() => [
     { key: 'subtotal', label: inCurrency(t('orders.subtotal')), align: 'end', numeric: true },
 ]);
 
+/** The largest line of this order, which the bars of the column are measured against. */
+const largest = computed(() => Math.max(0, ...items.value.map((item) => Number(item.subtotal ?? 0))));
+const shareOf = (row) => (largest.value > 0 && row.subtotal !== null && row.subtotal !== undefined ? Math.max(0, Number(row.subtotal)) / largest.value : null);
+
 /** What the lines come to, as the server stated each of the three. Never added up here. */
 const money = computed(() => [
     { key: 'untaxed', label: t('sales.excluding_tax'), value: props.order.amount_untaxed },
-    { key: 'tax', label: t('sales.tax'), value: props.order.amount_tax },
+    { key: 'tax', label: t('sales.tax'), value: props.order.amount_tax, hue: Number(props.order.amount_tax) ? 'graphite' : null },
     { key: 'total', label: t('orders.amount'), value: props.order.amount_total, leads: true },
 ]);
 
@@ -186,16 +189,16 @@ const shipments = computed(() => (props.order.shipments?.documents ?? []).map((o
       :under="order.customer?.name ?? null"
       :figure-label="inCurrency(t('orders.amount'))"
       :level="inList ? 2 : 1"
+      :alone="inList ? `/orders/${order.id}` : null"
+      :told="told"
+      hue="violet"
     >
       <template #figure><FigureText :value="order.amount_total" :currency="order.currency" :decimals="places" :show-currency="false" /></template>
-      <template #standing><Progression :label="t('record.standing')" :steps="steps" /></template>
-      <template #acts>
-        <AskButton kind="order" :id="order.id" :label="order.number" />
-        <RouterLink v-if="inList && alone" class="order__alone" :to="alone">{{ t('record.openAlone') }}</RouterLink>
-      </template>
+      <template #standing><Way :label="t('record.standing')" :steps="steps" hue="violet" /></template>
+      <template #acts><AskButton kind="order" :id="order.id" :label="order.number" /></template>
     </RecordHead>
 
-    <Sheet class="order__sheet" :level="inList ? 3 : 2">
+    <Sheet apart class="order__sheet" :level="inList ? 3 : 2">
       <SheetPart :title="t('orders.lines')" :level="inList ? 4 : 3" flush>
         <DataTable
           v-if="items.length"
@@ -214,7 +217,7 @@ const shipments = computed(() => (props.order.shipments?.documents ?? []).map((o
             <FigureText :value="row.unit_price" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
           </template>
           <template #cell-subtotal="{ row }">
-            <FigureText :value="row.subtotal" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
+            <Share :of="shareOf(row)" hue="violet"><FigureText :value="row.subtotal" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" /></Share>
           </template>
         </DataTable>
         <div v-else class="order__none">
@@ -224,40 +227,26 @@ const shipments = computed(() => (props.order.shipments?.documents ?? []).map((o
         <div v-if="remarks.length" class="order__remarks"><NoteLine :notes="remarks" /></div>
       </SheetPart>
 
-      <SheetPart :title="inCurrency(t('record.money'))" :level="inList ? 4 : 3" beside>
-        <dl class="order__money">
-          <div v-for="line in money" :key="line.key" :class="{ 'order__money--leads': line.leads }">
-            <dt>{{ line.label }}</dt>
-            <dd class="figure-column"><FigureText :value="line.value" :currency="order.currency" :decimals="places" :show-currency="false" /></dd>
-          </div>
-        </dl>
-      </SheetPart>
-
-      <SheetPart :title="t('orders.relatedInvoices')" :level="inList ? 4 : 3">
-        <Related :title="t('orders.relatedInvoices')" :told="order.invoices" :items="invoices" :nothing="t('orders.noInvoices')">
-          <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="item.decimals" :show-currency="false" /></template>
-        </Related>
-      </SheetPart>
-
-      <SheetPart v-if="order.shipments" :title="t('orders.relatedShipments')" :level="inList ? 4 : 3">
-        <Related :title="t('orders.relatedShipments')" :told="order.shipments" :items="shipments" :nothing="t('orders.noShipments')" />
-      </SheetPart>
-
-      <template #margin><RecordFacts :facts="facts" /></template>
+      <template #margin>
+        <SheetPart :title="inCurrency(t('record.money'))" :level="inList ? 4 : 3">
+          <Sums :lines="money" :parts="[{ key: 'tax', value: order.amount_tax, hue: 'graphite' }]" :whole="order.amount_total" :currency="order.currency" :decimals="places" />
+        </SheetPart>
+        <SheetPart :title="t('orders.relatedInvoices')" :level="inList ? 4 : 3">
+          <Related :title="t('orders.relatedInvoices')" :told="order.invoices" :items="invoices" :nothing="t('orders.noInvoices')" icon="invoices" hue="coral">
+            <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="item.decimals" :show-currency="false" /></template>
+          </Related>
+        </SheetPart>
+        <SheetPart v-if="order.shipments" :title="t('orders.relatedShipments')" :level="inList ? 4 : 3">
+          <Related :title="t('orders.relatedShipments')" :told="order.shipments" :items="shipments" :nothing="t('orders.noShipments')" icon="deliveries" hue="amber" />
+        </SheetPart>
+        <SheetPart :title="t('record.filing')" :level="inList ? 4 : 3"><RecordFacts :facts="facts" /></SheetPart>
+      </template>
     </Sheet>
   </div>
 </template>
 
 <style scoped>
-.order { display: grid; gap: var(--space-4); min-width: 0; }
-.order__alone { font-size: var(--type-1); }
+.order { display: grid; gap: var(--frame-gap); min-width: 0; }
 .order__counts, .order__unit { display: block; font-size: var(--type-0); color: var(--text-3); }
-.order__none, .order__remarks { padding: var(--space-4) var(--table-inset) 0; }
-.order__money { display: grid; gap: var(--space-2); margin: 0; }
-.order__money > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-4); }
-.order__money dt { font-size: var(--type-1); color: var(--text-2); }
-.order__money dd { margin: 0; font-size: var(--type-2); }
-.order__money--leads { padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
-.order__money--leads dt { color: var(--text); }
-.order__money--leads dd { font-size: var(--type-3); }
+.order__none, .order__remarks { padding: var(--space-4) var(--table-inset); }
 </style>

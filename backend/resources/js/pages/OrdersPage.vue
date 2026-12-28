@@ -20,7 +20,7 @@
  * the count repeats it. Converted totals live on the analytics pages; mixing the two in one column is how a sum goes
  * wrong, so this register states no total of its own.
  */
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -31,22 +31,26 @@ import FigureText from '../components/ui/FigureText.vue';
 import ListAndReading from '../components/layout/ListAndReading.vue';
 import Register from '../components/layout/Register.vue';
 import RowLine from '../components/layout/RowLine.vue';
+import HeadFigure from '../components/records/HeadFigure.vue';
+import Horizon from '../components/records/Horizon.vue';
 import OrderRecord from '../components/records/OrderRecord.vue';
 import StateBlock from '../components/StateBlock.vue';
 import SortField from '../components/SortField.vue';
 import TablePager from '../components/TablePager.vue';
 import CompanyChip from '../components/CompanyChip.vue';
-import { records } from '../api/endpoints.js';
+import { analytics, records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useOpened } from '../composables/useOpened.js';
 import { useCompanyChips } from '../composables/companyChips.js';
+import { useFilterStore } from '../stores/filters.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate, formatList } from '../lib/format.js';
+import { formatBucket, formatDate, formatList, formatNumber, toApiDate } from '../lib/format.js';
 import { moneyDecimals } from '../lib/money.js';
 
 const { t, locale } = useI18n();
+const filters = useFilterStore();
 
 /*
  * What this business calls an order, a single order, and the person who placed it — V3 §15. A retail install reads
@@ -81,6 +85,28 @@ const meta = computed(() => data.value?.meta ?? null);
  */
 const waiting = useResource((signal) => records.orders({ invoice_status: 'to invoice', per_page: 1 }, signal));
 const waits = computed(() => waiting.data.value?.meta?.total ?? null);
+
+/*
+ * The year of the orders, a column a month, as the sales page is told it: how many were confirmed, and what they came to in one currency.
+ * A month is pressed to see its orders, by the days the endpoint takes. A reader without the sales figures has a head without the drawing.
+ */
+const year = useResource((signal) => analytics.sales({ ...filters.query, range: 'this_year' }, signal));
+const sold = computed(() => year.data.value?.data ?? null);
+const monthOf = (bucket) => String(bucket).slice(0, 7);
+const today = toApiDate(new Date()).slice(0, 7);
+const months = computed(() => (sold.value?.trend?.points ?? []).filter(({ bucket }) => monthOf(bucket) <= today).map((point) => ({
+    key: monthOf(point.bucket),
+    name: formatBucket(point.bucket, 'month', locale.value, { long: true }),
+    short: formatBucket(point.bucket, 'month', locale.value).replace(/[\s\d٠-٩'’]+$/u, ''),
+    value: point.count,
+    isNow: monthOf(point.bucket) === today,
+})));
+const count = (value) => (value === null || value === undefined ? '–' : formatNumber(value, { locale: locale.value, decimals: 0 }));
+const lastDay = (month) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0)).toISOString().slice(0, 10);
+const month = computed({
+    get: () => (query.from && query.to === lastDay(query.from.slice(0, 7)) && query.from.endsWith('-01') ? query.from.slice(0, 7) : null),
+    set: (key) => { setFilter('from', key && `${key}-01`); setFilter('to', key && lastDay(key)); },
+});
 
 /*
  * Note 6's company label. An order list is the screen the owner reads down fastest, and a salesperson's name beside a
@@ -122,6 +148,17 @@ const stateOptions = computed(() => [
     ...['sale', 'done', 'draft', 'sent', 'cancel'].map((key) => ({ value: key, label: t(`orders.states.${key}`) })),
 ]);
 
+/** How far an order has gone, in three short bars: its own state, its invoices, its goods. The words stand in the record. */
+const goneOf = (row) => [
+    row.state === 'cancel' ? 'off' : (['sale', 'done'].includes(row.state) ? 'done' : 'none'),
+    ...(row.invoice_status ? [{ invoiced: 'done', upselling: 'part', no: 'off' }[row.invoice_status] ?? 'none'] : []),
+    ...(row.delivery_status ? [{ full: 'done', partial: 'part' }[row.delivery_status] ?? 'none'] : []),
+];
+const goneSaid = (row) => [
+    row.invoice_status ? t(`orders.invoiceStates.${row.invoice_status}`, {}, row.invoice_status) : null,
+    row.delivery_status ? t(`orders.deliveryStates.${row.delivery_status}`, {}, row.delivery_status) : null,
+].filter(Boolean).join('، ');
+
 /** The orders the endpoint takes. The rows are lines, so what was a heading to press stands in the bar. */
 const sorts = computed(() => [
     { key: 'date', label: t('orders.date') },
@@ -162,7 +199,9 @@ const order = computed(() => opened.data.value?.data ?? null);
 onMounted(() => {
     load();
     waiting.load();
+    year.load();
 });
+watch(() => filters.query, () => year.load(), { deep: true });
 </script>
 
 <template>
@@ -180,8 +219,15 @@ onMounted(() => {
             :exception="{ key: 'toInvoice', label: t('orders.toInvoice'), held: waits, lens: 'toInvoice' }"
             :lenses="lenses"
             :on="on"
+            :drawn="t('records.ordersByMonth')"
             @lens="choose"
         >
+            <template v-if="months.length > 1" #drawing>
+                <Horizon v-model="month" :label="t('records.ordersByMonth')" :items="months" :say="count" hue="violet" picks />
+            </template>
+            <template v-if="months.length > 1 && sold?.totals?.excluding_tax" #second>
+                <HeadFigure :label="t('records.soldThisYear')" :metric="sold.totals.excluding_tax" :movement="sold.comparison?.confirmed_orders" />
+            </template>
             <template #bar>
                 <FilterBar>
                     <UiField :label="t('app.search')">
@@ -216,6 +262,10 @@ onMounted(() => {
                         :name-label="terminology.term('customer', t('orders.customer'))"
                         :mark="item.number"
                         :when="item.date_order ? formatDate(item.date_order, locale) : null"
+                        :day="item.date_order"
+                        :gone="goneOf(item)"
+                        :gone-said="goneSaid(item)"
+                        hue="violet"
                         :standing="standingOf(item)"
                         :figure-label="t('orders.amount')"
                     >

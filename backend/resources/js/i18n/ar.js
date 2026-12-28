@@ -12989,6 +12989,14 @@ export default {
         switchedOffBody: 'آخر قراءة له كانت {when}، وأرقامه من تلك اللحظة. ولا يُقرأ منه شيء إلى أن يشغّله أحدهم من جديد.',
         neverSyncedBodyAll: 'لم يُقرأ شيء من أودو بعد، لذلك الأرقام هنا فارغة وليست صفراً.',
     },
+    records: {
+        before: 'السجل السابق في القائمة',
+        after: 'السجل التالي في القائمة',
+        ordersByMonth: 'الطلبات المؤكدة في كل شهر من هذه السنة',
+        soldThisYear: 'بيع هذه السنة',
+        inMonth: 'في {month}',
+        letGo: 'إلغاء {what}',
+    },
     record: {
         standing: 'أين يقف',
         money: 'ما يبلغه',

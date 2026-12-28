@@ -3,8 +3,10 @@
  * A register: how many rows stand under the present narrowing, the few of them that are not ordinary, the one bar that
  * narrows it, and then the rows.
  *
- *     <Register :label="t('orders.title')" :noun="t('orders.title')" :held="686" :notes="[…]"
+ *     <Register :label="t('orders.title')" :noun="t('orders.title')" :held="686" :notes="[…]" drawn="…"
  *               :lenses="lenses" :on="lens" @lens="go">
+ *         <template #drawing><Horizon … /></template>
+ *         <template #second>…</template>
  *         <template #acts>…</template>
  *         <template #bar><FilterBar … /></template>
  *         <ListAndReading … />
@@ -15,12 +17,19 @@
  * something about, with the press that turns the register into them. A lens is a narrowing the server itself knows; one
  * whose count nobody can state honestly carries none rather than a guess.
  *
+ * The head is the leading piece of the page. With a `drawing` it is tall and the list's own figures stand in it (`records/Horizon`,
+ * `records/Beads`): pressed, they narrow the register too. A `second` figure stands at its end, and the exception then grips into the
+ * corner under it. Without a drawing the head is one low piece and the exception stands beside it. The rows of a list beside its record
+ * are pieces of their own; a table has one panel.
+ *
  * `notes` is what changes how the rows are read — which states are in the list, what the amounts are in — in one line,
  * the rest a press away.
  */
-import { computed } from 'vue';
+import { computed, useSlots } from 'vue';
 import FigureText from '../ui/FigureText.vue';
 import NoteLine from '../ui/NoteLine.vue';
+import Piece from './Piece.vue';
+import UiIcon from '../UiIcon.vue';
 
 const props = defineProps({
     /** What the list is called for whoever cannot see it. */
@@ -33,9 +42,11 @@ const props = defineProps({
     notes: { type: Array, default: () => [] },
     /**
      * The rows that are not ordinary: `{ key, label, held, lens }`. `held` is the server's own count and is left out
-     * where there is none. Standing on the signal while it holds anything.
+     * where there is none. A block of the signal while it holds anything.
      */
     exception: { type: Object, default: null },
+    /** What the drawing in the head is of: one line above it. */
+    drawn: { type: String, default: null },
     /** The narrowings worth a press: `[{ key, label, held }]`. The first is the whole register. */
     lenses: { type: Array, default: () => [] },
     /** Which of them is on. */
@@ -51,34 +62,51 @@ const leads = computed(() => props.exception !== null && (props.exception.held ?
  * printing it over every register for the second the request takes would teach the reader to disbelieve it.
  */
 const counted = computed(() => props.held !== null && props.held !== undefined);
-const exceptionCounted = computed(() => props.exception !== null && props.exception.held !== null && props.exception.held !== undefined);
+const slots = useSlots();
+/* Asked while drawing: what stands in the slots of a page may come and go with its answers. */
+const isTall = () => Boolean(slots.drawing);
+const isCounted = computed(() => props.exception !== null && props.exception.held !== null && props.exception.held !== undefined);
+/** The exception stands in the corner of the head where a second figure stands over it, and is a press where it narrows the list. */
+const grips = () => isTall() && isCounted.value && Boolean(slots.second);
+const presses = computed(() => leads.value && props.exception.lens !== undefined);
+const CORNER = [320, 138];
+const BUTTON = [64, 64];
 </script>
 
 <template>
   <section class="reg" :aria-label="label">
-    <header class="reg__head">
-      <div class="reg__held">
-        <p class="reg__noun">{{ noun }}</p>
-        <p class="reg__count">
-          <FigureText v-if="counted" :value="held" kind="count" />
-          <span v-else class="reg__coming" aria-hidden="true" />
-        </p>
-        <NoteLine v-if="notes.filter(Boolean).length > 0" class="reg__notes" :notes="notes" />
-      </div>
+    <header class="reg__head" :class="{ 'reg__head--tall': isTall(), 'reg__head--grips': grips(), 'reg__head--waits': exception && isCounted }">
+      <Piece hue="ink" class="reg__lead" :grips="grips() ? { be: CORNER } : {}">
+        <div class="reg__held">
+          <p class="reg__noun">{{ noun }}</p>
+          <p class="reg__count">
+            <FigureText v-if="counted" :value="held" kind="count" />
+            <span v-else class="reg__coming" aria-hidden="true" />
+          </p>
+          <NoteLine v-if="notes.filter(Boolean).length > 0" class="reg__notes" :notes="notes" />
+        </div>
+        <div v-if="isTall()" class="reg__drawing">
+          <p v-if="drawn" class="reg__drawn">{{ drawn }}</p>
+          <slot name="drawing" />
+        </div>
+        <div v-if="$slots.second" class="reg__second"><slot name="second" /></div>
+        <div v-if="$slots.acts" class="reg__acts"><slot name="acts" /></div>
+      </Piece>
       <!--
-          The exception leads, and it leads by standing on the signal rather than by being drawn larger than the count it
+          The exception leads by being the one block of the signal rather than by being drawn larger than the count it
           is a part of. Where nothing is waiting it is still said, quietly, because "none" is an answer.
       -->
       <component
-        :is="exception.lens === undefined || !leads ? 'div' : 'button'" v-if="exception && exceptionCounted"
-        :type="exception.lens === undefined || !leads ? null : 'button'"
-        class="reg__wait" :class="{ 'on-signal': leads, 'reg__wait--press': leads && exception.lens !== undefined }"
-        @click="leads && exception.lens !== undefined ? emit('lens', exception.lens) : null"
+        :is="presses ? 'button' : 'div'" v-if="exception && isCounted" :type="presses ? 'button' : null"
+        class="reg__wait" :class="{ 'reg__wait--press': presses }"
+        @click="presses ? emit('lens', exception.lens) : null"
       >
-        <span class="reg__noun">{{ exception.label }}</span>
-        <span class="reg__count reg__count--wait"><FigureText :value="exception.held" kind="count" /></span>
+        <Piece :hue="leads ? 'lime' : null" class="reg__block" :cuts="presses ? { te: BUTTON } : {}">
+          <span class="reg__noun">{{ exception.label }}</span>
+          <span class="reg__count reg__count--wait"><FigureText :value="exception.held" kind="count" /></span>
+          <template v-if="presses" #cut><span class="reg__on" aria-hidden="true"><UiIcon name="opens" class="mirror" :size="20" /></span></template>
+        </Piece>
       </component>
-      <div v-if="$slots.acts" class="reg__acts"><slot name="acts" /></div>
     </header>
 
     <div v-if="lenses.length > 0 || $slots.bar" class="reg__narrow">
@@ -98,74 +126,73 @@ const exceptionCounted = computed(() => props.exception !== null && props.except
 </template>
 
 <style scoped>
-.reg {
-    --table-inset: var(--space-5);
-    --control-ground: var(--up);
-    min-width: 0;
-    overflow: clip;
-    background: linear-gradient(165deg, var(--tile-a), var(--tile-b));
-    border-radius: var(--corner-tile);
-    box-shadow: inset 0 0 0 1px var(--rim-b), inset 0 1px 0 var(--rim-a), var(--tile-shade);
-    color: var(--text);
-}
-.reg__head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-6); padding: var(--space-5) var(--table-inset) var(--space-4); }
-.reg__held { flex: 1 1 16rem; min-width: 0; }
-.reg__noun { margin: 0; font-size: var(--type-1); color: var(--text-3); }
-.reg__count { margin: 0; font-size: var(--type-6); font-weight: 750; letter-spacing: -0.04em; line-height: var(--leading-tight); }
-.reg__notes { margin-block-start: var(--space-2); }
-.reg__wait {
-    flex: 0 1 auto;
-    display: block;
-    padding: var(--space-3) var(--space-4);
-    border: 0;
-    border-radius: var(--corner-inner);
-    font: inherit;
-    text-align: start;
-}
+.reg { --table-inset: var(--space-5); --control-ground: var(--tile); display: grid; gap: var(--frame-gap); min-width: 0; color: var(--text); }
+
+.reg__head { position: relative; display: flex; flex-wrap: wrap; gap: var(--frame-gap); min-width: 0; }
+.reg__lead { flex: 1 1 24rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); min-block-size: 124px; padding: var(--space-4) var(--space-5); }
+.reg__held { flex: 1 1 14rem; min-width: 0; }
+.reg__noun { margin: 0; font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text-2); }
+.reg__count { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); letter-spacing: -0.045em; line-height: var(--leading-tight); }
+.reg__notes { margin-block-start: var(--space-1); }
+.reg__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
 /* The place a figure will take, while it is on its way: the line keeps its height so nothing under it jumps. */
 .reg__coming { display: inline-block; inline-size: 3ch; block-size: 0.62em; border-radius: var(--corner-mark); background: var(--up); }
-/*
- * Nothing waiting has no ground of its own: the signal is for the one thing on the screen that wants somebody. The ink
- * is left alone where the signal is under it, because the signal names its own: a button that reset its colour to the
- * page's took the page's light ink onto a citron ground, and the figure the block exists to show could not be read.
- */
-.reg__wait:not(.on-signal) { background: none; color: inherit; }
-.reg__wait--press { cursor: pointer; }
-.reg__wait .reg__noun { display: block; }
-.reg__count--wait { display: block; font-size: var(--type-5); }
-.reg__wait--press:hover .reg__count--wait { text-decoration: underline; }
-.reg__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
 
-.reg__narrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); padding: var(--space-3) var(--table-inset); border-block-start: 1px solid var(--line); }
-.reg__lenses { display: flex; flex-wrap: wrap; gap: var(--space-1); min-width: 0; }
-.reg__lens {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 44px;
-    padding-inline: var(--space-4);
-    border: 0;
-    border-radius: var(--corner-pill);
-    background: none;
-    color: var(--text-2);
-    font: inherit;
-    font-size: var(--type-1);
-    cursor: pointer;
-    transition: background-color var(--time-quick) var(--spring), color var(--time-quick) var(--spring);
+/* What wants somebody. Where nothing waits it is a piece like the others. */
+.reg__wait { flex: none; display: grid; inline-size: 310px; padding: 0; border: 0; border-radius: var(--corner-tile); background: none; color: inherit; font: inherit; text-align: start; }
+.reg__wait--press { cursor: pointer; }
+.reg__block { display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-4) var(--space-5); }
+.reg__block .reg__noun { padding-inline-end: var(--space-7); font-weight: var(--weight-name); color: inherit; }
+.reg__on { display: grid; place-items: center; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); transition: transform var(--time-quick) var(--spring); }
+@media (hover: hover) { .reg__wait--press:hover .reg__on { transform: scale(1.07); } }
+
+/* The leading piece with its drawing: what it holds at the start, the drawing in the middle, a second figure at the end. */
+.reg__head--tall .reg__lead { flex: 1 1 100%; display: grid; grid-template-columns: minmax(180px, 220px) minmax(0, 1fr); align-items: stretch; gap: var(--space-3) var(--space-6); min-block-size: 292px; padding: var(--space-5) var(--space-5) var(--space-3); }
+.reg__head--tall .reg__held { display: flex; flex-direction: column; }
+.reg__head--tall .reg__held > .reg__count { font-size: var(--figure-great); }
+.reg__head--tall .reg__notes { margin-block-start: auto; padding-block: var(--space-3) var(--space-2); }
+.reg__drawing { display: flex; flex-direction: column; min-width: 0; }
+.reg__drawing > :last-child { flex: 1 1 auto; }
+.reg__drawn { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text-2); }
+.reg__second { min-width: 0; }
+.reg__head--tall .reg__acts { position: absolute; inset-block-start: var(--space-4); inset-inline-end: var(--space-4); }
+@media (min-width: 1240px) {
+    .reg__head--tall .reg__lead:has(> .reg__second) { grid-template-columns: minmax(180px, 220px) minmax(0, 1fr) 280px; }
+    .reg__head--grips .reg__wait { position: absolute; inset-block-end: 0; inset-inline-end: 0; block-size: 128px; }
+    .reg__head--tall.reg__head--waits:not(.reg__head--grips) .reg__lead { flex: 1 1 0; }
 }
-.reg__lens:hover { background: var(--control); color: var(--text); }
-.reg__lens--on { background: var(--bone); color: var(--on-bone); }
-.reg__many { font-size: var(--type-0); }
+@media (max-width: 1239px) {
+    .reg__head--tall .reg__second { grid-column: 1; grid-row: 2; align-self: end; }
+    .reg__head--tall .reg__drawing { grid-column: 2; grid-row: 1 / span 2; }
+    .reg__head--tall .reg__wait { flex: 1 1 100%; }
+    .reg__head--tall .reg__block { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-5); min-block-size: 76px; padding-block: var(--space-2); }
+}
+
+.reg__narrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.reg__lenses { display: flex; flex-wrap: wrap; gap: var(--space-1); min-width: 0; padding: var(--space-1); border-radius: var(--corner-tile); background: var(--tile); }
+.reg__lens { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding-inline: var(--space-4); border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); font: inherit; font-size: var(--type-1); font-weight: var(--weight-word); cursor: pointer; transition: background-color var(--time-quick) var(--spring), color var(--time-quick) var(--spring); }
+.reg__lens:hover { background: var(--up); color: var(--text); }
+.reg__lens--on, .reg__lens--on:hover { background: var(--bone); color: var(--on-bone); font-weight: var(--weight-name); }
+.reg__many { font-size: var(--type-0); opacity: 0.8; }
 .reg__bar { flex: 1 1 20rem; min-width: 0; }
 
-.reg__rows { min-width: 0; border-block-start: 1px solid var(--line); }
-.reg__foot { padding: var(--space-3) var(--table-inset); border-block-start: 1px solid var(--edge); }
+/* A table, or anything else that is not a list beside its record, lies on one panel. */
+.reg__rows { min-width: 0; overflow: clip; border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade); }
+.reg__rows:has(> .both) { overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+.reg__foot { padding: 0 var(--space-3); }
 
 @media (max-width: 640px) {
     .reg { --table-inset: var(--space-4); }
-    .reg__head { gap: var(--space-3); }
-    .reg__wait { flex: 1 1 100%; }
-    .reg__count { font-size: var(--type-5); }
-    .reg__count--wait { font-size: var(--type-4); }
+    .reg__lead, .reg__head--tall .reg__lead { flex: 1 1 100%; min-block-size: 0; padding: var(--space-4); }
+    .reg__head--tall .reg__lead { grid-template-columns: minmax(0, 1fr); padding-block-end: var(--space-2); }
+    .reg__head--tall .reg__second { grid-row: 2; }
+    .reg__head--tall .reg__drawing { grid-column: 1; grid-row: 3; }
+    .reg__head--tall .reg__held > .reg__count { font-size: var(--figure-lead); }
+    .reg__head--tall .reg__notes { margin: 0; padding-block: var(--space-1) 0; }
+    .reg__wait { flex: 1 1 100%; inline-size: auto; }
+    .reg__block { min-block-size: 76px; padding: var(--space-2) var(--space-4); }
+    .reg__count--wait { font-size: var(--type-5); }
+    .reg__lenses { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-inline-size: 100%; }
+    .reg__lens { flex: none; }
 }
 </style>

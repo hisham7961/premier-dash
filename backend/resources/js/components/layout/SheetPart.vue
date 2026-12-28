@@ -33,11 +33,11 @@ const heading = useId();
 </template>
 
 <style scoped>
-.part { min-width: 0; padding: var(--space-5) var(--table-inset); }
+.part { min-width: 0; padding: var(--space-4) var(--table-inset) var(--space-5); }
 .part + .part { border-block-start: 1px solid var(--line); }
 .part__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-end: var(--space-3); }
 .part__names { flex: 1 1 12rem; min-width: 0; }
-.part__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; }
+.part__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .part__body { min-width: 0; }
 .part:not(.part--flush) .part__body { --table-inset: 0px; }
 .part--beside .part__body { display: grid; gap: var(--space-4); }

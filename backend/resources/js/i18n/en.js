@@ -12423,6 +12423,14 @@ export default {
      * than in each register's own namespace because the record pattern is one pattern, and a word that differs
      * between an order and a bill for the same thing is read as a difference in the thing.
      */
+    records: {
+        before: 'The record before in the list',
+        after: 'The next record in the list',
+        ordersByMonth: 'Confirmed orders in each month of this year',
+        soldThisYear: 'Sold this year',
+        inMonth: 'In {month}',
+        letGo: 'Let go of {what}',
+    },
     record: {
         standing: 'Where it stands',
         money: 'What it comes to',

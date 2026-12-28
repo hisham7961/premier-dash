@@ -12,9 +12,11 @@
  *     </ListAndReading>
  *
  * In a wide window the first row is open until one is chosen, and the arrows go through the rows. In a small one the row opens
- * in the place of the list, with the way back above it. Enter goes into the record, Escape back to its row.
+ * in the place of the list, with the way back above it. Enter goes into the record, Escape back to its row. The head of the record
+ * is given the way to its neighbours (`useTurns`), and the page of a record the order of the list it was opened from.
  */
 import { computed, nextTick, ref, watch } from 'vue';
+import { offerTurns, rememberList } from '../../composables/useTurns.js';
 import UiIcon from '../UiIcon.vue';
 import { useNarrow } from '../../composables/useNarrow.js';
 import { useI18n } from '../../i18n/index.js';
@@ -56,16 +58,22 @@ async function choose(item, { into = false } = {}) {
 }
 
 async function back() {
-    const at = props.items.indexOf(shown.value);
+    const was = at.value;
     if (narrow.value) emit('update:chosen', null);
     await nextTick();
-    rows()[Math.max(at, 0)]?.focus();
+    rows()[Math.max(was, 0)]?.focus();
 }
 
+/* The record's neighbours in the list, for the head of the record: the row beside the one that is read is one press away. */
+const at = computed(() => props.items.indexOf(shown.value));
+const step = (by) => { const to = props.items[at.value + by]; return to ? () => emit('update:chosen', props.keyOf(to)) : null; };
+offerTurns(computed(() => (shown.value === null || props.items.length < 2 ? null : { at: at.value + 1, of: props.items.length, before: step(-1), after: step(1) })));
+watch(() => props.items, (items) => rememberList(items.map((item) => props.keyOf(item))), { immediate: true });
+
 function onKeydown(event) {
-    const at = rows().indexOf(event.target.closest('[data-row]'));
-    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: props.items.length - 1 }[event.key];
-    if (at < 0 || to === undefined || !props.items[to]) return;
+    const from = rows().indexOf(event.target.closest('[data-row]'));
+    const to = { ArrowDown: from + 1, ArrowUp: from - 1, Home: 0, End: props.items.length - 1 }[event.key];
+    if (from < 0 || to === undefined || !props.items[to]) return;
     event.preventDefault();
     rows()[to]?.focus();
     if (!narrow.value) emit('update:chosen', props.keyOf(props.items[to]));
@@ -79,7 +87,7 @@ function onKeydown(event) {
       <slot v-if="items.length === 0" name="nothing" />
       <ul v-else ref="list" class="both__rows" :aria-label="label" @keydown="onKeydown">
         <li v-for="item in items" :key="keyOf(item)">
-          <button type="button" data-row class="both__row" :aria-current="item === shown ? 'true' : null" @click="choose(item, { into: item === shown })"><slot name="item" :item="item" :is-chosen="item === shown" /></button>
+          <button type="button" data-row class="both__row" :class="{ ink: item === shown && !narrow }" :aria-current="item === shown ? 'true' : null" @click="choose(item, { into: item === shown })"><slot name="item" :item="item" :is-chosen="item === shown" /></button>
         </li>
       </ul>
       <div v-if="$slots.foot" class="both__foot"><slot name="foot" /></div>
@@ -93,30 +101,32 @@ function onKeydown(event) {
 </template>
 
 <style scoped>
-.both { --table-inset: var(--space-5); --control-ground: var(--up); min-width: 0; background: var(--tile); border-radius: var(--corner-tile); overflow: clip; }
-/* The one hairline of the list: under its head. Nothing is ruled below it — the rows run under it held apart by space. */
-.both__bar { padding: var(--space-3); border-block-end: 1px solid var(--line); }
+/*
+ * The rows lie on one piece and the record beside it is made of its own. The row that is read is black in the light theme and lit in the
+ * dark one, with its day in the hue of what is chosen: the eye finds it from the far end of the page.
+ */
+.both { --table-inset: var(--space-3); min-width: 0; }
+.both__bar { padding: 0 0 var(--space-3); }
+.both__list { min-width: 0; }
 .both__rows { margin: 0; padding: 0; list-style: none; }
-/* Rows are held apart by space and alignment: the one hairline of a register is under its head (SYSTEM.md, 28 Dec). */
-.both__row { display: block; inline-size: 100%; min-height: 56px; padding: var(--space-3) var(--table-inset); border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
-.both__row:hover { background: var(--control); }
-.both__row:focus-visible { outline-offset: -2px; }
-.both__foot { padding: var(--space-3) var(--table-inset); border-block-start: 1px solid var(--line); }
-.both__reading { --table-inset: 0px; min-width: 0; padding: var(--space-5); outline: 0; }
-.both__reading:focus-visible { box-shadow: inset 0 0 0 2px var(--signal-ink); }
+.both__row { position: relative; display: block; inline-size: 100%; min-height: 64px; padding: 9px var(--table-inset); border: 0; border-radius: var(--corner-inner); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
+.both__row:hover { background: var(--up); }
+.both__row:focus-visible { outline-offset: -2px; border-radius: var(--corner-inner); }
+.both__foot { padding: var(--space-3) var(--table-inset) var(--space-1); }
+.both__reading { --control-ground: var(--up); min-width: 0; outline: 0; border-radius: var(--corner-tile); }
+.both__reading:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
 html:not([dir='rtl']) .both__mark { transform: scaleX(-1); }
-.both__back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; margin: calc(var(--space-3) * -1) 0 var(--space-2); padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--type-1); cursor: pointer; }
-/* A row on a handset is the only control there is, so it keeps the height a thumb needs. */
-@media (max-width: 640px) { .both { --table-inset: var(--space-4); } .both__row { padding-block: var(--space-4); } .both__reading { padding: var(--space-4); } }
+.both__back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; margin: 0 0 var(--space-1); padding: 0 var(--space-4) 0 var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--tile); color: var(--text-2); font: inherit; font-size: var(--type-1); cursor: pointer; }
+/* A row on a handset is a piece with nothing beside it. */
+@media (max-width: 899px) {
+    .both__rows { display: grid; gap: var(--space-2); }
+    .both__row { background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); box-shadow: inset 0 0 0 1px var(--lit-b); }
+}
 @media (min-width: 900px) {
-    .both:has(.both__reading) { display: grid; grid-template-columns: minmax(300px, 5fr) minmax(0, 8fr); align-items: start; }
-    /*
-     * The record keeps its place while the list is run down, and it is not a scrolling box of its own: one page, one
-     * scrollbar. A record taller than the window simply scrolls with the page until its foot, which is what sticky
-     * does, instead of asking the reader to find out which of two boxes their wheel is over.
-     */
+    .both__list { padding: var(--space-2); border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade); }
+    .both:has(.both__reading) { display: grid; grid-template-columns: minmax(320px, 5fr) minmax(0, 8fr); gap: var(--frame-gap); align-items: start; }
+    /* The record keeps its place while the list is run down, and scrolls with the page once it is taller than the window. */
     .both__reading { position: sticky; inset-block-start: var(--space-3); }
-    .both:has(.both__reading) .both__list { align-self: stretch; border-inline-end: 1px solid var(--line); }
-    .both__row[aria-current] { background: var(--up); }
+    .both__row[aria-current] { background: linear-gradient(165deg, var(--up), color-mix(in srgb, var(--up) 40%, var(--tile))); color: var(--text); }
 }
 </style>
