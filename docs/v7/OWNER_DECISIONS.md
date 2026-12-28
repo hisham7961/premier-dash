@@ -18,6 +18,8 @@ Open, none of them stops the work:
 | 10 | Whether a model may read the words of contracts to propose their terms. A person reads and enters them now, and a second one verifies them | No: nothing of a contract goes to a model |
 | 11 | Whether a budget approved in the center may be changed on the older page of budgets while the center is off | No: it is shown there and changed in the center |
 
+| 12 | Whether two entries of the centre's register of cases that mirror each other exactly -- the same amount owed one way and short the other, between the same two parties on the same day -- should be counted as one open case or as two. They are told as two today, side by side so that nobody misses the pair; counting them as one would change what "open cases" means | They stand as two, and the pair is sorted together |
+
 Settled by us within what is approved, and open to a word of the owner at any time:
 
 | What | How it stands |
