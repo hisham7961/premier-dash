@@ -52,13 +52,20 @@ trait PlaysAScene
     /** @var array<string, int> providers that cannot be reached, by the state they answer with */
     private array $down = [];
 
-    private QueueWithAClock $clock;
+    /** Nothing where a test has a queue of its own. */
+    private ?QueueWithAClock $clock = null;
 
     private function openTheScene(string $now, array $permissions): void
     {
         $this->travelTo($now);
         $this->clock = QueueWithAClock::isTheQueue();
         $this->openTheEnterprise($permissions);
+        $this->theProvidersAnswer();
+    }
+
+    /** Every invented provider answers from now on, each from what is told with {@see at()}. */
+    private function theProvidersAnswer(): void
+    {
         $this->openTheWire();
         $providers = new InventedProviders;
         $this->app->instance(Manifests::class, new Manifests([$providers, new ShippedManifests(resource_path('connect'))]));
@@ -199,7 +206,7 @@ trait PlaysAScene
 
         for ($n = 0; $n < $times; $n++) {
             $this->travel(1)->hours();
-            $this->clock->whatIsDue();
+            $this->clock?->whatIsDue();
 
             foreach (['premier:connect-due', 'premier:hub-due', 'premier:things-match --new', 'premier:ties-work', 'premier:trust-look', 'premier:hub-due --listen'] as $command) {
                 $this->artisan($command)->assertSuccessful();
