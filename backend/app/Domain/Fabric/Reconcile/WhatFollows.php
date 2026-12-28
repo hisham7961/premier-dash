@@ -217,20 +217,20 @@ final class WhatFollows
                 left join fabric_entity_links l on l.legal_entity_id = {c} and l.kind = 'order' and l.origin = 'source:' || o.connect_source_id and l.key = o.key and l.state = 'linked' and l.valid_to is null
             ), whole as (select n_id, count(distinct sale) as sales from sales group by n_id),
             chosen as (
-                select distinct on (s.n_id) s.*, w.sales, count(*) filter (where s.total = n.amount and s.currency = n.currency and abs(s.on_day - n.day) <= 3) over (partition by s.n_id) as fitting,
+                select distinct on (s.n_id) s.*, n.connect_source_id as n_source_id, n.key as n_key, n.day as n_day, n.amount as n_amount, n.currency as n_currency, n.said, w.sales, count(*) filter (where s.total = n.amount and s.currency = n.currency and abs(s.on_day - n.day) <= 3) over (partition by s.n_id) as fitting,
                     (s.total = n.amount and s.currency = n.currency and abs(s.on_day - n.day) <= 3) is true as fits,
                     s.tier < 4 or n.day between s.on_day - {before} and s.on_day + {around} as is_near, s.tier < 4 or coalesce(n.amount, 0) = 0 or (n.currency is distinct from s.currency) or (n.amount <= s.total) is true as has_room, s.tier < 4 or coalesce(n.amount, 0) = 0 or n.currency = s.currency as is_same_money
                 from sales s join whole w using (n_id) join ties_named n on n.id = s.n_id
                 order by s.n_id, (s.total = n.amount and s.currency = n.currency and abs(s.on_day - n.day) <= 3) is true desc, s.connect_source_id, s.o_id
             )
             insert into ties_found (unit, from_kind, from_source_id, from_origin, from_key, from_day, to_kind, to_source_id, to_origin, to_key, to_day, how, rule, amount, currency, to_amount, to_currency, state, evidence, against)
-            select '{$kind}', 'order', c.connect_source_id, 'source:' || c.connect_source_id, c.key, c.on_day, '{$kind}', n.connect_source_id, 'source:' || n.connect_source_id, n.key, n.day,
-                'reference', case when c.sales = 1 then c.rule else 'one_of_several' end, case when n.currency = c.currency then n.amount end, case when n.currency = c.currency and n.amount is not null then c.currency end, n.amount, case when n.amount is not null then n.currency end,
+            select '{$kind}', 'order', c.connect_source_id, 'source:' || c.connect_source_id, c.key, c.on_day, '{$kind}', c.n_source_id, 'source:' || c.n_source_id, c.n_key, c.n_day,
+                'reference', case when c.sales = 1 then c.rule else 'one_of_several' end, case when c.n_currency = c.currency then c.n_amount end, case when c.n_currency = c.currency and c.n_amount is not null then c.currency end, c.n_amount, case when c.n_amount is not null then c.n_currency end,
                 case when c.sales = 1 and c.is_near and c.has_room and c.is_same_money is true then 'tied' else 'proposed' end,
-                jsonb_build_array(jsonb_build_object('code', c.rule, 'said', n.said)) || case when c.fits then '[{"code": "same_amount"}, {"code": "same_days"}]'::jsonb else '[]' end,
+                jsonb_build_array(jsonb_build_object('code', c.rule, 'said', c.said)) || case when c.fits then '[{"code": "same_amount"}, {"code": "same_days"}]'::jsonb else '[]' end,
                 (case when c.sales > 1 then jsonb_build_array(jsonb_build_object('code', 'stands_more_than_once', 'number', c.several)) else '[]' end)
-                    || (case when n.currency <> c.currency then '[{"code": "currency_differs"}]'::jsonb else '[]' end) || (case when c.has_room then '[]' else '[{"code": "another_amount"}]'::jsonb end) || (case when c.is_near then '[]' else '[{"code": "far_away"}]'::jsonb end)
-            from chosen c join ties_named n on n.id = c.n_id where c.sales = 1 or (c.fits and c.fitting = 1)
+                    || (case when c.n_currency <> c.currency then '[{"code": "currency_differs"}]'::jsonb else '[]' end) || (case when c.has_room then '[]' else '[{"code": "another_amount"}]'::jsonb end) || (case when c.is_near then '[]' else '[{"code": "far_away"}]'::jsonb end)
+            from chosen c where c.sales = 1 or (c.fits and c.fitting = 1)
             on conflict do nothing
             SQL);
     }
@@ -361,39 +361,44 @@ final class WhatFollows
      */
     private function whatAPayoutLists(): void
     {
+        // As above: a payout may list a hundred thousand payments, and each of them finds its line by the key.
+        DB::statement('drop table if exists pg_temp.ties_lines');
         $this->put(<<<'SQL'
-            with p as materialized (select p.* from ties_units u join fabric_payouts p on p.id = u.id where u.unit = 'payout' and p.gone_at is null),
-            line as materialized (
-                select p.id as p_id, p.connect_source_id, i.for_key, lower(btrim(i.for_key, ' #')) as number, lower(btrim(max(i.order_number), ' #')) as beside, count(*) over (partition by p.id, lower(btrim(max(i.order_number), ' #'))) as sharing,
+            create temporary table ties_lines on commit drop as
+                select p.id as p_id, p.connect_source_id, p.key as p_key, p.on_day as p_day, i.for_key, lower(btrim(i.for_key, ' #')) as number, lower(btrim(max(i.order_number), ' #')) as beside, count(*) over (partition by p.id, lower(btrim(max(i.order_number), ' #'))) as sharing,
                     case when i.for_kind in ('charge', 'refund', 'dispute', 'order', 'parcel') then i.for_kind when i.kind in ('charge', 'refund', 'dispute') then i.kind when i.kind = 'cod' then 'parcel' else 'charge' end as named,
                     sum(i.amount) as amount, sum(coalesce(i.net, i.amount - coalesce(i.fee, 0))) as net, min(coalesce(i.currency, p.currency)) as currency, count(distinct coalesce(i.currency, p.currency)) as currencies, count(*) as lines
-                from p join fabric_payout_items i on i.parent_id = p.id where i.for_key is not null and i.kind not in ('reserve', 'release')
-                group by p.id, p.connect_source_id, i.for_key, 7
-            ), could (p_id, for_key, named, tier, kind, source_id, key, day, amount, currency) as (
-                select l.p_id, l.for_key, l.named, 1, 'charge', c.connect_source_id, c.key, c.on_day, coalesce(nullif(c.captured, 0), c.amount), c.currency from line l join fabric_charges c on c.connect_source_id = l.connect_source_id and c.key = l.for_key where l.named = 'charge' and c.gone_at is null and c.is_test is not true
-                union all select l.p_id, l.for_key, l.named, 1, 'refund', c.connect_source_id, c.key, c.on_day, -c.amount, c.currency from line l join fabric_refunds c on c.connect_source_id = l.connect_source_id and c.key = l.for_key where l.named = 'refund' and c.gone_at is null
-                union all select l.p_id, l.for_key, l.named, 1, 'dispute', c.connect_source_id, c.key, c.on_day, -c.amount, c.currency from line l join fabric_disputes c on c.connect_source_id = l.connect_source_id and c.key = l.for_key where l.named = 'dispute' and c.gone_at is null
-                union all select l.p_id, l.for_key, l.named, 1, 'parcel', c.connect_source_id, c.key, c.on_day, c.cod_amount, c.cod_currency from line l join fabric_parcels c on c.connect_source_id = l.connect_source_id and c.key = l.for_key where l.named = 'parcel' and c.gone_at is null
-                union all select l.p_id, l.for_key, l.named, case when l.named = 'order' then 1 else 2 end, 'order', c.connect_source_id, c.key, c.on_day, c.total, c.currency from line l join fabric_orders c on c.connect_source_id = l.connect_source_id and c.key = l.for_key where l.named in ('order', 'charge', 'refund') and c.gone_at is null and c.is_test is not true
-                union all select l.p_id, l.for_key, l.named, 2, 'charge', c.connect_source_id, c.key, c.on_day, coalesce(nullif(c.captured, 0), c.amount), c.currency from line l join fabric_charges c on c.connect_source_id = l.connect_source_id and c.key = l.for_key where l.named in ('refund', 'dispute') and c.gone_at is null and c.is_test is not true
-                union all select l.p_id, l.for_key, l.named, 3, 'charge', c.connect_source_id, c.key, c.on_day, coalesce(nullif(c.captured, 0), c.amount), c.currency from line l join fabric_charges c on c.connect_source_id = any({sources}) and c.key = l.for_key where l.named = 'charge' and c.connect_source_id <> l.connect_source_id and c.gone_at is null and c.is_test is not true
-                union all select l.p_id, l.for_key, l.named, 3, 'parcel', c.connect_source_id, c.key, c.on_day, c.cod_amount, c.cod_currency from line l join fabric_parcels c on c.connect_source_id = any({sources}) and c.key = l.for_key where l.named = 'parcel' and c.connect_source_id <> l.connect_source_id and c.gone_at is null
-                union all select l.p_id, l.for_key, l.named, 3, 'order', c.connect_source_id, c.key, c.on_day, c.total, c.currency from line l join fabric_orders c on c.legal_entity_id = {c} and lower(btrim(c.number, ' #')) = l.number where l.named in ('order', 'charge', 'refund', 'parcel') and c.number is not null and c.gone_at is null and c.is_test is not true
-                union all select l.p_id, l.for_key, l.named, 4, 'order', c.connect_source_id, c.key, c.on_day, c.total, c.currency from line l join fabric_orders c on c.legal_entity_id = {c} and lower(btrim(c.number, ' #')) = l.beside where l.beside is not null and l.sharing = 1 and c.number is not null and c.gone_at is null and c.is_test is not true
+                from ties_units u join fabric_payouts p on p.id = u.id join fabric_payout_items i on i.parent_id = p.id where u.unit = 'payout' and p.gone_at is null and i.for_key is not null and i.kind not in ('reserve', 'release')
+                group by p.id, i.for_key, named
+            SQL);
+        DB::statement('create unique index on ties_lines (p_id, for_key, named)');
+        DB::statement('analyze ties_lines');
+        $this->put(<<<'SQL'
+            with could (p_id, for_key, named, tier, kind, source_id, key, day, amount, currency) as (
+                select l.p_id, l.for_key, l.named, 1, 'charge', c.connect_source_id, c.key, c.on_day, coalesce(nullif(c.captured, 0), c.amount), c.currency from ties_lines l join fabric_charges c on c.connect_source_id = l.connect_source_id and c.key = l.for_key where l.named = 'charge' and c.gone_at is null and c.is_test is not true
+                union all select l.p_id, l.for_key, l.named, 1, 'refund', c.connect_source_id, c.key, c.on_day, -c.amount, c.currency from ties_lines l join fabric_refunds c on c.connect_source_id = l.connect_source_id and c.key = l.for_key where l.named = 'refund' and c.gone_at is null
+                union all select l.p_id, l.for_key, l.named, 1, 'dispute', c.connect_source_id, c.key, c.on_day, -c.amount, c.currency from ties_lines l join fabric_disputes c on c.connect_source_id = l.connect_source_id and c.key = l.for_key where l.named = 'dispute' and c.gone_at is null
+                union all select l.p_id, l.for_key, l.named, 1, 'parcel', c.connect_source_id, c.key, c.on_day, c.cod_amount, c.cod_currency from ties_lines l join fabric_parcels c on c.connect_source_id = l.connect_source_id and c.key = l.for_key where l.named = 'parcel' and c.gone_at is null
+                union all select l.p_id, l.for_key, l.named, case when l.named = 'order' then 1 else 2 end, 'order', c.connect_source_id, c.key, c.on_day, c.total, c.currency from ties_lines l join fabric_orders c on c.connect_source_id = l.connect_source_id and c.key = l.for_key where l.named in ('order', 'charge', 'refund') and c.gone_at is null and c.is_test is not true
+                union all select l.p_id, l.for_key, l.named, 2, 'charge', c.connect_source_id, c.key, c.on_day, coalesce(nullif(c.captured, 0), c.amount), c.currency from ties_lines l join fabric_charges c on c.connect_source_id = l.connect_source_id and c.key = l.for_key where l.named in ('refund', 'dispute') and c.gone_at is null and c.is_test is not true
+                union all select l.p_id, l.for_key, l.named, 3, 'charge', c.connect_source_id, c.key, c.on_day, coalesce(nullif(c.captured, 0), c.amount), c.currency from ties_lines l join fabric_charges c on c.connect_source_id = any({sources}) and c.key = l.for_key where l.named = 'charge' and c.connect_source_id <> l.connect_source_id and c.gone_at is null and c.is_test is not true
+                union all select l.p_id, l.for_key, l.named, 3, 'parcel', c.connect_source_id, c.key, c.on_day, c.cod_amount, c.cod_currency from ties_lines l join fabric_parcels c on c.connect_source_id = any({sources}) and c.key = l.for_key where l.named = 'parcel' and c.connect_source_id <> l.connect_source_id and c.gone_at is null
+                union all select l.p_id, l.for_key, l.named, 3, 'order', c.connect_source_id, c.key, c.on_day, c.total, c.currency from ties_lines l join fabric_orders c on c.legal_entity_id = {c} and lower(btrim(c.number, ' #')) = l.number where l.named in ('order', 'charge', 'refund', 'parcel') and c.number is not null and c.gone_at is null and c.is_test is not true
+                union all select l.p_id, l.for_key, l.named, 4, 'order', c.connect_source_id, c.key, c.on_day, c.total, c.currency from ties_lines l join fabric_orders c on c.legal_entity_id = {c} and lower(btrim(c.number, ' #')) = l.beside where l.beside is not null and l.sharing = 1 and c.number is not null and c.gone_at is null and c.is_test is not true
             ), best as (
                 select * from (select b.*, count(*) over (partition by p_id, for_key, named) as several from (select could.*, min(tier) over (partition by p_id, for_key, named) as first from could) b where tier = first) c where several = 1
             ), paid as (
-                select b.p_id, b.kind, b.source_id, b.key, b.day, b.amount as whole, b.currency, min(b.tier) as tier, sum(l.amount) as listed, sum(l.net) as net, min(l.currency) as in_currency, bool_or(l.currencies > 1) or count(distinct l.currency) > 1 as is_mixed, sum(l.lines) as lines
-                from best b join line l on l.p_id = b.p_id and l.for_key = b.for_key and l.named = b.named group by b.p_id, b.kind, b.source_id, b.key, b.day, b.amount, b.currency
+                select l.connect_source_id as p_source_id, l.p_key, l.p_day, b.kind, b.source_id, b.key, b.day, b.amount as whole, b.currency, min(b.tier) as tier, sum(l.amount) as listed, sum(l.net) as net, min(l.currency) as in_currency, bool_or(l.currencies > 1) or count(distinct l.currency) > 1 as is_mixed, sum(l.lines) as lines
+                from best b join ties_lines l on l.p_id = b.p_id and l.for_key = b.for_key and l.named = b.named group by b.p_id, l.connect_source_id, l.p_key, l.p_day, b.kind, b.source_id, b.key, b.day, b.amount, b.currency
             )
             insert into ties_found (unit, from_kind, from_source_id, from_origin, from_key, from_day, to_kind, to_source_id, to_origin, to_key, to_day, how, rule, amount, currency, to_amount, to_currency, rate, rate_on, state, evidence, against, is_implied)
-            select 'payout', d.kind, d.source_id, 'source:' || d.source_id, d.key, d.day, 'payout', p.connect_source_id, 'source:' || p.connect_source_id, p.key, p.on_day, 'batch', 'payout_lists_it',
+            select 'payout', d.kind, d.source_id, 'source:' || d.source_id, d.key, d.day, 'payout', d.p_source_id, 'source:' || d.p_source_id, d.p_key, d.p_day, 'batch', 'payout_lists_it',
                 case when d.is_mixed then null when d.in_currency = d.currency then d.listed else d.whole end, case when not d.is_mixed then coalesce(d.currency, d.in_currency) end, case when not d.is_mixed then d.net end, case when not d.is_mixed then d.in_currency end,
-                r.rate, case when r.rate is not null then p.on_day end, case when w.speaks_against is null then 'tied' else 'proposed' end, jsonb_build_array(jsonb_build_object('code', 'payout_lists_it', 'number', d.lines)),
+                r.rate, case when r.rate is not null then d.p_day end, case when w.speaks_against is null then 'tied' else 'proposed' end, jsonb_build_array(jsonb_build_object('code', 'payout_lists_it', 'number', d.lines)),
                 case when w.speaks_against is null then '[]' else jsonb_build_array(jsonb_build_object('code', w.speaks_against)) end, r.rate is not null
-            from paid d join p on p.id = d.p_id
+            from paid d
             -- A number that another source gave means this one only where its amount and its days go with it.
-            cross join lateral (select case when d.tier < 3 then null when d.is_mixed or d.in_currency is distinct from d.currency then 'currency_differs' when abs(d.listed) > abs(d.whole) or d.whole is null then 'another_amount' when p.on_day not between d.day - {before} and d.day + 2 * {around} then 'far_away' end as speaks_against) w
+            cross join lateral (select case when d.tier < 3 then null when d.is_mixed or d.in_currency is distinct from d.currency then 'currency_differs' when abs(d.listed) > abs(d.whole) or d.whole is null then 'another_amount' when d.p_day not between d.day - {before} and d.day + 2 * {around} then 'far_away' end as speaks_against) w
             -- What the two amounts say of the rate, with the day it was paid out. Whether it can be is asked afterwards.
             cross join lateral (select case when not d.is_mixed and d.in_currency <> d.currency and d.whole > 0 and d.listed > 0 then (d.listed / d.whole)::numeric(30, 12) end as rate) r
             on conflict do nothing
@@ -562,17 +567,20 @@ final class WhatFollows
             from pair x join p on p.id = x.p_id where x.here = 1 and x.there = 1 and x.is_asked
             on conflict do nothing
             SQL);
-        $this->put(<<<'SQL'
+        // What was found of the payments of these days stands in `ties_found`. Of the others it is what stands already, a question of another
+        // rule as well: so an order and a payment are asked about, or not, whichever days are gone over.
+        $elsewhere = "t.legal_entity_id = {c} and t.from_kind = 'order' and t.to_kind = 'charge' and t.valid_to is null and ((t.state = 'tied' and t.decided_by is not null)
+                        or (t.state in ('tied', 'proposed') and t.rule <> 'same_amount_and_day' and not exists (select 1 from ties_units u where u.unit = 'charge' and u.origin = t.to_origin and u.key = t.to_key)))";
+        $this->put(<<<SQL
             with n as materialized (
                 select n.*, exists (select 1 from ties_units u where u.unit = 'charge' and u.id = n.id) as is_asked from fabric_charges n where n.legal_entity_id = {c} and n.on_day between {a} - 3 and {b} + 3 and n.gone_at is null and n.is_test is not true and n.state in ('captured', 'partly_captured', 'authorised')
                     and n.order_key is null and n.order_number is null and n.invoice_number is null and not exists (select 1 from ties_found t where t.unit = 'charge' and t.to_origin = 'source:' || n.connect_source_id and t.to_key = n.key)
-                    and not exists (select 1 from fabric_ties t where t.legal_entity_id = {c} and t.from_kind = 'order' and t.to_kind = 'charge' and t.to_origin = 'source:' || n.connect_source_id and t.to_key = n.key and t.state = 'tied' and t.valid_to is null
-                        and (t.decided_by is not null or not exists (select 1 from ties_units u where u.unit = 'charge' and u.id = n.id)))
+                    and not exists (select 1 from fabric_ties t where t.to_origin = 'source:' || n.connect_source_id and t.to_key = n.key and {$elsewhere})
             ), pair as (
                 select n.id as n_id, o.id as o_id, count(*) over (partition by n.id) as here, count(*) over (partition by o.id) as there from n join fabric_orders o on o.legal_entity_id = {c} and o.total = n.amount and o.currency = n.currency and o.on_day between n.on_day - 1 and n.on_day + 1 and o.on_day between {a} - 2 and {b} + 2
                 where o.gone_at is null and o.is_test is not true and o.state not in ('cancelled', 'failed') and (o.customer is null or n.customer is null or o.customer = n.customer)
                     and not exists (select 1 from ties_found t where t.from_kind = 'order' and t.to_kind = 'charge' and t.from_origin = 'source:' || o.connect_source_id and t.from_key = o.key)
-                    and not exists (select 1 from fabric_ties t where t.legal_entity_id = {c} and t.from_kind = 'order' and t.to_kind = 'charge' and t.from_origin = 'source:' || o.connect_source_id and t.from_key = o.key and t.state = 'tied' and t.valid_to is null)
+                    and not exists (select 1 from fabric_ties t where t.from_origin = 'source:' || o.connect_source_id and t.from_key = o.key and {$elsewhere})
             )
             insert into ties_found (unit, from_kind, from_source_id, from_origin, from_key, from_day, to_kind, to_source_id, to_origin, to_key, to_day, how, rule, amount, currency, to_amount, to_currency, state, evidence)
             select 'charge', 'order', o.connect_source_id, 'source:' || o.connect_source_id, o.key, o.on_day, 'charge', n.connect_source_id, 'source:' || n.connect_source_id, n.key, n.on_day, 'amount_and_day', 'same_amount_and_day', n.amount, n.currency, n.amount, n.currency, 'proposed',

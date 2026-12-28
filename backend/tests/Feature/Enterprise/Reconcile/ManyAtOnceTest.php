@@ -8,6 +8,7 @@ use App\Domain\Fabric\Contracts\Span;
 use App\Domain\Fabric\Reconcile\Cases;
 use App\Domain\Fabric\Reconcile\Reconciling;
 use App\Domain\Fabric\Reconcile\Tying;
+use App\Jobs\Enterprise\HearWhatHappened;
 use App\Jobs\Enterprise\TieWhatFollows;
 use App\Models\ConnectSource;
 use Carbon\CarbonImmutable;
@@ -75,6 +76,8 @@ final class ManyAtOnceTest extends TestCase
     #[Test]
     public function a_month_of_a_hundred_thousand_orders_is_tied_within_two_minutes_and_its_cases_are_read_at_once(): void
     {
+        // Who hears of the cases that open is a job of its own, after this one. It is not part of what is measured.
+        Queue::fake([HearWhatHappened::class]);
         $this->aMonth(100_000);
         $since = hrtime(true);
         $month = new Span(CarbonImmutable::parse('2026-05-01'), CarbonImmutable::parse('2026-05-31'));
