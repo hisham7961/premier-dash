@@ -28,15 +28,16 @@
  *                     whole walk's, and `tablet` is one as well
  *   --like=FOLDER     with --says: open the addresses another run took down there as well
  *   --go-on           with --says: leave out what stands in `SHOT_DIR/says` already
- *   --now=TIME        the time it is, for the server and, where `libfaketime` is on the machine, for the app
+ *   --now=TIME        the time it is, for the server and, where the machine has a C compiler, for the app
  *   --again           only the stops that had a fault the last time, read from `faults.json` in SHOT_DIR
  *   --list            say which stops there are, and end
  *
  * `FLUTTER` names the command where it is not on the path. `TOUR_TREE` names another release to walk through:
  * it is walked with the files of this one, which stand in its `mobile/test/from_elsewhere` for as long.
  */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { asked, stop } from './tour/asked.mjs';
@@ -70,10 +71,12 @@ if (VISITING) {
     for (const file of ['live_tour.dart', 'live_says.dart', 'live_app.dart', 'fonts.dart']) copyFileSync(join(OWN, file), join(VISITING, file));
     process.on('exit', () => rmSync(VISITING, { recursive: true, force: true }));
 }
-/** The clock of the app is the machine's, so it is set where that can be done. */
-const CLOCK = ['/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1', '/usr/lib/aarch64-linux-gnu/faketime/libfaketime.so.1'].find(existsSync);
+/** The clock of the app is the machine's, so it is set where that can be done: `tour/clock.c` is built with the C compiler of the machine. */
+const CLOCK = typeof flags.now === 'string' ? join(tmpdir(), `tour-clock-${process.pid}.so`) : null;
+const isSet = CLOCK !== null && spawnSync('cc', ['-shared', '-fPIC', '-O1', '-o', CLOCK, join(OWN, '../../tools/screens/tour/clock.c')], { stdio: 'ignore' }).status === 0;
+if (CLOCK) process.on('exit', () => rmSync(CLOCK, { force: true }));
 if (typeof flags.now === 'string') process.env.TOUR_NOW = flags.now;
-const clock = () => (typeof flags.now === 'string' && CLOCK ? { LD_PRELOAD: CLOCK, FAKETIME: `@${new Date(flags.now).toISOString().slice(0, 19).replace('T', ' ')}`, TZ: 'UTC', NO_FAKE_STAT: '1', FAKETIME_DONT_FAKE_MONOTONIC: '1' } : {});
+const clock = () => (isSet ? { LD_PRELOAD: CLOCK, NOW: String(Math.round(Date.parse(flags.now) / 1000)), TZ: 'UTC' } : {});
 const [faults, views] = [[], []];
 /** The addresses of the browser's tour that the app has no page for: no fault, and worth knowing. */
 const pageless = new Set();

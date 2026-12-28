@@ -238,8 +238,8 @@ used. For two runs to say the same, they need the same world, the same clock (`-
 - **Nothing is written.** What a press would write is held back in the browser, and the server that the tour starts refuses it as well.
 - **Limits.** A page is pressed 90 times or for four minutes, a second record of a kind 30 times or for two, and in the app 90
   times or for six minutes and 8 times. What was left is counted in the record and said in `whole.md`.
-- **The clock of the app** is the machine's. With `libfaketime` on the machine it is set to `--now`; without it the days on
-  its pages are those of the day of the run.
+- **The clock of the app** is the machine's. `tour/clock.c`, built with the C compiler of the machine, sets it to `--now`; where
+  there is none, the days on its pages are those of the day of the run.
 
 ## The fixtures
 
