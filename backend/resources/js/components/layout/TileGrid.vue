@@ -14,7 +14,7 @@
 </template>
 
 <style scoped>
-.tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 @media (min-width: 720px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .tiles { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
 </style>

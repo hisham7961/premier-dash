@@ -35,12 +35,13 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
 </script>
 
 <template>
-  <article class="tower" :class="{ 'tower--first': first, 'tower--opens': to }">
+  <article class="tower" :class="[`tower--${card.state}`, { 'tower--opens': to, 'tower--mute': !holds }]">
     <header>
       <h3><router-link v-if="to" :to="to">{{ sentenceOf(card.title, locale) }}</router-link><template v-else>{{ sentenceOf(card.title, locale) }}</template></h3>
       <StatusChip v-if="TONES[card.state]" :tone="TONES[card.state]" :label="t(`strategy.parts.tower.${card.state}`)" />
       <span v-else-if="['good', 'unknown'].includes(card.state)" class="tower__quiet">{{ t(`strategy.parts.tower.${card.state}`) }}</span>
     </header>
+    <span v-if="!holds" class="tower__mark" aria-hidden="true" />
     <FactValue v-if="holds" class="tower__figure" :fact="{ figure: card.figure, count: card.count }" />
     <SaidLines :said="card.said" />
     <footer v-if="card.as_of || (card.coverage !== null && card.coverage !== undefined)">
@@ -51,24 +52,27 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
 </template>
 
 <style scoped>
-.tower { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: var(--space-1) var(--space-4); min-width: 0; }
-.tower header { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); min-width: 0; }
-.tower h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 400; color: var(--text); }
+/* The figure stands before its name, on the hue of how the matter stands. */
+.tower { --of: var(--aqua-b); position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr); align-content: start; gap: 2px 12px; min-width: 0; }
+.tower--act { --of: var(--ember-a); }
+.tower--watch { --of: var(--gold-b); }
+.tower--good { --of: var(--lime-b); }
+.tower--unknown { --of: var(--hatch); }
+.tower > :not(.tower__figure, .tower__mark) { grid-column: 2; }
+.tower header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
+.tower h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 650; color: var(--text); }
 .tower h3 a { color: inherit; text-decoration: none; }
-.tower > :deep(.said), .tower footer { grid-column: 1 / -1; }
+.tower > :deep(.said) { font-size: var(--type-0); line-height: 1.5; }
 /* All of it is the way in, and its name is what a keyboard and a screen reader find. Under the hand it stands on a ground. */
 .tower--opens { isolation: isolate; }
-.tower h3 a::after { content: ''; position: absolute; inset: calc(-1 * var(--space-2)) calc(-1 * var(--space-3)); z-index: -1; border-radius: var(--corner-inner); }
+.tower h3 a::after { content: ''; position: absolute; inset: -6px -8px; z-index: -1; border-radius: var(--corner-inner); }
 .tower h3 a:focus-visible { outline: none; }
-.tower h3 a:focus-visible::after { outline: 2px solid var(--signal-ink); outline-offset: -2px; }
-.tower h3 a:hover::after { background: var(--up); }
-.tower__quiet { font-size: var(--type-1); color: var(--text-3); }
-/* The figure keeps the end of the line, where the figures of the others stand under it. */
-.tower__figure { justify-self: end; text-align: end; }
-.tower__figure :deep(.fact__value) { font-size: var(--type-3); line-height: var(--leading-head); font-weight: 400; }
+.tower h3 a:focus-visible::after { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+.tower h3 a:hover::after { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.tower__quiet { font-size: var(--type-0); color: var(--text-3); }
+.tower__figure, .tower__mark { grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; align-self: start; min-block-size: 46px; border-radius: 15px; background: color-mix(in srgb, var(--of) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--of) 45%, transparent); }
+.tower__figure :deep(.fact__value) { font-size: 20px; line-height: 1; font-weight: 750; letter-spacing: -0.03em; }
+.tower__mark::before { content: ''; inline-size: 13px; block-size: 13px; border-radius: 99px; background: var(--of); }
 .tower footer { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
-.tower footer :deep(p), .tower footer :deep(.fresh) { color: var(--text-3); }
-.tower--first { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.tower--first .tower__figure { justify-self: start; text-align: start; }
-.tower--first .tower__figure :deep(.fact__value) { font-size: var(--type-6); line-height: var(--leading-tight); font-weight: 300; }
+.tower footer :deep(p), .tower footer :deep(.fresh) { font-size: var(--type-0); color: var(--text-3); }
 </style>

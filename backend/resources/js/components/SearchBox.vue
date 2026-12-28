@@ -304,11 +304,11 @@ defineExpose({ focusField });
 .search__keys {
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-end: var(--space-1);
+    inset-inline-end: var(--space-2);
     translate: 0 -50%;
-    padding: var(--space-1) var(--space-3);
+    padding: 2px 10px;
     border-radius: var(--corner-pill);
-    background: var(--tile);
+    background: var(--up);
     color: var(--text-3);
     font: inherit;
     font-size: var(--type-0);

@@ -126,7 +126,7 @@ async function toggle(row) {
  * what holds one apart from the next. The only hairline is the one under the head, and the stronger rule over a total.
  */
 .panel :is(th, td) { padding-block: 0; padding-inline: 0 var(--space-4); block-size: 44px; text-align: start; font-weight: 400; vertical-align: middle; border-block: 0; }
-.panel thead th { block-size: 32px; border-block-end: 1px solid var(--line); color: var(--text-3); font-size: var(--type-0); vertical-align: bottom; padding-block-end: var(--space-2); }
+.panel thead th { block-size: 32px; border-block-end: 0; color: var(--text-3); font-size: var(--type-0); vertical-align: bottom; padding-block-end: var(--space-2); }
 .panel .panel__figure { direction: ltr; text-align: end; white-space: nowrap; inline-size: 1%; }
 .panel small { color: var(--text-3); font-size: var(--type-0); }
 .panel thead small { margin-inline-start: 6px; }
@@ -138,10 +138,10 @@ async function toggle(row) {
  * cell that follows the page: in Arabic the heading of this column otherwise touched the heading of the amount.
  */
 .panel .panel__way { inline-size: 46%; padding-inline: var(--space-4) 0; }
-.is-total :is(th, .panel__figure:not(.panel__change)) { font-weight: 500; }
+.is-total :is(th, .panel__figure:not(.panel__change)) { font-weight: 650; }
 .panel__move svg { display: inline-block; inline-size: 0.6em; block-size: 0.6em; margin-inline-end: 0.4em; fill: currentColor; }
 /* What the lines above come to: the one stronger rule a statement has. */
-.panel .is-total :is(th, td) { border-block-start: 1px solid var(--edge); }
+.panel .is-total :is(th, td) { border-block-start: 0; }
 .panel button { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .panel button:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 4px; }
 /* A plus that becomes a minus: its upright turns until it lies on the other. */
@@ -154,15 +154,16 @@ async function toggle(row) {
 .is-part :is(th, td) { color: var(--text-2); }
 .is-part th { padding-inline-start: 36px; }
 .panel__track { position: relative; display: block; block-size: 44px; }
-.panel__bar { position: absolute; inset-block: 11px; border-radius: 7px; background: var(--out); }
-.is-rise .panel__bar { background: var(--in); }
-.is-total .panel__bar { background: var(--body); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) 60%, transparent); }
-tr:last-child.is-total .panel__bar { background: var(--bone); }
+.panel__bar { position: absolute; inset-block: 11px; border-radius: 7px; background: linear-gradient(180deg, var(--coral-a), var(--coral-b)); box-shadow: inset 0 2px 0 -0.5px var(--shine); }
+.is-rise .panel__bar { background: linear-gradient(180deg, var(--teal-a), var(--teal-b)); }
+.is-total .panel__bar { background: linear-gradient(180deg, var(--aqua-a), var(--aqua-b)); }
+tr:last-child.is-total .panel__bar { background: linear-gradient(180deg, var(--lime-a), var(--lime-b)); }
 .is-part .panel__bar { inset-block: 17px; opacity: 0.8; }
 .is-unsure .panel__bar { background: var(--hatching); box-shadow: inset 0 0 0 1px var(--edge); }
 .panel__wire { position: absolute; inset-block: 33px -11px; inline-size: 1px; background: var(--edge); }
 .panel__track em { position: absolute; inset-block: 0; display: grid; align-items: center; font-style: normal; font-size: var(--type-0); color: var(--text-2); white-space: nowrap; }
-.is-total .panel__track em { color: var(--text); }
+.is-total .panel__track em { color: var(--text); font-weight: 600; }
+.is-total .panel__track.is-full em { color: #04222a; }
 .is-better { color: var(--in); }
 .is-worse { color: var(--out); }
 /* In a narrow place, on a phone or in a panel: the name and the amount, how it changed under the amount, and the bar under both. */
@@ -189,6 +190,7 @@ tr:last-child.is-total .panel__bar { background: var(--bone); }
     .panel__track { block-size: 16px; }
     .panel__track.is-full { block-size: 32px; }
     .panel__bar, .is-part .panel__bar { inset-block: 3px auto; block-size: 10px; border-radius: 5px; }
+    .is-total .panel__track.is-full em { color: var(--text); }
     .is-full em { inset-block-start: 14px; margin-inline-start: 0 !important; }
     .panel__wire { display: none; }
 }

@@ -103,14 +103,15 @@ const exceptionCounted = computed(() => props.exception !== null && props.except
     --control-ground: var(--up);
     min-width: 0;
     overflow: clip;
-    background: var(--tile);
+    background: linear-gradient(165deg, var(--tile-a), var(--tile-b));
     border-radius: var(--corner-tile);
+    box-shadow: inset 0 0 0 1px var(--rim-b), inset 0 1px 0 var(--rim-a), var(--tile-shade);
     color: var(--text);
 }
 .reg__head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-6); padding: var(--space-5) var(--table-inset) var(--space-4); }
 .reg__held { flex: 1 1 16rem; min-width: 0; }
 .reg__noun { margin: 0; font-size: var(--type-1); color: var(--text-3); }
-.reg__count { margin: 0; font-size: var(--type-6); font-weight: 300; line-height: var(--leading-tight); }
+.reg__count { margin: 0; font-size: var(--type-6); font-weight: 750; letter-spacing: -0.04em; line-height: var(--leading-tight); }
 .reg__notes { margin-block-start: var(--space-2); }
 .reg__wait {
     flex: 0 1 auto;

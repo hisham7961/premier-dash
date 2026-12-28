@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import AskPanel from './components/AskPanel.vue';
 import PagesRow from './components/frame/PagesRow.vue';
 import SideNav from './components/SideNav.vue';
+import HueDefs from './components/charts/HueDefs.vue';
 import TopBar from './components/TopBar.vue';
 import ToastHost from './components/ToastHost.vue';
 import ReauthDialog from './components/ReauthDialog.vue';
@@ -67,6 +68,7 @@ onBeforeUnmount(() => stopSessionWatch?.());
 
 <template>
     <div class="shell" :class="{ 'shell--bare': bare }">
+        <HueDefs />
         <a v-if="!bare" class="shell__skip" href="#page">{{ t('nav.toPage') }}</a>
         <SideNav v-if="!bare" />
 
@@ -147,12 +149,17 @@ onBeforeUnmount(() => stopSessionWatch?.());
 /* The dock stands beside the page, and the page takes the rest. */
 @media (min-width: 900px) {
     .shell:not(.shell--bare) {
-        --beside-the-dock: 96px;
-        max-width: 1712px;
+        --beside-the-dock: 92px;
+        max-width: 1800px;
         margin-inline: auto;
         padding-inline: var(--beside-the-dock) var(--space-4);
     }
     .shell__pages { padding-inline: 0; }
+}
+/* Beside the full rail the pages of the area stand in it, and need no row of their own. */
+@media (min-width: 1240px) {
+    .shell:not(.shell--bare) { --beside-the-dock: 246px; }
+    .shell__pages { display: none; }
 }
 .shell--bare .shell__content { display: grid; }
 @media print { .shell.shell { max-width: none; padding: 0; } .shell__pages { display: none; } }

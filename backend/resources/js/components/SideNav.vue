@@ -159,16 +159,17 @@ export const leadsTo = ({ to }, opens, isFromOutside = false) => {
 
 <script setup>
 /*
- * The dock: every place of the application by its mark, with its name beside it when it is pointed at or reached by the keyboard,
+ * The rail: the mark of the house, every place of the application by its mark and its name, and under the one being read its pages,
+ * hung on the current that runs down the rail. In a middle window it is a dock of marks alone: every place of the application by its mark, with its name beside it when it is pointed at or reached by the keyboard,
  * and at its end the map of all of them. A place that is not this reader's is simply absent.
  */
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useAreas } from '../composables/useAreas.js';
-import { useSlidingMark } from '../composables/useSlidingMark.js';
 import { useI18n } from '../i18n/index.js';
+import HouseMark from './frame/HouseMark.vue';
 import PageMap from './frame/PageMap.vue';
 import UiIcon from './UiIcon.vue';
 
@@ -184,31 +185,41 @@ const { t, tn } = useI18n();
 const terminology = useTerminologyStore();
 if (!auth.isFromOutside) terminology.load();
 
-const { areas, here } = useAreas();
+const { areas } = useAreas();
 
-const dock = ref(null);
-const mark = ref(null);
-const { place, ready } = useSlidingMark(dock, mark, () => here.value?.key ?? null, '[aria-current="true"]');
 
 const isOpen = computed(() => ui.navOpen);
+
+/** What hangs under the place being read: its pages, or the groups of a center, each leading to the first page of it. */
+const under = (area) => (area.groups.length > 0
+    ? area.groups.map((one) => ({ key: one.key, to: one.pages[0].to, label: one.name, current: one.pages.some((page) => page.current) }))
+    : area.pages.length > 1 ? area.pages.map((page) => ({ key: page.to, ...page })) : []);
 </script>
 
 <template>
-  <nav ref="dock" class="dock" :aria-label="t('nav.map')">
-    <span v-show="ready" ref="mark" class="dock__mark" :style="place" aria-hidden="true" />
-    <router-link
-      v-for="area in areas" :key="area.key" :to="area.to" class="dock__place"
-      :class="{ 'dock__place--now': area.current, 'dock__place--bare': area.current && !ready }" :aria-current="area.current ? 'true' : undefined"
-    >
-      <UiIcon :name="area.icon" :size="20" />
-      <span class="dock__name">{{ area.name }}
-        <!-- How much waits, where anything does. A nought would only be one more thing to read. -->
-        <span v-if="area.waiting > 0" class="dock__count">{{ tn('nav.waiting', area.waiting) }}</span>
-      </span>
-      <span v-if="area.waiting > 0" class="dock__waits" aria-hidden="true" />
-    </router-link>
+  <nav class="dock ink" :aria-label="t('nav.map')">
+    <!-- The current of the house, at rest in the foot of the rail. -->
+    <svg class="dock__water" viewBox="0 0 216 260" preserveAspectRatio="none" aria-hidden="true">
+      <path v-for="n in 9" :key="n" :d="`M-10 ${60 + n * 19}C50 ${20 + n * 21} 90 ${130 + n * 13} 226 ${28 + n * 20}`" :style="{ opacity: 0.05 + n * 0.035 }" />
+    </svg>
+    <router-link to="/" class="dock__house" :aria-label="t('nav.dashboard')"><span class="dock__sign"><HouseMark size="21px" /></span><span class="dock__called" lang="en">Premier</span></router-link>
+    <ul class="dock__list">
+      <li v-for="area in areas" :key="area.key" :class="{ 'dock__area--now': area.current }">
+        <router-link :to="area.to" class="dock__place" :class="{ 'dock__place--now': area.current }" :aria-current="area.current ? 'true' : undefined">
+          <UiIcon :name="area.icon" :size="19" />
+          <span class="dock__name">{{ area.name }}
+            <!-- How much waits, where anything does. A nought would only be one more thing to read. -->
+            <span v-if="area.waiting > 0" class="sr-only">{{ tn('nav.waiting', area.waiting) }}</span>
+          </span>
+          <span v-if="area.waiting > 0" class="dock__waits" aria-hidden="true" />
+        </router-link>
+        <ul v-if="area.current && under(area).length > 0" class="dock__pages">
+          <li v-for="page in under(area)" :key="page.key"><router-link :to="page.to" class="dock__page" :class="{ 'dock__page--now': page.current }" :aria-current="page.current ? 'page' : undefined"><span>{{ page.label }}</span></router-link></li>
+        </ul>
+      </li>
+    </ul>
     <button type="button" class="dock__place dock__place--map" aria-haspopup="dialog" :aria-expanded="isOpen" @click="ui.openMap()">
-      <UiIcon name="menu" :size="20" />
+      <UiIcon name="map" :size="19" />
       <span class="dock__name">{{ t('nav.map') }}</span>
     </button>
   </nav>
@@ -218,74 +229,70 @@ const isOpen = computed(() => ui.navOpen);
 <style scoped>
 .dock {
     position: fixed;
-    inset-block-start: 50%;
-    inset-inline-start: var(--space-4);
+    inset-block: 12px;
+    inset-inline-start: 12px;
     z-index: 40;
-    display: grid;
-    gap: var(--space-1);
-    width: 64px;
-    padding: var(--space-2);
-    background: var(--tile);
-    border-radius: var(--space-6);
-    translate: 0 -50%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    inline-size: 222px;
+    padding: 14px 10px 10px;
+    overflow: hidden;
+    border-radius: 24px;
+    background:
+        radial-gradient(340px 260px at 100% 0, rgb(47 208 189 / 0.34), transparent 70%),
+        radial-gradient(300px 260px at 0 100%, rgb(255 108 73 / 0.20), transparent 70%),
+        linear-gradient(180deg, #0c3a48, #052029 62%, #041a22);
+    box-shadow: inset 0 1px 0 rgb(190 250 245 / 0.35), inset 0 0 0 1px rgb(150 225 230 / 0.10), 0 20px 40px rgb(0 20 30 / 0.28);
 }
+.dock > :not(.dock__water) { position: relative; z-index: 1; }
+.dock__water { position: absolute; inset-inline: 0; inset-block-end: 0; inline-size: 100%; block-size: 260px; pointer-events: none; }
+.dock__water path { fill: none; stroke: #7ff0e0; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.dock__house { display: flex; align-items: center; gap: 10px; min-height: 40px; margin: 0 4px 12px; color: var(--text); text-decoration: none; }
+.dock__sign { display: grid; place-items: center; inline-size: 38px; block-size: 38px; border-radius: 12px; background: linear-gradient(150deg, var(--lime-a), var(--lime-b)); color: #06212a; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 6px 16px rgb(190 235 40 / 0.22); }
+.dock__called { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.dock__list { display: flex; flex-direction: column; gap: 2px; min-block-size: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; scrollbar-width: none; }
 .dock__place {
     position: relative;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    inline-size: 100%;
+    min-height: 38px;
+    padding: 0 10px;
     border: 0;
-    border-radius: var(--corner-pill);
+    border-radius: 12px;
     background: none;
     color: var(--text-2);
-    cursor: pointer;
-    transition: color var(--time-quick) var(--spring);
-}
-.dock__place:hover { color: var(--text); }
-.dock__place--now, .dock__place--now:hover { color: var(--on-bone); }
-.dock__place--bare { background: var(--bone); }
-.dock__place--map { margin-block-start: var(--space-3); }
-.dock__place--map::before { content: ''; position: absolute; inset: calc(-1 * var(--space-2)) var(--space-3) auto; border-block-start: 1px solid var(--line); }
-.dock__mark { position: absolute; z-index: 0; border-radius: var(--corner-pill); background: var(--bone); transform-origin: 0 0; }
-.dock__waits {
-    position: absolute;
-    inset-block-start: var(--space-3);
-    inset-inline-end: var(--space-3);
-    width: 9px;
-    height: 9px;
-    border-radius: var(--corner-pill);
-    background: var(--text);
-    box-shadow: 0 0 0 3px var(--tile);
-}
-.dock__place--now .dock__waits { background: var(--on-bone); box-shadow: 0 0 0 3px var(--bone); }
-.dock__name {
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-start: calc(100% + var(--space-4));
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--corner-pill);
-    background: var(--bone);
-    color: var(--on-bone);
+    font: inherit;
     font-size: var(--type-1);
-    font-weight: 500;
-    white-space: nowrap;
-    opacity: 0;
-    translate: 0 -50%;
-    transform: translateX(-6px);
-    pointer-events: none;
-    transition: opacity var(--time-quick) var(--spring), transform var(--time-quick) var(--spring);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--time-quick) var(--spring), background-color var(--time-quick) var(--spring);
 }
-html[dir='rtl'] .dock__name { transform: translateX(6px); }
-.dock__place:is(:hover, :focus-visible) .dock__name { opacity: 1; transform: none; }
-.dock__count { margin-inline-start: var(--space-2); font-weight: 400; }
-/* A window lower than the dock: the places stand closer. */
-@media (max-height: 640px) {
-    .dock { gap: 0; }
-    .dock__place { height: 40px; }
-    .dock__place--now, .dock__mark { border-radius: var(--corner-inner); }
+.dock__place:hover { color: var(--text); background: rgb(160 240 240 / 0.08); }
+.dock__place--now, .dock__place--now:hover { color: #0a2a10; background: linear-gradient(100deg, var(--lime-b), var(--lime-a)); font-weight: 600; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6); }
+.dock__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dock__place--map { margin-block-start: auto; color: var(--text); background: rgb(160 240 240 / 0.09); }
+.dock__waits { flex: none; inline-size: 9px; block-size: 9px; margin-inline-start: auto; border-radius: 99px; background: var(--signal); box-shadow: 0 0 0 4px rgb(255 144 104 / 0.2); }
+/* The pages of a place hang on the current. */
+.dock__pages { position: relative; display: grid; margin: 4px 0 8px; padding: 0; padding-inline-start: 20px; list-style: none; }
+.dock__pages::before { content: ''; position: absolute; inset-block: 2px 12px; inset-inline-start: 20px; inline-size: 2px; border-radius: 2px; background: linear-gradient(180deg, var(--lime-b), #2fd0bd 40%, rgb(47 208 189 / 0.12)); }
+.dock__page { position: relative; display: flex; align-items: center; min-height: 31px; padding-inline: 16px 8px; color: var(--text-3); font-size: var(--type-1); text-decoration: none; white-space: nowrap; transition: color var(--time-quick); }
+.dock__page span { overflow: hidden; text-overflow: ellipsis; }
+.dock__page:hover { color: var(--text); }
+.dock__page--now { color: var(--text); font-weight: 600; }
+.dock__page--now::before { content: ''; position: absolute; inset-block-start: 50%; inset-inline-start: -4px; inline-size: 10px; block-size: 10px; border-radius: 99px; background: var(--lime-a); box-shadow: 0 0 0 4px rgb(210 248 67 / 0.2); translate: 0 -50%; }
+@media (max-height: 760px) { .dock__place { min-height: 34px; } .dock__page { min-height: 27px; } }
+/* In a middle window the names step aside. */
+@media (max-width: 1239px) {
+    .dock { inline-size: 68px; padding-inline: 10px; }
+    .dock__pages, .dock__called { display: none; }
+    .dock__place { justify-content: center; padding: 0; min-height: 44px; }
+    .dock__name { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); }
+    .dock__waits { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; }
+    .dock__house { justify-content: center; margin-inline: 0; }
 }
 /* In a small window the map holds them all, and the command bar opens it. */
 @media (max-width: 899px) { .dock { display: none; } }

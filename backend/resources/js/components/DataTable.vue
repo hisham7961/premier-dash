@@ -321,7 +321,7 @@ function ariaSort(column) {
      * Deeper than it is wide: a row of two lines has to read as one thing, so the room above and below it is plainly
      * greater than the room between its own lines, which is what a rule used to do and now nothing has to.
      */
-    padding: var(--space-4) var(--space-3);
+    padding: 10px var(--space-3);
     border-block: 0;
     color: var(--text);
     vertical-align: middle;

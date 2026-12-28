@@ -19,9 +19,9 @@ const choices = computed(() => TOWER_DAYS.map((value) => ({ value, label: word(`
 </script>
 
 <template>
-  <StrategyPage :title="t('strategy.office.pages.tower')" :subtitle="word('subtitle')">
-    <template #actions><SegmentedTabs :model-value="days" :options="choices" :aria-label="word('days')" @update:model-value="set({ over: $event === 30 ? null : $event })" /></template>
+  <StrategyPage :title="t('strategy.office.pages.tower')" :subtitle="scope?.kind === 'group' ? word('subtitle') : null">
+    <template v-if="scope?.kind === 'group'" #actions><SegmentedTabs :model-value="days" :options="choices" :aria-label="word('days')" @update:model-value="set({ over: $event === 30 ? null : $event })" /></template>
     <GroupTower v-if="scope?.kind === 'group'" :days="days" />
-    <CompanyTower v-else :days="days" />
+    <CompanyTower v-else :days="days"><template #days><SegmentedTabs :model-value="days" :options="choices" :aria-label="word('days')" @update:model-value="set({ over: $event === 30 ? null : $event })" /></template></CompanyTower>
   </StrategyPage>
 </template>

@@ -49,6 +49,51 @@
     color-scheme: light;
 }
 
+/*
+ * The current. Each hue has a light step and a dark step, and a mark runs from the one to the other: `components/charts/HueDefs.vue`
+ * holds them as gradients. Water, sand and ember are one family; the lime is ours and stands for what is chosen and what is left.
+ */
+:root {
+    --petrol-a: #2a94a8; --petrol-b: #0d5163;
+    --teal-a: #2fd0bd; --teal-b: #0b7f76;
+    --aqua-a: #8ef7e8; --aqua-b: #22c5b5;
+    --sky-a: #8fd3ff; --sky-b: #2f8fe6;
+    --sand-a: #ffedc2; --sand-b: #e6bd66;
+    --gold-a: #ffd873; --gold-b: #ec9d1c;
+    --coral-a: #ffb196; --coral-b: #ff6c49;
+    --ember-a: #ff7a58; --ember-b: #c93a21;
+    --lime-a: #e6ff72; --lime-b: #b6e41f;
+    --mute-a: #3d6f7d; --mute-b: #1d4754;
+    --glow: rgb(47 208 189 / 0.16);
+    --glow-warm: rgb(255 108 73 / 0.10);
+    --tile-a: #0e2d38; --tile-b: #081e26;
+    --rim-a: rgb(168 240 240 / 0.34); --rim-b: rgb(130 210 220 / 0.07);
+    --tile-shade: 0 18px 30px rgb(0 6 10 / 0.42);
+    --stream: rgb(255 255 255 / 0.34);
+    --shine: rgb(255 255 255 / 0.55);
+    --hatch: #7fb0bb;
+}
+:root[data-theme='light'] {
+    --petrol-a: #1c8195; --petrol-b: #0a4557;
+    --teal-a: #1cbcab; --teal-b: #07766d;
+    --aqua-a: #5fe3d3; --aqua-b: #12a698;
+    --sky-a: #6bbcf5; --sky-b: #1c74cf;
+    --sand-a: #ffdf9a; --sand-b: #d9a43c;
+    --gold-a: #ffc648; --gold-b: #e08a0c;
+    --coral-a: #ff9c7c; --coral-b: #f4572f;
+    --ember-a: #f8623f; --ember-b: #b92d15;
+    --lime-a: #ddfb5a; --lime-b: #a9d60f;
+    --mute-a: #c3d9e0; --mute-b: #a5c3cd;
+    --glow: rgb(98 214 214 / 0.38);
+    --glow-warm: rgb(255 170 130 / 0.22);
+    --tile-a: #ffffff; --tile-b: #fbfdfe;
+    --rim-a: rgb(255 255 255 / 1); --rim-b: rgb(9 80 100 / 0.13);
+    --tile-shade: 0 14px 26px rgb(10 70 90 / 0.10);
+    --stream: rgb(255 255 255 / 0.42);
+    --shine: rgb(255 255 255 / 0.5);
+    --hatch: #5d8a97;
+}
+
 /* What a tile lies on, wherever it is asked: the tile that leads has a page of its own colour in it. */
 :root { --ground: var(--page); }
 
@@ -56,10 +101,13 @@
  * The one thing of a screen that needs somebody now: the signal is its ground, and all that stands on it takes its one dark
  * ink. An act in it turns the two round. It has to be a child, because a colour cannot be told from itself.
  */
-.on-signal { --lit: var(--signal); --shade: var(--on-signal); background: var(--signal); color: var(--on-signal); }
+.on-signal { --lit: var(--signal); --shade: var(--on-signal); background: radial-gradient(130% 150% at 100% 0, #ffc48f, rgb(255 196 143 / 0) 55%), linear-gradient(160deg, #ff9d78, #ff6a45); color: var(--on-signal); }
 .on-signal > * {
     --signal: var(--shade);
     --on-signal: var(--lit);
+    --accent: var(--shade);
+    --on-accent: var(--lit);
+    --accent-ink: var(--shade);
     --signal-ink: var(--shade);
     --tile: var(--lit);
     --text: var(--shade);
@@ -164,10 +212,13 @@
     --e3: 0 24px 80px -8px rgb(0 0 0 / 0.42);
 }
 
-/* A tile that keeps graphite in the light theme. */
+/* A tile that keeps the deep water in the light theme. */
 .ink {
+    --tile-a: #0f3643; --tile-b: #072029;
+    --rim-a: rgb(168 240 240 / 0.4); --rim-b: rgb(130 210 220 / 0.09);
+    --hatch: #7fb0bb;
     color-scheme: dark;
-    background: var(--tile);
+    background: linear-gradient(165deg, var(--tile-a), var(--tile-b));
     color: var(--text);
 }
 
@@ -266,7 +317,11 @@ body {
 }
 
 body {
-    background: var(--page);
+    background:
+        radial-gradient(1100px 620px at 78% -180px, var(--glow), transparent 70%),
+        radial-gradient(900px 560px at 8% 108%, var(--glow-warm), transparent 70%),
+        var(--page);
+    background-attachment: fixed;
     color: var(--text);
     font-family: var(--face);
     font-size: var(--type-2);
@@ -278,7 +333,7 @@ body {
 
 /* What stands out is 500 and no more. */
 h1, h2, h3, h4, h5, h6, strong, b, th, dt {
-    font-weight: 500;
+    font-weight: 600;
 }
 
 /* A word that leads on is text with a line under it, and the line answers the pointer. */
@@ -291,7 +346,7 @@ a {
 a:hover { text-decoration-color: currentColor; }
 
 :focus-visible {
-    outline: 2px solid var(--signal-ink);
+    outline: 2px solid var(--accent-ink);
     outline-offset: 2px;
     border-radius: var(--corner-mark);
 }
@@ -423,15 +478,15 @@ details[open] > summary:focus ~ * { animation: come-to-light var(--time-base) va
 .t-display {
     font-size: clamp(var(--type-5), 7vw, var(--type-6));
     line-height: var(--leading-tight);
-    font-weight: 300;
+    font-weight: 650;
 }
-.t-h1 { font-size: var(--type-4); line-height: var(--leading-head); font-weight: 500; }
+.t-h1 { font-size: 24px; line-height: var(--leading-head); font-weight: 700; }
 .t-h2 { font-size: var(--type-4); line-height: var(--leading-head); font-weight: 500; }
 .t-h3 { font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; }
 .t-body { font-size: var(--type-2); line-height: var(--leading-body); }
 .t-body-sm { font-size: var(--type-1); line-height: var(--leading-body); }
 .t-label { font-size: var(--type-1); line-height: var(--leading-head); font-weight: 500; }
-.t-metric { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; }
+.t-metric { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 650; letter-spacing: -0.02em; }
 .t-overline { font-size: var(--type-0); line-height: var(--leading-head); font-weight: 500; }
 
 /* Directional glyphs mirror; logos, charts and numerals never do. */
@@ -604,3 +659,14 @@ html[dir='rtl'] .mirror {
     scrollbar-color: var(--border-strong) transparent;
     scrollbar-width: thin;
 }
+
+
+/* Where a figure leads it is heavy and close set; what follows the point is quiet beside it. */
+.num, .fig { letter-spacing: -0.012em; }
+
+/* The marks of a drawing come up once, when the page arrives. */
+@keyframes mark-rise { from { transform: scaleY(0); } }
+@keyframes mark-run { from { transform: scaleX(0); } }
+@keyframes mark-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes mark-appear { from { opacity: 0; } }
+@keyframes stream-on { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
