@@ -36,6 +36,6 @@ defineProps({
 /* Half filled, the way the page runs: what is behind is on the side the reading begins. */
 .walk__step--part .walk__mark { background: linear-gradient(to left, transparent 50%, var(--text) 50%); box-shadow: inset 0 0 0 1px var(--text-3); }
 html:not([dir='rtl']) .walk__step--part .walk__mark { background: linear-gradient(to right, var(--text) 50%, transparent 50%); }
-.walk__step--off { opacity: 0.55; }
+.walk__step--off { color: var(--on-shut); }
 .walk__step--off .walk__mark { box-shadow: inset 0 0 0 1px var(--line); }
 </style>

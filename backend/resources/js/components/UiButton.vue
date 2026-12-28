@@ -83,7 +83,7 @@ function whileItWaits(event) {
 .btn--block { width: 100%; }
 .btn__mark { flex: none; margin-inline-start: calc(-1 * var(--space-1)); }
 .btn:active:not(:disabled, [aria-disabled='true']) { transform: scale(0.97); }
-.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
 .btn[aria-disabled='true'] { cursor: progress; }
 .btn:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: var(--corner-pill); }
 /* The labels of these are measured in `contrast.test.mjs`, resting and under the pointer. */
@@ -127,6 +127,8 @@ function whileItWaits(event) {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--critical) 34%, transparent);
 }
 .btn--danger-quiet:hover:not(:disabled) { background: var(--danger-tint); }
+/* Shut: a quiet ground of its own whatever its rank, never the rank made pale. Lime stands on what can be pressed. */
+.btn:disabled { background: var(--shut); color: var(--on-shut); box-shadow: none; cursor: not-allowed; }
 .btn__spinner {
     width: 16px;
     height: 16px;

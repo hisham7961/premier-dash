@@ -13,6 +13,11 @@
     --pebble-lit: inset 0 1px 0 rgb(255 255 255 / 0.12);
     --halo: 0 0 0 4px color-mix(in srgb, var(--aqua-b) 26%, transparent);
     --reached: var(--aqua-b);
+    /* What is shut: flat, without the light of a pebble, and its words as well read as any. */
+    --shut: color-mix(in srgb, var(--text) 6%, transparent);
+    --on-shut: var(--text-3);
+    /* What did not happen or does not stand open: lines over the ground of the piece, thin enough for words to stand on. */
+    --hatched: repeating-linear-gradient(135deg, color-mix(in srgb, var(--text) 9%, transparent) 0 1.5px, transparent 1.5px 9px);
 }
 :root[data-theme='light'] {
     --well-shade: inset 0 1px 2px rgb(20 24 40 / 0.08);
@@ -51,7 +56,7 @@ input:where([type='radio']):not(.switch__input) { border-radius: var(--corner-pi
 :where(input[type='radio']):not(.switch__input)::before { inline-size: 9px; block-size: 9px; border-radius: var(--corner-pill); clip-path: none; }
 :where(input[type='checkbox']):not(.switch__input):indeterminate::before { clip-path: inset(41% 12%); }
 :where(input[type='checkbox'], input[type='radio']):not(.switch__input):is(:checked, :indeterminate)::before { scale: 1; }
-:where(input[type='checkbox'], input[type='radio']):disabled { opacity: 0.45; cursor: not-allowed; }
+:where(input[type='checkbox'], input[type='radio']):disabled { border-style: dashed; background: var(--shut); cursor: not-allowed; }
 :where(input[type='checkbox'], input[type='radio']):not(.switch__input):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 8px; }
 :where(input[type='radio']):not(.switch__input):focus-visible { border-radius: var(--corner-pill); }
 

@@ -60,7 +60,8 @@ const said = (cell, row) => (cell.held === row.total ? t('admin.roles.wholePart'
 </template>
 
 <style scoped>
-.matrix { overflow-x: auto; margin-inline: calc(-1 * var(--space-2)); }
+/* What is only read aloud lies in the box that scrolls, or it would widen the page. */
+.matrix { position: relative; overflow-x: auto; margin-inline: calc(-1 * var(--space-2)); }
 table { inline-size: 100%; border-collapse: separate; border-spacing: 0; }
 th { font-weight: var(--weight-word); }
 tbody th { padding: 0 var(--space-3); font-size: var(--type-1); text-align: start; white-space: nowrap; }
