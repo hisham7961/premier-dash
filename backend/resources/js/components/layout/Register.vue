@@ -166,6 +166,8 @@ html[data-theme='dark'] .is-wide .reg__on { background: linear-gradient(var(--fi
 .reg__head--tall .reg__held > .reg__count { font-size: var(--figure-great); }
 .reg__head--tall .reg__notes { margin-block-start: auto; padding-block: var(--space-3) var(--space-2); }
 .reg__head--tall .reg__notes :deep(.note__lines) { white-space: normal; text-wrap: pretty; }
+/* While a piece grows narrower its outline is still that of its former width. */
+.reg__head :deep(.piece__form) { max-inline-size: 100%; overflow: clip; }
 .reg__lead, .reg__drawing { min-inline-size: 0; max-inline-size: 100%; }
 /* A handful of things needs no tall piece. */
 .reg__head--tall .reg__lead:has(.beads--few) { min-block-size: 0; }

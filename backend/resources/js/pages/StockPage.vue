@@ -37,6 +37,7 @@
  */
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import NothingFound from '../components/records/NothingFound.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -102,7 +103,7 @@ const route = useRoute();
 // An address that asks for the batches past their day is about batches.
 const tab = ref(route.query.expired_only === undefined ? 'items' : 'lots');
 
-const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
+const { query, params, setPage, setPerPage, setSort, setFilter, isNarrowed, letAll } = useListQuery({
     defaults: { sort: 'quantity', direction: 'desc' },
     onChange: () => load(),
 });
@@ -409,13 +410,7 @@ onMounted(() => {
             -->
             <template v-if="tab === 'items'">
                 <StateBlock v-if="state === 'loading' && !rows.length" state="loading" :rows="6" />
-                <StateBlock
-                    v-else-if="!rows.length"
-                    state="empty"
-                    depth="panel"
-                    :body="t('stock.empty')"
-                    :retryable="false"
-                />
+                <NothingFound v-else-if="!rows.length" :narrowed="isNarrowed" :nothing="t('stock.empty')" @all="letAll" />
 
                 <div v-else class="items" :class="{ 'items--worth': valued }">
                     <div class="items__head" aria-hidden="true">
@@ -448,6 +443,7 @@ onMounted(() => {
                 @sort="setSort"
                 @retry="load"
             >
+                <template #nothing><NothingFound :narrowed="isNarrowed" :nothing="t('stock.empty')" @all="letAll" /></template>
                 <template #cell-product="{ row }">
                     <Party :name="row.product?.name ?? '—'" hue="amber" icon="products" :under="row.product?.sku ?? null" />
                 </template>

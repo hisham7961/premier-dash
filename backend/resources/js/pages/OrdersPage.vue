@@ -21,6 +21,7 @@
  * wrong, so this register states no total of its own.
  */
 import { computed, onMounted, watch } from 'vue';
+import NothingFound from '../components/records/NothingFound.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -60,7 +61,7 @@ const filters = useFilterStore();
 const terminology = useTerminologyStore();
 terminology.load();
 
-const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
+const { query, params, setPage, setPerPage, setSort, setFilter, isNarrowed, letAll } = useListQuery({
     defaults: { sort: 'date', direction: 'desc' },
     // Which row is open beside the list is the reading pane's word of the address, not a filter of the register.
     aside: ['open'],
@@ -277,7 +278,8 @@ watch(() => filters.query, () => year.load(), { deep: true });
                 </template>
 
                 <template #nothing>
-                    <StateBlock :state="state === 'loading' ? 'loading' : 'empty'" :rows="6" :body="state === 'loading' ? null : t('orders.empty')" :retryable="false" />
+                    <StateBlock v-if="state === 'loading'" state="loading" :rows="6" />
+                    <NothingFound v-else :narrowed="isNarrowed" :nothing="t('orders.empty')" @all="letAll" />
                 </template>
 
                 <template #reading="{ item }">

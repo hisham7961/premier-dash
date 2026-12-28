@@ -26,6 +26,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import Lanes from '../components/records/Lanes.vue';
 import UiButton from '../components/UiButton.vue';
 import OpenableName from '../components/OpenableName.vue';
+import NothingFound from '../components/records/NothingFound.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
@@ -83,7 +84,7 @@ const views = computed(() => [
     { value: 'segments', label: t('segments.viewSegments') },
 ]);
 
-const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
+const { query, params, setPage, setPerPage, setSort, setFilter, isNarrowed, letAll } = useListQuery({
     defaults: { sort: 'revenue', direction: 'desc' },
     onChange: () => load(),
 });
@@ -359,6 +360,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
                 @sort="onSort"
                 @retry="load"
             >
+                <template #nothing><NothingFound :narrowed="isNarrowed" :nothing="t('customers.empty')" @all="letAll" /></template>
                 <template #cell-name="{ row }">
                     <!-- dir="auto" because a Latin company name in an Arabic table otherwise
                          has its trailing punctuation moved to the other end: "AlNahda

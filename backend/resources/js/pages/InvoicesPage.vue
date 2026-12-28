@@ -17,6 +17,7 @@
  * record.
  */
 import { computed, onMounted, watch } from 'vue';
+import NothingFound from '../components/records/NothingFound.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -57,7 +58,7 @@ const filters = useFilterStore();
 const terminology = useTerminologyStore();
 terminology.load();
 
-const { query, params, setPage, setPerPage, setFilter } = useListQuery({
+const { query, params, setPage, setPerPage, setFilter, isNarrowed, letAll } = useListQuery({
     defaults: { sort: 'date', direction: 'desc' },
     aside: ['open'],
     onChange: () => load(),
@@ -218,7 +219,8 @@ watch(() => filters.query, () => owed.load(), { deep: true });
                 </template>
 
                 <template #nothing>
-                    <StateBlock :state="state === 'loading' ? 'loading' : 'empty'" :rows="6" :body="state === 'loading' ? null : t('invoices.empty')" :retryable="false" />
+                    <StateBlock v-if="state === 'loading'" state="loading" :rows="6" />
+                    <NothingFound v-else :narrowed="isNarrowed" :nothing="t('invoices.empty')" @all="letAll" />
                 </template>
 
                 <template #reading="{ item }">

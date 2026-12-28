@@ -218,7 +218,7 @@ const beneath = (line) => [
 .statement .bar { inline-size: 26%; }
 .bar__bed { position: relative; display: block; block-size: 12px; border-radius: var(--corner-pill); background: var(--ring-rest); }
 .bar__now { display: block; min-inline-size: 3px; block-size: 100%; border-radius: var(--corner-pill); background: linear-gradient(90deg, var(--hue-lit, var(--violet-lit)), var(--hue, var(--violet-hue))); }
-.bar__before { position: absolute; inset-block: -3px; inline-size: 3px; margin-inline-start: calc(-1 * var(--space-1)); border-radius: var(--corner-pill); background: var(--text); box-shadow: 0 0 0 2px var(--tile); }
+.bar__before { position: absolute; inset-block: -3px; inline-size: 3px; margin-inline-start: -1px; border-radius: var(--corner-pill); background: var(--text); box-shadow: 0 0 0 2px var(--tile); }
 
 .fold { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .fold > :first-child { transition: rotate var(--time-quick) var(--spring); }

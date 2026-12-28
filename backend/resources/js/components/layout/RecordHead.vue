@@ -111,6 +111,8 @@ const corner = computed(() => [560, props.stands]);
 </template>
 
 <style scoped>
+/* While a piece grows narrower its outline is still that of its former width. */
+.rec > :deep(.piece > .piece__form) { max-inline-size: 100%; overflow: clip; }
 .rec { position: relative; display: grid; gap: var(--frame-gap); min-width: 0; }
 .rec__piece { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) var(--space-5) var(--space-5); }
 .rec__back { margin: 0 0 calc(var(--space-3) * -1); font-size: var(--type-1); }

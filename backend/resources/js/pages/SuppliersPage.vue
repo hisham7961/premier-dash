@@ -21,6 +21,7 @@
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import NothingFound from '../components/records/NothingFound.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
@@ -56,7 +57,7 @@ const { t, locale } = useI18n();
 
 const filterOpen = ref(false);
 
-const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
+const { query, params, setPage, setPerPage, setSort, setFilter, isNarrowed, letAll } = useListQuery({
     defaults: { sort: 'committed', direction: 'desc' },
     onChange: () => load(),
 });
@@ -190,6 +191,7 @@ watch(() => filters.query, () => { load(); askOver(); }, { deep: true });
                 @sort="onSort"
                 @retry="load"
             >
+                <template #nothing><NothingFound :narrowed="isNarrowed" :nothing="t('suppliers.empty')" @all="letAll" /></template>
                 <template #cell-name="{ row }">
                     <!-- dir="auto" because a Latin company name in an Arabic table otherwise
                          has its trailing punctuation moved to the other end. -->

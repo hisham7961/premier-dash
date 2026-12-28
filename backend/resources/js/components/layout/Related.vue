@@ -56,10 +56,12 @@ const withheld = computed(() => (props.told !== null && props.told.state !== und
 </template>
 
 <style scoped>
-.rel { min-width: 0; }
+.rel { container-type: inline-size; min-width: 0; }
 .rel__withheld, .rel__nothing { margin: 0; font-size: var(--type-1); color: var(--text-2); line-height: var(--leading-body); }
 .rel__list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .rel__row { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--corner-inner); background: var(--up); color: inherit; text-decoration: none; transition: background-color var(--time-quick) var(--spring); }
 .rel__mark { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: var(--corner-pill); background: color-mix(in srgb, var(--hue) 20%, var(--tile)); color: var(--hue-ink); }
 @media (hover: hover) { a.rel__row:hover { background: var(--body); } a.rel__row:hover :deep(.line__name) { text-decoration: underline; text-underline-offset: 4px; } }
+/* In a narrow part the amount stands under the number, which is never broken. */
+@container (max-width: 17rem) { .rel__row :deep(.line) { grid-template-columns: minmax(0, 1fr); } .rel__row :deep(.line > *) { grid-column: 1; justify-self: start; text-align: start; } }
 </style>

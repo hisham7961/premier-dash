@@ -37,9 +37,11 @@ test('each figure above the register opens the papers it counted, and an empty f
     await register(answer, {}, async (page) => {
         assert.deepEqual(narrowedBy(page), {});
 
-        const strip = page.all('a').filter((link) => /To check|Ended|60 days|In use|hold/.test(link.text()));
-        assert.equal(strip.length, 5);
-        await page.fire(strip.find((link) => link.text().includes('Ended')), 'click');
+        const views = page.all('button').filter((one) => /^\d+(To check|Ended|Ending within 60 days|In use|Under a legal hold)$/.test(one.text().replace(/\s*\n\s*/g, '')));
+        assert.equal(views.length, 5);
+        const lapsed = views.find((one) => one.text().includes('Ended'));
+        assert.match(lapsed.text(), /1/, 'the view says how many it holds');
+        await page.fire(lapsed, 'click');
 
         assert.deepEqual(narrowedBy(page), { state: 'active', expiry: 'lapsed', authoritative_expiry: '1' });
     });
@@ -81,7 +83,7 @@ test('an empty register says what would fill it, and a search that found nothing
     assert.ok(!empty.includes('Search'), 'there is nothing to search');
 
     const nothing = await read('/legal/documents?q=zz', { [LIST]: papers([], { summary: { total: 4 } }) });
-    assert.match(nothing, /Documents found\nShow all\nNo document matches\nChange the search/);
+    assert.match(nothing, /Documents found\n[\s\S]*Show all\nNo document matches\nChange the search/);
 });
 
 test('a search that found nothing says how many papers it could not look through', async () => {

@@ -14,6 +14,7 @@
  * signal is for.
  */
 import { computed, onMounted, watch } from 'vue';
+import NothingFound from '../components/records/NothingFound.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -58,7 +59,7 @@ const filters = useFilterStore();
 const terminology = useTerminologyStore();
 terminology.load();
 
-const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
+const { query, params, setPage, setPerPage, setSort, setFilter, isNarrowed, letAll } = useListQuery({
     defaults: { sort: 'sku', direction: 'asc' },
     onChange: () => load(),
 });
@@ -220,6 +221,7 @@ watch(() => filters.query, ask, { deep: true });
                 @sort="setSort"
                 @retry="load"
             >
+                <template #nothing><NothingFound :narrowed="isNarrowed" :nothing="t('products.empty')" @all="letAll" /></template>
                 <template #cell-name="{ row }">
                     <span class="product">
                         <Party :name="row.name ?? '—'" hue="amber" icon="products" />

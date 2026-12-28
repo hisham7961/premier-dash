@@ -13022,8 +13022,9 @@ export default {
         ofItsPart: 'حصته من قسمه',
         ofItsPartBefore: 'حصته من قسمه، والخط للفترة السابقة',
         papersByView: 'ما تحتاج إليه المستندات',
-        inMonth: 'في {month}',
-        letGo: 'إلغاء {what}',
+        noneMatch: 'لا شيء يطابق ما اخترته',
+        noneMatchBody: 'غيّر البحث أو الاختيار، أو أظهر الكل.',
+        letAll: 'إظهار الكل',
     },
     record: {
         standing: 'أين يقف',

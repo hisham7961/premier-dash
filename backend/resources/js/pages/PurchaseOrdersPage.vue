@@ -12,6 +12,7 @@
  * A row opens beside the list and stands in the address (`?open=`). `/purchase-orders/:id` draws the same record.
  */
 import { computed, onMounted } from 'vue';
+import NothingFound from '../components/records/NothingFound.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -41,7 +42,7 @@ import { moneyDecimals } from '../lib/money.js';
 
 const { t, locale } = useI18n();
 
-const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
+const { query, params, setPage, setPerPage, setSort, setFilter, isNarrowed, letAll } = useListQuery({
     defaults: { sort: 'date', direction: 'desc' },
     aside: ['open'],
     onChange: () => load(),
@@ -218,7 +219,8 @@ onMounted(() => {
                 </template>
 
                 <template #nothing>
-                    <StateBlock :state="state === 'loading' ? 'loading' : 'empty'" :rows="6" :body="state === 'loading' ? null : t('purchases.empty')" :retryable="false" />
+                    <StateBlock v-if="state === 'loading'" state="loading" :rows="6" />
+                    <NothingFound v-else :narrowed="isNarrowed" :nothing="t('purchases.empty')" @all="letAll" />
                 </template>
 
                 <template #reading="{ item }">

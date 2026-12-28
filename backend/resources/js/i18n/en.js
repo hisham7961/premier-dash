@@ -12456,8 +12456,9 @@ export default {
         ofItsPart: 'Its share',
         ofItsPartBefore: 'Its share, and the stroke for the period before',
         papersByView: 'What the papers want',
-        inMonth: 'In {month}',
-        letGo: 'Let go of {what}',
+        noneMatch: 'Nothing matches',
+        noneMatchBody: 'Change the search or what is chosen, or show them all.',
+        letAll: 'Show all',
     },
     record: {
         standing: 'Where it stands',

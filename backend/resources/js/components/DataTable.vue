@@ -184,6 +184,7 @@ function ariaSort(column) {
              the reader has not been granted, and offering it is how a refusal reads as a
              fault. `StateBlock` already withholds the button for `forbidden`; this says so. -->
         <StateBlock v-else-if="refusal" :state="refusal" @retry="$emit('retry')" />
+        <slot v-else-if="!rows.length && $slots.nothing" name="nothing" />
         <StateBlock v-else-if="!rows.length" state="empty" :body="emptyText ?? t('table.noResults')" :retryable="false">
             <UiButton v-if="narrowing.isNarrowed.value" size="sm" @click="narrowing.clear()">{{ t('app.letAllIn') }}</UiButton>
         </StateBlock>
