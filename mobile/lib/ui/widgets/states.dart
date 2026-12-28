@@ -274,9 +274,18 @@ class AsyncViewState<T> extends State<AsyncView<T>>
 /// A plain column and not a lazy list: a region scrolled out of a lazy list is thrown away, and
 /// it would ask its question again each time the reader scrolled back to it.
 class SectionedPage extends StatefulWidget {
-  const SectionedPage({super.key, required this.child, this.padding});
+  const SectionedPage({super.key, required Widget this.child, this.padding})
+    : slivers = const [],
+      controller = null;
 
-  final Widget child;
+  /// A page that is built as it is read. Its slivers keep their own room.
+  const SectionedPage.long({super.key, required this.slivers, this.controller})
+    : child = null,
+      padding = null;
+
+  final Widget? child;
+  final List<Widget> slivers;
+  final ScrollController? controller;
 
   /// The room of a page, unless something else is said.
   final EdgeInsetsGeometry? padding;
@@ -299,12 +308,18 @@ class SectionedPageState extends State<SectionedPage> {
   @override
   Widget build(BuildContext context) => RefreshIndicator(
     onRefresh: refresh,
-    child: SingleChildScrollView(
-      // A page shorter than the screen can still be pulled down.
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: widget.padding ?? pageRoom(context),
-      child: SizedBox(width: double.infinity, child: widget.child),
-    ),
+    // A page shorter than the screen can still be pulled down.
+    child: widget.child == null
+        ? CustomScrollView(
+            controller: widget.controller,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: widget.slivers,
+          )
+        : SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: widget.padding ?? pageRoom(context),
+            child: SizedBox(width: double.infinity, child: widget.child),
+          ),
   );
 }
 
@@ -330,6 +345,7 @@ class AsyncSection<T> extends StatefulWidget {
     this.initial,
     this.rows = 3,
     this.panel = false,
+    this.shape,
     this.beside,
   });
 
@@ -350,6 +366,9 @@ class AsyncSection<T> extends StatefulWidget {
   /// The shape of what is coming: how many rows, and whether a large figure leads them.
   final int rows;
   final bool panel;
+
+  /// The same, for a region that comes in another shape: a drawing, a lead.
+  final Widget? shape;
 
   @override
   State<AsyncSection<T>> createState() => AsyncSectionState<T>();
@@ -413,7 +432,8 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
     if (result.isLoading || result.state == LoadState.idle) {
       return widget.title != null
           ? const SizedBox.shrink()
-          : PanelSkeleton(rows: widget.rows, panel: widget.panel, scrollable: false);
+          : widget.shape ??
+                PanelSkeleton(rows: widget.rows, panel: widget.panel, scrollable: false);
     }
 
     return Padding(

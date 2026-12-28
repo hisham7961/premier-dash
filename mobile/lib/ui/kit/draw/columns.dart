@@ -24,6 +24,8 @@ class Columns extends StatefulWidget {
     this.hasReadout = true,
     this.hasTable = true,
     this.goodIsUp,
+    this.waitsForFinger = false,
+    this.isTable,
   });
 
   final List<Plot> plots;
@@ -48,6 +50,12 @@ class Columns extends StatefulWidget {
   /// Colours what is below nothing: true where that is worse, false where it is better.
   final bool? goodIsUp;
 
+  /// Nothing is chosen until the finger chooses: the page shows the whole until then.
+  final bool waitsForFinger;
+
+  /// Whether it stands as a table, where the page has the button for it. Null leaves both to the drawing.
+  final bool? isTable;
+
   @override
   State<Columns> createState() => _ColumnsState();
 }
@@ -56,7 +64,9 @@ class _ColumnsState extends State<Columns> {
   int? _own;
 
   int? get _chosen {
-    final chosen = widget.chosen ?? _own ?? _lastKnown(widget.plots);
+    final chosen = widget.waitsForFinger
+        ? widget.chosen
+        : widget.chosen ?? _own ?? _lastKnown(widget.plots);
 
     return chosen == null || chosen >= widget.plots.length ? null : chosen;
   }
@@ -81,6 +91,7 @@ class _ColumnsState extends State<Columns> {
     return Drawing(
       says: widget.says,
       hasTable: widget.hasTable,
+      isTable: widget.isTable,
       rows: plots.every((one) => one.value == null)
           ? const []
           : [
@@ -231,7 +242,7 @@ class _Columns extends Painted {
 
   /// As many names as there is room for, and always the one that is chosen.
   void _names(Canvas canvas, Size size, double slot, double high) {
-    final widest = plots.map((one) => widthOf(one.label)).reduce(math.max) + 5;
+    final widest = plots.map((one) => widthOf(one.label)).reduce(math.max) + 11;
     final step = math.max(1, (widest / slot).ceil());
     final top = high + 8;
     double middle(int index, double width) =>

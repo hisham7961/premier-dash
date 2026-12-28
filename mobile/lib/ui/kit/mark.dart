@@ -93,22 +93,37 @@ class NewsMark extends StatelessWidget {
 
 /// Says that a figure is worked out from an approximation: hatched, like everything that has not happened.
 class EstimateMark extends StatelessWidget {
-  const EstimateMark(this.word, {super.key});
+  const EstimateMark(this.word, {super.key, this.isSignOnly = false});
 
   final String word;
 
+  /// The hatched mark alone, in a column of figures where the word would stand on every line. Whoever hears the page
+  /// is told the word.
+  final bool isSignOnly;
+
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      SizedBox.square(
-        dimension: TypeStep.zero,
-        child: Hatched(radius: BorderRadius.circular(Corner.mark - 1), step: 4),
-      ),
-      const SizedBox(width: Space.one + 1),
-      Flexible(
-        child: Text(word, style: context.type.bodySmall?.copyWith(color: context.shades.text3)),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) => isSignOnly
+      ? Semantics(
+          label: word,
+          child: SizedBox.square(
+            dimension: TypeStep.zero,
+            child: Hatched(radius: BorderRadius.circular(Corner.mark - 1), step: 4),
+          ),
+        )
+      : Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox.square(
+              dimension: TypeStep.zero,
+              child: Hatched(radius: BorderRadius.circular(Corner.mark - 1), step: 4),
+            ),
+            const SizedBox(width: Space.one + 1),
+            Flexible(
+              child: Text(
+                word,
+                style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+              ),
+            ),
+          ],
+        );
 }

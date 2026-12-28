@@ -166,6 +166,44 @@ class ChoiceRow extends StatelessWidget {
   }
 }
 
+/// One of several on the page itself, each with a line that tells it from the others.
+class Choices<T> extends StatelessWidget {
+  const Choices({super.key, required this.choices, required this.chosen, required this.onChoose});
+
+  /// What can be chosen, its name, and a line about it.
+  final List<(T, String, String?)> choices;
+  final T? chosen;
+
+  /// Null while nothing can be chosen.
+  final ValueChanged<T>? onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 2,
+      children: [
+        for (final (value, name, about) in choices)
+          ChoiceRow(
+            name,
+            about: about,
+            isChosen: value == chosen,
+            onTap: onChoose == null
+                ? null
+                : () {
+                    Feel.choose();
+                    onChoose!(value);
+                  },
+          ),
+      ],
+    );
+
+    return Ground.isUnder(context)
+        ? rows
+        : Tile(padding: const EdgeInsets.all(Space.two), child: rows);
+  }
+}
+
 class _SheetHead extends StatelessWidget {
   const _SheetHead({this.title, this.about});
 

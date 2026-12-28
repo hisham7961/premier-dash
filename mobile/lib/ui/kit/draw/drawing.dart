@@ -104,6 +104,7 @@ class Drawing extends StatefulWidget {
     required this.child,
     this.readout,
     this.hasTable = true,
+    this.isTable,
   });
 
   /// The finding, or what is drawn, for whoever hears the page.
@@ -119,8 +120,28 @@ class Drawing extends StatefulWidget {
   /// False where the same stands beside the drawing in words already.
   final bool hasTable;
 
+  /// Whether it stands as a table, where the page has the [TableTurn] in a line of its own. Null leaves both to it.
+  final bool? isTable;
+
   @override
   State<Drawing> createState() => _DrawingState();
+}
+
+/// Turns a drawing into its table and back.
+class TableTurn extends StatelessWidget {
+  const TableTurn({super.key, required this.isTable, required this.onTurn});
+
+  final bool isTable;
+  final VoidCallback onTurn;
+
+  @override
+  Widget build(BuildContext context) => RoundAct(
+    isTable ? Signs.insight : Signs.rows,
+    says: Strings.of(context)(isTable ? 'kit.drawing' : 'kit.table'),
+    ground: const Color(0x00000000),
+    ink: context.shades.text2,
+    onPressed: onTurn,
+  );
 }
 
 class _DrawingState extends State<Drawing> {
@@ -131,16 +152,12 @@ class _DrawingState extends State<Drawing> {
     final strings = Strings.of(context);
     if (widget.rows.isEmpty) return Blank(title: strings('metric.noData'), room: Room.row);
 
-    final asTable = widget.hasTable && (_asTable ?? MediaQuery.accessibleNavigationOf(context));
-    final turn = !widget.hasTable
+    final asTable =
+        widget.hasTable &&
+        (widget.isTable ?? _asTable ?? MediaQuery.accessibleNavigationOf(context));
+    final turn = !widget.hasTable || widget.isTable != null
         ? null
-        : RoundAct(
-            asTable ? Signs.insight : Signs.rows,
-            says: strings(asTable ? 'kit.drawing' : 'kit.table'),
-            ground: const Color(0x00000000),
-            ink: context.shades.text2,
-            onPressed: () => setState(() => _asTable = !asTable),
-          );
+        : TableTurn(isTable: asTable, onTurn: () => setState(() => _asTable = !asTable));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

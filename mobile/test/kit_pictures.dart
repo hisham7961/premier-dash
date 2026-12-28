@@ -18,6 +18,7 @@ import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart';
 
 import 'fonts.dart';
+import 'kit_pages.dart';
 
 final _directory = Platform.environment['SHOT_DIR'] ?? '${Directory.current.path}/test/shots';
 
@@ -344,48 +345,78 @@ final _pages = <String, List<Widget> Function(bool ar)>{
   ],
 };
 
+Widget _app(String corner, Widget home) {
+  final [locale, theme, ...] = corner.split('-');
+
+  return MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: theme == 'dark' ? AppTheme.dark() : AppTheme.light(),
+    locale: Locale(locale),
+    supportedLocales: const [Locale('ar'), Locale('en')],
+    localizationsDelegates: const [
+      Strings.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: home,
+  );
+}
+
+Future<void> _draw(WidgetTester tester, String name, Widget app, Size size) async {
+  debugDisableShadows = false;
+  tester.view
+    ..physicalSize = size * 2
+    ..devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(app);
+  await tester.pump(const Duration(milliseconds: 500));
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile(Uri.file('$_directory/kit-$name.png')),
+  );
+  debugDisableShadows = true;
+}
+
 void main() {
   setUpAll(loadTestFonts);
+  final corners = (Platform.environment['SHOT_CORNERS'] ?? 'ar-dark,ar-light,en-light').split(',');
+  final wanted = Platform.environment['SHOT_PAGES']?.split(',');
 
-  for (final page in _pages.entries) {
-    for (final corner
-        in (Platform.environment['SHOT_CORNERS'] ?? 'ar-dark,ar-light,en-light').split(',')) {
-      testWidgets('${page.key} $corner', (tester) async {
-        final [locale, theme] = corner.split('-');
-        debugDisableShadows = false;
-        tester.view
-          ..physicalSize = const Size(390, 1400) * 2
-          ..devicePixelRatio = 2;
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(
-          MaterialApp(
-            debugShowCheckedModeBanner: false,
-            theme: theme == 'dark' ? AppTheme.dark() : AppTheme.light(),
-            locale: Locale(locale),
-            supportedLocales: const [Locale('ar'), Locale('en')],
-            localizationsDelegates: const [
-              Strings.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            home: Scaffold(
+  for (final corner in corners) {
+    for (final page in _pages.entries.where((one) => wanted?.contains(one.key) ?? true)) {
+      testWidgets(
+        '${page.key} $corner',
+        (tester) => _draw(
+          tester,
+          '${page.key}-$corner',
+          _app(
+            corner,
+            Scaffold(
               body: ListView(
                 padding: const EdgeInsets.all(12),
                 children: [
-                  for (final part in page.value(locale == 'ar'))
+                  for (final part in page.value(corner.startsWith('ar')))
                     Padding(padding: const EdgeInsets.only(bottom: 8), child: part),
                 ],
               ),
             ),
           ),
+          const Size(390, 1400),
+        ),
+      );
+    }
+    // A corner may name its width: ar-dark-1024.
+    for (final page in wholePages.entries.where((one) => wanted?.contains(one.key) ?? true)) {
+      testWidgets('page ${page.key} $corner', (tester) {
+        final wide = double.parse(corner.split('-').elementAtOrNull(2) ?? '390');
+
+        return _draw(
+          tester,
+          '${page.key}-$corner',
+          _app(corner, page.value(corner.startsWith('ar'))),
+          Size(wide, wide > 700 ? 900 : 1100),
         );
-        await tester.pump(const Duration(milliseconds: 500));
-        await expectLater(
-          find.byType(MaterialApp),
-          matchesGoldenFile(Uri.file('$_directory/kit-${page.key}-$corner.png')),
-        );
-        debugDisableShadows = true;
       });
     }
   }
