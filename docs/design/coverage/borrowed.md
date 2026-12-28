@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 236 | 1209 | 129 |
+| Ruled paper (`paper`) | 228 | 1209 | 149 |
 | A flow in bands (`flow`) | 5 | 45 | 4 |
-| A heading that states the finding (`finding`) | 13 | 18 | 4 |
-| Any of the three | 254 | 1211 of 2842 | 130 |
+| A heading that states the finding (`finding`) | 18 | 22 | 10 |
+| Any of the three | 251 | 1211 of 2844 | 150 |
 
 ## Where mending reaches furthest
 
@@ -19,7 +19,7 @@ A place in a shared part goes from every surface at once.
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (192 lines)
 - paper, `screens/legal/paper_pieces.dart:550`: a line over each row (178 lines)
 - paper, `components/charts/ChartFrame.vue:125`: .drawn__table :is(th, td) has a line of its own (124 lines)
-- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (65 lines)
+- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (77 lines)
 - paper, `screens/legal/paper_pieces.dart:629`: a line between one row and the next (61 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (43 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (43 lines)
@@ -56,6 +56,7 @@ A place in a shared part goes from every surface at once.
 
 ## A flow, or a heading that states the finding
 
+- finding, `components/access/RoleRecord.vue:54`: "{n} permissions" (1 lines)
 - flow, `components/charts/flow.js:136`: a shape with edges that curve (1 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (43 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (43 lines)
@@ -64,8 +65,12 @@ A place in a shared part goes from every surface at once.
 - finding, `components/legal/law/TriedOut.vue:50`: "{n} cases came out wrong" (1 lines)
 - flow, `kit/draw/flow.dart:209`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:211`: a shape with edges that curve (1 lines)
-- finding, `pages/admin/ErrorsPage.vue:343`: "The last {count} occurrences" (1 lines)
-- finding, `pages/admin/ReconciliationPage.vue:513`: "{n} periods" (1 lines)
+- finding, `pages/admin/BenchmarksPage.vue:273`: "No corpus is installed" (1 lines)
+- finding, `pages/admin/ErrorsPage.vue:268`: "The last {count} occurrences" (1 lines)
+- finding, `pages/admin/PermissionCenterPage.vue:319`: "Companies this person may read" (1 lines)
+- finding, `pages/admin/ReconciliationPage.vue:361`: "The comparison did not begin" (1 lines)
+- finding, `pages/admin/SyncPage.vue:421`: "This account is not synchronised for now" (1 lines)
+- finding, `pages/admin/SyncPage.vue:427`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/AssistantPage.vue:714`: "Tick the ones this question is about — up to {n}." (1 lines)
 - finding, `pages/legal/RisksPage.vue:211`: "Only one of these can be charged" (1 lines)
 - finding, `screens/enterprise/treasury/accounts_screen.dart:215`: "{n} that ended" (1 lines)
@@ -275,9 +280,32 @@ Built of the new parts, and not finished:
 
 And 115 that wait for their redesign.
 
-## Settings and administration (29 of 45 lines)
+## Settings and administration (29 of 47 lines)
 
-29 that wait for their redesign.
+Built of the new parts, and not finished:
+
+- `web:admin.recovery`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:admin.users`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:admin.permissions`: finding ×1, paper ×1; first pages/admin/PermissionCenterPage.vue:319
+- `web:admin.recoveries`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:admin.files`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:admin.roles`: finding ×1, paper ×1; first components/access/RoleRecord.vue:54
+- `web:admin.companies`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:admin.odoo`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:admin.sync`: finding ×2, paper ×2; first pages/admin/SyncPage.vue:421
+- `web:admin.brands`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:admin.thresholds`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:admin.ai`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:admin.benchmarks`: finding ×1, paper ×2; first pages/admin/BenchmarksPage.vue:273
+- `web:admin.dataQuality`: paper ×1; first components/DateFilterSheet.vue:406
+- `web:admin.reconciliation`: finding ×1, paper ×1; first pages/admin/ReconciliationPage.vue:361
+- `web:admin.accounts`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:admin.audit`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:admin.errors`: finding ×1, paper ×2; first pages/admin/ErrorsPage.vue:268
+- `web:admin.integrations`: paper ×2; first components/layout/SheetPart.vue:37
+- `web:settings`: paper ×2; first components/layout/SheetPart.vue:37
+
+And 9 that wait for their redesign.
 
 ## Between the centers (75 of 344 lines)
 

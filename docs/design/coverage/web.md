@@ -6,11 +6,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
 | Rows of tabs | 87 | 30 | 45 | 0 |
-| Dialogs and forms over a page | 704 | 0 | 285 | 0 |
-| Questions before an act | 173 | 11 | 80 | 0 |
-| Forms in a page | 53 | 22 | 34 | 0 |
+| Dialogs and forms over a page | 709 | 0 | 286 | 0 |
+| Questions before an act | 156 | 11 | 80 | 0 |
+| Forms in a page | 57 | 22 | 34 | 0 |
 | Filters and searches | 138 | 53 | 82 | 0 |
-| Side panels | 41 | 0 | 34 | 0 |
+| Side panels | 42 | 0 | 34 | 0 |
 | Steps and wizards | 27 | 0 | 12 | 0 |
 | Outside pages | 7 | 0 | 7 | 0 |
 | Pages of an error | 1 | 0 | 1 | 0 |
@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 194 | 105 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1094 | 815 | 1178 | 0 |
+| Parts | 1098 | 815 | 1179 | 0 |
 | Tables | 33 | 0 | 20 | 0 |
 | Drawings | 16 | 10 | 23 | 0 |
-| All | 2852 | 1595 | 2842 | 0 |
+| All | 2849 | 1595 | 2844 | 0 |
 
 15 that the release before had and this one has not.
 
@@ -44,7 +44,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Strategy (`strategy`) | 259 | 124 | 347 | 416 |
 | AI workforce and virtual office (`workforce`) | 290 | 108 | 348 | 669 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 87 | 214 |
-| Settings and administration (`settings`) | 84 | 38 | 24 | 48 |
+| Settings and administration (`settings`) | 77 | 38 | 28 | 50 |
 | Between the centers (`shared`) | 65 | 1 | 278 | 348 |
 
 ## Entrance (18 lines, 4 surfaces within them)
@@ -96,7 +96,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:LedgerTable` | table | in it | |
 | ····· | `web:targets` | T3 Register | `/targets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:targets.editTarget` | dialog | in it | |
-| | `question:app.delete@TargetsPage` | question | in it | |
+| | `question:app.delete` | question | in it | |
 | ····· | `web:exports` | T3 Register | `/exports` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:ExportsPage` | filter | in it | |
 | ····· | `web:definitions` | T3 Register | `/definitions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1510,7 +1510,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `file:File.template` | file | `/api/v1/enterprise/companies/{entity}/files/kinds/{kind}/template` |  |
 | ····· | `file:View.file` | file | `/api/v1/enterprise/views/{view}/file` |  |
 
-## Settings and administration (21 lines, 79 surfaces within them)
+## Settings and administration (22 lines, 74 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1518,12 +1518,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:RecoveryPage.agree@RecoveryPage`*, `dialog:RecoveryPage.agree@RecoveryPage~2`* | question | in it | |
 | | `dialog:RecoveryPage` | dialog | in it | |
 | ····· | `web:admin.users` | T3 Register | `/admin/users` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:app.edit@UsersPage`, `dialog:admin.users.setPasswordTitle`, `dialog:admin.users.restoredTitle`* | dialog | in it | |
-| | `question:admin.users.remove` | question | in it | |
+| | `dialog:app.edit@UsersPage`, `dialog:admin.users.setPasswordTitle`, `dialog:admin.users.remove`, `dialog:admin.users.restoredTitle`* | dialog | in it | |
+| | `form:UsersPage`, `form:UsersPage~2` | form | in it | |
+| | `part:access/PersonRecord`* | part | in it | |
 | ····· | `web:admin.permissions` | T9 Settings | `/admin/permissions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:PermissionCenterPage.filter` | tabs | in it | |
 | | `dialog:permissions.byCompany.give` | dialog | in it | |
 | | `filter:PermissionCenterPage` | filter | in it | |
+| | `panel:PermissionCenterPage` | panel | in it | |
 | | `part:access/CompanyGrants`, `part:access/WhoDecides`* | part | in it | |
 | ····· | `web:admin.recoveries` | T3 Register | `/admin/recoveries` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:recovery.open`*, `dialog:recovery.terms.change` | dialog | in it | |
@@ -1531,39 +1533,32 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:admin.files` | T3 Register | `/admin/files` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:filesAside.destroyTitle` | dialog | in it | |
 | ····· | `web:admin.roles` | T9 Settings | `/admin/roles` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
-| | `dialog:app.edit@RolesPage` | dialog | in it | |
-| | `question:app.delete@RolesPage` | question | in it | |
+| | `dialog:app.edit@RolesPage`, `dialog:app.delete` | dialog | in it | |
+| | `form:RolesPage` | form | in it | |
+| | `part:access/RoleRecord`* | part | in it | |
 | ····· | `web:admin.companies` | T9 Settings | `/admin/companies` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
-| | `question:admin.companies.takeOutConfirm`* | question | in it | |
+| | `dialog:app.edit@CompaniesPage` | dialog | in it | |
 | ····· | `web:admin.odoo` | T9 Settings | `/admin/odoo` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:admin.odoo.addAccount`, `dialog:admin.odoo.keyEndTitle`, `dialog:admin.odoo.removeAccount`, `dialog:admin.odoo.clearKey`, `dialog:admin.odoo.setup.act.goLive`* | dialog | in it | |
-| | `question:AuthorizedHosts.takeBack`*, `question:admin.odoo.hosts.takeOverConfirm`*, `question:admin.odoo.inside.closeConfirm`*, `question:admin.odoo.setup.authoriseConfirm`*, `question:admin.odoo.testConfirmFor`*, `question:admin.odoo.approval.confirm`*, `question:admin.odoo.approval.revokeConfirm`* | question | in it | |
-| | `form:AuthorizedHosts`, `form:KeyDialog`, `form:PrivateDestination`, `form:ProtocolCard` | form | in it | |
+| | `form:AuthorizedHosts`, `form:KeyDialog`, `form:PrivateDestination`, `form:ProtocolCard`, `form:OdooPage`, `form:OdooPage~2` | form | in it | |
 | | `steps:PrivateDestination`, `steps:SetupGuide` | steps | in it | |
-| | `part:odoo/AddConnectionDialog`, `part:odoo/ConnectionCompanies`, `part:odoo/ConnectionList`, `part:odoo/ReleaseDifferences`, `part:odoo/RemoveConnectionDialog` | part | in it | |
+| | `part:odoo/AddConnectionDialog`, `part:odoo/ConnectionCompanies`, `part:odoo/ReleaseDifferences`, `part:odoo/RemoveConnectionDialog` | part | in it | |
 | ····· | `web:admin.sync` | T9 Settings | `/admin/sync` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `question:admin.sync.invoiceLines.readAgainConfirm`*, `question:admin.sync.invoiceLines.allowConfirm`*, `question:admin.sync.control.*`* | question | in it | |
 | | `filter:SyncPage` | filter | in it | |
 | | `part:odoo/FirstReading`, `part:odoo/InvoiceLines` | part | in it | |
-| ····· | `web:admin.brands` | T9 Settings | `/admin/brands` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| ····· | `web:admin.brands` | T9 Settings | `/admin/brands` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:app.edit@BrandsPage`, `dialog:admin.brands.addMapping` | dialog | in it | |
-| | `question:app.delete@BrandsPage` | question | in it | |
 | ····· | `web:admin.thresholds` | T9 Settings | `/admin/thresholds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:app.edit@ThresholdsPage` | dialog | in it | |
-| | `question:app.confirm` | question | in it | |
 | ····· | `web:admin.ai` | T9 Settings | `/admin/ai` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:AiPage`, `dialog:ai.models.verifyTitle` | dialog | in it | |
-| | `form:ConversationsKept`, `form:AiPage`, `form:AiPage~2` | form | in it | |
+| | `dialog:AiPage@AiPage`*, `dialog:AiPage@AiPage~2`* | dialog | in it | |
+| | `form:ConversationsKept`, `form:AiPage` | form | in it | |
 | ····· | `web:admin.benchmarks` | T10 Comparison | `/admin/benchmarks` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:BenchmarksPage.tab` | tabs | in it | |
 | ····· | `web:admin.dataQuality` | T3 Register | `/admin/data-quality` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:DataQualityPage.group` | tabs | in it | |
 | ····· | `web:admin.reconciliation` | T6 Paper | `/admin/reconciliation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `question:reconciliation.runConfirm`* | question | in it | |
 | | `filter:ReconciliationPage` | filter | in it | |
 | ····· | `web:admin.accounts` | T9 Settings | `/admin/accounts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:AccountCategoriesPage.side` | tabs | in it | |
-| | `question:AccountCategoriesPage.classify`* | question | in it | |
 | | `filter:AccountCategoriesPage` | filter | in it | |
 | | `part:AccountRoleSheet` | part | in it | |
 | ····· | `web:admin.audit` | T12 Calendar and timeline | `/admin/audit` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1572,9 +1567,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:ErrorsPage` | filter | in it | |
 | | `part:legal/work/LegalWorkHealth` | part | in it | |
 | ····· | `web:admin.integrations` | T9 Settings | `/admin/integrations` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| | `dialog:IntegrationsPage.label`* | dialog | in it | |
 | ····· | `web:settings` | T9 Settings | `/settings` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| | `tabs:WordsAndTheme.locale`*, `tabs:WordsAndTheme.ui.theme`* | tabs | in it | |
 | | `dialog:settings.enableTwoFactor`, `dialog:settings.regenerate`*, `dialog:settings.secondFactor.offTitle`*, `dialog:settings.federated.removeOf`*, `dialog:settings.revokeOf`, `dialog:settings.revokeAll` | dialog | in it | |
-| | `part:access/AuthenticatorSetup`*, `part:access/QrPicture`*, `part:access/RecoveryCodes`*, `part:access/SecondFactor` | part | in it | |
+| | `part:access/AuthenticatorSetup`*, `part:access/QrPicture`*, `part:access/RecoveryCodes`*, `part:access/SecondFactor`, `part:access/SignedInDevices`*, `part:access/WordsAndTheme`* | part | in it | |
+| ····· | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
 ## Between the centers (65 lines, 0 surfaces within them)
@@ -1620,15 +1618,15 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 13 pages, not reached: no press led to it |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ···k· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 184 pages |  |
+| ···k· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 198 pages |  |
 | ····· | `panel:Workbench` | panel | components/layout/Workbench.vue, not reached: it is no part of a page |  |
-| ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 275 pages |  |
+| ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 285 pages |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:PeriodPicker` | filter | components/legal/PeriodPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `filter:PickField` | filter | components/legal/PickField.vue, on 263 pages |  |
 | ···k· | `filter:PickSeveral` | filter | components/legal/PickSeveral.vue, on 269 pages |  |
 | ····· | `form:PlainForm` | form | components/legal/PlainForm.vue, on 19 pages |  |
-| ···k· | `filter:SearchField` | filter | components/legal/SearchField.vue, on 59 pages, not reached: its page has more to press than one visit presses |  |
+| ···k· | `filter:SearchField` | filter | components/legal/SearchField.vue, on 60 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:ViewChoices` | filter | components/legal/ViewChoices.vue, on 421 pages |  |
 | ····· | `filter:ViewPicker` | filter | components/legal/ViewPicker.vue, on 137 pages |  |
 | ···k· | `filter:DocumentChoice` | filter | components/legal/documents/DocumentChoice.vue, on 5 pages |  |
