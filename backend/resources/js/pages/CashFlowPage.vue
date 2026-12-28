@@ -30,7 +30,7 @@ import PageHeader from '../components/PageHeader.vue';
 import LeadArea from '../components/layout/LeadArea.vue';
 import Sheet from '../components/layout/Sheet.vue';
 import SheetPart from '../components/layout/SheetPart.vue';
-import CashRiver from '../components/charts/CashRiver.vue';
+import Balance from '../components/charts/Balance.vue';
 import NoteLine from '../components/ui/NoteLine.vue';
 import MoneyText from '../components/MoneyText.vue';
 import StatusChip from '../components/StatusChip.vue';
@@ -174,11 +174,11 @@ const firstUnavailable = computed(() => {
 });
 
 /*
- * The water line of cash: the balance over what came in and went out, day by day. Only the buckets the chain could
- * value carry a balance — `BalanceChain` stops at the first flow it cannot value — and a day with none is a gap in the
- * line and not a nought.
+ * The balance of each day over what came in and went out on it: the columns of the days with the running total
+ * stepped over them. Only the buckets the chain could value carry a balance — `BalanceChain` stops at the first flow
+ * it cannot value — and a day with none is a gap in the line and not a nought.
  */
-const river = computed(() => buckets.value.map((row) => ({
+const balanceDays = computed(() => buckets.value.map((row) => ({
     key: row.bucket,
     name: formatDate(row.bucket, locale.value),
     balance: row.closing?.state === 'ok' ? row.closing.value : null,
@@ -193,7 +193,7 @@ const river = computed(() => buckets.value.map((row) => ({
  * An empty field under an axis of nought to one is a scale nobody worked out, so the drawing says in words that it has
  * nothing instead, and the table below still carries every period and the engine's reason for each.
  */
-const hasLine = computed(() => river.value.some((day) => day.balance !== null));
+const hasLine = computed(() => balanceDays.value.some((day) => day.balance !== null));
 
 /** How much of the horizon is not on the line, where it stops, and the engine's own reason for stopping there. */
 const truncation = computed(() => (dropped.value > 0 ? tn('cashFlow.bucketsWithoutClosing', dropped.value, {
@@ -202,7 +202,7 @@ const truncation = computed(() => (dropped.value > 0 ? tn('cashFlow.bucketsWitho
     reason: t(`metric.reason.${firstUnavailable.value?.reason}`, {}, t('metric.unavailable')),
 }) : null));
 
-/** The finding, where the chain reached a day below nought: the lowest it goes and the day it first falls. */
+/** The reading under the lowest balance, where the chain reached a day below nought: the day it first falls. */
 const finding = computed(() => (plan.value?.first_shortfall ? whenOf('shortfall', plan.value.first_shortfall) : null));
 
 const bucketColumns = computed(() => [
@@ -300,10 +300,10 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
                     />
                 </template>
 
-                <CashRiver
-                    v-if="river.length"
+                <Balance
+                    v-if="balanceDays.length"
                     :state="hasLine ? 'ready' : 'empty'"
-                    :days="river"
+                    :days="balanceDays"
                     :currency="meta?.currency"
                     :decimals="plan.minimum_cash?.decimals ?? 3"
                     :label="t('cashFlow.closing')"

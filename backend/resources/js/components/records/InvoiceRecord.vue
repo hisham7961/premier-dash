@@ -245,7 +245,8 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
           <template #cell-quantity="{ row }">
             <bdi>{{ formatNumber(row.quantity, { locale, decimals: 2 }) }}</bdi>
             <span v-if="row.unit" class="line__unit"><bdi>{{ row.unit }}</bdi></span>
-            <span v-else class="line__unit line__unit--missing" :title="t('orders.unitUnknown')">{{ '\u2014' }}</span>
+            <!-- Not a dash: a dash beside a quantity is read as a value. The word says what is missing, quietly. -->
+            <span v-else class="line__unit line__unit--missing">{{ t('orders.unitUnknown') }}</span>
           </template>
           <template #cell-unit_price="{ row }">
             <FigureText :value="row.unit_price" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
@@ -259,7 +260,8 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
           </template>
           <template #cell-tax="{ row }">
             <FigureText v-if="row.tax !== null" :value="row.tax" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
-            <span v-else class="line__missing" :title="t(`invoices.taxWithheld.${row.tax_unavailable_reason}`, {}, row.tax_unavailable_reason)">{{ '\u2014' }}</span>
+            <!-- A dash on the left of a figure in a column of money is read as a minus sign, which is the one thing it does not mean. -->
+            <span v-else class="line__missing" :title="t(`invoices.taxWithheld.${row.tax_unavailable_reason}`, {}, row.tax_unavailable_reason)">{{ t('metric.unavailable') }}</span>
             <span v-if="row.taxes === null" class="line__taxes line__taxes--unread">{{ t('status.line_tax_state.unread') }}</span>
             <span v-else-if="row.taxes.length" class="line__taxes"><bdi>{{ formatList(row.taxes.map(taxLabel), locale) }}</bdi></span>
           </template>

@@ -76,10 +76,8 @@ const columns = computed(() => [
 <template>
   <EnterprisePage :title="t('enterprise.hub.pages.follows')" :subtitle="word('subtitle')">
     <ResourceState :resource="answer" :rows="10">
-      <LeadArea v-if="rows.length > 0" :label="word('kindsFact')" :metric="{ state: 'ok', value: rows.length }" kind="count"
-                :facts="chosen > 0 ? [{ key: 'chosen', label: word('chosen'), metric: { state: 'ok', value: chosen }, kind: 'count' }] : []">
-        <template #change><p class="reads">{{ finding }}</p></template>
-      </LeadArea>
+      <LeadArea v-if="rows.length > 0" :label="word('kindsFact')" :metric="{ state: 'ok', value: rows.length }" kind="count" :finding="finding"
+                :facts="chosen > 0 ? [{ key: 'chosen', label: word('chosen'), metric: { state: 'ok', value: chosen }, kind: 'count' }] : []" />
       <Sheet :title="word('kind')" :notes="forAll">
         <SheetPart flush>
           <DataTable :columns="columns" :rows="rows">
@@ -105,7 +103,6 @@ const columns = computed(() => [
 
 <style scoped>
 /* The sentence that explains the figure stands under it as a reading, never as the heading (SYSTEM, 28 December). */
-.reads { margin: 0; max-inline-size: 60ch; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .name { font-weight: 500; }
 .quiet { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1); }

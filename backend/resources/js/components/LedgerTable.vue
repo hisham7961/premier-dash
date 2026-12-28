@@ -89,11 +89,16 @@ const about = (entry) => [entry.counterparty, inLocale(entry, 'journal', locale.
 <style scoped>
 .ledger { width: 100%; border-collapse: collapse; font-size: var(--type-1); line-height: var(--leading-body); }
 .ledger th { font-weight: 400; text-align: start; }
-.ledger th, .ledger td { padding: var(--space-2) var(--space-3); vertical-align: baseline; color: var(--text); }
+/*
+ * Deeper than it is wide: a row of two lines reads as one thing, so the room above and below it is plainly greater
+ * than the room between its own lines. That, and the figures at the point, hold one row apart from the next; no rule
+ * runs between two of them (SYSTEM.md, 28 December). The hairline under the head stays, and the stronger rule where
+ * one owner's entries give way to the next.
+ */
+.ledger th, .ledger td { padding: var(--space-3); vertical-align: baseline; color: var(--text); }
 .ledger :is(th, td):first-child { padding-inline-start: var(--space-4); }
 .ledger :is(th, td):last-child { padding-inline-end: var(--space-4); }
 .ledger thead th { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
-.ledger tr + tr td { border-block-start: 1px solid var(--border); }
 .ledger .figure { text-align: var(--side-of-figures); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ledger .date { white-space: nowrap; color: var(--text-muted); }
 .ledger .what { overflow-wrap: anywhere; }
@@ -114,9 +119,9 @@ const about = (entry) => [entry.counterparty, inLocale(entry, 'journal', locale.
     .ledger, .ledger tbody { display: block; }
     .ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .ledger tr { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); }
-    .ledger tr + tr { border-block-start: 1px solid var(--border); }
-    .ledger .is-owner + .is-account { border-block-start: 0; }
-    .ledger tr + tr td { border: 0; }
+    /* Folded, a row is held apart by the room round it, as it is wide. */
+    .ledger tr + tr { padding-block-start: var(--space-4); }
+    .ledger .is-owner + .is-account { padding-block-start: var(--space-1); }
     .ledger :is(th, td), .ledger :is(th, td):is(:first-child, :last-child), .ledger .is-owner th, .ledger .is-account th { padding: 0; }
     .ledger .date { font-size: var(--type-0); }
     .ledger .figure { display: flex; justify-content: space-between; gap: var(--space-3); }

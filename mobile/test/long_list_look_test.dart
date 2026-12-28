@@ -58,15 +58,19 @@ void main() {
     await _list(tester, 'en');
 
     expect(find.byType(DecoratedSliver), findsOneWidget);
-    expect(find.byType(Divider), findsNWidgets(2), reason: 'one line between two rows');
+    // A register is a panel: no hairline runs between two rows (`SYSTEM.md`, 28 December).
+    expect(find.byType(Divider), findsNothing, reason: 'no line between two rows');
     for (final card in tester.widgetList<Material>(
       find.descendant(of: find.byType(Card), matching: find.byType(Material)),
     )) {
       expect((card.color?.a ?? 0) == 0 || card.type == MaterialType.transparency, isTrue);
     }
-    // Rows follow one another with nothing but the line between them.
+    // What holds one row apart from the next is the room between them.
     final cards = find.byType(Card);
-    expect(tester.getTopLeft(cards.at(1)).dy - tester.getBottomLeft(cards.first).dy, 1);
+    expect(
+      tester.getTopLeft(cards.at(1)).dy - tester.getBottomLeft(cards.first).dy,
+      Space.two,
+    );
   });
 
   for (final (locale, edge) in [('ar', TextAlign.right), ('en', TextAlign.left)]) {

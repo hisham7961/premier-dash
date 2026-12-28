@@ -142,8 +142,9 @@ const usualSaid = computed(() => grid.value.forAll[0] ?? null);
 
 <style scoped>
 .streams { display: grid; margin: 0; padding: 0; list-style: none; }
-.stream { display: grid; gap: var(--space-2); padding-block: var(--space-4); border-block-start: 1px solid var(--border); }
-.stream:first-child { border-block-start: 0; padding-block-start: 0; }
+/* Held apart by the room between them: a list in a panel is not ruled paper (SYSTEM.md, 28 December). */
+.stream { display: grid; gap: var(--space-2); padding-block: var(--space-5); }
+.stream:first-child { padding-block-start: 0; }
 .stream:last-child { padding-block-end: 0; }
 .stream--off { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .stream__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }

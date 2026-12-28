@@ -74,11 +74,9 @@ const columns = computed(() => [
 <template>
   <EnterprisePage :title="t('enterprise.ties.pages.tolerances')" :subtitle="word('tolerancesSubtitle')">
     <ResourceState :resource="answer" :rows="6">
-      <LeadArea v-if="rules.length > 0" :label="word('mayPass')" :statement="statement"
+      <LeadArea v-if="rules.length > 0" :label="word('mayPass')" :statement="statement" :finding="finding"
                 :metric="statement === null ? { state: 'ok', value: theirs.length } : null" kind="count"
-                :facts="requests.length > 0 ? [{ key: 'waiting', label: word('waiting'), metric: { state: 'ok', value: requests.length }, kind: 'count' }] : []">
-        <template #change><p class="reads">{{ finding }}</p></template>
-      </LeadArea>
+                :facts="requests.length > 0 ? [{ key: 'waiting', label: word('waiting'), metric: { state: 'ok', value: requests.length }, kind: 'count' }] : []" />
       <Sheet :title="word('kind')" :notes="forAll">
         <!-- What waits for a second person stands first, where what waits always stands. -->
         <SheetPart v-if="requests.length > 0" :title="word('waiting')">
@@ -111,7 +109,6 @@ const columns = computed(() => [
 
 <style scoped>
 /* The sentence that explains the figure stands under it as a reading, never as the heading (SYSTEM, 28 December). */
-.reads { margin: 0; max-inline-size: 60ch; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .none { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 /* Said once over the table, so here it is for the ear alone. */
 .asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }

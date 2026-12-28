@@ -388,8 +388,9 @@ class MetricGrid extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Held apart by the room between them, not by a rule: a sheet is no ledger page (`SYSTEM.md`, 28 December).
           for (final (at, child) in children.indexed) ...[
-            if (at > 0) Divider(indent: edge, endIndent: edge),
+            if (at > 0) const SizedBox(height: Space.one),
             _Cell(
               isRow: true,
               room: EdgeInsets.symmetric(horizontal: edge, vertical: 11),
@@ -639,7 +640,7 @@ class TrendChart extends StatelessWidget {
       unit: unit == null ? '' : ' $unit',
     );
     return isBalance || points.length > _mostColumns
-        ? River(
+        ? Balance(
             daysOf(strings, points, grain: grain, partialFrom: partialFrom, isNotYet: isNotYet),
             says: says,
             measure: measure,

@@ -77,9 +77,7 @@ const columns = computed(() => [
 <template>
   <EnterprisePage :title="t('enterprise.ties.pages.money')" :subtitle="word('moneySubtitle')">
     <ResourceState :resource="agreed" :rows="5">
-      <LeadArea v-if="rows.length > 0" :label="word('tied')" :metric="{ state: 'ok', value: all }" kind="count" :facts="facts">
-        <template #change><p class="reads">{{ finding }}</p></template>
-      </LeadArea>
+      <LeadArea v-if="rows.length > 0" :label="word('tied')" :metric="{ state: 'ok', value: all }" kind="count" :facts="facts" :finding="finding" />
       <Sheet :title="word('agreedTitle')" :period="agreed.data.value ? word('agreedNote', { from: formatDate(agreed.data.value.meta.from, locale), to: formatDate(agreed.data.value.meta.to, locale) }) : null" :notes="forAll">
         <!-- The one act of the page: a number in hand, and both ways of it. -->
         <SheetPart :title="word('findTitle')" :note="word('numberHint')" beside>
@@ -116,7 +114,6 @@ const columns = computed(() => [
 
 <style scoped>
 /* The sentence that explains the figure stands under it as a reading, never as the heading (SYSTEM, 28 December). */
-.reads { margin: 0; max-inline-size: 60ch; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .find { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-bottom: var(--space-4); }
 .find > :first-child { flex: 0 1 340px; }
 .found { list-style: none; margin: 0; padding: 0; }

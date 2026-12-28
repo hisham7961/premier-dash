@@ -47,7 +47,7 @@ class ForecastChart extends StatelessWidget {
     final supposed = history.where((point) => point.isEstimate).length;
     String on(String bucket) => bucket.replaceAll(' ', 'T');
 
-    return River(
+    return Balance(
       [
         for (final point in history)
           Day(

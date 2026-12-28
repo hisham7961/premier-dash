@@ -38,12 +38,17 @@ test('a tile is named by its heading, and has a corner only where its reader may
     assert.match(await drawn('Tile', { title: 'Cash', rank: 'lead' }), /class="[^"]*\bink\b/);
 });
 
-test('what leads says the finding, whose figure it is, the figure whole and every fact beside it', async () => {
-    const said = words(await drawn('LeadArea', {
-        label: 'Net profit', finding: 'Of every 100 dinars 15.8 were left', period: 'December 2026', metric: kwd('235371.857'),
+test('what leads is named for what it holds, the figure leads and the reading stands under it', async () => {
+    const html = await drawn('LeadArea', {
+        label: 'Net profit', finding: 'Of every 100 invoiced, 15.8 was left', period: 'December 2026', metric: kwd('235371.857'),
         facts: [{ key: 'r', label: 'Revenue', metric: kwd('1744916.709') }, { key: 'p', label: 'Of the plan', text: '91.8%' }],
-    }, { beside: () => 'what waits' }));
-    for (const one of ['Of every 100 dinars 15.8 were left', 'December 2026', 'Net profit', '235,371', '.857', 'KWD', 'Revenue', '1,744,916', 'Of the plan', '91.8%', 'what waits']) assert.ok(said.includes(one), `${one} in ${said}`);
+    }, { beside: () => 'what waits' });
+    const said = words(html);
+    for (const one of ['Of every 100 invoiced, 15.8 was left', 'December 2026', 'Net profit', '235,371', '.857', 'KWD', 'Revenue', '1,744,916', 'Of the plan', '91.8%', 'what waits']) assert.ok(said.includes(one), `${one} in ${said}`);
+    // The heading names what the tile holds. It is not a sentence and it carries no figure (`SYSTEM.md`, 28 December).
+    const title = html.match(/class="[^"]*tile__title[^"]*"[^>]*>([^<]*)/)[1].trim();
+    assert.equal(title, 'Net profit');
+    assert.match(html, /class="area__reading"[^>]*>Of every 100 invoiced, 15\.8 was left/);
 });
 
 test('a figure that is not known keeps its place with the reason, and is never nought', async () => {

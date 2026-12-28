@@ -91,9 +91,7 @@ function begun(answer) {
       <AlertBanner v-if="connector.why" tone="info" :title="connector.can_be_connected ? null : t('enterprise.center.catalogue.cannot')" :body="isolateFigures(inLanguage(locale, connector.why, connector.why_ar))" />
 
       <LeadArea :label="word('tellsTitle')" :metric="{ state: 'ok', value: datasets.length }" kind="count"
-                :facts="accounts.length > 0 ? [{ key: 'have', label: word('have'), metric: { state: 'ok', value: accounts.length }, kind: 'count' }] : []">
-        <template #change><p class="reads">{{ finding }}</p></template>
-      </LeadArea>
+                :facts="accounts.length > 0 ? [{ key: 'have', label: word('have'), metric: { state: 'ok', value: accounts.length }, kind: 'count' }] : []" :finding="finding" />
       <!-- One sheet, its parts in the order the way to connect it is walked, rather than seven boxes of one size. -->
       <Sheet :title="named(connector)" :notes="forAll">
         <SheetPart v-if="accounts.length > 0" :title="word('have')"><RowList :rows="accounts" bare /></SheetPart>
@@ -128,7 +126,6 @@ function begun(answer) {
 
 <style scoped>
 /* The sentence that explains the figure stands under it as a reading, never as the heading (SYSTEM, 28 December). */
-.reads { margin: 0; max-inline-size: 60ch; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .name { font-weight: 500; }
 .whose { margin: 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); }
 .whose a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }

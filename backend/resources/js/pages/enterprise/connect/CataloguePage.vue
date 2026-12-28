@@ -131,9 +131,7 @@ const columns = computed(() => [
 <template>
   <EnterprisePage :title="t('enterprise.center.pages.catalogue')" :subtitle="word('subtitle')">
     <ResourceState :resource="known" :rows="10">
-      <LeadArea v-if="all.length > 0" :label="word('leadLabel')" :metric="counted(all.length)" kind="count" :facts="facts">
-        <template #change><p class="reads">{{ finding }}</p></template>
-      </LeadArea>
+      <LeadArea v-if="all.length > 0" :label="word('leadLabel')" :metric="counted(all.length)" kind="count" :facts="facts" :finding="finding" />
       <FilterBar>
         <SearchField id="catalogue-search" :model-value="search" :label="word('search')" :placeholder="word('searchHint')" @update:model-value="set({ search: $event })" />
         <UiField :label="word('area')" for-id="catalogue-area"><UiSelect id="catalogue-area" :model-value="area" :options="areas" @update:model-value="set({ area: $event })" /></UiField>
@@ -147,7 +145,7 @@ const columns = computed(() => [
             <template #cell-name="{ row }">
               <bdi class="name">{{ named(row) }}</bdi>
               <span v-if="row.accounts > 0" class="line quiet">{{ isolateFigures(tn('enterprise.center.catalogue.connected', row.accounts, { n: formatNumber(row.accounts, { locale }) })) }}</span>
-              <NoteLine v-if="notesOf(row).length > 0" class="reading" :notes="notesOf(row)" />
+              <NoteLine v-if="notesOf(row).length > 0" class="says" :notes="notesOf(row)" />
             </template>
             <template #cell-tells="{ row }"><span class="line">{{ row.tells }}</span></template>
             <template #cell-asks="{ row }">{{ row.asks }}</template>
@@ -174,12 +172,11 @@ const columns = computed(() => [
 
 <style scoped>
 /* The sentence that explains the figure stands under it as a reading, never as the heading (SYSTEM, 28 December). */
-.reads { margin: 0; max-inline-size: 60ch; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .name { font-weight: 500; }
 .line { display: block; font-size: var(--type-1); line-height: var(--leading-body); }
 .quiet { color: var(--text-muted); }
 /* A reading under a name keeps to the width a sentence wants, so that it cannot widen the table past its sheet. */
-.reading { max-inline-size: 48ch; margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-muted); }
+.says { max-inline-size: 48ch; margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-muted); }
 /* Said once over the table, so here it is for the ear alone. */
 .asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
 .else { display: grid; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }

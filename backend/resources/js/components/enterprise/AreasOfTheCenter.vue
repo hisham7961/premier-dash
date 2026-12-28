@@ -57,8 +57,9 @@ const rows = computed(() => props.areas.filter(({ key }) => key !== 'tower').map
 </template>
 
 <style scoped>
-.areas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 var(--space-6); }
-.areas__one { min-width: 0; padding: var(--space-3) 0; border-block-start: 1px solid var(--line); }
+/* The grid's own columns hold the areas apart, and the room between the rows of it; nothing is ruled (SYSTEM.md). */
+.areas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--space-5) var(--space-6); }
+.areas__one { min-width: 0; }
 .areas__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
 .areas__name a { display: inline-flex; align-items: center; min-height: 36px; margin-block: calc(-1 * var(--space-2)); color: inherit; text-decoration-line: underline; }
 .areas__about { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }

@@ -87,13 +87,13 @@ async function toggle(row) {
 <template>
   <ChartFrame v-bind="frameOf(props)" :notes="notes" :height="height" :state="state === 'ready' && rows.length === 0 ? 'empty' : state">
     <!-- It is a table already, and has no other one behind it. -->
-    <div class="paper__room"><table role="table" class="paper" :class="{ 'has-change': hasChange }">
+    <div class="panel__room"><table role="table" class="panel" :class="{ 'has-change': hasChange }">
       <caption class="sr-only">{{ isolateFigures(label || title) }}</caption>
       <thead role="rowgroup"><tr role="row">
         <th role="columnheader" scope="col">{{ t('chart.kit.name') }}</th>
-        <th role="columnheader" scope="col" class="paper__figure">{{ t('chart.kit.amount') }}<small v-if="currency">{{ currency }}</small></th>
-        <th v-if="hasChange" role="columnheader" scope="col" class="paper__figure paper__change">{{ against ?? t('chart.kit.change') }}</th>
-        <th role="columnheader" scope="col" class="paper__way">{{ shareName ?? t('chart.kit.share') }}</th>
+        <th role="columnheader" scope="col" class="panel__figure">{{ t('chart.kit.amount') }}<small v-if="currency">{{ currency }}</small></th>
+        <th v-if="hasChange" role="columnheader" scope="col" class="panel__figure panel__change">{{ against ?? t('chart.kit.change') }}</th>
+        <th role="columnheader" scope="col" class="panel__way">{{ shareName ?? t('chart.kit.share') }}</th>
       </tr></thead>
       <tbody ref="body" role="rowgroup">
         <tr v-for="line in lines" :key="line.key" role="row" :class="{ 'is-total': line.level === 0 && line.row.sign === 0, 'is-part': line.level === 1, 'is-open': line.level === 0 && isOpen(line.row), 'is-unsure': line.row.isUnknown, 'is-rise': line.row.sign > 0 }">
@@ -103,12 +103,12 @@ async function toggle(row) {
             <span v-else>{{ isolateFigures(line.row.name) }}</span>
             <small v-if="line.row.note">{{ isolateFigures(line.row.note) }}</small>
           </th>
-          <td role="cell" class="paper__figure">{{ amountOf(line.row) }}</td>
-          <td v-if="hasChange" role="cell" class="paper__figure paper__change" :class="{ 'is-better': line.row.isBetter === true, 'is-worse': line.row.isBetter === false }"><span v-if="known(line.row.change) !== null" class="paper__move" dir="ltr"><svg v-if="SHAPES[Math.sign(known(line.row.change))]" viewBox="0 0 10 10" aria-hidden="true"><path :d="SHAPES[Math.sign(known(line.row.change))]" /></svg>{{ changeOf(line.row) }}</span></td>
-          <td role="cell" class="paper__way">
-            <span class="paper__track" :class="{ 'is-full': line.beside?.['--within'] }">
-              <i v-if="line.bar" class="paper__bar" :style="line.bar" aria-hidden="true" />
-              <i v-if="line.wire && !isOpen(line.row)" class="paper__wire" :style="{ insetInlineStart: line.wire }" aria-hidden="true" />
+          <td role="cell" class="panel__figure">{{ amountOf(line.row) }}</td>
+          <td v-if="hasChange" role="cell" class="panel__figure panel__change" :class="{ 'is-better': line.row.isBetter === true, 'is-worse': line.row.isBetter === false }"><span v-if="known(line.row.change) !== null" class="panel__move" dir="ltr"><svg v-if="SHAPES[Math.sign(known(line.row.change))]" viewBox="0 0 10 10" aria-hidden="true"><path :d="SHAPES[Math.sign(known(line.row.change))]" /></svg>{{ changeOf(line.row) }}</span></td>
+          <td role="cell" class="panel__way">
+            <span class="panel__track" :class="{ 'is-full': line.beside?.['--within'] }">
+              <i v-if="line.bar" class="panel__bar" :style="line.bar" aria-hidden="true" />
+              <i v-if="line.wire && !isOpen(line.row)" class="panel__wire" :style="{ insetInlineStart: line.wire }" aria-hidden="true" />
               <em v-if="line.share !== null && line.beside" :style="line.beside">{{ say.share(line.share) }}</em>
             </span>
           </td>
@@ -119,69 +119,77 @@ async function toggle(row) {
 </template>
 
 <style scoped>
-.paper__room { container-type: inline-size; }
-.paper { inline-size: 100%; border-collapse: collapse; font-size: var(--type-1); }
-.paper :is(th, td) { padding-block: 0; padding-inline: 0 var(--space-4); block-size: 44px; text-align: start; font-weight: 400; vertical-align: middle; border-block-start: 1px solid var(--line); }
-.paper thead th { block-size: 32px; border: 0; color: var(--text-3); font-size: var(--type-0); vertical-align: bottom; padding-block-end: var(--space-2); }
-.paper .paper__figure { direction: ltr; text-align: end; white-space: nowrap; inline-size: 1%; }
-.paper small { color: var(--text-3); font-size: var(--type-0); }
-.paper thead small { margin-inline-start: 6px; }
-.paper tbody th small { display: block; }
-.paper tbody th { min-inline-size: 9rem; }
+.panel__room { container-type: inline-size; }
+.panel { inline-size: 100%; border-collapse: collapse; font-size: var(--type-1); }
+/*
+ * No ruling between the lines: each keeps the height of a row of its own and its figure stands at the point, which is
+ * what holds one apart from the next. The only hairline is the one under the head, and the stronger rule over a total.
+ */
+.panel :is(th, td) { padding-block: 0; padding-inline: 0 var(--space-4); block-size: 44px; text-align: start; font-weight: 400; vertical-align: middle; border-block: 0; }
+.panel thead th { block-size: 32px; border-block-end: 1px solid var(--line); color: var(--text-3); font-size: var(--type-0); vertical-align: bottom; padding-block-end: var(--space-2); }
+.panel .panel__figure { direction: ltr; text-align: end; white-space: nowrap; inline-size: 1%; }
+.panel small { color: var(--text-3); font-size: var(--type-0); }
+.panel thead small { margin-inline-start: 6px; }
+.panel tbody th small { display: block; }
+.panel tbody th { min-inline-size: 9rem; }
 /*
  * A figure cell is forced left to right so the digits read in their own order, and its logical padding then falls on
  * the physical right whichever way the page runs. So the space between the figures and the drawing is kept here, on a
  * cell that follows the page: in Arabic the heading of this column otherwise touched the heading of the amount.
  */
-.paper .paper__way { inline-size: 46%; padding-inline: var(--space-4) 0; }
-.is-total :is(th, .paper__figure:not(.paper__change)) { font-weight: 500; }
-.paper__move svg { display: inline-block; inline-size: 0.6em; block-size: 0.6em; margin-inline-end: 0.4em; fill: currentColor; }
-.paper .is-total :is(th, td) { border-block-start-color: var(--edge); }
-.paper button { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
-.paper button:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 4px; }
+.panel .panel__way { inline-size: 46%; padding-inline: var(--space-4) 0; }
+.is-total :is(th, .panel__figure:not(.panel__change)) { font-weight: 500; }
+.panel__move svg { display: inline-block; inline-size: 0.6em; block-size: 0.6em; margin-inline-end: 0.4em; fill: currentColor; }
+/* What the lines above come to: the one stronger rule a statement has. */
+.panel .is-total :is(th, td) { border-block-start: 1px solid var(--edge); }
+.panel button { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.panel button:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 4px; }
 /* A plus that becomes a minus: its upright turns until it lies on the other. */
-.paper button i { position: relative; flex: none; inline-size: 11px; block-size: 11px; color: var(--text-3); }
-.paper button i::before, .paper button i::after { content: ''; position: absolute; inset-inline: 0; inset-block-start: 5px; block-size: 1.5px; background: currentColor; transition: transform var(--time-quick) var(--spring); }
-.paper button i::after { transform: rotate(90deg); }
-.paper button[aria-expanded='true'] i::after { transform: none; }
-@media (hover: hover) { .paper button:hover { text-decoration: underline; text-underline-offset: 4px; } }
-.paper tbody tr:not(.is-part) th > :is(span, a) { padding-inline-start: 19px; }
-.is-part :is(th, td) { color: var(--text-2); border-block-start-color: color-mix(in srgb, var(--line) 55%, transparent); }
+.panel button i { position: relative; flex: none; inline-size: 11px; block-size: 11px; color: var(--text-3); }
+.panel button i::before, .panel button i::after { content: ''; position: absolute; inset-inline: 0; inset-block-start: 5px; block-size: 1.5px; background: currentColor; transition: transform var(--time-quick) var(--spring); }
+.panel button i::after { transform: rotate(90deg); }
+.panel button[aria-expanded='true'] i::after { transform: none; }
+@media (hover: hover) { .panel button:hover { text-decoration: underline; text-underline-offset: 4px; } }
+.panel tbody tr:not(.is-part) th > :is(span, a) { padding-inline-start: 19px; }
+.is-part :is(th, td) { color: var(--text-2); }
 .is-part th { padding-inline-start: 36px; }
-.paper__track { position: relative; display: block; block-size: 44px; }
-.paper__bar { position: absolute; inset-block: 11px; border-radius: 7px; background: var(--out); }
-.is-rise .paper__bar { background: var(--in); }
-.is-total .paper__bar { background: var(--body); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) 60%, transparent); }
-tr:last-child.is-total .paper__bar { background: var(--bone); }
-.is-part .paper__bar { inset-block: 17px; opacity: 0.8; }
-.is-unsure .paper__bar { background: var(--hatching); box-shadow: inset 0 0 0 1px var(--edge); }
-.paper__wire { position: absolute; inset-block: 33px -11px; inline-size: 1px; background: var(--edge); }
-.paper__track em { position: absolute; inset-block: 0; display: grid; align-items: center; font-style: normal; font-size: var(--type-0); color: var(--text-2); white-space: nowrap; }
-.is-total .paper__track em { color: var(--text); }
+.panel__track { position: relative; display: block; block-size: 44px; }
+.panel__bar { position: absolute; inset-block: 11px; border-radius: 7px; background: var(--out); }
+.is-rise .panel__bar { background: var(--in); }
+.is-total .panel__bar { background: var(--body); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) 60%, transparent); }
+tr:last-child.is-total .panel__bar { background: var(--bone); }
+.is-part .panel__bar { inset-block: 17px; opacity: 0.8; }
+.is-unsure .panel__bar { background: var(--hatching); box-shadow: inset 0 0 0 1px var(--edge); }
+.panel__wire { position: absolute; inset-block: 33px -11px; inline-size: 1px; background: var(--edge); }
+.panel__track em { position: absolute; inset-block: 0; display: grid; align-items: center; font-style: normal; font-size: var(--type-0); color: var(--text-2); white-space: nowrap; }
+.is-total .panel__track em { color: var(--text); }
 .is-better { color: var(--in); }
 .is-worse { color: var(--out); }
 /* In a narrow place, on a phone or in a panel: the name and the amount, how it changed under the amount, and the bar under both. */
 @container (max-width: 600px) {
-    .paper, .paper :is(thead, tbody) { display: block; }
-    .paper tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-    .paper tbody tr { border-block-start: 1px solid var(--line); padding-block: 2px 8px; }
-    .paper tbody tr.is-total { border-block-start-color: var(--edge); }
-    .paper :is(th, td) { grid-column: 2; padding-inline-end: 0; }
-    .paper tbody :is(th, td) { border: 0; block-size: auto; }
-    .paper :is(thead, tbody) .paper__figure { inline-size: auto; }
-    .paper .paper__figure { justify-self: end; }
-    .paper tbody .paper__figure { align-self: center; }
-    .paper tbody .paper__change:empty { display: none; }
-    .paper tr > :first-child { grid-column: 1; grid-row: 1 / 3; min-inline-size: 0; padding-inline-end: var(--space-3); }
-    .paper tbody tr > :first-child { display: grid; align-content: center; min-block-size: 40px; }
-    .paper thead :is(th, .paper__change) { block-size: auto; padding-block-end: 0; }
-    .paper tbody .paper__change { font-size: var(--type-0); }
-    .paper thead .paper__way { display: none; }
-    .paper tbody .paper__way { grid-column: 1 / -1; inline-size: auto; }
-    .paper__track { block-size: 16px; }
-    .paper__track.is-full { block-size: 32px; }
-    .paper__bar, .is-part .paper__bar { inset-block: 3px auto; block-size: 10px; border-radius: 5px; }
+    .panel, .panel :is(thead, tbody) { display: block; }
+    .panel tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    /* Narrow, a line is held apart by the room round it, and the head keeps the one hairline it had. */
+    .panel thead tr { border-block-end: 1px solid var(--line); padding-block-end: var(--space-2); }
+    .panel tbody tr { padding-block: var(--space-2) var(--space-3); }
+    .panel tbody tr.is-total { border-block-start: 1px solid var(--edge); padding-block-start: var(--space-3); }
+    .panel :is(th, td) { grid-column: 2; padding-inline-end: 0; }
+    .panel thead th { border: 0; }
+    .panel tbody :is(th, td) { border: 0; block-size: auto; }
+    .panel :is(thead, tbody) .panel__figure { inline-size: auto; }
+    .panel .panel__figure { justify-self: end; }
+    .panel tbody .panel__figure { align-self: center; }
+    .panel tbody .panel__change:empty { display: none; }
+    .panel tr > :first-child { grid-column: 1; grid-row: 1 / 3; min-inline-size: 0; padding-inline-end: var(--space-3); }
+    .panel tbody tr > :first-child { display: grid; align-content: center; min-block-size: 40px; }
+    .panel thead :is(th, .panel__change) { block-size: auto; padding-block-end: 0; }
+    .panel tbody .panel__change { font-size: var(--type-0); }
+    .panel thead .panel__way { display: none; }
+    .panel tbody .panel__way { grid-column: 1 / -1; inline-size: auto; }
+    .panel__track { block-size: 16px; }
+    .panel__track.is-full { block-size: 32px; }
+    .panel__bar, .is-part .panel__bar { inset-block: 3px auto; block-size: 10px; border-radius: 5px; }
     .is-full em { inset-block-start: 14px; margin-inline-start: 0 !important; }
-    .paper__wire { display: none; }
+    .panel__wire { display: none; }
 }
 </style>

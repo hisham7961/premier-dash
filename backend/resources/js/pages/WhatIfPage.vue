@@ -375,13 +375,13 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
     gap: var(--space-2);
 }
 
+/* Held apart by the room round it, not by a rule: a list in a panel is not ruled paper (SYSTEM.md, 28 December). */
 .chosen__row {
     display: flex;
     align-items: center;
     gap: var(--space-3);
     flex-wrap: wrap;
-    padding-block: var(--space-2);
-    border-block-start: 1px solid var(--border);
+    padding-block: var(--space-3);
 }
 
 .chosen__name {

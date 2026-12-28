@@ -177,14 +177,14 @@ void main() {
   testWidgets('nothing to draw is said in words', (tester) async {
     await _show(tester, const Columns([], says: 'Profit'));
     expect(find.text(_en('metric.noData')), findsOneWidget);
-    await _show(tester, const River([], says: 'Cash'));
+    await _show(tester, const Balance([], says: 'Cash'));
     expect(find.text(_en('metric.noData')), findsOneWidget);
   });
 
-  testWidgets('a river writes what came in and went out under the finger', (tester) async {
+  testWidgets('a balance writes what came in and went out under the finger', (tester) async {
     await _show(
       tester,
-      River(
+      Balance(
         [
           Day('1', d('100.000'), whole: 'Monday', came: d('10.000'), went: d('4.000')),
           Day(

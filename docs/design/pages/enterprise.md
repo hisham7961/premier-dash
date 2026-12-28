@@ -359,8 +359,27 @@ matches. All ten are mended: the panel is named for what it holds in two or thre
 under the name leads, and the sentence stands under the figure as a reading in `text-3`. No heading
 here is a sentence and none carries a figure.
 
-The other two were never made here: no surface of this half draws a flow, and the ruling inside a
-register comes from the product's one table, which this half did not author; see the findings.
+Ten of them were first mended page by page — each stopped passing `finding` and wrote the sentence
+into the `#change` slot with a rule of its own, one engineer calling the class `.reads` and another
+`.reading`. `layout/LeadArea` now does it itself, so every one of those pages passes `finding` again
+and holds no rule for it. The two readings that stand under a **row's** name inside a table are a
+different thing and stay — they are `class="says"` now, so that one name does not mean two things.
+
+No surface of this half draws a flow, and it never did.
+
+The ruling inside a register came from the product's one table, `components/DataTable.vue`, which
+this half did not author. That table is mended: no rule between two rows, one hairline under the
+head, and the room above and below a row plainly greater than the room between its own two lines.
+Three lists of this half ruled their own rows and are mended with it — the matches
+(`components/enterprise/links/MatchRow.vue`), the streams of a source or an account
+(`connect/StreamList.vue`) and the ties of a case (`ties/TieList.vue`). A match is several lines
+tall, so it took `--space-5` above and below rather than `--space-4` to stand clear without a rule.
+
+**Still ruled, on pages this half does not own.** `hub/DoorList.vue:78`, `blocks/LeadsBlock.vue:27`,
+`files/FileShape.vue:142,150`, `terms/OnePeriod.vue:54`, `whatif/AskTheBusiness.vue:181`,
+`whatif/KeptScenarios.vue:59`, `whatif/LeverRows.vue:59` and `blocks/FoundBlock.vue:41` all draw a
+hairline between two rows, on the old `--border` token. Those pages were not redesigned in this
+pass; whoever takes them should take the rules with them.
 
 ## What moved where
 

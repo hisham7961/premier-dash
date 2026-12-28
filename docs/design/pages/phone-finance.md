@@ -92,3 +92,27 @@ A name stands beside its figure only where it would read there in two lines. Oth
 figure takes a line of its own underneath. On the narrowest handset still sold, with the
 text turned up by half, the earlier rule left a customer ninety points of a three-hundred-
 and-sixty-point screen and sent the name down the side of the row one word at a time.
+
+## The Control Room alone, mended
+
+The order of 28 December (`SYSTEM.md`) reached these screens in three places, none of them in a
+screen's own file:
+
+- **The ruling inside a sheet.** `kit/rows.dart`'s `RowSheet` drew a `Divider` between every two
+  rows, so every register and every list of names and figures on the phone stood on ruled paper.
+  The rules are gone; the room between two rows is now plainly greater than the room between a
+  row's own two lines, and the one width the figures share holds them under one another. The one
+  line a sheet keeps is the one over its `foot`, where the way out of it stands. `RowLine` stays
+  for closing a part off from what follows, which is not a row rule.
+- **The flow.** `kit/draw/river.dart` is `kit/draw/balance.dart` and its widget is `Balance`: what
+  it draws was already the sanctioned picture — the columns of the days with the running balance
+  stepped over them — and only its name said river. `FlowDown` and `Band`, which do draw bands as
+  thick as what they carry, were used by no screen and are used by none now; the kit's picture
+  sheet no longer draws them either.
+- **The heading that states the finding.** `LeadFinding` put the sentence in a header, which is the
+  shape the owner struck out. It is `LeadWords` now: the tile is named for what it holds and the
+  answer stands under that name, in the figure's place. No screen used it, so nothing moved.
+
+The screens themselves were already right: `finance_page.dart` leads with a figure and says the
+shortfall under the drawing as a `NewsMark`, and `kit/page/statement.dart` never ruled between its
+lines. What was changed was only the kit under them, so every screen of the phone was re-shot.

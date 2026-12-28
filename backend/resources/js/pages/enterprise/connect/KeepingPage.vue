@@ -82,9 +82,7 @@ const forget = () => dialog.ask({
 <template>
   <EnterprisePage :title="t('enterprise.center.pages.keeping')" :subtitle="word('subtitle')">
     <ResourceState :resource="keeping" :rows="10">
-      <LeadArea v-if="rows.length > 0" :label="word('days')" :statement="usualLong" :facts="facts">
-        <template #change><p class="reads">{{ finding }}</p></template>
-      </LeadArea>
+      <LeadArea v-if="rows.length > 0" :label="word('days')" :statement="usualLong" :facts="facts" :finding="finding" />
       <Sheet :title="word('what')" :notes="forAll">
         <SheetPart flush>
           <DataTable :columns="columns" :rows="rows">
@@ -108,7 +106,6 @@ const forget = () => dialog.ask({
 
 <style scoped>
 /* The sentence that explains the figure stands under it as a reading, never as the heading (SYSTEM, 28 December). */
-.reads { margin: 0; max-inline-size: 60ch; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .name { font-weight: 500; }
 /* Said once over the table, so here it is for the ear alone. */
 .asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }

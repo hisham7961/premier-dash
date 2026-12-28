@@ -176,7 +176,7 @@ onMounted(() => {
                         :name="item.partner?.name ?? '—'"
                         :name-label="t('deliveries.partner')"
                         :mark="item.number"
-                        :when="formatDate(item.scheduled_at, locale)"
+                        :when="item.scheduled_at ? formatDate(item.scheduled_at, locale) : null"
                         :standing="standingOf(item)"
                     >
                         <template #under>

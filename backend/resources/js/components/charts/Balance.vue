@@ -1,9 +1,11 @@
 <script setup>
 /*
- * A balance over what came in and went out, day by day, and after today what is expected of it: hatched pills from the
- * lowest to the highest it may be. The balance has a scale of its own and does not begin at nought; the picture says so.
+ * The columns of the days — what came in and what went out on each — with the running balance stepped over them, and
+ * after today what is expected of it: hatched pills from the lowest to the highest it may be. Nothing flows and no band
+ * is as thick as what it carries: a day is a column and the balance is a step, because nothing was measured between two
+ * days. The balance has a scale of its own and does not begin at nought; the picture says so.
  *
- *     <CashRiver :days="[{ key, name, short, balance, in, out, to }]" :ahead="[{ key, name, short, low, middle, high }]" currency="KWD" />
+ *     <Balance :days="[{ key, name, short, balance, in, out, to }]" :ahead="[{ key, name, short, low, middle, high }]" currency="KWD" />
  */
 import { computed, ref, watch } from 'vue';
 import ChartFrame from './ChartFrame.vue';
@@ -89,40 +91,40 @@ watch(line, () => { become?.(); become = null; }, { flush: 'post' });
   <ChartFrame v-bind="frameOf(props)" :legend="legend" :notes="said" :table="table" :height="height" :state="state === 'ready' && all.length === 0 ? 'empty' : state">
     <Plot v-model:at="at" :count="all.length" :height="height" :scale="field" :tick="say.tick" :names="all.map((one) => one.short ?? one.name)" :read="read" :to="(index) => all[index]?.to ?? null" :label="label || title || ''" band>
       <template #default="{ at: touched, width }">
-        <svg ref="picture" class="river" :style="{ blockSize: percent(share) }" :viewBox="`0 0 ${FIELD} ${FIELD}`" preserveAspectRatio="none"><path :d="line" /></svg>
-        <i v-if="hasFlows" class="river__nought" :style="{ insetBlockStart: percent(nought), inlineSize: percent(past / all.length) }" />
-        <span class="river__days" :class="{ 'is-thin': width / all.length < 9 }">
+        <svg ref="picture" class="bal" :style="{ blockSize: percent(share) }" :viewBox="`0 0 ${FIELD} ${FIELD}`" preserveAspectRatio="none"><path :d="line" /></svg>
+        <i v-if="hasFlows" class="bal__nought" :style="{ insetBlockStart: percent(nought), inlineSize: percent(past / all.length) }" />
+        <span class="bal__days" :class="{ 'is-thin': width / all.length < 9 }">
           <span v-for="(pair, index) in bars" :key="index"><i v-for="bar in pair" :key="bar.side" :class="`is-${bar.side}`" :style="{ insetBlockStart: percent(bar.at), blockSize: percent(bar.length) }" /><i v-if="hasFlows && pair.length === 0" class="is-shut" :style="{ insetBlockStart: percent(nought) }" /></span>
         </span>
         <template v-for="one in pills" :key="one.index">
-          <i v-if="one.at !== null" class="river__pill" :class="{ 'is-at': one.index === touched }" :style="{ '--x': one.index, insetBlockStart: percent(one.at), blockSize: percent(one.length) }" />
-          <i v-if="one.middle !== null" class="river__middle" :style="{ '--x': one.index, insetBlockStart: percent(one.middle) }" />
+          <i v-if="one.at !== null" class="bal__pill" :class="{ 'is-at': one.index === touched }" :style="{ '--x': one.index, insetBlockStart: percent(one.at), blockSize: percent(one.length) }" />
+          <i v-if="one.middle !== null" class="bal__middle" :style="{ '--x': one.index, insetBlockStart: percent(one.middle) }" />
         </template>
-        <i v-if="ahead.length > 0 && past > 0" class="river__today" :style="{ insetInlineStart: percent(past / all.length) }" />
-        <i v-if="last >= 0" class="river__dot" :style="{ insetInlineStart: percent(touched !== null && touched < past && known(days[touched].balance) !== null ? place(touched) : (last + 1) / all.length), insetBlockStart: percent(up(down(days[touched !== null && touched < past && known(days[touched].balance) !== null ? touched : last].balance, balance))) }" />
+        <i v-if="ahead.length > 0 && past > 0" class="bal__today" :style="{ insetInlineStart: percent(past / all.length) }" />
+        <i v-if="last >= 0" class="bal__dot" :style="{ insetInlineStart: percent(touched !== null && touched < past && known(days[touched].balance) !== null ? place(touched) : (last + 1) / all.length), insetBlockStart: percent(up(down(days[touched !== null && touched < past && known(days[touched].balance) !== null ? touched : last].balance, balance))) }" />
       </template>
     </Plot>
   </ChartFrame>
 </template>
 
 <style scoped>
-.river { position: absolute; inset-block-start: 0; inset-inline: 0; inline-size: 100%; overflow: visible; }
-.river path { fill: none; stroke: var(--text); stroke-width: 2.25; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.river__nought { position: absolute; inset-inline-start: 0; block-size: 1px; background: var(--line); }
-.river__days { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); pointer-events: none; }
-.river__days > span { position: relative; }
-.river__days i { position: absolute; inset-inline: max(18%, calc(50% - 9px)); border-radius: 6px; }
-.river__days.is-thin i { inset-inline: 8%; border-radius: 1px; }
+.bal { position: absolute; inset-block-start: 0; inset-inline: 0; inline-size: 100%; overflow: visible; }
+.bal path { fill: none; stroke: var(--text); stroke-width: 2.25; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.bal__nought { position: absolute; inset-inline-start: 0; block-size: 1px; background: var(--line); }
+.bal__days { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); pointer-events: none; }
+.bal__days > span { position: relative; }
+.bal__days i { position: absolute; inset-inline: max(18%, calc(50% - 9px)); border-radius: 6px; }
+.bal__days.is-thin i { inset-inline: 8%; border-radius: 1px; }
 .is-in { background: var(--in); margin-block-start: -1px; }
 .is-out { background: var(--out); margin-block-start: 1px; }
 /* A day on which nothing moved, which is not a day nobody knows. */
-.river__days i.is-shut { inset-inline: calc(50% - 2.5px); inline-size: 5px; block-size: 5px; margin-block-start: -2px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--edge); }
-.river__days.is-thin i.is-shut { display: none; }
-.river__pill, .river__middle { position: absolute; inset-inline-start: 0; inline-size: calc(100% / var(--count)); transform: translateX(calc(var(--x) * 100%)); }
-.river__pill::before { content: ''; position: absolute; inset-block: 0; inset-inline: max(14%, calc(50% - 9px)); border-radius: 999px; background: var(--hatching); box-shadow: inset 0 0 0 1px var(--edge); }
-.river__pill.is-at::before { color: var(--text); background: var(--hatching-own); box-shadow: inset 0 0 0 1px var(--text); }
-.river__middle { block-size: 0; }
-.river__middle::before { content: ''; position: absolute; inset-inline: max(14%, calc(50% - 9px)); inset-block-start: -1px; block-size: 2px; background: var(--text); }
-.river__today { position: absolute; inset-block: -6px 0; border-inline-start: 1.5px dotted var(--edge); }
-.river__dot { position: absolute; inline-size: 10px; block-size: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 3px var(--behind); }
+.bal__days i.is-shut { inset-inline: calc(50% - 2.5px); inline-size: 5px; block-size: 5px; margin-block-start: -2px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--edge); }
+.bal__days.is-thin i.is-shut { display: none; }
+.bal__pill, .bal__middle { position: absolute; inset-inline-start: 0; inline-size: calc(100% / var(--count)); transform: translateX(calc(var(--x) * 100%)); }
+.bal__pill::before { content: ''; position: absolute; inset-block: 0; inset-inline: max(14%, calc(50% - 9px)); border-radius: 999px; background: var(--hatching); box-shadow: inset 0 0 0 1px var(--edge); }
+.bal__pill.is-at::before { color: var(--text); background: var(--hatching-own); box-shadow: inset 0 0 0 1px var(--text); }
+.bal__middle { block-size: 0; }
+.bal__middle::before { content: ''; position: absolute; inset-inline: max(14%, calc(50% - 9px)); inset-block-start: -1px; block-size: 2px; background: var(--text); }
+.bal__today { position: absolute; inset-block: -6px 0; border-inline-start: 1.5px dotted var(--edge); }
+.bal__dot { position: absolute; inline-size: 10px; block-size: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 3px var(--behind); }
 </style>

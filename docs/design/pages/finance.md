@@ -5,8 +5,8 @@ Where the old order was right it stays, and the line says why. Everything a page
 still there or moved on purpose; the moves are written down under "What moved where".
 
 The centre leads with **two great instruments** (`SYSTEM.md`): the statement with its waterfall,
-and the water line of cash. Figures that were tiles become lines of a statement, so that the
-reader sees the way from the first total to the last instead of thirteen equal boxes.
+and the balance of cash day by day. Figures that were tiles become lines of a statement, so that
+the reader sees the way from the first total to the last instead of thirteen equal boxes.
 
 ## `/finance` — Finance (T2)
 
@@ -81,18 +81,21 @@ reporting currency and tax basis still stand at the foot; the dashboard's own qu
 
 **The question.** When does cash run short, and how low does it go?
 
-**What leads.** The lowest balance in the horizon, with the day it first falls below nothing as
-the finding, standing on the **water line of cash**: the balance day by day over what comes in
-and goes out. That is the second of the centre's two great instruments.
+**What leads.** The panel is named **the lowest balance**, the figure leads, and the day it first
+falls below nothing reads under the figure as a sentence in the quiet ink — never as the heading
+(`SYSTEM.md`, 28 December). Under it stands the second of the centre's two great instruments:
+`charts/Balance`, **the columns of the days** — what came in and what went out on each — with the
+running balance stepped over them. Nothing flows there and no band is as thick as what it carries:
+the product draws no flow.
 
 **What moves.** The three settings that change what the statement *means* — horizon, basis,
 scenario — go into the row where whose figures and which days are asked on every other page,
 with the server's own definition of each under them instead of a card of their own. Opening,
 closing and the lowest with assumptions become the facts beside the figure. The engine's eleven
 caveats become one line under the drawing with the rest one press away, and every sentence is
-still read aloud to whoever hears the page. The line through closing balances becomes the river,
-which also carries what came in and went out; the bucket table keeps every column and never goes
-away with the drawing, because it is where the engine's refusals are.
+still read aloud to whoever hears the page. The line through closing balances becomes the stepped
+balance of `charts/Balance`, over the columns of what came in and went out; the bucket table keeps
+every column and never goes away with the drawing, because it is where the engine's refusals are.
 
 **What stays.** A projected balance is not a bank balance, and the page still says so in the
 server's words. The minimum is still reported twice, with and without what somebody planned.
@@ -150,11 +153,35 @@ shared parts so that every centre gets them:
    server withheld no longer repeats its reason under every fact beside it. One hole in a chain
    stops three figures at once, and three copies of the same paragraph are the loudest thing on
    a page while saying nothing the first did not.
-2. **A drawing with nothing to draw says so.** Where no day carries a balance, the water line of
-   cash is an empty field under an axis of nought to one — a scale nobody worked out. It now
+2. **A drawing with nothing to draw says so.** Where no day carries a balance, the balance drawing
+   is an empty field under an axis of nought to one — a scale nobody worked out. It now
    says in words what is missing and where the figures are instead.
 3. **The mark for "neither way" is not drawn.** A dash on the left of a figure in a column of
    money is read as a minus sign.
 
 A reader whose role stops short of a figure, and a reader in another company, were opened on
 every page changed here; no console error, no 4xx and no sideways scroll on any shot taken.
+
+## The Control Room alone, mended
+
+Written after the owner settled the Control Room alone (`SYSTEM.md`, 28 December). All three of
+the borrowed things stood on these pages, and all three are gone.
+
+| Surface | What it was | What it is |
+|---|---|---|
+| `/finance` | the lead was headed «من كل 100 مفوترة بقي 83.1» and the panel's own name stood under it in small type; the ageing chart was titled «83% مما هو مستحق مضى عليه أكثر من 90 يوماً»; the statement's every line was ruled | the panel is named **Net profit**, the figure leads, and the sentence reads under it in `text-3`; the ageing sentence moved out of the title into `notes`, under the drawing; the statement keeps the hairline under its head and the rule over its total, and nothing else |
+| `/cash-flow` | the lead was headed with the day of the first shortfall; `CashRiver` named the drawing a river; the bucket and tax tables were ruled line by line | the panel is named **the lowest balance**, the shortfall reads under the figure; the part is `charts/Balance` and its words say what it draws — the columns of the days with the running total stepped over them; the tables are panels |
+| `/` dashboard | the headline figures were ruled row by row and ran the full width of the sheet | no rule; the table stops at 48rem so a name and its figure stay inside one span of the eye |
+| `/reports` | `components/LedgerTable` ruled every line of a ledger report, and 25 of them in a row | no rule between two lines; a line keeps `--space-3` of room and its figures stand at the point. The hairline under the head and the stronger rule where one owner gives way to the next both stay |
+| `/what-if` | every chosen lever carried a rule above it | room above and below instead |
+| `/budgets` | carried none of the three | left alone |
+
+**What the shared parts gained.** `layout/LeadArea` no longer rules between two facts, and
+`layout/NeedsYou` no longer rules between two matters; both are held apart by the room round them.
+`components/DataTable` is a panel for the whole product, and prints nothing in a cell the server
+left empty. `charts/ChartFrame`'s own words now say that a title names and never states a finding.
+
+**What was not mended, and why.** `layout/NeedsYou` draws the first matter's sentence in an `<h2>`,
+so on `/finance` the signal still reads «5,307,700.600 KWD مستحق منذ أكثر من 90 يوماً» as a heading
+with a figure in it. Making that right means deciding what a waiting matter is — a named panel with
+a figure, or a sentence — which is the owner's call and not a sweep's. It is written up as a finding.

@@ -335,7 +335,9 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
               ),
               sliver: SliverList.separated(
                 itemCount: _items.length,
-                separatorBuilder: (_, _) => const Divider(indent: 18, endIndent: 18),
+                // Held apart by the room between them, not by a rule: a register is a panel and ruled paper is a
+                // ledger's (`SYSTEM.md`, 28 December). A row's own two lines sit closer together than this.
+                separatorBuilder: (_, _) => const SizedBox(height: Space.two),
                 itemBuilder: (context, at) {
                   // One sheet of rows: a card of a row gives up its own ground for that of the sheet.
                   final row = Ground(

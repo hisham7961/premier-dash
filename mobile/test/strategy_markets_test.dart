@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show Finger, River;
+import 'package:premier_dashboard/ui/kit/kit.dart' show Balance, Finger;
 import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show RowTile;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
@@ -581,7 +581,7 @@ void main() {
       expect(said, contains('24 estimated periods'));
       expect(said.where((words) => words.contains('measured')), isEmpty);
       expect(
-        tester.widget<River>(find.byType(River).first).days.every((month) => month.isEstimate),
+        tester.widget<Balance>(find.byType(Balance).first).days.every((month) => month.isEstimate),
         isTrue,
         reason: 'every month carries the mark of an estimate',
       );

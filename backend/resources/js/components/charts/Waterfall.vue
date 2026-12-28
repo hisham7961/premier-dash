@@ -158,8 +158,9 @@ button.fall__step { cursor: pointer; }
 .fall__glass span { position: absolute; inset-inline: 0; inset-block-end: 12px; text-align: center; font-size: var(--type-0); color: var(--text-2); direction: ltr; }
 .fall__nought { position: absolute; inset-inline: 0; block-size: 1px; background: var(--edge); }
 .fall__drift { position: absolute; inset-inline: 0; border-block-start: 1.5px dashed var(--watch); }
+/* The steps read down one edge of names and one of amounts; the room between them is what parts them, not a rule. */
 .fall__ladder li > :is(a, div) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--space-3); padding-block: 9px; color: inherit; text-decoration: none; }
-.fall__ladder li + li > :is(a, div) { border-block-start: 1px solid var(--line); }
+.fall__ladder li + li > :is(a, div) { padding-block-start: var(--space-4); }
 .fall__name { min-inline-size: 0; color: var(--text-2); overflow-wrap: anywhere; }
 a > .fall__name { text-decoration: underline; text-underline-offset: 4px; }
 .fall__amount { font-weight: 500; white-space: nowrap; }

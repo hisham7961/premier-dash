@@ -73,16 +73,14 @@ const columns = computed(() => [
   <EnterprisePage :title="t('enterprise.center.pages.holders')" :subtitle="word('subtitle', { company: asWritten(inLocale(store.company, 'name', locale)) })">
     <template #actions><OpenableLink class="to" to="/admin/permissions">{{ word('open') }}</OpenableLink></template>
     <ResourceState :resource="holders" :rows="10">
-      <LeadArea v-if="rights.length > 0" :label="word('peopleFact')" :metric="{ state: 'ok', value: everybody.size }" kind="count" :facts="facts">
-        <template #change><p class="reads">{{ finding }}</p></template>
-      </LeadArea>
+      <LeadArea v-if="rights.length > 0" :label="word('peopleFact')" :metric="{ state: 'ok', value: everybody.size }" kind="count" :facts="facts" :finding="finding" />
       <Sheet :title="word('right')" :notes="forAll">
         <SheetPart flush>
           <DataTable :columns="columns" :rows="rights">
             <template #cell-name="{ row }">
               <span class="name">{{ inLanguage(locale, row.name, row.name_ar) }}</span>
               <StatusChip v-if="row.is_sensitive" tone="warning" :label="word('sensitive')" />
-              <NoteLine v-if="row.says" class="reading" :notes="[row.says]" />
+              <NoteLine v-if="row.says" class="says" :notes="[row.says]" />
             </template>
             <!--
                 Where a right is held by the people the line over the table names, it is not written out again. It is
@@ -98,11 +96,10 @@ const columns = computed(() => [
 
 <style scoped>
 /* The sentence that explains the figure stands under it as a reading, never as the heading (SYSTEM, 28 December). */
-.reads { margin: 0; max-inline-size: 60ch; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .to { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 .name { font-weight: 500; }
 /* A reading under a name keeps to the width a sentence wants, so that it cannot widen the table past its sheet. */
-.reading { max-inline-size: 64ch; margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-muted); }
+.says { max-inline-size: 64ch; margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-muted); }
 .none { color: var(--text-muted); }
 /* Said once over the table, so here it is for the ear alone. */
 .asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }

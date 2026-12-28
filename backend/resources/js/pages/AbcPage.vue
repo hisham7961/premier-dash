@@ -232,8 +232,8 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                 kind="percent"
                 :statement="data?.available === false ? t('abc.unavailableTitle') : null"
                 :facts="data?.available ? facts : []"
+                :finding="finding"
             >
-                <template v-if="finding" #change><span class="reading">{{ finding }}</span></template>
 
                 <Bars
                     v-if="data?.available"
@@ -301,7 +301,6 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 
 <style scoped>
 /* What the figure means, under it: a reading, not a heading. */
-.reading { font-size: var(--type-1); color: var(--text-2); }
 .spread { display: grid; gap: var(--space-2); margin: 0; }
 .spread > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-4); }
 .spread dt { font-size: var(--type-1); color: var(--text-2); }

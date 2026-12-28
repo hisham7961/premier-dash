@@ -45,8 +45,9 @@ const rows = computed(() => props.ties.map((tie) => ({ ...tie, shown: isAbout(ti
 
 <style scoped>
 .ties { list-style: none; margin: 0; padding: 0; }
-.ties li { display: grid; gap: var(--space-2); padding: var(--space-3) 0; border-top: 1px solid var(--border); }
-.ties li:first-child { border-top: 0; padding-top: 0; }
+/* Held apart by the room between them: a list in a panel is not ruled paper (SYSTEM.md, 28 December). */
+.ties li { display: grid; gap: var(--space-2); padding: var(--space-4) 0; }
+.ties li:first-child { padding-top: 0; }
 .ties__who { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .ties__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); }
 </style>
