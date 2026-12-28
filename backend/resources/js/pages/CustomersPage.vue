@@ -23,6 +23,7 @@
  * owe money, and the row of narrowings that used to be a dropdown nobody opened.
  */
 import { computed, onMounted, ref, watch } from 'vue';
+import OpenableName from '../components/OpenableName.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
@@ -289,7 +290,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
             </Tile>
             <article v-if="debtors.length" class="owe on-signal">
                 <span class="owe__name">{{ t('current.mostOwed') }}</span>
-                <router-link class="owe__first" :to="`/customers/${debtors[0].key}`"><strong class="num">{{ short(debtors[0].value) }}</strong><span dir="auto">{{ debtors[0].name }}</span></router-link>
+                <OpenableName class="owe__first" :to="`/customers/${debtors[0].key}`"><strong class="num">{{ short(debtors[0].value) }}</strong><span dir="auto">{{ debtors[0].name }}</span></OpenableName>
                 <ul><li v-for="one in debtors" :key="one.key" :title="one.name"><i :style="{ blockSize: `${one.share * 100}%` }" /></li></ul>
                 <button type="button" class="owe__all" @click="view = 'list'; setFilter('view', 'outstanding')">{{ t('current.openLens') }}<span aria-hidden="true">{{ locale === 'ar' ? '‹' : '›' }}</span></button>
             </article>
@@ -297,7 +298,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
 
         <TileGrid v-if="bodies.length > 0">
             <Tile v-if="top.length" :title="t('current.top')" :period="t('customers.revenue')" :wide="5" tint="sky">
-                <ol class="tops"><li v-for="one in top" :key="one.key"><router-link :to="`/customers/${one.key}`" dir="auto">{{ one.name }}</router-link><i aria-hidden="true"><i :style="{ inlineSize: `${one.share * 100}%` }" /></i><b class="num">{{ short(one.value) }}</b></li></ol>
+                <ol class="tops"><li v-for="one in top" :key="one.key"><OpenableName :to="`/customers/${one.key}`" dir="auto">{{ one.name }}</OpenableName><i aria-hidden="true"><i :style="{ inlineSize: `${one.share * 100}%` }" /></i><b class="num">{{ short(one.value) }}</b></li></ol>
             </Tile>
             <Tile v-if="countries.length" :title="t('current.byCountry')" :wide="4" tint="gold">
                 <ul class="lands"><li v-for="one in countries" :key="one.key"><span>{{ one.name }}</span><small><b class="num">{{ short(one.paid) }}</b> / <b class="num">{{ short(one.left) }}</b></small><i aria-hidden="true"><i class="lands__paid" :style="{ inlineSize: `${one.paidShare * 100}%` }" /><i class="lands__left" :style="{ inlineSize: `${one.leftShare * 100}%` }" /></i></li></ul>

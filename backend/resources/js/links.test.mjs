@@ -74,7 +74,7 @@ const ASKED_ANOTHER_WAY = {
     'pages/NotFoundPage.vue': 'to the start, which the guard chooses',
     'pages/admin/OdooPage.vue': 'the next step of connecting an account, which the server names by what its reader may do',
     'pages/admin/SyncPage.vue': 'beside the permission to manage accounts',
-    'pages/admin/UsersPage.vue': 'beside the permission to recover an account',
+    'components/marks/Reaches.vue': 'a drawing, given its ways by whoever draws it, who has asked',
     'components/SearchBox.vue': 'the server leaves out what the reader may not open',
     'components/center/CenterNavSheet.vue': 'given the pages of its centre, about which its caller has asked',
     'components/SideNav.vue': 'given the places of this reader, about which `useAreas` has asked',

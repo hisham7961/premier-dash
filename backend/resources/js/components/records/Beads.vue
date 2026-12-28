@@ -51,9 +51,10 @@ const pick = (one) => { chosen.value = chosen.value === one.key ? null : one.key
 <style scoped>
 .beads { --bead: 13px; display: flex; flex-direction: column; justify-content: flex-end; min-inline-size: 0; }
 .beads--few { --bead: 30px; }
+.beads--few .beads__row { justify-content: space-between; }
 .beads__row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-5); margin: 0; padding: 0; list-style: none; }
 .beads__group { min-inline-size: 0; transition: opacity var(--time-quick) var(--spring); }
-.beads__group.is-quiet { opacity: 0.45; }
+.beads__group.is-quiet .beads__field { opacity: 0.45; }
 .beads__way { display: grid; gap: var(--space-2); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
 button.beads__way { cursor: pointer; }
 .beads__way:focus-visible { outline-offset: 5px; }

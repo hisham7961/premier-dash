@@ -57,15 +57,16 @@ const options = computed(() => {
                 />
             </label>
             <span class="pager__turns">
-                <button type="button" :disabled="page <= 1" :aria-label="t('table.previous')" @click="$emit('page', page - 1)"><UiIcon name="previous" class="mirror" :size="18" /></button>
+                <button type="button" :disabled="page <= 1" :aria-label="t('table.previous')" @click="$emit('page', page - 1)"><UiIcon name="chevron" class="mirror pager__back" :size="18" /></button>
                 <span class="pager__page figures">{{ isolateFigures(t('table.page', { page, pages: lastPage })) }}</span>
-                <button type="button" :disabled="page >= lastPage" :aria-label="t('table.next')" @click="$emit('page', page + 1)"><UiIcon name="next" class="mirror" :size="18" /></button>
+                <button type="button" :disabled="page >= lastPage" :aria-label="t('table.next')" @click="$emit('page', page + 1)"><UiIcon name="chevron" class="mirror" :size="18" /></button>
             </span>
         </div>
     </div>
 </template>
 
 <style scoped>
+.pager__back { rotate: 180deg; }
 /* How many there are at one end, and at the other what turns the page: pills on the ground, like the bar over the list. */
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-2); }
 .pager__count, .pager__page { margin: 0; color: var(--text-2); font-size: var(--type-1); }
