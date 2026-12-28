@@ -114,7 +114,7 @@ defineExpose({ found, width });
       <!-- One figure stands over its mark. Several float beside the finger, on the side that has the room. -->
       <div v-if="reading" class="plot__reading" :class="head > 0 ? 'plot__reading--mark' : ['plot__reading--beside', { 'plot__reading--back': middle(shown) > 0.5 }]" :style="{ '--x': middle(shown), '--y': rise }" aria-hidden="true">
         <p v-if="head > 0" class="plot__pill" :class="{ 'is-brief': isBrief }" :dir="direction"><span v-if="reading.name && !isBrief">{{ isolateFigures(reading.name) }}</span><strong>{{ isBrief ? reading.brief : reading.lines[0]?.text }}</strong><strong v-if="reading.lines[1] && !isBrief" class="plot__second"><i :style="toneOf(reading.lines[1].colour)" />{{ reading.lines[1].text }}</strong><em v-if="reading.note && (!isBrief || reading.stays)">{{ isolateFigures(reading.note) }}</em></p>
-        <div v-else class="plot__panel says" :dir="direction">
+        <div v-else class="plot__panel mk-says" :dir="direction">
           <p><b>{{ isolateFigures(reading.name) }}</b><em v-if="reading.note">{{ ' ' }}{{ isolateFigures(reading.note) }}</em></p>
           <dl><div v-for="line in reading.lines" :key="line.key"><dt><i v-if="line.look" class="drawn__key" :class="`is-${line.look}`" :style="line.colour ? { '--of': line.colour, ...toneOf(line.colour) } : null" />{{ isolateFigures(line.name) }}</dt><dd>{{ line.text }}</dd></div></dl>
         </div>

@@ -10,6 +10,9 @@
  *   mk is-none    nobody knows: hatched without a hue
  *   is-found      the one somebody points at: brighter, with a bubble
  *   is-quiet      everything else, while one is pointed at
+ *   mk-says       the bubble that reads what is pointed at
+ *
+ * This sheet is on every page: a name in it begins with `mk`, or holds only inside a drawing.
  *
  * On a piece that is a whole block of colour everything is drawn in the one ink of the block, stronger and weaker.
  */
@@ -45,18 +48,18 @@
 .mk.has-bead::before { content: ''; position: absolute; z-index: 1; inset-block-start: -3px; inset-inline-start: calc(50% - 5px); inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 4.5px var(--behind); }
 .mk.has-bead.is-foot::before { inset-block: auto -3px; }
 .mk.has-bead.is-now::before { background: var(--now); }
-.is-quiet { opacity: 0.36; }
+:where(.drawn, .marks, .river, .falls, .weave, .rose, .shoal, .twin, .ranks, .orbit, .climb, .blocks) .is-quiet { opacity: 0.36; }
 
 /* What the pointer reads: one card for all of them. */
-.says { position: absolute; z-index: 4; box-sizing: border-box; padding: 9px 15px; border-radius: 16px; background: var(--bone); color: var(--on-bone); font-size: var(--type-0); line-height: 1.45; box-shadow: 0 12px 26px -6px var(--shade); pointer-events: none; }
-.says p { margin: 0; }
-.says :is(b, strong) { font-weight: var(--weight-name); }
-.says em { font-style: normal; }
-.says :is(dt, em, small) { color: inherit; opacity: 0.8; }
-.says dl { display: grid; grid-template-columns: auto auto; gap: 1px var(--space-4); margin: 0; }
-.says dl > div { display: contents; }
-.says dt { display: flex; align-items: center; gap: 6px; }
-.says dd { margin: 0; direction: ltr; text-align: end; font-size: var(--type-1); font-weight: var(--weight-name); white-space: nowrap; }
+.mk-says { position: absolute; z-index: 4; box-sizing: border-box; padding: 9px 15px; border-radius: 16px; background: var(--bone); color: var(--on-bone); font-size: var(--type-0); line-height: 1.45; box-shadow: 0 12px 26px -6px var(--shade); pointer-events: none; }
+.mk-says p { margin: 0; }
+.mk-says :is(b, strong) { font-weight: var(--weight-name); }
+.mk-says em { font-style: normal; }
+.mk-says :is(dt, em, small) { color: inherit; opacity: 0.8; }
+.mk-says dl { display: grid; grid-template-columns: auto auto; gap: 1px var(--space-4); margin: 0; }
+.mk-says dl > div { display: contents; }
+.mk-says dt { display: flex; align-items: center; gap: 6px; }
+.mk-says dd { margin: 0; direction: ltr; text-align: end; font-size: var(--type-1); font-weight: var(--weight-name); white-space: nowrap; }
 
 @media (prefers-reduced-motion: no-preference) {
     /* A mark comes up once, when its drawing arrives. What changes afterwards goes from where it stood. */
