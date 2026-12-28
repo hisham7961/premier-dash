@@ -267,4 +267,25 @@ final class WhatIsNotToldIsNotNoughtTest extends TestCase
         $told = $this->opens('commerce.products');
         $this->assertSame('40.00', ltrim($this->tiles($told)['store_article_margin'], '~'));
     }
+
+    /** 100 less 40 for the goods and twice 2 for the way leave 56. Of the other one half of the way is not known. */
+    #[Test]
+    public function an_order_that_is_sent_in_two_parcels_is_one_sale_that_bears_the_way_of_both(): void
+    {
+        foreach (['both' => '2', 'half' => null] as $order => $second) {
+            $this->sold($order, '100', lines: [['cost' => '20', 'total' => '60'], ['cost' => '20', 'total' => '40', 'product_key' => 'p2', 'sku' => 'SKU-2']]);
+            $parcel = static fn (string $key, string $day, string $state, ?string $price): array => ['key' => "{$order}-{$key}", 'order_key' => $order, 'order_number' => $order, 'direction' => 'out', 'state' => $state, 'made_at' => $day.'T12:00:00Z', 'price' => $price, 'currency' => 'KWD'];
+            $this->takeIn($this->of['carrier'], 'parcels', [$parcel('one', '2026-05-10', 'delivered', '2'), $parcel('two', '2026-05-16', 'in_transit', $second)]);
+        }
+
+        $this->tied($this->ours, '2026-05-01', '2026-06-14');
+        $told = $this->opens('commerce.orders');
+        $orders = $this->rows($told, 'orders');
+        $row = fn (string $key): array => $orders['order-'.$this->idOf($key)];
+
+        $this->assertSame(['200.000', '2'], [$this->tiles($told)['store_sales_kept'], $this->tiles($told)['store_order_count']]);
+        $this->assertSame('~56.000', $row('both')['left']);
+        $this->assertStringNotContainsString('Delivery', $row('both')['unknown']);
+        $this->assertStringContainsString('Delivery', $row('half')['unknown'], 'a way of which one half was told is not told as known');
+    }
 }
