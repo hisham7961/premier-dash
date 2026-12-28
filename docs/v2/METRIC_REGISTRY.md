@@ -901,6 +901,7 @@ Recomputed as `service_errors` ÷ `service_calls` × 100.
 | `store_marketplace_fees` — Kept by marketplaces | ما احتجزته الأسواق | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
 | `store_delivery_cost` — Cost of sending the orders | تكلفة إرسال الطلبات | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
 | `store_way_back_cost` — Cost of what came back | تكلفة ما عاد | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_lost_to_disputes` — Lost to disputes of these orders | خسائر الاعتراضات على هذه الطلبات | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
 | `store_article_sales` — Sold of articles after returns | مبيعات الأصناف بعد المرتجع | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view` |
 | `store_article_sales_with_cost` — Sold of articles with a known cost | مبيعات الأصناف المعروفة تكلفتها | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view` |
 | `store_article_cost` — Cost of the articles sold | تكلفة الأصناف المباعة | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
@@ -971,6 +972,8 @@ Recomputed as `store_returns` ÷ `store_order_count` × 100.
 **`store_delivery_cost`** · What carriers and marketplaces charge for sending these orders. What the customer paid for delivery is part of the sale.
 
 **`store_way_back_cost`** · What carriers charge for bringing parcels of these orders back.
+
+**`store_lost_to_disputes`** · What the banks of customers took back for good of the payments of these orders, less what came back of it, and what the payment companies charged for the disputes. Of one that is not over it is not known. It is no return: the goods are gone, and the tax of the sale is still owed.
 
 **`store_article_sales`** · What the lines of the orders of these days came to without tax, after their part of every reduction and without the pieces that came back and were refunded. Shipping is no part of it, and a refund that names no piece stays on its order.
 
@@ -1163,4 +1166,4 @@ filter that silently returns nothing.
 
 ---
 
-217 metrics across 18 groups, 66 dimensions, 36 record sets, 4 aggregation classes.
+218 metrics across 18 groups, 66 dimensions, 36 record sets, 4 aggregation classes.
