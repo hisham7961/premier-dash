@@ -295,7 +295,9 @@ watch(() => route.params.id, () => load());
 </template>
 
 <style scoped>
-.waits { display: grid; min-width: 0; }
+.waits { container-type: inline-size; display: grid; min-width: 0; }
+/* The block is large beside the ages, and its figure is as large as the block lets it be. */
+.waits :deep(.needs__figure) { margin-block-start: var(--space-1); font-size: clamp(var(--type-5), 9.6cqi, var(--figure-lead)); line-height: var(--leading-tight); }
 @media (min-width: 720px) { .waits { grid-column: 1 / -1; } }
 @media (min-width: 1100px) { .waits { grid-column: span var(--of-twelve); } }
 .note { padding-inline: var(--space-5); }

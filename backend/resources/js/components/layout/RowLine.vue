@@ -78,9 +78,9 @@ const leaf = computed(() => {
 
 <style scoped>
 .line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-4); min-width: 0; }
-.line--day { grid-template-columns: 46px minmax(0, 1fr) auto; column-gap: var(--space-3); }
+.line--day { grid-template-columns: 52px minmax(0, 1fr) auto; column-gap: var(--space-3); }
 /* A leaf of the calendar. On the row that is read it takes the hue of what is chosen. */
-.line__leaf { grid-row: 1 / span 2; align-self: center; display: grid; align-content: center; justify-items: center; block-size: 46px; border-radius: var(--corner-inner); background: var(--up); font-size: var(--type-0); line-height: var(--leading-tight); color: var(--text-2); white-space: nowrap; }
+.line__leaf { grid-row: 1 / span 2; align-self: center; display: grid; align-content: center; justify-items: center; block-size: 48px; padding-block-end: 3px; border-radius: var(--corner-small); background: var(--up); font-size: var(--type-0); line-height: var(--leading-tight); color: var(--text-2); white-space: nowrap; }
 .line__leaf b { font-size: var(--type-3); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
 [aria-current='true'] .line__leaf, [aria-current='true'] .line__leaf b { background-color: var(--accent); color: var(--on-accent); }
 .line__name { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
@@ -100,4 +100,6 @@ const leaf = computed(() => {
 .line__standing > span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .line__standing > span::before { content: ''; flex: none; inline-size: 8px; block-size: 8px; border-radius: var(--corner-pill); background: var(--signal); box-shadow: inset 0 0 0 1.5px var(--signal-ink); }
 .line__standing > .is-resting::before { background: none; box-shadow: inset 0 0 0 1.5px var(--text-3); }
+/* A card stands by itself: its name has the room, and its amount is as wide as it is. */
+@media (max-width: 640px) { .line__figure { min-inline-size: 0; } }
 </style>

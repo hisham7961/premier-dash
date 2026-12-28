@@ -95,8 +95,9 @@ const wide = (line, value) => (value == null || !scales.value.has(line.key) ? nu
 const folded = reactive(new Set());
 const turn = (line) => (folded.has(line.key) ? folded.delete(line.key) : folded.add(line.key));
 const sections = computed(() => {
-    const under = new Map(), folds = new Set();
+    const under = new Map(), folds = new Set(), answers = new Set();
     for (const book of books.value) {
+        answers.add(book.rows.findLast((line) => line.level === 'total')?.key);
         let over = null, lines = [];
         for (const line of book.rows) {
             if (line.level === 'heading') { over = line; lines = []; continue; }
@@ -104,7 +105,7 @@ const sections = computed(() => {
             if (over) lines.push(line);
         }
     }
-    return { under, folds };
+    return { under, folds, answers };
 });
 const isGone = (line) => folded.has(sections.value.under.get(line.key));
 
@@ -135,7 +136,7 @@ const beneath = (line) => [
                 </th>
             </tr>
             <template v-for="line in book.rows" :key="line.key">
-                <tr v-if="!isGone(line)" :class="`is-${line.level}`">
+                <tr v-if="!isGone(line)" :class="[`is-${line.level}`, { 'is-answer': sections.answers.has(line.key) }]">
                     <th :scope="alone(line) ? 'rowgroup' : 'row'" :colspan="alone(line) ? across : null" class="name">
                         <span class="said" :class="{ 'said--coded': line.account }">
                             <span v-if="line.account" class="said__code"><bdi>{{ line.account }}</bdi></span>
@@ -233,8 +234,8 @@ html:not([dir='rtl']) .fold[aria-expanded='false'] > :first-child { rotate: -90d
 .statement .is-total .said__name { font-size: var(--type-2); }
 .statement .is-total td.figure--leading { font-size: var(--type-3); font-weight: var(--weight-lead); }
 .statement .is-total + .is-total > * { border-block-start: 6px solid var(--tile); background-clip: padding-box; }
-.statement tbody:last-child .is-total:last-child > * { background: var(--bone); color: var(--on-bone); }
-.statement tbody:last-child .is-total:last-child .said__under { color: inherit; }
+.statement .is-answer > * { background: var(--bone); color: var(--on-bone); }
+.statement .is-answer :is(.said__under, .fig__after) { color: inherit; }
 .statement .is-memo > * { color: var(--text-3); }
 
 /* In words somebody wrote, so at the size and the width words are read at. */
@@ -273,6 +274,6 @@ html:not([dir='rtl']) .fold[aria-expanded='false'] > :first-child { rotate: -90d
     .statement .is-total { margin-inline: var(--space-2); padding: var(--space-3); border-radius: var(--corner-inner); background: var(--up); font-weight: var(--weight-name); }
     .statement .is-total > :is(*, :first-child, :last-child) { padding: 0; border: 0; background: none; }
     .statement .is-total + .is-total { margin-block-start: var(--space-2); }
-    .statement tbody:last-child .is-total:last-child { background: var(--bone); }
+    .statement .is-answer { background: var(--bone); }
 }
 </style>

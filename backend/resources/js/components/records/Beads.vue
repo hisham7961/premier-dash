@@ -36,7 +36,7 @@ const pick = (one) => { chosen.value = chosen.value === one.key ? null : one.key
 
 <template>
   <div class="beads" :class="{ 'beads--always': always, 'beads--few': all <= FEW }">
-    <ul class="beads__row" :aria-label="label" :style="{ '--deep': all <= FEW ? 3 : deep }">
+    <ul class="beads__row" :aria-label="label" :style="{ '--deep': all > FEW ? deep : all > 8 ? 2 : 1 }">
       <li v-for="one in drawn" :key="one.key" class="beads__group" :class="[`hue-${one.hue}`, { 'is-quiet': (near !== null && near !== one.key) || (near === null && chosen !== null && chosen !== one.key) }]" :style="{ '--c': `var(--${one.part?.hue ?? one.hue}-hue)`, '--d': `var(--${one.part?.hue ?? one.hue}-ink)` }" @pointerenter="near = one.key" @pointerleave="near = null">
         <component :is="picks ? 'button' : 'div'" :type="picks ? 'button' : null" class="beads__way" :class="{ 'is-lit': chosen === one.key }" :aria-pressed="picks ? chosen === one.key : null" @click="picks ? pick(one) : null">
           <span class="beads__say"><strong><FigureText :value="one.held" kind="count" /></strong><span>{{ one.name }}</span><em v-if="one.part?.held"><FigureText :value="one.part.held" kind="count" />{{ ' ' }}{{ one.part.name }}</em></span>
@@ -54,6 +54,8 @@ const pick = (one) => { chosen.value = chosen.value === one.key ? null : one.key
 .beads--few .beads__row { justify-content: space-between; }
 .beads__row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-5); margin: 0; padding: 0; list-style: none; }
 .beads__group { min-inline-size: 0; transition: opacity var(--time-quick) var(--spring); }
+/* The beads step back, the words stay: they are the way to the others. */
+.beads__group.is-quiet { opacity: 1; }
 .beads__group.is-quiet .beads__field { opacity: 0.45; }
 .beads__way { display: grid; gap: var(--space-2); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
 button.beads__way { cursor: pointer; }
