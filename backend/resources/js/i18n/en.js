@@ -13205,6 +13205,7 @@ export default {
             archived: 'Including archived',
         },
         costNotRecorded: 'No cost has been recorded for this product.',
+        without: { brand: 'none', unit: 'not stated' },
         soldOut: 'Ordered in these days, and there is none on the shelf.',
         title: 'Products',
         sku: 'SKU',

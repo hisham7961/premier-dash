@@ -150,8 +150,8 @@ const unmeasured = computed(() => {
             <Bars class="standing__drawn" :items="days" :label="t('payment.fromDue')" :write="delay" kind="number" plain bare />
 
             <dl class="standing__facts">
-                <div><dt>{{ t('payment.onTime') }}</dt><dd class="num">{{ whole(behaviour.on_time) }}</dd></div>
-                <div><dt>{{ t('payment.late') }}</dt><dd class="num">{{ whole(behaviour.late) }}</dd></div>
+                <div><dt>{{ t('payment.onTime') }}</dt><dd class="figures">{{ whole(behaviour.on_time) }}</dd></div>
+                <div><dt>{{ t('payment.late') }}</dt><dd class="figures">{{ whole(behaviour.late) }}</dd></div>
             </dl>
         </template>
 

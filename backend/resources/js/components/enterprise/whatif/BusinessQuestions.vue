@@ -5,6 +5,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import AskTheBusiness from './AskTheBusiness.vue';
+import FilterBar from '../../legal/FilterBar.vue';
 import KeptScenario from './KeptScenario.vue';
 import KeptScenarios from './KeptScenarios.vue';
 import ResourceState from '../../ResourceState.vue';
@@ -64,10 +65,10 @@ defineExpose({ isAsking: computed(() => model.value !== null || scenario.value !
 <template>
   <ResourceState v-if="known.length > 0" :resource="list" :rows="3">
     <div class="questions">
-      <div class="questions__which">
+      <FilterBar>
         <UiField :label="word('question')"><UiSelect :model-value="model?.key ?? ''" :options="questions" @update:model-value="ask" /></UiField>
         <UiField v-if="model && whose.length > 1" :label="word('company')"><UiSelect :model-value="companies" :options="whose" @update:model-value="(value) => address.set({ companies: value })" /></UiField>
-      </div>
+      </FilterBar>
       <KeptScenario v-if="scenario" :id="scenario" :companies="companies" :known="known" @back="address.set({ scenario: null })" @another="another" @gone="gone" />
       <AskTheBusiness v-else-if="model" :key="`${model.key} ${companies} ${follows?.id ?? ''}`" :model="model.key" :companies="companies" :scenarios="scenarios" :follows="follows" @kept="kept" />
       <KeptScenarios v-if="!scenario && (model || scenarios.length > 0)" :scenarios="scenarios" :companies="companies" @open="open" />
@@ -77,6 +78,4 @@ defineExpose({ isAsking: computed(() => model.value !== null || scenario.value !
 
 <style scoped>
 .questions { display: grid; gap: var(--space-4); }
-.questions__which { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); }
-.questions__which > * { flex: 1 1 260px; max-inline-size: 420px; }
 </style>

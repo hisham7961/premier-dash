@@ -194,7 +194,7 @@ onMounted(run);
                 </div>
                 <div>
                     <dt>{{ t('heatmap.silent') }}</dt>
-                    <dd class="num">{{ formatNumber(silent, { locale, decimals: 0 }) }}</dd>
+                    <dd class="figures">{{ formatNumber(silent, { locale, decimals: 0 }) }}</dd>
                 </div>
             </dl>
         </div>

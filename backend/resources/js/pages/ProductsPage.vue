@@ -27,6 +27,7 @@ import CompanyChip from '../components/CompanyChip.vue';
 import MoneyText from '../components/MoneyText.vue';
 import { moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
+import { sameForAll } from '../lib/sameForAll.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useCompanyChips } from '../composables/companyChips.js';
@@ -88,7 +89,7 @@ const { showCompanyChips } = useCompanyChips();
 
 const asText = (value) => (value === null || value === undefined || value === '' ? null : String(value));
 
-const columns = computed(() => {
+const allColumns = computed(() => {
     const list = [
         { key: 'sku', label: t('products.sku'), sortable: true, mono: true, defaultDirection: 'asc' },
         { key: 'name', label: terminology.term('product', t('products.name')), sortable: true, defaultDirection: 'asc' },
@@ -107,6 +108,18 @@ const columns = computed(() => {
     if (asText(query.include_archived) !== null) list.push({ key: 'active', label: t('products.active'), align: 'center' });
     return list;
 });
+/*
+ * A brand or a unit that every product on the page shares is said once under the count, and the columns that are left
+ * tell the products apart. A page of products without a brand says so in the same place.
+ */
+const SAID_ONCE = ['brand', 'unit'];
+const cellOf = (row, key) => (key === 'brand' ? row.brand?.name : row[key]) ?? '';
+const shared = computed(() => sameForAll(allColumns.value, rows.value, {
+    of: cellOf,
+    keep: ({ key }) => !SAID_ONCE.includes(key),
+    said: ({ key, label }, value, isUsual) => (isUsual ? null : t('enterprise.ground.everyRow', { label, value: value === '' ? t(`products.without.${key}`) : value })),
+}));
+const columns = computed(() => shared.value.columns);
 
 /*
  * The narrowings worth a press, each one a filter the endpoint already takes. They were two switches before, labelled
@@ -142,6 +155,7 @@ onMounted(load);
             :label="terminology.term('products', t('products.title'))"
             :noun="terminology.term('products', t('products.title'))"
             :held="meta?.total ?? null"
+            :notes="shared.forAll"
             :lenses="lenses"
             :on="on"
             @lens="choose"
