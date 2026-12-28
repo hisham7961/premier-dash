@@ -108,7 +108,7 @@ a.needs__row:hover .needs__rowName { text-decoration: underline; }
 @media (min-width: 1100px) { .needs { grid-column: span 3; } }
 
 /* In the tongue: the head stands over the shoulder of what leads, and the rest keeps to its own side. */
-.is-gripping .needs--grips .needs__top { min-block-size: 82px; max-block-size: 82px; padding-block: 0; }
-.is-gripping .needs--grips .needs__under { margin-inline-start: var(--reach); }
-.is-gripping .needs--grips .needs__nothing { margin-inline-start: calc(var(--reach) + 10px); }
+.gripping--step.is-gripping .needs--grips .needs__top { min-block-size: 82px; max-block-size: 82px; padding-block: 0; }
+.gripping--step.is-gripping .needs--grips .needs__under { margin-inline-start: var(--reach); }
+.gripping--step.is-gripping .needs--grips .needs__nothing { margin-inline-start: calc(var(--reach) + 10px); }
 </style>

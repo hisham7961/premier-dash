@@ -1,7 +1,8 @@
 <script setup>
 /*
- * The round button of a cut corner: where the matter goes on. On a black or a white piece it takes the ground of the piece and
- * turns round under the pointer; on a block of colour it is the ink of the block, with the colour in it.
+ * The round button of a cut corner: where the matter goes on. It stands on the page, so it is charcoal
+ * or white whatever the piece is, and turns round under the pointer. `on` is the same button within a block of colour: the ink of the block,
+ * with the colour in it.
  *
  *     <RoundWay :to="…" :label="…" />        `icon` where it does not open a page but does something (then it is a button)
  */
@@ -22,11 +23,11 @@ defineProps({
 </template>
 
 <style scoped>
-.way { display: grid; place-items: center; inline-size: 100%; block-size: 100%; min-inline-size: 50px; min-block-size: 50px; padding: 0; border: 0; border-radius: var(--corner-pill); background: linear-gradient(var(--way-a, var(--fill-a)), var(--way-b, var(--fill-b))); color: var(--way-ink, var(--text)); box-shadow: inset 0 1px 0 var(--lit-a), inset 0 0 0 1px var(--lit-b), var(--sheet-shade); cursor: pointer; transition: scale var(--time-quick) var(--spring), background-color var(--time-quick) var(--spring); }
+.way { display: grid; place-items: center; inline-size: 100%; block-size: 100%; min-inline-size: 50px; min-block-size: 50px; padding: 0; border: 0; border-radius: var(--corner-pill); background: linear-gradient(var(--way-a), var(--way-b)); color: var(--way-ink); box-shadow: inset 0 1px 0 var(--lit-a), inset 0 0 0 1px var(--lit-b), var(--sheet-shade); cursor: pointer; transition: scale var(--time-quick) var(--spring), background-color var(--time-quick) var(--spring); }
 .way--on { --way-a: var(--on); --way-b: var(--on); --way-ink: var(--off); box-shadow: none; }
 .way:active { scale: 0.94; }
 @media (hover: hover) {
     .way:hover { scale: 1.05; }
-    .way:not(.way--on):hover { background: var(--bone); color: var(--on-bone); }
+    .way:not(.way--on):hover { --way-a: var(--accent); --way-b: var(--accent); --way-ink: var(--on-accent); }
 }
 </style>

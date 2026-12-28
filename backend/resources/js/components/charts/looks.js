@@ -1,21 +1,45 @@
 /*
- * How the series of one drawing are told apart: by hue, and by dash and mark as well, because a page may be printed.
+ * How the things of one drawing are told apart: by hue, and by dash and mark as well, because a page may be printed.
  *
- * Four hues of the tokens, and four more that are the same ones laid thinner over the ground. More than eight nobody
- * tells apart; `lib/series.js` puts the rest together before it comes to that. The colours are names of the
- * stylesheet, so a change of the theme changes them with everything else and nothing has to be drawn again.
+ * A colour is a matter (docs/design/CHARTS.md): violet sold and earned, azure money in hand, coral owed and late, orchid people,
+ * teal in order, amber goods, sky the world outside, graphite the rest. Where the things of a drawing have no matter of their
+ * own the hues are an order that never changes, measured for eyes that do not tell red from green. A mark runs through the
+ * three steps of its hue. More than eight nobody tells apart; `lib/series.js` puts the rest together before that.
  */
-const HUES = ['--in', '--out', '--third', '--fourth'];
-const DASHES = ['none', '7 4', '2 4', '12 4 2 4', 'none', '7 4', '2 4', '12 4 2 4'];
+export const HUES = ['violet', 'amber', 'azure', 'coral', 'teal', 'orchid', 'sky', 'graphite'];
+const DASHES = ['none', '9 5', '2 5', '14 5 2 5', 'none', '9 5', '2 5', '14 5 2 5'];
+const wrap = (position, length) => ((position % length) + length) % length;
 
 /** What stands for the rest of a whole: a residue and not one more of the parts. */
 export const REST = 'var(--text-3)';
 
-export const hueOf = (position) => {
-    const at = ((position % 8) + 8) % 8;
-
-    return at < 4 ? `var(${HUES[at]})` : `color-mix(in oklab, var(${HUES[at - 4]}) 70%, var(--behind))`;
-};
-export const dashOf = (position) => DASHES[((position % 8) + 8) % 8];
+export const hueAt = (position) => HUES[wrap(position, 8)];
+/** The hue as one colour: a line, a key, a word's mark. */
+export const hueOf = (position) => `var(--${hueAt(position)}-hue)`;
+export const dashOf = (position) => DASHES[wrap(position, 8)];
 /** A mark of its own for each line: round, square, on its corner, and the same three empty. */
-export const markOf = (position) => ['round', 'square', 'corner', 'ring', 'frame', 'diamond'][((position % 6) + 6) % 6];
+export const markOf = (position) => ['round', 'square', 'corner', 'ring', 'frame', 'diamond'][wrap(position, 6)];
+
+const NAMED = { in: 'azure', out: 'coral', third: 'violet', fourth: 'amber', critical: 'coral', good: 'teal', watch: 'amber', gold: 'amber', sand: 'amber', ember: 'coral', mute: 'graphite', 'text-3': 'graphite', body: 'graphite', now: 'lime', signal: 'lime' };
+const ALL = [...HUES, 'lime', 'aqua', 'petrol'];
+
+/** The hue a colour belongs to, or null: `teal`, `var(--teal-b)`, `var(--teal-hue)`, `var(--in)`. */
+export function nameOf(colour) {
+    if (!colour) return null;
+    const [, name] = /^var\(--([a-z0-9-]+?)(?:-(?:[abc]|lit|hue|deep|ink))?\)$/.exec(colour) ?? [null, colour];
+    const hue = NAMED[name] ?? name;
+
+    return ALL.includes(hue) ? hue : null;
+}
+
+/** The three steps a mark runs through, as a style: from the name of a hue, a colour that belongs to one, or any other colour. */
+export function toneOf(colour) {
+    if (!colour) return null;
+    const hue = nameOf(colour);
+    if (hue) return { '--a': `var(--${hue}-lit)`, '--b': `var(--${hue}-hue)`, '--c': `var(--${hue}-deep)`, '--foot': `var(--foot-${hue}, white)`, '--ink-b': `var(--${hue}-on)` };
+
+    return { '--a': `color-mix(in oklab, ${colour} 60%, white)`, '--b': colour, '--c': `color-mix(in oklab, ${colour} 70%, black)` };
+}
+
+/** What a mark of a picture (SVG) is filled with: `hue-` from head to foot, `run-` along the row, `fade-` that thins out, `hatch-`, `wave-`. */
+export const inkOf = (way, colour) => `url(#${way}-${nameOf(colour) ?? 'graphite'})`;

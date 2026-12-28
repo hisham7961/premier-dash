@@ -107,7 +107,7 @@ async function toggle(row) {
           <td v-if="hasChange" role="cell" class="panel__figure panel__change" :class="{ 'is-better': line.row.isBetter === true, 'is-worse': line.row.isBetter === false }"><span v-if="known(line.row.change) !== null" class="panel__move" dir="ltr"><svg v-if="SHAPES[Math.sign(known(line.row.change))]" viewBox="0 0 10 10" aria-hidden="true"><path :d="SHAPES[Math.sign(known(line.row.change))]" /></svg>{{ changeOf(line.row) }}</span></td>
           <td role="cell" class="panel__way">
             <span class="panel__track" :class="{ 'is-full': line.beside?.['--within'] }">
-              <i v-if="line.bar" class="panel__bar" :style="line.bar" aria-hidden="true" />
+              <i v-if="line.bar" class="panel__bar mk is-along mk--on" :class="{ 'is-ahead': line.row.isUnknown }" :style="line.bar" aria-hidden="true" />
               <i v-if="line.wire && !isOpen(line.row)" class="panel__wire" :style="{ insetInlineStart: line.wire }" aria-hidden="true" />
               <em v-if="line.share !== null && line.beside" :style="line.beside">{{ say.share(line.share) }}</em>
             </span>
@@ -138,7 +138,7 @@ async function toggle(row) {
  * cell that follows the page: in Arabic the heading of this column otherwise touched the heading of the amount.
  */
 .panel .panel__way { inline-size: 46%; padding-inline: var(--space-4) 0; }
-.is-total :is(th, .panel__figure:not(.panel__change)) { font-weight: 650; }
+.is-total :is(th, .panel__figure:not(.panel__change)) { font-weight: var(--weight-figure); }
 .panel__move svg { display: inline-block; inline-size: 0.6em; block-size: 0.6em; margin-inline-end: 0.4em; fill: currentColor; }
 /* What the lines above come to: the one stronger rule a statement has. */
 .panel .is-total :is(th, td) { border-block-start: 0; }
@@ -154,16 +154,15 @@ async function toggle(row) {
 .is-part :is(th, td) { color: var(--text-2); }
 .is-part th { padding-inline-start: 36px; }
 .panel__track { position: relative; display: block; block-size: 44px; }
-.panel__bar { position: absolute; inset-block: 11px; border-radius: 7px; background: linear-gradient(180deg, var(--coral-a), var(--coral-b)); box-shadow: inset 0 2px 0 -0.5px var(--shine); }
-.is-rise .panel__bar { background: linear-gradient(180deg, var(--teal-a), var(--teal-b)); }
-.is-total .panel__bar { background: linear-gradient(180deg, var(--aqua-a), var(--aqua-b)); }
-tr:last-child.is-total .panel__bar { background: linear-gradient(180deg, var(--lime-a), var(--lime-b)); }
-.is-part .panel__bar { inset-block: 17px; opacity: 0.8; }
-.is-unsure .panel__bar { background: var(--hatching); box-shadow: inset 0 0 0 1px var(--edge); }
-.panel__wire { position: absolute; inset-block: 33px -11px; inline-size: 1px; background: var(--edge); }
+.panel__bar { position: absolute; inset-block: 8px; border-radius: 10px; }
+.panel tr { --a: var(--amber-lit); --b: var(--amber-hue); --c: var(--amber-deep); }
+.panel tr.is-rise { --a: var(--teal-lit); --b: var(--teal-hue); --c: var(--teal-deep); }
+.panel tr.is-total { --a: var(--violet-lit); --b: var(--violet-hue); --c: var(--violet-deep); }
+.is-part .panel__bar { inset-block: 16px; border-radius: 6px; opacity: 0.8; }
+.panel__wire { position: absolute; inset-block: 33px -11px; inline-size: 0; border-inline-start: 1.5px dashed var(--rest-lit); }
 .panel__track em { position: absolute; inset-block: 0; display: grid; align-items: center; font-style: normal; font-size: var(--type-0); color: var(--text-2); white-space: nowrap; }
-.is-total .panel__track em { color: var(--text); font-weight: 600; }
-.is-total .panel__track.is-full em { color: #04222a; }
+.is-total .panel__track em { color: var(--text); font-weight: var(--weight-name); }
+.is-total .panel__track.is-full em { color: white; }
 .is-better { color: var(--in); }
 .is-worse { color: var(--out); }
 /* In a narrow place, on a phone or in a panel: the name and the amount, how it changed under the amount, and the bar under both. */

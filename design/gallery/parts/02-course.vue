@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import CashRiver from '../../../backend/resources/js/components/charts/CashRiver.vue';
+import Balance from '../../../backend/resources/js/components/charts/Balance.vue';
 import Course from '../../../backend/resources/js/components/charts/Course.vue';
 import { L, below, cash, cashAhead, gap, longDays, net, noughts, otherNet, single, steps, three } from '../figures.js';
 const which = ref(0); const compare = ref(true);
@@ -10,7 +10,7 @@ const forecast = [...net.map((step) => step)];
 </script>
 <template>
   <div class="g__tiles">
-    <div class="g__tile" data-wide="12"><CashRiver :days="cash" :ahead="cashAhead" :title="L('قد ينزل النقد إلى 2.1 مليون بعد 13 أسبوعًا', 'Cash may fall to 2.1 million in 13 weeks')" :period="L('آخر 30 يومًا و13 أسبوعًا قادمة', 'The last 30 days and 13 weeks ahead')" currency="KWD" :decimals="3" records="/cash" /></div>
+    <div class="g__tile" data-wide="12"><Balance :days="cash" :ahead="cashAhead" :title="L('قد ينزل النقد إلى 2.1 مليون بعد 13 أسبوعًا', 'Cash may fall to 2.1 million in 13 weeks')" :period="L('آخر 30 يومًا و13 أسبوعًا قادمة', 'The last 30 days and 13 weeks ahead')" currency="KWD" :decimals="3" records="/cash" /></div>
     <div class="g__tile ink"><Course :steps="steps" :lines="one(which ? otherNet : net)" area :title="L('صافي الربح', 'Net profit')" :period="L('2026', '2026')" currency="KWD" :decimals="3" :part-from="11" /><button class="go" data-change @click="which = 1 - which">{{ L('غيّر الأرقام', 'Change the figures') }}</button></div>
     <div class="g__tile"><Course v-model:compare="compare" :steps="steps" :lines="one(net)" :title="L('مع السنة السابقة', 'With the year before')" currency="KWD" :decimals="3" /></div>
     <div class="g__tile"><Course :steps="steps" :lines="three" shape="straight" :title="L('ثلاث شركات', 'Three companies')" currency="KWD" :decimals="3" :marks="[{ at: 3, number: 1, name: L('افتتاح الفرع', 'The branch opened') }]" /></div>

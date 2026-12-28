@@ -1,0 +1,65 @@
+<script setup>
+/*
+ * A course from what stands today into what is expected: today is a bead, the way after it is dashed over a hatched ground,
+ * because it did not happen. Nought is a line across, and the lowest point says its figure. `points`: { key, name, value }, the
+ * first of them today.
+ */
+import { computed, ref } from 'vue';
+import { useWidth } from '../charts/width.js';
+import { formatDecimal } from '../../lib/money.js';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({ points: { type: Array, required: true }, label: { type: String, required: true }, height: { type: Number, default: 180 }, currency: { type: String, default: '' }, decimals: { type: Number, default: 0 } });
+const { locale } = useI18n();
+const host = ref(null);
+const width = useWidth(host, 380);
+const near = ref(null);
+const id = `course-${Math.random().toString(36).slice(2, 8)}`;
+const values = computed(() => props.points.map(({ value }) => Number(value)));
+const high = computed(() => Math.max(0, ...values.value));
+const low = computed(() => Math.min(0, ...values.value));
+const y = (v) => 30 + ((high.value - v) / ((high.value - low.value) || 1)) * (props.height - 62);
+const x = (i) => 9 + (i / Math.max(1, props.points.length - 1)) * (width.value - 18);
+const steps = computed(() => values.value.map((v, i) => (i === 0 ? `M${x(0)} ${y(v)}` : `H${x(i)}V${y(v)}`)).join(''));
+const lowest = computed(() => values.value.indexOf(low.value));
+const short = (v) => formatDecimal(String(v), { decimals: 0, locale: locale.value, compact: true });
+const full = (v) => `${formatDecimal(String(v), { decimals: props.decimals, locale: locale.value })} ${props.currency}`;
+const at = computed(() => near.value ?? (lowest.value > 0 ? lowest.value : null));
+const told = computed(() => {
+    if (at.value === null) return null;
+    const words = near.value === null ? short(props.points[at.value].value) : full(props.points[at.value].value), w = words.length * 7.8 + 22, px = x(at.value), py = y(values.value[at.value]);
+
+    return { words, w, px, py, left: Math.min(width.value - w, Math.max(0, px - w / 2)), top: near.value === null || py > props.height - 60 ? py - 36 : py + 12, name: props.points[at.value].name };
+});
+const point = (event) => { const i = Math.round(((event.clientX - event.currentTarget.getBoundingClientRect().left - 9) / (width.value - 18)) * (props.points.length - 1)); near.value = Math.min(props.points.length - 1, Math.max(0, i)); };
+const said = computed(() => `${props.label}: ${props.points[0]?.name} ${full(props.points[0]?.value)}، ${props.points[lowest.value]?.name} ${full(low.value)}`);
+</script>
+
+<template>
+  <div ref="host" class="course">
+    <svg :width="width" :height="height" role="img" :aria-label="said" @pointermove="point" @pointerleave="near = null">
+      <defs><pattern :id="id" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="7" class="course__hatch" /></pattern></defs>
+      <path :d="`${steps}V${y(0)}H${x(0)}Z`" :fill="`url(#${id})`" class="course__ground" />
+      <line x1="0" :x2="width" :y1="y(0)" :y2="y(0)" class="course__floor" />
+      <text x="0" :y="y(0) - 7" class="course__nought">0</text>
+      <path :d="steps" class="course__line" />
+      <circle :cx="x(0)" :cy="y(values[0])" r="8" class="course__today" />
+      <g v-if="told"><circle :cx="told.px" :cy="told.py" r="6" class="course__point" /><rect :x="told.left" :y="told.top" :width="told.w" height="25" rx="12.5" class="course__plate" /><text :x="told.left + told.w / 2" :y="told.top + 17" class="course__figure">{{ told.words }}</text></g>
+      <text :x="0" :y="height - 4" class="course__name">{{ points[0].name }}</text><text :x="width" :y="height - 4" class="course__name course__name--end">{{ points[points.length - 1].name }}</text>
+    </svg>
+  </div>
+</template>
+
+<style scoped>
+.course { min-width: 0; }
+svg { display: block; direction: ltr; overflow: visible; font-family: var(--face); font-variant-numeric: tabular-nums; touch-action: pan-y; }
+.course__hatch { fill: var(--text); opacity: 0.42; }
+.course__floor { stroke: var(--text); stroke-width: 1.5; opacity: 0.75; }
+.course__line { fill: none; stroke: var(--text); stroke-width: 3; stroke-dasharray: 7 6; stroke-linecap: round; stroke-linejoin: round; }
+.course__today { fill: var(--text); }
+.course__point { fill: var(--text); }
+.course__plate { fill: var(--text); }
+.course__figure { font-size: 13px; font-weight: 600; text-anchor: middle; fill: var(--course-ink, #0f3ab8); }
+.course__name, .course__nought { font-size: 12px; fill: var(--text); }
+.course__name--end { text-anchor: end; }
+</style>

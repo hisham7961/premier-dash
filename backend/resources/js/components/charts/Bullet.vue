@@ -9,6 +9,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import ChartFrame from './ChartFrame.vue';
 import { isolate, isolateFigures } from '../figureText.js';
+import { toneOf } from './looks.js';
 import { useOpening } from './pointer.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
 import { known, percent, reach } from './scale.js';
@@ -21,6 +22,7 @@ const props = defineProps({
     items: { type: Array, required: true },
     amounts: { type: Boolean, default: false },
     planName: { type: String, default: null },
+    hue: { type: String, default: null },
     height: { type: Number, default: 200 },
 });
 const say = useSay(props);
@@ -47,13 +49,13 @@ watch(drawn, (now, was) => nextTick(() => list.value?.querySelectorAll('[data-ba
 
 <template>
   <ChartFrame v-bind="frameOf(props)" :legend="legend" :notes="notes" :table="table" :height="height" :state="state === 'ready' && items.length === 0 ? 'empty' : state">
-    <ul ref="list" class="goals">
+    <ul ref="list" class="goals" :style="toneOf(hue)">
       <li v-for="row in drawn" :key="row.item.key" :class="{ 'is-short': row.item.isShort }">
         <p><component :is="opens(row.item.to) ? 'router-link' : 'span'" class="goals__name" :to="opens(row.item.to) ?? undefined"><bdi>{{ row.item.name }}</bdi></component><strong>{{ row.share === null ? say.full(row.item.value) : say.share(row.share, 0) }}</strong></p>
         <div aria-hidden="true">
           <i v-if="row.mark !== null" class="goals__plan" :style="{ inlineSize: percent(row.mark) }" />
-          <i v-if="row.bar !== null" :data-bar="row.item.key" class="goals__bar" :class="{ 'is-on': row.isPast }" :style="{ inlineSize: `max(6px, ${percent(row.bar)})` }" />
-          <i v-else-if="row.mark === null" class="goals__none" />
+          <i v-if="row.bar !== null" :data-bar="row.item.key" class="goals__bar mk is-along mk--on" :class="{ 'is-on': row.isPast }" :style="{ inlineSize: `max(6px, ${percent(row.bar)})` }" />
+          <i v-else-if="row.mark === null" class="goals__none mk is-none" />
           <i v-if="row.ahead !== null" class="goals__ahead" :style="{ insetInlineStart: percent(row.ahead) }" />
           <i v-if="row.mark !== null" class="goals__mark" :style="{ insetInlineStart: percent(row.mark) }" />
         </div>
@@ -67,20 +69,20 @@ watch(drawn, (now, was) => nextTick(() => list.value?.querySelectorAll('[data-ba
 <style scoped>
 .goals { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .goals p { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0 0 6px; }
-.goals strong { font-weight: 500; }
+.goals strong { font-weight: var(--weight-name); font-size: var(--type-3); line-height: 1.2; }
 .goals__name { min-inline-size: 0; color: var(--text); overflow-wrap: anywhere; }
 a.goals__name { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
-.goals div { position: relative; block-size: 26px; }
+.goals div { position: relative; block-size: 32px; border-radius: 16px; background: color-mix(in srgb, var(--ring-rest) 55%, transparent); }
 .goals small { display: block; margin-block-start: 4px; color: var(--text-3); font-size: var(--type-0); }
 .goals i { position: absolute; }
-.goals__plan { inset-block: 0; inset-inline-start: 0; border-radius: 13px; background: var(--hatching); box-shadow: inset 0 0 0 1px var(--edge); }
-.goals__bar { inset-block: 5px; inset-inline-start: 5px; margin-inline-end: 5px; max-inline-size: calc(100% - 5px); border-radius: 8px; background: var(--text); }
-.is-short .goals__bar { background: var(--out); }
+.goals__plan { inset-block: 0; inset-inline-start: 0; border-radius: 16px; background: var(--hatching); box-shadow: inset 0 0 0 1px var(--rest-lit); opacity: 0.8; }
+.goals__bar { inset-block: 5px; inset-inline-start: 5px; margin-inline-end: 5px; max-inline-size: calc(100% - 5px); border-radius: 11px; }
+.is-short { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); }
 .goals__bar.is-on { border-start-end-radius: 0; border-end-end-radius: 0; mask-image: linear-gradient(to right, black 88%, transparent); }
 :dir(rtl) > .goals__bar.is-on { mask-image: linear-gradient(to left, black 88%, transparent); }
-.goals__mark { inset-block: -4px; inline-size: 3px; margin-inline-start: -2px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--behind); }
-.goals__ahead { inset-block: 1px; border-inline-start: 2px dashed var(--text-2); }
-.goals__none { inset: 5px; border-radius: 8px; background: var(--hatching); opacity: 0.4; }
+.goals__mark { inset-block: -4px; inline-size: 4px; margin-inline-start: -4px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--behind); }
+.goals__ahead { inset-block: 1px; border-inline-start: 2.5px dashed var(--text); }
+.goals__none { inset: 5px; border-radius: 11px; }
 .goals__scale {
     --way: 1;
     position: relative; block-size: 16px; margin-block-start: calc(-1 * var(--space-2)); container-type: inline-size; color: var(--text-3); font-size: var(--type-0);
