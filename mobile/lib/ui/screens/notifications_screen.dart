@@ -170,11 +170,11 @@ class _Notice extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: onOpen == null
-          ? Padding(padding: const EdgeInsets.all(14), child: words)
+          ? Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14), child: words)
           : InkWell(
               onTap: onOpen,
               child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 8, 14),
+                padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 8, 14),
                 child: Row(
                   spacing: 6,
                   children: [

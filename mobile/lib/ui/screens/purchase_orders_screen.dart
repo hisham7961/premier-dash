@@ -153,7 +153,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
         }),
         itemBuilder: (context, order) => Card(
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             title: Row(
               children: [
                 Expanded(

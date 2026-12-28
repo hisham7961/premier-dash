@@ -169,7 +169,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
         },
         itemBuilder: (context, payment) => Card(
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             title: Row(
               children: [
                 Expanded(
@@ -333,7 +333,7 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
         },
         itemBuilder: (context, delivery) => Card(
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             title: Row(
               children: [
                 Expanded(
@@ -811,7 +811,7 @@ class _StockScreenState extends State<StockScreen> {
       },
       itemBuilder: (context, row) => Card(
         child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
           title: Text(
             row.product,
             textAlign: readersEdge(context),
@@ -930,7 +930,7 @@ class _StockScreenState extends State<StockScreen> {
 
         return Card(
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             title: Text(
               product,
               textAlign: readersEdge(context),

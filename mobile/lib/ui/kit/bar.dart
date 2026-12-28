@@ -185,7 +185,7 @@ class PlaceKey extends StatelessWidget {
               place.name,
               maxLines: 1,
               softWrap: false,
-              overflow: TextOverflow.fade,
+              overflow: TextOverflow.ellipsis,
               textScaler: _scaler(context),
               style: context.type.labelMedium?.copyWith(
                 fontSize: TypeStep.zero,

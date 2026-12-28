@@ -480,7 +480,7 @@ class _Next extends StatelessWidget {
                 child: Text(
                   what,
                   maxLines: 1,
-                  overflow: TextOverflow.fade,
+                  overflow: TextOverflow.ellipsis,
                   softWrap: false,
                   style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
                 ),

@@ -122,7 +122,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
         }),
         itemBuilder: (context, supplier) => Card(
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             title: Text(
               supplier.name,
               // A Latin company name inside an Arabic layout otherwise has its trailing

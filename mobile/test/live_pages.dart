@@ -159,9 +159,10 @@ void main() {
         }
 
         // Faces and plans are read and drawn outside the clock of a test.
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
-        await tester.pump(const Duration(milliseconds: 60));
-        await tester.pump(const Duration(milliseconds: 60));
+        for (var i = 0; i < 8; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+          await tester.pump(const Duration(milliseconds: 60));
+        }
 
         await expectLater(
           find.byType(MaterialApp),

@@ -313,7 +313,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
       }),
       itemBuilder: (context, customer) => Card(
         child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
           title: Text(
             customer.name,
             // A Latin company name inside an Arabic layout otherwise has its trailing

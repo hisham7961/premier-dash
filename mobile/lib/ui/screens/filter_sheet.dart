@@ -186,33 +186,41 @@ class _PeriodButton extends StatelessWidget {
          * otherwise, and the pill then has the single line it has for everybody else.
          */
         final account = filters.activeAccountName;
+        // At a large text size on a page that is gone back from, the name of the page needs the room, and the
+        // button shows its sign and says the rest.
+        final media = MediaQuery.of(context);
+        final isTight =
+            media.size.width / media.textScaler.scale(1) < 290 &&
+            (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
 
         return _HeadPill(
           says: account == null ? period : '$period, ${isolated(account)}',
           sign: Signs.period,
           onPressed: () => showFilterSheet(context, filters),
           widest: 116,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // A long one goes on two lines, so that the title beside it can still be read.
-              Text(period, textWidthBasis: TextWidthBasis.longestLine),
-              if (account != null)
-                Text(
-                  // A name typed in either script keeps its own direction inside a bar laid out in
-                  // the other, without dragging the line's alignment with it.
-                  isolated(account),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.type.bodySmall?.copyWith(
-                    fontSize: TypeStep.zero,
-                    height: 1.2,
-                    color: context.shades.text2,
-                  ),
+          child: isTight
+              ? null
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // A long one goes on two lines, so that the title beside it can still be read.
+                    Text(period, textWidthBasis: TextWidthBasis.longestLine),
+                    if (account != null)
+                      Text(
+                        // A name typed in either script keeps its own direction inside a bar laid out in
+                        // the other, without dragging the line's alignment with it.
+                        isolated(account),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.type.bodySmall?.copyWith(
+                          fontSize: TypeStep.zero,
+                          height: 1.2,
+                          color: context.shades.text2,
+                        ),
+                      ),
+                  ],
                 ),
-            ],
-          ),
         );
       },
     );
@@ -235,7 +243,7 @@ class _HeadPill extends StatelessWidget {
 
   /// A ceiling for the words: the title still has to fit beside them.
   final double widest;
-  final Widget child;
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) => Tooltip(
@@ -264,19 +272,20 @@ class _HeadPill extends StatelessWidget {
                   children: [
                     Icon(sign, size: 18, color: context.shades.text2),
                     // At the largest text sizes the words shrink to the pill rather than leave it.
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: widest),
-                        child: DefaultTextStyle.merge(
-                          style: context.type.labelLarge?.copyWith(
-                            fontSize: TypeStep.one,
-                            height: 1.2,
+                    if (child case final words?)
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: widest),
+                          child: DefaultTextStyle.merge(
+                            style: context.type.labelLarge?.copyWith(
+                              fontSize: TypeStep.one,
+                              height: 1.2,
+                            ),
+                            child: words,
                           ),
-                          child: child,
                         ),
                       ),
-                    ),
                   ],
                 ),
               ),
