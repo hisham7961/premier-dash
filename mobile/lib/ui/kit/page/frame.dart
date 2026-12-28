@@ -200,8 +200,11 @@ class PageBody extends StatefulWidget {
     this.doings = const [],
     this.isMain = false,
     this.gap = Space.two,
+    this.hasSides = false,
   });
 
+  /// Whether there are [Sides] further down in [pieces], for which the page takes the whole width of a tablet.
+  final bool hasSides;
   final List<Widget> pieces;
   final List<Caution> cautions;
   final Widget? scope;
@@ -293,7 +296,7 @@ class _PageBodyState extends State<PageBody> {
 
   @override
   Widget build(BuildContext context) {
-    final room = pageRoom(context, hasSides: widget.pieces.any((one) => one is Sides));
+    final room = pageRoom(context, hasSides: widget.hasSides || widget.pieces.any((one) => one is Sides));
     final sections = _sections;
     final hasWay = sections.length >= 3;
     final aside = EdgeInsets.only(left: room.left, right: room.right);

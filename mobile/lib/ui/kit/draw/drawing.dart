@@ -42,7 +42,8 @@ class Measure {
         );
 
   /// Rounded to what fits at a mark: 1.74M.
-  String brief(Decimal value) => '${const MoneyFormat().compact(value)}$unit';
+  String brief(Decimal value) =>
+      value.isZero ? '0$unit' : '${const MoneyFormat().compact(value)}$unit';
 
   Widget digits(Decimal? value, {FigureSize size = FigureSize.head, bool signed = false}) =>
       Builder(

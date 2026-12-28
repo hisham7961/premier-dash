@@ -138,33 +138,37 @@ class _LeadTileState extends State<LeadTile> {
           ),
         if (day == null && why != null)
           ProseText(why, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
-        const SizedBox(height: Space.two),
-        // One line whatever stands in it, so that the columns stay where the finger is.
-        ConstrainedBox(
-          constraints: BoxConstraints(minHeight: notch == null || day != null ? 44 : 0),
-          child: Row(
-            children: [
-              Expanded(
-                child: day == null
-                    ? (notch == null ? widget.moved : widget.foot) ?? const SizedBox.shrink()
-                    : Semantics(
-                        liveRegion: true,
-                        child: Text(day.said(strings), style: context.type.labelLarge),
-                      ),
-              ),
-              if (day != null)
-                Act(
-                  strings('kit.all'),
-                  kind: ActKind.plain,
-                  onPressed: () => setState(() => _at = null),
-                )
-              else
-                ?widget.beside,
-              if (plots.length > 1)
-                TableTurn(isTable: isTable, onTurn: () => setState(() => _isTable = !isTable)),
-            ],
+        // One line whatever stands in it, so that the columns stay where the finger is; none where there is nothing.
+        if (plots.length > 1 ||
+            widget.beside != null ||
+            (notch == null ? widget.moved : widget.foot) != null) ...[
+          const SizedBox(height: Space.two),
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: notch == null || day != null ? 44 : 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: day == null
+                      ? (notch == null ? widget.moved : widget.foot) ?? const SizedBox.shrink()
+                      : Semantics(
+                          liveRegion: true,
+                          child: Text(day.said(strings), style: context.type.labelLarge),
+                        ),
+                ),
+                if (day != null)
+                  Act(
+                    strings('kit.all'),
+                    kind: ActKind.plain,
+                    onPressed: () => setState(() => _at = null),
+                  )
+                else
+                  ?widget.beside,
+                if (plots.length > 1)
+                  TableTurn(isTable: isTable, onTurn: () => setState(() => _isTable = !isTable)),
+              ],
+            ),
           ),
-        ),
+        ],
         if (plots.length > 1) ...[
           const SizedBox(height: Space.two),
           Columns(

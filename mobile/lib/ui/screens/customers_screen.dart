@@ -520,6 +520,15 @@ class CustomerDetailScreen extends StatelessWidget {
                     ),
                 ]),
                 const SizedBox(height: Space.two),
+                RowSheet(
+                  children: [
+                    EntryRow(
+                      name: strings('customers.periodInvoiced'),
+                      figure: Figure(Metric.from(window['invoiced'])),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Space.two),
                 // What is still owed has the colour of it only where something is.
                 Tile(
                   block: owed.isAvailable && !(owed.decimal?.isZero ?? true)
@@ -568,10 +577,6 @@ class CustomerDetailScreen extends StatelessWidget {
                             ],
                           ),
                         ],
-                        EntryRow(
-                          name: strings('customers.periodInvoiced'),
-                          figure: Figure(Metric.from(window['invoiced'])),
-                        ),
                       ],
                     ),
                   ),

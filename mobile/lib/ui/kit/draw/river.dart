@@ -189,7 +189,7 @@ class _Bed {
               _name(one.name, most: side - 10).height + _figure(one.said, size: _large).height;
           final out = (water: one, from: from, wide: own, at: y, high: high);
           from += own;
-          y += math.max(high + 9, thick + 16);
+          y += math.max(high + 9 + thick / 2, thick + 16);
 
           return out;
         }(),

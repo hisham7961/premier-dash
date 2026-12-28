@@ -102,6 +102,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return PageBody(
       cautions: FreshnessBanners.cautionsOf(strings, meta.freshness),
+      hasSides: true,
       pieces: [
         if (state == LoadState.offline)
           StateBlock(state: LoadState.offline, onRetry: () async => _reload()),
