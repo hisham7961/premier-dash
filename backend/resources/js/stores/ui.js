@@ -6,6 +6,7 @@ import { defineStore } from 'pinia';
 import { setLocale as applyLocale, locale } from '../i18n/index.js';
 
 const THEME_KEY = 'premier.theme';
+const RAIL_KEY = 'premier.rail';
 
 export const useUiStore = defineStore('ui', {
     state: () => ({
@@ -16,6 +17,8 @@ export const useUiStore = defineStore('ui', {
         /** The map of all centers and pages, and whether it was opened to look for something. */
         navOpen: false,
         mapLooks: false,
+        /** The rail with its names and the pages under them, for whoever keeps it so. At rest it is a row of round buttons. */
+        railOpen: localStorage.getItem(RAIL_KEY) === 'open',
         toasts: [],
         online: navigator.onLine,
         /*
@@ -63,6 +66,11 @@ export const useUiStore = defineStore('ui', {
         openMap({ looks = false } = {}) {
             this.mapLooks = looks;
             this.navOpen = true;
+        },
+
+        keepRail(open) {
+            this.railOpen = open;
+            localStorage.setItem(RAIL_KEY, open ? 'open' : 'narrow');
         },
 
         toggleNav(open = null) {

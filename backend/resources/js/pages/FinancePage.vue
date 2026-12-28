@@ -399,10 +399,10 @@ watch(() => filters.query, () => { load(); ahead.load(); }, { deep: true });
                         <OpenableLink v-else-if="item.key === 'old'" class="waits__act" to="/invoices">{{ t('nav.invoices') }}</OpenableLink>
                     </template>
                 </NeedsYou>
-                <Tile v-if="land.points.length > 1" :title="t('current.years')" :wide="5" hue="sky">
+                <Tile v-if="land.points.length > 1" :title="t('current.years')" :wide="5" tint="sky">
                     <Landscape :label="t('current.years')" :points="land.points" :rows="land.rows" :say="short" :height="178" />
                 </Tile>
-                <Tile v-if="ageing" :title="t('current.dueCurve')" :wide="4" hue="coral" to="/invoices">
+                <Tile v-if="ageing" :title="t('current.dueCurve')" :wide="4" tint="coral" to="/invoices">
                     <p class="say"><strong><FigureText :metric="ageing.total" :show-currency="false" /></strong><span v-if="oldestShare !== null">{{ t('finance.ageingFinding', { share: formatPercent(oldestShare, { locale, decimals: 0 }) }) }}</span></p>
                     <Strata :label="t('finance.ageing')" :parts="ages" :say="short" :height="58" :columns="2" />
                 </Tile>
@@ -431,7 +431,7 @@ watch(() => filters.query, () => { load(); ahead.load(); }, { deep: true });
                     </template>
                 </Tile>
                 <div class="aside">
-                    <Tile :title="t('finance.workingCapital')" hue="teal" class="aside__one">
+                    <Tile :title="t('finance.workingCapital')" tint="teal" class="aside__one">
                         <dl class="stand">
                             <div v-for="one in capitalFigures" :key="one.key" :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }">
                                 <dd><FigureText :metric="one.metric" compact :show-currency="false" reason /></dd>
