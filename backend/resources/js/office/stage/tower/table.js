@@ -311,7 +311,7 @@ export function openTable(canvas, options = {}) {
             if (!same) place();
             invalidate();
         },
-        setLight(name) { light = name; for (const l of [table, ...models.map((m) => m.look)]) l.hour(name); invalidate(); },
+        setLight(name) { light = name; for (const l of [table, ...models.map((m) => m.look)]) l.hour(name, name === 'dark' ? 23 : null); invalidate(); }, // the night of the one house, not the last light of its evening
         setMotion(motion) { still = motion === 'still'; invalidate(); },
         setRims(next) { rims = { ...rims, ...next }; size(); },
         setQuality(quality) { asked = quality; step = quality === 'auto' ? step : quality; watch.restart(step); size(); },
