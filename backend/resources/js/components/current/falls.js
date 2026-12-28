@@ -17,11 +17,17 @@ export function fallsOf({ sources, drops, total }, { width, height, start = 150,
     let port = whole * k;
     const bend = 24;
     const xNet = xEnd - bend - amountLeft(drops, whole, k, amount);
+    // As much room between any two of them, whatever each carries: a wide fall does not run over the next.
+    const wides = drops.map((one) => Math.max(amount(one) * k, 2.5));
+    const first = x0 + (xNet - x0) * 0.16;
+    const between = Math.max(4, (xNet - first - wides.reduce((sum, one) => sum + one, 0)) / Math.max(1, drops.length));
+    let next = first;
     const lanes = drops.map((one, n) => {
         const thick = amount(one) * k;
         port -= thick;
-        const w = Math.max(thick, 2.5);
-        const x = x0 + (xNet - x0) * (0.16 + (0.84 * n) / Math.max(1, drops.length));
+        const w = wides[n];
+        const x = next;
+        next += w + between;
         const [y1, y2] = [head + port, head + port + thick];
 
         return { ...one, n, thick: w, x, port, mid: x + bend + w / 2, d: bow(Math.max(x0, x - 60), x, y1, y2, w, bend, yFoot), y1, y2 };
