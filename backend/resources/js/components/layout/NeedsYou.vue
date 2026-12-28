@@ -78,8 +78,9 @@ const others = computed(() => props.items.slice(1));
 .needs__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-5); }
 .needs__nothing { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); color: var(--text-2); }
 .needs__others { margin: var(--space-2) 0 0; padding: 0 var(--space-5); list-style: none; font-size: var(--type-1); }
-/* What waits is a list of matters, not a ledger page: the room round a row holds it apart from the next (SYSTEM.md). */
-.needs__row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); min-height: 44px; padding-block: var(--space-3); color: var(--text); text-decoration: none; }
+/* What waits is a list of matters, not a ledger page: the room round a row holds it apart from the next (SYSTEM.md).
+   A sentence that needs the whole width has it, and its day stands under it. */
+.needs__row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--space-4); min-height: 44px; padding-block: var(--space-3); color: var(--text); text-decoration: none; }
 a.needs__row:hover span:first-child { text-decoration: underline; }
 .needs__when { flex: none; color: var(--text-3); }
 .needs__when--late { color: var(--critical); }
