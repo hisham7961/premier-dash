@@ -106,9 +106,10 @@ async function signOut() {
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    min-height: 72px;
-    background: var(--page);
+    min-height: 68px;
 }
+/* What passes beneath is veiled, not cut. */
+.bar::before { content: ''; position: absolute; inset-block: 0 -14px; inset-inline: -260px -16px; z-index: -1; background: linear-gradient(var(--page) 62%, transparent); pointer-events: none; }
 /* The name has its room before the field beside it. */
 .bar__page { flex: 1 1 auto; min-width: 0; margin-inline-end: var(--space-2); }
 @media (min-width: 1240px) { .bar__page { flex: 0 0 auto; max-width: 620px; margin-inline-end: auto; } }
@@ -116,8 +117,8 @@ async function signOut() {
     display: -webkit-box;
     overflow: hidden;
     margin: 0;
-    font-size: var(--type-4);
-    font-weight: 400;
+    font-size: 24px;
+    font-weight: 700;
     line-height: var(--leading-head);
     overflow-wrap: anywhere;
     -webkit-box-orient: vertical;
@@ -135,17 +136,20 @@ async function signOut() {
     display: grid;
     place-items: center;
     flex: none;
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     border: 0;
     border-radius: var(--corner-pill);
-    background: var(--tile);
+    background: linear-gradient(165deg, var(--tile-a), var(--tile-b));
+    box-shadow: inset 0 0 0 1px var(--rim-b), inset 0 1px 0 var(--rim-a);
     color: var(--text);
     cursor: pointer;
     transition: background-color var(--time-quick) var(--spring), color var(--time-quick) var(--spring);
 }
 .bar__round:is(:hover, .router-link-active) { background: var(--bone); color: var(--on-bone); }
+.bar__scope :deep(.company__name) { color: var(--text); }
+.bar__scope :deep(.pill), .bar__state :deep(.drop__opener), .bar :deep(.search__field), .bar__person :deep(.drop__opener) { min-height: 44px; background: linear-gradient(165deg, var(--tile-a), var(--tile-b)); box-shadow: inset 0 0 0 1px var(--rim-b), inset 0 1px 0 var(--rim-a); }
 .bar__map { display: none; }
 
 .who { display: grid; padding: var(--space-2) var(--space-3) var(--space-3); }
@@ -192,6 +196,14 @@ async function signOut() {
     .bar__page { margin-inline: var(--space-2); }
     .bar__name :deep(h1), .bar__called { font-size: var(--type-2); font-weight: 500; -webkit-line-clamp: 2; }
     .bar__name :deep(h1) { line-height: var(--leading-tight); }
+}
+/* Beside the rail there is room for all of it in one line: the name of the company gives way first. */
+@media (min-width: 1240px) {
+    .bar:has(.bar__scope > :nth-child(3)) { flex-wrap: nowrap; padding-block: 0; }
+    .bar:has(.bar__scope > :nth-child(3))::after { display: none; }
+    .bar:has(.bar__scope > :nth-child(3)) :is(.bar__scope, .bar__state) { order: 0; flex-wrap: nowrap; }
+    .bar__scope :deep(.btn) { min-height: 44px; padding-inline: 14px; background: linear-gradient(165deg, var(--tile-a), var(--tile-b)); box-shadow: inset 0 0 0 1px var(--rim-b), inset 0 1px 0 var(--rim-a); }
+    .bar:has(.bar__scope > :nth-child(3)) .bar__find { flex: 0 0 48px; min-width: 48px; }
 }
 @media print { .bar > :not(.bar__page, .bar__scope, .bar__state) { display: none; } }
 </style>

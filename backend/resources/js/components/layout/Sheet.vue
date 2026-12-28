@@ -60,13 +60,14 @@ provide('table.named', { 'aria-labelledby': heading });
     container-type: inline-size;
     min-width: 0;
     overflow: clip;
-    background: var(--tile);
+    background: linear-gradient(165deg, var(--tile-a), var(--tile-b));
     border-radius: var(--corner-tile);
+    box-shadow: inset 0 0 0 1px var(--rim-b), inset 0 1px 0 var(--rim-a), var(--tile-shade);
     color: var(--text);
 }
 .sheet__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-5) var(--table-inset) var(--space-3); }
 .sheet__names { flex: 1 1 14rem; min-width: 0; }
-.sheet__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; overflow-wrap: anywhere; }
+.sheet__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 650; overflow-wrap: anywhere; }
 .sheet__period { color: var(--text-3); font-weight: 400; }
 .sheet__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .sheet__open, .sheet__body, .sheet__margin { min-width: 0; }

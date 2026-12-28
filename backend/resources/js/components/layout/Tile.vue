@@ -10,6 +10,7 @@
  */
 import { computed, useId } from 'vue';
 import { RouterLink } from 'vue-router';
+import TileGround from './TileGround.vue';
 import UiIcon from '../UiIcon.vue';
 import { useOpenable } from '../../composables/useOpenable.js';
 
@@ -24,6 +25,9 @@ const props = defineProps({
     tall: { type: Number, default: 1 },
     rank: { type: String, default: null }, // lead | signal
     level: { type: Number, default: 2 },
+    /** The hue its matter has: a breath of it in the corner, and its mark before the name. */
+    hue: { type: String, default: null },
+    icon: { type: String, default: null },
 });
 
 const openable = useOpenable();
@@ -39,7 +43,9 @@ const heading = useId();
     :aria-labelledby="heading"
     :data-grows="way ? '' : null"
   >
+    <TileGround v-if="rank !== 'signal'" :cut="Boolean(way)" :hue="hue" />
     <header class="tile__head">
+      <span v-if="icon" class="tile__icon" :style="hue ? { '--of-a': `var(--${hue}-a)`, '--of-b': `var(--${hue}-b)` } : null" aria-hidden="true"><UiIcon :name="icon" :size="17" /></span>
       <component :is="`h${level}`" :id="heading" class="tile__title">{{ title }}<span v-if="period" class="tile__period">{{ ' ' }}<bdi>{{ period }}</bdi></span></component>
       <div v-if="$slots.acts" class="tile__acts"><slot name="acts" /></div>
     </header>
@@ -57,54 +63,38 @@ const heading = useId();
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: var(--space-5);
+    padding: 15px 20px 14px;
     border-radius: var(--corner-tile);
 }
-.tile:not(.on-signal) { background: var(--tile); color: var(--text); }
-.tile__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-block-end: var(--space-3); }
+.tile:not(.on-signal) { background: none; color: var(--text); }
+.tile > :not(.ground) { position: relative; z-index: 1; }
+.tile__head { display: flex; align-items: center; gap: var(--space-2); min-height: 32px; margin-block-end: var(--space-2); }
+.tile__icon { display: grid; place-items: center; flex: none; inline-size: 32px; block-size: 32px; border-radius: 10px; background: linear-gradient(150deg, var(--of-a, var(--up)), var(--of-b, var(--up))); color: #04181f; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5); }
+.tile__acts { margin-inline-start: auto; }
 .tile--opens .tile__head { padding-inline-end: var(--space-7); }
-.tile__title { min-width: 0; margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; overflow-wrap: anywhere; }
+.tile__title { min-width: 0; margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 600; overflow-wrap: anywhere; }
 .tile__period { color: var(--text-3); font-weight: 400; }
 .tile__acts { display: flex; flex: none; align-items: center; gap: var(--space-2); }
 .tile__body { flex: 1 1 auto; min-width: 0; }
 .tile__foot { margin-block-start: var(--space-4); }
 
-/* The corner is cut out of the tile by the ground it lies on, with a round to either side of the cut. */
-.tile__corner {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    inline-size: 56px;
-    block-size: 56px;
-    background: var(--ground);
-    border-end-start-radius: var(--space-6);
-}
-.tile__corner::before,
-.tile__corner::after {
-    content: '';
-    position: absolute;
-    inline-size: 20px;
-    block-size: 20px;
-    background: radial-gradient(circle at 0 100%, transparent 19.5px, var(--ground) 20px);
-}
-.tile__corner::before { inset-block-start: 0; inset-inline-end: 100%; }
-.tile__corner::after { inset-block-start: 100%; inset-inline-end: 0; }
-[dir='rtl'] .tile__corner::before,
-[dir='rtl'] .tile__corner::after { transform: scaleX(-1); }
+/* The corner is cut out of the outline itself (`TileGround`), so whatever ground lies beneath is seen through it. */
+.tile > .tile__corner { position: absolute; inset-block-start: 0; inset-inline-end: 0; inline-size: 44px; block-size: 44px; }
 .tile__way {
     position: absolute;
     inset-block-start: 0;
     inset-inline-end: 0;
     display: grid;
     place-items: center;
-    inline-size: 48px;
-    block-size: 48px;
+    inline-size: 44px;
+    block-size: 44px;
     border-radius: var(--corner-pill);
-    background: var(--tile);
+    background: linear-gradient(165deg, var(--tile-a), var(--tile-b));
+    box-shadow: inset 0 0 0 1px var(--rim-b), inset 0 1px 0 var(--rim-a), var(--tile-shade);
     color: var(--text);
     transition: background-color var(--time-quick) var(--spring), color var(--time-quick) var(--spring);
 }
-@media (hover: hover) { .tile__way:hover { background: var(--bone); color: var(--on-bone); } }
+@media (hover: hover) { .tile__way:hover { background: var(--accent); color: var(--on-accent); } }
 @media (max-width: 640px) { .tile { padding: var(--space-4); } }
 @media (min-width: 720px) { .tile--row { grid-column: 1 / -1; } }
 @media (min-width: 1100px) { .tile { grid-column: span var(--wide); grid-row: span var(--tall); } }

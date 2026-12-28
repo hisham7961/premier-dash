@@ -10,10 +10,10 @@
 .body {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: 10px;
     padding: var(--space-2) var(--space-4) var(--space-7);
 }
 @media (min-width: 900px) {
-    .body { padding: var(--space-2) 0 var(--space-7); }
+    .body { padding: 0 0 var(--space-7); }
 }
 </style>

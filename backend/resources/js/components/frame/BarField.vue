@@ -34,11 +34,14 @@ const labelId = sayFieldLabel(props.forId !== null);
     min-height: 48px;
     border: 0;
     border-radius: var(--corner-pill);
-    background-color: var(--tile);
+    background-color: var(--tile-b);
     color: var(--text);
     font: inherit;
     font-size: var(--type-1);
+    text-overflow: ellipsis;
+    box-shadow: inset 0 0 0 1px var(--rim-b), inset 0 1px 0 var(--rim-a);
 }
+@media (min-width: 1240px) { .choice :slotted(:is(select, button)) { max-width: 260px; min-height: 44px; } }
 .choice :slotted(:is(select, button):hover) { background-color: var(--up); }
 .choice__hint { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 @media (max-width: 899px) { .choice :slotted(:is(select, button)) { min-height: 44px; } }

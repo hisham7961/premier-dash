@@ -16,7 +16,7 @@ const of = (theme) => names.map((n) => `    --${n}: ${t.colour[n][theme]};`).joi
 const scale = (prefix, set, unit) => Object.entries(set).map(([k, v]) => `    --${prefix}-${k}: ${v}${unit};`).join('\n');
 const css = `/* Written by design/build.mjs out of design/tokens.json. Change it there. */
 :root {
-    --face: '${t.font.face}', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --face: 'Geist', '${t.font.face}', 'IBM Plex Sans Arabic', system-ui, sans-serif;
 ${scale('type', t.type, 'px')}
 ${scale('leading', t.leading, '')}
 ${scale('space', t.space, 'px')}

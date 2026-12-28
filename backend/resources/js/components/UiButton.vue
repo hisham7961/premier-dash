@@ -69,10 +69,11 @@ function whileItWaits(event) {
 /* The one act of a page takes the signal. Its label and the label of what cannot be undone are measured in
    `contrast.test.mjs`, resting and under the pointer. */
 .btn--primary {
-    background: var(--signal);
-    color: var(--on-signal);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
 }
-.btn--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--signal) 86%, var(--bone)); }
+.btn--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 84%, #fff); }
 .btn--secondary {
     background: var(--control);
     color: var(--text);

@@ -5,12 +5,12 @@ import 'package:flutter/widgets.dart';
 abstract final class TypeStep {
   static const double zero = 12;
   static const double one = 13;
-  static const double two = 15;
+  static const double two = 14.5;
   static const double three = 17;
   static const double four = 20;
   static const double five = 28;
-  static const double six = 44;
-  static const double seven = 72;
+  static const double six = 42;
+  static const double seven = 64;
 }
 
 /// Spaces.
@@ -29,7 +29,7 @@ abstract final class Space {
 abstract final class Corner {
   static const double mark = 4;
   static const double inner = 12;
-  static const double tile = 26;
+  static const double tile = 22;
   static const double pill = 999;
 }
 
@@ -66,6 +66,9 @@ class Shades {
     required this.watch,
     required this.critical,
     required this.scrim,
+    required this.accent,
+    required this.onAccent,
+    required this.accentInk,
   });
 
   /// The ground under everything.
@@ -137,55 +140,70 @@ class Shades {
   /// Over the page while a dialog is open.
   final Color scrim;
 
+  /// The one electric hue: what is chosen, what is left.
+  final Color accent;
+
+  /// Text on the accent.
+  final Color onAccent;
+
+  /// The accent as a word or a line on a tile; focus.
+  final Color accentInk;
+
   static const dark = Shades(
-    page: Color(0xFF0E0E0D),
-    tile: Color(0xFF1C1C1A),
-    up: Color(0xFF2A2A27),
-    floating: Color(0xFF262623),
-    line: Color(0xFF34332F),
-    edge: Color(0xFF77756B),
-    body: Color(0xFF45443F),
-    text: Color(0xFFF3F1E8),
-    text2: Color(0xFFBDBBB0),
-    text3: Color(0xFF9A988D),
-    bone: Color(0xFFEBE8DC),
-    onBone: Color(0xFF171715),
-    signal: Color(0xFFDCE17C),
-    onSignal: Color(0xFF1B1C0D),
-    signalInk: Color(0xFFDCE17C),
-    inflow: Color(0xFF6CB0E0),
-    outflow: Color(0xFFEC8A60),
-    third: Color(0xFFA68FE8),
-    fourth: Color(0xFFD1B14C),
-    good: Color(0xFFA3C79A),
-    watch: Color(0xFFE8B75C),
-    critical: Color(0xFFFF8F7D),
-    scrim: Color(0xB3000000),
+    page: Color(0xFF03131A),
+    tile: Color(0xFF09212A),
+    up: Color(0xFF113240),
+    floating: Color(0xFF0D2A35),
+    line: Color(0xFF1A3D49),
+    edge: Color(0xFF5F8B97),
+    body: Color(0xFF1E4A58),
+    text: Color(0xFFEFFAF9),
+    text2: Color(0xFFB0CBD0),
+    text3: Color(0xFF86A8B0),
+    bone: Color(0xFFEEFBF9),
+    onBone: Color(0xFF04161D),
+    signal: Color(0xFFFF9068),
+    onSignal: Color(0xFF260A02),
+    signalInk: Color(0xFFFFA483),
+    inflow: Color(0xFF3FDCCA),
+    outflow: Color(0xFFFF8A68),
+    third: Color(0xFF7CC4FF),
+    fourth: Color(0xFFF8C75A),
+    good: Color(0xFF5FDDA6),
+    watch: Color(0xFFF8C75A),
+    critical: Color(0xFFFF8573),
+    scrim: Color(0xB301090D),
+    accent: Color(0xFFD2F843),
+    onAccent: Color(0xFF0D1C05),
+    accentInk: Color(0xFFD2F843),
   );
 
   static const light = Shades(
-    page: Color(0xFFE4E0D6),
-    tile: Color(0xFFF4F1EA),
-    up: Color(0xFFE4DFD4),
-    floating: Color(0xFFFBF9F4),
-    line: Color(0xFFD3CCBD),
-    edge: Color(0xFF7F7A68),
-    body: Color(0xFFCBC5B7),
-    text: Color(0xFF191916),
-    text2: Color(0xFF4D4B43),
-    text3: Color(0xFF605D53),
-    bone: Color(0xFF1C1C1A),
-    onBone: Color(0xFFF3F1E8),
-    signal: Color(0xFFD6DD63),
-    onSignal: Color(0xFF1B1C0D),
-    signalInk: Color(0xFF5F6712),
-    inflow: Color(0xFF146592),
-    outflow: Color(0xFFA8421A),
-    third: Color(0xFF6A4AA3),
-    fourth: Color(0xFF7D5F00),
-    good: Color(0xFF33692F),
-    watch: Color(0xFF855400),
-    critical: Color(0xFFB3261E),
-    scrim: Color(0xA6191916),
+    page: Color(0xFFE8F1F4),
+    tile: Color(0xFFFFFFFF),
+    up: Color(0xFFE8F1F4),
+    floating: Color(0xFFFFFFFF),
+    line: Color(0xFFD5E3E8),
+    edge: Color(0xFF66838D),
+    body: Color(0xFFBFD6DD),
+    text: Color(0xFF04212B),
+    text2: Color(0xFF33525D),
+    text3: Color(0xFF52707B),
+    bone: Color(0xFF06303C),
+    onBone: Color(0xFFF1FBFA),
+    signal: Color(0xFFFF8D66),
+    onSignal: Color(0xFF260A02),
+    signalInk: Color(0xFFB0360F),
+    inflow: Color(0xFF08776F),
+    outflow: Color(0xFFBF3C1A),
+    third: Color(0xFF1C62C4),
+    fourth: Color(0xFF845B00),
+    good: Color(0xFF0F7047),
+    watch: Color(0xFF845B00),
+    critical: Color(0xFFB82A18),
+    scrim: Color(0xA604212B),
+    accent: Color(0xFFC6F135),
+    onAccent: Color(0xFF0D1C05),
+    accentInk: Color(0xFF436300),
   );
 }

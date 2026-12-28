@@ -1,0 +1,109 @@
+<script setup>
+/*
+ * Threads from where a matter was asked about to how it stands: one thread a matter, all of one thickness, so a bundle is as thick as there are
+ * matters in it. What nothing is known of is a broken thread. Pointing at a matter, or coming to it by the keyboard, lights its thread.
+ *
+ *     <Weave :label :groups="[{ key, name, hue, rows: [{ key, name, held, to, state, says }] }]" :states="[{ key, name, hue, isUnsure }]" />
+ */
+import { computed, ref, useId } from 'vue';
+import { useWidth } from '../charts/width.js';
+import { useOpenable } from '../../composables/useOpenable.js';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({ label: { type: String, required: true }, groups: { type: Array, required: true }, states: { type: Array, required: true }, row: { type: Number, default: 18.5 }, gap: { type: Number, default: 13 }, names: { type: Number, default: 178 }, asks: { type: Number, default: 118 }, end: { type: Number, default: 128 } });
+const { locale } = useI18n();
+const opens = useOpenable();
+const id = useId();
+const host = ref(null);
+const width = useWidth(host, 850);
+const near = ref(null);
+const nearState = ref(null);
+const isRtl = computed(() => locale.value === 'ar');
+const r = (value) => Number(value.toFixed(1));
+
+const woven = computed(() => {
+    const order = new Map(props.states.map(({ key }, n) => [key, n]));
+    let y = 0;
+    const groups = props.groups.filter(({ rows }) => rows.length > 0).map((group) => {
+        const top = y;
+        const rows = [...group.rows].sort((a, b) => (order.get(a.state) ?? 9) - (order.get(b.state) ?? 9)).map((one) => { const at = { ...one, group: group.key, hue: group.hue, y: y + props.row / 2 }; y += props.row; return at; });
+        const height = y - top;
+        y += props.gap;
+
+        return { ...group, top, height, rows };
+    });
+    const height = Math.max(1, y - props.gap);
+    const threads = groups.flatMap(({ rows }) => rows);
+    const thick = 11;
+    const states = props.states.map((state) => ({ ...state, held: threads.filter((one) => one.state === state.key) })).filter(({ held }) => held.length > 0);
+    const room = states.map(({ held }) => Math.max(held.length * thick, 46));
+    const between = states.length > 1 ? Math.max(6, (height - room.reduce((a, b) => a + b, 0)) / (states.length - 1)) : 0;
+    let at = 0;
+    const [xa, xb] = [props.names + props.asks + 14, width.value - props.end - 14];
+    const m = (xb - xa) * 0.52;
+    const gates = states.map((state, n) => {
+        const top = at + (room[n] - state.held.length * thick) / 2;
+        at += room[n] + between;
+
+        return { ...state, top, height: state.held.length * thick, mid: top + (state.held.length * thick) / 2 };
+    });
+    const paths = gates.flatMap((gate) => gate.held.map((one, n) => { const ye = gate.top + n * thick + thick / 2; return { ...one, gate, d: `M${xa} ${r(one.y)}C${r(xa + m)} ${r(one.y)} ${r(xb - m)} ${r(ye)} ${xb} ${r(ye)}` }; }));
+
+    return { groups, gates, paths, height, xa, xb, thick };
+});
+const lit = computed(() => woven.value.paths.find(({ key }) => key === near.value) ?? null);
+const quiet = (one) => (near.value !== null ? one.key !== near.value : nearState.value !== null && one.state !== nearState.value);
+const pairs = computed(() => { const seen = new Map(); woven.value.paths.forEach(({ hue, gate }) => seen.set(`${hue}-${gate.key}`, { hue, gate })); return [...seen]; });
+</script>
+
+<template>
+  <figure ref="host" class="weave" :style="{ blockSize: `${woven.height}px` }" :aria-label="label" @pointerleave="near = null; nearState = null">
+    <svg :width="width" :height="woven.height" :viewBox="`0 0 ${width} ${woven.height}`" aria-hidden="true">
+      <defs>
+        <linearGradient v-for="[key, one] in pairs" :id="`${id}${key}`" :key="key" gradientUnits="userSpaceOnUse" :x1="woven.xa" y1="0" :x2="woven.xb" y2="0"><stop offset="0" :style="{ stopColor: `var(--${one.hue}-b)` }" /><stop offset="0.35" :style="{ stopColor: `var(--${one.hue}-a)` }" /><stop offset="0.75" :style="{ stopColor: `var(--${one.gate.hue}-a)` }" /><stop offset="1" :style="{ stopColor: `var(--${one.gate.hue}-b)` }" /></linearGradient>
+      </defs>
+      <g :transform="isRtl ? `translate(${width} 0) scale(-1 1)` : null">
+        <g v-for="(one, n) in woven.paths" :key="one.key" class="weave__thread" :class="{ 'is-quiet': quiet(one), 'is-lit': one.key === near }" :style="{ '--n': n }" @pointerenter="near = one.key">
+          <path :d="one.d" :stroke="`url(#${id}${one.hue}-${one.gate.key})`" :stroke-width="woven.thick - 2.5" :stroke-dasharray="one.gate.isUnsure ? '3 5' : null" />
+          <path v-if="!one.gate.isUnsure" class="weave__shine" :d="one.d" />
+        </g>
+        <rect v-for="group in woven.groups" :key="group.key" :x="asks - 6" :y="group.top" width="5" :height="group.height" rx="2.5" :fill="`url(#hue-${group.hue})`" />
+        <rect v-for="gate in woven.gates" :key="gate.key" :x="woven.xb + 4" :y="gate.top" width="10" :height="gate.height" rx="5" :fill="gate.isUnsure ? 'url(#hatch-plain)' : `url(#hue-${gate.hue})`" />
+      </g>
+    </svg>
+    <section v-for="group in woven.groups" :key="group.key" class="weave__group">
+      <h3 class="weave__ask" :style="{ inlineSize: `${asks - 16}px`, insetBlockStart: `${group.top + group.height / 2}px` }">{{ group.name }}</h3>
+      <ul>
+        <li v-for="one in group.rows" :key="one.key" class="weave__name" :class="{ 'is-quiet': quiet(one), 'is-lit': one.key === near }" :style="{ insetInlineStart: `${asks + 8}px`, inlineSize: `${names - 6}px`, blockSize: `${row}px`, insetBlockStart: `${one.y - row / 2}px` }" @pointerenter="near = one.key">
+          <component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined" :title="one.says" @focus="near = one.key">{{ one.name }}</component>
+          <b v-if="one.held !== null" class="num">{{ one.held }}</b>
+          <span class="sr-only">{{ states.find(({ key }) => key === one.state)?.name }}. {{ one.says }}</span>
+        </li>
+      </ul>
+    </section>
+    <span v-for="gate in woven.gates" :key="gate.key" class="weave__gate" :style="{ inlineSize: `${end - 12}px`, insetBlockStart: `${gate.mid}px`, '--of': `var(--${gate.hue}-a)` }" @pointerenter="near = null; nearState = gate.key"><b class="num">{{ gate.held.length }}</b><span>{{ gate.name }}</span></span>
+    <p v-if="lit" class="weave__says" :style="{ insetBlockStart: `${Math.min(woven.height - 30, Math.max(18, lit.y))}px`, insetInlineStart: `${woven.xa + 26}px`, maxInlineSize: `${woven.xb - woven.xa - 60}px` }">{{ lit.says }}</p>
+  </figure>
+</template>
+
+<style scoped>
+.weave { position: relative; margin: 0; }
+.weave svg { position: absolute; inset: 0; display: block; overflow: visible; }
+.weave__thread { transition: opacity var(--time-base) var(--spring); }
+.weave__thread path { fill: none; stroke-linecap: round; }
+.weave__thread .weave__shine { stroke: #fff; stroke-opacity: 0.3; stroke-width: 1.2; transform: translateY(-2px); pointer-events: none; }
+.weave__thread.is-quiet { opacity: 0.13; }
+.weave ul { margin: 0; padding: 0; list-style: none; }
+.weave__ask { position: absolute; inset-inline-start: 0; margin: 0; translate: 0 -50%; font-size: var(--type-1); line-height: 1.35; font-weight: 650; }
+.weave__name { position: absolute; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; line-height: 1; color: var(--text-2); transition: opacity var(--time-base); }
+.weave__name a, .weave__name > span:first-child { overflow: hidden; padding-block: 2px; color: inherit; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.weave__name:is(:hover, .is-lit) { color: var(--text); }
+.weave__name.is-lit a { text-decoration: underline; text-underline-offset: 3px; }
+.weave__name b { font-size: 13px; color: var(--text); }
+.weave__name.is-quiet { opacity: 0.4; }
+.weave__gate { position: absolute; inset-inline-end: 0; display: grid; translate: 0 -50%; font-size: var(--type-1); line-height: 1.2; color: var(--text-2); cursor: default; }
+.weave__gate b { font-size: 34px; line-height: 1; font-weight: 750; letter-spacing: -0.03em; color: var(--of); text-align: start; justify-self: start; }
+.weave__says { position: absolute; z-index: 2; inline-size: max-content; margin: 0; padding: 7px 14px; translate: 0 -50%; border-radius: 14px; background: var(--bone); color: var(--on-bone); font-size: var(--type-0); line-height: 1.45; pointer-events: none; box-shadow: 0 10px 24px rgb(0 10 14 / 0.4); }
+@media (prefers-reduced-motion: no-preference) { .weave__thread { animation: weave-in 0.9s cubic-bezier(0.3, 0.1, 0.2, 1) calc(var(--n) * 26ms) both; } }
+@keyframes weave-in { from { clip-path: inset(-20px 100% -20px 0); } to { clip-path: inset(-20px -20px -20px -20px); } }
+</style>
