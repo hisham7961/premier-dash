@@ -119,6 +119,11 @@ The four commands of the clock answer in under two seconds each, because each of
 into the line: `premier:things-match` 0.5 s and `premier:ties-work` 0.6 s (7 companies each), `premier:hub-due` 0.8 s,
 `premier:hub-clear` 0.9 s, `premier:connect-due` 1.7 s (3 streams late). What the line then holds is the work itself.
 
+The heaviest of that work is the tying of what belongs together. A month of one company with 100,000 invented orders, their payments,
+280 payouts and the movements of the bank was gone over twice beside other work on the same machine (load 10, one run each): its ties took
+26 seconds the first time and 56 when all of them stood already, its cases 61 and 92. `ManyAtOnceTest` holds each of the two rounds,
+ties and cases together, under two minutes in every build.
+
 ### What survives when something is taken away
 
 Every drill below took the thing away **in the middle of a reading** of 20,000 rows that stood nowhere before it, so

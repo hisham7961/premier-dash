@@ -87,13 +87,16 @@ final class ManyAtOnceTest extends TestCase
         $this->assertGreaterThan(400, DB::table('fabric_cases')->count());
         $this->assertLessThan(self::MOST_SECONDS, $took);
 
-        // Again it writes nothing.
+        // Again it writes nothing, and what stands already does not make it longer.
         $steps = DB::table('fabric_case_steps')->count();
+        $since = hrtime(true);
         $this->unattended($this->ours, function () use ($month): void {
             $this->assertTrue(app(Tying::class)->work((int) $this->ours->id, $month)->isNothing());
             app(Cases::class)->look((int) $this->ours->id, $month);
         });
+        $again = intdiv(hrtime(true) - $since, 1_000_000_000);
         $this->assertSame($steps, DB::table('fabric_case_steps')->count());
+        $this->assertLessThan(self::MOST_SECONDS, $again);
 
         $this->actingAs($this->owner);
         $at = "/api/v1/enterprise/companies/{$this->ours->id}/cases";
