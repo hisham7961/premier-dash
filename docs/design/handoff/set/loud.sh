@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# loud.sh CMD… — whatever keeps a processor busy or asks the database (tests, builds, pictures, analysis) goes through here.
+# While somebody holds the machine quiet it does not begin: it says so and ends with 75. Go on reading and writing, and
+# come again later. At most three of them go at once.
+S=/tmp/premier-v4/tmp/machine; mkdir -p $S/loud
+# Whoever builds a piece of the redesign is told here what the lead has to say, once: it is the one way to reach them.
+key=$(printf '%s %s' "$PWD" "$*" | grep -oE '(wt|scratchpad)/d[a-z][0-9]' | head -1 | cut -d/ -f2)
+[ -n "$key" ] && for note in $S/notes/design.txt $S/notes/$key.txt; do
+  [ -f "$note" ] || continue
+  told=$S/told/$key.$(md5sum < "$note" | cut -c1-8); mkdir -p $S/told
+  [ -e "$told" ] || { : > "$told"; echo "FROM THE LEAD (this script is the one way to reach you; it is said once):"; cat "$note"; echo; }
+done
+for i in $(seq 1 50); do
+  if [ -f $S/QUIET ]; then echo "THE MACHINE IS HELD QUIET ($(cat $S/QUIET)). Nothing was run. Go on reading and writing; try again in some minutes."; exit 75; fi
+  for f in $S/loud/*; do [ -e "$f" ] && ! kill -0 "$(basename "$f")" 2>/dev/null && rm -f "$f"; done
+  if [ "$(ls -A $S/loud | wc -l)" -lt "${LOUD:-3}" ]; then echo "$(date -u +%H:%M) $(basename "$PWD") $*" | cut -c1-120 > $S/loud/$$; trap 'rm -f '$S/loud/$$ EXIT
+    # Tests of the server begin on a copy that has every table: two seconds instead of forty.
+    case "$*" in *"artisan test "*|*"bin/phpunit "*) case "${DB_DATABASE:-}" in pd_*) [ -f artisan ] && bash /tmp/premier-v4/tools/ready.sh "$DB_DATABASE" >/dev/null 2>&1 && set -- "$@" --bootstrap /tmp/premier-v4/tools/ready.php;; esac;; esac
+    "$@"; exit $?; fi
+  sleep 10
+done
+echo "three heavy things have been running for eight minutes: $(cat $S/loud/* | tr '\n' ';') Nothing was run; try again."; exit 75

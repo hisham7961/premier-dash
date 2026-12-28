@@ -1,0 +1,15 @@
+Read `_enterprise.md` beside this file first.
+
+**What is connected, what came in, and what is matched: 27 pages.**
+Connecting: `connect` (with its steps), `consent`, `catalogue`, `provider`, `account` (its tabs, sixteen dialogs, fourteen questions), `source`, `accounts`, `holders`, `hosts`, `keeping`, `stops`.
+What came in: `events`, `event`, `messages`, `follows`, `connectors`, `connector.version`, `connector.writing`, `files`, `file`.
+What is matched and believed: `matches`, `match`, `thing`, `cases`, `case`, `money`, `money.way`, `tolerances`, `authority`, `conflict`, `questions`.
+With every tab, dialog, question, filter, step, form, table, file and state that `docs/design/coverage/web.md` lists under them.
+
+What they are asked: what is connected, does it still answer and how old is what it brought; what may it read, whose key is it and when does it run out; how do I connect the next one without anybody's help; how do I stop it, and what follows; are these two the same thing, and why do you think so; where did this money go between the shop and the bank; which of two sources do we believe.
+What to watch:
+- Connecting is a conversation of a few steps with what will be read, what never will, and what it costs said before the key is asked for; it can be left and taken up again. A key is never shown again and the page says so before it is saved.
+- An account is a record: does it answer, since when, what it brought by day (a strip of days), what waits, and only then its settings. What ends something says what follows beside its button and asks once.
+- Two things that may be one lie beside each other with only what differs, and what speaks for and against it; yes, no and "not yet" are the acts of the page.
+- The way of money is a waterfall from what was sold to what reached the bank, each step opening its entries, and what is missing at its end on the signal.
+- No rule of who may connect, of what leaves the house, of a second person or of a limit changes.

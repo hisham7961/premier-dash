@@ -1,0 +1,18 @@
+#!/bin/bash
+# Push the design branch, after the same guards the V7 branch gets.
+# Usage: dship.sh            (runs in wt/design; pushes to the branch GitHub keeps it under)
+set -euo pipefail
+S=/tmp/premier-v4
+cd "$S/wt/design"
+if [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] || git diff --name-only --diff-filter=U | grep -q .; then echo "A joining is not finished"; exit 4; fi
+if git grep -nE '^(<<<<<<<|>>>>>>>) |^={7}$' -- . ':!*.lock'; then echo "These lines are what git leaves at a conflict"; exit 4; fi
+for f in $(git ls-files '*.json' | grep -v node_modules); do python3 -c "import json,sys;json.load(open('$f'))" 2>/dev/null || { echo "Not JSON any more: $f"; exit 4; }; done
+if [ -n "$(git status --porcelain)" ]; then echo "The tree is not clean:"; git status --short | head -5; exit 4; fi
+base=$(git merge-base HEAD origin/claude/v7-enterprise-connectivity 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -1)
+pat="$(paste -sd'|' "$S/private-words.txt" 2>/dev/null || echo no-private-words)"
+if git grep -nIEi -- "$pat" $(git rev-parse HEAD) -- . ':!*.lock' 2>/dev/null | grep -q .; then echo "A REAL NAME IS IN THE TREE"; exit 4; fi
+if [ -x "$S/tools/gitleaks" ] && ! "$S/tools/gitleaks" git --redact --no-banner --config .gitleaks.toml --log-opts="$base..HEAD" . > "$S/tmp/gitleaks-design.out" 2>&1; then
+    echo "THE SCANNER OF SECRETS STOPPED THIS"; tail -5 "$S/tmp/gitleaks-design.out"; exit 4
+fi
+git push -q origin claude/premier-design-system:claude/optimistic-ramanujan-uwm3kg
+git log --oneline -1

@@ -1,0 +1,13 @@
+Read `_phone.md` beside this file first, and what the piece `ma0` settled in `docs/design/PHONE.md`, if it is there.
+
+**Trade, the assistant, and the way in: 30 screens.** Centres `sales`, `customers`, `stock`, `supply`, `forecasts`, `assistant`, `entrance` (each with its own files in `done/` and `known/`).
+SalesScreen, OrdersScreen; CustomersScreen, CustomerDetailScreen; InventoryScreen, ProductsScreen, StockScreen; DeliveriesScreen, PurchaseOrdersScreen, PurchaseOrderDetailScreen, SuppliersScreen, SupplierDetailScreen; BudgetsScreen, OutlookScreen, ReorderScreen, WhatIfScreen; AssistantScreen, ConversationScreen, NotificationsScreen; LockScreen, LoginScreen, TwoFactorScreen, SecondFactorScreen, ForcePasswordScreen, SetupScreen, ShellScreen (the frame of the whole app: its bar, its map, its switch of companies), UnreachedScreen, UpdateScreen, WayBackScreen, StopRecoveryScreen. With every dialog, sheet, filter, step, tab, file and state that `phone.md` lists under them.
+
+What to watch:
+- What the web settled for these pages is in `docs/design/pages/sales.md` and its siblings of the piece `dg0`, and for the assistant, the notices and the entrance of the piece `de0`.
+- A customer or a supplier is a person who calls: who they are, what they owe or are owed and since when, the way to call or write under the thumb, then what they bought.
+- Stock: what runs out first and on which day, as bars with what is promised beside what is there; an order for more is one act away.
+- The assistant is a conversation: the answer first with its figures as the kit draws them, what it rests on one press away, the field under the thumb with the keyboard up, and what it may not do said once.
+- Notices: what wants somebody before what merely happened, read or answered on the row.
+- The way in: one field at a time, the right keyboard, what is wrong said at its field, the six digits pasted whole, face or finger where it is allowed. No rule of the entrance changes, nor any of its words that a test holds for safety.
+- The frame: the map of the whole house in one sheet, searched with the thumb; the centre that is open named; changing the company never loses the place.
