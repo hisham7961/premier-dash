@@ -35,6 +35,8 @@ const HUES = ['violet', 'azure', 'coral', 'orchid', 'teal', 'aqua', 'amber', 'sk
   </svg>
 </template>
 
+<!-- The marks of every drawing: here, because this part stands once around the whole application. -->
+<style src="./marks.css"></style>
 <style scoped>
 .hues { position: absolute; inline-size: 0; block-size: 0; }
 </style>

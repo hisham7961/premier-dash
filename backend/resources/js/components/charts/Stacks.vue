@@ -8,9 +8,9 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import ChartFrame from './ChartFrame.vue';
 import Plot from './Plot.vue';
-import { REST, hueOf } from './looks.js';
+import { REST, hueOf, toneOf } from './looks.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
-import { known, percent, reach, stretch } from './scale.js';
+import { known, percent, reach, roundness, stretch, thickness } from './scale.js';
 import { goesFrom } from '../../lib/motion.js';
 
 const props = defineProps({
@@ -18,7 +18,7 @@ const props = defineProps({
     ...figureProps,
     /** `[{ key, name, short?, kind?, to? }]`. `kind`: `part` for a period that is still running. */
     steps: { type: Array, required: true },
-    /** `[{ key, name, values, unsure?, isRest? }]`, in a lasting order. `unsure`: the places that are estimates. */
+    /** `[{ key, name, values, unsure?, isRest?, colour? }]`, in a lasting order. `unsure`: the places that are estimates. */
     parts: { type: Array, required: true },
     /** The parts make up a whole. */
     add: { type: Boolean, default: false },
@@ -33,7 +33,7 @@ const at = defineModel('at', { type: Number, default: null });
 
 const say = useSay(props);
 const { t } = say;
-const colourOf = (part, index) => (part.isRest ? REST : hueOf(index));
+const colourOf = (part, index) => (part.colour ?? (part.isRest ? REST : hueOf(index)));
 /** Rises stand on rises and falls hang under falls, so that a pile with a refund in it still begins at nought. */
 const piles = computed(() => props.steps.map((_, index) => {
     let [up, under] = [0, 0];
@@ -47,6 +47,8 @@ const piles = computed(() => props.steps.map((_, index) => {
         return { key: part.key, value, order, from, to: from + value, isUnsure: part.unsure?.includes(index) ?? false };
     });
 }));
+/** The outermost of a pile has the round cap, above nought and below it. */
+const caps = computed(() => piles.value.map((pile) => ['value', 'under'].map((side) => pile.findLast(({ value }) => (side === 'value' ? value > 0 : value < 0))?.order ?? null)));
 const scale = computed(() => reach(piles.value.flatMap((pile) => pile.flatMap(({ value, to }) => (value === null ? [] : [to])))));
 const marks = computed(() => piles.value.map((pile) => pile.map((one) => ({ ...one, colour: colourOf(props.parts[one.order], one.order), mark: one.value === null || one.value === 0 && props.add ? null : stretch(one.from, one.to, scale.value, 2 / props.height) }))));
 
@@ -72,10 +74,10 @@ watch(() => marks.value.map((pile) => pile.map(({ mark }) => mark)), (now, was) 
   <ChartFrame v-bind="frameOf(props)" :legend="legend" :notes="notes" :table="table" :height="height" :state="state === 'ready' && steps.length === 0 ? 'empty' : state">
     <div ref="host">
       <Plot v-model:at="at" :count="steps.length" :height="height" :scale="scale" :tick="say.tick" :names="steps.map((one) => one.short ?? one.name)" :read="read" :to="(index) => steps[index]?.to ?? null" :label="label || title || ''" :is-time="isTime" band>
-        <template #default>
-          <div class="piles" :class="add ? 'is-added' : 'is-beside'">
-            <span v-for="(pile, index) in marks" :key="index" class="pile" :class="{ 'is-part': steps[index].kind === 'part' }">
-              <span v-for="one in pile" :key="one.key" class="pile__place"><i v-if="one.mark" :data-at="`${index} ${one.order}`" :class="{ 'is-unsure': one.isUnsure, 'is-below': one.value < 0 }" :style="{ insetBlockStart: percent(one.mark.at), blockSize: percent(one.mark.length), '--of': one.colour }" /></span>
+        <template #default="{ found, width, asked }">
+          <div class="piles" :class="[add ? 'is-added' : 'is-beside', { 'is-asked': asked }]" :style="{ '--round': `${roundness(steps.length * (add ? 1 : parts.length), width)}px`, '--thick': `${add ? thickness(steps.length, width) : Math.min(120, thickness(steps.length, width))}px` }">
+            <span v-for="(pile, index) in marks" :key="index" class="pile" :class="{ 'is-part': steps[index].kind === 'part', 'is-found': index === found && asked }" :style="{ '--n': index }">
+              <span v-for="one in pile" :key="one.key" class="pile__place"><i v-if="one.mark" :data-at="`${index} ${one.order}`" class="mk" :class="[one.value < 0 ? 'mk--down is-foot' : 'mk--up', { 'is-ahead': one.isUnsure || steps[index].kind === 'part', 'is-cap': !add || caps[index].includes(one.order) }]" :style="{ insetBlockStart: percent(one.mark.at), blockSize: percent(one.mark.length), ...toneOf(one.colour) }" /></span>
             </span>
           </div>
         </template>
@@ -86,13 +88,17 @@ watch(() => marks.value.map((pile) => pile.map(({ mark }) => mark)), (now, was) 
 
 <style scoped>
 .piles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); }
-.pile { position: relative; display: flex; min-inline-size: 0; margin-inline: max(12%, calc(50% - 44px)); }
-.is-beside .pile { gap: 2px; margin-inline: max(8%, calc(50% - 72px)); }
+.pile { position: relative; display: flex; min-inline-size: 0; inline-size: var(--thick); justify-self: center; transition: opacity var(--time-base) var(--spring); }
+.is-asked .pile:not(.is-found) { opacity: 0.5; }
+.is-beside .pile { gap: 3px; }
 .pile__place { position: relative; flex: 1; min-inline-size: 0; }
 .is-added .pile__place { position: static; flex: none; }
-.pile i { position: absolute; inset-inline: 0; border-radius: 4px; background: var(--of); }
-/* A line of the ground between two parts of a pile, so that neighbours of one hue are two. */
-.is-added i { box-shadow: 0 0 0 1px var(--behind); }
-.pile i.is-unsure { color: var(--of); background: var(--hatching-own); box-shadow: inset 0 0 0 1.5px var(--of); }
-.pile.is-part i:not(.is-unsure) { background: repeating-linear-gradient(135deg, var(--of) 0 4px, color-mix(in srgb, var(--of) 45%, transparent) 4px 7px); }
+.pile i { position: absolute; inset-inline: 0; border-radius: min(6px, var(--round)); }
+.pile i.is-cap { border-radius: var(--round) var(--round) min(6px, var(--round)) min(6px, var(--round)); }
+.pile i.is-foot.is-cap { border-radius: min(6px, var(--round)) min(6px, var(--round)) var(--round) var(--round); }
+/* A line of the ground between two parts of a pile. */
+.is-added i { border-block: 1.5px solid transparent; background-clip: padding-box; }
+/* In a pile every part keeps the hue it has in the key: the steps of light would make two hues of one. */
+.is-added i:not(.is-ahead, .is-cap) { background-image: linear-gradient(180deg, var(--b), var(--b)); }
+.is-added i.is-cap:not(.is-ahead, .is-foot) { background-image: linear-gradient(180deg, var(--a), var(--b) min(60%, 26px)); }
 </style>

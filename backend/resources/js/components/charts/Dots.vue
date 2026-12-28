@@ -1,12 +1,13 @@
 <script setup>
 /*
- * Work that can be counted: a dot for each piece, full where it is done, clay where it is late, empty where it waits.
+ * Work that can be counted: a dot for each piece, full where it is done, a coral rhomb where it is late, a ring where it waits.
  * Where there are too many to be seen one dot stands for ten, or a hundred, and the drawing says so.
  *
  *     <Dots :done="14" :all="21" :late="3" name="Tasks" />
  */
 import { computed } from 'vue';
 import ChartFrame from './ChartFrame.vue';
+import { toneOf } from './looks.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
 import { known } from './scale.js';
 
@@ -21,6 +22,7 @@ const props = defineProps({
     lateName: { type: String, default: null },
     /** The most dots a reader still takes in. */
     most: { type: Number, default: 60 },
+    hue: { type: String, default: null },
     bare: { type: Boolean, default: false },
 });
 const say = useSay(props);
@@ -45,9 +47,9 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 
 <template>
   <ChartFrame v-bind="frameOf(props)" :bare="bare" :notes="notes" :table="table">
-    <div aria-hidden="true">
+    <div aria-hidden="true" :style="toneOf(hue)">
       <p class="work"><span v-if="name">{{ name }}</span><strong>{{ said }}</strong><b v-if="lateName && known(late) > 0">{{ lateName }} {{ say.count(known(late)) }}</b></p>
-      <p v-if="dots.length > 0" class="work__dots"><i v-for="(look, index) in dots" :key="index" :class="`is-${look}`" /></p>
+      <p v-if="dots.length > 0" class="work__dots"><i v-for="(look, index) in dots" :key="index" class="mk--in" :style="{ '--n': index / 2 }" :class="`is-${look}`" /></p>
       <p v-else class="work__none" />
     </div>
   </ChartFrame>
@@ -55,11 +57,11 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 
 <style scoped>
 .work { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0 0 var(--space-2); color: var(--text-2); font-size: var(--type-1); }
-.work strong { font-weight: 500; color: var(--text); }
-.work b { font-weight: 500; color: var(--out); }
-.work__dots { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; }
-.work__dots i { inline-size: 12px; block-size: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--edge); }
-.work__dots .is-done { background: var(--text); box-shadow: none; }
-.work__dots .is-late { background: var(--out); box-shadow: none; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); border-radius: 0; }
-.work__none { block-size: 12px; margin: 0; border-radius: 6px; background: var(--hatching); opacity: 0.4; }
+.work strong { font-weight: var(--weight-name); font-size: var(--type-3); color: var(--text); }
+.work b { font-weight: var(--weight-name); color: var(--out); }
+.work__dots { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.work__dots i { inline-size: 18px; block-size: 18px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--rest-lit); }
+.work__dots .is-done { background: var(--b); box-shadow: none; }
+.work__dots .is-late { background: var(--coral-hue); box-shadow: none; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); border-radius: 0; }
+.work__none { block-size: 18px; margin: 0; border-radius: 9px; background: var(--hatching); opacity: 0.4; }
 </style>
