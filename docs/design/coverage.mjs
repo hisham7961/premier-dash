@@ -1,10 +1,11 @@
 /*
  * The register of the redesign: every surface there is, and what is proven of it.
  *
- *   node docs/design/coverage.mjs                 writes coverage/web.md, phone.md, parts.md and register.json
+ *   node docs/design/coverage.mjs                 writes coverage/web.md, phone.md, parts.md, borrowed.md and register.json
  *   node docs/design/coverage.mjs --counts        how much there is of everything, and how much is done
  *   node docs/design/coverage.mjs --open legal    what is open in a center, and what each line still needs
  *   node docs/design/coverage.mjs --check         fails while a line is open, or closed without its proof
+ *   node docs/design/coverage.mjs --borrowed=CENTER  which surfaces still have something of the directions not chosen (`borrowed.mjs`)
  *   node docs/design/coverage.mjs --found=FOLDER  takes in what a tour met (`tour.mjs --says`); `prove.mjs` does it for its center
  *   node docs/design/coverage.mjs --before=TREE   takes in which surfaces another release had
  *
@@ -16,6 +17,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { BORROWED, borrowedIn } from './borrowed.mjs';
 import { CENTERS, HERE, nameOf, papers, phone, web } from './surfaces.mjs';
 
 const ROOT = resolve(HERE, '../..');
@@ -43,12 +45,17 @@ const isSigned = (one) => typeof one?.by === 'string' && one.by.trim() !== '' &&
  * What a line still needs, in words. Nothing means that it is done.
  *
  * @param {object} line a surface that has a line of its own
- * @param {object} by `done` what people wrote for it, `proven` what the machine found, `hash` of its source now, `within` the
+ * @param {object} by `borrowed` what it has of the directions that were not chosen, `done` what people wrote for it, `proven` what the machine found, `hash` of its source now, `within` the
  *   surfaces that are seen only in it, `met` the names of those a press reached, `pages` what is proven of the pages it is on
  */
-export function needs(line, { done = {}, proven = {}, hash = null, within = [], met = new Set(), pages = [] } = {}) {
+export function needs(line, { done = {}, proven = {}, hash = null, within = [], met = new Set(), pages = [], borrowed = [] } = {}) {
     if (line.gone) return done.joined?.into && String(done.joined.why ?? '').length >= ENOUGH ? [] : ['it was there before the redesign and is not there now: say in `joined` where it went and why'];
     const open = [];
+
+    /* The Control Room alone: no reason closes a line that still has something of the other two directions. */
+    for (const [what, all] of Map.groupBy(borrowed, ({ what }) => what)) open.push(`rethought: ${BORROWED[what]} is in it, which is not of the Control Room: ${[...new Set(all.map(({ at }) => at))].slice(0, 3).join(', ')}${all.length > 3 ? ` and ${all.length - 3} more` : ''}`);
+    for (const [what, times] of Object.entries(proven.borrowed ?? {})) if (times > 0 && !borrowed.some((one) => one.what === what)) open.push(`rethought: ${BORROWED[what]} came out on it when it was drawn, ${times} times`);
+
     const excused = (what) => (done.exceptions ?? []).some((one) => plain(one.what) === plain(what) && String(one.why ?? '').length >= ENOUGH);
 
     /* 1. Rethought: by whom, and in words that say something. */
@@ -232,7 +239,7 @@ const MARKS = [['r', 'rethought'], ['s', 'seen'], ['w', 'whole'], ['k', 'works']
 const marksOf = (open) => MARKS.map(([mark, word]) => (open.some((one) => one.startsWith(word)) || open.some((one) => one.startsWith('it was there')) ? '·' : mark)).join('');
 
 /** Every line of its own with what it needs, and with each the surfaces that are seen only in it. */
-export function standing(lines, { done = together(join(HOME, 'done')), proven = together(join(HOME, 'proven')) } = {}) {
+export function standing(lines, { done = together(join(HOME, 'done')), proven = together(join(HOME, 'proven')), carried = null } = {}) {
     const now = hashes(lines);
     const inside = Map.groupBy(lines.filter(({ within }) => within), ({ within }) => within);
     const own = lines.filter(({ within }) => !within);
@@ -241,10 +248,11 @@ export function standing(lines, { done = together(join(HOME, 'done')), proven = 
 
     return own.map((line) => {
         const within = inside.get(line.id) ?? [];
-        const open = needs(line, { done: done[line.id], proven: proven[line.id], hash: now.get(line.id), within, met, pages: PROVEN.has(line.kind) ? [] : (line.on ?? []).map((name) => proven[`${isPhone(line) ? 'phone' : 'web'}:${name}`]) });
+        const borrowed = [...new Map([line, ...within].flatMap((one) => carried?.of(one) ?? []).map((one) => [`${one.what} ${one.at}`, one])).values()];
+        const open = needs(line, { borrowed, done: done[line.id], proven: proven[line.id], hash: now.get(line.id), within, met, pages: PROVEN.has(line.kind) ? [] : (line.on ?? []).map((name) => proven[`${isPhone(line) ? 'phone' : 'web'}:${name}`]) });
         if (twice.has(line.id)) open.push(`rethought: the same words close more than three lines: "${twice.get(line.id).slice(0, 60)}"`);
 
-        return { ...line, holds: within, open };
+        return { ...line, holds: within, open, borrowed, isRebuilt: carried?.isRebuilt(line) ?? false };
     });
 }
 
@@ -301,9 +309,11 @@ async function main() {
     }
 
     const lines = await register();
-    const all = standing(lines);
+    const carried = await borrowedIn(ROOT, { known: json(join(HOME, 'known/borrowed.json'), []) });
+    const all = standing(lines, { carried });
     const total = counts(lines, all);
     if (flags.counts) { console.log(total); return 0; }
+    if (flags.borrowed) { console.log(stillBorrowed(all, typeof flags.borrowed === 'string' ? flags.borrowed : wanted)); return all.some(({ borrowed }) => borrowed.length > 0) ? 1 : 0; }
     if (flags.open) {
         const center = typeof flags.open === 'string' ? flags.open : wanted;
         if (!CENTERS.some(([key]) => key === center)) { console.error(`Which center: ${CENTERS.map(([key]) => key).join(', ')}`); return 2; }
@@ -326,10 +336,39 @@ async function main() {
     writeFileSync(join(HOME, 'phone.md'), written('Every surface of the phone', short((one) => isPhone(one) && !isPart(one)), 'Counts of everything are in `web.md`.'));
     writeFileSync(join(HOME, 'parts.md'), written('Every shared part, drawing and table', short(isPart), 'A part that only one page uses stands in the line of that page.'));
     writeFileSync(join(HOME, 'unreached.md'), unreached(lines));
+    writeFileSync(join(HOME, 'borrowed.md'), stillBorrowed(all));
     writeFileSync(join(HOME, 'register.json'), `[\n${lines.map(({ holds, address, shared, charts, frame, parts, folds, states, on, used, met, ...one }) => JSON.stringify({ ...one, ...(address ? { address } : {}), ...(met === false ? { met } : {}), ...(states?.length > 0 && one.kind !== 'letter' ? { states } : {}), ...(on?.length > 0 && one.kind !== 'page' ? (on.length > 6 ? { onPages: on.length } : { on }) : {}) })).join(',\n')}\n]\n`);
     console.log(`${lines.length} surfaces, ${all.length} lines of their own, ${all.filter((one) => one.open.length === 0).length} done.`);
 
     return 0;
+}
+
+/** Which surfaces still have something of the two directions that were not chosen, and where it lies. */
+function stillBorrowed(all, center = null) {
+    const isWorked = ({ isRebuilt }) => isRebuilt;
+    const has = all.filter(({ borrowed }) => borrowed.length > 0);
+    const kinds = (borrowed) => [...Map.groupBy(borrowed, ({ what }) => what)].map(([what, some]) => `${what} ×${some.length}`).join(', ');
+    const line = (one) => `- \`${one.id}\`: ${kinds(one.borrowed)}; first ${one.borrowed[0].at}`;
+    if (center) {
+        const mine = has.filter((one) => one.center === center);
+        return [`${nameOf(center)}: ${mine.length} of ${all.filter((one) => one.center === center && !one.gone).length} lines.`, ...mine.sort((a, b) => isWorked(b) - isWorked(a)).map((one) => `${isWorked(one) ? '*' : ' '} ${one.id}\n${one.borrowed.map(({ what, at, says }) => `      ${what}  ${at}  ${says}`).join('\n')}`), '', '* it is built of the parts of the new system, and is not finished'].join('\n');
+    }
+    const places = new Map();
+    for (const { borrowed } of has) for (const one of borrowed) { const key = `${one.what} ${one.at}`; places.set(key, { ...one, lines: (places.get(key)?.lines ?? 0) + 1 }); }
+    const rows = ['# What is left of the other two directions', '', 'Written by `node docs/design/coverage.mjs`. The design is the Control Room alone (`SYSTEM.md`, 28 December): a surface that still has one of these three is not finished, whatever else is written about it, and no exception closes it. `node docs/design/coverage.mjs --borrowed=CENTER` says for each surface every place.', '',
+        '| What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |', '|---|--:|--:|--:|',
+        ...Object.entries(BORROWED).map(([what, name]) => { const mine = has.filter(({ borrowed }) => borrowed.some((one) => one.what === what)); return `| ${name[0].toUpperCase()}${name.slice(1)} (\`${what}\`) | ${[...places.values()].filter((one) => one.what === what).length} | ${mine.length} | ${mine.filter(isWorked).length} |`; }),
+        `| Any of the three | ${places.size} | ${has.length} of ${all.filter((one) => !one.gone).length} | ${has.filter(isWorked).length} |`, '',
+        '## Where mending reaches furthest', '', 'A place in a shared part goes from every surface at once.', '', ...[...places.values()].sort((a, b) => b.lines - a.lines || a.at.localeCompare(b.at)).slice(0, 40).map(({ what, at, says, lines }) => `- ${what}, \`${at}\`: ${says.replace(/\s+/g, ' ')} (${lines} lines)`), '',
+        '## A flow, or a heading that states the finding', '', ...[...places.values()].filter(({ what }) => what !== 'paper').sort((a, b) => a.at.localeCompare(b.at)).map(({ what, at, says, lines }) => `- ${what}, \`${at}\`: ${says} (${lines} lines)`), ''];
+    for (const [key, name] of CENTERS) {
+        const mine = has.filter((one) => one.center === key);
+        if (mine.length === 0) continue;
+        const [done, rest] = [mine.filter(isWorked), mine.filter((one) => !isWorked(one))];
+        rows.push(`## ${name} (${mine.length} of ${all.filter((one) => one.center === key && !one.gone).length} lines)`, '', ...(done.length > 0 ? ['Built of the new parts, and not finished:', '', ...done.map(line), ''] : []), ...(rest.length > 0 ? [`${done.length > 0 ? 'And ' : ''}${rest.length} that wait for their redesign.`, ''] : []));
+    }
+
+    return `${rows.join('\n').trimEnd()}\n`;
 }
 
 /** What no press of the tour came to, so that a person looks there. */

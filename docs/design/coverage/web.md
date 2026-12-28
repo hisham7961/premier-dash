@@ -5,10 +5,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kind | Web | Phone | A line of its own | Done |
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
-| Rows of tabs | 88 | 36 | 47 | 0 |
+| Rows of tabs | 88 | 30 | 45 | 0 |
 | Dialogs and forms over a page | 702 | 0 | 285 | 0 |
-| Questions before an act | 170 | 10 | 77 | 0 |
-| Forms in a page | 53 | 32 | 41 | 0 |
+| Questions before an act | 170 | 11 | 78 | 0 |
+| Forms in a page | 53 | 22 | 34 | 0 |
 | Filters and searches | 138 | 53 | 81 | 0 |
 | Side panels | 41 | 0 | 34 | 0 |
 | Steps and wizards | 26 | 0 | 12 | 0 |
@@ -17,33 +17,35 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Files made by an act | 37 | 0 | 37 | 0 |
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
-| Phone screens | 0 | 454 | 454 | 0 |
-| Phone sheets | 0 | 220 | 116 | 0 |
+| Phone screens | 0 | 455 | 455 | 0 |
+| Phone sheets | 0 | 194 | 105 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1062 | 733 | 1087 | 0 |
-| Tables | 33 | 0 | 19 | 0 |
-| Drawings | 16 | 9 | 23 | 0 |
-| All | 2815 | 1552 | 2765 | 0 |
+| Parts | 1072 | 814 | 1158 | 0 |
+| Tables | 33 | 0 | 18 | 0 |
+| Drawings | 16 | 10 | 24 | 0 |
+| All | 2825 | 1594 | 2818 | 0 |
+
+15 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
-| Entrance (`entrance`) | 22 | 17 | 5 | 36 |
-| Dashboard and analysis (`dashboard`) | 34 | 49 | 32 | 62 |
+| Entrance (`entrance`) | 22 | 16 | 12 | 36 |
+| Dashboard and analysis (`dashboard`) | 34 | 36 | 108 | 129 |
 | Forecasts and planning (`forecasts`) | 15 | 4 | 8 | 11 |
-| Finance (`finance`) | 54 | 26 | 37 | 73 |
-| Treasury (`treasury`) | 9 | 2 | 10 | 5 |
-| Sales (`sales`) | 7 | 2 | 4 | 5 |
-| Customers (`customers`) | 7 | 3 | 2 | 5 |
-| Stock and products (`stock`) | 7 | 3 | 3 | 7 |
-| Supply (`supply`) | 10 | 8 | 0 | 14 |
-| AI assistant and notices (`assistant`) | 13 | 11 | 12 | 24 |
-| Legal: audit and closing (`closing`) | 43 | 32 | 71 | 79 |
-| Legal and compliance (`legal`) | 581 | 300 | 605 | 767 |
+| Finance (`finance`) | 54 | 26 | 38 | 75 |
+| Treasury (`treasury`) | 9 | 2 | 11 | 6 |
+| Sales (`sales`) | 7 | 2 | 5 | 6 |
+| Customers (`customers`) | 7 | 2 | 2 | 4 |
+| Stock and products (`stock`) | 7 | 3 | 4 | 7 |
+| Supply (`supply`) | 10 | 5 | 2 | 13 |
+| AI assistant and notices (`assistant`) | 13 | 9 | 12 | 24 |
+| Legal: audit and closing (`closing`) | 43 | 31 | 71 | 79 |
+| Legal and compliance (`legal`) | 581 | 291 | 604 | 762 |
 | Strategy (`strategy`) | 258 | 124 | 342 | 414 |
 | AI workforce and virtual office (`workforce`) | 289 | 108 | 340 | 660 |
 | Enterprise center (V7) (`enterprise`) | 207 | 72 | 84 | 212 |
-| Settings and administration (`settings`) | 84 | 44 | 24 | 48 |
-| Between the centers (`shared`) | 64 | 5 | 274 | 343 |
+| Settings and administration (`settings`) | 84 | 38 | 24 | 48 |
+| Between the centers (`shared`) | 64 | 1 | 278 | 347 |
 
 ## Entrance (18 lines, 4 surfaces within them)
 
@@ -131,7 +133,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `file:WhatIf.export` | file | `/api/v1/analytics/what-if/scenarios/export` |  |
 | ····· | `file:Budget.export` | file | `/api/v1/budgets/export` |  |
 
-## Finance (38 lines, 25 surfaces within them)
+## Finance (38 lines, 24 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -164,7 +166,6 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:consolidation` | T3 Register | `/finance/consolidation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:consolidation.groups.new` | dialog | in it | |
 | ····· | `web:invoice` | T5 Record | `/invoices/:id`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `part:legal/crossBorder/CrossingLink`* | part | in it | |
 | ····· | `web:finance` | T2 Analysis | `/finance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:charts/Statement`* | part | in it | |
 | ····· | `web:invoices` | T3 Register | `/invoices` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -230,13 +231,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:CustomersPage` | filter | in it | |
 | | `part:CustomerSegments` | part | in it | |
 
-## Stock and products (4 lines, 6 surfaces within them)
+## Stock and products (4 lines, 7 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `web:product` | T5 Record | `/products/:id`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:legal/products/ProductMarketsCard`* | part | in it | |
 | ····· | `web:inventory` | T2 Analysis | `/inventory` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| | `part:MetricGrid` | table | in it | |
 | ····· | `web:products` | T3 Register | `/products` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:ProductsPage` | filter | in it | |
 | ····· | `web:stock` | T3 Register | `/stock` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1615,7 +1617,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 13 pages, not reached: no press led to it |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 5 pages, not reached: no press led to it |  |
+| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 27 pages, not reached: no press led to it |  |
 | ····· | `panel:Workbench` | panel | components/layout/Workbench.vue, not reached: it is no part of a page |  |
 | ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 274 pages |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
