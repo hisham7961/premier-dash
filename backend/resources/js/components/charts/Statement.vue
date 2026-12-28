@@ -72,7 +72,9 @@ const lines = computed(() => walked.value.flatMap((row, index) => {
 /** What is taken away is written with its sign, whichever way the server sent it. */
 const amountOf = (row) => { const amount = known(row.value); if (amount === null) return say.unknown(); const bare = String(row.value).replace(/^[-−]/, ''); return props.write ? props.write(row.value) : money(row.sign < 0 ? `-${bare}` : row.value); };
 const money = (value) => isolate(say.full(value).replace(/[\u2066\u2069]/g, '').replace(props.currency ? ` ${props.currency}` : '', ''));
-const changeOf = (row) => (known(row.change) === null ? '' : `${Number(row.change) > 0 ? '▲' : Number(row.change) < 0 ? '▼' : ''} ${formatPercent(String(row.change), { locale: locale.value, signed: Number(row.change) !== 0, decimals: 1 })}`.trim());
+const changeOf = (row) => (known(row.change) === null ? '' : formatPercent(String(row.change), { locale: locale.value, signed: Number(row.change) !== 0, decimals: 1 }));
+/** A shape beside the sign, so that up and down are read without colour. */
+const SHAPES = { 1: 'M5 2 9.4 8.6H.6z', [-1]: 'M5 8.6.6 2h8.8z' };
 
 async function toggle(row) {
     const settle = remember(body.value);
@@ -102,7 +104,7 @@ async function toggle(row) {
             <small v-if="line.row.note">{{ isolateFigures(line.row.note) }}</small>
           </th>
           <td role="cell" class="paper__figure">{{ amountOf(line.row) }}</td>
-          <td v-if="hasChange" role="cell" class="paper__figure paper__change" :class="{ 'is-better': line.row.isBetter === true, 'is-worse': line.row.isBetter === false }">{{ changeOf(line.row) }}</td>
+          <td v-if="hasChange" role="cell" class="paper__figure paper__change" :class="{ 'is-better': line.row.isBetter === true, 'is-worse': line.row.isBetter === false }"><span v-if="known(line.row.change) !== null" class="paper__move" dir="ltr"><svg v-if="SHAPES[Math.sign(known(line.row.change))]" viewBox="0 0 10 10" aria-hidden="true"><path :d="SHAPES[Math.sign(known(line.row.change))]" /></svg>{{ changeOf(line.row) }}</span></td>
           <td role="cell" class="paper__way">
             <span class="paper__track" :class="{ 'is-full': line.beside?.['--within'] }">
               <i v-if="line.bar" class="paper__bar" :style="line.bar" aria-hidden="true" />
@@ -128,6 +130,7 @@ async function toggle(row) {
 .paper tbody th { min-inline-size: 9rem; }
 .paper .paper__way { inline-size: 46%; padding-inline-end: 0; }
 .is-total :is(th, .paper__figure:not(.paper__change)) { font-weight: 600; }
+.paper__move svg { display: inline-block; inline-size: 0.6em; block-size: 0.6em; margin-inline-end: 0.4em; fill: currentColor; }
 .paper .is-total :is(th, td) { border-block-start-color: var(--edge); }
 .paper button { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .paper button:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 4px; }

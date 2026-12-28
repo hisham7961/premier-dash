@@ -20,6 +20,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import Bars from './charts/Bars.vue';
 import UiCard from './UiCard.vue';
+import UiIcon from './UiIcon.vue';
 import UiSelect from './UiSelect.vue';
 import ChangeBadge from './ChangeBadge.vue';
 import EstimateMark from './EstimateMark.vue';
@@ -441,7 +442,7 @@ onMounted(() => {
         <nav v-if="trail.length" class="trail" :aria-label="t('ranking.trail')">
             <button type="button" class="trail__step" @click="backTo(0)">{{ t('ranking.everything') }}</button>
             <template v-for="(step, index) in trail" :key="`${step.dimension}-${step.key}`">
-                <span class="trail__divider" aria-hidden="true">›</span>
+                <UiIcon class="trail__divider mirror" name="chevron" :size="14" />
                 <button
                     type="button"
                     class="trail__step"
