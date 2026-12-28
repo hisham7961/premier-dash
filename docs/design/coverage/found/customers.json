@@ -1,0 +1,4 @@
+{
+"CustomerDetailScreen":{"opened":true,"addresses":["/CustomerDetailScreen"],"tabs":[],"dialogs":[],"parts":["AskAboutButton","AsyncView","CustomerDetailScreen","CustomerProductsPanel","FigureFade","MetricGrid","MetricText","MetricTile","MoneyText","OwnPage","PaymentCard","SectionCard","SegmentCard","_Caveat","_Documents","_Fact","_Facts"],"states":[],"left":0},
+"CustomersScreen":{"opened":true,"addresses":["/CustomersScreen"],"tabs":[],"dialogs":[],"parts":["CustomersScreen","FigureFade","FigureRow","FilterButton","MetricText","MoneyText","OwnPage","ScopePill","ScreenTitle","UprightIcon","_PeriodButton","_Toggle","screens/PagedList"],"states":[],"left":0}
+}

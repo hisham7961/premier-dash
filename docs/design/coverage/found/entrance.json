@@ -1,0 +1,12 @@
+{
+"ForcePasswordScreen":{"opened":true,"addresses":["/ForcePasswordScreen"],"tabs":[],"dialogs":[],"parts":["ForcePasswordScreen"],"states":[],"left":0},
+"LockScreen":{"opened":true,"addresses":["/LockScreen"],"tabs":[],"dialogs":[],"parts":["LockScreen"],"states":[],"left":0},
+"LoginScreen":{"opened":true,"addresses":["/LoginScreen"],"tabs":[],"dialogs":[],"parts":["LoginScreen"],"states":[],"left":0},
+"SecondFactorScreen":{"opened":true,"addresses":["/SecondFactorScreen"],"tabs":[],"dialogs":[],"parts":["ActRow","AsyncSection","FewRows","FirstFew","FootButton","Panel","PanelRow","ProseText","ScreenTitle","SecondFactorScreen","SectionCard","SectionedPage","StatusChip","_Devices"],"states":[],"left":0},
+"SetupScreen":{"opened":true,"addresses":["/SetupScreen"],"tabs":[],"dialogs":[],"parts":["SetupScreen"],"states":[],"left":0},
+"TwoFactorScreen":{"opened":true,"addresses":["/TwoFactorScreen"],"tabs":[],"dialogs":[],"parts":["LostBoth","TwoFactorScreen"],"states":[],"left":0},
+"UnreachedScreen":{"opened":true,"addresses":["/UnreachedScreen"],"tabs":[],"dialogs":[],"parts":["UnreachedScreen"],"states":[],"left":0},
+"UpdateScreen":{"opened":true,"addresses":["/UpdateScreen"],"tabs":[],"dialogs":[],"parts":["UpdateScreen"],"states":[],"left":0},
+"_PeriodFindingScreen":{"opened":true,"addresses":["/_PeriodFindingScreen"],"tabs":[],"dialogs":[],"parts":["AuditButton","AuditFact","AuditList","AuditPage","AuditRows","AuditStanding","FigureRow","MoneyText","ProseText","ScreenTitle","SectionCard","SectionedPage","_PeriodFindingScreen"],"states":[],"left":0},
+"undefined":{"opened":false,"addresses":[null],"tabs":[],"dialogs":[],"parts":[],"states":[],"left":0,"why":"it led to undefined"}
+}

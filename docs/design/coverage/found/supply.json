@@ -1,0 +1,9 @@
+{
+"DeliveriesScreen":{"opened":true,"addresses":["/DeliveriesScreen"],"tabs":[],"dialogs":[],"parts":["DeliveriesScreen","FigureRow","OwnPage","StatusChip","_ChipRail","_MetaNote","screens/PagedList"],"states":[],"left":0},
+"PaymentsScreen":{"opened":true,"addresses":["/PaymentsScreen"],"tabs":[],"dialogs":[],"parts":["FigureRow","MoneyText","OwnPage","PaymentsScreen","StatusChip","_MetaNote","screens/PagedList"],"states":[],"left":0},
+"PurchaseOrderDetailScreen":{"opened":true,"addresses":["/PurchaseOrderDetailScreen"],"tabs":[],"dialogs":[],"parts":["AsyncView","MoneyText","OwnPage","PurchaseOrderDetailScreen","SectionCard","StatusChip","_Amount","_Fact","_Line"],"states":[],"left":0},
+"PurchaseOrdersScreen":{"opened":true,"addresses":["/PurchaseOrdersScreen"],"tabs":[],"dialogs":[],"parts":["FigureRow","FilterButton","MoneyText","OwnPage","PurchaseOrdersScreen","ScopePill","ScreenTitle","StatusChip","UprightIcon","_PeriodButton","screens/PagedList"],"states":[],"left":0},
+"StockScreen":{"opened":true,"addresses":["/StockScreen"],"tabs":[],"dialogs":[],"parts":["MetricDictionaryScope","MoneyText","OwnPage","StockItemRow","StockScreen","_ChipRail","_Figure","_MetaNote","_MetricDictionary","screens/PagedList"],"states":[],"left":0},
+"SupplierDetailScreen":{"opened":true,"addresses":["/SupplierDetailScreen"],"tabs":[],"dialogs":[],"parts":["AskAboutButton","AsyncView","FigureFade","MetricGrid","MetricText","MetricTile","MoneyText","OwnPage","SectionCard","SupplierDetailScreen","_Facts","_OpenLine"],"states":[],"left":0},
+"SuppliersScreen":{"opened":true,"addresses":["/SuppliersScreen"],"tabs":[],"dialogs":[],"parts":["FigureFade","FigureRow","FilterButton","MetricText","MoneyText","OwnPage","ScopePill","ScreenTitle","SuppliersScreen","UprightIcon","_PeriodButton","screens/PagedList"],"states":[],"left":0}
+}

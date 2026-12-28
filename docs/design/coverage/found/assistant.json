@@ -1,0 +1,5 @@
+{
+"AssistantScreen":{"opened":true,"addresses":["/AssistantScreen"],"tabs":[],"dialogs":[],"parts":["AssistantScreen","AsyncView","LinkText","OwnPage","ProseText","SectionCard","StateBlock","UprightIcon"],"states":[],"left":0},
+"ConversationScreen":{"opened":true,"addresses":["/ConversationScreen"],"tabs":[],"dialogs":[],"parts":["AttachmentBar","ConversationScreen","ScreenTitle","StateBlock","UprightIcon"],"states":[],"left":0},
+"NotificationsScreen":{"opened":true,"addresses":["/NotificationsScreen"],"tabs":[],"dialogs":[],"parts":["ActRow","NoticeWords","NotificationsScreen","OwnPage","ProseText","ScreenTitle","StatusChip","_Notice","screens/PagedList"],"states":[],"left":0}
+}
