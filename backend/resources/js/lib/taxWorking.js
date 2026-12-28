@@ -1,5 +1,5 @@
 /*
- * A tax worked out line by line, as `StatementTable` draws one, and what stands behind each line.
+ * A tax worked out line by line, and what stands behind each line.
  *
  * Every figure is the server's. Nothing here adds, converts or rounds.
  */
@@ -7,46 +7,16 @@ import { percentText } from './agreements.js';
 import { asWritten, inLocale } from './bilingual.js';
 import { formatDateRange } from './format.js';
 import { plainDecimal } from './legalProducts.js';
+import { decimalSign } from './money.js';
 import { rateInWords } from './publishedRates.js';
 
 export const KINDS = ['vat_return', 'sales_tax', 'corporate_tax', 'withholding_tax'];
 
-/** `read` says which records a line was worked out from, in the reader's language. */
-export function statementRows(working, company, read) {
-    return working.lines.map((line) => {
-        const { amount, base } = line;
-        const records = line.working?.records;
-        // How it was reached, or why there is no figure, then what it was read from. A heading has neither.
-        const note = (key) => [line[key.how] ?? amount?.[key.detail], records?.count > 0 && read(records)].filter(Boolean).join(' ') || null;
+/** What stands behind a line, in words: how it was reached, or why there is no figure, then what it was read from. */
+export function saidOf(line, locale, read) {
+    const records = line.working?.records;
 
-        return {
-            key: line.key,
-            company,
-            currency: amount?.currency ?? base?.currency ?? working.currency,
-            level: line.level,
-            line: line.label,
-            line_ar: line.label_ar,
-            place: line.place,
-            place_ar: line.place_ar,
-            base: base?.value ?? null,
-            rate: percentText(line.rate),
-            amount: amount?.value ?? null,
-            note: note({ how: 'how', detail: 'detail' }),
-            note_ar: note({ how: 'how_ar', detail: 'detail_ar' }),
-        };
-    });
-}
-
-export function statementColumns(working, t) {
-    const word = (key) => t(`legal.taxWork.working.${key}`);
-    const has = (key) => working.lines.some((line) => line[key] !== null);
-
-    return [
-        { id: 'line', type: 'text', label: word('line') },
-        ...(has('base') ? [{ id: 'base', type: 'money', label: word('base') }] : []),
-        ...(has('rate') ? [{ id: 'rate', type: 'text', label: word('rate') }] : []),
-        { id: 'amount', type: 'money', label: word('amount') },
-    ];
+    return [inLocale(line, 'how', locale) ?? inLocale(line.amount, 'detail', locale), records?.count > 0 && read(records)].filter(Boolean);
 }
 
 /** What a kept working is called: the tax, the place abroad where it is about one, and its days. */
@@ -82,3 +52,64 @@ export function conversionsOf(working, { t, locale, amount }) {
         })),
     })).filter(({ said }) => said.length > 0);
 }
+
+const isKnown = (amount) => amount?.value !== null && amount?.value !== undefined;
+const isNought = (amount) => isKnown(amount) && decimalSign(amount.value) === 0;
+const bySize = (a, b) => Math.abs(Number(b.amount?.value ?? 0)) - Math.abs(Number(a.amount?.value ?? 0));
+
+/**
+ * The lines of a working under the headings they stand beneath: `{ key, name, total, steps, noughts, memos }`. The steps run from the
+ * largest to the smallest, one whose amount is not known before them all, and those that come to nothing are kept apart. The total of a
+ * part is the server's.
+ */
+export function partsOf(working) {
+    const parts = [];
+    const open = (heading) => { parts.push({ key: heading?.key ?? 'first', heading: heading ?? null, total: null, steps: [], noughts: [], memos: [] }); return parts.at(-1); };
+
+    for (const line of working.lines) {
+        const part = line.level === 'heading' || parts.length === 0 || parts.at(-1).total !== null && line.level === 'line' ? open(line.level === 'heading' ? line : null) : parts.at(-1);
+        if (line.level === 'heading') continue;
+        if (line.level === 'total') part.total = line;
+        else if (line.level === 'memo') part.memos.push(line);
+        else (isNought(line.amount) ? part.noughts : part.steps).push(line);
+    }
+
+    return parts.map((part) => ({ ...part, steps: [...part.steps.filter(({ amount }) => !isKnown(amount)), ...part.steps.filter(({ amount }) => isKnown(amount)).toSorted(bySize)] }));
+}
+
+/** As many steps as a drawing can hold and be read. */
+const STEPS = 8;
+
+/**
+ * The way to the last total: `steps` as `charts/Waterfall` takes them, from what the total says it is made of. Where that is one other
+ * total, the steps are that one's. One line at one rate has no way and is `only`.
+ */
+export function wayOf(working, locale) {
+    const none = { steps: [], only: null, currency: working.currency, decimals: 2 };
+    const last = working.lines.findLast(({ level }) => level === 'total');
+    if (!isKnown(last?.amount)) return none;
+
+    const byKey = new Map(working.lines.map((line) => [line.key, line]));
+    const madeOf = (line) => Object.entries(line?.made_of ?? {}).map(([key, sign]) => ({ line: byKey.get(key), sign })).filter(({ line: one }) => one && !isNought(one.amount));
+    let parts = madeOf(last);
+    while (parts.length === 1 && parts[0].line.level === 'total' && parts[0].sign > 0) parts = madeOf(parts[0].line);
+
+    // Lines are read by their size. Totals keep the order of the return, for each is taken from the one before it.
+    if (parts.every(({ line }) => line.level === 'line')) parts = parts.toSorted((a, b) => bySize(a.line, b.line));
+
+    const decimals = String(last.amount.value).split('.')[1]?.length ?? 0;
+    if (parts.length === 1 && parts[0].line.rate !== null && isKnown(parts[0].line.base)) {
+        const { line } = parts[0];
+
+        return { ...none, decimals, only: { name: inLocale(line, 'label', locale), base: line.base, percent: line.rate, rate: percentText(line.rate) } };
+    }
+    if (parts.length < 2 || parts.length > STEPS || parts.some(({ line }) => !isKnown(line.amount) || line.amount.currency !== last.amount.currency)) return none;
+
+    return { ...none, decimals, currency: last.amount.currency, steps: [
+        ...parts.map(({ line, sign }) => ({ key: line.key, name: inLocale(line, 'label', locale), value: String(line.amount.value).replace(/^-/u, ''), sign: decimalSign(line.amount.value) * sign, colour: decimalSign(line.amount.value) * sign > 0 ? 'sky' : 'chalk' })),
+        { key: last.key, name: inLocale(last, 'label', locale), value: last.amount.value },
+    ] };
+}
+
+/** Whether there is a way to draw. */
+export const isDrawn = (working) => { const { steps, only } = wayOf(working, 'en'); return steps.length > 0 || only !== null; };

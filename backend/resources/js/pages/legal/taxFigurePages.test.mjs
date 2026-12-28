@@ -126,10 +126,9 @@ const WORKINGS = '/legal/tax-position/workings';
 test('a tax is read line by line, with the records and the rule behind each line', async () => {
     await read(WORKINGS, workings(), {}, (page) => {
         const text = page.text();
-        assert.match(text, /What it comes to\s+38\.500\s*KWD/);
-        assert.match(text, /Line\s+Charged on\s+Tax/);
-        assert.match(text, /Category: Devices\s*900\.000 KWD at 5% by rule vat\.standard, version 7\. 3 records read\.\s+900\.000\s+45\.000\s+Rate\s+5%/);
-        assert.match(text, /Category: Nutrition\s*Two approved rates cover these sales\.\s+60\.000\s+Not available/);
+        assert.match(text, /Value added tax Q4 2026\s+38\.500\s*KWD/);
+        assert.match(text, /Category: Devices\s*900\.000 KWD at 5% by rule vat\.standard, version 7\.\s+3 records read\.\s+Charged on\s+900\.000 KWD\s+Rate\s+5%\s+Tax\s+45\.000 KWD/);
+        assert.match(text, /Category: Nutrition\s*Two approved rates cover these sales\.\s+Charged on\s+60\.000 KWD\s+Tax\s+Not available/);
         assert.match(text, /Each line is rounded once, at the end, to 3 places\./);
         assert.match(text, /Fixture pack, version 2026\.01\s+Tax on sales \(example\)/);
 
@@ -138,10 +137,18 @@ test('a tax is read line by line, with the records and the rule behind each line
     });
 });
 
+test('the steps of a working run from the largest to the smallest, what is not known before them, and nothing is folded', async () => {
+    const taken = (n, value) => line(`sales:${n}`, 'line', `Kind ${n}`, { base: money('10.000'), rate: '5', amount: estimate(value) });
+    const lines = [LINES[0], taken(1, '20.000'), taken(2, '0.000'), taken(3, '70.000'), LINES[2], line('output_tax', 'total', 'Output tax', { amount: estimate('90.000'), made_of: { 'sales:1': 1, 'sales:3': 1 } })];
+    const text = await read(WORKINGS, workings(working({ lines })));
+
+    assert.match(text, /Category: Nutrition[\s\S]*Kind 3[\s\S]*Kind 1[\s\S]*Lines with no amount\s*1\s*Kind 2/);
+});
+
 test('an amount of another currency names the published rate it was taken at', async () => {
     const text = await read(WORKINGS, workings());
 
-    assert.match(text, /Amounts converted from another currency\s+Category: Devices\s+9,708\.345 SAR at 12\.13543125 SAR for 1 KWD, published Oct 1, 2026 is 800\.000 KWD\./);
+    assert.match(text, /Category: Devices[\s\S]*Amounts converted from another currency\s+9,708\.345 SAR at 12\.13543125 SAR for 1 KWD, published Oct 1, 2026 is 800\.000 KWD\./);
     assert.doesNotMatch(await read(WORKINGS, workings(working({ lines: LINES.filter(({ key }) => key !== 'sales:0') }))), /Amounts converted/);
 });
 
@@ -164,7 +171,7 @@ test('another tax can be chosen, and one that does not apply or cannot be worked
 
 test('a working is kept as it stands, and what was kept before is listed', async () => {
     await read(WORKINGS, { ...workings(working(), [keptRow()]), 'POST /legal/entities/1/tax-workings': { data: keptRow({ id: 82 }) } }, {}, async (page) => {
-        assert.match(page.text(), /Value added tax, Oct 1 . Dec 31, 2026\s+Kept on Dec 20, 2026 by accountant@example\.test\./);
+        assert.match(page.text(), /Value added tax, Oct 1 . Dec 31, 2026\s*Kept on Dec 20, 2026 by accountant@example\.test\./);
         assert.ok(links(page).includes('/legal/tax-position/workings/81'));
 
         await page.click('Keep this working');

@@ -5,13 +5,16 @@
  * still comes to them.
  */
 import { computed } from 'vue';
-import FactList from '../../components/legal/FactList.vue';
 import FileNeeds from '../../components/FileNeeds.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import RecordState from '../../components/legal/RecordState.vue';
+import RulesBehind from '../../components/legal/tax/RulesBehind.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import WorkingBody from '../../components/legal/tax/WorkingBody.vue';
+import WorkingDrawing from '../../components/legal/tax/WorkingDrawing.vue';
+import { isolateFigures } from '../../components/figureText.js';
 import { exportsApi, taxFigures as api } from '../../api/endpoints.js';
 import { useDownload } from '../../composables/useDownload.js';
 import { useRecordId } from '../../composables/useLegalScope.js';
@@ -19,7 +22,7 @@ import { useResource } from '../../composables/useResource.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { tokenOf } from '../../lib/download.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
-import { keptTitle, resultOf } from '../../lib/taxWorking.js';
+import { isDrawn, keptTitle, resultOf } from '../../lib/taxWorking.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -35,11 +38,7 @@ const title = computed(() => (opened.data.value
     : t('legal.tax.title')));
 const company = computed(() => auth.companies.find((one) => one.id === kept.value.company_id)?.name ?? inLocale(kept.value.legal_entity, 'name', locale.value));
 const day = (on) => formatDate(on, locale.value);
-const facts = computed(() => [
-    { key: 'entity', label: word('entity'), value: asWritten(inLocale(kept.value.legal_entity, 'name', locale.value)) },
-    { key: 'books', label: t('legal.filing.books'), value: company.value },
-    { key: 'kept', label: word('kept'), sentence: true, value: word('keptOn', { on: day(kept.value.kept_at), name: asWritten(kept.value.kept_by ?? '') }) },
-]);
+const about = computed(() => [kept.value.legal_entity && asWritten(inLocale(kept.value.legal_entity, 'name', locale.value)), asWritten(company.value)].filter(Boolean).join(' · '));
 const moved = computed(() => Object.values(kept.value.again).filter(({ agrees }) => !agrees).length);
 
 const { fetching, download } = useDownload();
@@ -51,26 +50,31 @@ const makeWorkpaper = () => download(
 
 <template>
   <LegalPage :title="title" :subtitle="word('keptSubtitle')">
-    <template #actions>
-      <UiButton v-if="opened.data.value?.data.may_export" size="sm" :loading="fetching === 'workpaper'" :title="word('workpaperBody')" @click="makeWorkpaper">{{ word('workpaper') }}</UiButton>
-    </template>
-
     <RecordState :resource="opened" :title="word('notHere')" :body="word('notHereBody')">
-      <LeadFigure :label="word('lead')" :metric="resultOf(kept.working)">
-        <template #answer>
-          <p class="again" :class="{ 'again--moved': moved > 0 }">{{ moved === 0 ? word('agrees') : tn('legal.taxWork.working.disagrees', moved, { n: formatNumber(moved, { locale }) }) }}</p>
+      <LeadArea :form="isDrawn(kept.working) ? 'step' : null" :label="word('lead')" :metric="resultOf(kept.working)" :finding="about">
+        <WorkingDrawing v-if="isDrawn(kept.working)" :working="kept.working" />
+        <template #beside="{ grips }">
+          <Tile :title="t('legal.taxWork.working.againTitle')" :hue="moved === 0 ? 'sky' : 'coral'" :grips="grips">
+            <p class="again">{{ moved === 0 ? word('agrees') : tn('legal.taxWork.working.disagrees', moved, { n: formatNumber(moved, { locale }) }) }}</p>
+            <p class="who">{{ isolateFigures(word('keptOn', { on: day(kept.kept_at), name: asWritten(kept.kept_by ?? '') })) }}</p>
+          </Tile>
         </template>
-        <FactList :facts="facts" />
-      </LeadFigure>
-      <p v-if="kept.may_export" class="note">{{ word('workpaperBody') }}</p>
-      <FileNeeds v-else :needs="kept.export_needs" />
-      <WorkingBody :working="kept.working" :company="company" :rules="kept.rules" />
+        <template #others>
+          <Tile v-if="kept.may_export" rank="signal" :title="word('workpaper')">
+            <p class="said">{{ word('workpaperBody') }}</p>
+            <UiButton class="make" :loading="fetching === 'workpaper'" @click="makeWorkpaper">{{ word('workpaper') }}</UiButton>
+          </Tile>
+          <Tile v-else :title="word('workpaper')"><FileNeeds :needs="kept.export_needs" /></Tile>
+        </template>
+      </LeadArea>
+      <WorkingBody :working="kept.working"><template v-if="kept.rules.length > 0" #margin><RulesBehind :rules="kept.rules" /></template></WorkingBody>
     </RecordState>
   </LegalPage>
 </template>
 
 <style scoped>
-.again { margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; color: var(--positive-text); }
-.again--moved { color: var(--danger-text); }
-.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.again { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.who { margin: auto 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.said { margin: 0 0 var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
+.make { align-self: flex-start; margin-block-start: auto; }
 </style>

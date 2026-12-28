@@ -5316,6 +5316,8 @@ export default {
                 withholding_tax: 'ضريبة الاستقطاع',
             },
             working: {
+                againTitle: 'إعادة الاحتساب',
+                noughts: 'سطور بلا مبلغ',
                 which: 'أي ضريبة',
                 lead: 'ما يؤول إليه',
                 refused: 'تعذّر الاحتساب',

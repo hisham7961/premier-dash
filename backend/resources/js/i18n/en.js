@@ -5054,6 +5054,8 @@ export default {
                 withholding_tax: 'Withholding tax',
             },
             working: {
+                againTitle: 'Done again',
+                noughts: 'Lines with no amount',
                 which: 'Which tax',
                 lead: 'What it comes to',
                 refused: 'It cannot be worked out',
