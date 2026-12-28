@@ -172,7 +172,9 @@ the borrowed things stood on these pages, and all three are gone.
 | `/finance` | the lead was headed «من كل 100 مفوترة بقي 83.1» and the panel's own name stood under it in small type; the ageing chart was titled «83% مما هو مستحق مضى عليه أكثر من 90 يوماً»; the statement's every line was ruled | the panel is named **Net profit**, the figure leads, and the sentence reads under it in `text-3`; the ageing sentence moved out of the title into `notes`, under the drawing; the statement keeps the hairline under its head and the rule over its total, and nothing else |
 | `/cash-flow` | the lead was headed with the day of the first shortfall; `CashRiver` named the drawing a river; the bucket and tax tables were ruled line by line | the panel is named **the lowest balance**, the shortfall reads under the figure; the part is `charts/Balance` and its words say what it draws — the columns of the days with the running total stepped over them; the tables are panels |
 | `/` dashboard | the headline figures were ruled row by row and ran the full width of the sheet | no rule; the table stops at 48rem so a name and its figure stay inside one span of the eye |
-| `/budgets`, `/what-if`, `/reports` | carried none of the three | left alone |
+| `/reports` | `components/LedgerTable` ruled every line of a ledger report, and 25 of them in a row | no rule between two lines; a line keeps `--space-3` of room and its figures stand at the point. The hairline under the head and the stronger rule where one owner gives way to the next both stay |
+| `/what-if` | every chosen lever carried a rule above it | room above and below instead |
+| `/budgets` | carried none of the three | left alone |
 
 **What the shared parts gained.** `layout/LeadArea` no longer rules between two facts, and
 `layout/NeedsYou` no longer rules between two matters; both are held apart by the room round them.
