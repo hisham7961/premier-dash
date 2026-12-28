@@ -361,7 +361,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                   <p class="hand__say">{{ t('look.cash30') }}</p>
                   <Course class="hand__way" :points="wayAhead" :label="t('look.cash30')" :height="falls ? 330 : 206" :currency="money.currency" :decimals="money.decimals" />
                 </template>
-                <template v-if="opens('/cash-flow')" #cut><RoundWay :to="opens(\'/cash-flow\')" :label="t('look.cash30')" /></template>
+                <template v-if="opens('/cash-flow')" #cut><RoundWay :to="opens('/cash-flow')" :label="t('look.cash30')" /></template>
               </Piece>
               </template>
 
