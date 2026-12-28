@@ -51,16 +51,16 @@ const count = (people) => (people === 0 ? word('nobody') : isolateFigures(tn('wo
 </template>
 
 <style scoped>
-.floors { display: grid; gap: 12px; }
-ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-md); }
-.is-shown { border-color: var(--hq-teal); background: var(--hq-tint); }
-.floors__one { display: grid; flex: 1 1 110px; min-width: 0; padding: 5px 8px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.floors { display: grid; gap: var(--space-3); }
+ol { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding: var(--space-2); border-radius: var(--corner-inner); background: var(--up); }
+.is-shown { box-shadow: inset 0 0 0 2px var(--hq-chosen); }
+.floors__one { display: grid; flex: 1 1 110px; min-width: 0; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: var(--type-1); font-weight: var(--weight-name); text-align: start; cursor: pointer; overflow-wrap: anywhere; }
 .floors__one:focus-visible { outline: 2px solid var(--brand-ink); }
-.floors__one small { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+.floors__one small { font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
 .floors__acts { display: flex; }
 .floors__up :deep(svg) { transform: rotate(-90deg); }
 .floors__down :deep(svg) { transform: rotate(90deg); }
-p { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.floors__add { display: flex; flex-wrap: wrap; gap: 8px; }
+p { margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.floors__add { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

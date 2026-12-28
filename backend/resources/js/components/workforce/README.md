@@ -126,14 +126,14 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 | `WhoWorksOn` | `kind` (`specialist, officer, task, decision`), `which`, `entity` | On a page outside the workforce: which employees stand behind it. Nothing where nobody does or the workforce is closed to the reader |
 
 `WhoFace` takes `pictured` and `LookChoice` takes `being="human"` where a colleague chooses the figure they are drawn as.
-The house of an office (`arrange/`): `HousePlan` (`layout, seats, label`) is a floor to look at with its names and people, by plan alone; `lib/workforce/arrange.js` names its rooms (`namesIn`: two of one name are numbered) and counts its desks (`desksOf`); `useOfficeDraft` keeps a draft by itself, one request at a time, and says whether it is kept; `useHouseWords` says a version in a sentence.
+The house of an office (`arrange/`): `HousePlan` (`layout, seats, label`; `--tall` in the style of whoever holds it) is the house to look at, all floors above one another or one with the names of its rooms, by plan alone; `lib/workforce/arrange.js` names its rooms (`namesIn`: two of one name are numbered) and counts its desks (`desksOf`); `useOfficeDraft` keeps a draft by itself, one request at a time, and says whether it is kept; `useHouseWords` says a version in a sentence.
 
-The page of the office (`office/`) is drawn with parts another picture of an office takes as they are. They speak no word and stand on the palette `--hq-…` of `app.css`, which every page with `drawn: true` has:
+The page of the office (`office/`) is drawn with parts another picture of an office takes as they are. They speak no word and stand on the palette `--hq-…` of `css/office.css`:
 
 | Part | Takes | When |
 |---|---|---|
 | `components/office/MarkSign` | `sign` (a mark of `office/contract.js`, or `free`), `size` | The sign of a state as the model draws it. Always with its word beside it |
-| `components/office/PlanDrawing` | `floor` of `readPlan`, `seats, chosen, lit, held, rim` | A floor from above, in metres. What can be pressed is laid over it |
+| `components/office/PlanDrawing` | `floor` of `readPlan`, `seats, chosen, lit, held, rim, standing` | A floor from above, in metres. What can be pressed is laid over it. `standing`: the page lays it down with `LAID` of `office/standing.js`, and walls and furniture stand on it as high as they are; what is laid over it is put upright with `UPRIGHT` |
 | `components/office/HouseFront` | `lit` (a share for each floor), `height` | A house from outside without a model |
 | `components/office/LeadLines` | `lines` as `lib/workforce/plates.js` lays them | The lines from floors to their plates |
 

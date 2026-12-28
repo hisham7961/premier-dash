@@ -245,6 +245,8 @@ test('where a device cannot draw the model, or its files do not come, the plan s
     try {
         const page = await open(undefined, {}, { drawing: 'model' });
         await press(page, /^Model$/);
+        // Until the model stands, the house is there as its plan and can be used.
+        assert.ok(buttons(page).some((name) => /Layla/.test(name)), 'nobody waits before an empty picture');
         await page.until(() => /so here is the plan/.test(clean(page.text())));
         assert.match(clean(page.text()), /so here is the plan/);
         assert.ok(buttons(page).some((name) => /Layla/.test(name)));

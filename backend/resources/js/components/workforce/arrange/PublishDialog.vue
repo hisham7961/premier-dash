@@ -59,10 +59,10 @@ async function done() {
 </template>
 
 <style scoped>
-.tells { margin: 0 0 14px; font-size: 14px; line-height: 1.7; }
-.tells--warn { padding: 9px 12px; border-inline-start: 3px solid var(--warning); background: var(--warning-tint); }
-.who { margin-block-end: 14px; }
-h3 { margin: 0 0 8px; font-size: 14px; font-weight: 650; }
-.who ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px 16px; margin: 0; padding: 0; list-style: none; }
-.besides { margin: 0 0 14px; padding-inline-start: 18px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.tells { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.tells--warn { padding: var(--space-2) var(--space-3); border-inline-start: 3px solid var(--warning); background: var(--warning-tint); }
+.who { margin-block-end: var(--space-3); }
+h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-figure); }
+.who ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; }
+.besides { margin: 0 0 var(--space-3); padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

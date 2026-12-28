@@ -70,7 +70,7 @@ const lines = computed(() => {
 </script>
 
 <template>
-  <WorkforcePage class="as-it-was" :title="t('workforce.arrange.pages.versions')" :subtitle="word('subtitle')">
+  <WorkforcePage :title="t('workforce.arrange.pages.versions')" :subtitle="word('subtitle')">
     <WorkforceRegion :title="word('compare')" :subtitle="word('compareHow')">
       <div class="pick">
         <UiField :label="word('from')" for-id="v-from"><UiSelect id="v-from" :model-value="list.filters.value.older" :options="numbers" :placeholder="word('choose')" @update:model-value="(older) => list.set({ older })" /></UiField>
@@ -88,8 +88,9 @@ const lines = computed(() => {
     </WorkforceRegion>
     <WorkforceRegion :title="word('all')" :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
       <ol class="versions">
-        <li v-for="one in list.rows.value" :key="one.number">
-          <div>
+        <li v-for="one in list.rows.value" :key="one.number" :class="{ 'versions__now': one.holds }">
+          <span class="versions__number num" aria-hidden="true">{{ formatNumber(one.number) }}</span>
+          <div class="versions__said">
             <p class="versions__one">{{ isolateFigures(versionSays(one)) }} <strong v-if="one.holds">{{ word('holds') }}</strong></p>
             <p v-if="one.note"><bdi>{{ one.note }}</bdi></p>
             <small>{{ isolateFigures(sizeOf(one)) }}</small>
@@ -107,18 +108,26 @@ const lines = computed(() => {
 </template>
 
 <style scoped>
-.pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 260px)); gap: 12px 16px; }
+.pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 260px)); gap: var(--space-3) var(--space-4); }
 .shown { scroll-margin-block-start: 140px; }
-.between { display: grid; gap: 16px; }
+.between { display: grid; gap: var(--space-4); }
 .between p { margin: 0; }
-.between__lines { margin: 0; padding-inline-start: 18px; font-size: 14px; line-height: 1.8; }
-.between__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
-h3 { margin: 0 0 8px; font-size: 14px; font-weight: 650; }
+.between__lines { margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); }
+.between__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-2); }
+.between__two > section { padding: var(--space-4) var(--space-5) var(--space-6); border-radius: var(--corner-tile); background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); color: var(--hq-ink); }
+h3 { margin: 0 0 var(--space-2); font-size: var(--type-3); font-weight: var(--weight-lead); }
 .versions { margin: 0; padding: 0; list-style: none; }
-.versions li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 12px 0; }
+.versions li { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; }
+/* The number leads, and the version in force is a block of its own. */
+.versions__number { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
+.versions .versions__now { padding: var(--space-5); color: var(--hq-on-day); background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); border: 0; border-radius: var(--corner-inner); }
+.versions__now .versions__number { font-size: var(--type-6); }
+.versions .versions__now + li { border-block-start: 0; }
+.versions .versions__now small { color: inherit; }
 .versions li + li { border-block-start: 1px solid var(--border); }
-.versions p { margin: 0; font-size: 14px; line-height: 1.6; }
-.versions strong { margin-inline-start: 6px; padding: 1px 9px; border-radius: 999px; background: var(--positive-tint); font-size: 12px; }
-.versions small { font-size: 12.5px; color: var(--text-muted); }
-.versions__acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.versions p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.versions strong { margin-inline-start: var(--space-2); padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--hq-on-day); color: var(--hq-day-a); font-size: var(--type-0); }
+.versions small { font-size: var(--type-0); color: var(--text-muted); }
+.versions__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 699px) { .versions li { grid-template-columns: 52px minmax(0, 1fr); } .versions__acts { grid-column: 2; } .versions__now .versions__number { font-size: var(--type-5); } }
 </style>

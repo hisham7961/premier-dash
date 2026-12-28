@@ -6,7 +6,9 @@
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, PlaneGeometry, Quaternion, ShaderMaterial, SphereGeometry, Vector3, Vector4 } from 'three';
 import { GROUND, MOST, OUT, roundOf } from './house.js';
 import { STOREY } from '../../plan.js';
+import { sunAt } from '../light.js';
 
+const FROM = [-0.62, 1.25, 0.5]; // where the light comes from while no hour is told
 const tone = (code) => new Color(code);
 export const STONE = { warm: '#d6c1a8', grey: '#aeaba6', white: '#ded9cf' };
 export const WOOD = { walnut: '#86604a', oak: '#bd9263' };
@@ -15,9 +17,28 @@ export const METAL = { brass: ['#241e1a', '#7d6340'], teal: ['#17282b', '#2f4d4b
 
 /** Day and evening outside. `top`, `mid`, `edge`: the sky from above to the horizon. */
 export const HOURS = {
-    light: { top: '#c9d6de', mid: '#e2e4e1', edge: '#f3ede8', town: '#c9c6c3', sun: '#fff0dc', strong: 1.22, ambient: '#c6d0da', bounce: '#8f857a', lamp: '#ffd9a4', lamps: 0.6, street: '#aaa297', night: 0 },
-    dark: { top: '#0a1526', mid: '#152a43', edge: '#3a4a5c', town: '#13202f', sun: '#8fa8c8', strong: 0.1, ambient: '#33475f', bounce: '#1d1c1f', lamp: '#ffc27a', lamps: 1.55, street: '#22272f', night: 1 },
+    light: { top: '#6fb2d6', mid: '#b3dae6', edge: '#eaf4f3', town: '#a9c4cc', sun: '#fff1dc', strong: 1.34, ambient: '#c4d6e0', bounce: '#8d8a80', lamp: '#ffd9a4', lamps: 0.6, street: '#a9aca6', night: 0 },
+    dark: { top: '#04141d', mid: '#0c3140', edge: '#2f6470', town: '#0b2129', sun: '#8fc0cc', strong: 0.1, ambient: '#2b4b57', bounce: '#1b1d1f', lamp: '#ffc27a', lamps: 1.6, street: '#1b272c', night: 1 },
 };
+/** What the ends of the day are: the low sun of the morning and of the late afternoon, the last light of the evening and the deep night. */
+const ENDS = {
+    morning: { top: '#84b6d2', mid: '#cfe0e1', edge: '#ffeed8', town: '#c3c6c2', sun: '#ffe0b4', ambient: '#c3cfd8' },
+    late: { top: '#7ba6c6', mid: '#dccfc4', edge: '#ffd9b2', town: '#c5b0a4', sun: '#ffc98c', ambient: '#bdc4cf' },
+    dusk: { top: '#0b2434', mid: '#1d4a58', edge: '#c98a62', town: '#16303a', ambient: '#37535f' },
+    night: { top: '#020d14', mid: '#07222d', edge: '#1d4550', town: '#08191f', ambient: '#213d48' },
+};
+const between = (n, from, to) => Math.min(1, Math.max(0, (n - from) / (to - from)));
+
+/** The sky, the sun and the lamps at an hour of the office within the light that was chosen; without an hour it is the middle of the day, or the evening. */
+export function skyAt(name, hour = null) {
+    const base = HOURS[name] ?? HOURS.light;
+    if (hour === null) return base;
+    // by day the hours of the night count as the nearer end of the day; in the evening the last light lasts until nine
+    const [end, part] = base.night ? (hour >= 12 && hour < 21 ? ['dusk', 1 - between(hour, 18.5, 21)] : ['night', hour >= 21 ? between(hour, 21, 23) : 1 - between(hour, 4, 6.5)])
+        : hour < 12 ? ['morning', 1 - between(hour, 6.5, 10)] : ['late', between(hour, 14.5, 17.5)];
+    const other = ENDS[end];
+    return { ...base, ...Object.fromEntries(Object.keys(other).map((key) => [key, `#${new Color(base[key]).lerp(new Color(other[key]), part).getHexString()}`])) };
+}
 
 const COMMON = /* glsl */`
 uniform vec3 uTop, uMid, uEdge, uTown, uSun, uAmbient, uBounce, uLampTone, uStreet;
@@ -42,6 +63,8 @@ vec3 skyOf(vec3 d) {
     // the last light lies on one side of the evening, the sun on one side of the day
     float side = max(0.0, dot(normalize(d.xz + 1e-5), normalize(vec2(-0.8, -0.6))));
     c += mix(vec3(0.05, 0.035, 0.01), vec3(0.17, 0.085, 0.035), uNight) * pow(side, 3.0) * exp(-h * 9.0);
+    float sun_ = max(0.0, dot(d, uFrom));
+    c += uSun * (1.0 - uNight) * (0.10 * pow(sun_, 6.0) + 0.22 * pow(sun_, 60.0));
     return c;
 }
 /** Where the street ends and the town begins: the light of its lamps lies in the haze. */
@@ -334,8 +357,12 @@ float town(vec2 p, float seed, float wide, float high, out float id) {
 void main() {
     vec3 d = normalize(vDir);
     vec3 c = skyOf(d);
-    c += (fbm(vec2(atan(d.x, -d.z) * 2.2, d.y * 11.0)) - 0.45) * smoothstep(0.02, 0.25, d.y) * mix(vec3(0.05), vec3(0.018, 0.022, 0.03), uNight);
     vec2 p = vec2(atan(d.x, -d.z), d.y);
+    // thin clouds drawn out by the wind, lit on the side of the sun; by night a few stars above them
+    float cloud = fbm(vec2(p.x * 2.6 + 0.6 * fbm(p * 5.0), p.y * 13.0));
+    float veil_ = smoothstep(0.46, 0.80, cloud) * smoothstep(0.03, 0.16, p.y);
+    c = mix(c, mix(mix(uEdge, vec3(1.0), 0.45), uMid * 1.5 + vec3(0.012, 0.016, 0.02), uNight), veil_ * mix(0.62, 0.30, uNight));
+    if (uNight > 0.5) { vec2 q = vec2(p.x, p.y) * 95.0; vec2 cell = floor(q); float h_ = hash(cell + 91.0); float at_ = length(fract(q) - 0.5 - (vec2(hash(cell + 5.0), hash(cell + 8.0)) - 0.5) * 0.6); c += vec3(0.75, 0.9, 1.0) * step(0.975, h_) * smoothstep(0.13, 0.03, at_) * (0.12 + 0.5 * hash(cell + 2.0)) * smoothstep(0.10, 0.34, p.y) * (1.0 - veil_); }
     // a town far away and out of focus: two rows of houses, and lights that have become discs
     if (p.y < 0.2) {
         float id;
@@ -382,7 +409,7 @@ function shape(parts) {
 export function createLook() {
     const u = {
         uTop: { value: new Color() }, uMid: { value: new Color() }, uEdge: { value: new Color() }, uTown: { value: new Color() }, uSun: { value: new Color() }, uAmbient: { value: new Color() },
-        uBounce: { value: new Color() }, uLampTone: { value: new Color() }, uStreet: { value: new Color() }, uFrom: { value: new Vector3(-0.62, 1.25, 0.5).normalize() },
+        uBounce: { value: new Color() }, uLampTone: { value: new Color() }, uStreet: { value: new Color() }, uFrom: { value: new Vector3(...FROM).normalize() },
         uBox: { value: new Vector4() }, uPlans: { value: Array.from({ length: MOST }, () => new Vector4(0, 0, 1, 1)) }, uRooms: { value: null }, uMapAll: { value: null },
         uNight: { value: 0 }, uLamps: { value: 1 }, uHover: { value: -9 }, uPlace: { value: new Vector3() }, uModel: { value: 0 }, uChosen: { value: 0 }, uBoards: { value: Array.from({ length: MOST }, () => new Vector4(0, 0, -99, -99)) },
         uInto: { value: -9 }, uFront: { value: 0 }, uRise: { value: 0 }, uGone: { value: 0 }, uCut: { value: 1e3 },
@@ -443,8 +470,9 @@ void main() { vec4 at = instanceMatrix * vec4(position, 1.0); at.xyz = mix(at.xy
             u.uBox.value.set(house.width, house.depth, roundOf(house.cut), house.floors);
             u.uCore.value.set(house.core.x1, house.core.x2, house.core.z2, house.core.top);
         },
-        hour(name) {
-            const h = HOURS[name] ?? HOURS.light;
+        hour(name, hour = null) {
+            const h = skyAt(name, hour);
+            u.uFrom.value.set(...(h.night || hour === null ? FROM : sunAt(hour))).normalize();
             u.uTop.value.set(h.top); u.uMid.value.set(h.mid); u.uEdge.value.set(h.edge); u.uTown.value.set(h.town); u.uStreet.value.set(h.street);
             u.uSun.value.set(h.sun).multiplyScalar(h.strong); u.uAmbient.value.set(h.ambient); u.uBounce.value.set(h.bounce); u.uLampTone.value.set(h.lamp);
             u.uLamps.value = h.lamps; u.uNight.value = h.night;

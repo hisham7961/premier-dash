@@ -41,11 +41,11 @@ const box = ({ x, z, w, d, turn = 0 }) => ({ x: -w / 2, y: -d / 2, width: w, hei
 .marks__ground { fill: var(--danger-tint); opacity: 0.7; }
 .marks__stripe { fill: var(--danger); }
 .marks__wrong { stroke: var(--danger-text); stroke-width: 0.05; }
-.marks__chosen, .marks__spot { fill: none; stroke: var(--hq-teal); stroke-width: 0.07; }
+.marks__chosen, .marks__spot { fill: none; stroke: var(--hq-chosen); stroke-width: 0.07; }
 .marks__chosen--wrong { stroke: var(--danger-text); }
-.marks__meant { fill: none; stroke: var(--hq-teal); stroke-width: 0.04; opacity: 0.7; }
+.marks__meant { fill: none; stroke: var(--hq-chosen); stroke-width: 0.04; opacity: 0.7; }
 .marks__guide { fill: var(--hq-brass); }
-.marks__bar { fill: var(--hq-teal); }
+.marks__bar { fill: var(--hq-chosen); }
 .marks__bar--hot, .marks__knob--hot { fill: var(--hq-brass); }
-.marks__knob { fill: var(--hq-teal); }
+.marks__knob { fill: var(--hq-chosen); }
 </style>
