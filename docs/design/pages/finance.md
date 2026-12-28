@@ -117,3 +117,26 @@ figure below it, so it stays in sight — as one line, not a full-width banner.
 **What stays.** Over and under are not good and bad: the direction of the plan judges a variance
 and the sign never does, and that is still the server's judgement, shown in figure, colour and
 word alike.
+
+## `/what-if` — What if (T8 workbench)
+
+**The question.** If one thing were different, what would the last closed period have been?
+
+**What leads.** The bench: the measure to vary, the levers, the run. It already did, and it stays.
+
+**What moves.** The eight levers this engine cannot simulate were eight paragraphs and half the
+page above the bench's answer; they are one line now, with every one of them a press away and all
+of them read aloud to whoever hears the page. Leaving them out would say "there is no such
+lever", so they are not left out. The result, the effect on cash and the break-even point were
+three cards a reader scrolled between to compare; they are three parts of one sheet. The mark for
+"neither way" is no longer drawn: a dash on the left of a figure in a column of money is read as
+a minus sign, which is the one thing it does not mean.
+
+## `/enterprise/treasury/accounts` — Accounts at the banks (T3 register)
+
+**Why it stays.** This is a register in the enterprise idiom and the order is already right: the
+accounts, each with its own currency and its own table of restricted against available; what a
+person restricted, with who said it and when; then the movements nobody has explained, filtered
+and paged. The first figure is in the first screen, no figure is added up across currencies, and
+what the bank says and what the ledger says stand side by side under the server's own sentence
+about which is which. Nothing here is a card for the sake of being a card.
