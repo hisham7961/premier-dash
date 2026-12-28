@@ -457,7 +457,7 @@ class _OneTimePassword extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           ProseText(
             strings('users.restoredTitle', {'name': named(name)}),

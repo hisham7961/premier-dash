@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/primitives.dart' show ProseText;
 import 'act.dart';
+import 'rows.dart';
 import 'signs.dart';
 import 'tile.dart';
 import 'touch.dart';
@@ -88,6 +90,81 @@ Future<T?> openSheet<T>(
     );
   },
 );
+
+/// One of the choices of a sheet: its name, what tells it from another of that name, and bone where it is the
+/// one that holds.
+class ChoiceRow extends StatelessWidget {
+  const ChoiceRow(
+    this.name, {
+    super.key,
+    this.about,
+    this.lead,
+    required this.isChosen,
+    required this.onTap,
+  });
+
+  final String name;
+  final String? about;
+  final Widget? lead;
+  final bool isChosen;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final shades = context.shades;
+
+    return Semantics(
+      container: true,
+      button: true,
+      selected: isChosen,
+      child: Material(
+        color: isChosen ? shades.bone : const Color(0x00000000),
+        borderRadius: BorderRadius.circular(Corner.inner + 2),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: 9),
+              child: Row(
+                spacing: Space.three,
+                children: [
+                  ?lead,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        NameText(
+                          name,
+                          style: context.type.bodyLarge?.copyWith(
+                            color: isChosen
+                                ? shades.onBone
+                                : onTap == null
+                                ? shades.text3
+                                : null,
+                          ),
+                        ),
+                        if (about case final words?)
+                          ProseText(
+                            words,
+                            style: context.type.bodySmall?.copyWith(
+                              color: isChosen ? shades.onBone.withValues(alpha: 0.72) : null,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (isChosen) Icon(Signs.check, size: 20, color: shades.onBone),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _SheetHead extends StatelessWidget {
   const _SheetHead({this.title, this.about});

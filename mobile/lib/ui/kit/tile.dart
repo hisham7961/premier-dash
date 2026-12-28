@@ -45,10 +45,13 @@ class Tile extends StatelessWidget {
     this.onOpen,
     this.openSays,
     this.rank = Rank.usual,
-    this.padding = const EdgeInsets.fromLTRB(18, 18, 18, 20),
+    this.padding = room,
     this.gap = Space.three,
     required this.child,
   });
+
+  /// The room every tile has inside.
+  static const room = EdgeInsets.fromLTRB(18, 18, 18, 20);
 
   /// What it says, as a sentence where the answer holds one.
   final String? title;

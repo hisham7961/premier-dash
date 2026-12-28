@@ -27,7 +27,11 @@ class Bar {
     this.isNotYet = false,
     this.news,
     this.lead,
+    this.length,
   });
+
+  /// How long the bar is, where that is a share and not the amount itself.
+  final double? length;
 
   final String name;
 
@@ -99,7 +103,7 @@ class Bars extends StatelessWidget {
                           ],
                         ),
                         Bullet(
-                          value: _at(one.value),
+                          value: one.length ?? _at(one.value),
                           of: most,
                           goal: _at(one.goal),
                           color: one.news,

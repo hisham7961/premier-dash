@@ -13,6 +13,7 @@ import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../kit/head.dart';
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart';
@@ -237,7 +238,7 @@ class _OnboardingStepsState extends State<OnboardingStepsScreen> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         RecordHead(
           key: _top,
@@ -253,7 +254,7 @@ class _OnboardingStepsState extends State<OnboardingStepsScreen> {
           rows: 4,
           builder: (context, read) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: PartRecords(
               context,
               desk: _desk,

@@ -394,7 +394,7 @@ class Counted extends StatelessWidget {
             text: isolated(figure),
             style: TextStyle(
               color: PremierColors.of(context).text,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w500,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -718,7 +718,7 @@ class AuditOutcomes extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         AuditList(
           title: strings('legal.audit.found'),
@@ -999,7 +999,7 @@ class _Opens extends StatelessWidget {
       minimumSize: const Size(0, 36),
       padding: EdgeInsets.zero,
       tapTargetSize: MaterialTapTargetSize.padded,
-      textStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+      textStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
     ),
     onPressed: onPressed,
     child: Text(isolated(name)),

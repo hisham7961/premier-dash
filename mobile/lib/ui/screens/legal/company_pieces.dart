@@ -172,7 +172,7 @@ class CompanyPage<T> extends StatelessWidget {
                     )
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 14,
+                      spacing: Space.two,
                       children: regions(context, read),
                     ),
             ),
@@ -470,7 +470,7 @@ class _Holding extends StatelessWidget {
         // as the whole.
         ExcludeSemantics(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(Corner.pill),
             child: Row(
               spacing: 2,
               children: [

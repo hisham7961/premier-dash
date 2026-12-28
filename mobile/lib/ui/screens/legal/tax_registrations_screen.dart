@@ -130,7 +130,7 @@ class _OfEvery extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         EachCompany(
           mapOf(answer['meta']),
@@ -198,7 +198,7 @@ class _Registrations extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         StandingLead(
           label: said('lead'),
@@ -388,7 +388,7 @@ class _Registration extends StatelessWidget {
               color: evidence == 'another_number_is_held'
                   ? PremierColors.of(context).negative
                   : null,
-              fontWeight: evidence == 'another_number_is_held' ? FontWeight.w600 : null,
+              fontWeight: evidence == 'another_number_is_held' ? FontWeight.w500 : null,
             ),
           ),
       ],

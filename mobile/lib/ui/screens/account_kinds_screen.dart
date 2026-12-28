@@ -291,7 +291,7 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
           children: [
             Text(
               word(mapOf(one['kind'])) ?? '',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
             ),
             StatusChip(
               word(state) ?? '',

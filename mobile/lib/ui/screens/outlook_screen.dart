@@ -499,7 +499,7 @@ class _Fact extends StatelessWidget {
             value,
             textAlign: TextAlign.end,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -539,7 +539,7 @@ class _Candidate extends StatelessWidget {
               Text(
                 name,
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(fontWeight: chosen ? FontWeight.w700 : FontWeight.w400),
+                    ?.copyWith(fontWeight: chosen ? FontWeight.w500 : FontWeight.w400),
               ),
               if (note != null)
                 Padding(
@@ -615,7 +615,7 @@ class _Anomaly extends StatelessWidget {
                 child: Text(
                   '$when: $direction',
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                      ?.copyWith(fontWeight: FontWeight.w500),
                 ),
               ),
             ],

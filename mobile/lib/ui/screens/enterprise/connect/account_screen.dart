@@ -132,7 +132,7 @@ class _AccountScreenState extends State<AccountScreen> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         RowsCard(
           title: isolated('${account['name']}'),
@@ -149,7 +149,7 @@ class _AccountScreenState extends State<AccountScreen> {
             if (health['next'] != null)
               ProseText(
                 '${t('next')}: ${told(strings, health['next'])}',
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: const TextStyle(fontWeight: FontWeight.w500),
               ),
             if (isBeginning)
               _go(t('goOn'), _open('/enterprise/integrations/accounts/${widget.id}/connect'))

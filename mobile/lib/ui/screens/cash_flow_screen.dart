@@ -639,9 +639,8 @@ class _Caution extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: PremierColors.of(context).warning.withValues(alpha: 0.10),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: PremierColors.of(context).warning.withValues(alpha: 0.32)),
+      color: context.shades.up,
+      borderRadius: BorderRadius.circular(Corner.inner),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,

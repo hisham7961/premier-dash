@@ -83,7 +83,7 @@ class ScreeningPanel extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: strings('legal.compliance.screening.waiting'),
@@ -126,7 +126,7 @@ class ScreeningPanel extends StatelessWidget {
                 strings.plural('legal.compliance.screening.listed', listed),
                 style: small?.copyWith(
                   color: PremierColors.of(context).text,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             if (searched > 0)
@@ -323,7 +323,7 @@ class ControlsPanel extends StatelessWidget {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           LeadFigure(
             label: strings('legal.compliance.control.working'),
@@ -344,7 +344,7 @@ class ControlsPanel extends StatelessWidget {
                 style: faults > 0
                     ? small?.copyWith(
                         color: PremierColors.of(context).negative,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                       )
                     : small,
               ),

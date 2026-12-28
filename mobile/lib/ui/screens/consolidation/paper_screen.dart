@@ -265,7 +265,7 @@ class _PaperScreenState extends State<PaperScreen> {
             style: words,
           ),
           if (lacks.isNotEmpty) ...[
-            ProseText(_word('lacks'), style: words?.copyWith(fontWeight: FontWeight.w600)),
+            ProseText(_word('lacks'), style: words?.copyWith(fontWeight: FontWeight.w500)),
             Reasons(desk, lacks),
           ],
           for (final (other, link) in others)

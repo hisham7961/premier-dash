@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/metric.dart';
 import '../../../models/tower.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -46,7 +47,7 @@ class FoldedFigure extends StatelessWidget {
       tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
       title: FigureRow(
-        start: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontSize: 15)),
+        start: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two)),
         end: figure,
       ),
       subtitle: switch (said) {
@@ -81,7 +82,7 @@ class FoldEnd extends StatelessWidget {
     return MetricText(
       metric,
       kind: kind,
-      style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+      style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
     );
   }
 }
@@ -209,7 +210,7 @@ class _TowerLine extends StatelessWidget {
             line.text,
             style: small?.copyWith(
               color: toneColor(context, line.tone),
-              fontWeight: line.tone == null ? null : FontWeight.w600,
+              fontWeight: line.tone == null ? null : FontWeight.w500,
             ),
           ),
         // Why it is stopped, in the words of whoever stopped it.

@@ -162,7 +162,7 @@ class GroupPage extends StatelessWidget {
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
+              spacing: Space.two,
               children: [
                 if (here.isPutAway)
                   NoteBox(
@@ -220,7 +220,7 @@ class GroupRecord extends StatelessWidget {
       builder: (context, read) => switch (read) {
         (it: final answer?, why: _) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: regions(context, answer),
         ),
         (it: _, why: final cause?) when cause.status == 422 => NotThere(
@@ -387,7 +387,7 @@ class AmountRow extends StatelessWidget {
               signed: signed,
               style: tone == null
                   ? style
-                  : style?.copyWith(color: tone, fontWeight: FontWeight.w600),
+                  : style?.copyWith(color: tone, fontWeight: FontWeight.w500),
             ),
           ),
           if (note case final words?) ProseText(words, style: theme.bodySmall),
@@ -500,7 +500,7 @@ class Reasons extends StatelessWidget {
                               where,
                               style: theme.bodySmall?.copyWith(
                                 color: colors.brand,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ],

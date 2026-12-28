@@ -11,6 +11,7 @@ import '../../../../models/cross_border.dart' show percentText;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -284,7 +285,7 @@ class MarketRecordPage extends StatelessWidget {
 }
 
 Widget _column(List<Widget> parts) =>
-    Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: parts);
+    Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.two, children: parts);
 
 /// What the server says of a paper that may prove something.
 String paperName(Strings strings, Json paper) =>

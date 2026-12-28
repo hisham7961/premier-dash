@@ -92,7 +92,7 @@ class ScenarioPayments extends StatelessWidget {
                 FigureRow(
                   start: Text(
                     strings('cashFlow.supposed.total'),
-                    style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                    style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                   ),
                   end: MetricText(Metric.from(supposed['expected_out']), strong: true),
                 ),

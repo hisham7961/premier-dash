@@ -80,9 +80,9 @@ void main() {
         tester,
         FigureStrip(
           figures: [
-            Figure('Tax collected', _money('18450.500')),
-            Figure('Taxable base', _noRate),
-            Figure('Sales in the period', _noRate),
+            StripFigure('Tax collected', _money('18450.500')),
+            StripFigure('Taxable base', _noRate),
+            StripFigure('Sales in the period', _noRate),
           ],
         ),
       );
@@ -95,7 +95,7 @@ void main() {
     testWidgets('and name none of them where it is about them all', (tester) async {
       await draw(
         tester,
-        FigureStrip(figures: [Figure('Paid', _noRate), Figure('Collected', _noRate)]),
+        FigureStrip(figures: [StripFigure('Paid', _noRate), StripFigure('Collected', _noRate)]),
       );
 
       expect(times(tester, 'Missing USD exchange rate'), 1);
@@ -107,8 +107,8 @@ void main() {
         tester,
         FigureStrip(
           figures: [
-            Figure('Overdue', _money('0.000'), tone: Colors.red),
-            Figure('Open', _money('12.000'), tone: Colors.red),
+            StripFigure('Overdue', _money('0.000'), tone: Colors.red),
+            StripFigure('Open', _money('12.000'), tone: Colors.red),
           ],
         ),
       );
@@ -124,7 +124,7 @@ void main() {
     testWidgets('mark an estimate, and say what it rests on only where that is asked', (
       tester,
     ) async {
-      final figures = [Figure('Estimated tax', Metric.from(estimate('500.000')))];
+      final figures = [StripFigure('Estimated tax', Metric.from(estimate('500.000')))];
 
       await draw(tester, FigureStrip(figures: figures));
       expect(lines(tester), contains('Estimate'));
@@ -138,7 +138,7 @@ void main() {
       var opened = 0;
       await draw(
         tester,
-        FigureStrip(figures: [Figure('Open', _money('12.000'), onTap: () => opened++)]),
+        FigureStrip(figures: [StripFigure('Open', _money('12.000'), onTap: () => opened++)]),
       );
 
       await tester.tap(find.text('Open'));
@@ -206,7 +206,9 @@ void main() {
       Column(
         children: [
           LeadFigure(label: 'الصافي', metric: Metric.from(estimate('500.000'))),
-          FigureStrip(figures: [Figure('المحصَّل', _noRate), Figure('المدفوع', _money('5.000'))]),
+          FigureStrip(
+            figures: [StripFigure('المحصَّل', _noRate), StripFigure('المدفوع', _money('5.000'))],
+          ),
         ],
       ),
       locale: 'ar',

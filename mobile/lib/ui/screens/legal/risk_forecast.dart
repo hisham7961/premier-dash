@@ -167,7 +167,7 @@ class _Answer extends StatelessWidget {
                   children: [
                     Text(
                       money(point['value']),
-                      style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                      style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                     ),
                     if (point['lower'] != null && point['upper'] != null)
                       Text(
@@ -240,7 +240,7 @@ class _How extends StatelessWidget {
         if (methods.isNotEmpty)
           Text(
             strings('legal.risk.averageError'),
-            style: small?.copyWith(fontWeight: FontWeight.w600),
+            style: small?.copyWith(fontWeight: FontWeight.w500),
           ),
         for (final (:name, :error) in methods)
           Padding(

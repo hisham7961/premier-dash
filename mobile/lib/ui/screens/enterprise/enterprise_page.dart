@@ -185,7 +185,7 @@ class _EnterprisePageState extends State<EnterprisePage> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ViewBar(
           about: _module.about,
@@ -253,7 +253,7 @@ class _EnterprisePageState extends State<EnterprisePage> {
     return Column(
       key: ValueKey('${subject.desk}'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         // What is shown is what was there when somebody stopped the work of the company.
         if (stopped.isNotEmpty)

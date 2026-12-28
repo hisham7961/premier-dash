@@ -10,6 +10,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' show Json, rowsOf;
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../kit/head.dart';
 import '../../../kit/panes.dart';
 import '../../../widgets/primitives.dart';
@@ -120,7 +121,7 @@ class _KeptScenarioScreenState extends State<KeptScenarioScreen> with Acts {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ProseText('${one['name']}', style: theme.textTheme.titleLarge),
         ProseText(aboutKept(strings, one)),

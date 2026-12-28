@@ -8,6 +8,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
@@ -49,7 +50,7 @@ class ReviewRow extends StatelessWidget {
         if (isMine)
           Text(
             t('yours'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
           ),
       ],
       lines: [
@@ -89,7 +90,7 @@ class ReviewSaid extends StatelessWidget {
       spacing: 10,
       children: [
         Wrap(
-          spacing: 14,
+          spacing: Space.two,
           runSpacing: 4,
           children: [
             isGiven
@@ -116,7 +117,7 @@ class ReviewSaid extends StatelessWidget {
               saidMark(strings, 'severity', one['severity']),
               Text(
                 saidIn(strings, one['issue']) ?? '',
-                style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
               ),
               if (one['said'] case final String said when said.isNotEmpty) QuoteText(said),
               if (workforceLink(
@@ -197,7 +198,7 @@ class CheckRows extends StatelessWidget {
           children: [
             Text(
               namedIn(strings, one),
-              style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
             ),
             if (isMarked) saidMark(strings, 'check', one['state']),
             ProseText(

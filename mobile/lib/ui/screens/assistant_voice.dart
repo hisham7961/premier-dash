@@ -46,7 +46,7 @@ class RecordingBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: PremierColors.of(context).negative.withValues(alpha: 0.12),
         border: Border.all(color: PremierColors.of(context).negative),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Semantics(
         liveRegion: true,
@@ -59,7 +59,7 @@ class RecordingBar extends StatelessWidget {
               strings('assistant.recording'),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: PremierColors.of(context).negative,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(width: 8),
@@ -161,7 +161,7 @@ class TranscriptNote extends StatelessWidget {
         border: Border.all(
           color: odd ? PremierColors.of(context).warning : PremierColors.of(context).info,
         ),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Text(
         [

@@ -303,7 +303,7 @@ class _TargetCard extends StatelessWidget {
                           // label at the wrong end the moment a brand was spelt in Latin.
                           strings('targets.within.${target.scope}', {'name': isolated(within)}),
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(fontSize: 11.5, color: colors.subtle),
+                              ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
                         ),
                     ],
                   ),
@@ -313,7 +313,7 @@ class _TargetCard extends StatelessWidget {
                   target.amount,
                   currency: target.currency,
                   decimals: moneyDecimals([target.currencyDecimals]),
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 19),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: TypeStep.four),
                 ),
               ],
             ),
@@ -336,7 +336,7 @@ class _TargetCard extends StatelessWidget {
                   ' – '
                   '${isolated(formats.date(target.periodEnd.toIso8601String()))}',
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(fontSize: 11.5, color: colors.muted),
+                      ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
                 ),
               ],
             ),
@@ -701,8 +701,8 @@ class _Labelled extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+              fontSize: TypeStep.zero,
+              fontWeight: FontWeight.w500,
               color: PremierColors.of(context).muted,
             ),
           ),
@@ -732,8 +732,8 @@ class _Readback extends StatelessWidget {
           child: Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+              fontSize: TypeStep.zero,
+              fontWeight: FontWeight.w500,
               color: PremierColors.of(context).muted,
             ),
           ),

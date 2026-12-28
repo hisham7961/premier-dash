@@ -17,6 +17,7 @@ import '../../../models/duties.dart' show periodName;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../kit/head.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
@@ -175,7 +176,7 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
           : SectionedPage(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
+                spacing: Space.two,
                 children: [
                   RecordHead(
                     key: _top,
@@ -195,7 +196,7 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
                     rows: 6,
                     builder: (context, asked) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 14,
+                      spacing: Space.two,
                       children: [
                         ?_done(holds),
                         _choosing(asked),

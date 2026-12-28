@@ -79,7 +79,7 @@ class _Preview extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         linesCard(word('of', {'name': isolated(ownWords(strings, told['employee']) ?? '')}), [
           SaysPart(told['says']),

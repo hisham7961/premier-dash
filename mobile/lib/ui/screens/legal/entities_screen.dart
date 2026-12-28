@@ -269,7 +269,7 @@ class _Overview extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         _Lead(twin),
         _parts(context, sections),
@@ -377,7 +377,7 @@ class _Overview extends StatelessWidget {
               : [?waiting, ?saidOfBooks].join(' '),
           figures: [
             for (final figure in rowsOf(position['figures']))
-              Figure(
+              StripFigure(
                 together(strings, [
                   nameOf(strings, figure),
                   strings('legal.twin.window.${figure['window']}'),
@@ -388,7 +388,7 @@ class _Overview extends StatelessWidget {
               ),
             if (tax != null)
               for (final part in const ['collected', 'paid', 'net'])
-                Figure(
+                StripFigure(
                   strings('legal.twin.tax.$part'),
                   Metric.from(tax[part]),
                   signed: part == 'net',
@@ -418,7 +418,7 @@ class _Overview extends StatelessWidget {
             basis: true,
             figures: [
               for (final part in const ['income', 'expenses', 'net'])
-                Figure(
+                StripFigure(
                   strings('legal.twin.own.$part'),
                   Metric.from(one[part]),
                   signed: part == 'net',

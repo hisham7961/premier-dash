@@ -137,12 +137,12 @@ class _Position extends StatelessWidget {
         if (one['detail'] == null || one['detail'] != whyNone) one,
     ];
 
-    Figure figure(String key, String label) =>
-        Figure(strings('legal.tax.$label'), Metric.from(figures[key]));
+    StripFigure figure(String key, String label) =>
+        StripFigure(strings('legal.tax.$label'), Metric.from(figures[key]));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: strings('legal.tax.netLabel'),
@@ -207,7 +207,7 @@ class _Position extends StatelessWidget {
                 ('estimate_difference', 'difference'),
               ])
                 if (mapOf(yours['figures'])[key] case final shown?)
-                  Figure(strings('legal.tax.$label'), Metric.from(shown)),
+                  StripFigure(strings('legal.tax.$label'), Metric.from(shown)),
             ],
           ),
         if (missing.isNotEmpty) MissingData(desk, missing),
@@ -375,7 +375,7 @@ class _Kind extends StatelessWidget {
                 if (kind['rate'] != null)
                   Text(
                     percentOf(kind['rate']),
-                    style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                    style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                   ),
                 if (!settled)
                   StatusChip(

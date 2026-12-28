@@ -162,7 +162,7 @@ class _OfferStockState extends State<OfferStock> {
         ]),
         'at': _desk.time(source['read_at']),
       }),
-      style: isOld ? small?.copyWith(fontWeight: FontWeight.w600) : small,
+      style: isOld ? small?.copyWith(fontWeight: FontWeight.w500) : small,
     );
   }
 }

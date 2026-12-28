@@ -14,6 +14,7 @@ import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../state/app_state.dart';
 import '../../../state/legal_scope.dart';
+import '../../../theme/app_theme.dart';
 import '../../kit/scope.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
@@ -340,7 +341,7 @@ class _LegalPageState extends State<LegalPage> {
             '${_ofEvery ? 'all' : '$_companiesKey/${entity?['id']}'}/${period?.key}/$view',
           ),
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: isOff
               ? const [
                   Padding(

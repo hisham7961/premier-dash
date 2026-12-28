@@ -234,7 +234,7 @@ class _ReauthSheetState extends State<ReauthSheet> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: colors.negative.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(Corner.inner),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -246,8 +246,8 @@ class _ReauthSheetState extends State<ReauthSheet> {
                           _failure!,
                           style: TextStyle(
                             color: colors.negative,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                            fontSize: TypeStep.one,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),

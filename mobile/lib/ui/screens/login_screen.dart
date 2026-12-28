@@ -181,8 +181,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             authErrorText(strings.call, auth.lastError),
                             style: TextStyle(
                               color: PremierColors.of(context).negative,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                              fontSize: TypeStep.one,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -209,7 +209,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Text(
                           '${strings('settings.server')}: ${auth.serverBase ?? '—'}',
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: colors.subtle, fontSize: 11),
+                              ?.copyWith(color: colors.subtle, fontSize: TypeStep.zero),
                           textDirection: TextDirection.ltr,
                         ),
                       ],
@@ -295,8 +295,8 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
                       authErrorText(strings.call, auth.lastError),
                       style: TextStyle(
                         color: PremierColors.of(context).negative,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                        fontSize: TypeStep.one,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],

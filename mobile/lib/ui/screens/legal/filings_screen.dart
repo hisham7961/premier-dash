@@ -11,6 +11,7 @@ import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
@@ -197,7 +198,7 @@ class _RegisterState extends State<_Register> with Acts {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         _lead(context, strings, mapOrNull(meta['next'])),
         if (every) each,

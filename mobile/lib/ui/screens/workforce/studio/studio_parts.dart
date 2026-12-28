@@ -267,7 +267,7 @@ class _Change extends StatelessWidget {
         if (one['material'] == true && !isFirst)
           Text(
             word('material'),
-            style: theme.bodySmall?.copyWith(color: colors.warning, fontWeight: FontWeight.w600),
+            style: theme.bodySmall?.copyWith(color: colors.warning, fontWeight: FontWeight.w500),
           ),
         if (one['kept_from_you'] == true) QuietLine(word('kept')),
         for (final part in parts)

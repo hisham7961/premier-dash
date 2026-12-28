@@ -17,10 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../l10n/strings.dart';
-import '../../theme/app_theme.dart';
-import '../kit/panes.dart';
-import '../kit/signs.dart';
-import 'primitives.dart' show UprightIcon;
+import '../kit/kit.dart';
 import 'reading.dart';
 
 enum LoadState {
@@ -445,7 +442,7 @@ class StaleNotice extends StatelessWidget {
     super.key,
     required this.state,
     this.onRetry,
-    this.margin = const EdgeInsets.fromLTRB(16, 10, 16, 0),
+    this.margin = const EdgeInsets.fromLTRB(12, 4, 12, 4),
   });
 
   final LoadState state;
@@ -458,54 +455,35 @@ class StaleNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
 
-    final (icon, body, tone) = switch (state) {
-      LoadState.forbidden => (Signs.lock, 'state.notRefreshedForbidden', colors.muted),
-      LoadState.off => (Signs.pause, 'state.offBody', colors.muted),
-      LoadState.offline => (Signs.wifiOff, 'state.notRefreshedOffline', colors.warning),
-      _ => (Signs.syncOff, 'state.notRefreshedError', colors.negative),
+    final (icon, body, news) = switch (state) {
+      LoadState.forbidden => (Signs.lock, 'state.notRefreshedForbidden', News.calm),
+      LoadState.off => (Signs.pause, 'state.offBody', News.calm),
+      LoadState.offline => (Signs.wifiOff, 'state.notRefreshedOffline', News.watch),
+      _ => (Signs.syncOff, 'state.notRefreshedError', News.critical),
     };
 
-    return Container(
-      margin: margin,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: tone.withValues(alpha: 0.32)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          UprightIcon(icon, size: 18, color: tone),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  strings('state.notRefreshed'),
-                  style: TextStyle(color: tone, fontSize: 13.5, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 2),
-                Text(strings(body), style: Theme.of(context).textTheme.bodySmall),
-              ],
-            ),
+    return Padding(
+      padding: margin,
+      child: StateLine(
+        [
+          Caution(
+            title: strings('state.notRefreshed'),
+            body: strings(body),
+            news: news,
+            sign: icon,
           ),
-          if (onRetry != null) ...[
-            const SizedBox(width: 8),
-            TextButton(
-              onPressed: onRetry,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsetsDirectional.symmetric(horizontal: 10),
-                minimumSize: const Size(0, 32),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Text(strings('app.retry')),
-            ),
-          ],
         ],
+        inFull: true,
+        act: onRetry == null
+            ? null
+            : TextButton(
+                onPressed: onRetry,
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsetsDirectional.symmetric(horizontal: 10),
+                ),
+                child: Text(strings('app.retry')),
+              ),
       ),
     );
   }
@@ -523,8 +501,6 @@ class StateBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-
     final (icon, defaultTitle, defaultBody, retryable) = switch (state) {
       LoadState.offline => (Signs.wifiOff, 'state.offline', 'state.offlineBody', true),
       LoadState.forbidden => (Signs.lock, 'state.forbidden', 'state.forbiddenBody', false),
@@ -534,36 +510,16 @@ class StateBlock extends StatelessWidget {
       _ => (Signs.alert, 'state.error', 'state.errorBody', true),
     };
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        UprightIcon(icon, size: 34, color: colors.subtle),
-        const SizedBox(height: 12),
-        Text(
-          title ?? strings(defaultTitle),
-          style: Theme.of(context).textTheme.titleMedium,
-          textAlign: TextAlign.center,
-        ),
-        if (body != null || defaultBody != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            body ?? strings(defaultBody!),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-            textAlign: TextAlign.center,
-          ),
-        ],
-        if (retryable && onRetry != null) ...[
-          const SizedBox(height: 16),
-          OutlinedButton(onPressed: onRetry, child: Text(strings('app.retry'))),
-        ],
-      ],
+    return Blank(
+      sign: icon,
+      title: title ?? strings(defaultTitle),
+      body: body ?? (defaultBody == null ? null : strings(defaultBody)),
+      act: retryable && onRetry != null ? Again(strings('app.retry'), onPressed: onRetry) : null,
     );
   }
 }
 
-/// A grey block the shape of the thing being loaded, so the page does not jump when the
-/// real content lands.
-/// The shape of a Premier screen before its answer arrives: a heading, a panel, some rows.
+/// The shape of a page before its answer arrives: the tile that leads, and a sheet of rows.
 ///
 /// Drawn at the sizes the real content uses, so the page does not move when it is replaced.
 class PanelSkeleton extends StatelessWidget {
@@ -581,25 +537,15 @@ class PanelSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final children = <Widget>[
-      const Skeleton(height: 12, width: 120),
-      const SizedBox(height: 14),
-      if (panel) ...[const Skeleton(height: 120, radius: 16), const SizedBox(height: 14)],
-      for (var i = 0; i < rows; i++) ...[
-        const Skeleton(height: 68, radius: 14),
-        const SizedBox(height: 10),
-      ],
-    ];
+    final children = [if (panel) Shape.figure(), if (rows > 0) Shape.rows(rows)];
+    final shapes = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: children,
+    );
 
-    if (!scrollable) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: children,
-      );
-    }
-
-    return ListView(padding: pageRoom(context), children: children);
+    return scrollable ? ListView(padding: pageRoom(context), children: [shapes]) : shapes;
   }
 }
 
@@ -618,20 +564,14 @@ class PressedMark extends StatelessWidget {
   );
 }
 
+/// One piece of such a shape.
 class Skeleton extends StatelessWidget {
-  const Skeleton({super.key, this.height = 14, this.width, this.radius = 6});
+  const Skeleton({super.key, this.height = 14, this.width, this.radius = Corner.mark});
 
   final double height;
   final double? width;
   final double radius;
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: height,
-    width: width,
-    decoration: BoxDecoration(
-      color: PremierColors.of(context).subtle.withValues(alpha: 0.18),
-      borderRadius: BorderRadius.circular(radius),
-    ),
-  );
+  Widget build(BuildContext context) => Shape(height: height, width: width, radius: radius);
 }

@@ -10,6 +10,7 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../kit/head.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -88,7 +89,7 @@ class ExpansionSubjectScreen extends StatelessWidget {
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
+              spacing: Space.two,
               children: [
                 RecordHead(
                   title: subjectName(strings, row),
@@ -311,7 +312,7 @@ class _Place extends StatelessWidget {
         else ...[
           Text(
             rateInWords(strings, line),
-            style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+            style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
           ),
           Text(written(wordsOf(strings, line, 'title') ?? ''), style: small),
         ],
@@ -378,7 +379,7 @@ class _Place extends StatelessWidget {
               : const SizedBox.shrink(),
         ),
         Wrap(
-          spacing: 14,
+          spacing: Space.two,
           children: [
             if (days != null) Text(strings.plural('legal.expansion.stepDays', days), style: small),
             Text(

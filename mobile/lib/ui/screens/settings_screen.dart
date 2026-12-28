@@ -278,14 +278,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           children: [
                             Text(
                               strings('settings.federated.${identity.provider}'),
-                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                                fontSize: TypeStep.two,
+                              ),
                             ),
                             // The address the provider gave when the link was made. Absent is
                             // ordinary: Apple lets a user hide behind a per-app relay address.
                             Text(
                               identity.emailAtLink ?? strings('settings.federated.noAddress'),
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: TypeStep.zero,
                                 color: PremierColors.of(context).muted,
                               ),
                             ),
@@ -410,7 +413,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       strings('settings.signOutAll'),
                       style: TextStyle(
                         color: PremierColors.of(context).negative,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     trailing: Icon(
@@ -517,7 +520,7 @@ class _CopyLine extends StatelessWidget {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(strings('settings.privacyCopied'))));
       },
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(Corner.mark),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Column(
@@ -571,7 +574,7 @@ class _Line extends StatelessWidget {
             textDirection: TextDirection.ltr,
             child: Text(
               value,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
               textAlign: TextAlign.end,
               maxLines: 4,
               overflow: TextOverflow.ellipsis,

@@ -534,7 +534,7 @@ class _OneTarget extends StatelessWidget {
                 color: paceValue >= 0
                     ? PremierColors.of(context).positive
                     : PremierColors.of(context).warning,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ],

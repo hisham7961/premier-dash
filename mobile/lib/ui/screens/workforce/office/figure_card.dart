@@ -13,6 +13,7 @@ import '../../../../models/json.dart';
 import '../../../../models/office/picture.dart';
 import '../../../../models/papers.dart' show Json, inLanguage, rowsOf, together;
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../kit/signs.dart';
 import '../../../office/office_session.dart';
 import '../../../office/sign_mark.dart';
@@ -109,7 +110,7 @@ class _FigureCardState extends State<FigureCard> {
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             WhoFace(who, size: 68),
             Expanded(
@@ -308,7 +309,7 @@ class _FigureCardState extends State<FigureCard> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         for (final one in rowsOf(told['approvals']))
           if (widget.opens(one['to'] as String?) case final open?)

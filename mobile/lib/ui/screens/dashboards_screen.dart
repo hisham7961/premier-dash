@@ -874,7 +874,7 @@ class WidgetCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (line)
-            AnalysisSeries(result: answer, filled: built.kind == 'area_chart')
+            AnalysisSeries(result: answer)
           else if (answer.isSingleFigure)
             AnalysisTotals(result: answer)
           else
@@ -905,9 +905,8 @@ class _Note extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: PremierColors.of(context).info.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: PremierColors.of(context).info.withValues(alpha: 0.25)),
+        color: context.shades.up,
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

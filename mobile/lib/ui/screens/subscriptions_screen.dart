@@ -258,9 +258,8 @@ class _CoverageBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: ink.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ink.withValues(alpha: 0.32)),
+        color: context.shades.up,
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,7 +285,7 @@ class _CoverageBanner extends StatelessWidget {
           if (coverage.daysObserved > 0 || coverage.gapDays > 0) ...[
             const SizedBox(height: 10),
             Wrap(
-              spacing: 14,
+              spacing: Space.two,
               runSpacing: 6,
               children: [
                 Text(
@@ -669,7 +668,7 @@ class _BridgeBar extends StatelessWidget {
             height: 8,
             decoration: BoxDecoration(
               color: colors.subtle.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(Corner.mark),
             ),
           );
         }
@@ -689,7 +688,7 @@ class _BridgeBar extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     color: colors.subtle.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(Corner.mark),
                   ),
                 ),
               ),
@@ -698,7 +697,10 @@ class _BridgeBar extends StatelessWidget {
                 child: Container(
                   width: length.isFinite ? length : 0,
                   height: 8,
-                  decoration: BoxDecoration(color: tone, borderRadius: BorderRadius.circular(4)),
+                  decoration: BoxDecoration(
+                    color: tone,
+                    borderRadius: BorderRadius.circular(Corner.mark),
+                  ),
                 ),
               ),
             ],
@@ -1375,9 +1377,8 @@ class _Unconvertible extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: PremierColors.of(context).warning.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: PremierColors.of(context).warning.withValues(alpha: 0.32)),
+        color: context.shades.up,
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

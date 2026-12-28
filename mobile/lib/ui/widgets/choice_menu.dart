@@ -9,8 +9,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
-import '../../theme/app_theme.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart' hide Figure;
 
 class ChoiceMenu<T> extends StatelessWidget {
   const ChoiceMenu({
@@ -61,50 +60,26 @@ Future<T?> showChoiceSheet<T>(
   required T? value,
   required List<(T, String, String?)> choices,
   String? note,
-}) => showModalBottomSheet<T>(
-  context: context,
-  showDragHandle: true,
-  isScrollControlled: true,
-  useSafeArea: true,
-  builder: (context) {
-    final colors = PremierColors.of(context);
-
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
-      child: ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
-            child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-          ),
-          if (note != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
-              child: Text(
-                note,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.muted),
-              ),
-            ),
-          for (final (key, name, detail) in choices)
-            ListTile(
-              title: Text(name),
-              subtitle: detail == null ? null : Text(detail),
-              dense: true,
-              minTileHeight: 48,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              selected: key == value,
-              selectedColor: colors.brand,
-              selectedTileColor: colors.brand.withValues(alpha: 0.10),
-              trailing: key == value ? const Icon(Signs.check, size: 20) : null,
-              onTap: () => Navigator.of(context).pop(key),
-            ),
-        ],
-      ),
-    );
-  },
+}) => openSheet<T>(
+  context,
+  title: title,
+  about: note,
+  fits: choices.length < 9,
+  builder: (context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (key, name, detail) in choices)
+        ChoiceRow(
+          name,
+          about: detail,
+          isChosen: key == value,
+          onTap: () {
+            Feel.choose();
+            Navigator.of(context).pop(key);
+          },
+        ),
+    ],
+  ),
 );
 
 /// A row that opens a picker and shows what is currently picked.
@@ -124,39 +99,39 @@ class ChooserRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
+    final shades = context.shades;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colors.subtle.withValues(alpha: 0.4)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: 11, color: colors.muted),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    value,
-                    style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(fontSize: 13.5, color: empty ? colors.subtle : colors.text),
-                  ),
-                ],
+    return Material(
+      color: shades.up,
+      borderRadius: BorderRadius.circular(Corner.inner),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: context.type.bodySmall?.copyWith(
+                        fontSize: TypeStep.zero,
+                        color: shades.text2,
+                      ),
+                    ),
+                    Text(
+                      value,
+                      style: context.type.bodyLarge?.copyWith(color: empty ? shades.text3 : null),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Icon(Signs.down, size: 20, color: colors.subtle),
-          ],
+              Icon(Signs.down, size: 18, color: shades.text2),
+            ],
+          ),
         ),
       ),
     );

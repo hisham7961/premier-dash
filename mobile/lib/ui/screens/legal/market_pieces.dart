@@ -80,7 +80,7 @@ class _PlainPageState extends State<PlainPage> {
       child: Builder(
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: widget.regions(context),
         ),
       ),
@@ -253,7 +253,7 @@ class WaysOn extends StatelessWidget {
                       : Text(
                           isolated(way.figure!),
                           style: theme.textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                             color: signalColor(context, way.signal),
                           ),
                         ),
@@ -522,7 +522,7 @@ class RecordRow extends StatelessWidget {
     final name = ProseText(
       title,
       style: theme.textTheme.titleMedium?.copyWith(
-        fontSize: 15,
+        fontSize: TypeStep.two,
         color: quiet ? PremierColors.of(context).muted : null,
       ),
     );

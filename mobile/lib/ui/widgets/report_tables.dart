@@ -119,7 +119,7 @@ class _Line extends StatelessWidget {
 
     final style = (heading ? theme.labelLarge : theme.bodyLarge)?.copyWith(
       color: heading || level == 'memo' ? muted : null,
-      fontWeight: heading || total ? FontWeight.w600 : FontWeight.w400,
+      fontWeight: heading || total ? FontWeight.w500 : FontWeight.w400,
     );
     final small = theme.bodySmall?.copyWith(color: muted);
 
@@ -137,7 +137,7 @@ class _Line extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
-                spacing: 14,
+                spacing: Space.two,
                 children: [
                   Expanded(
                     child: Text.rich(
@@ -299,7 +299,7 @@ class _Entry extends StatelessWidget {
                 Text(Formats(strings.locale.languageCode).date('${entry['date']}'), style: small),
                 Text(isolated('${entry['description'] ?? entry['entry']}'), style: theme.bodyLarge),
                 Wrap(
-                  spacing: 14,
+                  spacing: Space.two,
                   children: [
                     for (final fact in [
                       if (entry['description'] != null) entry['entry'],
@@ -403,7 +403,7 @@ class _Pair extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.baseline,
     textBaseline: TextBaseline.alphabetic,
-    spacing: 14,
+    spacing: Space.two,
     children: [
       Expanded(child: Text(name, style: style)),
       figure,

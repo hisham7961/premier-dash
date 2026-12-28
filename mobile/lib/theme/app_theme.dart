@@ -232,7 +232,12 @@ class AppTheme {
         style: button(of.bone, of.onBone, least: const Size.fromHeight(50)),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(style: button(of.up, of.text)),
-      outlinedButtonTheme: OutlinedButtonThemeData(style: button(of.up, of.text)),
+      // A quiet ground says that it is a button; the line around it comes only for whoever works with keys.
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: button(of.up, of.text).copyWith(
+          side: WidgetStateProperty.resolveWith((now) => ring.resolve(now) ?? BorderSide.none),
+        ),
+      ),
       textButtonTheme: TextButtonThemeData(style: button(const Color(0x00000000), of.text)),
       iconButtonTheme: IconButtonThemeData(
         style: ButtonStyle(

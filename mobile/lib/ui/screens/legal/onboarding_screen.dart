@@ -16,6 +16,7 @@ import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -163,7 +164,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with Acts {
           load: _entering.begun,
           builder: (context, start) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: [
               if (BegunCompanies.areIn(start))
                 BegunCompanies(start, auth: widget.auth, filters: widget.filters),
@@ -239,7 +240,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with Acts {
       title: strings('legal.onboarding.who'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           WordsField(
             label: strings('legal.onboarding.nameEn'),

@@ -16,6 +16,7 @@ import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -133,7 +134,7 @@ class _CenterSettingsScreenState extends State<CenterSettingsScreen> with Acts {
 
   Widget _choices(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 14,
+    spacing: Space.two,
     children: [_twoPeople(context), _howOften(context), _research(context)],
   );
 

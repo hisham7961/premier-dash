@@ -94,8 +94,8 @@ class _ForcePasswordScreenState extends State<ForcePasswordScreen> {
                   authErrorText(strings.call, auth.lastError),
                   style: TextStyle(
                     color: PremierColors.of(context).negative,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    fontSize: TypeStep.one,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],

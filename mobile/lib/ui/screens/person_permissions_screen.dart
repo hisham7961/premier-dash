@@ -15,6 +15,7 @@ import '../../models/json.dart';
 import '../../models/papers.dart';
 import '../../models/user_admin.dart';
 import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
 import '../kit/head.dart';
 import '../widgets/figures.dart';
 import '../widgets/metrics.dart' show MetricKind;
@@ -73,12 +74,12 @@ class _Permissions extends StatelessWidget {
     String said(String key, [Json? args]) => strings('permissions.$key', args);
     final counts = mapOf(meta['counts']);
     final role = mapOrNull(user['role']);
-    Figure tally(String key, String label, {String? note}) =>
-        Figure(said('tally.$label'), counted(counts[key]), kind: MetricKind.count, note: note);
+    StripFigure tally(String key, String label, {String? note}) =>
+        StripFigure(said('tally.$label'), counted(counts[key]), kind: MetricKind.count, note: note);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         FigureStrip(
           title: isolated('${user['name'] ?? ''}'),

@@ -31,13 +31,16 @@ enum News {
     calm => shades.text2,
   };
 
-  /// The news a colour of the theme stands for, for parts that were given a colour.
+  /// The news a colour of the theme stands for, for parts that were given a colour: of either theme, because
+  /// a tile that leads is dark on a light page as well.
   static News from(BuildContext context, Color? color) {
-    final shades = context.shades;
-    if (color == null || color == shades.text2 || color == shades.text3) return calm;
-    if (color == shades.critical || color == shades.outflow) return critical;
-    if (color == shades.watch) return watch;
-    if (color == shades.good || color == shades.inflow) return good;
+    if (color == null) return calm;
+    for (final of in [context.shades, Shades.light, Shades.dark]) {
+      if (color == of.critical || color == of.outflow) return critical;
+      if (color == of.watch) return watch;
+      if (color == of.good || color == of.inflow) return good;
+    }
+
     return calm;
   }
 }
@@ -50,7 +53,11 @@ class NewsMark extends StatelessWidget {
     this.news = News.calm,
     this.sign,
     this.size = TypeStep.zero,
+    this.isQuiet = false,
   });
+
+  /// What is well has only its shape coloured, so that a list in which all is well stays quiet.
+  final bool isQuiet;
 
   final String word;
   final News news;
@@ -61,13 +68,14 @@ class NewsMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = news.of(context.shades);
     final shape = sign ?? news.sign;
+    final isPlain = news == News.calm || (isQuiet && news == News.good);
     final words = Text(
       word,
       style: TextStyle(
-        color: color,
+        color: isPlain ? context.shades.text2 : color,
         fontSize: size,
         height: 1.45,
-        fontWeight: news == News.calm ? FontWeight.w400 : FontWeight.w500,
+        fontWeight: isPlain ? FontWeight.w400 : FontWeight.w500,
       ),
     );
     if (shape == null) return words;

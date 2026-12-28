@@ -120,7 +120,7 @@ class WhoFace extends StatelessWidget {
       child: Text(
         initialsOf(who.name(Strings.of(context))),
         textScaler: TextScaler.noScaling,
-        style: TextStyle(color: colors.text, fontSize: size * 0.34, fontWeight: FontWeight.w700),
+        style: TextStyle(color: colors.text, fontSize: size * 0.34, fontWeight: FontWeight.w500),
       ),
     );
 
@@ -134,11 +134,7 @@ class WhoFace extends StatelessWidget {
               width: size,
               height: size,
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: tone.withValues(alpha: 0.12),
-                borderRadius: shape,
-                border: Border.all(color: tone.withValues(alpha: 0.4)),
-              ),
+              decoration: BoxDecoration(color: context.shades.up, borderRadius: shape),
               child: who.cast == null || !who.isAi
                   ? initials
                   : Image.asset(
@@ -155,7 +151,7 @@ class WhoFace extends StatelessWidget {
                   padding: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surfaceContainer,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(Corner.mark),
                     border: Border.all(color: tone.withValues(alpha: 0.4)),
                   ),
                   child: Icon(Signs.sparkle, size: size * 0.26, color: tone),
@@ -209,7 +205,7 @@ class WhoLine extends StatelessWidget {
                 ProseText(
                   isolated(who.name(strings)),
                   style: theme.titleMedium?.copyWith(
-                    fontSize: 15,
+                    fontSize: TypeStep.two,
                     color: onTap == null ? null : colors.brand,
                   ),
                 ),
@@ -226,7 +222,11 @@ class WhoLine extends StatelessWidget {
         ? MergeSemantics(child: line)
         : Semantics(
             link: true,
-            child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(10), child: line),
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(Corner.inner),
+              child: line,
+            ),
           );
   }
 }

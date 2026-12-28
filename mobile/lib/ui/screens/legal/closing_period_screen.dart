@@ -7,6 +7,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/closing.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -254,7 +255,7 @@ class _PartsState extends State<_Parts> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ChoiceMenu<String>(
           // The menu keeps what it was opened with, and another part may have been chosen since.

@@ -295,9 +295,8 @@ class _Unassigned extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: colors.info.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.info.withValues(alpha: 0.30)),
+        color: context.shades.up,
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Row(
         children: [
@@ -482,7 +481,7 @@ class _RuleRow extends StatelessWidget {
                   text: isolated(rule.matchValue),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: colors.text,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -519,7 +518,7 @@ class _Swatch extends StatelessWidget {
       height: 28,
       decoration: BoxDecoration(
         color: parsed,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Corner.mark),
         border: parsed == null ? Border.all(color: colors.subtle) : null,
       ),
       child: parsed == null ? UprightIcon(Signs.tag, size: 16, color: colors.subtle) : null,
@@ -724,7 +723,7 @@ class _ColourChoice extends StatelessWidget {
       label: colour ?? strings('brands.noColour'),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(Corner.inner),
         // 44 is the smallest a thumb should have to find, and a colour swatch is a target
         // like any other.
         child: Container(
@@ -733,7 +732,7 @@ class _ColourChoice extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: parsed,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(Corner.inner),
             border: Border.all(
               color: selected ? colors.text : colors.subtle,
               width: selected ? 2.4 : 1,

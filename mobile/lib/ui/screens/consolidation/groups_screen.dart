@@ -10,6 +10,7 @@ import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../kit/head.dart';
 import '../../kit/panes.dart';
 import '../../kit/signs.dart';
@@ -82,7 +83,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
         padding: pageRoom(context, below: _prepares ? 92 : 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             ProseText(
               strings('consolidation.groups.subtitle'),

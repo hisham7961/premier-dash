@@ -14,6 +14,7 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/reports.dart' show ReportColumn;
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/report_tables.dart';
@@ -115,7 +116,7 @@ class _OverDaysState extends State<_OverDays> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         widget.frame([
           if (widget.atTheEnd)
@@ -240,7 +241,7 @@ class _StatementsPanelState extends State<StatementsPanel> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         // Figures out of months nobody approved as complete are never drawn as if they were final.
         if (standing.isNotEmpty && standing['state'] != 'approved')
@@ -332,7 +333,7 @@ class OwnChecks extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         StandingLead(
           label: said('lead'),

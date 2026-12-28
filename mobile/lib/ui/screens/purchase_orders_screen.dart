@@ -211,14 +211,15 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                       currency: order.currency,
                       decimals: moneyDecimals([order.currencyDecimals]),
                       style: Theme.of(context).textTheme.bodyLarge
-                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                          ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
                     ),
                     end: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           formats.date(order.dateOrder),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(fontSize: TypeStep.zero),
                         ),
                       ],
                     ),
@@ -497,7 +498,7 @@ class _Amount extends StatelessWidget {
           decimals: moneyDecimals([decimals]),
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             fontSize: strong ? 15 : 13.5,
-            fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
+            fontWeight: strong ? FontWeight.w500 : FontWeight.w500,
           ),
         ),
       ],
@@ -536,7 +537,7 @@ class _Line extends StatelessWidget {
         children: [
           Text(
             '${line['description'] ?? '—'}',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
           ),
           const SizedBox(height: 4),
           Row(
@@ -549,7 +550,7 @@ class _Line extends StatelessWidget {
                       Text(
                         '$label ${formats.count(num.tryParse('$value') ?? 0)}',
                         style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(fontSize: 11.5, color: colors.muted),
+                            ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
                       ),
                   ],
                 ),
@@ -560,7 +561,7 @@ class _Line extends StatelessWidget {
                   currency: currency,
                   decimals: moneyDecimals([line['currency_decimals'], decimals]),
                   style: Theme.of(context).textTheme.bodyLarge
-                      ?.copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+                      ?.copyWith(fontSize: TypeStep.one, fontWeight: FontWeight.w500),
                 ),
             ],
           ),
@@ -572,12 +573,12 @@ class _Line extends StatelessWidget {
                   Text(
                     '${strings('purchases.unitPrice')} ',
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: 11.5, color: colors.muted),
+                        ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
                   ),
                   MoneyText(
                     line['unit_price'],
                     decimals: moneyDecimals([line['currency_decimals'], decimals]),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                   ),
                 ],
               ),

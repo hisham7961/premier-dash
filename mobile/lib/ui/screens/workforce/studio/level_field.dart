@@ -66,11 +66,11 @@ class _Level extends StatelessWidget {
       checked: isChosen,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Corner.inner),
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(Corner.inner),
             border: Border.all(
               color: isChosen ? colors.brand : theme.dividerColor,
               width: isChosen ? 2 : 1,

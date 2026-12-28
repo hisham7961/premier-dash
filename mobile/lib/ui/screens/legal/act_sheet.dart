@@ -10,8 +10,7 @@ import '../../../data/file_source.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/signs.dart';
+import '../../kit/kit.dart' hide Figure;
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/office_time.dart';
@@ -209,26 +208,41 @@ class NoteBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final color = toneColor(context, tone) ?? colors.muted;
+    final shades = context.shades;
+    final news = switch (tone) {
+      Urgency.danger => News.critical,
+      Urgency.warning => News.watch,
+      _ => News.calm,
+    };
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 11, 14, 12),
+      padding: const EdgeInsets.fromLTRB(16, 13, 16, 14),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.32)),
+        color: Ground.isUnder(context) ? shades.up : shades.tile,
+        borderRadius: BorderRadius.circular(Ground.isUnder(context) ? Corner.inner : 22),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 4,
+        spacing: Space.three,
         children: [
-          if (title case final words?) ProseText(words, style: theme.textTheme.titleMedium),
-          for (final line in lines)
-            ProseText(line, style: theme.textTheme.bodyMedium?.copyWith(color: colors.text)),
-          ?action,
+          if (news.sign case final sign?)
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Icon(sign, size: 18, color: news.of(shades)),
+            ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.one,
+              children: [
+                if (title case final words?) ProseText(words, style: context.type.titleSmall),
+                for (final line in lines)
+                  ProseText(line, style: context.type.bodyMedium?.copyWith(color: shades.text)),
+                ?action,
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -272,7 +286,7 @@ Future<T?> showSheet<T>(BuildContext context, Widget sheet) => showModalBottomSh
   showDragHandle: true,
   isScrollControlled: true,
   useSafeArea: true,
-  builder: (_) => sheet,
+  builder: (_) => Ground(child: sheet),
 );
 
 /// What will happen, the questions it needs answered, and the button that does it. A refusal is
@@ -432,7 +446,7 @@ class PressField extends StatelessWidget {
       button: true,
       label: isOver ? label : null,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Corner.inner),
         onTap: onTap,
         child: InputDecorator(
           isEmpty: value == null,

@@ -182,7 +182,7 @@ class _Body extends StatelessWidget {
 
         // What was looked at, before what was found: it is the frame the findings sit in.
         Wrap(
-          spacing: 14,
+          spacing: Space.two,
           runSpacing: 4,
           children: [
             Text(
@@ -194,7 +194,7 @@ class _Body extends StatelessWidget {
                 strings.plural('insights.urgentCount', answer.urgent),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: PremierColors.of(context).negative,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             if (answer.notable > 0)

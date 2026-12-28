@@ -101,7 +101,7 @@ Drawn _figures(BuildContext context, FiguresBlock block) {
               ViewFigure(
                 first.value,
                 style: Theme.of(context).textTheme.displaySmall
-                    ?.copyWith(fontSize: 28, fontWeight: FontWeight.w700),
+                    ?.copyWith(fontSize: TypeStep.five, fontWeight: FontWeight.w500),
               ),
               ..._aroundTile(context, first),
             ],
@@ -261,7 +261,7 @@ Drawn _shares(BuildContext context, SharesBlock block) {
         groundSay(strings, 'whole'),
         child: ViewFigure(
           block.whole,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500),
         ),
       ),
       if (widths.any((one) => one > 0))
@@ -346,7 +346,7 @@ Drawn _steps(BuildContext context, StepsBlock block) {
             line.value,
             signed: !line.isTotal,
             style: Theme.of(context).textTheme.bodyLarge
-                ?.copyWith(fontWeight: line.isTotal ? FontWeight.w700 : FontWeight.w500),
+                ?.copyWith(fontWeight: line.isTotal ? FontWeight.w500 : FontWeight.w500),
           ),
           onTap: context.opens(line.link),
           isAligned: leadsOn,
@@ -442,7 +442,7 @@ Drawn _cohorts(BuildContext context, CohortsBlock block) {
       decoration: BoxDecoration(
         color: PremierColors.of(context).brand.withValues(alpha: shade),
         border: Border.all(color: PremierColors.of(context).subtle.withValues(alpha: 0.3)),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Corner.mark),
       ),
       child: MergeSemantics(
         child: Column(
@@ -453,7 +453,7 @@ Drawn _cohorts(BuildContext context, CohortsBlock block) {
               metric.isAvailable || metric.isRange
                   ? figureSaid(strings, metric)
                   : groundSay(strings, 'notKnown'),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
             ),
           ],
         ),

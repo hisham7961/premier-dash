@@ -323,7 +323,7 @@ class StateMark extends StatelessWidget {
           TextSpan(text: stateWord(strings, of, state)),
         ],
       ),
-      style: theme.bodySmall?.copyWith(color: tone, fontWeight: FontWeight.w700),
+      style: theme.bodySmall?.copyWith(color: tone, fontWeight: FontWeight.w500),
     );
     final reason = sentenceOf(strings, why);
 

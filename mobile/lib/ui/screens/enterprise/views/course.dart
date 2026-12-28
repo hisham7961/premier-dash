@@ -192,7 +192,7 @@ class _CoursePartState extends State<CoursePart> {
         ],
         Text(
           step(_at),
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
         ),
         for (final line in _block.lines)
           FactRow(line.title.of(strings), child: ViewFigure(line.values[_at])),
@@ -302,7 +302,7 @@ List<Widget> courseFoot(BuildContext context, CourseBlock block) {
                       _stepSaid(strings, formats, block, at),
                       style: small?.copyWith(
                         color: PremierColors.of(context).text,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     for (final line in block.lines)

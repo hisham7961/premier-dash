@@ -19,6 +19,9 @@ class Day extends Plot {
     super.value, {
     super.whole,
     super.isNotYet,
+    super.isPartial,
+    super.isEstimate,
+    super.isMarked,
     this.came,
     this.went,
     this.low,
@@ -88,23 +91,14 @@ class _RiverState extends State<River> {
       children: [
         Drawing(
           says: widget.says,
-          rows: last < 0
-              ? const []
-              : [
-                  for (final one in days)
-                    (
-                      one.isNotYet ? '${one.whole} · ${strings('kit.notYet')}' : one.whole,
-                      row(one),
-                    ),
-                ],
+          rows: last < 0 ? const [] : [for (final one in days) (one.said(strings), row(one))],
           readout: !widget.hasReadout || day == null
               ? null
               : Readout(
-                  day.whole,
+                  day.said(strings),
                   day.value == null
                       ? Text(strings('metric.unavailable'), style: context.type.bodyMedium)
                       : measure.digits(day.value, size: FigureSize.head),
-                  isNotYet: day.isNotYet,
                 ),
           child: days.isEmpty
               ? const SizedBox.shrink()
@@ -238,6 +232,20 @@ class _River extends Painted {
       );
     }
     if (moves) _moves(canvas, size, slot);
+    for (final (index, one) in days.indexed) {
+      if (!one.isMarked || one.at == null) continue;
+      final at = Offset((index + 0.5) * slot, y(one.at!));
+      canvas
+        ..drawCircle(at, 5, Paint()..color = shades.tile)
+        ..drawCircle(
+          at,
+          4,
+          Paint()
+            ..color = shades.watch
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+    }
     if (chosen >= 0) {
       final x = (chosen + 0.5) * slot;
       final foot = above + (moves ? below : 0);
@@ -291,7 +299,7 @@ class _River extends Painted {
         continue;
       }
       final (left, right, high) = (index * slot, (index + 1) * slot, y(value));
-      if (one.isNotYet) {
+      if (one.isHatched) {
         if (before != null) {
           dashes(canvas, Offset(left, before), Offset(left, high), dashed, wide: 2);
         }
@@ -325,7 +333,7 @@ class _River extends Painted {
           Radius.circular(math.min(3, wide / 3)),
         );
         final ink = isIn ? shades.inflow : shades.outflow;
-        one.isNotYet
+        one.isHatched
             ? notYet(canvas, area, color: ink)
             : canvas.drawRRect(area, Paint()..color = ink);
       }

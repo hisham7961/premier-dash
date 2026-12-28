@@ -10,6 +10,7 @@ import '../../../core/api_client.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
 import '../../kit/head.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
@@ -150,7 +151,7 @@ class _WritingScreenState extends State<WritingScreen> with Acts {
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: [
               ProseText(strings('legal.letter.reply.notAdvice'), style: theme.textTheme.bodyMedium),
               for (final (at, paragraph) in _paragraphs.indexed)

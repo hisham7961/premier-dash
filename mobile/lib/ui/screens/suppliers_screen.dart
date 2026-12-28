@@ -165,7 +165,8 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                         if (supplier.companyIds.length > 3)
                           Text(
                             '+${supplier.companyIds.length - 3}',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(fontSize: TypeStep.zero),
                           ),
                       ],
                     ),
@@ -182,7 +183,8 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                     start: MetricText(supplier.committed, strong: true),
                     end: Text(
                       strings('suppliers.ordersCount', {'count': formats.count(supplier.orders)}),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontSize: TypeStep.zero),
                     ),
                   ),
                   if (canSeePayables && supplier.openPayable.isAvailable) ...[
@@ -190,7 +192,8 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                     FigureRow(
                       start: Text(
                         strings('suppliers.openPayable'),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontSize: TypeStep.zero),
                       ),
                       end: MetricText(supplier.openPayable),
                     ),
@@ -602,7 +605,7 @@ class _Documents extends StatelessWidget {
                             ? body
                             : InkWell(
                                 onTap: tap,
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(Corner.mark),
                                 child: body,
                               );
                       },

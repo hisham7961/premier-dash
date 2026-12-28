@@ -62,7 +62,7 @@ class _BeginWithState extends State<BeginWith> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,7 +115,7 @@ class _BeginWithState extends State<BeginWith> {
             title: word('ways.own'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
+              spacing: Space.two,
               children: [
                 ProseText(word('why.own')),
                 FilledButton(

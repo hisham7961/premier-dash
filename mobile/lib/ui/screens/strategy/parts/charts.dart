@@ -139,7 +139,7 @@ class ScatterField extends StatelessWidget {
         else ...[
           if (groups.length > 1) ...[
             Wrap(
-              spacing: 14,
+              spacing: Space.two,
               runSpacing: 4,
               children: [
                 for (final (index, group) in groups.take(inks.length).indexed)
@@ -287,8 +287,8 @@ class _Number extends StatelessWidget {
       '$number',
       textScaler: TextScaler.noScaling,
       style: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
+        fontSize: TypeStep.zero,
+        fontWeight: FontWeight.w500,
         color: Theme.of(context).colorScheme.surface,
       ),
     ),
@@ -358,7 +358,7 @@ class _Field extends CustomPainter {
       final number = TextPainter(
         text: TextSpan(
           text: '${index + 1}',
-          style: TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w600),
+          style: TextStyle(color: ink, fontSize: TypeStep.zero, fontWeight: FontWeight.w500),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -529,7 +529,7 @@ class _StepMatrixState extends State<StepMatrix> {
       child: Material(
         color: fill,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(Corner.mark),
           side: _chosen == (across, up)
               ? BorderSide(color: colors.text, width: 2)
               : BorderSide.none,
@@ -546,7 +546,7 @@ class _StepMatrixState extends State<StepMatrix> {
                   ? null
                   : Text(
                       '$held',
-                      style: TextStyle(fontWeight: FontWeight.w700, color: ink),
+                      style: TextStyle(fontWeight: FontWeight.w500, color: ink),
                     ),
             ),
           ),

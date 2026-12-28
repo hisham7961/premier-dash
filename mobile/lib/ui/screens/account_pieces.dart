@@ -224,7 +224,7 @@ class ProtocolCard extends StatelessWidget {
                       child: Text(
                         value,
                         style: text.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -253,7 +253,7 @@ class ProtocolCard extends StatelessWidget {
                     FigureRow(
                       start: Text(
                         nameOf(answer['protocol']),
-                        style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                        style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                       ),
                       end: StatusChip(
                         strings.or('odoo.protocol.state.${answer['state']}', '${answer['state']}'),
@@ -307,7 +307,7 @@ class ReleaseDifferences extends StatelessWidget {
         children: [
           ProseText(
             saidBoth(strings, one['what']),
-            style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
           ),
           if (names.isNotEmpty) FactsLine(names, style: muted),
           if (saidBoth(strings, one['says']) case final words when words.isNotEmpty)

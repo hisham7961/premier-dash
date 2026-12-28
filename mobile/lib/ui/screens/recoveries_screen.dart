@@ -15,6 +15,7 @@ import '../../models/papers.dart';
 import '../../models/records.dart' show SessionUser;
 import '../../models/recovery.dart';
 import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
 import '../kit/head.dart';
 import '../kit/signs.dart';
 import '../widgets/primitives.dart';
@@ -132,7 +133,7 @@ class _RecoveriesScreenState extends State<RecoveriesScreen> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (!_mayOpen(meta))
           NoteBox(

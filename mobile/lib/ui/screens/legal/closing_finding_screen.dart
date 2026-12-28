@@ -10,6 +10,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -232,7 +233,7 @@ class _Finding extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         _head(strings, finding),
         Panel(
@@ -345,7 +346,7 @@ class ClosingCleanChecksScreen extends StatelessWidget {
                 children: [
                   Text(
                     inLanguage(strings, check['label'], check['label_ar']) ?? '',
-                    style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
+                    style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
                   ),
                   ProseText(
                     strings.plural(

@@ -211,7 +211,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                       currency: payment.currency,
                       decimals: moneyDecimals([payment.currencyDecimals]),
                       style: Theme.of(context).textTheme.bodyLarge
-                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                          ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
                     ),
                     end: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -228,7 +228,8 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                         else
                           Text(
                             formats.date(payment.date),
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(fontSize: TypeStep.zero),
                           ),
                       ],
                     ),
@@ -368,7 +369,7 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
                     start: Text(
                       strings.or('deliveries.kinds.${delivery.kind}', delivery.kind),
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
+                          ?.copyWith(fontSize: TypeStep.zero, fontWeight: FontWeight.w500),
                     ),
                     end: delivery.isLate
                         ? StatusChip(
@@ -388,7 +389,8 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
                                         : 'deliveries.scheduledFor',
                                     {'date': formats.date(delivery.scheduledAt)},
                                   ),
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(fontSize: TypeStep.zero),
                           ),
                   ),
                 ],
@@ -857,7 +859,7 @@ class _StockScreenState extends State<StockScreen> {
                         'n': formats.count(double.tryParse(row.quantity)),
                       }),
                       style: Theme.of(context).textTheme.bodyLarge
-                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                          ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
                     ),
                     // Valuation is a separate permission. Where it is withheld the row
                     // says so; a zero would read as worthless stock.
@@ -866,13 +868,16 @@ class _StockScreenState extends State<StockScreen> {
                         row.value,
                         currency: row.valueCurrency,
                         decimals: moneyDecimals([row.valueCurrencyDecimals]),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontSize: TypeStep.zero),
                       )
                     else
                       Text(
                         strings('stock.valueHidden'),
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(fontSize: 11.5, color: PremierColors.of(context).subtle),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontSize: TypeStep.zero,
+                          color: PremierColors.of(context).subtle,
+                        ),
                       ),
                   ],
                 ),
@@ -884,7 +889,8 @@ class _StockScreenState extends State<StockScreen> {
                         'reserved': formats.count(double.tryParse(row.reserved ?? '0')),
                         'available': formats.count(double.tryParse(row.available ?? '0')),
                       }),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontSize: TypeStep.zero),
                     ),
                   ),
               ],
@@ -944,7 +950,8 @@ class _StockScreenState extends State<StockScreen> {
                       formats.facts([row.lot, row.sku]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontSize: TypeStep.zero),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -963,13 +970,14 @@ class _StockScreenState extends State<StockScreen> {
                           'n': formats.count(double.tryParse(row.quantity)),
                         }),
                         style: Theme.of(context).textTheme.bodyLarge
-                            ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                            ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
                       ),
                       Text(
                         // The month name is already in the reader's language, so forcing
                         // the line left to right threw the year across to the day.
                         formats.date(row.expiryDate?.toIso8601String()),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontSize: TypeStep.zero),
                       ),
                     ],
                   ),

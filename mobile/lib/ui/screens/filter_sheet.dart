@@ -248,7 +248,7 @@ class _HeadPill extends StatelessWidget {
       onTap: onPressed,
       child: Material(
         color: context.shades.tile,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(Corner.tile),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,
@@ -567,7 +567,10 @@ class _FilterSheetState extends State<_FilterSheet> {
                               ),
                               child: Text(
                                 strings('filters.selectConnection'),
-                                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                                style: const TextStyle(
+                                  fontSize: TypeStep.one,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                         ],

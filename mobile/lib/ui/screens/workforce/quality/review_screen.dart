@@ -10,6 +10,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -78,7 +79,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
               ],
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
+                spacing: Space.two,
                 children: _parts(context, review, mayGive: may.contains('give')),
               ),
             );

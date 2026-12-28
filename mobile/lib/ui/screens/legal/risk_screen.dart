@@ -300,7 +300,7 @@ class RiskScreen extends StatelessWidget {
             children: [
               Text(
                 caseName(strings, one),
-                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
               ),
               Wrap(
                 spacing: 8,
@@ -479,7 +479,7 @@ class _Task extends StatelessWidget {
         FigureRow(
           start: Text(
             written('${task['title'] ?? strings('legal.risk.withheld')}'),
-            style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+            style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
           ),
           end: StatusChip(
             task['state'] == 'in_progress' && task['percent'] != null
@@ -539,7 +539,7 @@ class _Worked extends StatelessWidget {
           FigureRow(
             start: Text(
               inLanguage(strings, rule['title'], rule['title_ar']) ?? '',
-              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
             ),
             end: figures == null
                 ? Text(strings('legal.risk.withheld'), style: small)

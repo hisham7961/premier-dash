@@ -18,6 +18,7 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../kit/head.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figures.dart';
@@ -79,7 +80,7 @@ class _DealingsState extends State<_Dealings> {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 14,
+    spacing: Space.two,
     children: [
       AsyncSection<Json>(
         key: ValueKey(_company),
@@ -128,7 +129,7 @@ class _DealingsState extends State<_Dealings> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (books.length > 1)
           ChoiceMenu<int?>(
@@ -320,7 +321,7 @@ class _DealingsState extends State<_Dealings> {
   }
 
   /// What was paid each way across a border, and the largest single payments.
-  List<Figure> _beside(Strings strings, Json parts, String? lead) {
+  List<StripFigure> _beside(Strings strings, Json parts, String? lead) {
     final said = mapOf(mapOf(parts[lead])['why'])['detail'];
     final whys = {
       for (final part in const ['received', 'paid']) part: mapOrNull(mapOf(parts[part])['why']),
@@ -329,11 +330,11 @@ class _DealingsState extends State<_Dealings> {
     bool isOpen(String part) =>
         mapOf(parts[part])['is_open'] == true &&
         !(whys[part] != null && whys[part]!['detail'] == said);
-    Figure figure(String part, String key, String label) {
+    StripFigure figure(String part, String key, String label) {
       final known = mapOf(mapOf(parts[part])[key]);
       final metric = Metric.from(whys[part] ?? known['amount']);
 
-      return Figure(
+      return StripFigure(
         strings('legal.crossBorder.dealing.strip.$label'),
         metric,
         note: whys[part] == null && known['at_least'] == true && metric.isAvailable

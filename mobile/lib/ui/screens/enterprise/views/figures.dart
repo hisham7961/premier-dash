@@ -103,7 +103,8 @@ class ViewFigure extends StatelessWidget {
     final metric = this.metric;
     final type =
         style ??
-        Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 14, fontWeight: FontWeight.w600);
+        Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500);
 
     if (metric == null || (!metric.isAvailable && !metric.isRange)) {
       return Text(
@@ -281,7 +282,7 @@ class _Length extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const round = Radius.circular(4);
+    const round = Radius.circular(Corner.mark);
     final whole = Offset.zero & size;
     final end = to;
     if (end == null) {
@@ -358,7 +359,7 @@ List<Widget> whyMissing(BuildContext context, List<(String, Metric?)> figures) {
               about(note.labels),
               style: small?.copyWith(
                 color: PremierColors.of(context).text,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ProseText(note.text, style: small),

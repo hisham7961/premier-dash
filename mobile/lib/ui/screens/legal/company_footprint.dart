@@ -11,6 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -36,7 +37,7 @@ class BooksFootprint extends StatelessWidget {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           for (final (at, side) in rowsOf(seen['sides']).indexed)
             _side(context, side, note: at == 0 ? between : null),

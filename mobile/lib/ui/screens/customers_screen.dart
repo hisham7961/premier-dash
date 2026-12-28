@@ -232,7 +232,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                                 ]),
                                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   color: PremierColors.of(context).muted,
-                                  fontSize: 11,
+                                  fontSize: TypeStep.zero,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -348,7 +348,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                     strings.plural('customers.ordersCount', customer.orders, {
                       'count': formats.count(customer.orders),
                     }),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                   ),
                 ),
                 if (canSeeBalances && customer.openBalance.isAvailable) ...[
@@ -356,7 +356,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   FigureRow(
                     start: Text(
                       strings('customers.openBalance'),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontSize: TypeStep.zero),
                     ),
                     end: MetricText(customer.openBalance),
                   ),

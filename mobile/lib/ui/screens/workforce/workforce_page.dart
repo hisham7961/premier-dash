@@ -10,6 +10,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../state/workforce_view.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/office_time.dart';
 import '../../widgets/states.dart';
 import '../center/center_frame.dart';
@@ -218,7 +219,7 @@ class _WorkforcePageState extends State<WorkforcePage> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (isNamed)
           OfficeBar(
@@ -255,7 +256,7 @@ class _WorkforcePageState extends State<WorkforcePage> {
   Widget _parts(BuildContext context, OfficeSubject subject) => Column(
     key: ValueKey('${subject.desk}${_module.isDrawn ? subject.way.name : ''}'),
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 14,
+    spacing: Space.two,
     children: widget.regions(context, subject),
   );
 }

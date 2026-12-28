@@ -86,7 +86,7 @@ class _ColumnsState extends State<Columns> {
           : [
               for (final one in plots)
                 (
-                  one.isNotYet ? '${one.whole} · ${Strings.of(context)('kit.notYet')}' : one.whole,
+                  one.said(Strings.of(context)),
                   one.value == null
                       ? Strings.of(context)('metric.unavailable')
                       : measure.write(one.value),
@@ -95,14 +95,13 @@ class _ColumnsState extends State<Columns> {
       readout: !widget.hasReadout || chosen == null
           ? null
           : Readout(
-              plots[chosen].whole,
+              plots[chosen].said(Strings.of(context)),
               plots[chosen].value == null
                   ? Text(
                       Strings.of(context)('metric.unavailable'),
                       style: context.type.bodyMedium?.copyWith(color: context.shades.text3),
                     )
                   : measure.digits(plots[chosen].value, size: FigureSize.head),
-              isNotYet: plots[chosen].isNotYet,
             ),
       child: plots.isEmpty
           ? const SizedBox.shrink()
@@ -205,7 +204,7 @@ class _Columns extends Painted {
               topLeft: square,
               topRight: square,
             );
-      if (one.isNotYet) {
+      if (one.isHatched) {
         notYet(canvas, area, color: index == chosen ? shades.bone : null);
       } else if (index == chosen) {
         bone(canvas, area);

@@ -526,7 +526,7 @@ class _StepsField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(label, style: text.titleMedium?.copyWith(fontSize: 15)),
+        Text(label, style: text.titleMedium?.copyWith(fontSize: TypeStep.two)),
         for (final (index, step) in steps.indexed)
           Row(
             children: [
@@ -726,7 +726,9 @@ class _PickSheetState extends State<_PickSheet> {
                     dense: true,
                     minTileHeight: 48,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Corner.inner),
+                    ),
                     selected: on,
                     selectedColor: colors.brand,
                     selectedTileColor: colors.brand.withValues(alpha: 0.10),

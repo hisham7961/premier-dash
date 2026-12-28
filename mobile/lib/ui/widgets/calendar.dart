@@ -434,7 +434,7 @@ class _Months extends StatelessWidget {
                       overflow: TextOverflow.visible,
                       softWrap: false,
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: 10, color: colors.subtle),
+                          ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
                     );
                   },
                 ),
@@ -474,7 +474,7 @@ class _WeekdayLabels extends StatelessWidget {
                         overflow: TextOverflow.clip,
                         softWrap: false,
                         style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(fontSize: 9.5, height: 1, color: colors.subtle),
+                            ?.copyWith(fontSize: TypeStep.zero, height: 1, color: colors.subtle),
                       )
                     : const SizedBox.shrink(),
               ),
@@ -536,7 +536,7 @@ class _Reading extends StatelessWidget {
               Text(
                 date,
                 style: Theme.of(context).textTheme.bodyLarge
-                    ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                    ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
               ),
               if (metric != null) ...[
                 const SizedBox(width: 10),
@@ -545,7 +545,7 @@ class _Reading extends StatelessWidget {
                   currency: metric!.currency,
                   decimals: metric!.displayDecimals ?? 3,
                   style: Theme.of(context).textTheme.bodyLarge
-                      ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                      ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
                 ),
               ],
             ],
@@ -590,8 +590,8 @@ class _WeekdayShares extends StatelessWidget {
                       Text(
                         percent.format(day.share),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
+                          fontSize: TypeStep.zero,
+                          fontWeight: FontWeight.w500,
                           color: colors.muted,
                         ),
                       ),
@@ -610,7 +610,7 @@ class _WeekdayShares extends StatelessWidget {
                         overflow: TextOverflow.clip,
                         softWrap: false,
                         style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(fontSize: 9.5, color: colors.subtle),
+                            ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
                       ),
                     ],
                   ),

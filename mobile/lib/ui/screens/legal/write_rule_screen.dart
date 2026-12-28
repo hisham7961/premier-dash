@@ -200,7 +200,7 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
           padding: pageRoom(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: [
               ProseText(
                 strings('legal.law.stepOf', {

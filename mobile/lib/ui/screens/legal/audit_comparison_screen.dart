@@ -83,7 +83,7 @@ class AuditComparisons extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         AuditLead(
           label: strings('legal.audit.law.lead'),
@@ -409,7 +409,7 @@ class _ComparisonState extends State<_Comparison> with Acts {
 
     final page = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (_unfinished)
           RunProgress(
@@ -440,7 +440,7 @@ class _ComparisonState extends State<_Comparison> with Acts {
           FigureStrip(
             figures: [
               for (final stands in ['not_met', 'after_its_day', 'not_settled', 'on_record'])
-                Figure(
+                StripFigure(
                   strings('legal.audit.law.stands.$stands'),
                   Metric(state: MetricState.ok, raw: standing[stands] ?? 0),
                   kind: MetricKind.count,

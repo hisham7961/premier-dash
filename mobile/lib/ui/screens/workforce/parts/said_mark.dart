@@ -35,7 +35,7 @@ class SaidMark extends StatelessWidget {
           TextSpan(text: words),
         ],
       ),
-      style: theme?.copyWith(color: tone, fontWeight: FontWeight.w700),
+      style: theme?.copyWith(color: tone, fontWeight: FontWeight.w500),
     );
   }
 }

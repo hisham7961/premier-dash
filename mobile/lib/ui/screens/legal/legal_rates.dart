@@ -84,14 +84,14 @@ class _Rate extends StatelessWidget {
                   isolated('${title ?? rate['rule_key'] ?? rate['key'] ?? ''}'),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colors.text,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
               Text(
                 percentOf(rate['rate']),
                 style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -115,7 +115,7 @@ class _Rate extends StatelessWidget {
               strings('legal.tax.appliesTo.$applies'),
               style: small?.copyWith(
                 color: applies == 'unknown' ? colors.warning : colors.muted,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             ),
         ],

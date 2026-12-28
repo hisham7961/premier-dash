@@ -357,9 +357,8 @@ class _KeyAttentionNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: tone.withValues(alpha: 0.32)),
+        color: context.shades.up,
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -372,7 +371,11 @@ class _KeyAttentionNotice extends StatelessWidget {
               Expanded(
                 child: Text(
                   strings('odoo.keyAttention'),
-                  style: TextStyle(color: tone, fontSize: 13.5, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                    color: tone,
+                    fontSize: TypeStep.one,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -449,13 +452,13 @@ class _AccountRow extends StatelessWidget {
       button: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Corner.inner),
         child: Container(
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: selected ? colors.brand.withValues(alpha: 0.10) : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(Corner.inner),
             border: Border.all(
               color: selected
                   ? colors.brand.withValues(alpha: 0.45)
@@ -475,7 +478,7 @@ class _AccountRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall
-                          ?.copyWith(fontWeight: selected ? FontWeight.w800 : FontWeight.w600),
+                          ?.copyWith(fontWeight: selected ? FontWeight.w500 : FontWeight.w500),
                     ),
                   ),
                   if (selected) UprightIcon(Signs.checkCircle, size: 17, color: colors.brand),
@@ -799,7 +802,7 @@ class _CapabilityCard extends StatelessWidget {
                           child: Text(
                             '${strings.isArabic ? title['ar'] : title['en']}',
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -1237,7 +1240,7 @@ class _Fact extends StatelessWidget {
       value,
       textDirection: ltr ? TextDirection.ltr : null,
       textAlign: TextAlign.end,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
     );
 
     return Padding(

@@ -291,7 +291,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         ? (entry.about(arabic) ?? '')
                         : (entry.why(arabic) ?? strings('reports.unavailable')),
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: TypeStep.zero,
                       color: entry.available ? colors.muted : PremierColors.of(context).warning,
                     ),
                   ),
@@ -316,7 +316,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                 ProseText(
                   saidOf(strings, group['needs']) ?? '',
-                  style: TextStyle(fontSize: 11.5, color: colors.muted),
+                  style: TextStyle(fontSize: TypeStep.zero, color: colors.muted),
                 ),
               ],
               const SizedBox(height: 14),
@@ -387,7 +387,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                           strings('reports.sharedBy', {'name': setup.author}),
                         if (setup.lastRunAt != null)
                           strings('reports.lastRun', {'when': formats.dateTime(setup.lastRunAt)}),
-                      ], style: const TextStyle(fontSize: 11.5)),
+                      ], style: const TextStyle(fontSize: TypeStep.zero)),
                       trailing: setup.mine
                           ? IconButton(
                               icon: const Icon(Signs.trash, size: 20),
@@ -463,7 +463,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 title: Text(strings('reports.shareIt')),
                 subtitle: Text(
                   strings('reports.shareNote'),
-                  style: const TextStyle(fontSize: 11.5),
+                  style: const TextStyle(fontSize: TypeStep.zero),
                 ),
                 onChanged: (value) => refresh(() => shared = value ?? false),
               ),
@@ -1178,7 +1178,7 @@ class _RecordList extends StatelessWidget {
                 if (row['level'] != 'total' || row[column.id] != null)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    spacing: 14,
+                    spacing: Space.two,
                     children: [
                       if (column.isNumeric)
                         Expanded(child: Text(column.name(arabic), style: theme.bodySmall))
@@ -1357,10 +1357,16 @@ class _DeliveryTile extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          FactsLine([row.format.toUpperCase(), when], style: const TextStyle(fontSize: 11.5)),
+          FactsLine([
+            row.format.toUpperCase(),
+            when,
+          ], style: const TextStyle(fontSize: TypeStep.zero)),
           const SizedBox(height: 4),
           if (row.lastStatus == null)
-            Text(strings('reports.deliveryPending'), style: const TextStyle(fontSize: 11.5))
+            Text(
+              strings('reports.deliveryPending'),
+              style: const TextStyle(fontSize: TypeStep.zero),
+            )
           else
             Wrap(
               spacing: 6,
@@ -1376,18 +1382,21 @@ class _DeliveryTile extends StatelessWidget {
                   },
                 ),
                 if (row.lastRunAt != null)
-                  Text(formats.dateTime(row.lastRunAt), style: const TextStyle(fontSize: 11.5)),
+                  Text(
+                    formats.dateTime(row.lastRunAt),
+                    style: const TextStyle(fontSize: TypeStep.zero),
+                  ),
                 if (row.lastLateSince != null)
                   Text(
                     strings('reports.deliveryLate', {
                       'date': isolated(formats.date(row.lastLateSince)),
                     }),
-                    style: const TextStyle(fontSize: 11.5),
+                    style: const TextStyle(fontSize: TypeStep.zero),
                   ),
                 // A skipped delivery says why: a report that stopped arriving without
                 // explanation reads as a report that broke.
                 if (inLanguage(strings, row.lastReason, row.lastReasonAr) case final why?)
-                  Text(why, style: const TextStyle(fontSize: 11.5)),
+                  Text(why, style: const TextStyle(fontSize: TypeStep.zero)),
               ],
             ),
         ],

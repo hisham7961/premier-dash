@@ -163,7 +163,7 @@ class StandingMark extends StatelessWidget {
           ),
         ],
       ),
-      style: theme.bodySmall?.copyWith(color: tone, fontWeight: FontWeight.w700),
+      style: theme.bodySmall?.copyWith(color: tone, fontWeight: FontWeight.w500),
     );
   }
 }
@@ -295,7 +295,7 @@ class ChangesList extends StatelessWidget {
                   peopleSay(strings, 'move.then', {
                     'value': _value(context, '${one['what']}', one['to']),
                   }),
-                  style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                 ),
                 ProseText(
                   peopleSay(strings, 'move.now', {

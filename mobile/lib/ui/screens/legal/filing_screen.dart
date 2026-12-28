@@ -207,7 +207,7 @@ class _PartsState extends State<_Parts> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ChoiceMenu<String>(
           value: _view,
@@ -294,7 +294,7 @@ class _Needs extends StatelessWidget {
                       children: [
                         Text(
                           strings('legal.filing.needs.${check['key']}'),
-                          style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
+                          style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
                         ),
                         if (check['met'] != true)
                           for (final words in why(check).nonNulls)
@@ -379,7 +379,7 @@ class _Lines extends StatelessWidget {
                   header: true,
                   child: Text(
                     title,
-                    style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                    style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
                   ),
                 ),
               ),
@@ -413,7 +413,7 @@ class _Line extends StatelessWidget {
         ? Text(
             fieldSaid(formats, line['type'], line) ?? '',
             style: theme.textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
               fontFeatures: figure ? const [FontFeature.tabularFigures()] : null,
             ),
           )
@@ -423,7 +423,7 @@ class _Line extends StatelessWidget {
               color: line['required'] == true
                   ? toneColor(context, Urgency.warning)
                   : PremierColors.of(context).muted,
-              fontWeight: line['required'] == true ? FontWeight.w600 : null,
+              fontWeight: line['required'] == true ? FontWeight.w500 : null,
             ),
           );
     final differs = mapOrNull(line['differs_from']);

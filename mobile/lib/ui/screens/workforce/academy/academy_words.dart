@@ -228,7 +228,7 @@ class HoldsNow extends StatelessWidget {
                   for (final one in skills)
                     ProseText(
                       namedWord(strings, one),
-                      style: theme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                      style: theme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                     ),
               ],
             ),

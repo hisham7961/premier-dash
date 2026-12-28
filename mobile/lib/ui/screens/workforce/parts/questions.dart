@@ -18,6 +18,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
 import '../../../../models/compliance_forms.dart' show figureTyped;
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -229,7 +230,7 @@ class _InStepsState extends State<_InSteps> {
         child: Column(
           key: _top,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             if (_wasChanged)
               NoteBox(tone: Urgency.warning, lines: [strings('workforce.phone.academy.changed')]),
@@ -243,7 +244,7 @@ class _InStepsState extends State<_InSteps> {
                     }),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
+                spacing: Space.two,
                 children: [
                   if (step.note case final words?) ProseText(words),
                   StepFields(

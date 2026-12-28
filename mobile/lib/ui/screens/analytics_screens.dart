@@ -409,7 +409,10 @@ class _SlowPayers extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 note,
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.subtle,
+                  fontSize: TypeStep.zero,
+                ),
               ),
             ],
           ),
@@ -466,7 +469,7 @@ class _SlowPayerRow extends StatelessWidget {
                 Text(
                   '${average.arrow} ${average.text}'.trim(),
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     // Every row in a list of the slowest payers is late, so colouring them
                     // all red says nothing and makes the card hard to read. The colour is
                     // kept for the row that is not late, which is the one worth noticing.
@@ -483,7 +486,10 @@ class _SlowPayerRow extends StatelessWidget {
                 'onTime': formats.count(payer.onTime),
                 'worst': worst,
               }),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.muted,
+                fontSize: TypeStep.zero,
+              ),
             ),
           ],
         ),
@@ -537,7 +543,7 @@ class _AgeingRow extends StatelessWidget {
                     metric.decimal,
                     decimals: metric.decimals,
                     style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(fontWeight: FontWeight.w700, fontSize: 14),
+                        ?.copyWith(fontWeight: FontWeight.w500, fontSize: TypeStep.two),
                   )
                 else
                   Text(
@@ -548,7 +554,7 @@ class _AgeingRow extends StatelessWidget {
                 if (records != null)
                   Text(
                     '$records ${strings('finance.invoices')}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                   ),
               ],
             ),
@@ -754,7 +760,7 @@ class _AttentionRow extends StatelessWidget {
                 // was typed, so an English name in an Arabic list is not trimmed from the
                 // wrong end.
                 textDirection: directionOf(title),
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
                 // Three lines, not one. A product name is how the reader knows which
                 // product is short, and on a 390-point handset one line held about 200
                 // points while these names need 380 to 490 — so every one of the twelve in
@@ -777,7 +783,7 @@ class _AttentionRow extends StatelessWidget {
               Text(
                 subtitle,
                 textDirection: directionOf(subtitle),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -791,8 +797,8 @@ class _AttentionRow extends StatelessWidget {
             value,
             style: TextStyle(
               color: tone,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
+              fontSize: TypeStep.one,
+              fontWeight: FontWeight.w500,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),

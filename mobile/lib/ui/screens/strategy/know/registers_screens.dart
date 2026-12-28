@@ -8,6 +8,7 @@ import '../../../../models/json.dart';
 import '../../../widgets/metrics.dart' show MetricKind;
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
@@ -265,7 +266,7 @@ class _RecordPage extends StatelessWidget {
         load: () => desk.repository.one(register, id),
         builder: (context, one) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: parts(context, desk, one),
         ),
       ),

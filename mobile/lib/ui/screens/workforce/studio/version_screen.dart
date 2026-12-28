@@ -280,7 +280,7 @@ class _VersionState extends State<_Version> {
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           SectionCard(
             child: Column(

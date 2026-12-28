@@ -12,6 +12,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -386,7 +387,7 @@ class _QuestionsState extends State<_Questions> {
         child: Column(
           key: _top,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             QuietLine(workPhone(strings, 'give.step', {'n': at + 1, 'of': steps.length})),
             if (_at == 'who') _whoCard(strings) else _asked(context, strings),
@@ -449,7 +450,7 @@ class _QuestionsState extends State<_Questions> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         SectionCard(
           title: switch (_at) {
@@ -459,7 +460,7 @@ class _QuestionsState extends State<_Questions> {
           },
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: [
               if (_at == 'what') ...[
                 if (chosen != null) WhoLine(chosen, size: 36) else QuietLine(t('nobodyYet')),

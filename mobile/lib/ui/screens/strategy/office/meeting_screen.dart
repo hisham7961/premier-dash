@@ -11,6 +11,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide valueText;
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../assistant_screen.dart';
@@ -162,7 +163,7 @@ class _BeginState extends State<_Begin> with Acts {
     title: _t(context, 'start'),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ProseText(_t(context, 'startBody'), style: Theme.of(context).textTheme.bodySmall),
         ChoiceField(

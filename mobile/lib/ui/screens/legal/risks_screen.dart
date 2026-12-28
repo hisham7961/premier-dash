@@ -15,7 +15,7 @@ import '../../../models/legal_view.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../kit/panes.dart';
+import '../../kit/kit.dart' hide Figure;
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
@@ -282,7 +282,7 @@ class _RegisterState extends State<_Register> with Acts {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if ((rowsOf(meta['always_shown']), rowsOf(meta['critical_elsewhere']))
             case (final here, final elsewhere) when here.isNotEmpty || elsewhere.isNotEmpty)
@@ -429,35 +429,31 @@ class _Critical extends StatelessWidget {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
     final danger = toneColor(context, Urgency.danger);
-    final shape = theme.cardTheme.shape;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      shape: shape is RoundedRectangleBorder && danger != null
-          ? shape.copyWith(side: BorderSide(color: danger))
-          : shape,
+    return Tile(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 2,
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    strings('legal.risk.criticalTitle'),
-                    style: theme.textTheme.titleMedium?.copyWith(color: danger),
-                  ),
+                Row(
+                  spacing: Space.two,
+                  children: [
+                    Icon(Signs.alert, size: 18, color: danger),
+                    Expanded(child: Headline(strings('legal.risk.criticalTitle'))),
+                  ],
                 ),
                 Text(strings('legal.risk.criticalNote'), style: theme.textTheme.bodySmall),
               ],
             ),
           ),
           for (final risk in risks) ...[
-            const Divider(),
+            const RowLine(),
             PanelRow(
               onTap: () => onOpen(risk),
               children: [
@@ -557,7 +553,7 @@ class _WhatItCosts extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (_seesMoney)
           LeadFigure(
@@ -575,21 +571,25 @@ class _WhatItCosts extends StatelessWidget {
         FigureStrip(
           figures: [
             if (_seesMoney) ...[
-              Figure(strings('legal.risk.imposed'), Metric.from(money['imposed']), tone: danger),
-              Figure(
+              StripFigure(
+                strings('legal.risk.imposed'),
+                Metric.from(money['imposed']),
+                tone: danger,
+              ),
+              StripFigure(
                 strings('legal.risk.openRisks'),
                 counted(grid['counted']),
                 kind: MetricKind.count,
               ),
             ],
-            Figure(
+            StripFigure(
               strings('legal.risk.pastDeadline'),
               late,
               kind: MetricKind.count,
               tone: danger,
               onTap: late.decimal?.isZero ?? true ? null : onLate,
             ),
-            Figure(
+            StripFigure(
               strings('legal.risk.proposals'),
               counted(grid['proposed']),
               kind: MetricKind.count,
@@ -656,7 +656,7 @@ class _RiskName extends StatelessWidget {
   Widget build(BuildContext context) => Text(switch (titleOf(Strings.of(context), risk)) {
     null => Strings.of(context)('legal.risk.titleWithheld'),
     final title => written(title),
-  }, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600));
+  }, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500));
 }
 
 /// The risks a question found, the gravest first. The first few, and all of them on request; those of

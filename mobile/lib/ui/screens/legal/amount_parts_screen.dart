@@ -15,6 +15,7 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/tower.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../kit/head.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
@@ -82,7 +83,7 @@ class AmountPartsScreen extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           // A projection opens on what was spent, and that is what its parts come to.
@@ -119,7 +120,7 @@ class AmountPartsScreen extends StatelessWidget {
         FigureRow(
           start: Text(
             inLanguage(strings, part['name'], part['name_ar']) ?? '',
-            style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+            style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
           ),
           end: MetricText(Metric.from(part['amount']), strong: true),
         ),

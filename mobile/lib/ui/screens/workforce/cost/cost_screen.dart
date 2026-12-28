@@ -10,6 +10,7 @@ import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/choice_menu.dart';
 import '../../../widgets/figures.dart';
 import '../../../widgets/primitives.dart';
@@ -89,7 +90,7 @@ class _CostScreenState extends State<CostScreen> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (now['pays_for_something'] != true)
           NoteBox(
@@ -614,7 +615,7 @@ class _Savings extends StatelessWidget {
               Text(
                 '${t(side)}: ${nameOf(model)}',
                 style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                    ?.copyWith(fontWeight: FontWeight.w500),
               ),
               Text(
                 together(strings, [

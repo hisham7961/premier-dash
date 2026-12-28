@@ -207,7 +207,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: colors.negative.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(Corner.inner),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,8 +219,8 @@ class _UserFormScreenState extends State<UserFormScreen> {
                         _failure!,
                         style: TextStyle(
                           color: colors.negative,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                          fontSize: TypeStep.one,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -569,7 +569,11 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
               const SizedBox(height: 14),
               Text(
                 _failure!,
-                style: TextStyle(color: colors.negative, fontSize: 13, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: colors.negative,
+                  fontSize: TypeStep.one,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
             const SizedBox(height: 16),

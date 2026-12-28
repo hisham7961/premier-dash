@@ -1398,7 +1398,7 @@ class AnswerTurn extends StatelessWidget {
                         period,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.subtle,
-                          fontSize: 11.5,
+                          fontSize: TypeStep.zero,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -1411,7 +1411,7 @@ class AnswerTurn extends StatelessWidget {
                         textDirection: TextDirection.ltr,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.subtle,
-                          fontSize: 11.5,
+                          fontSize: TypeStep.zero,
                         ),
                       ),
                   ],
@@ -1423,7 +1423,7 @@ class AnswerTurn extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: 320),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(Corner.inner),
               ),
               // The reader's own words, which may run the other way from the interface: a
               // question typed in English on an Arabic phone is laid out as English, or its
@@ -1540,7 +1540,7 @@ class AnswerTurn extends StatelessWidget {
                     facts,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.subtle,
-                      fontSize: 11.5,
+                      fontSize: TypeStep.zero,
                     ),
                   ),
                 ),
@@ -1765,9 +1765,8 @@ class AnswerBlockView extends StatelessWidget {
           margin: const EdgeInsets.symmetric(vertical: 6),
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: tone.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: tone.withValues(alpha: 0.28)),
+            color: context.shades.up,
+            borderRadius: BorderRadius.circular(Corner.mark),
           ),
           child: Text(
             block.text,
@@ -1843,7 +1842,7 @@ class _ReportCardState extends State<_ReportCard> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Corner.inner),
         border: Border.all(color: colors.subtle.withValues(alpha: 0.4)),
       ),
       child: Column(
@@ -2122,7 +2121,7 @@ class _SourceChip extends StatelessWidget {
       avatar: Icon(open == null ? Signs.paper : Signs.link, size: 15),
       label: Text(
         name,
-        style: const TextStyle(fontSize: 12),
+        style: const TextStyle(fontSize: TypeStep.zero),
         textDirection: directionOf(source.label),
       ),
       onPressed: open,

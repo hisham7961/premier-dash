@@ -62,7 +62,7 @@ class LoadScreen extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         SectionCard(
           title: t('open'),
@@ -75,7 +75,7 @@ class LoadScreen extends StatelessWidget {
                 style: open == 0
                     ? Theme.of(context).textTheme.titleLarge
                     : Theme.of(context).textTheme.displaySmall
-                          ?.copyWith(fontSize: 28, fontWeight: FontWeight.w700),
+                          ?.copyWith(fontSize: TypeStep.five, fontWeight: FontWeight.w500),
               ),
               if (now['waiting_since'] case final at?)
                 QuietLine(t('since', {'when': momentOf(context, at)})),
@@ -147,7 +147,7 @@ class LoadScreen extends StatelessWidget {
         Text(
           free > 0 ? fact('free', free) : t('full'),
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w500,
             color: free > 0 ? null : PremierColors.of(context).warning,
           ),
         ),

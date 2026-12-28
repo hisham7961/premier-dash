@@ -68,6 +68,14 @@ class _FigureColumn extends InheritedWidget {
   bool updateShouldNotify(_FigureColumn old) => old.width != width;
 }
 
+/// The hairline between two rows that stand clear of the edges themselves.
+class RowLine extends StatelessWidget {
+  const RowLine({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Divider(indent: 18, endIndent: 18);
+}
+
 /// Rows on one ground with a hairline between them.
 class RowSheet extends StatefulWidget {
   const RowSheet({

@@ -91,7 +91,7 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> {
                       'n': '${matching.length}',
                     }),
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: 11.5, color: colors.subtle),
+                        ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
                   ),
                 ),
                 if (matching.isEmpty)
@@ -110,7 +110,7 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> {
                       note,
                       textDirection: directionOf(note),
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: 11.5, color: colors.subtle),
+                          ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
                     ),
                   ),
               ],
@@ -160,7 +160,7 @@ class _DefinitionCard extends StatelessWidget {
           definition.key,
           textDirection: TextDirection.ltr,
           style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(fontSize: 11, color: colors.subtle),
+              ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
         ),
         // The same body the hint sheet shows beside the figure itself. One rendering of one
         // entry, so the index and the sheet cannot drift into explaining the same figure

@@ -239,7 +239,7 @@ class _Record extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         _head(context, strings),
         CenterTabs(
@@ -468,7 +468,7 @@ class LinkOrWords extends StatelessWidget {
       link: true,
       child: InkWell(
         onTap: open,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Corner.mark),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
           child: Center(
@@ -477,7 +477,7 @@ class LinkOrWords extends StatelessWidget {
             child: ProseText(
               words,
               style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: PremierColors.of(context).brand, fontWeight: FontWeight.w600),
+                  ?.copyWith(color: PremierColors.of(context).brand, fontWeight: FontWeight.w500),
             ),
           ),
         ),

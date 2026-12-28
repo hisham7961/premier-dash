@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
@@ -76,7 +77,7 @@ class _GapsState extends State<_Gaps> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (desk.mayJudge) ActBar(firm: false, first: _enter(desk)),
         CenterList(

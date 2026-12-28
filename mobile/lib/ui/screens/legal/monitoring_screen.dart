@@ -87,7 +87,7 @@ class _Watched extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: strings('legal.monitoring.found'),
@@ -214,7 +214,7 @@ class _LookResult extends StatelessWidget {
         if (isUnfinished(seen))
           ProseText(
             saidOf(strings, seen['state']) ?? '',
-            style: plain?.copyWith(color: colors.negative, fontWeight: FontWeight.w600),
+            style: plain?.copyWith(color: colors.negative, fontWeight: FontWeight.w500),
           )
         else if (lookState(seen) == 'running')
           ProseText(saidOf(strings, seen['state']) ?? '', style: plain),
@@ -363,7 +363,7 @@ List<Widget> _partsOf(BuildContext context, Desk desk, Json look) {
             (strings('legal.monitoring.attempts'), told['attempts']),
             (strings('legal.monitoring.receipts'), told['receipts']),
           ])
-            Figure(words, counted(count as num?), kind: MetricKind.count),
+            StripFigure(words, counted(count as num?), kind: MetricKind.count),
         ],
       )
     else
@@ -485,7 +485,7 @@ class _LookScreen extends StatelessWidget {
     body: SectionedPage(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           RecordHead(
             title: name,

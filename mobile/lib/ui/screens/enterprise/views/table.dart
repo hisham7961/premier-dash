@@ -111,7 +111,9 @@ class _TableRowTileState extends State<TableRowTile> {
       title: _nameOf(context, widget.columns, row),
       onTap: context.opens(row.link),
       chips: [
-        if (row.tone != null) ToneMark(row.tone),
+        // A state in the same tone says it already, with its word.
+        if (row.tone != null && !states.any((one) => mapOf(row.cells[one.key])['tone'] == row.tone))
+          ToneMark(row.tone),
         for (final column in states)
           StateChip(
             _cellSaid(context, column, row.cells[column.key]) ?? groundSay(strings, 'notKnown'),

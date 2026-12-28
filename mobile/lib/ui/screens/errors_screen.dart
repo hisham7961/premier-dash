@@ -194,13 +194,16 @@ class _Count extends StatelessWidget {
         Text(
           formats.count(value),
           style: TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.w700,
+            fontSize: TypeStep.five,
+            fontWeight: FontWeight.w500,
             color: tone ?? colors.text,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
-        Text(label, style: TextStyle(fontSize: 12, color: colors.muted)),
+        Text(
+          label,
+          style: TextStyle(fontSize: TypeStep.zero, color: colors.muted),
+        ),
       ],
     );
   }
@@ -282,19 +285,19 @@ class _Chip extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(Corner.pill),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         decoration: BoxDecoration(
           color: selected ? colors.brand.withValues(alpha: 0.14) : Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(Corner.pill),
           border: Border.all(color: selected ? colors.brand.withValues(alpha: 0.5) : colors.subtle),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 12,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            fontSize: TypeStep.zero,
+            fontWeight: selected ? FontWeight.w500 : FontWeight.w500,
             color: selected ? colors.brand : colors.text,
           ),
         ),
@@ -462,15 +465,15 @@ class _FaultCardState extends State<_FaultCard> {
                 'people': strings.plural('errors.people', group.affectedUsers),
               }),
               style: TextStyle(
-                fontSize: 13,
-                fontWeight: group.isWidespread ? FontWeight.w700 : FontWeight.w500,
+                fontSize: TypeStep.one,
+                fontWeight: group.isWidespread ? FontWeight.w500 : FontWeight.w500,
                 color: group.isWidespread ? colors.warning : colors.text,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
             end: Text(
               formats.dateTime(group.lastSeenAt),
-              style: TextStyle(fontSize: 12, color: colors.muted),
+              style: TextStyle(fontSize: TypeStep.zero, color: colors.muted),
             ),
           ),
 
@@ -488,7 +491,7 @@ class _FaultCardState extends State<_FaultCard> {
               child: Text(
                 group.topFrame!,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: TypeStep.zero,
                   color: colors.muted,
                   fontFeatures: const [FontFeature.tabularFigures(), FontFeature.slashedZero()],
                 ),
@@ -503,7 +506,10 @@ class _FaultCardState extends State<_FaultCard> {
 
           if (_problem != null) ...[
             const SizedBox(height: 8),
-            Text(_problem!, style: TextStyle(fontSize: 12, color: colors.negative)),
+            Text(
+              _problem!,
+              style: TextStyle(fontSize: TypeStep.zero, color: colors.negative),
+            ),
           ],
 
           if (widget.canTriage) ...[

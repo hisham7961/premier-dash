@@ -632,7 +632,6 @@ class _LinkOnceState extends State<LinkOnce> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
@@ -649,9 +648,8 @@ class _LinkOnceState extends State<LinkOnce> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: colors.muted.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: colors.muted.withValues(alpha: 0.32)),
+              color: context.shades.up,
+              borderRadius: BorderRadius.circular(Corner.inner),
             ),
             // An address reads left to right whichever way the page runs.
             child: SelectableText(

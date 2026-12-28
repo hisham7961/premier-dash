@@ -15,6 +15,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -264,7 +265,7 @@ class _QuestionsState extends State<_Questions> {
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           SectionCard(
             key: _top,
@@ -342,7 +343,7 @@ class _WhatItWillBe extends StatelessWidget {
         spacing: 16,
         children: [
           Row(
-            spacing: 14,
+            spacing: Space.two,
             children: [
               WhoFace(
                 Somebody.from({

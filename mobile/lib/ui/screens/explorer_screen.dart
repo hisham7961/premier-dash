@@ -335,10 +335,13 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
               CheckboxListTile(
                 value: shared,
                 contentPadding: EdgeInsets.zero,
-                title: Text(strings('explorer.share'), style: const TextStyle(fontSize: 13.5)),
+                title: Text(
+                  strings('explorer.share'),
+                  style: const TextStyle(fontSize: TypeStep.one),
+                ),
                 subtitle: Text(
                   strings('explorer.shareHint'),
-                  style: const TextStyle(fontSize: 11.5),
+                  style: const TextStyle(fontSize: TypeStep.zero),
                 ),
                 onChanged: (value) => refresh(() => shared = value ?? false),
               ),
@@ -427,7 +430,10 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (question.description.isNotEmpty)
-                            Text(question.description, style: const TextStyle(fontSize: 11.5)),
+                            Text(
+                              question.description,
+                              style: const TextStyle(fontSize: TypeStep.zero),
+                            ),
                           FactsLine([
                             if (!question.mine && question.author != null)
                               strings('explorer.sharedBy', {'name': question.author}),
@@ -435,7 +441,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                               strings('explorer.lastRun', {
                                 'when': formats.dateTime(question.lastRunAt),
                               }),
-                          ], style: const TextStyle(fontSize: 11.5)),
+                          ], style: const TextStyle(fontSize: TypeStep.zero)),
                         ],
                       ),
                       trailing: question.mine
@@ -678,12 +684,12 @@ class _Chooser extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(Corner.inner),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colors.subtle.withValues(alpha: 0.4)),
+          color: context.shades.up,
+          borderRadius: BorderRadius.circular(Corner.inner),
         ),
         child: Row(
           children: [
@@ -694,13 +700,15 @@ class _Chooser extends StatelessWidget {
                   Text(
                     label,
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: 11, color: colors.muted),
+                        ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     value,
-                    style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(fontSize: 13.5, color: empty ? colors.subtle : colors.text),
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      fontSize: TypeStep.one,
+                      color: empty ? colors.subtle : colors.text,
+                    ),
                   ),
                 ],
               ),

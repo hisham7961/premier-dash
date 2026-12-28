@@ -16,6 +16,7 @@ import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../models/metric.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -99,7 +100,7 @@ class ComplianceScreen extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (duties.isNotEmpty) _links(context, desk, 'legal.compliance.registers', duties),
         ProseText(
@@ -151,7 +152,7 @@ class ComplianceScreen extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: strings('legal.compliance.due.passed'),
@@ -187,7 +188,7 @@ class ComplianceScreen extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (duties.isNotEmpty) _AppliesCard(desk, duties),
         if (view.isNotEmpty)

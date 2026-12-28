@@ -45,7 +45,7 @@ class ClosingWork extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (books.isNotEmpty)
           Panel(
@@ -148,7 +148,7 @@ class _Step extends StatelessWidget {
                 children: [
                   Text(
                     inLanguage(strings, step['label'], step['label_ar']) ?? '',
-                    style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
+                    style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
                   ),
                   ProseText(
                     done

@@ -189,7 +189,7 @@ class _LetterReplyState extends State<LetterReply> {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
+              spacing: Space.two,
               children: [
                 SegmentedButton<String>(
                   segments: [

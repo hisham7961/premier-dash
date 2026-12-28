@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -74,7 +75,7 @@ class _Known extends StatelessWidget {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           ProfileStanding(profile, desk: desk),
           if (profile['version'] == null)
@@ -153,7 +154,7 @@ class ProfileVersions extends StatelessWidget {
     return Column(
       key: const ValueKey('versions'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         AsyncSection<Json>(
           load: desk.repository.draft,
@@ -236,7 +237,7 @@ class _VersionScreenState extends State<VersionScreen> {
           ),
           builder: (context, one) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: [
               PageHead(
                 title: number(one['version']),

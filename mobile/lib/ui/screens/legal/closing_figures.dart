@@ -8,6 +8,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -34,7 +35,7 @@ class ClosingFigures extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         _Checks(desk: desk, one: one),
         AsyncSection<Json>(
@@ -42,7 +43,7 @@ class ClosingFigures extends StatelessWidget {
           load: () => desk.closing.bankAndCash(_id),
           builder: (context, answer) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: [
               _BankAndCash(answer),
               if (mapOrNull(answer['statements']) case final statements?) _Statements(statements),
@@ -185,7 +186,7 @@ class _BankAndCash extends StatelessWidget {
                   inLanguage(strings, account['name'], account['name_ar']) ??
                       '${account['code'] ?? ''}',
                 ),
-                style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
+                style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
               ),
               FigureRow(
                 start: Text(said('balance'), style: theme.textTheme.bodyMedium),
@@ -246,7 +247,7 @@ class _Statements extends StatelessWidget {
           isolated(
             inLanguage(strings, row['name'], row['name_ar']) ?? '${row['code'] ?? said('unnamed')}',
           ),
-          style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
+          style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
         ),
         FigureRow(
           start: Text(said('day'), style: theme.textTheme.bodySmall),
@@ -276,9 +277,9 @@ class _Tax extends StatelessWidget {
 
   /// Every figure missing for one reason, which is the reader's role or books that say nothing of tax:
   /// it is said once.
-  static String? _shut(Strings strings, List<Figure> figures) {
+  static String? _shut(Strings strings, List<StripFigure> figures) {
     final reasons = {
-      for (final Figure(:metric) in figures)
+      for (final StripFigure(:metric) in figures)
         const ['not_permitted', 'not_said_by_own_entries'].contains(metric.reason)
             ? metric.refusalText(strings.isArabic, strings.or, strings('metric.unavailable'))
             : null,
@@ -293,13 +294,14 @@ class _Tax extends StatelessWidget {
     String said(String key) => strings('legal.closing.tax.$key');
     final estimate = Metric.from(mapOf(answer['modelled'])['output_tax']);
     final recorded = [
-      for (final key in _recorded) Figure(said(key), Metric.from(mapOf(answer['recorded'])[key])),
+      for (final key in _recorded)
+        StripFigure(said(key), Metric.from(mapOf(answer['recorded'])[key])),
     ];
     final estimated = [
-      Figure(said('estimate'), estimate),
+      StripFigure(said('estimate'), estimate),
       // A difference needs both sides, and says nothing where one of them is missing.
       if (estimate.isAvailable)
-        Figure(
+        StripFigure(
           said('difference'),
           Metric.from(mapOf(answer['difference'])['output_tax']),
           signed: true,
@@ -311,7 +313,7 @@ class _Tax extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (shut != null)
           Panel(title: said('title'), rows: [NothingYet(shut)])
@@ -374,7 +376,7 @@ class _WorkingPaper extends StatelessWidget {
               FigureRow(
                 start: Text(
                   isolated('${line['tax']}'),
-                  style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
+                  style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
                 ),
                 end: MetricText(Metric.from(line['amount']), strong: true),
               ),
@@ -402,7 +404,7 @@ class _WorkingPaper extends StatelessWidget {
             FigureRow(
               start: Text(
                 said('total'),
-                style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
+                style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
               ),
               end: MetricText(total, strong: true),
             ),

@@ -9,6 +9,7 @@ import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -485,7 +486,7 @@ class _Stands extends StatelessWidget {
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           FigureRow(
             start: ProseText(partCounts(strings, section), style: theme.textTheme.titleMedium),

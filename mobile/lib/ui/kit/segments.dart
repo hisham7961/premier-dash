@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import 'tile.dart';
 import 'touch.dart';
 
 class Segments<T> extends StatelessWidget {
@@ -86,7 +87,10 @@ class Segments<T> extends StatelessWidget {
         final widest = each.fold(0.0, (a, b) => a > b ? a : b);
         final fits =
             room.maxWidth.isFinite && (widest + Space.two) * choices.length <= room.maxWidth;
-        final plate = ShapeDecoration(color: ground ?? shades.up, shape: const StadiumBorder());
+        final plate = ShapeDecoration(
+          color: ground ?? (Ground.isUnder(context) ? shades.up : shades.tile),
+          shape: const StadiumBorder(),
+        );
         if (isWide && fits) {
           return DecoratedBox(
             decoration: plate,
@@ -106,7 +110,10 @@ class Segments<T> extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                children: [for (final at in choices.indexed) one(at.$1, fills: false)],
+                children: [
+                  for (final (at, (value, _)) in choices.indexed)
+                    _InSight(isChosen: value == chosen, child: one(at, fills: false)),
+                ],
               ),
             ),
           ),
@@ -114,6 +121,47 @@ class Segments<T> extends StatelessWidget {
       },
     );
   }
+}
+
+/// Draws the line sideways until the chosen one is in sight.
+class _InSight extends StatefulWidget {
+  const _InSight({required this.isChosen, required this.child});
+
+  final bool isChosen;
+  final Widget child;
+
+  @override
+  State<_InSight> createState() => _InSightState();
+}
+
+class _InSightState extends State<_InSight> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isChosen) _show(Duration.zero);
+  }
+
+  @override
+  void didUpdateWidget(_InSight old) {
+    super.didUpdateWidget(old);
+    if (widget.isChosen && !old.isChosen) _show(Time.base);
+  }
+
+  void _show(Duration within) => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    final line = Scrollable.maybeOf(context);
+    final piece = context.findRenderObject();
+    if (line == null || piece == null) return;
+    line.position.ensureVisible(
+      piece,
+      alignment: 0.5,
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : within,
+      curve: spring,
+    );
+  });
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// One thing that is on or off among others that can be on with it: a filter.

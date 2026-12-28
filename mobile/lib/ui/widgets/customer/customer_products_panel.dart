@@ -303,7 +303,7 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
     final colors = PremierColors.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
     final style = Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: colors.muted, fontSize: 11.5, height: 1.45);
+        ?.copyWith(color: colors.muted, fontSize: TypeStep.zero, height: 1.45);
 
     String figure(int value) {
       final grouped = formats.count(value);
@@ -463,14 +463,17 @@ class _ProductRow extends StatelessWidget {
                   // behind it. Never a literal: a Kuwaiti dinar has three places and a dirham two.
                   decimals: moneyDecimals([row.value.decimals, answer.currencyDecimals]),
                   style: theme.textTheme.bodyLarge?.copyWith(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
+                    fontSize: TypeStep.one,
+                    fontWeight: FontWeight.w500,
                   ),
                 )
               else
                 Text(
                   strings('metric.unavailable'),
-                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 12),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.muted,
+                    fontSize: TypeStep.zero,
+                  ),
                 ),
             ],
           ),
@@ -486,7 +489,10 @@ class _ProductRow extends StatelessWidget {
                     // A stock code is Latin whichever language the screen is in.
                     row.sku!,
                     textDirection: TextDirection.ltr,
-                    style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.muted,
+                      fontSize: TypeStep.zero,
+                    ),
                   ),
                 ...chips,
               ],
@@ -496,14 +502,20 @@ class _ProductRow extends StatelessWidget {
             const SizedBox(height: 3),
             FactsLine(
               facts,
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.muted,
+                fontSize: TypeStep.zero,
+              ),
             ),
           ],
           if (refusal != null) ...[
             const SizedBox(height: 3),
             Text(
               refusal,
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.subtle,
+                fontSize: TypeStep.zero,
+              ),
             ),
           ],
         ],

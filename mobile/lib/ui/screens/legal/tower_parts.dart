@@ -197,7 +197,7 @@ class ShareFold extends StatelessWidget {
                       'of': isolated(formats.count(_whole(input['of']))),
                     })
                   : _tower(strings, 'nothingToCount'),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
             ),
             why: [
               inLanguage(strings, input['counts'], input['counts_ar']),
@@ -346,7 +346,7 @@ class CompaniesOwing extends StatelessWidget {
                       end: Text(
                         formats.count(count),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: count == 0 ? FontWeight.w500 : FontWeight.w700,
+                          fontWeight: count == 0 ? FontWeight.w500 : FontWeight.w500,
                           fontFeatures: const [FontFeature.tabularFigures()],
                           color: count == 0
                               ? PremierColors.of(context).muted
@@ -633,7 +633,7 @@ class PlacesInScope extends StatelessWidget {
       ],
       children: [
         Wrap(
-          spacing: 14,
+          spacing: Space.two,
           runSpacing: 2,
           children: [
             for (final (key, label, tone) in const [
@@ -700,7 +700,7 @@ class NotMeasured extends StatelessWidget {
               for (final label in labels)
                 Text(
                   label,
-                  style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                 ),
               ProseText(why, style: theme.textTheme.bodySmall),
             ],

@@ -10,6 +10,7 @@ import '../../../../models/forecast.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/forecast.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -596,7 +597,7 @@ class MarketScreen extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (mapOrNull(one['parent']) case final parent?)
           RowsCard(title: desk.t('form.parent'), rows: [_other(context, desk, parent)]),
@@ -675,7 +676,7 @@ class _SeriesState extends State<_Series> {
       subtitle: desk.t('series.subtitle'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           const SizedBox.shrink(),
           ChoiceField(
@@ -848,7 +849,7 @@ class _Offers extends StatelessWidget {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           RowsCard(
             title: _t('title'),

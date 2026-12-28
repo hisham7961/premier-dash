@@ -194,7 +194,7 @@ class PenaltyAmount extends StatelessWidget {
       children: [
         MetricText(
           Metric.from(penalty['figure']),
-          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
         ),
         if (basis != null && basis != 'expected')
           Text(strings('legal.risk.penaltyBasis.$basis'), style: theme.textTheme.bodySmall),
@@ -233,7 +233,7 @@ class LegalDeadline extends StatelessWidget {
               text: '${strings.isArabic ? '،' : ','} ${strings('legal.risk.passed')}',
               style: TextStyle(
                 color: PremierColors.of(context).negative,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             ),
         ],

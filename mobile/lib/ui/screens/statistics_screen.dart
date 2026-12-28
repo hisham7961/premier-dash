@@ -170,7 +170,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                             })
                           : strings('statistics.noCoverage'),
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: 11.5, color: colors.subtle),
+                          ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
                     ),
                   ),
                   if (centre.hasCoverage)
@@ -179,7 +179,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         DateTime.parse(centre.coverageEarliest!),
                         DateTime.parse(centre.coverageLatest!),
                       ),
-                      child: Text(strings('range.all_time'), style: const TextStyle(fontSize: 12)),
+                      child: Text(
+                        strings('range.all_time'),
+                        style: const TextStyle(fontSize: TypeStep.zero),
+                      ),
                     ),
                 ],
               ),
@@ -193,7 +196,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     icon: const Icon(Signs.percent, size: 16),
                     label: Text(
                       strings('taxPresentation.${widget.filters.tax}'),
-                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontSize: TypeStep.one, fontWeight: FontWeight.w500),
                     ),
                   ),
                   TextButton.icon(
@@ -204,7 +207,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     icon: const Icon(Signs.insight, size: 16),
                     label: Text(
                       strings('explorer.title'),
-                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontSize: TypeStep.one, fontWeight: FontWeight.w500),
                     ),
                   ),
                 ],
@@ -340,7 +343,7 @@ class _StatisticsPanelCardState extends State<StatisticsPanelCard> {
                     ),
                     child: Text(
                       strings.plural('statistics.showAll', result.totalGroups),
-                      style: const TextStyle(fontSize: 12.5),
+                      style: const TextStyle(fontSize: TypeStep.one),
                     ),
                   ),
                 ),
@@ -350,7 +353,7 @@ class _StatisticsPanelCardState extends State<StatisticsPanelCard> {
                 Text(
                   result.conditions.sourceSentences(arabic).first,
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(fontSize: 10.5, color: colors.subtle, height: 1.5),
+                      ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle, height: 1.5),
                 ),
               ],
             ],
@@ -467,8 +470,11 @@ class _PanelScreenState extends State<PanelScreen> {
               const SizedBox(height: 10),
               Text(
                 sentence,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(fontSize: 11, color: PremierColors.of(context).subtle, height: 1.5),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: TypeStep.zero,
+                  color: PremierColors.of(context).subtle,
+                  height: 1.5,
+                ),
               ),
             ],
           ],

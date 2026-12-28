@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
 import 'signs.dart';
+import 'tile.dart';
 
 /// One choice: what it is set to, and a press to change it. [label] says what the choice is about, to
 /// whoever hears the page or holds a finger on it.
@@ -65,7 +66,11 @@ class ScopePick extends StatelessWidget {
     );
 
     return Material(
-      color: isSet ? shades.bone : shades.tile,
+      color: isSet
+          ? shades.bone
+          : Ground.isUnder(context)
+          ? shades.up
+          : shades.tile,
       borderRadius: BorderRadius.circular(22),
       clipBehavior: Clip.antiAlias,
       child: Row(

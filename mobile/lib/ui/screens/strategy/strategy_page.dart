@@ -9,6 +9,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../state/strategy_view.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/states.dart';
 import '../center/center_frame.dart';
 import 'closed_center.dart';
@@ -153,7 +154,7 @@ class _StrategyPageState extends State<StrategyPage> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ViewBar(
           about: _module.about,
@@ -219,7 +220,7 @@ class _StrategyPageState extends State<StrategyPage> {
   Widget _parts(BuildContext context, StrategySubject subject) => Column(
     key: ValueKey('${subject.desk}'),
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 14,
+    spacing: Space.two,
     children: widget.regions(context, subject),
   );
 }

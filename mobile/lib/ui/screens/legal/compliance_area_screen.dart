@@ -17,6 +17,7 @@ import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -169,7 +170,7 @@ class _Area extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -321,7 +322,7 @@ class _AppliesHere extends StatelessWidget {
                       children: [
                         Text(
                           strings(appliesKey('${line['state']}', planned: desk.planned)),
-                          style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                          style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                         ),
                         if (!shared.contains(why(line)))
                           ProseText(why(line), style: text.bodySmall),

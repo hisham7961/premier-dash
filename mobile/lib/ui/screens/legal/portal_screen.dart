@@ -13,6 +13,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/records.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../kit/head.dart';
 import '../../kit/scope.dart';
 import '../../widgets/choice_menu.dart';
@@ -139,7 +140,7 @@ class _PortalScreenState extends State<PortalScreen> {
         body: SectionedPage(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: [
               if ((_reader?.engagements.length ?? 0) > 1)
                 ScopeLine([
@@ -205,7 +206,7 @@ class _Start extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         RecordHead(
           title: chosenAbove ? purpose : nameOf(strings, engagement['entity']) ?? '',
@@ -363,7 +364,7 @@ class PortalReportsScreen extends StatelessWidget {
       body: SectionedPage(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             RecordHead(title: nameOf(strings, desk.entity) ?? ''),
             ReportsPanel(
@@ -459,7 +460,7 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
       body: SectionedPage(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             RecordHead(
               title: nameOf(strings, _desk.entity) ?? '',

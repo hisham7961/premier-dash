@@ -11,6 +11,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../state/workforce_view.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../kit/passage.dart';
 import '../../../kit/signs.dart';
 import '../../../widgets/choice_menu.dart' show legalEntityName;
@@ -60,7 +61,7 @@ class OfficeSettingsScreen extends StatelessWidget {
         panel: true,
         builder: (context, answer) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [_whole(context, answer), _offices(context, answer)],
         ),
       ),

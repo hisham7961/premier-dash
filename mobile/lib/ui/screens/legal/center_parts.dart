@@ -80,7 +80,7 @@ class CenterParts extends StatelessWidget {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           _onAndOff(context, strings, parts),
           if (waiting.isNotEmpty)

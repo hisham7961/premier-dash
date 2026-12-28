@@ -233,7 +233,7 @@ class HowReached extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         Panel(
           title: title,
@@ -418,7 +418,7 @@ class WhyScreen extends StatelessWidget {
       body: SectionedPage(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             RecordHead(
               title: words.operation(strings, operation),

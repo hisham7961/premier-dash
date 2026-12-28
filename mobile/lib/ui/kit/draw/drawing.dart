@@ -58,8 +58,15 @@ class Measure {
 
 /// One place along a drawing.
 class Plot {
-  const Plot(this.label, this.value, {String? whole, this.isNotYet = false})
-    : whole = whole ?? label;
+  const Plot(
+    this.label,
+    this.value, {
+    String? whole,
+    this.isNotYet = false,
+    this.isPartial = false,
+    this.isEstimate = false,
+    this.isMarked = false,
+  }) : whole = whole ?? label;
 
   /// Short, under its mark. [whole] is said while it is chosen and in the table.
   final String label;
@@ -68,8 +75,23 @@ class Plot {
   /// Null where nobody knows, which is drawn as nothing and said in words.
   final Decimal? value;
 
-  /// It has not happened, or not all of it.
+  /// It has not happened.
   final bool isNotYet;
+
+  /// Some of it has: a month that is not over. What there is of it is known and still not the whole.
+  final bool isPartial;
+
+  /// Worked out from an approximation.
+  final bool isEstimate;
+
+  /// It stands out from the others, and the page says why.
+  final bool isMarked;
+
+  bool get isHatched => isNotYet || isPartial || isEstimate;
+
+  /// Its name, and that it is not all there.
+  String said(Strings strings) =>
+      isHatched ? '$whole · ${strings(isNotYet ? 'kit.notYet' : 'metric.partial')}' : whole;
 
   double? get at => value == null ? null : double.parse('$value');
 }
@@ -183,11 +205,10 @@ class _Table extends StatelessWidget {
 
 /// The name of what is chosen, and its figure.
 class Readout extends StatelessWidget {
-  const Readout(this.name, this.figure, {super.key, this.isNotYet = false});
+  const Readout(this.name, this.figure, {super.key});
 
   final String name;
   final Widget figure;
-  final bool isNotYet;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -197,10 +218,7 @@ class Readout extends StatelessWidget {
       spacing: 10,
       children: [
         figure,
-        Text(
-          isNotYet ? '$name · ${Strings.of(context)('kit.notYet')}' : name,
-          style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-        ),
+        Text(name, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
       ],
     ),
   );

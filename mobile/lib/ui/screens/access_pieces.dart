@@ -228,14 +228,12 @@ class _CarryOverState extends State<CarryOver> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final text = Theme.of(context).textTheme;
-    final colors = PremierColors.of(context);
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: colors.muted.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.muted.withValues(alpha: 0.32)),
+        color: context.shades.up,
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

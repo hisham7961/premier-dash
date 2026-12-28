@@ -14,6 +14,7 @@ import '../../../models/duties.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show LinkLine;
@@ -59,7 +60,7 @@ class FoundSource extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 14,
+    spacing: Space.two,
     children: [
       _standing(context),
       _days(context),

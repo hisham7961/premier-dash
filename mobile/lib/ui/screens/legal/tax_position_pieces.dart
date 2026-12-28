@@ -13,6 +13,7 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/reports.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -102,7 +103,7 @@ class SalesTaxedAbroad extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         Semantics(
           header: true,
@@ -135,9 +136,9 @@ class SalesTaxedAbroad extends StatelessWidget {
         FigureStrip(
           title: named(nameOf(strings, mapOf(row['place']))),
           figures: [
-            Figure(word('base'), Metric.from(row['base'])),
-            Figure(word('home'), Metric.from(row['tax_at_home'])),
-            if (row['tax_there'] != null) Figure(word('there'), Metric.from(row['tax_there'])),
+            StripFigure(word('base'), Metric.from(row['base'])),
+            StripFigure(word('home'), Metric.from(row['tax_at_home'])),
+            if (row['tax_there'] != null) StripFigure(word('there'), Metric.from(row['tax_there'])),
           ],
         ),
         Card(
@@ -210,7 +211,7 @@ class TaxesAbroad extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         Semantics(
           header: true,
@@ -251,7 +252,7 @@ class TaxesAbroad extends StatelessWidget {
             basis: true,
             figures: [
               for (final figure in rowsOf(row['figures']))
-                Figure(
+                StripFigure(
                   inLanguage(strings, figure['label'], figure['label_ar']) ?? '',
                   Metric.from(figure['amount']),
                 ),
@@ -377,7 +378,7 @@ class TaxReports extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         BookChoice(desk.desk, onOdoo: true),
         Panel(

@@ -110,7 +110,7 @@ class WarnLine extends StatelessWidget {
   Widget build(BuildContext context) => ProseText(
     words,
     style: Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: PremierColors.of(context).warning, fontWeight: FontWeight.w600),
+        ?.copyWith(color: PremierColors.of(context).warning, fontWeight: FontWeight.w500),
   );
 }
 
@@ -146,7 +146,7 @@ class KnowledgeRow extends StatelessWidget {
           ProseText(
             isThis ? '$title. ${word('item.now')}' : title,
             style: theme.titleMedium?.copyWith(
-              fontSize: 15,
+              fontSize: TypeStep.two,
               color: withheld != null
                   ? colors.muted
                   : onTap == null

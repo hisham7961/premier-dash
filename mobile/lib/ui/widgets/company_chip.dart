@@ -43,7 +43,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart' show FiltersController;
-import '../../theme/tokens.dart';
+import '../../theme/app_theme.dart';
 import 'primitives.dart' show isolated;
 
 /// An owner-chosen accent, in exactly the shape `CompanyAdminController` validates before
@@ -76,12 +76,6 @@ final Map<Brightness, List<Color>> chipSurfaces = {
 /// on the dark theme's navy card — a company the owner had chosen a colour for, with no colour
 /// on screen.
 const double chipTint = 0.14;
-
-/// The border, quieter than the fill and louder than nothing.
-///
-/// `StatusChip` uses the same share for the same shape, and the two stand next to each other on
-/// every record row, so a different edge weight would read as two unrelated kinds of label.
-const double _chipEdge = 0.3;
 
 /// WCAG 2.2 for body text, which is the bar `docs/DESIGN_SYSTEM.md` holds this product to in
 /// both themes.
@@ -387,51 +381,34 @@ class CompanyChip extends StatelessWidget {
 
     final ink = companyChipInk(companyAccent(resolved), Theme.of(context).brightness);
 
-    final chip = Container(
-      padding: dense
-          ? const EdgeInsets.symmetric(horizontal: 7, vertical: 2)
-          : const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        // The ink at [chipTint], composited over whatever is behind: the card, the sheet or the
-        // app bar. The derivation measured the ink against all of them.
-        color: ink.withValues(alpha: chipTint),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: ink.withValues(alpha: _chipEdge)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // The colour said twice, for the glance that does not read the name. Decorative:
-          // everything it conveys is in the name beside it, which is why it is excluded from
-          // the semantics tree rather than given a label of its own.
-          ExcludeSemantics(
-            child: Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
+    final chip = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Decorative: everything it conveys is in the name beside it, which is why it is excluded
+        // from the semantics tree rather than given a label of its own.
+        ExcludeSemantics(
+          child: Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            // A company's name is its own: whichever script it is written in, it keeps its
+            // direction inside a screen laid out in the other one, without dragging the line's
+            // alignment with it.
+            isolated(name),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: (dense ? context.type.labelSmall : context.type.bodySmall)?.copyWith(
+              color: context.shades.text2,
+              height: 1.25,
             ),
           ),
-          const SizedBox(width: 5),
-          Flexible(
-            child: Text(
-              // A company's name is its own: whichever script it is written in, it keeps its
-              // direction inside a screen laid out in the other one, without dragging the line's
-              // alignment with it. The `isolated` precedent is the filter sheet's account
-              // heading, and the reason an Arabic name in an English list was reading with its
-              // punctuation at the wrong end.
-              isolated(name),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: ink,
-                fontSize: dense ? 11.5 : 12.5,
-                fontWeight: FontWeight.w700,
-                height: 1.25,
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
 
     // A list row is the one place the name may be cut: a record number, a status chip and a

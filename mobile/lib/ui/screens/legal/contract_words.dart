@@ -85,7 +85,7 @@ class _ContractWordsState extends State<ContractWords> {
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
+                spacing: Space.two,
                 children: [
                   if (languages.length > 1)
                     SegmentedButton<String>(
@@ -287,7 +287,7 @@ class _Clause extends StatelessWidget {
                     style: piece.open
                         ? TextStyle(
                             color: colors.warning,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                             decoration: TextDecoration.underline,
                             decorationStyle: TextDecorationStyle.dotted,
                             decorationColor: colors.warning,

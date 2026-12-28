@@ -502,7 +502,9 @@ class _ChoiceSheetState extends State<_ChoiceSheet> with Acts {
                     dense: true,
                     minTileHeight: 48,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Corner.inner),
+                    ),
                     selected: on,
                     selectedColor: colors.brand,
                     selectedTileColor: colors.brand.withValues(alpha: 0.10),

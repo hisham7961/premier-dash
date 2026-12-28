@@ -79,7 +79,7 @@ class _Summary extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: strings('legal.products.onFile'),
@@ -99,17 +99,17 @@ class _Summary extends StatelessWidget {
         ),
         FigureStrip(
           figures: [
-            Figure(
+            StripFigure(
               strings('legal.products.supported'),
               counted(counts.supported),
               kind: MetricKind.count,
             ),
-            Figure(
+            StripFigure(
               strings('legal.products.unfinished'),
               counted(counts.unfinished),
               kind: MetricKind.count,
             ),
-            Figure(
+            StripFigure(
               strings('legal.products.troubled'),
               counted(counts.troubled),
               kind: MetricKind.count,

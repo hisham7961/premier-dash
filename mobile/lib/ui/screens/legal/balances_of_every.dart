@@ -12,6 +12,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/tax_ledger.dart';
 import '../../../state/legal_scope.dart' show ownBooks;
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'each_company.dart';
@@ -84,7 +85,7 @@ class BalancesOfEvery extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (_on(context, companies) case final day?) ProseText(day),
         EachCompany(

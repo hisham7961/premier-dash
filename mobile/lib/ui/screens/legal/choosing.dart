@@ -526,7 +526,7 @@ class _ChooseSheetState extends State<_ChooseSheet> {
               dense: true,
               minTileHeight: 48,
               contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Corner.inner)),
               selected: _isChosen(one),
               selectedColor: colors.brand,
               selectedTileColor: colors.brand.withValues(alpha: 0.10),

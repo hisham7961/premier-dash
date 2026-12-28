@@ -63,7 +63,7 @@ class DocumentLines extends StatelessWidget {
         FigureRow(
           start: opens
               ? LinkText(name, onTap: () => openInvoice(context, desk, shown, of: whose))
-              : ProseText(name, style: theme.titleMedium?.copyWith(fontSize: 15)),
+              : ProseText(name, style: theme.titleMedium?.copyWith(fontSize: TypeStep.two)),
           end: MetricText(Metric.from(shown['untaxed']), strong: true),
         ),
         ProseText(_aboutDocument(context, shown), style: theme.bodySmall),

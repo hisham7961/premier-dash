@@ -86,7 +86,7 @@ class _SecondFactorScreenState extends State<SecondFactorScreen> with Acts {
           listenable: widget.auth,
           builder: (context, _) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: switch ((_codes, _adding)) {
               (final codes?, _) => _shown(context, codes),
               (_, final one?) => _add(context, one),
@@ -306,7 +306,10 @@ class _Devices extends StatelessWidget {
             PanelRow(
               key: ValueKey(session['id']),
               children: [
-                Text(named(session['name']), style: text.titleMedium?.copyWith(fontSize: 15)),
+                Text(
+                  named(session['name']),
+                  style: text.titleMedium?.copyWith(fontSize: TypeStep.two),
+                ),
                 ProseText(
                   session['last_used_at'] == null
                       ? strings('secondFactor.since', {'when': when(session['created_at'])})

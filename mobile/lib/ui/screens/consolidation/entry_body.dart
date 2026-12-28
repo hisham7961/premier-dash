@@ -9,6 +9,7 @@ import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../legal/paper_pieces.dart' show Panel, PanelRow;
@@ -27,7 +28,7 @@ class EntryBody extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         SectionCard(
           title: word('about'),

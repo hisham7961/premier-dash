@@ -299,7 +299,7 @@ class _Body extends StatelessWidget {
                 formats.count((counts['confirmed'] as num?) ?? 0),
                 textDirection: TextDirection.ltr,
                 style: theme.textTheme.displaySmall?.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -584,7 +584,10 @@ class _SelectionBar extends StatelessWidget {
             strings('quality.refreshedAt', {
               'at': isolated(formats.time(refreshedAt!.toIso8601String())),
             }),
-            style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5, color: colors.subtle),
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: TypeStep.zero,
+              color: colors.subtle,
+            ),
           ),
       ],
     );
@@ -662,7 +665,10 @@ class _FindingCard extends StatelessWidget {
                 child: Text(
                   where,
                   textDirection: directionOf(where),
-                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5, color: colors.subtle),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: TypeStep.zero,
+                    color: colors.subtle,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -675,7 +681,7 @@ class _FindingCard extends StatelessWidget {
               child: Text(
                 detail,
                 textDirection: directionOf(detail),
-                style: theme.textTheme.bodyMedium?.copyWith(fontSize: 13.5),
+                style: theme.textTheme.bodyMedium?.copyWith(fontSize: TypeStep.one),
               ),
             ),
 
@@ -724,7 +730,7 @@ class _FindingCard extends StatelessWidget {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: colors.info.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(Corner.mark),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -732,15 +738,15 @@ class _FindingCard extends StatelessWidget {
                   Text(
                     strings('quality.remediation'),
                     style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
+                      fontSize: TypeStep.zero,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     remediation,
                     textDirection: directionOf(remediation),
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 12.5),
+                    style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.one),
                   ),
                 ],
               ),
@@ -757,7 +763,7 @@ class _FindingCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 strings('quality.lastVerified', {'at': isolated(formats.dateTime(verified))}),
-                style: small?.copyWith(fontSize: 11, color: colors.subtle),
+                style: small?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
               ),
             ),
         ],

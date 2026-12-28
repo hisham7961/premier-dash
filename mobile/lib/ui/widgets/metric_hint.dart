@@ -50,8 +50,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../models/definitions.dart';
-import '../../theme/app_theme.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart' hide Figure;
 import 'primitives.dart';
 
 /// The fields of one entry, in the order they answer the reader's questions: what is it made
@@ -269,48 +268,36 @@ Future<void> showMetricHints(BuildContext context, List<KpiDefinition> entries, 
   final strings = Strings.of(context);
   final locale = strings.locale.languageCode;
 
-  return showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (sheet) => DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: entries.length > 2 ? 0.7 : 0.55,
-      maxChildSize: 0.92,
-      builder: (context, controller) => ListView(
-        controller: controller,
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-        children: [
-          if (title != null) ...[
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 12),
-          ],
-          for (final entry in entries) ...[
-            Text(
-              entry.titleIn(locale),
-              textDirection: directionOf(entry.titleIn(locale)),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            Text(
-              // The identifier, which is what an export column or an API answer calls this
-              // figure. Always left to right: it is code, not prose.
-              entry.key,
-              textDirection: TextDirection.ltr,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(fontSize: 11, color: PremierColors.of(context).subtle),
-            ),
-            const SizedBox(height: 10),
-            MetricDefinitionBody(definition: entry, locale: locale),
-            if (entry != entries.last) const Divider(height: 28),
-          ],
-          const SizedBox(height: 4),
+  return openSheet<void>(
+    context,
+    title: title,
+    half: entries.length > 2 ? 0.7 : 0.56,
+    builder: (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final entry in entries) ...[
           Text(
-            strings('hint.index'),
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(fontSize: 11.5, color: PremierColors.of(context).subtle),
+            entry.titleIn(locale),
+            textDirection: directionOf(entry.titleIn(locale)),
+            style: context.type.titleMedium,
           ),
+          Text(
+            // The identifier, which is what an export column or an API answer calls this
+            // figure. Always left to right: it is code, not prose.
+            entry.key,
+            textDirection: TextDirection.ltr,
+            style: context.type.labelSmall?.copyWith(color: context.shades.text3),
+          ),
+          const SizedBox(height: Space.three),
+          MetricDefinitionBody(definition: entry, locale: locale),
+          if (entry != entries.last) const Divider(height: 28),
         ],
-      ),
+        const SizedBox(height: Space.one),
+        Text(
+          strings('hint.index'),
+          style: context.type.labelSmall?.copyWith(color: context.shades.text3),
+        ),
+      ],
     ),
   );
 }
@@ -345,8 +332,8 @@ class MetricDefinitionBody extends StatelessWidget {
                   Text(
                     strings(labelKey),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
+                      fontSize: TypeStep.zero,
+                      fontWeight: FontWeight.w500,
                       color: colors.muted,
                     ),
                   ),
@@ -357,36 +344,13 @@ class MetricDefinitionBody extends StatelessWidget {
                   Text(
                     text,
                     textDirection: directionOf(text),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 13.5),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: TypeStep.one),
                   ),
                 ],
               ),
             ),
         if (caution != null)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: colors.warning.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  strings('definitions.caution'),
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  caution,
-                  textDirection: directionOf(caution),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 13),
-                ),
-              ],
-            ),
-          ),
+          StateLine([Caution(title: strings('definitions.caution'), body: caution)], inFull: true),
       ],
     );
   }

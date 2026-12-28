@@ -9,6 +9,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import '../widgets/primitives.dart' show ProseText;
 import 'act.dart';
 import 'mark.dart';
 import 'signs.dart';
@@ -36,7 +37,10 @@ class Caution {
 /// One line for everything that is to be known before the figures are read. It cannot be put away. A touch says
 /// each of them in full; a screen reader hears them in full at once.
 class StateLine extends StatefulWidget {
-  const StateLine(this.cautions, {super.key, this.act});
+  const StateLine(this.cautions, {super.key, this.act, this.inFull = false});
+
+  /// Said in full without a touch, though nothing in it is grave.
+  final bool inFull;
 
   /// The gravest first.
   final List<Caution> cautions;
@@ -58,7 +62,8 @@ class _StateLineState extends State<StateLine> {
     final shades = context.shades;
     final first = cautions.first;
     final tone = first.news.of(shades);
-    final inFull = _isOpen || cautions.any((one) => one.isGrave);
+    final mayFold = !widget.inFull && !cautions.any((one) => one.isGrave);
+    final inFull = _isOpen || !mayFold;
 
     return Semantics(
       container: true,
@@ -68,9 +73,7 @@ class _StateLineState extends State<StateLine> {
         clipBehavior: Clip.antiAlias,
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
-          onTap: cautions.any((one) => one.isGrave)
-              ? null
-              : () => setState(() => _isOpen = !_isOpen),
+          onTap: mayFold ? () => setState(() => _isOpen = !_isOpen) : null,
           child: AnimatedSize(
             duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : Time.base,
             curve: spring,
@@ -104,13 +107,13 @@ class _StateLineState extends State<StateLine> {
                               one.title,
                               style: context.type.labelLarge?.copyWith(color: one.news.of(shades)),
                             ),
-                            Text(one.body, style: context.type.bodySmall),
+                            ProseText(one.body, style: context.type.bodySmall),
                           ],
                       ],
                     ),
                   ),
                   if (widget.act != null) ...[const SizedBox(width: Space.two), widget.act!],
-                  if (widget.act == null && !cautions.any((one) => one.isGrave))
+                  if (widget.act == null && mayFold)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(start: Space.two),
                       child: Icon(_isOpen ? Signs.up : Signs.down, size: 18, color: shades.text3),
@@ -188,7 +191,7 @@ class Blank extends StatelessWidget {
               Text(title, style: context.type.titleSmall, textAlign: TextAlign.center),
               if (body != null) ...[
                 const SizedBox(height: Space.one),
-                Text(body!, style: context.type.bodyMedium, textAlign: TextAlign.center),
+                ProseText(body!, style: context.type.bodyMedium, textAlign: TextAlign.center),
               ],
               if (act != null) ...[const SizedBox(height: Space.four), act!],
             ],

@@ -439,14 +439,15 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       currency: order.currency,
                       decimals: moneyDecimals([order.currencyDecimals]),
                       style: Theme.of(context).textTheme.bodyLarge
-                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                          ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
                     ),
                     end: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           formats.date(order.dateOrder),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(fontSize: TypeStep.zero),
                         ),
                       ],
                     ),
@@ -617,7 +618,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                       currency: invoice.currency,
                       decimals: moneyDecimals([invoice.currencyDecimals]),
                       style: Theme.of(context).textTheme.bodyLarge
-                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                          ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
                     ),
                     // A credit note is never overdue, whatever its residual says.
                     //
@@ -641,7 +642,8 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                           )
                         : Text(
                             strings('invoices.due', {'date': formats.date(invoice.dueDate)}),
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(fontSize: TypeStep.zero),
                           ),
                   ),
                   if (invoice.amountResidual != null)
@@ -652,12 +654,14 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                         children: [
                           Text(
                             strings('invoices.residual'),
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(fontSize: TypeStep.zero),
                           ),
                           MoneyText(
                             invoice.amountResidual,
                             decimals: moneyDecimals([invoice.currencyDecimals]),
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(fontSize: TypeStep.zero),
                           ),
                         ],
                       ),
@@ -803,7 +807,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                             child: Text(
                               product.sku!,
                               style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(fontSize: 11.5),
+                                  ?.copyWith(fontSize: TypeStep.zero),
                             ),
                           ),
                         if (product.brand != null)
@@ -812,7 +816,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                           product.listPrice,
                           currency: product.currency,
                           decimals: moneyDecimals([product.currencyDecimals]),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(fontSize: TypeStep.zero),
                         ),
                       ],
                     ),

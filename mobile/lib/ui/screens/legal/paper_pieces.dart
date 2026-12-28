@@ -18,9 +18,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/records.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
-import '../../kit/signs.dart';
+import '../../kit/kit.dart' hide Figure;
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
@@ -255,7 +253,7 @@ class RecordPageState<W> extends State<RecordPage<W>> {
         builder: (context, read) => switch (read) {
           (:final record?, :final words?, reason: _) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: widget.regions(context, record, words),
           ),
           _ => Padding(
@@ -285,16 +283,11 @@ class ReachBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: onSheet ? null : theme.colorScheme.surface,
-        border: Border(top: BorderSide(color: theme.dividerTheme.color ?? theme.dividerColor)),
-      ),
+    return ColoredBox(
+      color: onSheet ? context.shades.floating : context.shades.page,
       child: SafeArea(
         top: false,
-        child: Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 10), child: child),
+        child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 10), child: child),
       ),
     );
   }
@@ -535,18 +528,18 @@ class Panel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    return Tile(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 3,
               children: [
-                Semantics(header: true, child: Text(title, style: theme.textTheme.titleMedium)),
+                Headline(title),
                 if (note case final words?) ProseText(words, style: theme.textTheme.bodySmall),
               ],
             ),
@@ -554,10 +547,10 @@ class Panel extends StatelessWidget {
           if (most case final few?)
             FewRows(rows, most: few)
           else
-            for (final row in rows) ...[const Divider(), row],
+            for (final row in rows) ...[const RowLine(), row],
           if (foot case final last?) ...[
             const Divider(),
-            Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 14), child: last),
+            Padding(padding: const EdgeInsets.fromLTRB(18, 12, 18, 16), child: last),
           ],
         ],
       ),
@@ -575,7 +568,7 @@ class PanelRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final body = Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(16, 12, onTap == null ? 16 : 8, 12),
+      padding: EdgeInsetsDirectional.fromSTEB(18, 12, onTap == null ? 18 : 14, 12),
       child: Row(
         children: [
           Expanded(
@@ -613,7 +606,7 @@ class WhoseLine extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     company,
     style: Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: PremierColors.of(context).text, fontWeight: FontWeight.w600),
+        ?.copyWith(color: PremierColors.of(context).text, fontWeight: FontWeight.w500),
   );
 }
 
@@ -628,12 +621,12 @@ class FoldedParts extends StatelessWidget {
   final bool rows;
 
   @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
+  Widget build(BuildContext context) => Tile(
+    padding: EdgeInsets.zero,
     child: Column(
       children: [
         for (final (index, part) in parts.indexed) ...[
-          if (index > 0) const Divider(),
+          if (index > 0) const RowLine(),
           // Not a storage key: whatever scrolls inside would read "open" as how far it had
           // scrolled, and fail.
           FoldedPart(
@@ -656,7 +649,7 @@ class FoldedPart extends StatelessWidget {
     required this.title,
     this.said,
     required this.children,
-    this.inset = 16,
+    this.inset = 18,
     this.rows = false,
     this.open = false,
   });
@@ -729,7 +722,7 @@ class Fact extends StatelessWidget {
               words,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: toneColor(context, tone),
-                fontWeight: tone == null ? null : FontWeight.w600,
+                fontWeight: tone == null ? null : FontWeight.w500,
               ),
             ),
         ],
@@ -755,9 +748,7 @@ class QuoteText extends StatelessWidget {
       margin: const EdgeInsets.only(top: 2),
       padding: const EdgeInsetsDirectional.fromSTEB(12, 2, 0, 2),
       decoration: BoxDecoration(
-        border: BorderDirectional(
-          start: BorderSide(color: colors.muted.withValues(alpha: 0.4), width: 3),
-        ),
+        border: BorderDirectional(start: BorderSide(color: context.shades.edge, width: 2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -857,7 +848,7 @@ class Counted extends StatelessWidget {
           text: isolated(figure),
           style: TextStyle(
             color: toneColor(context, tone) ?? PremierColors.of(context).text,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w500,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
@@ -878,7 +869,7 @@ class SaidText extends StatelessWidget {
     said.text,
     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
       color: toneColor(context, said.tone),
-      fontWeight: said.tone == null ? null : FontWeight.w600,
+      fontWeight: said.tone == null ? null : FontWeight.w500,
     ),
   );
 }

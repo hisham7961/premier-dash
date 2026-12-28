@@ -163,7 +163,11 @@ class Digits extends StatefulWidget {
     this.decimals,
     this.signed = false,
     this.style,
+    this.mayFold = false,
   });
+
+  /// Its currency goes on the next line where there is no room for both, so that no digit is cut.
+  final bool mayFold;
 
   /// Null is written as a dash, and a dash takes no unit.
   final Decimal? value;
@@ -271,8 +275,8 @@ class _DigitsState extends State<Digits> with SingleTickerProviderStateMixin {
       textDirection: TextDirection.ltr,
       // While it runs the reader is told where it goes, not each figure on the way.
       semanticsLabel: passing == null ? null : '$settled$unit${code == null ? '' : ' $code'}',
-      maxLines: 1,
-      softWrap: false,
+      maxLines: widget.mayFold ? null : 1,
+      softWrap: widget.mayFold,
     );
   }
 }

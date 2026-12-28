@@ -131,7 +131,7 @@ class EvidenceRows extends StatelessWidget {
                       : Text(
                           isolated(said(strings, document, 'title')),
                           style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: colors.text, fontWeight: FontWeight.w600),
+                              ?.copyWith(color: colors.text, fontWeight: FontWeight.w500),
                         ),
                 Text(
                   together(strings, [

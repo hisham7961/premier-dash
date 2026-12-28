@@ -281,7 +281,7 @@ class _StepState extends State<_Step> {
         child: Column(
           key: _top,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             if (_isTheirs)
               NoteBox(
