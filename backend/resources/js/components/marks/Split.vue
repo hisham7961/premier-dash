@@ -13,9 +13,11 @@ const props = defineProps({ parts: { type: Array, required: true }, label: { typ
 const { locale } = useI18n();
 const host = ref(null);
 const width = useWidth(host, 800);
-const near = ref(null);
+const near = defineModel('near', { type: String, default: null });
 const sum = computed(() => props.parts.reduce((all, { value }) => all + Number(value), 0) || 1);
 const short = (v) => formatDecimal(String(v), { decimals: 0, locale: locale.value, compact: true });
+/** The parts one after the other by the arrow keys. */
+function step(by) { const all = drawn.value; if (all.length === 0) return; const found = all.findIndex(({ key }) => key === near.value); const next = found < 0 ? 0 : found + (locale.value === 'ar' ? by : -by); near.value = all[Math.min(all.length - 1, Math.max(0, next))].key; }
 const percent = (share) => formatPercent(String(share * 100), { locale: locale.value, decimals: 1 });
 const drawn = computed(() => {
     let gone = 0;
@@ -34,8 +36,8 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 
 <template>
   <div ref="host" class="split">
-    <svg :width="width" :height="height" role="img" :aria-label="said" @pointerleave="near = null">
-      <g v-for="one in drawn" :key="one.key" class="split__part" :class="[`hue-${one.hue}`, { quiet: near && near !== one.key }]" :style="{ '--i': one.i }" @pointerenter="near = one.key">
+    <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" @pointerleave="near = null" @keydown.arrow-left.prevent="step(1)" @keydown.arrow-right.prevent="step(-1)" @keydown.esc="near = null" @blur="near = null">
+      <g v-for="one in drawn" :key="one.key" class="split__part" :class="[`hue-${one.hue}`, { quiet: near && near !== one.key }]" :style="{ '--i': one.i, '--share-ink': `var(--${one.hue}-on)` }" @pointerenter="near = one.key">
         <path :d="one.d" class="split__ground" />
         <path :d="one.d" :fill="one.open ? `url(#hatch-${one.hue})` : `url(#run-${one.hue})`" />
         <g v-if="one.fits" :class="{ over: one.open }"><text :x="one.mid" :y="height / 2 + (one.big ? 10 : 6)" class="split__share" :class="{ big: one.big }">{{ percent(one.share) }}</text></g>
@@ -56,10 +58,10 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 .split__part.quiet { opacity: 0.4; }
 @keyframes lay { from { opacity: 0; transform: translateY(14px); } }
 .split__ground { fill: color-mix(in srgb, var(--hue) 20%, transparent); }
-.split__share { text-anchor: middle; font-size: 14px; font-weight: 600; fill: #fff; }
+.split__share { text-anchor: middle; font-size: 14px; font-weight: var(--weight-name); fill: var(--share-ink); }
 .split__share.big { font-size: 30px; }
 .over .split__share { paint-order: stroke; stroke: var(--fill-b); stroke-width: 7px; stroke-linejoin: round; }
 .split__names { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; padding: 0; list-style: none; font-size: var(--type-0); line-height: 1.4; color: var(--text-2); }
 .split__names li { display: flex; align-items: center; gap: 7px; }
-.split__names b { color: var(--text); font-weight: 600; }
+.split__names b { color: var(--text); font-weight: var(--weight-name); }
 </style>

@@ -102,7 +102,7 @@ test('a calendar has a square for every day, and a day nobody knows is not a qui
 
 test('eight series are told apart by hue, dash and mark, all of them names of the stylesheet', () => {
     const eight = Array.from({ length: 8 }, (_, at) => at);
-    assert.deepEqual(eight.slice(0, 4).map(hueOf), ['var(--in)', 'var(--out)', 'var(--third)', 'var(--fourth)']);
+    assert.deepEqual(eight.slice(0, 4).map(hueOf), ['var(--violet-hue)', 'var(--teal-hue)', 'var(--azure-hue)', 'var(--coral-hue)']);
     assert.equal(new Set([...eight.map(hueOf), REST]).size, 9);
     assert.equal(hueOf(8), hueOf(0));
     assert.equal(dashOf(0), 'none');

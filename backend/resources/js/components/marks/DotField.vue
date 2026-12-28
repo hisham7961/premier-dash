@@ -5,6 +5,7 @@
  */
 import { computed, ref } from 'vue';
 import { useWidth } from '../charts/width.js';
+import { usePointer } from '../charts/pointer.js';
 import { formatNumber } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -18,7 +19,8 @@ const props = defineProps({
 const { locale } = useI18n();
 const host = ref(null);
 const width = useWidth(host, 420);
-const near = ref(null);
+const chosen = ref(null);
+const { at: near, on } = usePointer({ count: () => props.items.length, chosen, to: (i) => props.items[i]?.to ?? null, find: (event, place) => { const i = Math.floor((event.clientX - place.left) / slot.value); return i >= 0 && i < props.items.length ? i : null; } });
 const most = computed(() => Math.max(1, ...props.items.map(({ value }) => Number(value ?? 0))));
 const floor = computed(() => props.height - (props.names ? 24 : 2));
 const slot = computed(() => width.value / Math.max(1, props.items.length));
@@ -34,13 +36,12 @@ const at = computed(() => near.value ?? props.items.length - 1);
 const heads = computed(() => props.items.map((one, i) => ({ ...one, i, x: slot.value * (i + 0.5), y: floor.value - Math.ceil(Math.round(Number(one.value ?? 0) / each.value) / across.value) * pitch.value - 7 })));
 const every = computed(() => Math.max(1, Math.ceil(44 / slot.value)));
 const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.name} ${one.value === null ? '–' : n(one.value)}`).join('، ')}`);
-const point = (event) => { const i = Math.floor((event.clientX - event.currentTarget.getBoundingClientRect().left) / slot.value); near.value = i >= 0 && i < props.items.length ? i : null; };
 defineExpose({ each });
 </script>
 
 <template>
   <div ref="host" class="field" :class="`hue-${hue}`">
-    <svg :width="width" :height="height" role="img" :aria-label="said" @pointermove="point" @pointerleave="near = null">
+    <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <circle v-for="dot in dots" :key="dot.key" :cx="dot.x" :cy="dot.y" :r="pitch * 0.43" class="dot" :class="{ 'dot--now': dot.i === at }" :style="{ '--row': dot.row, '--i': dot.i }" />
       <g v-for="one in heads" :key="one.key" class="head" :class="{ 'head--now': one.i === at }">
         <text v-if="slot > 20 || one.i === at" :x="one.x" :y="one.y" class="head__count">{{ one.value === null ? '–' : n(one.value) }}</text>
@@ -53,9 +54,9 @@ defineExpose({ each });
 <style scoped>
 .field { min-width: 0; }
 svg { display: block; direction: ltr; overflow: visible; font-family: var(--face); font-variant-numeric: tabular-nums; }
-.dot { fill: var(--hue); animation: drop 380ms var(--spring) both; animation-delay: calc(var(--row) * 16ms + var(--i) * 18ms); }
+.dot { fill: var(--hue); animation: drop 380ms var(--spring) both; animation-delay: calc(var(--row) * 12ms + var(--i) * 14ms); }
 .dot--now { fill: var(--now); }
 @keyframes drop { from { opacity: 0; transform: translateY(-14px); } }
 .head text { text-anchor: middle; font-size: 12px; fill: var(--text-3); }
-.head--now text { fill: var(--text); font-weight: 600; }
+.head--now text { fill: var(--text); font-weight: var(--weight-name); }
 </style>

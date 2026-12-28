@@ -27,6 +27,8 @@ import Tile from '../components/layout/Tile.vue';
 import Ages from '../components/marks/Ages.vue';
 import Course from '../components/marks/Course.vue';
 import Dial from '../components/marks/Dial.vue';
+import Falls from '../components/current/Falls.vue';
+import { useFalls } from '../composables/useFalls.js';
 import Hundred from '../components/marks/Hundred.vue';
 import Pair from '../components/marks/Pair.vue';
 import Posts from '../components/marks/Posts.vue';
@@ -172,6 +174,15 @@ const went = computed(() => {
     return parts.map(({ metric, ...one }) => ({ ...one, value: metric.value, open: isEstimate(metric) }));
 });
 
+/* The same way seen from the side, with every account and every kind of expense by its name. */
+const left = computed(() => {
+    const [net, sales] = [profit.value?.net_profit?.value, revenue.value?.ledger_revenue?.value].map((v) => Number(v ?? NaN));
+
+    return Number.isFinite(net) && sales > 0 ? formatPercent((net / sales) * 100, { locale: locale.value, decimals: 1 }) : null;
+});
+const falls = useFalls(() => ({ revenue: revenue.value, profit: profit.value, share: left.value }));
+const nearFall = ref(null);
+
 /* What was invoiced and what came in, month by month, on one scale. */
 const billed = usePanel('invoicing_trend');
 const received = usePanel('collection_trend');
@@ -313,7 +324,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
         <template v-else>
             <FreshnessBanners :freshness="meta?.freshness" :demo-mode="auth.demoMode" />
 
-            <Gripping form="bay" :wide="4" :reach="114" :rows="[286, 250]">
+            <Gripping form="bay" :wide="4" :reach="falls ? 262 : 114" :rows="falls ? [492, 236] : [286, 250]">
               <template #lead="{ grips }">
               <!-- The end of the way, and the band every booked dinar went along. The balance grips into its corner. -->
               <Piece as="section" hue="ink" class="end" :grips="grips" aria-labelledby="end-name">
@@ -335,7 +346,8 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                     </div>
                   </dl>
                 </div>
-                <Split v-if="went.length" class="end__band" :parts="went" :label="t('finance.ledger_revenue')" :height="66" />
+                <Falls v-if="falls" v-model:near="nearFall" class="end__falls" v-bind="falls" :label="t('current.accounts')" :height="336" :most="150" :start="124" />
+                <Split v-else-if="went.length" class="end__band" :parts="went" :label="t('finance.ledger_revenue')" :height="66" />
               </Piece>
               </template>
 
@@ -346,7 +358,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                 <p class="hand__figure big"><FigureText :metric="cash?.cash_position" reason /></p>
                 <template v-if="wayAhead.length">
                   <p class="hand__say">{{ t('look.cash30') }}</p>
-                  <Course class="hand__way" :points="wayAhead" :label="t('look.cash30')" :height="206" :currency="money.currency" :decimals="money.decimals" />
+                  <Course class="hand__way" :points="wayAhead" :label="t('look.cash30')" :height="falls ? 330 : 206" :currency="money.currency" :decimals="money.decimals" />
                 </template>
                 <template v-if="opens('/cash-flow')" #cut><router-link :to="opens('/cash-flow')" class="hand__go" :aria-label="t('look.cash30')"><UiIcon name="opens" class="mirror" :size="20" /></router-link></template>
               </Piece>
@@ -379,7 +391,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                   <p class="owed__figure big"><FigureText :metric="capital?.receivables" :show-currency="false" reason /></p>
                   <p v-if="oldestShare !== null" class="owed__old">{{ t('finance.ageingFinding', { share: formatPercent(oldestShare, { locale, decimals: 0 }) }) }}</p>
                 </div>
-                <Ages class="owed__ages" :items="ageingBars" :label="t('finance.ageing')" :height="134" />
+                <Ages class="owed__ages" :items="ageingBars" :label="t('finance.ageing')" :height="112" />
                 <template #cut><OpenableLink class="hand__go" to="/invoices" :aria-label="t('nav.invoices')"><UiIcon name="opens" class="mirror" :size="20" /></OpenableLink></template>
               </Piece>
 
@@ -410,7 +422,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                 because they say the same money another way.
             -->
             <Sheet :title="t('finance.statement')" :period="period">
-                <SheetPart flush>
+                <SheetPart>
                     <Statement
                         :rows="lines"
                         :currency="money.currency"
@@ -452,7 +464,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                     </dl>
                 </SheetPart>
 
-                <SheetPart v-if="ageing" class="capital__ages" :title="t('finance.ageing')" flush>
+                <SheetPart v-if="ageing" class="capital__ages" :title="t('finance.ageing')">
                     <Bars
                         :items="ageingBars"
                         :currency="money.currency"
@@ -533,57 +545,61 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 <style scoped>
 .at-both :deep(.tile__head) { margin-block-end: 0; }
 .push { margin-block-start: auto; }
-.end { display: flex; flex-direction: column; padding: 22px 24px 18px; }
-.end__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 30px; }
-.end__name { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: 1.3; }
+.end { display: flex; flex-direction: column; padding: var(--space-5) var(--space-5) var(--space-4); }
+.end__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3) var(--space-6); }
+.end__name { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-head); }
 .end__name span { color: var(--text-3); font-weight: 400; }
-.end__figure { margin: 4px 0 0; font-size: clamp(36px, 4.6vw, 66px); line-height: 1.08; font-weight: 600; letter-spacing: -0.02em; }
-.end__under { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-block-start: 6px; }
+.end__figure { margin: var(--space-1) 0 0; font-size: clamp(36px, 4.6vw, 66px); line-height: var(--leading-tight); font-weight: var(--weight-name); }
+.end__under { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-2); }
 .end__before { font-size: var(--type-1); color: var(--text-3); }
-.end__beside { display: flex; gap: 34px; margin: 0; }
-.end__beside > div { display: grid; align-content: start; justify-items: start; gap: 7px; inline-size: 186px; }
+.end__beside { display: flex; gap: var(--space-6); margin: 0; }
+.end__beside > div { display: grid; align-content: start; justify-items: start; gap: var(--space-2); inline-size: 186px; }
+@media (max-width: 719px) { .end__beside { flex: 1 1 100%; gap: var(--space-4); } .end__beside > div { flex: 1 1 0; inline-size: auto; min-inline-size: 0; } }
 .end__beside dt { font-size: var(--type-1); color: var(--text-2); }
-.end__beside dd { margin: 0; white-space: nowrap; font-size: 26px; font-weight: 600; line-height: 1.15; }
-.end__band { margin-block-start: auto; padding-block-start: 14px; }
-.moved { display: inline-flex; padding: 3px 11px; border-radius: 99px; background: var(--control); }
+.end__beside dd { margin: 0; white-space: nowrap; font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
+@media (max-width: 719px) { .end__beside dd { font-size: var(--type-4); } }
+.end__band { margin-block-start: auto; padding-block-start: var(--space-4); }
+.moved { display: inline-flex; padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--control); }
 
-.hand { display: flex; flex-direction: column; padding: 22px 24px 16px; }
-.hand__name { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: 1.3; }
-.hand__figure { margin: 4px 0 0; font-size: 38px; line-height: 1.12; font-weight: 600; letter-spacing: -0.01em; }
-.hand__say { margin: 6px 0 0; font-size: var(--type-1); }
-.hand__way { margin-block: auto 0; margin-inline-end: 66px; }
-.hand__go { display: grid; place-items: center; block-size: 100%; border-radius: 99px; background: var(--on); color: var(--off); transition: scale var(--time-quick) var(--spring); }
+.hand { display: flex; flex-direction: column; padding: var(--space-5) var(--space-5) var(--space-4); }
+.hand__name { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-head); }
+.hand__figure { margin: var(--space-1) 0 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-name); }
+.hand__say { margin: var(--space-2) 0 0; font-size: var(--type-1); }
+.hand__way { margin-block: auto 0; margin-inline-end: var(--space-8); }
+.hand__go { display: grid; place-items: center; block-size: 100%; border-radius: var(--corner-pill); background: linear-gradient(var(--way-a), var(--way-b)); color: var(--way-ink); box-shadow: inset 0 1px 0 var(--lit-a), var(--sheet-shade); transition: scale var(--time-quick) var(--spring); }
 .hand__go:hover { scale: 1.05; }
 
-.keys { display: flex; gap: 16px; margin: 0; font-size: var(--type-0); color: var(--text-2); }
-.keys span { display: flex; align-items: center; gap: 6px; }
-.keys__post { inline-size: 12px; block-size: 12px; border-radius: 4.5px; background: var(--violet); }
-.keys__line { inline-size: 18px; block-size: 3px; border-radius: 2px; background: var(--azure-lit); }
+.keys { display: flex; gap: var(--space-4); margin: 0; font-size: var(--type-0); color: var(--text-2); }
+.keys span { display: flex; align-items: center; gap: var(--space-2); }
+.keys__post { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); background: var(--violet); }
+.keys__line { inline-size: 18px; block-size: 3px; border-radius: var(--corner-mark); background: var(--azure-lit); }
 .at-both { --line-hue: var(--azure-lit); }
-.margin { display: grid; justify-items: center; align-content: end; flex: 1; gap: 10px; }
-.margin__figure { font-size: 34px; font-weight: 600; line-height: 1.1; }
+.margin { display: grid; justify-items: center; align-content: end; flex: 1; gap: var(--space-2); }
+.margin__figure { font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 .margin__of { display: flex; justify-content: space-between; inline-size: 100%; margin: 0; font-size: var(--type-1); color: var(--text-2); }
-.margin__of b { color: var(--text); font-weight: 600; }
+.margin__of b { color: var(--text); font-weight: var(--weight-name); }
 
-.owed { display: flex; gap: 18px; padding: 20px 24px 16px; }
+.owed { display: flex; gap: var(--space-4); padding: var(--space-5) var(--space-5) var(--space-4); }
 .owed__says { flex: 0 0 190px; }
-.owed__figure { margin: 4px 0 10px; font-size: 30px; line-height: 1.12; font-weight: 600; }
-.owed__old { margin: 0; font-size: var(--type-1); line-height: 1.45; }
+.owed__figure { margin: var(--space-1) 0 var(--space-2); font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-name); }
+.owed__old { margin: 0; font-size: var(--type-1); line-height: var(--leading-head); }
 .owed__ages { flex: 1; align-self: end; }
-.owe__figure { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 600; }
-.owe__of { margin: 8px 0 0; font-size: var(--type-0); color: var(--text-2); }
+.owe__figure { margin: 0 0 var(--space-3); font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-name); }
+.owe__of { margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-2); }
 
-.waits { display: flex; flex-direction: column; align-items: start; padding: 20px 24px 18px; }
-.waits__kind { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--type-1); font-weight: 500; }
-.waits__name { margin: 4px 0 0; font-size: 21px; line-height: 1.25; font-weight: 600; }
-.waits__figure { margin: 8px 0 0; font-size: 30px; font-weight: 600; line-height: 1.1; }
-.waits__act { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: auto; padding-inline: 20px; border-radius: 99px; background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: 500; text-decoration: none; }
+.waits { display: flex; flex-direction: column; align-items: start; padding: var(--space-5) var(--space-5) var(--space-4); }
+.waits__kind { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); font-weight: 500; }
+.waits__name { margin: var(--space-1) 0 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.waits__figure { margin: var(--space-2) 0 0; font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
+.waits__act { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: auto; padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: 500; text-decoration: none; }
 .waits__note { margin: auto 0 0; font-size: var(--type-1); }
-.waits__quiet { display: flex; align-items: center; gap: 8px; margin: auto; font-weight: 500; }
+.waits__quiet { display: flex; align-items: center; gap: var(--space-2); margin: auto; font-weight: 500; }
 
 @media (max-width: 719px) { .owed { flex-direction: column; } .owed__says { flex: none; } .owed__ages { align-self: stretch; margin: 0; } }
 @media (min-width: 720px) { .owed { grid-column: 1 / -1; } }
 @media (min-width: 1100px) { .owed { grid-column: span 5; } .waits { grid-column: span 4; } }
+.end__falls { margin-block-start: auto; }
+.is-gripping .end__falls { margin-inline-end: var(--clear); }
 .is-gripping .end__band { margin-inline-end: var(--clear); }
 .statement__act { margin: var(--space-2) 0 0; font-size: var(--type-1); }
 .statement__act a { color: inherit; text-decoration-line: underline; }
@@ -596,7 +612,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 }
 .capital div { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .capital dt { font-size: var(--type-1); color: var(--text-2); }
-.capital dd { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600; }
+.capital dd { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-name); }
 .capital__ages { --of: linear-gradient(90deg, var(--coral-lit), var(--coral)); }
 .capital__total {
     display: flex;
@@ -619,9 +635,9 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .page__go { color: var(--text); }
 
 .slowest__name { font-weight: 500; }
-.habit { display: inline-flex; align-items: center; gap: 10px; }
-.habit__bar { display: flex; gap: 2px; }
-.habit__bar i { inline-size: 5px; block-size: 18px; border-radius: 3px; background: var(--aqua); }
+.habit { display: inline-flex; align-items: center; gap: var(--space-2); }
+.habit__bar { display: flex; gap: var(--space-1); }
+.habit__bar i { inline-size: 5px; block-size: 18px; border-radius: var(--corner-mark); background: var(--aqua); }
 .habit__bar i.late { background: var(--coral); }
 .slowest__late {
     font-size: var(--type-0);

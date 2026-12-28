@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 34689,
-    "web_count": 32023,
+    "count": 34692,
+    "web_count": 32026,
     "handset_count": 22541,
     "keys": [
         "abc.bandCount",
@@ -8183,6 +8183,8 @@
         "inventory.expiringLots",
         "inventory.expiry",
         "inventory.lastDay",
+        "inventory.lastDayOf",
+        "inventory.lot",
         "inventory.lowStock",
         "inventory.noExpiring",
         "inventory.noLowStock",
@@ -20354,6 +20356,7 @@
         "outlook.aheadOne",
         "outlook.anomalies",
         "outlook.anomaliesNote",
+        "outlook.ask",
         "outlook.automatic",
         "outlook.automaticBucket",
         "outlook.basis",

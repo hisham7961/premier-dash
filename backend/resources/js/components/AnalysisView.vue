@@ -17,6 +17,7 @@
 import { computed, defineAsyncComponent } from 'vue';
 import DataTable from './DataTable.vue';
 import EstimateMark from './EstimateMark.vue';
+import FigureText from './ui/FigureText.vue';
 import MoneyText from './MoneyText.vue';
 import RowNotes from './RowNotes.vue';
 import StateBlock from './StateBlock.vue';
@@ -45,6 +46,8 @@ const props = defineProps({
     /** Hide the conditions footer where the surrounding page already states them. */
     conditions: { type: Boolean, default: true },
     chartHeight: { type: Number, default: 260 },
+    /** An answer of one row is written as figures with their names instead of a table of one line. */
+    figures: Boolean,
 });
 
 /*
@@ -274,6 +277,17 @@ function onSort(event) {
                 :height="chartHeight"
             />
 
+            <!-- One row under a head of columns is figures with their names: they are written so, each as large as it deserves. -->
+            <div v-else-if="figures && tableRows.length === 1" class="figures-of">
+                <p v-if="grouped" class="figures-of__whose"><bdi>{{ tableRows[0].__label }}</bdi></p>
+                <dl>
+                    <div v-for="column in columns.slice(1)" :key="column.key" :class="{ 'figures-of__none': !isAvailable(tableRows[0][column.key]) }">
+                        <dt>{{ column.name }}</dt>
+                        <dd class="big"><FigureText :metric="tableRows[0][column.key]" :kind="column.kind" /></dd>
+                    </div>
+                </dl>
+            </div>
+
             <DataTable
                 v-else
                 :columns="columns"
@@ -316,7 +330,7 @@ function onSort(event) {
             <p v-if="orderNote" class="analysis__note">{{ orderNote }}</p>
 
             <!-- A cell says why it is empty and a chart only leaves a gap, so there the note says it. -->
-            <RowNotes :figures="shown" :rows="rows" :name-of="nameOf" :missing="view !== 'table'" />
+            <RowNotes :figures="shown" :rows="rows" :name-of="nameOf" :missing="view !== 'table' || (figures && tableRows.length === 1)" />
 
             <dl v-if="conditions" class="conditions">
                 <div>
@@ -353,6 +367,14 @@ function onSort(event) {
     flex-direction: column;
     gap: var(--space-2);
 }
+/* The first figure leads and the others stand under it, side by side where there is room. */
+.figures-of__whose { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); }
+.figures-of dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-3) var(--space-4); margin: 0; }
+.figures-of dl > :first-child { grid-column: 1 / -1; }
+.figures-of dt { color: var(--text-2); font-size: var(--type-0); line-height: var(--leading-head); }
+.figures-of dd { margin: var(--space-1) 0 0; font-size: var(--figure-small); }
+.figures-of dl > :first-child dd { font-size: var(--figure-middle); }
+.figures-of .figures-of__none dd { color: var(--text-3); }
 /* The figure keeps its own direction; the mark beside it is a word of the page and follows the page's. */
 .cell {
     display: inline-flex;
@@ -389,9 +411,8 @@ function onSort(event) {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-4);
-    margin: var(--space-1) 0 0;
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border);
+    margin: auto 0 0;
+    padding-block-start: var(--space-3);
     font-size: var(--type-0);
     color: var(--text-muted);
 }

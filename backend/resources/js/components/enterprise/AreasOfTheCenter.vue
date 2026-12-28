@@ -42,7 +42,7 @@ const rows = computed(() => props.areas.filter(({ key }) => key !== 'tower').map
 
 <template>
   <Sheet :title="t('enterprise.base.tower.areas')">
-    <SheetPart flush>
+    <SheetPart>
       <ul class="areas">
         <li v-for="row in rows" :key="row.key" class="areas__one">
           <p class="areas__name">

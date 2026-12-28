@@ -55,7 +55,7 @@
 /* A block of colour that is no drawn piece (`layout/Piece.vue`) lays its own ground. Its words take the one ink of the block. */
 .block,
 .on-signal { color: var(--on); }
-.on-signal,
+.on-signal:not(.piece),
 .block:not(.piece) { background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); }
 
 /*

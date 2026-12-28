@@ -12222,6 +12222,7 @@ export default {
         notRecordedFor: 'Not recorded against {metrics} of the figures you chose.',
     },
     outlook: {
+        ask: 'What to extend',
         between: 'Between {low} and {high}.',
         title: 'Outlook',
         subtitle: 'One figure extended forward — with the method used, how wrong it has been, and what a projection is not.',
@@ -12786,6 +12787,8 @@ export default {
         nothingWaits: 'No batch is past its date, no item is at its minimum, and every item has one.',
         estimateNote: 'The estimate values each product at its cost today, not at the cost it was bought for.',
         lastDay: 'Today is the last day',
+        lot: 'Batch number',
+        lastDayOf: 'Last day',
         daysLeft: { one: '1 day left', other: '{n} days left' },
         daysPast: { one: '1 day past', other: '{n} days past' },
         pieces: 'Quantity {n}',
