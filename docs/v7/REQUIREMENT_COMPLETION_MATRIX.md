@@ -21,6 +21,20 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 | an account of the owner (`live`) | 0 |
 | and by somebody who did not build it (`independent`) | 0 |
 
+What was asked for, so that the page says for itself that nothing was left out. A requirement and its subrequirements are rows of their own (`D03.11`, `D11.03.a`); what has to be
+shown of it is a row of its own too, under the test family, the worked example or the scenario that asks for it.
+
+| What | Rows |
+|---|---:|
+| The capabilities D03 to D10, enumerated | 141 |
+| D01, the integration engine, and D02, the data fabric | 32 |
+| D11, the eight supplements | 26 |
+| Worked examples (X), as acceptance cases | 12 |
+| Test families (T), as acceptance cases | 20 |
+| Scenarios from end to end (A to H), as acceptance cases | 8 |
+| Connectors (K) and kinds of file (F.), one row each | 78 |
+| Sections, phases and the owner's order | 137 |
+
 ## Before V7, and how the work is led
 
 | Row | Asked | State | Tried on | What proves it | Missing or limited | Commit and reader |
