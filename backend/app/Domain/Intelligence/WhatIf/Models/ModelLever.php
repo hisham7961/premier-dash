@@ -29,9 +29,16 @@ final readonly class ModelLever
         return self::plain($moved->atLeast($this->least)->atMost($this->most));
     }
 
+    /** With six decimals, and what is less than a hundredth with six digits that say something: a rate of a weak currency is one. */
     public static function plain(Number $number): string
     {
-        $told = (string) $number->told(6);
+        $places = 6;
+
+        while ($places < 18 && $number->isBelow('0.01') && $number->isAbove(0) && $number->times('1'.str_repeat('0', $places - 5))->isBelow(1)) {
+            $places++;
+        }
+
+        $told = (string) $number->told($places);
 
         return str_contains($told, '.') ? rtrim(rtrim($told, '0'), '.') : $told;
     }

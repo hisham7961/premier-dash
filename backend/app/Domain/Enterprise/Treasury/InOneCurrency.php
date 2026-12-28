@@ -11,6 +11,7 @@ use App\Domain\Legal\EntityBooks;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
 use App\Models\LegalEntity;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 
 /**
@@ -38,8 +39,7 @@ final class InOneCurrency
             return ['amount' => $amount, 'rate_on' => null];
         }
 
-        $books = EntityBooks::verifiedCompanies($company);
-        $whose = $this->whose[$company->id.$to] ??= $books === [] ? null : EntityBooks::ratesOf($books, $to);
+        $whose = $this->whose($company, $to);
 
         if ($whose === null) {
             return ['amount' => self::noRate(), 'rate_on' => null];
@@ -54,6 +54,25 @@ final class InOneCurrency
         } catch (MissingExchangeRateException) {
             return ['amount' => self::noRate(), 'rate_on' => null];
         }
+    }
+
+    /** What one of a currency is there in another, for many amounts of one day. Null where there is no rate. */
+    public function rate(LegalEntity $company, string $from, string $to, string $day): ?BigDecimal
+    {
+        $whose = $from === $to ? null : $this->whose($company, $to);
+
+        try {
+            return $from === $to ? BigDecimal::one() : ($whose === null ? null : $this->converter->rateBetween($from, $to, CarbonImmutable::parse($day), $whose));
+        } catch (MissingExchangeRateException) {
+            return null;
+        }
+    }
+
+    private function whose(LegalEntity $company, string $to): ?int
+    {
+        $books = EntityBooks::verifiedCompanies($company);
+
+        return $this->whose[$company->id.$to] ??= $books === [] ? null : EntityBooks::ratesOf($books, $to);
     }
 
     private static function noRate(): Metric

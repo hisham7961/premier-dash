@@ -31,9 +31,6 @@ final readonly class GroupSum
 {
     private const SECTIONS = ['ledger_revenue' => Sections::INCOME, 'operating_expenses' => Sections::EXPENSES];
 
-    /** So many are converted at once to read the rate, which else would lose what stands behind the sixth decimal. */
-    private const MANY = '1000000000';
-
     public function __construct(private CurrencyConverter $rates) {}
 
     /**
@@ -84,11 +81,10 @@ final readonly class GroupSum
     private function rate(string $from, string $to, string $until, ?int $book): array
     {
         $day = CarbonImmutable::parse($until);
-        $of = static fn (Money $many): BigDecimal => $many->amount->dividedBy(self::MANY, 18, RoundingMode::HalfUp);
-        $rate = $of($this->rates->convert(Money::of(self::MANY, $from), $to, $day, $book));
+        $rate = $this->rates->rateBetween($from, $to, $day, $book);
 
         if ($rate->isLessThan('0.01')) {
-            [$from, $to, $rate] = [$to, $from, $of($this->rates->convert(Money::of(self::MANY, $to), $from, $day, $book))];
+            [$from, $to, $rate] = [$to, $from, $this->rates->rateBetween($to, $from, $day, $book)];
         }
 
         return [

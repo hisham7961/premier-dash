@@ -251,6 +251,23 @@ final class WhatArrivedIsCountedOnceTest extends TestCase
         $this->isSpent(['charge', 'gateway', 'p-1'], ['payout', 'gateway', 'po-2']);
     }
 
+    /** 500 were taken for an order of 300 and one of 200, and only the first is named by the payment. */
+    #[Test]
+    public function one_payment_for_two_orders_pays_each_its_part(): void
+    {
+        $this->oneMayDecideUpTo('500');
+        $this->ordered($this->at['store'], '1001', '300', '2026-05-10');
+        $this->ordered($this->at['store'], '1002', '200', '2026-05-10');
+        $this->charged($this->at['gateway'], 'p-1', '500', '2026-05-10', ['order_number' => '1001']);
+        $this->all();
+        $this->tieByHand(['order', 'store', '1001'], ['charge', 'gateway', 'p-1']);
+        $this->tieByHand(['order', 'store', '1002'], ['charge', 'gateway', 'p-1']);
+        $this->all();
+
+        $this->assertSame(['order 1001 > charge p-1 | 300 KWD | tied', 'order 1002 > charge p-1 | 200 KWD | tied'], $this->ties($this->ours));
+        $this->assertSame(['invoice_payment 1001 | 300 - 300 | settled: agreed'], $this->cases($this->ours, 'invoice_payment'), 'What agreed from the start is no case.');
+    }
+
     #[Test]
     public function whichever_days_are_looked_at_the_ties_are_the_same_and_a_night_that_brings_nothing_says_nothing(): void
     {

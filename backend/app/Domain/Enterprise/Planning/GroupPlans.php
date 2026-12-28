@@ -98,7 +98,7 @@ final readonly class GroupPlans
             // The first day of the plan, for the plan and for what happened: a rate that moved is no difference between the two.
             $on = $line->from();
             $rate = $this->rate($line->plan->currency, $currency, $on, $book);
-            $rate === null || $line->plan->currency === $currency || $rates[$line->plan->currency.$on] = ['from' => $line->plan->currency, 'to' => $currency, 'rate' => (string) $rate->strippedOfTrailingZeros(), 'on' => $on];
+            $rate === null || $line->plan->currency === $currency || $rates[$line->plan->currency.$on] = ['from' => $line->plan->currency, 'to' => $currency, 'rate' => CurrencyConverter::rateToRead($rate), 'on' => $on];
 
             foreach ($told as $key => $_) {
                 $told[$key][] = self::at($line->{$key}, $rate, $currency);
@@ -111,7 +111,7 @@ final readonly class GroupPlans
     private function rate(string $from, string $to, string $on, ?int $book): ?BigDecimal
     {
         try {
-            return $from === $to ? BigDecimal::one() : $this->rates->convert(Money::of('1', $from), $to, CarbonImmutable::parse($on), $book)->amount;
+            return $from === $to ? BigDecimal::one() : $this->rates->rateBetween($from, $to, CarbonImmutable::parse($on), $book);
         } catch (MissingExchangeRateException) {
             return null;
         }

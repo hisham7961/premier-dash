@@ -111,6 +111,19 @@ final class WhatCameBackTest extends TestCase
         self::assertSame(($back === '' ? '0' : substr($back, 7)).' KWD', $this->tile('recovered'));
     }
 
+    /** The payment names its bill and says nothing of a refund. The refund names the payment. */
+    public function test_what_a_refund_gave_back_of_a_bill_did_not_come_in(): void
+    {
+        $this->billed('b-2', '40', null, ['state' => 'open', 'number' => 'B-2'] + self::BILL);
+        $this->lookForIt();
+        $this->billed('b-2', '40', null, ['state' => 'paid', 'number' => 'B-2', 'paid' => '40', 'paid_at' => '2026-05-16T07:30:00Z', 'seen_at' => '2026-05-16T07:45:00Z'] + self::BILL);
+        $this->charged($this->at['store'], 'c-9', '40', '2026-05-16', ['invoice_number' => 'B-2', 'captured_at' => '2026-05-16T07:30:00Z', 'seen_at' => '2026-05-16T07:45:00Z']);
+        $this->takeIn($this->at['store'], 'refunds', [['key' => 're-9', 'charge_key' => 'c-9', 'amount' => '15', 'currency' => 'KWD', 'state' => 'done', 'made_at' => '2026-05-16T08:00:00Z', 'seen_at' => '2026-05-16T08:05:00Z']]);
+        $this->tied($this->ownBooks, '2026-04-01', '2026-05-16');
+        $this->lookForIt();
+        self::assertSame(['bill_unpaid b-2 | settled: suspected 40 KWD, back 25'], $this->leaks());
+    }
+
     public function test_a_payment_that_was_there_all_along_did_not_come_back(): void
     {
         $this->ordered($this->at['store'], '1001', '100', '2026-03-01', ['payment_state' => 'unpaid']);

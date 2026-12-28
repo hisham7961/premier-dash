@@ -76,8 +76,8 @@ final readonly class LeftOfOrders
         $rates = [];
 
         foreach ($pairs as $one) {
-            $rate = $this->turned(Money::of('1', $one->cost_currency), $one);
-            $rate === null || $rates[] = [(int) $one->company, $one->cost_currency, $one->currency, $one->day, (string) $rate->amount];
+            $book = [CarbonImmutable::parse($one->day), $one->book === null ? null : (int) $one->book, $one->connection === null ? null : (int) $one->connection];
+            ! $this->rates->canConvert($one->cost_currency, $one->currency, ...$book) || $rates[] = [(int) $one->company, $one->cost_currency, $one->currency, $one->day, (string) $this->rates->rateBetween($one->cost_currency, $one->currency, ...$book)];
         }
 
         if ($rates === []) {

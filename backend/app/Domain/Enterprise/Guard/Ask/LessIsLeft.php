@@ -36,7 +36,7 @@ final class LessIsLeft extends OverACompany
     private const PRICE = 'price';
 
     /** What a cost is told by beside the orders. Where one of them knows nothing of the days before, its cost would look new. */
-    private const TOLD_BY = [CostsOfASale::ADVERTISING => 'ad_days', 'payment_fee' => 'charges', 'delivery' => 'parcels', 'way_back' => 'returns'];
+    private const TOLD_BY = [CostsOfASale::ADVERTISING => 'ad_days', 'payment_fee' => 'charges', 'delivery' => 'parcels', 'way_back' => 'returns', 'dispute' => 'disputes'];
 
     private const NOT_TOLD = ['goods' => true];
 

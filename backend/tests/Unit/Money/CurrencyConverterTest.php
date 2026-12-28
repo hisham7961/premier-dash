@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 /**
@@ -355,6 +356,35 @@ final class CurrencyConverterTest extends TestCase
 
         self::assertSame('10.000', $shared->toResponseString());
         self::assertSame('8.000', $specific->toResponseString());
+    }
+
+    #[Test]
+    public function an_amount_times_the_rate_of_a_weak_currency_is_what_the_amount_converts_to(): void
+    {
+        $date = CarbonImmutable::parse('2026-06-15');
+        $this->rate('LBP', 'KWD', '291000', $date);
+        $this->rate('SAR', 'KWD', '12.2', $date);
+        $converter = CurrencyConverter::make();
+
+        foreach ([['LBP', 'KWD'], ['KWD', 'LBP'], ['LBP', 'SAR'], ['SAR', 'LBP'], ['SAR', 'KWD'], ['KWD', 'KWD']] as [$from, $to]) {
+            $whole = $converter->convert(Money::of('12345678.9', $from), $to, $date, $this->companyId);
+            self::assertSame($whole->toResponseString(), Money::of($converter->rateBetween($from, $to, $date, $this->companyId)->multipliedBy('12345678.9'), $to)->toResponseString(), $from.' in '.$to);
+        }
+
+        $this->expectException(MissingExchangeRateException::class);
+        $converter->rateBetween('EUR', 'KWD', $date);
+    }
+
+    #[Test]
+    #[TestWith(['0.306748466257668712', '0.306748'])]
+    #[TestWith(['3.75', '3.75'])]
+    #[TestWith(['291000', '291000'])]
+    #[TestWith(['0.012345678901', '0.0123457'])]
+    #[TestWith(['0.000003436426116838', '0.00000343643'])]
+    #[TestWith(['0', '0'])]
+    public function a_rate_to_read_has_six_digits_that_say_something(string $rate, string $read): void
+    {
+        self::assertSame($read, CurrencyConverter::rateToRead($rate));
     }
 
     private function rate(string $currency, string $base, string $rate, CarbonImmutable $date, ?int $companyId = null): void

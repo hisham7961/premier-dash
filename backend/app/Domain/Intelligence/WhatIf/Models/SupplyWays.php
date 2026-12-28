@@ -39,7 +39,7 @@ final readonly class SupplyWays implements ScenarioModel
     public function leversOfAPart(): array
     {
         return [
-            new ModelLever('pieces', Unit::NUMBER, '1', '1000000000'), new ModelLever('piece_price', Unit::MONEY, '0', '100000000'), new ModelLever('rate', Unit::TIMES, '0.000001', '1000000', -1, '5', false, '1'),
+            new ModelLever('pieces', Unit::NUMBER, '1', '1000000000'), new ModelLever('piece_price', Unit::MONEY, '0', '100000000'), new ModelLever('rate', Unit::TIMES, '0.000000001', '1000000', -1, '5', false, '1'),
             new ModelLever('shipping', Unit::MONEY, '0', '1000000000', -1, '10'), new ModelLever('duty', Unit::PERCENT, '0', '500', isNeeded: false, usual: '0'), new ModelLever('other', Unit::MONEY, '0', '1000000000', isNeeded: false, usual: '0'),
             new ModelLever('days', Unit::DAYS, '0', '365', -1, '20'), new ModelLever('days_late', Unit::DAYS, '0', '365', -1, '50', false, '0'), new ModelLever('terms_days', Unit::DAYS, '0', '365', isNeeded: false, usual: '0'),
         ];

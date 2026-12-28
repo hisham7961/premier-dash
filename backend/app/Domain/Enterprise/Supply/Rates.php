@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Treasury\InOneCurrency;
 use App\Domain\Money\Money;
 use App\Models\LegalEntity;
+use Brick\Math\BigDecimal;
 
 /** Bills, prices and values in one currency, by the rates of the company, each asked for once in an answer. */
 final class Rates
@@ -41,6 +42,12 @@ final class Rates
         $key = implode('|', [$company, $amount, $from, $to, $day]);
 
         return array_key_exists($key, $this->known) ? $this->known[$key] : $this->known[$key] = $this->in->of($this->company($company), Metric::ok(Money::of($amount, $from)), $to, $day)['amount']->money();
+    }
+
+    /** What one of a currency is in another on a day. Null where there is no rate. */
+    public function between(int $company, string $from, string $to, string $day): ?BigDecimal
+    {
+        return $this->in->rate($this->company($company), trim($from), $to, $day);
     }
 
     private function company(int $id): LegalEntity

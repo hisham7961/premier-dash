@@ -127,11 +127,11 @@ final readonly class SupplyGround implements TellsAGround
             $supplier = $known[$one->supplier] ?? null;
             // Paid in the currency everything stands in, there is no rate and none that could be another.
             $isAbroad = trim((string) $one->currency) !== $ask->currency;
-            $rate = $one->currency === null || ! $isAbroad ? null : $this->rates->turned($one->company, '1', $one->currency, $ask->currency, BusinessTime::today()->toDateString());
+            $rate = $one->currency === null || ! $isAbroad ? null : $this->rates->between($one->company, $one->currency, $ask->currency, BusinessTime::today()->toDateString());
             $days = $supplier === null || $supplier->days === [] ? self::daysOf($one) : self::middle($supplier->days);
             $ways['s'.count($ways)] = ['name' => $one->supplierName, 'values' => array_filter([
                 'pieces' => Present::told($line['ordered'], null, null, P::PURCHASES_VIEW), 'piece_price' => $isAbroad && $rate === null ? Present::unknown($noRate) : Present::told($line['price'], null, null, P::PURCHASES_VIEW),
-                'rate' => $rate === null ? null : Present::told($rate->toDecimalString(), null, null, P::PURCHASES_VIEW), 'days' => Present::told($days === null ? null : (string) $days, null, null, P::PURCHASES_VIEW),
+                'rate' => $rate === null ? null : Present::told((string) $rate, null, null, P::PURCHASES_VIEW), 'days' => Present::told($days === null ? null : (string) $days, null, null, P::PURCHASES_VIEW),
                 'terms_days' => ($supplier->termsDays ?? $one->termsDays) === null ? null : Present::told((string) ($supplier->termsDays ?? $one->termsDays), null, null, P::PURCHASES_VIEW),
             ])];
         }
