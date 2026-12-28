@@ -54,6 +54,8 @@ Thumbs.db
 *.iml
 *.log
 node_modules/
+# A link of that name, too: the tools that photograph the screens are reached through one, and it is this machine's.
+node_modules
 coverage/
 # The register of the design is no measurement of tests.
 !/docs/design/coverage/
