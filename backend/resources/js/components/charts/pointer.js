@@ -26,6 +26,8 @@ export function useOpening() {
  */
 export function usePointer({ count, chosen, find, to = () => null, mirrored = () => false }) {
     const near = ref(null);
+    /** The reader chose, and not the page before them. */
+    const hasChosen = ref(false);
     const { open, opens } = useOpening();
     const at = computed(() => {
         const found = near.value ?? chosen.value;
@@ -36,7 +38,7 @@ export function usePointer({ count, chosen, find, to = () => null, mirrored = ()
     let wasAt = null;
 
     const placed = (event) => find(event, event.currentTarget.getBoundingClientRect());
-    const choose = (index) => { chosen.value = index; near.value = null; };
+    const choose = (index) => { hasChosen.value = true; chosen.value = index; near.value = null; };
     const step = (by) => choose(Math.min(count() - 1, Math.max(0, (at.value ?? (by > 0 ? -1 : count())) + by)));
 
     const on = {
@@ -71,5 +73,5 @@ export function usePointer({ count, chosen, find, to = () => null, mirrored = ()
         },
     };
 
-    return { at, near, on, opens, open };
+    return { at, near, hasChosen, on, opens, open };
 }
