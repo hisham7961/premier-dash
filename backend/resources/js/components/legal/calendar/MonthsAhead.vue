@@ -54,7 +54,7 @@ const says = (on) => t('legal.calendar.onThatDay', { date: formatDate(on, locale
 .one caption { padding: 0 var(--space-1) var(--space-1); color: var(--text); font-size: var(--type-1); font-weight: var(--weight-name); text-align: start; }
 .one th { padding: 0; font-weight: 400; color: var(--text-3); }
 .one td { padding: 0; text-align: center; color: var(--text-3); }
-.one td > * { display: grid; place-items: center; min-block-size: 28px; border-radius: 9px; }
+.one td > * { display: grid; place-items: center; min-block-size: 28px; border-radius: var(--corner-inner); }
 .one td > span { background: var(--rest); }
 .held { color: var(--text); font-weight: var(--weight-name); text-decoration: none; transition: scale var(--time-quick) var(--spring); }
 .held--1 { background: var(--heat-1); }

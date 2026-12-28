@@ -250,9 +250,9 @@ const under = (area) => (area.groups.length > 0
     z-index: 40;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-2);
     inline-size: var(--frame-rail);
-    padding: 14px;
+    padding: var(--space-4);
     border-radius: calc(var(--frame-rail) / 2);
     background: linear-gradient(var(--fill-a), var(--fill-b));
     box-shadow: inset 0 1px 0 var(--lit-a), inset 0 0 0 1px var(--lit-b);
@@ -263,10 +263,10 @@ const under = (area) => (area.groups.length > 0
 .dock__light > * { inset-block-start: auto; block-size: 46%; }
 .dock__house { display: flex; align-items: center; gap: var(--space-3); flex: none; color: var(--text); text-decoration: none; }
 /* The brand is water, and nothing that is counted. */
-.dock__sign { display: grid; place-items: center; flex: none; inline-size: 48px; block-size: 48px; border-radius: 17px 17px 17px var(--corner-mark); background: linear-gradient(150deg, var(--aqua-from), var(--teal-to) 45%, var(--petrol-from)); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5); }
+.dock__sign { display: grid; place-items: center; flex: none; inline-size: 48px; block-size: 48px; border-radius: var(--corner-inner) var(--corner-inner) var(--corner-inner) var(--corner-mark); background: linear-gradient(150deg, var(--aqua-from), var(--teal-to) 45%, var(--petrol-from)); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5); }
 .dock__sign { color: var(--on-bone); }
 .dock__called { display: none; font-size: var(--type-4); font-weight: var(--weight-lead); }
-.dock__list { position: relative; display: flex; flex-direction: column; gap: 6px; min-block-size: 0; margin: auto 0; padding: 0; list-style: none; scrollbar-width: none; }
+.dock__list { position: relative; display: flex; flex-direction: column; gap: var(--space-2); min-block-size: 0; margin: auto 0; padding: 0; list-style: none; scrollbar-width: none; }
 .dock__place {
     position: relative;
     z-index: 1;
@@ -278,12 +278,12 @@ const under = (area) => (area.groups.length > 0
     min-block-size: 48px;
     padding: 0;
     border: 0;
-    border-radius: 24px;
+    border-radius: var(--corner-tile);
     background: rgb(255 255 255 / 0.06);
     color: var(--text-2);
     font: inherit;
     font-size: var(--type-1);
-    line-height: 1.35;
+    line-height: var(--leading-head);
     text-align: start;
     text-decoration: none;
     cursor: pointer;
@@ -292,7 +292,7 @@ const under = (area) => (area.groups.length > 0
 .dock__place:hover { color: var(--text); background: rgb(255 255 255 / 0.15); }
 .dock__place--now, .dock__place--now:hover { color: var(--on-signal); background: none; }
 .dock__place--bare, .dock__place--bare:hover { background: var(--signal); }
-.dock__mark { position: absolute; z-index: 0; border-radius: 24px; background: var(--signal); transform-origin: 0 0; }
+.dock__mark { position: absolute; z-index: 0; border-radius: var(--corner-tile); background: var(--signal); transform-origin: 0 0; }
 .dock__waits { position: absolute; inset-block-start: 11px; inset-inline-end: 11px; inline-size: 9px; block-size: 9px; border-radius: var(--corner-pill); background: var(--coral-hue); box-shadow: 0 0 0 3px var(--fill-a); }
 .dock__waits b { display: none; }
 .dock__place--now .dock__waits { background: var(--on-signal); box-shadow: 0 0 0 3px var(--signal); }
@@ -302,7 +302,7 @@ const under = (area) => (area.groups.length > 0
     position: absolute;
     inset-block-start: 50%;
     inset-inline-start: calc(100% + var(--space-5));
-    padding: 9px var(--space-4);
+    padding: var(--space-2) var(--space-4);
     border-radius: var(--corner-pill);
     background: var(--bone);
     color: var(--on-bone);
@@ -328,19 +328,19 @@ html .dock:not(.dock--named) .dock__place:is(:hover, :focus-visible) .dock__name
     .dock--named { inline-size: var(--frame-open); border-radius: var(--corner-tile); }
     .dock--named .dock__called { display: block; }
     .dock--named .dock__list { margin: var(--space-3) 0 0; overflow-y: auto; }
-    .dock--named .dock__place { justify-content: flex-start; gap: var(--space-3); inline-size: 100%; min-block-size: 44px; padding: 5px 14px; background: none; border-radius: 22px; }
+    .dock--named .dock__place { justify-content: flex-start; gap: var(--space-3); inline-size: 100%; min-block-size: 44px; padding: var(--space-1) var(--space-4); background: none; border-radius: var(--corner-tile); }
     .dock--named .dock__place:hover { background: rgb(255 255 255 / 0.1); }
     .dock--named .dock__place--now, .dock--named .dock__place--now:hover { font-weight: var(--weight-name); background: none; }
     .dock--named .dock__place--bare { background: var(--signal); }
     .dock--named .dock__name { min-inline-size: 0; }
     .dock--named .dock__name .dock__count { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); }
-    .dock--named .dock__waits { position: static; display: grid; place-items: center; flex: none; inline-size: auto; min-inline-size: 22px; block-size: 22px; margin-inline-start: auto; padding-inline: 6px; box-shadow: none; color: var(--coral-on); font-size: var(--type-0); }
+    .dock--named .dock__waits { position: static; display: grid; place-items: center; flex: none; inline-size: auto; min-inline-size: 22px; block-size: 22px; margin-inline-start: auto; padding-inline: var(--space-2); box-shadow: none; color: var(--coral-on); font-size: var(--type-0); }
     .dock--named .dock__waits b { display: block; }
     .dock--named .dock__place--now .dock__waits { color: var(--signal); box-shadow: none; }
     /* The pages of a place hang on the current. */
-    .dock--named .dock__pages { position: relative; display: grid; margin: var(--space-2) 0 var(--space-2); padding: 0; padding-inline-start: 24px; list-style: none; }
-    .dock__pages::before { content: ''; position: absolute; inset-block: 0 16px; inset-inline-start: 23px; inline-size: 2px; border-radius: 2px; background: linear-gradient(var(--aqua-hue), var(--petrol-hue)); }
-    .dock__page { position: relative; display: flex; align-items: center; min-block-size: 34px; padding: 4px 18px; padding-inline-end: var(--space-2); color: var(--text-2); font-size: var(--type-1); line-height: 1.35; text-decoration: none; transition: color var(--time-quick) var(--spring); }
+    .dock--named .dock__pages { position: relative; display: grid; margin: var(--space-2) 0 var(--space-2); padding: 0; padding-inline-start: var(--space-5); list-style: none; }
+    .dock__pages::before { content: ''; position: absolute; inset-block: 0 16px; inset-inline-start: 23px; inline-size: 2px; border-radius: var(--corner-mark); background: linear-gradient(var(--aqua-hue), var(--petrol-hue)); }
+    .dock__page { position: relative; display: flex; align-items: center; min-block-size: 34px; padding: var(--space-1) var(--space-4); padding-inline-end: var(--space-2); color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-head); text-decoration: none; transition: color var(--time-quick) var(--spring); }
     .dock__page:hover { color: var(--text); }
     .dock__page--now { color: var(--text); font-weight: var(--weight-name); }
     .dock__page--now::before { content: ''; position: absolute; inset-block-start: 50%; inset-inline-start: -5px; inline-size: 10px; block-size: 10px; border-radius: var(--corner-pill); background: var(--signal); box-shadow: 0 0 0 4px var(--fill-a); translate: 0 -50%; }
@@ -349,7 +349,7 @@ html .dock:not(.dock--named) .dock__place:is(:hover, :focus-visible) .dock__name
 @media (max-width: 1239px) { .dock__keep, .dock__pages { display: none; } .dock__list { margin-block-end: auto; } .dock--named .dock__name { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); } }
 /* A window lower than the rail: the places stand closer, and go on beneath its edge. */
 @media (max-height: 800px) {
-    .dock { gap: 2px; }
+    .dock { gap: var(--space-1); }
     .dock__list { gap: 0; }
     .dock:not(.dock--named) .dock__place { min-block-size: 42px; }
 }

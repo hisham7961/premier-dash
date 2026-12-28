@@ -78,16 +78,16 @@ const weeks = computed(() => { const all = []; for (let day = Math.ceil(first.va
 .line__gone--open { stroke: color-mix(in srgb, var(--coral-hue) 40%, transparent); }
 .line__ahead { stroke: var(--rest-lit); stroke-width: 10; }
 .line__week { stroke: var(--text-3); stroke-width: 1.5; }
-.line__day { text-anchor: middle; font-size: 12px; fill: var(--text-3); }
+.line__day { text-anchor: middle; font-size: var(--type-0); fill: var(--text-3); }
 .line__stem { stroke: var(--hue); stroke-width: 2; }
 .line__bead { fill: var(--hue); stroke: var(--fill-b, var(--tile)); stroke-width: 3; }
 .line__eye { fill: var(--fill-b, var(--tile)); }
 .line__one { transition: opacity var(--time-quick) var(--spring); animation: mark-appear var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 45ms); }
 .line__today rect { fill: var(--signal); }
-.line__today text { text-anchor: middle; font-size: 12px; font-weight: 600; fill: var(--on-signal); }
+.line__today text { text-anchor: middle; font-size: var(--type-0); font-weight: var(--weight-name); fill: var(--on-signal); }
 .line__today circle { fill: var(--signal); }
-.line__name { position: absolute; display: flex; flex-direction: column; margin: 0; padding-inline-start: 8px; font-size: var(--type-0); line-height: 1.35; color: var(--text-2); pointer-events: none; transition: opacity var(--time-quick) var(--spring); }
-.line__name b { overflow: hidden; color: var(--text); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.line__name--before { padding-inline: 0 8px; text-align: end; }
+.line__name { position: absolute; display: flex; flex-direction: column; margin: 0; padding-inline-start: var(--space-2); font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); pointer-events: none; transition: opacity var(--time-quick) var(--spring); }
+.line__name b { overflow: hidden; color: var(--text); font-weight: var(--weight-name); text-overflow: ellipsis; white-space: nowrap; }
+.line__name--before { padding-inline: 0 var(--space-2); text-align: end; }
 .is-quiet { opacity: 0.35; }
 </style>

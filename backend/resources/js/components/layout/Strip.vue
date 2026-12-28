@@ -38,13 +38,13 @@ const askOf = (item, choices, chosen) => (choices ? { type: 'button', 'aria-pres
 
 <style scoped>
 .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: var(--space-1); padding: var(--space-2); }
-.strip__one { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--corner-inner); background: none; color: var(--text); font: inherit; text-align: start; text-decoration: none; }
-.strip__name { display: flex; align-items: center; gap: var(--space-2); color: var(--text-2); font-size: var(--type-1); line-height: 1.35; }
-.strip__hue { flex: none; inline-size: 10px; block-size: 10px; border-radius: 4px; background: var(--hue); }
+.strip__one { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--corner-inner); background: none; color: var(--text); font: inherit; text-align: start; text-decoration: none; }
+.strip__name { display: flex; align-items: center; gap: var(--space-2); color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-head); }
+.strip__hue { flex: none; inline-size: 10px; block-size: 10px; border-radius: var(--corner-mark); background: var(--hue); }
 .strip__figure { font-size: var(--figure-middle); }
 .strip__figure--danger { color: var(--critical); }
 .strip__figure--warning { color: var(--watch); }
-.strip__under { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin-block-start: auto; color: var(--text-3); font-size: var(--type-0); line-height: 1.4; }
+.strip__under { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin-block-start: auto; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-head); }
 .strip__one--acts { cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
 .strip__one--acts:hover { background: var(--control); }
 .strip__one[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); }

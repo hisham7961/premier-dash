@@ -78,12 +78,12 @@ watch(() => route.path, () => { if (props.open) emit('close'); });
 <style scoped>
 :global(.panel:has(> * .map)), :global(.panel:has(> .map)) { inline-size: min(1240px, 100%); max-inline-size: none; }
 .map { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.map__find :deep(.search__field) { min-block-size: 68px; padding-inline-start: 62px; font-size: var(--type-4); font-weight: var(--weight-name); }
+.map__find :deep(.search__field) { min-block-size: 68px; padding-inline-start: var(--space-8); font-size: var(--type-4); font-weight: var(--weight-name); }
 .map__find :deep(.search__mark) { inset-block-start: 34px; inset-inline-start: var(--space-5); inline-size: 24px; block-size: 24px; color: var(--text); }
 /* What was found takes the place of the map. */
 .map:has(.search__panel) .map__all { display: none; }
 .map__all { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: var(--frame-gap); }
-.map__area { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); min-block-size: 104px; padding: var(--space-4); overflow: clip; border: 0; border-radius: var(--corner-inner); font: inherit; font-size: var(--type-2); font-weight: var(--weight-name); line-height: 1.35; text-align: start; cursor: pointer; animation: mark-appear var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 28ms); transition: scale var(--time-quick) var(--spring), opacity var(--time-quick) var(--spring); }
+.map__area { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); min-block-size: 104px; padding: var(--space-4); overflow: clip; border: 0; border-radius: var(--corner-inner); font: inherit; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); text-align: start; cursor: pointer; animation: mark-appear var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 28ms); transition: scale var(--time-quick) var(--spring), opacity var(--time-quick) var(--spring); }
 .map__area:not(.map__area--on) { box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 0 0 1px var(--line); }
 .map__area:hover { scale: 1.02; }
 .map__area:active { scale: 0.98; }
@@ -93,7 +93,7 @@ watch(() => route.path, () => { if (props.open) emit('close'); });
 .map__area--on { box-shadow: 0 0 0 3px var(--float), 0 0 0 6px var(--bone-of-map); font-weight: var(--weight-lead); }
 .map__all { --bone-of-map: var(--bone); }
 .map__pages { grid-column: 1 / -1; min-width: 0; padding: var(--space-5); border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--tile-a), var(--tile-b)); color: var(--text); }
-.map__head { margin: 0 0 var(--space-3); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: 1.3; }
+.map__head { margin: 0 0 var(--space-3); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .map__parts { columns: 2 200px; column-gap: var(--space-5); }
 .map__part { break-inside: avoid; margin-block-end: var(--space-4); }
 .map__name { margin: 0 0 var(--space-1); font-size: var(--type-0); font-weight: 400; color: var(--text-3); }

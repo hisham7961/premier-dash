@@ -244,6 +244,6 @@ watch(() => filters.query, loadAll, { deep: true });
 .waits__act { display: inline-flex; align-items: center; min-block-size: var(--frame-touch); padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: var(--weight-name); text-decoration: none; }
 .waits__dots { margin-block: var(--space-4) auto; }
 .also__figure { margin: 0; font-size: var(--type-5); }
-.also__says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: 1.5; color: var(--text-2); }
+.also__says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .also__dots { margin-block-start: auto; padding-block-start: var(--space-3); max-inline-size: 240px; }
 </style>

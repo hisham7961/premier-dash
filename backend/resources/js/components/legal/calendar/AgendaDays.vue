@@ -105,7 +105,7 @@ const numberOf = (on) => formatNumber(Number(on.slice(8)), { locale: locale.valu
 .day--named { border-radius: var(--corner-inner); background: color-mix(in srgb, var(--signal) 24%, transparent); padding-inline: var(--space-3); }
 .day__date { margin: 0; line-height: var(--leading-head); }
 .day__date time { display: block; }
-.day__number { display: block; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--text); }
+.day__number { display: block; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; color: var(--text); }
 .day__name { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
 .day__away { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
 .day__away--missed { color: var(--critical); }

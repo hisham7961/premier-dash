@@ -145,6 +145,6 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
 .bar__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .bar__all { min-block-size: var(--frame-touch); padding-inline: var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--tile); color: var(--text); font: inherit; font-size: var(--type-1); cursor: pointer; }
 .bar__all--on { background: var(--bone); color: var(--on-bone); }
-.section-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-5); margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: 1.6; }
+.section-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-5); margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .section-note span { color: var(--text-3); }
 </style>

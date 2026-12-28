@@ -69,7 +69,7 @@ const { locale } = useI18n();
 .day p { margin: 0; }
 .day__date { font-size: var(--type-6); }
 .day__date--words { max-width: 24ch; font-size: var(--type-4); font-weight: var(--weight-name); }
-[dir='rtl'] .day__date { line-height: 1.25; }
+[dir='rtl'] .day__date { line-height: var(--leading-head); }
 .day__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
 .day__away > * { font-size: var(--type-2); }
 .day__what { flex: 1 1 18rem; min-width: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }

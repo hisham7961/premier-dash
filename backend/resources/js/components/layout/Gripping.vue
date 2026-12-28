@@ -52,9 +52,9 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 </template>
 
 <style scoped>
-.gripping { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.gripping { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .gripping > div { display: grid; min-width: 0; }
-.gripping__others { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.gripping__others { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 /* Whatever stands in a place fills it: how wide a tile asks to be is for a grid of twelve. */
 .gripping > div > :deep(*) { grid-column: auto !important; }
 @media (min-width: 720px) { .gripping:not(.is-gripping) > .gripping__others { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

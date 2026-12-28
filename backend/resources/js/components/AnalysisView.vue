@@ -371,8 +371,8 @@ function onSort(event) {
 .figures-of__whose { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); }
 .figures-of dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-3) var(--space-4); margin: 0; }
 .figures-of dl > :first-child { grid-column: 1 / -1; }
-.figures-of dt { color: var(--text-2); font-size: var(--type-0); line-height: 1.4; }
-.figures-of dd { margin: 2px 0 0; font-size: var(--figure-small); }
+.figures-of dt { color: var(--text-2); font-size: var(--type-0); line-height: var(--leading-head); }
+.figures-of dd { margin: var(--space-1) 0 0; font-size: var(--figure-small); }
 .figures-of dl > :first-child dd { font-size: var(--figure-middle); }
 .figures-of .figures-of__none dd { color: var(--text-3); }
 /* The figure keeps its own direction; the mark beside it is a word of the page and follows the page's. */
