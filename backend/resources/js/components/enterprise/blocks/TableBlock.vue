@@ -50,18 +50,24 @@ function goTo(page) {
     question.narrow({ page: there === 1 ? null : there });
 }
 
-/**
- * What a cell says in words, for the line that stands in the place of a column every row agrees on. A figure never
- * leaves the grid: an amount is read against the amounts beside it, and a sum below it must still have its column.
- */
-function writtenCell(column, value) {
-    if (['figure', 'words'].includes(column.type) && column.is_main) return null;
-    if (column.type === 'figure') return null;
+/** What a cell says, written out: a sentence in the reader's language, a day, a state's word. */
+function textOf(column, value) {
+    if (value === null || value === undefined) return null;
     if (column.type === 'state') return sentenceOf(value.said, locale.value);
     if (column.type === 'day') return formatDate(value, locale.value);
     if (column.type === 'moment') return formatDateTime(value, locale.value);
 
     return sentenceOf(value, locale.value) ?? (typeof value === 'object' ? null : String(value));
+}
+/**
+ * What a cell says in words, for the line that stands in the place of a column every row agrees on. A figure never
+ * leaves the grid: an amount is read against the amounts beside it, and a sum below it must still have its column.
+ * Nor do the words the server calls a main one, which are what the rows are told apart by.
+ */
+function writtenCell(column, value) {
+    if (column.type === 'figure' || (column.type === 'words' && column.is_main)) return null;
+
+    return textOf(column, value);
 }
 /** Columns that tell the rows apart, and what the rows here share, said once. */
 const grid = computed(() => sameForAll(props.block.columns, props.block.rows, {
@@ -85,14 +91,23 @@ const isQuiet = (key, value) => isUsual(value, grid.value.usual[key]);
  * the order the server put the columns in, each with the column's own name, and nothing of them is dropped.
  */
 const AS_A_SENTENCE = 48;
-const asNotes = computed(() => (grid.value.columns.length < 4 ? [] : grid.value.columns.slice(1).filter((column) => {
-    if (column.type !== 'words' || column.is_main || column.key === sorted.value.key) return false;
-    const written = props.block.rows.map((row) => writtenCell(column, row.cells[column.key] ?? null) ?? '');
+/** A column the server does call a main one has to be a reading, not a sentence, before it leaves the grid. */
+const AS_A_READING = 120;
+const asNotes = computed(() => {
+    if (grid.value.columns.length < 4) return [];
+    const moved = grid.value.columns.slice(1).filter((column) => {
+        if (column.type !== 'words' || column.key === sorted.value.key) return false;
+        const written = props.block.rows.map((row) => textOf(column, row.cells[column.key] ?? null) ?? '');
+        const letters = written.length === 0 ? 0 : written.reduce((sum, one) => sum + one.length, 0) / written.length;
 
-    return written.length > 0 && written.reduce((sum, one) => sum + one.length, 0) / written.length > AS_A_SENTENCE;
-})));
+        return letters > (column.is_main ? AS_A_READING : AS_A_SENTENCE);
+    });
+
+    // A table whose every column but the name would leave is a list of readings and keeps its last column.
+    return moved.length >= grid.value.columns.length - 1 ? moved.slice(0, -1) : moved;
+});
 const notesOf = (row) => asNotes.value
-    .map((column) => (isQuiet(column.key, row[column.key]) ? null : writtenCell(column, row[column.key] ?? null)))
+    .map((column) => (isQuiet(column.key, row[column.key]) ? null : textOf(column, row[column.key] ?? null)))
     .filter(Boolean).map((one) => isolateFigures(one));
 
 const columns = computed(() => grid.value.columns.filter((column) => !asNotes.value.includes(column)).map((column, at) => ({
@@ -122,7 +137,7 @@ const nameOf = (cells) => {
             Where the cell says no more than what the line under the table says of its column, it is not printed again.
             It is still read out, so that whoever hears the page hears every row whole and never an empty cell.
         -->
-        <span v-if="!isTotal && isQuiet(column.key, value)" class="rows__asUsual">{{ isolateFigures(writtenCell(column, value)) }}</span>
+        <span v-if="!isTotal && isQuiet(column.key, value)" class="rows__asUsual">{{ isolateFigures(textOf(column, value)) }}</span>
         <ViewFigure v-else-if="column.type === 'figure' && value" :metric="value" />
         <StatusChip v-else-if="column.type === 'state' && value" :tone="chipOf(value.tone)" :label="sentenceOf(value.said, locale)" />
         <span v-else-if="column.type === 'day' && value" class="figures">{{ formatDate(value, locale) }}</span>
@@ -146,9 +161,15 @@ const nameOf = (cells) => {
 .rows__tone { margin-inline-end: var(--space-2); vertical-align: middle; }
 .rows__none { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 .rows__forAll { color: var(--text-muted); }
-.rows__notes { margin-block-start: 2px; font-size: var(--type-0); color: var(--text-muted); }
+/*
+ * A reading under a name is one line long and never widens the table: a cell that does not wrap makes the grid as wide
+ * as its longest sentence, which pushed a glossary of 25 readings sideways out of its own sheet.
+ */
+.rows__notes { max-inline-size: 64ch; margin-block-start: 2px; font-size: var(--type-0); color: var(--text-muted); }
 /* A name and its notes want the room a sentence was taking in a column of its own. */
 @media (min-width: 641px) { .rows:has(.rows__notes) :deep(td:first-child) { min-width: 22rem; } }
+/* Where the reading is all the row has beside its name, it has the width the columns were taking. */
+.rows:has(.rows__notes) :deep(tr > td:first-child:last-child) .rows__notes { max-inline-size: 110ch; }
 /* Said under the table, so here it is for the ear alone. */
 .rows__asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
 </style>

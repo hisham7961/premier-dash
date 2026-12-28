@@ -39,10 +39,15 @@ const asked = computed(() => {
         currency ? t('enterprise.ground.inCurrency', { currency }) : t('enterprise.ground.eachItsOwn'),
     ].filter(Boolean);
 });
-const line = computed(() => [
+/**
+ * In the bar the state is a word, and beside it only how many things there are to know, which is what decides whether
+ * anybody opens it. What it rests on and how old it is are the first line behind it: a bar that grows with the length
+ * of a sentence pushes the whole page sideways.
+ */
+const line = computed(() => (weak.value > 0 ? [tn('enterprise.ground.toKnow', weak.value, n(weak.value))] : []));
+const rests = computed(() => [
     there.value > 0 ? tn('enterprise.ground.restsOn', there.value, n(there.value)) : null,
     props.told.as_of ? t('enterprise.ground.asOf', { at: formatDateTime(props.told.as_of, locale.value) }) : null,
-    weak.value > 0 ? tn('enterprise.ground.toKnow', weak.value, n(weak.value)) : null,
 ].filter(Boolean));
 </script>
 
@@ -53,6 +58,7 @@ const line = computed(() => [
       <span v-for="one in line" :key="one" class="figures rests__word">{{ isolateFigures(one) }}</span>
     </template>
     <div class="rests__all">
+      <p v-if="rests.length > 0" class="rests__asked rests__asked--first"><span v-for="one in rests" :key="one" class="figures">{{ isolateFigures(one) }}</span></p>
       <p class="rests__asked"><span v-for="one in asked" :key="one" class="figures">{{ isolateFigures(one) }}</span></p>
       <SourcesCovered v-if="told.coverage.length > 0" :sources="told.coverage" :companies="told.asked.companies" />
       <template v-if="told.gaps.length > 0">
@@ -73,11 +79,14 @@ const line = computed(() => [
 
 <style scoped>
 .rests { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.rests :deep(.drop__opener) { gap: var(--space-2); min-height: 48px; background: var(--tile); }
+/* The bar is one row and keeps its height and its width whatever the answer says. */
+.rests :deep(.drop__opener) { gap: var(--space-2); min-height: 48px; max-inline-size: 22rem; background: var(--tile); }
+.rests :deep(.drop__opener > *) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rests :deep(.drop__opener:hover) { background: var(--up); }
 .rests--partial :deep(.drop__opener), .rests--stale :deep(.drop__opener) { color: var(--watch); }
 .rests__all { max-inline-size: 36rem; padding: var(--space-1) var(--space-4) var(--space-4); }
 .rests__asked { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0; }
+.rests__asked--first { color: var(--text); font-weight: 500; }
 .rests h3 { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .rests ul { margin: 0; padding-inline-start: var(--space-4); }
 .rests :deep(.sources) { padding: 0; }

@@ -51,17 +51,30 @@ const blocks = computed(() => (['empty', 'unavailable'].includes(told.value.stat
 const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavailable', 'withheld'].includes(told.value.state));
 
 /**
- * The first screen: what the view answers with, and beside it what waits for somebody.
+ * The parts of the answer, in the server's order, two to a row where both are short.
  *
- * The server puts the figures first and what wants a hand straight after, and stacked they filled two screens before
- * the register of the area began. A second part stands beside the first where it is short enough to: a few sentences,
- * or a table that is all there is of it. Anything longer stays where the server put it, below.
+ * Stacked, a view of five short parts filled three screens: a row of figures, three rows of what waits, one sentence
+ * about the sources, four rows of work, each with a full width of the page it had no use for. Two short neighbours now
+ * share a row and are read in the order they were given, across and then down; anything that wants the width -- a
+ * register, a drawing, a table that is paged -- keeps it and stands alone.
  */
-const BESIDE_AT_MOST = 5;
-const standsBeside = (block) => block !== undefined && !holdsNothing(block)
-    && (block.kind === 'said' || (block.kind === 'table' && (block.pages ?? 1) <= 1 && block.rows.length <= BESIDE_AT_MOST));
-const first = computed(() => (blocks.value[0]?.kind === 'figures' && standsBeside(blocks.value[1]) ? blocks.value.slice(0, 2) : blocks.value.slice(0, 1)));
-const after = computed(() => blocks.value.slice(first.value.length));
+const SHORT_AT_MOST = 5;
+const isShort = (block) => block.kind === 'said'
+    || (block.kind === 'figures' && block.tiles.length <= SHORT_AT_MOST)
+    || (block.kind === 'table' && (block.pages ?? 1) <= 1 && block.rows.length <= SHORT_AT_MOST);
+/** @returns {object[][]} each row of the answer: one part, or two that are short. */
+const inRows = computed(() => {
+    const rows = [];
+    for (let at = 0; at < blocks.value.length; at += 1) {
+        const [here, next] = [blocks.value[at], blocks.value[at + 1]];
+        if (next !== undefined && isShort(here) && isShort(next)) {
+            rows.push([here, next]);
+            at += 1;
+        } else rows.push([here]);
+    }
+
+    return rows;
+});
 </script>
 
 <template>
@@ -84,10 +97,9 @@ const after = computed(() => blocks.value.slice(first.value.length));
           <UiButton size="sm" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
         </StateBlock>
         <StateBlock v-else-if="told.state === 'unavailable'" state="unknown" :title="t('enterprise.ground.notConnected')" :body="isolateFigures(missing.join(' ')) || t('enterprise.ground.notConnectedBody')" :retryable="false" />
-        <div class="view__first" :class="{ 'view__first--pair': first.length > 1 }">
-          <ViewBlock v-for="block in first" :key="block.key" :block="block" :companies="told.asked.companies" />
+        <div v-for="row in inRows" :key="row[0].key" class="view__row" :class="{ 'view__row--pair': row.length > 1 }">
+          <ViewBlock v-for="block in row" :key="block.key" :block="block" :companies="told.asked.companies" />
         </div>
-        <ViewBlock v-for="block in after" :key="block.key" :block="block" :companies="told.asked.companies" />
         <p v-if="told.withheld.length > 0" class="view__withheld">{{ t('enterprise.ground.withheld') }} <span v-for="one in told.withheld" :key="one.text">{{ said(one) }}</span></p>
         <!-- Taking the answer away is a way out of the page, so it stands at its foot and not over its first figure. -->
         <ViewFile v-if="hasFile" :told="told" :asked="question.asked.value" />
@@ -106,9 +118,9 @@ const after = computed(() => blocks.value.slice(first.value.length));
 <style scoped>
 .view { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .view__answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-.view__first { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-/* The figures and what waits for somebody read as one screen, the figures the wider of the two. */
-@media (min-width: 60rem) { .view__first--pair { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); align-items: start; } }
+.view__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+/* Two short parts read as one screen, the first of the two the wider. */
+@media (min-width: 60rem) { .view__row--pair { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); align-items: start; } }
 .view__about { color: var(--text-muted); }
 .view__withheld { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .view__withheld span + span::before { content: ', '; }
