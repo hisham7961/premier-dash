@@ -567,17 +567,20 @@ final class WhatFollows
             from pair x join p on p.id = x.p_id where x.here = 1 and x.there = 1 and x.is_asked
             on conflict do nothing
             SQL);
-        $this->put(<<<'SQL'
+        // What was found of the payments of these days stands in `ties_found`. Of the others it is what stands already, a question of another
+        // rule as well: so an order and a payment are asked about, or not, whichever days are gone over.
+        $elsewhere = "t.legal_entity_id = {c} and t.from_kind = 'order' and t.to_kind = 'charge' and t.valid_to is null and ((t.state = 'tied' and t.decided_by is not null)
+                        or (t.state in ('tied', 'proposed') and t.rule <> 'same_amount_and_day' and not exists (select 1 from ties_units u where u.unit = 'charge' and u.origin = t.to_origin and u.key = t.to_key)))";
+        $this->put(<<<SQL
             with n as materialized (
                 select n.*, exists (select 1 from ties_units u where u.unit = 'charge' and u.id = n.id) as is_asked from fabric_charges n where n.legal_entity_id = {c} and n.on_day between {a} - 3 and {b} + 3 and n.gone_at is null and n.is_test is not true and n.state in ('captured', 'partly_captured', 'authorised')
                     and n.order_key is null and n.order_number is null and n.invoice_number is null and not exists (select 1 from ties_found t where t.unit = 'charge' and t.to_origin = 'source:' || n.connect_source_id and t.to_key = n.key)
-                    and not exists (select 1 from fabric_ties t where t.legal_entity_id = {c} and t.from_kind = 'order' and t.to_kind = 'charge' and t.to_origin = 'source:' || n.connect_source_id and t.to_key = n.key and t.state = 'tied' and t.valid_to is null
-                        and (t.decided_by is not null or not exists (select 1 from ties_units u where u.unit = 'charge' and u.id = n.id)))
+                    and not exists (select 1 from fabric_ties t where t.to_origin = 'source:' || n.connect_source_id and t.to_key = n.key and {$elsewhere})
             ), pair as (
                 select n.id as n_id, o.id as o_id, count(*) over (partition by n.id) as here, count(*) over (partition by o.id) as there from n join fabric_orders o on o.legal_entity_id = {c} and o.total = n.amount and o.currency = n.currency and o.on_day between n.on_day - 1 and n.on_day + 1 and o.on_day between {a} - 2 and {b} + 2
                 where o.gone_at is null and o.is_test is not true and o.state not in ('cancelled', 'failed') and (o.customer is null or n.customer is null or o.customer = n.customer)
                     and not exists (select 1 from ties_found t where t.from_kind = 'order' and t.to_kind = 'charge' and t.from_origin = 'source:' || o.connect_source_id and t.from_key = o.key)
-                    and not exists (select 1 from fabric_ties t where t.legal_entity_id = {c} and t.from_kind = 'order' and t.to_kind = 'charge' and t.from_origin = 'source:' || o.connect_source_id and t.from_key = o.key and t.state = 'tied' and t.valid_to is null)
+                    and not exists (select 1 from fabric_ties t where t.from_origin = 'source:' || o.connect_source_id and t.from_key = o.key and {$elsewhere})
             )
             insert into ties_found (unit, from_kind, from_source_id, from_origin, from_key, from_day, to_kind, to_source_id, to_origin, to_key, to_day, how, rule, amount, currency, to_amount, to_currency, state, evidence)
             select 'charge', 'order', o.connect_source_id, 'source:' || o.connect_source_id, o.key, o.on_day, 'charge', n.connect_source_id, 'source:' || n.connect_source_id, n.key, n.on_day, 'amount_and_day', 'same_amount_and_day', n.amount, n.currency, n.amount, n.currency, 'proposed',
