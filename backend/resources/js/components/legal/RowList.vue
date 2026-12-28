@@ -3,6 +3,8 @@
  * Things a line apart: what each is, what is known of it in a sentence or two, how it stands, and
  * what may be done about it. For what is read and acted on one by one, where a table is for what is
  * compared.
+ *
+ * Room holds two rows apart and no line does. The state most of them share is said once, beneath.
  */
 import OpenableName from '../OpenableName.vue';
 import StatusChip from '../StatusChip.vue';
@@ -10,8 +12,12 @@ import UiIcon from '../UiIcon.vue';
 import { directionOf } from '../../lib/bilingual.js';
 import { isolateFigures } from '../figureText.js';
 import { useI18n } from '../../i18n/index.js';
+import { useUsualState } from '../../composables/useUsualState.js';
+import ListNotes from './ListNotes.vue';
 
-defineProps({
+defineOptions({ inheritAttrs: false });
+
+const props = defineProps({
     /**
      * `{ key, id?, marked?, name?, to?, followed?, about?, quote?, state?, tone?, done? }`. `about` is a list of
      * sentences, or `{ text, tone }` for one that wants attention; `quote` is what a person wrote;
@@ -24,11 +30,12 @@ defineProps({
 });
 
 const { t, locale } = useI18n();
+const { isSaid, usual } = useUsualState(() => props.rows);
 const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof line === 'string' ? { text: line } : line));
 </script>
 
 <template>
-  <ul class="rows" :class="{ 'rows--bare': bare }">
+  <ul v-bind="$attrs" class="rows" :class="{ 'rows--bare': bare }">
     <li v-for="row in rows" :id="row.id" :key="row.key" class="rows__row" :class="{ 'rows__row--marked': row.marked }">
       <span v-if="row.done !== undefined" class="rows__mark" :class="{ 'rows__mark--done': row.done }">
         <UiIcon v-if="row.done" name="check" :size="13" />
@@ -43,30 +50,30 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
         <p v-if="row.quote" class="rows__quote"><bdi>{{ row.quote }}</bdi></p>
         <slot name="within" :row="row" />
         <!-- Of what the row is about, and so beside its name: on a phone too, where the buttons drop beneath. -->
-        <StatusChip v-if="row.state" class="rows__state" :tone="row.tone" :label="row.state" />
+        <StatusChip v-if="isSaid(row)" class="rows__state" :tone="row.tone" :label="row.state" />
+        <span v-else-if="row.state" class="sr-only">{{ row.state }}</span>
       </div>
       <slot name="aside" :row="row" />
       <div v-if="$slots.acts" class="rows__acts"><slot name="acts" :row="row" /></div>
     </li>
   </ul>
+  <ListNotes v-if="usual.length > 0" :notes="usual" />
 </template>
 
 <style scoped>
 .rows {
+    container-type: inline-size;
     margin: 0;
-    padding: 0;
+    padding: var(--space-2) 0;
     list-style: none;
-    background: var(--surface);
+    background: var(--table-ground, var(--tile));
     border-radius: var(--corner-tile);
 }
-.rows--bare { background: none; border: 0; border-radius: 0; }
+.rows--bare { padding: 0; background: none; border-radius: 0; }
 .rows--bare > .rows__row { padding-inline: 0; }
-.rows__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-5); }
-/* No rule between rows: space and alignment hold them apart, and the head's hairline is the only one (SYSTEM.md, 28 Dec). */
+.rows__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--table-inset, var(--space-5)); }
 .rows__row[id] { scroll-margin-block: 80px; }
 .rows__row--marked { background: var(--up); }
-.rows__row--marked:first-child { border-start-start-radius: var(--corner-tile); border-start-end-radius: var(--corner-tile); }
-.rows__row--marked:last-child { border-end-start-radius: var(--corner-tile); border-end-end-radius: var(--corner-tile); }
 .rows__mark {
     flex: none;
     display: grid;
@@ -90,23 +97,17 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
 /* Beside its mark, on a phone too. */
 .rows__mark + .rows__text { flex-basis: 11rem; }
 .rows__text p { margin: 0; line-height: var(--leading-body); }
-.rows__name { font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.rows__name a { color: var(--brand-ink); text-decoration-line: underline; }
-.rows__name a:hover { text-decoration: underline; }
-.rows__about { max-width: 46rem; font-size: var(--type-1); color: var(--text-muted); }
+.rows__name { font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.rows__name a { color: inherit; }
+.rows__about { max-width: 46rem; font-size: var(--type-1); color: var(--text-2); }
 .rows__name + .rows__about { margin-block-start: var(--space-1); }
 .rows__about:only-child,
-.rows__about:first-child:has(+ .rows__state) { font-size: var(--type-1); color: var(--text); }
-.rows__about--late { font-weight: 500; color: var(--danger-text); }
-.rows__text .rows__quote {
-    max-width: 46rem;
-    margin-block-start: var(--space-2);
-    padding-inline-start: var(--space-3);
-    font-size: var(--type-1);
-    color: var(--text);
-    border-inline-start: 2px solid var(--border-strong);
-}
-@media (max-width: 640px) { .rows__row { padding-inline: var(--space-4); } }
+.rows__about:first-child:has(+ .rows__state) { color: var(--text); }
+.rows__about--late { font-weight: 500; color: var(--critical); }
+.rows__text .rows__quote { max-width: 46rem; margin-block-start: var(--space-2); font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
+.rows__quote::before { content: open-quote; }
+.rows__quote::after { content: close-quote; }
+@media (max-width: 640px) { .rows__row { padding-inline: var(--table-inset, var(--space-4)); } }
 /* A button is taller than the chip and the name beside it, and is read on the same line as they are. */
 .rows__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: calc(-1 * var(--space-1)); }
 .rows__acts:empty { display: none; }

@@ -8,8 +8,8 @@
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import DataTable from '../../DataTable.vue';
-import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import UiButton from '../../UiButton.vue';
 import { cases as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
@@ -48,7 +48,7 @@ const columns = computed(() => [
     { key: 'title', label: t('legal.case.papers.paper'), primary: true, prose: true },
     { key: 'kind', label: t('legal.case.papers.kind') },
     { key: 'marked', label: t('legal.case.papers.marked') },
-    ...(mayMark.value ? [{ key: 'act', label: '' }] : []),
+    ...(mayMark.value ? [{ key: 'act', label: '', align: 'end' }] : []),
 ]);
 
 const named = (row) => titleOf(row, locale.value) ?? t('legal.risk.titleWithheld');
@@ -68,8 +68,8 @@ const liftFields = computed(() => [{ key: 'reason', type: 'long', label: t('lega
 </script>
 
 <template>
-  <PageSection :title="t('legal.case.papers.title')" :subtitle="t('legal.case.papers.note')" :framed="rows.length > 0">
-    <template v-if="mayMark" #actions>
+  <SheetPart :title="t('legal.case.papers.title')" :note="t('legal.case.papers.note')">
+    <template v-if="mayMark" #acts>
       <UiButton variant="secondary" size="sm" @click="mark">{{ t('legal.case.papers.mark') }}</UiButton>
     </template>
     <ResourceState :resource="papers" :rows="2">
@@ -82,7 +82,7 @@ const liftFields = computed(() => [{ key: 'reason', type: 'long', label: t('lega
         </template>
         <template #cell-kind="{ row }">{{ inLanguage(locale, row.classification_label, row.classification_label_ar) }}</template>
         <template #cell-marked="{ row }">{{ isolateFigures(t('legal.case.papers.markedBy', { name: nameIn(row.privileged_by), date: formatDate(row.privileged_at, locale) })) }}</template>
-        <template #cell-act="{ row }"><button type="button" class="lift" @click="lifting = row">{{ t('legal.case.papers.lift') }}</button></template>
+        <template #cell-act="{ row }"><UiButton size="sm" variant="ghost" @click="lifting = row">{{ t('legal.case.papers.lift') }}</UiButton></template>
       </DataTable>
     </ResourceState>
 
@@ -106,13 +106,11 @@ const liftFields = computed(() => [{ key: 'reason', type: 'long', label: t('lega
       @close="lifting = null"
       @done="papers.load()"
     />
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>
-.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .paper { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.paper__why { display: block; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
-.lift { padding: 0; font: inherit; font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
-.lift:hover { text-decoration: underline; }
+.paper__why { display: block; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }
 </style>

@@ -41,7 +41,7 @@ const { t } = useI18n();
     margin: 0;
     font-size: var(--type-1);
     line-height: var(--leading-body);
-    color: var(--text-muted);
+    color: var(--text-2);
 }
-.step__go { font-weight: 500; color: var(--brand-ink); }
+.step__go { font-weight: 500; }
 </style>

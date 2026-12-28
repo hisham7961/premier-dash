@@ -68,9 +68,9 @@ const sent = (page) => page.asked.filter(({ method }) => method !== 'GET').at(-1
 test('the file leads with the case to answer first, and a case with no deadline is not one with nothing due', async () => {
     const text = await read('/legal/cases', answers());
 
-    assert.match(text, /Next deadline\nJan 0?3, 2027\nAppeal against the refusal\nAppeal: Lodged\nExample Court/);
+    assert.match(text, /Next deadline\nJan 0?3, 2027\n[^\n]+\nAppeal against the refusal\nAppeal: Lodged\nExample Court/);
     assert.match(text, /Open, no deadline recorded\n1/);
-    assert.match(text, /Rent increase ?Brought against us\nDispute ?Draft\nBetween the parties\nNo deadline recorded\nNobody yet/);
+    assert.match(text, /Rent increase ?Dispute ?Brought against us ?Between the parties\nDraft\nNobody yet\nNo deadline recorded/);
 });
 
 test('what is chosen in the menus never changes what has to be answered first', async () => {
@@ -78,7 +78,7 @@ test('what is chosen in the menus never changes what has to be answered first', 
         '/legal/entities/1/cases': ({ query }) => (query.get('type') === 'claim' ? file([]) : file([row({ is_overdue: true, action_deadline: '2026-12-01' })], { overdue: 1 })),
     }));
 
-    assert.match(text, /Deadline that has passed\nDec 0?1, 2026/);
+    assert.match(text, /Deadline that has passed\nDec 0?1\n/);
     assert.match(text, /No recorded case matches these filters\./);
 });
 
@@ -140,14 +140,14 @@ test('a case found by the search opens on its own page and not on the list', asy
 test('the matter is whole from any step of it: what was found, the penalty, the objection, the appeal', async () => {
     const text = await read('/legal/cases/3', answers());
 
-    assert.match(text, /The whole matter\nLink a risk\nViolation\nPenalty notice\nDecided\nOct 23, 2026\nPenalty\nThe return was late\nThe case contests its penalty\n4,500\.000 ?KWD ?Imposed by an authority\nObjection\nObjection to the amount\nDecided\nDec 0?4, 2026\nAppeal\nAppeal against the refusal ?This case\nLodged\nAnswer by Jan 0?3, 2027/);
+    assert.match(text, /The whole matter\n[^\n]+\nLink a risk\nViolation\nPenalty notice\nDecided\nOct 23, 2026\nPenalty\nThe return was late\nThe case contests its penalty\n4,500\.000 ?KWD ?Imposed by an authority\nObjection\nObjection to the amount\nDecided\nDec 0?4, 2026\nAppeal\nAppeal against the refusal ?This case\nLodged\nAnswer by Jan 0?3, 2027/);
     assert.match(text, /Case opened: Appeal, Draft/);
 });
 
 test('an open case with no deadline on record does not read as one with nothing due', async () => {
     const text = await read('/legal/cases/3', answers({ '/legal/entities/1/cases/3': one({ action_deadline: null }) }));
 
-    assert.match(text, /Answer by\nNo deadline recorded\nNobody has recorded the day this has to be answered\. That does not mean there is none\./);
+    assert.match(text, /Answer by\nNo deadline recorded\nLodged ?Nobody has recorded the day this has to be answered\. That does not mean there is none\./);
 });
 
 test('a decided case says what was decided, and the next step against it opens already knowing what it contests', async () => {
@@ -162,7 +162,7 @@ test('a decided case says what was decided, and the next step against it opens a
     });
 
     await read('/legal/cases/3', given, {}, async (page) => {
-        assert.match(page.text(), /Decided on Dec 20, 2026\nThe penalty stands\./);
+        assert.match(page.text(), /What was decided\nDec 20\nDecided\n[^]*What was decided\nThe penalty stands\.\nWhat it is about/);
         assert.ok(!page.text().includes('Record what happened next'), 'a closed case is offered another stage');
         await page.click('Appeal this decision');
         await page.fill('Title (In English)', 'Second appeal');

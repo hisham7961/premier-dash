@@ -2,7 +2,8 @@
 /*
  * What one act needs to be told, why it was refused if it was, and the two ways out.
  *
- * The button is the form's own, so Enter in a field presses it.
+ * The button is the form's own, so Enter in a field presses it. What the act does is said beside it, where the hand
+ * is, and is read out with it.
  */
 import { useId } from 'vue';
 import RefusalNote from './RefusalNote.vue';
@@ -15,7 +16,7 @@ defineProps({
     title: { type: String, required: true },
     /** What the button says: the act, and not "OK". */
     action: { type: String, required: true },
-    /** One sentence on what the act does, where the title does not say it. */
+    /** One sentence on what the act does, where the title does not say it. It stands beside the button. */
     body: { type: String, default: null },
     size: { type: String, default: 'md' },
     danger: { type: Boolean, default: false },
@@ -30,21 +31,23 @@ const emit = defineEmits(['close', 'done']);
 
 const { t } = useI18n();
 const form = useId();
+const does = useId();
 </script>
 
 <template>
   <UiModal :open="open" :title="title" :size="size" :holds="holds" @close="emit('close')">
     <form :id="form" class="act" @submit.prevent>
-      <p v-if="body" class="act__body">{{ body }}</p>
       <slot />
       <RefusalNote :reasons="refusals" />
     </form>
     <template #footer="{ goAway }">
+      <p v-if="body" :id="does" class="act__does">{{ body }}</p>
       <slot name="aside" />
       <UiButton variant="secondary" @click="goAway">{{ t('app.cancel') }}</UiButton>
       <UiButton
         type="submit"
         :form="form"
+        :aria-describedby="body ? does : null"
         :variant="danger ? 'danger' : 'primary'"
         :loading="busy"
         :disabled="disabled"
@@ -56,10 +59,6 @@ const form = useId();
 
 <style scoped>
 .act { display: grid; gap: var(--space-3); }
-.act__body {
-    margin: 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
+.act:not(:has(*)) { display: none; }
+.act__does { flex: 1 1 18rem; min-width: 0; margin: 0; align-self: center; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

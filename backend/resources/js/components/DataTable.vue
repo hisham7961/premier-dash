@@ -351,9 +351,9 @@ function ariaSort(column) {
 .tr--link { cursor: pointer; }
 /* Drawn inside the row: the frame round the table cuts off what stands out of it. */
 .tr--link:focus-visible { outline-offset: -2px; }
-.align-start { text-align: start; }
-.align-end { text-align: end; }
-.align-center { text-align: center; }
+.table .align-start { text-align: start; }
+.table .align-end { text-align: end; }
+.table .align-center { text-align: center; }
 
 /*
  * A column of figures and its heading keep to the right in both languages: digits run left to right in both, so that is the

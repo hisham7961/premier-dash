@@ -111,8 +111,7 @@ const opened = ref(null);
 </template>
 
 <style scoped>
-.named { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.named a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.amount { font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.held { font-size: var(--type-1); color: var(--text-muted); }
+.named { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.amount { font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.held { font-size: var(--type-1); color: var(--text-3); }
 </style>

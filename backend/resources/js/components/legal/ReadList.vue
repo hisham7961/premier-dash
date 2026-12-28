@@ -1,7 +1,7 @@
 <script setup>
 /*
- * Things read off a paper, a row each: what it is, what it says, the words it was read from, and
- * what a person may decide about it. `ReadRow` is one of them.
+ * A paper that is read, clause by clause: beside each clause what is said of it, and what a person may decide about
+ * it. `ReadRow` is one of them.
  */
 </script>
 
@@ -12,10 +12,13 @@
 <style scoped>
 .reads {
     container-type: inline-size;
+    display: grid;
+    gap: var(--space-6);
     margin: 0;
-    padding: 0;
+    padding: var(--space-5) var(--table-inset, var(--space-5));
     list-style: none;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
+    background: var(--table-ground, var(--tile));
+    border-radius: var(--corner-tile);
 }
+@media (max-width: 640px) { .reads { padding-inline: var(--table-inset, var(--space-4)); } }
 </style>

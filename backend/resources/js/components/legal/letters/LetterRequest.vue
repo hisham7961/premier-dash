@@ -58,23 +58,23 @@ const subjects = computed(() => ({ en: props.payload.subject, ar: props.payload.
 </template>
 
 <style scoped>
-.request { display: grid; gap: var(--space-2); container-type: inline-size; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
+.request { display: grid; gap: var(--space-3); container-type: inline-size; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
 .request p { margin: 0; }
-.request h3 { margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.request h3 { margin: var(--space-3) 0 0; font-size: var(--type-1); font-weight: 500; color: var(--text-3); }
 .request__head { display: grid; gap: var(--space-1); margin: 0; }
-.request__head > div { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
-.request__head dt { color: var(--text-muted); }
+.request__head > div { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
+.request__head dt { color: var(--text-3); }
 .request__head dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
-.pair { display: grid; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
-.pair:last-of-type { border-block-end: 0; }
+/* The two languages of one paragraph begin on one line, and room parts it from the next. */
+.pair { display: grid; gap: var(--space-2) var(--space-6); }
 .pair p { white-space: pre-line; overflow-wrap: anywhere; }
 .pair__mark { justify-self: start; }
-.quiet { color: var(--text-muted); }
-.open { font-weight: 500; color: var(--warning-text); }
+.quiet { color: var(--text-2); }
+.open { font-weight: 500; color: var(--watch); }
 .request ul { margin: 0; padding: 0; list-style: none; }
-.request a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 @container (min-width: 34rem) {
     .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pair + .pair { margin-block-start: var(--space-2); }
     .pair__mark { grid-column: 1 / -1; }
 }
 </style>
