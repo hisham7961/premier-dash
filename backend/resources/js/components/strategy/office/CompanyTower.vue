@@ -135,7 +135,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
         <Tile v-if="allCases > 0" :title="t('current.openCases')" :wide="3" tint="coral" to="/strategy/incidents">
           <p class="say"><strong class="num">{{ formatNumber(allCases, { locale }) }}</strong></p>
           <div class="pile" aria-hidden="true"><template v-for="one in cases" :key="one.key"><i v-for="n in Math.min(120, one.value)" :key="n" :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }" /></template></div>
-          <Legend class="grave" :items="cases" :decimals="0" :compact="false" />
+          <Legend class="grave" :items="cases" :compact="false" />
         </Tile>
         <Tile v-else-if="guard.isLoading.value" :title="t('current.openCases')" :wide="3"><StateBlock state="loading" :rows="3" /></Tile>
         <Tile v-if="lines.length" :title="t('current.reached')" :wide="4" tint="lime" to="/strategy/objectives">

@@ -51,7 +51,8 @@ test('a fact nobody knows is said to be unknown, and nought is nought', async ()
     const one = await part('FactValue');
     const page = await open(() => () => h('div', [null, { count: 0 }, { value: null, why_none: said('Too little is known.', '') }].map((fact) => h('section', h(one, { fact })))));
 
-    assert.equal(page.text().split('\n').slice(-4).join('|'), 'Not known|0|Not known|Too little is known.');
+    // Beneath whatever a page of the center holds stand its sections.
+    assert.match(page.text(), /\nNot known\n0\nNot known\nToo little is known\.\nAll sections$/);
     page.close();
 });
 
@@ -181,7 +182,7 @@ test('a cell of the grid says how many stand in it, brings them into the list, a
 test('things side by side: one that is not known says so in its own cell', async () => {
     const page = await show('CompareTable', { ...compared, caption: 'Three companies' });
 
-    assert.match(page.text(), /Price of the same cream[\s\S]*11\.900 KWD[\s\S]*12\.500 OMR[\s\S]*out of date[\s\S]*Not known\nShops\n4\n0\n12$/);
+    assert.match(page.text(), /Price of the same cream[\s\S]*11\.900 KWD[\s\S]*12\.500 OMR[\s\S]*out of date[\s\S]*Not known\nShops\n4\n0\n12\nAll sections$/);
     assert.match(page.text(), /It publishes no figures/);
     page.close();
 });

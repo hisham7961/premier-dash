@@ -47,7 +47,7 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 </script>
 
 <template>
-  <Gripping :form="form ?? 'plain'" :wide="form === 'bay' ? 4 : 7" :rows="rows" class="area" :class="{ 'area--alone': !$slots.beside, 'area--plain': !form, 'area--after': besideFirst }">
+  <Gripping :form="form ?? 'plain'" :wide="form === 'bay' ? 4 : 7" :rows="rows" :beside-first="besideFirst" class="area" :class="{ 'area--alone': !$slots.beside, 'area--plain': !form, 'area--after': besideFirst }">
     <template #lead="{ grips }">
     <Tile class="area__lead" rank="lead" :title="label" :period="period" :to="to" :wide="12" :grips="grips">
       <template v-if="$slots.acts" #acts><slot name="acts" /></template>
@@ -115,6 +115,5 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 /* Not in each other: the lead two parts of three, and what stands beside ends on its line. */
 .area--plain :deep(> .gripping__beside) { display: flex; flex-direction: column; gap: var(--space-2); }
 .area--plain :deep(> .gripping__beside > .tile:last-child:not(:first-child)) { flex: 1 1 auto; }
-@media (max-width: 1099px) { .area--after :deep(> .gripping__beside) { order: -1; } }
-@media (min-width: 1100px) { .area--plain:not(.area--alone) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+@media (min-width: 1100px) { .area--plain:not(.area--alone) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .area--plain.area--after :deep(> .gripping__lead) { order: -1; } }
 </style>
