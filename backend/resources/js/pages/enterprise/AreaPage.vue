@@ -99,5 +99,4 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
 .area__way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
 .area { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .area__view { min-width: 0; }
-@media (min-width: 1680px) { .area--listed { grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-5); align-items: start; } }
 </style>

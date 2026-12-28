@@ -80,7 +80,11 @@ test("a control's boundary clears 3:1 against the grounds it sits on", () => {
     holds(['--border-control'], ['--surface', '--bg'], 3);
 
     // The controls a reader types into or opens draw it, and agree.
-    for (const component of ['UiInput', 'UiSelect', 'UiTextArea', 'SearchBox']) {
+    for (const component of ['UiInput', 'UiSelect', 'UiTextArea']) {
         assert.match(source(component), /border:\s*1px solid var\(--(border-control|edge)\)/, `${component} does not bound its control`);
     }
+
+    // The search has no line round it: its mark says what it is, and is seen like a word.
+    assert.match(source('SearchBox'), /\.search__mark \{[^}]*color: var\(--text-3\)/);
+    holds(['--text-3'], ['--tile', '--up'], 4.5);
 });

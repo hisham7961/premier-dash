@@ -12,7 +12,7 @@
  */
 import { computed, useId } from 'vue';
 import { useRoute } from 'vue-router';
-import UiField from '../UiField.vue';
+import BarField from '../frame/BarField.vue';
 import UiSelect from '../UiSelect.vue';
 import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { useEveryEntity, useLegalEntity } from '../../composables/useLegalScope.js';
@@ -68,7 +68,7 @@ const hint = computed(() => (ofEvery.value ? t('legal.frame.everyCompanyNote') :
 </script>
 
 <template>
-  <UiField :label="t('legal.frame.entity')" :hint="hint" :for-id="id">
+  <BarField :label="t('legal.frame.entity')" :hint="hint" :for-id="id">
     <UiSelect :id="id" :model-value="ofEvery ? EVERY : entityId" :options="options" @update:model-value="choose($event)" />
-  </UiField>
+  </BarField>
 </template>

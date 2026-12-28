@@ -36,6 +36,9 @@ import { scopeSummary } from '../composables/companyChips.js';
 import { useI18n } from '../i18n/index.js';
 import UiIcon from './UiIcon.vue';
 
+/** Pages whose rows and figures are not those of the chosen companies: settings, words, and centers with a choice of their own. */
+const HAS_NONE = /^\/(admin|strategy|workforce|enterprise|settings|definitions|notifications|exports|dashboards)(\/|$)/;
+
 const filters = useFilterStore();
 const auth = useAuthStore();
 const route = useRoute();
@@ -60,8 +63,8 @@ const open = ref(false);
  */
 const shown = computed(
     // An adviser chooses an engagement and not companies: those of the entity follow from it.
-    // The strategic center names its own company above every page and the workforce center its office, and a second choice beside it would contradict it.
-    () => auth.companies.length > 1 && !auth.isFromOutside && !String(route?.path ?? '').startsWith('/admin') && !/^\/(strategy|workforce)(\/|$)/.test(route?.path ?? ''),
+    // The strategic and the connectivity center name their own company and the workforce center its office, and a second choice beside it would contradict it.
+    () => auth.companies.length > 1 && !auth.isFromOutside && !HAS_NONE.test(route?.path ?? ''),
 );
 
 const scope = computed(() => scopeSummary(auth.companies, filters.companies));
@@ -129,20 +132,22 @@ const namedOne = computed(
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    padding: var(--space-2) var(--space-4);
+    padding: 0 var(--space-4);
     border-radius: var(--corner-pill);
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
+    border: 0;
+    background: var(--tile);
     color: var(--text);
     font: inherit;
     font-size: var(--type-1);
-    font-weight: 500;
     cursor: pointer;
-    min-height: 36px;
+    min-height: 48px;
+    white-space: nowrap;
+    transition: background-color var(--time-quick) var(--spring);
     max-inline-size: 100%;
 }
 .pill:hover {
-    border-color: var(--brand-500);
+    background: var(--up);
 }
 .pill__caret { color: var(--text-3); }
+@media (max-width: 899px) { .pill { min-height: 44px; } }
 </style>

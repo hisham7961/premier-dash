@@ -133,5 +133,5 @@ const style = computed(() => companyChipStyle(resolved.value));
 }
 /* A table cell is the one place the name may be cut: eight columns and a long company name otherwise push the figures off the
    page. The full name is on the element's `title`, and the record spells it out among its facts. */
-.company--sm .company__name { max-inline-size: 14ch; }
+td .company--sm .company__name { max-inline-size: 14ch; }
 </style>

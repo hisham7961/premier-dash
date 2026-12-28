@@ -51,21 +51,23 @@ const connection = computed(() => activeConnectionName(auth.companies, filters.c
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    padding: var(--space-2) var(--space-4);
+    padding: 0 var(--space-4);
     border-radius: var(--corner-pill);
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
+    border: 0;
+    background: var(--tile);
     color: var(--text);
     font: inherit;
     font-size: var(--type-1);
-    font-weight: 500;
     cursor: pointer;
-    min-height: 36px;
+    min-height: 48px;
+    white-space: nowrap;
+    transition: background-color var(--time-quick) var(--spring);
 }
 .pill:hover {
-    border-color: var(--brand-500);
+    background: var(--up);
 }
 .pill__caret { color: var(--text-3); }
+@media (max-width: 899px) { .pill { min-height: 44px; } }
 /* A hairline, not a middle dot: the account is a second fact about the scope rather than a
    continuation of the period. */
 .pill__rule {

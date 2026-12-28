@@ -1,7 +1,11 @@
 <script setup>
-/* Title, the scope and date pills, and whatever the page wants beside them. */
+/*
+ * The head of a page: its name, whose figures and which days in the command bar, and under it one line at most, what the
+ * page is for and what can be done here.
+ */
 import { useRoute } from 'vue-router';
 import DateRangePill from './DateRangePill.vue';
+import InBar from './frame/InBar.vue';
 import ScopePill from './ScopePill.vue';
 import { tabShown, useWindowName } from '../composables/useWindowName.js';
 import { useI18n } from '../i18n/index.js';
@@ -24,33 +28,26 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
 
 <template>
     <header class="head">
-        <div class="head__text">
-            <!--
-                <bdi> in both: a record screen puts a document number in the title and the party's
-                own name underneath, and a Latin name inside an Arabic page otherwise has its
-                trailing punctuation moved to the other end — "AlNahda Trading Co." was being shown
-                as ".AlNahda Trading Co". The words take their direction from themselves, and the
-                line stays on the side the page begins on.
-            -->
-            <h1 class="t-h1 head__title"><bdi>{{ title }}</bdi></h1>
-            <p v-if="subtitle" class="t-body-sm head__subtitle"><bdi>{{ subtitle }}</bdi></p>
-        </div>
+        <!--
+            <bdi> in both: a record screen puts a document number in the title and the party's
+            own name underneath, and a Latin name inside an Arabic page otherwise has its
+            trailing punctuation moved to the other end — "AlNahda Trading Co." was being shown
+            as ".AlNahda Trading Co". The words take their direction from themselves, and the
+            line stays on the side the page begins on.
+        -->
+        <InBar place="name"><h1 class="t-h1 head__title" :title="title"><bdi>{{ title }}</bdi></h1></InBar>
+        <p v-if="subtitle" class="head__subtitle"><bdi>{{ subtitle }}</bdi></p>
         <div class="head__side">
-            <slot name="actions" />
             <!--
-                The scope pill is not behind `showRange`, and that is the point of note 1: the
-                owner asked for the company selector to be changeable "from anywhere, not only
-                on the home page", and a record list — invoices, orders, deliveries — has no
-                period to filter and therefore no `showRange`, while its rows are exactly the
-                ones whose company he cannot tell. It carries its own sheet for that reason;
-                see `ScopePill.vue`. It draws nothing at all for a reader granted one company,
-                so a single-company installation sees no change here.
-
-                Before the date pill, because it answers the first half of the question: which
-                companies these figures are for, and then over what period.
+                The scope is not behind `showRange`: a record list has no period to filter, and its rows
+                are exactly the ones whose company the reader cannot tell. `ScopePill` draws nothing where
+                there is nothing to choose or the choice has no effect.
             -->
-            <ScopePill v-if="showScope" />
-            <DateRangePill v-if="showRange" @open="$emit('open-filters')" />
+            <InBar place="scope">
+                <ScopePill v-if="showScope" />
+                <DateRangePill v-if="showRange" @open="$emit('open-filters')" />
+            </InBar>
+            <slot name="actions" />
         </div>
     </header>
 </template>
@@ -58,17 +55,19 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
 <style scoped>
 .head {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
+    gap: var(--space-2) var(--space-4);
     flex-wrap: wrap;
 }
 .head__title { margin: 0; }
-.head__subtitle { margin: var(--space-1) 0 0; color: var(--text-muted); }
+.head__subtitle { flex: 1 1 320px; max-width: 68ch; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .head__side {
     display: flex;
     align-items: center;
     gap: var(--space-2);
     flex-wrap: wrap;
 }
+/* A page that says no more than its name has no head beneath the bar. */
+.head__side:not(:has(*)), .head:not(:has(.head__subtitle, .head__side *)) { display: none; }
 </style>

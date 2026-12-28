@@ -1,6 +1,6 @@
 <script setup>
 /*
- * The frame of a centre: its navigation, and the page being read beside it.
+ * The frame of a centre: its navigation, and the page being read under it.
  *
  * Every address of a centre is a child of its frame, so moving between two of them changes the page
  * and leaves the navigation where it was. A page opens once the company its address names is among
@@ -43,20 +43,3 @@ const { t } = useI18n();
     </div>
   </div>
 </template>
-
-<style scoped>
-@media (min-width: 1280px) {
-    .center {
-        display: flex;
-        min-height: 100%;
-    }
-    .center__page {
-        flex: 1;
-        min-width: 0;
-    }
-}
-/* The navigation of a page that needs the width stands over it. */
-@media (min-width: 1280px) and (max-width: 1759px) {
-    .center:has(> .cnav--yields) { display: block; }
-}
-</style>

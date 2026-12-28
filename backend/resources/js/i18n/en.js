@@ -96,6 +96,7 @@ export default {
         },
     },
     app: {
+        themes: { dark: 'Dark', light: 'Light', system: 'As the device' },
         menu: 'Menu',
         noFile: 'You cannot take this in a file. {why}',
         inCurrency: '{label} ({currency})',
@@ -140,6 +141,11 @@ export default {
         6: 'Saturday',
     },
     nav: {
+        map: 'All centers and pages',
+        more: 'More',
+        toPage: 'Go to the page',
+        person: 'You and your settings',
+        ofCenter: 'All pages of this center',
         unreached: 'The server is not answering',
         accountKinds: 'Expense accounts without a kind',
         dashboard: 'Dashboard',

@@ -173,12 +173,12 @@ test('a page the reader may not open is not offered, and its address asks for th
     page.close();
 });
 
-test('it stands above the title of a record, in the reader\'s language', async () => {
+test('it stands over a record, under the name of the page, in the reader\'s language', async () => {
     const gone = { '/legal/closing/periods/11': () => new Response('{}', { status: 404 }) };
     const address = '/legal/closing/11?back=/legal/calendar?span=own';
 
-    assert.match(await visit(address, gone), /\nFinancial closing\s*Back to Calendar\n[^\n]+\nThis closing period is not here/);
-    assert.match(await visit(address, gone, { locale: 'ar' }), /\nالإقفال المالي\s*العودة إلى التقويم\n/);
+    assert.match(await visit(address, gone), /^\s*[^\n]+\n[^]*Financial closing\s*Back to Calendar\n\s*This closing period is not here/);
+    assert.match(await visit(address, gone, { locale: 'ar' }), /الإقفال المالي\s*العودة إلى التقويم\n/);
     assert.doesNotMatch(await visit('/legal/closing/11?back=/products', gone, { permissions: ['legal.view'] }), /Back to/);
 
     await visit(address, gone, {}, (page) => {

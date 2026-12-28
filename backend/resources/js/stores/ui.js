@@ -13,7 +13,9 @@ export const useUiStore = defineStore('ui', {
         theme: localStorage.getItem(THEME_KEY) ?? 'dark',
         /** Whether the device is dark: held here, so that whatever follows it is drawn again when it changes. */
         deviceIsDark: window.matchMedia('(prefers-color-scheme: dark)').matches,
+        /** The map of all centers and pages, and whether it was opened to look for something. */
         navOpen: false,
+        mapLooks: false,
         toasts: [],
         online: navigator.onLine,
         /*
@@ -56,6 +58,11 @@ export const useUiStore = defineStore('ui', {
          */
         setLocale(next) {
             applyLocale(next, true);
+        },
+
+        openMap({ looks = false } = {}) {
+            this.mapLooks = looks;
+            this.navOpen = true;
         },
 
         toggleNav(open = null) {

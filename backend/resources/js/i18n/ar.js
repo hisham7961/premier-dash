@@ -104,6 +104,7 @@ export default {
         },
     },
     app: {
+        themes: { dark: 'داكن', light: 'فاتح', system: 'كما الجهاز' },
         menu: 'القائمة',
         noFile: 'لا يمكنك أخذه في ملف. {why}',
         inCurrency: '{label} ({currency})',
@@ -144,6 +145,11 @@ export default {
         6: 'السبت',
     },
     nav: {
+        map: 'كل المراكز والصفحات',
+        more: 'المزيد',
+        toPage: 'إلى الصفحة',
+        person: 'أنت وإعداداتك',
+        ofCenter: 'كل صفحات هذا المركز',
         unreached: 'الخادم لا يستجيب',
         accountKinds: 'حسابات مصروفات بلا صنف',
         dashboard: 'اللوحة الرئيسية',

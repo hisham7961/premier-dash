@@ -1,5 +1,5 @@
 <script setup>
-/* Every page of a centre in one list, with its search above it: what a narrow window has instead of the column. */
+/* Every page of a centre in one list, with its search above it: behind the name of the group being read. */
 import { nextTick, ref } from 'vue';
 import SearchBox from '../SearchBox.vue';
 import UiModal from '../UiModal.vue';
@@ -76,10 +76,10 @@ defineExpose({ look });
     font-size: var(--type-2);
     text-decoration: none;
 }
-.sheet__page:hover { background: var(--surface-sunken); }
+.sheet__page:not(.sheet__page--current):hover { background: var(--up); }
 .sheet__page--current {
-    background: var(--brand-50);
-    color: var(--brand-ink);
+    background: var(--bone);
+    color: var(--on-bone);
     font-weight: 500;
 }
 </style>

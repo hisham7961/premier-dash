@@ -6,7 +6,7 @@
  */
 import { computed, ref, useId } from 'vue';
 import DateFilterSheet from '../DateFilterSheet.vue';
-import UiField from '../UiField.vue';
+import BarField from '../frame/BarField.vue';
 import { useFilterStore } from '../../stores/filters.js';
 import { useLegalPlaceStore } from '../../stores/legalPlaces.js';
 import { inLocale } from '../../lib/bilingual.js';
@@ -56,33 +56,17 @@ const hint = computed(() => (props.follows.includes('place') && place.value && c
 </script>
 
 <template>
-  <UiField :label="t('legal.view.shownFor')" :hint="hint" :for-id="id">
+  <BarField :label="t('legal.view.shownFor')" :hint="hint" :for-id="id">
     <button :id="id" type="button" class="picker" aria-haspopup="dialog" @click="open = true">
       <span class="picker__words"><template v-for="(word, index) in words" :key="index">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}<bdi>{{ word }}</bdi></template></span>
       <UiIcon class="picker__caret" name="down" :size="14" />
     </button>
     <DateFilterSheet :open="open" section="jurisdiction" :follows="follows" @close="open = false" />
-  </UiField>
+  </BarField>
 </template>
 
 <style scoped>
-/* The same boundary, height and ink as `UiSelect`, which it stands beside. */
-.picker {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    width: 100%;
-    min-height: 38px;
-    padding: var(--space-2) var(--space-3);
-    font: inherit;
-    text-align: start;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-}
-.picker__words { min-width: 0; overflow-wrap: anywhere; }
-.picker__caret { flex: none; color: var(--text-muted); }
+.picker { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); cursor: pointer; }
+.picker__words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker__caret { flex: none; color: var(--text-3); }
 </style>

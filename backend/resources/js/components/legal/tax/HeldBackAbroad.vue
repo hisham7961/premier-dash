@@ -140,7 +140,7 @@ function done() {
   <PageSection :title="word('title')" :subtitle="word('body')">
     <template #actions>
       <BookPicker :books="books" :book="book" @choose="choose" />
-      <PeriodPicker class="period" />
+      <PeriodPicker in-place class="period" />
     </template>
     <ResourceState :resource="list" :rows="3">
       <NothingYet v-if="found === null" :text="t('legal.frame.closedBooks')" />

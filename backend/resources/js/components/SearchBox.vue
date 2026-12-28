@@ -13,6 +13,7 @@
 import { inLocale } from '../lib/bilingual.js';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import UiIcon from './UiIcon.vue';
 import { search as searchApi } from '../api/endpoints.js';
 import { pagesCalled } from '../lib/pagesByName.js';
 import { hitAddress } from '../lib/searchHits.js';
@@ -31,6 +32,8 @@ const props = defineProps({
     placeholder: { type: String, default: null },
     /** The answers push down what follows, where there is no page beside the box to lie over. */
     inline: { type: Boolean, default: false },
+    /** The keys that lead here, written at its end. */
+    keys: { type: String, default: null },
 });
 
 const router = useRouter();
@@ -197,6 +200,7 @@ defineExpose({ focusField });
 <template>
     <div ref="box" class="search" :class="{ 'search--inline': inline }">
         <label class="search__label" :for="name">{{ label ?? t('search.label') }}</label>
+        <UiIcon class="search__mark" name="search" :size="18" />
         <input
             :id="name"
             ref="field"
@@ -211,6 +215,7 @@ defineExpose({ focusField });
             @focus="open = true"
             @keydown="onKeydown"
         />
+        <kbd v-if="keys" class="search__keys" aria-hidden="true"><bdi dir="ltr">{{ keys }}</bdi></kbd>
 
         <div
             v-if="open && (loading || flat.length > 0 || nothingFound || failed || skipped.length > 0)"
@@ -276,37 +281,60 @@ defineExpose({ focusField });
     clip-path: inset(50%);
     white-space: nowrap;
 }
+.search__mark { position: absolute; inset-block-start: 50%; inset-inline-start: 15px; translate: 0 -50%; color: var(--text-3); pointer-events: none; }
+.search--inline .search__mark { inset-block-start: 24px; }
 .search__field {
     width: 100%;
-    min-height: 34px;
-    padding: var(--space-2) var(--space-3);
-    /* The same boundary token as UiInput and UiSelect, so the three controls agree. */
-    border: 1px solid var(--border-control);
+    min-height: 48px;
+    padding: 0 var(--space-4);
+    padding-inline-start: var(--space-7);
+    border: 0;
     border-radius: var(--corner-pill);
-    background: var(--surface-sunken);
+    background: var(--tile);
     color: var(--text);
     font: inherit;
     font-size: var(--type-1);
+    text-overflow: ellipsis;
 }
-.search__field::placeholder { color: var(--text-subtle); }
-.search__field:focus-visible {
-    outline: 2px solid var(--brand-600);
-    outline-offset: 1px;
-    background: var(--surface);
+.search--inline .search__field { background: var(--up); }
+.search__field::placeholder { color: var(--text-3); opacity: 1; }
+.search__field::-webkit-search-cancel-button { appearance: none; }
+.search__field:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
+.search__keys {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: var(--space-1);
+    translate: 0 -50%;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--corner-pill);
+    background: var(--tile);
+    color: var(--text-3);
+    font: inherit;
+    font-size: var(--type-0);
+    pointer-events: none;
+}
+.search:focus-within .search__keys { display: none; }
+/* Where the bar leaves it only its mark, it opens over what stands beside it as soon as somebody types. */
+@media (min-width: 900px) and (max-width: 1239px) {
+    .search:not(.search--inline):not(:focus-within) .search__field { padding: 0; opacity: 0; cursor: pointer; }
+    .search:not(.search--inline) { width: 48px; height: 48px; border-radius: var(--corner-pill); background: var(--tile); }
+    .search:not(.search--inline):focus-within .search__field { position: absolute; inset-block: 0; inset-inline-end: 0; width: 360px; z-index: 1; }
+    .search:not(.search--inline):focus-within .search__mark { opacity: 0; }
+    .search__keys { display: none; }
+    .search:not(.search--inline) .search__panel { inset-inline: auto 0; width: 360px; }
 }
 .search__panel {
     position: absolute;
     inset-block-start: calc(100% + 8px);
     inset-inline-start: 0;
-    /* As wide as the field, or as whoever draws a narrow field asks for. */
-    width: var(--search-panel, 100%);
+    width: 100%;
     max-height: min(70vh, 480px);
     overflow-y: auto;
-    background: var(--surface-raised);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    min-width: min(420px, 90vw);
+    background: var(--float);
+    border-radius: var(--corner-tile);
     box-shadow: var(--e3);
-    padding: var(--space-2);
+    padding: var(--space-3);
     z-index: 40;
 }
 .search__note {
@@ -345,7 +373,7 @@ defineExpose({ focusField });
     border-radius: var(--radius-sm);
     cursor: pointer;
 }
-.search__hit--active { background: var(--surface-sunken); }
+.search__hit--active { background: var(--up); }
 .search__title {
     font-size: var(--type-1);
     font-weight: 500;
@@ -384,7 +412,10 @@ defineExpose({ focusField });
 .search--inline .search__panel {
     position: static;
     max-height: none;
+    min-width: 0;
     margin-block-start: var(--space-2);
+    padding: var(--space-2) 0 0;
+    background: none;
     box-shadow: none;
 }
 @media (max-width: 640px) {

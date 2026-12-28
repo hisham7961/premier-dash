@@ -2,12 +2,14 @@
 import { computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AskPanel from './components/AskPanel.vue';
+import PagesRow from './components/frame/PagesRow.vue';
 import SideNav from './components/SideNav.vue';
 import TopBar from './components/TopBar.vue';
 import ToastHost from './components/ToastHost.vue';
 import ReauthDialog from './components/ReauthDialog.vue';
 import AlertBanner from './components/AlertBanner.vue';
 import { setAdviceHandler } from './api/client.js';
+import { useAreas } from './composables/useAreas.js';
 import { useOwnRights } from './composables/useOwnRights.js';
 import { useAuthStore } from './stores/auth.js';
 import { useUiStore } from './stores/ui.js';
@@ -21,6 +23,10 @@ const router = useRouter();
 const { t, tn } = useI18n();
 
 const bare = computed(() => route.meta.layout === 'bare' || !auth.isAuthenticated);
+
+/** The pages that belong with this one. A center has a row of its own, inside its frame. */
+const { here } = useAreas();
+const beside = computed(() => (here.value?.pages.length > 1 ? here.value : null));
 
 const sessionEnding = computed(() => auth.isAuthenticated && isEnding(auth.sessionRemainingMs));
 const minutes = computed(() => minutesLeft(auth.sessionRemainingMs));
@@ -61,11 +67,12 @@ onBeforeUnmount(() => stopSessionWatch?.());
 
 <template>
     <div class="shell" :class="{ 'shell--bare': bare }">
+        <a v-if="!bare" class="shell__skip" href="#page">{{ t('nav.toPage') }}</a>
         <SideNav v-if="!bare" />
-        <div v-if="!bare && ui.navOpen" class="scrim" @click="ui.toggleNav(false)" />
 
         <div class="shell__main">
             <TopBar v-if="!bare" />
+            <PagesRow v-if="!bare && beside" :key="beside.key" class="shell__pages" :pages="beside.pages" :label="beside.name" />
 
             <AlertBanner
                 v-if="!ui.online"
@@ -81,7 +88,7 @@ onBeforeUnmount(() => stopSessionWatch?.());
                 :body="t('session.endingBody')"
             />
 
-            <main class="shell__content">
+            <main id="page" class="shell__content" data-page tabindex="-1">
                 <!--
                     One page giving way to the next: the outgoing page fades out, the incoming
                     one fades and lifts in. Keyed on the PATH rather than the full route, so
@@ -115,33 +122,36 @@ onBeforeUnmount(() => stopSessionWatch?.());
 </template>
 
 <style scoped>
-.shell {
-    display: flex;
-    min-height: 100vh;
-    align-items: stretch;
+.shell { min-height: 100vh; }
+.shell__main { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; }
+.shell__content { flex: 1; min-width: 0; outline: none; }
+.shell__pages { margin-block-end: var(--space-2); padding-inline: var(--space-3); }
+.shell__skip {
+    position: fixed;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-4);
+    z-index: 70;
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--corner-pill);
+    background: var(--bone);
+    color: var(--on-bone);
+    transform: translateY(-200%);
 }
-.shell__main {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-}
-.shell__content {
-    flex: 1;
-    min-width: 0;
+.shell__skip:focus { transform: none; }
+/* The dock stands beside the page, and the page takes the rest. */
+@media (min-width: 900px) {
+    .shell:not(.shell--bare) {
+        --beside-the-dock: 96px;
+        max-width: 1712px;
+        margin-inline: auto;
+        padding-inline: var(--beside-the-dock) var(--space-4);
+    }
+    .shell__pages { padding-inline: 0; }
 }
 .shell--bare .shell__content {
     display: grid;
     place-items: center;
     padding: var(--space-5) var(--space-4);
 }
-.scrim {
-    position: fixed;
-    inset: 0;
-    background: var(--scrim-soft);
-    z-index: 45;
-}
-@media (min-width: 900px) {
-    .scrim { display: none; }
-}
+@media print { .shell.shell { max-width: none; padding: 0; } .shell__pages { display: none; } }
 </style>

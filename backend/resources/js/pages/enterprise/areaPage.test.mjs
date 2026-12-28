@@ -16,7 +16,7 @@ async function open(path, { views = VIEWS, over = {}, ...rest } = {}) {
             ...Object.fromEntries(['commerce.sales', 'commerce.orders', 'commerce.makers'].map((key) => [`/enterprise/views/${key}`, answer(key)])), ...over,
         },
     });
-    const links = () => page.all('nav').filter((one) => one.props.class?.includes?.('contents')).flatMap((one) => one.all('a'));
+    const links = () => page.all('nav').filter((one) => String(one.props.class).includes('pages__row')).flatMap((one) => one.all('a'));
 
     return { ...page, links, read: () => plain(page.text()), shown: () => page.asked.filter(({ path: at }) => at.startsWith('/enterprise/views/')) };
 }

@@ -16,7 +16,7 @@ import {
     MessageCircleMore, Mic, Minimize, Minus, Monitor, Moon, OctagonExclamationPoint, Package, PackageCheck, PackagePlus, PanelsTopLeft, Paperclip, Percent,
     Plus, Power, Receipt, ReceiptText, Redo2, RefreshCw, Repeat, RotateCw, Route, Scale, Search, ShieldCheck, ShoppingBag,
     ShoppingCart, Sigma, SlidersHorizontal, Split, Square, Sun, SunMoon, Tag, Target, Telescope, Trash, TrendingUp,
-    TriangleExclamationPoint, Truck, Undo2, User, UserRoundCog, Users, Volume2, Wallet, WifiOff, X,
+    TriangleExclamationPoint, Truck, Undo2, User, UserRound, UserRoundCog, Users, Volume2, Wallet, WifiOff, X,
 } from '@lucide/vue';
 
 export const ICONS = {
@@ -40,6 +40,7 @@ export const ICONS = {
     notifications: Bell,
     definitions: CircleQuestionMark,
     users: User,
+    person: UserRound,
     roles: UserRoundCog,
     companies: BuildingComplex,
     sync: RefreshCw,

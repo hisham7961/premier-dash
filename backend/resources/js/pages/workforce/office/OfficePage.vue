@@ -122,7 +122,7 @@ function open(key) {
 .hq {
     --above: 354px;
 }
-.hq.hq { display: grid; gap: var(--space-3); max-width: 1760px; padding-block: var(--space-3) var(--space-5); }
+.hq.hq { display: grid; gap: var(--space-3); max-width: 1760px; padding: var(--space-3) var(--space-4) var(--space-5); }
 .hq__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
 .hq__head h1 { margin: 0; }
 .hq__head p { margin: 0; }

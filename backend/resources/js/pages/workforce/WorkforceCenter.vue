@@ -93,7 +93,7 @@ const whose = computed(() => (of.value === 'office' ? keyOf(store.office) : of.v
 
 <style scoped>
 /* A page that is a picture stands on the paper of the picture, with everything over it: warm by day, night blue in the evening. */
-.drawn {
+.drawn :deep(.center__page) {
     --surface: var(--hq-card);
     --surface-sunken: var(--hq-tint);
     --surface-raised: var(--hq-card);
@@ -110,5 +110,6 @@ const whose = computed(() => (of.value === 'office' ? keyOf(store.office) : of.v
     --border-control: var(--hq-edge);
     color: var(--hq-ink);
     background: var(--hq-paper);
+    border-radius: var(--corner-tile);
 }
 </style>

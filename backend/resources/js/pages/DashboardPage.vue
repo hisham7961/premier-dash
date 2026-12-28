@@ -12,6 +12,7 @@ import { useRouter } from 'vue-router';
 import HeroPanel from '../components/HeroPanel.vue';
 import SheetSurface from '../components/SheetSurface.vue';
 import DateRangePill from '../components/DateRangePill.vue';
+import InBar from '../components/frame/InBar.vue';
 import ScopePill from '../components/ScopePill.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
@@ -126,9 +127,7 @@ watch(() => filters.query, () => load(), { deep: true });
                 </div>
                 <div class="hero__controls">
                     <!--
-                        The dashboard's own question, next to the period it is asked over.
-                        This row is already where the scope of the figures is set, which makes
-                        it the one place an "ask about this" belongs on this screen.
+                        The dashboard's own question, beside the figure it is asked about.
                     -->
                     <AskButton kind="dashboard" :label="t('nav.dashboard')" />
                     <!--
@@ -142,8 +141,10 @@ watch(() => filters.query, () => load(), { deep: true });
                         thing on the page that can say no company is selected at all — which
                         a control that offers a choice cannot say about itself.
                     -->
-                    <ScopePill />
-                    <DateRangePill @open="filterOpen = true" />
+                    <InBar place="scope">
+                        <ScopePill />
+                        <DateRangePill @open="filterOpen = true" />
+                    </InBar>
                 </div>
             </div>
 
@@ -324,6 +325,7 @@ watch(() => filters.query, () => load(), { deep: true });
 .page {
     display: flex;
     flex-direction: column;
+    padding-block-start: var(--space-2);
 }
 .hero__top {
     display: flex;
@@ -351,14 +353,6 @@ watch(() => filters.query, () => load(), { deep: true });
 .hero__value {
     margin: 0 0 var(--space-2);
     color: var(--text);
-}
-/*
- * The currency code may drop below the digits when there is no room for both. The digits
- * themselves never break — a figure split across two lines is a figure read wrong — but the
- * code is a label, and a label on its own line is better than a page that scrolls sideways.
- */
-.hero__value .money {
-    flex-wrap: wrap;
 }
 .hero__meta {
     display: flex;

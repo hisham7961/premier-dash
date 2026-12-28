@@ -19,7 +19,9 @@ import PageHeader from '../PageHeader.vue';
 import StateBlock from '../StateBlock.vue';
 import WhatItNeeds from './WhatItNeeds.vue';
 import { legalModuleAt, NEEDS_NOTHING } from '../../lib/legalModules.js';
+import { scopeSummary } from '../../composables/companyChips.js';
 import { useAuthStore } from '../../stores/auth.js';
+import { useFilterStore } from '../../stores/filters.js';
 import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { useEveryEntity, useLegalEntity } from '../../composables/useLegalScope.js';
 import { EVERY, followedOver } from '../../lib/everyCompany.js';
@@ -45,6 +47,11 @@ const props = defineProps({
 const { t } = useI18n();
 const directory = useLegalEntityStore();
 const route = useRoute();
+
+const auth = useAuthStore();
+const filters = useFilterStore();
+/** The entity is the choice of whose page this is. The companies are a second one only where they leave some entities out. */
+const isNarrowed = computed(() => scopeSummary(auth.companies, filters.companies).kind !== 'all');
 
 if (props.entity) useLegalEntity();
 const over = useEveryEntity();
@@ -83,7 +90,7 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
 <template>
   <PageBody>
     <LegalTrail :whose="owner" :within="within" />
-    <PageHeader :title="title" :subtitle="subtitle">
+    <PageHeader :title="title" :subtitle="subtitle" :show-scope="!entity || isNarrowed">
       <template #actions><slot name="actions" /></template>
     </PageHeader>
 
@@ -98,9 +105,9 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
 
     <template v-else>
       <div v-if="entity || period || narrows.length > 0 || $slots.choices" class="choices">
-        <EntityPicker v-if="entity" :several="several" class="choices__entity" />
-        <PeriodPicker v-if="period" class="choices__other" />
-        <ViewPicker v-if="narrows.length > 0" :follows="narrows" class="choices__view" />
+        <EntityPicker v-if="entity" :several="several" />
+        <PeriodPicker v-if="period" />
+        <ViewPicker v-if="narrows.length > 0" :follows="narrows" />
         <slot name="choices" />
       </div>
 
@@ -117,10 +124,8 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
 .choices {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--space-3) var(--space-4);
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
 }
-.choices__entity { flex: 1 1 320px; max-width: 620px; }
-.choices__other { flex: 0 1 200px; }
-.choices__view { flex: 0 1 300px; }
+.choices:not(:has(*)) { display: none; }
 </style>
