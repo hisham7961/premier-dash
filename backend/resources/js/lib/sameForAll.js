@@ -17,12 +17,15 @@
  */
 
 /** Below this a table is too short for "every row" to mean anything. */
-const LEAST = 2;
+export const LEAST = 2;
 /** The least rows, and the least share of them, before one value counts as the usual one of a column. */
-const USUAL_LEAST = 4;
-const USUAL_SHARE = 0.75;
+export const USUAL_LEAST = 4;
+export const USUAL_SHARE = 0.75;
 
 /**
+ * Pass the WHOLE column list, the columns of acts included: what is counted here is what the table draws, so a list
+ * trimmed to the columns `of` can read makes a table of three look like a table of two.
+ *
  * @param {object[]} columns as the server gives them, with `key`.
  * @param {object[]} rows with `cells`.
  * @param {{ of: (row, key) => unknown, said: (column, value, isUsual: boolean) => string|null, keep?: (column) => boolean }} how
@@ -51,8 +54,8 @@ export const sameForAll = (columns, rows, { of, said, keep = () => false }) => {
         if (isEvery) same.add(column.key);
         else usual[column.key] = value;
     }
-    // A table whose every column agreed is one row's worth of facts, and is left as it was rather than emptied out.
-    if (same.size === columns.length - 1) return { columns, forAll: [], usual: {} };
+    // Every column may go: what is left is the column that names the rows, and the lines say what the others held. That is
+    // the point of the rule, and it is what a table of two columns needs most, since one of its two is the naming one.
 
     return { columns: columns.filter(({ key }) => !same.has(key)), forAll: lines, usual };
 };
