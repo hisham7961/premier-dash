@@ -47,6 +47,7 @@ class StudioRepository {
   Future<Json> proposals() => _data(_desk.read('studio/proposals'));
   Future<void> putAside(String key, String because) =>
       _desk.post('studio/proposals/put-aside', {'key': key, 'because': because});
+  Future<void> renew(String key) => _desk.post('studio/proposals/renew', {'key': key});
   Future<void> takeBack(int answer) => _desk.post('studio/proposals/answers/$answer/take-back');
 
   /// Who approves the employees of law, of audit and of finance.

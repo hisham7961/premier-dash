@@ -204,7 +204,7 @@ final class ConnectedView implements OffersItsOwn, View
 
     private static function state(string $state): Said
     {
-        return in_array($state, [ConnectedSystem::NOT_HERE, ConnectedSystem::BY_FILE, ConnectedSystem::ENDED], true) ? self::say("states.{$state}") : Said::of("enterprise_runs.health.{$state}");
+        return ConnectedSystem::inWords($state);
     }
 
     /** @return array{en: string, ar: string} */

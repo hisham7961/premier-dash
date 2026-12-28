@@ -54,6 +54,12 @@ final readonly class OfTheNotices implements RaisesAlerts
         T::SECURITY_EVENT => 'technology', T::MALWARE_SCAN => 'technology', T::ENTERPRISE_SOURCE => 'technology', T::WORKFORCE_TROUBLE => 'operations',
     ];
 
+    /** @return list<string> what opens a notice to whoever it was sent to: each kind has a right of its own */
+    public static function openedBy(): array
+    {
+        return array_values(array_unique(array_filter(array_map(T::permissionFor(...), array_diff(T::keys(), self::NO_ALARM)))));
+    }
+
     public function from(): string
     {
         return Signal::NOTICES;

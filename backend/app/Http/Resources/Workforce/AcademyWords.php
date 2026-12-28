@@ -21,7 +21,7 @@ final class AcademyWords
         // A counter tells two of the same kind apart and is nothing to read.
         return match (true) {
             $rest === '' || ctype_digit($rest) => self::of('place.'.$place) ?? ['en' => $place, 'ar' => $place],
-            $place === 'figure' => self::figure($rest),
+            $place === 'figure' => self::of('figure.'.$rest) ?? self::figure($rest),
             $place === 'row' => self::row($rest),
             default => self::twice(static fn (string $in): string => (self::of('place.'.$place)[$in] ?? $place).': '.str_replace(['.', '_'], ' ', $rest)),
         };

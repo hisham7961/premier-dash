@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Connecting;
 
+use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 
@@ -45,6 +46,12 @@ final readonly class ConnectedSystem
         public ?CarbonImmutable $rightEndsAt,
         public string $link,
     ) {}
+
+    /** How something stands, in one word that every page and every employee says. */
+    public static function inWords(string $state): Said
+    {
+        return Said::of((in_array($state, [self::NOT_HERE, self::BY_FILE, self::ENDED], true) ? 'enterprise_center.connected.states.' : 'enterprise_runs.health.').$state);
+    }
 
     /** What is tried again by itself waits for nobody. */
     public function needsSomebody(): bool

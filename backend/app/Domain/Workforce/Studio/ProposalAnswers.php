@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Studio;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\OfficeTrail;
+use App\Domain\Workforce\Skills\Ability;
+use App\Domain\Workforce\Staff\StaffDesk;
+use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
@@ -22,7 +26,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class ProposalAnswers
 {
-    public function __construct(private Proposals $proposals, private OfficeTrail $trail) {}
+    public function __construct(private Proposals $proposals, private OfficeTrail $trail, private StaffDesk $staff, private SkillCatalogue $skills) {}
 
     /** @return Collection<int, Answer> put aside and not taken back, by key */
     public function aside(WorkforceOffice $office): Collection
@@ -108,6 +112,51 @@ final readonly class ProposalAnswers
 
             return [$made, $problems];
         });
+    }
+
+    /**
+     * Drafts the version that one who is there would work by with what its role has learned: its own terms, and beside them
+     * the skills that are new and the rights the role has. It works by the terms it had until somebody has tested, reviewed
+     * and approved that draft.
+     *
+     * @return list<string>
+     */
+    public function renew(WorkforceOffice $office, string $key, User $by): array
+    {
+        return DB::transaction(function () use ($office, $key, $by): array {
+            [$proposal, $problems] = $this->standing($office, $key, $by);
+
+            if ($problems === [] && $proposal['kind'] !== Proposals::RENEW) {
+                $problems = ['proposal_asks_for_another'];
+            }
+
+            if ($problems !== []) {
+                return $problems;
+            }
+
+            $employee = WorkforceDeployment::query()->with('version')->where('office_id', $office->id)->findOrFail($proposal['deployments'][0]);
+            $terms = (array) $employee->version?->terms;
+            $role = TemplateCatalogue::get($proposal['role']);
+            [, $problems] = $this->staff->newVersion($employee, [
+                'skills' => [...array_values((array) ($terms['skills'] ?? [])), ...array_map(fn (string $one): array => ['key' => $one, 'version' => $this->skills->get($one)?->definition()->version], $proposal['skills'])],
+                'permissions' => array_values(array_unique([...(array) ($terms['permissions'] ?? []), ...array_intersect($role->permissions ?? [], $this->rightsOf($proposal['skills']))])),
+            ], $by, __('workforce_studio.renewed', ['version' => $role?->version]));
+
+            if ($problems === []) {
+                $this->takenUp($office, $proposal, $employee, $by);
+            }
+
+            return $problems;
+        });
+    }
+
+    /**
+     * @param  list<string>  $skills
+     * @return list<string> what these may ask for, and nothing the role has for something else
+     */
+    private function rightsOf(array $skills): array
+    {
+        return array_merge(...array_map(fn (string $one): array => ($its = $this->skills->get($one)) instanceof Ability ? $its->mayUse() : (array) $its?->definition()->permissions, $skills));
     }
 
     /** @param  array<string, mixed>  $proposal */

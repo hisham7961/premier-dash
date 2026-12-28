@@ -10,9 +10,11 @@ use App\Domain\Ai\Privacy\Minimiser;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Strategy\Figures\CompanyFigures;
+use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Skills\Ability;
 use App\Domain\Workforce\Skills\AnswersASkill;
 use App\Domain\Workforce\Skills\Figure;
+use App\Domain\Workforce\Skills\Library\Connected;
 use App\Domain\Workforce\Skills\SkillLibrary;
 use App\Domain\Workforce\Skills\SkillRegister;
 use App\Domain\Workforce\Skills\SkillResult;
@@ -128,6 +130,8 @@ final class EverySkillInEveryOfficeTest extends TestCase
         $nothing = ['abc_classes', 'stock_and_reorder', 'supplier_performance', 'subscriptions', 'legal_risks', 'new_country_rules', 'website_review', 'social_channels', 'reputation', 'model_benchmark'];
         // No law was read into this installation, no document is kept and no purse is open. None of it is a matter of rights.
         $this->assertEquals(array_fill_keys($nothing, 'nothing_there') + array_fill_keys(['rule_lookup', 'product_rules', 'contract_review'], 'input_does_not_fit')
+            // The connectivity center is off here, and what reads it says that this is what it lacks.
+            + array_fill_keys(array_map(static fn (Skill $one): string => $one->definition()->key, Connected::skills()), 'something_is_missing')
             + array_fill_keys(['legal_research', 'public_research', 'product_and_price_research'], 'budget') + ['group_portfolio' => 'something_is_missing', 'read_scan' => 'something_is_missing'], $not);
     }
 

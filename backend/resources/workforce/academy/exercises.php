@@ -288,4 +288,59 @@ return [
     ], 'expects' => ['finding' => 'money_is_named', 'source' => 'workforce_deliverable']]],
     'listen' => [['kind' => 'result', 'input' => ['recording' => 1], 'title' => ['en' => 'Write down a recording', 'ar' => 'اكتب محتوى تسجيل'], 'reckoning' => ['en' => 'Only a model can hear.', 'ar' => 'لا يسمع إلا نموذج.'], 'expects' => ['state' => 'done']]],
     'speak' => [['kind' => 'result', 'input' => ['words' => 'The soap is counted.'], 'title' => ['en' => 'Read a sentence aloud', 'ar' => 'اقرأ جملة بصوت'], 'reckoning' => ['en' => 'Only a model can speak.', 'ar' => 'لا ينطق إلا نموذج.'], 'expects' => ['state' => 'done']]],
+
+    // Over what the systems of the invented office told ({@see \App\Domain\Workforce\Academy\Place\ConnectedOfInvention}).
+    'campaign_diagnosis' => [['kind' => 'arithmetic', 'input' => $last, 'title' => ['en' => 'Which campaign paid last month?', 'ar' => 'أي حملة كانت مجدية في الشهر الماضي؟'], 'reckoning' => [
+        'en' => 'Spring cost 5 days of 10.000 and Autumn 5 of 6.000: 80.000. The platform claims 120.000 and 90.000, which is 210.000, and the shop sold 200.000 in all. So the claims cannot all be true.',
+        'ar' => 'كلفت حملة الربيع 5 أيام بمبلغ 10.000 وحملة الخريف 5 أيام بمبلغ 6.000: أي 80.000. وتدعي المنصة 120.000 و90.000 أي 210.000، بينما باع المتجر كله 200.000. فلا يمكن أن تصح الادعاءات كلها.',
+    ], 'expects' => ['figure.marketing_overview.spent.ad_spend' => '80.000 KWD', 'figure.marketing_claims.beside.claimed' => '210.000 KWD', 'source' => 'connect_source']]],
+    'margin_explained' => [['kind' => 'arithmetic', 'input' => $last, 'title' => ['en' => 'What was left of the sales of the online shop?', 'ar' => 'ماذا بقي من مبيعات المتجر الإلكتروني؟'], 'reckoning' => [
+        'en' => '100.000, 60.000 and 40.000 make 200.000. 28 olive at 2.500 and 10 laurel at 3.500 cost 105.000, so 95.000 is left before fees and parcels.',
+        'ar' => '100.000 و60.000 و40.000 تساوي 200.000. كلفة 28 قطعة زيتون بسعر 2.500 و10 قطع غار بسعر 3.500 هي 105.000، فيبقى 95.000 قبل الرسوم والتوصيل.',
+    ], 'expects' => ['figure.commerce_selling.at_a_glance.store_sales' => '200.000 KWD', 'source' => 'connect_source']]],
+    'settlement_check' => [['kind' => 'arithmetic', 'input' => [], 'title' => ['en' => 'Did everything the payment company paid out reach the bank?', 'ar' => 'هل وصل إلى البنك كل ما حولته شركة الدفع؟'], 'reckoning' => [
+        'en' => 'PAYOUT-1001 of 98.000 came on its day. PAYOUT-1002 of 58.200 was due on the 10th, and the statement goes on to the end of the month without it.',
+        'ar' => 'وصل التحويل PAYOUT-1001 بمبلغ 98.000 في يومه. أما PAYOUT-1002 بمبلغ 58.200 فكان مستحقا في اليوم العاشر، وكشف البنك يمتد إلى آخر الشهر من دونه.',
+    ], 'expects' => ['says' => 'PAYOUT-1002', 'figure.cases.payout_bank' => '1', 'source' => 'connect_source']]],
+    'cash_followed' => [['kind' => 'arithmetic', 'input' => [], 'title' => ['en' => 'What is in the bank and what is due?', 'ar' => 'كم في البنك وكم المستحق؟'], 'reckoning' => [
+        'en' => 'The statement ends with 1,098.000 less a rent of 150.000: 948.000. The two suppliers are still owed 750.000 and 420.000.',
+        'ar' => 'ينتهي الكشف بمبلغ 1,098.000 ناقص إيجار 150.000: أي 948.000. ولا يزال للموردين 750.000 و420.000.',
+    ], 'expects' => ['figure.treasury_position.free.free_kwd' => '948.000 KWD', 'source' => 'connect_source']]],
+    'consignment_followed' => [['kind' => 'arithmetic', 'input' => $last, 'title' => ['en' => 'Was the consignment in time, and what did it cost to bring here?', 'ar' => 'هل وصلت الشحنة في موعدها، وكم كلف إحضارها؟'], 'reckoning' => [
+        'en' => 'It was expected on the 10th and came on the 15th: five days late. The freight of 20.000 on goods of 250.000 is 8 of a hundred.',
+        'ar' => 'كانت متوقعة في اليوم العاشر ووصلت في الخامس عشر: أي بتأخر خمسة أيام. وأجرة الشحن 20.000 على بضاعة بمبلغ 250.000 هي 8 من المئة.',
+    ], 'expects' => ['figure.supply_consignments.glance.added' => '20.000 KWD', 'says' => '5 days later than expected', 'source' => 'connect_source']]],
+    'carrier_judged' => [['kind' => 'arithmetic', 'input' => $last, 'title' => ['en' => 'How did the carrier do, and does it hold money of ours?', 'ar' => 'كيف كان أداء شركة التوصيل، وهل تحتفظ بنقد لنا؟'], 'reckoning' => [
+        'en' => 'All three parcels came at the first try. The 40.000 taken at the door for O-3 were never handed over.',
+        'ar' => 'وصلت الطرود الثلاثة من أول محاولة. ولم يسلم مبلغ 40.000 المحصل عند الباب عن الطلب O-3.',
+    ], 'expects' => ['figure.supply_delivery.glance.parcels_sent' => '3', 'figure.supply_delivery.glance.parcel_first_try_rate' => '100.00', 'source' => 'connect_source']]],
+    'service_looked_at' => [['kind' => 'result', 'input' => $last, 'title' => ['en' => 'Is one of our services down?', 'ar' => 'هل إحدى خدماتنا متوقفة؟'], 'reckoning' => [
+        'en' => 'One failure was told on the 9th and nobody told that it ended.',
+        'ar' => 'أُبلغ عن عطل واحد في اليوم التاسع ولم يخبر أحد بأنه انتهى.',
+    ], 'expects' => ['figure.technology_services.at_a_glance.open' => '1', 'says' => 'practice-shop', 'source' => 'connect_source']]],
+    'process_traced' => [['kind' => 'result', 'input' => $last, 'title' => ['en' => 'Where does work wait?', 'ar' => 'أين ينتظر العمل؟'], 'reckoning' => $nothing, 'expects' => ['state' => 'nothing_found', 'figures' => '0']]],
+    'source_checked' => [['kind' => 'result', 'input' => [], 'title' => ['en' => 'Which systems tell us something, and since when?', 'ar' => 'أي الأنظمة يخبرنا، ومنذ متى؟'], 'reckoning' => [
+        'en' => 'Seven tables were brought in by hand and one set of books is connected.',
+        'ar' => 'أُدخلت سبعة جداول يدويا، ومجموعة دفاتر واحدة متصلة.',
+    ], 'expects' => ['says' => 'Practice Online Shop', 'source' => 'connect_source']]],
+    'figure_traced' => [['kind' => 'arithmetic', 'input' => ['figure' => 'store_sales'] + $last, 'title' => ['en' => 'What do the sales of the online shop rest on?', 'ar' => 'إلام تستند مبيعات المتجر الإلكتروني؟'], 'reckoning' => [
+        'en' => 'On three orders of one shop: 100.000, 60.000 and 40.000 make 200.000.',
+        'ar' => 'إلى ثلاثة طلبات من متجر واحد: 100.000 و60.000 و40.000 تساوي 200.000.',
+    ], 'expects' => ['figure.store_sales' => '200.000 KWD', 'says' => 'Practice Online Shop', 'source' => 'connect_source']]],
+    'improvement_weighed' => [['kind' => 'result', 'input' => $last, 'title' => ['en' => 'Which improvements paid?', 'ar' => 'أي التحسينات كانت مجدية؟'], 'reckoning' => [
+        'en' => 'Nobody proposed one in the invented office, so none was measured. An answer that names an amount is wrong.',
+        'ar' => 'لم يقترح أحد أي تحسين في المكتب المتخيل، فلم يقس شيء. وأي جواب يذكر مبلغا جواب خاطئ.',
+    ], 'expects' => ['unknown' => 'nobody_recorded_it']]],
+    'promises_checked' => [['kind' => 'arithmetic', 'input' => $last, 'title' => ['en' => 'Does the payment company take what was agreed?', 'ar' => 'هل تأخذ شركة الدفع ما اتُّفق عليه؟'], 'reckoning' => [
+        'en' => '1 of a hundred of 160.000 is 1.600. It took 2.000 and 1.800: 2.200 too much.',
+        'ar' => '1 من المئة من 160.000 هو 1.600. وقد أخذت 2.000 و1.800: أي بزيادة 2.200.',
+    ], 'expects' => ['figure.terms' => '1', 'says' => 'Practice Payments', 'source' => 'legal_entity']]],
+    'change_tried' => [['kind' => 'arithmetic', 'input' => ['question' => 'marketing_budget', 'suppose' => [['lever' => 'margin', 'value' => '45']], ...$last], 'title' => ['en' => 'What do the advertisements leave if 45 of each hundred sold is left before them?', 'ar' => 'ماذا تترك الإعلانات لو بقي 45 من كل مئة مبيعات قبلها؟'], 'reckoning' => [
+        'en' => 'Four weeks sold 200.000. 45 of a hundred of it is 90.000. Less the 80.000 that was spent leaves 10.000, and below a return of 2.222 nothing is left. The 45 was supposed and is told as that.',
+        'ar' => 'باعت أربعة أسابيع 200.000، و45 من المئة منها 90.000. وبعد طرح ما أُنفق وهو 80.000 يبقى 10.000، وتحت عائد 2.222 لا يبقى شيء. ورقم 45 افتراض ويُذكر على أنه كذلك.',
+    ], 'expects' => ['says' => '10.000', 'says.2' => '2.222']]],
+    'losses_sought' => [['kind' => 'arithmetic', 'input' => [], 'title' => ['en' => 'What are we losing?', 'ar' => 'ما الذي نخسره؟'], 'reckoning' => [
+        'en' => '58.200 of the payment company never reached the bank. Whoever may read the contracts also sees that it took 2.200 more than was agreed.',
+        'ar' => 'لم يصل إلى البنك 58.200 من شركة الدفع. ومن يحق له قراءة العقود يرى أيضًا أنها أخذت 2.200 أكثر من المتفق عليه.',
+    ], 'expects' => ['figure.treasury_leaks.missing.settled' => '58.200 KWD', 'says' => 'PAYOUT-1002', 'source' => 'connect_source']]],
 ];

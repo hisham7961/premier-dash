@@ -48,6 +48,7 @@ use App\Domain\Ai\Tools\Definitions\ReportTool;
 use App\Domain\Ai\Tools\Definitions\ScenarioTool;
 use App\Domain\Ai\Tools\Definitions\SubscriptionTool;
 use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
+use App\Domain\Ai\Tools\Enterprise\EnterpriseTools;
 use App\Domain\Ai\Tools\GuardrailToolGuard;
 use App\Domain\Ai\Tools\Strategy\StrategyTools;
 use App\Domain\Ai\Tools\ToolRegistry;
@@ -230,6 +231,8 @@ class AppServiceProvider extends ServiceProvider
             app(LegalWorkpaperPackTool::class),
             // What the adviser on strategy reads of the center of one company. It writes nothing either.
             ...array_map(app(...), StrategyTools::ALL),
+            // What the connectivity center tells an employee. Reading is all of it.
+            ...array_map(app(...), EnterpriseTools::ALL),
         ], app(GuardrailToolGuard::class)));
     }
 

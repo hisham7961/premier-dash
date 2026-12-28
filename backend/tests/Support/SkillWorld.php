@@ -138,6 +138,7 @@ trait SkillWorld
         $days = ['from' => '2026-05-01', 'to' => '2026-05-31'];
 
         return [
+            'figure_traced' => ['figure' => 'store_sales'] + $days, 'change_tried' => ['question' => 'commerce'] + $days,
             'financial_analysis' => $days, 'financial_reports' => ['report' => 'financial_summary'] + $days, 'expense_analysis' => $days, 'tax_facts' => $days, 'profitability' => $days, 'receivables_review' => $days,
             'what_if' => ['assumptions' => [['lever' => 'selling_price', 'change_percent' => '5']], 'range' => 'last_year'], 'product_analysis' => $days, 'abc_classes' => ['range' => 'last_month'], 'demand_forecast' => ['metric' => 'revenue'],
             'supplier_performance' => $days, 'commerce' => $days, 'customer_analysis' => $days, 'subscriptions' => ['view' => 'movement', 'range' => 'last_year'],
