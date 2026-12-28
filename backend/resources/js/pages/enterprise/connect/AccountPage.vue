@@ -18,6 +18,8 @@ import RightAndLimits from '../../../components/enterprise/connect/RightAndLimit
 import RowList from '../../../components/legal/RowList.vue';
 import RunList from '../../../components/enterprise/connect/RunList.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
+import Sheet from '../../../components/layout/Sheet.vue';
+import SheetPart from '../../../components/layout/SheetPart.vue';
 import SourcesFound from '../../../components/enterprise/connect/SourcesFound.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StorageOfAnAccount from '../../../components/enterprise/connect/StorageOfAnAccount.vue';
@@ -131,12 +133,16 @@ const changes = computed(() => account.value.changes.map((one, nth) => ({ key: n
 
       <SegmentedTabs :model-value="part" :options="parts" :aria-label="word('partsLabel')" class="tabs" @update:model-value="router.replace(partAt($event))" />
 
-      <template v-if="part === 'reading'">
-        <PageSection v-for="source in given" :key="source.id" :title="source.name" :subtitle="[inLanguage(locale, source.kind_label, source.kind_label_ar), source.company ? inLanguage(locale, source.company.name, source.company.name_ar) : null, source.currency].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')">
+      <!--
+          One sheet with a part for each source, rather than a box of the same size for each: the sources of an account
+          belong together and the eye should not have to tell one frame from the next to see that.
+      -->
+      <Sheet v-if="part === 'reading'" :title="word('parts.reading')">
+        <SheetPart v-for="source in given" :key="source.id" :title="source.name" :note="[inLanguage(locale, source.kind_label, source.kind_label_ar), source.company ? inLanguage(locale, source.company.name, source.company.name_ar) : null, source.currency].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')">
           <StreamList :source="source" :refused-at="partAt('refused')" @changed="told.load()" />
-        </PageSection>
-        <PageSection :title="word('sources')"><SourcesFound :sources="account.sources" @changed="told.load()" /></PageSection>
-      </template>
+        </SheetPart>
+        <SheetPart :title="word('sources')"><SourcesFound :sources="account.sources" @changed="told.load()" /></SheetPart>
+      </Sheet>
       <PageSection v-else-if="part === 'runs'" :title="word('parts.runs')" quiet><RunList :of="{ account: account.id }" /></PageSection>
       <PageSection v-else-if="part === 'refused'" :title="word('parts.refused')" quiet><RefusedList :of="{ account: account.id }" /></PageSection>
       <RightAndLimits v-else-if="part === 'right'" :account="account" :life="life" :health="health" :connector="connector" :acts="acts" />
