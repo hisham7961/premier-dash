@@ -365,10 +365,21 @@ into the `#change` slot with a rule of its own, one engineer calling the class `
 and holds no rule for it. The two readings that stand under a **row's** name inside a table are a
 different thing and stay — they are `class="says"` now, so that one name does not mean two things.
 
-The other two were never made here: no surface of this half draws a flow, and the ruling inside a
-register came from the product's one table, `components/DataTable.vue`, which this half did not
-author. That table is mended too: no rule between two rows, one hairline under the head, and the
-room above and below a row plainly greater than the room between its own two lines.
+No surface of this half draws a flow, and it never did.
+
+The ruling inside a register came from the product's one table, `components/DataTable.vue`, which
+this half did not author. That table is mended: no rule between two rows, one hairline under the
+head, and the room above and below a row plainly greater than the room between its own two lines.
+Three lists of this half ruled their own rows and are mended with it — the matches
+(`components/enterprise/links/MatchRow.vue`), the streams of a source or an account
+(`connect/StreamList.vue`) and the ties of a case (`ties/TieList.vue`). A match is several lines
+tall, so it took `--space-5` above and below rather than `--space-4` to stand clear without a rule.
+
+**Still ruled, on pages this half does not own.** `hub/DoorList.vue:78`, `blocks/LeadsBlock.vue:27`,
+`files/FileShape.vue:142,150`, `terms/OnePeriod.vue:54`, `whatif/AskTheBusiness.vue:181`,
+`whatif/KeptScenarios.vue:59`, `whatif/LeverRows.vue:59` and `blocks/FoundBlock.vue:41` all draw a
+hairline between two rows, on the old `--border` token. Those pages were not redesigned in this
+pass; whoever takes them should take the rules with them.
 
 ## What moved where
 
