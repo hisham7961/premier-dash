@@ -56,7 +56,7 @@ const says = computed(() => [
 </template>
 
 <style scoped>
-.not { flex: 1 0 100%; max-width: 72ch; color: var(--text-2); }
+.not { flex: 0 0 100%; padding-inline-end: max(0px, 100% - 72ch); color: var(--text-2); }
 .risk { color: var(--text); font-weight: 500; }
 .amount { font-size: var(--type-2); font-weight: 500; color: var(--text); }
 .way { display: inline-flex; align-items: center; min-height: 36px; font-weight: 500; color: var(--text); }

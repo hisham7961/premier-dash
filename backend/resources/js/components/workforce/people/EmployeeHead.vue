@@ -9,6 +9,7 @@ import HowGood from '../shared/HowGood.vue';
 import LeadTile from '../shared/LeadTile.vue';
 import LevelNote from '../shared/LevelNote.vue';
 import StateMark from '../shared/StateMark.vue';
+import UiIcon from '../../UiIcon.vue';
 import WhoLine from '../shared/WhoLine.vue';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
@@ -45,7 +46,7 @@ const load = computed(() => { const it = fared.data.value?.data.load; return it 
       <p v-for="line in notes" :key="line">{{ isolateFigures(line) }}</p>
       <template v-if="$slots.acts" #acts><slot name="acts" /></template>
       <template v-if="fared.data.value" #figure>
-        <dl class="head__load"><div v-for="part in load" :key="part.key" :class="{ 'is-late': ['late', 'stuck'].includes(part.key) }"><dt>{{ t(`workforce.people.load.${part.key}`) }}</dt><dd><FigureText :value="part.count" kind="count" /></dd></div></dl>
+        <dl class="head__load"><div v-for="part in load" :key="part.key" :class="{ 'is-late': ['late', 'stuck'].includes(part.key) }"><dt><UiIcon v-if="['late', 'stuck'].includes(part.key)" name="alert" :size="14" />{{ t(`workforce.people.load.${part.key}`) }}</dt><dd><FigureText :value="part.count" kind="count" /></dd></div></dl>
         <HowGood :measures="fared.data.value.data.measures" />
       </template>
     </LeadTile>
@@ -61,7 +62,8 @@ const load = computed(() => { const it = fared.data.value?.data.load; return it 
 .head__load { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-4); }
 .head__load dt, .head__lines dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .head__load dd { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; }
-.head__load .is-late dd { color: var(--watch); }
+.head__load dt { display: flex; align-items: center; gap: var(--space-1); }
+.head__load .is-late :is(dt, dd) { color: var(--watch); }
 .head__lines { display: grid; align-content: start; gap: var(--space-4); margin: 0; padding: var(--space-5); border-radius: var(--corner-tile); background: var(--tile); }
 .head__lines dt { margin-block-end: var(--space-1); }
 .head__lines dd { margin: 0; }

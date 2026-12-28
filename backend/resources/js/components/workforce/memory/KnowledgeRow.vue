@@ -52,7 +52,7 @@ const facts = computed(() => [
 
 <style scoped>
 .now { font-size: var(--type-0); font-weight: 500; color: var(--text-3); }
-.text, .late { flex: 1 0 100%; max-width: 78ch; }
+.text, .late { flex: 0 0 100%; padding-inline-end: max(0px, 100% - 78ch); }
 .text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; line-height: var(--leading-read); color: var(--text-2); }
 .late { color: var(--watch); }
 strong { font-weight: 500; color: var(--text); }

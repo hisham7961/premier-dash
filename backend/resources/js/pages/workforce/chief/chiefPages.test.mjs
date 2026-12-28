@@ -121,7 +121,7 @@ test('an office that is off is asked nothing, and one that is paused says so and
         off.close();
     }
     const paused = await open('/workforce/projects', { [`${HERE}/projects`]: projects([projectLine(4, 'running')]) }, { offices: workforceOffices({ paused: [21] }) });
-    matches(paused, [/paused/i, /Project 4 Under way/]);
+    matches(paused, [/paused/i, /Project 4 .*Under way/]);
     paused.close();
 });
 
@@ -131,7 +131,7 @@ test('the projects stand in the order of what comes first, with why, how far eac
         projectLine(5, 'planning'),
     ];
     const page = await open('/workforce/projects', { [`${HERE}/projects`]: projects(rows, { counts: { to_decide: 1, planning: 1, completed: 7 } }) });
-    matches(page, [/Open \(2\) Over \(7\)/, /إطلاق العناية بالشعر Waits for a decision.*1 part left out.*it is due in 7 days/, /2 of 3/, /Project 5 Being planned.*No plan is in force yet/]);
+    matches(page, [/Open \(2\) Over \(7\)/, /إطلاق العناية بالشعر .*1 part left out.*it is due in 7 days.*2 of 3.*Waits for a decision/, /Project 5 .*No plan is in force yet.*Being planned/]);
     assert.doesNotMatch(read(page), /priority is normal/);
     assert.equal(leads(page, '/workforce/projects/4'), true);
     const last = () => Object.fromEntries(page.asked.filter(({ path }) => path === `${HERE}/projects`).at(-1).query);

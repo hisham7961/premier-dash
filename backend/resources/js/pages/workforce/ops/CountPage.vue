@@ -18,11 +18,14 @@ import { asRow, hereOf } from '../../../lib/workforce/gov.js';
 import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 
 const { t, tn, locale } = useI18n();
 const router = useRouter();
+const openable = useOpenable();
+const toRequest = (id) => { const to = openable(`/workforce/approvals/${id}`); if (to) router.push(to); };
 const { count } = useRoute().params;
 const word = (key, words) => t(`workforce.ops.list.${key}`, words);
 const list = useWorkforceList(async (ask, params) => {
@@ -47,7 +50,7 @@ const employeeOf = (row) => ({ ...row, id: `d${row.id}`, being: 'ai', department
       <WorkforceRegion quiet :title="title" :is-empty="() => rows.length === 0" :empty="word('none')">
         <LineRows :label="title">
           <template v-if="kind === 'work'"><OrderRow v-for="row in rows" :key="row.id" :order="orderOf(row)"><p v-if="row.others?.length > 0" class="others">{{ isolateFigures(word('others', { names: othersOf(row) })) }}</p></OrderRow></template>
-          <template v-else-if="kind === 'approvals'"><ApprovalRow v-for="row in rows" :key="row.id" :approval="asRow(row, t, locale)" @open="(id) => router.push(`/workforce/approvals/${id}`)" /></template>
+          <template v-else-if="kind === 'approvals'"><ApprovalRow v-for="row in rows" :key="row.id" :approval="asRow(row, t, locale)" @open="toRequest" /></template>
           <template v-else-if="kind === 'schedules'"><ScheduleRow v-for="row in rows" :key="row.id" :schedule="row" /></template>
           <OneLine v-for="row in kind === 'employees' ? rows : []" :key="row.id" :who="employeeOf(row)" :name="inLocale(row, 'name', locale)" :to="employeeOf(row).to">
             <template #under><bdi v-for="one in [inLocale(row, 'title', locale), inLocale(row.department, 'name', locale)].filter(Boolean)" :key="one">{{ one }}</bdi></template>

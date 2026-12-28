@@ -59,8 +59,7 @@ const acts = computed(() => (props.offers ? props.schedule.may.filter((act) => [
 <style scoped>
 .rhythm { color: var(--text-2); }
 .whole { flex: 1 0 100%; }
-.times { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; text-align: start; line-height: var(--leading-body); }
-.times > div { min-width: 9.5rem; max-width: 18rem; }
+.times { display: grid; grid-template-columns: minmax(8rem, 10rem) minmax(8rem, 16rem); gap: var(--space-2) var(--space-5); margin: 0; text-align: start; line-height: var(--leading-body); }
 dt { font-size: var(--type-0); color: var(--text-3); }
 dd { margin: 0; color: var(--text); }
 .missed { color: var(--critical); }

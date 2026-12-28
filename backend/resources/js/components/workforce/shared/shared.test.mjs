@@ -199,7 +199,11 @@ test('a record that waits for its reader opens on the signal, and any other on a
 
 test('how good the work was is told against its goal where a share is known, as so many of so many where it is not, and not at all where nothing was counted', async () => {
     const measure = { key: 'accepted_first_time', name: 'Accepted the first time', name_ar: 'قُبل من المرة الأولى', more_is_better: true, numerator: 7, denominator: 8, share: 87.5, target: 90 };
-    assert.match(await told('HowGood', { measures: [measure] }), /Accepted the first time[\s\S]*87\.5%[\s\S]*90%/);
+    const good = await part('HowGood');
+    const page = await shown(() => h(good, { measures: [measure] }));
+    assert.match(page.text(), /Accepted the first time, 87\.5%, Goal 90(\.0)?%/);
+    assert.equal(page.all('path').some((one) => /gauge__goal/.test(String(one.props.class))), true, 'the goal is not marked');
+    page.close();
     const few = await told('HowGood', { measures: [{ ...measure, numerator: 2, denominator: 3, share: null }] });
     assert.match(few, /2[\s\S]*3/);
     assert.doesNotMatch(few, /%/);

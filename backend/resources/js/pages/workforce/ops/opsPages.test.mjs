@@ -24,7 +24,7 @@ test('the fleet and what waits for the reader stand first, then what is wrong an
     const text = page.text();
     const at = ['The fleet now', 'requests for you to decide', 'Is anything wrong?', 'Finished today', 'Beside this, now'].map((one) => text.indexOf(one));
     assert.ok(at.every((one, n) => one >= 0 && (n === 0 || one > at[n - 1])), String(at));
-    for (const [words, list] of [[/^3 stuck$/, 'work.stuck'], [/^1 late$/, 'work.late'], [/^2 due within a day and not begun$/, 'work.at_risk'], [/^2 requests for you to decide$/, 'approvals.for_you'], [/^1 result for you to review$/, 'quality.for_you'], [/^5 finished today$/, 'work.done_today'], [/^4 of them with a result/, 'work.done_with_a_result'], [/^6 at work$/, 'employees.at_work']]) {
+    for (const [words, list] of [[/^3 stuck$/, 'work.stuck'], [/^1 late$/, 'work.late'], [/^2 due within a day and not begun$/, 'work.at_risk'], [/^Open the list$/, 'approvals.for_you'], [/^result for you to review ?1$/, 'quality.for_you'], [/^5 finished today$/, 'work.done_today'], [/^4 of them with a result/, 'work.done_with_a_result'], [/^6 at work$/, 'employees.at_work']]) {
         assert.equal(leadsTo(page, words), `/workforce/tower/${list}`, String(words));
     }
     // Noughts are no news: neither a failure nor a project held up is told of.
@@ -208,7 +208,7 @@ test('the days ahead stand under their own day, and one without any says so', as
 
 test('what was heard of says what came of it, and no fact of it is printed raw', async () => {
     const page = await open('/workforce/schedules?office=21&show=heard');
-    says(page, /A law changed\s*Critical/, /for 2 employees/, /What the new rule means/, /Went to work that stood there\s*Work you may not see/, /Nothing came of it\s*There were too many of these/);
+    says(page, /A law changed[\s\S]*for 2 employees[\s\S]*Critical/, /What the new rule means/, /Went to work that stood there\s*Work you may not see/, /Nothing came of it\s*There were too many of these/);
     saysNot(page, /7731|enough_for_today/);
     page.close();
 });
@@ -230,7 +230,7 @@ test('health says that everything runs, or what does not in the order of what ho
     good.close();
     const bad = await open('/workforce/health?office=21', { '/health': troubled() });
     const text = bad.text();
-    says(bad, /7 things need a look/, /The application is busy/, /Search of public pages.? is left in peace until/);
+    says(bad, /What needs a look\s*7\s/, /The application is busy/, /Search of public pages.? is left in peace until/);
     assert.ok(text.indexOf('has not looked at schedules') < text.indexOf('lost its worker') && text.indexOf('lost its worker') < text.indexOf('Look at the causes'));
     bad.close();
     const none = await open('/workforce/health?office=21', { '/health': health({ tools: [], runs: { ...health().data.runs, ended: 0, seconds_half: null, seconds_most: null } }) });

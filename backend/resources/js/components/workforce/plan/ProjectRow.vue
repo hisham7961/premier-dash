@@ -41,5 +41,5 @@ const says = computed(() => [
 </template>
 
 <style scoped>
-.whole { flex: 1 0 100%; max-width: 72ch; }
+.whole { flex: 0 0 100%; padding-inline-end: max(0px, 100% - 72ch); }
 </style>

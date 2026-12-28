@@ -49,6 +49,7 @@ defineProps({
 .lead__over { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
 .lead__state { font-size: var(--type-4); line-height: var(--leading-head); }
 .lead__state :deep(.chip) { padding: 0; min-height: 0; border: 0; background: none; font-size: inherit; line-height: inherit; font-weight: 400; }
+.lead__state :deep(.chip--positive) { color: inherit; }
 .lead__says { display: grid; gap: var(--space-2); justify-items: start; min-width: 0; max-width: 68ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 .lead__says :deep(p), .lead__says :deep(ul) { margin: 0; padding: 0; list-style: none; }
 .lead__says:empty { display: none; }
