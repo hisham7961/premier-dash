@@ -36,7 +36,8 @@ this list was not needed by the first eighteen pages.
   Everything asked for rarely stands behind the button of `FilterBar` (`#more`, `:hidden`), and
   `:clear` gives the bar the one press that lets go of all of it.
 - **The row.** First column `NameCell`: the name, which opens the row, and one quiet line under it for what tells two of
-  the same name apart. Then what differs. Last the day (`DueDay`) or the figure, at the end edge.
+  the same name apart. Then what differs. Last the day (`DueDay`) or the figure, at the end edge;
+  in a table of five columns the day comes second, so that a tablet does not leave it outside the window.
   `figure: true` on that column keeps it beside the name when the row folds on a phone.
 - **What every row agrees on is not a column.** `useQuietColumns` takes such a column out and says it in a line under the
   rows, and with `usual` it also empties the cells of a value most rows share; `useUsualState` does the same for a state.
@@ -109,6 +110,8 @@ Where no day is known the slot says so in words. Many days together are an agend
 | A standing in words over a page | `StandingLead` |
 | A list with a count, lenses and a bar | `LegalRegister`, `FilterBar`; over every company `layout/Register` |
 | The first cell of a row | `NameCell` |
+| The papers something rests on | `compliance/EvidenceList`, `filings/PaperList`; no ground and no line of their own |
+| A small table of figures with why one is missing | `scenario/FigureTable`; it stands on the ground of its part |
 | A day anywhere | `DueDay`; the distance alone `DaysAway` |
 | Things done or read one by one | `RowList` (`bare` within a sheet), `DatedRecords`, `FindingRows` |
 | Rows that open where they stand | `OpeningRows`, `FoldedPart`, `compliance/FoldedRow` |
