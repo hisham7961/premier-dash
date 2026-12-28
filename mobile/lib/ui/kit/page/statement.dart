@@ -269,7 +269,7 @@ class _Row extends StatelessWidget {
       decoration: BoxDecoration(
         border: switch (kind) {
           LineKind.sum => Border(top: BorderSide(color: shades.edge)),
-          // Two rules under it, as under a total on paper.
+          // The one strong rule a statement has: what the lines above come to.
           LineKind.total => Border(top: BorderSide(color: shades.text, width: 1.5)),
           _ => null,
         },
