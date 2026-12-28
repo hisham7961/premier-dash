@@ -281,7 +281,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
             </article>
             <Tile v-if="kinds.length" :title="t('current.kinds')" :wide="3" tint="lime">
                 <div class="kinds">
-                    <Ring v-model:near="nearKind" :label="t('current.kinds')" :parts="kinds" :size="124" :thick="24"><b class="num kinds__mid">{{ count(kinds[0].value) }}</b><span>{{ kinds[0].name }}</span></Ring>
+                    <Ring v-model:near="nearKind" :label="t('current.kinds')" :parts="kinds" :size="124" :thick="18"><b class="num kinds__mid">{{ count(kinds[0].value) }}</b><span>{{ kinds[0].name }}</span></Ring>
                     <ul><li v-for="one in kinds.slice(0, 6)" :key="one.key" :class="{ 'is-quiet': nearKind !== null && nearKind !== one.key }" @pointerenter="nearKind = one.key" @pointerleave="nearKind = null"><i :style="{ '--a': `var(--${one.hue}-hue)`, '--b': `var(--${one.hue}-hue)` }" /><span>{{ one.name }}</span><b class="num">{{ count(one.value) }}</b></li></ul>
                 </div>
                 <template #foot><button type="button" class="kinds__all" @click="view = 'segments'">{{ t('segments.viewSegments') }}</button></template>
@@ -420,8 +420,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
 .tops a { overflow: hidden; color: var(--text); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .tops a:hover { text-decoration: underline; }
 .tops i { block-size: 20px; border-radius: 7px; }
-.tops i i { display: block; background: linear-gradient(180deg, var(--sky-a), var(--sky-b)); box-shadow: inset 0 2px 0 -0.5px var(--shine); }
-.tops li:first-child i i { background: linear-gradient(180deg, var(--lime-a), var(--lime-b)); }
+.tops i i { display: block; background: linear-gradient(180deg, var(--violet-a), var(--violet-b)); box-shadow: inset 0 2px 0 -0.5px var(--shine); }
 .lands li { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: var(--type-0); color: var(--text-2); }
 .lands li > i { grid-column: 1 / -1; display: flex; gap: 2px; block-size: 14px; }
 .lands i i { min-inline-size: 3px; border-radius: 4px; box-shadow: inset 0 2px 0 -0.5px var(--shine); }
