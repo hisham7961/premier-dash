@@ -108,7 +108,7 @@ Nothing here is a list somebody keeps by hand. Each walk reads a register of the
 |---|---|---:|
 | Addresses | the router | 294 of the center and one door for messages |
 | Views | the tag `enterprise.views` | 102 over nine areas |
-| Figures | the dictionary of the center | 146 |
+| Figures | the dictionary of the center | 148 |
 | Questions of the guardians | the tag `strategy.guard.questions` | 52 |
 | Tools of the employees | `Ai\Tools\Enterprise\EnterpriseTools` | 9 |
 | Kinds of work in the queue | `app/Jobs/Enterprise` | 13 |

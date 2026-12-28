@@ -251,7 +251,7 @@ so it is the owner's to say and nothing of it was changed here.
 
 ## 2. What the way does to a database in use
 
-- **Every migration only adds.** No table and no column of an older release is renamed or removed, and nothing is seeded again. There are 65, and 124 tables more than before.
+- **Every migration only adds.** No table and no column of an older release is renamed or removed, and nothing is seeded again. There are 66, and 124 tables more than before.
 - **What stood there reads the same afterwards**, in every column it had, but for what an upgrade works out again anyway: where a duty of the law stands today.
 - **Older tables that got something**: `budgets`, `strategy_guard_runs`, `strategy_guardians`, `strategy_inbox_marks`, `strategy_incidents` and `what_if_scenarios`. What was in them says nothing in the new columns.
 - **What an upgrade writes by itself**: the 26 permissions of the center, given to nobody, and entries in the audit trail.

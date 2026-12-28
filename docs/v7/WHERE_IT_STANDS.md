@@ -18,7 +18,7 @@ Written by `python3 tools/v7/where.py` out of the code. How the parts belong tog
 | Connect | Adapters | 45 |
 | Connect | Build | 23 |
 | Connect | Contracts | 21 |
-| Connect | Files | 46 |
+| Connect | Files | 47 |
 | Connect | Hooks | 9 |
 | Connect | Life | 21 |
 | Connect | Manifest | 11 |
@@ -30,14 +30,14 @@ Written by `python3 tools/v7/where.py` out of the code. How the parts belong tog
 | Fabric | Authority | 8 |
 | Fabric | Contracts | 23 |
 | Fabric | Datasets | 6 |
-| Fabric | Events | 19 |
+| Fabric | Events | 20 |
 | Fabric | History | 3 |
 | Fabric | Identity | 18 |
 | Fabric | Intake | 7 |
 | Fabric | Keep | 3 |
 | Fabric | Lineage | 4 |
 | Fabric | Missing | 1 |
-| Fabric | Reconcile | 27 |
+| Fabric | Reconcile | 28 |
 | Fabric | Trust | 6 |
 | Enterprise | Assurance | 15 |
 | Enterprise | Center | 7 |
@@ -51,7 +51,7 @@ Written by `python3 tools/v7/where.py` out of the code. How the parts belong tog
 | Enterprise | Operations | 48 |
 | Enterprise | Planning | 25 |
 | Enterprise | Procedures | 12 |
-| Enterprise | Reconciled | 4 |
+| Enterprise | Reconciled | 3 |
 | Enterprise | Search | 1 |
 | Enterprise | Supply | 41 |
 | Enterprise | Technology | 36 |
@@ -61,7 +61,7 @@ Written by `python3 tools/v7/where.py` out of the code. How the parts belong tog
 | Enterprise | Treasury | 26 |
 | Enterprise | Trust | 19 |
 | Enterprise | Value | 24 |
-| Enterprise | Views | 53 |
+| Enterprise | Views | 54 |
 | Enterprise | WhatIf | 37 |
 | Enterprise | Written | 7 |
 
@@ -136,6 +136,7 @@ Each belongs to one legal entity unless the page about it says why not.
 | 2027-08-28 | a line that is put off keeps what it held | none | `strategy_inbox_marks` |
 | 2027-08-29 | reading can be stopped for one area | none | `connect_stops` |
 | 2027-08-30 | what a guardian of before said stays where another takes its matter over | none | `strategy_incidents` |
+| 2027-08-31 | the day an experiment was planned to end stays | none | `enterprise_experiments` |
 
 ## Addresses
 

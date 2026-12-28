@@ -80,7 +80,7 @@ return [
             'provider' => ['connect' => 'ربط نظام'],
             'account' => ['connect' => 'تغيير الحساب وما يُقرأ منه', 'reprocess' => 'السجلات التي لم تُدخل'],
             'hosts' => ['connect' => 'تسمية خادم', 'approve' => 'اعتماد خادم'],
-            'stops' => ['stop' => 'إيقاف القراءة'],
+            'stops' => ['stop' => 'إيقاف القراءة', 'everywhere' => 'إيقافها لكل الشركات'],
             'project_plans' => ['propose' => 'كتابة خطط المشاريع'],
             'budgets' => ['plan' => 'كتابة الميزانيات'],
             'budget' => ['plan' => 'كتابة الميزانيات'],

@@ -80,7 +80,7 @@ return [
             'provider' => ['connect' => 'Connecting a system'],
             'account' => ['connect' => 'Changing the account and what is read', 'reprocess' => 'Rows that were not taken in'],
             'hosts' => ['connect' => 'Naming a server', 'approve' => 'Approving a server'],
-            'stops' => ['stop' => 'Stopping what is read'],
+            'stops' => ['stop' => 'Stopping what is read', 'everywhere' => 'Stopping it for every company'],
             'project_plans' => ['propose' => 'Writing plans of projects'],
             'budgets' => ['plan' => 'Writing budgets'],
             'budget' => ['plan' => 'Writing budgets'],

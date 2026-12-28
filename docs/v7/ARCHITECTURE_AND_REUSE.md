@@ -205,7 +205,7 @@ The sections above are the design the pieces were built to. This one is what the
 
 ### The tables
 
-117 tables, all added and none of V6 rewritten: 22 `connect_*`, 61 `fabric_*`, 34 `enterprise_*` (`grep -ohE "Schema::create\('(connect|fabric|enterprise)_[a-z_]+'" database/migrations/*.php`, out of 500 migrations in all). Each one of a company carries `legal_entity_id` and its model `LegalEntityScoped`; `EveryTableIsIsolatedTest` and `LegalEntityIsolationTest` read every one of them as another company. Which piece owns which table stands on its page in `data/`, and the columns of what a source may tell in `data/DATASETS.md`.
+117 tables, all added and none of V6 rewritten: 22 `connect_*`, 61 `fabric_*`, 34 `enterprise_*` (`grep -ohE "Schema::create\('(connect|fabric|enterprise)_[a-z_]+'" database/migrations/*.php`, out of 501 migrations in all). Each one of a company carries `legal_entity_id` and its model `LegalEntityScoped`; `EveryTableIsIsolatedTest` and `LegalEntityIsolationTest` read every one of them as another company. Which piece owns which table stands on its page in `data/`, and the columns of what a source may tell in `data/DATASETS.md`.
 
 ### The addresses
 
@@ -223,7 +223,7 @@ The sections above are the design the pieces were built to. This one is what the
 
 (`grep -c "to: '" resources/js/lib/enterprise/pages/*.js`, `grep -c 'EnterpriseModule(' mobile/lib/ui/screens/enterprise/pages/*.dart` less the ten of the frame, and the tag `Enterprise\Center\Areas::VIEWS` counted in `php artisan tinker`.)
 
-The 102 views by area: `tower` 11, `integrations` 2, `data` 4, `marketing` 11, `commerce` 16, `treasury` 16, `supply` 11, `technology` 13, `excellence` 18. Both clients read them through the same answer, so a view that is tagged is on the phone the same day. `Enterprise\Metrics\Dictionary::all()` names 146 figures of the center, with the words, the basis, the permission and the version of each.
+The 102 views by area: `tower` 11, `integrations` 2, `data` 4, `marketing` 11, `commerce` 16, `treasury` 16, `supply` 11, `technology` 13, `excellence` 18. Both clients read them through the same answer, so a view that is tagged is on the phone the same day. `Enterprise\Metrics\Dictionary::all()` names 148 figures of the center, with the words, the basis, the permission and the version of each.
 
 ### From a source to a screen
 
