@@ -74,6 +74,15 @@ final class ToolRefused extends \RuntimeException
             ]);
     }
 
+    /** What somebody may see was changed while their question was being answered. Nothing more is looked up by what they held when they asked. */
+    public static function rightsMoved(): self
+    {
+        return new self(self::NOT_PERMITTED, 'What the signed-in user may see was changed since the question was asked.', [
+            'en' => 'What you may see was changed while this was being answered, so nothing more was looked up. Ask again.',
+            'ar' => 'تغيّر ما يُسمح لك بالاطلاع عليه أثناء الإجابة، لذلك لم يُبحث عن شيء آخر. أعد السؤال.',
+        ]);
+    }
+
     public static function badArguments(string $detail): self
     {
         return new self(self::BAD_ARGUMENTS, $detail, [

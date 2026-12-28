@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Technology;
 
-use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Treasury\InOneCurrency;
-use App\Domain\Money\Money;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
 
@@ -28,14 +26,11 @@ final class DayRates
 
     public function rate(LegalEntity $company, string $from, string $to, string $day): ?string
     {
-        if ($from === $to) {
-            return '1';
-        }
-
         $asked = "{$company->id} {$from} {$to} {$day}";
 
         if (! array_key_exists($asked, $this->rates)) {
-            $this->rates[$asked] = $this->books->of($company, Metric::ok(Money::of('1', $from)), $to, $day)['amount']->money()?->toDecimalString();
+            $rate = $this->books->rate($company, $from, $to, $day);
+            $this->rates[$asked] = $rate === null ? null : (string) $rate;
         }
 
         return $this->rates[$asked];

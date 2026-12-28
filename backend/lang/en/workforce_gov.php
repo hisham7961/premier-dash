@@ -13,6 +13,7 @@ return [
     'problems' => [
         'not_permitted' => 'You may not do this in this office.',
         'the_work_is_not_open_to_you' => 'This work rests on something that is not open to you, so somebody else answers for it.',
+        'the_subject_is_not_open_to_you' => 'This request is about something that is not open to you, so somebody else decides it.',
         'nothing_there' => 'There is no such thing in this office.',
         'unknown:record' => 'What this request was about is not there any more.',
         'state_moved' => 'What this request was about has changed since. Look at it as it is now.',

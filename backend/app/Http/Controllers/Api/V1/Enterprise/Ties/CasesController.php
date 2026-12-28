@@ -6,10 +6,10 @@ namespace App\Http\Controllers\Api\V1\Enterprise\Ties;
 
 use App\Domain\Enterprise\Center\EnterpriseScope;
 use App\Domain\Enterprise\Reconciled\CaseDesk;
-use App\Domain\Enterprise\Reconciled\MayRead;
 use App\Domain\Enterprise\Reconciled\MoneySaid;
 use App\Domain\Fabric\Identity\Decision;
 use App\Domain\Fabric\Reconcile\ByHand;
+use App\Domain\Fabric\Reconcile\MayRead;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Enterprise\Ties\DecideRequest;
 use App\Http\Requests\Strategy\CurrencyInUse;

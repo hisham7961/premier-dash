@@ -106,6 +106,27 @@ final class TasksOfTheCenterApiTest extends TestCase
     }
 
     #[Test]
+    public function whoever_hands_it_on_from_the_list_of_everybodys_work_is_offered_the_same_people(): void
+    {
+        $other = $this->holding('ours', [Permissions::STRATEGY_VIEW]);
+        // Who reads the law of the company has no business in its strategy.
+        $lawyer = $this->holding('ours', [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $one = collect($this->actingAs($this->owner)->getJson('/api/v1/legal/inbox/everybody?entity='.$this->ours->id)->assertOk()->json('data'))->firstWhere('hand_on.id', $this->task);
+        $this->assertSame([self::KIND, (int) $this->ours->id, (int) $this->worker->id], [$one['hand_on']['kind'], $one['hand_on']['entity'], $one['hand_on']['holder']]);
+
+        $people = '/api/v1/legal/tasks/people?'.http_build_query(['kind' => self::KIND, 'task' => $this->task, 'entity' => $this->ours->id]);
+        $offered = $this->actingAs($this->owner)->getJson($people)->assertOk()->json('data.*.id');
+        $this->assertEqualsCanonicalizing($this->getJson($this->at("/{$this->task}/people"))->assertOk()->json('data.*.id'), $offered);
+        $this->assertSame([true, false], [in_array((int) $other->id, $offered, true), in_array((int) $lawyer->id, $offered, true)]);
+        // The list costs what handing that work on costs, whatever else somebody may give out.
+        $this->actingAs($lawyer)->getJson($people)->assertNotFound();
+        $this->actingAs($lawyer)->getJson('/api/v1/legal/tasks/people?'.http_build_query(['kind' => self::KIND, 'entity' => $this->ours->id]))->assertForbidden();
+
+        $this->actingAs($this->owner)->postJson("/api/v1/legal/tasks/{$this->task}/assignment", ['assigned_to' => $other->id])->assertOk();
+        $this->assertSame((int) $other->id, (int) Task::query()->withoutGlobalScopes()->findOrFail($this->task)->assigned_to);
+    }
+
+    #[Test]
     public function a_person_who_cannot_hold_it_and_one_who_is_not_there_are_refused_in_the_same_words(): void
     {
         $outside = $this->holding('theirs', [Permissions::STRATEGY_VIEW]);

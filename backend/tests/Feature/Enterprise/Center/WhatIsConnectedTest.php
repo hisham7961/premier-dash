@@ -269,7 +269,7 @@ final class WhatIsConnectedTest extends TestCase
         $bring = function (?string $from, ?string $to, string $dataset = 'bank_movements') use ($source): void {
             ConnectImport::query()->withoutLegalEntityScope()->forceCreate([
                 'legal_entity_id' => $this->ours->id, 'connect_source_id' => $source->id, 'file_name' => 'x.csv', 'file_sha256' => hash('sha256', $dataset.$from), 'file_bytes' => 1, 'format' => 'csv', 'kind' => 'bank', 'dataset' => $dataset, 'state' => ConnectImport::TAKEN,
-                'covers_from' => $from, 'covers_to' => $to, 'taken_at' => now(), 'taken_by' => $this->owner->id, 'looked_by' => $this->owner->id, 'looked_at' => now(),
+                'covers_from' => $from, 'covers_to' => $to, 'taken_at' => now(), 'taken_by' => $this->owner->id, 'brought_by' => $this->owner->id, 'looked_by' => $this->owner->id, 'looked_at' => now(),
             ]);
             $this->travel(6)->minutes();
         };

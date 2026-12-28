@@ -336,7 +336,7 @@ final class ToolRegistry
         }
 
         if (self::hasNothingToRead($context, $tool)) {
-            throw ToolRefused::noCompanies();
+            throw $tool instanceof EnterpriseTool ? app(EnterpriseGround::class)->whyNone($context->user) : ToolRefused::noCompanies();
         }
 
         $lookup = fn (): ToolResult => $tool->run($this->onlyDeclared($arguments, $tool->schema()), $context);

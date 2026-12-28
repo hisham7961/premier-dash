@@ -2,7 +2,7 @@
 /* Connectors written here: what waits for a yes, what is in force, and what somebody is still writing. */
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import ApprovalsLink from '../../../components/legal/ApprovalsLink.vue';
+import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Fabric\Reconcile;
 
 use App\Domain\Fabric\Contracts\Span;
+use App\Domain\Money\CurrencyPrecision;
+use App\Domain\Money\GivenBack;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -233,11 +235,12 @@ final class WhatDiffers
             from p join way w on w.id = p.id where w.facts is not null or exists (select 1 from fabric_charges c where c.connect_source_id = p.connect_source_id and c.gone_at is null) or exists (select 1 from fabric_parcels c where c.connect_source_id = p.connect_source_id and c.cod_amount > 0)
             SQL);
         // What was taken in and is in no payout yet, of one source and day in one case.
-        $this->put(<<<'SQL'
+        $back = GivenBack::of('c');
+        $this->put(<<<SQL
             with free as (
-                select c.connect_source_id, c.on_day, c.currency, c.expected_on, coalesce(c.net, nullif(c.captured, 0) - coalesce(c.fee, 0) - coalesce(c.fee_tax, 0)) - coalesce(c.refunded, 0) as amount
+                select c.connect_source_id, c.on_day, c.currency, c.expected_on, coalesce(c.net, nullif(c.captured, 0) - coalesce(c.fee, 0) - coalesce(c.fee_tax, 0)) - {$back} as amount
                 from cases_days d join fabric_charges c on c.connect_source_id = d.source_id and c.on_day = d.day and c.legal_entity_id = {c}
-                where d.about = 'charge' and c.state in ('captured', 'partly_captured') and c.gone_at is null and c.is_test is not true and coalesce(c.captured, 0) > coalesce(c.refunded, 0)
+                where d.about = 'charge' and c.state in ('captured', 'partly_captured') and c.gone_at is null and c.is_test is not true and coalesce(c.captured, 0) > {$back}
                     and exists (select 1 from fabric_payouts p where p.connect_source_id = c.connect_source_id) and not exists (select 1 from cases_behind b where b.source_id = c.connect_source_id and b.key = c.key)
                     and not exists (select 1 from fabric_ties t where t.legal_entity_id = {c} and t.from_kind = 'charge' and t.from_origin = 'source:' || c.connect_source_id and t.from_key = c.key and t.to_kind = 'payout' and t.state = 'tied' and t.valid_to is null)
             )
@@ -293,18 +296,22 @@ final class WhatDiffers
             SQL);
     }
 
-    /** What the customer owed next to what was taken from them. A sale two shops tell of is paid once and stands under both. */
+    /** What the customer owed next to what was taken from them. A sale two shops tell of is paid once and stands under both, and of one payment for two sales each has its part. */
     private function ordersAndTheirMoney(): void
     {
-        $this->put(<<<'SQL'
+        $itsPart = CurrencyPrecision::roundedInSql('c.refunded * t.amount / nullif(c.captured, 0)', 'c.currency');
+        $this->put(<<<SQL
             with o as materialized (select o.*, coalesce(l.fabric_entity_id, -o.id) as sale from cases_about a join fabric_orders o on o.connect_source_id = a.source_id and o.key = a.key
                 left join fabric_entity_links l on l.legal_entity_id = {c} and l.kind = 'order' and l.origin = 'source:' || o.connect_source_id and l.key = o.key and l.state = 'linked' and l.valid_to is null
                 where a.about = 'order' and o.legal_entity_id = {c} and o.gone_at is null and o.is_test is not true),
             paid as (
-                select o.id, count(*) filter (where k.key is null) as payments, sum(coalesce(c.captured, 0)) filter (where k.key is null and c.state in ('captured', 'partly_captured')) as amount, sum(coalesce(c.refunded, 0)) filter (where k.key is null) as refunded, count(*) filter (where k.key is null and c.state = 'authorised') as authorised,
+                select o.id, count(*) filter (where k.key is null) as payments, sum(case when s.is_shared then coalesce(t.amount, 0) else coalesce(c.captured, 0) end) filter (where k.key is null and c.state in ('captured', 'partly_captured')) as amount, sum(case when s.is_shared then coalesce({$itsPart}, 0) else coalesce(c.refunded, 0) end) filter (where k.key is null) as refunded, count(*) filter (where k.key is null and c.state = 'authorised') as authorised,
                     bool_or(t.amount is null) filter (where k.key is null) as is_blind, sum(c.captured) filter (where k.key is not null and c.state in ('captured', 'partly_captured')) as told_behind
                 from o join fabric_ties t on t.legal_entity_id = {c} and t.from_kind = 'order' and t.from_origin = 'source:' || o.connect_source_id and t.from_key = o.key and t.to_kind = 'charge' and t.state = 'tied' and t.valid_to is null
-                join fabric_charges c on c.connect_source_id = t.to_source_id and c.key = t.to_key left join cases_behind k on k.source_id = c.connect_source_id and k.key = c.key where c.gone_at is null group by o.id
+                join fabric_charges c on c.connect_source_id = t.to_source_id and c.key = t.to_key left join cases_behind k on k.source_id = c.connect_source_id and k.key = c.key
+                cross join lateral (select exists (select 1 from fabric_ties x left join fabric_entity_links y on y.legal_entity_id = {c} and y.kind = 'order' and y.origin = x.from_origin and y.key = x.from_key and y.state = 'linked' and y.valid_to is null
+                    where x.legal_entity_id = {c} and x.from_kind = 'order' and x.to_kind = 'charge' and x.to_origin = t.to_origin and x.to_key = t.to_key and x.state = 'tied' and x.valid_to is null and (x.from_origin, x.from_key) <> (t.from_origin, t.from_key) and y.fabric_entity_id is distinct from o.sale) as is_shared) s
+                where c.gone_at is null group by o.id
             ), given as (
                 select o.id, greatest(coalesce(p.refunded, 0), coalesce(b.amount, 0)) as amount from o left join paid p on p.id = o.id left join cases_back b on b.source_id = o.connect_source_id and b.key = o.key and b.currency = o.currency
             )

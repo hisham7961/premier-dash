@@ -25,11 +25,14 @@ import StatusChip from '../../../components/StatusChip.vue';
 import StorageOfAnAccount from '../../../components/enterprise/connect/StorageOfAnAccount.vue';
 import StreamList from '../../../components/enterprise/connect/StreamList.vue';
 import UiButton from '../../../components/UiButton.vue';
+import WordsNobodyKnows from '../../../components/enterprise/connect/WordsNobodyKnows.vue';
 import { HEALTH } from '../../../lib/enterprise/connecting.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { inLanguage } from '../../../lib/legalWords.js';
+import { opensPart } from '../../../lib/pages.js';
 import { say } from '../../../lib/enterprise/hub.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useConnectedAccountActs } from '../../../composables/useConnectedAccountActs.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
@@ -40,6 +43,8 @@ const word = (key, values) => t(`enterprise.center.account.${key}`, values);
 const route = useRoute();
 const router = useRouter();
 const number = computed(() => Number(route.params.account));
+/** What a source says that nobody described is told to whoever keeps the connection. */
+const keepsIt = computed(() => opensPart(useAuthStore().pageOf('enterprise.account'), 'connect'));
 
 const told = useEnterpriseResource(async (ask) => {
     const at = `/accounts/${number.value}`;
@@ -137,12 +142,15 @@ const changes = computed(() => account.value.changes.map((one, nth) => ({ key: n
           One sheet with a part for each source, rather than a box of the same size for each: the sources of an account
           belong together and the eye should not have to tell one frame from the next to see that.
       -->
-      <Sheet v-if="part === 'reading'" :title="word('parts.reading')">
-        <SheetPart v-for="source in given" :key="source.id" :title="source.name" :note="[inLanguage(locale, source.kind_label, source.kind_label_ar), source.company ? inLanguage(locale, source.company.name, source.company.name_ar) : null, source.currency].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')">
-          <StreamList :source="source" :refused-at="partAt('refused')" @changed="told.load()" />
-        </SheetPart>
-        <SheetPart :title="word('sources')"><SourcesFound :sources="account.sources" @changed="told.load()" /></SheetPart>
-      </Sheet>
+      <template v-if="part === 'reading'">
+        <WordsNobodyKnows v-if="keepsIt && !isBeginning" :account="account.id" :is-written="account.origin === 'written'" />
+        <Sheet :title="word('parts.reading')">
+          <SheetPart v-for="source in given" :key="source.id" :title="source.name" :note="[inLanguage(locale, source.kind_label, source.kind_label_ar), source.company ? inLanguage(locale, source.company.name, source.company.name_ar) : null, source.currency].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')">
+            <StreamList :source="source" :refused-at="partAt('refused')" @changed="told.load()" />
+          </SheetPart>
+          <SheetPart :title="word('sources')"><SourcesFound :sources="account.sources" @changed="told.load()" /></SheetPart>
+        </Sheet>
+      </template>
       <PageSection v-else-if="part === 'runs'" :title="word('parts.runs')" quiet><RunList :of="{ account: account.id }" /></PageSection>
       <PageSection v-else-if="part === 'refused'" :title="word('parts.refused')" quiet><RefusedList :of="{ account: account.id }" /></PageSection>
       <RightAndLimits v-else-if="part === 'right'" :account="account" :life="life" :health="health" :connector="connector" :acts="acts" />

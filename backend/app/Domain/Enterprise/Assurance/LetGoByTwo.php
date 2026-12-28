@@ -11,12 +11,13 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
+use App\Domain\Approvals\ToldOnlyToSome;
 use App\Models\Approval;
 use App\Models\EnterpriseLeak;
 use App\Models\User;
 
 /** What follows once a second person said yes or no to letting go of money that is missing. */
-final readonly class LetGoByTwo implements DecisionRule, HearsWhenDropped
+final readonly class LetGoByTwo implements DecisionRule, HearsWhenDropped, ToldOnlyToSome
 {
     public function __construct(private LeakDesk $desk, private ApprovalGate $gate) {}
 
@@ -25,11 +26,19 @@ final readonly class LetGoByTwo implements DecisionRule, HearsWhenDropped
         return false;
     }
 
+    /** What is missing is an amount of both sides it stands between, and is told to whoever may read both. */
+    public function isKeptFrom(Approval $request, User $reader): bool
+    {
+        $its = self::behind($request);
+
+        return $its !== null && array_any(LeakKinds::needsOf($its->kind), static fn (string $one): bool => ! CompanyAuthority::holdsForEntity($reader, $one, (int) $its->legal_entity_id));
+    }
+
     public function objections(Approval $request, User $by, string $decision): array
     {
         $its = self::behind($request);
 
-        if ($its === null || array_any([P::ENTERPRISE_RECONCILE, ...LeakKinds::needsOf($its->kind)], static fn (string $one): bool => ! CompanyAuthority::holdsForEntity($by, $one, (int) $its->legal_entity_id))) {
+        if ($its === null || ! CompanyAuthority::holdsForEntity($by, P::ENTERPRISE_RECONCILE, (int) $its->legal_entity_id) || $this->isKeptFrom($request, $by)) {
             return ['not_permitted'];
         }
 

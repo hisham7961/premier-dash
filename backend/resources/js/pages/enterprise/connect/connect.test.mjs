@@ -141,6 +141,30 @@ test('the days that are missing are asked for as they stand', async () => {
     await page.close();
 });
 
+test('what its connector does not tell any more can be turned off, and nothing else is asked about it', async () => {
+    let sent = null;
+    const [one, ...others] = TOLD['sources/1/streams'].data;
+    const gone = { ...TOLD['sources/1/streams'], data: [{ ...one, offers: null, every_minutes: null, may: ['choose'] }, ...others] };
+    const page = await open(`${HERE}/accounts/${ACCOUNTS['Avenues store']}`, { [`${at}sources/1/streams`]: gone, [`PUT ${at}sources/1/streams/orders`]: ({ body }) => { sent = body; return { data: one }; } });
+    assert.match(read(page), /Orders of a store/);
+    // Nobody knows how often it was read, so no rhythm is told of it.
+    assert.equal(page.all('li').find((row) => row.text().includes('Orders of a store')).text().includes('Every'), false);
+    await page.click('Do not read it any more');
+    assert.match(read(page), /Its connector does not tell this any more\. What was read stays\./);
+    await page.click('Do not read it any more');
+    assert.deepEqual(sent, { is_on: false, every_minutes: null, from_day: null });
+    page.close();
+});
+
+test('the readings of an account name whoever asked, and the words nobody described yet', async () => {
+    const [run] = TOLD['runs?account=1'].data;
+    const told = { ...run, asked_by: { id: 5, name: 'Example Reader' }, unknown: { words: { 'status: held_back': 3, 'kind: gift': 1 }, left: [] } };
+    const page = await open(`${HERE}/accounts/${ACCOUNTS['Avenues store']}?part=runs`, { [`${at}runs`]: { ...TOLD['runs?account=1'], data: [told, { ...run, id: 99 }] } });
+    assert.match(read(page), /Example Reader/);
+    assert.equal(read(page).split('status: held_back, kind: gift').length, 2);
+    page.close();
+});
+
 test('a row that was not taken in is told in words and can be left out with a reason', async () => {
     let sent = null;
     const id = ACCOUNTS['Avenues store'];
@@ -315,4 +339,78 @@ test('the page of an account asks about a storage the provider named, in both la
         assert.ok(read(page).includes(host), locale);
         await page.close();
     }
+});
+
+const nobodyKnows = (over = {}) => ({
+    id: 31, source: 4, dataset: 'orders', kind: 'state', field: 'state', word: 'SENT!', since: '2026-12-23', may_be: 'shipped', choices: ['placed', 'shipped'], can_be_taken: true,
+    says: { en: '“SENT!” was never seen in “State” before. It is kept, and no figure guesses what it means.', ar: 'لم ترد «SENT!» من قبل.' }, dataset_title: { en: 'Orders of a store', ar: 'طلبات المتجر' },
+    meanings: [{ value: 'placed', title: { en: 'Placed', ar: 'مسجّل' } }, { value: 'shipped', title: { en: 'Shipped', ar: 'مشحون' } }], ...over,
+});
+
+test('a word a source uses and nobody described is told, and what it means goes into the next version', async () => {
+    const id = ACCOUNTS['Avenues store'];
+    const sent = [];
+    const page = await open(`${HERE}/accounts/${id}`, {
+        [`${at}accounts/${id}`]: account('Avenues store', { origin: 'written' }), [`${at}accounts/${id}/words`]: { data: [nobodyKnows()] },
+        [`POST ${at}accounts/${id}/words/31`]: ({ body }) => { sent.push(body); return { data: { proposal: 9, connector: 'own7_shop', lock_version: 1 } }; },
+        [`${at}builder/proposals/9`]: { data: null }, [`${at}builder/beginnings`]: { data: [] },
+    });
+    for (const words of ['What nobody has described', 'SENT!', 'Orders of a store', 'the next version of the connector reads it']) assert.ok(read(page).includes(words), words);
+    await page.click('Say what it means');
+    // What is nearly the same word is offered and not taken: a person looks at it.
+    assert.match(read(page), /Look whether it is meant/);
+    await page.click('Take it into the next version');
+    assert.deepEqual(sent, [{ means: 'shipped' }]);
+    assert.equal(page.where().path, '/enterprise/connectors/writing/9');
+    page.close();
+});
+
+test('of a connector that is shipped nobody here says what a word means, and whoever only reads is not told', async () => {
+    const id = ACCOUNTS['Avenues store'];
+    const words = { [`${at}accounts/${id}/words`]: { data: [nobodyKnows({ can_be_taken: false })] } };
+    const page = await open(`${HERE}/accounts/${id}`, words);
+    assert.match(read(page), /needs the file for support/);
+    assert.doesNotMatch(read(page), /Say what it means/);
+    page.close();
+    const reader = await open(`${HERE}/accounts/${id}`, words, { permissions: ['enterprise.view'] });
+    assert.doesNotMatch(read(reader), /What nobody has described/);
+    reader.close();
+});
+
+test('whoever administers the platform stops a provider for every company, and lets it go on', async () => {
+    const sent = [];
+    const everywhere = [{ scope: { code: 'provider', en: 'One provider', ar: 'مزود واحد' }, provider: 'shape_shop', since: '2026-12-23T12:02:00Z', until: null }];
+    const told = { [`${at}reading-stops`]: { ...TOLD['reading-stops'], data: [], everywhere } };
+    const center = '/enterprise/center/reading-stops';
+    const page = await open('/enterprise/settings/stops', {
+        ...told, [`PUT ${center}`]: ({ body }) => { sent.push(['PUT', body]); return { data: [] }; }, [`DELETE ${center}`]: ({ body }) => { sent.push(['DELETE', body]); return { data: [] }; },
+    });
+    await page.click('Stop for every company');
+    assert.match(read(page), /for every company there is and every one that comes/);
+    await page.fill('What', 'provider');
+    await page.fill('Which', 'shape_shop');
+    await page.fill('Why', 'Its answers are wrong');
+    await page.click('Stop for every company');
+    await page.click('Let it go on');
+    await page.click('Let it go on');
+    assert.deepEqual(sent, [['PUT', { provider: 'shape_shop', why: 'Its answers are wrong' }], ['DELETE', { provider: 'shape_shop' }]]);
+    page.close();
+    // Whoever only connects a company stops its own and reads who can end the other.
+    const connects = await open('/enterprise/settings/stops', told, { permissions: ['enterprise.view', 'enterprise.connect'] });
+    assert.match(read(connects), /Whoever administers the platform lets it go on/);
+    for (const act of ['Stop for every company', 'Let it go on']) assert.ok(!connects.all('button').some((one) => one.text().includes(act)), act);
+    connects.close();
+});
+
+test('how long something is kept is sent as it was typed, so that the server refuses what is no number', async () => {
+    const sent = [];
+    const page = await open('/enterprise/settings/keeping', { [`PUT ${at}keeping/orders`]: ({ body }) => { sent.push(body); return { data: TOLD.keeping.data[0] }; } });
+    for (const days of ['365', '365.5', '1e', '']) {
+        await page.click('Change: Orders of a store');
+        await page.fill('Days', days);
+        await page.fill('Why', 'As agreed');
+        await page.click('Save');
+    }
+    assert.deepEqual(sent.map((one) => one.days), [365, 365.5, '1e', null]);
+    page.close();
 });

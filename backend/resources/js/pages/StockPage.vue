@@ -222,7 +222,7 @@ const lotColumns = computed(() => [
     // Pinned for the same reason as the balance table's: see the note there.
     { key: 'product', label: terminology.term('product', t('products.name')), primary: true },
     ...(showCompanyChips.value ? [{ key: 'company', label: t('stock.company') }] : []),
-    { key: 'expiry_date', label: t('inventory.expiry'), sortable: true, defaultDirection: 'asc', nowrap: true },
+    { key: 'expiry', label: t('inventory.expiry'), sortable: true, defaultDirection: 'asc', nowrap: true },
     { key: 'days_remaining', label: t('inventory.daysRemaining'), align: 'center' },
     { key: 'quantity', label: t('stock.quantity'), sortable: true, align: 'end', numeric: true },
 ]);
@@ -416,7 +416,7 @@ onMounted(() => {
                 <template #cell-value="{ row }">
                     <MoneyText :value="row.value" :currency="row.value_currency" :decimals="moneyDecimals(row.value_currency_decimals)" :show-currency="!pageCurrency" />
                 </template>
-                <template #cell-expiry_date="{ row }">{{ formatDate(row.expiry_date, locale) }}</template>
+                <template #cell-expiry="{ row }">{{ formatDate(row.expiry_date, locale) }}</template>
                 <template #cell-days_remaining="{ row }">
                     <StatusChip
                         :tone="expiryTone(row.days_remaining)"

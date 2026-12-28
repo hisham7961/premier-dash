@@ -3,6 +3,7 @@
 /// A form asks for rows; a definition is lists, and pairs by `from>to`. What a form does not ask for stays as it was.
 library;
 
+import '../../../../models/compliance_forms.dart' show wholeTyped;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../legal/form_asks.dart' show Choice;
@@ -95,7 +96,7 @@ Json asDefinition(Json process, Json answers, Json fixed) {
     'is': {for (final row in rowsOf(answers['is'])) '${row['from']}>${row['to']}': row['is']},
     'teams': {
       for (final row in rowsOf(answers['teams']))
-        '${row['team']}'.trim(): int.tryParse('${row['people']}'.trim()) ?? 0,
+        '${row['team']}'.trim(): wholeTyped(row['people']) ?? 0,
     },
     'fixed': fixed.isEmpty ? null : fixed,
   };

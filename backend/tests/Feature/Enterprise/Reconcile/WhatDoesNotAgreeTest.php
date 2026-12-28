@@ -261,6 +261,22 @@ final class WhatDoesNotAgreeTest extends TestCase
         $this->assertSame(['fee po-1 | 6 - 9 | open: discrepancy'], $this->cases($this->ours, 'fee'));
     }
 
+    /** Of 100 with a fee of 2 of which 30 went back, 68 are still to come, and of one that went back in whole nothing is. */
+    #[Test]
+    public function what_a_refund_gave_back_is_not_waited_for_when_the_payment_itself_does_not_say_it(): void
+    {
+        $this->oneSale();
+        $this->charged($this->at['gateway'], 'q-1', '100', '2026-05-12', ['fee' => '2', 'expected_on' => '2026-05-14']);
+        $this->charged($this->at['gateway'], 'q-2', '50', '2026-05-12', ['fee' => '0', 'expected_on' => '2026-05-14']);
+        $this->takeIn($this->at['gateway'], 'refunds', array_map(static fn (string $of, string $amount): array => [
+            'key' => 're-'.$of, 'charge_key' => $of, 'amount' => $amount, 'currency' => 'KWD', 'state' => 'done', 'made_at' => '2026-05-13T09:00:00Z',
+        ], ['q-1', 'q-2'], ['30', '50']));
+        $this->reconciled($this->ours, '2026-05-01', '2026-05-15');
+
+        $this->assertSame(['payment_payout day:2026-05-12 | 68 - none | open: discrepancy'], $this->cases($this->ours, 'payment_payout'));
+        $this->assertSame(1, $this->caseOf($this->ours, 'payment_payout', 'day:2026-05-12')->counted);
+    }
+
     /** 300 ordered and taken, 6 kept, 294 paid out for the 18th. */
     private function oneSale(): void
     {

@@ -17,6 +17,7 @@ use App\Models\ConnectSource;
 use App\Models\ConnectStop;
 use App\Models\ConnectStream;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EnterpriseWorld;
@@ -73,6 +74,27 @@ final class ReadingAtItsAddressesTest extends TestCase
         self::assertSame(0, $this->at('GET', 'runs?dataset=returns')->json('meta.total'));
         $this->at('GET', "sources/{$this->source->id}/streams")->assertJsonPath('data.0.coverage.state.code', 'whole')->assertJsonPath('data.0.coverage.kept_aside', 1);
         $this->at('GET', "accounts/{$this->source->connect_account_id}/health")->assertOk()->assertJsonPath('data.state.code', 'degraded')->assertJsonPath('data.next.en', 'Look at the rows that were not taken in.');
+    }
+
+    #[Test]
+    public function what_its_connector_does_not_tell_any_more_is_still_seen_and_can_only_be_turned_off(): void
+    {
+        $stream = ConnectStream::query()->create(['legal_entity_id' => $this->ours->id, 'connect_source_id' => $this->source->id, 'dataset' => 'payouts', 'is_on' => true, 'every_minutes' => 60, 'on_since' => now(), 'mark_at' => now()->subHour(), 'next_at' => now()->addHour()])->refresh();
+        $run = ConnectRun::query()->create(['legal_entity_id' => $this->ours->id, 'connect_source_id' => $this->source->id, 'connect_stream_id' => $stream->id, 'connect_account_id' => $this->source->connect_account_id, 'lane' => ConnectRun::NEWS, 'mode' => 'incremental', 'due_at' => now()]);
+        $told = fn (): array => collect($this->at('GET', "sources/{$this->source->id}/streams")->assertOk()->json('data'))->firstWhere('dataset.code', 'payouts');
+        self::assertSame([true, null, ['choose']], [$told()['is_on'], $told()['offers'], $told()['may']]);
+
+        $address = "sources/{$this->source->id}/streams/payouts";
+        $this->at('PUT', $address, ['is_on' => true, 'every_minutes' => 30])->assertUnprocessable()->assertJsonPath('problems', ['not_now']);
+        self::assertSame([true, 60], [$stream->refresh()->is_on, $stream->every_minutes]);
+
+        $this->at('PUT', $address, ['is_on' => false])->assertOk()->assertJsonPath('data.is_on', false)->assertJsonPath('data.offers', null)->assertJsonPath('data.may', []);
+        self::assertSame([false, null, $this->insider->id], [$stream->refresh()->is_on, $stream->next_at, (int) $stream->set_by]);
+        self::assertSame([ConnectRun::FAILED, 'turned_off'], [$run->refresh()->state, $run->why]);
+        self::assertSame(1, DB::table('audit_logs')->where('action', 'enterprise.runs.stream_chosen')->count());
+
+        // What was never read has nothing to turn off.
+        $this->at('PUT', "sources/{$this->source->id}/streams/listings", ['is_on' => false])->assertUnprocessable()->assertJsonPath('problems', ['not_now']);
     }
 
     #[Test]

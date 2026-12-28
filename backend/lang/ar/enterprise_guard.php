@@ -261,6 +261,7 @@ return [
         'goods' => 'تكلفة البضاعة :points',
         'delivery' => 'التوصيل :points',
         'payment_fee' => 'رسوم الدفع :points',
+        'dispute' => 'خسائر الاعتراضات :points',
     ],
     'money' => [
         'gap' => 'رصيد لا يتبع ما قبله',

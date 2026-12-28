@@ -473,8 +473,11 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
         async fill(label, value, row = 0) {
             const caption = within().all('label').filter((piece) => piece.text().startsWith(label))[row];
             const fields = caption ? ['input', 'select', 'textarea'].flatMap((tag) => caption.all(tag)) : [];
+            const every = ['input', 'select', 'textarea'].flatMap((tag) => within().all(tag));
             const field = fields[0]
-                ?? ['input', 'select', 'textarea'].flatMap((tag) => within().all(tag))
+                // A field without an address of its own says which words name it.
+                ?? every.find((piece) => caption?.props.id && piece.props['aria-labelledby'] === caption.props.id)
+                ?? every
                     .find((piece) => piece.props['aria-label'] === label || (caption && piece.props.id === caption.props.for));
             assert.ok(field, `there is no field labelled "${label}"`);
 

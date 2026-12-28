@@ -2,7 +2,7 @@
 /* The budgets of a company: what waits for a second person, what is being written, what holds, and those that have no version yet. */
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
-import ApprovalsLink from '../../../components/legal/ApprovalsLink.vue';
+import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import MoneyText from '../../../components/MoneyText.vue';

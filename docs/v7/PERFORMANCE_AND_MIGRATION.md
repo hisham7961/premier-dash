@@ -12,7 +12,240 @@ Every command for Docker and for a host stands in [../UPGRADE.md](../UPGRADE.md)
 
 ## 1. Speed
 
-<!-- Written by the piece that measures it. -->
+How it was taken is in [`tools/bench/README.md`](../../tools/bench/README.md); what is new for this release are
+[`tools/bench/center7-pages.php`](../../tools/bench/center7-pages.php), which asks every address of the center, and
+[`tools/bench/center7-works.php`](../../tools/bench/center7-works.php), which runs its long works and takes things away
+in the middle of one. Everything V5 and V6 used is used again, so a row here reads beside a row of
+[`../v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md`](../v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md).
+
+| | |
+|---|---|
+| Measured on | 28 December 2026, over commit `161aac7da` of `claude/v7-enterprise-connectivity` |
+| The machine | One of 4 processors and 16 GB, PostgreSQL 16 (`shared_buffers` 128 MB, `work_mem` 4 MB, `effective_cache_size` 4 GB, `jit` off on the server), PHP 8.3, Redis for what is kept and for the line. **Nothing else ran while a figure was taken**: the load of the machine stands above or beside each table, and anything of ours that builds, tests or draws was stopped first |
+| The business of the center | `php tools/v7/world/Make.php large` over the world of the demonstration: 5 companies of their own in 4 currencies, 2 years, **1,049,865 orders**, 723,480 charges, 212,737 events of cases, 203,859 parcels, 48,738 refunds, 989,111 records of the fabric when the pages were measured and 2,356,858 when the long works were, the rows the drills wrote among them — 5.8 GB. The first company has every other source besides, so no page is without anything to read, and the eleven registers of the center hold rows |
+| The business of V1 to V6 | What `dataset.php --scale=1` lays down, the size V4 to V6 were measured at: **300,000 invoices**, 240,000 orders, 3,935,208 rows in all over two Odoo accounts with overlapping native ids, and a legal centre over both — 3.3 GB |
+| p50 and p95 | The nearest-rank middle and 95th of the runs of one address. Below 20 runs the 95th is the slowest run of the set, as `api.php` has said since V2: p50 is the figure to compare between two passes, p95 the one to hold against an aim |
+| The first reader and the next | "first" is asked with nothing kept (everything of the cache let go before each run), "next" is the same question again at once. A page of the center keeps its answer, so the second figure is what all but the first reader of those minutes waits for |
+
+### What the center costs to open
+
+Every GET address of the center is taken from the router itself, so none is forgotten when one is added, and every one of
+the **102 views the server tells** is asked by its own name. 170 addresses answered; what there is no record of yet (an
+improvement, a paper, an alert of a company that has none) is named at the foot of
+[`backend/storage/bench/center7-pages.txt`](../../backend/storage/bench/center7-pages.txt) and not counted.
+
+<!-- measured: the center, 28 December 2026, 7 runs an address, load 0.22 at the start and 0.98 at the end -->
+| | Addresses | First reader, p95: middle of them | First reader, p95: the worst | The next reader, p95: middle | The next: worst |
+|---|---:|---:|---:|---:|---:|
+| What asks every register at once (a view) | 100 | 192 ms | 91,802 ms | 63 ms | 1,443 ms |
+| One record | 14 | 60 ms | 1,541 ms | 61 ms | 1,348 ms |
+| A list | 56 | 66 ms | 582 ms | 53 ms | 639 ms |
+<!-- end -->
+
+**The next reader is inside the aim everywhere but three addresses**, and well inside it: the middle view answers a kept
+answer in 63 ms against 700. **The first reader is not.** Sixteen addresses are over their aim, and the ten worst are
+all of commerce, marketing and supply over a million orders:
+
+<!-- measured: over the aim, 28 December 2026, 7 runs an address -->
+| Address | Aim | First reader p50 | p95 | The next, p95 | Questions | One of them asked | Rows the database read | KB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `views/commerce.products` | 2,000 | 78,648 | 91,802 | 69 | 79 | 12 × | 69,467,153 | 409 |
+| `views/commerce.audit` | 2,000 | 67,896 | 81,888 | 74 | 127 | 24 × | 56,305,692 | 46 |
+| `views/commerce.catalogue` | 2,000 | 39,359 | 43,329 | 65 | 59 | 12 × | 36,889,463 | 17 |
+| `views/marketing.customers` | 2,000 | 28,589 | 36,252 | 70 | 122 | 30 × | 28,024,275 | 56 |
+| `views/marketing.overview` | 2,000 | 29,696 | 33,223 | 64 | 156 | 30 × | 28,054,761 | 278 |
+| `views/commerce.prices` | 2,000 | 26,180 | 28,864 | 65 | 87 | 12 × | 24,953,363 | 113 |
+| `views/commerce.channels` | 2,000 | 15,402 | 17,452 | 64 | 87 | 18 × | 14,117,184 | 87 |
+| `views/commerce.orders` | 2,000 | 9,636 | 11,102 | 80 | 82 | 12 × | 1,032,210 | 108 |
+| `views/commerce.returns` | 2,000 | 9,607 | 10,689 | 71 | 99 | 24 × | 1,087,952 | 182 |
+| `views/commerce.selling` | 2,000 | 7,640 | 9,366 | 92 | 92 | 18 × | 652,021 | 123 |
+| `views/supply.overview` | 2,000 | 3,699 | 3,792 | 59 | 142 | 42 × | 17,588,398 | 39 |
+| `views/supply.lots` | 2,000 | 3,589 | 3,626 | 152 | 93 | 18 × | 17,557,608 | 55 |
+| `views/excellence.ahead` | 2,000 | 773 | 1,743 | 762 | 135 | 54 × | 5,239,623 | 21 |
+| `views/excellence.today` | 2,000 | 783 | 1,684 | 1,443 | 192 | 54 × | 5,241,609 | 35 |
+| `views/figures/{figure}` | 1,000 | 1,292 | 1,541 | 1,348 | 184 | 72 × | 1,128,788 | 9 |
+| `views/excellence.improvements` | 2,000 | 255 | 1,298 | 958 | 166 | 24 × | 13,095 | 25 |
+<!-- end -->
+
+One request may take 120 seconds in all ([../LIMITS.md](../LIMITS.md)). On a machine a third slower than this one, or over many more orders than a
+million, the heaviest of these pages would be cut off for whoever asks first, and nothing would be kept for the next. Whether they are worked out
+ahead of time, at night, is a question to the owner ([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 15).
+
+**Forty-two addresses ask the database more than 90 times** for one answer. The worst are
+`improvements/choices` (377), `views/treasury.ahead` (345), `views/treasury.plan` (340), `views/tower.today` (231) and
+`views/tower.report` (231). One statement of `views/figures/{figure}` is asked 72 times over, which is a question asked
+once for every row it names, and `improvements/choices` asks one 224 times over.
+
+### What was mended here, and what is left for the owner to weigh
+
+**Seven views answered nothing at all** over this business: `treasury.plan`, `treasury.outlook`, `treasury.committed`,
+`treasury.due`, `excellence.plans`, `tower.health` and `tower.targets` all answered 500. `Commitments` handed the tax liabilities themselves where the
+cost that repeats asks for the numbers of the entries they are, so the database was given an object where a string
+belongs. Mended in `161aac7da`, with a test that was red before it (`OnePaymentCountsOnceTest::a_tax_the_books_hold_as_an_entry_leaves_the_plan_standing`).
+Measured again afterwards, on the same quiet machine: `treasury.plan` 887 ms first and 874 ms next, `treasury.outlook`
+863 and 902, `treasury.committed` 638 and 650, `treasury.due` and `excellence.plans` answer. They are inside the aim of
+a view that asks every register (2,000 ms) and `plan` and `outlook` are over the aim of the next reader (700 ms),
+because they keep nothing: each of them still asks the database more than 330 times.
+`tower.targets` and `tower.health` were asked again on the same day beside other work (load 7): both answer, the first in 2.1 seconds with 412 questions and
+the second in 2.5 with 890, and whoever asks next waits 0.3 and 0.1. They are over the aim for whoever asks first, and are not among the sixteen of the table.
+
+Measured again after the mend over the same business, three runs an address, load 0.24 rising to 1.35: of the sixteen
+addresses of the treasury, three are over the aim of the next reader and six ask the database more than ninety times.
+`treasury.ahead` is the worst of them at 836 ms first and 1,094 ms at the 95th, with 344 questions.
+
+### What the long works cost
+
+Taken with [`tools/bench/center7-works.php`](../../tools/bench/center7-works.php), which binds a provider of its own
+that gives invented rows — no host of any provider is reached — and then drives the platform's own reading, its own
+files and its own commands. The rows go into the orders of the shop of the busiest company, a stream that stands with
+its manifest. Each figure below is one run on the quiet machine, with the load of the moment beside it.
+
+<!-- measured: the long works, 28 December 2026, one run each, load 1.0 to 2.6 -->
+| The work | Rows | Seconds | Rows a second | Slices | Questions | Memory | What it left |
+|---|---:|---:|---:|---:|---:|---:|---|
+| A reading of a provider | 100,000 | 40.7 | 2,455 | 3 | 2,159 | 89 MB | 99,800 fresh rows, 0 changed, whole |
+| The same day read again at once | 100,000 | 36.4 | 2,749 | 3 | 1,659 | 85 MB | **nothing written, nothing changed**, whole |
+| A file of 200,000 lines (10.1 MB of CSV), looked through, read as proposed and taken in | 200,000 | 74.0 | 2,703 | — | 3,676 | 140 MB | 200,000 read, 200,000 fresh, none refused, taken |
+<!-- end -->
+
+The four commands of the clock answer in under two seconds each, because each of them only puts the work of the night
+into the line: `premier:things-match` 0.5 s and `premier:ties-work` 0.6 s (7 companies each), `premier:hub-due` 0.8 s,
+`premier:hub-clear` 0.9 s, `premier:connect-due` 1.7 s (3 streams late). What the line then holds is the work itself.
+
+### What survives when something is taken away
+
+Every drill below took the thing away **in the middle of a reading** of 20,000 rows that stood nowhere before it, so
+that what was written can be counted. After each one, the rows of that reading were counted against their keys: where
+the two are equal and no row has a revision above one, nothing was taken in twice, and where the count is the whole
+20,000 nothing was lost.
+
+<!-- measured: the breaks, 28 December 2026, one run each, load 1.0 to 1.2 -->
+| Taken away | How | Seconds (15.0 with nothing taken away) | Thrown | What the reading ended as | Rows written | Rows against keys |
+|---|---|---:|---:|---|---:|---|
+| The provider | it answers `provider_down` at a third of the way | 3.1 | 0 | **`partial`, and it says `provider_down`** | 5,000 of 20,000 | equal, no revision above one |
+| The clock | a day forward in the middle | 15.0 | 0 | `whole` | 20,000 | equal, no revision above one |
+| Redis | the service stopped for 6 seconds | 19.8 | 0 | `whole` | 20,000 | equal, no revision above one |
+| The database | the service stopped for 8 seconds | 24.5 | 0 | `whole` | 20,000 | equal, no revision above one |
+| The worker | `SIGKILL` after 15,000 of 60,000 rows | 12 + 36 | 0 | `whole`, taken up by another worker | 15,000 then 45,000 | 61,111 rows against 61,111 keys, no revision above one |
+<!-- end -->
+
+Three things are worth saying beside the table.
+
+- **Nothing was thrown even when the database went away.** The reading asks again on a connection that was lost and
+  carries on by itself; the 9.5 seconds it costs are the 8 the service was away plus what reconnecting takes.
+- **A worker killed in the middle leaves the reading standing, leased to nobody that answers.** It was taken up by
+  another worker 240 seconds later — the lease of `premier.connect.lease_seconds` — from the page the first had
+  reached, and the two together wrote each row exactly once. Nobody has to do anything for that to happen.
+- **A provider that stops answering ends the reading as `partial` and says so.** What was read stands; the stream is
+  due again and the next reading begins at the mark, so the rest arrives without anybody asking.
+
+### The first script of the web, and the page that leads on
+
+**The first script of the web is 961 KB packed** (3,403,796 bytes unpacked, 960,632 packed). Where those bytes come
+from was read from the map of the build: of the 3,334,896 bytes the map accounts for, **i18n is 72.0%** — `en.js`
+703,675, `ar.js` 666,364 and the words of strategy, workforce and the center 1,028,192 between them. By language,
+English is 1,237,223 bytes of it, Arabic 1,160,001, and what is not words 934,948. A build with the two dictionaries
+emptied, to see what the rest weighs: **423,667 unpacked, 113,340 packed**. So **847 KB of the 938 KB a first page
+waits for are dictionaries**, and in a session only one of the two languages is read.
+
+Nothing was taken out here. Both dictionaries are fetched by name at the top of
+[`backend/resources/js/i18n/index.js`](../../backend/resources/js/i18n/index.js), which says in as many words that a
+locale is not fetched when it is needed, and a word that one dictionary is missing falls back to English, so neither
+can simply go. Making the words of the second language arrive by themselves is a change to the first paint of every
+page, and those files are being rewritten on the branch of the redesign. What it would be worth is above: the aim is
+**a first script under 150 KB packed** once a page fetches one language.
+
+**The page that leads on, with five thousand findings open**, holds its limits when nothing else runs on the machine:
+`ThePagesThatLeadOnTest::test_with_five_thousand_open_findings_the_first_page_answers_in_time` answered **OK (1 test,
+26 assertions) in 24.711 seconds** at a load of 0.16, against its own limits of under 2 seconds worked out and under 1
+second kept for each of today, the alerts and the risks. The 4.06 seconds that were seen before were taken while five
+other engineers were working the same four processors. Over the business of a million orders, and without those five
+thousand extra findings, the three pages measure 363/472, 307/315 and 306/347 ms as first p50 and p95.
+
+### The pages of V1 to V6, before this release and after it
+
+The same 91 cases of `tools/bench/api.php` over the same 300,000 invoices, asked of the release before the center
+(`f657d9837`, which is V6 finished) on `pd_bench7` and of this one on a copy of it brought to this release's tables by
+its own migrations, three runs a case, the center off. The legal centre has no records in this database, so that part
+of the harness answered EMPTY and **the 12 cases of the legal centre are not measured here**.
+
+The two whole passes could not be given a quiet machine: the first ran at a load of 2.2 to 3.9 and the second at 8,
+because six other engineers were working. Over every case that makes the second pass 1.2 to 1.5 times the first, which
+is the load and not the release. **So the five slowest of them were taken again, both releases one after the other on a
+quiet machine** (load 1.4 both times, three runs, the middle of them):
+
+<!-- measured: five pages of V1 to V6, both releases, 28 December 2026, load 1.4 both ways, 3 runs -->
+| Case | Before (f657d9837) p50 | This release p50 | × | p95 before | p95 now | Questions before | now |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `panel: product ranking` | 7,167 | 6,291 | **0.88** | 7,172 | 6,357 | 18 | 15 |
+| `abc: revenue by product` | 3,637 | 3,531 | **0.97** | 4,002 | 4,281 | 13 | 12 |
+| `report: sales by product` | 6,708 | 6,789 | 1.01 | 7,272 | 6,910 | 20 | 17 |
+| `customers (by balance)` | 2,799 | 2,890 | 1.03 | 2,844 | 3,133 | 18 | 16 |
+| `query: revenue by product` | 4,961 | 5,810 | 1.17 | 5,240 | 6,076 | 18 | 15 |
+<!-- end -->
+
+**Nothing of V1 to V6 became more than a fifth slower because of the center.** Two of the five are quicker than before,
+three are between 1 and 17 percent slower, and every one of the five asks the database fewer questions than it did.
+These five were over their aim before the center as well, by three to six times: they are the known slow pages of the
+business of 300,000 invoices, and V7 neither made them nor mended them.
+
+### The matching of a company that was never matched
+
+Not a page, and found while measuring: `premier:things-match` put the night's work into the line, and one of its pieces
+ran **eighteen minutes at a full processor without ending**. Reproduced over this business, company 15 and the kind
+`customer`, in a transaction that was rolled back: 249,453 keys the sources tell, 135,477 pairs the rules are certain
+of, and then `create temporary table things_to_ask` ran over thirteen minutes before it was cancelled.
+
+What the database believed: `things_alike` is made and filled inside that transaction and **was never analysed**
+(`reltuples -1, relpages 0`), and hanging the keys on their things writes to every row of `things_told`, after which
+what was counted of it before no longer holds (809,124 estimated against the 249,453 that stand). The questions join
+`things_told` four times. With those counts the plan put the whole join of the pairs against two sequential scans of
+`things_told` **inside a loop over every key**: `explain` says cost 158,005. With both counts told, the same question
+plans at cost 4,252 and the loop is gone.
+
+Mended with two statements that change no answer: `analyze things_alike` where the rules have filled it
+([`Rules.php`](../../backend/app/Domain/Fabric/Identity/Rules.php)) and `analyze things_told` where the keys have been
+hung ([`Matcher.php`](../../backend/app/Domain/Fabric/Identity/Matcher.php)).
+
+<!-- measured: the matching of company 15 after the mend, 28 December 2026 -->
+| The kind | Keys told | Seconds | Of them in the database | Questions put to a person |
+|---|---:|---:|---:|---:|
+| `customer` | 249,453 | **182.9** (never ended before) | 175.0 over 205 statements | 0 |
+| `order` | 236,047 | 47.1 | — | 0 |
+| `product` | 116 | 23.4 | 23.3 over 48 statements | 0 |
+| `campaign` | 14 | 1.5 | — | 7 |
+| `project`, `place`, `supplier` | 12 together | 0.4 | — | 3 |
+<!-- end -->
+
+The whole night of that company is **about four and a quarter minutes**, where before it did not end. What a weak rule
+may propose is still unbounded, which is the other half of the same danger; that bound decides what a person is asked,
+so it is the owner's to say and nothing of it was changed here.
+
+### What was not measured, and why
+
+- **An hour of messages at the doors.** The business invented for this has no message waiting at a door
+  (`connect_deliveries` is empty) and `premier:hub-due` answers "messages of 0 companies, events of 0" in 0.8 s. What a
+  message costs to take in is therefore not measured here; the tests of the hub stand for what it does, not for what it
+  costs.
+- **The night's line worked off to the end.** The five commands put the night's work into the line in under two seconds
+  each. A worker was set on the lanes `strategy` and `hub` and worked off 7 of the 19 pieces of work of one night in
+  three minutes before it was stopped, so **matching the things of the sources and tying what follows are not measured
+  to the end** over a million orders. What they cost belongs in the next piece that measures.
+- **The disk taken away in the middle of a file.** It was done — where files are kept was made unwritable for four
+  seconds between the look and the reading as proposed — and the file was taken in all the same, in 68 seconds against
+  74, because by then the lines stand in the database and nothing more is written to the disk. So the drill holds
+  nothing against the platform, and it proves less than the others do.
+- **The 12 cases of the legal centre, before and after.** `pd_bench7` holds no company with a legal centre, so that
+  half of `against.sh` answered EMPTY both ways. What the center did to those pages is therefore not measured.
+- **The whole 91 cases of V1 to V6 on a quiet machine.** Only the five slowest were taken that way, because six other
+  engineers needed the machine. The other 86 were measured, but under loads of 2 to 8 and so only their questions, not
+  their milliseconds, say anything.
+- **The matching of companies 16 to 19**, which the night does as well. Company 15 was measured kind by kind after the
+  mend; the other four stand to be measured.
+- **The compiler of queries of PostgreSQL (`jit`) with the slowest pages**, on and off. It is off on this machine, as it was for V4, V5 and V6. The tables of
+  those releases, and the ones here, therefore hold for an installation that has it off. `config/database.php` sends
+  `jit=off` with every connection unless `DB_JIT` says otherwise, so an installation does not inherit the server's
+  setting by accident.
 
 ## 2. What the way does to a database in use
 

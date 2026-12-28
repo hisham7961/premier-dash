@@ -401,7 +401,11 @@ class _HistoryState extends State<_History> {
         asks: (_) => [
           FormAsk.choice('operation', _t('operation'), widget.words.operations(strings)),
           FormAsk.choice('effect', _t('outcome'), widget.words.choices(strings, 'effect')),
-          FormAsk.choice('finding', _t('found'), widget.words.choices(strings, 'finding')),
+          // What the assistant only suggested is on no decision, so there is nothing to look for by it.
+          FormAsk.choice('finding', _t('found'), [
+            for (final one in widget.words.choices(strings, 'finding'))
+              if (one.$1 != 'proposed') one,
+          ]),
           FormAsk.day('from', _t('fromDay')),
           FormAsk.day('to', _t('toDay')),
         ],

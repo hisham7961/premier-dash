@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Workforce\Gov;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Enterprise\Tower\RequestsOfTheCenter;
 use App\Domain\Workforce\Governance\ApprovalCenter;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Http\Controllers\Controller;
@@ -51,7 +52,8 @@ final class ApprovalsController extends Controller
                 'workforce' => $all->whereIn('operation', ApprovalOperation::OF_THE_WORKFORCE),
                 'strategy' => $all->whereIn('operation', ApprovalOperation::OF_STRATEGY),
                 'business' => $all->whereIn('operation', ApprovalOperation::OF_THE_BUSINESS),
-                default => $all->whereNotIn('operation', [...ApprovalOperation::OF_THE_WORKFORCE, ...ApprovalOperation::OF_STRATEGY, ...ApprovalOperation::OF_THE_BUSINESS]),
+                'enterprise' => $all->whereIn('operation', RequestsOfTheCenter::operations()),
+                default => $all->whereNotIn('operation', [...ApprovalOperation::OF_THE_WORKFORCE, ...ApprovalOperation::OF_STRATEGY, ...ApprovalOperation::OF_THE_BUSINESS, ...RequestsOfTheCenter::operations()]),
             })
             ->orderByRaw("case when status = 'pending' then 0 else 1 end")->orderByDesc('requested_at')->orderByDesc('id')->paginate($size);
 

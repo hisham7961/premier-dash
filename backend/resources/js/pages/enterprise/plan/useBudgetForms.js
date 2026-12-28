@@ -4,8 +4,7 @@ import { periodsFrom, toWrite, usePlanningWords } from '../../../lib/enterprise/
 
 export function useBudgetForms(dialog, api, done) {
     const { word, choices, firstFields, amountFields } = usePlanningWords();
-    const asked = (about) => new URLSearchParams(Object.entries(about).filter(([key, value]) => ['measure', 'scope', 'dimension', 'books'].includes(key) && value)).toString();
-    const read = async (about = {}) => (await api.get(`/budgets/choices?${asked(about)}`)).data;
+    const read = async ({ measure, scope, dimension, books } = {}) => (await api.get('/budgets/choices', { measure, scope, dimension, books })).data;
 
     /** @param about what the budget is for, as the first step or the version before it says */
     function amounts(from, about, { isNew, may, held = {}, title, send }) {

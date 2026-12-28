@@ -60,6 +60,11 @@ const choose = (one) => dialog.ask({
         return answer;
     },
 });
+/** What its connector does not tell any more has no rhythm to choose. It can be turned off, and that is all. */
+const turnOff = (one) => dialog.ask({
+    title: word('chooseTitle', what(one)), body: word('turnOffSays'), action: word('turnOff'), said: word('turnedOff'), fields: [],
+    send: () => api.put(`${at.value}/${one.dataset.code}`, { is_on: false, every_minutes: null, from_day: null }),
+});
 const span = () => [{ key: 'from', type: 'date', label: word('first'), required: true }, { key: 'to', type: 'date', label: word('last'), required: true }];
 const run = (one, body) => api.post(`${at.value}/${one.dataset.code}/runs`, body);
 const now = (one) => dialog.ask({ title: word('now'), body: say(one.dataset, locale.value), action: word('now'), said: word('asked'), fields: [], send: () => run(one, { mode: 'incremental' }) });
@@ -80,10 +85,13 @@ const actsOf = (one) => [
     ...(one.may.includes('read_days') ? (one.coverage.holes.length > 0 ? [{ key: 'fill', label: word('fill'), run: () => fill(one) }] : []).concat({ key: 'days', label: word('days'), run: () => days(one), isMore: true }) : []),
     ...(one.may.includes('compare') ? [{ key: 'compare', label: word('compare'), run: () => compare(one), isMore: true }] : []),
     ...(one.may.includes('read_again') ? [{ key: 'again', label: word('again'), run: () => again(one), isMore: true }] : []),
-    ...(one.may.includes('choose') ? [{ key: 'choose', label: word(one.coverage.state.code === 'not_read' ? 'choose' : 'change'), run: () => choose(one) }] : []),
+    ...(one.may.includes('choose') ? [one.offers === null
+        ? { key: 'off', label: word('turnOff'), run: () => turnOff(one) }
+        : { key: 'choose', label: word(one.coverage.state.code === 'not_read' ? 'choose' : 'change'), run: () => choose(one) }] : []),
 ];
+const everyOf = (one) => one.every_minutes ?? one.offers?.usual_minutes ?? null;
 const factsOf = (one) => [
-    one.is_on ? rhythm(one.every_minutes ?? one.offers.usual_minutes, tn, locale.value) : null,
+    one.is_on && everyOf(one) !== null ? rhythm(everyOf(one), tn, locale.value) : null,
     one.coverage.to === null ? null : word('lag', { at: formatDateTime(one.coverage.to, locale.value, props.source.zone ?? undefined) }),
     one.is_on && one.next_at && !streams.data.value.why_not ? word('nextAt', { at: formatDateTime(one.next_at, locale.value) }) : null,
 ].filter(Boolean);

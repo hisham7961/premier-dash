@@ -34,7 +34,10 @@ final readonly class StreamDesk
             try {
                 $reads = $this->its->reads($account, $dataset);
             } catch (Refused $refused) {
-                throw new RunRefused('not_now', ['why' => $refused->detail ?? $refused->why]);
+                $stands = ConnectStream::query()->where('connect_source_id', $source->id)->where('dataset', $dataset)->first();
+
+                // What its connector does not tell any more can be turned off. Nothing else can be chosen of it.
+                return $isOn || $stands === null ? throw new RunRefused('not_now', ['why' => $refused->detail ?? $refused->why]) : $this->turnOff($stands, $by);
             }
 
             if ($isOn && $source->state !== ConnectSource::GIVEN) {
@@ -83,10 +86,7 @@ final readonly class StreamDesk
                 $stream->save();
                 $this->audit->logChange('enterprise.runs.stream_chosen', $stream, $before, $by);
 
-                // What came of a reading that was under way stays, and what it lacks is read once this is on again.
-                foreach ($isOn ? [] : ConnectRun::query()->where('connect_stream_id', $stream->id)->whereIn('state', ConnectRun::LIVE)->lockForUpdate()->get() as $run) {
-                    $this->ending->over($run, 'turned_off');
-                }
+                $isOn || $this->endWhatReads($stream);
 
                 return [$stream, $begins];
             });
@@ -97,5 +97,27 @@ final readonly class StreamDesk
 
             return $stream->refresh();
         });
+    }
+
+    /** As it stands, without a word about how often or from which day: nobody can say that of it now. */
+    private function turnOff(ConnectStream $stream, User $by): ConnectStream
+    {
+        return DB::transaction(function () use ($stream, $by): ConnectStream {
+            $stream = ConnectStream::query()->whereKey($stream->id)->lockForUpdate()->firstOrFail();
+            $before = $stream->only(['is_on', 'every_minutes']) + ['from_day' => $stream->from_day?->toDateString()];
+            $stream->fill(['is_on' => false, 'set_by' => (int) $by->id, 'on_since' => null, 'late_since' => null, 'next_at' => null])->save();
+            $this->audit->logChange('enterprise.runs.stream_chosen', $stream, $before, $by);
+            $this->endWhatReads($stream);
+
+            return $stream;
+        });
+    }
+
+    /** What came of a reading that was under way stays, and what it lacks is read once this is on again. */
+    private function endWhatReads(ConnectStream $stream): void
+    {
+        foreach (ConnectRun::query()->where('connect_stream_id', $stream->id)->whereIn('state', ConnectRun::LIVE)->lockForUpdate()->get() as $run) {
+            $this->ending->over($run, 'turned_off');
+        }
     }
 }

@@ -9,11 +9,11 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Assurance\LeakKinds;
 use App\Domain\Enterprise\Assurance\LeakTold;
 use App\Domain\Enterprise\Contracts\RaisesAlerts;
-use App\Domain\Enterprise\Reconciled\MayRead;
 use App\Domain\Enterprise\Tower\Heard;
 use App\Domain\Enterprise\Tower\PutOffHere;
 use App\Domain\Enterprise\Tower\Signal;
 use App\Domain\Enterprise\Tower\TheseCompanies;
+use App\Domain\Fabric\Reconcile\MayRead;
 use App\Domain\Money\Money;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Said;
@@ -56,7 +56,7 @@ final readonly class OfTheMoney implements RaisesAlerts
         foreach (TheseCompanies::of($companies) as $company) {
             $today = $this->clock->today($company)->toDateString();
             $asked = [
-                self::CASE => $kinds === [] ? null : FabricCase::query()->where('legal_entity_id', $company->id)->whereIn('state', [FabricCase::OPEN, FabricCase::REOPENED])->where('reason', 'discrepancy')->whereIn('kind', $kinds),
+                self::CASE => $kinds === [] ? null : MayRead::among(FabricCase::query()->where('legal_entity_id', $company->id), $reader)->whereIn('state', [FabricCase::OPEN, FabricCase::REOPENED])->where('reason', 'discrepancy'),
                 self::LEAK => $leaks === [] ? null : EnterpriseLeak::query()->where('legal_entity_id', $company->id)->where('state', EnterpriseLeak::OPEN)->whereIn('kind', $leaks),
             ];
 

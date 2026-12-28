@@ -1,6 +1,6 @@
 <script setup>
 /* One version of what is agreed on a process: what it says in words, who proposed it, who else approved it, and why. */
-import ApprovalsLink from '../../legal/ApprovalsLink.vue';
+import ApprovalsLink from '../ApprovalsLink.vue';
 import FactList from '../../legal/FactList.vue';
 import { computed } from 'vue';
 import { formatDate } from '../../../lib/format.js';

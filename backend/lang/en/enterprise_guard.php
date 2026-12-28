@@ -261,6 +261,7 @@ return [
         'goods' => 'the cost of the goods :points',
         'delivery' => 'delivery :points',
         'payment_fee' => 'payment fees :points',
+        'dispute' => 'lost to disputes :points',
     ],
     'money' => [
         'gap' => 'A balance that does not follow',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Work\WorkIsAbout;
 use App\Models\BooksAuditFinding;
 use App\Models\Task;
@@ -49,6 +50,11 @@ final class WorkFollowsWhatItIsAboutTest extends TestCase
             ->assertUnprocessable()->assertJsonPath('problems', [WorkIsAbout::NOT_THIS_AREA]);
         $task = (int) $this->callAs($this->holdsBoth, 'POST', $asked.'/review-task', ['assigned_to' => $cleared->id, 'detail' => self::WORDS, 'target_on' => '2026-12-20'])
             ->assertCreated()->json('data.task_id');
+
+        // Every area a review is asked for in has its list, those of the technology among them.
+        foreach (array_keys(ComplianceModuleRegistry::every()) as $area) {
+            self::assertContains($this->holdsBoth->id, $this->numbers($people.'&area='.$area), $area);
+        }
 
         // Nor does handing it on go round that, and the list says the same.
         self::assertNotContains($plain->id, $this->numbers($people.'&task='.$task));

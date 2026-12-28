@@ -40,6 +40,6 @@ const rows = computed(() => runs.value.map((run) => ({
       <template #cell-state="{ row }"><StatusChip :tone="RUN_TONES[row.state]" :label="word(`states.${row.state}`)" /></template>
       <template #cell-came="{ row }">{{ isolateFigures(row.came) }}</template>
     </DataTable>
-    <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
+    <TablePager v-if="meta && meta.last_page > 1" :meta="meta" :per-page-options="[10, 25, 50]" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
   </CenterRegion>
 </template>

@@ -16,7 +16,7 @@
  */
 import { computed, nextTick, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import ApprovalsLink from '../../../components/legal/ApprovalsLink.vue';
+import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
@@ -125,7 +125,7 @@ const score = () => dialog.ask({
     send: ({ why: said, ...weights }) => send({ kind: 'score', weights, why: said }),
 });
 const found = new Map();
-const search = async (words) => (await api.get('/supply-rules/consignments', { params: { search: words } })).data.map((one) => {
+const search = async (words) => (await api.get('/supply-rules/consignments', { search: words })).data.map((one) => {
     found.set(one.value, one);
 
     return { value: one.value, label: one.title };

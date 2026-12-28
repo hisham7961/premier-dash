@@ -400,7 +400,7 @@
     {"id":"enterprise.budget","address":"/enterprise/budgets/:version","all":["enterprise.view","targets.view"],"parts":{"plan":["enterprise.plan_budgets"]},"capability":"enterprise"},
     {"id":"enterprise.cost_rules","address":"/enterprise/technology/cost-rules","all":["enterprise.view","enterprise.view_technology"],"parts":{"propose":["enterprise.plan_budgets"]},"capability":"enterprise"},
     {"id":"enterprise.settings","address":"/enterprise/settings","all":["enterprise.view"],"parts":{"turn":["enterprise.administer"]}},
-    {"id":"enterprise.stops","address":"/enterprise/settings/stops","all":["enterprise.view"],"parts":{"stop":["enterprise.connect"]}},
+    {"id":"enterprise.stops","address":"/enterprise/settings/stops","all":["enterprise.view"],"parts":{"stop":["enterprise.connect"],"everywhere":["enterprise.administer"]}},
     {"id":"enterprise.keeping","address":"/enterprise/settings/keeping","all":["enterprise.view","enterprise.administer"]},
     {"id":"enterprise.holders","address":"/enterprise/settings/holders","all":["enterprise.view","enterprise.administer"]},
     {"id":"admin.users","address":"/admin/users","all":["admin.view","admin.manage_users"]},

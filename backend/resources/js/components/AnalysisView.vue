@@ -88,6 +88,13 @@ const labelColumn = computed(() => ({
 }));
 
 /*
+ * The first column orders the rows by what they are, and the engine has two words for that: the days of a
+ * series, and the names of anything else. Every page that shows an answer asks in those words.
+ */
+const ownOrder = computed(() => (grain.value ? 'time' : 'label'));
+const sortedColumn = computed(() => (['time', 'label'].includes(props.sort) ? labelColumn.value.key : props.sort));
+
+/*
  * The currency, said once.
  *
  * Every money figure in an answer is converted to one reporting currency, so repeating the
@@ -239,7 +246,7 @@ function cellText(metric, column) {
 }
 
 function onSort(event) {
-    emit('sort', event);
+    emit('sort', event.sort === labelColumn.value.key ? { ...event, sort: ownOrder.value } : event);
 }
 </script>
 
@@ -273,7 +280,7 @@ function onSort(event) {
                 :rows="tableRows"
                 :totals="totalsRow"
                 :totals-label="t('explorer.total')"
-                :sort="sort"
+                :sort="sortedColumn"
                 :direction="direction"
                 :empty-text="t('explorer.noRows')"
                 @sort="onSort"

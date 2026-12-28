@@ -2,7 +2,7 @@
 /* One plan, item by item: which steps are shown, by what, and who saw it at work. */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import ApprovalsLink from '../../../components/legal/ApprovalsLink.vue';
+import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import PageSection from '../../../components/PageSection.vue';

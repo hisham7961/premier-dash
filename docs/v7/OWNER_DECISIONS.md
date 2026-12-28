@@ -2,11 +2,17 @@
 
 Approved before and kept as they are: the five of V4 (`docs/v4/OWNER_DECISIONS.md`), the nine before V5 (`docs/pre-v5-review/OWNER_DECISIONS.md`), D01 to D12 of V5, D01 to D10 of V6 and D01 to D11 of V7 (`docs/specifications/MASTER_V7.md` §1). None of them is asked again.
 
+Decided while V7 was being finished:
+
+| Day | What | In the owner's words |
+|---|---|---|
+| 28 December 2026 | V7 goes into `main` once it has no faults and is complete, without being asked about again. Stages that are not needed are left out, and the effort goes into the design. Nothing was said about the production server | «اذا الv7 لا يوجد بها اخطاء ومكتمله بالكامل ادمجها / تخطي المراحل لغير لازمه / واهتم بانجاز التصميم» |
+
 Open, none of them stops the work:
 
 | # | What | Until it is decided |
 |---|---|---|
-| 1 | Joining V7 into `main`, and putting it on the production server | Neither is done. The branch is `claude/v7-enterprise-connectivity` |
+| 1 | Putting V7 on the production server | It is not there. Joining it into `main` puts nothing on any server |
 | 2 | Turning the center on, for the installation and then company by company | It is off. V1 to V6 work as before |
 | 3 | Which real accounts are read first, and with whose right to give them. The platform reads and never writes, but a key is the owner's to give | None. Every connector is tried on invented answers and says so |
 | 4 | What some providers ask of the owner before they let anybody read: a review of the application, a developer token, a paid plan, a contract. The catalogue names it for each | The connector says `blocked_external` with that reason, and files can be brought in by hand in the meantime |
@@ -17,10 +23,10 @@ Open, none of them stops the work:
 | 9 | After another key was given for Stripe, MyFatoorah, Tabby or Tamara a person says once more whose the account is, because these four do not tell it themselves | Nothing is read from it until somebody has said so |
 | 10 | Whether a model may read the words of contracts to propose their terms. A person reads and enters them now, and a second one verifies them | No: nothing of a contract goes to a model |
 | 11 | Whether a budget approved in the center may be changed on the older page of budgets while the center is off | No: it is shown there and changed in the center |
-
 | 12 | Whether two entries of the centre's register of cases that mirror each other exactly -- the same amount owed one way and short the other, between the same two parties on the same day -- should be counted as one open case or as two. They are told as two today, side by side so that nobody misses the pair; counting them as one would change what "open cases" means | They stand as two, and the pair is sorted together |
-
 | 13 | A customer's open balance and the five ageing bands of the same debt are each rounded on their own, so on one screen they can differ by one fils: 39,679.119 against 39,679.120 summed. Making them agree means rounding both from one base, which is a change to a calculation and waits on the owner's word | Both are shown as they are computed today; neither figure was changed |
+| 14 | Whether the tax on the fee of a payment company is a cost of the order, where nobody can claim that tax back | The treasury tells what the payer kept with its tax, and what an order left is told without it, as all figures of orders are |
+| 15 | Whether the heavy pages of selling and advertising are worked out ahead of time, at night, for a business with very many orders. Over a million orders whoever asks first after new orders were read waits up to a minute and a half on the page of the articles, and everybody after them under two seconds (`docs/v7/PERFORMANCE_AND_MIGRATION.md`, part 1) | They are worked out when somebody asks, and kept |
 
 Settled by us within what is approved, and open to a word of the owner at any time:
 

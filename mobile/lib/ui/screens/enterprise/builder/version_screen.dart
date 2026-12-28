@@ -17,9 +17,9 @@ import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/company_words.dart' show dayIn;
 import '../../legal/compliance_pieces.dart';
-import '../../legal/legal_links.dart' show legalLink;
 import '../../strategy/parts/asked_acts.dart';
 import '../enterprise_page.dart';
+import 'builder_parts.dart';
 import '../trust/trust_words.dart' show namedIn, wordsOf;
 import 'connectors_screen.dart' show versionSignals;
 
@@ -46,7 +46,12 @@ class VersionScreen extends StatelessWidget {
           builder: (context, told) => _Version(
             told,
             builder: builder,
-            approvals: legalLink(context, '/legal/approvals', auth: auth, filters: filters),
+            approvals: approvalsLink(
+              context,
+              subject.companies.single['id'],
+              auth: auth,
+              filters: filters,
+            ),
           ),
         ),
       ];

@@ -103,7 +103,7 @@ final class EnterprisePages
             new Page('enterprise.cost_rules', '/enterprise/technology/cost-rules', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_TECHNOLOGY], ['enterprise.companies.cost_rules.index'], parts: ['propose' => [P::ENTERPRISE_PLAN_BUDGETS]]),
             new Page('enterprise.settings', '/enterprise/settings', [P::ENTERPRISE_VIEW], ['enterprise.center.show'], parts: ['turn' => [P::ENTERPRISE_ADMINISTER]]),
             // What stops reading, how long what came is kept, and who holds which right.
-            new Page('enterprise.stops', '/enterprise/settings/stops', [P::ENTERPRISE_VIEW], ['enterprise.companies.reading_stops.index'], parts: ['stop' => [P::ENTERPRISE_CONNECT]]),
+            new Page('enterprise.stops', '/enterprise/settings/stops', [P::ENTERPRISE_VIEW], ['enterprise.companies.reading_stops.index'], parts: ['stop' => [P::ENTERPRISE_CONNECT], 'everywhere' => [P::ENTERPRISE_ADMINISTER]]),
             new Page('enterprise.keeping', '/enterprise/settings/keeping', [P::ENTERPRISE_VIEW, P::ENTERPRISE_ADMINISTER], ['enterprise.companies.keeping.index']),
             new Page('enterprise.holders', '/enterprise/settings/holders', [P::ENTERPRISE_VIEW, P::ENTERPRISE_ADMINISTER], ['enterprise.companies.holders.index']),
         ];

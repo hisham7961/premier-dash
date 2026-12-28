@@ -12,12 +12,13 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
 use App\Domain\Approvals\NamesWhoPrepared;
+use App\Domain\Approvals\ToldOnlyToSome;
 use App\Models\Approval;
 use App\Models\EnterpriseImprovement;
 use App\Models\User;
 
 /** What follows once somebody else said yes or no to an improvement in the approval center. The yes is to what was asked and to nothing that was written since. */
-final readonly class ApprovedByAnother implements DecisionRule, HearsWhenDropped, NamesWhoPrepared
+final readonly class ApprovedByAnother implements DecisionRule, HearsWhenDropped, NamesWhoPrepared, ToldOnlyToSome
 {
     public function __construct(private Improvements $improvements, private ApprovalGate $gate) {}
 
@@ -31,6 +32,12 @@ final readonly class ApprovedByAnother implements DecisionRule, HearsWhenDropped
         $its = self::behind($request);
 
         return $its === null ? [] : Hands::inTheQuestion($its);
+    }
+
+    /** It names what is to be made better and what that is worth, so it is told to whoever may open the improvement itself. */
+    public function isKeptFrom(Approval $request, User $reader): bool
+    {
+        return self::behind($request)?->mayBeReadBy($reader) === false;
     }
 
     public function objections(Approval $request, User $by, string $decision): array

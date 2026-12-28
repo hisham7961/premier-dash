@@ -44,6 +44,9 @@ final readonly class Matcher
             $this->rules->compare($company, $kind);
             $moved = $this->link($company, $kind);
             $linked = $this->hang($company, $kind);
+            // Hanging the keys on their things writes to every row of `things_told`, and what was counted of it before
+            // that no longer holds. The questions below join it four times and are planned by those counts.
+            DB::statement('analyze things_told');
             $withdrawn = $since === null ? $this->withdraw($company, $kind) : 0;
 
             return [new Proposed((int) DB::scalar('select count(*) from things_told'), $linked, count($moved), $this->ask($company, $kind), $withdrawn), $moved, $left];

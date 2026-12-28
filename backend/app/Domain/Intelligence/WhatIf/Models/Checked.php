@@ -121,10 +121,10 @@ final readonly class Checked
         return $values;
     }
 
-    /** Up to thirteen places before the point and six behind it, or null. */
+    /** Up to thirteen places before the point and eighteen behind it, of which those count that {@see ModelLever::plain()} tells, or null. */
     private static function number(string $said): ?string
     {
-        return preg_match('/^-?\d{1,13}(\.\d{1,6})?$/', $said) === 1 ? ModelLever::plain(Number::of($said)) : null;
+        return preg_match('/^-?\d{1,13}(\.\d{1,18})?$/', $said) === 1 ? ModelLever::plain(Number::of($said)) : null;
     }
 
     /** @return Problem */

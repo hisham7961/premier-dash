@@ -81,6 +81,28 @@ final class CurrencyPrecision
         return $configured[$currency] ?? (int) config('premier.default_currency_decimals', 2);
     }
 
+    /** The same for a column of a statement, by the widest answer: SQL that comes to the number of places. */
+    public static function inSql(string $column): string
+    {
+        self::$cache ??= self::load();
+        $usual = (int) config('premier.default_currency_decimals', 2);
+        $codes = array_unique([...array_keys((array) config('premier.currency_decimals', [])), ...array_merge(...array_map(array_keys(...), array_values(self::$cache)))]);
+        $by = [];
+
+        foreach ($codes as $code) {
+            $places = preg_match('/^[A-Z]{3}$/', (string) $code) === 1 ? self::for((string) $code) : $usual;
+            $places === $usual || $by[$places][] = $code;
+        }
+
+        return $by === [] ? (string) $usual : 'case '.implode(' ', array_map(static fn (int $places, array $its): string => "when {$column} in ('".implode("', '", $its)."') then {$places}", array_keys($by), $by))." else {$usual} end";
+    }
+
+    /** An amount of a statement, exact as the database keeps it, in the places of the currency in this column. */
+    public static function roundedInSql(string $amount, string $column): string
+    {
+        return "round({$amount}, ".self::inSql($column).')';
+    }
+
     private static function connectionIdOf(Company|OdooConnection|int|null $scope): ?int
     {
         return match (true) {

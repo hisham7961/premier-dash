@@ -158,7 +158,9 @@ final class WhatWasAgreedOnWorkTest extends TestCase
         }
 
         $made = $this->agree('processes', ['process' => 'fulfilment', 'why' => 'x', 'definition' => ['fixed' => ['amount' => '1500', 'currency' => 'KWD']]])->assertCreated()->json('data');
-        $this->answer($made['approval_id'], $this->other)->assertOk();
+        // Nobody agrees to how the parcels go who may not see them.
+        $this->answer($made['approval_id'], $this->other)->assertForbidden();
+        $this->answer($made['approval_id'], $this->whoSeesTheParcels())->assertOk();
 
         // Fifteen of the 31 days of May: 1500 x 15 / 31.
         self::assertSame('725.806 KWD', self::tiles($this->look('process', $this->ownBooks, ['process' => 'fulfilment']), 'cost')['fixed_each']);
@@ -200,7 +202,7 @@ final class WhatWasAgreedOnWorkTest extends TestCase
         }
 
         foreach ([$this->definition(), ['process' => 'fulfilment', 'why' => 'x', 'definition' => ['agreed' => [['from' => 'made', 'to' => 'delivered', 'hours' => '72', 'in' => 'hours']]]]] as $one) {
-            $this->answer($this->agree('processes', $one)->assertCreated()->json('data.approval_id'), $this->other)->assertOk();
+            $this->answer($this->agree('processes', $one)->assertCreated()->json('data.approval_id'), $this->whoSeesTheParcels())->assertOk();
         }
 
         $whole = $this->look('score', $this->ownBooks);
@@ -273,6 +275,15 @@ final class WhatWasAgreedOnWorkTest extends TestCase
         $this->app->forgetScopedInstances();
 
         return $this->actingAs($by ?? $this->insider)->postJson("/api/v1/enterprise/companies/{$this->ownBooks->id}/operations/{$what}", $with);
+    }
+
+    /** Somebody else of the same company, who also sees what was bought, brought in and handed over. */
+    private function whoSeesTheParcels(): User
+    {
+        $one = $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, P::REPORTS_VIEW_COMBINED, P::ENTERPRISE_VIEW_OPERATIONS, P::ENTERPRISE_VIEW_SUPPLY, P::ENTERPRISE_IMPROVE, P::LEGAL_VIEW], [$this->books['ours']->id]);
+        UserLegalEntityAccess::query()->firstOrCreate(['user_id' => $one->id, 'legal_entity_id' => $this->ownBooks->id]);
+
+        return $one;
     }
 
     private function answer(int $approval, User $by): TestResponse

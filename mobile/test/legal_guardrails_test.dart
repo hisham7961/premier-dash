@@ -316,6 +316,17 @@ void main() {
     expect(page.reads(['Invoice register', 'Released']), isTrue);
   });
 
+  testWidgets('only what a decision can have found is offered to look for', (tester) async {
+    final page = await _page(tester);
+    await page.tap('Filters');
+    await page.tap('What was found');
+
+    expect(page.says('An established breach'), isTrue);
+    expect(page.says('No proof on record'), isTrue);
+    // What was only suggested is on no decision.
+    expect(page.says('Only suggested'), isFalse);
+  });
+
   // ─── Why ───
 
   testWidgets('an operation opens on the policy that speaks, over what, and why no other does', (

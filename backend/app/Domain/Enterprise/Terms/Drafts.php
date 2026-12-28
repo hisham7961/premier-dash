@@ -15,6 +15,7 @@ use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
 use App\Domain\Approvals\HoldsItsRecord;
 use App\Domain\Approvals\NamesWhoPrepared;
+use App\Domain\Approvals\ToldOnlyToSome;
 use App\Domain\Enterprise\Contracts\ProposesTerms;
 use App\Domain\Enterprise\Terms\Reading\ByRules;
 use App\Domain\Enterprise\Terms\Reading\Numbers;
@@ -39,7 +40,7 @@ use Illuminate\Support\Facades\DB;
  * nothing is worked out from it. A person says what the passage leaves open, and somebody who wrote none of it and may open
  * the contract verifies it. A newer one takes the place of an older one from its first day; the older keeps its own days.
  */
-final readonly class Drafts implements DecisionRule, HearsWhenDropped, HoldsItsRecord, NamesWhoPrepared
+final readonly class Drafts implements DecisionRule, HearsWhenDropped, HoldsItsRecord, NamesWhoPrepared, ToldOnlyToSome
 {
     public function __construct(private ApprovalGate $gate, private AuditLogger $trail, private EntityClock $clock, private ContractReading $contracts, private PriceTable $table) {}
 
@@ -266,6 +267,13 @@ final readonly class Drafts implements DecisionRule, HearsWhenDropped, HoldsItsR
     public function preparers(Approval $request): array
     {
         return array_map(intval(...), self::behind($request)?->writers ?? []);
+    }
+
+    public function isKeptFrom(Approval $request, User $reader): bool
+    {
+        $term = self::behind($request);
+
+        return $term !== null && ! Terms::opens($term->paper, $reader);
     }
 
     public function objections(Approval $request, User $by, string $decision): array

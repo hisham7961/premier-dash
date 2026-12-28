@@ -52,6 +52,7 @@ final readonly class AccountDesk
             throw NotSo::because('unknown_provider');
         }
 
+        $settings = WhatWasTyped::withoutTheEmpty($manifest, $settings);
         $this->held(WhatWasTyped::unfit($manifest, $settings));
         $state = WhatWasTyped::missing($manifest, $settings) === [] ? ConnectAccount::VALIDATED : ConnectAccount::DRAFT;
 
@@ -78,6 +79,7 @@ final readonly class AccountDesk
     public function change(ConnectAccount $account, ?string $name, ?array $settings, int $seen, User $by): ConnectAccount
     {
         $manifest = $this->manifestOf($account);
+        $settings = $settings === null ? null : WhatWasTyped::withoutTheEmpty($manifest, $settings);
         $settings === null || $this->held(WhatWasTyped::unfit($manifest, $settings));
 
         return $this->move($account, $seen, function (ConnectAccount $now) use ($manifest, $name, $settings, $by): void {

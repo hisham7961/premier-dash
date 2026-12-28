@@ -81,8 +81,7 @@ const donutIsHonest = computed(() => {
 });
 
 function onSort(event) {
-    // 'label' and 'time' order the rows themselves; a metric name orders by that figure.
-    sort.value = event.sort === '__label' ? (meta.value?.grain ? 'time' : 'label') : event.sort;
+    sort.value = event.sort;
     direction.value = event.direction;
     load();
 }

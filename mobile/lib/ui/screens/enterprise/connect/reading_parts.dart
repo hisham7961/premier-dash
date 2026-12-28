@@ -85,8 +85,8 @@ class StreamsOf extends StatelessWidget {
           '${t('missing')}: ${formats.list([for (final hole in holes.take(3)) gapOf(strings, formats, hole)])}',
         if (coverage['why'] != null && codeOf(coverage['why']) != codeOf(stands))
           told(strings, coverage['why']),
-        if (isOn)
-          '${t('every')}: ${rhythmOf(strings, idOf(one['every_minutes'] ?? offers['usual_minutes']))}',
+        if (one['every_minutes'] ?? offers['usual_minutes'] case final every? when isOn)
+          '${t('every')}: ${rhythmOf(strings, idOf(every))}',
         if (coverage['to'] != null)
           t('lag', {
             'at': coverage['to_there'] == null
@@ -170,7 +170,18 @@ class StreamsOf extends StatelessWidget {
         // The first gap is offered as it stands, so that what is missing is one press away.
         ? days(t('fill'), held: {'from': holes.first['first_day'], 'to': holes.first['last_day']})
         : null;
-    final choose = may.contains('choose')
+    // What its connector does not tell any more has no rhythm to choose. It can be turned off, and that is all.
+    final off = may.contains('choose') && offers.isEmpty
+        ? sureAct(
+            t('turnOff'),
+            title: t('chooseTitle', what),
+            body: t('turnOffSays'),
+            about: about,
+            send: () => of.choose(id, one, isOn: false),
+            done: t('turnedOff'),
+          )
+        : null;
+    final choose = may.contains('choose') && off == null
         ? askAct(
             t(isNew ? 'choose' : 'change'),
             title: t('chooseTitle', what),
@@ -219,6 +230,7 @@ class StreamsOf extends StatelessWidget {
             done: t('asked'),
           ),
         if (!isNew) ?choose,
+        ?off,
         if (may.contains('read_days')) days(t('days')),
         if (may.contains('compare'))
           askAct(

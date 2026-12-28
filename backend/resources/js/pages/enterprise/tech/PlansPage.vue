@@ -1,7 +1,7 @@
 <script setup>
 /* What each project is measured against: what waits for a second person, what holds with how far it is, and what no longer does. */
 import { computed } from 'vue';
-import ApprovalsLink from '../../../components/legal/ApprovalsLink.vue';
+import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';

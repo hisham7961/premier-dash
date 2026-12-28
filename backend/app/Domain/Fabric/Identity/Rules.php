@@ -57,6 +57,10 @@ final class Rules
             'place' => $this->places(),
         };
 
+        // The database knows nothing of a table just made: it believes `things_alike` holds a few hundred rows where a
+        // weak rule over things that look alike may have put millions, and `askNobodyTwice` below, and the questions of
+        // `Matcher::ask`, each join it four times. Both are planned for the wrong size without this.
+        DB::statement('analyze things_alike');
         $this->askNobodyTwice($company, $kind);
     }
 

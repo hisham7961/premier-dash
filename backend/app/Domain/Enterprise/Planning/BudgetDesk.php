@@ -15,6 +15,7 @@ use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
 use App\Domain\Approvals\HoldsItsRecord;
 use App\Domain\Approvals\NamesWhoPrepared;
+use App\Domain\Approvals\ToldOnlyToSome;
 use App\Domain\Budgeting\BudgetScope;
 use App\Domain\Budgeting\Versions\HeldPlan;
 use App\Domain\Budgeting\Versions\OnTheBudgetsPage;
@@ -40,7 +41,7 @@ use Illuminate\Support\Facades\DB;
  * The way of a budget: somebody writes a version, asks, and another person approves it. Then it takes the place of the
  * one before, which stays as it was. Nothing is ordered, paid or changed outside by any of it.
  */
-final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, HoldsItsRecord, NamesWhoPrepared
+final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, HoldsItsRecord, NamesWhoPrepared, ToldOnlyToSome
 {
     public function __construct(private ApprovalGate $gate, private AuditLogger $trail, private EntityClock $clock, private Actuals $actuals, private MembersOffered $members, private RatesOfAPlan $rates) {}
 
@@ -147,6 +148,13 @@ final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, Holds
         $one = self::behind($request);
 
         return $one === null ? [] : array_values(array_unique([...array_map(intval(...), $one->writers), (int) $one->asked_by]));
+    }
+
+    public function isKeptFrom(Approval $request, User $reader): bool
+    {
+        $one = self::behind($request);
+
+        return $one !== null && ! self::isReadBy($one, $reader);
     }
 
     public function objections(Approval $request, User $by, string $decision): array

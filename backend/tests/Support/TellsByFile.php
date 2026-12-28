@@ -19,7 +19,7 @@ trait TellsByFile
         ConnectImport::query()->create([
             'legal_entity_id' => $company->id, 'connect_source_id' => $source->id, 'file_name' => "invented-{$dataset}.csv", 'file_sha256' => hash('sha256', $source->id.$dataset.count($rows)), 'file_bytes' => 1, 'format' => 'csv',
             'dataset' => $dataset, 'kind' => $dataset, 'state' => ConnectImport::TAKEN, 'rows_read' => count($rows), 'rows_fresh' => count($rows),
-            'looked_by' => $this->owner->id, 'looked_at' => now(), 'taken_by' => $this->owner->id, 'taken_at' => now(), 'covers_from' => $from, 'covers_to' => $to,
+            'brought_by' => $this->owner->id, 'looked_by' => $this->owner->id, 'looked_at' => now(), 'taken_by' => $this->owner->id, 'taken_at' => now(), 'covers_from' => $from, 'covers_to' => $to,
         ]);
         self::assertSame([], $this->takeIn($source, $dataset, $rows)->refused);
 

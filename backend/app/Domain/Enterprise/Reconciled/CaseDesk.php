@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Fabric\Contracts\Reference;
 use App\Domain\Fabric\Reconcile\ByHand;
+use App\Domain\Fabric\Reconcile\MayRead;
 use App\Domain\Fabric\Reconcile\SaidByASecond;
 use App\Domain\Fabric\Reconcile\Side;
 use App\Domain\Fabric\Reconcile\Sides;
@@ -50,7 +51,7 @@ final readonly class CaseDesk
      */
     public function cases(User $reader, int $company, array $asked = []): Builder
     {
-        $of = FabricCase::query()->where('legal_entity_id', $company)->whereIn('kind', MayRead::kinds($reader))->when(! $reader->hasPermission(Permissions::FINANCE_VIEW), static fn (Builder $one) => $one->whereNotNull('connect_source_id'));
+        $of = MayRead::among(FabricCase::query()->where('legal_entity_id', $company), $reader);
         $state = $asked['state'] ?? 'unsettled';
         $of->whereIn('state', $state === 'unsettled' ? FabricCase::UNSETTLED : ($state === 'open' ? [FabricCase::OPEN, FabricCase::REOPENED] : [$state]));
 

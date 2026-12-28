@@ -163,7 +163,7 @@ final readonly class ReturningCustomers
             $book = FactSource::bookOf((int) $one->legal_entity_id);
 
             if ($one->currency !== $into && $this->rates->canConvert($one->currency, $into, $context->range->end, ...$book)) {
-                $rates[] = [(int) $one->legal_entity_id, $one->currency, (string) $this->rates->convert(Money::of('1', $one->currency), $into, $context->range->end, $book['companyId'], connectionId: $book['connectionId'])->amount];
+                $rates[] = [(int) $one->legal_entity_id, $one->currency, (string) $this->rates->rateBetween($one->currency, $into, $context->range->end, ...$book)];
             }
         }
 

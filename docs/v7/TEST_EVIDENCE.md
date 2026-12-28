@@ -15,7 +15,7 @@ Everything below rests on **invented records**. That word is used here as the sp
 
 No account at any provider was opened, no key was asked for and no interface of a provider was called. Every connector was tried on answers written in the shape its own documentation gives, and says so: `Connect\Registry\Connectors` works out what is proven of a connector from the evidence that stands in `connect_evidence`, and nobody types it. A connector that was only read about, and not built, is in `backend/resources/connect/catalogue.php` with the reason.
 
-Each piece was read by somebody who did not build it, and what they found was mended; that is not the `independent` flag, which only `matrix.py --read` sets and which nothing here claims.
+Each piece was read by somebody who did not build it, and what they found was mended. Then the whole was gone through once more by seven readers who had built none of it: [INDEPENDENT_REVIEW.md](INDEPENDENT_REVIEW.md) says what they found and what holds now. Neither is the `independent` flag of a row, which only `matrix.py --read` sets and which nothing here claims.
 
 Every name, number, address and key in the code, the fixtures and the tests is invented, and the hosts of invented systems end in `.example` or `.invalid`. `NoLiveOdooHostTest` holds that no file of this repository names a real tenant or the owner's own business.
 
@@ -42,14 +42,16 @@ What is held by a test, and therefore measured at every run:
 
 - A page of the center answers within two seconds over ten sources and a million rows (`TenSourcesAndAMillionRowsTest::the_pages_answer_within_two_seconds`).
 - A file of 200,000 lines is taken in within a minute and in little memory (`ALargeFileTest::two_hundred_thousand_lines_come_in_within_a_minute_and_little_memory`). It took 71 seconds when it was first measured, then 65, and 45 at the last measurement; the budget of 60 was not raised for it.
-- A page asks at most 90 questions of the database, whatever is in view. The page of the cash forecast asked 121 once and asks 89 now.
+- The pages of the older centers ask at most 90 questions of the database, whatever is in view. The page of the cash forecast asked 121 once and asks 89 now.
 - The wait a provider asks for is longer than every timeout of a worker and of a piece of work (`QueueTimeoutTest::retry_after_exceeds_every_supervisor_timeout_and_every_job_timeout`).
 
 What was measured by hand stands in [PERFORMANCE_AND_MIGRATION.md](PERFORMANCE_AND_MIGRATION.md), part 4: the upgrade from V6 and from V5 and back, on PostgreSQL 16, each record compared by a checksum over every column it had and by the number of records of every table, and 2,517 answers of 839 addresses asked as three different people before and after.
 
-**Not measured:** how long each page of the center takes on a machine like the one it will run on, cold and warm. The piece that was to measure it was never built, and part 1 of that document is empty for that reason. The first script of the web is 961 KB packed and 3.4 MB unpacked, which was measured but not reduced. A promise to the owner is also open: the slowest pages of V4 to V6 were measured with the database's compiler of queries turned off, and were to be measured again with it on.
+Part 1 of the same document holds what every page of the center takes over 1,049,865 orders, asked first and asked again, what the long works take, what is left when a provider, the clock, Redis, the database or a worker is taken away in the middle, and the pages of V1 to V6 before this release and after it. In short: a page that was asked for before answers in 53 to 63 milliseconds in the middle. Of the 170 addresses sixteen are over their aim for whoever asks first, and the ten worst, all of selling and advertising, take 8 to 92 seconds over that many orders. Nothing was lost or taken in twice in any of the breaks. No page of V1 to V6 became more than a fifth slower.
 
-**Nobody waited for a page in a browser.** No page of the center was opened in one since the first twelve pieces were joined. The pipeline builds the web and analyses the phone and runs their tests without either.
+**Every page was opened in a browser**, and every screen of the app walked through, over invented companies: part 6 says how many, and what came of it.
+
+**Not measured:** a phone in a hand, the network of an office, and the machine it will run on. The database's compiler of queries was off, as it was for the tables of V4 to V6 and as `config/database.php` asks for with every connection.
 
 ## 4. Where the faults were found, and what holds now
 
@@ -81,8 +83,7 @@ Three runs in containers are on record by their number rather than their result 
 
 - **Nothing has met a provider.** Every connector keeps the contract against invented answers and against a fixed set of hostile ones. What a provider really sends on a given day, how it pages, how it rate-limits and what it renames is the word of its documentation, read on the day named in `docs/v7/data/MANIFEST.md`. The first real account will find things.
 - **Nobody from outside has tried to break in,** and no lawyer or accountant has read what the center says about duties.
-- **No page was looked at in a browser** since the first pieces were joined, so a page that renders wrongly while every test passes would not have been seen. The guide with pictures, part 8 of section 18, waits for that look and for the design the owner chose on 27 December 2026.
-- **Speed on a real machine is unmeasured** (part 3). The budgets the tests hold are budgets, not measurements of the machine this will run on.
+- **Whoever asks first over very many orders waits.** The pages of selling and advertising read every order of the days they are asked for. For a business of a million orders that is 8 to 92 seconds once, after new orders were read, and the owner may have them worked out ahead of time ([OWNER_DECISIONS.md](OWNER_DECISIONS.md)). Speed on the machine it will run on is unmeasured (part 3).
 - **Ten rows wait on somebody outside** (`EXTERNAL_BLOCKED`) and nine are `PARTIAL`; `matrix.py --count` says which, and each row says in its own words what is missing and from whom.
 - **A model may read the words of a contract** only once the owner says so; until then `ProposesTerms` stands without anybody behind it. Where a model does propose, nothing it says counts without the passage it rests on and without a person.
-- **No release of this is in use.** The center is off until somebody turns it on, for the installation and then company by company, so nothing unfinished reaches anybody; and nothing of V7 is in `main`.
+- **No release of this is in use.** The center is off until somebody turns it on, for the installation and then company by company, and nothing of V7 is on any server.

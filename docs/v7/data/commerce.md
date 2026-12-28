@@ -29,3 +29,7 @@ A finding of the audit is one of five: `wrong`, `asked`, `unknown`, `tax` (the t
 What is left of an order (contribution), gross profit and operating profit are three figures. Advertising is not in the first of them for one order; it stands beside it for a store or a company.
 
 A discount that is already out of the total of an order is told once. What came back is taken off its order, and stands in its own month too.
+
+What was given back of a payment is one answer, `Money\GivenBack`: what the payment says, and where it says nothing the refunds that name it. A payment for several orders is shared by what each has of it, and so are its fee, what was given back and what a dispute took; the parts come to the whole, and where nobody knows the parts nothing is told of them.
+
+What a lost dispute took, less what was won back, stands with its fee as a cost of its own (`store_lost_to_disputes`). It is no return. A dispute that is not over is named as not known.

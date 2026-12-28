@@ -132,4 +132,23 @@ void main() {
     await screen.tap('Stop');
     expect(screen.says('Nothing is read by it from now on'), isTrue);
   });
+
+  testWidgets('what waits leads whoever has no legal center to what waits for them in the tower', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ConnectorsScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.approve_connectors'],
+      answers: {
+        '$_at/versions': {
+          'data': [_version('waiting')],
+          'meta': {'sees_writing': false, 'may_write': false},
+        },
+      },
+      otherwise: 404,
+    );
+    await screen.tap('Open Approvals');
+    expect(screen.says('Enterprise Control Tower'), isTrue);
+  });
 }

@@ -45,7 +45,8 @@ final class RoleAdminController extends Controller
                 'is_system' => $role->is_system,
                 'is_owner_role' => $role->key === 'owner',
                 'user_count' => $role->users_count,
-                'permissions' => $role->permissions->pluck('key')->all(),
+                // In one order however the database reads them: the same question has one answer.
+                'permissions' => $role->permissions->pluck('key')->sort()->values()->all(),
             ])->all(),
             'meta' => [
                 'catalogue' => $this->catalogue(),

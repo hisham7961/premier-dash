@@ -1,0 +1,23 @@
+{
+    "work": "a reading of 20000 rows",
+    "break": "redis",
+    "said": "redis stopped: Stopping redis-server: redis-server. (0), slept 6, started: Starting redis-server: /etc/init.d/redis-server: 51: ulimit: error setting limit (Operation not permitted) redis-server. (0)",
+    "seconds": 19.8,
+    "rows": 20000,
+    "rows_a_second": 1008,
+    "slices": 1,
+    "broke": 0,
+    "statements": 445,
+    "mb": 85,
+    "written": 20000,
+    "state": "whole",
+    "rows_fresh": 20000,
+    "rows_changed": 0,
+    "given_by_the_provider": 20000,
+    "stream": 76,
+    "threw": [],
+    "took_up_a_reading_left_behind": false,
+    "run": 240,
+    "load": 1.01220703125,
+    "database": "pd_speed"
+}
