@@ -51,9 +51,13 @@ import { useDialog } from '../composables/useDialog.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { useResource } from '../composables/useResource.js';
+import { useTerminologyStore } from '../stores/terminology.js';
 import { formatDate } from '../lib/format.js';
 
 const { t, locale } = useI18n();
+/* What this business calls a product — V3 §15 — so the register's rows are headed as the catalogue's are. */
+const terminology = useTerminologyStore();
+terminology.load();
 const filters = useFilterStore();
 const route = useRoute();
 const router = useRouter();
@@ -187,7 +191,7 @@ watch([on, only, () => filters.currency], () => {
                     <template #item="{ item }">
                         <RowLine
                             :name="item.product"
-                            :name-label="t('products.title')"
+                            :name-label="terminology.term('product', t('products.name'))"
                             :when="item.depletion_date ? formatDate(item.depletion_date, locale) : null"
                             :standing="standingOf(item)"
                             :figure-label="t('reorder.suggested')"
