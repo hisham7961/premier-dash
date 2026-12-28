@@ -94,6 +94,53 @@ final class ARightThatEndsAndComesBackTest extends TestCase
         self::assertSame(1, Task::query()->withoutGlobalScopes()->where('kind', RightToRenew::KIND)->count());
     }
 
+    /**
+     * A person pastes the right and goes the steps of connecting, or it is kept while the provider cannot be asked and
+     * tried by hand later, or it comes from the page of the provider.
+     */
+    #[Test]
+    #[TestWith(['steps'])]
+    #[TestWith(['kept'])]
+    #[TestWith(['consent'])]
+    public function the_task_is_done_once_the_account_reads_again_by_whichever_way_the_new_right_came(string $way): void
+    {
+        $shape = $this->shape($way === 'consent' ? 'shape_ads' : 'shape_shop');
+        [$account] = $way === 'consent' ? $this->connected($shape, $this->ours, key: 'act-1') : $this->shopThatIsRead();
+        $this->provider($shape);
+        $say = fn (string $how, string $what, array $with = []) => $this->say($how, "accounts/{$account->id}/{$what}", $with + ['lock_version' => $this->again($account)->lock_version])->assertOk();
+        ConnectSecret::query()->withoutLegalEntityScope()->where('connect_account_id', $account->id)->whereIn('key', ['token', 'lasting'])->update(['ends_at' => now()->subDay()]);
+        $this->artisan('premier:connect-rights')->assertSuccessful();
+        $stands = fn (): array => [
+            $this->again($account)->state, Task::query()->withoutGlobalScopes()->where('kind', RightToRenew::KIND)->pluck('state')->all(),
+            FabricEvent::query()->withoutLegalEntityScope()->where('type', EventType::SOURCE_RECOVERED)->count(),
+        ];
+        self::assertSame([ConnectAccount::NEEDS_AUTHORITY, [Task::OPEN], 0], $stands());
+
+        if ($way === 'steps') {
+            $say('put', 'secrets', ['secrets' => ['token' => self::NEW_KEY]]);
+            $say('post', 'sources');
+        } elseif ($way === 'kept') {
+            $this->provider($shape, ['orders' => [Http::response([], 503)]]);
+            self::assertNotNull($say('post', 'right', ['secrets' => ['token' => self::NEW_KEY]])->json('stopped'));
+            $this->provider($shape);
+        } else {
+            parse_str((string) parse_url((string) $say('post', 'consent')->json('data.address'), PHP_URL_QUERY), $asked);
+            $say('put', 'consent', ['state' => $asked['state'], 'code' => 'the-code']);
+            $say('post', 'sources');
+        }
+
+        $say('post', 'test');
+        self::assertSame([[Task::OPEN], 0], array_slice($stands(), 1), 'a page was read, and nobody has switched it on');
+        $say('post', 'activate');
+        self::assertSame([ConnectAccount::ACTIVE, [Task::DONE], 1], $stands());
+
+        // Another right later ends nothing and is no recovery.
+        $say('post', 'pause', ['why' => 'The books are being closed']);
+        $say('post', 'resume');
+        self::assertSame([ConnectAccount::ACTIVE, [Task::DONE], 1], $stands());
+        self::assertSame(1, array_count_values($this->linesOf($account))['right_renewed']);
+    }
+
     #[Test]
     public function of_two_people_who_renew_at_the_same_moment_one_is_told_that_somebody_was_faster(): void
     {

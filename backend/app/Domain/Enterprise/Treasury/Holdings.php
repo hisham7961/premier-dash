@@ -59,7 +59,7 @@ final readonly class Holdings
      */
     public function every(array $companies): array
     {
-        $sources = $this->sources($companies);
+        $sources = self::held($this->sources($companies));
 
         if ($sources === []) {
             return [];
@@ -101,25 +101,57 @@ final readonly class Holdings
     }
 
     /**
-     * The accounts at banks whose movements count, by the name they go by, each with the days it is believed for.
+     * The accounts at banks whose movements count, by the name they go by, each with the days it is believed for. What
+     * went in and out of one that ended here stays, while nobody knows any more what is on it.
      *
      * @param  non-empty-list<int>  $companies
      * @return array<int, object{id: int, legal_entity_id: int, name: string, currency: ?string, provider: string, days: ?list<array{0: ?string, 1: ?string}>}>
      */
     public function banks(array $companies): array
     {
-        return array_filter($this->everyBank($companies), static fn (object $one): bool => $one->days !== []);
+        return array_filter(self::atBanks($this->sources($companies)), static fn (object $one): bool => $one->days !== []);
     }
 
     /**
-     * Every account at a bank, those that are left out too: a person can restrict and explain what is on each.
+     * Those of them the companies have now: only of these is anything asked, as nobody can explain what is on another.
+     *
+     * @param  non-empty-list<int>  $companies
+     * @return array<int, object{id: int, legal_entity_id: int, name: string, currency: ?string, provider: string, days: ?list<array{0: ?string, 1: ?string}>}>
+     */
+    public function banksNow(array $companies): array
+    {
+        return self::held($this->banks($companies));
+    }
+
+    /**
+     * Every account at a bank the companies have now, those that are left out too: a person can restrict and explain what is on each.
      *
      * @param  non-empty-list<int>  $companies
      * @return array<int, object{id: int, legal_entity_id: int, name: string, currency: ?string, provider: string, left_out: ?string, days: ?list<array{0: ?string, 1: ?string}>}>
      */
     public function everyBank(array $companies): array
     {
-        return array_filter($this->sources($companies), static fn (object $one): bool => ! in_array($one->kind, self::PAYERS, true));
+        return self::atBanks(self::held($this->sources($companies)));
+    }
+
+    /**
+     * @param  array<int, object>  $sources
+     * @return array<int, object>
+     */
+    private static function atBanks(array $sources): array
+    {
+        return array_filter($sources, static fn (object $one): bool => ! in_array($one->kind, self::PAYERS, true));
+    }
+
+    /**
+     * Those that did not end here.
+     *
+     * @param  array<int, object>  $sources
+     * @return array<int, object>
+     */
+    private static function held(array $sources): array
+    {
+        return array_filter($sources, static fn (object $one): bool => $one->state === ConnectSource::GIVEN);
     }
 
     /**
@@ -166,11 +198,11 @@ final readonly class Holdings
     private function lookedUp(array $companies): array
     {
         $tells = static fn (string $what) => static fn ($told) => $told->selectRaw('1')->from('fabric_'.$what.' as t')->whereColumn('t.connect_source_id', 's.id');
-        $rows = DB::table('connect_sources as s')->join('connect_accounts as a', 'a.id', '=', 's.connect_account_id')->whereIn('s.legal_entity_id', $companies)->where('s.state', ConnectSource::GIVEN)
+        $rows = DB::table('connect_sources as s')->join('connect_accounts as a', 'a.id', '=', 's.connect_account_id')->whereIn('s.legal_entity_id', $companies)->whereIn('s.state', [ConnectSource::GIVEN, ConnectSource::ENDED])->whereNotNull('s.given_at')
             ->where(static fn ($any) => $any->where('s.kind', 'bank_account')
                 ->orWhere(static fn ($one) => $one->whereIn('s.kind', [...self::BANKS, ...self::PAYERS])->whereExists($tells('balances')))
                 ->orWhere(static fn ($one) => $one->whereIn('s.kind', self::BANKS)->whereExists($tells('movements'))))
-            ->orderBy('s.id')->select(['s.id', 's.legal_entity_id', 's.name', 's.kind', 's.key', 's.currency', 'a.provider'])
+            ->orderBy('s.id')->select(['s.id', 's.legal_entity_id', 's.name', 's.kind', 's.key', 's.state', 's.currency', 'a.provider'])
             ->selectRaw('exists (select 1 from fabric_balances t where t.connect_source_id = s.id) or exists (select 1 from fabric_movements t where t.connect_source_id = s.id) as tells')->get()->keyBy('id')->all();
         $today = $rows === [] ? [] : $this->today($companies);
         $voices = $read = [];
@@ -183,6 +215,8 @@ final readonly class Holdings
             $read[$one->source] = ! $one->isNothingYet();
         }
 
+        $now = self::held($rows);
+
         foreach ($rows as $id => $one) {
             $company = (int) $one->legal_entity_id;
             [$one->left_out, $one->days] = [null, null];
@@ -192,7 +226,7 @@ final readonly class Holdings
             }
 
             $its = $voices[$company] ?? [];
-            $one->left_out = self::whyLeftOut($one, $rows, array_values(array_filter($its, static fn (Voice $each): bool => $each->isApproved && $each->isWithin($today[$company], $today[$company]))), isset($read[$id]));
+            $one->left_out = self::whyLeftOut($one, $now, array_values(array_filter($its, static fn (Voice $each): bool => $each->isApproved && $each->isWithin($today[$company], $today[$company]))), isset($read[$id]));
             $days = self::joined(array_map(static fn (Voice $each): array => [$each->from, $each->to], array_values(array_filter($its, static fn (Voice $each): bool => $each->source === (int) $id))));
             // Of one that was never read whole no figure says anything. What it told stands in the list, and the coverage says why.
             $one->days = $days === [] && ! ($read[$id] ?? false) && in_array($one->left_out, [null, Holding::LATER], true) ? null : $days;

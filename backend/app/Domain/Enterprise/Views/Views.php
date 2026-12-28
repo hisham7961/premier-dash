@@ -214,6 +214,8 @@ final class Views
             throw new ViewFailed($view->definition()->key, $failed);
         }
 
+        $coverage = $view->definition()->isOfDays ? HeldElsewhere::told($answer->coverage, $ask) : $answer->coverage;
+        $coverage === $answer->coverage || $answer = new Answer($answer->blocks, $answer->state, $coverage, $answer->gaps, $answer->withheld, $answer->asOf, $answer->method, $answer->isHarmed, $answer->opened);
         $seen = array_filter(array_map(static fn (Covered $one): mixed => $one->seenAt, $answer->coverage));
 
         return new Answer(

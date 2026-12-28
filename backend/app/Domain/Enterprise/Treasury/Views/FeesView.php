@@ -158,7 +158,7 @@ final class FeesView implements View
             return null;
         }
 
-        foreach ($this->standsOut->in($companies, $banks, $ask->days, $this->holdings->today($ask->companies))['questions'] as $one) {
+        foreach ($this->standsOut->in($companies, $this->holdings->banksNow($ask->companies), $ask->days, $this->holdings->today($ask->companies))['questions'] as $one) {
             if (in_array($one->kind, ['fee_new', 'fee_higher'], true)) {
                 $company = (int) $banks[$one->source]->legal_entity_id;
                 $said[] = ['said' => WhatStandsOut::said($one, $companies[$company], $banks[$one->source]->name), 'tone' => Block::WATCH, 'link' => WhatStandsOut::link($one, $company)];

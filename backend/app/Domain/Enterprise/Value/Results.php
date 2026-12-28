@@ -9,6 +9,9 @@ use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Assurance\Recovered;
+use App\Domain\Fabric\Events\EventDraft;
+use App\Domain\Fabric\Events\EventType;
+use App\Domain\Fabric\Events\Hub;
 use App\Domain\Fabric\Identity\DecisionRefused;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Money\Money;
@@ -31,7 +34,7 @@ use Carbon\CarbonImmutable;
  */
 final readonly class Results
 {
-    public function __construct(private Improvements $improvements, private Values $values, private Measures $measures, private CompanyFigures $figures, private CompanyKnowledge $knowledge, private Recovered $recovered, private EntityClock $clock) {}
+    public function __construct(private Improvements $improvements, private Values $values, private Measures $measures, private CompanyFigures $figures, private CompanyKnowledge $knowledge, private Recovered $recovered, private EntityClock $clock, private Hub $hub) {}
 
     /**
      * By which figure it is judged and over which days, said before it is done. What it was before is read here and never typed.
@@ -91,6 +94,7 @@ final readonly class Results
 
         return $this->improvements->move($one, $seen, 'verified', $by, function (EnterpriseImprovement $its) use ($amount, $by): array {
             $value = $this->values->write($its, EnterpriseValue::VERIFIED, $amount, $by);
+            $this->hub->tell(new EventDraft((int) $its->legal_entity_id, EventType::VALUE_VERIFIED, (string) $value->id, now()->toImmutable(), about: 'improvement', aboutKey: (string) $its->id));
 
             return ['outcome' => self::outcome($value)];
         }, [EnterpriseImprovement::CARRIED_OUT, EnterpriseImprovement::VERIFIED], EnterpriseImprovement::VERIFIED);
