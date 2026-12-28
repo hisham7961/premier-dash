@@ -34,7 +34,7 @@ const version = ({ version_label: label, effective_from: from }) => (from
     </p>
     <p v-for="text in rule.texts" :key="text.source_version_id" class="rule__line">
       <router-link :to="text.to" class="rule__text"><bdi>{{ asWritten(inLocale(text, 'name', locale)) }}</bdi></router-link>
-      <bdi v-if="text.article"> {{ asWritten(text.article) }}</bdi>
+      <bdi v-if="text.article">{{ ' ' }}{{ asWritten(text.article) }}</bdi>
     </p>
   </div>
 </template>

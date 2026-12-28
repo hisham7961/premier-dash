@@ -1,0 +1,42 @@
+[
+ {
+  "name": "tower",
+  "build": true,
+  "pages": false,
+  "read": true,
+  "say": {
+   "build": "Everything below stands. The tower brings together and leads on, it works nothing out: what it shows is asked where it is known. Speed is part of it: the page the owner opens answers in a second from what is kept, and says from when it is.",
+   "read": "Of the eight points, 1, 2, 3 and 8 matter most here: a sum over companies of which the reader holds one, the same matter told by two areas, an old figure told as today's, a matter that leads nowhere. Open it as an owner in the morning with a phone in one hand."
+  }
+ },
+ {
+  "name": "guard",
+  "build": true,
+  "pages": false,
+  "read": true,
+  "say": {
+   "build": "There is one autopilot, `Strategy\\Guard`. Every area has handed its questions in (`strategy.guard.questions`): look at what stands in the tree before writing a detector. Say what it costs a day before turning anything on, and leave it off by default.",
+   "read": "Of the eight points, 3, 1 and 6 matter most here: an alarm out of a source that is down, the same finding told every morning, one closed because nobody looked, a guardian of one company that reads another."
+  }
+ },
+ {
+  "name": "crew",
+  "build": true,
+  "pages": false,
+  "read": true,
+  "say": {
+   "build": "The registry, skills, memory, tools, gates, costs and the office of V6 stand and are given new material: no second one of anything, no new kind of employee outside the registry. Every tool only reads, and asks for the rights of the person and of the employee both, on the server.",
+   "read": "Of the eight points, 1, 4 and 6 matter most here: an employee that reads more than the person it works for, a text of a source that gives it an order, a tool that changes something, a cost no budget holds, work told as done that nobody did."
+  }
+ },
+ {
+  "name": "whatif",
+  "build": true,
+  "pages": false,
+  "read": true,
+  "say": {
+   "build": "The library, the forecasts and the way of offering options stand: new models for them, no second page. Each model pure, with its table by hand, committed one after the other.",
+   "read": "Of the eight points, 2 and 3 matter most here: a range that is a single number, a lever outside of what was ever seen, a result told as a forecast, a sum over companies, the numbers of the examples of the master worked out by hand."
+  }
+ }
+]

@@ -260,11 +260,12 @@ final class CompanyAuthority
     /**
      * Whether what this right opens is about a company as one, whatever number of books it keeps.
      *
-     * What the strategy center concludes is drawn from all of them, so it is open to nobody who holds a part.
+     * What the strategy center and the connectivity center conclude is drawn from all of them, so it is open to nobody
+     * who holds a part.
      */
     public static function isAboutTheWhole(?string $permission): bool
     {
-        return $permission !== null && str_starts_with($permission, 'strategy.');
+        return $permission !== null && (str_starts_with($permission, 'strategy.') || str_starts_with($permission, 'enterprise.'));
     }
 
     /** Whether they were given this legal entity and every set of books of it. Nobody from outside was. */
@@ -348,6 +349,25 @@ final class CompanyAuthority
             ->pluck('company_id')
             ->map(intval(...))
             ->all());
+    }
+
+    /**
+     * The same of several, asked in one go. Whoever goes through them afterwards finds the answer to each.
+     *
+     * @param  list<int>  $legalEntityIds
+     * @return array<int, list<int>> by legal entity, one without books among them
+     */
+    public static function companiesBehindEach(array $legalEntityIds): array
+    {
+        return ReadOnce::among('companies behind ', $legalEntityIds, static function (array $ids): array {
+            $behind = array_fill_keys($ids, []);
+
+            foreach (DB::table('legal_entity_companies')->whereIn('legal_entity_id', $ids)->where('link_state', LegalEntityCompany::VERIFIED)->distinct()->orderBy('company_id')->get(['legal_entity_id', 'company_id']) as $one) {
+                $behind[(int) $one->legal_entity_id][] = (int) $one->company_id;
+            }
+
+            return $behind;
+        });
     }
 
     /**

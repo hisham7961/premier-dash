@@ -1,0 +1,23 @@
+{
+    "work": "a reading of 20000 rows",
+    "break": "provider",
+    "said": "",
+    "seconds": 3.1,
+    "rows": 20000,
+    "rows_a_second": 6452,
+    "slices": 1,
+    "broke": 0,
+    "statements": 130,
+    "mb": 85,
+    "written": 5000,
+    "state": "partial",
+    "rows_fresh": 5000,
+    "rows_changed": 0,
+    "given_by_the_provider": 5000,
+    "stream": 76,
+    "threw": [],
+    "took_up_a_reading_left_behind": false,
+    "run": 238,
+    "load": 1.1455078125,
+    "database": "pd_speed"
+}

@@ -1,0 +1,250 @@
+{
+  "transactionId": "00000000-0000-4000-8000-000000000001",
+  "output": {
+    "completeTrackResults": [
+      {
+        "trackingNumber": "000000000101",
+        "trackResults": [
+          {
+            "trackingNumberInfo": {
+              "trackingNumber": "000000000101",
+              "trackingNumberUniqueId": "000000~000000000101~FDXE",
+              "carrierCode": "FDXE"
+            },
+            "latestStatusDetail": {
+              "code": "DL",
+              "derivedCode": "DL",
+              "description": "Invented"
+            },
+            "scanEvents": [
+              {
+                "date": "2026-12-20T13:42:00+03:00",
+                "eventType": "DL",
+                "eventDescription": "Invented step",
+                "scanLocation": {
+                  "city": "KUWAIT",
+                  "countryCode": "KW"
+                },
+                "derivedStatusCode": "DL"
+              },
+              {
+                "date": "2026-12-20T08:10:00+03:00",
+                "eventType": "OD",
+                "eventDescription": "Invented step",
+                "scanLocation": {
+                  "city": "KUWAIT",
+                  "countryCode": "KW"
+                },
+                "derivedStatusCode": "OD"
+              },
+              {
+                "date": "2026-12-19T09:00:00+03:00",
+                "eventType": "CC",
+                "eventDescription": "Invented step",
+                "scanLocation": {
+                  "city": "KUWAIT",
+                  "countryCode": "KW"
+                },
+                "derivedStatusCode": "CC"
+              },
+              {
+                "date": "2026-12-18T18:30:00+04:00",
+                "eventType": "PU",
+                "eventDescription": "Invented step",
+                "scanLocation": {
+                  "city": "DUBAI",
+                  "countryCode": "AE"
+                },
+                "derivedStatusCode": "PU"
+              },
+              {
+                "date": "2026-12-18T10:00:00+04:00",
+                "eventType": "OC",
+                "eventDescription": "Invented step",
+                "scanLocation": {},
+                "derivedStatusCode": "OC"
+              }
+            ],
+            "dateAndTimes": [
+              {
+                "type": "ACTUAL_DELIVERY",
+                "dateTime": "2026-12-20T13:42:00+03:00"
+              },
+              {
+                "type": "ACTUAL_PICKUP",
+                "dateTime": "2026-12-18T18:30:00+04:00"
+              },
+              {
+                "type": "COMMITMENT",
+                "dateTime": "2026-12-21T00:00:00-06:00"
+              }
+            ],
+            "serviceDetail": {
+              "type": "INTERNATIONAL_PRIORITY",
+              "description": "Invented service"
+            },
+            "packageDetails": {
+              "count": "1",
+              "weightAndDimensions": {
+                "weight": [
+                  {
+                    "unit": "KG",
+                    "value": "1.25"
+                  },
+                  {
+                    "unit": "LB",
+                    "value": "2.8"
+                  }
+                ]
+              }
+            },
+            "originLocation": {
+              "locationContactAndAddress": {
+                "address": {
+                  "city": "DUBAI",
+                  "countryCode": "AE",
+                  "residential": false
+                }
+              }
+            },
+            "recipientInformation": {
+              "contact": {},
+              "address": {
+                "city": "KUWAIT",
+                "countryCode": "KW"
+              }
+            },
+            "deliveryDetails": {
+              "deliveryAttempts": "0",
+              "receivedByName": "I.NVENTED"
+            }
+          }
+        ]
+      },
+      {
+        "trackingNumber": "000000000102",
+        "trackResults": [
+          {
+            "trackingNumberInfo": {
+              "trackingNumber": "000000000102",
+              "trackingNumberUniqueId": "000000~000000000102~FDXE",
+              "carrierCode": "FDXE"
+            },
+            "latestStatusDetail": {
+              "code": "DL",
+              "derivedCode": "DL",
+              "description": "Invented"
+            },
+            "scanEvents": [
+              {
+                "date": "2026-12-22T10:00:00+04:00",
+                "eventType": "DL",
+                "eventDescription": "Invented step",
+                "scanLocation": {
+                  "city": "DUBAI",
+                  "countryCode": "AE"
+                },
+                "derivedStatusCode": "DL"
+              },
+              {
+                "date": "2026-12-21T09:00:00+03:00",
+                "eventType": "RS",
+                "eventDescription": "Invented step",
+                "scanLocation": {
+                  "city": "RIYADH",
+                  "countryCode": "SA"
+                },
+                "derivedStatusCode": "RS"
+              },
+              {
+                "date": "2026-12-20T17:05:00+03:00",
+                "eventType": "DE",
+                "eventDescription": "Invented step",
+                "scanLocation": {
+                  "city": "RIYADH",
+                  "countryCode": "SA"
+                },
+                "derivedStatusCode": "DE"
+              },
+              {
+                "date": "2026-12-19T16:00:00+03:00",
+                "eventType": "DE",
+                "eventDescription": "Invented step",
+                "scanLocation": {
+                  "city": "RIYADH",
+                  "countryCode": "SA"
+                },
+                "derivedStatusCode": "DE"
+              },
+              {
+                "date": "2026-12-17T19:00:00+04:00",
+                "eventType": "PU",
+                "eventDescription": "Invented step",
+                "scanLocation": {
+                  "city": "DUBAI",
+                  "countryCode": "AE"
+                },
+                "derivedStatusCode": "PU"
+              }
+            ],
+            "dateAndTimes": [
+              {
+                "type": "ACTUAL_DELIVERY",
+                "dateTime": "2026-12-22T10:00:00+04:00"
+              }
+            ],
+            "serviceDetail": {
+              "type": "INTERNATIONAL_PRIORITY",
+              "description": "Invented service"
+            },
+            "packageDetails": {
+              "count": "2",
+              "weightAndDimensions": {
+                "weight": [
+                  {
+                    "unit": "LB",
+                    "value": "2.5"
+                  }
+                ]
+              }
+            },
+            "originLocation": {
+              "locationContactAndAddress": {
+                "address": {
+                  "city": "DUBAI",
+                  "countryCode": "AE",
+                  "residential": false
+                }
+              }
+            },
+            "recipientInformation": {
+              "contact": {},
+              "address": {
+                "city": "RIYADH",
+                "countryCode": "SA"
+              }
+            },
+            "deliveryDetails": {
+              "deliveryAttempts": "2"
+            }
+          }
+        ]
+      },
+      {
+        "trackingNumber": "000000000103",
+        "trackResults": [
+          {
+            "trackingNumberInfo": {
+              "trackingNumber": "000000000103",
+              "trackingNumberUniqueId": ""
+            },
+            "error": {
+              "code": "TRACKING.TRACKINGNUMBER.NOTFOUND",
+              "message": "Tracking number cannot be found."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

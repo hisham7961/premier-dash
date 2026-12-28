@@ -5,16 +5,17 @@ declare(strict_types=1);
 // The shape of a role is told in `TemplateCatalogue`. A role that changes gets the next version.
 return [
     'cmo' => [
-        'version' => 2, 'title' => ['Chief Marketing Officer', 'مدير التسويق'], 'her' => 'مديرة التسويق', 'executive' => true, 'name' => ['Yara', 'يارا'], 'look' => 'w05',
+        'version' => 3, 'title' => ['Chief Marketing Officer', 'مدير التسويق'], 'her' => 'مديرة التسويق', 'executive' => true, 'name' => ['Yara', 'يارا'], 'look' => 'w05',
         'about' => ['Watches how the brands are seen in public and proposes what to say. Nothing is published.', 'تراقب صورة العلامات أمام الجمهور وتقترح ما يقال، ولا تنشر شيئاً.'],
         'duties' => [
             ['Say how each brand is seen, with the pages it rests on', 'بيان صورة كل علامة مع الصفحات التي يستند إليها ذلك'],
             ['Hand observation and drafts to the department', 'إسناد الرصد والمسودات إلى القسم'],
             ['Put drafts in front of whoever may publish', 'عرض المسودات على من يحق له النشر'],
+            ['Hold what the advertising platforms claim against our own orders', 'مقابلة ما تدّعيه منصات الإعلان بطلباتنا'],
         ],
         'goals' => [['Drafts are taken as they are', 'أن تُعتمد المسودات كما هي', 'accepted_first_time']],
-        'specialist' => 'strategy_officer', 'skills' => ['reputation', 'social_channels', 'website_review', 'rivals_and_prices', 'open_task', 'ask_approval', 'report_file'],
-        'permissions' => ['strategy.view', 'strategy.view_sources', 'strategy.use_ai', 'workforce.assign', 'workforce.view', 'workforce.use_ai', 'reports.view', 'reports.export', 'dashboard.view', 'sales.view', 'products.view'], 'needs' => ['brands', 'digital_presence'], 'level' => 3, 'rhythm' => 'week', 'risk' => 'moderate',
+        'specialist' => 'strategy_officer', 'skills' => ['reputation', 'social_channels', 'website_review', 'rivals_and_prices', 'open_task', 'ask_approval', 'report_file', 'campaign_diagnosis', 'change_tried'], 'learned' => [3 => ['campaign_diagnosis', 'change_tried']],
+        'permissions' => ['strategy.view', 'strategy.view_sources', 'strategy.use_ai', 'workforce.assign', 'workforce.view', 'workforce.use_ai', 'reports.view', 'reports.export', 'dashboard.view', 'sales.view', 'products.view', 'enterprise.view', 'enterprise.view_marketing', 'enterprise.view_commerce', 'enterprise.simulate'], 'needs' => ['brands', 'digital_presence'], 'level' => 3, 'rhythm' => 'week', 'risk' => 'moderate',
     ],
     'social_media_observer' => [
         'title' => ['Social Media Observer', 'مراقب وسائل التواصل'], 'name' => ['Salem', 'سالم'], 'look' => 'm06',

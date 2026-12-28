@@ -29,11 +29,19 @@ const guardians = [
   'cash',
   'market',
   'operational',
+  'sources',
+  'marketing',
+  'commerce',
+  'treasury',
+  'supply',
+  'technology',
+  'excellence',
+  'enterprise',
 ];
 const severities = ['critical', 'high', 'medium', 'low'];
 const incidentStates = ['open', 'taken', 'snoozed', 'muted', 'settled', 'closed'];
 const remedyStates = ['waiting', 'approved', 'underway', 'done', 'measured', 'refused', 'dropped'];
-const verdicts = ['right', 'false_alarm', 'known'];
+const verdicts = ['right', 'false_alarm', 'known', 'not_worth_it'];
 
 /// Whom a page of the guardians is for: what it asks from, and what its reader may do.
 class GuardDesk {
@@ -54,6 +62,29 @@ class GuardDesk {
   /// Where a request that waits is read and decided.
   VoidCallback? toDecisions(BuildContext context) =>
       tap(context, '/strategy/decisions') ?? tap(context, '/legal/inbox');
+}
+
+/// What a guardian costs in a day, in the words of the web. Seconds become minutes once there are enough of them.
+String? costOfADay(BuildContext context, Object? told) {
+  final costs = mapOrNull(told);
+  final seconds = shareOf(
+    costs?['seconds_a_day'] is String
+        ? num.tryParse('${costs?['seconds_a_day']}')
+        : costs?['seconds_a_day'],
+  );
+  if (costs == null || seconds == null) return null;
+  final isLong = seconds >= 90;
+  final time = (seconds / (isLong ? 60 : 1)).round();
+
+  return [
+    say(context, isLong ? 'guardian.costMinutes' : 'guardian.costSeconds', {
+      'questions': countOf(context, costs['questions']),
+      'looks': countOf(context, costs['looks_at_most']),
+      'time': countOf(context, time < 1 ? 1 : time),
+    }),
+    say(context, costs['is_measured'] == true ? 'guardian.costMeasured' : 'guardian.costEstimated'),
+    say(context, 'guardian.costNothingOutside'),
+  ].join(' ');
 }
 
 String say(BuildContext context, String key, [Map<String, Object?>? args]) =>

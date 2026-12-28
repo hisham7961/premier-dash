@@ -247,7 +247,7 @@ void _parityTests() {
 
   test('every key of the centers made of pieces is in both tables of its file', () {
     for (final file in [
-      for (final center in const ['strategy', 'workforce'])
+      for (final center in const ['strategy', 'workforce', 'enterprise'])
         ...Directory('lib/l10n/$center').listSync().whereType<File>(),
     ]) {
       final tables = {

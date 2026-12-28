@@ -1,0 +1,522 @@
+/// The systems a company connects, on the phone, over the answers of the server the web is tested with: every state of
+/// an account, the whole way of connecting, what a reader without the right is not offered, and what is set for all.
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/models/compliance_forms.dart' show wholeTyped;
+import 'package:premier_dashboard/ui/screens/enterprise/connect/account_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/catalogue_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/connect_parts.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/connect_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/holders_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/hosts_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/keeping_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/provider_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/source_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/stops_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show RowTile;
+
+import 'enterprise_screen.dart';
+import 'legal_screen.dart' show Asked, LegalScreen;
+
+final _told = jsonDecode(
+  File('../backend/resources/js/testing/enterpriseConnect.json').readAsStringSync(),
+) as Map<String, dynamic>;
+
+const _at = '/enterprise/companies/1';
+const _all = ['enterprise.view', 'enterprise.connect', 'enterprise.administer'];
+
+Map<String, dynamic> _copy(Object? one) => jsonDecode(jsonEncode(one)) as Map<String, dynamic>;
+
+/// The addresses the pages ask, answered as the server answered them. With [viewer] as somebody who may only see.
+Map<String, Object> _answers({bool viewer = false, Map<String, Object> over = const {}}) => {
+  for (final MapEntry(:key, :value) in _told.entries)
+    if (!key.contains(' ') && key != 'view')
+      '$_at/${key.split('?').first}': (viewer ? _told['VIEWER $key'] : null) ?? value as Object,
+  '$_at/runs': _told['runs?account=1'] as Object,
+  '$_at/refused-rows': _told['refused-rows?account=1&state=open'] as Object,
+  ...over,
+};
+
+/// Everything on it, as one text.
+String _words(WidgetTester tester) => [
+  for (final one in tester.widgetList<Text>(find.byType(Text)))
+    one.data ?? one.textSpan?.toPlainText() ?? '',
+].join('\n').replaceAll(RegExp('[\u2066-\u2069\u200e\u200f]'), '');
+
+/// A word of the machine. The boxes a provider names `read_orders` and `read_products` are to be ticked there and said as they stand.
+final _code = RegExp(
+  r'\b(?!read_(?:orders|products)\b)[a-z]+_[a-z_]+\b|enterprise\.[a-zA-Z.]+|\{[a-z]+\}|\bnull\b|T\d\d:\d\d|·|→',
+);
+
+Widget _account(int id, dynamic auth, dynamic filters, [String? part]) =>
+    AccountScreen(id, auth: auth, filters: filters, part: part);
+
+void main() {
+  for (final locale in const ['en', 'ar']) {
+    for (final brightness in Brightness.values) {
+      testWidgets('every state of an account is said in words, in $locale and ${brightness.name}', (
+        tester,
+      ) async {
+        for (var id = 1; id <= 14; id++) {
+          await openEnterprise(
+            tester,
+            page: (auth, filters) => _account(id, auth, filters),
+            permissions: _all,
+            locale: locale,
+            brightness: brightness,
+            answers: _answers(),
+          );
+          final account = _told['accounts/$id']['data'];
+          final health = _told['accounts/$id/health']['data'];
+          final said = _words(tester);
+          expect(said, contains('${account['name']}'));
+          expect(said, contains('${health['state'][locale]}'));
+          if (health['next'] != null) expect(said, contains('${health['next'][locale]}'));
+          expect(_code.firstMatch(said)?.group(0), isNull, reason: 'account $id');
+          expect(tester.takeException(), isNull);
+        }
+      });
+    }
+  }
+
+  for (final locale in const ['en', 'ar']) {
+    testWidgets('every part of an account and every page beside it is words, in $locale', (
+      tester,
+    ) async {
+      final pages = <String, Widget Function(dynamic auth, dynamic filters)>{
+        for (final part in const ['runs', 'refused', 'right', 'changes'])
+          part: (auth, filters) => _account(1, auth, filters, part),
+        'catalogue': (auth, filters) => CatalogueScreen(auth: auth, filters: filters),
+        'provider': (auth, filters) => ProviderScreen('shape_shop', auth: auth, filters: filters),
+        'source': (auth, filters) => SourceScreen(12, auth: auth, filters: filters),
+        'hosts': (auth, filters) => HostsScreen(auth: auth, filters: filters),
+        'stops': (auth, filters) => StopsScreen(auth: auth, filters: filters),
+        'keeping': (auth, filters) => KeepingScreen(auth: auth, filters: filters),
+        'holders': (auth, filters) => HoldersScreen(auth: auth, filters: filters),
+        for (final id in const [2, 3, 4, 5, 6, 7, 8])
+          'connect $id': (auth, filters) => ConnectScreen(id, auth: auth, filters: filters),
+      };
+      for (final MapEntry(key: name, value: page) in pages.entries) {
+        await openEnterprise(
+          tester,
+          page: page,
+          permissions: _all,
+          locale: locale,
+          size: const Size(390, 6000),
+          answers: _answers(),
+        );
+        final said = _words(tester);
+        expect(said.length, greaterThan(150), reason: name);
+        expect(_code.firstMatch(said)?.group(0), isNull, reason: name);
+        expect(tester.takeException(), isNull, reason: name);
+      }
+    });
+  }
+
+  testWidgets('a reader without the right to connect sees how it stands and no way to change it', (
+    tester,
+  ) async {
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(1, auth, filters),
+      permissions: const ['enterprise.view'],
+      answers: _answers(viewer: true),
+    );
+    final said = _words(tester);
+    expect(said, contains('Avenues store'));
+    for (final act in const [
+      'Pause',
+      'Disconnect',
+      'Read now',
+      'Change',
+      'Take back',
+      'Change the right',
+    ]) {
+      expect(find.text(act), findsNothing, reason: act);
+    }
+
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => ProviderScreen('shape_shop', auth: auth, filters: filters),
+      permissions: const ['enterprise.view'],
+      answers: _answers(viewer: true),
+    );
+    expect(find.text('Begin'), findsNothing);
+  });
+
+  testWidgets('an account that is not there for this company is said to be missing', (
+    tester,
+  ) async {
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(99, auth, filters),
+      permissions: _all,
+      answers: _answers(
+        over: {
+          for (final part in const ['', '/life', '/health']) '$_at/accounts/99$part': 404,
+        },
+      ),
+    );
+    expect(_words(tester), isNot(contains('Disconnect')));
+    expect(find.byType(DaysLine), findsNothing);
+  });
+
+  testWidgets('a right about to end is seen a week before, with the way to renew it', (
+    tester,
+  ) async {
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(9, auth, filters),
+      permissions: _all,
+      answers: _answers(),
+    );
+    final health = _told['accounts/9/health']['data'];
+    expect(_words(tester), contains('${health['why']['en']}'));
+    final next = find.widgetWithText(FilledButton, 'Change the right');
+    expect(next, findsOneWidget);
+  });
+
+  testWidgets('a right is typed covered, sent once, and stands in no form afterwards', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ConnectScreen(3, auth: auth, filters: filters),
+      permissions: _all,
+      answers: _answers(over: {'PUT $_at/accounts/3/secrets': _copy(_told['accounts/3'])}),
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Give the right'));
+    await tester.pumpAndSettle();
+    final field = find.descendant(
+      of: find.byType(SecretField).first,
+      matching: find.byType(TextField),
+    );
+    final box = tester.widget<TextField>(field);
+    expect((box.obscureText, box.autocorrect, box.enableSuggestions), (true, false, false));
+    await tester.enterText(field, 'till-7-key');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Give the right').last);
+    await tester.pumpAndSettle();
+
+    final sent = screen.asked.lastWhere((one) => one.method == 'PUT');
+    expect(sent.path, endsWith('/accounts/3/secrets'));
+    expect((sent.body! as Map)['secrets'], containsPair('token', 'till-7-key'));
+    expect((sent.body! as Map)['lock_version'], isNotNull);
+    expect(find.text('till-7-key'), findsNothing);
+  });
+
+  testWidgets('a gap is one press away, asked for by the days of its source', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(1, auth, filters),
+      permissions: _all,
+      size: const Size(390, 5000),
+      answers: _answers(
+        over: {
+          for (final one in _told['sources/1/streams']['data'] as List)
+            'POST $_at/sources/1/streams/${one['dataset']['code']}/runs': <String, Object>{},
+        },
+      ),
+    );
+    final stream = (_told['sources/1/streams']['data'] as List).firstWhere(
+      (one) => (one['coverage']['holes'] as List).isNotEmpty,
+    );
+    final hole = (stream['coverage']['holes'] as List).first;
+    await tester.tap(find.text('Read what is missing').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Read what is missing').last);
+    await tester.pumpAndSettle();
+
+    final asked = screen.asked.lastWhere((one) => one.method == 'POST');
+    expect(asked.path, endsWith('/sources/1/streams/${stream['dataset']['code']}/runs'));
+    expect(asked.body, {'mode': 'backfill', 'from': hole['first_day'], 'to': hole['last_day']});
+  });
+
+  testWidgets('what its connector does not tell any more can only be turned off', (tester) async {
+    final streams = _copy(_told['sources/1/streams']);
+    ((streams['data'] as List).first as Map<String, dynamic>).addAll({
+      'offers': null,
+      'every_minutes': null,
+      'may': ['choose'],
+    });
+    (streams['data'] as List).removeRange(1, (streams['data'] as List).length);
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(1, auth, filters),
+      permissions: _all,
+      size: const Size(390, 5000),
+      answers: _answers(
+        over: {
+          '$_at/sources/1/streams': streams,
+          'PUT $_at/sources/1/streams/orders': <String, Object>{},
+        },
+      ),
+    );
+    // Nobody knows how often it was read, so no rhythm is told of it.
+    expect(_words(tester), isNot(contains('Read: ')));
+    final row = find.widgetWithText(RowTile, 'Orders of a store');
+    await tester.tap(find.descendant(of: row, matching: find.byTooltip('Actions')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Do not read it any more'));
+    await tester.pumpAndSettle();
+    expect(_words(tester), contains('Its connector does not tell this any more.'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Do not read it any more').last);
+    await tester.pumpAndSettle();
+
+    final asked = screen.asked.lastWhere((one) => one.method == 'PUT');
+    expect(asked.path, endsWith('/sources/1/streams/orders'));
+    expect(asked.body, containsPair('is_on', false));
+  });
+
+  testWidgets(
+    'days are those of the source, and what is handed out whole each time is all there is',
+    (tester) async {
+      final streams = _copy(_told['sources/12/streams']);
+      // Three days in New York, whatever clock the business keeps.
+      ((streams['data'] as List).first['coverage'] as Map<String, dynamic>).addAll({
+        'state': {'code': 'holes', 'en': 'Days are missing', 'ar': 'تنقصه أيام'},
+        'from': '2026-12-01T05:00:00Z',
+        'to': '2026-12-23T04:59:59Z',
+        'first_day': '2026-12-01',
+        'last_day': '2026-12-22',
+        'to_there': '2026-12-22T23:59:59-05:00',
+        'holes': [
+          {
+            'from': '2026-12-02T05:00:00Z',
+            'to': '2026-12-05T04:59:59Z',
+            'first_day': '2026-12-02',
+            'last_day': '2026-12-04',
+          },
+        ],
+      });
+      await openEnterprise(
+        tester,
+        page: (auth, filters) => SourceScreen(12, auth: auth, filters: filters),
+        permissions: _all,
+        size: const Size(390, 5000),
+        answers: _answers(over: {'$_at/sources/12/streams': streams}),
+      );
+      final said = _words(tester);
+      for (final day in const ['1 Dec 2026', '22 Dec 2026, 23:59', '2 Dec 2026', '4 Dec 2026']) {
+        expect(said, contains(day));
+      }
+      expect(said, isNot(contains('5 Dec 2026')));
+      expect(said, isNot(contains('23 Dec 2026, 07:59')));
+      expect(said, contains('Everything there is was read.'));
+    },
+  );
+
+  testWidgets('an account whose sources belong to other companies is not told as never read', (
+    tester,
+  ) async {
+    final health = _copy(_told['accounts/9/health']);
+    (health['data'] as Map<String, dynamic>).addAll({
+      'why': {'code': 'not_here', 'en': 'No source of it is here.', 'ar': 'لا مصدر منه هنا.'},
+      'next': null,
+    });
+    (health['data']['evidence'] as Map<String, dynamic>).addAll({
+      'whole_at': null,
+      'is_elsewhere': true,
+    });
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(9, auth, filters),
+      permissions: _all,
+      answers: _answers(over: {'$_at/accounts/9/health': health}),
+    );
+    expect(_words(tester), contains('No source of it is here.'));
+    expect(_words(tester), isNot(contains('Last reading that came to its end')));
+  });
+
+  testWidgets('a source that was read before goes on from there when a person says so', (
+    tester,
+  ) async {
+    final source = (_told['accounts/5']['data']['sources'] as List).single;
+    final path = '$_at/sources/${source['id']}/company';
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ConnectScreen(5, auth: auth, filters: filters),
+      permissions: _all,
+      size: const Size(390, 3000),
+      answers: _answers(
+        over: {
+          'PUT $path': (Asked asked) => (asked.body! as Map)['goes_on_from'] != null
+              ? <String, Object>{'data': source as Object}
+              : (
+                  422,
+                  {
+                    'error': 'was_read_before',
+                    'problems': ['was_read_before'],
+                    'details': [
+                      {
+                        'code': 'was_read_before',
+                        'en': 'A source like this one was read before.',
+                        'ar': 'قُرئ مصدر كهذا من قبل.',
+                      },
+                    ],
+                    'sources': [
+                      {'id': 31, 'name': 'Avenues store', 'ended_at': '2026-11-30T09:00:00Z'},
+                    ],
+                  },
+                ),
+        },
+      ),
+    );
+    await screen.tap('Say whose');
+    await screen.tap('Say whose');
+    expect(_words(tester), contains('A source like this one was read before.'));
+    await screen.tap('Is it one that was read before');
+    await screen.tap('It is Avenues store, read until 30 Nov 2026. It goes on from there.');
+    await screen.tap('Say whose');
+
+    final sent = screen.asked.lastWhere((one) => one.method == 'PUT').body! as Map;
+    expect((sent['goes_on_from'], sent['is_another']), (31, false));
+  });
+
+  testWidgets('a word nobody described is told, and what it means goes into the next version', (
+    tester,
+  ) async {
+    const word = {
+      'id': 31,
+      'word': 'SENT!',
+      'since': '2026-12-23',
+      'may_be': 'shipped',
+      'can_be_taken': true,
+      'says': {'en': '“SENT!” was never seen in “State” before.', 'ar': 'لم ترد «SENT!» من قبل.'},
+      'dataset_title': {'en': 'Orders of a store', 'ar': 'طلبات المتجر'},
+      'meanings': [
+        {
+          'value': 'placed',
+          'title': {'en': 'Placed', 'ar': 'مسجّل'},
+        },
+        {
+          'value': 'shipped',
+          'title': {'en': 'Shipped', 'ar': 'مشحون'},
+        },
+      ],
+    };
+    final written = _copy(_told['accounts/1']);
+    (written['data'] as Map)['origin'] = 'written';
+    final answers = _answers(
+      over: {
+        '$_at/accounts/1': written,
+        '$_at/accounts/1/words': {
+          'data': [word],
+        },
+        'POST $_at/accounts/1/words/31': {
+          'data': {'proposal': 9},
+        },
+      },
+    );
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(1, auth, filters),
+      permissions: _all,
+      size: const Size(390, 5000),
+      answers: answers,
+    );
+    expect(screen.says('What nobody has described'), isTrue);
+    await _actOf(screen, 'Say what it means');
+    // What is nearly the same word is offered and not taken: a person looks at it.
+    expect(screen.says('Look whether it is meant'), isTrue);
+    await screen.send('Take it into the next version');
+    final sent = screen.asked.lastWhere((one) => one.method == 'POST');
+    expect(sent.path, endsWith('/accounts/1/words/31'));
+    expect(sent.body, {'means': 'shipped'});
+
+    // Whoever only reads the account is not asked and not told.
+    final reader = await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(1, auth, filters),
+      permissions: const ['enterprise.view'],
+      size: const Size(390, 5000),
+      answers: answers,
+    );
+    expect(reader.says('What nobody has described'), isFalse);
+    expect(reader.asked.any((one) => one.path.endsWith('/words')), isFalse);
+  });
+
+  testWidgets('reading is stopped for every company, and goes on, by whoever administers', (
+    tester,
+  ) async {
+    final stopped = {
+      ..._copy(_told['reading-stops']),
+      'data': <Object>[],
+      'everywhere': [
+        {
+          'scope': {'code': 'provider', 'en': 'One provider', 'ar': 'مزود واحد'},
+          'provider': 'shape_shop',
+          'since': '2026-12-23T12:02:00Z',
+          'until': null,
+        },
+      ],
+    };
+    const everywhere = '/enterprise/center/reading-stops';
+    final answers = _answers(
+      over: {
+        '$_at/reading-stops': stopped,
+        'PUT $everywhere': {'data': <Object>[]},
+        'DELETE $everywhere': {'data': <Object>[]},
+      },
+    );
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => StopsScreen(auth: auth, filters: filters),
+      permissions: _all,
+      answers: answers,
+    );
+    await screen.tap('Stop for every company');
+    expect(screen.says('for every company there is and every one that comes'), isTrue);
+    await screen.tap('What');
+    await screen.tap('Everything');
+    await screen.enter('Why', 'Something is wrong with what comes in');
+    await screen.send('Stop for every company');
+    await _actOf(screen, 'Let it go on');
+    await screen.send('Let it go on');
+    final sent = [
+      for (final one in screen.asked)
+        if (one.method != 'GET') (one.method, one.path, one.body),
+    ];
+    expect(sent, hasLength(2));
+    expect(
+      (sent.first.$1, sent.first.$2, '${sent.first.$3}'),
+      ('PUT', everywhere, '{why: Something is wrong with what comes in}'),
+    );
+    expect(
+      (sent.last.$1, sent.last.$2, '${sent.last.$3}'),
+      ('DELETE', everywhere, '{provider: shape_shop}'),
+    );
+
+    final connects = await openEnterprise(
+      tester,
+      page: (auth, filters) => StopsScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.connect'],
+      answers: answers,
+    );
+    expect(connects.says('Whoever administers the platform lets it go on'), isTrue);
+    expect(connects.says('Stop for every company'), isFalse);
+    expect(connects.says('Let it go on'), isFalse);
+  });
+
+  test('a whole number is sent as one, and anything else as it was typed', () {
+    expect(
+      [
+        for (final typed in <Object?>[null, '', ' ', '365', '٣٦٥', '365.5', '1e'])
+          wholeTyped(typed),
+      ],
+      [null, null, null, 365, 365, '365.5', '1e'],
+    );
+  });
+}
+
+/// What may be done about a row stands behind the mark at its end.
+Future<void> _actOf(LegalScreen screen, String act) async {
+  await screen.tester.tap(find.byTooltip('Actions').first);
+  await screen.settle();
+  await screen.tap(act);
+}

@@ -32,7 +32,7 @@ List<String> writtenIn(String map) {
   final language = map == '_en' ? 'En' : 'Ar';
   final tables = [
     source.substring(start, end),
-    for (final center in const ['strategy', 'workforce'])
+    for (final center in const ['strategy', 'workforce', 'enterprise'])
       for (final file in Directory('lib/l10n/$center').listSync().whereType<File>())
         for (final table in RegExp(
           'const Map<String, String> \\w+$language = \\{([\\s\\S]*?)\\n?\\};',

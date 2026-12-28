@@ -35,6 +35,7 @@ import 'concentration_screen.dart';
 import 'data_quality_screen.dart';
 import 'filter_sheet.dart';
 import 'insights_screen.dart';
+import 'enterprise/views/dashboard_part.dart';
 import 'legal/control_tower_screen.dart';
 import 'legal/legal_brief.dart';
 import 'outlook_screen.dart';
@@ -438,6 +439,13 @@ class _Page extends StatelessWidget {
       if (chosen.hasGrain) addition['grain'] = 'month';
     }
 
+    if (chosen.key == 'enterprise_view') {
+      final part = await choosePart(context, auth, filters);
+      if (part == null || !context.mounted) return;
+      addition['view'] = part.view;
+      addition['block'] = part.block;
+    }
+
     await onSave([...layout, addition]);
   }
 
@@ -749,6 +757,8 @@ class WidgetCard extends StatelessWidget {
       final way? => _own(way.page, way.opens(auth, filters, const {})),
       _ => null,
     },
+    // The pages of the connectivity center are not on the phone yet, so it opens on the web.
+    'enterprise.view' => null,
     _ => null,
   };
 
@@ -784,6 +794,17 @@ class WidgetCard extends StatelessWidget {
             ],
           ],
         ),
+      );
+    }
+
+    if (built.source == 'enterprise.view') {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Text(heading, style: Theme.of(context).textTheme.titleMedium),
+          PartOfAView(built, auth: auth, filters: filters),
+        ],
       );
     }
 

@@ -1,0 +1,271 @@
+{
+ "@settings": {
+  "organization": "org-Invented0001"
+ },
+ "@key": "org-Invented0001",
+ "@currency": "USD",
+ "@zone": "UTC",
+ "cost_lines": [
+  {
+   "key": "1796083200|fb2be85853e040a40db2df78",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "gpt-6.3-astra, input_tokens",
+    "category": "ai",
+    "amount": "0.054",
+    "currency": "USD",
+    "kind": "usage",
+    "project_key": "proj_till",
+    "used": "10000",
+    "unit": "tokens",
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "1796083200|e4dcd8d8bb0a3a8f32284e27",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "web search",
+    "category": "ai",
+    "amount": "0.25",
+    "currency": "USD",
+    "kind": "usage",
+    "project_key": "proj_till",
+    "used": null,
+    "unit": null,
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "1796256000|fffaae76d5230666bbdb1bcb",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-03",
+    "service": "gpt-6.3-astra, input_tokens",
+    "category": "ai",
+    "amount": "0.000015",
+    "currency": "USD",
+    "kind": "usage",
+    "project_key": null,
+    "used": "3",
+    "unit": "tokens",
+    "is_estimate": true
+   },
+   "children": []
+  }
+ ],
+ "usage_days": [
+  {
+   "key": "1796083200|4956ae4724b5e9216e3449d4|tokens_in",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "tokens_in",
+    "value": "500",
+    "unit": "tokens",
+    "model": "gpt-6.3-astra",
+    "project_key": "proj_till"
+   },
+   "children": []
+  },
+  {
+   "key": "1796083200|4956ae4724b5e9216e3449d4|cache_read_tokens",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "cache_read_tokens",
+    "value": "400",
+    "unit": "tokens",
+    "model": "gpt-6.3-astra",
+    "project_key": "proj_till"
+   },
+   "children": []
+  },
+  {
+   "key": "1796083200|4956ae4724b5e9216e3449d4|cache_write_tokens",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "cache_write_tokens",
+    "value": "100",
+    "unit": "tokens",
+    "model": "gpt-6.3-astra",
+    "project_key": "proj_till"
+   },
+   "children": []
+  },
+  {
+   "key": "1796083200|4956ae4724b5e9216e3449d4|tokens_out",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "tokens_out",
+    "value": "300",
+    "unit": "tokens",
+    "model": "gpt-6.3-astra",
+    "project_key": "proj_till"
+   },
+   "children": []
+  },
+  {
+   "key": "1796083200|4956ae4724b5e9216e3449d4|calls",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "calls",
+    "value": "5",
+    "unit": "requests",
+    "model": "gpt-6.3-astra",
+    "project_key": "proj_till"
+   },
+   "children": []
+  },
+  {
+   "key": "1796169600|4956ae4724b5e9216e3449d4|tokens_in",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "measure": "tokens_in",
+    "value": "7",
+    "unit": "tokens",
+    "model": "gpt-6.3-astra",
+    "project_key": "proj_till"
+   },
+   "children": []
+  },
+  {
+   "key": "1796169600|4956ae4724b5e9216e3449d4|cache_read_tokens",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "measure": "cache_read_tokens",
+    "value": "0",
+    "unit": "tokens",
+    "model": "gpt-6.3-astra",
+    "project_key": "proj_till"
+   },
+   "children": []
+  },
+  {
+   "key": "1796169600|4956ae4724b5e9216e3449d4|cache_write_tokens",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "measure": "cache_write_tokens",
+    "value": "0",
+    "unit": "tokens",
+    "model": "gpt-6.3-astra",
+    "project_key": "proj_till"
+   },
+   "children": []
+  },
+  {
+   "key": "1796169600|4956ae4724b5e9216e3449d4|tokens_out",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "measure": "tokens_out",
+    "value": "3",
+    "unit": "tokens",
+    "model": "gpt-6.3-astra",
+    "project_key": "proj_till"
+   },
+   "children": []
+  },
+  {
+   "key": "1796169600|4956ae4724b5e9216e3449d4|calls",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "measure": "calls",
+    "value": "1",
+    "unit": "requests",
+    "model": "gpt-6.3-astra",
+    "project_key": "proj_till"
+   },
+   "children": []
+  },
+  {
+   "key": "1796083200|54f43ee864e49e6d577dcf23|embedded_tokens",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "embedded_tokens",
+    "value": "900",
+    "unit": "tokens",
+    "model": "text-embedding-4",
+    "project_key": "proj_till"
+   },
+   "children": []
+  },
+  {
+   "key": "1796083200|54f43ee864e49e6d577dcf23|calls",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "calls",
+    "value": "2",
+    "unit": "requests",
+    "model": "text-embedding-4",
+    "project_key": "proj_till"
+   },
+   "children": []
+  },
+  {
+   "key": "1796083200|ed5220dbea7421040a1502ef|images",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "images",
+    "value": "3",
+    "unit": "images",
+    "model": "gpt-image-2",
+    "project_key": "proj_till"
+   },
+   "children": []
+  },
+  {
+   "key": "1796083200|ed5220dbea7421040a1502ef|calls",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "calls",
+    "value": "3",
+    "unit": "requests",
+    "model": "gpt-image-2",
+    "project_key": "proj_till"
+   },
+   "children": []
+  },
+  {
+   "key": "1796083200|c2fed5c7792fbf9f98b13e8b|heard_seconds",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "heard_seconds",
+    "value": "61",
+    "unit": "seconds",
+    "model": "whisper-1",
+    "project_key": "proj_till"
+   },
+   "children": []
+  },
+  {
+   "key": "1796083200|c2fed5c7792fbf9f98b13e8b|calls",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "calls",
+    "value": "1",
+    "unit": "requests",
+    "model": "whisper-1",
+    "project_key": "proj_till"
+   },
+   "children": []
+  }
+ ]
+}

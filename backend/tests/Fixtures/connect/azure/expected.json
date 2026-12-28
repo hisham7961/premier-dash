@@ -1,0 +1,124 @@
+{
+ "@settings": {
+  "tenant": "00000000-0000-4000-8000-000000000001",
+  "subscription": "00000000-0000-4000-8000-000000000002"
+ },
+ "@key": "00000000-0000-4000-8000-000000000002",
+ "@zone": "UTC",
+ "cost_lines": [
+  {
+   "key": "20261201|Virtual Machines|Usage|USD",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "Virtual Machines",
+    "category": "compute",
+    "amount": "12.3453636722765",
+    "currency": "USD",
+    "kind": "usage",
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "20261201|Storage|Usage|USD",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "Storage",
+    "category": "storage",
+    "amount": "0.166777203297287",
+    "currency": "USD",
+    "kind": "usage",
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "20261202|Virtual Machines|Refund|USD",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "service": "Virtual Machines",
+    "category": "compute",
+    "amount": "-3.5",
+    "currency": "USD",
+    "kind": "refund",
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "20261202|Unassigned|Purchase|EUR",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "service": "Unassigned",
+    "category": "other",
+    "amount": "25",
+    "currency": "EUR",
+    "kind": "fixed",
+    "is_estimate": true
+   },
+   "children": []
+  }
+ ],
+ "resources": [
+  {
+   "key": "/subscriptions/00000000-0000-4000-8000-000000000002/resourcegroups/till/providers/microsoft.compute/disks/till-disk",
+   "seen_at": null,
+   "values": {
+    "kind": "volume",
+    "name": "till-disk",
+    "region": "westeurope",
+    "state": "off",
+    "project_key": null,
+    "made_at": "2026-02-01T10:00:00Z",
+    "disk_gb": 128
+   },
+   "children": []
+  },
+  {
+   "key": "/subscriptions/00000000-0000-4000-8000-000000000002/resourcegroups/till/providers/microsoft.compute/virtualmachines/till-web",
+   "seen_at": null,
+   "values": {
+    "kind": "server",
+    "name": "till-web",
+    "region": "westeurope",
+    "state": "on",
+    "project_key": "till",
+    "made_at": "2026-02-01T10:00:00Z",
+    "disk_gb": null
+   },
+   "children": []
+  },
+  {
+   "key": "/subscriptions/00000000-0000-4000-8000-000000000002/resourcegroups/till/providers/microsoft.network/publicipaddresses/till-ip",
+   "seen_at": null,
+   "values": {
+    "kind": "network",
+    "name": "till-ip",
+    "region": "westeurope",
+    "state": "on",
+    "project_key": null,
+    "made_at": null,
+    "disk_gb": null
+   },
+   "children": []
+  },
+  {
+   "key": "/subscriptions/00000000-0000-4000-8000-000000000002/resourcegroups/till/providers/microsoft.sql/servers/databases/books",
+   "seen_at": null,
+   "values": {
+    "kind": "database",
+    "name": "books",
+    "region": "westeurope",
+    "state": "off",
+    "project_key": null,
+    "made_at": null,
+    "disk_gb": null
+   },
+   "children": []
+  }
+ ]
+}

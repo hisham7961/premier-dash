@@ -53,6 +53,30 @@ final class NoHardcodedCountryRuleTest extends TestCase
      * @var array<string, array{0: list<string>, 1: string}>
      */
     private const NAMES_A_PLACE = [
+        'app/Domain/Connect/Adapters/Shapes/AppSales.php' => [
+            [self::NAMED],
+            'Codes of Apple for what was sold in its store, some of which look like a country. No place is asked for.',
+        ],
+        'app/Domain/Connect/Adapters/Shapes/FedEx.php' => [
+            [self::NAMED],
+            'Codes of FedEx for what happened to a parcel, given up and turned round among them, some of which look like a country. No place is asked for.',
+        ],
+        'app/Domain/Connect/Adapters/Shapes/Parcels.php' => [
+            [self::NAMED],
+            'China keeps one clock although the list of zones holds two of it: which hour a carrier meant who tells it without a zone.',
+        ],
+        'app/Domain/Connect/Files/Kinds/Kinds.php' => [
+            [self::NAMED, self::NUMBERED],
+            'The invented line of a table somebody fills in: a country in its column, beside an amount and a number in theirs. Nothing asks for it.',
+        ],
+        'app/Domain/Connect/Files/Shapes/KnownCodes.php' => [
+            [self::NAMED],
+            'Leaves out what the list of the language data holds beside countries, the Union among them, so that a file is asked what it means.',
+        ],
+        'app/Domain/Intelligence/Seasons/Seasons.php' => [
+            [self::NAMED, self::NUMBERED],
+            'On which day of the calendar a country keeps its national day, beside the month and the number of days. It says when people buy otherwise and asks nothing of anybody.',
+        ],
         'app/Domain/Research/Search/KnownLists.php' => [
             [self::NAMED],
             'Whose public search it is. It is offered on a page and is on for nobody until somebody adds it.',
@@ -134,6 +158,7 @@ final class NoHardcodedCountryRuleTest extends TestCase
         'app/Console/Commands/OdooTestConnection.php' => ['NO', 'the word no'],
         'app/Domain/Ai/Attachments/Readers/PdfReader.php' => ['BT', 'what opens a piece of text inside a PDF'],
         'app/Domain/Support/Pdf/StampedPdf.php' => ['AF', 'the entry of a PDF for the files that go with it'],
+        'app/Domain/Intelligence/Told/ToldDimensions.php' => ['AI', 'artificial intelligence, as a kind of cost'],
         'app/Domain/Legal/Products/ProductSafety.php' => ['AE', 'the first letters of the number of an adverse event'],
         'app/Domain/Sync/Mappers/SalesOrderMapper.php' => ['SO-', 'the first letters of the number of a sales order'],
     ];

@@ -1,0 +1,172 @@
+{
+  "@settings": {
+    "carrier": "invented-express"
+  },
+  "@key": "invented-express",
+  "@numbers": [
+    [
+      "LT-000101"
+    ],
+    [
+      "LT-000102"
+    ],
+    [
+      "LT-000103"
+    ],
+    [
+      "LT-000104"
+    ]
+  ],
+  "parcels": [
+    {
+      "key": "LT-000101",
+      "seen_at": null,
+      "values": {
+        "carrier": "invented-express",
+        "direction": "out",
+        "state": "delivered",
+        "said_state": "DELIVERED_TO_RECIPIENT",
+        "made_at": "2026-12-18T06:00:00Z",
+        "picked_at": "2026-12-18T14:30:00Z",
+        "first_try_at": "2026-12-20T10:42:00Z",
+        "delivered_at": "2026-12-20T10:42:00Z",
+        "closed_at": "2026-12-20T10:42:00Z",
+        "tries": 1,
+        "failure": null
+      },
+      "children": {
+        "parcel_events": [
+          {
+            "key": "1",
+            "at": "2026-12-18T06:00:00Z",
+            "state": "made",
+            "code": "PENDING_CUSTOMER_CARE_APPROVAL"
+          },
+          {
+            "key": "2",
+            "at": "2026-12-18T14:30:00Z",
+            "state": "in_transit",
+            "code": "SCANNED_BY_DRIVER_AND_IN_CAR"
+          },
+          {
+            "key": "3",
+            "at": "2026-12-20T05:10:00Z",
+            "state": "out_for_delivery",
+            "code": "OUT_FOR_DELIVERY"
+          },
+          {
+            "key": "4",
+            "at": "2026-12-20T10:42:00Z",
+            "state": "delivered",
+            "code": "DELIVERED_TO_RECIPIENT"
+          }
+        ]
+      }
+    },
+    {
+      "key": "LT-000102",
+      "seen_at": null,
+      "values": {
+        "carrier": "invented-express",
+        "direction": "out",
+        "state": "returned",
+        "said_state": "back:DELIVERED_TO_SENDER",
+        "made_at": "2026-12-17T15:00:00Z",
+        "picked_at": "2026-12-17T15:00:00Z",
+        "first_try_at": null,
+        "delivered_at": null,
+        "closed_at": "2026-12-22T06:00:00Z",
+        "tries": null,
+        "failure": null
+      },
+      "children": {
+        "parcel_events": [
+          {
+            "key": "1",
+            "at": "2026-12-17T15:00:00Z",
+            "state": "in_transit",
+            "code": "SCANNED_BY_DRIVER_AND_IN_CAR"
+          },
+          {
+            "key": "2",
+            "at": "2026-12-19T13:00:00Z",
+            "state": "returning",
+            "code": "back:RETURNED_BY_RECIPIENT"
+          },
+          {
+            "key": "3",
+            "at": "2026-12-20T09:00:00Z",
+            "state": "returning",
+            "code": "back:SCANNED_BY_DRIVER_AND_IN_CAR"
+          },
+          {
+            "key": "4",
+            "at": "2026-12-22T06:00:00Z",
+            "state": "returned",
+            "code": "back:DELIVERED_TO_SENDER"
+          }
+        ]
+      }
+    },
+    {
+      "key": "LT-000103",
+      "seen_at": null,
+      "values": {
+        "carrier": "invented-express",
+        "direction": "out",
+        "state": "failed",
+        "said_state": "FAILED",
+        "made_at": "2026-12-22T17:00:00Z",
+        "picked_at": "2026-12-22T17:00:00Z",
+        "first_try_at": "2026-12-23T08:20:00Z",
+        "delivered_at": null,
+        "closed_at": null,
+        "tries": 1,
+        "failure": "NOT_ANSWERING"
+      },
+      "children": {
+        "parcel_events": [
+          {
+            "key": "1",
+            "at": "2026-12-22T17:00:00Z",
+            "state": "in_transit",
+            "code": "SCANNED_BY_DRIVER_AND_IN_CAR"
+          },
+          {
+            "key": "2",
+            "at": "2026-12-23T08:20:00Z",
+            "state": "failed",
+            "code": "FAILED"
+          }
+        ]
+      }
+    },
+    {
+      "key": "LT-000104",
+      "seen_at": null,
+      "values": {
+        "carrier": "invented-express",
+        "direction": "out",
+        "state": "unknown",
+        "said_state": "SWAPPED",
+        "made_at": "2026-12-23T07:00:00Z",
+        "picked_at": null,
+        "first_try_at": null,
+        "delivered_at": null,
+        "closed_at": null,
+        "tries": null,
+        "failure": null
+      },
+      "children": {
+        "parcel_events": [
+          {
+            "key": "1",
+            "at": "2026-12-23T07:00:00Z",
+            "state": "unknown",
+            "code": "SWAPPED"
+          }
+        ]
+      }
+    }
+  ]
+}

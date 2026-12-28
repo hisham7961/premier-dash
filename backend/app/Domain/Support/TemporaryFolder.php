@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Support;
 
 use Closure;
+use Generator;
 use Illuminate\Filesystem\Filesystem;
 use RuntimeException;
 
@@ -30,18 +31,41 @@ final class TemporaryFolder
      */
     public static function during(Closure $work): mixed
     {
-        self::clearLost();
-        $folder = sys_get_temp_dir().'/'.self::NAMED.bin2hex(random_bytes(12));
-
-        if (! mkdir($folder, 0o700)) {
-            throw new RuntimeException('There is no room for temporary files.');
-        }
+        $folder = self::made();
 
         try {
             return $work($folder);
         } finally {
             (new Filesystem)->deleteDirectory($folder);
         }
+    }
+
+    /**
+     * For work that hands out what it finds one after the other: the folder is there as long as somebody takes from it.
+     *
+     * @template TKey
+     * @template TValue
+     *
+     * @param  Closure(string): Generator<TKey, TValue>  $work
+     * @return Generator<TKey, TValue>
+     */
+    public static function whileItTells(Closure $work): Generator
+    {
+        $folder = self::made();
+
+        try {
+            yield from $work($folder);
+        } finally {
+            (new Filesystem)->deleteDirectory($folder);
+        }
+    }
+
+    private static function made(): string
+    {
+        self::clearLost();
+        $folder = sys_get_temp_dir().'/'.self::NAMED.bin2hex(random_bytes(12));
+
+        return mkdir($folder, 0o700) ? $folder : throw new RuntimeException('There is no room for temporary files.');
     }
 
     /** A process that was killed took nothing away. The next one does, here, where it can see it. */

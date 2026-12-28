@@ -15,9 +15,25 @@
         "version": 1,
         "digest": "df1fa0ff960e7e22966bedea3f4685a2113c10439df790f54fe60c48b92ac353"
     },
+    "campaign_diagnosis": {
+        "version": 1,
+        "digest": "969c7554abccb46ce619f95a8fe05d7a226689e0a8a34be4edc0b9fd52bfcfbb"
+    },
+    "carrier_judged": {
+        "version": 1,
+        "digest": "1b547eb389d17302cb1f6fe26d8e688abd1485554f9412b21d5c90822d2fdea6"
+    },
+    "cash_followed": {
+        "version": 1,
+        "digest": "ac0a19f72f768b9c5594142174e35d71871662fbce742ff74fca7fa1c38f5ab6"
+    },
     "cash_forecast": {
         "version": 1,
         "digest": "e569b54e1f2772ab63e1abf216501cdf896c6deeb183f5c752c9883e8b83eec1"
+    },
+    "change_tried": {
+        "version": 2,
+        "digest": "7d68c925dd2164d85923fba85e242dcb056b784ef3d4ec3b86e43c9c26a41016"
     },
     "commerce": {
         "version": 2,
@@ -26,6 +42,10 @@
     "compliance_review": {
         "version": 1,
         "digest": "59e0c99554977fdc73b0c2bf0499f9141587bd55a0dcd86ff68f47b0171dce78"
+    },
+    "consignment_followed": {
+        "version": 1,
+        "digest": "f3d57c7d2f507e8097937cb2fde8b6c16caa7a3aeacbea44b203da0f1096ca3e"
     },
     "contract_draft": {
         "version": 1,
@@ -63,6 +83,10 @@
         "version": 1,
         "digest": "b8457e8ca0af41c651a968ad7d9402ffcf551aeb26bc38875d992afe516d7cb9"
     },
+    "figure_traced": {
+        "version": 2,
+        "digest": "f33e8b475bcbdbd46518a0f9ab7dab54ad2a1b81dea7ab0825b67808ae4da9e3"
+    },
     "filing_papers": {
         "version": 2,
         "digest": "ef2a36b6f4b71cdecad85323e207de1567a111c3281e2948b70ae1069e6d71c2"
@@ -83,6 +107,10 @@
         "version": 1,
         "digest": "bc115c409de1c1ba3def82bf4e2df97619a04c4b5c194c7338fff3770629cd4d"
     },
+    "improvement_weighed": {
+        "version": 1,
+        "digest": "e40faf62b750c4a67182dc9e1f7548643ec4c08d3727446629ceb6228090bb53"
+    },
     "legal_research": {
         "version": 1,
         "digest": "e07e6760aec2039e4e2ce0520c2420b4805a8345c08820320e0e3f560372d63c"
@@ -94,6 +122,14 @@
     "listen": {
         "version": 1,
         "digest": "cd2b180000a07c12c6de9b8ab0a9eb6285d732f183d7f961d6a1d068840ccf95"
+    },
+    "losses_sought": {
+        "version": 1,
+        "digest": "e5d122d69f6354fbe3e0a0ac3f4b7e9523bec3bc0f455909eab813e18c488030"
+    },
+    "margin_explained": {
+        "version": 1,
+        "digest": "a4317df873758159491bb0ceab59c43d134c81be045d0497499b01a5529188f3"
     },
     "market_research": {
         "version": 1,
@@ -143,6 +179,10 @@
         "version": 1,
         "digest": "e24c97d1d928211514c1163a8ac6e1aaf0e57f4c8cc6553bcd2691453ec2a50f"
     },
+    "process_traced": {
+        "version": 1,
+        "digest": "4f258df678ac887384783488a41c69332ca433dcb41603e137b706affe6a4336"
+    },
     "product_analysis": {
         "version": 1,
         "digest": "7abc9d8b3beb736f7d08e235b58eee9eed7c7dcce084c7886f9d6e0b14d93f1a"
@@ -158,6 +198,10 @@
     "profitability": {
         "version": 1,
         "digest": "90dc207f2b97bd6789e28a4abe9906a0a30676598bbc711fe07a9177411e2849"
+    },
+    "promises_checked": {
+        "version": 1,
+        "digest": "01f0096fedbf38d3afd09a8593300ef9cfcc5c9e06115a6116269b32cbf13925"
     },
     "public_research": {
         "version": 1,
@@ -199,9 +243,21 @@
         "version": 2,
         "digest": "552e38b4368ff206901fb33d31e657dc882e133be65090bb99f5945f49166a49"
     },
+    "service_looked_at": {
+        "version": 2,
+        "digest": "bb6aa20d25f8d09ed7f845b16b0848d64abf6b50edd11df666cf3146a6732b9b"
+    },
+    "settlement_check": {
+        "version": 1,
+        "digest": "743e897265ff6cd84c8a4efa089120cb05fd6ea81f8420742070b1d91523d174"
+    },
     "social_channels": {
         "version": 1,
         "digest": "8c15933e8b521cd4d7c61c7e344353db415b4bece0db4473c3fda49233a3f855"
+    },
+    "source_checked": {
+        "version": 2,
+        "digest": "058a6b50b279009775a2a6b263161637b548468a13fbd060e20c9b630d614786"
     },
     "speak": {
         "version": 1,

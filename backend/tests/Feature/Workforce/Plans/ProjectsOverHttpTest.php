@@ -45,7 +45,7 @@ final class ProjectsOverHttpTest extends TestCase
         self::assertSame(0, $this->pastTheDoors(static fn (): int => WorkforceProject::query()->count()));
 
         // What is missing is one question, with something to choose from.
-        $this->asks($this->insider, 'POST', 'ask', ['request' => 'Do something about it'])->assertOk()->assertJsonPath('data.question.key', 'playbook')->assertJsonCount(17, 'data.question.choices')->assertJsonPath('data.can_begin', false);
+        $this->asks($this->insider, 'POST', 'ask', ['request' => 'Do something about it'])->assertOk()->assertJsonPath('data.question.key', 'playbook')->assertJsonCount(23, 'data.question.choices')->assertJsonPath('data.can_begin', false);
         $this->asks($this->insider, 'POST', 'ask', ['request' => 'Look at entering a market'])->assertOk()->assertJsonPath('data.question.key', 'countries')->assertJsonPath('data.question.type', 'several');
         // What was asked for and does not happen is told by name.
         $this->asks($this->insider, 'POST', 'ask', ['request' => 'Monthly review of finance, and order the first stock'])->assertOk()->assertJsonPath('data.understood.outside.0.key', 'buy');
@@ -171,7 +171,7 @@ final class ProjectsOverHttpTest extends TestCase
         $this->asks($this->viewer, 'GET', $at.'/plans/1')->assertOk()->assertJsonPath('data.state', 'replaced')->assertJsonCount(5, 'data.steps');
         $this->asks($this->viewer, 'GET', $at.'/plans/2')->assertOk()->assertJsonPath('data.because', 'Known already')->assertJsonPath('data.understood.known.without', ['owed'])->assertJsonCount(4, 'data.steps');
         $this->asks($this->viewer, 'GET', $at.'/plans/3')->assertNotFound();
-        $this->asks($this->viewer, 'GET', 'playbooks')->assertOk()->assertJsonCount(17, 'data')->assertJsonPath('meta.may', []);
+        $this->asks($this->viewer, 'GET', 'playbooks')->assertOk()->assertJsonCount(23, 'data')->assertJsonPath('meta.may', []);
         $this->asks($this->insider, 'GET', 'playbooks')->assertOk()->assertJsonPath('meta.may', ['ask']);
     }
 

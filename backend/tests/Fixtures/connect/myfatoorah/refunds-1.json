@@ -1,0 +1,1 @@
+{"IsSuccess":true,"Message":"Retrieved successfully","ValidationErrors":null,"Data":{"Items":[{"Entry":{"Id":"E7","Type":"DEBIT","For":"REFUND","Date":"2026-12-25T15:00:00.0000000Z","Reference":"R2026001"},"Amount":{"BaseCurrency":"KWD","Value":"3.250","Balance":"333.221"}}],"Pagination":{"PageNumber":1,"PageSize":500,"PagesCount":2,"ItemsCount":2}}}

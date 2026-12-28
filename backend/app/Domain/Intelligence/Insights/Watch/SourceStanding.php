@@ -28,6 +28,8 @@ final readonly class SourceStanding
         public string $state,
         public ?CarbonImmutable $lastRead,
         public ?string $readBackTo,
+        /** When the last of those ended that told of it before, and of these days no more. */
+        public ?CarbonImmutable $silentSince = null,
     ) {}
 
     /** @return array{source: string, state: string, last_read: string|null, read_back_to: string|null} */

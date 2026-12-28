@@ -1,0 +1,26 @@
+{
+ "data": [
+  {
+   "starting_at": "2026-12-02T00:00:00Z",
+   "ending_at": "2026-12-03T00:00:00Z",
+   "group": {
+    "workspace_id": null,
+    "api_key_id": null,
+    "actor": null,
+    "product": "claude_code",
+    "model": "invented-large-1",
+    "cost_type": "tokens",
+    "token_type": "output_tokens"
+   },
+   "cost": {
+    "currency": "USD",
+    "amount": "0.012500",
+    "list_amount": "99999.000000",
+    "requests": null
+   }
+  }
+ ],
+ "has_more": false,
+ "next_page": null,
+ "data_refreshed_at": "2026-12-23T08:02:11Z"
+}

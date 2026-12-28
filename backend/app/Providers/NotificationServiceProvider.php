@@ -14,6 +14,8 @@ use App\Domain\Intelligence\Insights\InsightEngine;
 use App\Domain\Legal\Modules\Due\DueNotice;
 use App\Domain\Legal\Modules\Due\DueNotices;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Notifications\AnyOfTheCenters;
+use App\Domain\Notifications\CentersThatAreOff;
 use App\Domain\Notifications\Channels\ChannelRegistry;
 use App\Domain\Notifications\Channels\EmailChannel;
 use App\Domain\Notifications\Channels\InAppChannel;
@@ -90,6 +92,8 @@ class NotificationServiceProvider extends ServiceProvider
         ));
 
         $this->app->bindIf(LegalNotices::class, NoLegalNotices::class);
+        $this->app->bind(CentersThatAreOff::class, AnyOfTheCenters::class);
+        $this->app->when(AnyOfTheCenters::class)->needs('$centers')->giveTagged(AnyOfTheCenters::TAG);
 
         // The order is the order the owner reads them in when several fire at once:
         // the platform's own health first, then money, then stock, then the digest.

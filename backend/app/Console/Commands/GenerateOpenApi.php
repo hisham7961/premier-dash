@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Enterprise\Views\Blocks\Block;
 use App\Domain\Intelligence\Insights\Insight;
 use Illuminate\Console\Command;
 use Illuminate\Routing\Route as RoutingRoute;
@@ -27,9 +28,20 @@ final class GenerateOpenApi extends Command
 
     protected $description = 'Generate the OpenAPI document from the live route table';
 
+    /**
+     * What each piece of the connectivity center says of its own addresses, in a file of its own:
+     * `resources/openapi/<piece>.php`, by the name of the address behind `api.v1.enterprise.`. It is a sentence,
+     * or `says` with it, `answers` (code => kind) where that is not 200 with an envelope, and `refuses` with the
+     * codes a refusal of the record itself has besides the usual ones.
+     *
+     * @var array<string, array{says: string, answers?: array<int, string>, refuses?: list<int>}>
+     */
+    private array $ofPieces = [];
+
     public function handle(): int
     {
         $paths = [];
+        $this->ofPieces = self::ofPieces();
         $undocumented = [];
 
         foreach ($this->apiRoutes() as $route) {
@@ -37,7 +49,7 @@ final class GenerateOpenApi extends Command
             $uri = '/'.ltrim($route->uri(), '/');
             $openApiPath = preg_replace('/\{(\w+)\??\}/', '{$1}', $uri) ?? $uri;
 
-            $description = self::DESCRIPTIONS[$name] ?? null;
+            $description = self::DESCRIPTIONS[$name] ?? $this->ofPieces[$name]['says'] ?? null;
 
             if ($description === null) {
                 $undocumented[] = $name;
@@ -50,6 +62,14 @@ final class GenerateOpenApi extends Command
 
                 $paths[$openApiPath][mb_strtolower($method)] = $this->operation($route, $name, $description);
             }
+        }
+
+        $gone = array_diff(array_keys($this->ofPieces), array_map(static fn (RoutingRoute $route): string => (string) $route->getName(), $this->apiRoutes()));
+
+        if ($gone !== []) {
+            $this->error('A file of resources/openapi speaks of an address that is not there: '.implode(', ', $gone));
+
+            return self::FAILURE;
         }
 
         ksort($paths);
@@ -999,6 +1019,8 @@ final class GenerateOpenApi extends Command
      * @var list<string>
      */
     private const CONFLICTS = [
+        // What two people agreed on is not written over by one.
+        'api.v1.budgets.update', 'api.v1.budgets.destroy', 'api.v1.budgets.plans.store', 'api.v1.budgets.plans.update', 'api.v1.budgets.plans.destroy',
         'api.v1.workforce.offices.academy.curricula.update',
         'api.v1.workforce.offices.academy.curricula.act',
         'api.v1.workforce.offices.academy.exercises.update',
@@ -1184,6 +1206,20 @@ final class GenerateOpenApi extends Command
         };
     }
 
+    /** @return array<string, array{says: string, answers?: array<int, string>, refuses?: list<int>}> */
+    private static function ofPieces(): array
+    {
+        $all = [];
+
+        foreach (glob(resource_path('openapi/*.php')) ?: [] as $file) {
+            foreach (require $file as $name => $said) {
+                $all['api.v1.enterprise.'.$name] = is_string($said) ? ['says' => $said] : $said;
+            }
+        }
+
+        return $all;
+    }
+
     /**
      * @param  list<string>  $permissions
      * @return array<string, mixed>
@@ -1195,7 +1231,7 @@ final class GenerateOpenApi extends Command
 
         $responses = [];
 
-        foreach (self::SUCCESS_RESPONSES[$name] ?? ['200' => 'Envelope'] as $code => $kind) {
+        foreach (self::SUCCESS_RESPONSES[$name] ?? $this->ofPieces[$name]['answers'] ?? ['200' => 'Envelope'] as $code => $kind) {
             $responses[(string) $code] = [
                 'description' => self::SUCCESS_DESCRIPTIONS[(string) $code] ?? 'Success',
             ] + $this->successContent($kind);
@@ -1213,12 +1249,14 @@ final class GenerateOpenApi extends Command
             $responses['404'] = ['$ref' => '#/components/responses/NotFound'];
         }
 
-        if (in_array($method, ['POST', 'PUT', 'PATCH'], true)) {
+        $refuses = $this->ofPieces[$name]['refuses'] ?? [];
+
+        if (in_array($method, ['POST', 'PUT', 'PATCH'], true) || in_array(422, $refuses, true)) {
             $responses['422'] = ['$ref' => '#/components/responses/ValidationFailed'];
         }
 
         // Whoever writes in an office of the workforce says what they read, and is told when somebody was quicker.
-        if (in_array($name, self::CONFLICTS, true) || ($method !== 'GET' && str_starts_with($name, 'api.v1.workforce.offices.'))) {
+        if (in_array($name, self::CONFLICTS, true) || in_array(409, $refuses, true) || ($method !== 'GET' && str_starts_with($name, 'api.v1.workforce.offices.'))) {
             $responses['409'] = ['$ref' => '#/components/responses/Conflict'];
         }
 
@@ -1442,6 +1480,30 @@ final class GenerateOpenApi extends Command
                     ],
                     'required' => ['amount', 'currency'],
                 ],
+                'EnterpriseView' => [
+                    'type' => 'object',
+                    'description' => 'One page of the connectivity center: the answer with the question it belongs to. A client draws the '
+                        .'blocks by `kind` in their order and tells one it does not know by its title. Whatever is said comes as '
+                        .'`{ key, text, text_ar }`; money and quantities are decimal strings, and what is not known is null with its reason.',
+                    'properties' => [
+                        'data' => ['type' => 'object', 'properties' => [
+                            'view' => ['type' => 'object', 'description' => '`key`, `area`, `title`, `about`, its `filters` and `sorts`, and whether it is `is_of_days`, `takes_several` and `is_exported`.'],
+                            'asked' => ['type' => 'object', 'description' => 'The question as it was read: `companies`, `left_out` with the reason of each, `days`, `against`, `currency`, `tax_basis`, `only`, `page`, `size`, `sort`.'],
+                            'choices' => ['type' => 'object', 'description' => 'What each filter of the page can be for these companies: `{ value, title }`.'],
+                            'state' => ['type' => 'string', 'enum' => ['ready', 'partial', 'stale', 'empty', 'withheld', 'unavailable'], 'description' => '`withheld` where nothing of the page is open to this reader.'],
+                            'blocks' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                                'kind' => ['type' => 'string', 'enum' => Block::KINDS],
+                                'key' => ['type' => 'string'], 'title' => ['type' => 'object'], 'says' => ['type' => ['object', 'null']],
+                            ], 'required' => ['kind', 'key', 'title']]],
+                            'coverage' => ['type' => 'array', 'items' => ['type' => 'object'], 'description' => 'How complete and how old each source of the answer is, per company.'],
+                            'gaps' => ['type' => 'array', 'items' => ['type' => 'object'], 'description' => 'What is missing, each a sentence, with the `block` that failed or null.'],
+                            'withheld' => ['type' => 'array', 'items' => ['type' => 'object'], 'description' => 'What was left out because the reader may not see it, each with the key of its `block`.'],
+                            'as_of' => ['type' => ['string', 'null'], 'format' => 'date-time'],
+                            'method' => ['type' => ['object', 'null'], 'description' => 'How it was worked out, in one paragraph.'],
+                        ]],
+                    ],
+                    'required' => ['data'],
+                ],
                 'Metric' => [
                     'type' => 'object',
                     'description' => 'One figure. `state` is ok, estimated, range or unavailable. An '
@@ -1601,6 +1663,7 @@ final class GenerateOpenApi extends Command
      * Hand-written prose, keyed by route name. The only part of this document a person writes.
      */
     private const DESCRIPTIONS = [
+        'api.v1.hooks.knock' => 'Where a provider leaves a message, signed with the secret of that address. Nobody signs in here: whatever is wrong is answered with 404 and nothing else, like an address that does not exist. Taken in, the answer is an empty 200, and the work is done later.',
         'api.v1.auth.login' => 'Sign in. Returns a token, or a two-factor challenge when one is enrolled.',
         'api.v1.auth.login.two-factor' => 'Complete a two-factor challenge with a TOTP code or a single-use recovery code.',
         'api.v1.auth.login.federated' => 'Sign in with a Google or Apple ID token. The token is verified against the provider\'s published keys and must have been issued for this installation. It signs in only an account that is already linked: no account is ever created, and an account holding a second factor still receives a challenge.',
@@ -2114,6 +2177,7 @@ final class GenerateOpenApi extends Command
         'api.v1.workforce.offices.studio.approvers.end' => 'Somebody is named no longer. A field for which nobody is named is approved by whoever governs the office.',
         'api.v1.workforce.offices.studio.proposals.index' => 'Which staff the office could do with, out of what is known at this moment: open work, load, duties, plans, books and activities. Each reason says its count and its day, and counts only what this reader may see. A proposal makes nobody.',
         'api.v1.workforce.offices.studio.proposals.put_aside' => 'Put a proposal aside with the reason. It comes back when one of its reasons is new or counts for more.',
+        'api.v1.workforce.offices.studio.proposals.renew' => 'Draft the next version of an employee whose role has learned something since: its own terms, the skills that are new and the rights they need. It works by the terms it has until that draft is tested, reviewed and approved.',
         'api.v1.workforce.offices.studio.proposals.take_back' => 'Let a proposal that was put aside be shown again.',
         'api.v1.workforce.offices.versions.builder' => 'A version as it is written, step by step: what each says, what it began from, what is missing, what is worth a thought, and the next stage with who gives it and what stands in its way.',
         'api.v1.workforce.offices.versions.preview' => 'What the employee may do, sees and costs in this version for whoever asks, worked out by what decides at work, with the same in sentences.',

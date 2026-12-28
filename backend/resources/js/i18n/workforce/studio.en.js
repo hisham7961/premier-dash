@@ -17,10 +17,11 @@ export default {
     },
     proposals: {
         title: 'Who could help', asOf: 'Out of the work, the plans and the books as they stood on {when}. A proposal takes nobody in.', none: 'Nothing here asks for another employee now.',
-        titles: { appoint: 'Take in: {role}', widen: 'Let {who} do more at once', teach: 'Give {who} another skill: {skill}', join: '{who} do the same work' },
+        titles: { appoint: 'Take in: {role}', widen: 'Let {who} do more at once', teach: 'Give {who} another skill: {skill}', join: '{who} do the same work', renew: 'Give {who} what the role has learned: {role}' },
         counted: 'counted on {when}', skills: 'Skills', level: 'Level', risk: 'Risk', cost: 'Cost', usual: 'Usually', most: 'at most', here: 'Here already', shared: 'Shared employee',
         begin: 'Begin with it', openWho: 'Open {name}', aside: 'Put aside', asideTitle: 'Put aside: {what}', asideBody: 'It comes back when a reason is new or counts for more.', because: 'Why', isAside: 'It was put aside',
         more: { one: '{n} more weighs less and is not shown.', other: '{n} more weigh less and are not shown.' }, putAside: { one: '{n} put aside', other: '{n} put aside' },
+        renew: 'Draft the version', renewTitle: 'Draft a new version for {who}?', renewBody: 'It keeps its terms and gets the skills named here with the rights they need. It works by its present terms until the draft is tested, reviewed and approved.', isRenewed: 'The version is drafted',
         back: 'Show it again', backTitle: 'Show this proposal again?', backBody: 'It stands among the others for as long as its reasons hold.', isBack: 'It is shown again',
     },
     approvers: {

@@ -1,0 +1,8 @@
+{"orders":[
+{"key":"501","seen_at":"2026-12-21T08:00:00Z","values":{"number":"1001","placed_at":"2026-12-20T20:30:00Z","state":"placed","said_state":"open","payment_state":"paid","currency":"KWD","total":"12.750","tax":"0.100","goods":"12.500","reduction":"-1.250","customer":"@person","country":"KW","city":"Hawalli","is_test":false,"refs":{"cart":"c-9"}},
+ "children":{"order_lines":[{"key":"1","sku":"ABC","name":"Tea","quantity":"2","unit_price":"5.000","total":"10.000"},{"key":"2","sku":"DEF","name":"Cup","quantity":"1","unit_price":"2.500","total":"2.500"}]}},
+{"key":"503","seen_at":"2026-12-22T11:00:00Z","values":{"number":"1003","placed_at":"2026-12-22T10:00:00Z","state":"shipped","said_state":"sent","payment_state":"unpaid","currency":"USD","total":"1234567890123.123456","tax":null,"reduction":"0","customer":"@person","country":"AE","city":"Dubai","is_test":false,"refs":[]},
+ "children":{"order_lines":[{"key":"3","sku":"ABC","name":"Tea","quantity":"1.5","unit_price":"3.00","total":"4.50"}]}}],
+"returns":[
+{"key":"71","seen_at":null,"values":{"order_key":"501","kind":"refund","stage":"refunded","made_at":"2026-12-23T04:26:40Z","currency":"KWD","amount":"1.250"},"children":[]},
+{"key":"72","seen_at":null,"values":{"order_key":"503","kind":"refund","stage":"asked","made_at":"2026-12-23T05:26:40Z","currency":"KWD","amount":"0.500"},"children":[]}]}

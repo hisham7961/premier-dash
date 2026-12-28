@@ -75,7 +75,7 @@ Json _source([Json over = const {}]) => wholeSource(
   },
 );
 
-const _rejected = {'code': 'rejected', 'en': 'Refused as a source', 'ar': 'رُفض مصدرًا'};
+const _rejected = {'code': 'rejected', 'en': 'Refused as a source', 'ar': 'رُفض مصدراً'};
 const _aside = {
   'review_state': _rejected,
   'standing': null,

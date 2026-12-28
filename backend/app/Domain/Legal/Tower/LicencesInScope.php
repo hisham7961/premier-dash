@@ -46,7 +46,7 @@ final class LicencesInScope
     private const ORDER = [self::EXPIRED, self::DUE, self::NOT_RECORDED, self::LATER];
 
     /** What a product is allowed on a market by, and what a site it is made at was given. */
-    private const OF_PRODUCTS = ['product_paper', 'site_certificate'];
+    public const OF_PRODUCTS = ['product_paper', 'site_certificate'];
 
     /** @var array<string, ?Jurisdiction> */
     private array $placesByCode = [];

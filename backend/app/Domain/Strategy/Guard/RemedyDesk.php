@@ -176,7 +176,7 @@ final readonly class RemedyDesk
         $its = $incident->remedies()->withoutGlobalScopes()->orderBy('rank')->get();
         $first = $its->first(static fn (StrategyRemedy $one): bool => $one->weight === StrategyRemedy::LIGHT && $one->risk === 'low');
 
-        if (! $guardian->opens_tasks || $first === null || Watching::rank($incident->severity) > Watching::rank('medium')
+        if (! $guardian->opens_tasks || $first === null || ! ADay::mayOpenATask($guardian, $this->today($incident)->startOfDay()) || Watching::rank($incident->severity) > Watching::rank('medium')
             || $its->contains(static fn (StrategyRemedy $one): bool => $one->state !== StrategyRemedy::OFFERED)) {
             return false;
         }

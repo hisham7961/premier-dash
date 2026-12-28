@@ -64,7 +64,7 @@ final class BudgetKeeper
     /** Said while somebody has the research standing still, which only somebody ends. */
     public const RESEARCH_IS_PAUSED = [
         'en' => 'Research is paused for this company, so nothing is paid for it until somebody lets it go on.',
-        'ar' => 'البحث متوقف مؤقتًا لهذه الشركة، فلا يُدفع عنه شيء إلى أن يُستأنف.',
+        'ar' => 'البحث متوقف مؤقتاً لهذه الشركة، فلا يُدفع عنه شيء إلى أن يُستأنف.',
     ];
 
     /** Said where nobody is waiting for it and the hours that were approved for such work are over. */
@@ -88,7 +88,7 @@ final class BudgetKeeper
     /** Said where a limit over the work leaves no room for it. */
     public const A_LIMIT_OF_THE_OFFICE = [
         'en' => 'A limit set for this office or for this work leaves no room for it.',
-        'ar' => 'الحد الموضوع لهذا المكتب أو لهذا العمل لا يترك له متسعًا.',
+        'ar' => 'الحد الموضوع لهذا المكتب أو لهذا العمل لا يترك له متسعاً.',
     ];
 
     /** Said while the office is paused, stopped or off. */

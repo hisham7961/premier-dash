@@ -568,3 +568,45 @@ A line is written only when the command was run on that commit and its output wa
 Deploy, turn the workforce on, set a budget for words of a model or paid research.
 
 The merge and V7 waited for that word as well. The owner gave it for both on 26 December 2026. `main` was moved by a fast-forward from `d52fdb57` to the commit that says so here: the tree of `8dfa403e` with its last documents and the guards of the report. V7 begins on a branch of its own from there, once its gate has passed.
+
+## 13. V7, the Enterprise Connectivity & Operational Intelligence Center
+
+The specification is [`docs/specifications/MASTER_V7.md`](specifications/MASTER_V7.md), the owner's order for it [`docs/v7/OWNER_DIRECTIVE.md`](v7/OWNER_DIRECTIVE.md).
+It is built on the branch `claude/v7-enterprise-connectivity`, from `main` at `f657d983`. Every requirement with its state and what proves it stands in [`docs/v7/REQUIREMENT_COMPLETION_MATRIX.md`](v7/REQUIREMENT_COMPLETION_MATRIX.md)
+(`python3 tools/v7/matrix.py --count`), the course of the work in [`docs/v7/IMPLEMENTATION_TRACKER.md`](v7/IMPLEMENTATION_TRACKER.md). Whoever goes on begins with [`docs/v7/RESUME_HERE.md`](v7/RESUME_HERE.md).
+
+### 13.1 The phases
+
+They are those of paragraph 16 of the specification. The pieces are the briefs in `docs/v7/handoff/briefs/`.
+
+| Phase | Brings | Pieces | State |
+|---|---|---|---|
+| P0, preflight | `main` verified, what V6 left open read, every requirement as a row, what is reused by name, design, contracts, threats | the lead | Finished |
+| P1, foundation | Accounts, sources and how they are read; facts with where they came from; who is believed; figures over them; events; one entry with nine areas | `base`, `facts`, `wire`, `runs`, `links`, `trust`, `metrics`, `hub`, `ground` | Begun |
+| P2, one way from end to end | Odoo beside a store, an advertising account, a payment gateway and files, from the order to the bank | `ties`, `files`, `shops`, `ads`, `pay`, `center` | To come |
+| P3, marketing and commerce | Growth and profitability in the words of an owner, terms of contracts, revenue that was not collected | `marketing`, `commerce`, `assure`, `terms` | To come |
+| P4, treasury and supply | Settlements, bank files, cash on delivery, consignments, lots with their expiry, what bringing goods in cost | `treasury`, `supply`, `ship` | To come |
+| P5, technology and operations | What software and clouds cost, subscribers, how work runs, what can be saved, procedures, continuity | `tech`, `ops`, `keep`, `plan`, `cloud` | To come |
+| P6, the tower and the employees | What matters today over everything, guardians, tools and skills for the employees of V6, scenarios | `tower`, `guard`, `crew`, `whatif` | To come |
+| P7, breadth and use | The remaining connectors or what stands in their way, connectors written by hand, every page on web and phone | `builder`, `life`, `phone`, and `shops`, `ads`, `pay`, `ship`, `cloud` again | To come |
+| P8, acceptance | Eight scenarios, twenty families of tests, one independent reading, there and back, speed, the last full round, the report | `proof` and the lead | To come |
+
+### 13.2 The gate of each phase
+
+From `backend`, with an empty test database, and `gate` as in 12.2. A phase gets its line when its tests stand.
+
+| Phase | The command | What the specification asks to be accepted |
+|---|---|---|
+| P0 | `python3 ../tools/v7/matrix.py --count && gate Architecture/ReleaseBeforeTest.php Architecture/ModuleBoundaryTest.php Architecture/EnterpriseBoundaryTest.php Architecture/DocumentsOfV7Test.php` | Nothing of V1 to V6 is gone, every requirement has its row, the three modules reach no further than they may |
+
+### 13.3 The results
+
+A line is written only when the command was run on that commit and its output was read. A red one stays here until it is green.
+
+| Gate | Commit | Day | Passed | Failed | Skipped | Where the output is |
+|---|---|---|---|---|---|---|
+| The release before, as it stands in `main` | `f657d983` | 2026-12-26 | Server 16,967, web 3,461, phone 4,073; dependencies, secrets, the image and the Android bundle | 0 | Two on the server and one on the phone, named in 12.3 | run 51983972791 of `ci.yml`, with `only` set to `everything` |
+
+### 13.4 What nobody does without the owner's word
+
+Join V7 into `main`, deploy, connect a real account of any provider, buy anything, write anywhere outside, begin V8.

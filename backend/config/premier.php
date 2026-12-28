@@ -601,6 +601,62 @@ return [
      * The AI Workforce Center. A version of an employee may name less than these and never more, and what is
      * lowered here holds at once for everybody.
      */
+    // Reading the sources of the connectivity center.
+    'connect' => [
+        // So many of the readings under way one company may have while another waits. How many there are at once is the
+        // number of workers in `config/horizon.php`.
+        'of_a_company' => (int) env('CONNECT_READINGS_OF_A_COMPANY', 2),
+        // After so many seconds or pages a reading goes back into the line, and another has its turn.
+        'slice_seconds' => 45,
+        'slice_pages' => 40,
+        // One nobody heard of for so long is taken up by another worker where it was.
+        'lease_seconds' => 240,
+        // So often a provider that fails is asked again before the reading ends as it is, each time after a longer wait.
+        'tries' => 8,
+        'pause_seconds' => 60,
+        'longest_pause_seconds' => 3_600,
+        // One that is only told to wait is left waiting for so long at most.
+        'wait_hours' => 36,
+        // Of what a provider allows in a day, the reading of the past takes no more than so many hundredths.
+        'past_of_a_day' => 60,
+        // Every week the last days are read again and compared, to find what is gone at the source.
+        'compare_days' => 35,
+        'compare_every_days' => 7,
+        // What shows that each connector reads what it says: written when its contract is tried, one file for each. Where
+        // the invented answers are at hand as well, they are played once more before an account goes over to a version.
+        'proof' => resource_path('connect/proof'),
+        'answers' => base_path('tests/Fixtures/connect'),
+    ],
+
+    // What providers send by themselves, and what is told of everything that happened.
+    'hub' => [
+        // The largest message, in bytes. A larger one is turned away before it is read.
+        'most_bytes' => 1_048_576,
+        // So many messages a minute at one door, and from one address of the internet at all doors.
+        'of_a_door' => (int) env('HUB_MESSAGES_A_MINUTE', 3_000),
+        'of_an_address' => (int) env('HUB_MESSAGES_A_MINUTE_FROM_ONE_ADDRESS', 12_000),
+        // The same words under another number are looked at once in so many seconds.
+        'same_words_seconds' => 300,
+        // For so long the secret before is good beside a new one, unless somebody else may know it.
+        'secret_overlap_hours' => 48,
+        // One worker takes so much of a company at once, then another company has its turn.
+        'slice' => 50,
+        'slice_seconds' => 20,
+        'at_once_for_a_company' => 2,
+        'lease_seconds' => 180,
+        // So often something is tried again, each time after a longer wait, before it is set aside for a person.
+        'tries' => 7,
+        'pause_seconds' => 20,
+        'longest_pause_seconds' => 10_800,
+        // What was set aside keeps the words of its message for so long, then only that it came and why it failed.
+        'keep_words_days' => 14,
+        'keep_messages_days' => 120,
+        // No message for so long, while readings find what one should have told: somebody hears of it.
+        'quiet_hours' => 6,
+        // So many events may be played again at once.
+        'again_at_once' => 500,
+    ],
+
     'workforce' => [
         // The office as it is seen.
         'picture' => [

@@ -37,7 +37,7 @@ final class StrategyDraftTool extends StrategyTool
     private const COUNTED = '[%٪$€£¥]|per(?:cent)?\b|(?-i:[A-Z]{3})\b|fils|dinar|dollar|riyal|rial|dirham|euro|pound|unit|piece|item|order|customer|shop|store|branch|product|people|day|week|month|hour|kg|ton'
         .'|في المئة|بالمئة|دينار|دنانير|دولار|ريال|درهم|دراهم|يورو|جنيه|فلس|وحدة|قطعة|طلب|عميل|زبون|متجر|فرع|منتج|شخص|يوم|أسبوع|شهر|ساعة|كيلو|طن';
 
-    private const IN_WORDS = 'per\s?cent|hundreds?|thousands?|millions?|billions?|بالمئة|بالمائة|في المئة|في المائة|مئة|مائة|مئتان|مئتين|ألف|ألفا|ألفًا|ألفان|ألفين|آلاف|الاف|مليون|مليونا|مليونًا|مليونين|ملايين|مليار|مليارات';
+    private const IN_WORDS = 'per\s?cent|hundreds?|thousands?|millions?|billions?|بالمئة|بالمائة|في المئة|في المائة|مئة|مائة|مئتان|مئتين|ألف|ألفا|ألفاً|ألفان|ألفين|آلاف|الاف|مليون|مليونا|مليوناً|مليونين|ملايين|مليار|مليارات';
 
     public function key(): string
     {

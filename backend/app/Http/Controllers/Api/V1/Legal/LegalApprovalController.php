@@ -29,7 +29,7 @@ use App\Http\Support\Requests\RequestInWords;
 use App\Http\Support\RequestsInAList;
 use App\Http\Support\RoomView;
 use App\Http\Support\WhoAsked;
-use App\Http\Support\WordsOfTheWorkforce;
+use App\Http\Support\WordsOfTheCenters;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\LegalDataRoom;
@@ -107,6 +107,23 @@ class LegalApprovalController extends Controller
         ApprovalOperation::WORKFORCE_LESSON_ADOPT => 'workforce_academy',
         ApprovalOperation::WORKFORCE_PLAN_START => 'workforce_chief',
         ApprovalOperation::WORKFORCE_DELIVERABLE_ACCEPT => 'workforce_chief',
+        ApprovalOperation::ENTERPRISE_AUTHORITY_APPROVE => 'enterprise_trust',
+        ApprovalOperation::ENTERPRISE_CONNECTOR_APPROVE => 'enterprise_builder',
+        ApprovalOperation::ENTERPRISE_PLAN_APPROVE => 'enterprise_keep',
+        ApprovalOperation::ENTERPRISE_PROCEDURE_APPROVE => 'enterprise_keep',
+        ApprovalOperation::ENTERPRISE_ASKING_BUDGET => 'enterprise_life',
+        ApprovalOperation::ENTERPRISE_PROCESS_AGREE => 'enterprise_ops',
+        ApprovalOperation::ENTERPRISE_IMPROVEMENT_APPROVE => 'enterprise_assure',
+        ApprovalOperation::ENTERPRISE_LEAK_ACCEPT => 'enterprise_assure',
+        ApprovalOperation::ENTERPRISE_PROJECT_PLAN_APPROVE => 'enterprise_tech',
+        ApprovalOperation::ENTERPRISE_COST_RULE_CHANGE => 'enterprise_tech',
+        ApprovalOperation::ENTERPRISE_BUDGET_APPROVE => 'enterprise_plan',
+        ApprovalOperation::ENTERPRISE_CASE_ACCEPT => 'enterprise_ties',
+        ApprovalOperation::ENTERPRISE_TIE_DECIDE => 'enterprise_ties',
+        ApprovalOperation::ENTERPRISE_TOLERANCE_CHANGE => 'enterprise_ties',
+        ApprovalOperation::ENTERPRISE_PRICE_RULE_CHANGE => 'enterprise_commerce',
+        ApprovalOperation::ENTERPRISE_SUPPLY_RULE_CHANGE => 'enterprise_supply',
+        ApprovalOperation::ENTERPRISE_TERM_VERIFY => 'enterprise_terms',
     ];
 
     /** The requests that say who something goes to, who is paid or whom somebody deals with. A note beside one does too. */
@@ -141,7 +158,7 @@ class LegalApprovalController extends Controller
      * who wants every company's queue changes the company selector — which is what §3's "cancel
      * or segregate stale requests after scope switches" means when applied to a list.
      */
-    public function index(Request $request, Inbox $inbox, RequestsInAList $list, WordsOfTheWorkforce $workforce): JsonResponse
+    public function index(Request $request, Inbox $inbox, RequestsInAList $list, WordsOfTheCenters $centers): JsonResponse
     {
         $filters = $request->validate([
             'status' => ['sometimes', Rule::in(Approval::STATUSES)],
@@ -174,7 +191,7 @@ class LegalApprovalController extends Controller
                 'operations' => array_map(
                     static fn (string $key): array => ['key' => $key] + (ApprovalOperation::describe($key) ?? []),
                     // One that is answered on a page of its own never stands in this list.
-                    array_values(array_diff($user === null ? [] : $workforce->in(ApprovalOperation::keys(), $user), ApprovalOperation::ON_THEIR_OWN_PAGE)),
+                    array_values(array_diff($user === null ? [] : $centers->in(ApprovalOperation::keys(), $user), ApprovalOperation::ON_THEIR_OWN_PAGE)),
                 ),
                 'pending' => $rows->where('status', Approval::PENDING)->count(),
                 // There are more than one answer holds, so a client can say that this is not all of them.
@@ -184,7 +201,7 @@ class LegalApprovalController extends Controller
                 // What this reader may decide at all, so a client can tell "nothing is waiting"
                 // from "things are waiting and none of them are yours".
                 'may_decide' => array_values(array_filter(
-                    $user === null ? [] : $workforce->in(ApprovalOperation::keys(), $user),
+                    $user === null ? [] : $centers->in(ApprovalOperation::keys(), $user),
                     fn (string $key): bool => $user !== null && $this->gate->mayDecide($user, $key),
                 )),
                 'note' => __('legal.approval_is_necessary_but_not_sufficient'),

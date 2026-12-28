@@ -16,6 +16,7 @@ use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\Grain;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
+use App\Http\Support\WordsOfTheCenters;
 use App\Models\Company;
 use App\Models\Dashboard;
 use App\Models\User;
@@ -99,14 +100,18 @@ class DashboardBuilderController extends Controller
      * renderer will refuse or a grouping the engine does not know. Metrics are NOT listed here:
      * `/analytics/metrics` already answers that, filtered to what this reader may see, and a
      * second list would be a second place for it to fall out of step.
+     *
+     * A part of a page of a center that is off is not offered. A dashboard that has one keeps it, and it
+     * says there why it is empty.
      */
-    public function catalogue(Request $request): JsonResponse
+    public function catalogue(Request $request, WordsOfTheCenters $centers): JsonResponse
     {
         $user = $request->user();
+        $offered = $centers->in(WidgetKind::all(), $user);
 
         $kinds = [];
 
-        foreach (WidgetKind::catalogue() as $key => $spec) {
+        foreach (array_intersect_key(WidgetKind::catalogue(), array_flip($offered)) as $key => $spec) {
             $permission = $spec['permission'] ?? null;
 
             $kinds[] = [
@@ -137,7 +142,7 @@ class DashboardBuilderController extends Controller
                         'label' => DimensionRegistry::get($id)->label,
                         'label_ar' => DimensionRegistry::get($id)->labelAr,
                     ],
-                    array_keys(DimensionRegistry::all()),
+                    array_keys(DimensionRegistry::offered()),
                 ),
                 // Both carry their own bilingual names, so a picker never has to keep a second
                 // copy of them in the browser's dictionaries and watch it drift.
@@ -568,7 +573,16 @@ class DashboardBuilderController extends Controller
     {
         $out = [];
 
+        $user = request()->user();
+        // Asked only for the kinds that a beginning is made of beside those everybody has.
+        $isOffered = $user !== null && app(WordsOfTheCenters::class)->in([WidgetKind::ENTERPRISE_VIEW], $user) !== [];
+
         foreach (DashboardTemplates::catalogue() as $key => $spec) {
+            // A beginning out of a center that is closed to this reader, or off, would be a page of refusals.
+            if (isset($spec['permission']) && ! ($isOffered && $user->hasPermission($spec['permission']))) {
+                continue;
+            }
+
             $out[] = [
                 'key' => $key,
                 'label' => $spec['label'],

@@ -1,0 +1,162 @@
+{
+ "@key": "main",
+ "@zone": "Asia/Kuwait",
+ "@currency": "USD",
+ "plans": [
+  {
+   "key": "pro",
+   "seen_at": null,
+   "values": {
+    "name": "Pro",
+    "project_key": "web",
+    "price": "19.00",
+    "currency": "USD",
+    "every": "month",
+    "every_count": 1,
+    "state": "on"
+   },
+   "children": {}
+  },
+  {
+   "key": "free",
+   "seen_at": null,
+   "values": {
+    "name": "Free",
+    "project_key": "web",
+    "price": "0.00",
+    "currency": "USD",
+    "every": "month",
+    "every_count": 1,
+    "state": "off"
+   },
+   "children": {}
+  }
+ ],
+ "subscriptions": [
+  {
+   "key": "s-501",
+   "seen_at": "2026-12-22T18:05:00Z",
+   "values": {
+    "customer": "@person",
+    "plan_key": "pro",
+    "project_key": "web",
+    "state": "active",
+    "said_state": "active",
+    "from_at": "2026-12-22T06:00:00Z",
+    "to_at": "2027-01-22T06:00:00Z",
+    "started_at": "2026-11-22T06:00:00Z",
+    "trial_ends_at": null,
+    "ends_at": null,
+    "ended_at": null,
+    "end_reason": null,
+    "seats": 3,
+    "price": "57.00",
+    "currency": "USD",
+    "every": "month",
+    "every_count": 1,
+    "reduction": "7.00",
+    "is_tax_inside": false
+   },
+   "children": {}
+  },
+  {
+   "key": "s-502",
+   "seen_at": "2026-12-21T08:00:00Z",
+   "values": {
+    "customer": "@person",
+    "plan_key": "pro",
+    "project_key": "web",
+    "state": "ended",
+    "said_state": "ended",
+    "started_at": "2026-10-01T06:00:00Z",
+    "ended_at": "2026-12-21T08:00:00Z",
+    "end_reason": "too_expensive",
+    "seats": 1,
+    "price": "19.00",
+    "currency": "USD",
+    "every": "month",
+    "every_count": 1
+   },
+   "children": {}
+  }
+ ],
+ "bills": [
+  {
+   "key": "b-901",
+   "seen_at": "2026-12-22T18:06:00Z",
+   "values": {
+    "subscription_key": "s-501",
+    "customer": "@person",
+    "number": "INV-901",
+    "state": "paid",
+    "issued_at": "2026-12-22T06:00:00Z",
+    "due_on": "2026-12-29",
+    "paid_at": "2026-12-22T06:01:00Z",
+    "total": "50.00",
+    "tax": "0.00",
+    "paid": "50.00",
+    "credit": null,
+    "currency": "USD",
+    "from_day": "2026-12-22",
+    "to_day": "2027-01-21"
+   },
+   "children": {}
+  }
+ ],
+ "usage_days": [
+  {
+   "key": "2026-12-22|web|calls",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-22",
+    "measure": "calls",
+    "value": "1240",
+    "unit": "count",
+    "limit": "5000",
+    "project_key": "web",
+    "plan_key": null
+   },
+   "children": {}
+  }
+ ],
+ "service_checks": [
+  {
+   "key": "2026-12-22|web",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-22",
+    "service_key": "web",
+    "name": "Web",
+    "project_key": "web",
+    "watched_seconds": 86400,
+    "up_seconds": 86100,
+    "down_seconds": 300,
+    "checks": 1440,
+    "failed": 5,
+    "p50_ms": 120,
+    "p95_ms": 480,
+    "errors": 17,
+    "calls": 90210
+   },
+   "children": {}
+  }
+ ],
+ "incidents": [
+  {
+   "key": "i-31",
+   "seen_at": "2026-12-22T14:10:00Z",
+   "values": {
+    "service_key": "web",
+    "project_key": "web",
+    "kind": "outage",
+    "severity": "high",
+    "state": "closed",
+    "opened_at": "2026-12-22T14:00:00Z",
+    "closed_at": "2026-12-22T14:05:00Z",
+    "count": 1,
+    "code": "E503"
+   },
+   "children": {}
+  }
+ ]
+}

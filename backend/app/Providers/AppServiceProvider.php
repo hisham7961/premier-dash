@@ -48,6 +48,7 @@ use App\Domain\Ai\Tools\Definitions\ReportTool;
 use App\Domain\Ai\Tools\Definitions\ScenarioTool;
 use App\Domain\Ai\Tools\Definitions\SubscriptionTool;
 use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
+use App\Domain\Ai\Tools\Enterprise\EnterpriseTools;
 use App\Domain\Ai\Tools\GuardrailToolGuard;
 use App\Domain\Ai\Tools\Strategy\StrategyTools;
 use App\Domain\Ai\Tools\ToolRegistry;
@@ -230,6 +231,8 @@ class AppServiceProvider extends ServiceProvider
             app(LegalWorkpaperPackTool::class),
             // What the adviser on strategy reads of the center of one company. It writes nothing either.
             ...array_map(app(...), StrategyTools::ALL),
+            // What the connectivity center tells an employee. Reading is all of it.
+            ...array_map(app(...), EnterpriseTools::ALL),
         ], app(GuardrailToolGuard::class)));
     }
 
@@ -319,6 +322,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('two-factor', fn (Request $request) => [
             Limit::perMinute(10)->by('challenge:'.substr(self::spoken($request, 'challenge_token'), 0, 16)),
             Limit::perMinute(30)->by('ip:'.$request->ip()),
+        ]);
+
+        // What providers send. One door at a time first, so that a flood at one leaves the others open. Both are the same
+        // whether the door is there or not.
+        RateLimiter::for('hooks', static fn (Request $request): array => [
+            Limit::perMinute((int) config('premier.hub.of_a_door'))->by('door:'.hash('sha256', (string) $request->route('door'))),
+            Limit::perMinute((int) config('premier.hub.of_an_address'))->by('knocks:'.$request->ip()),
         ]);
 
         // Somebody with a link and no account: an invitation, or a room of documents. The link is

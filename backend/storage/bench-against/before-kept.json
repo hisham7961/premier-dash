@@ -1,0 +1,183 @@
+{
+    "commit": "",
+    "changed_since": false,
+    "measured_on": "2026-12-28",
+    "machine": {
+        "processors": 4,
+        "memory_mb": 16087,
+        "postgresql": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+        "shared_buffers": "128MB",
+        "cache_store": "array"
+    },
+    "holds": {
+        "odoo_accounts": 2,
+        "companies": 4,
+        "invoices": 300000,
+        "invoice_items": 1500000,
+        "sales_orders": 240000,
+        "accounting_entry_lines": 1582120,
+        "legal_entities": 0,
+        "legal_obligations": 0,
+        "legal_documents": 0,
+        "compliance_records": 0,
+        "compliance_evidence": 0
+    },
+    "database": "pd_bench7",
+    "runs": 3,
+    "cache": "cold",
+    "load": [
+        3.9,
+        8.6
+    ],
+    "php": "8.3.6",
+    "bcmath": true,
+    "opcache": true,
+    "period": {
+        "month": [
+            "2026-12-01",
+            "2026-12-26"
+        ],
+        "quarter": [
+            "2026-10-01",
+            "2026-12-26"
+        ],
+        "year": [
+            "2025-12-27",
+            "2026-12-26"
+        ],
+        "all": [
+            "2021-12-27",
+            "2026-12-26"
+        ]
+    },
+    "results": {
+        "dashboard (month)": {
+            "p50": 2981.2,
+            "p95": 3274.8,
+            "max": 3274.8,
+            "work": 1879.9,
+            "target": 500,
+            "queries": 98,
+            "least": 98,
+            "rows": 7,
+            "figures": 66,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "dashboard (year)": {
+            "p50": 4462.3,
+            "p95": 4689.7,
+            "max": 4689.7,
+            "work": 3529.8,
+            "target": 500,
+            "queries": 98,
+            "least": 98,
+            "rows": 7,
+            "figures": 54,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "dashboard (all)": {
+            "p50": 9428.9,
+            "p95": 10845.3,
+            "max": 10845.3,
+            "work": 6793.2,
+            "target": 500,
+            "queries": 98,
+            "least": 98,
+            "rows": 7,
+            "figures": 62,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "sales (year)": {
+            "p50": 8155.5,
+            "p95": 8189,
+            "max": 8189,
+            "work": 6460.3,
+            "target": 500,
+            "queries": 67,
+            "least": 67,
+            "rows": 9,
+            "figures": 59,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "finance (year)": {
+            "p50": 8162.9,
+            "p95": 8500.3,
+            "max": 8500.3,
+            "work": 6225.2,
+            "target": 500,
+            "queries": 79,
+            "least": 79,
+            "rows": 6,
+            "figures": 28,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "inventory": {
+            "p50": 931,
+            "p95": 1065.2,
+            "max": 1065.2,
+            "work": 760.4,
+            "target": 500,
+            "queries": 55,
+            "least": 54,
+            "rows": 3,
+            "figures": 2,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "report: financial summary": {
+            "p50": 8602.2,
+            "p95": 8962.6,
+            "max": 8962.6,
+            "work": 6651.2,
+            "target": 1500,
+            "queries": 79,
+            "least": 79,
+            "rows": 25,
+            "figures": 24,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "insights": {
+            "p50": 37188.7,
+            "p95": 44765.8,
+            "max": 44765.8,
+            "work": 23318.2,
+            "target": 1000,
+            "queries": 236,
+            "least": 236,
+            "rows": 11,
+            "figures": 1,
+            "met": false,
+            "scope_asked": "all",
+            "scope_resolved": null
+        },
+        "data quality": {
+            "p50": 79.9,
+            "p95": 81.5,
+            "max": 81.5,
+            "work": 69.8,
+            "target": 2000,
+            "queries": 76,
+            "least": 76,
+            "rows": 9,
+            "figures": 0,
+            "met": true,
+            "scope_asked": "all",
+            "scope_resolved": null
+        }
+    },
+    "empty": [],
+    "failed": []
+}

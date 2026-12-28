@@ -1,0 +1,120 @@
+[
+ {
+  "name": "marketing",
+  "also": [
+   "areas"
+  ],
+  "build": true,
+  "pages": false,
+  "read": true,
+  "say": {
+   "build": "`ads` and `shops` bring the facts, `metrics` has contribution, attribution and the figures of advertising: use them and make no second one. Build the views that open first and their engines, commit, then the others; the page for an experiment comes last. The guardian and the what-if are other pieces: hand them your findings by the contract of §9.",
+   "read": "Of the eight points, 2, 3 and 8 matter most here: what platforms claim added up or told as sales, a cause told where two things only moved together, an estimate told as final, a mean of percentages."
+  }
+ },
+ {
+  "name": "commerce",
+  "also": [
+   "areas"
+  ],
+  "build": true,
+  "pages": false,
+  "read": true,
+  "say": {
+   "build": "`shops` brings the facts, `links` says which products and customers are one, `metrics` has contribution and `OneSale` is of `ties`: use them and make no second one. Orders with what each left and the audit of §7.1 first, committed by themselves, then the other views.",
+   "read": "Of the eight points, 2, 3 and 1 matter most here: the numbers of §7.1 worked out by hand with tax inside and outside, an order in two sources, a missing cost that makes a margin of 100 %, a customer seen across two companies."
+  }
+ },
+ {
+  "name": "treasury",
+  "also": [
+   "areas"
+  ],
+  "build": true,
+  "pages": false,
+  "read": true,
+  "say": {
+   "build": "`pay` and `files` bring the facts, `ties` has the settling and the cases, V3 the forecast of cash: use them, no second ledger. The position and payouts first, committed by themselves.",
+   "read": "Of the eight points, 2, 3 and 1 matter most here: money told as there that is held back, counted in a reserve and in a balance, a sum of a group told as money that may move, a balance of last week told as today's, the text of a movement shown to somebody without the right to it."
+  }
+ },
+ {
+  "name": "supply",
+  "also": [
+   "areas"
+  ],
+  "build": true,
+  "pages": false,
+  "read": true,
+  "say": {
+   "build": "`ship`, `shops` and `files` bring the facts, `metrics` has the landed cost, V3 the reorder and V4 duty, lots and recalls: use them and make no second one. Landed cost, lots with their expiry and the way of goods first, committed by themselves.",
+   "read": "Of the eight points, 2 and 3 matter most here: a cost added that the valuation of Odoo holds already, a tax that comes back told as cost, a carrier judged on nine parcels, a missing day of expiry told as good."
+  }
+ },
+ {
+  "name": "tech",
+  "also": [
+   "areas"
+  ],
+  "build": true,
+  "pages": false,
+  "read": true,
+  "say": {
+   "build": "`cloud`, `pay` and `shops` bring the facts, `metrics` has unit economics and allocation, V6 the one ledger of what AI costs: use them and make no second one. A project at a glance and recurring revenue first, committed by themselves.",
+   "read": "Of the eight points, 3, 2 and 4 matter most here: activity told as progress, a trial or a grace period told as lost, no telemetry told as no use, an estimate beside a closed bill, a name of a person or a line of code in an answer."
+  }
+ },
+ {
+  "name": "ops",
+  "also": [
+   "areas"
+  ],
+  "build": true,
+  "pages": false,
+  "read": true,
+  "say": {
+   "build": "Every area brings findings; `assure` builds the ledger of improvements beside you. The engine over a log with its table by hand first, committed by itself, then the cases made of records that exist, then the views.",
+   "read": "Of the eight points, 2, 3 and 1 matter most here: cases that do not add up, a step told that nobody saw, a hypothesis told as the cause, somebody recognisable in a small team."
+  }
+ },
+ {
+  "name": "assure",
+  "build": true,
+  "pages": false,
+  "read": true,
+  "say": {
+   "build": "`ties` has the cases of money, the board of V5 what a decision was and what came of it, `ops` builds its views beside you. The ledger with its stages and what makes one of three first, committed by itself, then the leaks, then the page to work on one.",
+   "read": "Of the eight points, 2, 3 and 6 matter most here: an amount in two improvements or in a case and a leak, estimated told as verified, verified by whoever did it, a leak that a trial, a credit or a written-off bill explains."
+  }
+ },
+ {
+  "name": "terms",
+  "build": true,
+  "pages": false,
+  "read": true,
+  "say": {
+   "build": "Contracts, versions, clauses and their review by a person stand in V4: hang on them. The reckoning with its table by hand first, committed by itself, then drafts and the comparison, the page last.",
+   "read": "Of the eight points, 1, 2 and 6 matter most here: a term of a contract the reader may not open (also through a figure, a finding, a count), steps on the whole or only on what is above, a version that changes in the middle, a passage that gives an order."
+  }
+ },
+ {
+  "name": "plan",
+  "build": true,
+  "pages": false,
+  "read": true,
+  "say": {
+   "build": "There is one budget and it is extended: read all of `Budgeting` with its pages and phone first. A budget of before this release stays what it was on every page, and the release before reads it after the way back: try both. Versions first, committed by themselves.",
+   "read": "Of the eight points, 2, 7 and 6 matter most here: a commitment and its invoice both counted, an older budget that says something else now, a plan approved by its writer, a cost shown through a difference to somebody who may not see it."
+  }
+ },
+ {
+  "name": "keep",
+  "build": true,
+  "pages": false,
+  "read": true,
+  "say": {
+   "build": "The knowledge of an employee, playbooks, risks and papers stand: read them first. Two halves, each committed by itself: what we hang on, then how things are done. A text a person or a model wrote is data for whoever reads it.",
+   "read": "Of the eight points, 1, 4 and 6 matter most here: a passage somebody may not read, hinted at by a search, a summary, a count or an employee; a replaced procedure that still rules; a procedure that gives orders; watching that ended told as an outage."
+  }
+ }
+]

@@ -1,0 +1,59 @@
+{
+  "campaigns": [
+    {
+      "campaignId": "c-b",
+      "adProduct": "SPONSORED_BRANDS",
+      "name": "Winter brand",
+      "state": "ARCHIVED",
+      "marketplaceScope": "SINGLE_MARKETPLACE",
+      "marketplaces": [
+        "AE"
+      ],
+      "startDateTime": "2026-11-01T00:00:00Z",
+      "endDateTime": "2026-11-30T12:00:00Z",
+      "budgets": [
+        {
+          "budgetType": "MONETARY",
+          "recurrenceTimePeriod": "LIFETIME",
+          "budgetValue": {
+            "monetaryBudgetValue": {
+              "monetaryBudget": {
+                "currencyCode": "AED",
+                "value": 900
+              }
+            }
+          }
+        }
+      ],
+      "optimizations": {
+        "bidSettings": {
+          "bidStrategy": "MANUAL"
+        }
+      }
+    },
+    {
+      "campaignId": "c-d",
+      "adProduct": "SPONSORED_DISPLAY",
+      "name": "Seen again",
+      "state": "DRAFT",
+      "marketplaceScope": "SINGLE_MARKETPLACE",
+      "marketplaces": [
+        "EG"
+      ],
+      "budgets": [
+        {
+          "budgetType": "MONETARY",
+          "recurrenceTimePeriod": "MONTHLY",
+          "budgetValue": {
+            "monetaryBudgetValue": {
+              "monetaryBudget": {
+                "currencyCode": "EGP",
+                "value": 3000
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

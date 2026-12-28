@@ -259,6 +259,17 @@ test('a decision that waits says on its own page when more people are asked, and
 
 /* ── What was decided ─────────────────────────────────────────────────────────────────── */
 
+test('only what a decision can have found is offered to narrow the history by', async () => {
+    const told = vocabulary();
+    // What is only proposed is said where one tries it out, and no decision was ever taken on it.
+    told.data.words.finding = { ...told.data.words.finding, proposed: { en: 'Proposed', ar: 'مقترح' } };
+
+    await using('/legal/guardrails', { '/legal/guardrail-vocabulary': told }, {}, async (page) => {
+        const [found] = page.all('select').filter((one) => one.props.id === 'guardrail-finding');
+        assert.deepEqual(found.options.map((one) => one.props.value).filter(Boolean).sort(), ['none', 'violation']);
+    });
+});
+
 test('the history is narrowed in the address, and says when nothing matches', async () => {
     await using('/legal/guardrails', { '/legal/guardrails/decisions': ({ query }) => decisions(query.get('effect') === 'blocked' ? [] : [decision()]) }, {}, async (page) => {
         assert.match(page.text(), /What was decided[\s\S]*Invoice register ?Producing a file from a report\nExample clerk ?Dec 18, 2026, 14:38\nHeld\nFiles wait/);

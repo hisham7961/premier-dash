@@ -1,0 +1,73 @@
+{
+ "@settings": {
+  "server": "metrics.my-company.example"
+ },
+ "@key": "metrics.my-company.example",
+ "@zone": "UTC",
+ "service_checks": [
+  {
+   "key": "1797724800|till https://till.example till",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-20",
+    "service_key": "till https://till.example till",
+    "name": "till https://till.example",
+    "project_key": "till",
+    "checks": 1440,
+    "failed": 10,
+    "watched_seconds": 86400,
+    "up_seconds": 85800,
+    "down_seconds": 600
+   },
+   "children": []
+  },
+  {
+   "key": "1797724800|node db.example:9100",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-20",
+    "service_key": "node db.example:9100",
+    "name": "node db.example:9100",
+    "project_key": null,
+    "checks": 720,
+    "failed": 0,
+    "watched_seconds": 43200,
+    "up_seconds": 43200,
+    "down_seconds": 0
+   },
+   "children": []
+  },
+  {
+   "key": "1797724800|kuma Shop front kuma.example",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-20",
+    "service_key": "kuma Shop front kuma.example",
+    "name": "kuma Shop front",
+    "project_key": null,
+    "checks": 1430,
+    "failed": 0,
+    "watched_seconds": 85800,
+    "up_seconds": 85800,
+    "down_seconds": 0
+   },
+   "children": []
+  },
+  {
+   "key": "1797811200|till https://till.example till",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-21",
+    "service_key": "till https://till.example till",
+    "name": "till https://till.example",
+    "project_key": "till",
+    "checks": 1440,
+    "failed": 1440,
+    "watched_seconds": 86400,
+    "up_seconds": 0,
+    "down_seconds": 86400
+   },
+   "children": []
+  }
+ ]
+}

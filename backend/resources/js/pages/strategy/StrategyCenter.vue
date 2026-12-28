@@ -8,11 +8,12 @@
  */
 import { computed, onScopeDispose } from 'vue';
 import CenterFrame from '../../components/center/CenterFrame.vue';
-import ClosedCenter from '../../components/strategy/ClosedCenter.vue';
+import ClosedCenter from '../../components/center/ClosedCenter.vue';
 import PageBody from '../../components/PageBody.vue';
+import SavedViews from '../../components/strategy/SavedViews.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StrategyNav from '../../components/strategy/StrategyNav.vue';
-import ViewBar from '../../components/strategy/ViewBar.vue';
+import ViewBar from '../../components/center/ViewBar.vue';
 import { strategy as api } from '../../api/strategy.js';
 import { useStrategyAddress } from '../../composables/useStrategyView.js';
 import { whyClosed } from '../../lib/refusals.js';
@@ -50,7 +51,11 @@ const closed = computed(() => {
 <template>
   <CenterFrame :state="isAboutCompanies && store.refused !== null ? 'outOfReach' : 'here'" @forget="forget">
     <template #nav><StrategyNav :ask="ask" /></template>
-    <template v-if="isAboutCompanies && store.state === 'ready' && store.isOn && store.companies.length > 0" #bar><ViewBar :page="page" /></template>
+    <template v-if="isAboutCompanies && store.state === 'ready' && store.isOn && store.companies.length > 0" #bar>
+      <ViewBar :page="page" :store="store" :several-takes="['strategy.view_portfolio', 'reports.view_combined']" :ask-choices="api.choices">
+        <template #saved="{ several }"><SavedViews :page="page" :several="several" /></template>
+      </ViewBar>
+    </template>
     <template v-if="closed" #instead>
       <PageBody>
         <StateBlock
@@ -58,7 +63,7 @@ const closed = computed(() => {
           :state="closed" :rows="6" :page="closed !== 'loading'" :body="closed === 'forbidden' ? whyClosed(store.error, locale) : null"
           @retry="store.reload()"
         />
-        <ClosedCenter v-else :why="closed" :company="store.company" />
+        <ClosedCenter v-else :why="closed" :store="store" settings="/strategy/settings" />
       </PageBody>
     </template>
   </CenterFrame>

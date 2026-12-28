@@ -1,0 +1,42 @@
+{
+ "load_balancers": [
+  {
+   "id": 7,
+   "name": "front",
+   "created": "2026-03-01T10:00:00+00:00",
+   "location": {
+    "id": 1,
+    "name": "fsn1",
+    "country": "DE"
+   },
+   "load_balancer_type": {
+    "id": 1,
+    "name": "lb11",
+    "prices": [
+     {
+      "location": "fsn1",
+      "price_hourly": {
+       "net": "0.0070",
+       "gross": "0.0083"
+      },
+      "price_monthly": {
+       "net": "5.3900000000",
+       "gross": "9.9900000000"
+      }
+     }
+    ]
+   },
+   "labels": {}
+  }
+ ],
+ "meta": {
+  "pagination": {
+   "page": 1,
+   "per_page": 50,
+   "previous_page": null,
+   "next_page": null,
+   "last_page": 1,
+   "total_entries": 2
+  }
+ }
+}

@@ -350,6 +350,19 @@ for their own permission as well.
 | `strategy.score_model.change` | Change what each part of a score weighs | `strategy.administer` | no | once | 14 days | no |
 | `strategy.officer.mandate` | Set what the strategy adviser may do | `strategy.administer` | no | once | 14 days | no |
 | `research.budget.approve` | Approve a budget for research | `strategy.manage_research` | no | once | 14 days | no |
+| `enterprise.case.accept` | Let a difference stand | `enterprise.reconcile` | yes | once | 14 days | no |
+| `enterprise.tie.decide` | Say whether two records of money belong together | `enterprise.reconcile` | yes | once | 14 days | no |
+| `enterprise.tolerance.change` | Change what difference may pass | `enterprise.administer` | yes | once | 14 days | no |
+| `enterprise.price_rule.change` | Say something of a price | `enterprise.keep_terms`, `enterprise.view_commerce` | yes | once | 14 days | no |
+| `enterprise.term.verify` | Verify what a contract promises in numbers | `enterprise.keep_terms` | yes | once | 14 days | no |
+| `enterprise.supply_rule.change` | Change how supply is reckoned | `enterprise.keep_terms`, `enterprise.view_supply` | yes | once | 14 days | no |
+| `enterprise.project_plan.approve` | Approve what a project is measured against | `enterprise.plan_budgets`, `enterprise.view_technology` | yes | once | 14 days | no |
+| `enterprise.budget.approve` | Approve a version of a budget | `enterprise.plan_budgets`, `targets.view` | yes | once | 14 days | no |
+| `enterprise.cost_rule.change` | Say whose a cost of a service is | `enterprise.plan_budgets`, `enterprise.view_technology` | yes | once | 14 days | no |
+| `enterprise.asking.budget` | Let asking a provider cost up to a sum in a month | `enterprise.administer` | yes | once | 14 days | no |
+| `enterprise.process.agree` | How a process is meant to go, or what it should come to | `enterprise.improve`, `enterprise.view_operations` | yes | once | 14 days | no |
+| `enterprise.improvement.approve` | Do an improvement as it was recommended | `enterprise.improve`, `enterprise.view_operations` | yes | once | 14 days | no |
+| `enterprise.leak.accept` | Let go of money that is missing | `enterprise.reconcile` | yes | once | 14 days | no |
 | `workforce.budget.raise` | Approve what an office of the workforce may spend | `workforce.manage_budgets` | no | once | 14 days | no |
 | `workforce.version.approve` | Approve the terms of an AI employee | `workforce.appoint` | yes | once | 14 days | no |
 | `workforce.grant.give` | Give an AI employee more permissions for a time | `workforce.govern` | yes | once | 14 days | no |
@@ -357,6 +370,10 @@ for their own permission as well.
 | `workforce.plan.start` | Begin the plan of a project | `workforce.plan` | yes | once | 14 days | no |
 | `workforce.lesson.adopt` | Adopt a lesson the workforce learned | `workforce.knowledge` | yes | once | 14 days | no |
 | `workforce.deliverable.accept` | Accept a result of an AI employee | `workforce.review` | yes | once | 14 days | no |
+| `enterprise.authority.approve` | Decide which source is believed, or what is expected of it | `enterprise.set_authority` | yes | once | 14 days | no |
+| `enterprise.connector.approve` | Approve a version of a connector written here | `enterprise.approve_connectors` | yes | once | 14 days | no |
+| `enterprise.plan.approve` | Agree to a plan for the day something is gone | `enterprise.keep_continuity` | yes | once | 14 days | no |
+| `enterprise.procedure.approve` | Agree to how something is done here | `enterprise.keep_procedures` | yes | once | 14 days | no |
 | `strategy.guardian.change` | Change what a guardian looks for | `strategy.administer` | no | once | 14 days | no |
 | `strategy.remedy.approve` | Go ahead with a remedy | `strategy.approve`, `strategy.view_finance` | no | once | 14 days | no |
 

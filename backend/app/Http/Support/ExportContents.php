@@ -7,6 +7,8 @@ namespace App\Http\Support;
 use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
+use App\Domain\Enterprise\Center\OpenCompanies;
+use App\Domain\Enterprise\Views\Files\ViewFile;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Reporting\Definition\ReportCatalogue;
@@ -55,6 +57,8 @@ final class ExportContents
         ResultFile::VIEW => [Permissions::WORKFORCE_VIEW],
         CostFile::VIEW => [Permissions::WORKFORCE_VIEW_COSTS],
         BriefFile::VIEW => [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_EXPORT],
+        // What else its view and its parts took is on the row, under `relies_on`.
+        ViewFile::VIEW => [Permissions::ENTERPRISE_VIEW],
         PortfolioFile::VIEW => [Permissions::STRATEGY_VIEW_PORTFOLIO, Permissions::REPORTS_VIEW_COMBINED, Permissions::STRATEGY_VIEW_FINANCE, Permissions::STRATEGY_EXPORT],
     ];
 
@@ -67,30 +71,32 @@ final class ExportContents
 
         // A permission given for named companies has to cover the ones in the file, whichever their
         // reader is looking at by now. And everything in it is asked for as something that leaves.
-        return self::strategyIsOpen($export, $user) && $authority->about(
+        return self::itsCenterIsOpen($export, $user) && $authority->about(
             self::companiesOf($export),
             static fn (): bool => $authority->forAFile(static fn (): bool => self::opens($export, $user)),
         );
     }
 
     /**
-     * What the strategy center wrote is handed out while its pages are open: the center is on for each company
-     * of the file, and the reader holds every set of books of it. Of any other file nothing is asked here.
+     * What a center wrote is handed out while its pages are open: it is on for each company of the file, and the
+     * reader holds every set of books of it. Of any other file nothing is asked here.
      */
-    private static function strategyIsOpen(ReportExport $export, User $user): bool
+    private static function itsCenterIsOpen(ReportExport $export, User $user): bool
     {
-        $isOfTheCenter = $export->report_key === ReportRunner::AD_HOC
-            ? array_any(self::askedOnItsPage($export) ?? [], CompanyAuthority::isAboutTheWhole(...))
-            : ReportPackages::has((string) $export->report_key) && ReportPackages::takes((string) $export->report_key, Permissions::STRATEGY_VIEW);
-
-        if (! $isOfTheCenter) {
-            return true;
-        }
-
         $about = $export->legalEntityIds();
 
-        return $about !== [] && count(app(StrategySwitch::class)->among($about)) === count($about)
-            && array_all($about, static fn (int $id): bool => CompanyAuthority::holdsTheWhole($user, $id));
+        return (! self::isOfTheCenter($export, Permissions::STRATEGY_VIEW)
+                || ($about !== [] && count(app(StrategySwitch::class)->among($about)) === count($about) && array_all($about, static fn (int $id): bool => CompanyAuthority::holdsTheWhole($user, $id))))
+            && (! self::isOfTheCenter($export, Permissions::ENTERPRISE_VIEW)
+                || ($about !== [] && array_diff($about, OpenCompanies::of($user)) === []));
+    }
+
+    /** @param  string  $view  the permission that opens the center */
+    private static function isOfTheCenter(ReportExport $export, string $view): bool
+    {
+        return $export->report_key === ReportRunner::AD_HOC
+            ? array_any(self::askedOnItsPage($export) ?? [], static fn (string $one): bool => str_starts_with($one, strstr($view, '.', true).'.'))
+            : ReportPackages::has((string) $export->report_key) && ReportPackages::takes((string) $export->report_key, $view);
     }
 
     /** The first permission its reader lacks for it, asked the same way, so that a refusal can name it. */

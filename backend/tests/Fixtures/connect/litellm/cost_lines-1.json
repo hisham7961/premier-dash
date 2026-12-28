@@ -1,0 +1,217 @@
+{
+ "results": [
+  {
+   "date": "2026-12-21",
+   "metrics": {
+    "spend": 9,
+    "prompt_tokens": 9,
+    "cache_read_input_tokens": 9,
+    "cache_creation_input_tokens": 9,
+    "completion_tokens": 9,
+    "total_tokens": 18,
+    "api_requests": 9,
+    "failed_requests": 0,
+    "successful_requests": 9
+   },
+   "breakdown": {
+    "models": {
+     "gpt-6-luna": {
+      "metrics": {
+       "spend": 0.0177072,
+       "prompt_tokens": 111,
+       "cache_read_input_tokens": 0,
+       "cache_creation_input_tokens": 0,
+       "completion_tokens": 1711,
+       "total_tokens": 1822,
+       "api_requests": 11,
+       "failed_requests": 0,
+       "successful_requests": 11
+      },
+      "metadata": {},
+      "api_key_breakdown": {
+       "3126b6ea": {
+        "metrics": {
+         "spend": 0.0177072,
+         "prompt_tokens": 111,
+         "cache_read_input_tokens": 0,
+         "cache_creation_input_tokens": 0,
+         "completion_tokens": 1711,
+         "total_tokens": 1822,
+         "api_requests": 11,
+         "failed_requests": 0,
+         "successful_requests": 11
+        },
+        "metadata": {
+         "key_alias": "till",
+         "user_email": "someone@invented.example"
+        }
+       }
+      }
+     },
+     "anthropic/invented-large-1": {
+      "metrics": {
+       "spend": 0.5,
+       "prompt_tokens": 900,
+       "cache_read_input_tokens": 400,
+       "cache_creation_input_tokens": 100,
+       "completion_tokens": 30,
+       "total_tokens": 930,
+       "api_requests": 4,
+       "failed_requests": 1,
+       "successful_requests": 3
+      },
+      "metadata": {},
+      "api_key_breakdown": {
+       "3126b6ea": {
+        "metrics": {
+         "spend": 0.5,
+         "prompt_tokens": 900,
+         "cache_read_input_tokens": 400,
+         "cache_creation_input_tokens": 100,
+         "completion_tokens": 30,
+         "total_tokens": 930,
+         "api_requests": 4,
+         "failed_requests": 1,
+         "successful_requests": 3
+        },
+        "metadata": {
+         "key_alias": "till",
+         "user_email": "someone@invented.example"
+        }
+       }
+      }
+     }
+    },
+    "providers": {
+     "openai": {
+      "metrics": {
+       "spend": 0.0177072,
+       "prompt_tokens": 111,
+       "cache_read_input_tokens": 0,
+       "cache_creation_input_tokens": 0,
+       "completion_tokens": 1711,
+       "total_tokens": 1822,
+       "api_requests": 11,
+       "failed_requests": 0,
+       "successful_requests": 11
+      },
+      "metadata": {},
+      "api_key_breakdown": {
+       "3126b6ea": {
+        "metrics": {
+         "spend": 0.0177072,
+         "prompt_tokens": 111,
+         "cache_read_input_tokens": 0,
+         "cache_creation_input_tokens": 0,
+         "completion_tokens": 1711,
+         "total_tokens": 1822,
+         "api_requests": 11,
+         "failed_requests": 0,
+         "successful_requests": 11
+        },
+        "metadata": {
+         "key_alias": "till",
+         "user_email": "someone@invented.example"
+        }
+       }
+      }
+     }
+    },
+    "api_keys": {}
+   }
+  },
+  {
+   "date": "2026-12-20",
+   "metrics": {
+    "spend": 9,
+    "prompt_tokens": 9,
+    "cache_read_input_tokens": 9,
+    "cache_creation_input_tokens": 9,
+    "completion_tokens": 9,
+    "total_tokens": 18,
+    "api_requests": 9,
+    "failed_requests": 0,
+    "successful_requests": 9
+   },
+   "breakdown": {
+    "models": {
+     "gpt-6-luna": {
+      "metrics": {
+       "spend": 0,
+       "prompt_tokens": 0,
+       "cache_read_input_tokens": 0,
+       "cache_creation_input_tokens": 0,
+       "completion_tokens": 0,
+       "total_tokens": 0,
+       "api_requests": 1,
+       "failed_requests": 1,
+       "successful_requests": 0
+      },
+      "metadata": {},
+      "api_key_breakdown": {
+       "3126b6ea": {
+        "metrics": {
+         "spend": 0,
+         "prompt_tokens": 0,
+         "cache_read_input_tokens": 0,
+         "cache_creation_input_tokens": 0,
+         "completion_tokens": 0,
+         "total_tokens": 0,
+         "api_requests": 1,
+         "failed_requests": 1,
+         "successful_requests": 0
+        },
+        "metadata": {
+         "key_alias": "till",
+         "user_email": "someone@invented.example"
+        }
+       }
+      }
+     }
+    },
+    "providers": {
+     "openai": {
+      "metrics": {
+       "spend": 0.0177072,
+       "prompt_tokens": 111,
+       "cache_read_input_tokens": 0,
+       "cache_creation_input_tokens": 0,
+       "completion_tokens": 1711,
+       "total_tokens": 1822,
+       "api_requests": 11,
+       "failed_requests": 0,
+       "successful_requests": 11
+      },
+      "metadata": {},
+      "api_key_breakdown": {
+       "3126b6ea": {
+        "metrics": {
+         "spend": 0.0177072,
+         "prompt_tokens": 111,
+         "cache_read_input_tokens": 0,
+         "cache_creation_input_tokens": 0,
+         "completion_tokens": 1711,
+         "total_tokens": 1822,
+         "api_requests": 11,
+         "failed_requests": 0,
+         "successful_requests": 11
+        },
+        "metadata": {
+         "key_alias": "till",
+         "user_email": "someone@invented.example"
+        }
+       }
+      }
+     }
+    },
+    "api_keys": {}
+   }
+  }
+ ],
+ "metadata": {
+  "total_spend": 1,
+  "page": 1,
+  "total_pages": 1,
+  "has_more": false
+ }
+}

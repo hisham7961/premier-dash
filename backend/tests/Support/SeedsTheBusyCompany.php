@@ -140,7 +140,7 @@ trait SeedsTheBusyCompany
 
         foreach ([
             ['medium', 'open', 'Few boxes are left', 'بقي القليل من العلب', 'The boxes last for nine days', 'تكفي العلب تسعة أيام', '2026-06-27', []],
-            ['high', 'taken', 'Returns of soap doubled', 'تضاعفت مرتجعات الصابون', '12 returns in a week, 6 in the week before', '12 مرتجعًا في أسبوع، و6 في الأسبوع السابق', '2026-06-28', []],
+            ['high', 'taken', 'Returns of soap doubled', 'تضاعفت مرتجعات الصابون', '12 returns in a week, 6 in the week before', '12 مرتجعاً في أسبوع، و6 في الأسبوع السابق', '2026-06-28', []],
             ['critical', 'closed', 'The till stood still', 'توقف الصندوق', 'It ran again on the same day', 'عاد في اليوم نفسه', '2026-06-02', []],
             ['low', 'open', 'The bank took a higher fee', 'رفع البنك رسومه', 'A fee of 77 was taken', 'خُصم رسم قدره 77', '2026-06-26', [Permissions::STRATEGY_VIEW_FINANCE]],
         ] as $at => [$severity, $state, $title, $titleAr, $told, $toldAr, $day, $needs]) {

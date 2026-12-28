@@ -1,0 +1,7 @@
+{
+ "report": {
+  "number": "rep-1",
+  "state": "done",
+  "address": "https://files.shape-reports.example/made/rep-1.zip?signature=invented-signature"
+ }
+}

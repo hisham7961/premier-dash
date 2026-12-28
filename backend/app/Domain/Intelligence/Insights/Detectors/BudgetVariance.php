@@ -103,7 +103,7 @@ final class BudgetVariance implements AnswersNobody, Detector, RestsOnWhatWasSet
 
     public function alsoNeeds(Insight $found): array
     {
-        return Permissions::figuresNeed(BudgetMeasure::permission((string) $found->figures['measure']));
+        return array_values(array_unique(array_merge(...array_map(Permissions::figuresNeed(...), BudgetMeasure::permissions((string) $found->figures['measure'])))));
     }
 
     public function permission(): ?string

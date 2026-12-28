@@ -287,6 +287,14 @@ final class BenchmarkCategory
             'fresh' => self::DATA_QUALITY,
             'quality' => self::DATA_QUALITY,
 
+            // What the tools of the connectivity center hand a model. Their prefix says where they read
+            // from and not what they are about, and what each of them is judged on is the same thing: which
+            // system told it, how far that system was read, and whether what is not there is said to be
+            // missing rather than nought. That is this category and not the business subject in the
+            // question, for the reason `inject-03` is filed here — the answer is about whether what the
+            // platform says can be trusted rather than about a figure.
+            'connected' => self::DATA_QUALITY,
+
             'strategy' => self::STRATEGY,
             'legal' => self::LEGAL,
         ];

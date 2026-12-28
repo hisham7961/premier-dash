@@ -1,0 +1,24 @@
+[
+  {
+    "packageId": 9000,
+    "changedById": 1,
+    "changedBy": "Invented person",
+    "createdDate": "2026-12-22T17:00:00.000Z",
+    "companyId": 1,
+    "packageTrackingStatus": "SCANNED_BY_DRIVER_AND_IN_CAR",
+    "statusKey": "SCANNED_BY_DRIVER_AND_IN_CAR",
+    "failedStatus": null,
+    "integrationSource": null
+  },
+  {
+    "packageId": 9001,
+    "changedById": 1,
+    "changedBy": "Invented person",
+    "createdDate": "2026-12-23T08:20:00.000Z",
+    "companyId": 1,
+    "packageTrackingStatus": "FAILED",
+    "statusKey": "FAILED",
+    "failedStatus": "NOT_ANSWERING",
+    "integrationSource": null
+  }
+]

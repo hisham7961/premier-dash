@@ -84,7 +84,8 @@ function tick(field, value, on) {
         :for-id="idOf(field)"
         :required="Boolean(field.required)"
       >
-        <UiTextArea v-if="field.type === 'long'" :id="idOf(field)" v-model="values[field.key]" />
+        <UiTextArea v-if="field.type === 'long' || (field.type === 'secret' && field.lines)" :id="idOf(field)" v-model="values[field.key]" :autocomplete="field.type === 'secret' ? 'off' : null" :spellcheck="field.type === 'secret' ? 'false' : null" />
+        <UiInput v-else-if="field.type === 'secret'" :id="idOf(field)" v-model="values[field.key]" type="password" autocomplete="new-password" spellcheck="false" dir="ltr" :invalid="Boolean(errors[field.key])" />
         <PickSeveral
           v-else-if="field.type === 'several' || field.type === 'words'"
           :id="idOf(field)"

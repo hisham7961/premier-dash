@@ -183,6 +183,18 @@ final class LegalEntityScopeOptOutTest extends TestCase
      * @var array<string, array{kinds: list<string>, why: string}>
      */
     private const LIFT_ALLOWED = [
+        'Domain/Connect/Build/WrittenManifests.php::among' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A connector one company wrote can be shared with every company of the center, by whoever administers it. '
+                .'What is looked through are its own versions and the shared ones, which hold words about a provider and '
+                .'nothing of a company. No account, no right and no fact is reached.',
+        ],
+        'Domain/Connect/Life/AccountDesk.php::sourcesOf' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'An account of one company can hold a source that was given to another. Pointed at another shop, '
+                .'none of them may be read on before it was seen there, whoever they belong to. The one company that '
+                .'holds the account is named and so is the account, no fact is reached, and the person is told a number.',
+        ],
         'Domain/Legal/Closing/BookClock.php::zoneOf' => [
             'kinds' => ['given_its_subject'],
             'why' => 'Which day it is where a set of books is kept is the same for every reader, and a month '
@@ -229,6 +241,84 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'How many pages the companies under one ceiling read this month, to know whether one of them may read '
                 .'another. One number comes out, and the run is told yes or no.',
         ],
+        'Providers/Enterprise/Treasury/ToldToTheForecast.php::mark' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A kept forecast of cash asks whether anything moved that it was told of the companies whose books its '
+                .'reader was given. Counts and moments go into one closed sign, and nothing of a row comes out.',
+        ],
+        'Domain/Enterprise/Center/EnterpriseSwitch.php::among' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The door of the connectivity center, a job and a kept answer ask for which of the companies that were '
+                .'already found to be somebody\'s it is on. It is given the ids, answers with those of them, and says nothing else.',
+        ],
+        'Domain/Connect/Hooks/Door.php::knock' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A provider knocks with an address and no company. The digest of that address finds the one door it '
+                .'belongs to, and everything after is done in the company of that door.',
+        ],
+        'Domain/Connect/Hooks/HookClock.php::send' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The clock looks over every company for messages and turns that nobody took up. It reads which companies '
+                .'they are of and hands each one to a job that is held to that company.',
+        ],
+        'Domain/Connect/Hooks/HookClock.php::listen' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The clock looks over every company for open addresses nobody heard from in a while. Whether one of them went '
+                .'quiet is then asked in its company alone.',
+        ],
+        'Domain/Connect/Hooks/HookClock.php::clear' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly round has to learn which companies have an address for messages. It reads their ids, and '
+                .'messages whose time is over go in one of them at a time.',
+        ],
+        'Http/Controllers/Api/V1/Enterprise/Wire/SaysWhyNot.php::named' => [
+            'kinds' => ['enumerates'],
+            'why' => 'What stands in the way of giving a source to a company can be another company\'s. The desk found which '
+                .'rows those are; each is held to what this reader may see, its company and the one that holds its account '
+                .'both, before anything of it is named. Whatever is left out is not mentioned.',
+        ],
+        'Http/Controllers/Api/V1/Enterprise/Hub/EventsController.php::everywhere' => [
+            'kinds' => ['enumerates'],
+            'why' => 'Whoever administers the center asks whether messages and events are worked off in the whole installation. '
+                .'Numbers and a moment come out, and nothing that says whose they are.',
+        ],
+        'Domain/Connect/Life/EndingRights.php::work' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The clock looks over every company for rights whose last day is near, and takes of each its number, its '
+                .'day and whose it is, never the right. What is then said or stopped is done in that company alone.',
+        ],
+        'Domain/Connect/Life/SourceDesk.php::isReadOnce' => [
+            'kinds' => ['enumerates'],
+            'why' => 'One shop read through accounts of two companies is every order counted twice, so whether it is given '
+                .'already is asked of every company. Only numbers of rows come out, and whoever gives it is told whose they '
+                .'are only where they may see that company. No fact and no right is reached.',
+        ],
+        'Domain/Connect/Runs/Due.php::all' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The clock looks over every company for what is due, two hundred at a time, and takes of each row whose it '
+                .'is. Whatever is then done with one is done in its company alone, and nothing of it is answered to anybody.',
+        ],
+        'Domain/Connect/Runs/Health.php::givenElsewhere' => [
+            'kinds' => ['enumerates'],
+            'why' => 'An account can hold sources that were all given to other companies, and then nothing of it waits for the one '
+                .'that holds it. It is given the accounts whoever asks holds already and answers with the numbers of those of them, '
+                .'and to which companies the sources were given, and how many, stays here.',
+        ],
+        'Domain/Connect/Runs/Stops.php::among' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The center asks which of the companies somebody was already found to see have their reading stopped. It is '
+                .'given the ids, answers with those of them, and says nothing else.',
+        ],
+        'Domain/Connect/Runs/Stops.php::holding' => [
+            'kinds' => ['enumerates'],
+            'why' => 'Whether accounts are stopped, asked for the companies that hold them and those they are read for, which '
+                .'whoever asks names. It is given the ids and answers yes or no of an account, and who stopped it and why stays here.',
+        ],
+        'Domain/Connect/Runs/InLine.php::waits' => [
+            'kinds' => ['enumerates'],
+            'why' => 'Whose turn it is to ask a provider depends on how many readings run in all companies, and on whether the '
+                .'same account is asked for another one. Two numbers and a yes come out, and a reading is told to wait or to go.',
+        ],
         'Domain/Strategy/Center/StrategySwitch.php::among' => [
             'kinds' => ['enumerates'],
             'why' => 'The door of the strategic center asks for which of the companies somebody named, and was '
@@ -258,6 +348,59 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'The nightly schedule has to learn which entities have a letter waiting for an '
                 .'answer, and no caller exists to scope that to. It reads entity ids and hands each '
                 .'one to the method below.',
+        ],
+        'Console/Commands/ClearConnectFiles.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The clock has to learn for which companies a file lies here that nobody took in. It reads their '
+                .'ids and hands each one to `Imports::sweep()`, which is held to that company and is where a file goes.',
+        ],
+        'Console/Commands/LookAtBudgets.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which companies have an approved budget, and has no reader to be '
+                .'scoped by. It reads their ids, and the versions of each are read inside that one company.',
+        ],
+        'Console/Commands/LookAtTrust.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The hourly schedule has to learn which companies were given a source, and has no reader to be '
+                .'scoped by. It reads their ids and puts one job in line for each, and the job is held to its one company.',
+        ],
+        'Console/Commands/TieFacts.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The schedule has to learn which companies the connectivity center is on for, and has no reader '
+                .'to be scoped by. It reads their ids and puts one job in line for each, and the job is held to its '
+                .'one company.',
+        ],
+        'Console/Commands/LookWhatCompaniesHangOn.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which companies the center is on for or keep procedures, and has '
+                .'no reader to be scoped by. It reads their ids and puts one job in line for each, held to that company.',
+        ],
+        'Console/Commands/LookWhatIsMissingAndWhatCame.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which companies the center works for, and has no reader to be '
+                .'scoped by. It reads their ids and puts one job in line for each, held to that company.',
+        ],
+        'Console/Commands/LookWhatCameOfForecasts.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which companies the connectivity center is on for, and has no '
+                .'reader to be scoped by. It reads their ids and puts one job in line for each, held to that company.',
+        ],
+        'Console/Commands/MatchThings.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The schedule has to learn which companies the connectivity center is on for, and has no reader '
+                .'to be scoped by. It reads their ids and puts one job in line for each kind of thing of each, and the '
+                .'job is held to its one company.',
+        ],
+        'Console/Commands/ClearTheHub.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which companies chose for how long to keep what their sources told. '
+                .'It reads their ids, and what happened is taken away in one of them at a time.',
+        ],
+        'Console/Commands/ClearFabric.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which companies chose for how long to keep what their '
+                .'sources told, and has no reader to be scoped by. It reads their ids and hands each one to the '
+                .'method below, which is held to that company and is where anything is taken away.',
         ],
         'Console/Commands/EscalateGuardrailHolds.php::handle' => [
             'kinds' => ['enumerates'],
@@ -388,6 +531,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'An upgrade is of the installation, and nobody is signed in while it runs. It counts '
                 .'the entities nothing was ever worked out for and lists the countries they are in, to say '
                 .'what is left for a person; the evaluation is queued by its own command.',
+        ],
+        'Console/Commands/SettleAfterRestore.php::stopsOfReading' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A restore is of the installation, and nobody is signed in while its command runs on the '
+                .'server. It counts the stops on reading from outside that stand, of every company together, '
+                .'so that whoever restored looks at them. One number comes out, and no company with it.',
         ],
         'Domain/Platform/Restore/CutOffWork.php::everyEntity' => [
             'kinds' => ['enumerates'],
@@ -698,10 +847,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
             // a status rests on is still the one that was accepted. None of them names the paper to anybody. The
             // day one ends, which is told without its title and only to whoever holds the key to such papers. And
             // under which companies the paper of a letter arrived, or one that would go out, so that marking it
-            // opens the letter, or the request about it, to nobody.
+            // opens the letter, or the request about it, to nobody. And the contract a term comes from: whoever may
+            // not open it is not told of the term, which `Terms::mayRead` asks of each before anything is said.
             'withoutGlobalScope(PrivilegeScope::class)' => [
                 'Domain/Legal/Calendar/Dates/DocumentDates.php', 'Domain/Legal/Documents/Correspondence/StatementSupport.php', 'Domain/Legal/Documents/DocumentPrivilege.php',
-                'Domain/Legal/Outward/OutwardRequests.php', 'Models/LegalCorrespondence.php', 'Models/LegalObligationEvidence.php',
+                'Domain/Legal/Outward/OutwardRequests.php', 'Models/EnterpriseTerm.php', 'Models/LegalCorrespondence.php', 'Models/LegalObligationEvidence.php',
             ],
         ], array_map(static fn (array $files): array => collect($files)->sort()->values()->all(), $found));
     }
@@ -735,6 +885,8 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'Domain/Workforce/Academy/Place/LawOfInvention.php',
             // Whether a text for everybody names one of the companies or brands its writer may open. No figure is read.
             'Domain/Workforce/Knowledge/CommonKnowledge.php',
+            // For which of their companies the connectivity center is on, and how many sources each was given. No figure is on that page.
+            'Http/Controllers/Api/V1/Enterprise/Base/CenterController.php',
             'Http/Controllers/Api/V1/Legal/LegalChoiceController.php',
             // For which of their companies the strategic center is on, by name. No figure is on that page.
             'Http/Controllers/Api/V1/Strategy/Center/SwitchController.php',

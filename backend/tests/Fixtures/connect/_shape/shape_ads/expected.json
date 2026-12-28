@@ -1,0 +1,4 @@
+{"ad_days":[
+{"key":"2026-12-20|c1","seen_at":null,"values":{"on_day":"2026-12-20","campaign_key":"c1","currency":"KWD","spend":"1.500000","shown":900,"clicks":12},"children":{"ad_claims":[{"key":"1","action":"purchase","window":"7d_click","number":"3","value":"45.5"}]}},
+{"key":"2026-12-21|c1","seen_at":null,"values":{"on_day":"2026-12-21","campaign_key":"c1","currency":"KWD","spend":"0.000250","shown":10,"clicks":0},"children":{"ad_claims":[]}}],
+"campaigns":[{"key":"c1","seen_at":null,"values":{"level":"campaign","name":"Winter","state":"on","countries":["KW","SA"],"currency":"KWD","budget_day":"10.50"},"children":[]}]}

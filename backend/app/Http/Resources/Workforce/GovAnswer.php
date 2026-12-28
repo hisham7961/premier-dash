@@ -10,6 +10,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation as O;
 use App\Domain\Approvals\ApprovalWords;
 use App\Domain\Business\Profiles\ActivityRegistry;
+use App\Domain\Enterprise\Tower\RequestsOfTheCenter;
 use App\Domain\Legal\Work\RequestedRecords;
 use App\Domain\Strategy\Board\BoardPages;
 use App\Domain\Support\ReadOnce;
@@ -57,7 +58,7 @@ final readonly class GovAnswer
     private const NAMED = 12;
 
     public function __construct(
-        private ApprovalGate $gate, private WhoDecides $who, private RequestInWords $words, private HoldDesk $desk, private HoldBook $book, private StaffDesk $staff, private SkillCatalogue $skills, private OfficeLedger $ledger, private Comparison $comparison,
+        private ApprovalGate $gate, private ApprovalCenter $center, private WhoDecides $who, private RequestInWords $words, private HoldDesk $desk, private HoldBook $book, private StaffDesk $staff, private SkillCatalogue $skills, private OfficeLedger $ledger, private Comparison $comparison,
     ) {}
 
     /** @return array{key: string, name: string, name_ar: string} */
@@ -116,18 +117,18 @@ final readonly class GovAnswer
     {
         $here = ApprovalCenter::isAnsweredHere($one);
         // What somebody wrote beside work that is not open to this reader tells of it as well.
-        $isKept = $here && WhatIsAsked::isKeptFrom($one, $reader);
+        $isKept = $this->center->isKeptFrom($one, $reader);
         $mayAnswer = ! $isKept && $this->gate->mayAnswer($reader, $one);
         $why = match (true) {
             ! $one->isPending() || $mayAnswer => null,
-            default => $this->gate->whyNotTheirs($reader, $one) ?? ($isKept ? 'the_work_is_not_open_to_you' : null),
+            default => $this->gate->whyNotTheirs($reader, $one) ?? ($isKept ? ($here ? 'the_work_is_not_open_to_you' : 'the_subject_is_not_open_to_you') : null),
         };
         $title = $here ? WhatIsAsked::title($one) : null;
 
         return [
             'id' => (int) $one->id, 'office_id' => (int) $office->id,
             'operation' => ['key' => $one->operation, 'name' => (string) (__('legal.approval_operation', [], 'en')[$one->operation] ?? $one->operation), 'name_ar' => (string) (__('legal.approval_operation', [], 'ar')[$one->operation] ?? $one->operation)],
-            'of' => self::centerOf($one), 'answered_here' => $here, 'to' => $page ?? self::pageOf($one, $office),
+            'of' => self::centerOf($one), 'answered_here' => $here, 'to' => $page ?? ($isKept && ! $here ? null : self::pageOf($one, $office, $reader)),
             'status' => $one->status, 'title' => $title['en'] ?? null, 'title_ar' => $title['ar'] ?? null, 'version' => $one->subject_version, 'digest' => $here ? $one->payload_digest : null,
             'asked_by' => StaffAnswer::person($one->requester), 'asked_at' => $one->requested_at?->toIso8601String(), 'note' => $here && ! $isKept ? $one->request_note : null,
             'decided_by' => StaffAnswer::person($one->decider), 'decided_at' => $one->decided_at?->toIso8601String(), 'answer' => $here && ! $isKept ? $one->decision_note : null, 'expires_at' => $one->expires_at?->toIso8601String(),
@@ -473,15 +474,17 @@ final readonly class GovAnswer
             ApprovalCenter::isAnsweredHere($one) => 'workforce',
             in_array($one->operation, O::OF_STRATEGY, true) => 'strategy',
             in_array($one->operation, O::OF_THE_BUSINESS, true) => 'business',
+            in_array($one->operation, RequestsOfTheCenter::operations(), true) => 'enterprise',
             default => 'law',
         };
     }
 
-    private static function pageOf(Approval $one, WorkforceOffice $office): string
+    private static function pageOf(Approval $one, WorkforceOffice $office, User $reader): string
     {
         return match (self::centerOf($one)) {
             'workforce' => '/workforce/approvals/'.$one->id.'?office='.$office->id,
             'strategy' => BoardPages::request((int) $one->id, (int) $one->legal_entity_id),
+            'enterprise' => RequestsOfTheCenter::page((int) $one->id, (int) $one->legal_entity_id, $reader),
             default => '/legal/approvals?request='.$one->id,
         };
     }

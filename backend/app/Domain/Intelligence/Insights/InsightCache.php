@@ -88,7 +88,7 @@ final class InsightCache
      * classes' constructor parameters against this number, so forgetting fails a test rather than
      * reaching a reader.
      */
-    public const SHAPE = 3;
+    public const SHAPE = 4;
 
     /**
      * Read the sweep, or run it.

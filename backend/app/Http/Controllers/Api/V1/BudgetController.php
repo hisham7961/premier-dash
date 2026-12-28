@@ -13,6 +13,8 @@ use App\Domain\Budgeting\BudgetMeasure;
 use App\Domain\Budgeting\BudgetPlanner;
 use App\Domain\Budgeting\BudgetProgress;
 use App\Domain\Budgeting\BudgetScope;
+use App\Domain\Budgeting\Versions\OnTheBudgetsPage;
+use App\Domain\Enterprise\Center\EnterpriseSwitch;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Reporting\BudgetView;
 use App\Domain\Reporting\MissingPdfBrowser;
@@ -24,6 +26,7 @@ use App\Http\Requests\BudgetPlanUpdateRequest;
 use App\Http\Requests\BudgetRequest;
 use App\Http\Requests\BudgetStoreRequest;
 use App\Http\Requests\BudgetUpdateRequest;
+use App\Http\Support\BesideItsVersion;
 use App\Models\Budget;
 use App\Models\BudgetPlan;
 use Carbon\CarbonImmutable;
@@ -118,7 +121,7 @@ final class BudgetController extends Controller
         $answer = $this->progress->measure($budgets, $context, $request->user());
 
         return response()->json([
-            'data' => $answer['groups'],
+            'data' => BesideItsVersion::of($answer['groups']),
             'meta' => [
                 'range' => [
                     'start' => $context->range->start->toDateString(),
@@ -191,6 +194,10 @@ final class BudgetController extends Controller
     {
         abort_unless(BudgetMeasure::isReadableBy($request->user(), (string) $budget->measure), 403);
 
+        if ($budget->budget_version_id !== null) {
+            return self::isApproved($budget);
+        }
+
         $before = $budget->getAttributes();
 
         $budget->fill($request->changes());
@@ -204,6 +211,10 @@ final class BudgetController extends Controller
     public function destroy(Request $request, Budget $budget): JsonResponse
     {
         abort_unless(BudgetMeasure::isReadableBy($request->user(), (string) $budget->measure), 403);
+
+        if ($budget->budget_version_id !== null) {
+            return self::isApproved($budget);
+        }
 
         $this->audit->log('budget_deleted', $budget, context: [
             'measure' => $budget->measure,
@@ -264,6 +275,10 @@ final class BudgetController extends Controller
             ], 422);
         }
 
+        if (($approved = self::approvedMonth($subject->companyId, $subject->measure, $subject->scope, $subject->memberKey, (int) $request->input('fiscal_year'))) !== null) {
+            return self::isApproved($approved);
+        }
+
         $plan = BudgetPlan::query()->create([
             'company_id' => $subject->companyId,
             'name' => (string) $request->input('name'),
@@ -302,6 +317,11 @@ final class BudgetController extends Controller
     {
         abort_unless(BudgetMeasure::isReadableBy($request->user(), (string) $plan->measure), 403);
 
+        // Its months say what was approved. A plan that said another amount beside them would hold for nothing.
+        if (($approved = self::approvedMonth((int) $plan->company_id, (string) $plan->measure, (string) $plan->scope, (string) $plan->member_key, (int) $plan->fiscal_year)) !== null) {
+            return self::isApproved($approved);
+        }
+
         $before = $plan->getAttributes();
 
         $plan->fill($request->changes());
@@ -320,6 +340,11 @@ final class BudgetController extends Controller
     public function destroyPlan(Request $request, BudgetPlan $plan): JsonResponse
     {
         abort_unless(BudgetMeasure::isReadableBy($request->user(), (string) $plan->measure), 403);
+
+        // The months of a plan go with it, and one that a second person approved does not go.
+        if (($approved = $plan->budgets()->whereNotNull('budget_version_id')->first()) !== null) {
+            return self::isApproved($approved);
+        }
 
         $this->audit->log('budget_plan_deleted', $plan, context: [
             'measure' => $plan->measure,
@@ -365,7 +390,7 @@ final class BudgetController extends Controller
                 'period' => $context->range->start->toDateString().'..'.$context->range->end->toDateString(),
                 'measures' => $measures,
                 // Asked again when the file is downloaded.
-                'relies_on' => array_values(array_unique(array_map(BudgetMeasure::permission(...), $measures))),
+                'relies_on' => array_values(array_unique(array_merge(...array_map(BudgetMeasure::permissions(...), $measures)))),
             ],
             [
                 'locale' => app()->getLocale(),
@@ -468,12 +493,15 @@ final class BudgetController extends Controller
             'currency_code' => (string) $budget->currency_code,
             'alert_at_percent' => (int) $budget->alert_at_percent,
             'note' => $budget->note,
+            'budget_version_id' => $budget->budget_version_id === null ? null : (int) $budget->budget_version_id,
         ];
     }
 
     /** @return array<string, mixed> */
     private function presentPlan(BudgetPlan $plan): array
     {
+        $approved = self::approvedMonth((int) $plan->company_id, (string) $plan->measure, (string) $plan->scope, (string) $plan->member_key, (int) $plan->fiscal_year)?->budget_version_id;
+
         return [
             'id' => (int) $plan->id,
             'company_id' => (int) $plan->company_id,
@@ -492,6 +520,8 @@ final class BudgetController extends Controller
             'alert_at_percent' => (int) $plan->alert_at_percent,
             'note' => $plan->note,
             'months_written' => $plan->budgets_count ?? $plan->budgets()->count(),
+            // Where there is one, its amounts hold, and those of the plan are what stood before.
+            'version' => $approved === null ? null : BesideItsVersion::said(OnTheBudgetsPage::versions([(int) $approved])[$approved] ?? null),
         ];
     }
 
@@ -502,5 +532,25 @@ final class BudgetController extends Controller
         // each: see `ProvenanceLine`. Read unscoped off the checkpoints, this reported the newest
         // step of every account, which overstates the freshness of every figure beside it.
         return app(ProvenanceLine::class)->iso();
+    }
+
+    /** The last month of a year that an approved version says, so the version that holds now, or null where none does. */
+    private static function approvedMonth(int $company, string $measure, string $scope, string $member, int $year): ?Budget
+    {
+        return Budget::query()->where('company_id', $company)->where('measure', $measure)->where('scope', $scope)->where('member_key', $member)->where('period_type', 'month')->whereYear('period_start', $year)->whereNotNull('budget_version_id')->orderByDesc('period_start')->first();
+    }
+
+    /** What two people agreed on is not written over by one. The way on is another version of it, and it needs its center. */
+    private static function isApproved(Budget $budget): JsonResponse
+    {
+        $version = OnTheBudgetsPage::versions([(int) $budget->budget_version_id])[$budget->budget_version_id] ?? null;
+        $isOff = $version !== null && ! app(EnterpriseSwitch::class)->isOnFor((int) $version->legal_entity_id);
+
+        return response()->json([
+            'error' => 'budget_is_approved',
+            'message' => 'This budget has versions, and what was approved stays as it is. '.($isOff ? 'It is revised in the connectivity center, which is turned off for this company. Turn it on, and write a revision there.' : 'Write a revision of it instead.'),
+            'message_ar' => 'لهذه الميزانية نسخ، وما اعتُمد يبقى كما هو. '.($isOff ? 'تُراجَع في مركز الربط، وهو متوقف لهذه الشركة. شغّله ثم اكتب المراجعة هناك.' : 'اكتب مراجعة لها بدلاً من ذلك.'),
+            'budget_version_id' => (int) $budget->budget_version_id, 'center_is_off' => $isOff,
+        ], 409);
     }
 }

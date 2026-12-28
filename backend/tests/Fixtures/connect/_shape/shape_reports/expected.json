@@ -1,0 +1,70 @@
+{
+ "@storages": [
+  "bucket-7.shape-cloud.example"
+ ],
+ "ad_days": [
+  {
+   "key": "2026-12-20|c-1",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-20",
+    "campaign_key": "c-1",
+    "currency": "KWD",
+    "spend": "12.500",
+    "shown": 4000,
+    "clicks": 80
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-21|c-1",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-21",
+    "campaign_key": "c-1",
+    "currency": "KWD",
+    "spend": "10.250",
+    "shown": 3500,
+    "clicks": 61
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-21|c-2",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-21",
+    "campaign_key": "c-2",
+    "currency": "KWD",
+    "spend": "0.000",
+    "shown": 12,
+    "clicks": 0
+   },
+   "children": []
+  }
+ ],
+ "campaigns": [
+  {
+   "key": "c-1",
+   "seen_at": null,
+   "values": {
+    "level": "campaign",
+    "name": "Winter {first}",
+    "state": "on",
+    "currency": "KWD"
+   },
+   "children": []
+  },
+  {
+   "key": "c-2",
+   "seen_at": null,
+   "values": {
+    "level": "campaign",
+    "name": "Gifts \"now\"",
+    "state": "paused",
+    "currency": "KWD"
+   },
+   "children": []
+  }
+ ]
+}

@@ -1,0 +1,121 @@
+{
+ "@settings": {
+  "project": "invented-project"
+ },
+ "@key": "invented-project",
+ "@currency": "EUR",
+ "@zone": "UTC",
+ "resources": [
+  {
+   "key": "server:42",
+   "seen_at": null,
+   "values": {
+    "kind": "server",
+    "name": "till-web",
+    "made_at": "2026-02-01T10:00:00Z",
+    "region": "fsn1",
+    "project_key": "till",
+    "state": "on",
+    "price_month": "3.9900000000",
+    "cpu": "2",
+    "memory_mb": 4096,
+    "disk_gb": 40,
+    "currency": "EUR"
+   },
+   "children": []
+  },
+  {
+   "key": "server:43",
+   "seen_at": null,
+   "values": {
+    "kind": "server",
+    "name": "old",
+    "made_at": "2026-02-01T10:00:00Z",
+    "region": "hel1",
+    "project_key": "shelf",
+    "state": "off",
+    "price_month": "4.1900000000",
+    "cpu": "2",
+    "memory_mb": 4096,
+    "disk_gb": 40,
+    "currency": "EUR"
+   },
+   "children": []
+  },
+  {
+   "key": "volume:42",
+   "seen_at": null,
+   "values": {
+    "kind": "volume",
+    "name": "till-data",
+    "made_at": "2026-03-01T10:00:00Z",
+    "region": "fsn1",
+    "state": "on",
+    "disk_gb": 100
+   },
+   "children": []
+  },
+  {
+   "key": "volume:44",
+   "seen_at": null,
+   "values": {
+    "kind": "volume",
+    "name": "forgotten",
+    "made_at": "2026-03-01T10:00:00Z",
+    "region": "hel1",
+    "state": "off",
+    "disk_gb": 100
+   },
+   "children": []
+  },
+  {
+   "key": "load_balancer:7",
+   "seen_at": null,
+   "values": {
+    "kind": "network",
+    "name": "front",
+    "made_at": "2026-03-01T10:00:00Z",
+    "region": "fsn1",
+    "state": "on",
+    "price_month": "5.3900000000",
+    "currency": "EUR"
+   },
+   "children": []
+  },
+  {
+   "key": "primary_ip:42",
+   "seen_at": null,
+   "values": {
+    "kind": "network",
+    "name": "till-ip",
+    "made_at": "2026-02-01T10:00:00Z",
+    "region": "fsn1",
+    "state": "on"
+   },
+   "children": []
+  },
+  {
+   "key": "floating_ip:9",
+   "seen_at": null,
+   "values": {
+    "kind": "network",
+    "name": "spare",
+    "made_at": "2026-02-01T10:00:00Z",
+    "region": "fsn1",
+    "state": "off"
+   },
+   "children": []
+  },
+  {
+   "key": "certificate:3",
+   "seen_at": null,
+   "values": {
+    "kind": "certificate",
+    "name": "till",
+    "made_at": "2026-11-01T10:00:00Z",
+    "ends_on": "2027-01-30"
+   },
+   "children": []
+  }
+ ]
+}

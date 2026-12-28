@@ -1,0 +1,6 @@
+{
+  "ReportRequestStatus": {
+    "ReportDownloadUrl": "https://inventedreports.blob.core.windows.net/reports/days.zip?sv=invented&sig=invented",
+    "Status": "Success"
+  }
+}

@@ -1,0 +1,8 @@
+{
+ "carrier": {
+  "id": "own-drivers",
+  "name": "Invented drivers",
+  "currency": "KWD",
+  "zone": "Asia/Kuwait"
+ }
+}

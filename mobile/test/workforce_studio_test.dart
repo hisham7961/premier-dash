@@ -151,6 +151,40 @@ void main() {
       });
     });
 
+    testWidgets('has the version drafted that a role has grown to', (tester) async {
+      final screen = await open(
+        tester,
+        _screens['studio']!,
+        answers: {
+          '$studioOffice/studio/proposals': {
+            'data': {
+              'proposals': [
+                proposal({
+                  'key': 'renew:cmo:7',
+                  'kind': {
+                    'key': 'renew',
+                    'name': 'Give what it learned',
+                    'name_ar': 'منح ما تعلّمه',
+                  },
+                  'employees': [
+                    {'id': 12, 'name': 'Mariam', 'name_ar': 'مريم'},
+                  ],
+                  'may': ['renew', 'put_aside'],
+                }),
+              ],
+              'more': 0,
+              'put_aside': const <Object>[],
+            },
+          },
+          'POST $studioOffice/studio/proposals/renew': 204,
+        },
+      );
+      await screen.actOnRow('Draft the version');
+      expect(times(screen, 'POST', '/studio/proposals/renew'), 0);
+      await screen.tap('Draft the version');
+      expect(sent(screen, 'POST', '/studio/proposals/renew'), {'key': 'renew:cmo:7'});
+    });
+
     testWidgets('writes a new version for somebody at work', (tester) async {
       final screen = await open(
         tester,

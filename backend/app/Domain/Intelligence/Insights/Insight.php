@@ -103,6 +103,13 @@ final class Insight implements JsonSerializable
          * @var list<array{kind: string, id: int|string, name: string}>
          */
         public readonly array $named = [],
+        /**
+         * What happened in it, each with a name of its own and its day, where one matter comes more than once: a payout,
+         * a movement, a warning. Whoever judged the one has not judged the next.
+         *
+         * @var list<array{id: string, on: string|null}>
+         */
+        public readonly array $happened = [],
     ) {}
 
     public function rank(): int
@@ -186,6 +193,7 @@ final class Insight implements JsonSerializable
             'report' => $this->report,
             'limitations' => $this->limitations,
             'named' => $this->named,
+            'happened' => $this->happened,
         ];
     }
 
@@ -209,6 +217,7 @@ final class Insight implements JsonSerializable
             report: $row['report'] ?? null,
             limitations: (array) ($row['limitations'] ?? []),
             named: array_values((array) ($row['named'] ?? [])),
+            happened: array_values((array) ($row['happened'] ?? [])),
         );
     }
 

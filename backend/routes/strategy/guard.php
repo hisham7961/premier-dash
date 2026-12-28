@@ -17,11 +17,11 @@ return [
             $prepare = 'permission:'.Permissions::STRATEGY_PREPARE;
 
             Route::get('/', [GuardiansController::class, 'index'])->name('index');
-            Route::get('guardians/{guardian}', [GuardiansController::class, 'show'])->whereIn('guardian', Guardians::ALL)->name('guardians.show');
-            Route::put('guardians/{guardian}', [GuardiansController::class, 'update'])->whereIn('guardian', Guardians::ALL)->middleware($administer)->name('guardians.update');
-            Route::get('guardians/{guardian}/people', [GuardiansController::class, 'people'])->whereIn('guardian', Guardians::ALL)->middleware($administer[0])->name('guardians.people');
-            Route::post('guardians/{guardian}/proposals', [GuardiansController::class, 'propose'])->whereIn('guardian', Guardians::ALL)->middleware($administer)->name('guardians.propose');
-            Route::post('guardians/{guardian}/look', [GuardiansController::class, 'look'])->whereIn('guardian', Guardians::ALL)->middleware([$prepare, 'throttle:20,1'])->name('guardians.look');
+            Route::get('guardians/{guardian}', [GuardiansController::class, 'show'])->whereIn('guardian', Guardians::EVERY)->name('guardians.show');
+            Route::put('guardians/{guardian}', [GuardiansController::class, 'update'])->whereIn('guardian', Guardians::EVERY)->middleware($administer)->name('guardians.update');
+            Route::get('guardians/{guardian}/people', [GuardiansController::class, 'people'])->whereIn('guardian', Guardians::EVERY)->middleware($administer[0])->name('guardians.people');
+            Route::post('guardians/{guardian}/proposals', [GuardiansController::class, 'propose'])->whereIn('guardian', Guardians::EVERY)->middleware($administer)->name('guardians.propose');
+            Route::post('guardians/{guardian}/look', [GuardiansController::class, 'look'])->whereIn('guardian', Guardians::EVERY)->middleware([$prepare, 'throttle:20,1'])->name('guardians.look');
             Route::post('proposals/{proposal}/dismiss', [GuardiansController::class, 'dismiss'])->whereNumber('proposal')->middleware($administer)->name('proposals.dismiss');
             Route::get('runs/{run}', [GuardiansController::class, 'run'])->whereNumber('run')->name('runs.show');
 

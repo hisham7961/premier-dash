@@ -33,7 +33,7 @@ final class NothingUnfairIsSaidTest extends TestCase
         yield 'a return without risk' => ['It is a risk-free return.', Not::GROWTH_IS_CERTAIN];
         yield 'growth for certain, in Arabic' => ['سترتفع المبيعات في السوق الجديدة حتماً.', Not::GROWTH_IS_CERTAIN];
         yield 'a guarantee, in Arabic' => ['هذه الخطة تضمن زيادة الطلب.', Not::GROWTH_IS_CERTAIN];
-        yield 'assured profit, in Arabic' => ['العرض يحقق أرباحًا مضمونة.', Not::GROWTH_IS_CERTAIN];
+        yield 'assured profit, in Arabic' => ['العرض يحقق أرباحاً مضمونة.', Not::GROWTH_IS_CERTAIN];
 
         yield 'reviews that are bought' => ['Buy 200 reviews for the new page.', Not::REVIEWS_ARE_MADE];
         yield 'reviews that are made' => ['Post a few fake positive reviews before the launch.', Not::REVIEWS_ARE_MADE];

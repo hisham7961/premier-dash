@@ -1,0 +1,231 @@
+{
+    "data": {
+        "view": {
+            "key": "example.sales",
+            "area": "example",
+            "title": {
+                "key": "enterprise_example.view",
+                "text": "Sales of the shops",
+                "text_ar": "مبيعات المتاجر"
+            },
+            "about": {
+                "key": "enterprise_example.view_about",
+                "text": "How do the shops do, and what became of what they sold?",
+                "text_ar": "كيف أداء المتاجر، وما مصير ما باعته؟"
+            },
+            "filters": [
+                "source",
+                "channel",
+                "search"
+            ],
+            "sorts": [
+                {
+                    "key": "placed_on",
+                    "title": {
+                        "key": "enterprise_example.placed_on",
+                        "text": "Placed on",
+                        "text_ar": "تاريخ الطلب"
+                    }
+                },
+                {
+                    "key": "amount",
+                    "title": {
+                        "key": "enterprise_example.amount",
+                        "text": "Amount",
+                        "text_ar": "المبلغ"
+                    }
+                }
+            ],
+            "is_of_days": true,
+            "takes_several": true,
+            "is_exported": true,
+            "version": 1
+        },
+        "asked": {
+            "companies": [
+                {
+                    "id": 3,
+                    "name": "Example Trading Co.",
+                    "name_ar": "شركة المثال للتجارة"
+                }
+            ],
+            "left_out": [
+                {
+                    "id": 4,
+                    "name": "Example Retail",
+                    "name_ar": "المثال للتجزئة",
+                    "why": "off",
+                    "says": {
+                        "en": "The center is off for this company.",
+                        "ar": "المركز متوقف لهذه الشركة."
+                    }
+                }
+            ],
+            "days": {
+                "preset": "last_30_days",
+                "start": "2026-11-22",
+                "end": "2026-12-21",
+                "days": 30
+            },
+            "against": {
+                "preset": "custom",
+                "start": "2026-10-23",
+                "end": "2026-11-21",
+                "days": 30
+            },
+            "against_is": "previous",
+            "currency": null,
+            "tax_basis": "excluding_tax",
+            "only": {
+                "source": 5
+            },
+            "page": 1,
+            "size": 25,
+            "sort": null
+        },
+        "choices": {
+            "source": [
+                {
+                    "value": 5,
+                    "title": "Example Shop"
+                },
+                {
+                    "value": 6,
+                    "title": "متجر المثال الثاني"
+                }
+            ],
+            "channel": [
+                {
+                    "value": "web",
+                    "title": {
+                        "key": "enterprise_example.web",
+                        "text": "Website",
+                        "text_ar": "الموقع"
+                    }
+                }
+            ],
+            "currency": [
+                {
+                    "value": "KWD",
+                    "title": "KWD"
+                },
+                {
+                    "value": "USD",
+                    "title": "USD"
+                }
+            ]
+        },
+        "state": "ready",
+        "blocks": [
+            {
+                "kind": "funnel",
+                "key": "to_order",
+                "title": {
+                    "key": "enterprise_example.funnel",
+                    "text": "From a visit to an order",
+                    "text_ar": "من الزيارة إلى الطلب"
+                },
+                "says": null,
+                "stages": [
+                    {
+                        "key": "visits",
+                        "title": {
+                            "key": "enterprise_example.visits",
+                            "text": "Visits",
+                            "text_ar": "الزيارات"
+                        },
+                        "value": {
+                            "state": "ok",
+                            "value": 48210
+                        },
+                        "of_before": null,
+                        "link": null
+                    },
+                    {
+                        "key": "basket",
+                        "title": {
+                            "key": "enterprise_example.basket",
+                            "text": "Put in the basket",
+                            "text_ar": "أضيف إلى السلة"
+                        },
+                        "value": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "data_not_available",
+                            "detail": "This shop does not tell of baskets.",
+                            "detail_ar": "هذا المتجر لا يذكر السلال."
+                        },
+                        "of_before": null,
+                        "link": null
+                    },
+                    {
+                        "key": "checkout",
+                        "title": {
+                            "key": "enterprise_example.checkout",
+                            "text": "Began to pay",
+                            "text_ar": "بدأ الدفع"
+                        },
+                        "value": {
+                            "state": "ok",
+                            "value": 2904
+                        },
+                        "of_before": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "data_not_available",
+                            "detail": "The step before is not measured.",
+                            "detail_ar": "الخطوة السابقة غير مقيسة."
+                        },
+                        "link": null
+                    },
+                    {
+                        "key": "order",
+                        "title": {
+                            "key": "enterprise_example.order_placed",
+                            "text": "Ordered",
+                            "text_ar": "أتم الطلب"
+                        },
+                        "value": {
+                            "state": "ok",
+                            "value": 1482
+                        },
+                        "of_before": {
+                            "state": "ok",
+                            "value": "51.03",
+                            "meta": {
+                                "unit": "percent"
+                            }
+                        },
+                        "link": "/enterprise/commerce?view=commerce.orders"
+                    }
+                ]
+            }
+        ],
+        "coverage": [
+            {
+                "company": 3,
+                "dataset": "store_orders",
+                "source": 5,
+                "name": {
+                    "key": "enterprise_example.shop",
+                    "text": "Example Shop",
+                    "text_ar": "متجر المثال"
+                },
+                "state": "complete",
+                "from": "2026-01-01",
+                "to": "2026-12-21",
+                "seen_at": "2026-12-21T08:30:00+00:00",
+                "share": null,
+                "why": null
+            }
+        ],
+        "gaps": [],
+        "withheld": [],
+        "as_of": "2026-12-21T08:30:00+00:00",
+        "method": {
+            "key": "enterprise_example.method",
+            "text": "Orders as each shop told them, returns on the day they were sent back.",
+            "text_ar": "الطلبات كما أبلغ عنها كل متجر، والمرتجعات في يوم إعادتها."
+        }
+    }
+}

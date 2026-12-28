@@ -32,6 +32,7 @@ const facts = computed(() => {
         { key: 'quiet', label: word('state'), value: one.quiet_until && one.state === 'snoozed' ? word('quietUntil', { day: day(one.quiet_until) }) : null, sentence: true },
         { key: 'guardian', label: word('guardian'), value: said(one.guardian_name), to: guardianAt(one.guardian), note: said(one.objective) },
         { key: 'seen', label: word('seen'), value: tn('strategy.guard.incident.seenTimes', one.seen_times, { last: day(one.last_seen_at) }), sentence: true, note: one.reopened_times > 0 ? tn('strategy.guard.incident.reopened', one.reopened_times) : null },
+        { key: 'closes', label: word('closes'), value: ['settled', 'closed'].includes(one.state) ? null : said(one.closes), sentence: true },
         { key: 'data', label: word('dataAsOf'), value: one.data_as_of ? formatDateTime(one.data_as_of, locale.value) : t('strategy.parts.notKnown'), sentence: true },
         { key: 'verdict', label: word('verdict'), value: one.verdict ? t(`strategy.guard.verdicts.${one.verdict}`) : null, sentence: true },
     ];

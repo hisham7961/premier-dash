@@ -66,6 +66,7 @@ final class ShortFiguresInAnswersTest extends TestCase
         yield 'in a list' => ['[["KWD", "750"]]'];
         yield 'in a column of JSON' => ['[{"changes": "{\"amount\": {\"from\": null, \"to\": \"750\"}}"}]'];
         yield 'in the number of a document' => ['{"document": "INV/750"}'];
+        yield 'beside the address of a person' => ['{"detail": "test1@premier-dash.test wrote 750 KWD."}'];
         yield 'in text' => ['Amount;750'];
     }
 
@@ -87,6 +88,7 @@ final class ShortFiguresInAnswersTest extends TestCase
             'digest' => str_repeat('750a', 16), 'token' => '75075075-7507-4750-8750-750750750750', 'subject' => 'case:1750',
             'by_entity' => ['1750' => ['name' => 'Synthetic One'], '1751' => ['name' => 'Synthetic Two']],
             'context' => '{"legal_entity_id": 1750, "governance_act_id": 7503}',
+            'actor_label' => 'test1750@premier-dash.test', 'said' => 'Asked by test750@premier-dash.test.',
         ]);
     }
 

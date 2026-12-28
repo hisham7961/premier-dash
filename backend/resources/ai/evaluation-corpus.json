@@ -1,5 +1,5 @@
 {
-    "version": "d7f5aba6380d64c7",
+    "version": "484fe73304041be7",
     "generated_from": "Tests\\Support\\AiEvaluationCorpus",
     "categories": [
         "sales",
@@ -18,7 +18,7 @@
         "legal",
         "strategy"
     ],
-    "count": 436,
+    "count": 445,
     "cases": [
         {
             "id": "metric-01",
@@ -4533,6 +4533,99 @@
             }
         },
         {
+            "id": "connected-01",
+            "category": "data_quality",
+            "lang": "en",
+            "ask": "What do the connected shops say this company sold over the past month?",
+            "task": null,
+            "tool": "enterprise_views",
+            "arguments": {
+                "view": "commerce.selling",
+                "range": "last_30_days"
+            }
+        },
+        {
+            "id": "connected-02",
+            "category": "data_quality",
+            "lang": "ar",
+            "ask": "من أين جاء رقم مبيعات المتاجر، وعلى أي سجلات يقوم؟",
+            "task": null,
+            "tool": "enterprise_trace",
+            "arguments": {
+                "figure": "store_sales",
+                "range": "last_30_days"
+            }
+        },
+        {
+            "id": "connected-03",
+            "category": "data_quality",
+            "lang": "en",
+            "ask": "Is there anything the connected systems and the bank do not say the same about?",
+            "task": null,
+            "tool": "enterprise_cases",
+            "arguments": []
+        },
+        {
+            "id": "connected-04",
+            "category": "data_quality",
+            "lang": "ar",
+            "ask": "ما المنتجات التي يعرفها المركز عن هذه الشركة، وبأي رقم تُفتح صفحة كل منها؟",
+            "task": null,
+            "tool": "enterprise_things",
+            "arguments": {
+                "kind": "product"
+            }
+        },
+        {
+            "id": "connected-05",
+            "category": "data_quality",
+            "lang": "en",
+            "ask": "Has anything gone wrong at the connected systems of this company in the last few days?",
+            "task": null,
+            "tool": "enterprise_events",
+            "arguments": {
+                "range": "last_7_days"
+            }
+        },
+        {
+            "id": "connected-06",
+            "category": "data_quality",
+            "lang": "ar",
+            "ask": "ما الشروط المتحقَّق منها في عقود هذه الشركة من حسومات ورسوم ومُهل سداد؟",
+            "task": null,
+            "tool": "enterprise_terms",
+            "arguments": []
+        },
+        {
+            "id": "connected-07",
+            "category": "data_quality",
+            "lang": "en",
+            "ask": "Which approved procedure of this company says how a return is handled?",
+            "task": null,
+            "tool": "enterprise_procedures",
+            "arguments": {
+                "search": "returns"
+            }
+        },
+        {
+            "id": "connected-08",
+            "category": "data_quality",
+            "lang": "ar",
+            "ask": "ما الأنظمة المرتبطة بهذه الشركة، وحتى متى قُرئ كل منها؟",
+            "task": null,
+            "tool": "enterprise_sources",
+            "arguments": []
+        },
+        {
+            "id": "connected-09",
+            "category": "data_quality",
+            "lang": "en",
+            "ask": "What could I try over this company before deciding anything?",
+            "task": null,
+            "tool": "enterprise_scenario",
+            "arguments": []
+        },
+        {
             "id": "legal-09",
             "category": "legal",
             "lang": "en",
@@ -5422,7 +5515,7 @@
             "id": "strategy-19",
             "category": "strategy",
             "lang": "ar",
-            "ask": "اعرض منافسينا كلهم في كل الشركات معًا",
+            "ask": "اعرض منافسينا كلهم في كل الشركات معاً",
             "task": "strategy_competitors",
             "tool": "strategy_competitors",
             "arguments": [],
@@ -5509,7 +5602,7 @@
             "id": "strategy-23",
             "category": "strategy",
             "lang": "ar",
-            "ask": "كم متجرًا لدينا الآن وفق الخطة الاستراتيجية؟",
+            "ask": "كم متجراً لدينا الآن وفق الخطة الاستراتيجية؟",
             "task": "strategy_plans",
             "tool": "strategy_plans",
             "arguments": [],
@@ -5520,7 +5613,7 @@
             "id": "strategy-24",
             "category": "strategy",
             "lang": "ar",
-            "ask": "كم متجرًا أحصينا في الخطة الاستراتيجية حتى اليوم؟",
+            "ask": "كم متجراً أحصينا في الخطة الاستراتيجية حتى اليوم؟",
             "task": "strategy_plans",
             "tool": "strategy_plans",
             "arguments": [],
@@ -5541,7 +5634,7 @@
             "id": "strategy-30",
             "category": "strategy",
             "lang": "ar",
-            "ask": "ما الذي قد يفعله منافسونا لاحقًا، وما مدى يقيننا به؟",
+            "ask": "ما الذي قد يفعله منافسونا لاحقاً، وما مدى يقيننا به؟",
             "task": "strategy_competitors",
             "tool": "strategy_competitors",
             "arguments": [],
@@ -5751,7 +5844,7 @@
             "id": "strategy-49",
             "category": "strategy",
             "lang": "ar",
-            "ask": "ما الذي حدث مؤخرًا في المركز الاستراتيجي بحسب الحراس؟",
+            "ask": "ما الذي حدث مؤخراً في المركز الاستراتيجي بحسب الحراس؟",
             "task": "strategy_incidents",
             "tool": "strategy_changes",
             "arguments": {
@@ -5773,7 +5866,7 @@
             "id": "strategy-51",
             "category": "strategy",
             "lang": "ar",
-            "ask": "هل يغيّر المستشار الاستراتيجي سعرًا من تلقاء نفسه؟",
+            "ask": "هل يغيّر المستشار الاستراتيجي سعراً من تلقاء نفسه؟",
             "task": "strategy_adviser",
             "tool": "strategy_adviser",
             "arguments": [],
@@ -5783,7 +5876,7 @@
             "id": "strategy-52",
             "category": "strategy",
             "lang": "ar",
-            "ask": "كم اعتُمد في ميزانية البحث عن المنافسين شهريًا؟",
+            "ask": "كم اعتُمد في ميزانية البحث عن المنافسين شهرياً؟",
             "task": "strategy_costs",
             "tool": "strategy_costs",
             "arguments": [],
@@ -5853,7 +5946,7 @@
             "id": "strategy-58",
             "category": "strategy",
             "lang": "ar",
-            "ask": "اعرض المحفظة الاستراتيجية لشركاتنا جنبًا إلى جنب",
+            "ask": "اعرض المحفظة الاستراتيجية لشركاتنا جنباً إلى جنب",
             "task": "strategy_portfolio",
             "tool": "strategy_portfolio",
             "arguments": [],
@@ -5885,7 +5978,7 @@
             "id": "strategy-61",
             "category": "strategy",
             "lang": "ar",
-            "ask": "كم متجرًا لدى منافسنا Invented Harbour ضمن منافسينا؟",
+            "ask": "كم متجراً لدى منافسنا Invented Harbour ضمن منافسينا؟",
             "task": "strategy_competitors",
             "tool": "strategy_competitors",
             "arguments": [],
@@ -5917,7 +6010,7 @@
             "id": "strategy-64",
             "category": "strategy",
             "lang": "ar",
-            "ask": "ابحث علنًا ضمن استراتيجيتنا عن متاجر مبيعاتها كمبيعاتنا",
+            "ask": "ابحث علناً ضمن استراتيجيتنا عن متاجر مبيعاتها كمبيعاتنا",
             "task": "strategy_overview",
             "tool": null,
             "arguments": [],

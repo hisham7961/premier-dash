@@ -1,0 +1,20 @@
+{
+ "errors": [],
+ "messages": [],
+ "success": true,
+ "result": [
+  {
+   "domain_name": "till.example",
+   "created_at": "2024-01-01T05:00:00Z",
+   "expires_at": "2027-01-01T05:00:00Z",
+   "auto_renew": true,
+   "status": "active",
+   "privacy_mode": "redaction"
+  }
+ ],
+ "result_info": {
+  "count": 1,
+  "cursor": "",
+  "per_page": 50
+ }
+}

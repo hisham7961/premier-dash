@@ -1,0 +1,51 @@
+{
+ "@settings": {
+  "server": "grafana.my-company.example"
+ },
+ "@key": "grafana.my-company.example",
+ "@zone": "UTC",
+ "incidents": [
+  {
+   "key": "uid-b|8f0a3e0356db|1797930000000",
+   "seen_at": null,
+   "values": {
+    "kind": "other",
+    "severity": "unknown",
+    "state": "open",
+    "service_key": "uid-b",
+    "code": "disk",
+    "opened_at": "2026-12-22T09:00:00Z",
+    "closed_at": null
+   },
+   "children": []
+  },
+  {
+   "key": "uid-a|d6b5ee86b625|1797761100000",
+   "seen_at": null,
+   "values": {
+    "kind": "other",
+    "severity": "unknown",
+    "state": "unknown",
+    "service_key": "uid-a",
+    "code": "till_is_slow",
+    "opened_at": "2026-12-20T10:05:00Z",
+    "closed_at": null
+   },
+   "children": []
+  },
+  {
+   "key": "uid-a|9181f29b5fc8|1797760800000",
+   "seen_at": null,
+   "values": {
+    "kind": "other",
+    "severity": "unknown",
+    "state": "closed",
+    "service_key": "uid-a",
+    "code": "till_is_slow",
+    "opened_at": "2026-12-20T10:00:00Z",
+    "closed_at": "2026-12-20T10:20:00Z"
+   },
+   "children": []
+  }
+ ]
+}

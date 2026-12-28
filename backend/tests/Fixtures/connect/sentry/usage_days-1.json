@@ -1,0 +1,27 @@
+{
+ "start": "2026-12-20T00:00:00Z",
+ "end": "2026-12-20T23:59:59Z",
+ "intervals": [
+  "2026-12-20T00:00:00Z"
+ ],
+ "groups": [
+  {
+   "by": {
+    "project": 2,
+    "outcome": "accepted"
+   },
+   "totals": {
+    "sum(quantity)": 165
+   }
+  },
+  {
+   "by": {
+    "project": 2,
+    "outcome": "rate_limited"
+   },
+   "totals": {
+    "sum(quantity)": 40
+   }
+  }
+ ]
+}

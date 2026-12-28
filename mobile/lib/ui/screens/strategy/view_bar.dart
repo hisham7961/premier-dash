@@ -1,12 +1,12 @@
-/// What is in view in the center, above every page of it: the company, what the page is narrowed to, and
-/// the views somebody kept. It offers only what the page being read follows.
+/// What is in view in a center, above every page of it: the company, what the page is narrowed to, and
+/// the views somebody kept. It offers only what the page being read follows. The strategic center and
+/// the connectivity center have the same bar.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api_client.dart';
 import '../../../core/formats.dart';
-import '../../../data/strategy/strategy_desk.dart';
 import '../../../l10n/countries.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show together;
@@ -17,27 +17,49 @@ import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../legal/act_sheet.dart';
 import '../legal/legal_view.dart' show ChoiceCell;
-import 'saved_views.dart';
 import 'several_companies.dart';
 import 'strategy_modules.dart';
 
 /// What a page can be narrowed to now. Several companies have no brand and no market in common.
-Set<StrategyFilter> takenBy(StrategyModule module, {required bool several}) => {
+Set<StrategyFilter> takenBy(Set<StrategyFilter> takes, {required bool several}) => {
   for (final filter in StrategyFilter.values)
-    if (module.takes.contains(filter) && !(several && filter.isOfACompany)) filter,
+    if (takes.contains(filter) && !(several && filter.isOfACompany)) filter,
 };
 
 class ViewBar extends StatefulWidget {
   const ViewBar({
     super.key,
-    required this.module,
+    required this.about,
+    required this.takes,
+    required this.view,
+    required this.compares,
     required this.auth,
     required this.filters,
     required this.company,
     required this.group,
+    this.choices,
+    this.saved,
+    this.asks,
   });
 
-  final StrategyModule module;
+  /// Whom the page is about, and which filters it follows.
+  final About about;
+  final Set<StrategyFilter> takes;
+
+  /// What the center of the page has in view.
+  final StrategyView view;
+
+  /// Whether this reader may put several companies beside one another here.
+  final bool compares;
+
+  /// Asks what the profile of a company names, in a center whose pages are narrowed by that.
+  final Future<Map<String, dynamic>> Function(int company)? choices;
+
+  /// The sheet with the views somebody kept, in a center that keeps them.
+  final Widget Function(int company, {required bool several})? saved;
+
+  /// What a page asks for in a sheet of its own, in place of what it is shown for.
+  final List<ChoiceCell> Function(BuildContext context)? asks;
   final AuthController auth;
   final FiltersController filters;
 
@@ -60,17 +82,14 @@ class _ViewBarState extends State<ViewBar> with Acts {
   int? _choicesOf;
   int? _askedOf;
 
-  StrategyView get _view => widget.filters.strategy;
+  StrategyView get _view => widget.view;
   bool get _isSeveral => widget.group.isNotEmpty;
-  Set<StrategyFilter> get _takes => takenBy(widget.module, several: _isSeveral);
+  Set<StrategyFilter> get _takes => takenBy(widget.takes, several: _isSeveral);
 
   int? get _open => switch (widget.company) {
     final row? when _view.isOpenFor(row) => idOf(row['id']),
     _ => null,
   };
-
-  StrategyViewRepository get _repository =>
-      StrategyViewRepository(StrategyDesk.ofCompany(widget.auth.api, _open!));
 
   @override
   void initState() {
@@ -102,8 +121,9 @@ class _ViewBarState extends State<ViewBar> with Acts {
 
   Future<void> _read() async {
     final id = _open;
-    if (id == null || _choicesOf == id) return;
-    final choices = await _repository.choices();
+    final ask = widget.choices;
+    if (id == null || ask == null || _choicesOf == id) return;
+    final choices = await ask(id);
     if (id != _open) return;
     _choices = choices;
     _choicesOf = id;
@@ -123,10 +143,10 @@ class _ViewBarState extends State<ViewBar> with Acts {
 
   Future<void> _chooseCompany() async {
     final strings = Strings.of(context);
-    final about = widget.module.about;
+    final about = widget.about;
     final compares =
         about != About.company &&
-        mayCompare(widget.auth) &&
+        widget.compares &&
         _view.companies.where(_view.isOpenFor).length > 1;
     final chosen = await showChoiceSheet<int>(
       context,
@@ -139,7 +159,7 @@ class _ViewBarState extends State<ViewBar> with Acts {
       ],
     );
     if (chosen == null || !mounted) return;
-    if (chosen == _several) return chooseSeveral(context, widget.filters);
+    if (chosen == _several) return chooseSeveral(context, _view);
 
     _view.chooseCompany(chosen, alone: about != About.company);
     widget.filters.bringIntoView(
@@ -160,6 +180,7 @@ class _ViewBarState extends State<ViewBar> with Acts {
     await showSheet<void>(
       context,
       _Narrowing(
+        view: _view,
         auth: widget.auth,
         filters: widget.filters,
         takes: _takes,
@@ -214,7 +235,7 @@ class _ViewBarState extends State<ViewBar> with Acts {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final small = Theme.of(context).textTheme.bodySmall;
-    final readsOne = widget.module.about == About.company && _view.group.isNotEmpty;
+    final readsOne = widget.about == About.company && _view.group.isNotEmpty;
 
     final cells = [
       ChoiceCell(
@@ -226,32 +247,25 @@ class _ViewBarState extends State<ViewBar> with Acts {
                 if (widget.group.contains(row['id'])) isolated(legalEntityName(strings, row)),
             ]),
           }),
-          _ when widget.module.about == About.group => strings('strategy.phone.unnamed'),
+          _ when widget.about == About.group => strings('strategy.phone.unnamed'),
           final row? => companyTold(strings, row),
           null => strings('strategy.phone.unnamed'),
         },
         onTap: _view.companies.length > 1 || widget.company == null ? _chooseCompany : null,
       ),
-      if (_takes.isNotEmpty && (_isSeveral || _open != null))
+      if (widget.asks case final asks? when _isSeveral || _open != null)
+        ...asks(context)
+      else if (_takes.isNotEmpty && (_isSeveral || _open != null))
         ChoiceCell(
           label: strings('strategy.web.view.shownFor'),
           value: together(strings, _words(strings)),
           onTap: busy ? null : _narrow,
         ),
-      if (_open != null)
+      if (widget.saved case final saved? when _open != null)
         ChoiceCell(
           label: strings('strategy.web.saved.title'),
           value: strings('strategy.web.saved.${_isSeveral ? 'title' : 'keep'}'),
-          onTap: () => showSheet<void>(
-            context,
-            SavedViews(
-              module: widget.module,
-              auth: widget.auth,
-              filters: widget.filters,
-              company: _open!,
-              several: _isSeveral,
-            ),
-          ),
+          onTap: () => showSheet<void>(context, saved(_open!, several: _isSeveral)),
         ),
     ];
 
@@ -295,6 +309,7 @@ class _ViewBarState extends State<ViewBar> with Acts {
 /// span of days asks nothing.
 class _Narrowing extends StatelessWidget {
   const _Narrowing({
+    required this.view,
     required this.auth,
     required this.filters,
     required this.takes,
@@ -302,13 +317,14 @@ class _Narrowing extends StatelessWidget {
     required this.hasFailed,
   });
 
+  final StrategyView view;
   final AuthController auth;
   final FiltersController filters;
   final Set<StrategyFilter> takes;
   final List<Map<String, dynamic>> Function(StrategyFilter filter) of;
   final bool hasFailed;
 
-  StrategyView get _view => filters.strategy;
+  StrategyView get _view => view;
 
   List<(String, String, String?)> _choices(Strings strings, StrategyFilter filter) {
     if (filter == StrategyFilter.country) {

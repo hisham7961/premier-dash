@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Business\GlobalSearch;
+use App\Domain\Enterprise\Search\FoundInTheCenter;
 use App\Domain\Navigation\PageAccess;
 use App\Domain\Strategy\Office\CenterInTheSearch;
 use App\Http\Controllers\Controller;
@@ -30,6 +31,7 @@ final class SearchController extends Controller
         private readonly GlobalSearch $search,
         private readonly CompanyContext $companies,
         private readonly CenterInTheSearch $center,
+        private readonly FoundInTheCenter $enterprise,
     ) {}
 
     public function __invoke(Request $request): JsonResponse
@@ -40,9 +42,10 @@ final class SearchController extends Controller
             $found = $answer($reader, $term, $perGroup);
             // The center is asked one company at a time and on its own terms, so it stands beside the rest.
             $center = $this->center->find($reader, $term, $perGroup);
+            $enterprise = $this->enterprise->find($reader, $term, $perGroup);
 
             return [
-                ...$found, 'groups' => [...$found['groups'], ...$center['groups']], 'searched' => [...$found['searched'], ...array_column($center['groups'], 'type')],
+                ...$found, 'groups' => [...$found['groups'], ...$center['groups'], ...$enterprise], 'searched' => [...$found['searched'], ...array_column([...$center['groups'], ...$enterprise], 'type')],
                 'skipped' => $center['left_out'] === 0 ? $found['skipped'] : [...$found['skipped'], ['type' => 'strategy', 'reason' => 'not_all_companies', 'companies' => $center['left_out']]],
             ];
         });

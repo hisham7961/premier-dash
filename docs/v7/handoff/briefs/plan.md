@@ -1,0 +1,14 @@
+# `plan` — budgets with versions, commitments, the rolling outlook (migrations `2027_08_23`)
+
+Paragraphs: D11.03, D05.12, D08.10 is of `keep`, T16. Look first at `Budgeting\*` (`BudgetMeasure, BudgetScope, BudgetSubject, BudgetPlanner, BudgetProgress`), its pages, `Intelligence\{Goals, CashFlow\CommitmentSchedule, CashFlow\RecurringCostReader}`, `Strategy\Planning`, `Workforce\Costs\Outlook`. **It is extended; there is no second budget.** What stands there goes on as it was, a budget of today is version 1 of itself.
+
+**Builds**
+- Versions: `budget_versions` (state `draft, asked, approved, replaced`, who, when, why, the ground it was made of), approval in the one approval center (`enterprise.plan_budgets` writes, somebody else approves), an approved one never changes; a revision stands beside the original and both are shown; months, quarters and years over the calendar of the company, spread evenly, by last year or by hand.
+- Dimensions beside those that are there: line of business, project, department, category of cost, channel, campaign, supplier, service. A budget belongs to one company; a plan of a group is a sum of plans, with rates and what stands between companies named.
+- Actual: by the figure and basis the budget names (recognised, billed, paid, ordered: one of them), currency and tax alike; commitments apart (orders to suppliers, subscriptions with their next bills, rents, tax days of V4, payouts owed: from `OpenItemSchedule`, `CommitmentSchedule`, `LegalPaymentSchedule`, `fabric_supplies`, `fabric_resources`), each once, with its paper; what is still free is budget less actual less committed.
+- Difference: amount and per cent, good or bad by the kind of figure, and what it is made of (number, price, mix, rate, day) only where the parts are known, with the rest named "not explained"; a category nobody told of is unknown and the total says so.
+- Rolling outlook: the months that were with their actuals, those to come from the forecasts that exist or by hand, with range; kept with its day; never written over an approved budget.
+- Marketing, clouds, buying and treasury bring their plans in as subjects of the one budget; `Limits` for a guardian: 80 %, 100 %, or pace, as approved.
+- Views (areas `treasury`, `operations`, and in the tower): plan against what happened, what is committed and when, what is due (one list with paper and day), outlook. The existing budget pages learn versions, web and phone.
+
+**Hold by tests**: 50 / 57 / 7 / 14 %; a revision in June and a report of May made again; a commitment that becomes an invoice counts once; two companies of which one plans in dollars; a budget over a cost that a reader may not see; a budget of before this release, unchanged on every page and phone of the release before; a cost with tax beside one without; a plan nobody approved is not measured against.

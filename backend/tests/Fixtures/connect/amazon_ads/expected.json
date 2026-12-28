@@ -1,0 +1,205 @@
+{
+  "@key": "amzn1.ads-account.g.invented1",
+  "@currency": "AED",
+  "@zone": "Asia/Dubai",
+  "@storages": [
+    "madeup-reports-eu.s3.eu-west-1.amazonaws.com"
+  ],
+  "ad_days": [
+    {
+      "key": "2026-10-23|c-ae|AED",
+      "seen_at": null,
+      "values": {
+        "on_day": "2026-10-23",
+        "campaign_key": "c-ae",
+        "currency": "AED",
+        "spend": "75.25",
+        "shown": 1000,
+        "clicks": 50,
+        "is_final": true
+      },
+      "children": {
+        "ad_claims": [
+          {
+            "key": "click",
+            "action": "purchase",
+            "model": "click",
+            "number": "4",
+            "value": "320.5",
+            "currency": "AED",
+            "is_counted": true
+          },
+          {
+            "key": "click_or_view",
+            "action": "purchase",
+            "model": "click_or_view",
+            "number": "5",
+            "value": "390",
+            "currency": "AED",
+            "is_counted": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "2026-12-22|c-ae|AED",
+      "seen_at": null,
+      "values": {
+        "on_day": "2026-12-22",
+        "campaign_key": "c-ae",
+        "currency": "AED",
+        "spend": "11.4",
+        "shown": 200,
+        "clicks": 8,
+        "is_final": false
+      },
+      "children": {
+        "ad_claims": [
+          {
+            "key": "click",
+            "action": "purchase",
+            "model": "click",
+            "number": "0",
+            "value": "0",
+            "currency": "AED",
+            "is_counted": true
+          },
+          {
+            "key": "click_or_view",
+            "action": "purchase",
+            "model": "click_or_view",
+            "number": "1",
+            "value": "60",
+            "currency": "AED",
+            "is_counted": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "2026-12-22|c-sa|SAR",
+      "seen_at": null,
+      "values": {
+        "on_day": "2026-12-22",
+        "campaign_key": "c-sa",
+        "currency": "SAR",
+        "spend": "5",
+        "shown": 90,
+        "clicks": 3,
+        "is_final": false
+      },
+      "children": {
+        "ad_claims": [
+          {
+            "key": "click",
+            "action": "purchase",
+            "model": "click",
+            "number": null,
+            "value": null,
+            "currency": "SAR",
+            "is_counted": true
+          },
+          {
+            "key": "click_or_view",
+            "action": "purchase",
+            "model": "click_or_view",
+            "number": null,
+            "value": null,
+            "currency": "SAR",
+            "is_counted": false
+          }
+        ]
+      }
+    }
+  ],
+  "campaigns": [
+    {
+      "key": "c-ae",
+      "seen_at": null,
+      "values": {
+        "level": "campaign",
+        "name": "شتاء",
+        "state": "on",
+        "said_state": "ENABLED",
+        "purpose": "SPONSORED_PRODUCTS",
+        "kind": "shopping",
+        "starts_on": "2026-10-01",
+        "ends_on": null,
+        "currency": "AED",
+        "budget_day": "40",
+        "budget_all": null,
+        "bidding": "SALES_DOWN_ONLY",
+        "countries": [
+          "AE"
+        ]
+      },
+      "children": {}
+    },
+    {
+      "key": "c-sa",
+      "seen_at": null,
+      "values": {
+        "level": "campaign",
+        "name": "شتاء الرياض",
+        "state": "paused",
+        "said_state": "PAUSED",
+        "purpose": "SPONSORED_PRODUCTS",
+        "kind": "shopping",
+        "starts_on": "2026-10-01",
+        "ends_on": null,
+        "currency": "SAR",
+        "budget_day": "55.5",
+        "budget_all": null,
+        "bidding": "SALES_DOWN_ONLY",
+        "countries": [
+          "SA"
+        ]
+      },
+      "children": {}
+    },
+    {
+      "key": "c-b",
+      "seen_at": null,
+      "values": {
+        "level": "campaign",
+        "name": "Winter brand",
+        "state": "ended",
+        "said_state": "ARCHIVED",
+        "purpose": "SPONSORED_BRANDS",
+        "kind": "shopping",
+        "starts_on": "2026-11-01",
+        "ends_on": "2026-11-30",
+        "currency": "AED",
+        "budget_day": null,
+        "budget_all": "900",
+        "bidding": "MANUAL",
+        "countries": [
+          "AE"
+        ]
+      },
+      "children": {}
+    },
+    {
+      "key": "c-d",
+      "seen_at": null,
+      "values": {
+        "level": "campaign",
+        "name": "Seen again",
+        "state": "draft",
+        "said_state": "DRAFT",
+        "purpose": "SPONSORED_DISPLAY",
+        "kind": "display",
+        "starts_on": null,
+        "ends_on": null,
+        "currency": "EGP",
+        "budget_day": null,
+        "budget_all": null,
+        "bidding": null,
+        "countries": [
+          "EG"
+        ]
+      },
+      "children": {}
+    }
+  ]
+}

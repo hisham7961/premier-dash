@@ -22,7 +22,6 @@ use App\Domain\Legal\Risk\FinePayments;
 use App\Models\LegalCost;
 use App\Models\LegalEntity;
 use App\Models\LegalRiskFine;
-use Illuminate\Support\Facades\DB;
 
 /**
  * The legal costs and fines a cash statement has to name, from the registers each company keeps of them.
@@ -45,7 +44,7 @@ final readonly class LegalCostsInCash implements LegalPaymentSource
             return [];
         }
 
-        $books = $this->booksOf($context);
+        $books = EntityBooks::ofThoseWhoHold($context->companyIds, $context->user);
         // Turning a part of the center off ends nothing that is owed. Only the way to its page goes.
         $costs = $this->states->awake('cases', array_keys($books));
         $fines = $this->states->awake(CapabilityRegister::RISKS, array_keys($books));
@@ -153,23 +152,5 @@ final readonly class LegalCostsInCash implements LegalPaymentSource
         }
 
         return $owed;
-    }
-
-    /** @return array<int, list<int>> the books of each company at law behind this statement, by its id */
-    private function booksOf(MetricContext $context): array
-    {
-        $verified = static fn () => DB::table('legal_entity_companies')->where('link_state', 'verified');
-        $books = [];
-
-        $links = $verified()
-            ->whereIn('legal_entity_id', $verified()->whereIn('company_id', $context->companyIds)->select('legal_entity_id'))
-            ->orderBy('legal_entity_id')->orderBy('company_id')->distinct()
-            ->get(['legal_entity_id', 'company_id']);
-
-        foreach ($links as $link) {
-            $books[(int) $link->legal_entity_id][] = (int) $link->company_id;
-        }
-
-        return $context->user === null ? $books : array_intersect_key($books, array_flip(LegalEntityContext::grantedTo($context->user)));
     }
 }

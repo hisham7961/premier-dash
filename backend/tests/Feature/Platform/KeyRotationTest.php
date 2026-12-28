@@ -86,6 +86,10 @@ final class KeyRotationTest extends TestCase
 
         // Where it is done by hand, and what for.
         $byHand = [
+            'app/Domain/Connect/Hooks/Door.php' => ['connect_deliveries'],
+            // The word a person takes along to a provider's page, kept for ten minutes and no longer than that.
+            'app/Domain/Connect/Way/Consent.php' => [],
+            'app/Domain/Fabric/Intake/Reads.php' => ['fabric_ledger_entries', 'fabric_movements'],
             'app/Domain/Legal/Status/ObligationJudge.php' => ['legal_obligation_contributions', 'legal_obligation_evaluations'],
             'app/Domain/Platform/EncryptedAtRest.php' => [],
             // Kept nowhere: the note of an advice goes to whoever opens its form and comes back within a day.

@@ -57,7 +57,7 @@ return static function (LegalDemoWorld $world): void {
 
         if (isset($advice[3])) {
             $center->say($owner, 'POST', "presence/advice/{$advice[3]['id']}/task", ['until' => $center->day(-10)]);
-            $center->say($owner, 'PUT', "presence/advice/{$advice[3]['id']}/draft", ['language' => 'ar', 'text' => 'نقبل الإرجاع خلال أربعة عشر يومًا في غلافه الأصلي.']);
+            $center->say($owner, 'PUT', "presence/advice/{$advice[3]['id']}/draft", ['language' => 'ar', 'text' => 'نقبل الإرجاع خلال أربعة عشر يوماً في غلافه الأصلي.']);
         }
     });
 };

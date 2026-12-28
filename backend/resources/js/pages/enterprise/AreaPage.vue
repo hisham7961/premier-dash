@@ -1,0 +1,103 @@
+<script setup>
+/*
+ * One of the nine areas of the center: its pages as a short table of contents, and the one that is open. The first
+ * opens first, and the last one read when somebody comes back. The server says whether the area is open to this reader
+ * and what stands in it; while nothing does, the page says why and where the first step is. The tower shows the other
+ * areas and the companies as well.
+ */
+import { computed, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import AreasOfTheCenter from '../../components/enterprise/AreasOfTheCenter.vue';
+import CompaniesOfTheCenter from '../../components/enterprise/CompaniesOfTheCenter.vue';
+import EnterprisePage from '../../components/enterprise/EnterprisePage.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
+import ResourceState from '../../components/ResourceState.vue';
+import UiButton from '../../components/UiButton.vue';
+import StateBlock from '../../components/StateBlock.vue';
+import ViewContents from '../../components/enterprise/ViewContents.vue';
+import ViewPage from '../../components/enterprise/ViewPage.vue';
+import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { formatList } from '../../lib/format.js';
+import { pagesWithin } from '../../lib/enterprise/center.js';
+import { sentenceOf } from '../../lib/strategy/words.js';
+import { useCompaniesInView, useEnterpriseResource, useEnterpriseView } from '../../composables/useEnterpriseView.js';
+import { useEnterpriseStore } from '../../stores/enterprise.js';
+import { useEnterpriseViewsStore } from '../../stores/enterpriseViews.js';
+import { useI18n } from '../../i18n/index.js';
+import { useOpenable } from '../../composables/useOpenable.js';
+
+const { t, locale } = useI18n();
+const opens = useOpenable();
+const store = useEnterpriseStore();
+const read = useEnterpriseViewsStore();
+const route = useRoute();
+const router = useRouter();
+const { id, key } = route.meta.page;
+const here = route.path;
+const inView = useCompaniesInView();
+const { scope } = useEnterpriseView();
+
+const area = computed(() => store.told?.data?.areas.find((one) => one.key === key) ?? null);
+const isReady = computed(() => area.value?.state === 'ready');
+const isTower = key === 'tower';
+/** Where systems are connected the way to connect one stands at the head, for whoever may. */
+const begins = computed(() => (key === 'integrations' && scope.value?.kind === 'company' && opens('/enterprise/integrations/catalogue', 'connect') !== null ? { path: '/enterprise/integrations/catalogue', query: { entity: String(scope.value.id) } } : null));
+/** What an area with nothing in it waits for, each said of the companies it is true of and of no other. */
+const waits = computed(() => {
+    const of = { noSource: [], notActive: [], noView: [] };
+    inView.value.forEach((one) => of[one.sources === 0 ? 'noSource' : one.sources_active === 0 ? 'notActive' : 'noView'].push(asWritten(inLocale(one, 'name', locale.value))));
+
+    return Object.entries(of).filter(([, names]) => names.length > 0).map(([why, names]) => ({ why, said: t(`enterprise.base.area.${why}`, { companies: formatList(names, locale.value) }) }));
+});
+const hasFirstStep = computed(() => key !== 'integrations' && waits.value.some(({ why }) => why !== 'noView'));
+const said = (words) => words?.[locale.value] ?? words?.en ?? null;
+
+const offered = useEnterpriseResource((ask) => ask('/views', { area: key }), { ready: () => isReady.value });
+const views = computed(() => offered.data.value?.data?.views ?? []);
+/** Pages of their own that belong here too, each where this reader may open it. */
+const besides = computed(() => pagesWithin(id).filter(({ to }) => opens(to) !== null).map(({ to, name }) => ({ to, name: t(name) })));
+/** Not before the views are known, or the list would grow under the eyes of whoever reads it. */
+const isListed = computed(() => (!isReady.value || offered.data.value !== null) && (besides.value.length > 0 || views.value.length > 1));
+const whose = computed(() => (scope.value === null ? null : scope.value.kind === 'group' ? scope.value.ids.join(',') : String(scope.value.id)));
+
+/** The one the address names, even where the contents do not: whether it is theirs is the server's to say. Else the last one read, else the first. */
+const open = computed((before) => {
+    if (route.path !== here) return before ?? null;
+    if (typeof route.query.view === 'string' && route.query.view !== '') return route.query.view;
+
+    return (views.value.find((one) => one.key === read.last[key]) ?? views.value[0])?.key ?? null;
+});
+watch([open, views], () => { if (views.value.some((one) => one.key === open.value)) read.remember(key, open.value); }, { immediate: true });
+</script>
+
+<template>
+  <EnterprisePage :title="t(`enterprise.base.pages.${key}`)" :subtitle="sentenceOf(area?.about, locale)">
+    <template v-if="begins" #actions><UiButton size="sm" variant="primary" @click="router.push(begins)">{{ t('enterprise.center.pages.catalogue') }}</UiButton></template>
+    <StateBlock v-if="area === null" state="missing" :title="t('enterprise.base.area.missing')" />
+    <div v-else class="area" :class="{ 'area--listed': isListed }">
+      <ViewContents v-if="isListed" :views="views" :besides="besides" :open="open" />
+      <StateBlock v-if="area.state === 'closed'" state="forbidden" :title="t('enterprise.base.area.closed')" :body="said(area.needs)" />
+      <StateBlock
+        v-else-if="area.state === 'empty'" state="empty" :title="t('enterprise.base.area.emptyTitle')"
+        :body="waits.map(({ said: sentence }) => sentence).join(' ')"
+      >
+        <OpenableLink v-if="hasFirstStep" class="area__way" to="/enterprise/integrations">{{ t('enterprise.base.area.toIntegrations') }}</OpenableLink>
+      </StateBlock>
+      <ResourceState v-else :resource="offered" :rows="6">
+        <ViewPage v-if="open !== null && whose !== null" :key="open" class="area__view" :view="open" :companies="whose" />
+      </ResourceState>
+    </div>
+
+    <template v-if="isTower && store.told">
+      <AreasOfTheCenter :areas="store.told.data.areas" />
+      <CompaniesOfTheCenter :companies="store.companies" />
+    </template>
+  </EnterprisePage>
+</template>
+
+<style scoped>
+.area__way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.area { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.area__view { min-width: 0; }
+@media (min-width: 1680px) { .area--listed { grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; } }
+</style>

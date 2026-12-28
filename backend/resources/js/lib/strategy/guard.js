@@ -6,11 +6,11 @@ import { formatDate, formatDateRange, formatNumber, quantityDecimals } from '../
 import { formatPercent, formatPoints } from '../money.js';
 import { inLocale } from '../bilingual.js';
 
-export const GUARDIANS = ['revenue', 'profit', 'customer', 'inventory', 'supplier', 'cash', 'market', 'operational'];
+export const GUARDIANS = ['revenue', 'profit', 'customer', 'inventory', 'supplier', 'cash', 'market', 'operational', 'sources', 'marketing', 'commerce', 'treasury', 'supply', 'technology', 'excellence', 'enterprise'];
 export const SEVERITIES = ['critical', 'high', 'medium', 'low'];
 export const INCIDENT_STATES = ['open', 'taken', 'snoozed', 'muted', 'settled', 'closed'];
 export const REMEDY_STATES = ['waiting', 'approved', 'underway', 'done', 'measured', 'refused', 'dropped'];
-export const VERDICTS = ['right', 'false_alarm', 'known'];
+export const VERDICTS = ['right', 'false_alarm', 'known', 'not_worth_it'];
 export const CADENCES = ['daily', 'weekly', 'monthly', 'quarterly'];
 export const SENSITIVITIES = ['calm', 'normal', 'keen'];
 
@@ -46,6 +46,14 @@ export function changeOf(change, inPoints, locale) {
 export const percentOf = (value, locale, signed = false) => formatPercent(value, { locale, signed, decimals: Math.min(quantityDecimals(value), 2) });
 
 export const plainOf = (value, locale) => formatNumber(value, { locale, decimals: Math.min(quantityDecimals(value), 2) });
+
+/** What a guardian costs in a day, for a sentence: seconds become minutes once there are enough of them. */
+export function costOf({ seconds_a_day: seconds, minutes_allowed: allowed, looks_at_most: looks, questions, is_measured: isMeasured }, locale) {
+    const plain = (value) => formatNumber(value, { locale });
+    const isLong = Number(seconds) >= 90;
+
+    return { unit: isLong ? 'minutes' : 'seconds', time: plain(Math.max(1, Math.round(Number(seconds) / (isLong ? 60 : 1)))), looks: plain(looks), questions: plain(questions), allowed: allowed === null ? null : plain(allowed), isMeasured };
+}
 
 /** The hour a guardian begins at, as a clock shows it. */
 export const hourOf = (hour) => `${String(hour).padStart(2, '0')}:00`;

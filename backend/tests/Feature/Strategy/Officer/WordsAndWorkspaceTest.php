@@ -102,7 +102,7 @@ final class WordsAndWorkspaceTest extends TestCase
         $this->bindTheScript(['The plan opens 40 shops.']);
         self::assertNull($this->worded($this->record(), $this->asker, 'en'), 'A model was paid for a company that has no approved budget.');
         $this->budgetFor($this->ours, ['paid_sources' => ['scripted']]);
-        $this->bindTheScript(['The plan opens 40 shops.', 'تفتح الخطة ٤٠ متجرًا.', 'The plan opens 41 shops.', 'The plan opens 40 shops and 3 more.']);
+        $this->bindTheScript(['The plan opens 40 shops.', 'تفتح الخطة ٤٠ متجراً.', 'The plan opens 41 shops.', 'The plan opens 40 shops and 3 more.']);
         $words = fn (string $in) => $this->worded($this->record(), $this->asker, $in);
 
         self::assertSame(['The plan opens 40 shops.', 'en'], [($one = $words('en'))?->text, $one?->language]);

@@ -94,6 +94,7 @@ return [
         'sign' => 'It signs nothing.',
         'file_with_government' => 'It files nothing with an authority.',
         'write_odoo' => 'It changes nothing in Odoo.',
+        'change_account' => 'It changes nothing in a platform, a cloud or any other account outside, and gives no key to anybody.',
         'change_rights' => 'It gives nobody more permissions or budget.',
     ],
     'priority' => [
@@ -155,6 +156,7 @@ return [
     ],
     // What stands in the way of the work itself is said as the board of work says it.
     'problems' => [
+        'state_moved' => 'What this request was about has changed since. Look at it as it is now.',
         'needs_the_right_to_decide' => 'A strategic result is decided by somebody who may approve strategy. A legal one is decided by somebody who may approve legal matters and did not ask for it.',
         'risk_is_put_too_low' => 'A step is of a kind that always carries more risk than this.',
         'not_yours_to_do' => 'This is for whoever asked for it, answers for it or may begin plans here.',

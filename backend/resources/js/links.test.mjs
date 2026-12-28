@@ -59,6 +59,11 @@ const NO_MORE_THAN_ITSELF = {
     'components/workforce/arrange/Workshop.vue': ['workforce.rooms.arrange', ['workforce.rooms']],
     'components/workforce/ops/CountLinks.vue': ['workforce.tower', ['workforce.tower.count']],
     'pages/workforce/academy/MaterialsPage.vue': ['workforce.materials', ['workforce.material']],
+    'pages/enterprise/files/FilesPage.vue': ['enterprise.files', ['enterprise.file']],
+    'pages/enterprise/assure/BeginImprovementPage.vue': ['enterprise.improvement.new', ['enterprise.improvement']],
+    'pages/enterprise/keep/WriteProcedurePage.vue': ['enterprise.procedure.new', ['enterprise.procedure']],
+    'pages/enterprise/plan/BudgetPage.vue': ['enterprise.budget', ['enterprise.budget', 'enterprise.budgets']],
+    'pages/enterprise/hub/EventsPage.vue': ['enterprise.events', ['enterprise.event', 'enterprise.follows']],
 };
 
 /** What is drawn or followed only after somebody was asked. */
@@ -74,6 +79,11 @@ const ASKED_ANOTHER_WAY = {
     'components/SearchBox.vue': 'the server leaves out what the reader may not open',
     'components/center/CenterNav.vue': 'given the pages of its centre, about which its caller has asked',
     'components/center/CenterNavSheet.vue': 'the same pages again',
+    'components/enterprise/connect/StreamList.vue': 'to another part of the page it stands on',
+    'components/enterprise/connect/WordsNobodyKnows.vue': 'to what its reader has just added a word to, beside the server\'s word on whether they may',
+    'components/enterprise/ViewContents.vue': 'the server lists only the views its reader may open, and the area asks before it hands over a page of its own',
+    'pages/enterprise/builder/ConnectorsPage.vue': 'what is being written is listed only where the server says that its reader sees it, and a version asks for no more than the list',
+    'pages/enterprise/builder/VersionPage.vue': 'to what its reader has just begun to write, beside the server\'s word on what they may do',
     'components/AnswerOffer.vue': 'to what the reader has just made',
     'components/AskPanel.vue': 'the panel is opened by whoever may ask',
     'components/notices/NoticeRow.vue': 'given by the page that lists the notices, which asks',

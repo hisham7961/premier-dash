@@ -1,0 +1,148 @@
+{
+ "@settings": {
+  "project": "invented-project",
+  "dataset": "billing",
+  "table": "gcp_billing_export_v1_0A1B2C_3D4E5F_6A7B8C",
+  "place": "EU",
+  "billed_in": "USD",
+  "export": "invented-billing"
+ },
+ "@key": "invented-project",
+ "@currency": "USD",
+ "@zone": "UTC",
+ "cost_lines": [
+  {
+   "key": "2026-12-01|202612|Compute Engine|invented-project|USD|regular|regular",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "Compute Engine",
+    "project_key": "invented-project",
+    "amount": "12.345678",
+    "currency": "USD",
+    "bill": "202612",
+    "category": "compute",
+    "kind": "usage",
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-01|202612|Compute Engine|invented-project|USD|regular|credit",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "Compute Engine",
+    "project_key": "invented-project",
+    "amount": "-2.1",
+    "currency": "USD",
+    "bill": "202612",
+    "category": "credit",
+    "kind": "credit",
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-01|202612|Invoice|invented-project|USD|tax|tax",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "Invoice",
+    "project_key": "invented-project",
+    "amount": "1.05",
+    "currency": "USD",
+    "bill": "202612",
+    "category": "tax",
+    "kind": "tax",
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-02|202612|Vertex AI|invented-project|USD|regular|regular",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "service": "Vertex AI",
+    "project_key": "invented-project",
+    "amount": "0.000124",
+    "currency": "USD",
+    "bill": "202612",
+    "category": "ai",
+    "kind": "usage",
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "2026-11-30|202612|Cloud Storage|invented-project|USD|adjustment|adjustment",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-11-30",
+    "service": "Cloud Storage",
+    "project_key": "invented-project",
+    "amount": "-0.40",
+    "currency": "USD",
+    "bill": "202612",
+    "category": "storage",
+    "kind": "refund",
+    "is_estimate": true
+   },
+   "children": []
+  }
+ ],
+ "resources": [
+  {
+   "key": "instance:9001",
+   "seen_at": null,
+   "values": {
+    "kind": "server",
+    "name": "till-web",
+    "region": "europe-west1-b",
+    "made_at": "2026-02-01T18:00:00Z",
+    "state": "on",
+    "project_key": "till"
+   },
+   "children": []
+  },
+  {
+   "key": "instance:9002",
+   "seen_at": null,
+   "values": {
+    "kind": "server",
+    "name": "old",
+    "region": "europe-west1-b",
+    "made_at": "2026-02-01T18:00:00Z",
+    "state": "off"
+   },
+   "children": []
+  },
+  {
+   "key": "disk:9001",
+   "seen_at": null,
+   "values": {
+    "kind": "volume",
+    "name": "till-web",
+    "region": "europe-west1-b",
+    "made_at": "2026-02-01T18:00:00Z",
+    "state": "on",
+    "disk_gb": 50
+   },
+   "children": []
+  },
+  {
+   "key": "disk:9003",
+   "seen_at": null,
+   "values": {
+    "kind": "volume",
+    "name": "forgotten",
+    "region": "europe-west1-b",
+    "made_at": "2026-02-01T18:00:00Z",
+    "state": "off",
+    "disk_gb": 200
+   },
+   "children": []
+  }
+ ]
+}

@@ -335,6 +335,12 @@ final class Unavailable
      */
     public const MONTHS_WITHOUT_ENTRIES = 'months_without_entries';
 
+    /** Nobody who is asked tells it: no store, bank, carrier or platform of these companies ever said anything of it. */
+    public const NO_SOURCE_TELLS_IT = 'no_source_tells_it';
+
+    /** The books of the mirror hold nothing of these companies, because none of them is kept in Odoo. */
+    public const NO_ACCOUNTS_CONNECTED = 'no_accounts_connected';
+
     /**
      * Why a figure is not there, said once.
      *
@@ -355,6 +361,12 @@ final class Unavailable
         return $saidByItsDetail && $figure->detail !== null && $figure->detailAr !== null
             ? ['en' => $figure->detail, 'ar' => $figure->detailAr]
             : self::describe((string) $figure->reason, $figure->detail, $figure->detailAr);
+    }
+
+    /** Whether it is one of the reasons, and so has a sentence of its own. */
+    public static function isKnown(string $reason): bool
+    {
+        return in_array($reason, (new \ReflectionClass(self::class))->getConstants(), true);
     }
 
     /**
@@ -549,6 +561,14 @@ final class Unavailable
             self::NOT_SAID_BY_OWN_ENTRIES => [
                 'en' => 'These figures would come out of the entries of the company\'s own books, and an entry does not say this.',
                 'ar' => 'كان هذا الرقم سيُستخرج من قيود دفاتر الشركة نفسها، والقيد لا يذكر هذا.',
+            ],
+            self::NO_SOURCE_TELLS_IT => [
+                'en' => 'No connected source of these companies tells anything of this.',
+                'ar' => 'لا يوجد مصدر متصل لهذه الشركات يذكر شيئاً عن هذا.',
+            ],
+            self::NO_ACCOUNTS_CONNECTED => [
+                'en' => 'This company is not kept in Odoo here, so nothing of its accounting, tax or compliance is known from the books.',
+                'ar' => 'هذه الشركة غير مرتبطة بأودو هنا، فلا يُعرف من الدفاتر شيء عن محاسبتها أو ضريبتها أو امتثالها.',
             ],
             self::MONTHS_WITHOUT_ENTRIES => [
                 'en' => 'The entries of the company\'s own books say nothing of some of these months, so what the whole comes to is not known.',

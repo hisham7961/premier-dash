@@ -134,6 +134,9 @@ class _CostBudgetState extends State<CostBudget> {
     final strings = Strings.of(context);
     final year = mapOf(budget['year']);
     final set = mapOrNull(budget['set']);
+    // What two people agreed on has a version, and is changed by another one.
+    final agreed = rowsOf(budget['periods']).where((one) => one['version'] != null).lastOrNull;
+    final version = mapOrNull(agreed?['version']);
     final gone = Metric.from(year['consumption_percent']);
     final figures = [
       (_word(strings, 'planned'), Metric.from(year['budget'])),
@@ -144,7 +147,10 @@ class _CostBudgetState extends State<CostBudget> {
     return [
       for (final (label, metric) in figures) AmountLine(label, metric),
       if (gone.isAvailable) ...[
-        ProgressBar(percent: _percentOf(gone), tone: _toneOf(context, _percentOf(gone), set)),
+        ProgressBar(
+          percent: _percentOf(gone),
+          tone: _toneOf(context, _percentOf(gone), set ?? agreed),
+        ),
         ...remarksOf(context, [
           _word(strings, 'gone', {'share': isolated('${gone.raw}%')}),
         ]),
@@ -152,6 +158,14 @@ class _CostBudgetState extends State<CostBudget> {
       ...remarksOf(context, [
         for (final note in figureNotes(figures, strings)) note.text,
         accounts,
+        if (version != null)
+          switch (version['approved_at']) {
+            final String at => strings('budgets.version', {
+              'number': version['number'],
+              'day': isolated(formatsOf(context).date(at.substring(0, 10))),
+            }),
+            _ => strings('budgets.versionWasThere', {'number': version['number']}),
+          },
         set?['note'] as String?,
       ]),
       if (_maySet && set != null)
@@ -198,7 +212,7 @@ class _CostBudgetState extends State<CostBudget> {
         ),
       ],
       acts: [
-        if (_maySet)
+        if (_maySet && month['version'] == null)
           PageAct.asking(
             strings('legal.compliance.revise'),
             (context) => _desk.ask(

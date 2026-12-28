@@ -1,0 +1,29 @@
+{
+ "returns": [
+  {
+   "id": "r-1",
+   "changed_at": "2026-12-22T20:00:00Z",
+   "order": "9001",
+   "kind": "refund",
+   "stage": "refunded",
+   "reason": "size",
+   "currency": "KWD",
+   "amount": "5.625",
+   "shipping_back": "0.000",
+   "fee": "0.000",
+   "made_at": "2026-12-22T20:00:00Z",
+   "closed_at": "2026-12-22T20:05:00Z",
+   "lines": [
+    {
+     "id": "1",
+     "line": "1",
+     "sku": "ABC-RED",
+     "quantity": 1,
+     "amount": "5.625"
+    }
+   ]
+  }
+ ],
+ "more": false,
+ "next": null
+}

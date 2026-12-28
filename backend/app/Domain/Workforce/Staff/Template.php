@@ -23,6 +23,7 @@ final readonly class Template
      * @param  list<string>  $fits  activities of a company it is for; none named fits every company
      * @param  list<string>  $needs  data it can do little without, as keys of `workforce_staff.needs`
      * @param  array{cast: string, cloth: string, accent: string}  $look
+     * @param  array<int, list<string>>  $learned  skills by the version that brought them; the others are there from the first
      */
     public function __construct(
         public string $key,
@@ -45,7 +46,14 @@ final readonly class Template
         public string $rhythm,
         public string $risk,
         public array $look,
+        public array $learned = [],
     ) {}
+
+    /** @return list<string> what came to it after this version of it */
+    public function learnedSince(int $version): array
+    {
+        return array_merge(...array_values(array_filter($this->learned, static fn (int $one): bool => $one > $version, ARRAY_FILTER_USE_KEY)));
+    }
 
     /**
      * Whether it is for a company that does these things. Null where nobody has said what the company does.

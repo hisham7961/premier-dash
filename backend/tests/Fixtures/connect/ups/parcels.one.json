@@ -1,0 +1,135 @@
+{
+  "trackResponse": {
+    "shipment": [
+      {
+        "inquiryNumber": "1Z0000000000000101",
+        "package": [
+          {
+            "trackingNumber": "1Z0000000000000101",
+            "activity": [
+              {
+                "date": "20261220",
+                "time": "104200",
+                "gmtDate": "20261220",
+                "gmtTime": "104200",
+                "gmtOffset": "+00:00",
+                "location": {
+                  "address": {
+                    "city": "KUWAIT",
+                    "countryCode": "KW"
+                  },
+                  "slic": "0000"
+                },
+                "status": {
+                  "type": "D",
+                  "code": "FS",
+                  "description": "Invented step",
+                  "statusCode": "000"
+                }
+              },
+              {
+                "date": "20261220",
+                "time": "51000",
+                "gmtDate": "20261220",
+                "gmtTime": "51000",
+                "gmtOffset": "+00:00",
+                "location": {
+                  "address": {
+                    "city": "KUWAIT",
+                    "countryCode": "KW"
+                  },
+                  "slic": "0000"
+                },
+                "status": {
+                  "type": "I",
+                  "code": "OT",
+                  "description": "Invented step",
+                  "statusCode": "000"
+                }
+              },
+              {
+                "date": "20261218",
+                "time": "143000",
+                "gmtDate": "20261218",
+                "gmtTime": "143000",
+                "gmtOffset": "+00:00",
+                "location": {
+                  "address": {
+                    "city": "DUBAI",
+                    "countryCode": "AE"
+                  },
+                  "slic": "0000"
+                },
+                "status": {
+                  "type": "P",
+                  "code": "ZZ",
+                  "description": "Invented step",
+                  "statusCode": "000"
+                }
+              }
+            ],
+            "currentStatus": {
+              "type": "D",
+              "code": "FS",
+              "description": "Invented step",
+              "statusCode": "000"
+            },
+            "packageAddress": [
+              {
+                "type": "ORIGIN",
+                "address": {
+                  "city": "DUBAI",
+                  "countryCode": "AE",
+                  "country": "AE"
+                }
+              },
+              {
+                "type": "DESTINATION",
+                "address": {
+                  "city": "KUWAIT",
+                  "countryCode": "KW",
+                  "country": "KW"
+                }
+              }
+            ],
+            "packageCount": 2,
+            "service": {
+              "code": "065",
+              "description": "Invented service"
+            },
+            "deliveryDate": [
+              {
+                "type": "DEL",
+                "date": "20261220"
+              },
+              {
+                "type": "SDD",
+                "date": "20261221"
+              }
+            ],
+            "weight": {
+              "unitOfMeasurement": "KGS",
+              "weight": "1.25"
+            },
+            "paymentInformation": [
+              {
+                "type": "COD",
+                "amount": "12.345",
+                "currency": "KWD",
+                "paid": true,
+                "id": "INVENTED"
+              },
+              {
+                "type": "ICOD",
+                "amount": "3.00",
+                "currency": "KWD",
+                "paid": false,
+                "id": "INVENTED2"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

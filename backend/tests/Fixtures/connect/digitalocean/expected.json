@@ -1,0 +1,151 @@
+{
+ "@key": "5df3e3004a17e242b7c20ca6c9fc25b701a47ece",
+ "@currency": "USD",
+ "@zone": "UTC",
+ "cost_lines": [
+  {
+   "key": "2026-12-01|Droplets|usage",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "Droplets",
+    "category": "compute",
+    "kind": "usage",
+    "amount": "4.80",
+    "currency": "USD",
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-01|Droplets|discount",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "Droplets",
+    "category": "credit",
+    "kind": "credit",
+    "amount": "-0.30",
+    "currency": "USD",
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-01|Droplets|credit",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "Droplets",
+    "category": "credit",
+    "kind": "credit",
+    "amount": "-1.00",
+    "currency": "USD",
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-01|Spaces Subscription|usage",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "Spaces Subscription",
+    "category": "storage",
+    "kind": "usage",
+    "amount": "0.16",
+    "currency": "USD",
+    "is_estimate": true
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-02|Managed Databases|usage",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "service": "Managed Databases",
+    "category": "database",
+    "kind": "usage",
+    "amount": "0.50",
+    "currency": "USD",
+    "is_estimate": true
+   },
+   "children": []
+  }
+ ],
+ "resources": [
+  {
+   "key": "droplet:3164444",
+   "seen_at": null,
+   "values": {
+    "kind": "server",
+    "name": "till-web",
+    "region": "fra1",
+    "made_at": "2025-07-21T18:37:44Z",
+    "cpu": "1",
+    "memory_mb": 2048,
+    "disk_gb": 50,
+    "price_month": "12",
+    "currency": "USD",
+    "state": "on"
+   },
+   "children": []
+  },
+  {
+   "key": "droplet:3164445",
+   "seen_at": null,
+   "values": {
+    "kind": "server",
+    "name": "old",
+    "region": "fra1",
+    "made_at": "2025-07-21T18:37:44Z",
+    "cpu": "1",
+    "memory_mb": 2048,
+    "disk_gb": 50,
+    "price_month": "12",
+    "currency": "USD",
+    "state": "off"
+   },
+   "children": []
+  },
+  {
+   "key": "volume:506f",
+   "seen_at": null,
+   "values": {
+    "kind": "volume",
+    "name": "till-data",
+    "region": "fra1",
+    "made_at": "2025-08-02T17:00:49Z",
+    "disk_gb": 100,
+    "state": "on"
+   },
+   "children": []
+  },
+  {
+   "key": "volume:506e",
+   "seen_at": null,
+   "values": {
+    "kind": "volume",
+    "name": "forgotten",
+    "region": "fra1",
+    "made_at": "2025-08-02T17:00:49Z",
+    "disk_gb": 100,
+    "state": "off"
+   },
+   "children": []
+  },
+  {
+   "key": "database:9cc1",
+   "seen_at": null,
+   "values": {
+    "kind": "database",
+    "name": "till-books",
+    "region": "fra1",
+    "made_at": "2025-01-11T18:37:36Z",
+    "state": "on"
+   },
+   "children": []
+  }
+ ]
+}

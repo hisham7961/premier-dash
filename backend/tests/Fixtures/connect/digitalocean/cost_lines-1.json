@@ -1,0 +1,41 @@
+{
+ "periods": [
+  {
+   "period_start": "2026-12-01",
+   "period_end": "2026-12-01",
+   "gross_total": "1",
+   "net_total": "1",
+   "items": [
+    {
+     "name": "Droplets",
+     "gross": "4.80",
+     "discount": "-0.30",
+     "credit": "-1.00",
+     "net": "0"
+    },
+    {
+     "name": "Spaces Subscription",
+     "gross": "0.16",
+     "discount": "0.00",
+     "credit": "0.00",
+     "net": "0"
+    }
+   ]
+  },
+  {
+   "period_start": "2026-12-02",
+   "period_end": "2026-12-02",
+   "gross_total": "1",
+   "net_total": "1",
+   "items": [
+    {
+     "name": "Managed Databases",
+     "gross": "0.50",
+     "discount": "0.00",
+     "credit": "0.00",
+     "net": "0"
+    }
+   ]
+  }
+ ]
+}

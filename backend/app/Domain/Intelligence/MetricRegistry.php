@@ -16,6 +16,8 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Analytics\Support\UnitBasis;
 use App\Domain\Business\Subscriptions\SubscriptionSources;
 use App\Domain\Business\Subscriptions\SubscriptionState;
+use App\Domain\Intelligence\Metrics\MetricsOfAnArea;
+use App\Domain\Intelligence\Told\ToldHere;
 use App\Models\AccountingEntryLine;
 use App\Models\InvoiceItem;
 use App\Models\SalesOrderItem;
@@ -83,7 +85,7 @@ final class MetricRegistry
                 $m->source,
                 $m->valueType,
                 $m->aggregation,
-                $m->permission,
+                $m->needs(),
                 $m->expression,
                 $m->companions,
                 $m->joins,
@@ -141,9 +143,29 @@ final class MetricRegistry
         // holding stock valuation but not profit would be offered inventory turnover and told 403
         // when they asked for it, which is exactly what this method exists to prevent.
         return array_filter(
-            self::all(),
+            self::offered(),
             static fn (MetricDefinition $m): bool => self::readableBy($user, [$m->id]) !== [],
         );
+    }
+
+    /**
+     * Those somebody can answer where one looks now: without a connected source to ask, the figures of the books.
+     *
+     * @return array<string, MetricDefinition>
+     */
+    public static function offered(): array
+    {
+        return ToldHere::anything() ? self::all() : self::ofTheBooks();
+    }
+
+    /**
+     * The figures read from the books in Odoo, whatever else is connected.
+     *
+     * @return array<string, MetricDefinition>
+     */
+    public static function ofTheBooks(): array
+    {
+        return array_filter(self::all(), static fn (MetricDefinition $one): bool => ! FactSource::isTold($one->source));
     }
 
     /**
@@ -170,7 +192,7 @@ final class MetricRegistry
             }
 
             foreach ([$id, ...self::componentsOf($id)] as $needed) {
-                if (! $user->mayReadFiguresOf(self::get($needed)->permission)) {
+                if (! array_all(self::get($needed)->needs(), $user->mayReadFiguresOf(...))) {
                     return false;
                 }
             }
@@ -192,7 +214,7 @@ final class MetricRegistry
 
         foreach ($ids as $id) {
             foreach (is_string($id) && self::has($id) ? [$id, ...self::componentsOf($id)] : [] as $metric) {
-                $needed = [...$needed, ...Permissions::figuresNeed(self::get($metric)->permission)];
+                $needed = [...$needed, ...array_merge(...array_map(static fn (string $one): array => Permissions::figuresNeed($one), self::get($metric)->needs()))];
             }
         }
 
@@ -216,7 +238,7 @@ final class MetricRegistry
      *
      * @return list<string>
      */
-    private static function componentsOf(string $id): array
+    public static function componentsOf(string $id): array
     {
         $direct = self::get($id)->componentIds();
 
@@ -2524,10 +2546,28 @@ final class MetricRegistry
 
         $keyed = [];
 
-        foreach ($definitions as $definition) {
+        foreach ([...$definitions, ...self::ofTheAreas()] as $definition) {
             $keyed[$definition->id] = $definition;
         }
 
         return $keyed;
+    }
+
+    /**
+     * The figures over what connected sources tell, each area in a file of its own.
+     *
+     * @return list<MetricDefinition>
+     */
+    private static function ofTheAreas(): array
+    {
+        $found = [];
+
+        foreach (glob(__DIR__.'/Metrics/Of*.php') ?: [] as $file) {
+            /** @var class-string<MetricsOfAnArea> $area */
+            $area = __NAMESPACE__.'\\Metrics\\'.basename($file, '.php');
+            $found = [...$found, ...$area::all()];
+        }
+
+        return $found;
     }
 }

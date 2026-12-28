@@ -36,6 +36,9 @@ use App\Domain\Access\Permissions;
  */
 final class DrilldownRegistry
 {
+    /** What connected sources told. It is offered where one of them can be asked at all. */
+    public const TOLD_FACTS = 'told_facts';
+
     /** @var array<string, DrilldownTarget>|null */
     private static ?array $targets = null;
 
@@ -326,6 +329,22 @@ final class DrilldownRegistry
                 detailRoute: 'api.v1.legal.filings.show',
                 permission: Permissions::LEGAL_VIEW,
                 ranged: false,
+            ),
+            /*
+             * The facts of the connected sources behind a figure of the center, found by the figure's own rule. One address
+             * serves all of them, and is told by `figure` which one is opened.
+             */
+            new DrilldownTarget(
+                id: self::TOLD_FACTS,
+                label: 'What the sources told',
+                labelAr: 'ما ذكرته المصادر',
+                route: 'api.v1.enterprise.views.metrics.facts',
+                detailRoute: null,
+                permission: Permissions::ENTERPRISE_VIEW,
+                // It is asked for with the name of a figure and that figure's own days, which are called start and end there.
+                filters: [],
+                ranged: false,
+                under: 'companies',
             ),
         ];
 

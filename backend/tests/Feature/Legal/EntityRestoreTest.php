@@ -83,6 +83,41 @@ final class EntityRestoreTest extends TestCase
         self::assertSame('Settled since the copy was made', DB::table('legal_cases')->where('legal_entity_id', $this->lost->id)->value('title'));
     }
 
+    /** A wish that waited in the connectivity center waits for nobody after a restore: whoever still wants it asks again. */
+    #[Test]
+    public function what_waited_for_an_approval_in_the_connectivity_center_waits_no_more(): void
+    {
+        $its = ['legal_entity_id' => $this->lost->id];
+        $asked = DB::table('approvals')->insertGetId($its + ['operation' => 'legal.scenario.approve', 'scope_kind' => 'legal_entity', 'payload' => '{}', 'payload_digest' => str_repeat('b', 64), 'status' => 'pending', 'created_at' => now(), 'updated_at' => now()]);
+        $its += ['approval_id' => $asked];
+        $wish = $its + ['version' => 1, 'state' => 'proposed', 'why' => 'A record', 'proposed_by' => $this->owner->id, 'proposed_at' => now()];
+        $word = $its + ['version' => 1, 'state' => 'proposed', 'because' => 'A record', 'proposed_by' => $this->owner->id];
+        $waited = [
+            'enterprise_targets' => ['refused', $wish + ['process' => 'order_to_cash', 'measure' => 'hours', 'value' => '3', 'owner_id' => $this->owner->id, 'from_day' => '2026-01-01']],
+            'enterprise_processes' => ['refused', $wish + ['process' => 'order_to_cash', 'definition' => '{}']],
+            'fabric_case_rules' => ['refused', $wish + ['kind' => 'order_invoice', 'amount' => '1', 'currency' => 'KWD']],
+            'enterprise_supply_rules' => ['withdrawn', $wish + ['kind' => 'dividing', 'about' => 'orders', 'says' => '{}']],
+            'fabric_authorities' => ['withdrawn', $word + ['fact' => 'stock', 'from_day' => '2026-01-01', 'is_usual' => true, 'compared' => '[]']],
+            'fabric_trust_targets' => ['withdrawn', $word + ['dataset' => 'orders', 'fresh_minutes' => 60]],
+            'connect_manifests' => ['withdrawn', ['state' => 'waiting', 'version' => 1] + $its + ['key' => "own{$this->lost->id}_shop", 'told' => '{}', 'digest' => str_repeat('c', 64), 'because' => 'A record', 'authors' => json_encode([$this->owner->id]), 'proven' => '{}', 'written_by' => $this->owner->id, 'written_at' => now()]],
+        ];
+
+        foreach ($waited as $table => [, $row]) {
+            DB::table($table)->insert($row);
+        }
+
+        $this->takeACopy();
+        $this->lose($this->lost->id);
+        [$code, $said] = $this->restoreEntity($this->lost->id, ['--write' => true, '--by' => $this->owner->email]);
+
+        self::assertSame(0, $code, $said);
+        self::assertSame('withdrawn', DB::table('approvals')->where('id', $asked)->value('status'));
+
+        foreach ($waited as $table => [$comesBack]) {
+            self::assertSame([$comesBack], DB::table($table)->where('legal_entity_id', $this->lost->id)->pluck('state')->all(), $table);
+        }
+    }
+
     #[Test]
     public function a_number_that_belongs_to_somebody_else_now_stops_the_whole_restore(): void
     {

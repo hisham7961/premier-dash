@@ -239,7 +239,7 @@ one entry the coverage test excludes by name (`NOT_THE_SAME_THING`), and its cas
 exclusion honest: it names `pages/SuppliersPage.vue` as the one call site and fails if the label
 is ever substituted there, or disappears.
 
-Eleven further entries are reached only through a key the code builds at run time, so there is
+Twelve further entries are reached only through a key the code builds at run time, so there is
 no written label at the call site to wrap. Two of them — the order and the product search result
 groups — are nonetheless substituted, by mapping the id before it becomes a key; the rest are not,
 for the reason under the table:
@@ -253,6 +253,7 @@ for the reason under the table:
 | `admin.sync.steps.products` | `SyncPage.vue` | a sync step's key |
 | `permissions.group.products` | `PermissionCenterPage.vue`, `RolesPage.vue` | a permission group's name |
 | `strategy.guard.names.customer` | `strategy/guard/IncidentsPage.vue` | the key of the guardian that watches the customers; its name is a plural |
+| `enterprise.ground.filter.customer`, `enterprise.ground.filter.order`, `enterprise.ground.filter.product` | `enterprise/ViewFilters.vue` | what a view of the connectivity center is narrowed by; the center has companies of its own in view, and the words of a business follow the switcher of the application |
 
 An earlier draft of this section said `dimension.customer` and `insights.figure.customer` had no
 call site at all and were spare entries. Both render: the first heads the grouped column of any

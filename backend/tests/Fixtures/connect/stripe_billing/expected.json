@@ -1,0 +1,253 @@
+{
+ "@settings": {
+  "account": "acct_1Invented0Account"
+ },
+ "@key": "acct_1Invented0Account",
+ "@zone": "UTC",
+ "subscriptions": [
+  {
+   "key": "sub_several",
+   "seen_at": null,
+   "values": {
+    "state": "active",
+    "said_state": "active",
+    "plan_key": "price_seat",
+    "project_key": "till",
+    "started_at": "2026-06-10T00:00:00Z",
+    "trial_ends_at": null,
+    "from_at": "2026-12-10T00:00:00Z",
+    "to_at": "2027-01-10T00:00:00Z",
+    "ends_at": null,
+    "ended_at": null,
+    "end_reason": null,
+    "seats": 6,
+    "price": "76.50",
+    "currency": "USD",
+    "every": "month",
+    "every_count": 1,
+    "is_tax_inside": false,
+    "reduction": "15.3",
+    "reduction_ends_at": "2027-02-01T00:00:00Z"
+   },
+   "children": []
+  },
+  {
+   "key": "sub_trial",
+   "seen_at": null,
+   "values": {
+    "state": "trial",
+    "said_state": "trialing",
+    "plan_key": "price_base",
+    "project_key": "prod_till",
+    "started_at": "2026-06-10T00:00:00Z",
+    "trial_ends_at": "2026-12-24T00:00:00Z",
+    "from_at": "2026-12-10T00:00:00Z",
+    "to_at": "2027-01-10T00:00:00Z",
+    "ends_at": null,
+    "ended_at": null,
+    "end_reason": null,
+    "seats": 1,
+    "price": "29.00",
+    "currency": "USD",
+    "every": "month",
+    "every_count": 1,
+    "is_tax_inside": false,
+    "reduction": "0",
+    "reduction_ends_at": null
+   },
+   "children": []
+  },
+  {
+   "key": "sub_year",
+   "seen_at": null,
+   "values": {
+    "state": "ending",
+    "said_state": "active",
+    "plan_key": "price_year",
+    "project_key": "prod_till",
+    "started_at": "2026-06-10T00:00:00Z",
+    "trial_ends_at": null,
+    "from_at": "2026-06-10T00:00:00Z",
+    "to_at": "2027-06-10T00:00:00Z",
+    "ends_at": "2027-06-10T00:00:00Z",
+    "ended_at": null,
+    "end_reason": null,
+    "seats": 1,
+    "price": "290.00",
+    "currency": "USD",
+    "every": "year",
+    "every_count": 1,
+    "is_tax_inside": true,
+    "reduction": "0",
+    "reduction_ends_at": null
+   },
+   "children": []
+  },
+  {
+   "key": "sub_paused",
+   "seen_at": null,
+   "values": {
+    "state": "paused",
+    "said_state": "active",
+    "plan_key": "price_base",
+    "project_key": "prod_till",
+    "started_at": "2026-06-10T00:00:00Z",
+    "trial_ends_at": null,
+    "from_at": "2026-12-10T00:00:00Z",
+    "to_at": "2027-01-10T00:00:00Z",
+    "ends_at": null,
+    "ended_at": null,
+    "end_reason": null,
+    "seats": 1,
+    "price": "29.00",
+    "currency": "USD",
+    "every": "month",
+    "every_count": 1,
+    "is_tax_inside": false,
+    "reduction": "0",
+    "reduction_ends_at": null
+   },
+   "children": []
+  },
+  {
+   "key": "sub_late",
+   "seen_at": null,
+   "values": {
+    "state": "overdue",
+    "said_state": "past_due",
+    "plan_key": "price_base",
+    "project_key": "prod_till",
+    "started_at": "2026-06-10T00:00:00Z",
+    "trial_ends_at": null,
+    "from_at": "2026-12-10T00:00:00Z",
+    "to_at": "2027-01-10T00:00:00Z",
+    "ends_at": null,
+    "ended_at": null,
+    "end_reason": null,
+    "seats": 1,
+    "price": null,
+    "currency": "USD",
+    "every": "month",
+    "every_count": 1,
+    "is_tax_inside": false,
+    "reduction": "0",
+    "reduction_ends_at": null
+   },
+   "children": []
+  },
+  {
+   "key": "sub_gone",
+   "seen_at": null,
+   "values": {
+    "state": "ended",
+    "said_state": "canceled",
+    "plan_key": "price_bhd",
+    "project_key": "prod_till",
+    "started_at": "2026-06-10T00:00:00Z",
+    "trial_ends_at": null,
+    "from_at": "2026-12-10T00:00:00Z",
+    "to_at": "2027-01-10T00:00:00Z",
+    "ends_at": null,
+    "ended_at": "2026-12-20T08:00:00Z",
+    "end_reason": "payment_failed",
+    "seats": 1,
+    "price": "2.500",
+    "currency": "BHD",
+    "every": "month",
+    "every_count": 1,
+    "is_tax_inside": false,
+    "reduction": "0",
+    "reduction_ends_at": null
+   },
+   "children": []
+  }
+ ],
+ "plans": [
+  {
+   "key": "price_base",
+   "seen_at": null,
+   "values": {
+    "name": "Till",
+    "project_key": "prod_till",
+    "price": "29.00",
+    "currency": "USD",
+    "every": "month",
+    "every_count": 1,
+    "state": "on"
+   },
+   "children": []
+  },
+  {
+   "key": "price_year",
+   "seen_at": null,
+   "values": {
+    "name": "Till by the year",
+    "project_key": "prod_till",
+    "price": "290.00",
+    "currency": "USD",
+    "every": "year",
+    "every_count": 1,
+    "state": "off"
+   },
+   "children": []
+  },
+  {
+   "key": "price_use",
+   "seen_at": null,
+   "values": {
+    "name": "Till",
+    "project_key": "prod_till",
+    "price": null,
+    "currency": "USD",
+    "every": "month",
+    "every_count": 1,
+    "state": "on"
+   },
+   "children": []
+  }
+ ],
+ "bills": [
+  {
+   "key": "in_paid",
+   "seen_at": null,
+   "values": {
+    "state": "paid",
+    "subscription_key": "sub_several",
+    "customer": "@person",
+    "number": "IN_PAID",
+    "issued_at": "2026-12-22T01:05:00Z",
+    "due_on": null,
+    "paid_at": "2026-12-22T01:06:00Z",
+    "total": "71.20",
+    "tax": "10.00",
+    "paid": "71.20",
+    "credit": "5.00",
+    "currency": "USD",
+    "from_day": "2026-11-22",
+    "to_day": "2026-12-22"
+   },
+   "children": []
+  },
+  {
+   "key": "in_failed",
+   "seen_at": null,
+   "values": {
+    "state": "open",
+    "subscription_key": "sub_several",
+    "customer": null,
+    "number": "IN_FAILED",
+    "issued_at": "2026-12-22T01:05:00Z",
+    "due_on": "2026-12-29",
+    "paid_at": null,
+    "total": "29.00",
+    "tax": "0.00",
+    "paid": "0.00",
+    "credit": null,
+    "currency": "USD",
+    "from_day": "2026-11-22",
+    "to_day": "2026-12-22"
+   },
+   "children": []
+  }
+ ]
+}

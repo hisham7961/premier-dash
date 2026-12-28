@@ -302,6 +302,9 @@ final class LimitsTable
             return is_string($value[0]) ? in_array($limit, $value, true) : preg_match('/^'.implode(', ', $value).'\b/', $limit) === 1;
         }
 
+        // An exact fraction is kept as text, so that it never becomes a binary one.
+        $value = is_string($value) && is_numeric($value) ? (float) $value : $value;
+
         if (! is_int($value) && ! is_float($value) || preg_match('/^([\d,]+)(%| MB\b)?/', $limit, $m) !== 1) {
             return false;
         }

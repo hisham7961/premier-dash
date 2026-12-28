@@ -159,6 +159,20 @@ return [
             'no' => 'No',
             'skill_not_known' => 'There is no such skill',
         ],
+        // Figures of a page of the connectivity center, by the page, its part and their name.
+        'figure' => [
+            'marketing_overview.spent.ad_spend' => 'Marketing: spent on advertising',
+            'marketing_claims.beside.claimed' => 'Marketing: sales the platforms claim',
+            'commerce_selling.at_a_glance.store_sales' => 'Commerce: sales of the shops',
+            'treasury_position.free.free_kwd' => 'Treasury: money that is free to use',
+            'supply_consignments.glance.added' => 'Supply: costs added on the way',
+            'supply_delivery.glance.parcels_sent' => 'Delivery: parcels sent',
+            'supply_delivery.glance.parcel_first_try_rate' => 'Delivery: handed over at the first try',
+            'technology_services.at_a_glance.open' => 'Technology: failures that are open',
+            'store_sales' => 'Sales of the shops',
+            'terms' => 'Terms that were agreed',
+            'treasury_leaks.missing.settled' => 'Treasury: settled and never received',
+        ],
         'source' => [
             'report' => 'A report of the books',
             'workforce_deliverable' => 'The result of a colleague',
@@ -167,8 +181,11 @@ return [
             'legal_document' => 'A document of the company',
             'strategy_presence' => 'What was seen on the web',
             'strategy_channel' => 'A public channel of the company',
+            'connect_source' => 'A connected source',
+            'legal_entity' => 'The company itself',
         ],
         'unknown' => [
+            'nobody_recorded_it' => 'Nobody recorded it',
             'check_entries_balance' => 'Whether the entries balance was not checked',
             'check_tax_settings_agreement' => 'Whether the tax settings agree was not checked',
             'check_missing_models' => 'What is missing from Odoo was not checked',

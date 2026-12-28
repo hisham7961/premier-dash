@@ -59,6 +59,9 @@ globalThis.Document = class {};
 globalThis.ShadowRoot = class {};
 globalThis.__PREMIER__ = { apiBase: '/api/v1', locale: 'ar', timezone: 'Asia/Kuwait', demoMode: false };
 globalThis.window = globalThis;
+// The libraries lay every application they serve here, for a tool of the browser that never comes. Kept, each page that was
+// ever opened would stay in memory with all it had drawn: three gigabytes for a test that opens all of them.
+globalThis.__VUE_DEVTOOLS_PLUGINS__ = { push() {} };
 globalThis.document = {
     ...deaf,
     activeElement: null,
@@ -466,8 +469,11 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
         async fill(label, value, row = 0) {
             const caption = within().all('label').filter((piece) => piece.text().startsWith(label))[row];
             const fields = caption ? ['input', 'select', 'textarea'].flatMap((tag) => caption.all(tag)) : [];
+            const every = ['input', 'select', 'textarea'].flatMap((tag) => within().all(tag));
             const field = fields[0]
-                ?? ['input', 'select', 'textarea'].flatMap((tag) => within().all(tag))
+                // A field without an address of its own says which words name it.
+                ?? every.find((piece) => caption?.props.id && piece.props['aria-labelledby'] === caption.props.id)
+                ?? every
                     .find((piece) => piece.props['aria-label'] === label || (caption && piece.props.id === caption.props.for));
             assert.ok(field, `there is no field labelled "${label}"`);
 

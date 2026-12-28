@@ -155,7 +155,15 @@ final class AnalyticsQuery implements JsonSerializable
     private static function build(array $input, ?User $user, DateRange $range, bool $isPricedByItsCaller = false): self
     {
         $ceiling = app(AuthorityCeiling::class);
-        $missing = static fn (string $permission): ?string => $isPricedByItsCaller ? null : $ceiling->missingForFigures($user, $permission);
+        $missing = static function (MetricDefinition $metric) use ($isPricedByItsCaller, $ceiling, $user): ?string {
+            foreach ($isPricedByItsCaller ? [] : $metric->needs() as $permission) {
+                if (($lacks = $ceiling->missingForFigures($user, $permission)) !== null) {
+                    return $lacks;
+                }
+            }
+
+            return null;
+        };
         $mayCutBy = static fn (string $dimension): bool => $isPricedByItsCaller || DimensionPermissions::isOpenTo($dimension, $user);
         $metrics = self::stringList($input['metrics'] ?? [], 'metrics');
         $dimensions = self::stringList($input['dimensions'] ?? [], 'dimensions');
@@ -189,7 +197,7 @@ final class AnalyticsQuery implements JsonSerializable
 
             $definition = MetricRegistry::get($id);
 
-            if (($lacks = $missing($definition->permission)) !== null) {
+            if (($lacks = $missing($definition)) !== null) {
                 [$needs, $needsAr] = MissingPermission::said($lacks, $user);
 
                 throw new InvalidAnalyticsQuery('metrics', "Your role does not open the metric '{$id}'. {$needs}", 403, "لا تسمح صلاحياتك بالاطلاع على «{$definition->labelAr}». {$needsAr}");
@@ -203,7 +211,7 @@ final class AnalyticsQuery implements JsonSerializable
             foreach (self::componentsOf($definition) as $componentId) {
                 $component = MetricRegistry::get($componentId);
 
-                if (($lacks = $missing($component->permission)) !== null) {
+                if (($lacks = $missing($component)) !== null) {
                     [$needs, $needsAr] = MissingPermission::said($lacks, $user);
 
                     throw new InvalidAnalyticsQuery(
@@ -321,13 +329,15 @@ final class AnalyticsQuery implements JsonSerializable
             // metric named is still validated as a metric; only a comparison can answer it,
             // which the engine that cannot compare refuses rather than quietly ignores.
             $subject = self::changeSortOf($sortMetric)['metric'] ?? $sortMetric;
+            // What the tax switch shows in place of a figure, or beside it, is a column of the answer like the rest.
+            $shown = $definitions[$subject] ?? (in_array($subject, self::shownFor(array_keys($definitions), $tax), true) ? MetricRegistry::get($subject) : null);
 
-            if (! isset($definitions[$subject])) {
+            if ($shown === null) {
                 throw new InvalidAnalyticsQuery('sort', "Cannot sort by '{$sortMetric}', which is not among the metrics requested.", arabic: 'رتّب النتائج بأحد المؤشرات المختارة.');
             }
 
-            if (! $definitions[$subject]->sortable) {
-                throw new InvalidAnalyticsQuery('sort', "'{$subject}' cannot be sorted on.", arabic: "لا يمكن الترتيب حسب «{$definitions[$subject]->labelAr}».");
+            if (! $shown->sortable) {
+                throw new InvalidAnalyticsQuery('sort', "'{$subject}' cannot be sorted on.", arabic: "لا يمكن الترتيب حسب «{$shown->labelAr}».");
             }
         }
 
@@ -373,15 +383,16 @@ final class AnalyticsQuery implements JsonSerializable
      */
     public function resolvedMetrics(): array
     {
-        $ids = [];
+        return self::shownFor($this->metrics, $this->taxPresentation);
+    }
 
-        foreach ($this->metrics as $id) {
-            foreach (MetricRegistry::underTax($id, $this->taxPresentation) as $resolved) {
-                $ids[] = $resolved;
-            }
-        }
-
-        return array_values(array_unique($ids));
+    /**
+     * @param  list<string>  $metrics  as they were asked for
+     * @return list<string>
+     */
+    private static function shownFor(array $metrics, string $tax): array
+    {
+        return array_values(array_unique(array_merge(...array_map(static fn (string $id): array => MetricRegistry::underTax($id, $tax), $metrics))));
     }
 
     /**

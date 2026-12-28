@@ -1,0 +1,318 @@
+{
+  "@source": "AEINVENTED01",
+  "@currency": "AED",
+  "@settings": {
+    "seller": "A1INVENTED2ID"
+  },
+  "orders": [
+    {
+      "key": "171-0000001-0000001",
+      "seen_at": "2026-12-22T18:05:00Z",
+      "values": {
+        "number": "171-0000001-0000001",
+        "placed_at": "2026-12-20T21:30:00Z",
+        "state": "shipped",
+        "said_state": "SHIPPED",
+        "pay_way": "cod",
+        "currency": "AED",
+        "total": "115.50",
+        "goods": "100.00",
+        "shipping": "10.00",
+        "tax": "5.50",
+        "reduction": "10.00",
+        "other_charges": "10.00",
+        "is_tax_inside": false,
+        "channel": "AMAZON"
+      },
+      "children": {
+        "order_lines": [
+          {
+            "key": "i1",
+            "product_key": "B0INVENT01",
+            "sku": "ABC",
+            "name": "Tea",
+            "quantity": "2",
+            "unit_price": "40.00",
+            "reduction": "10.00",
+            "tax": "4.40",
+            "total": "80.00"
+          },
+          {
+            "key": "i2",
+            "product_key": "B0INVENT02",
+            "sku": "DEF",
+            "name": "Cup",
+            "quantity": "1",
+            "unit_price": "20.00",
+            "reduction": "0",
+            "tax": "1.10",
+            "total": "20.00"
+          }
+        ]
+      }
+    },
+    {
+      "key": "171-0000003-0000003",
+      "seen_at": "2026-12-22T18:07:00Z",
+      "values": {
+        "number": "171-0000003-0000003",
+        "placed_at": "2026-12-22T11:00:00Z",
+        "state": "cancelled",
+        "said_state": "CANCELLED",
+        "pay_way": "card",
+        "currency": "AED",
+        "total": "0",
+        "is_tax_inside": false,
+        "channel": "AMAZON",
+        "cancel_reason": "BUYER_CANCELLED"
+      },
+      "children": {
+        "order_lines": [
+          {
+            "key": "i4",
+            "product_key": "B0INVENT01",
+            "sku": "ABC",
+            "name": "Tea",
+            "quantity": "1",
+            "unit_price": "40.00"
+          }
+        ]
+      }
+    }
+  ],
+  "returns": [
+    {
+      "key": "t-2",
+      "seen_at": null,
+      "values": {
+        "order_key": "171-0000001-0000001",
+        "kind": "refund",
+        "stage": "refunded",
+        "currency": "AED",
+        "amount": "42.0",
+        "made_at": "2026-12-22T09:00:00Z"
+      },
+      "children": {
+        "return_lines": [
+          {
+            "key": "1",
+            "sku": "ABC",
+            "quantity": "1"
+          }
+        ]
+      }
+    }
+  ],
+  "listings": [
+    {
+      "key": "ABC",
+      "seen_at": "2026-12-01T10:00:00Z",
+      "values": {
+        "sku": "ABC",
+        "product_key": "B0INVENT01",
+        "name": "Tea",
+        "state": "live",
+        "price": "40.00",
+        "currency": "AED",
+        "stock": "14",
+        "place": "AEINVENTED01"
+      },
+      "children": []
+    },
+    {
+      "key": "DEF",
+      "seen_at": "2026-12-01T10:00:00Z",
+      "values": {
+        "sku": "DEF",
+        "product_key": "B0INVENT02",
+        "name": "Cup",
+        "currency": "AED",
+        "place": "AEINVENTED01",
+        "state": "hidden"
+      },
+      "children": []
+    }
+  ],
+  "payouts": [
+    {
+      "key": "G1",
+      "seen_at": null,
+      "values": {
+        "state": "paid",
+        "said_state": "Succeeded",
+        "made_on": "2026-12-22",
+        "covers_from": "2026-12-08",
+        "covers_to": "2026-12-22",
+        "amount": "31.25",
+        "currency": "AED",
+        "reference": "TRACE-1",
+        "account_hint": "042"
+      },
+      "children": {
+        "payout_items": [
+          {
+            "key": "t-1|0",
+            "kind": "charge",
+            "for_kind": "order",
+            "for_key": "171-0000001-0000001",
+            "amount": "100.0",
+            "net": "100.0",
+            "currency": "AED",
+            "on_day": "2026-12-21"
+          },
+          {
+            "key": "t-1|1",
+            "kind": "shipping",
+            "for_kind": "order",
+            "for_key": "171-0000001-0000001",
+            "amount": "10.0",
+            "net": "10.0",
+            "currency": "AED",
+            "on_day": "2026-12-21"
+          },
+          {
+            "key": "t-1|2",
+            "kind": "commission",
+            "for_kind": "order",
+            "for_key": "171-0000001-0000001",
+            "amount": "-15.0",
+            "net": "-15.0",
+            "currency": "AED",
+            "on_day": "2026-12-21"
+          },
+          {
+            "key": "t-1|3",
+            "kind": "fulfilment",
+            "for_kind": "order",
+            "for_key": "171-0000001-0000001",
+            "amount": "-6.5",
+            "net": "-6.5",
+            "currency": "AED",
+            "on_day": "2026-12-21"
+          },
+          {
+            "key": "t-2|0",
+            "kind": "refund",
+            "for_kind": "order",
+            "for_key": "171-0000001-0000001",
+            "amount": "-40.0",
+            "net": "-40.0",
+            "currency": "AED",
+            "on_day": "2026-12-22"
+          },
+          {
+            "key": "t-2|1",
+            "kind": "tax",
+            "for_kind": "order",
+            "for_key": "171-0000001-0000001",
+            "amount": "-2.0",
+            "net": "-2.0",
+            "currency": "AED",
+            "on_day": "2026-12-22"
+          },
+          {
+            "key": "t-2|2",
+            "kind": "commission",
+            "for_kind": "order",
+            "for_key": "171-0000001-0000001",
+            "amount": "6.0",
+            "net": "6.0",
+            "currency": "AED",
+            "on_day": "2026-12-22"
+          },
+          {
+            "key": "t-3|0",
+            "kind": "advertising",
+            "for_kind": "order",
+            "for_key": null,
+            "amount": "-12.25",
+            "net": "-12.25",
+            "currency": "AED",
+            "on_day": "2026-12-22"
+          },
+          {
+            "key": "t-4|0",
+            "kind": "fee",
+            "for_kind": "order",
+            "for_key": null,
+            "amount": "-9.0",
+            "net": "-9.0",
+            "currency": "AED",
+            "on_day": "2026-12-22"
+          }
+        ]
+      }
+    },
+    {
+      "key": "G2",
+      "seen_at": null,
+      "values": {
+        "state": "planned",
+        "made_on": "2026-12-22",
+        "covers_from": "2026-12-22",
+        "amount": "5.0",
+        "currency": "AED",
+        "account_hint": "042"
+      },
+      "children": {
+        "payout_items": []
+      }
+    }
+  ],
+  "stock": [
+    {
+      "key": "2026-12-23|LAMP-1|NewItem",
+      "seen_at": null,
+      "values": {
+        "on_day": "2026-12-23",
+        "place_key": "amazon",
+        "place_name": "Amazon",
+        "place_kind": "marketplace",
+        "product_key": "B0INVENTED1",
+        "sku": "LAMP-1",
+        "on_hand": "48",
+        "free": "40",
+        "reserved": "5",
+        "damaged": "2",
+        "coming": "120"
+      },
+      "children": {}
+    },
+    {
+      "key": "2026-12-23|LAMP-1|UsedGood",
+      "seen_at": null,
+      "values": {
+        "on_day": "2026-12-23",
+        "place_key": "amazon",
+        "place_name": "Amazon",
+        "place_kind": "marketplace",
+        "product_key": "B0INVENTED1",
+        "sku": "LAMP-1",
+        "on_hand": "3",
+        "free": "3",
+        "reserved": "0",
+        "damaged": "0",
+        "coming": "0"
+      },
+      "children": {}
+    },
+    {
+      "key": "2026-12-23|LAMP-2|NewItem",
+      "seen_at": null,
+      "values": {
+        "on_day": "2026-12-23",
+        "place_key": "amazon",
+        "place_name": "Amazon",
+        "place_kind": "marketplace",
+        "product_key": "B0INVENTED2",
+        "sku": "LAMP-2",
+        "on_hand": "7",
+        "free": "0",
+        "reserved": "0",
+        "damaged": "7",
+        "coming": "12"
+      },
+      "children": {}
+    }
+  ]
+}

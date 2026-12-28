@@ -11,6 +11,8 @@ use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\Detectors;
 use App\Domain\Intelligence\Insights\Watch;
 use App\Domain\Intelligence\Insights\Watch\WhyItMoved as Why;
+use App\Domain\Strategy\Contracts\AsksForAGuardian;
+use App\Domain\Strategy\Profile\Knowledge;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -73,7 +75,11 @@ final class Questions
     /** @var array<string, Question>|null */
     private ?array $all = null;
 
-    public function __construct(private readonly Container $app) {}
+    /** @var array<string, AsksForAGuardian> whoever brought a question from a module above */
+    private array $broughtBy = [];
+
+    /** @param  iterable<AsksForAGuardian>  $askers */
+    public function __construct(private readonly Container $app, private readonly iterable $askers = []) {}
 
     /** @return array<string, Question> */
     public function all(): array
@@ -161,6 +167,17 @@ final class Questions
         $this->all[Watch\OwnBooksMonths::INCOME] = new Question(Watch\OwnBooksMonths::INCOME, Guardians::REVENUE, 'sales_fall', 'sales', engine: 'OwnBooksMonths');
         $this->all[Watch\OwnBooksMonths::COSTS] = new Question(Watch\OwnBooksMonths::COSTS, Guardians::PROFIT, 'costs_outgrow_revenue', 'costs', engine: 'OwnBooksMonths');
 
+        foreach (Together::questions() as $one) {
+            $this->all[$one->key] = $one;
+        }
+
+        foreach ($this->askers as $asker) {
+            foreach ($asker->questions() as $one) {
+                $this->all[$one->key] = $one;
+                $this->broughtBy[$one->key] = $asker;
+            }
+        }
+
         return $this->all;
     }
 
@@ -178,6 +195,11 @@ final class Questions
     /** @return list<string> what a reader has to be allowed for the answer of a question to be theirs */
     public function needs(Question $question): array
     {
+        if ($question->isConnected) {
+            // A page of the center above opens with its own right, and the detector names it.
+            return array_values(array_filter([$this->detector($question->key)?->permission()]));
+        }
+
         return array_values(array_unique([...($question->ways === 'data' || $question->key === self::OUTSIDE ? [] : [Permissions::STRATEGY_VIEW_FINANCE]), ...array_filter([$this->detector($question->key)?->permission()])]));
     }
 
@@ -186,12 +208,32 @@ final class Questions
     {
         [$class, $with] = [...self::ANSWERED_BY[$key] ?? [null], []];
 
-        return $class === null ? null : $this->app->make($class, $with);
+        return $class === null ? $this->broughtBy($key)?->detector($key) : $this->app->make($class, $with);
+    }
+
+    /** Null where the question is one of ours. */
+    public function broughtBy(string $key): ?AsksForAGuardian
+    {
+        $this->all();
+
+        return $this->broughtBy[$key] ?? null;
+    }
+
+    /** @return list<string> the guardians there are for a company, in their order: those of connected sources only where these may be asked */
+    public function guardiansOf(Knowledge $who): array
+    {
+        foreach ($this->askers as $asker) {
+            if ($asker->isOpenFor($who->company)) {
+                return Guardians::EVERY;
+            }
+        }
+
+        return Guardians::ALL;
     }
 
     /** @return array<string, string> the limits of a question that a company may set */
     public function usual(string $key): array
     {
-        return Watch\OwnBooksMonths::USUAL[$key] ?? $this->detector($key)?->usual() ?? [];
+        return Watch\OwnBooksMonths::USUAL[$key] ?? Together::USUAL[$key] ?? $this->detector($key)?->usual() ?? [];
     }
 }

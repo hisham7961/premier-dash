@@ -107,6 +107,8 @@ $settings = [
         'redis:legal' => 900,         // the nightly evaluation of every entity stands in one line
         'redis:strategy' => 900,
         'redis:workforce' => 900,
+        'redis:hub' => 120,           // messages of providers, and who hears of what happened
+        'redis:connect' => 900,       // a first history goes back to the end of the line after each slice
         'redis:research' => 900,      // sites are read one after the other and with pauses between them
         'redis:reading' => 900,       // a long scan is read for minutes, and one stands behind the other
     ],
@@ -363,6 +365,26 @@ $settings = [
         ],
 
         /*
+         * connect — reading the sources of the connectivity center, one slice at a time. A lane of its own beside the
+         * one of Odoo, so that neither waits for the other. Whose turn it is, is settled when a slice is taken.
+         */
+        'supervisor-connect' => [
+            'connection' => 'redis',
+            // What a provider told us by itself, and what is told of it here, is short work and does not wait behind a history.
+            'queue' => ['connect', 'hub'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'maxProcesses' => (int) env('CONNECT_READINGS_AT_ONCE', 3),
+            'minProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 512,
+            'tries' => 1,
+            'timeout' => 360,
+            'nice' => 10,
+        ],
+
+        /*
          * research — reading public pages. A lane of its own, because a slow site holds its worker for as
          * long as it likes, and no figure should wait behind it.
          */
@@ -425,6 +447,7 @@ $settings = [
             'supervisor-reading' => ['maxProcesses' => 1],
             'supervisor-strategy' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
             'supervisor-workforce' => ['maxProcesses' => (int) env('WORKFORCE_RUNS_AT_ONCE', 3), 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
+            'supervisor-connect' => ['maxProcesses' => (int) env('CONNECT_READINGS_AT_ONCE', 3), 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
             'supervisor-research' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
             'supervisor-default' => ['maxProcesses' => 3, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
         ],
@@ -437,6 +460,7 @@ $settings = [
             'supervisor-reading' => ['maxProcesses' => 1],
             'supervisor-strategy' => ['maxProcesses' => 1],
             'supervisor-workforce' => ['maxProcesses' => 1],
+            'supervisor-connect' => ['maxProcesses' => 1],
             'supervisor-research' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 2],
         ],
@@ -451,6 +475,7 @@ $settings = [
             'supervisor-reading' => ['maxProcesses' => 1],
             'supervisor-strategy' => ['maxProcesses' => 1],
             'supervisor-workforce' => ['maxProcesses' => 1],
+            'supervisor-connect' => ['maxProcesses' => 1],
             'supervisor-research' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 1],
         ],

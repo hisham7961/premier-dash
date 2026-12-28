@@ -12,6 +12,7 @@ use App\Domain\Workforce\Studio\ProposalAnswers;
 use App\Domain\Workforce\Studio\Proposals;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Studio\PutAsideRequest;
+use App\Http\Requests\Workforce\Studio\RenewRequest;
 use App\Http\Resources\Workforce\StudioAnswer;
 use App\Models\User;
 use App\Models\WorkforceOffice;
@@ -36,6 +37,11 @@ final class ProposalsController extends Controller
         return $this->after($this->answers->putAside($office, $request->validated('key'), $request->validated('because'), $request->user()), $office, $request->user());
     }
 
+    public function renew(RenewRequest $request, WorkforceOffice $office): JsonResponse
+    {
+        return $this->after($this->answers->renew($office, $request->validated('key'), $request->user()), $office, $request->user());
+    }
+
     public function takeBack(Request $request, WorkforceOffice $office, WorkforceStaffingProposal $answer): JsonResponse
     {
         return $this->after($this->answers->takeBack($office, $answer, $request->user()), $office, $request->user());
@@ -56,7 +62,7 @@ final class ProposalsController extends Controller
 
         return response()->json(['data' => [
             'as_of' => $this->clock->today($office)->toDateString(),
-            'proposals' => array_map(fn (array $one): array => $this->answer->proposal($one) + ['may' => $may ? [...($one['kind'] === Proposals::APPOINT ? ['begin'] : []), 'put_aside'] : [], 'was_put_aside' => $aside->has($one['key'])], array_slice($open, 0, Proposals::MOST)),
+            'proposals' => array_map(fn (array $one): array => $this->answer->proposal($one) + ['may' => $may ? [...([Proposals::APPOINT => ['begin'], Proposals::RENEW => ['renew']][$one['kind']] ?? []), 'put_aside'] : [], 'was_put_aside' => $aside->has($one['key'])], array_slice($open, 0, Proposals::MOST)),
             // Those that weigh less, by number alone.
             'more' => max(0, count($open) - Proposals::MOST),
             'put_aside' => $aside->values()->map(static fn (WorkforceStaffingProposal $one): array => StudioAnswer::aside($one, $may))->all(),

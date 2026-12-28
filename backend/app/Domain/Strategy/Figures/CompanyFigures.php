@@ -98,6 +98,10 @@ final readonly class CompanyFigures
             return new Figure($id, $withheld, $days, $books->companyIds(), $needs);
         }
 
+        if (self::isTold($id)) {
+            return new Figure($id, $this->over($books->companyIds(), self::currencyOf($books), $days, fn (MetricContext $over): Metric => $this->engine->run($this->question(['metrics' => [$id]], $over), $over)->totals[$id], $company), $days, $books->companyIds(), $needs);
+        }
+
         if ($books->keptHere) {
             return new Figure($id, $this->ownBooks->metric($company, $id, $days), $days, [], $needs);
         }
@@ -125,6 +129,16 @@ final readonly class CompanyFigures
     public function ask(LegalEntity $company, array $query, DateRange $days): QueryResult
     {
         $books = $this->books->of($company);
+
+        if (array_all($query['metrics'], self::isTold(...))) {
+            $cut = [...$query['dimensions'] ?? [], ...array_keys($query['filters'] ?? [])];
+            $why = $this->whyNot($company, $books, $query['metrics'], $this->needsFor($books, $company, $query['metrics'], $cut));
+
+            return $why === null
+                ? $this->over($books->companyIds(), self::currencyOf($books), $days, fn (MetricContext $over): QueryResult => $this->engine->run($this->question($query, $over), $over), $company)
+                : self::noAnswer($query, $why);
+        }
+
         $why = $this->whyNotAsked($company, $books, $query) ?? ($books->whyNotAdded === null ? null : self::notAdded($books));
 
         return $why === null
@@ -238,8 +252,14 @@ final readonly class CompanyFigures
         $books = $this->books->of($company);
         $needs = $this->needsFor($books, $company, [$id], []);
 
-        if ($this->whyNot($company, $books, [$id], $needs) !== null || (! $books->keptHere && self::isKnownOnlyNow($id, $grain))) {
+        if ($this->whyNot($company, $books, [$id], $needs) !== null || ((! $books->keptHere || self::isTold($id)) && self::isKnownOnlyNow($id, $grain))) {
             return [];
+        }
+
+        if (self::isTold($id)) {
+            $line = $this->line($id, $grain, $spans, $books->companyIds(), self::currencyOf($books), $days, $company);
+
+            return array_map(static fn (DateRange $span, int $at): Figure => new Figure($id, $line[$at], $span, $books->companyIds(), $needs), $spans, array_keys($spans));
         }
 
         if ($books->keptHere) {
@@ -285,6 +305,20 @@ final readonly class CompanyFigures
         };
     }
 
+    /**
+     * Those a page about this company offers: what a connected source tells is among them once one may be asked for it.
+     *
+     * @return list<string>
+     */
+    public function offered(LegalEntity $company): array
+    {
+        $books = $this->books->of($company);
+        $today = BusinessTime::today();
+        $told = $this->over($books->companyIds(), self::currencyOf($books), DateRange::of($today, $today), static fn (MetricContext $over): bool => $over->hasEntities(), $company);
+
+        return $told ? self::ids() : array_values(array_filter(self::ids(), static fn (string $id): bool => ! self::isTold($id)));
+    }
+
     /** @return list<string> every figure that can be asked for by its name */
     public static function ids(): array
     {
@@ -302,7 +336,7 @@ final readonly class CompanyFigures
 
         foreach ($ids as $id) {
             $needs = [...$needs, ...match (true) {
-                $books->keptHere => $this->ownBooks->needs($id, $company),
+                $books->keptHere && ! self::isTold($id) => $this->ownBooks->needs($id, $company),
                 isset(self::OF_A_PERIOD[$id]) => Permissions::figuresNeed(self::OF_A_PERIOD[$id][1]),
                 default => MetricRegistry::permissionsBehind([$id]),
             }];
@@ -338,7 +372,7 @@ final readonly class CompanyFigures
         $strange = $books->keptHere ? [] : array_diff($ids, self::ids());
 
         return match (true) {
-            $books->whyNotRead !== null => self::missing(Unavailable::DATA_NOT_AVAILABLE, $books->whyNotRead),
+            $books->whyNotRead !== null && ! array_all($ids, self::isTold(...)) => self::missing(Unavailable::DATA_NOT_AVAILABLE, $books->whyNotRead),
             $strange !== [] => self::missing(Unavailable::DATA_NOT_AVAILABLE, Said::of('strategy_core.figures.no_such_figure')),
             default => null,
         };
@@ -388,9 +422,9 @@ final readonly class CompanyFigures
      * @param  list<int>  $companyIds
      * @return list<Metric> one for each span
      */
-    private function line(string $id, string $grain, array $spans, array $companyIds, string $currency, DateRange $days): array
+    private function line(string $id, string $grain, array $spans, array $companyIds, string $currency, DateRange $days, ?LegalEntity $told = null): array
     {
-        return $this->over($companyIds, $currency, $days, fn (MetricContext $over): array => $this->once($id.' by '.$grain, $over, function () use ($id, $grain, $spans, $over): array {
+        $read = function (MetricContext $over) use ($id, $grain, $spans): array {
             if (isset(self::OF_A_PERIOD[$id])) {
                 return array_map(fn (DateRange $span): Metric => $this->read($id, $over->withRange($span)), $spans);
             }
@@ -407,7 +441,10 @@ final readonly class CompanyFigures
             return array_map(fn (DateRange $span): Metric => $this->beginsTooLate($begins, $over->withRange($span))
                 ?? $found[Grain::bucketStart($grain, $span->start)->toDateString()]
                 ?? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE), $spans);
-        }));
+        };
+
+        // What sources tell changes without the books moving, so it is never one of the kept answers.
+        return $this->over($companyIds, $currency, $days, fn (MetricContext $over): array => $told === null ? $this->once($id.' by '.$grain, $over, static fn (): array => $read($over)) : $read($over), $told);
     }
 
     /**
@@ -494,11 +531,18 @@ final readonly class CompanyFigures
      *
      * @param  list<int>  $companyIds
      * @param  Closure(MetricContext): T  $read
+     * @param  ?LegalEntity  $told  for what its sources tell: the company it is about, which the books do not name
      * @return T
      */
-    private function over(array $companyIds, string $currency, DateRange $days, Closure $read): mixed
+    private function over(array $companyIds, string $currency, DateRange $days, Closure $read, ?LegalEntity $told = null): mixed
     {
-        $ask = fn (): mixed => $read(MetricContext::from($this->companies, $days, $currency));
+        // No book at all is not none asked for, which would mean the usual ones.
+        $companyIds = $companyIds === [] ? [-1] : $companyIds;
+        $ask = function () use ($read, $days, $currency, $told): mixed {
+            $over = MetricContext::from($this->companies, $days, $currency);
+
+            return $read($told === null ? $over : $over->withEntities([(int) $told->id]));
+        };
         $reader = $this->reader();
 
         return $reader === null
@@ -522,6 +566,12 @@ final readonly class CompanyFigures
     private function isForNobody(LegalEntity $company): bool
     {
         return $this->entities->ids() === [(int) $company->id];
+    }
+
+    /** Whether it is told by the sources the company connected. Then it is there also for a company that is not in Odoo. */
+    private static function isTold(string $id): bool
+    {
+        return MetricRegistry::has($id) && FactSource::isTold(MetricRegistry::get($id)->source);
     }
 
     private static function isAsItStands(string $id): bool
@@ -563,7 +613,7 @@ final readonly class CompanyFigures
     /** Where nobody settled one, a company with one set of books has the currency of those. */
     private static function currencyOf(CompanyBooks $books): string
     {
-        return $books->currency ?? $books->inOdoo[0]['currency'];
+        return $books->currency ?? $books->inOdoo[0]['currency'] ?? (string) config('premier.default_reporting_currency', 'KWD');
     }
 
     private static function notAdded(CompanyBooks $books): Metric

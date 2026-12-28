@@ -158,6 +158,57 @@ final class ApprovalOperation
 
     public const WORKFORCE_DELIVERABLE_ACCEPT = 'workforce.deliverable.accept';
 
+    /** A difference of money or goods is let stand that is more than one person may let stand alone. */
+    public const ENTERPRISE_CASE_ACCEPT = 'enterprise.case.accept';
+
+    /** Two facts of the sources are said to belong together, or not to, over more money than one person may say it alone. */
+    public const ENTERPRISE_TIE_DECIDE = 'enterprise.tie.decide';
+
+    /** What difference a company lets pass, and up to where one person lets one stand alone. */
+    public const ENTERPRISE_TOLERANCE_CHANGE = 'enterprise.tolerance.change';
+
+    /** The least an article is sold for, or why a store has another price. Whoever proposed it does not approve it. */
+    public const ENTERPRISE_PRICE_RULE_CHANGE = 'enterprise.price_rule.change';
+
+    /** What a passage of a contract promises in numbers. Whoever wrote any of it does not verify it. */
+    public const ENTERPRISE_TERM_VERIFY = 'enterprise.term.verify';
+
+    /** How the bills of a consignment are shared out, and what the parts of a supplier's score weigh. Whoever proposed it does not approve it. */
+    public const ENTERPRISE_SUPPLY_RULE_CHANGE = 'enterprise.supply_rule.change';
+
+    /** Whom a company believes for a fact from a day on, and what it expects of a source. */
+    public const ENTERPRISE_AUTHORITY_APPROVE = 'enterprise.authority.approve';
+
+    /** One version of a connector written here: which servers are asked, for what, with which right, and how it is read. */
+    public const ENTERPRISE_CONNECTOR_APPROVE = 'enterprise.connector.approve';
+
+    /** One version of what is done the day something is gone, with its aims and the day it begins. */
+    public const ENTERPRISE_PLAN_APPROVE = 'enterprise.plan.approve';
+
+    /** One version of a procedure, policy, rule, lesson or guide, and the day from which it is in force. */
+    public const ENTERPRISE_PROCEDURE_APPROVE = 'enterprise.procedure.approve';
+
+    /** What a project is to become, item by item, with what would show each. Whoever wrote it does not approve it. */
+    public const ENTERPRISE_PROJECT_PLAN_APPROVE = 'enterprise.project_plan.approve';
+
+    /** One version of the budget of a year, with an amount for each period. Whoever wrote any of it does not approve it. */
+    public const ENTERPRISE_BUDGET_APPROVE = 'enterprise.budget.approve';
+
+    /** Whose a cost of a service is, and by what shared ones are divided. Whoever proposed it does not approve it. */
+    public const ENTERPRISE_COST_RULE_CHANGE = 'enterprise.cost_rule.change';
+
+    /** What asking an account of a provider may cost in a month. */
+    public const ENTERPRISE_ASKING_BUDGET = 'enterprise.asking.budget';
+
+    /** How a process of a company is meant to go, how long it may take and what it should come to. */
+    public const ENTERPRISE_PROCESS_AGREE = 'enterprise.process.agree';
+
+    /** That something is improved in the way that was recommended, at the cost and for the worth that were said. */
+    public const ENTERPRISE_IMPROVEMENT_APPROVE = 'enterprise.improvement.approve';
+
+    /** That money which seems to be missing is let go, with why. */
+    public const ENTERPRISE_LEAK_ACCEPT = 'enterprise.leak.accept';
+
     /**
      * What an office of the workforce asks for. One of a company is about that company as one, and is there for
      * whoever may enter its office; one of a group is about the office itself.
@@ -1077,6 +1128,19 @@ final class ApprovalOperation
             self::STRATEGY_SCORE_MODEL_CHANGE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
             self::STRATEGY_OFFICER_MANDATE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
             self::RESEARCH_BUDGET_APPROVE => self::ofStrategy(Permissions::STRATEGY_MANAGE_RESEARCH),
+            self::ENTERPRISE_CASE_ACCEPT => self::ofTwoPeople(Permissions::ENTERPRISE_RECONCILE),
+            self::ENTERPRISE_TIE_DECIDE => self::ofTwoPeople(Permissions::ENTERPRISE_RECONCILE),
+            self::ENTERPRISE_TOLERANCE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
+            self::ENTERPRISE_PRICE_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_TERMS),
+            self::ENTERPRISE_TERM_VERIFY => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_TERMS),
+            self::ENTERPRISE_SUPPLY_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_TERMS),
+            self::ENTERPRISE_PROJECT_PLAN_APPROVE => self::ofTwoPeople(Permissions::ENTERPRISE_PLAN_BUDGETS),
+            self::ENTERPRISE_BUDGET_APPROVE => self::ofTwoPeople(Permissions::ENTERPRISE_PLAN_BUDGETS),
+            self::ENTERPRISE_COST_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_PLAN_BUDGETS),
+            self::ENTERPRISE_ASKING_BUDGET => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
+            self::ENTERPRISE_PROCESS_AGREE => self::ofTwoPeople(Permissions::ENTERPRISE_IMPROVE),
+            self::ENTERPRISE_IMPROVEMENT_APPROVE => self::ofTwoPeople(Permissions::ENTERPRISE_IMPROVE),
+            self::ENTERPRISE_LEAK_ACCEPT => self::ofTwoPeople(Permissions::ENTERPRISE_RECONCILE),
             self::WORKFORCE_BUDGET_RAISE => self::ofStrategy(Permissions::WORKFORCE_MANAGE_BUDGETS),
             self::WORKFORCE_VERSION_APPROVE => self::ofAnEmployee(Permissions::WORKFORCE_APPOINT),
             self::WORKFORCE_GRANT_GIVE => self::ofAnEmployee(Permissions::WORKFORCE_GOVERN),
@@ -1085,6 +1149,10 @@ final class ApprovalOperation
             self::WORKFORCE_PLAN_START => self::ofAnEmployee(Permissions::WORKFORCE_PLAN),
             self::WORKFORCE_LESSON_ADOPT => self::ofAnEmployee(Permissions::WORKFORCE_KNOWLEDGE),
             self::WORKFORCE_DELIVERABLE_ACCEPT => self::ofAnEmployee(Permissions::WORKFORCE_REVIEW),
+            self::ENTERPRISE_AUTHORITY_APPROVE => ['permission' => Permissions::ENTERPRISE_SET_AUTHORITY, 'second_person' => true, 'single_use' => true, 'ttl_minutes' => 60 * 24 * 14, 'qualified_reviewer' => false],
+            self::ENTERPRISE_CONNECTOR_APPROVE => ['permission' => Permissions::ENTERPRISE_APPROVE_CONNECTORS, 'second_person' => true, 'single_use' => true, 'ttl_minutes' => 60 * 24 * 14, 'qualified_reviewer' => false],
+            self::ENTERPRISE_PLAN_APPROVE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_CONTINUITY),
+            self::ENTERPRISE_PROCEDURE_APPROVE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_PROCEDURES),
             self::STRATEGY_GUARDIAN_CHANGE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
             self::STRATEGY_REMEDY_APPROVE => self::ofStrategy(Permissions::STRATEGY_APPROVE),
         ];
@@ -1100,6 +1168,16 @@ final class ApprovalOperation
     private static function ofStrategy(string $permission): array
     {
         return ['permission' => $permission, 'second_person' => false, 'single_use' => true, 'ttl_minutes' => 60 * 24 * 14, 'qualified_reviewer' => false];
+    }
+
+    /**
+     * A second person says yes, an owner who asked for it themselves is none.
+     *
+     * @return array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}
+     */
+    private static function ofTwoPeople(string $permission): array
+    {
+        return ['second_person' => true] + self::ofStrategy($permission);
     }
 
     /**
@@ -1181,6 +1259,14 @@ final class ApprovalOperation
         self::STRATEGY_DECISION_APPROVE => [Permissions::STRATEGY_VIEW_FINANCE],
         self::STRATEGY_OPPORTUNITY_ADVANCE => [Permissions::STRATEGY_VIEW_FINANCE],
         self::STRATEGY_REMEDY_APPROVE => [Permissions::STRATEGY_VIEW_FINANCE],
+        // Each is a page of one area of the connectivity center, which opens with the right to that area.
+        self::ENTERPRISE_PRICE_RULE_CHANGE => [Permissions::ENTERPRISE_VIEW_COMMERCE],
+        self::ENTERPRISE_SUPPLY_RULE_CHANGE => [Permissions::ENTERPRISE_VIEW_SUPPLY],
+        self::ENTERPRISE_PROJECT_PLAN_APPROVE => [Permissions::ENTERPRISE_VIEW_TECHNOLOGY],
+        self::ENTERPRISE_COST_RULE_CHANGE => [Permissions::ENTERPRISE_VIEW_TECHNOLOGY],
+        self::ENTERPRISE_PROCESS_AGREE => [Permissions::ENTERPRISE_VIEW_OPERATIONS],
+        self::ENTERPRISE_IMPROVEMENT_APPROVE => [Permissions::ENTERPRISE_VIEW_OPERATIONS],
+        self::ENTERPRISE_BUDGET_APPROVE => [Permissions::TARGETS_VIEW],
         self::CONSOLIDATION_ADJUSTMENT_APPROVE => [
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::FINANCE_VIEW_PROFIT,
             Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,

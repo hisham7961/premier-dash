@@ -65,6 +65,42 @@ final class BudgetScope
         self::BUSINESS_ACTIVITY,
     ];
 
+    public const LINE = 'line';
+
+    public const DEPARTMENT = 'department';
+
+    public const PROJECT = 'project';
+
+    public const COST_CATEGORY = 'cost_category';
+
+    public const CHANNEL = 'channel';
+
+    public const CAMPAIGN = 'campaign';
+
+    public const SUPPLIER = 'supplier';
+
+    public const SERVICE = 'service';
+
+    /**
+     * What else a budget with versions may be set on. Never written into `budgets`: a release that does not know a scope
+     * would measure such a row against the whole company.
+     *
+     * A line of business and a department are made of members of another kind, because no record says whose a cost is.
+     * Which they are is said in the budget and approved with it.
+     *
+     * @var array<string, ?string> the dimension each one is read by
+     */
+    public const OF_VERSIONS = [
+        self::LINE => null, self::DEPARTMENT => null, self::PROJECT => 'project', self::COST_CATEGORY => 'cost_category',
+        self::CHANNEL => 'store_channel', self::CAMPAIGN => 'campaign', self::SUPPLIER => 'supplier', self::SERVICE => 'service',
+    ];
+
+    /** The scopes that name their members themselves. */
+    public const MADE_OF_MEMBERS = [self::LINE, self::DEPARTMENT];
+
+    /** By which kinds of member a line of business or a department may be put together. */
+    public const MEMBERS_OF = ['expense_category', 'revenue_category', 'cost_category', 'project', 'service', 'brand', 'category', 'store_channel', 'campaign', 'supplier'];
+
     /**
      * The analytics dimension each scope filters on.
      *

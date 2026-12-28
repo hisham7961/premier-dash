@@ -1,0 +1,15 @@
+{
+ "usage": [
+  {
+   "day": "2026-12-22",
+   "project": "web",
+   "measure": "calls",
+   "value": "1240",
+   "unit": "count",
+   "limit": "5000",
+   "plan": null
+  }
+ ],
+ "more": false,
+ "next": null
+}

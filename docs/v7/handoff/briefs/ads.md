@@ -1,0 +1,7 @@
+# `ads` — advertising, web and search
+
+Paragraphs: §4.1 (Marketing), §4.2, §6.1, T04, T08. First `connectors.md`. Datasets: `campaigns` (three levels), `creatives`, `ad_days` with `ad_claims`, `web_days`, `search_days`.
+
+In this order: Meta Ads, Google Ads, Snapchat Ads, TikTok Ads, Google Analytics 4, Search Console, Microsoft Advertising, Apple Ads, Amazon Ads; affiliate and e-mail programmes as totals only (by file or by an interface of one's own, never a list of people); figures of one's own.
+
+**Where it goes wrong**: spend in millionths, in hundredths, in whole units; the day is that of the ad account and not of the company; figures of the last days change for up to 28 days, so they are read again and marked `is_final` or not; claims stand by window and model, and a window that is not asked for by name is another number; `reached` is never added over days or campaigns; view-through apart from click-through; an account in one currency and a company in another; a developer token, an application review or a verified business without which nobody reads: said in `how` and in the catalogue; reports that are made first; a Google question is a POST that reads (`searchStream`, `runReport`) and is proven so; sampled or thresholded answers of GA4 say so; Search Console leaves out rare queries and is two to three days late; what an audience is called may name people: only its kind is taken, no name of a list.

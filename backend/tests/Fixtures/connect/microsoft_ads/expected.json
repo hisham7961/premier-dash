@@ -1,0 +1,170 @@
+{
+  "@key": "700100",
+  "@currency": "KWD",
+  "@settings": {
+    "customer": "555000123"
+  },
+  "@storages": [
+    "inventedreports.blob.core.windows.net"
+  ],
+  "ad_days": [
+    {
+      "key": "2026-11-22|901",
+      "seen_at": null,
+      "values": {
+        "on_day": "2026-11-22",
+        "campaign_key": "901",
+        "currency": "KWD",
+        "spend": "12.345",
+        "shown": 1200,
+        "clicks": 40,
+        "is_final": true
+      },
+      "children": {
+        "ad_claims": [
+          {
+            "key": "counted",
+            "action": "other",
+            "model": "conversions",
+            "number": "3",
+            "value": "61.500",
+            "currency": "KWD",
+            "is_counted": true
+          },
+          {
+            "key": "all",
+            "action": "other",
+            "model": "all_conversions",
+            "number": "4",
+            "value": "70.250",
+            "currency": "KWD",
+            "is_counted": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "2026-12-22|901",
+      "seen_at": null,
+      "values": {
+        "on_day": "2026-12-22",
+        "campaign_key": "901",
+        "currency": "KWD",
+        "spend": "2.100",
+        "shown": 300,
+        "clicks": 9,
+        "is_final": false
+      },
+      "children": {
+        "ad_claims": [
+          {
+            "key": "counted",
+            "action": "other",
+            "model": "conversions",
+            "number": "0",
+            "value": "0.000",
+            "currency": "KWD",
+            "is_counted": true
+          },
+          {
+            "key": "all",
+            "action": "other",
+            "model": "all_conversions",
+            "number": "1",
+            "value": "8.000",
+            "currency": "KWD",
+            "is_counted": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "2026-12-22|902",
+      "seen_at": null,
+      "values": {
+        "on_day": "2026-12-22",
+        "campaign_key": "902",
+        "currency": "KWD",
+        "spend": "0.150",
+        "shown": 0,
+        "clicks": 1,
+        "is_final": false
+      },
+      "children": {
+        "ad_claims": [
+          {
+            "key": "counted",
+            "action": "other",
+            "model": "conversions",
+            "number": "1",
+            "value": "15.000",
+            "currency": "KWD",
+            "is_counted": true
+          },
+          {
+            "key": "all",
+            "action": "other",
+            "model": "all_conversions",
+            "number": "1",
+            "value": "15.000",
+            "currency": "KWD",
+            "is_counted": false
+          }
+        ]
+      }
+    }
+  ],
+  "campaigns": [
+    {
+      "key": "901",
+      "seen_at": null,
+      "values": {
+        "level": "campaign",
+        "name": "متجر الشتاء",
+        "state": "on",
+        "said_state": "Active",
+        "purpose": "Search",
+        "kind": "search",
+        "currency": "KWD",
+        "budget_day": "15.5",
+        "budget_all": null,
+        "bidding": "EnhancedCpc"
+      },
+      "children": {}
+    },
+    {
+      "key": "902",
+      "seen_at": null,
+      "values": {
+        "level": "campaign",
+        "name": "Winter shoppers",
+        "state": "paused",
+        "said_state": "BudgetPaused",
+        "purpose": "Shopping",
+        "kind": "shopping",
+        "currency": "KWD",
+        "budget_day": null,
+        "budget_all": null,
+        "bidding": "MaxClicks"
+      },
+      "children": {}
+    },
+    {
+      "key": "903",
+      "seen_at": null,
+      "values": {
+        "level": "campaign",
+        "name": "Winter film",
+        "state": "refused",
+        "said_state": "Suspended",
+        "purpose": "Audience",
+        "kind": "display",
+        "currency": "KWD",
+        "budget_day": null,
+        "budget_all": "300",
+        "bidding": "EnhancedCpc"
+      },
+      "children": {}
+    }
+  ]
+}

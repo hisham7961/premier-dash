@@ -17,6 +17,7 @@ use App\Domain\Support\ReadOnce;
 use App\Models\Company;
 use App\Models\Currency;
 use App\Models\LegalEntity;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Collection;
@@ -522,6 +523,30 @@ final class EntityBooks
             ->pluck('legal_entity_id')
             ->map(intval(...))
             ->all();
+    }
+
+    /**
+     * The companies at law that hold any of these books, each with all of its own, as far as a reader may enter them.
+     *
+     * @param  list<int>  $companies
+     * @param  User|null  $reader  null where nobody is asking and every one of them is meant
+     * @return array<int, list<int>> by the number of the company at law
+     */
+    public static function ofThoseWhoHold(array $companies, ?User $reader): array
+    {
+        $books = ReadOnce::of('the companies at law behind the books '.implode(',', $companies), static function () use ($companies): array {
+            $verified = static fn () => DB::table('legal_entity_companies')->where('link_state', 'verified');
+            $found = [];
+
+            foreach ($verified()->whereIn('legal_entity_id', $verified()->whereIn('company_id', $companies)->select('legal_entity_id'))
+                ->orderBy('legal_entity_id')->orderBy('company_id')->distinct()->get(['legal_entity_id', 'company_id']) as $link) {
+                $found[(int) $link->legal_entity_id][] = (int) $link->company_id;
+            }
+
+            return $found;
+        });
+
+        return $reader === null ? $books : array_intersect_key($books, array_flip(LegalEntityContext::grantedTo($reader)));
     }
 
     /**

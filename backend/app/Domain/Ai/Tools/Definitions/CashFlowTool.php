@@ -161,8 +161,8 @@ final class CashFlowTool implements AiTool, OpensMore
         );
 
         $read = EngineReading::plain($statement->jsonSerialize());
-        // How much and how many is what the balance needs. Which legal matter a fee is for is not.
-        unset($read['inputs']['legal_costs']['items']);
+        // How much and how many is what the balance needs. Which legal matter a fee is for and at which bank money stands is not.
+        unset($read['inputs']['legal_costs']['items'], $read['inputs']['told_money']['items'], $read['inputs']['restricted_money']['items']);
 
         return new ToolResult(
             data: [

@@ -651,3 +651,139 @@ Schedule::command('premier:workforce-skills')
     ->withoutOverlapping(30)
     ->onOneServer()
     ->description('Hold every skill to its contract, and forget old uses');
+
+// How long a company keeps what its sources told is its own choice. Where nobody chose, or while the center is
+// off for it, this takes nothing away.
+Schedule::command('premier:fabric-clear')
+    ->dailyAt('03:40')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('fabric-clear')
+    ->withoutOverlapping(120)
+    ->onOneServer()
+    ->description('Take away what sources told once a company no longer keeps it');
+
+// A table or a statement that was looked at and not taken lies sealed for an hour and no longer.
+Schedule::command('premier:connect-files-clear')
+    ->everyTenMinutes()
+    ->name('connect-files-clear')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Let go of files that were looked at and not taken');
+
+// What is new at the sources, each by its own rhythm. It only puts work into the line; who asks a provider is a worker.
+Schedule::command('premier:connect-due')
+    ->everyMinute()
+    ->name('connect-due')
+    ->withoutOverlapping(5)
+    ->onOneServer()
+    ->description('Put the readings of sources that are due into the line');
+
+// Rights whose last day is known: told a month, a week and a day before, and the account stops when one has ended.
+Schedule::command('premier:connect-rights')
+    ->hourlyAt(20)
+    ->name('connect-rights')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Tell of rights that end soon and stop the accounts of those that ended');
+
+// Messages of providers and those who hear of what happened. Whatever came in is sent for at once; this is for what
+// waits to be tried again, and for a job that was lost.
+Schedule::command('premier:hub-due')
+    ->everyMinute()
+    ->name('hub-due')
+    ->withoutOverlapping(5)
+    ->onOneServer()
+    ->description('Send for the messages and events that are due');
+
+Schedule::command('premier:hub-due --listen')
+    ->hourlyAt(25)
+    ->name('hub-listen')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Find sources whose messages stopped while readings find news');
+
+Schedule::command('premier:hub-clear')
+    ->dailyAt('03:55')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('hub-clear')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Let go of messages and events that are past what is kept');
+
+// Which things of several sources are one: everything each night, what came in lately through the day.
+Schedule::command('premier:things-match')
+    ->dailyAt('04:20')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('things-match')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Find which things of the sources are one inside each company');
+
+// What two people approved of a budget stands on the older page as they approved it.
+Schedule::command('premier:budgets-look')
+    ->dailyAt('03:40')
+    ->name('budgets-look')
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// What the sources contradict, what changed its shape and what is far from usual. A change that is heard of is looked at at once.
+Schedule::command('premier:trust-look')
+    ->hourlyAt(40)
+    ->name('trust-look')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Find what the sources of each company contradict and what changed at them');
+
+Schedule::command('premier:things-match --new')
+    ->hourlyAt(25)
+    ->name('things-match-new')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Give new orders and customers of the sources their place');
+
+// What follows from what, after the things are matched: what came in all through the day, everything of the last months
+// each night, so that what a source took back leaves no tie behind.
+Schedule::command('premier:ties-work')
+    ->everyTenMinutes()
+    ->name('ties-work')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Tie the money that came in to what it belongs to');
+
+Schedule::command('premier:ties-work --all')
+    ->dailyAt('04:50')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('ties-work-all')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Go over the ties and cases of the last months again');
+
+// What each company hangs on, as its sources and its figures show it by now, is put as questions, and the words of versions
+// that were kept long enough are taken away. After the ties, for a share is read from them.
+Schedule::command('premier:keep-look')
+    ->dailyAt('05:35')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('keep-look')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Find what each company hangs on, and take away the words of old versions');
+
+// Money that seems to be missing, and what improvements brought. After the ties and their cases, for what a case
+// tells of already is left to it.
+Schedule::command('premier:assure-look')
+    ->dailyAt('06:05')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('assure-look')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Find money that seems to be missing, and read what improvements brought');
+
+// What may come in the week or month that begins today is said before anything of it is known, and beside older words is put
+// what came. Later on the day it would be no forecast any more.
+Schedule::command('premier:whatif-look')
+    ->dailyAt('05:50')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('whatif-look')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Say what may come and look at what came');

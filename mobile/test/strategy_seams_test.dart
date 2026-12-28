@@ -163,7 +163,7 @@ Map<String, dynamic> _matches() {
 
 final _before = [
   {
-    'state': _coded('set_aside', 'Set aside', 'موضوع جانبًا'),
+    'state': _coded('set_aside', 'Set aside', 'موضوع جانباً'),
     'by': 'Huda Salem',
     'at': '2026-07-01T09:00:00+00:00',
     'because': 'It was under repair.',

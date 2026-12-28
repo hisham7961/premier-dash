@@ -135,7 +135,7 @@ final class OlderWorkTest extends TestCase
         $own = $this->given($this->layla);
         $stood = $this->now($own)->task->getAttributes();
 
-        $this->artisan('premier:before-older-release --write')->expectsOutputToContain('Set aside: 1')->assertSuccessful();
+        $this->artisan('premier:before-older-release --to=v5 --write')->expectsOutputToContain('Set aside: 1')->assertSuccessful();
         $this->assertSame([null, (int) $this->owner->id], [$task->refresh()->assigned_deployment_id, (int) $task->assigned_to]);
         // The older release finishes it, and knows no order.
         DB::table('tasks')->where('id', $task->id)->update(['state' => Task::DONE, 'completed_by' => $this->owner->id, 'completed_at' => now()]);

@@ -139,6 +139,8 @@ lost and not skipped, and no other lane waits for it. The numbers are those of `
 | `reading` | Files read in the background: photographs, scans, and what the malware scan let through | 1 | 960 seconds | 512 MB | 900 seconds |
 | `strategy` | Guardians, briefs and scores of the strategic center, and what follows from a change | 2 | 960 seconds | 512 MB | 900 seconds |
 | `workforce` | The work of AI employees, one run at a time for each process | 3 | 960 seconds | 512 MB | 900 seconds |
+| `connect` | Reading the sources of the connectivity center, one slice at a time | 3 | 360 seconds | 512 MB | 900 seconds |
+| `hub` | Messages of providers, and those who hear of what happened. The same workers as `connect`, asked after it | 3 | 360 seconds | 512 MB | 120 seconds |
 | `research` | Public pages | 2 | 960 seconds | 512 MB | 900 seconds |
 | `default` | Everything else | 3 | 120 seconds | 192 MB | 60 seconds |
 
@@ -516,8 +518,240 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | Findings in one review | 20 | `GiveReviewRequest::MOST_FINDINGS` | Refused with 422 |
 | Days one page of performance reads | 731 | `PerformanceRequest::MOST_DAYS` | Refused with 422 |
 
-## 13. What has no ceiling
+## 13. Statements and tables brought by hand
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Size of a statement or table | 12 MB | `Ceiling::LARGEST_BYTES` | Refused with 422 before it is read |
+| Rows in it | 250,000 | `Ceiling::MOST_ROWS` | It is refused as a whole, never cut |
+| Columns in it | 200 | `Ceiling::MOST_COLUMNS` | The same |
+| Characters in a cell | 32,767 | `Ceiling::LONGEST_CELL` | The same |
+| Depth of JSON or XML | 24 | `Ceiling::DEEPEST` | The same |
+| How long one reading of it takes | 240 s | `Ceiling::MOST_SECONDS` | It stops with its reason and can be gone on with |
+| Files of a company that wait for a decision | 20 | `Imports::MOST_WAITING` | Refused with 422 until one is taken in or let go |
+| How long a file is kept that nobody took in | 60 minutes | `ForAWhile::MINUTES` | It is deleted. What was found in it stays in the history |
+| How long a file is kept while it is being taken in | 24 hours | `Imports::HOURS_WHILE_TAKING` | The same |
+| Lines left out that are kept with their reason | 5,000 | `Takes::REFUSED_KEPT` | They are counted and no longer listed |
+
+## 14. Reading the sources of the connectivity center
+
+What a provider allows in a second and in a day stands with its connector, and is kept to as well.
+One account is asked by one reading at a time, and what is new goes before what is past.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Readings under way at once | 3 | `horizon.defaults.supervisor-connect.maxProcesses`, `CONNECT_READINGS_AT_ONCE` | The next waits |
+| Readings of one company at once while others wait | 2 | `premier.connect.of_a_company`, `CONNECT_READINGS_OF_A_COMPANY` | The other company goes first |
+| Seconds a reading keeps its turn | 45 seconds | `premier.connect.slice_seconds` | It goes back to the end of the line and on from its last page |
+| Pages a reading takes in one turn | 40 | `premier.connect.slice_pages` | The same |
+| A reading nobody hears of | 240 seconds | `premier.connect.lease_seconds` | Another worker takes it up where it was, and the one before writes nothing more |
+| Tries at a provider that fails | 8 | `premier.connect.tries` | The reading ends as it is, partial or failed, and says why |
+| Tries where a page for people, nothing or half an answer came | 4 | `Runner::STUMBLES` | The same. The past goes on from that page six hours later |
+| First wait before the next try | 60 seconds | `premier.connect.pause_seconds` | Each wait is twice as long as the one before |
+| Longest wait between two tries | 3,600 seconds | `premier.connect.longest_pause_seconds` | The wait grows no more |
+| Waiting for a provider that says "too fast", or for a report that is not ready | 36 hours | `premier.connect.wait_hours` | The reading ends as it is and says why |
+| What the reading of the past takes of a day's quota | 60 % | `premier.connect.past_of_a_day` | It waits for the next day. What is new goes on |
+| Numbers a carrier turns down one after the other before the first answer | 5 | `Reader::MOST_TURNED_DOWN` | The reading ends: the right does not reach. One turned down between others is laid aside |
+| Days that are compared to find what is gone at the source | 35 days | `premier.connect.compare_days` | What is older is compared when somebody asks |
+| Rows that may be missing from a short list before it is doubted | 3 | `Gone::VERY_FEW` | Where they are more than half of what stood here, none is marked as gone until somebody confirms it |
+| Rows that may be missing from a long list before it is doubted | 25 | `Gone::FEW` | The same, where they are more than a fifth of what came |
+| Between two readings of everything that were made for a new mark | 12 hours | `Ending::FRESH_HOURS` | The stream stands until somebody looks |
+| Between two such comparisons | 7 days | `premier.connect.compare_every_days` | The next one is due |
+| Hours after a page came in which a person can say that it was right | 24 | `Proof::HOURS` | A page is asked for once more |
+| Readings and moves told in a diagnosis | 10 | `Diagnosis::LAST` | The latest are told |
+| Readings put into the line in one minute | 200 | `Due::AT_ONCE` | The rest is put there in the next, the longest waiting first |
+| Refused rows kept of one page | 200 | `Refusals::OF_A_PAGE` | The others are counted and not kept one by one |
+| Refused rows asked for again at once | 100 | `PlayRefusedRequest::MOST_ROWS` | Refused with 422 |
+| A report the provider makes first, unpacked | 128 MB, or less where the manifest says so | `Made::MOST_BYTES` | It is refused as a whole, and the reading says so |
+| The same as it comes, packed | 32 MB | `Made::MOST_PACKED` | Refused as a whole |
+| How many times larger it may become than it came | 200 | `Made::MOST_TIMES` | Refused as a whole |
+| Up to which size nobody asks how many times larger it became | 1 MB | `Made::SMALL` | The row above holds from there on |
+| The longest a manifest may let one report be waited for | 1,440 minutes | `Made::LONGEST_MINUTES` | The reading stands still and says why |
+| Time to fetch one | 120 seconds | `Line::SECONDS_TO_FETCH` | The reading tries again as with any answer that does not come |
+
+## 15. Messages of providers, and what happened
+
+A message is at most a reason to look at the source. Who sends too many is asked to come back, and no reading is lost by it.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| One message | 1 MB | `premier.hub.most_bytes` | Turned away with 413 before it is read |
+| Messages at one address in a minute | 3,000 | `premier.hub.of_a_door`, `HUB_MESSAGES_A_MINUTE` | Told to come back with 429 |
+| Messages from one place on the internet in a minute, at all addresses | 12,000 | `premier.hub.of_an_address`, `HUB_MESSAGES_A_MINUTE_FROM_ONE_ADDRESS` | Told to come back with 429 |
+| The same words under another number | 300 seconds | `premier.hub.same_words_seconds` | Looked at once in that time |
+| The secret before, beside a new one | 48 hours | `premier.hub.secret_overlap_hours` | It ends. It ends at once where somebody else may know it |
+| Messages or events one worker takes of a company at once | 50 | `premier.hub.slice` | Another company has its turn |
+| Seconds of such a turn | 20 seconds | `premier.hub.slice_seconds` | The same |
+| Workers on one company at once | 2 | `premier.hub.at_once_for_a_company` | Another company goes first |
+| Work nobody hears of | 180 seconds | `premier.hub.lease_seconds` | Another worker takes it up, and the one before writes nothing more |
+| Tries at one message, or at one who hears | 7 | `premier.hub.tries` | It is set aside and waits for a person. Nobody else waits for it |
+| First wait before the next try | 20 seconds | `premier.hub.pause_seconds` | Each wait is longer than the one before |
+| Longest wait between two tries | 10,800 seconds | `premier.hub.longest_pause_seconds` | The wait grows no more |
+| The words of a message that was set aside | 14 days | `premier.hub.keep_words_days` | Taken away. That it came and why it failed stays |
+| That a message came | 120 days | `premier.hub.keep_messages_days` | Taken away, but for the newest of each address |
+| No message while readings find what one should have told | 6 hours | `premier.hub.quiet_hours` | Somebody hears of it |
+| Events played again at once | 500 | `premier.hub.again_at_once` | Refused with 422 |
+
+## 16. What belongs together and where it does not agree
+
+Nothing here leaves money out of a figure. What is not tied is told as not tied.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Records of one kind shown on the way of the money | 20 | `TheWay::SHOWN` | The page says how many more there are |
+| Records of one kind the way is followed on from | 200 | `TheWay::AT_ONCE` | The way goes on from the first of them. A payout of many orders is followed from the payout, order by order |
+| Ties shown in one case | 50 | `CaseDesk::SHOWN` | The largest are shown, and the page says that there are more |
+| Records offered to be tied by hand | 8 | `CaseDesk::TO_CHOOSE` | The nearest by amount and then by day are offered |
+| Days a payout may take to its bank | 60 days | `WhatFollows::DAYS_TO_ARRIVE` | What comes later is tied by a person |
+| Days around a payment its order is looked for by number | 120 days | `WhatFollows::DAYS_AROUND` | The payment stands as one without an order, and a person ties it |
+| Days before an order something that only carries its number may lie | 10 days | `WhatFollows::DAYS_BEFORE` | It is asked and not tied. After the order it may be 120 days |
+| Figures a reference of figures alone needs to say something by itself | 8 | `WhatFollows::FIGURES_THAT_SAY_LITTLE` | A shorter one is asked, unless the amount goes with it |
+| Distance from the exchange rate of the day | 3% | `RateOfTheDay::NEAR` | What arrived is worth what it is at the rate of that day, and the rest is missed |
+| Days around those looked at in which the amounts of a decision are worked out again | 180 days | `Shares::DAYS_AROUND` | They are worked out again when something of those days comes in |
+| How far back the nightly look goes | 120 days | `Reconciling::NIGHTLY_DAYS` | Older days are gone over when something of them comes in |
+
+## 17. How work runs
+
+|---|---|---|---|
+| Records a page reads by itself to go through the steps of a process | 4,000 | `Looks::AT_ONCE` | The process is read in the background, and the last answer is shown with its day |
+| Minutes before a long log that moved is read again | 30 minutes | `Looks::REST` | The last answer is shown with its day meanwhile |
+| Days before the first one asked about in which the beginning of a case is looked for | 90 days | `Looks::BACK` | A case that is older counts, and its length is not known |
+| People a team needs to be shown by itself | 5 | `Template::LEAST_PEOPLE` | The page says how many teams are not shown |
+| Cases on each side before what long ones share is told | 20 | `Causes::LEAST` | Nothing is told of what goes with them |
+| Finished cases needed before a process stands out | 10 | `WhatStandsOut::LEAST` | It is described and not asked about |
+| Share of the weights, of a hundred, that has to be known for a score | 50 | `OperationalScore::LEAST` | The parts are shown and no score |
+| Hours an agreed time may have | 8,784 | `Definition::MOST_HOURS` | Refused with 422 |
+| What may be said for and against one thought | 40 | `Hypotheses::MOST_SAID` | Refused with 422 |
+| Things paid for by the month that are looked at together | 2,000 | `Rented::MOST` | The page says that there are more |
+
+## 18. What selling comes to
+
+A limit here says from when something is told. No figure is changed by it. Before the audit of selling finds anything it needs 1 to 20 orders, payments or pieces, by the kind of finding; the page says how many. A pair of articles is advised from 20 orders and 5 with both on. Prices up to 5% apart count as the same, and a fee is told once it rose by 0.2 points.
+
+|---|---|---|---|
+| How old a count of stock may be | 14 days | `CommercialAudit::STOCK_DAYS` | An older one is told as unknown |
+| Customers of a month before their share is told | 10 | `ReturningCustomers::LEAST` | The share is left out, and the reason stands there |
+| Months customers are followed for | 12 | `ReturningCustomers::MONTHS` | Later orders stand in the other figures |
+| Articles among which pairs are looked for | 60 | `Basket::AMONG` | Those in most orders are taken: a rarer one never comes to enough |
+| Orders before another country or store is proposed | 20 | `SoldElsewhere::LEAST_ORDERS` | Nothing is proposed |
+
+## 19. What a company hangs on, and how things are done
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Days over which a share is worked out | 90 days | `HowMuch::DAYS` | A company with fewer days of figures has no share, and the page says so |
+| Things whose amounts are worked out on one page | 50 | `HowMuch::MOST` | The heaviest come first |
+| Share of the purchases from which a supplier is asked about | 5 percent | `Proposals::LEAST_OF_THE_PURCHASES` | Somebody can add a smaller one |
+| Share by one of them that is called too much | 50 percent | `Weak::TOO_MUCH` | It is named as a weakness, and nothing is changed |
+| Cases a procedure is held against | 5,000, the newest | `Conformance::CASES` | The page says that not all are counted |
+| Steps read of one case | 500 | `CasesTold::STEPS_OF_ONE` | Later ones are not looked at |
+| Letters of one passage of a procedure or its paper | 1,200 | `PartsOfAText::LETTERS` | A longer paragraph is cut at a sentence |
+| Papers to choose from in a form | 200, the newest | `Papers::TO_CHOOSE` | Older ones are named in the archive |
+
+## 20. Software, its services and what they cost
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Days a server is watched before it is called idle | 14 | `IdleResources::LEAST_DAYS` | It is told as not known |
+| How busy an idle one is at most | 5 in a hundred | `IdleResources::BUSY_PERCENT` | It is in use |
+| How long a service that nobody watches any more is still shown | 90 days | `Watched::KNOWN_FOR` | It is no longer on the page |
+| Who began together, before their share is more than a hint | 30 | `StayingView::FEW` | The page says that they are few |
+| Warnings and outages looked at | 300 | `Troubles::MOST` | The latest are taken |
+| Items of one plan of a project | 200 | `ProposeProjectPlanRequest::ITEMS` | It is refused |
+| Plans of projects on their page | 200 | `ProjectPlansController::MOST` | Those that wait and hold come first |
+| Rules about whose a cost is on their page | 200 | `CostRulesController::MOST` | Those that wait and hold come first |
+
+### Improvements, and money that seems to be missing
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| How long a bill or an order may stay unpaid before it can be suspected, where no day was agreed | 30 days | `WhatIsMissing::DAYS_UNTIL_PAID` | It is told as not late yet |
+| How long after its period something may stay unbilled before it can be suspected | 7 days | `WhatIsMissing::DAYS_UNTIL_BILLED` | It is told as not late yet |
+| How far back what is usually billed is read | 180 days | `WhatIsMissing::LOOKS_BACK` | Older bills say nothing of what is usual |
+| How far back missing money is looked for each night | 120 days | `Leaks::LOOKS_BACK` | What was found before stays and is followed |
+| Steps of one improvement on its page | 60 | `ImprovementTold::STEPS` | The latest are shown |
+| Lessons on one page | 300 | `LearnedView::AT_MOST` | The latest are shown |
+| What the center saw and nobody follows, for one company | 15 | `ImprovementsView::IDEAS` | The first are shown |
+
+## 21. What contracts promise in numbers
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Prices taken in from one table for one price list | 20,000 | `PriceTable::MOST` | It is refused, and nothing is taken in |
+| Steps of one rebate, bonus or service level | 12 | `Body::MOST_STEPS` | It is refused |
+| Months looked back for what happened beside a term, where nobody asks for days | 3 | `WhatStandsOut::MONTHS` | Older ones are on the page of the term, for the days that are asked for |
+| Days ahead for the days that come next | 120 | `TermDates::AHEAD` | Later ones stand in the calendar |
+| How long before the days an order can have been placed that came in them | 365 days | `Bought::OLDER` | An older one is not counted where what came is counted |
+| Orders written out under one figure | 200, the latest | `TermInWords::LINES` | How many there are is told beside them, and all of them count |
+| Terms on their page | 300 | `TermsController::MOST` | Drafts and what holds come first |
+
+## 22. The guardians of the connected areas
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Minutes a guardian may work in a day | 10, from 1 to 240 | `Guardians::MINUTES_A_DAY`, each company on the page of the guardian | It goes on the next day where it stood, and the page says so |
+| Tasks it may open by itself in a day | 3, from 0 to 50 | `Guardians::TASKS_A_DAY`, the same way | The next one has its turn on one of the next seven days (`GuardLook::TASK_WAITS_DAYS`) |
+| Hours nobody takes a matter before somebody else hears of it | 48 | `Together::HOURS`, each company on the page of the guardian over all | It is told once for each time the matter opens |
+| The same, where it is critical | 12 | `Together::HOURS_WHERE_CRITICAL`, the same way | The same |
+| Days between two matters that are laid beside each other | 35 | `Together::DAYS_APART` | They stand apart |
+| Looks out of which it is told what a day costs | 10, the latest | `ADay::MEASURED_OVER` | Before the first it is told with `ADay::SECONDS_A_QUESTION`, 0.2 seconds a question |
+| Matters of which somebody reads one part | 200, the latest | `InPart::AT_MOST` | Older ones are not in that list |
+| Matters laid beside each other on the page | 200, the longest open | `GuardiansController::OPEN_AT_MOST` | The rest stands in the list of matters |
+| Matters to begin with | 3 | `GuardiansController::BEGIN_WITH` | The rest stands in the list of matters |
+| Days before it out of which a usual week is known | 63 days | `SalesFell::USUAL_OVER` | Older days are not asked |
+| Days alike that a day needs to be judged | 3 | `SalesFell::ALIKE` | It is told as not known |
+| Things of one matter that are judged each by itself: payouts, movements, warnings | 300 | `OverACompany::NAMED_AT_MOST` | It is judged as a sum, and is back once there is twice as much (`IncidentBook::ANOTHER_FROM`) |
+| Days the fall of sales rests on, however few are looked at | 42 | `SalesFell::RESTS_ON` | A store that was not read for all of them holds the question |
+
+## 23. What may come, and what if
+
+Told on the pages called "What may come" and on the what-if page. The engines are in `Intelligence\Forecast`, `Intelligence\Response` and `Intelligence\WhatIf\Models`, what they are asked over in `Enterprise\WhatIf`.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Parts of one question: channels, articles, plans or suppliers | 12 | `Checked::MOST_PARTS` | It is refused with the reason |
+| Levers whose weight is told beside each other | 8 | `Tried::MOST_LEVERS` | Those that move the most are told |
+| Articles a question about the shop begins with | 30 | `CommerceGround::ARTICLES` | Those that sold the most are offered |
+| Articles a question about supply begins with | 30 | `SupplyGround::ARTICLES` | Those that sold the most are offered |
+| Kept scenarios on the page | 100 | `Desk::MOST` | One's own come first, then the latest |
+| Weeks before an effect of advertising is learned | 13 | `Response::LEAST_WEEKS` | It is told as not known, with the weeks there are |
+| How far the spend must have moved before | 30 in a hundred | `Response::LEAST_CHANGE` | It is told that the spend never changed |
+| How much better than "no effect" it must be | 10 in a hundred | `Response::BETTER_BY` | No effect is told |
+| Ups and downs of a spend that must be its own | 50 in a hundred | `Response::LEAST_OF_ITS_OWN` | It is told that it cannot be told apart from the others |
+| What all that was learned may say of what was sold | 105 in a hundred | `WeeksOfAdvertising::MOST_OF_WHAT_WAS_SOLD` | None of it is taken |
+| How far above the most and below the least that was ever spent it speaks | 25 in a hundred | `ScalingAdvice::BEYOND` | Nothing is said of more or of less than that |
+| Weeks of advertising read | 52 | `WeeksOfAdvertising::WEEKS` | Older ones are left out |
+| How much better than the simple method a forecast must be | 5 in a hundred | `Ahead::BETTER_BY` | No forecast is offered, and the page says so |
+| Days waited before what came is counted | 3 | `WhatCame::DAYS_AFTER` | It is looked at the next night |
+| How far what was done may be from what a scenario supposed | 10 in a hundred | `WhatCame::AS_GOOD_AS` | It is told beside what came and not counted |
+| Forecasts counted for how often it was right | 26 | `WhatCame::LAST` | The latest are counted |
+| Processes on the page of excellence that look ahead | 3 | `ExcellenceAhead::MOST` | The first ones that anything is known of are told |
+
+## 24. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in
 [`docs/v4/PERFORMANCE_RESULTS.md`](v4/PERFORMANCE_RESULTS.md).
+
+## 24. The tower
+
+Told on the first page of the center. The engines are in `Enterprise\Tower`, what the workforce adds in `Providers\Workforce`. Whatever is left out of a list, a critical matter never is: the critical ones are counted before anything is cut.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Matters on the first page | 7 | `TodayView::NOW` | The rest is counted and stands on the page of alerts |
+| Requests that wait, on the first page | 4 | `TodayView::OTHERS` | The rest stands on the page of decisions |
+| Chances beside the areas | 4 | `AreasView::OTHERS` | The rest stands on the page of opportunities |
+| Differences of money, and missing money, of one company | 200 each, the largest | `OfTheMoney::AT_MOST` | The rest is counted and named as left out |
+| Notices looked through | 300, the latest | `OfTheNotices::AT_MOST` | It is said that there are more |
+| Days of notices looked through | 30 | `OfTheNotices::DAYS` | Older ones stand among the notices |
+| Matters of which somebody reads one part | 200, the latest | `OfTheGuardians::PARTS` | They stay counted among what is closed to the reader |
+| Work of employees that waits or came to nothing | 100 | `WorkForTheCenter::AT_MOST` | The rest stands in the office |
+| Requests of the center in the inbox | 100 | `RequestsOfTheCenter::AT_MOST` | The rest stands on the page of approvals |
+| Days a matter can be put off | 90 | `AlertDesk::DAYS` | A later day is refused with the reason |
+| Risks of the law, and gravest matters, on the page of risks | 25 | `RisksView::MOST` | The rest is counted |
+| Opportunities and improvements on their page | 25 each | `ChancesView::MOST` | The rest is counted |
+| Companies laid beside each other in one figure | 5 | `CompaniesView::BESIDE` | The others are in the table |
+| Days a strategic health score holds in the score of a company | 45 | `EnterpriseHealth::STRATEGY_HOLDS_DAYS` | That side is told as not known |
+| Days one score a day is worked out over | 30 | `HealthKeptDaily::DAYS` | - |
+| Days of scores the course goes back | 365 | `HealthView::TREND_DAYS` | Older ones are kept and not drawn |

@@ -1,0 +1,32 @@
+{
+ "data": [
+  {
+   "starting_at": "2026-12-01T00:00:00Z",
+   "ending_at": "2026-12-02T00:00:00Z",
+   "group": {
+    "workspace_id": null,
+    "api_key_id": null,
+    "actor": null,
+    "product": "api",
+    "model": "invented-large-1"
+   },
+   "usage": {
+    "uncached_input_tokens": 1284500,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10,
+     "ephemeral_5m_input_tokens": 215300
+    },
+    "cache_read_input_tokens": 3200000,
+    "output_tokens": 891000,
+    "total_tokens": 5590810,
+    "server_tool_use": {
+     "web_search_requests": 12
+    },
+    "requests": 4210
+   }
+  }
+ ],
+ "has_more": true,
+ "next_page": "page_V3",
+ "data_refreshed_at": "2026-12-23T08:02:11Z"
+}

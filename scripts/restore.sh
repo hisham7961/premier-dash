@@ -135,6 +135,10 @@ age -d -i "${identity}" "${archive}" \
   | gunzip \
   | run_psql "${target}" -q -o /dev/null
 
+# A dump does not carry what the database has learned about its own tables. Until it has looked at them
+# again, a question over many records is answered one row at a time, so it looks before anybody asks.
+run_psql "${target}" -q -c "SET client_min_messages TO error;" -c "ANALYZE;"
+
 files_from_archive() {
     age -d -i "${identity}" "${files_archive}" | gunzip
 }

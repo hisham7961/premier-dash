@@ -425,11 +425,11 @@ final class FigureCheckTest extends TestCase
         foreach ([
             'Sales were forty thousand dinars.' => 'Sales were 40,000 dinars.', 'one million two hundred thousand and five dinars' => '1,200,005 dinars', 'twelve hundred KWD' => '1,200 KWD',
             'a million dollars and three branches' => '1,000,000 dollars and three branches', 'nine per cent' => '9 per cent', 'forty thousand Kuwaiti dinars' => '40,000 Kuwaiti dinars',
-            'بلغت المبيعات أربعون ألف دينار.' => 'بلغت المبيعات 40,000 دينار.', 'بأربعين ألف دينار' => 'ب40,000 دينار', 'واحد وعشرون ألفًا ومئتان وخمسة دنانير' => '21,205 دنانير',
+            'بلغت المبيعات أربعون ألف دينار.' => 'بلغت المبيعات 40,000 دينار.', 'بأربعين ألف دينار' => 'ب40,000 دينار', 'واحد وعشرون ألفاً ومئتان وخمسة دنانير' => '21,205 دنانير',
             'مليونا دينار' => '2,000,000 دينار', 'ثلاثمائة دولار' => '300 دولار', 'ثلاث مئة وخمسة عشر ريال' => '315 ريال', 'عشرة في المئة' => '10 في المئة',
             // With what is written onto its front, the article too, and with an end of a sentence between two numbers.
             'سُددت الخمسون ألف دينار' => 'سُددت ال50,000 دينار', 'للأربعين ألف دينار' => 'لل40,000 دينار', 'كالتسعين ألف دينار' => 'كال90,000 دينار', 'الخمسة عشر ألف دينار' => 'ال15,000 دينار',
-            'والخمسة والعشرون ألفًا' => 'وال25,000', 'عشرين بالمئة' => '20 بالمئة', 'خمسة الآلاف دينار' => '5,000 دينار', 'يوم الأحد أربعون ألف دينار' => 'يوم الأحد 40,000 دينار',
+            'والخمسة والعشرون ألفاً' => 'وال25,000', 'عشرين بالمئة' => '20 بالمئة', 'خمسة الآلاف دينار' => '5,000 دينار', 'يوم الأحد أربعون ألف دينار' => 'يوم الأحد 40,000 دينار',
             'They paid forty thousand dinars to two. Three thousand dinars are left.' => 'They paid 40,000 dinars to two. 3,000 dinars are left.',
         ] as $words => $digits) {
             yield $words => [$words, $digits];
@@ -461,7 +461,7 @@ final class FigureCheckTest extends TestCase
             'half a million dinars' => ['half a million'], 'several hundred dinars' => ['several hundred dinars'], 'a thousand orders' => ['1000'], 'ألف طلب' => ['1000'], 'مئات الآلاف من الدنانير' => ['مئات الالاف'], 'عشرات الآلاف' => ['عشرات الالاف'],
             'نصف مليون دينار' => ['نصف مليون'], "خمسون\nألف دينار" => ['خمسون الف'],
             // Read, or no amount at all.
-            '450 thousand dinars' => [], '90 ألفًا من الدنانير' => [], '40 ألف دينار' => [], 'الخمسون ألف دينار' => [], 'قرابة المليون دينار' => [], 'forty thousand dinars' => [], 'three branches' => [], '40 بالمئة' => [],
+            '450 thousand dinars' => [], '90 ألفاً من الدنانير' => [], '40 ألف دينار' => [], 'الخمسون ألف دينار' => [], 'قرابة المليون دينار' => [], 'forty thousand dinars' => [], 'three branches' => [], '40 بالمئة' => [],
         ] as $words => $left) {
             yield $words => [$words, $left];
         }
@@ -482,7 +482,7 @@ final class FigureCheckTest extends TestCase
         $check = new FigureCheck;
         $check->measured('90000', 'KWD');
 
-        foreach (['90 ألفاً من الدنانير', '90 ألفًا من الدنانير', '٩٠ ألفا'] as $words) {
+        foreach (['90 ألفاً من الدنانير', '90 ألفاً من الدنانير', '٩٠ ألفا'] as $words) {
             $this->assertSame([], $check->unmatched($words), $words);
         }
 

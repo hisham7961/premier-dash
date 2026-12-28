@@ -8,6 +8,7 @@ use App\Domain\Ai\Tools\Strategy\StrategyLines;
 use App\Domain\Ai\Tools\Strategy\StrategyTool;
 use App\Domain\Strategy\Guard\GuardPages;
 use App\Domain\Strategy\Guard\IncidentBook;
+use App\Domain\Strategy\Guard\LastSeen;
 use App\Domain\Strategy\Officer\Kinds;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
@@ -36,7 +37,7 @@ final class StrategyIncidentsTool extends StrategyTool
         $lines->count('incidents', (clone $open)->count());
 
         foreach ($lines->first($open->orderByRaw("array_position(array['critical','high','medium','low'], severity::text)")->orderByDesc('last_seen_at'), self::OF_EACH) as $one) {
-            $lines->add($one->titled, $one->told, Kinds::MEASURED, IncidentBook::severitySaid($one->severity), $one->on_day?->toDateString(), GuardPages::incident($one), ['incident', (int) $one->id]);
+            $lines->add($one->titled, LastSeen::forReaders((int) $one->legal_entity_id)->said($one), Kinds::MEASURED, IncidentBook::severitySaid($one->severity), $one->on_day?->toDateString(), GuardPages::incident($one), ['incident', (int) $one->id]);
         }
 
         $remedies = self::seen($lines, static fn () => StrategyRemedy::query()->where('state', '!=', StrategyRemedy::DROPPED)->whereHas('incident', static fn ($its) => $its->where('state', '!=', StrategyIncident::CLOSED)));

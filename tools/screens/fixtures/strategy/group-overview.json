@@ -706,7 +706,7 @@
     "title": {
      "key": "strategy_look.portfolio.changes",
      "text": "Changes worth knowing in 30 days",
-     "text_ar": "التغييرات المهمة خلال 30 يومًا"
+     "text_ar": "التغييرات المهمة خلال 30 يوماً"
     },
     "of": [
      {
@@ -716,7 +716,7 @@
        "title": {
         "key": "strategy_look.portfolio.changes",
         "text": "Changes worth knowing in 30 days",
-        "text_ar": "التغييرات المهمة خلال 30 يومًا"
+        "text_ar": "التغييرات المهمة خلال 30 يوماً"
        },
        "figure": null,
        "value": null,
@@ -738,7 +738,7 @@
        "title": {
         "key": "strategy_look.portfolio.changes",
         "text": "Changes worth knowing in 30 days",
-        "text_ar": "التغييرات المهمة خلال 30 يومًا"
+        "text_ar": "التغييرات المهمة خلال 30 يوماً"
        },
        "figure": null,
        "value": null,
@@ -760,7 +760,7 @@
        "title": {
         "key": "strategy_look.portfolio.changes",
         "text": "Changes worth knowing in 30 days",
-        "text_ar": "التغييرات المهمة خلال 30 يومًا"
+        "text_ar": "التغييرات المهمة خلال 30 يوماً"
        },
        "figure": null,
        "value": null,
@@ -782,7 +782,7 @@
        "title": {
         "key": "strategy_look.portfolio.changes",
         "text": "Changes worth knowing in 30 days",
-        "text_ar": "التغييرات المهمة خلال 30 يومًا"
+        "text_ar": "التغييرات المهمة خلال 30 يوماً"
        },
        "figure": null,
        "value": null,
@@ -1099,7 +1099,7 @@
        "why_none": {
         "key": "strategy_presence.tower.no_site",
         "text": "The profile names no site yet.",
-        "text_ar": "لا يذكر ملف الشركة موقعًا بعد."
+        "text_ar": "لا يذكر ملف الشركة موقعاً بعد."
        },
        "as_of": null,
        "coverage": null,
@@ -1121,7 +1121,7 @@
        "why_none": {
         "key": "strategy_presence.tower.no_site",
         "text": "The profile names no site yet.",
-        "text_ar": "لا يذكر ملف الشركة موقعًا بعد."
+        "text_ar": "لا يذكر ملف الشركة موقعاً بعد."
        },
        "as_of": null,
        "coverage": null,
@@ -1143,7 +1143,7 @@
        "why_none": {
         "key": "strategy_presence.tower.no_site",
         "text": "The profile names no site yet.",
-        "text_ar": "لا يذكر ملف الشركة موقعًا بعد."
+        "text_ar": "لا يذكر ملف الشركة موقعاً بعد."
        },
        "as_of": null,
        "coverage": null,
@@ -1165,7 +1165,7 @@
        "why_none": {
         "key": "strategy_presence.tower.no_site",
         "text": "The profile names no site yet.",
-        "text_ar": "لا يذكر ملف الشركة موقعًا بعد."
+        "text_ar": "لا يذكر ملف الشركة موقعاً بعد."
        },
        "as_of": null,
        "coverage": null,

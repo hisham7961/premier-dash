@@ -3,6 +3,7 @@
 use App\Providers\AppServiceProvider;
 use App\Providers\AuditServiceProvider;
 use App\Providers\ConsolidationServiceProvider;
+use App\Providers\EnterpriseServiceProvider;
 use App\Providers\FaultServiceProvider;
 use App\Providers\HealthServiceProvider;
 use App\Providers\HorizonServiceProvider;
@@ -28,4 +29,5 @@ return [
     RecoveryServiceProvider::class,
     StrategyServiceProvider::class,
     WorkforceServiceProvider::class,
+    EnterpriseServiceProvider::class,
 ];

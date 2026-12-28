@@ -1,0 +1,39 @@
+{
+ "object": "list",
+ "data": [
+  {
+   "id": "in_paid",
+   "object": "invoice",
+   "status": "paid",
+   "livemode": true,
+   "currency": "usd",
+   "number": "IN_PAID",
+   "created": 1797897900,
+   "due_date": null,
+   "total": 7120,
+   "amount_paid": 7120,
+   "customer_email": "one@invented.example",
+   "customer_name": "Invented",
+   "total_taxes": [
+    {
+     "amount": 1000
+    }
+   ],
+   "period_start": 1795305600,
+   "period_end": 1797897600,
+   "pre_payment_credit_notes_amount": 0,
+   "post_payment_credit_notes_amount": 500,
+   "status_transitions": {
+    "finalized_at": 1797901500,
+    "paid_at": 1797901560
+   },
+   "parent": {
+    "type": "subscription_details",
+    "subscription_details": {
+     "subscription": "sub_several"
+    }
+   }
+  }
+ ],
+ "has_more": true
+}

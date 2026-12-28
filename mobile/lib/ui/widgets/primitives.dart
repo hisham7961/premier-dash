@@ -286,9 +286,13 @@ class ChangeBadge extends StatelessWidget {
     this.inverted = false,
     this.points,
     this.favourable,
+    this.unjudged = false,
+    this.said,
   });
 
+  /// The movement: a percentage, unless [said] writes it in the unit it has.
   final Metric percent;
+  final String? said;
   final bool compact;
 
   /// 'up' | 'down' | 'flat', where the payload carries it beside the percentage rather
@@ -309,6 +313,9 @@ class ChangeBadge extends StatelessWidget {
   /// Preferred over [inverted] wherever the payload carries it. This badge used to be told by
   /// each caller, and `ranking.dart` named two metric ids where the registry declares seven.
   final bool? favourable;
+
+  /// Nobody said which way is better: the movement is told and not judged.
+  final bool unjudged;
 
   @override
   Widget build(BuildContext context) {
@@ -331,7 +338,7 @@ class ChangeBadge extends StatelessWidget {
     final moved = direction ?? figure.direction ?? (decimal.negative ? 'down' : 'up');
     final good = switch (moved) {
       // Lines that may be costs beside sales: the figure can have moved because they were read again.
-      _ when figure.mayHoldCosts => null,
+      _ when unjudged || figure.mayHoldCosts => null,
       // The server's verdict where there is one: it was read off the metric registry, which is
       // the only register that knows, and it ends the drift between the two clients' own lists.
       _ when favourable != null && moved != 'flat' => favourable,
@@ -367,7 +374,9 @@ class ChangeBadge extends StatelessWidget {
           // percentage beside them and as the figures they are the difference of, so a reader who
           // subtracts the two margins on screen gets the number on the badge.
           TextSpan(
-            text: inPoints
+            text: said != null
+                ? isolated(said!)
+                : inPoints
                 ? '${const MoneyFormat().format(decimal, decimals: 2, signed: true)} ${strings('metric.pointsUnit')}'
                 : '${const MoneyFormat().format(decimal, decimals: 2, signed: true)}%',
           ),

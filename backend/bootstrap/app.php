@@ -19,6 +19,8 @@ use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureRecentAuthentication;
 use App\Http\Middleware\EnsureStrongAuthentication;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
+use App\Http\Middleware\EnterEnterpriseCompany;
+use App\Http\Middleware\EnterEnterpriseScope;
 use App\Http\Middleware\EnterStrategyCompany;
 use App\Http\Middleware\EnterStrategyGroup;
 use App\Http\Middleware\EnterWorkforceOffice;
@@ -75,6 +77,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'strategy.group' => EnterStrategyGroup::class,
             'workforce.office' => EnterWorkforceOffice::class,
             'workforce.mine' => EnterWorkforceOffices::class,
+            'enterprise.company' => EnterEnterpriseCompany::class,
+            'enterprise.scope' => EnterEnterpriseScope::class,
         ]);
 
         // Ahead of authentication on purpose. A build too old for this server should be told
@@ -132,6 +136,14 @@ return Application::configure(basePath: dirname(__DIR__))
             prepend: KeepAdvisersToTheirEngagement::class,
         );
 
+        // Behind the engagement, which decides what somebody from outside is given, and ahead of the
+        // scopes: whose companies the reader has is asked by each of them and by every door behind them,
+        // and a request that only reads is told it from one reading.
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: AskOnceWhileReading::class,
+        );
+
         // Ahead of route model binding, which is where this one was quietly broken. Binding
         // resolves `/orders/{order}` by running a query, and every scoped model carries the
         // company scope, which fails closed to `1 = 0` until the caller's companies have been
@@ -163,6 +175,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // An office of the workforce does the same with its companies.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnterWorkforceOffice::class);
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnterWorkforceOffices::class);
+        // And the connectivity center with the companies an address of it names.
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnterEnterpriseCompany::class);
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnterEnterpriseScope::class);
 
         // Behind binding, which has found every record of the address by then, and ahead of
         // everything that reads what was sent.

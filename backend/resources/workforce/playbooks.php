@@ -222,4 +222,84 @@ return [
             'plans' => [['What was promised and is late', 'ما وُعد به وتأخر'], 'strategic_planner', 'follow_up_of_plans', 'may_be_missing' => true],
         ],
     ],
+
+    // Over the connectivity center. Whoever finds does not check: that is somebody of another department, by the rule and the
+    // records behind the figure. Each sees what its own rights open and hands on what it found with its references.
+    'falling_margin' => [
+        'name' => ['A margin that falls', 'هامش يتراجع'], 'for' => ['What pulls the margin down, whether the figure holds, and what could be done', 'ما الذي يخفض الهامش وهل الرقم صحيح وما الذي يمكن فعله'],
+        'words' => ['margin falls', 'margin is falling', 'margin dropped', 'الهامش يتراجع', 'تراجع الهامش', 'انخفاض الهامش'],
+        'decides' => 'person', 'period' => 'last_90_days',
+        'result' => ['What pulls the margin down, checked, with what could be done and what is missing, for a decision', 'أسباب تراجع الهامش بعد التحقق منها، مع ما يمكن فعله وما ينقص، لاتخاذ قرار'],
+        'steps' => [
+            'margin' => [['What moved the margin', 'ما الذي حرّك الهامش'], 'profitability_analyst', 'margin_check'],
+            'campaigns' => [['What advertising cost and brought', 'كم كلّف الإعلان وماذا جلب'], 'cmo', 'campaign_check', 'may_be_missing' => true],
+            'fees' => [['What was kept back as fees', 'ما اقتُطع رسوماً'], 'cash_flow_analyst', 'settlement_review', 'may_be_missing' => true],
+            'agreed' => [['What suppliers and payers had agreed to', 'ما اتُّفق عليه مع الموردين وشركات الدفع'], 'clco', 'promises_review', 'may_be_missing' => true],
+            'checked' => [['Whether the figure holds, by its rule and its records', 'هل الرقم صحيح بحسب قاعدته وسجلاته'], 'chief_auditor', 'figure_check', 'with' => ['figure' => 'store_article_profit'], 'after' => ['margin'], 'may_be_missing' => true],
+            'money' => [['What it means for the result', 'أثره في النتيجة'], 'cfo', 'finance_picture', 'after' => ['margin', 'fees'], 'may_be_missing' => true],
+            'open' => [['What was already tried and what it brought', 'ما جُرّب من قبل وماذا جلب'], 'cso', 'improvement_review', 'after' => ['margin'], 'may_be_missing' => true],
+        ],
+    ],
+    'missing_payout' => [
+        'name' => ['A payout that is missing', 'تحويل لم يصل'], 'for' => ['Which payout did not reach the bank, what was agreed, and what it does to the cash', 'أي تحويل لم يصل إلى البنك وما المتفق عليه وأثره في النقد'],
+        'words' => ['payout is missing', 'missing payout', 'payout did not arrive', 'تحويل لم يصل', 'لم يصل التحويل', 'تحويل ناقص'],
+        'decides' => 'person', 'period' => 'last_90_days',
+        'result' => ['The payout that is missing, checked, with what was agreed and what it does to the cash', 'التحويل الناقص بعد التحقق منه مع المتفق عليه وأثره في النقد'],
+        'steps' => [
+            'payout' => [['Which payout is missing and since when', 'أي تحويل ناقص ومنذ متى'], 'cash_flow_analyst', 'settlement_review'],
+            'agreed' => [['What was agreed on days and fees', 'ما اتُّفق عليه من مواعيد ورسوم'], 'clco', 'promises_review', 'may_be_missing' => true],
+            'checked' => [['The same settlement looked at a second time by somebody else', 'النظر في التسوية نفسها مرة ثانية من شخص آخر'], 'chief_auditor', 'loss_search', 'after' => ['payout'], 'may_be_missing' => true],
+            'cash' => [['What it does to the cash', 'أثره في النقد'], 'cfo', 'cash_trail', 'after' => ['payout'], 'may_be_missing' => true],
+        ],
+    ],
+    'source_ended' => [
+        'name' => ['A source that ended', 'مصدر توقف'], 'for' => ['Which connected system stopped, what rests on it, and what is not known since', 'أي نظام مرتبط توقف وما الذي يستند إليه وما الذي لم يعد معروفاً'],
+        'words' => ['source ended', 'source stopped', 'stopped sending', 'مصدر توقف', 'توقف المصدر', 'انقطع المصدر'],
+        'decides' => 'person', 'period' => 'last_90_days',
+        'result' => ['What is no longer known and since when, and what it touches', 'ما لم يعد معروفاً ومنذ متى وما الذي يتأثر به'],
+        'steps' => [
+            'source' => [['Which source stopped and how far it was read', 'أي مصدر توقف وإلى أي مدى قُرئ'], 'odoo_monitor', 'source_check'],
+            'figure' => [['Which records the sales still rest on', 'ما السجلات التي ما زالت المبيعات تستند إليها'], 'chief_auditor', 'figure_check', 'with' => ['figure' => 'store_sales'], 'after' => ['source'], 'may_be_missing' => true],
+            'risk' => [['What depends on it and what cannot wait', 'ما الذي يعتمد عليه وما الذي لا يحتمل الانتظار'], 'risk_reviewer', 'service_check', 'after' => ['source'], 'may_be_missing' => true],
+            'money' => [['What is on its way and no longer seen', 'ما هو في الطريق ولم يعد ظاهراً'], 'cash_flow_analyst', 'cash_trail', 'after' => ['source'], 'may_be_missing' => true],
+        ],
+    ],
+    'late_consignment' => [
+        'name' => ['A consignment that is late', 'شحنة متأخرة'], 'for' => ['Where it waits, what was promised, and what runs out before it comes', 'أين تنتظر وما الموعود وما الذي ينفد قبل وصولها'],
+        'words' => ['consignment is late', 'shipment is late', 'late shipment', 'شحنة متأخرة', 'تأخرت الشحنة', 'تأخر الشحنة'],
+        'decides' => 'person', 'period' => 'last_90_days',
+        'result' => ['Where it waits, what was promised, what runs out and what could be done', 'أين تنتظر وما الموعود وما الذي ينفد وما يمكن فعله'],
+        'steps' => [
+            'consignment' => [['Where it is and how late it is', 'أين هي وكم تأخرت'], 'supply_monitor', 'consignment_check'],
+            'agreed' => [['What the supplier promised', 'ما وعد به المورد'], 'clco', 'promises_review', 'may_be_missing' => true],
+            'stock' => [['What runs out before it comes', 'ما الذي ينفد قبل وصولها'], 'inventory_monitor', 'stock_plan', 'may_be_missing' => true],
+            'checked' => [['Whether the sales by which the days are counted hold, by their rule and their records', 'هل المبيعات التي تُحسب بها الأيام صحيحة بحسب قاعدتها وسجلاتها'], 'chief_auditor', 'figure_check', 'with' => ['figure' => 'store_items_sold'], 'after' => ['consignment'], 'may_be_missing' => true],
+            'way' => [['Where the work around it waits', 'أين ينتظر العمل حولها'], 'coo', 'process_check', 'after' => ['consignment'], 'may_be_missing' => true],
+        ],
+    ],
+    'dearer_cloud' => [
+        'name' => ['A cloud that got dearer', 'استضافة ارتفعت تكلفتها'], 'for' => ['What grew, whether it was used more, and what could be spared', 'ما الذي ارتفع وهل زاد استخدامه وما الذي يمكن توفيره'],
+        'words' => ['cloud got dearer', 'cloud costs', 'cloud bill', 'hosting costs', 'تكلفة السحابة', 'ارتفعت تكلفة الاستضافة', 'تكلفة الاستضافة'],
+        'decides' => 'person', 'period' => 'last_90_days',
+        'result' => ['What got dearer and why, checked, with what could be spared, for a decision', 'ما ارتفعت تكلفته وسببه بعد التحقق مع ما يمكن توفيره، لاتخاذ قرار'],
+        'steps' => [
+            'cloud' => [['Which service got dearer and by how much', 'أي خدمة ارتفعت تكلفتها وبكم'], 'ai_cost_monitor', 'service_check'],
+            'spent' => [['What was booked for it', 'ما قُيّد لها في الدفاتر'], 'expense_controller', 'expense_review', 'may_be_missing' => true],
+            'checked' => [['Whether the cost holds, by its rule and its records', 'هل التكلفة صحيحة بحسب قاعدتها وسجلاتها'], 'chief_auditor', 'figure_check', 'with' => ['figure' => 'service_cost'], 'after' => ['cloud'], 'may_be_missing' => true],
+            'open' => [['What was already spared and what it brought', 'ما وُفّر من قبل وماذا جلب'], 'cso', 'improvement_review', 'after' => ['cloud'], 'may_be_missing' => true],
+        ],
+    ],
+    'campaign_in_question' => [
+        'name' => ['A campaign in question', 'حملة موضع سؤال'], 'for' => ['Whether a campaign pays, by our own orders, what is left of it, and what the stock allows', 'هل الحملة مجدية بحسب طلباتنا وماذا يبقى منها وما يسمح به المخزون'],
+        'words' => ['does the campaign pay', 'campaign costs too much', 'stop the campaign', 'هل الحملة مجدية', 'الحملة مكلفة', 'إيقاف الحملة'],
+        'decides' => 'person', 'period' => 'last_90_days',
+        'result' => ['Whether the campaign pays, checked, and what a person may recommend. Nothing is changed in any platform', 'هل الحملة مجدية بعد التحقق، وما يمكن أن يوصي به شخص. ولا يُغيَّر شيء في أي منصة'],
+        'steps' => [
+            'campaign' => [['What it cost and what our orders say it brought', 'كم كلّفت وماذا تقول طلباتنا إنها جلبت'], 'cmo', 'campaign_check'],
+            'other' => [['What another budget would bring, with what speaks against it', 'ماذا تجلب ميزانية أخرى وما الذي يعارضها'], 'cmo', 'alternatives', 'with' => ['question' => 'marketing_budget'], 'after' => ['campaign'], 'may_be_missing' => true],
+            'left' => [['What is left of it after cost and fees', 'ماذا يبقى منها بعد التكلفة والرسوم'], 'cfo', 'margin_check', 'after' => ['campaign'], 'may_be_missing' => true],
+            'stock' => [['Whether the stock and the season allow more of it', 'هل يسمح المخزون والموسم بالمزيد منها'], 'inventory_monitor', 'stock_plan', 'may_be_missing' => true],
+            'checked' => [['Whether the spending holds, by its rule and its records', 'هل الإنفاق صحيح بحسب قاعدته وسجلاته'], 'chief_auditor', 'figure_check', 'with' => ['figure' => 'ad_spend'], 'after' => ['campaign'], 'may_be_missing' => true],
+        ],
+    ],
 ];

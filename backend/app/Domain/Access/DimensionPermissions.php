@@ -150,6 +150,37 @@ final class DimensionPermissions
         // purchasing figures and the supplier name travels with them, as it does on every
         // purchasing screen.
         'supplier' => null,
+
+        // What connected sources call their own things. The figure they divide stands behind the part of the center it is of,
+        // and none of them names a customer: who ordered is divided by `customer` alone.
+        'business' => null,
+        'source' => null,
+        'store_channel' => null,
+        'listing' => null,
+        'store_category' => null,
+        'payment_method' => null,
+        'payment_failure' => null,
+        'told_payment' => null,
+        'told_state' => null,
+        'told_kind' => null,
+        'campaign' => null,
+        'ad_set' => null,
+        'advertisement' => null,
+        'creative' => null,
+        // What an order says of the way it came: a site, an advertisement, a letter. Never who.
+        'came_from' => null,
+        'came_by' => null,
+        'carrier' => null,
+        'stock_place' => null,
+        'service' => null,
+        'project' => null,
+        'cost_category' => null,
+        'usage_measure' => null,
+        'plan' => null,
+        'article' => null,
+        // A word an order carries, and whether a cost is on record: never whose order, and never what the cost is.
+        'coupon' => null,
+        'cost_known' => null,
     ];
 
     /**

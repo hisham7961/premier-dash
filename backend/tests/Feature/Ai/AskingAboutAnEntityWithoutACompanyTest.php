@@ -114,6 +114,14 @@ final class AskingAboutAnEntityWithoutACompanyTest extends TestCase
             // What the strategic center holds is of a legal person too, whether or not Odoo has books of it.
             $ofARecord = str_starts_with($key, 'legal_') || str_starts_with($key, 'strategy_');
             self::assertSame($ofARecord, in_array($key, $offered, true), $key);
+
+            if (str_starts_with($key, 'enterprise_')) {
+                // A company without books may be in the connectivity center, so it says that it is off and not that books are missing.
+                self::assertSame(ToolRefused::CENTER_OFF, $why, $key);
+
+                continue;
+            }
+
             self::assertSame($ofARecord, $why !== ToolRefused::NO_COMPANIES, $key);
         }
     }

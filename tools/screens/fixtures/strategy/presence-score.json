@@ -92,7 +92,7 @@
         "said": {
           "key": "strategy_presence.score.basis.content",
           "text": "20 of 20 things that a page can say of itself are said: a description, that it fits a telephone, its price as data, the rules of the shop.",
-          "text_ar": "ذُكر 20 من 20 مما تستطيع الصفحة أن تعرّف به نفسها: وصف، وملاءمة للهاتف، وسعر مقروء آليًا، وسياسات المتجر."
+          "text_ar": "ذُكر 20 من 20 مما تستطيع الصفحة أن تعرّف به نفسها: وصف، وملاءمة للهاتف، وسعر مقروء آلياً، وسياسات المتجر."
         },
         "some": 20,
         "of": 20,
@@ -105,7 +105,7 @@
         "said": {
           "key": "strategy_presence.score.basis.rhythm",
           "text": "Something was published in 5 of 7 weeks.",
-          "text_ar": "نُشر شيء في 5 من 7 أسبوعًا."
+          "text_ar": "نُشر شيء في 5 من 7 أسبوعاً."
         },
         "some": 5,
         "of": 7,
@@ -118,7 +118,7 @@
         "said": {
           "key": "strategy_presence.score.basis.feedback",
           "text": "The middle of 45 ratings that were seen, none of them chosen.",
-          "text_ar": "متوسط 45 تقييمًا رأيناها ولم ننتقِ منها شيئًا."
+          "text_ar": "متوسط 45 تقييماً رأيناها ولم ننتقِ منها شيئاً."
         },
         "some": 45,
         "places": [
@@ -132,7 +132,7 @@
         "said": {
           "key": "strategy_presence.score.basis.position",
           "text": "In 7 of 8 measures we stand at least as well as the middle of the competitors that were read. At most 1 of them have a measure.",
-          "text_ar": "في 7 من 8 مقياسًا لسنا أقل من وسط المنافسين المقروءين. أكثر عدد منهم في مقياس واحد: 1."
+          "text_ar": "في 7 من 8 مقياساً لسنا أقل من وسط المنافسين المقروءين. أكثر عدد منهم في مقياس واحد: 1."
         },
         "some": 7,
         "of": 8,

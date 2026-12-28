@@ -2,8 +2,9 @@
 
 A private executive management platform for the owner's companies: sales, finance, stock and customers
 in one dashboard, one Legal & Compliance Center beside them, one Strategic Intelligence Center over
-both, and one AI Workforce Center whose digital employees work with all three. It reads Odoo and is
-**strictly read-only** there.
+both, and one AI Workforce Center whose digital employees work with all three. One more center, for the
+systems beside Odoo and what they mean together, is being built on a branch of its own (V7). It reads
+Odoo and is **strictly read-only** there.
 
 | Surface | Stack |
 |---|---|
@@ -23,6 +24,7 @@ authoritative source of business data, and this platform **never writes to it**.
 | Document | What it covers |
 |---|---|
 | [docs/v6/FINAL_OWNER_REPORT_AR.md](docs/v6/FINAL_OWNER_REPORT_AR.md) | The state of this release, in Arabic: what is built, tested and open, and what the owner has to do and decide |
+| [docs/v7/RESUME_HERE.md](docs/v7/RESUME_HERE.md), [docs/v7/ARCHITECTURE_AND_REUSE.md](docs/v7/ARCHITECTURE_AND_REUSE.md), [docs/v7/REQUIREMENT_COMPLETION_MATRIX.md](docs/v7/REQUIREMENT_COMPLETION_MATRIX.md) | V7, the Enterprise Connectivity & Operational Intelligence Center, while it is built: where the work stands, its design, and every requirement with its state |
 | [docs/v6/REQUIREMENT_COMPLETION_MATRIX.md](docs/v6/REQUIREMENT_COMPLETION_MATRIX.md), [docs/v6/TEST_CLUSTERS.md](docs/v6/TEST_CLUSTERS.md) | Every requirement of V6 with its state, evidence and tests |
 | [docs/v6/OPERATORS_GUIDE.md](docs/v6/OPERATORS_GUIDE.md) | The AI Workforce Center day by day: turning it on, stopping it, its workers, its clock, models and money |
 | [docs/v6/UPGRADE.md](docs/v6/UPGRADE.md), [docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md](docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md) | From the release before to V6, the ways back, and what it asks of the machine |

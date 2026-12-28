@@ -115,7 +115,241 @@ Can be cut by: `company`, `connection`, `revenue_category`, `account`
 
 Can be cut by: `company`, `connection`
 
+**`store_orders`** — Orders of the connected stores and marketplaces, measured on the day they were placed. A test order and one the store no longer has are not among them, and an order two sources tell of is counted once.
+
+> طلبات المتاجر والأسواق المتصلة، مقيسة على يوم الطلب. لا تدخل فيها الطلبات التجريبية ولا ما لم يعد موجوداً في المتجر، والطلب الذي يذكره مصدران يُعدّ مرة واحدة.
+
+Can be cut by: `customer`, `country`, `city`, `currency`, `business`, `source`, `store_channel`, `came_from`, `came_by`, `coupon`, `payment_method`, `told_payment`, `told_state`, `campaign`
+
+**`store_lines`** — Lines of the orders of connected stores that were neither cancelled nor failed, measured on the day of the order.
+
+> بنود طلبات المتاجر المتصلة التي لم تُلغَ ولم تفشل، مقيسة على يوم الطلب.
+
+Can be cut by: `product`, `customer`, `country`, `city`, `currency`, `business`, `source`, `store_channel`, `listing`, `article`, `coupon`, `store_category`, `payment_method`, `told_state`
+
+**`store_left`** — What the orders of connected stores came to after what was given back, and what each of them cost, measured on the day of the order. A cost that is not told is counted as not known.
+
+> ما بلغته طلبات المتاجر المتصلة بعد ما أُعيد منها، وما كلّفه كل طلب، مقيساً على يوم الطلب. والتكلفة التي لم يذكرها أحد تُعدّ غير معروفة.
+
+Can be cut by: `customer`, `country`, `city`, `currency`, `business`, `source`, `store_channel`, `cost_known`, `coupon`, `payment_method`, `told_state`
+
+**`store_sold`** — What each line of the orders of connected stores brought after returns and reductions, and what its goods cost, measured on the day of the order. A line without a cost is counted as not known.
+
+> ما جاء به كل بند من طلبات المتاجر المتصلة بعد المرتجع والتخفيض، وما كلّفته بضاعته، مقيساً على يوم الطلب. والبند الذي لا تُعرف تكلفته يُعدّ غير معروف.
+
+Can be cut by: `product`, `customer`, `country`, `city`, `currency`, `business`, `source`, `store_channel`, `listing`, `article`, `coupon`, `store_category`, `payment_method`, `told_state`
+
+**`store_returns`** — Returns, refunds, cancellations and exchanges as the stores tell them, measured on the day each was made.
+
+> المرتجعات والمبالغ المعادة والإلغاءات والاستبدالات كما تذكرها المتاجر، مقيسة على يوم كل منها.
+
+Can be cut by: `currency`, `business`, `source`, `told_state`, `told_kind`
+
+**`charges`** — Payments as whoever took them tells them, measured on the day each was made. Test payments are not among them.
+
+> المدفوعات كما يذكرها من استلمها، مقيسة على يوم كل منها. لا تدخل فيها المدفوعات التجريبية.
+
+Can be cut by: `customer`, `currency`, `business`, `source`, `payment_method`, `payment_failure`, `told_state`
+
+**`charge_refunds`** — Refunds of payments as whoever paid them back tells them, measured on the day of the refund.
+
+> المبالغ المعادة من المدفوعات كما يذكرها من أعادها، مقيسة على يوم الإعادة.
+
+Can be cut by: `currency`, `business`, `source`, `told_state`
+
+**`disputes`** — Payments a customer disputed with their bank, measured on the day the dispute was opened.
+
+> المدفوعات التي اعترض عليها العملاء لدى بنوكهم، مقيسة على يوم فتح الاعتراض.
+
+Can be cut by: `currency`, `business`, `source`, `told_state`
+
+**`payouts`** — What payment companies, marketplaces and carriers say they pay out to the company, measured on the day of the payout. That it arrived is known from the bank alone.
+
+> ما تذكر شركات الدفع والأسواق وشركات التوصيل أنها حوّلته إلى الشركة، مقيساً على يوم التحويل. أما وصوله فلا يُعرف إلا من البنك.
+
+Can be cut by: `currency`, `business`, `source`, `told_state`
+
+**`payout_items`** — What each payout is made of: payments, refunds, fees, commissions, reserves and the rest, measured on the day of each item.
+
+> ما يتكوّن منه كل تحويل: مدفوعات ومبالغ معادة ورسوم وعمولات ومبالغ محجوزة وغيرها، مقيساً على يوم كل بند.
+
+Can be cut by: `currency`, `business`, `source`, `told_kind`
+
+**`movements`** — Booked movements of the connected bank accounts, measured on the day they were booked. What is pending is not among them, and a movement that was reversed is there with the one that reversed it or not at all.
+
+> الحركات المقيّدة في الحسابات البنكية المتصلة، مقيسة على يوم قيدها. لا يدخل فيها ما هو معلّق، والحركة التي عُكست تظهر مع عكسها أو لا تظهر.
+
+Can be cut by: `currency`, `business`, `source`, `told_kind`
+
+**`parcels`** — Parcels to customers as the carriers tell them, measured on the day each was made. Those on their way back are counted by what became of the parcel out.
+
+> الطرود المرسلة إلى العملاء كما تذكرها شركات التوصيل، مقيسة على يوم إنشائها. وما يعود منها يُعرف من مصير الطرد المرسل.
+
+Can be cut by: `country`, `city`, `currency`, `business`, `source`, `told_state`, `carrier`
+
+**`parcel_cash`** — Parcels with cash to be taken at the door, measured on the day each was made, in the currency the cash is in.
+
+> الطرود التي يُحصَّل ثمنها عند التسليم، مقيسة على يوم إنشائها، بالعملة التي يُحصَّل بها.
+
+Can be cut by: `country`, `city`, `currency`, `business`, `source`, `told_state`, `carrier`
+
+**`ad_days`** — What advertising platforms tell of each day: spent, shown and clicked. A platform may still correct the last days.
+
+> ما تذكره منصات الإعلان عن كل يوم: الإنفاق ومرات الظهور والنقرات. وقد تصحّح المنصة أيامها الأخيرة.
+
+Can be cut by: `country`, `currency`, `business`, `source`, `campaign`, `ad_set`, `advertisement`, `creative`
+
+**`ad_claims`** — What advertising platforms claim to have brought. Two platforms may claim the same order, so this is a signal and no sale.
+
+> ما تنسبه منصات الإعلان إلى نفسها. وقد تنسب منصتان الطلب نفسه إلى نفسيهما، فهو مؤشر وليس مبيعات.
+
+Can be cut by: `country`, `currency`, `business`, `source`, `campaign`, `ad_set`, `advertisement`, `creative`
+
+**`cost_lines`** — What platforms and services charge, line by line, measured on the first day a line covers.
+
+> ما تحمّله المنصات والخدمات، بنداً بنداً، مقيساً على أول يوم يغطيه البند.
+
+Can be cut by: `currency`, `business`, `source`, `told_kind`, `service`, `project`, `cost_category`
+
+**`usage_days`** — What was used of a service on each day, each measure in its own unit.
+
+> ما استُخدم من كل خدمة في كل يوم، وكل قياس بوحدته.
+
+Can be cut by: `country`, `business`, `source`, `project`, `usage_measure`
+
+**`service_checks`** — How long each service was watched on each day, and how long it answered while it was. What was not watched is neither up nor down.
+
+> مدة مراقبة كل خدمة في كل يوم، ومدة استجابتها أثناء المراقبة. وما لم يُراقَب لا يُعدّ عاملاً ولا متوقفاً.
+
+Can be cut by: `business`, `source`, `service`, `project`
+
+**`subscriptions_elsewhere`** — Subscriptions as the connected billing services tell them now. The days asked about do not narrow it: this is how they stand.
+
+> الاشتراكات كما تذكرها خدمات الفوترة المتصلة الآن. لا تضيّقها الأيام المطلوبة، فهي الوضع القائم.
+
+Can be cut by: `customer`, `currency`, `business`, `source`, `told_state`, `project`, `plan`
+
+**`stock_elsewhere`** — Stock on the last day each connected warehouse, carrier or marketplace told of whole, or a store where none of them does. What it no longer names on that day is not there any more. Of counts brought as files each place stands with its own last one. The days asked about do not narrow it.
+
+> المخزون في آخر يوم ذكره كاملاً كل مستودع أو شركة توصيل أو سوق متصل، أو المتجر حيث لا يذكره أي منها. وما لم يعد يذكره في ذلك اليوم لم يعد موجوداً. أما الجرد المرفوع بملفات فلكل مكان فيه آخر جرد له. لا تضيّقه الأيام المطلوبة.
+
+Can be cut by: `product`, `currency`, `expiry_window`, `business`, `source`, `listing`, `article`, `told_kind`, `stock_place`
+
 ## Metrics
+
+### Advertising
+
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ad_spend` — Spent on advertising | الإنفاق على الإعلانات | money | `additive` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_impressions` — Times shown | مرات الظهور | count | `additive` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_clicks` — Clicks on advertisements | نقرات الإعلانات | count | `additive` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_reached` — People reached, each day counted anew | من وصلهم الإعلان، كل يوم على حدة | count | `additive` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_frequency` — Times a person saw it in a day | مرات رؤية الشخص للإعلان في اليوم | decimal | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_days_shown` — Days it was shown | أيام الظهور | count | `non_additive` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_click_rate` — Clicks per hundred times shown | معدل النقر | percent | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_cost_per_click` — Cost of a click | تكلفة النقرة | money | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_cost_per_thousand` — Cost of being shown a thousand times | تكلفة ألف ظهور | money | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `attributed_revenue` — Sales the platforms claim | مبيعات تنسبها المنصات إلى نفسها | money | `additive` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `attributed_orders` — Orders the platforms claim | طلبات تنسبها المنصات إلى نفسها | decimal | `additive` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `platform_roas` — Return the platforms claim | العائد الذي تذكره المنصات | decimal | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_cost_per_claimed_order` — Cost of an order the platforms claim | تكلفة الطلب المنسوب للمنصات | money | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_claims_per_click` — Claimed orders per hundred clicks | الطلبات المنسوبة لكل مئة نقرة | percent | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `marketing_efficiency` — Ordered for each unit spent on advertising | المبيعات لكل وحدة إنفاق إعلاني | decimal | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_share_of_sales` — Advertising out of what was ordered | نسبة الإعلان من مبيعات المتاجر | percent | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+| `ad_cost_per_new_customer` — Advertising for each new customer | الإنفاق الإعلاني لكل عميل جديد | money | `ratio` | day_told | `none` | `enterprise.view_marketing`, `enterprise.view` |
+
+**`ad_spend`** · What the platforms say was spent. What they bill is told by their bills, and tax on it is not in it unless the platform puts it there.
+
+**`ad_impressions`** · How often advertisements were shown.
+
+**`ad_clicks`** · Every click a platform counts, those on the picture or the profile among them.
+
+**`ad_reached`** · How many people a platform says it reached, day by day. Whoever saw it on two days, in two advertisements or on two platforms is in it more than once, so it is no number of people.
+
+**`ad_frequency`** · Times shown for each person reached, within one day. Over a longer time a person sees it more often than this says, and nobody but the platform can tell how often.
+
+Recomputed as `ad_impressions` ÷ `ad_reached`.
+
+**`ad_days_shown`** · On how many days at least one advertisement was shown.
+
+**`ad_click_rate`** · Out of every hundred times shown, how often it was clicked.
+
+Recomputed as `ad_clicks` ÷ `ad_impressions` × 100.
+
+**`ad_cost_per_click`** · What was spent for each click.
+
+Recomputed as `ad_spend` ÷ `ad_clicks`.
+
+**`ad_cost_per_thousand`** · What was spent for each thousand times shown.
+
+Recomputed as `ad_spend` ÷ `ad_impressions` × 1000.
+
+**`attributed_revenue`** · What the platforms say their advertisements sold, each in the first window it names. Two platforms may claim one order, so this is neither a sale nor to be added to one.
+
+**`attributed_orders`** · How many purchases the platforms say their advertisements brought. Some divide one purchase between advertisements, so it need not be a whole number.
+
+**`platform_roas`** · What the platforms claim to have sold for each unit of money spent with them. It says nothing of what was left of it.
+
+Recomputed as `attributed_revenue` ÷ `ad_spend`.
+
+**`ad_cost_per_claimed_order`** · What was spent for each purchase the platforms claim.
+
+Recomputed as `ad_spend` ÷ `attributed_orders`.
+
+**`ad_claims_per_click`** · Out of every hundred clicks, how many purchases the platforms claim. Some of them claim one after a mere look, without a click.
+
+Recomputed as `attributed_orders` ÷ `ad_clicks` × 100.
+
+**`marketing_efficiency`** · All that was ordered in the stores against all that was spent on advertising, whoever claims the order. It does not say that the one brought the other.
+
+Recomputed as `store_sales` ÷ `ad_spend`.
+
+**`ad_share_of_sales`** · What advertising costs of every hundred ordered in the stores.
+
+Recomputed as `ad_spend` ÷ `store_sales` × 100.
+
+**`ad_cost_per_new_customer`** · Everything spent on advertising against the customers the stores call new. Those who came without an advertisement are among them.
+
+Recomputed as `ad_spend` ÷ `store_new_customers`.
+
+### Bank
+
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
+| --- | --- | --- | --- | --- | --- | --- |
+| `settled` — Settled by the payers | المسوّى من المزوّدين | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `payouts_paid` — Payouts paid | عدد التحويلات المدفوعة | count | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `payouts_coming` — Payouts on their way | تحويلات في الطريق | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `payouts_held` — Payouts held or failed | تحويلات محجوزة أو فاشلة | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `payout_fees` — Kept from payouts | المقتطع من التحويلات | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `payout_parts` — What payouts are made of | مكوّنات التحويلات | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `received` — Received at the bank | الوارد إلى البنك | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view`, `finance.view_bank_balances` |
+| `received_from_payouts` — Received from payouts | الوارد من التحويلات | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view`, `finance.view_bank_balances` |
+| `paid_from_bank` — Paid out of the bank | الصادر من البنك | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view`, `finance.view_bank_balances` |
+| `bank_net` — Net movement at the bank | صافي حركة البنك | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view`, `finance.view_bank_balances` |
+| `bank_fees` — Fees of the bank | رسوم البنك | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view`, `finance.view_bank_balances` |
+
+**`settled`** · Payouts that payment companies, marketplaces and carriers call paid. It is their word: whether it arrived is told by the bank alone, under another name.
+
+**`payouts_paid`** · How many payouts the payers call paid.
+
+**`payouts_coming`** · Payouts that are planned or were sent and are not called paid yet.
+
+**`payouts_held`** · Payouts the payer holds back or could not carry out.
+
+**`payout_fees`** · The fees a payout itself names as kept from it. They are the fees of the payments in it once more, not further ones.
+
+**`payout_parts`** · The items of the payouts with the sign the payer gives them. Divided by kind it shows what was added and what was taken off.
+
+**`received`** · What the bank booked as coming in, whoever sent it. A transfer between two accounts of the company comes in at one of them and is among it.
+
+**`received_from_payouts`** · What the bank itself calls the payout of a payment company, a marketplace or a carrier. A payout the bank writes down as a plain transfer is not in it.
+
+**`paid_from_bank`** · What the bank booked as going out.
+
+**`bank_net`** · In less out, with every reversal beside what it reverses.
+
+**`bank_fees`** · What the bank booked as its own fees.
 
 ### Customers
 
@@ -211,6 +445,69 @@ Recomputed as `operating_expenses` ÷ `invoiced_revenue` × 100.
 
 **`expense_entry_count`** · How many journal lines make up the expense figure. A total spread over three postings and one spread over three hundred are different things to check.
 
+### Gateways
+
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
+| --- | --- | --- | --- | --- | --- | --- |
+| `captured` — Taken from customers | المحصّل من العملاء عبر مزوّدي الدفع | money | `additive` | payment_date | `gross` | `enterprise.view_treasury`, `enterprise.view` |
+| `payments_taken` — Payments taken | عدد المدفوعات المستلمة | count | `additive` | payment_date | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `payments_tried` — Payments tried | محاولات الدفع | count | `additive` | payment_date | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `payments_failed` — Payments that failed | مدفوعات فشلت | count | `additive` | payment_date | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `payment_failure_rate` — Share of payments that failed | نسبة المدفوعات الفاشلة | percent | `ratio` | payment_date | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `payment_fees` — Fees of taking payments | رسوم تحصيل المدفوعات | money | `additive` | payment_date | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `captured_with_fee` — Taken where the fee is told | محصّل ذُكرت رسومه | money | `additive` | payment_date | `gross` | `enterprise.view_treasury`, `enterprise.view` |
+| `payment_fee_rate` — Fees out of what was taken | نسبة الرسوم من المحصّل | percent | `ratio` | payment_date | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `payments_not_settled` — Taken and in no payout yet | محصّل لم يدخل في أي تحويل بعد | money | `additive` | payment_date | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `payments_only_held` — Held on cards and not taken | محجوز على البطاقات ولم يُسحب | money | `additive` | payment_date | `gross` | `enterprise.view_treasury`, `enterprise.view` |
+| `payments_refunded` — Given back to customers | المعاد إلى العملاء | money | `additive` | day_told | `gross` | `enterprise.view_treasury`, `enterprise.view` |
+| `payment_refunds` — Refunds paid | عدد المبالغ المعادة | count | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `disputes_opened` — Payments disputed | مدفوعات مُعترض عليها | count | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `disputed_amount` — Amount disputed | قيمة المدفوعات المعترض عليها | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `disputes_waiting` — Still disputed | اعتراضات لم تُحسم | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `disputes_recovered` — Came back from disputes | المسترد من الاعتراضات | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `dispute_fees` — Fees of disputes | رسوم الاعتراضات | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `disputes_lost` — Lost to disputes | خسائر الاعتراضات | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+
+**`captured`** · What the payment companies say they took from customers, before what was given back and before their fees. It has not reached the bank by that.
+
+**`payments_taken`** · How many payments were taken, whole or in part.
+
+**`payments_tried`** · Every payment a customer tried, those that failed among them.
+
+**`payments_failed`** · Payments that were refused or broke off.
+
+**`payment_failure_rate`** · Failed payments out of every hundred tried.
+
+Recomputed as `payments_failed` ÷ `payments_tried` × 100.
+
+**`payment_fees`** · What the payment companies keep of each payment, with the tax on their fee.
+
+**`captured_with_fee`** · What was taken by payments of which the payment company says what it kept.
+
+**`payment_fee_rate`** · What the payment companies keep of every hundred they take, over payments whose fee is told.
+
+Recomputed as `payment_fees` ÷ `captured_with_fee` × 100.
+
+**`payments_not_settled`** · What was taken in these days and stands in no payout the payment company told of, after what was given back and after fees where they are told. A payment of which nobody says whether it was paid out is not in it.
+
+**`payments_only_held`** · Payments that were only allowed. Nothing was taken yet, and what is not taken in time is released.
+
+**`payments_refunded`** · What the payment companies paid back, on the day they did. The payment itself is mostly of an earlier day.
+
+**`payment_refunds`** · How many refunds the payment companies paid.
+
+**`disputes_opened`** · Payments a customer disputed with their bank, however it ended.
+
+**`disputed_amount`** · What the disputed payments come to, won and lost ones alike.
+
+**`disputes_waiting`** · What the disputes come to that nobody decided yet. The payment company mostly keeps this money back until then.
+
+**`disputes_recovered`** · What came back to the company of disputed payments, where the payment company tells it.
+
+**`dispute_fees`** · What the payment companies charge for each dispute, won or lost.
+
+**`disputes_lost`** · What was lost with the disputes the company lost, less what came back of it, and with their fees where they are told.
+
 ### Inventory
 
 | Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
@@ -302,6 +599,90 @@ Recomputed as `receipts_completed` ÷ `receipts_due` × 100.
 Recomputed as `receipt_days_late` ÷ `receipts_completed`.
 
 **`returned_goods_movements`** · How many completed return movements there were. Counted beside the quantity because one customer sending back a pallet and twenty sending back one item each are the same quantity and not the same problem.
+
+### Parcels
+
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
+| --- | --- | --- | --- | --- | --- | --- |
+| `parcels_sent` — Parcels sent | الطرود المرسلة | count | `additive` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `parcels_delivered` — Parcels delivered | الطرود المسلّمة | count | `additive` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `parcel_delivery_rate` — Share of parcels delivered | نسبة الطرود المسلّمة | percent | `ratio` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `parcels_first_try` — Delivered at the first try | مسلّمة من المحاولة الأولى | count | `additive` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `parcels_tries_told` — Delivered parcels whose tries are told | طرود مسلّمة ذُكر عدد محاولاتها | count | `additive` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `parcel_first_try_rate` — Share delivered at the first try | نسبة التسليم من المحاولة الأولى | percent | `ratio` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `parcels_timed` — Delivered parcels whose days are told | طرود مسلّمة ذُكرت مدتها | count | `additive` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `parcel_days` — Days parcels were on the way | مجموع أيام الطرود في الطريق | decimal | `additive` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `average_parcel_days` — Days on the way | متوسط أيام التوصيل | decimal | `ratio` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `parcels_returned` — Parcels that came back | الطرود العائدة | count | `additive` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `parcel_return_rate` — Share of parcels that came back | نسبة الطرود العائدة | percent | `ratio` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `parcels_lost` — Parcels lost | الطرود المفقودة | count | `additive` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `parcel_cost` — Charged by the carriers | ما تتقاضاه شركات التوصيل | money | `additive` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `parcels_priced` — Parcels whose price is told | طرود ذُكر سعر توصيلها | count | `additive` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `average_parcel_cost` — Cost of a parcel | تكلفة الطرد | money | `ratio` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `cod_to_collect` — Cash due at the door | نقد مستحق عند التسليم | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `cod_collected` — Cash the carriers took | نقد حصّلته شركات التوصيل | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `cod_handed_over` — Cash handed over by the carriers | نقد سلّمته شركات التوصيل | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `cod_with_carriers` — Cash still with the carriers | نقد ما زال لدى شركات التوصيل | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `stock_with_others` — Pieces with others | قطع لدى الغير | quantity | `semi_additive` | as_of_last_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `stock_with_others_free` — Pieces with others, free to sell | قطع متاحة للبيع لدى الغير | quantity | `semi_additive` | as_of_last_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `stock_with_others_damaged` — Damaged pieces with others | قطع تالفة لدى الغير | quantity | `semi_additive` | as_of_last_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `stock_with_others_value` — Value of stock with others | قيمة المخزون لدى الغير | money | `semi_additive` | as_of_last_told | `none` | `enterprise.view_supply`, `enterprise.view`, `inventory.view_valuation` |
+
+**`parcels_sent`** · Parcels made for customers, whatever became of them. Cancelled ones are not among them.
+
+**`parcels_delivered`** · Parcels of these days that reached the customer.
+
+**`parcel_delivery_rate`** · Delivered out of every hundred sent. Parcels of the last days are still on their way and lower it.
+
+Recomputed as `parcels_delivered` ÷ `parcels_sent` × 100.
+
+**`parcels_first_try`** · Delivered parcels whose carrier says it took one try.
+
+**`parcels_tries_told`** · Delivered parcels whose carrier says how many tries it took.
+
+**`parcel_first_try_rate`** · Out of every hundred delivered parcels whose tries are told.
+
+Recomputed as `parcels_first_try` ÷ `parcels_tries_told` × 100.
+
+**`parcels_timed`** · Delivered parcels that say when they set out and when they arrived.
+
+**`parcel_days`** · From being picked up, or made where that is not told, to being delivered, over all delivered parcels.
+
+**`average_parcel_days`** · How many days a delivered parcel was on the way.
+
+Recomputed as `parcel_days` ÷ `parcels_timed`.
+
+**`parcels_returned`** · Parcels that never reached the customer and came back or are on their way back.
+
+**`parcel_return_rate`** · Came back out of every hundred sent.
+
+Recomputed as `parcels_returned` ÷ `parcels_sent` × 100.
+
+**`parcels_lost`** · Parcels the carrier calls lost.
+
+**`parcel_cost`** · What the carriers charge for these parcels. What the customer paid for delivery is another figure.
+
+**`parcels_priced`** · Parcels of which the carrier says what it charges.
+
+**`average_parcel_cost`** · What the carriers charge for one parcel, over those whose price is told.
+
+Recomputed as `parcel_cost` ÷ `parcels_priced`.
+
+**`cod_to_collect`** · Cash the parcels of these days are to bring. Those that came back or were lost bring none and are not in it.
+
+**`cod_collected`** · Cash the carriers say they took from customers at the door.
+
+**`cod_handed_over`** · Cash that stands in a payout the carrier names. Whether that payout arrived is told by the bank.
+
+**`cod_with_carriers`** · Cash that was taken at the door and stands in no payout.
+
+**`stock_with_others`** · Pieces on hand on the last day each connected warehouse, carrier, marketplace or store told of. It is their count and may be the same goods the books hold too.
+
+**`stock_with_others_free`** · Of these, the pieces nobody has reserved.
+
+**`stock_with_others_damaged`** · Pieces they call damaged.
+
+**`stock_with_others_value`** · Pieces on hand at the value of a piece they were told. It is no valuation out of the books.
 
 ### Products
 
@@ -455,6 +836,201 @@ Recomputed as `revenue` ÷ `order_count`.
 
 Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 
+### Services
+
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
+| --- | --- | --- | --- | --- | --- | --- |
+| `service_cost` — Charged by services | ما تتقاضاه الخدمات | money | `additive` | day_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `service_use` — Used of a service | المستخدم من الخدمة | decimal | `non_additive` | day_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `service_seconds_watched` — Seconds services were watched | ثواني مراقبة الخدمات | count | `additive` | day_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `service_seconds_up` — Seconds services answered | ثواني استجابة الخدمات | count | `additive` | day_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `service_uptime` — Up while watched | نسبة العمل أثناء المراقبة | percent | `ratio` | day_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `service_calls` — Calls to services | طلبات الخدمات | count | `additive` | day_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `service_errors` — Calls that failed | طلبات فشلت | count | `additive` | day_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `service_error_rate` — Share of calls that failed | نسبة الطلبات الفاشلة | percent | `ratio` | day_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+
+**`service_cost`** · What clouds, models, tools and platforms charge, credits taken off and tax with it where they tell it. A line they call an estimate makes it one.
+
+**`service_use`** · How much was used of one measure, in its own unit: calls, tokens, active people. Two measures are not added, so it is asked of one or divided by them. Calls, tokens, installs and removals are added up over the days; active people, a rating or a load is as it was told last, for one project and platform at a time.
+
+**`service_seconds_watched`** · How long somebody looked. What was not watched is neither up nor down.
+
+**`service_seconds_up`** · How long services answered while they were watched.
+
+**`service_uptime`** · Out of the time a service was watched, how much of it the service answered. Without watching there is no figure.
+
+Recomputed as `service_seconds_up` ÷ `service_seconds_watched` × 100.
+
+**`service_calls`** · Calls the watching counted.
+
+**`service_errors`** · Calls that ended in an error.
+
+**`service_error_rate`** · Failed calls out of every hundred.
+
+Recomputed as `service_errors` ÷ `service_calls` × 100.
+
+### Stores
+
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
+| --- | --- | --- | --- | --- | --- | --- |
+| `store_sales` — Ordered in stores | مبيعات المتاجر المطلوبة | money | `additive` | order_date | `gross` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_sales_net` — Ordered in stores, before tax | مبيعات المتاجر المطلوبة قبل الضريبة | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_tax` — Tax in store orders | ضريبة طلبات المتاجر | money | `additive` | order_date | `tax` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_reductions` — Reductions in store orders | تخفيضات طلبات المتاجر | money | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_shipping_charged` — Shipping charged to customers | التوصيل المحمّل على العملاء | money | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_order_count` — Store orders | طلبات المتاجر | count | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_orders_placed` — Store orders placed | كل ما طُلب في المتاجر | count | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_orders_cancelled` — Store orders cancelled | طلبات المتاجر الملغاة | count | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_cancel_rate` — Share of store orders cancelled | نسبة إلغاء طلبات المتاجر | percent | `ratio` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `average_store_order` — Average store order | متوسط طلب المتجر | money | `ratio` | order_date | `gross` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_orders_unpaid` — Store orders not paid | طلبات المتاجر غير المدفوعة | count | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_sales_unpaid` — Ordered in stores and not paid | قيمة طلبات المتاجر غير المدفوعة | money | `additive` | order_date | `gross` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_customers` — Customers of the stores | عملاء المتاجر | count | `non_additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_new_customers` — New customers of the stores | عملاء المتاجر الجدد | count | `non_additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_items_sold` — Pieces sold in stores | القطع المباعة في المتاجر | quantity | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_line_sales` — Sold by line in stores | قيمة بنود طلبات المتاجر | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_cost_of_goods` — Cost of the goods sold in stores | تكلفة البضاعة المباعة في المتاجر | money | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_returns` — Returns in stores | مرتجعات المتاجر | count | `additive` | day_told | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_return_rate` — Returns per hundred store orders | المرتجعات لكل مئة طلب | percent | `ratio` | day_told | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_refunded` — Given back by the stores | ما أعادته المتاجر للعملاء | money | `additive` | day_told | `gross` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_sales_kept` — Sold in stores after returns | مبيعات المتاجر بعد المرتجع | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_given_back_of_orders` — Given back of these orders | ما أُعيد من هذه الطلبات | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_orders_with_cost` — Orders whose goods have a known cost | طلبات تُعرف تكلفة بضاعتها | count | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_goods_cost` — Cost of the goods of these orders | تكلفة بضاعة هذه الطلبات | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_payment_fees` — Cost of taking the payments | تكلفة استلام المدفوعات | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_marketplace_fees` — Kept by marketplaces | ما احتجزته الأسواق | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_delivery_cost` — Cost of sending the orders | تكلفة إرسال الطلبات | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_way_back_cost` — Cost of what came back | تكلفة ما عاد | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_lost_to_disputes` — Lost to disputes of these orders | خسائر الاعتراضات على هذه الطلبات | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_article_sales` — Sold of articles after returns | مبيعات الأصناف بعد المرتجع | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_article_sales_with_cost` — Sold of articles with a known cost | مبيعات الأصناف المعروفة تكلفتها | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_article_cost` — Cost of the articles sold | تكلفة الأصناف المباعة | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_article_profit` — Gross profit of the articles | مجمل ربح الأصناف | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_article_margin` — Gross margin of the articles | هامش مجمل ربح الأصناف | percent | `ratio` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_article_pieces` — Pieces sold of articles | القطع المباعة من الأصناف | decimal | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_article_pieces_back` — Pieces of these orders that came back | القطع العائدة من هذه الطلبات | decimal | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_article_pieces_given_back` — Pieces of these orders whose money was given back | القطع التي أُعيد ثمنها من هذه الطلبات | decimal | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_article_back_rate` — Pieces that came back out of a hundred | القطع العائدة من كل مئة | percent | `ratio` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+
+**`store_sales`** · What customers owe for the orders placed in the connected stores: after reductions, with shipping and with tax. Cancelled and failed orders are out of it. Ordered, and neither invoiced nor paid by that.
+
+**`store_sales_net`** · The same orders without the tax each of them names. An order that does not say its tax stands in it whole, and the figure is then an estimate that can only be too high.
+
+**`store_tax`** · The tax the stores name in their orders. It is what was charged and no tax return.
+
+**`store_reductions`** · What the stores took off the price of the goods in their orders.
+
+**`store_shipping_charged`** · What the orders charge for delivery. What the carrier takes is another figure.
+
+**`store_order_count`** · Orders placed in the connected stores that were neither cancelled nor failed.
+
+**`store_orders_placed`** · Every order placed in the connected stores, those that were cancelled later among them.
+
+**`store_orders_cancelled`** · Orders placed in these days that were cancelled, whenever that was.
+
+**`store_cancel_rate`** · Cancelled orders out of every hundred placed in the same days.
+
+Recomputed as `store_orders_cancelled` ÷ `store_orders_placed` × 100.
+
+**`average_store_order`** · What an order in the stores comes to, with tax and shipping.
+
+Recomputed as `store_sales` ÷ `store_order_count`.
+
+**`store_orders_unpaid`** · Orders the store calls unpaid, and no more than authorised or failed payments. One to be paid at the door is among them until the cash is told of.
+
+**`store_sales_unpaid`** · What the orders that are not paid come to.
+
+**`store_customers`** · Different customers who ordered. Each company counts its own: nobody is recognised from one company in another. An order that does not say whose it is, is not counted.
+
+**`store_new_customers`** · Customers whose order the store itself calls their first, and who had not ordered in another store of the same company before.
+
+**`store_items_sold`** · Pieces on the lines of store orders, as the store counts them, gifts among them.
+
+**`store_line_sales`** · What the lines of the orders come to. Shipping, other charges and a reduction on a whole order stand on the order and not on a line, so this is not the total of the orders. The tax is taken out wherever the store says how much of it is inside.
+
+**`store_cost_of_goods`** · The cost of a piece as the store holds it, times the pieces sold. It is what the shop was told and no cost out of the books.
+
+**`store_returns`** · Returns the stores tell of, whichever day the order was placed. Those that were refused are not among them.
+
+**`store_return_rate`** · Returns made in these days against orders placed in these days. A return is mostly of an earlier order, so over a short time the two are of different orders.
+
+Recomputed as `store_returns` ÷ `store_order_count` × 100.
+
+**`store_refunded`** · What the stores say they gave back for returns, refunds and cancellations. What really left is told by whoever took the payment.
+
+**`store_sales_kept`** · The orders placed in these days without tax and without what was given back of them, whenever that was. Cash at the door that was never paid, because the parcel came back, was never sold.
+
+**`store_given_back_of_orders`** · What was given back of the orders placed in these days, without tax, whichever day it was given back. What was given back in these days, of whichever order, is another figure.
+
+**`store_orders_with_cost`** · Orders of which every line has a cost, told by the store or taken from the books.
+
+**`store_goods_cost`** · What the goods cost that were sold, but for those that came back into stock and were refunded: the cost the store tells with the line, and where it tells none the cost of the article in the books today. An order with one line without a cost is left out and counted as not known.
+
+**`store_payment_fees`** · What payment companies kept of the payments of these orders, or a carrier for taking the cash, once its settlement says it. Without the tax on it.
+
+**`store_marketplace_fees`** · Commission and other fees marketplaces took off these orders in their settlements. Of an order in no settlement yet it is not known.
+
+**`store_delivery_cost`** · What carriers and marketplaces charge for sending these orders. What the customer paid for delivery is part of the sale.
+
+**`store_way_back_cost`** · What carriers charge for bringing parcels of these orders back.
+
+**`store_lost_to_disputes`** · What the banks of customers took back for good of the payments of these orders, less what came back of it, and what the payment companies charged for the disputes. Of one that is not over it is not known. It is no return: the goods are gone, and the tax of the sale is still owed.
+
+**`store_article_sales`** · What the lines of the orders of these days came to without tax, after their part of every reduction and without the pieces that came back and were refunded. Shipping is no part of it, and a refund that names no piece stays on its order.
+
+**`store_article_sales_with_cost`** · The part of it whose lines have a cost, told by the store or taken from the books.
+
+**`store_article_cost`** · The cost the store tells with a line, or of the article in the books today, for all pieces but those that came back fit for sale and were refunded.
+
+**`store_article_profit`** · What lines with a known cost brought over the cost of their goods. Fees, delivery and advertising are not taken off: what is left after those is another figure.
+
+**`store_article_margin`** · Gross profit out of a hundred of what the same lines brought.
+
+Recomputed as `store_article_profit` ÷ `store_article_sales_with_cost` × 100.
+
+**`store_article_pieces`** · Pieces in the orders of these days, before anything came back.
+
+**`store_article_pieces_back`** · Of the pieces sold in these days, those that came back until today.
+
+**`store_article_pieces_given_back`** · Of the pieces sold in these days, those that came back and whose money was given back until today. One that was exchanged, or whose money is still waited for, is not among them.
+
+**`store_article_back_rate`** · Of a hundred pieces sold in these days, how many came back until today.
+
+Recomputed as `store_article_pieces_back` ÷ `store_article_pieces` × 100.
+
+### Subscribers
+
+| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
+| --- | --- | --- | --- | --- | --- | --- |
+| `subscribers` — Subscribers | المشتركون | count | `semi_additive` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `subscribers_on_trial` — On trial | في الفترة التجريبية | count | `semi_additive` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `subscribers_overdue` — Subscribers who are overdue | مشتركون متأخرون عن السداد | count | `semi_additive` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `subscribers_leaving` — Subscribers who are leaving | مشتركون في طريق المغادرة | count | `semi_additive` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `subscriber_revenue_monthly` — Subscribed by month | قيمة الاشتراكات الشهرية | money | `semi_additive` | as_of_last_told | `as_told` | `enterprise.view_technology`, `enterprise.view` |
+| `average_subscriber_revenue` — Month of a subscriber | قيمة شهر المشترك | money | `ratio` | as_of_last_told | `as_told` | `enterprise.view_technology`, `enterprise.view` |
+| `subscriber_months` — Subscriber months | مجموع أشهر المشتركين | decimal | `semi_additive` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `average_subscriber_months` — Months a subscriber has stayed | متوسط أشهر بقاء المشترك | decimal | `ratio` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+
+**`subscribers`** · Running subscriptions that are paid for: active, overdue and ending ones. Trials and paused ones are not among them.
+
+**`subscribers_on_trial`** · Subscriptions that are still being tried.
+
+**`subscribers_overdue`** · Subscriptions whose last bill was not paid in time.
+
+**`subscribers_leaving`** · Running subscriptions that will not be renewed.
+
+**`subscriber_revenue_monthly`** · What the running subscriptions are priced at by the month: a yearly price is divided by twelve and a weekly one is counted by the weeks an average month has. It is agreed, and neither billed nor recognised.
+
+**`average_subscriber_revenue`** · What one running subscription is priced at by the month.
+
+Recomputed as `subscriber_revenue_monthly` ÷ `subscribers`.
+
+**`subscriber_months`** · The months since each running subscription began, taken together.
+
+**`average_subscriber_months`** · How long the subscribers of today have been with the product. Those who left are not in it.
+
+Recomputed as `subscriber_months` ÷ `subscribers`.
+
 ### Subscriptions
 
 | Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
@@ -518,19 +1094,19 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 | --- | --- | --- | --- | --- |
 | `company` — Company | الشركة | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory`, `purchase_lines`, `purchase_orders`, `deliveries`, `receipts`, `returned_goods`, `operating_expense_lines`, `income_lines`, `result_lines` |
 | `connection` — Odoo connection | اتصال أودو | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory`, `purchase_lines`, `purchase_orders`, `deliveries`, `receipts`, `returned_goods`, `operating_expense_lines`, `income_lines`, `result_lines` |
-| `product` — Product | المنتج | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods` |
+| `product` — Product | المنتج | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods`, `store_lines`, `store_sold`, `stock_elsewhere` |
 | `brand` — Brand | العلامة التجارية | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods` |
 | `category` — Product category | فئة المنتج | catalogue | yes | `sales_lines`, `inventory`, `purchase_lines`, `returned_goods` |
 | `product_type` — Kind of product | نوع الصنف | catalogue | yes | `sales_lines`, `invoice_lines`, `purchase_lines`, `inventory` |
-| `customer` — Customer | العميل | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `deliveries`, `returned_goods` |
+| `customer` — Customer | العميل | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `deliveries`, `returned_goods`, `store_orders`, `store_left`, `store_lines`, `store_sold`, `charges`, `subscriptions_elsewhere` |
 | `salesperson` — Salesperson | مندوب المبيعات | business | yes | `sales_lines`, `sales_orders`, `subscriptions` |
 | `sales_team` — Sales team | فريق المبيعات | business | yes | `sales_lines`, `sales_orders`, `subscriptions` |
-| `country` — Customer country | دولة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices`, `invoice_lines` |
+| `country` — Customer country | دولة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices`, `invoice_lines`, `store_orders`, `store_lines`, `store_sold`, `store_left`, `parcels`, `parcel_cash`, `ad_days`, `ad_claims`, `usage_days` |
 | `supplier_country` — Supplier country | دولة المورّد | geography | yes | `purchase_lines`, `purchase_orders`, `receipts` |
-| `city` — Customer city | مدينة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions` |
+| `city` — Customer city | مدينة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `store_orders`, `store_lines`, `store_sold`, `store_left`, `parcels`, `parcel_cash` |
 | `customer_state` — Customer state | ولاية العميل أو محافظته | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices` |
 | `customer_kind` — Business or individual | منشأة أو فرد | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices` |
-| `currency` — Transaction currency | عملة المعاملة | finance | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `purchase_lines`, `purchase_orders` |
+| `currency` — Transaction currency | عملة المعاملة | finance | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `purchase_lines`, `purchase_orders`, `store_orders`, `store_lines`, `store_left`, `store_sold`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `payout_items`, `movements`, `parcels`, `parcel_cash`, `ad_days`, `ad_claims`, `cost_lines`, `subscriptions_elsewhere`, `stock_elsewhere` |
 | `expense_category` — Expense category | تصنيف المصروف | finance | yes | `operating_expense_lines` |
 | `revenue_category` — Revenue category | تصنيف الإيراد | finance | yes | `income_lines` |
 | `invoice_status` — Invoicing status | حالة الفوترة | status | yes | `sales_lines`, `sales_orders` |
@@ -544,7 +1120,7 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 | `document_type` — Document type | نوع المستند | status | yes | `invoices`, `invoice_lines` |
 | `warehouse` — Warehouse | المستودع | operations | yes | `inventory` |
 | `stock_location` — Stock location | موقع التخزين | operations | yes | `inventory` |
-| `expiry_window` — Time to expiry | المدة حتى انتهاء الصلاحية | operations | yes | `inventory` |
+| `expiry_window` — Time to expiry | المدة حتى انتهاء الصلاحية | operations | yes | `inventory`, `stock_elsewhere` |
 | `tax` — Tax | الضريبة | tax | yes | `tax_lines` |
 | `tax_group` — Tax group | مجموعة الضريبة | tax | yes | `tax_lines` |
 | `tax_category` — Reporting category | الفئة التقريرية | tax | yes | `tax_lines` |
@@ -556,6 +1132,32 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 | `account` — Account | الحساب | finance | yes | `operating_expense_lines`, `income_lines` |
 | `fiscal_position` — Fiscal position | الوضع الضريبي | tax | yes | `tax_lines`, `invoice_lines` |
 | `sales_channel` — Sales channel | قناة البيع | business | no | — |
+| `business` — Company of the group | شركة المجموعة | business | yes | `store_orders`, `store_lines`, `store_left`, `store_sold`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `payout_items`, `movements`, `parcels`, `parcel_cash`, `ad_days`, `ad_claims`, `cost_lines`, `usage_days`, `service_checks`, `subscriptions_elsewhere`, `stock_elsewhere` |
+| `source` — Told by | المصدر | business | yes | `store_orders`, `store_lines`, `store_left`, `store_sold`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `payout_items`, `movements`, `parcels`, `parcel_cash`, `ad_days`, `ad_claims`, `cost_lines`, `usage_days`, `service_checks`, `subscriptions_elsewhere`, `stock_elsewhere` |
+| `store_channel` — Where it was ordered | قناة الطلب | business | yes | `store_orders`, `store_lines`, `store_sold`, `store_left` |
+| `came_from` — Where the order says it came from | المصدر الذي يذكره الطلب | business | yes | `store_orders` |
+| `came_by` — How the order says it came | الوسيلة التي يذكرها الطلب | business | yes | `store_orders` |
+| `listing` — Article in the store | الصنف في المتجر | catalogue | yes | `store_lines`, `store_sold`, `stock_elsewhere` |
+| `article` — Article in all stores | الصنف في كل المتاجر | catalogue | yes | `store_lines`, `store_sold`, `stock_elsewhere` |
+| `cost_known` — Cost of the goods | تكلفة البضاعة | status | yes | `store_left` |
+| `coupon` — Code or offer | الرمز أو العرض | sales | yes | `store_orders`, `store_lines`, `store_left`, `store_sold` |
+| `store_category` — Category in the store | الفئة في المتجر | catalogue | yes | `store_lines`, `store_sold` |
+| `payment_method` — Way of paying | طريقة الدفع | finance | yes | `store_orders`, `store_lines`, `store_sold`, `store_left`, `charges` |
+| `payment_failure` — Why a payment failed | سبب فشل الدفع | finance | yes | `charges` |
+| `told_payment` — Payment, as the store says | السداد كما يذكره المتجر | status | yes | `store_orders` |
+| `told_state` — State, as the source says | الحالة كما يذكرها المصدر | status | yes | `store_orders`, `store_lines`, `store_sold`, `store_left`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `parcels`, `parcel_cash`, `subscriptions_elsewhere` |
+| `told_kind` — Kind, as the source says | النوع كما يذكره المصدر | status | yes | `store_returns`, `payout_items`, `movements`, `cost_lines`, `stock_elsewhere` |
+| `campaign` — Campaign | الحملة | business | yes | `ad_days`, `ad_claims`, `store_orders` |
+| `ad_set` — Group of advertisements | المجموعة الإعلانية | business | yes | `ad_days`, `ad_claims` |
+| `advertisement` — Advertisement | الإعلان | business | yes | `ad_days`, `ad_claims` |
+| `creative` — Creative | المادة الإعلانية | business | yes | `ad_days`, `ad_claims` |
+| `carrier` — Carrier | شركة التوصيل | operations | yes | `parcels`, `parcel_cash` |
+| `stock_place` — Place of the stock | مكان المخزون | operations | yes | `stock_elsewhere` |
+| `service` — Service | الخدمة | operations | yes | `cost_lines`, `service_checks` |
+| `project` — Project at the source | المشروع لدى المصدر | operations | yes | `cost_lines`, `usage_days`, `service_checks`, `subscriptions_elsewhere` |
+| `cost_category` — What the cost is for | بند التكلفة | operations | yes | `cost_lines` |
+| `usage_measure` — What was used | ما استُخدم | operations | yes | `usage_days` |
+| `plan` — Plan at the source | الباقة لدى المصدر | business | yes | `subscriptions_elsewhere` |
 
 ### Offered but not yet supported
 
@@ -567,4 +1169,4 @@ filter that silently returns nothing.
 
 ---
 
-96 metrics across 11 groups, 40 dimensions, 16 record sets, 4 aggregation classes.
+219 metrics across 18 groups, 66 dimensions, 36 record sets, 4 aggregation classes.

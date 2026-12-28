@@ -7,6 +7,8 @@ namespace App\Domain\Intelligence;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Business\Subscriptions\BillingPeriod;
 use App\Domain\Business\Subscriptions\SubscriptionState;
+use App\Domain\Intelligence\Told\ToldDimensions;
+use App\Domain\Intelligence\Told\ToldHere;
 use App\Domain\Tax\TaxCategory;
 use App\Domain\Tax\TaxClassification;
 
@@ -32,6 +34,16 @@ final class DimensionRegistry
     public static function all(): array
     {
         return self::$cache ??= self::build();
+    }
+
+    /**
+     * Those a page has any use for where somebody looks now. See {@see ToldHere}.
+     *
+     * @return array<string, DimensionDefinition>
+     */
+    public static function offered(): array
+    {
+        return ToldHere::anything() ? self::all() : array_filter(self::all(), static fn (DimensionDefinition $one): bool => ! $one->isOnlyTold());
     }
 
     public static function has(string $id): bool
@@ -1003,7 +1015,7 @@ final class DimensionRegistry
 
         $keyed = [];
 
-        foreach ($definitions as $definition) {
+        foreach (ToldDimensions::beside($definitions) as $definition) {
             $keyed[$definition->id] = $definition;
         }
 

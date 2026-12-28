@@ -72,6 +72,57 @@ final class Attachments
     }
 
     /**
+     * Look a table or a statement over at the door: its name, its size, what its bytes are and whether it carries malware.
+     * Nothing is stored and nothing is read out of it here. Whoever asks reads its rows with a reader of its own.
+     *
+     * @return array{name: string, extension: string, bytes: int, sha256: string, path: string}
+     *
+     * @throws AttachmentRefused
+     */
+    public function checked(UploadedFile $file, int $most): array
+    {
+        $bytes = $this->sizeOf($file, $most);
+        $name = $this->safeName($file->getClientOriginalName());
+        $extension = mb_strtolower($file->getClientOriginalExtension() ?: (string) pathinfo($name, PATHINFO_EXTENSION));
+        $kind = AcceptedTypes::STATEMENTS[$extension] ?? null;
+
+        if ($kind === null) {
+            throw AttachmentRefused::type($extension, AcceptedTypes::refusalFor($extension) ?? 'not_accepted', array_keys(AcceptedTypes::STATEMENTS));
+        }
+
+        $path = (string) $file->getRealPath();
+        $mime = $this->sniff($path);
+
+        if (! AcceptedTypes::sniffMatches($kind, $mime)) {
+            throw AttachmentRefused::mismatch($extension, $mime);
+        }
+
+        $verdict = $this->scanner->scan($path);
+
+        if ($verdict->isQuarantined() || $verdict->isWaiting()) {
+            throw $verdict->isQuarantined() ? AttachmentRefused::infected() : AttachmentRefused::scannerSilent();
+        }
+
+        return ['name' => $name, 'extension' => $extension, 'bytes' => $bytes, 'sha256' => (string) hash_file('sha256', $path), 'path' => $path];
+    }
+
+    /** @throws AttachmentRefused */
+    private function sizeOf(UploadedFile $file, int $most): int
+    {
+        if (! $file->isValid()) {
+            throw AttachmentRefused::upload();
+        }
+
+        $bytes = (int) $file->getSize();
+
+        return match (true) {
+            $bytes <= 0 => throw AttachmentRefused::empty(),
+            $bytes > $most => throw AttachmentRefused::tooLarge($bytes, $most),
+            default => $bytes,
+        };
+    }
+
+    /**
      * Take a file and attach it to a conversation.
      *
      * @throws AttachmentRefused
@@ -263,20 +314,7 @@ final class Attachments
         bool $asRecord = false,
         Pictures $pictures = Pictures::Later,
     ): AiAttachment {
-        if (! $file->isValid()) {
-            throw AttachmentRefused::upload();
-        }
-
-        $bytes = (int) $file->getSize();
-
-        if ($bytes <= 0) {
-            throw AttachmentRefused::empty();
-        }
-
-        if ($bytes > Limits::bytes()) {
-            throw AttachmentRefused::tooLarge($bytes, Limits::bytes());
-        }
-
+        $bytes = $this->sizeOf($file, Limits::bytes());
         $name = $this->safeName($file->getClientOriginalName());
         $extension = mb_strtolower($file->getClientOriginalExtension() ?: (string) pathinfo($name, PATHINFO_EXTENSION));
 

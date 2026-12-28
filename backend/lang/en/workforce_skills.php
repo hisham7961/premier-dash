@@ -10,6 +10,62 @@ return [
     'not_found' => 'That was not found.',
 
     'skills' => [
+        'campaign_diagnosis' => [
+            'name' => 'Diagnosis of the campaigns',
+            'purpose' => 'What was spent on advertising, what each campaign brought by our own orders, what the platforms claim beside it, and which campaign costs more than it brings.',
+        ],
+        'margin_explained' => [
+            'name' => 'Why the margin moved',
+            'purpose' => 'What was sold, kept after returns and left after the cost of the goods, by article, by price and by fee, beside the days before.',
+        ],
+        'settlement_check' => [
+            'name' => 'Check of a settlement',
+            'purpose' => 'Holds payments, payouts and the bank against each other: what is on its way, what came, what was kept back as a fee and what is missing.',
+        ],
+        'cash_followed' => [
+            'name' => 'Follow the cash',
+            'purpose' => 'What stands in the accounts, what is due and what is still on its way, one step after the other.',
+        ],
+        'consignment_followed' => [
+            'name' => 'Look at the consignments',
+            'purpose' => 'What was ordered and has not come, what a consignment cost until it was in the store, and which of them is late.',
+        ],
+        'carrier_judged' => [
+            'name' => 'Judge the carriers',
+            'purpose' => 'How long each carrier takes, what comes back, what cash they hold for us and what they have not handed over.',
+        ],
+        'service_looked_at' => [
+            'name' => 'Look at a service',
+            'purpose' => 'How our services run, what they cost with whoever hosts them, what recurs, and what happened to them lately.',
+        ],
+        'process_traced' => [
+            'name' => 'Trace a process',
+            'purpose' => 'The way work really takes from step to step, where it waits, and what comes back again and again.',
+        ],
+        'source_checked' => [
+            'name' => 'Check the sources',
+            'purpose' => 'How each connected system does, how far it was read, what contradicts itself and what is missing.',
+        ],
+        'figure_traced' => [
+            'name' => 'Where a figure comes from',
+            'purpose' => 'The rule behind one figure in its version, the sources it asked and the records it rests on.',
+        ],
+        'improvement_weighed' => [
+            'name' => 'Weigh the improvements',
+            'purpose' => 'Which improvements are open, what each is expected to bring and what was really measured of those that were carried out.',
+        ],
+        'promises_checked' => [
+            'name' => 'What a contract promised',
+            'purpose' => 'Holds what was verified in the contracts against what happened: rebates not credited, fees above the agreement, goods that came late.',
+        ],
+        'change_tried' => [
+            'name' => 'Try out a change',
+            'purpose' => 'What would follow if a budget, a price, a fee or a way of bringing goods in were different: a careful, a middle and a hopeful case, and what speaks against it. Nothing is changed.',
+        ],
+        'losses_sought' => [
+            'name' => 'Look for what is lost',
+            'purpose' => 'What was not billed, not collected, not handed over or taken too much, each with its ground and its amount.',
+        ],
         'financial_analysis' => ['name' => 'Financial analysis', 'purpose' => 'Sales, expenses, profit and cash of a company beside the days before, as its books say them.'],
         'own_figures_check' => ['name' => 'Check of the books', 'purpose' => 'Looks for entries that do not fit together: gaps, doubles and amounts that need a second look.'],
         'financial_reports' => ['name' => 'Financial statements', 'purpose' => 'Profit and loss, balance sheet, cash flow, trial balance and budget against actual, from the reports of the platform.'],
@@ -72,6 +128,10 @@ return [
     ],
 
     'why' => [
+        'enterprise_is_off' => 'The connectivity center is off for this company.',
+        'sources_partial' => 'Some of what it rests on is missing.',
+        'sources_stale' => 'What it rests on is not up to date.',
+        'sources_unavailable' => 'Nothing it rests on has ever come in. A system that tells it has to be connected first.',
         'no_model_it_may_use' => 'None of the AI models its terms name could be asked.',
         'terms_name_no_model' => 'Its terms let it use no AI model.',
         'skill_not_known' => 'There is no such skill.',
@@ -152,6 +212,7 @@ return [
         'books' => 'Books of the company, in Odoo or kept here',
         'books_in_odoo' => 'Books in Odoo',
         'strategy' => 'The strategic center, turned on for the company',
+        'enterprise' => 'The connectivity center, turned on for the company',
         'a_group' => 'An office of several companies',
         'text_recognition' => 'Text recognition on the server',
         'voice' => 'A voice service among the AI providers',
@@ -383,6 +444,9 @@ return [
     ],
     // What a skill is asked with, in words; what one skill calls otherwise stands in `takes_in`.
     'takes' => [
+        'currency' => 'Currency',
+        'suppose' => 'What is supposed to be different',
+        'figure' => 'Which figure of the center',
         'period' => 'Period',
         'company' => 'One company, where the office has several',
         'report' => 'Which report',
@@ -440,6 +504,8 @@ return [
         'recording' => 'Which recording',
     ],
     'takes_in' => [
+        'change_tried' => ['question' => 'Which question'],
+        'promises_checked' => ['kind' => 'What kind of term'],
         'message_a_colleague' => ['to' => 'To which colleague', 'words' => 'The message'],
         'ask_for_a_meeting' => ['about' => 'What it is about', 'why' => 'What it is for'],
         'notify' => ['to' => 'To whom', 'words' => 'The notice'],

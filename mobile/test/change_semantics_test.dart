@@ -185,6 +185,13 @@ void main() {
       expect(tester.widget<Text>(find.byType(Text).first).style?.color, plain);
     });
 
+    testWidgets('a movement nobody judges is told without a colour', (tester) async {
+      await pump(tester, const ChangeBadge(relative, direction: 'up', unjudged: true));
+      final muted = PremierColors.of(tester.element(find.byType(ChangeBadge).first)).muted;
+
+      expect(tester.widget<Text>(find.byType(Text).first).style?.color, muted);
+    });
+
     testWidgets('a flat movement takes no verdict colour either way', (tester) async {
       const flat = Metric(state: MetricState.ok, raw: '0');
       await pump(tester, const ChangeBadge(flat, direction: 'flat', favourable: false));

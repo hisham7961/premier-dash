@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Studio;
 
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Governance\WaysOut;
+use App\Domain\Workforce\Skills\OfficeNeeds;
 use App\Domain\Workforce\Skills\SkillStandings;
 use App\Domain\Workforce\Skills\Told;
 use App\Domain\Workforce\Staff\DepartmentDesk;
@@ -25,11 +26,11 @@ final readonly class RolesHere
      * @param  array<string, bool|null>  $needs
      * @param  array<string, array<string, mixed>>  $standings
      */
-    private function __construct(public array $activities, private array $needs, private array $standings, private SkillCatalogue $skills, private bool $isOfAGroup) {}
+    private function __construct(public array $activities, private array $needs, private array $standings, private SkillCatalogue $skills, private OfficeNeeds $has, private WorkforceOffice $office) {}
 
     public static function in(WorkforceOffice $office, User $reader): self
     {
-        return new self(app(DepartmentDesk::class)->activities($office), app(RoleNeeds::class)->in($office, $reader), app(SkillStandings::class)->in($office, $reader), app(SkillCatalogue::class), $office->isOfAGroup());
+        return new self(app(DepartmentDesk::class)->activities($office), app(RoleNeeds::class)->in($office, $reader), app(SkillStandings::class)->in($office, $reader), app(SkillCatalogue::class), app(OfficeNeeds::class), $office);
     }
 
     /**
@@ -39,7 +40,7 @@ final readonly class RolesHere
     public function of(?string $role, ?array $skills = null): array
     {
         $template = TemplateCatalogue::get($role);
-        $skills ??= array_values(array_filter($template->skills ?? [], fn (string $one): bool => $this->isOfAGroup || $this->skills->get($one)?->definition()->isOnlyForAGroup() !== true));
+        $skills ??= array_values(array_filter($template->skills ?? [], fn (string $one): bool => $this->has->couldBeHad($this->skills->get($one)?->definition(), $this->office)));
         $needs = array_map(fn (string $need): array => ['key' => $need, 'name' => (string) __('workforce_staff.needs.'.$need, [], 'en'), 'name_ar' => (string) __('workforce_staff.needs.'.$need, [], 'ar'), 'there' => $this->needs[$need] ?? null], $template?->needs ?? []);
         $waiting = array_values(array_filter($skills, fn (string $one): bool => ! $this->isReady($one)));
         $ready = count($skills) - count($waiting);

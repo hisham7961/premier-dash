@@ -146,6 +146,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'audit_seals' => ['Numbers and digests over the trail above, for the check that reads it. No screen shows one.', 'tests/Feature/Access/AuditTrailTest.php::the_seals_answer_for_each_other'],
         'tasks_set_aside' => ['Work as it stood, put away while an older release runs, and gone from here when it is back in its own table. No route and no screen reads it.', 'tests/Feature/Platform/ThereAndBackTest.php::work_an_older_release_cannot_open_waits_beside_it_and_comes_back_whole_with_the_upgrade'],
         'set_aside_for_an_older_release' => ['Records of the workforce center as they stood in tables an older release reads, put away while it runs, and gone from here when they are back in their own. No route and no screen reads it.', 'tests/Feature/Platform/WhatTheOlderReleaseIsNotShownTest.php::nothing_of_the_center_stands_in_a_table_the_older_release_reads_and_all_of_it_comes_back'],
+        'set_aside_by_v7' => ['The same for this release, whose own upgrade alone empties it. No route and no screen reads it.', 'tests/Feature/Platform/ThereAndBackTest.php::work_an_older_release_cannot_open_waits_beside_it_and_comes_back_whole_with_the_upgrade'],
         'platform_error_events' => ['Faults of the platform, behind their own permission, and scrubbed before they are stored.', 'tests/Feature/Platform/PlatformApiTest.php::reading_faults_and_triaging_them_are_two_permissions'],
         'research_ceilings' => ['What several companies may take together. Read only by whoever holds every one of them, and one over all companies by an owner.', 'tests/Feature/Strategy/Spend/CeilingOverSeveralTest.php::who_does_not_hold_every_company_under_it_neither_sets_it_nor_learns_of_it'],
         'ai_budgets' => ['A spending limit an administrator sets, for everybody or for one person, or one that was approved for the research of a company and binds that company alone.', 'tests/Feature/Ai/BudgetKeeperTest.php::one_persons_budget_does_not_bind_another'],
@@ -392,7 +393,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Notifications/Detectors/ReadsVerifiedLinks.php::legal_entity_companies' => 'A scheduled check, asking which company each legal person\'s notice is filed under. Only numbers come out, and the dispatcher then asks who may read that company.',
         'app/Providers/Legal/ClosingDeadlineDetector.php::legal_closing_periods' => 'A scheduled check, choosing which books have a period open. Only two numbers a row come out; each is then read under that one company and that one legal person, and the dispatcher asks who may be told.',
         'app/Console/Commands/AuditBooks.php::legal_entity_companies' => 'A scheduled run, asking which companies a legal person answers for. Only their numbers come out, and what a run finds is shown to whoever may open that company.',
-        'app/Providers/Legal/LegalCostsInCash.php::legal_entity_companies' => 'Which companies make up each legal person behind a cash statement, found from the companies the statement is about. What is then read of a legal person is held to those the reader reaches.',
+        'app/Domain/Legal/EntityBooks.php::legal_entity_companies' => 'Which companies make up each legal person behind a cash statement, found from the companies the statement is about. What is then read of a legal person is held to those the reader reaches.',
         'app/Domain/Access/CompanyAuthority.php::workforce_office_members' => 'Which offices somebody may enter, worked out from the companies they hold. Only numbers of offices whose every company is theirs come out: BudgetsOfAnOfficeOverHttpTest::nobody_reaches_the_costs_of_an_office_that_is_not_theirs.',
         'app/Domain/Approvals/ApprovalGate.php::workforce_office_members' => 'The companies on whose trail an approval of a group is written. It names the office of the request, and nothing comes out.',
         'app/Domain/Access/AdviserAssignments.php::adviser_assignments' => 'It is asked from inside the scope itself, for one adviser and their standing engagements, and only the numbers of what was given to that person come out.',
@@ -402,7 +403,6 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Access/AdviserAssignments.php::tasks' => 'The work of one adviser that is named after a record they were given no longer. Only numbers come out, and they are taken away from what is shown.',
         'app/Http/Support/EngagementView.php::legal_entities' => 'The names of the businesses on engagements the caller already read: an adviser\'s own, so that one that has ended is still named to them, or those of businesses whoever engages people reaches themselves.',
         'app/Providers/Consolidation/PairedByTheRegister.php::intercompany_links' => 'Which documents of two companies somebody linked, asked by the numbers of the documents on both sides, all of them out of books that very consolidation was permitted to read. Only those numbers come out.',
-        'app/Domain/Legal/Restore/EntityRestore.php::user_legal_entity_access' => 'A command run on the server, ending an engagement that comes back out of a copy. Only the day the same adviser was next engaged for the same business is read.',
         'app/Domain/Legal/Restore/EntityRestore.php::legal_closing_periods' => 'The same command, asking whether the period an exception out of the copy belongs to is closed here, by the number of that period. Nothing of it comes out.',
         'app/Console/Commands/UpgradeInstallation.php::legal_entity_module_switches' => 'A command run on the server, asking which parts of the centre were ever turned on or off. Only the names of parts come out, and of no business.',
         'app/Console/Commands/UpgradeInstallation.php::legal_monitoring_runs' => 'The same command, counting the businesses nothing was ever worked out for. Only a number comes out.',
@@ -411,12 +411,142 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Legal/Workspace/LegalSearch.php::legal_obligations' => 'What a filing is called, by the duty it answers, asked of filings the search already found through their model. It puts the nearest name first.',
         'app/Domain/Legal/Workspace/Search/GroupKinds.php::intercompany_arrangements' => 'The same for a pricing file, by the agreement it is about.',
         'app/Domain/Legal/Workspace/Search/LawKinds.php::legal_guardrail_policy_versions' => 'The same for a guardrail policy, by the title of its latest version.',
+        'app/Domain/Platform/Upgrade/MattersInOlderWords.php::strategy_findings' => 'The same command as below, for a matter that guardians of both releases saw: what the older one asked of its reader, taken from that matter\'s own findings. Nothing comes out.',
+        'app/Domain/Platform/Upgrade/MattersInOlderWords.php::strategy_incidents' => 'The same matters, each told by its own older guardian and afterwards again as it was. One waits for another only under the same key in the same company. Nothing comes out.',
         'app/Domain/Platform/Upgrade/WordsOfThisRelease.php::approvals' => 'The conditions of the same command: which requests of any company are of the workforce center. Only how many come out.',
         'app/Domain/Platform/Upgrade/WordsOfThisRelease.php::legal_guardrail_decisions' => 'The same conditions, for the guardrail decisions about those requests. Only how many come out.',
+        'app/Domain/Platform/Upgrade/WordsOfThisRelease.php::strategy_guardians' => 'The same conditions, for the guardians an older release has no name for. Only how many come out.',
+        'app/Domain/Platform/Upgrade/WordsOfThisRelease.php::strategy_guard_runs' => 'The same conditions, for what those guardians looked at. Only how many come out.',
+        'app/Domain/Platform/Upgrade/WordsOfThisRelease.php::strategy_guardian_proposals' => 'The same conditions, for the requests about what those guardians proposed. Only how many come out.',
+        'app/Domain/Platform/Upgrade/WordsOfThisRelease.php::strategy_remedies' => 'The same conditions, for work and requests about a way out of what those guardians found. Only how many come out.',
+        'app/Domain/Platform/Upgrade/WordsOfThisRelease.php::strategy_incidents' => 'The same conditions, for what those guardians found. Only how many come out.',
+        'app/Domain/Platform/Upgrade/WorkSetAside.php::strategy_incidents' => 'The same command, for a judgement an older release has no word for: each matter keeps its own, and nothing of it comes out.',
         'app/Domain/Platform/Upgrade/WorkSetAside.php::tasks' => 'A command run on the server, putting away the work of every company that an older release cannot open, and back again whole. Only how many come out.',
         'app/Domain/Platform/Upgrade/WorkSetAside.php::user_legal_entity_access' => 'The same command on the way forward, asking whether the person a right was given to is still let into its books. Nothing comes out but the right.',
+        'app/Domain/Connect/Hooks/Door.php::connect_deliveries' => 'One message, written down with the company of the door it was let in by and counted up by that door alone.',
+        'app/Domain/Connect/Hooks/HookClock.php::connect_deliveries' => 'The newest message of each door, whosever it is, so that taking old ones away leaves it. Only numbers of messages come out.',
+        'app/Domain/Fabric/Events/Hub.php::fabric_events' => 'Events of one company, each row written with it, in its scope. The numbers of those that were new come out.',
+        'app/Domain/Connect/Runs/Due.php::connect_storages' => 'Whether somebody has said yes to a storage since a reading stood still for it, asked of the account of that very reading. Nothing but that comes out.',
+        'app/Domain/Connect/Runs/Refusals.php::connect_refused' => 'Rows of one page that could not be taken in, each written with the company of the reading, which was itself found within its scope.',
+        'app/Domain/Fabric/Intake/Tables.php::fabric_records' => 'The highest number there is, whosever it is, asked before a list is taken in so that what came with it is told from what stood before. Only that number comes out, and the rows after it are read for one company.',
+        'app/Domain/Intelligence/Told/Heard.php::connect_accounts' => 'Which connector an account is of, so that what a gateway counted of the calls of models is not added to the bill for them. The lines it is asked about are those of the companies in question.',
+        'app/Domain/Intelligence/Told/Heard.php::connect_sources' => 'The same.',
+        'app/Domain/Intelligence/Told/Lives.php::connect_sources' => 'When a source of the companies in question was theirs, and when another company of the group had it, so that a fact both rows tell is counted at one. Only days and numbers are used of the others; no name and no fact of them comes out.',
+        'app/Domain/Enterprise/Metrics/ThingsOfTheBooks.php::fabric_orders' => 'Not a statement. It is the shape of a join, which a question over the orders of its companies takes in.',
+        'app/Domain/Intelligence/Told/OnlyWhatOneSideNames.php::fabric_orders' => 'Not a statement. It is a part of a question over orders, and the other order is of the company the row in that question names.',
+        'app/Domain/Intelligence/Told/ToldDimensions.php::legal_entities' => 'Not a statement. It is the part that puts the name of its company beside a row, by the company the row itself names.',
+        'app/Domain/Support/LastCounted.php::fabric_stock' => 'Not a statement of its own. It is the part that says which day of a count holds, and it asks for the companies whoever takes it in names, by their numbers and never for all.',
+        'app/Providers/Enterprise/Trust/WhatSourcesLack.php::connect_sources' => 'A sign that something moved, made of counts and moments alone, and the sources nobody was given yet, which belong to no company and are read by the company that holds the account.',
+        'app/Providers/Enterprise/Trust/WhatSourcesLack.php::connect_streams' => 'The same sign: the latest moment, and nothing of a row.',
+        'app/Providers/Enterprise/Trust/WhatSourcesLack.php::connect_refused' => 'The same sign.',
+        'app/Domain/Enterprise/Operations/Cases/Approval.php::approvals' => 'The records of the one company whose process is asked about, by its number in the statement `its()` that every other part of the statement hangs on. It is read through a cursor, which takes no bound values: the number is an integer of the code and the days are written by the code.',
+        'app/Domain/Enterprise/Operations/Cases/CloseOfMonth.php::legal_closing_periods' => 'The records of the one company whose process is asked about, by its number in the statement `its()` that every other part of the statement hangs on. It is read through a cursor, which takes no bound values: the number is an integer of the code and the days are written by the code.',
+        'app/Domain/Enterprise/Operations/Cases/CloseOfMonth.php::legal_closing_versions' => 'The records of the one company whose process is asked about, by its number in the statement `its()` that every other part of the statement hangs on. It is read through a cursor, which takes no bound values: the number is an integer of the code and the days are written by the code.',
+        'app/Domain/Enterprise/Operations/Cases/EventsTold.php::fabric_case_events' => 'The records of the one company whose process is asked about, by its number in the statement `its()` that every other part of the statement hangs on. It is read through a cursor, which takes no bound values: the number is an integer of the code and the days are written by the code.',
+        'app/Domain/Enterprise/Operations/Cases/Fulfilment.php::connect_sources' => 'Which sources of the one company asked about tell of tries at all, by the number of that company; no name and nothing else of a source is read.',
+        'app/Domain/Enterprise/Operations/Cases/Fulfilment.php::fabric_parcel_events' => 'The records of the one company whose process is asked about, by its number in the statement `its()` that every other part of the statement hangs on. It is read through a cursor, which takes no bound values: the number is an integer of the code and the days are written by the code.',
+        'app/Domain/Enterprise/Operations/Cases/Fulfilment.php::fabric_parcels' => 'The records of the one company whose process is asked about, by its number in the statement `its()` that every other part of the statement hangs on. It is read through a cursor, which takes no bound values: the number is an integer of the code and the days are written by the code.',
+        'app/Domain/Enterprise/Operations/Cases/ImportToStock.php::fabric_freights' => 'The records of the one company whose process is asked about, by its number in the statement `its()` that every other part of the statement hangs on. It is read through a cursor, which takes no bound values: the number is an integer of the code and the days are written by the code.',
+        'app/Domain/Enterprise/Operations/Cases/OneParcel.php::fabric_parcel_events' => 'Whether another source of the same company tells of the same parcel: the ties and the parcel at their other end are both asked for by the number of the one company whose parcels are read, and its events by that parcel.',
+        'app/Domain/Enterprise/Operations/Cases/OneParcel.php::fabric_parcels' => 'Whether another source of the same company tells of the same parcel: the ties and the parcel at their other end are both asked for by the number of the one company whose parcels are read, and its events by that parcel.',
+        'app/Domain/Enterprise/Operations/Cases/OneParcel.php::fabric_ties' => 'Whether another source of the same company tells of the same parcel: the ties and the parcel at their other end are both asked for by the number of the one company whose parcels are read, and its events by that parcel.',
+        'app/Domain/Enterprise/Operations/Cases/OrderToCash.php::fabric_orders' => 'The records of the one company whose process is asked about, by its number in the statement `its()` that every other part of the statement hangs on. It is read through a cursor, which takes no bound values: the number is an integer of the code and the days are written by the code.',
+        'app/Domain/Enterprise/Operations/Cases/SoftwareDelivery.php::fabric_work_items' => 'The records of the one company whose process is asked about, by its number in the statement `its()` that every other part of the statement hangs on. It is read through a cursor, which takes no bound values: the number is an integer of the code and the days are written by the code.',
+        'app/Domain/Enterprise/Operations/Cases/SupplierOrders.php::fabric_supplies' => 'The records of the one company whose process is asked about, by its number in the statement `its()` that every other part of the statement hangs on. It is read through a cursor, which takes no bound values: the number is an integer of the code and the days are written by the code.',
+        'app/Domain/Enterprise/Treasury/Movements.php::fabric_movements' => 'The movements of the companies it was given, named in the condition every one of its statements ends with. A movement beside one is joined by its own source and company.',
+        'app/Providers/Enterprise/Ties/CasesMoved.php::fabric_cases' => 'One answer for each company of the figure, named by the list that is handed in. Only when something moved comes out, and never whose.',
+        'app/Providers/Enterprise/Ties/CasesMoved.php::fabric_tie_looks' => 'The same.',
+        'app/Providers/Enterprise/Ties/CasesMoved.php::fabric_case_steps' => 'The same.',
+        'app/Domain/Fabric/Reconcile/Cases.php::fabric_cases' => 'The cases of the company it was given, found by it and written by the numbers that came of that.',
+        'app/Domain/Fabric/Reconcile/Tying.php::fabric_ties' => 'Ends and writes the ties of the company it was given, by {c} or by the numbers of those it has just read.',
+        'app/Domain/Enterprise/Commerce/Countries.php::fabric_orders' => 'One statement, over the companies in view that are handed to it. Each order is read for the company of the row it stands in.',
+        'app/Domain/Intelligence/Commerce/LeftOfOrders.php::fabric_campaigns' => 'One statement over orders that were read in their scope: it is handed the company of each, and joins by it.',
+        'app/Domain/Intelligence/Commerce/LeftOfOrders.php::fabric_ad_days' => 'The same.',
+        'app/Domain/Intelligence/FactSource.php::fabric_orders' => 'The order a line belongs to, joined by its own number to a row that names the company, and the order that a return names, of the company and the source of that return.',
+        'app/Domain/Enterprise/Assurance/Leaks.php::enterprise_leaks' => 'The leaks of the company it was given, named in each statement, or by the numbers of those it has just read.',
+        'app/Domain/Enterprise/Assurance/Leaks.php::enterprise_improvement_links' => 'Joined to those leaks, of the same company.',
+        'app/Domain/Enterprise/Assurance/SalesBehind.php::fabric_ties' => 'Of which sale the cases and leaks of one company are: chosen by {c} in every one of its statements, as the ties and the links they are followed by.',
+        'app/Domain/Enterprise/Assurance/SalesBehind.php::enterprise_leaks' => 'The same.',
+        'app/Domain/Enterprise/Assurance/SalesBehind.php::fabric_bills' => 'The same.',
+        'app/Domain/Enterprise/Assurance/SalesBehind.php::fabric_cases' => 'The same.',
+        'app/Domain/Enterprise/Assurance/SalesBehind.php::fabric_charges' => 'The same.',
+        'app/Domain/Enterprise/Assurance/SalesBehind.php::fabric_entity_links' => 'The same.',
+        'app/Domain/Enterprise/Assurance/SalesBehind.php::fabric_orders' => 'The same.',
+        'app/Domain/Enterprise/Assurance/SalesBehind.php::fabric_parcels' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatCameIn.php::fabric_ties' => 'What was paid of the leaks of one company, chosen by {c}, as each payment, bill and refund that is laid beside them.',
+        'app/Domain/Enterprise/Assurance/WhatCameIn.php::enterprise_leaks' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatCameIn.php::fabric_bills' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatCameIn.php::fabric_charges' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatCameIn.php::fabric_disputes' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatCameIn.php::fabric_entity_links' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatCameIn.php::fabric_orders' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatCameIn.php::fabric_refunds' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatIsMissing.php::fabric_ties' => 'Missing money of one company is looked for from its own facts and ties, chosen by {c} in every one of its statements. What stands beside them is joined by its source and key, or by a tie of that company.',
+        'app/Domain/Enterprise/Assurance/WhatIsMissing.php::connect_sources' => 'The same.',
+        'app/Domain/Enterprise/Value/Overlaps.php::enterprise_improvement_links' => 'The money two improvements of one company hold, chosen by that company on both sides.',
+        'app/Domain/Enterprise/Assurance/WhatIsMissing.php::enterprise_leaks' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatIsMissing.php::fabric_bills' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatIsMissing.php::fabric_cases' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatIsMissing.php::fabric_charges' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatIsMissing.php::fabric_orders' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatIsMissing.php::fabric_parcels' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatIsMissing.php::fabric_promotions' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatIsMissing.php::fabric_returns' => 'The same.',
+        'app/Domain/Enterprise/Assurance/WhatIsMissing.php::fabric_subscriptions' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_ties' => 'Cases of one company are looked for from its own facts and ties, chosen by {c}. What stands beside them is joined by its source and key, by the row it is a part of, or by a tie of that company.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_cases' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_charges' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_orders' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_parcels' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_payouts' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_movements' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_refunds' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_disputes' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_payout_items' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_returns' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_entity_links' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_bills' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_supplies' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_freights' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_freight_lines' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatDiffers.php::fabric_supply_lines' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatFollows.php::fabric_orders' => 'Statements for one company, which stands in each where it begins ({c}). What is joined to that is joined by the number of a row already chosen, or by its source and key, and a source is one company\'s.',
+        'app/Domain/Fabric/Reconcile/WhatFollows.php::fabric_charges' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatFollows.php::fabric_bills' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatFollows.php::fabric_payouts' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatFollows.php::fabric_parcels' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatFollows.php::fabric_payout_items' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatFollows.php::fabric_refunds' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatFollows.php::fabric_disputes' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatFollows.php::fabric_freights' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatFollows.php::fabric_freight_lines' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatFollows.php::fabric_supplies' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatFollows.php::fabric_entity_links' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatFollows.php::fabric_movements' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatFollows.php::connect_sources' => 'The same.',
+        'app/Domain/Fabric/Reconcile/WhatFollows.php::fabric_ties' => 'The same.',
+        'app/Domain/Fabric/Identity/Hands.php::fabric_entities' => 'Writes to things by their numbers, which the caller has read and locked within one company: `Things` through the scope, `Matcher` for the company it was given.',
+        'app/Domain/Fabric/Identity/Hands.php::fabric_entity_links' => 'The links of those same things. The database refuses a link of another company than its thing.',
+        'app/Domain/Fabric/Identity/Matcher.php::fabric_entities' => 'Names and counts the things its own passing table holds, which `Told` fills for one company and which goes with the transaction.',
+        'app/Domain/Fabric/Identity/Matcher.php::fabric_entity_links' => 'The links of the things in that same table.',
+        'app/Domain/Fabric/Identity/WhatItTouches.php::fabric_entity_links' => 'Which links hang on a thing whose question or change the caller has read through the scope. Only their numbers come out.',
+        'app/Domain/Fabric/Identity/Worth.php::fabric_orders' => 'Not a statement. It is the part two statements are put together from, and each of them names the company.',
+        'app/Domain/Enterprise/Things/ReviewDesk.php::fabric_entity_links' => 'The two sides of questions and things that were read through the scope, by their numbers. Each side is then shown to whoever may read it and to nobody else.',
+        'app/Domain/Enterprise/Terms/PriceTable.php::enterprise_term_prices' => 'Takes a table in: each row it writes bears the company of the row it comes from, and those were asked for by that company just before.',
+        'app/Domain/Enterprise/Things/ReviewDesk.php::connect_sources' => 'The names of the sources those links hang on.',
+        'app/Domain/Enterprise/Things/Saying.php::fabric_entity_links' => 'What the mirror says of links the caller has read within one company, by their numbers. Whether the reader may see that side was asked before.',
+        'app/Domain/Enterprise/Things/ThingsMoved.php::fabric_entity_links' => 'The highest number of each company a kept answer is about, bound as a list. A mark comes out that nobody reads.',
+        'app/Domain/Enterprise/Things/ThingsMoved.php::fabric_entity_changes' => 'The same.',
         'app/Domain/Ai/Tools/Definitions/LegalContractReviewTool.php::legal_documents' => 'Not a statement. It tells the model the name of another tool, which reads through the model.',
     ];
+
+    /** What stands at that place of a list whose entries each have a name. */
+    private static function oneOf(string $statement, int $at): string
+    {
+        $from = strrpos(substr($statement, 0, $at), '=>');
+
+        return explode('=>', substr($statement, $from === false ? 0 : $from + 2))[0];
+    }
 
     /** A question put to the database without the model is a question put without the scope. */
     #[Test]
@@ -450,16 +580,21 @@ final class EveryTableIsIsolatedTest extends TestCase
                     $probes[] = $path.'::'.$found[1];
                 }
 
-                preg_match_all('/(?:DB::table|DB::connection\([^)]*\)->table|->from)\(\s*[\'"]('.$names.')\b|\b(?:from|join|update|into)\s+"?('.$names.')\b/', $statement, $found, PREG_SET_ORDER);
+                preg_match_all('/(?:DB::table|DB::connection\([^)]*\)->table|->from)\(\s*[\'"]('.$names.')\b|\b(?:from|join|update|into)\s+"?('.$names.')\b/', $statement, $found, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
                 foreach ($found as $one) {
-                    $table = $one[2] ?? $one[1];
+                    [$table, $at] = $one[2] ?? $one[1];
                     // Who is asking says whose rows are wanted in the table of grants, and nowhere else.
                     $owner = $table === 'user_legal_entity_access' ? 'user_id|legal_entity_id' : 'legal_entity_id|company_id|odoo_connection_id';
 
                     // Naming the owner through the row the statement stands inside is naming it: that row was
                     // itself read through the scope.
                     if (preg_match('/[wW]here(?:In|IntegerInRaw)?\(\s*[\'"](?:\w+\.)?(?:'.$owner.')[\'"]|whereColumn\(\s*[\'"]\w+\.('.$owner.')[\'"],\s*[\'"]\w+\.\1[\'"]|insert(?:OrIgnore|GetId)?\(/', $statement) === 1) {
+                        continue;
+                    }
+
+                    // One that is written out names it by a value bound to it, by place or by name, or by that row. Of several in one list each says its own.
+                    if (isset($one[2]) && preg_match('/\b(?:'.$owner.') = (?:any\s?\()?(?:\?|:\w)|\b\w+\.('.$owner.') = (?:\w+|\{\$\w+\})\.\1\b/', self::oneOf($statement, $at)) === 1) {
                         continue;
                     }
 

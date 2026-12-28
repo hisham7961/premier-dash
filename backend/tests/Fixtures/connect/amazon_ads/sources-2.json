@@ -1,0 +1,21 @@
+{
+  "advertiserAccounts": [
+    {
+      "advertiserAccountId": "amzn1.ads-account.g.invented2",
+      "displayName": "Invented shop in Egypt",
+      "currencyCode": "EGP",
+      "timeZoneIana": "Africa/Cairo",
+      "status": {
+        "statusCode": "ACTIVE"
+      },
+      "isGlobalAccount": true,
+      "alternateIds": [
+        {
+          "countryCode": "AE",
+          "profileId": "5550001",
+          "region": "EU"
+        }
+      ]
+    }
+  ]
+}

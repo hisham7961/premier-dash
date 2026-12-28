@@ -206,7 +206,7 @@ function evidence(row) {
                  that changed something and not when this page was opened. -->
             <div v-if="workedOut" class="worked">
                 <p class="worked__at">
-                    {{ t('quality.workedOutAt', { at: formatDateTime(workedOut.at, { locale }) }) }}
+                    {{ t('quality.workedOutAt', { at: formatDateTime(workedOut.at, locale) }) }}
                     <span role="status">{{ workedOut.being_worked_out ? t('quality.beingWorkedOut') : workedOut.changed_since ? t('quality.changedSince') : '' }}</span>
                 </p>
                 <UiButton variant="ghost" :loading="starting" :disabled="workedOut.being_worked_out" @click="again">

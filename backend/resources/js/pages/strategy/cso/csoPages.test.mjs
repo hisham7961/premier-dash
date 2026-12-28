@@ -140,6 +140,14 @@ test('where it never worked and nobody set a mandate it says both, and shows no 
     view.close();
 });
 
+test('its days come as many at a time as the server gives', async () => {
+    const runs = fixture('officer-runs');
+    const view = await open(OFFICER, { [`${AT}/runs`]: ({ query }) => ({ ...runs, meta: { ...runs.meta, total: 60, last_page: 6, per_page: Number(query.get('per_page')) } }) });
+    const size = view.all('select').findLast((one) => one.options.length === 3);
+    assert.deepEqual(size.options.map((one) => one.text()), ['10', '25', '50']);
+    view.close();
+});
+
 test('another day opens from its address, and one that is not there says so', async () => {
     const view = await open(`${OFFICER}&run=30`);
     assert.match(view.text(), /What it did on Dec 21, 2026[\s\S]*Pieces of work begun: 25/);

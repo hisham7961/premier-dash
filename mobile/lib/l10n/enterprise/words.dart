@@ -1,0 +1,103 @@
+/// What the pieces of the connectivity center say, each in a file of its own.
+///
+/// A key that stands in two of them does not compile. The tests of the dictionary read these files beside
+/// `strings.dart`, and `enterprise_frame_test.dart` fails for a file that is not joined here. Those with the
+/// words of the web are written by `tools/v6/phone_words.mjs enterprise/<piece>`.
+library;
+
+import 'acts.dart';
+import 'assure.dart';
+import 'assure_phone.dart';
+import 'base.dart';
+import 'builder.dart';
+import 'builder_phone.dart';
+import 'center.dart';
+import 'center_phone.dart';
+import 'commerce.dart';
+import 'terms.dart';
+import 'files.dart';
+import 'files_phone.dart';
+import 'ground.dart';
+import 'ground_phone.dart';
+import 'hub.dart';
+import 'hub_phone.dart';
+import 'keep.dart';
+import 'keep_phone.dart';
+import 'links.dart';
+import 'plan.dart';
+import 'tech.dart';
+import 'marketing.dart';
+import 'ops.dart';
+import 'reports.dart';
+import 'supply.dart';
+import 'ties.dart';
+import 'tower.dart';
+import 'treasury.dart';
+import 'trust.dart';
+import 'whatif.dart';
+
+const Map<String, String> enterpriseEn = {
+  ...actsEn,
+  ...assureEn,
+  ...assurePhoneEn,
+  ...baseEn,
+  ...builderEn,
+  ...builderPhoneEn,
+  ...centerEn,
+  ...centerPhoneEn,
+  ...commerceEn,
+  ...termsEn,
+  ...filesEn,
+  ...filesPhoneEn,
+  ...groundEn,
+  ...groundPhoneEn,
+  ...hubEn,
+  ...hubPhoneEn,
+  ...keepEn,
+  ...keepPhoneEn,
+  ...linksEn,
+  ...techEn,
+  ...planEn,
+  ...marketingEn,
+  ...opsEn,
+  ...reportsEn,
+  ...supplyEn,
+  ...tiesEn,
+  ...towerEn,
+  ...treasuryEn,
+  ...trustEn,
+  ...whatifEn,
+};
+
+const Map<String, String> enterpriseAr = {
+  ...actsAr,
+  ...assureAr,
+  ...assurePhoneAr,
+  ...baseAr,
+  ...builderAr,
+  ...builderPhoneAr,
+  ...centerAr,
+  ...centerPhoneAr,
+  ...commerceAr,
+  ...termsAr,
+  ...filesAr,
+  ...filesPhoneAr,
+  ...groundAr,
+  ...groundPhoneAr,
+  ...hubAr,
+  ...hubPhoneAr,
+  ...keepAr,
+  ...keepPhoneAr,
+  ...linksAr,
+  ...techAr,
+  ...planAr,
+  ...marketingAr,
+  ...opsAr,
+  ...reportsAr,
+  ...supplyAr,
+  ...tiesAr,
+  ...towerAr,
+  ...treasuryAr,
+  ...trustAr,
+  ...whatifAr,
+};

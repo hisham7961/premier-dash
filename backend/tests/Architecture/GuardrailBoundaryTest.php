@@ -36,6 +36,9 @@ final class GuardrailBoundaryTest extends TestCase
     /** A controller that is asked what it returns is made first, and some read which account there is. */
     use RefreshDatabase;
 
+    /** @var array<string, array{0: bool, 1: list<array{0: string, 1: string}>}> what `whatItDoes()` found, kept for the next address that comes by */
+    private static array $read = [];
+
     /**
      * Routes that hand somebody a file and carry no guard, each with the reason.
      *
@@ -80,6 +83,7 @@ final class GuardrailBoundaryTest extends TestCase
         ],
         'app/Http/Controllers/Api/V1/Strategy/Chances/OpportunityController.php' => ['api.v1.strategy.companies.opportunities.moves.approve' => ApprovalOperation::STRATEGY_OPPORTUNITY_ADVANCE],
         'app/Domain/Strategy/Planning/PlanDesk.php' => ['api.v1.strategy.companies.plans.versions.approve' => ApprovalOperation::STRATEGY_PLAN_APPROVE],
+        'app/Http/Controllers/Api/V1/Enterprise/Ties/TolerancesController.php' => ['api.v1.enterprise.companies.cases.requests.approve' => null],
         'app/Http/Controllers/Api/V1/Legal/LegalApprovalController.php' => ['api.v1.legal.approvals.approve' => null],
         'app/Http/Controllers/Api/V1/Strategy/Board/RequestsController.php' => ['api.v1.strategy.companies.requests.approve' => null],
         'app/Http/Controllers/Api/V1/Legal/ClosingDecisionController.php' => [
@@ -139,6 +143,7 @@ final class GuardrailBoundaryTest extends TestCase
         'app/Providers/Legal/ComplianceReportFiles.php' => 'Writes for the guarded route, or for the job that carries out what that route let through and queued.',
         'app/Providers/Legal/EvidencePackages.php' => 'The same.',
         'app/Jobs/RunReportExport.php' => 'Carries out one export the guarded route let through and queued. Asking again would hold a file somebody has already released.',
+        'app/Domain/Enterprise/Views/Files/ViewFile.php' => 'Writes for the guarded route, or for a planned delivery, which asks the guardrails itself before it has one made.',
     ];
 
     #[Test]
@@ -382,49 +387,62 @@ final class GuardrailBoundaryTest extends TestCase
         while ($queue !== []) {
             [$of, $next] = array_shift($queue);
 
-            if (isset($seen[$of.'::'.$next]) || ! method_exists($of, $next)) {
+            if (isset($seen[$of.'::'.$next])) {
                 continue;
             }
 
             $seen[$of.'::'.$next] = true;
-            $made = new ReflectionMethod($of, $next);
+            [$makes, $asks] = self::$read[$of.'::'.$next] ??= self::whatItDoes($of, $next);
 
-            if (! str_starts_with((string) $made->getFileName(), base_path('app'))) {
-                continue;
-            }
-
-            $body = self::withoutComments("<?php\n".self::source($made));
-
-            if (self::producesAFile($body, (string) file_get_contents((string) (new ReflectionClass($of))->getFileName()))) {
+            if ($makes) {
                 return true;
             }
 
-            preg_match_all('/(?:\$this->|self::|static::)(\w+)\(/', $body, $own);
-
-            foreach ($own[1] as $called) {
-                $queue[] = [$of, $called];
-            }
-
-            preg_match_all('/\$(this->)?(\w+)->(\w+)\(/', $body, $handed, PREG_SET_ORDER);
-
-            foreach ($handed as [, $kept, $name, $called]) {
-                $to = $kept === '' ? self::typeOfGiven($made, $name) : self::typeOfKept($of, $name);
-
-                if ($to !== null) {
-                    $queue[] = [$to, $called];
-                }
-            }
-
-            preg_match_all('/(?<![\\\\\w$>])([A-Z]\w+)::(\w+)\(/', $body, $asked, PREG_SET_ORDER);
-
-            foreach ($asked as [, $name, $called]) {
-                if (($to = self::classCalled($name, $made)) !== null) {
-                    $queue[] = [$to, $called];
-                }
-            }
+            array_push($queue, ...$asks);
         }
 
         return false;
+    }
+
+    /**
+     * Whether a method makes a file itself, and whom it hands work to. Hundreds of actions come through the same ones.
+     *
+     * @return array{0: bool, 1: list<array{0: string, 1: string}>}
+     */
+    private static function whatItDoes(string $of, string $method): array
+    {
+        if (! method_exists($of, $method) || ! str_starts_with((string) ($made = new ReflectionMethod($of, $method))->getFileName(), base_path('app'))) {
+            return [false, []];
+        }
+
+        $body = self::withoutComments("<?php\n".self::source($made));
+
+        if (self::producesAFile($body, (string) file_get_contents((string) (new ReflectionClass($of))->getFileName()))) {
+            return [true, []];
+        }
+
+        preg_match_all('/(?:\$this->|self::|static::)(\w+)\(/', $body, $own);
+        $asks = array_map(static fn (string $called): array => [$of, $called], $own[1]);
+
+        preg_match_all('/\$(this->)?(\w+)->(\w+)\(/', $body, $handed, PREG_SET_ORDER);
+
+        foreach ($handed as [, $kept, $name, $called]) {
+            $to = $kept === '' ? self::typeOfGiven($made, $name) : self::typeOfKept($of, $name);
+
+            if ($to !== null) {
+                $asks[] = [$to, $called];
+            }
+        }
+
+        preg_match_all('/(?<![\\\\\w$>])([A-Z]\w+)::(\w+)\(/', $body, $asked, PREG_SET_ORDER);
+
+        foreach ($asked as [, $name, $called]) {
+            if (($to = self::classCalled($name, $made)) !== null) {
+                $asks[] = [$to, $called];
+            }
+        }
+
+        return [false, array_values(array_unique($asks, SORT_REGULAR))];
     }
 
     /** The class of this application that a file means by a short name. */

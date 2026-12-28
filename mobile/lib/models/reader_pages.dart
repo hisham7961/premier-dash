@@ -9,6 +9,7 @@
 library;
 
 import 'json.dart';
+import 'enterprise_pages.dart';
 import 'strategy_pages.dart';
 import 'workforce_pages.dart';
 
@@ -80,6 +81,7 @@ Set<int>? _numbers(Object? said) => said is List ? {for (final id in said) idOf(
 const pageAddresses = <String, String>{
   ...strategyAddresses,
   ...workforceAddresses,
+  ...enterpriseAddresses,
   'dashboard': '/',
   'statistics': '/statistics',
   'explorer': '/explorer',

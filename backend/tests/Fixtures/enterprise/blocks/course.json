@@ -1,0 +1,305 @@
+{
+    "data": {
+        "view": {
+            "key": "example.sales",
+            "area": "example",
+            "title": {
+                "key": "enterprise_example.view",
+                "text": "Sales of the shops",
+                "text_ar": "مبيعات المتاجر"
+            },
+            "about": {
+                "key": "enterprise_example.view_about",
+                "text": "How do the shops do, and what became of what they sold?",
+                "text_ar": "كيف أداء المتاجر، وما مصير ما باعته؟"
+            },
+            "filters": [
+                "source",
+                "channel",
+                "search"
+            ],
+            "sorts": [
+                {
+                    "key": "placed_on",
+                    "title": {
+                        "key": "enterprise_example.placed_on",
+                        "text": "Placed on",
+                        "text_ar": "تاريخ الطلب"
+                    }
+                },
+                {
+                    "key": "amount",
+                    "title": {
+                        "key": "enterprise_example.amount",
+                        "text": "Amount",
+                        "text_ar": "المبلغ"
+                    }
+                }
+            ],
+            "is_of_days": true,
+            "takes_several": true,
+            "is_exported": true,
+            "version": 1
+        },
+        "asked": {
+            "companies": [
+                {
+                    "id": 3,
+                    "name": "Example Trading Co.",
+                    "name_ar": "شركة المثال للتجارة"
+                }
+            ],
+            "left_out": [
+                {
+                    "id": 4,
+                    "name": "Example Retail",
+                    "name_ar": "المثال للتجزئة",
+                    "why": "off",
+                    "says": {
+                        "en": "The center is off for this company.",
+                        "ar": "المركز متوقف لهذه الشركة."
+                    }
+                }
+            ],
+            "days": {
+                "preset": "last_30_days",
+                "start": "2026-11-22",
+                "end": "2026-12-21",
+                "days": 30
+            },
+            "against": {
+                "preset": "custom",
+                "start": "2026-10-23",
+                "end": "2026-11-21",
+                "days": 30
+            },
+            "against_is": "previous",
+            "currency": null,
+            "tax_basis": "excluding_tax",
+            "only": {
+                "source": 5
+            },
+            "page": 1,
+            "size": 25,
+            "sort": null
+        },
+        "choices": {
+            "source": [
+                {
+                    "value": 5,
+                    "title": "Example Shop"
+                },
+                {
+                    "value": 6,
+                    "title": "متجر المثال الثاني"
+                }
+            ],
+            "channel": [
+                {
+                    "value": "web",
+                    "title": {
+                        "key": "enterprise_example.web",
+                        "text": "Website",
+                        "text_ar": "الموقع"
+                    }
+                }
+            ],
+            "currency": [
+                {
+                    "value": "KWD",
+                    "title": "KWD"
+                },
+                {
+                    "value": "USD",
+                    "title": "USD"
+                }
+            ]
+        },
+        "state": "ready",
+        "blocks": [
+            {
+                "kind": "course",
+                "key": "by_week",
+                "title": {
+                    "key": "enterprise_example.course",
+                    "text": "Ordered and sent back by week",
+                    "text_ar": "الطلبات والمرتجعات أسبوعياً"
+                },
+                "says": {
+                    "key": "enterprise_example.course_says",
+                    "text": "The week of the sale was above what was expected.",
+                    "text_ar": "أسبوع التخفيضات تجاوز المتوقع."
+                },
+                "every": "week",
+                "steps": [
+                    "2026-11-02",
+                    "2026-11-09",
+                    "2026-11-16",
+                    "2026-11-23",
+                    "2026-11-30",
+                    "2026-12-07"
+                ],
+                "lines": [
+                    {
+                        "key": "ordered",
+                        "title": {
+                            "key": "enterprise_example.ordered",
+                            "text": "Ordered",
+                            "text_ar": "قيمة الطلبات"
+                        },
+                        "values": [
+                            {
+                                "state": "ok",
+                                "value": "38200.500",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            {
+                                "state": "ok",
+                                "value": "41150.000",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            {
+                                "state": "unavailable",
+                                "value": null,
+                                "reason": "data_not_available",
+                                "detail": "The shop was not read in this week.",
+                                "detail_ar": "لم يُقرأ المتجر في هذا الأسبوع."
+                            },
+                            {
+                                "state": "ok",
+                                "value": "61020.250",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            {
+                                "state": "ok",
+                                "value": "44010.000",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            {
+                                "state": "estimated",
+                                "value": "45900.000",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "basis": "The week is not over.",
+                                "basis_ar": "الأسبوع لم ينتهِ بعد."
+                            }
+                        ]
+                    },
+                    {
+                        "key": "returned",
+                        "title": {
+                            "key": "enterprise_example.returned",
+                            "text": "Sent back",
+                            "text_ar": "المرتجعات"
+                        },
+                        "values": [
+                            {
+                                "state": "ok",
+                                "value": "1900.000",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            {
+                                "state": "ok",
+                                "value": "2110.500",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            {
+                                "state": "ok",
+                                "value": "1800.000",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            {
+                                "state": "ok",
+                                "value": "2400.000",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            {
+                                "state": "ok",
+                                "value": "3020.900",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            {
+                                "state": "ok",
+                                "value": "1210.000",
+                                "currency": "KWD",
+                                "decimals": 3
+                            }
+                        ]
+                    }
+                ],
+                "marks": [
+                    {
+                        "day": "2026-11-27",
+                        "said": {
+                            "key": "enterprise_example.mark",
+                            "text": "Sale of the season",
+                            "text_ar": "تخفيضات الموسم"
+                        },
+                        "link": null
+                    }
+                ],
+                "band": [
+                    {
+                        "low": "35000",
+                        "high": "43000"
+                    },
+                    {
+                        "low": "36000",
+                        "high": "44000"
+                    },
+                    {
+                        "low": "37000",
+                        "high": "45000"
+                    },
+                    {
+                        "low": "45000",
+                        "high": "58000"
+                    },
+                    {
+                        "low": "38000",
+                        "high": "47000"
+                    },
+                    {
+                        "low": null,
+                        "high": null
+                    }
+                ]
+            }
+        ],
+        "coverage": [
+            {
+                "company": 3,
+                "dataset": "store_orders",
+                "source": 5,
+                "name": {
+                    "key": "enterprise_example.shop",
+                    "text": "Example Shop",
+                    "text_ar": "متجر المثال"
+                },
+                "state": "complete",
+                "from": "2026-01-01",
+                "to": "2026-12-21",
+                "seen_at": "2026-12-21T08:30:00+00:00",
+                "share": null,
+                "why": null
+            }
+        ],
+        "gaps": [],
+        "withheld": [],
+        "as_of": "2026-12-21T08:30:00+00:00",
+        "method": {
+            "key": "enterprise_example.method",
+            "text": "Orders as each shop told them, returns on the day they were sent back.",
+            "text_ar": "الطلبات كما أبلغ عنها كل متجر، والمرتجعات في يوم إعادتها."
+        }
+    }
+}

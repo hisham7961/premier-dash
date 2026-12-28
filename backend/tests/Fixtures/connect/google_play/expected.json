@@ -1,0 +1,164 @@
+{
+ "@settings": {
+  "bucket": "pubsite_prod_rev_00000000000000000001",
+  "package": "example.invented.till"
+ },
+ "@key": "example.invented.till",
+ "@zone": "America/Los_Angeles",
+ "usage_days": [
+  {
+   "key": "2026-12-18|5f74c668d370dd6c81f018c9|installs",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-18",
+    "measure": "installs",
+    "value": "12",
+    "unit": "devices",
+    "project_key": "example.invented.till",
+    "platform": "android",
+    "country": "JO"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-18|5f74c668d370dd6c81f018c9|removals",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-18",
+    "measure": "removals",
+    "value": "3",
+    "unit": "devices",
+    "project_key": "example.invented.till",
+    "platform": "android",
+    "country": "JO"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-18|5f74c668d370dd6c81f018c9|updates",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-18",
+    "measure": "updates",
+    "value": "40",
+    "unit": "devices",
+    "project_key": "example.invented.till",
+    "platform": "android",
+    "country": "JO"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-18|7cfa1e3c3e193108f31d2afa|installs",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-18",
+    "measure": "installs",
+    "value": "2",
+    "unit": "devices",
+    "project_key": "example.invented.till",
+    "platform": "android",
+    "country": "AE"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-18|7cfa1e3c3e193108f31d2afa|removals",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-18",
+    "measure": "removals",
+    "value": "0",
+    "unit": "devices",
+    "project_key": "example.invented.till",
+    "platform": "android",
+    "country": "AE"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-18|7cfa1e3c3e193108f31d2afa|updates",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-18",
+    "measure": "updates",
+    "value": "5",
+    "unit": "devices",
+    "project_key": "example.invented.till",
+    "platform": "android",
+    "country": "AE"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-19|5f74c668d370dd6c81f018c9|installs",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-19",
+    "measure": "installs",
+    "value": "7",
+    "unit": "devices",
+    "project_key": "example.invented.till",
+    "platform": "android",
+    "country": "JO"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-19|5f74c668d370dd6c81f018c9|removals",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-19",
+    "measure": "removals",
+    "value": "1",
+    "unit": "devices",
+    "project_key": "example.invented.till",
+    "platform": "android",
+    "country": "JO"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-19|5f74c668d370dd6c81f018c9|updates",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-19",
+    "measure": "updates",
+    "value": "0",
+    "unit": "devices",
+    "project_key": "example.invented.till",
+    "platform": "android",
+    "country": "JO"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-18|5bff1c48548bfaca97949207|crashes",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-18",
+    "measure": "crashes",
+    "value": "4",
+    "unit": "crashes",
+    "project_key": "example.invented.till",
+    "platform": "android",
+    "plan_key": "1042"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-18|5bff1c48548bfaca97949207|not_answering",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-18",
+    "measure": "not_answering",
+    "value": "1",
+    "unit": "crashes",
+    "project_key": "example.invented.till",
+    "platform": "android",
+    "plan_key": "1042"
+   },
+   "children": []
+  }
+ ]
+}

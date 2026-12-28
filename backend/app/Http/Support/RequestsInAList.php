@@ -137,6 +137,23 @@ final readonly class RequestsInAList
         ApprovalOperation::STRATEGY_OFFICER_MANDATE => self::OF_STRATEGY,
         ApprovalOperation::RESEARCH_BUDGET_APPROVE => self::OF_STRATEGY,
         ApprovalOperation::WORKFORCE_BUDGET_RAISE => self::OF_STRATEGY,
+        ApprovalOperation::ENTERPRISE_AUTHORITY_APPROVE => [['what', 'code', 'fact', 'enterprise_trust.facts'], ['what', 'code', 'dataset', 'enterprise_facts.datasets'], ['from', 'day', 'from'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_PLAN_APPROVE => [['what', 'typed', 'name'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_PROCEDURE_APPROVE => [['what', 'code', 'kind', 'enterprise_keep.kinds_of_procedure'], ['number', 'typed', 'number'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_CONNECTOR_APPROVE => [['what', 'named', 'names'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_ASKING_BUDGET => [['what', 'typed', 'title'], ['amount', 'money', 'amount', 'currency']],
+        ApprovalOperation::ENTERPRISE_PROCESS_AGREE => [['what', 'code', 'process', 'enterprise_ops.processes'], ['what', 'typed', 'name'], ['measure', 'code', 'measure', 'enterprise_ops.measures'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_BUDGET_APPROVE => [['what', 'code', 'scope', 'enterprise_plan.scopes'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_PROJECT_PLAN_APPROVE => [['what', 'typed', 'project_name'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_COST_RULE_CHANGE => [['what', 'code', 'kind', 'enterprise_tech.rules.kinds'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_IMPROVEMENT_APPROVE => [['what', 'code', 'cause', 'enterprise_assure.causes'], ['what', 'typed', 'title'], ['amount', 'money', 'to', 'currency']],
+        ApprovalOperation::ENTERPRISE_LEAK_ACCEPT => [['what', 'code', 'title', 'enterprise_assure.kinds'], ['amount', 'money', 'exposure', 'currency']],
+        ApprovalOperation::ENTERPRISE_CASE_ACCEPT => [['what', 'code', 'title', 'enterprise_ties.kinds'], ['amount', 'money', 'difference', 'currency']],
+        ApprovalOperation::ENTERPRISE_TIE_DECIDE => [['what', 'code', 'title', 'enterprise_ties.pairs'], ['amount', 'money', 'amount', 'currency']],
+        ApprovalOperation::ENTERPRISE_TERM_VERIFY => [['number', 'typed', 'term'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_PRICE_RULE_CHANGE => [['what', 'code', 'kind', 'enterprise_commerce.rules.kinds'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_TOLERANCE_CHANGE => [['what', 'code', 'title', 'enterprise_ties.kinds'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_SUPPLY_RULE_CHANGE => [['what', 'code', 'kind', 'enterprise_supply.rules.kinds'], ['version', 'typed', 'version']],
         ApprovalOperation::WORKFORCE_VERSION_APPROVE => [['version', 'typed', 'version']],
         ApprovalOperation::WORKFORCE_GRANT_GIVE => [['what', 'typed', 'purpose'], ['until', 'day', 'ends_at']],
         ApprovalOperation::WORKFORCE_WORK_APPROVE => [['version', 'typed', 'plan']],
@@ -270,17 +287,19 @@ final readonly class RequestsInAList
             $with = isset($fact[3]) && $how !== 'code' ? ($payload[$fact[3]] ?? null) : null;
 
             $written = match ($how) {
-                'money' => is_numeric($value) && is_string($with) && $with !== ''
+                // Goods that do not agree are counted in pieces, which are no money.
+                'money' => is_numeric($value) && is_string($with) && preg_match('/^[A-Z]{3}$/', $with) === 1
                     ? ['amount' => (string) $value, 'currency' => $with, 'decimals' => CurrencyPrecision::for($with)] : null,
                 'day' => is_string($value) && $value !== '' ? ['on' => substr($value, 0, 10)] : null,
                 'days' => is_string($value) && is_string($with) ? ['from' => substr($value, 0, 10), 'to' => substr($with, 0, 10)] : null,
                 'code' => is_string($value) ? ['text' => self::called((string) $fact[3], $value)] : null,
                 'measured' => ($measured = AboutPlans::measured($value, $with)) === null ? null : ['text' => self::typed($measured)],
+                'named' => is_string($value['en'] ?? null) && is_string($value['ar'] ?? null) ? ['text' => ['en' => self::typed($value['en'])['en'], 'ar' => self::typed($value['ar'])['ar']]] : null,
                 default => is_scalar($value) && trim((string) $value) !== '' ? ['text' => self::typed((string) $value)] : null,
             };
 
             if ($written !== null) {
-                $facts[] = ['what' => $word, 'kind' => $how, ...$written];
+                $facts[] = ['what' => $word, 'kind' => $how === 'named' ? 'typed' : $how, ...$written];
             }
         }
 

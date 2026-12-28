@@ -166,8 +166,8 @@ export function toneOfVariance(metric, favourable) {
 }
 
 /** Tone for a change: positive/negative/neutral, independent of which colour that is. */
-export function changeTone(percentMetric, { inverted = false, direction = null, favourable = null } = {}) {
-    if (mayHoldCosts(percentMetric)) return 'neutral';
+export function changeTone(percentMetric, { inverted = false, direction = null, favourable = null, unjudged = false } = {}) {
+    if (unjudged || mayHoldCosts(percentMetric)) return 'neutral';
 
     /*
      * Where the server says whether the movement is welcome, that settles it. The registry

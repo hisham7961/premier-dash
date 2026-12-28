@@ -5,7 +5,23 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\SwitchOfACenter;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Connect\Life\HookDesk;
+use App\Domain\Connect\Life\HostDesk;
+use App\Domain\Connect\Life\Moves;
+use App\Domain\Connect\Life\SourceDesk;
+use App\Domain\Connect\Life\StorageDesk;
+use App\Domain\Connect\Life\Versions;
+use App\Domain\Connect\Runs\Stops;
+use App\Domain\Enterprise\Marketing\ExperimentDesk;
+use App\Domain\Enterprise\Operations\AgreedByTwo;
+use App\Domain\Enterprise\Operations\Agreements;
+use App\Domain\Enterprise\Operations\Hypotheses;
+use App\Domain\Enterprise\Technology\SaidByTwo;
+use App\Domain\Enterprise\Value\Improvements;
+use App\Domain\Enterprise\Written\Versions as WrittenVersions;
+use App\Domain\Fabric\Identity\Things;
 use App\Domain\Legal\Advisers\AdviceRequests;
 use App\Domain\Legal\Advisers\EngagementDecision;
 use App\Domain\Legal\Advisers\EngagementDesk;
@@ -81,6 +97,38 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
      * @var array<class-string, list<string>>
      */
     private const PUT_TOGETHER = [
+        // What became of a version of a plan or of a procedure, which are asked for and decided alike.
+        WrittenVersions::class => ['enterprise.plan.approved', 'enterprise.plan.refused', 'enterprise.plan.withdrawn', 'enterprise.procedure.approved', 'enterprise.procedure.refused', 'enterprise.procedure.withdrawn'],
+        // What is agreed on work and what it should come to go the same way, each under its own name.
+        Agreements::class => ['enterprise.process.proposed', 'enterprise.target.proposed', 'enterprise.process.ended', 'enterprise.target.ended'],
+        AgreedByTwo::class => ['enterprise.process.approved', 'enterprise.target.approved', 'enterprise.process.refused', 'enterprise.target.refused'],
+        // Each step of an improvement that a person takes, by the word of the step.
+        Improvements::class => ['enterprise.improvement.approved', 'enterprise.improvement.not_approved', 'enterprise.improvement.asked', 'enterprise.improvement.asked_no_more', 'enterprise.improvement.assigned', 'enterprise.improvement.brought_to_the_board', 'enterprise.improvement.carried_out', 'enterprise.improvement.dropped', 'enterprise.improvement.handed', 'enterprise.improvement.investigated', 'enterprise.improvement.joined', 'enterprise.improvement.judged_by', 'enterprise.improvement.lesson_written', 'enterprise.improvement.linked', 'enterprise.improvement.measured', 'enterprise.improvement.recommended', 'enterprise.improvement.to_be_looked_into', 'enterprise.improvement.verified', 'enterprise.improvement.learned', 'enterprise.improvement.lesson_refused'],
+        // What became of a thought.
+        Hypotheses::class => ['enterprise.hypothesis.evidence', 'enterprise.hypothesis.held_up', 'enterprise.hypothesis.refuted', 'enterprise.hypothesis.dropped'],
+        // What one proposes and another approves: the plan of a project, and whose a cost is.
+        SaidByTwo::class => ['enterprise.project_plan.approved', 'enterprise.project_plan.refused', 'enterprise.project_plan.withdrawn', 'enterprise.project_plan.ended', 'enterprise.cost_rule.approved', 'enterprise.cost_rule.refused', 'enterprise.cost_rule.withdrawn', 'enterprise.cost_rule.ended'],
+        // A server a person named, by the state it was brought into.
+        HostDesk::class => ['enterprise.host.approved', 'enterprise.host.refused', 'enterprise.host.taken_back'],
+        // One act, on the trail of each company it touches.
+        SourceDesk::class => ['enterprise.source.given', 'enterprise.source.given_back'],
+        // How an account ended, and which way it went between two versions.
+        Moves::class => ['enterprise.account.disconnected', 'enterprise.account.retired'],
+        Versions::class => ['enterprise.account.version_moved', 'enterprise.account.version_back'],
+        // The storage a provider puts its reports in, by what a person said of it.
+        StorageDesk::class => ['enterprise.account.storage_approved', 'enterprise.account.storage_refused', 'enterprise.account.storage_taken_back'],
+        // An address for the messages of a provider, by what was done with it.
+        HookDesk::class => ['enterprise.hub.door_made', 'enterprise.hub.door_secret_changed', 'enterprise.hub.door_paused', 'enterprise.hub.door_opened', 'enterprise.hub.door_closed'],
+        // An experiment, by the step it took.
+        ExperimentDesk::class => ['enterprise.experiment.changed', 'enterprise.experiment.begun', 'enterprise.experiment.ended', 'enterprise.experiment.read', 'enterprise.experiment.asked'],
+        // What was decided about things that may be one.
+        Things::class => ['enterprise.identity.link', 'enterprise.identity.reject', 'enterprise.identity.split', 'enterprise.identity.join', 'enterprise.identity.undo'],
+        // A stop of the reading for every company, and its end.
+        Stops::class => ['enterprise.runs.stopped_everywhere', 'enterprise.runs.let_go_on_everywhere'],
+        // One switch for every center that is turned on and off for the installation.
+        SwitchOfACenter::class => [
+            'strategy.center.turned_on', 'strategy.center.turned_off', 'workforce.center.turned_on', 'workforce.center.turned_off', 'enterprise.center.turned_on', 'enterprise.center.turned_off',
+        ],
         OrderBoard::class => [
             'workforce.order.given', 'workforce.order.moved', 'workforce.order.waits_for_another', 'workforce.order.answered',
             'workforce.order.redirected', 'workforce.order.handed_on', 'workforce.order.goes_without', 'workforce.order.accepted', 'workforce.order.evidence_added',

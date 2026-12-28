@@ -131,6 +131,7 @@ class _ClosedPageState extends State<ClosedPage> {
       final words = switch (widget.page.split('.').first) {
         'strategy' => 'strategy.web.closed',
         'workforce' => 'workforce.shell.closed',
+        'enterprise' => 'enterprise.base.closed',
         _ => null,
       };
 

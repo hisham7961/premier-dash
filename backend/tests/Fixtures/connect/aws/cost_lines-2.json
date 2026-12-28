@@ -1,0 +1,60 @@
+{
+ "ResultsByTime": [
+  {
+   "TimePeriod": {
+    "Start": "2026-12-01",
+    "End": "x"
+   },
+   "Estimated": true,
+   "Groups": [
+    {
+     "Keys": [
+      "Amazon Elastic Compute Cloud - Compute",
+      "Credit"
+     ],
+     "Metrics": {
+      "UnblendedCost": {
+       "Amount": "-3.10",
+       "Unit": "USD"
+      }
+     }
+    },
+    {
+     "Keys": [
+      "Amazon Simple Storage Service",
+      "Refund"
+     ],
+     "Metrics": {
+      "UnblendedCost": {
+       "Amount": "-0.25",
+       "Unit": "USD"
+      }
+     }
+    },
+    {
+     "Keys": [
+      "Amazon Bedrock",
+      "Usage"
+     ],
+     "Metrics": {
+      "UnblendedCost": {
+       "Amount": "0.0000219",
+       "Unit": "USD"
+      }
+     }
+    }
+   ],
+   "Total": {}
+  },
+  {
+   "TimePeriod": {
+    "Start": "2026-12-02",
+    "End": "x"
+   },
+   "Estimated": true,
+   "Groups": [],
+   "Total": {}
+  }
+ ],
+ "DimensionValueAttributes": []
+}

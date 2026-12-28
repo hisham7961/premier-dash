@@ -66,6 +66,10 @@ class FederatedSignInBoundaryTest extends TestCase
         'api/v1/auth/recovery/enrolment',
         'api/v1/auth/recovery/finish',
         'api/v1/auth/recovery/contest',
+        // Where a provider tells that something changed. What it says is believed for its signature and
+        // for nothing else, is at most a reason to look at the source, and is never answered with more
+        // than that it arrived. TheDoorForMessagesTest knocks at it as a stranger would.
+        'api/v1/hooks/{door}',
         // A room of papers for somebody with a link and no account. The link's secret is the whole of
         // what lets them in, to one room and for as long as both stand, and nothing here signs anybody
         // in. DataRoomDoorsTest tries each of these doors.
@@ -150,7 +154,7 @@ class FederatedSignInBoundaryTest extends TestCase
         ]));
 
         // Said out loud, so a future reader can tell this checked something.
-        $this->assertCount(13, $public);
+        $this->assertCount(14, $public);
     }
 
     #[Test]

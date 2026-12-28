@@ -1,0 +1,25 @@
+[
+ {
+  "id": "9",
+  "shortId": "TILL-9",
+  "level": "info",
+  "status": "ignored",
+  "title": "Someone wrote a name here",
+  "culprit": "till.pay in main",
+  "firstSeen": "2026-12-06T21:19:55Z",
+  "lastSeen": "2026-12-22T21:19:55Z",
+  "count": "3",
+  "lifetime": {
+   "count": "12"
+  },
+  "project": {
+   "id": "7",
+   "slug": "till",
+   "name": "Till"
+  },
+  "assignedTo": {
+   "type": "user",
+   "email": "one@invented.example"
+  }
+ }
+]

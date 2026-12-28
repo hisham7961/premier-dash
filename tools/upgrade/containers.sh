@@ -2,10 +2,10 @@
 #
 # The way from the release before to this one in containers, and each way back: what sections 1, 2, 4
 # and 7 of docs/v4/DEPLOYMENT_AND_ROLLBACK.md say for Docker, the same commands in the same order, and part 3 of
-# docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md.
+# docs/v7/PERFORMANCE_AND_MIGRATION.md.
 #
-#   bash tools/upgrade/containers.sh             from main before this release, d52fdb57 (V5)
-#   bash tools/upgrade/containers.sh COMMIT      from another one, such as fb44e9e6, the release before that
+#   bash tools/upgrade/containers.sh             from main before this release, fe8ed395 (V6)
+#   bash tools/upgrade/containers.sh COMMIT      from another one, such as d52fdb57 (V5), the release before that
 #
 # It is for a machine nothing else runs on. The older release is built and started from a checkout of
 # its own, its owner signs in, and its tables are filled with invented records. After every step that
@@ -20,7 +20,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-OLD="$(git -C "$ROOT" rev-parse "${1:-d52fdb57}^{commit}")"
+OLD="$(git -C "$ROOT" rev-parse "${1:-fe8ed395}^{commit}")"
 NEW="$(git -C "$ROOT" rev-parse HEAD)"
 WORK="$(mktemp -d)"
 KEPT="$WORK/backups"
@@ -56,6 +56,9 @@ tidy() {
 }
 trap tidy EXIT
 
+# shellcheck source=tools/upgrade/older-release.sh
+source "$ROOT/tools/upgrade/older-release.sh"
+
 step() { printf '\n%s\n' "$1"; }
 
 # Runs one command, says how long it took, and ends everything where it does not answer 0.
@@ -86,6 +89,13 @@ beside() {
 
 rows() { beside rows /state/rows.json; }
 ask() { compose exec -T postgres psql -U premier -d "$DB" -Atc "$1"; }
+# What stands in the centers nobody turned on: how many offices, runs, switches and accounts. A table the release does not have holds none.
+held() {
+    local one
+    for one in workforce_offices workforce_runs enterprise_switches connect_accounts; do
+        printf '%s %s, ' "$one" "$([ "$(ask "select to_regclass('$one') is not null")" = t ] && ask "select count(*) from $one" || echo 0)"
+    done
+}
 outside() { curl -sk --max-time 30 --connect-to "$HOST:443:127.0.0.1:$TLS" -H 'Accept: application/json' "$@"; }
 
 # Every container named, or what an installation runs, says that it is well, and the owner is known.
@@ -171,6 +181,7 @@ step '2, the first step: the door is closed, and nobody writes'
 must stop compose stop nginx scheduler worker
 beside fill
 rows
+HELD="$(held)"
 
 step '2, the second: the backup to go back to'
 must backup bash ../premier-next/scripts/backup.sh "$KEPT/day"
@@ -214,6 +225,7 @@ says lanes 'reading.*running'
 says lanes 'strategy.*running'
 says lanes 'research.*running'
 says lanes 'workforce.*running'
+says lanes 'connect.*running'
 must clock compose exec -T scheduler php artisan premier:heartbeat --check
 must audit compose exec -T php php artisan premier:check-audit-trail
 says audit 'Nothing in the audit log was changed or removed'
@@ -222,7 +234,9 @@ must scans compose exec -T php php artisan premier:read-scans --check
     || { echo '   the legal centre does not answer'; exit 1; }
 [ "$(outside -H "Authorization: Bearer $TOKEN" "https://$HOST/api/v1/workforce/center/offices" | jq -c '.data.on')" = false ] \
     || { echo '   the workforce center does not say that it is off'; exit 1; }
-[ "$(ask 'select count(*) from workforce_offices')$(ask 'select count(*) from workforce_runs')" = 00 ] || { echo '   it began something by itself'; exit 1; }
+[ "$(outside -H "Authorization: Bearer $TOKEN" "https://$HOST/api/v1/enterprise/center" | jq -c '.data.on')" = false ] \
+    || { echo '   the connectivity center does not say that it is off'; exit 1; }
+[ "$(held)" = "$HELD" ] || { echo "   it began something by itself: before $HELD now $(held)"; exit 1; }
 # Named and not refused: its workers read invented records, which no installation holds.
 echo "   errors it wrote down since it started: $(ask "select count(*) from platform_error_events where id > $MET")"
 ask "select distinct '   ' || g.kind || ': ' || left(g.title, 160) from platform_error_events e
@@ -233,17 +247,17 @@ ask "select distinct '   ' || g.kind || ': ' || left(g.title, 160) from platform
 step '7, A: the old release on the new schema'
 must stop-for-a compose stop nginx worker scheduler
 must aside compose run --rm -T --no-deps php php artisan premier:before-older-release --write \
-  --to="$(git -C "$ROOT" cat-file -e "$OLD:backend/app/Domain/Strategy" 2>/dev/null && echo v5 || echo v4)"
+  --to="$(older_is "$OLD")"
 code "$OLD" "$WAS"
 must old-on-new compose up -d --no-build
 well
-[ "$(ask "select count(*) from permissions where key like 'workforce.%'")" = 0 ] || { echo '   the older release was left words it does not know'; exit 1; }
+[ "$(ask "select count(*) from permissions where key ~ '^($(new_to "$OLD"))[.]'")" = 0 ] || { echo '   the older release was left words it does not know'; exit 1; }
 
 step 'And this release again, which finds nothing to do'
 must stop-old compose stop nginx worker scheduler
 code "$NEW" "$IS"
 must nothing-to-do compose run --rm -T --no-deps migrate php artisan premier:upgrade
-[ "$(ask "select count(*) from permissions where key like 'workforce.%'")" != 0 ] && [ "$(ask 'select count(*) from set_aside_for_an_older_release')" = 0 ] \
+[ "$(ask "select count(*) from permissions where key ~ '^($(new_to "$OLD"))[.]'")" != 0 ] && [ "$(ask 'select count(*) from set_aside_by_v7')" = 0 ] \
     || { echo '   not everything that was set aside is back'; exit 1; }
 [ "$(ask 'select max(batch) from migrations')" -gt "$BATCH" ] && { echo '   it ran migrations a second time'; exit 1; }
 must up-again compose up -d --no-build

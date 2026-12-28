@@ -40,6 +40,9 @@ final class ToolRefused extends \RuntimeException
 
     public const NOT_TURNED_ON = 'not_turned_on';
 
+    /** The connectivity center is on for no company in view. */
+    public const CENTER_OFF = 'enterprise_is_off';
+
     /** The question reaches several legal persons, and this reader may not have one answer for all of them. */
     public const SEVERAL_ENTITIES = 'several_legal_entities';
 
@@ -69,6 +72,15 @@ final class ToolRefused extends \RuntimeException
                 'en' => 'You do not have permission for that.',
                 'ar' => 'لا تملك صلاحية لذلك.',
             ]);
+    }
+
+    /** What somebody may see was changed while their question was being answered. Nothing more is looked up by what they held when they asked. */
+    public static function rightsMoved(): self
+    {
+        return new self(self::NOT_PERMITTED, 'What the signed-in user may see was changed since the question was asked.', [
+            'en' => 'What you may see was changed while this was being answered, so nothing more was looked up. Ask again.',
+            'ar' => 'تغيّر ما يُسمح لك بالاطلاع عليه أثناء الإجابة، لذلك لم يُبحث عن شيء آخر. أعد السؤال.',
+        ]);
     }
 
     public static function badArguments(string $detail): self
@@ -155,6 +167,22 @@ final class ToolRefused extends \RuntimeException
         return new self(self::NOT_TURNED_ON, 'The strategic center is on for no company in view that the signed-in user may ask about.', [
             'en' => 'None of the companies in view has the strategic center open to you for questions to the assistant.',
             'ar' => 'لا توجد ضمن النطاق شركة يمكنك سؤال المساعد عن مركزها الاستراتيجي.',
+        ]);
+    }
+
+    public static function noConnectivityCenter(): self
+    {
+        return new self(self::CENTER_OFF, 'The connectivity center is on for no company in view.', [
+            'en' => 'The connectivity center is not turned on for a company in view.',
+            'ar' => 'مركز الربط المؤسسي غير مفعَّل لأي شركة ضمن النطاق.',
+        ]);
+    }
+
+    public static function oneCompanyOfTheCenter(): self
+    {
+        return new self(self::SEVERAL_ENTITIES, 'Several companies are in view, and the connectivity center is read for one at a time.', [
+            'en' => 'Several companies are in view, and the connectivity center is read for one at a time. Choose one and ask again.',
+            'ar' => 'عدة شركات ضمن النطاق، ومركز الربط المؤسسي يُقرأ لشركة واحدة في كل مرة. اختر شركة واحدة ثم اسأل من جديد.',
         ]);
     }
 

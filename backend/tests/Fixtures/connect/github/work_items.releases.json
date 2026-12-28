@@ -1,0 +1,24 @@
+[
+ {
+  "id": 61,
+  "node_id": "RE_61",
+  "url": "https://api.github.com/repos/invented-company/till/releases/61",
+  "tag_name": "v2.4.0",
+  "name": "Second shop",
+  "draft": false,
+  "prerelease": false,
+  "created_at": "2026-12-19T10:00:00Z",
+  "published_at": "2026-12-19T11:00:00Z"
+ },
+ {
+  "id": 62,
+  "node_id": "RE_62",
+  "url": "https://api.github.com/repos/invented-company/till/releases/62",
+  "tag_name": "v2.5.0-rc.1",
+  "name": null,
+  "draft": false,
+  "prerelease": true,
+  "created_at": "2026-12-21T10:00:00Z",
+  "published_at": "2026-12-21T11:00:00Z"
+ }
+]

@@ -1,0 +1,226 @@
+/// One matter of the alerts, one request that waits and the weights of the scores, on the phone.
+library;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/tower/alert_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/tower/request_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/tower/weights_screen.dart';
+
+import 'enterprise_screen.dart';
+
+typedef _Json = Map<String, dynamic>;
+
+const _at = '/enterprise/companies/1/tower/alerts/guard.incident-3';
+const _models = '/strategy/companies/1/score-models';
+
+final _oneCompany = enterpriseCenterAnswer(companies: const [{}]);
+
+_Json _say(String text) => {'key': 'x', 'text': text, 'text_ar': 'ع $text'};
+
+_Json _seen(String key, String from) => {
+  'key': key,
+  'from': _say(from),
+  'title': _say('$from says so'),
+  'says': null,
+  'severity': 'high',
+  'severity_said': _say('High'),
+  'state': 'new',
+  'state_said': _say('New'),
+  'since': '2026-05-10',
+  'due': null,
+  'as_of': '2026-05-15T06:00:00Z',
+  'until': null,
+  'worth': null,
+  'who': null,
+  'link': null,
+};
+
+_Json _alert([_Json may = const {}]) => {
+  'data': {
+    'key': 'guard.incident:3',
+    'company': {'id': 1, 'name': 'Example Trading', 'name_ar': 'شركة المثال'},
+    'title': _say('The invented fall'),
+    'says': _say('It fell twice.'),
+    'severity': 'critical',
+    'severity_said': _say('Critical'),
+    'state': 'new',
+    'state_said': _say('New'),
+    'since': '2026-05-10',
+    'due': null,
+    'worth': {'state': 'ok', 'value': '120.000', 'currency': 'KWD', 'unit': 'money', 'decimals': 3},
+    'sure': _say('Sure'),
+    'who': null,
+    'link': null,
+    'areas': [_say('Money')],
+    'told': [_seen('guard.incident:3', 'The guardians'), _seen('case:9', 'The money')],
+    'rank': {
+      'version': 2,
+      'first': true,
+      'why': [_say('It is due in two days.')],
+      'names': {'effect': _say('What it costs')},
+      'score': {
+        'value': '71',
+        'coverage': '90',
+        'why_none': null,
+        'blockers': <Object>[],
+        'parts': [
+          {'key': 'effect', 'weight': '3', 'value': '80', 'contribution': '60', 'missing': null},
+        ],
+      },
+    },
+    'may': {
+      'take': false,
+      'put_off': false,
+      'wake': false,
+      'close': false,
+      'closed_where': null,
+      ...may,
+    },
+    'verdicts': [
+      {'key': 'false_alarm', 'said': _say('False alarm')},
+    ],
+    'last_day': '2026-08-13',
+  },
+};
+
+void main() {
+  testWidgets('all who saw it stand under one title, and whoever may only read presses nothing', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => AlertScreen('guard.incident-3', auth: auth, filters: filters),
+      center: _oneCompany,
+      answers: {_at: _alert()},
+    );
+    for (final words in [
+      'The invented fall',
+      'Critical',
+      'Nobody yet',
+      'The guardians',
+      'The money',
+      'It is critical, so it stands before everything else whatever the score.',
+      'It is due in two days.',
+    ]) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+    for (final words in ['Put off', 'I look after it', 'Close it']) {
+      expect(screen.says(words), isFalse, reason: words);
+    }
+  });
+
+  testWidgets('it is taken at a press, and what is kept elsewhere is said to end there', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => AlertScreen('guard.incident-3', auth: auth, filters: filters),
+      center: _oneCompany,
+      locale: 'ar',
+      answers: {
+        _at: _alert({'take': true, 'closed_where': '/enterprise/treasury?entity=1'}),
+        'POST $_at/take': _alert(),
+      },
+    );
+    expect(screen.says('تنتهي حيث هي محفوظة، حين يُصلح ما سببها.'), isTrue);
+    await screen.tap('أنا أتولاها');
+    expect(screen.asked.where((one) => one.method == 'POST').single.path, '$_at/take');
+  });
+
+  testWidgets('it is closed with a verdict and why', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => AlertScreen('guard.incident-3', auth: auth, filters: filters),
+      center: _oneCompany,
+      answers: {
+        _at: _alert({'close': true}),
+        'POST $_at/close': {'data': null},
+      },
+    );
+    await screen.tap('Close it');
+    await screen.tap('What was it?');
+    await screen.tap('False alarm');
+    await screen.enter('Why', 'It was a holiday');
+    await screen.send('Close it');
+    expect(screen.asked.lastWhere((one) => one.method == 'POST').body, {
+      'verdict': 'false_alarm',
+      'why': 'It was a holiday',
+    });
+  });
+
+  testWidgets('the weights are read with who changed them, and only those of the tower', (
+    tester,
+  ) async {
+    _Json model(String key, String name) => {
+      'key': key,
+      'name': name,
+      'name_ar': name,
+      'version': 2,
+      'least_coverage': '50',
+      'parts': [
+        {'key': 'effect', 'name': 'What it costs', 'name_ar': 'الأثر', 'weight': '3'},
+      ],
+      'history': [
+        {
+          'version': 2,
+          'because': 'Money first',
+          'by': 'First Person',
+          'since': '2026-05-01T00:00:00Z',
+        },
+      ],
+      'proposal': {'by': 'Second Person'},
+    };
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => WeightsScreen(auth: auth, filters: filters),
+      center: _oneCompany,
+      answers: {
+        _models: {
+          'data': [
+            model('tower.priority', 'How soon it matters'),
+            model('growth.markets', 'Another score'),
+          ],
+        },
+      },
+    );
+    expect(screen.says('How soon it matters'), isTrue);
+    expect(screen.says('What it costs'), isTrue);
+    expect(screen.says('Money first'), isTrue);
+    expect(screen.says('They wait for approval.'), isTrue);
+    expect(screen.says('Another score'), isFalse);
+  });
+
+  testWidgets('a request is read by whoever is asked, and one that has its answer waits no more', (
+    tester,
+  ) async {
+    for (final waits in [true, false]) {
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) => RequestScreen(12, auth: auth, filters: filters),
+        center: _oneCompany,
+        answers: {
+          '/enterprise/companies/1/tower/requests/12': {
+            'data': {'id': 12},
+            'waiting': [
+              if (waits)
+                {
+                  'id': 12,
+                  'operation_label': {'en': 'An improvement', 'ar': 'تحسين'},
+                  'status': 'pending',
+                  'summary': <Object>[],
+                  'request_note': 'Nobody uses them',
+                  'requested_by': 'First Person',
+                  'requested_at': '2026-05-10T08:00:00Z',
+                  'may_decide': true,
+                  'is_mine': false,
+                },
+            ],
+          },
+        },
+      );
+      expect(screen.says('An improvement'), waits);
+      expect(screen.says('Nobody uses them'), waits);
+      expect(screen.says('It no longer waits.'), !waits);
+    }
+  });
+}

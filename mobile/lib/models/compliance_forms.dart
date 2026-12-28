@@ -133,6 +133,14 @@ Answers formValues(List<Question> questions, [List<Json> held = const []]) {
 /// server refuses that one, and nobody has to find a tenfold amount later.
 String figureTyped(Object? typed) => plainNumber(typed);
 
+/// A whole number as it is counted, nothing for an empty box, and anything else as it was typed: the server refuses
+/// that one, and nobody reads that something was kept which was left out.
+Object? wholeTyped(Object? typed) {
+  final figure = figureTyped('${typed ?? ''}'.trim());
+
+  return figure.isEmpty ? null : int.tryParse(figure) ?? figure;
+}
+
 /// The offset the business keeps all year, as an instant is written.
 String get _offset => '+${Formats.businessOffset.inHours.toString().padLeft(2, '0')}:00';
 
@@ -159,7 +167,7 @@ Object? _toSend(Question question, Object? answer) {
   return switch (question.type) {
     'yes_no' => typed == 'yes',
     'moment' => '$typed:00$_offset',
-    'number' => int.tryParse(figureTyped(typed)) ?? typed,
+    'number' => wholeTyped(typed),
     final type when _byId.contains(type) => int.parse(typed),
     _ => typed,
   };

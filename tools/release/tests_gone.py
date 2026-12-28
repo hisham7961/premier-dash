@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """No test of the release before is gone without a word.
 
-    python3 tools/release/tests_gone.py             beside main before this release, d52fdb57 (V5)
+    python3 tools/release/tests_gone.py             beside main before this release, f657d983 (V6)
     python3 tools/release/tests_gone.py COMMIT
 
 A file of tests that another one was written over leaves nothing red behind it: fewer tests pass, and all of them do.
@@ -20,7 +20,7 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-RELEASE = sys.argv[1] if len(sys.argv) > 1 else 'd52fdb57'
+RELEASE = sys.argv[1] if len(sys.argv) > 1 else 'f657d983'
 PLACES = ['backend/tests', 'backend/resources/js', 'mobile/test']
 
 

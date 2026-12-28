@@ -1,0 +1,59 @@
+{
+  "url": "https://api-eu.dhl.example/track/shipments",
+  "shipments": [
+    {
+      "id": "0000000104",
+      "service": "express",
+      "origin": {
+        "address": {
+          "countryCode": "AE",
+          "addressLocality": "DUBAI - UNITED ARAB EMIRATES"
+        }
+      },
+      "destination": {
+        "address": {
+          "countryCode": "KW",
+          "addressLocality": "KUWAIT CITY - KUWAIT"
+        }
+      },
+      "status": {
+        "timestamp": "2026-12-23T08:20:00Z",
+        "location": {
+          "address": {
+            "countryCode": "KW",
+            "addressLocality": "KUWAIT CITY - KUWAIT"
+          }
+        },
+        "statusCode": "failure",
+        "status": "Invented step",
+        "description": "Invented step"
+      },
+      "events": [
+        {
+          "timestamp": "2026-12-23T08:20:00Z",
+          "location": {
+            "address": {
+              "countryCode": "KW",
+              "addressLocality": "KUWAIT CITY - KUWAIT"
+            }
+          },
+          "statusCode": "failure",
+          "status": "Invented step",
+          "description": "Invented step"
+        },
+        {
+          "timestamp": "2026-12-22T17:00:00Z",
+          "location": {
+            "address": {
+              "countryCode": "AE",
+              "addressLocality": "DUBAI - UNITED ARAB EMIRATES"
+            }
+          },
+          "statusCode": "transit",
+          "status": "Invented step",
+          "description": "Invented step"
+        }
+      ]
+    }
+  ]
+}

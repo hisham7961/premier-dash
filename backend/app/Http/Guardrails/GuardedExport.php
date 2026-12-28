@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Guardrails;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Connect\Life\DiagnosisFile;
+use App\Domain\Enterprise\Center\EnterpriseScope;
+use App\Domain\Enterprise\Views\Asked\Question;
+use App\Domain\Enterprise\Views\Files\ViewFile;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Guardrails\GuardedOperation;
@@ -23,6 +28,7 @@ use App\Http\Support\Consolidation\RunFile;
 use App\Http\Support\NamedEntities;
 use App\Http\Support\OwnBooksDoor;
 use App\Models\ClosingPeriod;
+use App\Models\ConnectAccount;
 use App\Models\ConsolidationRun;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
@@ -57,6 +63,11 @@ final class GuardedExport
 
     /** A brief of the strategic center. */
     public const STRATEGY_BRIEF = BriefFile::VIEW;
+
+    /** A page of the connectivity center. */
+    public const ENTERPRISE_VIEW = ViewFile::VIEW;
+
+    public const ENTERPRISE_DIAGNOSIS = DiagnosisFile::VIEW;
 
     public const WORKFORCE_RESULT = ResultFile::VIEW;
 
@@ -97,6 +108,8 @@ final class GuardedExport
             self::COMPLIANCE_REPORT => $request->route('entity') === null ? $this->aboutEntities($request, $user) : $this->aboutAnEntity($request, $user, $subject),
             self::AUDIT_FINDINGS, self::WORKPAPER, self::STRATEGY_BRIEF, self::STRATEGY_RESEARCH => $this->aboutAnEntity($request, $user, $subject),
             self::WORKFORCE_RESULT, self::WORKFORCE_COSTS => $this->ofAnOffice($request, $user, $subject),
+            self::ENTERPRISE_VIEW => self::ofAView($request, $user),
+            self::ENTERPRISE_DIAGNOSIS => self::ofADiagnosis($request, $user),
             self::CUSTOM_REPORT => $this->custom($request, $user),
             self::CLOSING_PACKAGE => $this->package($request, $user),
             self::FILING_DOCUMENT => $this->ofAFiling($request, $user),
@@ -142,6 +155,34 @@ final class GuardedExport
     }
 
     /** A file about one legal person. The one that is about its books names the company they are of. */
+    /** A page of the center is about the companies its door let in, and what it cannot make is refused by the page itself. */
+    private static function ofADiagnosis(Request $request, User $user): ?GuardrailAttempt
+    {
+        $account = $request->route('account');
+
+        if (! $account instanceof ConnectAccount || (string) $request->string('format') !== DiagnosisFile::FORMAT) {
+            return null;
+        }
+
+        $company = (int) $account->legal_entity_id;
+
+        // The account as it stands: moved since then, it is another diagnosis.
+        return self::file($user, self::ENTERPRISE_DIAGNOSIS, DiagnosisFile::FORMAT, [null, null], CompanyAuthority::companiesBehind($company), [$company], ['account' => (int) $account->id, 'version' => (int) $account->lock_version]);
+    }
+
+    private static function ofAView(Request $request, User $user): ?GuardrailAttempt
+    {
+        $format = (string) $request->string('format');
+        $companies = app(EnterpriseScope::class)->ids();
+        // A page calls its days `start` and `end`, and has usual ones where nobody chose any.
+        $asked = new Request(array_filter(['range' => $request->input('range') ?? ($request->hasAny(['start', 'end']) ? null : Question::USUAL_RANGE), 'from' => $request->input('start'), 'to' => $request->input('end')]));
+
+        return $companies === [] || ! in_array($format, ViewFile::FORMATS, true) ? null : self::file(
+            $user, self::ENTERPRISE_VIEW, $format, self::days($asked), array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $companies)))), $companies,
+            [...self::asked($request), 'view' => (string) $request->route('view')],
+        );
+    }
+
     private function aboutAnEntity(Request $request, User $user, string $subject): ?GuardrailAttempt
     {
         $entity = $request->route('entity');

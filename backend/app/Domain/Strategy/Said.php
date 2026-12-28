@@ -15,12 +15,12 @@ use JsonSerializable;
  * correction. What a person or a model wrote is no such sentence: that is kept as it was written, with
  * its language.
  *
- * The key names a line of `lang/<locale>/strategy_<piece>.php`. A value may be `['en' => …, 'ar' => …]`
+ * The key names a line of `lang/<locale>/strategy_<piece>.php` or `enterprise_<piece>.php`. A value may be `['en' => …, 'ar' => …]`
  * where it reads differently in the two languages, or another sentence.
  */
 final readonly class Said implements JsonSerializable
 {
-    private const KEY = '/^strategy_[a-z]+(\.[a-z0-9_]+)+$/';
+    private const KEY = '/^(?:strategy|enterprise)_[a-z]+(\.[a-z0-9_]+)+$/';
 
     /** @param  array<string, string|int|array{en: string, ar: string}|self>  $with */
     private function __construct(public string $key, public array $with) {}
@@ -50,11 +50,16 @@ final readonly class Said implements JsonSerializable
     /** @param  \Closure(string, bool): string  $written  what a value is written as, and whether it is a text of its own */
     private function with(string $locale, \Closure $written): string
     {
-        return (string) __($this->key, array_map(static fn (mixed $value): string => match (true) {
+        $values = array_map(static fn (mixed $value): string => match (true) {
             $value instanceof self => $value->with($locale, $written),
             is_array($value) => $written((string) ($value[$locale] ?? $value['en'] ?? ''), true),
             default => $written((string) $value, false),
-        }, $this->with), $locale);
+        }, $this->with);
+
+        // A sentence with one form for one and another for several says the one that fits its count.
+        return is_int($this->with['count'] ?? null) && preg_match('/^(?:\{\d|\[\d)/', (string) __($this->key, [], $locale)) === 1
+            ? trans_choice($this->key, $this->with['count'], $values, $locale)
+            : (string) __($this->key, $values, $locale);
     }
 
     /**

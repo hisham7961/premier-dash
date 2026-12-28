@@ -30,7 +30,7 @@ const lines = computed(() => props.places.map((place) => ({
   <dl class="places">
     <div v-for="place in lines" :key="place.id" class="place">
       <dt>{{ place.name }}</dt>
-      <dd><template v-if="place.isOff">{{ t('legal.place.off.brings') }} </template>{{ isolateFigures(place.subjects) }}</dd>
+      <dd><template v-if="place.isOff">{{ t('legal.place.off.brings') }}{{ ' ' }}</template>{{ isolateFigures(place.subjects) }}</dd>
     </div>
   </dl>
 </template>

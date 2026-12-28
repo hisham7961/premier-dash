@@ -138,6 +138,9 @@ final class NotificationTypes
 
     public const WORKFORCE_MEETING = 'workforce_meeting';
 
+    /** A source of the connectivity center reads no more until somebody does something about it. */
+    public const ENTERPRISE_SOURCE = 'enterprise_source';
+
     /**
      * The alerts that are worked out of what came from Odoo, and the datasets each one is read from.
      *
@@ -582,9 +585,9 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => [],
                 'description' => 'A daily, weekly, monthly, quarterly or annual brief you asked for is ready. When and which is set in the strategic center.',
-                'description_ar' => 'أصبح جاهزًا موجز طلبته، يوميًا كان أو أسبوعيًا أو شهريًا أو فصليًا أو سنويًا. ويُضبط نوعه وموعده في المركز الاستراتيجي.',
+                'description_ar' => 'أصبح جاهزاً موجز طلبته، يومياً كان أو أسبوعياً أو شهرياً أو فصلياً أو سنوياً. ويُضبط نوعه وموعده في المركز الاستراتيجي.',
                 'push_body' => 'A brief is ready to read.',
-                'push_body_ar' => 'أصبح أحد الموجزات جاهزًا للقراءة.',
+                'push_body_ar' => 'أصبح أحد الموجزات جاهزاً للقراءة.',
                 'about' => 'legal_entity',
             ],
             self::STRATEGY_BRIEF_CRITICAL => [
@@ -727,7 +730,7 @@ final class NotificationTypes
                 'thresholds' => [],
                 'about' => 'legal_entity',
                 'description' => 'Work fails or is refused again and again, waits too long, costs far more than usual, or is late beyond whoever answers for it. Each cause is told once a day, to whoever may stop or manage it.',
-                'description_ar' => 'عمل يفشل أو يُرفض مرة بعد مرة، أو ينتظر طويلًا، أو يكلف أكثر بكثير من المعتاد، أو تأخر بعد إبلاغ المسؤول عنه. يُبلَّغ عن كل سبب مرة واحدة في اليوم لمن يحق له الإيقاف أو الإدارة.',
+                'description_ar' => 'عمل يفشل أو يُرفض مرة بعد مرة، أو ينتظر طويلاً، أو يكلف أكثر بكثير من المعتاد، أو تأخر بعد إبلاغ المسؤول عنه. يُبلَّغ عن كل سبب مرة واحدة في اليوم لمن يحق له الإيقاف أو الإدارة.',
                 'push_body' => 'Something in an office needs you.',
                 'push_body_ar' => 'أمر في أحد المكاتب يحتاج إليك.',
             ],
@@ -739,7 +742,7 @@ final class NotificationTypes
                 'thresholds' => [],
                 'about' => 'legal_entity',
                 'description' => 'What was finished, what did not succeed, what is still open and what comes tomorrow, for whoever asked for it at an hour of their own.',
-                'description_ar' => 'ما أُنجز وما لم ينجح وما بقي مفتوحًا وما يأتي غدًا، لمن طلب ذلك في الساعة التي اختارها.',
+                'description_ar' => 'ما أُنجز وما لم ينجح وما بقي مفتوحاً وما يأتي غداً، لمن طلب ذلك في الساعة التي اختارها.',
                 'push_body' => 'The day of an office is ready to read.',
                 'push_body_ar' => 'ملخص يوم المكتب جاهز للقراءة.',
             ],
@@ -754,6 +757,18 @@ final class NotificationTypes
                 'description_ar' => 'كتب إليك شخص أو موظف ذكاء اصطناعي عن عمل في أحد المكاتب، أو ذكرك.',
                 'push_body' => 'There is a message for you in the workforce center.',
                 'push_body_ar' => 'توجد رسالة لك في مركز القوى العاملة.',
+            ],
+            self::ENTERPRISE_SOURCE => [
+                'name' => 'A source needs somebody',
+                'name_ar' => 'مصدر بيانات يحتاج إلى إجراء',
+                'permission' => Permissions::ENTERPRISE_CONNECT,
+                'configurable' => true,
+                'thresholds' => [],
+                'about' => 'legal_entity',
+                'description' => 'The right to read an account at a provider has ended, so nothing new comes from it until somebody gives it again, or a source tells its data differently and figures wait for somebody to look. Told once, to whoever may connect accounts.',
+                'description_ar' => 'انتهت صلاحية قراءة حساب لدى أحد المزوّدين، فلا يصل منه جديد إلى أن يمنحها أحد من جديد، أو تغيّر شكل بيانات أحد المصادر وتنتظر الأرقام مراجعتها. يُبلَّغ مرة واحدة لمن يحق له ربط الحسابات.',
+                'push_body' => 'A connected account needs you.',
+                'push_body_ar' => 'حساب مرتبط يحتاج إليك.',
             ],
             self::WORKFORCE_MEETING => [
                 'name' => 'Meetings of the workforce',

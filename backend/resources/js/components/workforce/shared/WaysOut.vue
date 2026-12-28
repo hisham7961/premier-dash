@@ -24,7 +24,7 @@ const lines = computed(() => {
 <template>
   <ul v-if="lines.length > 0" class="ways">
     <li v-for="one in lines" :key="`${one.key} ${one.says}`">
-      <template v-if="one.says">{{ isolateFigures(one.says) }} </template>
+      <template v-if="one.says">{{ isolateFigures(one.says) }}{{ ' ' }}</template>
       <router-link v-if="one.to" class="ways__there" :to="one.to">{{ one.open }}</router-link>
     </li>
   </ul>

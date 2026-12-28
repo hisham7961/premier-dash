@@ -89,7 +89,7 @@ class OfficeApprovalsScreen extends StatelessWidget {
           filters: [
             FormAsk.choice('status', t('status.label'), stateChoices(strings, StateOf.approval)),
             FormAsk.choice('of', t('of.label'), [
-              for (final center in const ['workforce', 'law', 'strategy', 'business'])
+              for (final center in const ['workforce', 'law', 'strategy', 'enterprise', 'business'])
                 (center, t('of.$center'), null),
             ]),
           ],

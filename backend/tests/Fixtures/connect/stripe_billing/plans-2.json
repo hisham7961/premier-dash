@@ -1,0 +1,30 @@
+{
+ "object": "list",
+ "data": [
+  {
+   "id": "price_use",
+   "object": "price",
+   "active": true,
+   "billing_scheme": "tiered",
+   "currency": "usd",
+   "livemode": true,
+   "metadata": {},
+   "nickname": null,
+   "product": {
+    "id": "prod_till",
+    "name": "Till"
+   },
+   "recurring": {
+    "interval": "month",
+    "interval_count": 1,
+    "usage_type": "licensed"
+   },
+   "tax_behavior": "exclusive",
+   "transform_quantity": null,
+   "type": "recurring",
+   "unit_amount": null,
+   "unit_amount_decimal": null
+  }
+ ],
+ "has_more": false
+}

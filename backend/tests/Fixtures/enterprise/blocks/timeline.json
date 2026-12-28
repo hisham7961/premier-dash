@@ -1,0 +1,220 @@
+{
+    "data": {
+        "view": {
+            "key": "example.sales",
+            "area": "example",
+            "title": {
+                "key": "enterprise_example.view",
+                "text": "Sales of the shops",
+                "text_ar": "مبيعات المتاجر"
+            },
+            "about": {
+                "key": "enterprise_example.view_about",
+                "text": "How do the shops do, and what became of what they sold?",
+                "text_ar": "كيف أداء المتاجر، وما مصير ما باعته؟"
+            },
+            "filters": [
+                "source",
+                "channel",
+                "search"
+            ],
+            "sorts": [
+                {
+                    "key": "placed_on",
+                    "title": {
+                        "key": "enterprise_example.placed_on",
+                        "text": "Placed on",
+                        "text_ar": "تاريخ الطلب"
+                    }
+                },
+                {
+                    "key": "amount",
+                    "title": {
+                        "key": "enterprise_example.amount",
+                        "text": "Amount",
+                        "text_ar": "المبلغ"
+                    }
+                }
+            ],
+            "is_of_days": true,
+            "takes_several": true,
+            "is_exported": true,
+            "version": 1
+        },
+        "asked": {
+            "companies": [
+                {
+                    "id": 3,
+                    "name": "Example Trading Co.",
+                    "name_ar": "شركة المثال للتجارة"
+                }
+            ],
+            "left_out": [
+                {
+                    "id": 4,
+                    "name": "Example Retail",
+                    "name_ar": "المثال للتجزئة",
+                    "why": "off",
+                    "says": {
+                        "en": "The center is off for this company.",
+                        "ar": "المركز متوقف لهذه الشركة."
+                    }
+                }
+            ],
+            "days": {
+                "preset": "last_30_days",
+                "start": "2026-11-22",
+                "end": "2026-12-21",
+                "days": 30
+            },
+            "against": {
+                "preset": "custom",
+                "start": "2026-10-23",
+                "end": "2026-11-21",
+                "days": 30
+            },
+            "against_is": "previous",
+            "currency": null,
+            "tax_basis": "excluding_tax",
+            "only": {
+                "source": 5
+            },
+            "page": 1,
+            "size": 25,
+            "sort": null
+        },
+        "choices": {
+            "source": [
+                {
+                    "value": 5,
+                    "title": "Example Shop"
+                },
+                {
+                    "value": 6,
+                    "title": "متجر المثال الثاني"
+                }
+            ],
+            "channel": [
+                {
+                    "value": "web",
+                    "title": {
+                        "key": "enterprise_example.web",
+                        "text": "Website",
+                        "text_ar": "الموقع"
+                    }
+                }
+            ],
+            "currency": [
+                {
+                    "value": "KWD",
+                    "title": "KWD"
+                },
+                {
+                    "value": "USD",
+                    "title": "USD"
+                }
+            ]
+        },
+        "state": "ready",
+        "blocks": [
+            {
+                "kind": "timeline",
+                "key": "happened",
+                "title": {
+                    "key": "enterprise_example.timeline",
+                    "text": "What happened",
+                    "text_ar": "ما الذي حدث"
+                },
+                "says": null,
+                "entries": [
+                    {
+                        "at": "2026-12-21T06:40:00+00:00",
+                        "title": {
+                            "key": "enterprise_example.payout_short",
+                            "text": "A payout was 120.500 KWD short",
+                            "text_ar": "دفعة ناقصة بمقدار 120.500 KWD"
+                        },
+                        "says": {
+                            "key": "enterprise_example.payout_says",
+                            "text": "A fee nobody expected.",
+                            "text_ar": "رسم لم يكن متوقعاً."
+                        },
+                        "tone": "act",
+                        "source": {
+                            "key": "enterprise_example.gateway",
+                            "text": "Example Pay",
+                            "text_ar": "مدفوعات المثال"
+                        },
+                        "link": "/enterprise/treasury?view=treasury.payouts"
+                    },
+                    {
+                        "at": "2026-12-21T04:00:00+00:00",
+                        "title": {
+                            "key": "enterprise_example.read",
+                            "text": "The shop was read",
+                            "text_ar": "قُرئ المتجر"
+                        },
+                        "says": null,
+                        "tone": "good",
+                        "source": null,
+                        "link": null
+                    },
+                    {
+                        "at": "2026-12-20",
+                        "title": {
+                            "key": "enterprise_example.paper",
+                            "text": "The bank sent a paper",
+                            "text_ar": "أرسل البنك ورقة"
+                        },
+                        "says": {
+                            "key": "enterprise_example.paper_says",
+                            "text": "Only its day is known.",
+                            "text_ar": "لا يُعرف إلا يومها."
+                        },
+                        "tone": null,
+                        "source": null,
+                        "link": null
+                    },
+                    {
+                        "at": "2026-12-19T11:15:00+00:00",
+                        "title": {
+                            "key": "enterprise_example.rate_changed",
+                            "text": "The carrier changed its rate",
+                            "text_ar": "غيّر الناقل تسعيرته"
+                        },
+                        "says": null,
+                        "tone": null,
+                        "source": null,
+                        "link": null
+                    }
+                ]
+            }
+        ],
+        "coverage": [
+            {
+                "company": 3,
+                "dataset": "store_orders",
+                "source": 5,
+                "name": {
+                    "key": "enterprise_example.shop",
+                    "text": "Example Shop",
+                    "text_ar": "متجر المثال"
+                },
+                "state": "complete",
+                "from": "2026-01-01",
+                "to": "2026-12-21",
+                "seen_at": "2026-12-21T08:30:00+00:00",
+                "share": null,
+                "why": null
+            }
+        ],
+        "gaps": [],
+        "withheld": [],
+        "as_of": "2026-12-21T08:30:00+00:00",
+        "method": {
+            "key": "enterprise_example.method",
+            "text": "Orders as each shop told them, returns on the day they were sent back.",
+            "text_ar": "الطلبات كما أبلغ عنها كل متجر، والمرتجعات في يوم إعادتها."
+        }
+    }
+}

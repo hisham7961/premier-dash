@@ -7,6 +7,8 @@ namespace App\Domain\Strategy\Board;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
+use App\Domain\Strategy\Contracts\CountsWhatCame;
+use App\Domain\Strategy\Said;
 use App\Models\StrategyBoardSession;
 use App\Models\StrategyCalibration;
 use App\Models\StrategyRecommendationMark;
@@ -122,6 +124,12 @@ final readonly class Calibrations
     /** @return array<string, int> by mark */
     public static function counts(int $company, string $kind): array
     {
+        if (self::isOfAFigure($kind)) {
+            $its = app(CountsWhatCame::class)->of($company, $kind);
+
+            return ['wrong' => count($its['outside']), 'useful' => count($its['inside'])] + array_fill_keys(StrategyRecommendationMark::MARKS, 0);
+        }
+
         $rows = self::standing($company, $kind);
 
         return array_map(static fn (string $mark): int => $rows->where('mark', $mark)->count(), array_combine(StrategyRecommendationMark::MARKS, StrategyRecommendationMark::MARKS));
@@ -135,7 +143,30 @@ final readonly class Calibrations
         return $all >= self::LEAST_MARKS && array_sum(array_intersect_key($counts, array_flip(self::AGAINST))) * 100 >= self::LEAST_WRONG * $all;
     }
 
-    private function look(int $company, string $kind): void
+    /** The kind of a forecast or of a model, `forecast:orders`, and not of a recommendation of the board. */
+    private static function isOfAFigure(string $kind): bool
+    {
+        return str_contains($kind, ':');
+    }
+
+    public static function called(string $kind): Said
+    {
+        return self::isOfAFigure($kind) ? app(CountsWhatCame::class)->called($kind) : Said::of('strategy_board.kinds.'.$kind);
+    }
+
+    /**
+     * More came of a forecast or a model. Whether it missed so often that it is told as less sure is put to a person here,
+     * as it is with recommendations.
+     *
+     * @param  list<string>  $needs  the rights its figure rests on
+     */
+    public function lookAt(int $company, string $kind, array $needs): void
+    {
+        DB::transaction(fn () => $this->look($company, $kind, $needs));
+    }
+
+    /** @param  list<string>  $needs */
+    private function look(int $company, string $kind, array $needs = []): void
     {
         DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', ["strategy-calibration-{$company}-{$kind}"]);
         $counts = self::counts($company, $kind);
@@ -147,7 +178,7 @@ final readonly class Calibrations
             return;
         }
 
-        $ids = self::standing($company, $kind)->modelKeys();
+        $ids = self::isOfAFigure($kind) ? array_merge(...array_values(app(CountsWhatCame::class)->of($company, $kind))) : self::standing($company, $kind)->modelKeys();
 
         if ($live !== null) {
             $live->forceFill(['counts' => $counts, 'mark_ids' => $ids])->save();
@@ -159,7 +190,7 @@ final readonly class Calibrations
         $turnedDown = StrategyCalibration::query()->whateverItNeeds()->where('legal_entity_id', $company)->where('kind', $kind)->where('state', StrategyCalibration::DISMISSED)->orderByDesc('id')->first();
 
         if ($turnedDown === null || count(array_diff($ids, $turnedDown->mark_ids)) >= self::LEAST_MARKS) {
-            StrategyCalibration::query()->create(['legal_entity_id' => $company, 'kind' => $kind, 'state' => StrategyCalibration::SUGGESTED, 'counts' => $counts, 'mark_ids' => $ids]);
+            StrategyCalibration::query()->create(['legal_entity_id' => $company, 'kind' => $kind, 'state' => StrategyCalibration::SUGGESTED, 'counts' => $counts, 'mark_ids' => $ids, 'needs' => $needs]);
         }
     }
 }

@@ -46,6 +46,9 @@ use Illuminate\Support\Facades\Cache;
  */
 final class CurrencyConverter implements ExchangeRates
 {
+    /** So many are converted at once to read a rate: one of a weak currency would lose what stands behind the sixth decimal. */
+    private const int DIGITS_OF_A_RATE = 12;
+
     /**
      * In-request memo, keyed by currency|base|company|date. Each entry is the rate and the date
      * of the step it came from, or null where the converter refuses. The step's date is carried
@@ -142,6 +145,26 @@ final class CurrencyConverter implements ExchangeRates
             : $inBase->multipliedBy($this->rate($toCurrency, $base, $date, $companyId, $connectionId));
 
         return Money::of($converted->toScale(Money::SCALE, RoundingMode::HalfUp), $toCurrency);
+    }
+
+    /**
+     * What one of a currency is in another, to multiply many amounts by: with eighteen decimals, so that an amount times
+     * the rate is what {@see self::convert()} makes of the amount. One converted unit has six and is no rate.
+     *
+     * @throws MissingExchangeRateException
+     */
+    public function rateBetween(string $from, string $to, DateTimeInterface $onDate, ?int $companyId = null, ?int $connectionId = null): BigDecimal
+    {
+        return $this->convert(Money::of('1'.str_repeat('0', self::DIGITS_OF_A_RATE), $from), $to, $onDate, $companyId, null, $connectionId)->amount->withPointMovedLeft(self::DIGITS_OF_A_RATE)->strippedOfTrailingZeros();
+    }
+
+    /** A rate to read and never to count with: six decimals, and of a weak currency six digits that say something. */
+    public static function rateToRead(BigDecimal|string $rate): string
+    {
+        $rate = BigDecimal::of($rate);
+        $nothing = $rate->isZero() ? 0 : $rate->getScale() - strlen((string) $rate->getUnscaledValue()->abs());
+
+        return (string) $rate->toScale(6 + max(0, $nothing), RoundingMode::HalfUp)->strippedOfTrailingZeros();
     }
 
     /**
@@ -389,6 +412,12 @@ final class CurrencyConverter implements ExchangeRates
     public function whereTheyAreFrom(): ?array
     {
         return null;
+    }
+
+    /** The Odoo account whose rates serve what belongs to no book: the only one there is, or none where there are several. */
+    public function soleAccount(): ?int
+    {
+        return $this->connectionFor(null, null);
     }
 
     /**

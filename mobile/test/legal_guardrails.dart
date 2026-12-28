@@ -33,6 +33,7 @@ final vocabulary = {
       'finding': {
         'violation': both('An established breach', 'مخالفة ثابتة'),
         'evidence_missing': both('No proof on record', 'لا إثبات في السجلات'),
+        'proposed': both('Only suggested', 'مقترح فقط'),
         'none': both('Nothing', 'لا شيء'),
       },
       'what_to_do': {

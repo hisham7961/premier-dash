@@ -92,6 +92,7 @@ final class EveryRightIsAskedUnderTheCeilingTest extends TestCase
             'Domain/Access/CompanyAuthority.php' => [1, 'where it is worked out'],
             'Models/User.php' => [1, self::THE_GATE],
             'Domain/Strategy/Office/Tower.php' => [1, 'part of a key that names the ceiling besides'],
+            'Domain/Enterprise/Views/Kept/WhatItRestsOn.php' => [1, 'the same'],
         ],
         'everythingOf' => [
             'Domain/Access/WrittenAuthority.php' => [1, self::ON_RECORD],
@@ -120,6 +121,7 @@ final class EveryRightIsAskedUnderTheCeilingTest extends TestCase
 
     /** Where a right is asked of a reader only, so that no ceiling is asked where there is none, and why that holds. */
     private const ONLY_OF_A_READER = [
+        'Domain/Enterprise/Terms/Reckoning.php' => 'asks whether they may open the contract; nobody is unattended work, whose answer is told by whoever asked for it',
         'Domain/Legal/SourceRegistry.php' => 'asks it of the person who is named, and naming nobody takes none',
         'Domain/Workforce/Orders/DraftRules.php' => 'speaks of who reviews a piece of work and not of who reads',
         'Http/Controllers/Api/V1/Legal/LegalApprovalController.php' => 'says no where there is no reader',

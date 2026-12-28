@@ -1,0 +1,29 @@
+{
+ "primary_ips": [
+  {
+   "id": 42,
+   "name": "till-ip",
+   "type": "ipv4",
+   "ip": "192.0.2.10",
+   "assignee_id": 42,
+   "assignee_type": "server",
+   "created": "2026-02-01T10:00:00+00:00",
+   "location": {
+    "id": 1,
+    "name": "fsn1",
+    "country": "DE"
+   },
+   "labels": {}
+  }
+ ],
+ "meta": {
+  "pagination": {
+   "page": 1,
+   "per_page": 50,
+   "previous_page": null,
+   "next_page": null,
+   "last_page": 1,
+   "total_entries": 2
+  }
+ }
+}

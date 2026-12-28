@@ -60,7 +60,7 @@
       "said": {
         "key": "strategy_presence.channel.shows_its_last_posts",
         "text": "The channel shows its last posts only, back to 2027-05-01. What came before is not known.",
-        "text_ar": "تعرض القناة آخر منشوراتها فقط، رجوعًا إلى 2027-05-01. ما قبل ذلك غير معروف."
+        "text_ar": "تعرض القناة آخر منشوراتها فقط، رجوعاً إلى 2027-05-01. ما قبل ذلك غير معروف."
       }
     },
     "reactions": [
@@ -74,7 +74,7 @@
         "said": {
           "key": "strategy_presence.channel.hidden",
           "text": "Shown on none of 2 posts. It is not known.",
-          "text_ar": "لا يظهر في أي من 2 منشورًا، فهو غير معروف."
+          "text_ar": "لا يظهر في أي من 2 منشوراً، فهو غير معروف."
         }
       },
       {
@@ -87,7 +87,7 @@
         "said": {
           "key": "strategy_presence.channel.hidden",
           "text": "Shown on none of 2 posts. It is not known.",
-          "text_ar": "لا يظهر في أي من 2 منشورًا، فهو غير معروف."
+          "text_ar": "لا يظهر في أي من 2 منشوراً، فهو غير معروف."
         }
       },
       {
@@ -100,7 +100,7 @@
         "said": {
           "key": "strategy_presence.channel.hidden",
           "text": "Shown on none of 2 posts. It is not known.",
-          "text_ar": "لا يظهر في أي من 2 منشورًا، فهو غير معروف."
+          "text_ar": "لا يظهر في أي من 2 منشوراً، فهو غير معروف."
         }
       }
     ],

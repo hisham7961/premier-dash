@@ -1,0 +1,167 @@
+{
+ "@key": "own-drivers",
+ "@zone": "Asia/Kuwait",
+ "parcels": [
+  {
+   "key": "P-1001",
+   "seen_at": "2026-12-22T18:05:00Z",
+   "values": {
+    "order_key": "9001",
+    "order_number": "A-9001",
+    "carrier": "own-drivers",
+    "service": "next_day",
+    "direction": "out",
+    "state": "delivered",
+    "said_state": "delivered",
+    "made_at": "2026-12-21T06:00:00Z",
+    "picked_at": "2026-12-21T14:00:00Z",
+    "promised_on": "2026-12-22",
+    "first_try_at": "2026-12-22T09:00:00Z",
+    "delivered_at": "2026-12-22T16:30:00Z",
+    "closed_at": "2026-12-22T16:30:00Z",
+    "tries": 2,
+    "failure": null,
+    "from_country": "KW",
+    "from_city": "Shuwaikh",
+    "country": "KW",
+    "city": "Salmiya",
+    "zone": "KW-3",
+    "weight_grams": 850,
+    "charged_grams": 1000,
+    "pieces": 1,
+    "price": "1.250",
+    "currency": "KWD",
+    "price_parts": {
+     "delivery": "1.000",
+     "cash": "0.250"
+    },
+    "cod_amount": "12.250",
+    "cod_currency": "KWD",
+    "cod_collected_at": "2026-12-22T16:30:00Z",
+    "cod_payout_key": "S-77",
+    "return_of": null
+   },
+   "children": {
+    "parcel_events": [
+     {
+      "key": "1",
+      "at": "2026-12-21T14:00:00Z",
+      "state": "picked_up",
+      "code": "PICK",
+      "country": "KW",
+      "city": "Shuwaikh"
+     },
+     {
+      "key": "2",
+      "at": "2026-12-22T09:00:00Z",
+      "state": "failed",
+      "code": "NOHOME",
+      "country": "KW",
+      "city": "Salmiya"
+     },
+     {
+      "key": "3",
+      "at": "2026-12-22T16:30:00Z",
+      "state": "delivered",
+      "code": "DONE",
+      "country": "KW",
+      "city": "Salmiya"
+     }
+    ]
+   }
+  },
+  {
+   "key": "P-1002",
+   "seen_at": "2026-12-23T08:00:00Z",
+   "values": {
+    "order_key": "9001",
+    "order_number": "A-9001",
+    "carrier": "own-drivers",
+    "direction": "back",
+    "state": "in_transit",
+    "said_state": "in_transit",
+    "made_at": "2026-12-23T07:00:00Z",
+    "country": "KW",
+    "city": "Shuwaikh",
+    "return_of": "P-1001"
+   },
+   "children": {
+    "parcel_events": []
+   }
+  },
+  {
+   "key": "P-1003",
+   "seen_at": "2026-12-23T08:30:00Z",
+   "values": {
+    "carrier": "own-drivers",
+    "direction": "out",
+    "state": "unknown",
+    "said_state": "parked",
+    "made_at": "2026-12-22T07:00:00Z",
+    "country": "SA",
+    "city": "Riyadh",
+    "price": "35.00",
+    "currency": "SAR",
+    "cod_amount": "210.00",
+    "cod_currency": "SAR"
+   },
+   "children": {
+    "parcel_events": []
+   }
+  }
+ ],
+ "payouts": [
+  {
+   "key": "S-77",
+   "seen_at": "2026-12-23T09:00:00Z",
+   "values": {
+    "state": "paid",
+    "made_on": "2026-12-23",
+    "expected_on": null,
+    "arrived_on": null,
+    "amount": "20.750",
+    "currency": "KWD",
+    "covers_from": "2026-12-22",
+    "covers_to": "2026-12-22",
+    "reference": "S-77"
+   },
+   "children": {
+    "payout_items": [
+     {
+      "key": "1",
+      "kind": "cod",
+      "for_kind": "parcel",
+      "for_key": "P-1001",
+      "amount": "12.250",
+      "fee": "0.250",
+      "net": "12.000",
+      "currency": "KWD",
+      "on_day": "2026-12-22"
+     },
+     {
+      "key": "2",
+      "kind": "cod",
+      "for_kind": "parcel",
+      "for_key": "P-0990",
+      "amount": "10.000",
+      "fee": "0.250",
+      "net": "9.750",
+      "currency": "KWD",
+      "on_day": "2026-12-22"
+     },
+     {
+      "key": "3",
+      "kind": "shipping",
+      "for_kind": "parcel",
+      "for_key": "P-0990",
+      "amount": "-1.000",
+      "fee": null,
+      "net": "-1.000",
+      "currency": "KWD",
+      "on_day": "2026-12-22"
+     }
+    ]
+   }
+  }
+ ]
+}
