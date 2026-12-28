@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import ApprovalRow from '../../../components/workforce/shared/ApprovalRow.vue';
 import FigureText from '../../../components/ui/FigureText.vue';
+import FilterBar from '../../../components/legal/FilterBar.vue';
 import FirstFew from '../../../components/FirstFew.vue';
 import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import MoneyText from '../../../components/MoneyText.vue';
@@ -76,10 +77,10 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'busines
     </WorkforceRegion>
 
     <WorkforceRegion class="others" :title="word('others')" :subtitle="word('othersNote')" :resource="list.resource">
-      <div class="narrow">
-          <UiField :label="word('status.label')" for-id="approvals-status"><UiSelect id="approvals-status" :model-value="list.filters.value.status" :options="states" @update:model-value="(status) => list.set({ status })" /></UiField>
-          <UiField :label="word('of.label')" for-id="approvals-of"><UiSelect id="approvals-of" :model-value="list.filters.value.of" :options="centers" @update:model-value="(of) => list.set({ of })" /></UiField>
-      </div>
+      <FilterBar class="narrow">
+        <UiField :label="word('status.label')" for-id="approvals-status"><UiSelect id="approvals-status" :model-value="list.filters.value.status" :options="states" @update:model-value="(status) => list.set({ status })" /></UiField>
+        <UiField :label="word('of.label')" for-id="approvals-of"><UiSelect id="approvals-of" :model-value="list.filters.value.of" :options="centers" @update:model-value="(of) => list.set({ of })" /></UiField>
+      </FilterBar>
       <NothingYet v-if="everything.length === 0" class="none" :text="word(list.isNarrowed.value ? 'noneOfThese' : isLast ? 'othersNone' : 'pageNone')" />
       <LineRows v-else :label="word('others')"><ApprovalRow v-for="one in everything" :key="one.id" :approval="asRow(one, t, locale)" @open="open" /></LineRows>
       <TablePager v-if="list.meta.value" :meta="list.meta.value" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" />
@@ -93,7 +94,7 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'busines
 .first__amount { font-size: var(--type-5); font-weight: 300; line-height: var(--leading-tight); }
 .many { font-size: var(--type-5); line-height: 1; font-weight: 300; }
 .more { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
-.narrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); max-inline-size: 440px; margin-block-end: var(--space-3); }
+.narrow { margin-block-end: var(--space-3); }
 .none { padding-inline: 0; background: none; }
 @media (min-width: 1000px) { .mine--two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 </style>

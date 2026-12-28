@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue';
 import DataTable from '../../../components/DataTable.vue';
+import FilterBar from '../../../components/legal/FilterBar.vue';
 import HowGood from '../../../components/workforce/shared/HowGood.vue';
 import LevelNote from '../../../components/workforce/shared/LevelNote.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
@@ -54,10 +55,10 @@ const rows = computed(() => list.rows.value.map((one) => ({ ...one, who: whoOf({
         <OpenableLink class="way" to="/workforce/studio">{{ word('studio') }}</OpenableLink>
       </template>
       <template #bar>
-        <div class="by">
+        <FilterBar>
           <SearchField id="employees-q" :model-value="list.filters.value.q" :label="word('find')" @update:model-value="(q) => list.set({ q })" />
           <UiField :label="word('state')" for-id="employees-state"><UiSelect id="employees-state" :model-value="list.filters.value.state" :options="states" @update:model-value="(state) => list.set({ state })" /></UiField>
-        </div>
+        </FilterBar>
       </template>
       <ResourceState :resource="list.resource" :rows="8">
         <NothingYet v-if="rows.length === 0" class="none" :text="list.isNarrowed.value ? t('workforce.parts.region.narrowed') : word('none')" />
@@ -77,8 +78,6 @@ const rows = computed(() => list.rows.value.map((one) => ({ ...one, who: whoOf({
 </template>
 
 <style scoped>
-.by { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-4); }
-.by > :first-child { flex: 1 1 260px; max-width: 420px; }
 .way { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-2); }
 .cell { display: grid; justify-items: start; gap: var(--space-1); }
 .cell small { font-size: var(--type-1); color: var(--watch); }
