@@ -13,6 +13,7 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
@@ -59,7 +60,7 @@ class CostParts extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (figure['law_of'] case final String day)
           ProseText(
@@ -74,9 +75,9 @@ class CostParts extends StatelessWidget {
             }),
             subtitle: ofOnePeriod ? null : _span(context, tax['period']),
             figures: [
-              Figure(strings('legal.change.costNow'), Metric.from(tax['now'])),
-              Figure(strings('legal.change.costThen'), Metric.from(tax['then'])),
-              Figure(
+              StripFigure(strings('legal.change.costNow'), Metric.from(tax['now'])),
+              StripFigure(strings('legal.change.costThen'), Metric.from(tax['then'])),
+              StripFigure(
                 strings('legal.change.difference'),
                 Metric.from(tax['difference']),
                 signed: true,
@@ -94,11 +95,11 @@ class CostParts extends StatelessWidget {
               _wording(strings, rule),
             ].join('\n'),
             figures: [
-              Figure(
+              StripFigure(
                 strings(onSales ? 'legal.change.base' : 'legal.change.costBase'),
                 Metric.from(rule['base']),
               ),
-              Figure(
+              StripFigure(
                 strings('legal.change.difference'),
                 Metric.from(rule['difference']),
                 signed: true,

@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/office/picture.dart';
 import '../../../../models/office/plan.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../office/hq_colors.dart';
 import '../../../office/office_session.dart';
 import '../../../office/plan_drawing.dart';
@@ -267,14 +268,14 @@ class _Plate extends StatelessWidget {
     final style = (Theme.of(context).textTheme.labelMedium ?? const TextStyle()).copyWith(
       fontSize: isLarge ? 14 : 10.5,
       height: 1.25,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w500,
       color: isChosen ? colors.onTeal : colors.ink,
     );
     final plate = Container(
       padding: EdgeInsets.symmetric(horizontal: isLarge ? 12 : 6, vertical: isLarge ? 6 : 2),
       decoration: BoxDecoration(
         color: isChosen ? colors.teal : colors.plate.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Corner.mark),
         border: Border.all(color: colors.plateEdge),
       ),
       // Where a room is narrow its name is cut, and never the count.

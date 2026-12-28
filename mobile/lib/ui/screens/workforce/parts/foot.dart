@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/api_client.dart' show refusalIn;
 import '../../../../l10n/strings.dart';
+import '../../../../theme/app_theme.dart';
 import '../../legal/act_sheet.dart' show RefusalNote, refusalsOf;
 import '../../legal/compliance_pieces.dart' show ActBar, PageAct;
 
@@ -123,7 +124,7 @@ class _SaysItsActsState extends State<SaysItsActs> {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 14,
+    spacing: Space.two,
     children: [if (_refused.isNotEmpty && widget.acts.isEmpty) RefusalNote(_refused), widget.child],
   );
 }

@@ -16,6 +16,9 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
+import '../../kit/panes.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -209,7 +212,7 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('legal.redaction.title'))),
+      appBar: HeadBar(title: ScreenTitle(strings('legal.redaction.title'))),
       bottomNavigationBar: _foot(strings),
       body: AsyncView<Json>(
         load: _ask,
@@ -344,7 +347,7 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(Signs.close),
                   tooltip: strings('legal.redaction.keep'),
                   onPressed: () {
                     _unmark();
@@ -439,7 +442,7 @@ class _InSheets extends StatelessWidget {
   Widget build(BuildContext context) => ListView.builder(
     // Short words can still be pulled down to ask for them again.
     physics: const AlwaysScrollableScrollPhysics(),
-    padding: SectionedPage.pagePadding,
+    padding: pageRoom(context),
     itemCount: head.length + count,
     itemBuilder: (context, index) => Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -591,7 +594,7 @@ class _WhatIsLeft extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('legal.redaction.title'))),
+      appBar: HeadBar(title: ScreenTitle(strings('legal.redaction.title'))),
       bottomNavigationBar: ReachBar(
         child: ActRow(
           [

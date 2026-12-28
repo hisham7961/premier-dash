@@ -10,6 +10,7 @@ import '../../../models/json.dart' show idOf;
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../state/legal_scope.dart';
+import '../../kit/head.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -169,7 +170,7 @@ class _OfEntityState extends State<OfEntity> {
   Widget build(BuildContext context) => switch (_entity) {
     final entity? => widget.page(entity),
     null => Scaffold(
-      appBar: AppBar(title: ScreenTitle(widget.title)),
+      appBar: HeadBar(title: ScreenTitle(widget.title)),
       body: _isOutOfReach
           ? StateBlock(
               state: LoadState.forbidden,

@@ -9,6 +9,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../legal/act_sheet.dart';
 import '../legal/compliance_pieces.dart' show RowsCard;
@@ -88,7 +89,7 @@ class _Contact extends StatelessWidget {
 
     return PanelRow(
       children: [
-        ProseText(name, style: theme.titleMedium?.copyWith(fontSize: 15)),
+        ProseText(name, style: theme.titleMedium?.copyWith(fontSize: TypeStep.two)),
         for (final line in [
           if (books.isNotEmpty) word('inBooks', {'companies': formats.list(books)}),
           if (_isOpen && mayBe.isNotEmpty) word('mayBe', {'companies': formats.choice(mayBe)}),

@@ -429,18 +429,28 @@ void main() {
   });
 
   group('The navigation', () {
-    testWidgets('names the group being read and the pages beside this one', (tester) async {
+    testWidgets('names the group and the page being read, and has the others one press away', (
+      tester,
+    ) async {
       await open(tester);
 
       final nav = find.byType(LegalNav);
       Finder inNav(String text) => find.descendant(of: nav, matching: find.text(text));
 
       expect(inNav('Tax & filings'), findsOneWidget);
-      expect(inNav('Tax position'), findsOneWidget);
-      expect(inNav('Other taxes'), findsOneWidget);
       expect(inNav('Registration limits'), findsOneWidget);
-      // Of another group, and so behind the button.
-      expect(inNav('Governance'), findsNothing);
+      expect(inNav('Other taxes'), findsNothing);
+
+      await tester.tap(inNav('Registration limits'));
+      await settle(tester);
+      for (final page in ['Tax position', 'Other taxes', 'Governance']) {
+        expect(find.widgetWithText(ListTile, page), findsOneWidget, reason: page);
+      }
+      // The page that is being read is the one that is chosen.
+      expect(
+        tester.widget<ListTile>(find.widgetWithText(ListTile, 'Registration limits')).selected,
+        isTrue,
+      );
     });
 
     testWidgets('opens any page from the group’s button, in place of this one', (tester) async {
@@ -450,6 +460,8 @@ void main() {
       await settle(tester);
       expect(find.text('Companies & governance'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Governance'));
+      await tester.pump();
       await tester.tap(find.text('Governance'));
       await settle(tester);
       expect(client.asked, contains('/legal/entities/2/governance-acts'));
@@ -542,8 +554,9 @@ void main() {
       await settle(tester);
       final before = client.asked.length;
 
-      await tester.ensureVisible(find.text('Other taxes'));
-      await tester.tap(find.text('Other taxes'));
+      await tester.tap(find.byType(LegalNav));
+      await settle(tester);
+      await tester.tap(find.widgetWithText(ListTile, 'Other taxes'));
       await settle(tester);
 
       expect(client.asked.sublist(before), ['/legal/entities/3/other-taxes']);

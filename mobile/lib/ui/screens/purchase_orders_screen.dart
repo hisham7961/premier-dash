@@ -22,12 +22,23 @@ import '../../l10n/strings.dart';
 import '../../models/records.dart' hide Page;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/figure.dart' show Digits;
+import '../kit/mark.dart';
+import '../kit/page/register.dart' show FindPick;
+import '../kit/rows.dart' show EntryRow;
+import '../kit/said.dart' show Caution;
+import '../kit/segments.dart' show Choice;
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
+import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
 import 'list_screens.dart';
+import 'record_news.dart';
 import 'record_detail_screens.dart';
 
 /// Odoo's own order states, coloured the way the sales list colours its own.
@@ -97,55 +108,36 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
-    final colors = PremierColors.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('purchases.title')),
-        actions: [
-          IconButton(
-            tooltip: strings('suppliers.awaitingReceipt'),
-            isSelected: _awaitingReceipt,
-            onPressed: () => setState(() => _awaitingReceipt = !_awaitingReceipt),
-            icon: const Icon(Icons.local_shipping_outlined),
-            selectedIcon: Icon(
-              Icons.local_shipping_rounded,
-              color: PremierColors.of(context).warning,
-            ),
-          ),
-          FilterButton(filters: widget.filters),
-        ],
+        actions: [FilterButton(filters: widget.filters)],
       ),
       body: PagedList<PurchaseOrderRow>(
-        // The key carries the global filters and both local ones, so moving any of them
-        // starts the list again from page one rather than appending the new result under
-        // the old.
+        // The key carries the global filters and both local ones, so moving any of them starts the list again
+        // from page one rather than appending the new result under the old.
         key: ValueKey('${widget.filters.signature}|$_term|$_awaitingReceipt'),
         emptyText: strings('purchases.empty'),
-        header: Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: _search,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: strings('purchases.searchPlaceholder'),
-                  hintMaxLines: 4,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  isDense: true,
-                ),
-                onSubmitted: _onSearch,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                strings('purchases.basisNote'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-            ],
+        counts: (context, total) => strings.plural('purchases.counted', total),
+        // What narrows the register says so in words on the register's own line. A lorry in the head bar whose
+        // meaning was a tooltip is not a control a reader finds.
+        picks: [
+          Choice(
+            strings('suppliers.awaitingReceipt'),
+            isOn: _awaitingReceipt,
+            sign: Signs.truck,
+            onChange: (now) => setState(() => _awaitingReceipt = now),
           ),
-        ),
+          FindPick(term: _term, says: strings('purchases.searchPlaceholder'), onFind: _onSearch),
+        ],
+        cautions: (context, meta) => [
+          Caution(
+            title: strings('purchases.title'),
+            body: strings('purchases.basisNote'),
+            sign: Signs.info,
+          ),
+        ],
         fetch: (page) => widget.auth.records.purchaseOrders({
           'page': page,
           'per_page': 25,
@@ -155,109 +147,56 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
           if (_awaitingReceipt) 'receipt_status': 'pending',
           ...widget.filters.recordQuery,
         }),
-        itemBuilder: (context, order) => Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            title: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    order.name,
-                    textDirection: directionOf(order.name),
-                    style: Theme.of(context).textTheme.titleMedium,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                // A gap the chip cannot be pushed into. Without it, a long record
-                // number ends flush against the status in Arabic, where the title is
-                // laid out from the other edge and the two run together.
-                const SizedBox(width: 10),
-                StatusChip(
+        // Whom the business is buying from leads; the number, the day and which of the owner's companies is
+        // buying are the quiet line. What has arrived and what has been billed stand under the row in their own
+        // words — they were two more coloured chips, and the row then carried three of them.
+        itemBuilder: (context, order) => EntryRow(
+          name: order.supplier ?? order.name,
+          about: formats.facts([
+            if (order.supplier != null) order.name,
+            formats.date(order.dateOrder),
+            ?companyRowWord(widget.filters, order.companyId),
+          ]),
+          state: purchaseNews(order.state) == News.calm
+              ? null
+              : NewsMark(
                   strings.or('purchases.state.${order.state}', order.state),
-                  tone: purchaseStateTone(context, order.state),
+                  news: purchaseNews(order.state),
                 ),
-              ],
-            ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      // Which of the owner's companies is buying, beside who it is buying
-                      // from — note 6. See `companyRowChip` in `list_screens.dart` for the
-                      // rule and for why a `Row` rather than a `Wrap`.
-                      ...companyRowChip(widget.filters, order.companyId),
-                      Expanded(
-                        child: Text(
-                          order.supplier ?? '—',
-                          textDirection: directionOf(order.supplier ?? ''),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
+          figure: Digits(
+            Decimal.tryParse(order.amountTotal),
+            currency: order.currency,
+            decimals: moneyDecimals([order.currencyDecimals]),
+            style: EntryRow.figureStyle(context),
+            mayFold: true,
+          ),
+          beneath: order.receiptStatus == null && order.invoiceStatus == null
+              ? null
+              : Wrap(
+                  spacing: Space.four,
+                  runSpacing: Space.one,
+                  children: [
+                    if (order.receiptStatus case final arrived?)
+                      NewsMark(
+                        strings.or('purchases.receipt.$arrived', arrived),
+                        news: receiptNews(arrived),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  // The figure first, then the rest of the line; the rest drops below it
-                  // rather than being cut off when a long amount leaves it no room.
-                  FigureRow(
-                    start: MoneyText(
-                      order.amountTotal,
-                      currency: order.currency,
-                      decimals: moneyDecimals([order.currencyDecimals]),
-                      style: Theme.of(context).textTheme.bodyLarge
-                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
-                    ),
-                    end: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          formats.date(order.dateOrder),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: [
-                      if (order.receiptStatus != null)
-                        StatusChip(
-                          strings.or(
-                            'purchases.receipt.${order.receiptStatus}',
-                            '${order.receiptStatus}',
-                          ),
-                          tone: receiptTone(context, order.receiptStatus),
-                        ),
-                      if (order.invoiceStatus != null)
-                        StatusChip(
-                          strings.or(
-                            'purchases.billing.${order.invoiceStatus}',
-                            '${order.invoiceStatus}',
-                          ),
-                          tone: billingTone(context, order.invoiceStatus),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => PurchaseOrderDetailScreen(
-                  auth: widget.auth,
-                  id: order.id,
-                  title: order.name,
-                  // Only so the header knows whether a company label earns its place.
-                  filters: widget.filters,
+                    if (order.invoiceStatus case final billed?)
+                      NewsMark(
+                        strings.or('purchases.billing.$billed', billed),
+                        news: billingNews(billed),
+                      ),
+                  ],
                 ),
-              ),
+          goesOn: true,
+          onTap: () => openPage(
+            context,
+            PurchaseOrderDetailScreen(
+              auth: widget.auth,
+              id: order.id,
+              title: order.name,
+              // Only so the header knows whether a company label earns its place.
+              filters: widget.filters,
             ),
           ),
         ),
@@ -298,7 +237,7 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
       auth: auth,
       page: 'purchase-order',
       child: Scaffold(
-        appBar: AppBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        appBar: HeadBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
         body: AsyncView<Map<String, dynamic>>(
           load: () => auth.records.purchaseOrder(id),
           builder: (context, data, state) {
@@ -330,7 +269,7 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
             ].where((fact) => fact.$2 != null && fact.$2!.isNotEmpty).toList();
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+              padding: pageRoom(context),
               children: [
                 SectionCard(
                   // Not the order number: the screen is already titled with it.
@@ -497,7 +436,7 @@ class _Amount extends StatelessWidget {
           decimals: moneyDecimals([decimals]),
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             fontSize: strong ? 15 : 13.5,
-            fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
+            fontWeight: strong ? FontWeight.w500 : FontWeight.w500,
           ),
         ),
       ],
@@ -536,7 +475,7 @@ class _Line extends StatelessWidget {
         children: [
           Text(
             '${line['description'] ?? '—'}',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
           ),
           const SizedBox(height: 4),
           Row(
@@ -549,7 +488,7 @@ class _Line extends StatelessWidget {
                       Text(
                         '$label ${formats.count(num.tryParse('$value') ?? 0)}',
                         style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(fontSize: 11.5, color: colors.muted),
+                            ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
                       ),
                   ],
                 ),
@@ -560,7 +499,7 @@ class _Line extends StatelessWidget {
                   currency: currency,
                   decimals: moneyDecimals([line['currency_decimals'], decimals]),
                   style: Theme.of(context).textTheme.bodyLarge
-                      ?.copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+                      ?.copyWith(fontSize: TypeStep.one, fontWeight: FontWeight.w500),
                 ),
             ],
           ),
@@ -572,12 +511,12 @@ class _Line extends StatelessWidget {
                   Text(
                     '${strings('purchases.unitPrice')} ',
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: 11.5, color: colors.muted),
+                        ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
                   ),
                   MoneyText(
                     line['unit_price'],
                     decimals: moneyDecimals([line['currency_decimals'], decimals]),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                   ),
                 ],
               ),

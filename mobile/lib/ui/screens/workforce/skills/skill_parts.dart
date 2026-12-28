@@ -7,6 +7,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
@@ -54,7 +55,7 @@ class SkillStands extends StatelessWidget {
           if (missing.isNotEmpty) Text(word('missing'), style: heading),
           for (final one in missing)
             MarkedLine(
-              Icons.priority_high_rounded,
+              Signs.alert,
               saysOf(strings, one['said']) ?? '',
               color: PremierColors.of(context).warning,
             ),
@@ -165,14 +166,14 @@ class SkillVersions extends StatelessWidget {
       spacing: 8,
       children: [
         if (check['passed'] == true)
-          MarkedLine(Icons.check_rounded, word('passed'), color: colors.positive)
+          MarkedLine(Signs.check, word('passed'), color: colors.positive)
         else ...[
           Text(
             word('found'),
             style: Theme.of(context).textTheme.titleSmall?.copyWith(color: colors.negative),
           ),
           for (final one in rowsOf(check['found']))
-            MarkedLine(Icons.close_rounded, saysOf(strings, one) ?? '', color: colors.negative),
+            MarkedLine(Signs.close, saysOf(strings, one) ?? '', color: colors.negative),
         ],
         ProseText(
           word('tested', {

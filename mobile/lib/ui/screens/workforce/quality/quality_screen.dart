@@ -66,7 +66,7 @@ class QualityScreen extends StatelessWidget {
       auth: auth,
       filters: filters,
     );
-    Figure figure(String label, Object? count, String asked, {Color? tone}) => Figure(
+    StripFigure figure(String label, Object? count, String asked, {Color? tone}) => StripFigure(
       t(label),
       Metric.from({'state': 'ok', 'value': '${count ?? 0}'}),
       kind: MetricKind.count,
@@ -79,7 +79,7 @@ class QualityScreen extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: t('waiting'),

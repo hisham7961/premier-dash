@@ -37,7 +37,7 @@ class ChartBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 14,
+    spacing: Space.two,
     children: [
       _listed(context),
       if (_accounts.isNotEmpty && rowsOf(paper['companies']).isNotEmpty)
@@ -384,7 +384,7 @@ class _PlacedState extends State<_Placed> with Acts {
                 word('nowhere'),
                 style: theme.bodyMedium?.copyWith(
                   color: PremierColors.of(context).warning,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             },

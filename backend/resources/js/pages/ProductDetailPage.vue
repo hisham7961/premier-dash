@@ -26,7 +26,8 @@ import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
-import UiCard from '../components/UiCard.vue';
+import Sheet from '../components/layout/Sheet.vue';
+import SheetPart from '../components/layout/SheetPart.vue';
 import MoneyText from '../components/MoneyText.vue';
 import ChangeBadge from '../components/ChangeBadge.vue';
 import EstimateMark from '../components/EstimateMark.vue';
@@ -488,7 +489,8 @@ watch(() => route.params.id, () => load());
                 :title="t('products.performanceForbidden')"
             />
 
-            <UiCard v-if="available && trend.length" :title="t('products.trend')" :subtitle="currency">
+            <Sheet>
+                <SheetPart v-if="available && trend.length" :title="t('products.trend')" :note="currency" flush>
                 <TrendChart
                     :points="trend"
                     :currency="currency"
@@ -497,19 +499,18 @@ watch(() => route.params.id, () => load());
                     :grain="performance?.trend?.grain"
                     :label="label('revenue')"
                 />
-                <template v-if="shortBucketNote" #footer>
-                    <p class="note">{{ shortBucketNote }}</p>
-                </template>
-            </UiCard>
+                <p v-if="shortBucketNote" class="note">{{ shortBucketNote }}</p>
+                </SheetPart>
 
-            <UiCard
-                v-if="available && performance.customers?.available"
-                :title="t('products.buyers')"
-                :subtitle="t('app.inCurrency', {
-                    label: tn('products.ofCustomers', Number(performance.customers.total), { count: formatNumber(performance.customers.total, { locale, decimals: 0 }) }),
-                    currency,
-                })"
-            >
+                <SheetPart
+                    v-if="available && performance.customers?.available"
+                    :title="t('products.buyers')"
+                    :note="t('app.inCurrency', {
+                        label: tn('products.ofCustomers', Number(performance.customers.total), { count: formatNumber(performance.customers.total, { locale, decimals: 0 }) }),
+                        currency,
+                    })"
+                    flush
+                >
                 <BarList
                     :rows="buyers"
                     :currency="currency"
@@ -519,9 +520,9 @@ watch(() => route.params.id, () => load());
                     :empty-text="t('products.noBuyers')"
                 />
                 <RowNotes class="card__why" :figures="bought" :rows="buyers" :name-of="(row) => row.label" missing />
-            </UiCard>
+                </SheetPart>
 
-            <UiCard v-if="warehouses?.available && warehouses.rows.length" :title="t('products.byWarehouse')">
+                <SheetPart v-if="warehouses?.available && warehouses.rows.length" :title="t('products.byWarehouse')" flush>
                 <table class="stock">
                     <thead>
                         <tr>
@@ -552,20 +553,21 @@ watch(() => route.params.id, () => load());
                 </table>
                 <RowNotes class="card__why" :figures="held" :rows="warehouses.rows" :name-of="warehouseName" missing />
 
-                <template #footer>
-                    <p class="note">
-                        {{ locale === 'ar' ? warehouses.note_ar : warehouses.note }}
-                        <OpenableLink :to="`/stock?product_id=${product.id}`" class="note__link">
-                            {{ t('products.seeByLocation') }}
-                        </OpenableLink>
-                    </p>
-                </template>
-            </UiCard>
+                <!-- The server's own sentence about what these quantities are, and the way to the same figures by
+                     location. It carries a link, so it is a line of the part rather than a note behind a mark. -->
+                <p class="note">
+                    {{ locale === 'ar' ? warehouses.note_ar : warehouses.note }}
+                    <OpenableLink :to="`/stock?product_id=${product.id}`" class="note__link">
+                        {{ t('products.seeByLocation') }}
+                    </OpenableLink>
+                </p>
+                </SheetPart>
 
-            <ProductMarketsCard v-if="auth.can('legal.view')" :product-id="product.id" />
-
-            <UiCard :title="t('products.catalogue')">
-                <dl class="facts">
+                <!-- Where it is filed: the catalogue's own words about the thing, beside the parts rather than under
+                     them, because nobody opens a product to read its unit of measure. -->
+                <template #margin>
+                    <p class="margin__title">{{ t('products.catalogue') }}</p>
+                    <dl class="facts">
                     <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
                     <div><dt>{{ t('products.sku') }}</dt><dd class="mono">{{ product.sku ?? '—' }}</dd></div>
                     <div><dt>{{ t('products.uom') }}</dt><dd>{{ product.unit ?? '—' }}</dd></div>
@@ -585,12 +587,15 @@ watch(() => route.params.id, () => load());
                         <dt>{{ t('products.onHand') }}</dt>
                         <dd class="num">{{ quantity(onHand) }} {{ product.unit ?? '' }}</dd>
                     </div>
-                    <div v-if="product.synced_at">
-                        <dt>{{ t('freshness.lastUpdated') }}</dt>
-                        <dd>{{ formatDate(product.synced_at, locale) }}</dd>
-                    </div>
-                </dl>
-            </UiCard>
+                        <div v-if="product.synced_at">
+                            <dt>{{ t('freshness.lastUpdated') }}</dt>
+                            <dd>{{ formatDate(product.synced_at, locale) }}</dd>
+                        </div>
+                    </dl>
+                </template>
+            </Sheet>
+
+            <ProductMarketsCard v-if="auth.can('legal.view')" :product-id="product.id" />
         </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
@@ -598,6 +603,8 @@ watch(() => route.params.id, () => load());
 </template>
 
 <style scoped>
+/* The margin's own name, quieter than a part's: it heads facts, not figures. */
+.margin__title { margin: 0 0 var(--space-3); font-size: var(--type-0); font-weight: 500; color: var(--text-3); }
 /* The headline. A border and a change of surface, not a shadow: nothing here floats. */
 .lede {
     display: grid;

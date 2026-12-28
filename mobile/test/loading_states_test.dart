@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Shape, Tile;
 import 'package:premier_dashboard/ui/widgets/states.dart';
 
 Future<void> _open(WidgetTester tester, Widget child) async {
@@ -55,7 +56,7 @@ void main() {
       );
 
       expect(find.byType(PanelSkeleton), findsOneWidget);
-      expect(find.byType(Skeleton), findsWidgets);
+      expect(find.byType(Shape), findsWidgets);
       expect(find.byType(CircularProgressIndicator), findsNothing);
 
       answer.complete('the answer');
@@ -105,27 +106,27 @@ void main() {
 
     testWidgets('draws the panel only when the screen leads with one', (tester) async {
       await _open(tester, const PanelSkeleton(rows: 3));
-      final withPanel = tester.widgetList<Skeleton>(find.byType(Skeleton)).length;
+      final withPanel = tester.widgetList(find.byType(Tile)).length;
 
       await _open(tester, const PanelSkeleton(rows: 3, panel: false));
-      final without = tester.widgetList<Skeleton>(find.byType(Skeleton)).length;
+      final without = tester.widgetList(find.byType(Tile)).length;
 
       expect(withPanel, without + 1);
     });
   });
 
   group('the spinners that are left', () {
-    /// A centred spinner over a blank region is the pattern MOB-10 was about. Two remain,
-    /// both deliberate, and both are named here:
+    /// A centred spinner over a blank region is the pattern MOB-10 was about. One remains, and it is named
+    /// here: `app.dart`, the moment before the app knows whether anyone is signed in. There is no shape to
+    /// promise yet — the next screen may be the dashboard or the sign-in form.
     ///
-    ///   * `app.dart` — the moment before the app knows whether anyone is signed in. There is
-    ///     no shape to promise yet: the next screen may be the dashboard or the sign-in form.
-    ///   * `list_screens.dart` — the next page of a list arriving, drawn *under* rows the
-    ///     reader is already looking at, which is a wait with its context visible.
+    /// The next page of a register was the second. It is drawn in the shape of the rows it will be now
+    /// (`MoreRows`), which is what `SYSTEM.md` asks of everything that is on its way: a wheel turning at the
+    /// foot of a list the reader is reading is the one thing moving on the screen.
     ///
     /// A spinner inside a button the reader has just pressed is not this pattern and is not
     /// counted: it confirms an action, which is what motion is for.
-    test('are the two that were argued for, and no others', () {
+    test('are the one that was argued for, and no others', () {
       final found = <String>[];
 
       for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
@@ -138,13 +139,8 @@ void main() {
         }
       }
 
-      expect(found, hasLength(2), reason: 'found: $found');
+      expect(found, hasLength(1), reason: 'found: $found');
       expect(found.any((f) => f.startsWith('lib/app.dart:')), isTrue, reason: 'found: $found');
-      expect(
-        found.any((f) => f.startsWith('lib/ui/screens/list_screens.dart:')),
-        isTrue,
-        reason: 'found: $found',
-      );
     });
   });
 }

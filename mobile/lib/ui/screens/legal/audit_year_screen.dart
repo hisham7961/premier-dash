@@ -11,6 +11,7 @@ import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/audit.dart';
 import '../../../models/json.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'account_roles_screen.dart';
@@ -76,7 +77,7 @@ class _AuditYearsState extends State<AuditYears> with Acts {
       going: going,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           if (going)
             RunProgress.of(
@@ -217,7 +218,7 @@ class AuditYearScreen extends StatelessWidget {
       going: run['state'] == 'open',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,

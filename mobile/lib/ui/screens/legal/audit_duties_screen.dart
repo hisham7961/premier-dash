@@ -137,7 +137,7 @@ class _Year extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,

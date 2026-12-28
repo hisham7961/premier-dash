@@ -145,7 +145,7 @@ class WorkWords extends StatelessWidget {
                   ),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: adrift ? colors.warning : colors.text,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
             ),
           ),
         if (on is String || state['code'] != 'waiting')

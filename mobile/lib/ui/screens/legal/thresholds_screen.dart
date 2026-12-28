@@ -151,7 +151,7 @@ class _Limits extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (contested.isNotEmpty) ContestedRules(contested),
         if (nearest == null)
@@ -452,7 +452,7 @@ class _OtherLimit extends StatelessWidget {
               isolated(limit.title(strings.isArabic) ?? ''),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.text,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             ),
             end: _stateChip(context, limit.state),

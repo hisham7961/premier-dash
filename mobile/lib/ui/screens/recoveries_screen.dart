@@ -15,6 +15,9 @@ import '../../models/papers.dart';
 import '../../models/records.dart' show SessionUser;
 import '../../models/recovery.dart';
 import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/act_sheet.dart';
@@ -106,13 +109,13 @@ class _RecoveriesScreenState extends State<RecoveriesScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('recovery.title'))),
+      appBar: HeadBar(title: ScreenTitle(strings('recovery.title'))),
       floatingActionButton: ValueListenableBuilder(
         valueListenable: _meta,
         builder: (context, meta, _) => _mayOpen(meta)
             ? FloatingActionButton.extended(
                 onPressed: _open,
-                icon: const Icon(Icons.add_rounded),
+                icon: const Icon(Signs.add),
                 label: Text(strings('recovery.open')),
               )
             : const SizedBox.shrink(),
@@ -130,7 +133,7 @@ class _RecoveriesScreenState extends State<RecoveriesScreen> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (!_mayOpen(meta))
           NoteBox(

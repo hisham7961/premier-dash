@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../data/workforce/ops_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show FormAsk, PressField;
 import '../../legal/compliance_pieces.dart' show PageAct;
@@ -23,7 +24,7 @@ FormAsk hourAsk(String name, String label, {String? hint, bool required = false}
       label: label,
       hint: hint,
       error: error,
-      icon: Icons.schedule_rounded,
+      icon: Signs.clock,
       value: value == null ? null : isolated('$value'),
       onClear: required ? null : () => onChanged(null),
       onTap: () async {

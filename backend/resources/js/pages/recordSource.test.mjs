@@ -24,16 +24,23 @@ import ar from '../i18n/ar.js';
 
 const PAGES = dirname(fileURLToPath(import.meta.url));
 
-/** Page file → the name of the record variable its computed reads. */
+/*
+ * The file that draws the record → the name of the record variable its computed reads, as a path from this directory.
+ *
+ * Five of these records are now drawn by a part of their own under `components/records`, because the same record
+ * stands at its own address and beside its register, and a record drawn twice would be two chances to say a different
+ * thing. The page at the address carries only the address and the states of the request. What is tested is unchanged:
+ * wherever the record is drawn, it names the company and the connected account it came out of.
+ */
 const SUBJECTS = {
-    'OrderDetailPage.vue': 'order',
-    'InvoiceDetailPage.vue': 'invoice',
-    'PaymentDetailPage.vue': 'payment',
+    '../components/records/OrderRecord.vue': 'order',
+    '../components/records/InvoiceRecord.vue': 'invoice',
+    '../components/records/PaymentRecord.vue': 'payment',
+    '../components/records/PurchaseOrderRecord.vue': 'order',
+    '../components/records/DeliveryRecord.vue': 'shipment',
     'ProductDetailPage.vue': 'product',
     'CustomerDetailPage.vue': 'customer',
     'SupplierDetailPage.vue': 'supplier',
-    'PurchaseOrderDetailPage.vue': 'order',
-    'DeliveryDetailPage.vue': 'shipment',
 };
 
 const OPENING = 'const sourceFacts = computed(() => {';
@@ -51,12 +58,17 @@ function sourceFactsOf(page) {
     const snippet = source.slice(start, end + '\n});'.length);
     const subject = SUBJECTS[page];
 
+    /*
+     * Both shapes the computed is written in: a page holds the record in a ref of its own name, a record part takes it
+     * as a prop. The same expression is handed both, so neither form needs rewriting to be tested.
+     */
     // eslint-disable-next-line no-new-func
     const build = new Function(
         'computed',
         't',
         'formatList',
         'locale',
+        'props',
         subject,
         `${snippet}\nreturn sourceFacts();`,
     );
@@ -67,6 +79,7 @@ function sourceFactsOf(page) {
             (key) => key,
             (items) => items.join(' | '),
             { value: 'en' },
+            { [subject]: record },
             { value: record },
         );
 }

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import 'access_pieces.dart';
 import 'legal/act_sheet.dart' show openPage;
 import 'way_back_screens.dart';
@@ -81,37 +82,32 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                padding: const EdgeInsets.fromLTRB(24, 36, 24, 32),
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Tone.brand, Tone.brandDeep],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                margin: const EdgeInsets.fromLTRB(Space.three, Space.three, Space.three, 0),
+                padding: const EdgeInsets.fromLTRB(Space.five, Space.six, Space.five, Space.five),
+                decoration: BoxDecoration(
+                  color: Shades.dark.tile,
+                  borderRadius: BorderRadius.circular(Corner.tile),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      height: 46,
-                      width: 46,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(Icons.insights_rounded, color: Colors.white, size: 24),
+                      height: 48,
+                      width: 48,
+                      decoration: BoxDecoration(color: Shades.dark.signal, shape: BoxShape.circle),
+                      child: Icon(Signs.insight, color: Shades.dark.onSignal, size: 24),
                     ),
                     const SizedBox(height: 18),
                     Text(
                       strings('app.name'),
                       style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(color: Colors.white),
+                          ?.copyWith(color: Shades.dark.text),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       strings('auth.lead'),
                       style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: Colors.white.withValues(alpha: 0.86)),
+                          ?.copyWith(color: Shades.dark.text2),
                     ),
                   ],
                 ),
@@ -174,11 +170,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 _obscure ? 'auth.showPassword' : 'auth.hidePassword',
                               ),
                               onPressed: () => setState(() => _obscure = !_obscure),
-                              icon: Icon(
-                                _obscure
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
+                              icon: Icon(_obscure ? Signs.eye : Signs.eyeOff),
                             ),
                           ),
                           onSubmitted: (_) => _submit(),
@@ -189,8 +181,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             authErrorText(strings.call, auth.lastError),
                             style: TextStyle(
                               color: PremierColors.of(context).negative,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                              fontSize: TypeStep.one,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -215,10 +207,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          '${strings('settings.server')}: ${auth.serverBase ?? '—'}',
+                          // An address runs from left to right in either language, and stands after its name.
+                          '${strings('settings.server')}: \u2066${auth.serverBase ?? '—'}\u2069',
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: colors.subtle, fontSize: 11),
-                          textDirection: TextDirection.ltr,
+                              ?.copyWith(color: colors.subtle, fontSize: TypeStep.zero),
                         ),
                       ],
                     ),
@@ -276,7 +268,7 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.shield_outlined, size: 34, color: PremierColors.of(context).brand),
+                  Icon(Signs.shield, size: 34, color: PremierColors.of(context).brand),
                   const SizedBox(height: 16),
                   Text(strings('auth.twoFactor'), style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 8),
@@ -303,8 +295,8 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
                       authErrorText(strings.call, auth.lastError),
                       style: TextStyle(
                         color: PremierColors.of(context).negative,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                        fontSize: TypeStep.one,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],

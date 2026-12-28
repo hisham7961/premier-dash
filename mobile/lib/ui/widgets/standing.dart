@@ -107,12 +107,15 @@ class SegmentCard extends StatelessWidget {
         children: [
           Text(
             customer.labelText(arabic),
-            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 2),
           Text(
             customer.ruleText(arabic),
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.muted,
+              fontSize: TypeStep.zero,
+            ),
           ),
           const SizedBox(height: 12),
           _Fact(
@@ -152,7 +155,10 @@ class SegmentCard extends StatelessWidget {
               'start': formats.date(window['start'] as String?),
               'end': formats.date(window['end'] as String?),
             }),
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.muted,
+              fontSize: TypeStep.zero,
+            ),
           ),
           const SizedBox(height: 8),
           _Caveat(strings('segments.caveat')),
@@ -233,7 +239,7 @@ class PaymentCard extends StatelessWidget {
               Text(
                 '${average.arrow} ${average.text}'.trim(),
                 style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                   color: average.tone,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -248,7 +254,10 @@ class PaymentCard extends StatelessWidget {
               strings.plural('payment.measured', behaviour.measured, {
                 'count': formats.count(behaviour.measured),
               }),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.muted,
+                fontSize: TypeStep.zero,
+              ),
             ),
             const SizedBox(height: 10),
             if (behaviour.sufficient)
@@ -268,7 +277,10 @@ class PaymentCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
                   line,
-                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.muted,
+                    fontSize: TypeStep.zero,
+                  ),
                 ),
               ),
           ],
@@ -323,20 +335,20 @@ class SegmentBars extends StatelessWidget {
             'start': formats.date(segmentation.windowStart),
             'end': formats.date(segmentation.windowEnd),
           }),
-          style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
+          style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: TypeStep.zero),
         ),
         const SizedBox(height: 10),
         for (final row in segmentation.segments)
           InkWell(
             onTap: row.customers == 0 ? null : () => onChoose(row.id == chosen ? null : row.id),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(Corner.inner),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               decoration: BoxDecoration(
                 color: row.id == chosen
                     ? PremierColors.of(context).brand.withValues(alpha: 0.08)
                     : null,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(Corner.inner),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,21 +408,27 @@ class SegmentBars extends StatelessWidget {
             'scored': formats.count(segmentation.coverage.scored),
             'withOrders': formats.count(segmentation.coverage.withOrders),
           }),
-          style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
+          style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: TypeStep.zero),
         ),
         if (segmentation.coverage.noConvertibleRevenue > 0)
           Text(
             strings.plural('segments.excludedRevenue', segmentation.coverage.noConvertibleRevenue, {
               'count': formats.count(segmentation.coverage.noConvertibleRevenue),
             }),
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.muted,
+              fontSize: TypeStep.zero,
+            ),
           ),
         if (segmentation.coverage.noContactRecord > 0)
           Text(
             strings.plural('segments.excludedContact', segmentation.coverage.noContactRecord, {
               'count': formats.count(segmentation.coverage.noContactRecord),
             }),
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.muted,
+              fontSize: TypeStep.zero,
+            ),
           ),
         const SizedBox(height: 8),
         _Caveat(strings('segments.caveat')),
@@ -446,7 +464,10 @@ class SegmentRulesPanel extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: Text(
             strings('segments.thresholdsIntro'),
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.muted,
+              fontSize: TypeStep.zero,
+            ),
           ),
         ),
         const SizedBox(height: 4),
@@ -458,7 +479,10 @@ class SegmentRulesPanel extends StatelessWidget {
                 : strings('segments.thresholdsCustom', {
                     'date': formats.date(thresholds.updatedAt),
                   }),
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.muted,
+              fontSize: TypeStep.zero,
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -484,7 +508,10 @@ class SegmentRulesPanel extends StatelessWidget {
                       '${strings('segments.frequency')}: ${bandText(strings, formats, thresholds.band(thresholds.frequencyCuts, score, descending: false, unit: 'orders'))}',
                       '${strings('segments.monetary')}: ${bandText(strings, formats, thresholds.band(thresholds.monetaryAmounts, score, descending: false, unit: thresholds.currency))}',
                     ].join('\n'),
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5, height: 1.5),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: TypeStep.zero,
+                      height: 1.5,
+                    ),
                   ),
                 ),
               ],
@@ -504,13 +531,19 @@ class SegmentRulesPanel extends StatelessWidget {
                     ),
                     Text(
                       rule.conditionText(arabic),
-                      style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.muted,
+                        fontSize: TypeStep.zero,
+                      ),
                     ),
                   ],
                 ),
                 Text(
                   rule.descriptionText(arabic),
-                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.muted,
+                    fontSize: TypeStep.zero,
+                  ),
                 ),
               ],
             ),
@@ -554,7 +587,10 @@ class _Fact extends StatelessWidget {
               for (final note in notes)
                 Text(
                   note,
-                  style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.subtle,
+                    fontSize: TypeStep.zero,
+                  ),
                 ),
             ],
           ),
@@ -580,7 +616,8 @@ class _Caveat extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: colors.muted, fontSize: TypeStep.zero),
       ),
     );
   }

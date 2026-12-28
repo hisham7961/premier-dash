@@ -9,6 +9,7 @@ import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -51,7 +52,7 @@ class PlansScreen extends StatelessWidget {
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
+              spacing: Space.two,
               children: [
                 if (meta['may_propose'] == true && rowsOf(meta['projects']).isNotEmpty)
                   ActBar(first: _write(strings, its, meta)),

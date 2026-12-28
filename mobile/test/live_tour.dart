@@ -1156,7 +1156,6 @@ class _Tour {
         final InputDecorator field => !field.decoration.enabled,
         final RawChip chip => !chip.isEnabled,
         final PopupMenuItem<dynamic> item => !item.enabled,
-        final NavigationDestination tab => !tab.enabled,
         final Semantics said => said.properties.enabled == false,
         _ => false,
       };

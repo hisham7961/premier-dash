@@ -9,6 +9,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart' show Urgency;
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -358,7 +359,7 @@ class _RequirementsOfEveryState extends State<RequirementsOfEvery> {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           EachCompany(
             meta,

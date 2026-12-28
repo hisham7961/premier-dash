@@ -135,7 +135,7 @@ class _SubjectState extends State<_Subject> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         RecordHead(title: titleIn(strings, subject) ?? '', lines: [nameOf(strings, place)]),
         LeadFigure(
@@ -261,7 +261,7 @@ class _Version extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (summary != null) ProseText(summary, style: theme.textTheme.bodyMedium),
         if (held['withdrawn_at'] case final String at)
@@ -682,7 +682,7 @@ class _EffectState extends State<_Effect> with Acts {
         if (mapOrNull(one['figure']) case final figure?) ...[
           FigureStrip(
             figures: [
-              Figure(
+              StripFigure(
                 strings('legal.law.effectMoney', {
                   'period':
                       formatsOf(context).range(

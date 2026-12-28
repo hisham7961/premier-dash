@@ -22,8 +22,8 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/budgets.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Digits;
 import 'package:premier_dashboard/ui/screens/budgets_screen.dart';
-import 'package:premier_dashboard/ui/widgets/primitives.dart' show MoneyText;
 import 'package:shared_preferences/shared_preferences.dart';
 
 Map<String, dynamic> _fixture(String name) =>
@@ -270,8 +270,7 @@ void main() {
           },
         ],
       };
-      final theme = AppTheme.light().extension<PremierColors>()!;
-      final colors = {true: theme.positive, false: theme.negative};
+      final colors = {true: Shades.light.inflow, false: Shades.light.outflow};
 
       for (final (direction, welcome, word) in const [
         ('spend', true, 'Favourable'),
@@ -288,7 +287,7 @@ void main() {
         final said = tester.widget<Text>(find.text(word));
         expect(said.style?.color, colors[welcome], reason: direction);
         final figure = tester
-            .widgetList<MoneyText>(find.byType(MoneyText))
+            .widgetList<Digits>(find.byType(Digits))
             .singleWhere((one) => '${one.value}'.startsWith('-'));
         expect(figure.style?.color, colors[welcome], reason: direction);
         await tester.pumpWidget(const SizedBox());

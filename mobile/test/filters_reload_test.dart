@@ -338,7 +338,7 @@ void main() {
     }
 
     Future<void> scrollToTheBottom(WidgetTester tester) async {
-      await tester.drag(find.byType(ListView), const Offset(0, -4000));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -4000));
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }

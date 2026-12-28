@@ -11,6 +11,7 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/other_taxes.dart' show CreditStanding, TaxCredits;
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -154,7 +155,7 @@ class CreditsHeld extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         FigureStrip(
           title: tax == null
@@ -162,9 +163,9 @@ class CreditsHeld extends StatelessWidget {
               : strings('legal.otherTax.creditsOf', {'tax': tax}),
           basis: true,
           figures: [
-            Figure(strings('legal.otherTax.creditsApplied'), credits.applied),
-            Figure(strings('legal.otherTax.afterCredits'), credits.after),
-            Figure(strings('legal.otherTax.creditUnused'), credits.unused),
+            StripFigure(strings('legal.otherTax.creditsApplied'), credits.applied),
+            StripFigure(strings('legal.otherTax.afterCredits'), credits.after),
+            StripFigure(strings('legal.otherTax.creditUnused'), credits.unused),
           ],
         ),
         if (each.isNotEmpty || limits.isNotEmpty)

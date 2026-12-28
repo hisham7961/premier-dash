@@ -12,6 +12,7 @@ import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../assistant_screen.dart' show ConversationAbout, ConversationScreen;
@@ -141,7 +142,7 @@ class _TalkState extends State<_Talk> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         SectionCard(
           child: Column(

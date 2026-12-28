@@ -1,8 +1,16 @@
 <script setup>
-/* Every company this reader has, where the center stands for it, and how many systems it was given. */
+/*
+ * Every company this reader has, where the center stands for it, and how many systems it was given.
+ *
+ * The companies the center runs for are the ones the reader works in, and they stood wherever the server listed them,
+ * among six or seven that are off with a dash in every cell. Those that are on come first, then those that were
+ * stopped, then those that were never turned on; a company that is on says what it carries, and one that is off says
+ * nothing it does not know. Every company the reader has is still here, with its own state, in its own words.
+ */
 import { computed } from 'vue';
 import DataTable from '../DataTable.vue';
-import PageSection from '../PageSection.vue';
+import Sheet from '../layout/Sheet.vue';
+import SheetPart from '../layout/SheetPart.vue';
 import StatusChip from '../StatusChip.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { useI18n } from '../../i18n/index.js';
@@ -14,6 +22,8 @@ const props = defineProps({
 
 const { t, tn, locale } = useI18n();
 const STATES = { on: ['positive', 'on'], stopped: ['warning', 'stopped'], off: ['neutral', 'off'] };
+/** What the reader can work in first, what wants a hand next, and what was never turned on last. */
+const FIRST = ['on', 'stopped', 'off'];
 
 const columns = computed(() => [
     { key: 'company', label: t('strategy.web.settings.company') },
@@ -33,16 +43,19 @@ const rows = computed(() => props.companies.map((one) => {
 
     return {
         id: one.id, tone, company: asWritten(inLocale(one, 'name', locale.value)), state: t(`enterprise.base.tower.${word}`),
+        rank: Math.max(0, FIRST.indexOf(one.state)),
         systems: systemsOf(one),
     };
-}));
+}).sort((one, other) => one.rank - other.rank));
 </script>
 
 <template>
-  <PageSection v-if="rows.length > 0" framed :title="t('enterprise.base.tower.companies')">
-    <DataTable :columns="columns" :rows="rows" state="ready">
-      <template #cell-company="{ row }"><bdi>{{ row.company }}</bdi></template>
-      <template #cell-state="{ row }"><StatusChip :tone="row.tone" :label="row.state" /></template>
-    </DataTable>
-  </PageSection>
+  <Sheet v-if="rows.length > 0" :title="t('enterprise.base.tower.companies')">
+    <SheetPart flush>
+      <DataTable :columns="columns" :rows="rows" state="ready">
+        <template #cell-company="{ row }"><bdi>{{ row.company }}</bdi></template>
+        <template #cell-state="{ row }"><StatusChip :tone="row.tone" :label="row.state" /></template>
+      </DataTable>
+    </SheetPart>
+  </Sheet>
 </template>

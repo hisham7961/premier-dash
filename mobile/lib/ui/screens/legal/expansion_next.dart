@@ -13,6 +13,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'compliance_pieces.dart' show FirstFew;
@@ -64,7 +65,7 @@ class WhatFollows extends StatelessWidget {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           if (places.isNotEmpty)
             Panel(
@@ -206,7 +207,7 @@ class _Remark extends StatelessWidget {
             expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
             title: Text(
               strings('legal.expansion.next.restsOn'),
-              style: small?.copyWith(fontWeight: FontWeight.w600),
+              style: small?.copyWith(fontWeight: FontWeight.w500),
             ),
             children: [
               for (final MapEntry(key: kind, value: these) in byKind.entries)
@@ -217,7 +218,7 @@ class _Remark extends StatelessWidget {
                     children: [
                       Text(
                         strings('legal.expansion.next.$kind'),
-                        style: small?.copyWith(fontWeight: FontWeight.w600),
+                        style: small?.copyWith(fontWeight: FontWeight.w500),
                       ),
                       for (final one in these) ..._lines(context, strings, kind, one),
                     ],
@@ -323,7 +324,7 @@ class TextOnFile extends StatelessWidget {
         if (standing != null)
           Text(
             standing,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
           ),
       ],
     );

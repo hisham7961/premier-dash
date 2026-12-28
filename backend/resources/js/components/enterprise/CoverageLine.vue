@@ -1,9 +1,13 @@
 <script setup>
 /*
- * What this answer rests on, in one line that opens: whether everything is there, up to when, and what is not. Behind it
+ * What this answer rests on, in one word that opens: whether everything is there, up to when, and what is not. Behind it
  * every source, what the answer does not know, whose it leaves out and how it was worked out.
+ *
+ * It is the state of the data of this centre, so it stands where the state of the data stands on every other page of
+ * the product — in the command bar — and not as a bar of its own over the first figure.
  */
 import { computed } from 'vue';
+import DropMenu from '../ui/DropMenu.vue';
 import SourcesCovered from './SourcesCovered.vue';
 import StatusChip from '../StatusChip.vue';
 import { isolateFigures } from '../figureText.js';
@@ -35,20 +39,26 @@ const asked = computed(() => {
         currency ? t('enterprise.ground.inCurrency', { currency }) : t('enterprise.ground.eachItsOwn'),
     ].filter(Boolean);
 });
-const line = computed(() => [
+/**
+ * In the bar the state is a word, and beside it only how many things there are to know, which is what decides whether
+ * anybody opens it. What it rests on and how old it is are the first line behind it: a bar that grows with the length
+ * of a sentence pushes the whole page sideways.
+ */
+const line = computed(() => (weak.value > 0 ? [tn('enterprise.ground.toKnow', weak.value, n(weak.value))] : []));
+const rests = computed(() => [
     there.value > 0 ? tn('enterprise.ground.restsOn', there.value, n(there.value)) : null,
     props.told.as_of ? t('enterprise.ground.asOf', { at: formatDateTime(props.told.as_of, locale.value) }) : null,
-    weak.value > 0 ? tn('enterprise.ground.toKnow', weak.value, n(weak.value)) : null,
 ].filter(Boolean));
 </script>
 
 <template>
-  <details class="rests" :class="`rests--${told.state}`">
-    <summary>
+  <DropMenu class="rests" :class="`rests--${told.state}`" :label="t(`enterprise.ground.state.${told.state}`)">
+    <template #opener>
       <StatusChip :tone="STATES[told.state] ?? 'neutral'" :label="t(`enterprise.ground.state.${told.state}`)" />
-      <span v-for="one in line" :key="one" class="figures">{{ isolateFigures(one) }}</span>
-    </summary>
+      <span v-for="one in line" :key="one" class="figures rests__word">{{ isolateFigures(one) }}</span>
+    </template>
     <div class="rests__all">
+      <p v-if="rests.length > 0" class="rests__asked rests__asked--first"><span v-for="one in rests" :key="one" class="figures">{{ isolateFigures(one) }}</span></p>
       <p class="rests__asked"><span v-for="one in asked" :key="one" class="figures">{{ isolateFigures(one) }}</span></p>
       <SourcesCovered v-if="told.coverage.length > 0" :sources="told.coverage" :companies="told.asked.companies" />
       <template v-if="told.gaps.length > 0">
@@ -64,18 +74,23 @@ const line = computed(() => [
         <p>{{ isolateFigures(sentenceOf(told.method, locale)) }}</p>
       </template>
     </div>
-  </details>
+  </DropMenu>
 </template>
 
 <style scoped>
-.rests { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); background: var(--surface); border-radius: var(--radius-md); }
-.rests--partial, .rests--stale { box-shadow: inset 0 0 0 1px var(--warning-text); }
-.rests summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-4); cursor: pointer; }
-.rests summary:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--radius-md); }
-.rests__all { padding: var(--space-1) var(--space-4) var(--space-4); border-block-start: 1px solid var(--border); }
+.rests { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+/* The bar is one row and keeps its height and its width whatever the answer says. */
+.rests :deep(.drop__opener) { gap: var(--space-2); min-height: 48px; max-inline-size: 22rem; background: var(--tile); }
+.rests :deep(.drop__opener > *) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rests :deep(.drop__opener:hover) { background: var(--up); }
+.rests--partial :deep(.drop__opener), .rests--stale :deep(.drop__opener) { color: var(--watch); }
+.rests__all { max-inline-size: 36rem; padding: var(--space-1) var(--space-4) var(--space-4); }
 .rests__asked { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0; }
+.rests__asked--first { color: var(--text); font-weight: 500; }
 .rests h3 { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .rests ul { margin: 0; padding-inline-start: var(--space-4); }
 .rests :deep(.sources) { padding: 0; }
 .rests p { margin: 0; max-width: 68ch; }
+/* In a narrow bar the state is the word alone; what stands with it is in the menu behind it. */
+@media (max-width: 899px) { .rests__word { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); } }
 </style>

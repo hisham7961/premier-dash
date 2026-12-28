@@ -14,6 +14,7 @@ import '../../../models/duties.dart' show periodName;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/figure_text.dart' show isolateFiguresInProse;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -23,6 +24,7 @@ import 'compliance_pieces.dart';
 import 'form_asks.dart' show today;
 import 'paper_pieces.dart';
 import 'searched_list.dart';
+import '../../kit/sheet.dart' show openBareSheet;
 
 EngagementsRepository engagementsOf(Desk desk) => EngagementsRepository(desk.auth.api, desk.listed);
 RoomsRepository roomsOf(Desk desk) => RoomsRepository(desk.auth.api, desk.listed);
@@ -211,7 +213,7 @@ class _Parts extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Icon(
-                    opened ? Icons.check_rounded : Icons.close_rounded,
+                    opened ? Signs.check : Signs.close,
                     size: 16,
                     color: opened ? colors.positive : colors.muted,
                   ),
@@ -580,7 +582,7 @@ Future<void> showLinkOnce(
   required String link,
   List<String> lines = const [],
   Widget? beside,
-}) => showModalBottomSheet<void>(
+}) => openBareSheet<void>(
   context: context,
   isScrollControlled: true,
   isDismissible: false,
@@ -631,7 +633,6 @@ class _LinkOnceState extends State<LinkOnce> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
@@ -648,9 +649,8 @@ class _LinkOnceState extends State<LinkOnce> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: colors.muted.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: colors.muted.withValues(alpha: 0.32)),
+              color: context.shades.up,
+              borderRadius: BorderRadius.circular(Corner.inner),
             ),
             // An address reads left to right whichever way the page runs.
             child: SelectableText(
@@ -670,7 +670,7 @@ class _LinkOnceState extends State<LinkOnce> {
           ],
           FilledButton.icon(
             onPressed: _copy,
-            icon: Icon(_copied ? Icons.check_rounded : Icons.copy_rounded, size: 18),
+            icon: Icon(_copied ? Signs.check : Signs.copy, size: 18),
             label: Semantics(
               liveRegion: _copied,
               child: Text(strings(_copied ? 'app.copied' : 'legal.link.copy')),

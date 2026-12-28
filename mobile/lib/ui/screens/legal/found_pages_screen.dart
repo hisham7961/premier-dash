@@ -109,7 +109,7 @@ class _FoundPagesScreenState extends State<FoundPagesScreen> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ChoiceField(
           label: strings('legal.place.subject'),

@@ -13,6 +13,10 @@ import '../../data/repositories.dart' show AuthRepository;
 import '../../models/platform_errors.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
+import '../kit/signs.dart';
 import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
 import 'errors_screen.dart';
@@ -21,6 +25,7 @@ import 'odoo_accounts_screen.dart';
 import 'recoveries_screen.dart';
 import 'second_factor_screen.dart';
 import 'users_screen.dart';
+import '../kit/segments.dart';
 
 /// The pages of the administration that Settings leads to and this reader may open: the icon, the name,
 /// what is done there and the page. The search finds them by the same names.
@@ -28,29 +33,11 @@ import 'users_screen.dart';
 /// The server says whose each is, so nobody is offered a page that refuses them.
 List<(IconData, String, String, Widget Function())> administrationPages(AuthController auth) {
   const pages = <(String, IconData, String, String, Widget Function(AuthController))>[
-    ('admin.users', Icons.group_outlined, 'settings.users', 'settings.usersBody', _users),
-    (
-      'admin.recoveries',
-      Icons.lock_reset_rounded,
-      'recovery.title',
-      'recovery.settingsBody',
-      _recoveries,
-    ),
-    (
-      'admin.files',
-      Icons.gpp_maybe_outlined,
-      'filesAside.title',
-      'filesAside.settingsBody',
-      _files,
-    ),
-    (
-      'admin.errors',
-      Icons.error_outline_rounded,
-      'settings.errors',
-      'settings.errorsBody',
-      _errors,
-    ),
-    ('admin.odoo', Icons.hub_outlined, 'settings.odooAccounts', 'settings.odooAccountsBody', _odoo),
+    ('admin.users', Signs.people, 'settings.users', 'settings.usersBody', _users),
+    ('admin.recoveries', Signs.lockReset, 'recovery.title', 'recovery.settingsBody', _recoveries),
+    ('admin.files', Signs.shieldAlert, 'filesAside.title', 'filesAside.settingsBody', _files),
+    ('admin.errors', Signs.alert, 'settings.errors', 'settings.errorsBody', _errors),
+    ('admin.odoo', Signs.network, 'settings.odooAccounts', 'settings.odooAccountsBody', _odoo),
   ];
 
   return [
@@ -187,8 +174,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _openSecondFactor() async {
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => SecondFactorScreen(auth: widget.auth)));
+    await openPage<void>(context, SecondFactorScreen(auth: widget.auth));
     if (mounted) setState(() {});
   }
 
@@ -199,11 +185,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final user = widget.auth.user;
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings('settings.title'))),
+      appBar: HeadBar(title: Text(strings('settings.title'))),
       body: ListenableBuilder(
         listenable: settings,
         builder: (context, _) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          padding: pageRoom(context),
           children: [
             if (user != null)
               SectionCard(
@@ -261,9 +247,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         title: Text(strings(name)),
                         subtitle: Text(strings(body)),
                         trailing: Icon(icon, size: 18),
-                        onTap: () =>
-                            Navigator.of(context)
-                                .push(MaterialPageRoute<void>(builder: (_) => page())),
+                        onTap: () => openPage<void>(context, page()),
                       ),
                   ],
                 ),
@@ -295,14 +279,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           children: [
                             Text(
                               strings('settings.federated.${identity.provider}'),
-                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                                fontSize: TypeStep.two,
+                              ),
                             ),
                             // The address the provider gave when the link was made. Absent is
                             // ordinary: Apple lets a user hide behind a per-app relay address.
                             Text(
                               identity.emailAtLink ?? strings('settings.federated.noAddress'),
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: TypeStep.zero,
                                 color: PremierColors.of(context).muted,
                               ),
                             ),
@@ -356,18 +343,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     label: strings('settings.language'),
                     child: SizedBox(
                       width: double.infinity,
-                      child: SegmentedButton<String>(
-                        segments: const [
-                          ButtonSegment(value: 'ar', label: Text('العربية')),
-                          ButtonSegment(value: 'en', label: Text('English')),
-                        ],
-                        selected: {settings.locale.languageCode},
-                        onSelectionChanged: (value) {
+                      child: Segments<String>(
+                        isWide: true,
+                        choices: const [('ar', 'العربية'), ('en', 'English')],
+                        chosen: settings.locale.languageCode,
+                        onChoose: (value) {
                           // The server writes alerts in both languages and answers in the
                           // one the request asks for, so the choice has to reach the client
                           // as well as the widget tree.
-                          widget.auth.setApiLocale(value.first);
-                          settings.setLocale(Locale(value.first));
+                          widget.auth.setApiLocale(value);
+                          settings.setLocale(Locale(value));
                         },
                       ),
                     ),
@@ -412,13 +397,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           color: user.twoFactorEnabled ? null : PremierColors.of(context).warning,
                         ),
                       ),
-                      trailing: const Icon(Icons.phonelink_lock_rounded, size: 18),
+                      trailing: const Icon(Signs.phone, size: 18),
                       onTap: () => _openSecondFactor(),
                     ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(strings('app.signOut')),
-                    trailing: const Icon(Icons.logout_rounded, size: 18),
+                    trailing: const Icon(Signs.leave, size: 18),
                     onTap: () => _confirmSignOut(everywhere: false),
                   ),
                   ListTile(
@@ -427,11 +412,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       strings('settings.signOutAll'),
                       style: TextStyle(
                         color: PremierColors.of(context).negative,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     trailing: Icon(
-                      Icons.phonelink_erase_rounded,
+                      Signs.phone,
                       size: 18,
                       color: PremierColors.of(context).negative,
                     ),
@@ -534,7 +519,7 @@ class _CopyLine extends StatelessWidget {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(strings('settings.privacyCopied'))));
       },
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(Corner.mark),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Column(
@@ -544,7 +529,7 @@ class _CopyLine extends StatelessWidget {
             const SizedBox(height: 2),
             Row(
               children: [
-                Icon(Icons.copy_rounded, size: 15, color: Theme.of(context).colorScheme.primary),
+                Icon(Signs.copy, size: 15, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 6),
                 // An address reads left to right whichever way the page runs, and
                 // without this the scheme and the path swap ends in Arabic.
@@ -588,7 +573,7 @@ class _Line extends StatelessWidget {
             textDirection: TextDirection.ltr,
             child: Text(
               value,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
               textAlign: TextAlign.end,
               maxLines: 4,
               overflow: TextOverflow.ellipsis,

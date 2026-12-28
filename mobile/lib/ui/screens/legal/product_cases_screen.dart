@@ -17,6 +17,7 @@ import '../../../models/json.dart';
 import '../../../models/legal_products.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'choosing.dart';
@@ -562,7 +563,7 @@ class _Texts extends StatelessWidget {
                 start: Text(
                   '${said('audience.${text['audience']}')} '
                   '(${languageName(strings, text['language']) ?? ''})',
-                  style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
+                  style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
                 ),
                 end: StateChip(
                   said('textState.${text['state']}'),
@@ -621,7 +622,7 @@ class _Decisions extends StatelessWidget {
                       'from': state(step['from_state']),
                       'to': state(step['to_state']),
                     }),
-                    style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
+                    style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
                   ),
                   if (step['note'] != null)
                     ProseText(named(step['note']), style: theme.textTheme.bodyMedium),

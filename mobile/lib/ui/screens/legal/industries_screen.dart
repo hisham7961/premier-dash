@@ -94,12 +94,12 @@ class _Business extends StatelessWidget {
     final requirements = rowsOf(scope['requirements']);
     final counts = requirementCounts(requirements);
     int standing(String which) => activities.where((one) => one['standing'] == which).length;
-    Figure figure(String label, int count, [Color? tone]) =>
-        Figure(label, counted(count), kind: MetricKind.count, tone: tone);
+    StripFigure figure(String label, int count, [Color? tone]) =>
+        StripFigure(label, counted(count), kind: MetricKind.count, tone: tone);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: strings('legal.industries.brought'),
@@ -269,7 +269,10 @@ class _Requirements extends StatelessWidget {
               child: FigureRow(
                 start: Semantics(
                   header: true,
-                  child: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontSize: 14)),
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
+                  ),
                 ),
                 end: rows.isEmpty
                     ? const SizedBox.shrink()

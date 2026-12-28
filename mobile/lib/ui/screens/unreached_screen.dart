@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 
 /// Nobody is asked for a password they need not type: it is tried again by itself.
 class UnreachedScreen extends StatefulWidget {
@@ -59,7 +60,7 @@ class _UnreachedScreenState extends State<UnreachedScreen> {
               mainAxisSize: MainAxisSize.min,
               spacing: 12,
               children: [
-                Icon(Icons.cloud_off_rounded, size: 52, color: PremierColors.of(context).warning),
+                Icon(Signs.cloudOff, size: 52, color: PremierColors.of(context).warning),
                 Text(
                   strings('session.unreachedTitle'),
                   style: text.titleLarge,

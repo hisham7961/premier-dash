@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show ExpansionTile;
+import 'package:premier_dashboard/ui/kit/kit.dart' show News, NewsMark;
 
 import 'layout_fit.dart';
 import 'legal_company.dart';
@@ -200,11 +201,15 @@ void main() {
 
     testWidgets('what is not known is never drawn as what is in order', (tester) async {
       final page = await openCompany(tester, lacking);
-      Color? colourOf(String word) =>
-          tester.widgetList<Text>(find.text(word)).map((text) => text.style?.color).toSet().single;
+      // Told apart by a shape in its own colour, beside the word.
+      News shapeOf(String word) => tester
+          .widgetList<NewsMark>(find.ancestor(of: find.text(word), matching: find.byType(NewsMark)))
+          .map((mark) => mark.news)
+          .toSet()
+          .single;
 
-      final colours = {for (final word in _states) word: colourOf(word)};
-      expect(colours.values.toSet(), hasLength(_states.length), reason: '$colours');
+      final shapes = {for (final word in _states) word: shapeOf(word)};
+      expect(shapes.values.toSet(), hasLength(_states.length), reason: '$shapes');
       expect(page.times('Not known'), 2);
     });
 

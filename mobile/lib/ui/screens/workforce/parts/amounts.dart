@@ -111,7 +111,7 @@ class LimitLine extends StatelessWidget {
                   t('over'),
                   style: theme.bodySmall?.copyWith(
                     color: colors.negative,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w500,
                   ),
                 )
               : const SizedBox.shrink(),

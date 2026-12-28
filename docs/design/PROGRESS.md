@@ -33,7 +33,13 @@ Old parts still render, by the new ones, so that a page not yet redesigned stand
 | MetricGrid, MetricTile, FigureStrip | `facts` of `LeadArea`, or `layout/TileGrid` with `layout/Tile` | `rank="lead"` and `rank="signal"` once each on a screen; `wide`, `tall`; `to` makes the whole tile open |
 | PageSection, UiCard, BoxedRegion, CenterRegion | `layout/Sheet`, `layout/SheetPart` | one sheet ruled into parts, notes in the margin |
 | lists of what waits | `layout/NeedsYou` | `items[]`; the first stands on the signal |
-| a register that is worked through | `layout/ListAndReading` with `useInAddress('open')` | the list stays, the matter opens beside it and stands in the address |
+| a register (T3) | `layout/Register` | the count and, on the signal, the exception the server itself counted; then the lenses, the bar, the rows, the pager |
+| a row of a register that is worked through | `layout/RowLine` | the name and the figure on one line, the mark and the day under them, one word at the end for what is not ordinary; the same part at 375 |
+| a register that is worked through | `layout/ListAndReading` with `composables/useOpened` | the list stays, the matter opens beside it and stands in the address; `useListQuery({ aside: ['open'] })` keeps that word out of the filters |
+| the head of a record (T5) | `layout/RecordHead` | what it is, what it comes to, where it stands, what to do — in the first screen |
+| where a document stands | `ui/Progression` | named steps, each filled, half-filled or open; never a bar, because nobody measured the share of the way |
+| the papers behind a record | `layout/Related` | the server's own refusal stands in the list's place, because an empty list says a different thing |
+| a record drawn twice | `components/records/<Kind>Record.vue` | one part, at its own address and beside its register (`inList`) |
 | a form | `layout/FormAndEffect` | the fields, and beside them what they will do |
 | a builder | `layout/Workbench` | tools, the work, what is in hand |
 | MoneyText, FigureValue | `ui/FigureText` | in a column inside `td` or `.figure-column` |
@@ -44,6 +50,7 @@ Old parts still render, by the new ones, so that a page not yet redesigned stand
 | ViewContents, ModuleTabs | `frame/PagesRow` | `look="tabs"` within a page |
 | rows of filters | `legal/FilterBar` | search, filters, further choices |
 | StatementTable, TrendChart and the like | `components/charts` | see `CHARTS.md` |
+| a column of a register that repeats itself | `lib/sameForAll` | the column leaves the grid and is one line under the table; a cell that does not print is still read aloud |
 
 Mended in the shared parts while the finance centre was redrawn, so every centre has them: in
 `layout/LeadArea` a fact beside the leading figure says the word for what is missing and the lead
@@ -51,6 +58,46 @@ alone carries the sentence; in `charts/Statement` the share column keeps its gap
 whichever way the page runs; in `charts/Plot` the figure of the chosen mark follows the direction
 the drawing is laid out in, which in a chart of days is not the page's.
 
+Added while the connectivity centre was redrawn, so every register in the product has them:
+`lib/sameForAll(columns, rows, { of, said, keep })` takes out the columns every row agrees on and
+gives back the lines that say so once, and `isUsual(value, usual)` says whether a cell adds
+anything to the line under its table. The naming column and the column the rows are sorted by
+never leave; a cell that does not print keeps its value for whoever hears the page. Beside it, two
+rules of `TableBlock` that want no new part: a column of words whose cells run past a line becomes
+the reading under the name of its row (`ui/NoteLine`), and a reading inside a cell is bounded so
+that it cannot widen the table past its sheet.
+
+Mended in the shared parts while the registers and the records were redrawn: `layout/Sheet` and
+`layout/SheetPart` answer to their own width and not the window's, so a record reads the same
+beside a register as on a page of its own; `layout/ListAndReading` says which row it is showing,
+and its reading pane is no longer a scrolling box of its own; `CustomerStanding` can stand bare
+inside a sheet instead of carrying two cards.
+
+Settled in `pages/registers.md`: what leads a register, where its narrowings stand, how a row
+reads and opens, which registers keep a table, and what a record says in its first screen.
+
 Shared besides: `frame/InBar` (name, scope and state go to their place in the frame), `frame/BarField`, `ui/DropMenu`, `SlidingMark`, `MovingRows`, `OpensUnder`, the class `on-signal`, and `--table-inset`, `--control-ground`, `--ground` for what lies in a container.
 
 After files of another branch come in: `node design/rewrite.mjs`, then the tests.
+
+## Two shared parts settled by the lead, 28 December
+
+- **A minus sign is not bad news.** `ui/FigureText` no longer colours a negative amount by itself. A figure takes a colour
+  only where its page says what the colour means: `tone="out"` for money that left, `tone="in"` for money that came,
+  `tone="danger"` for a figure that is itself bad news (which is now `--critical`, not `--out`). The sign and the column's
+  name carry the rest. Where a page means direction, pass `tone`; the register of cases, where a negative balance means the
+  other side is short, passes none.
+- **The mark of a state is a mark.** `StateBlock` no longer sets its icon in a tinted disc of 40 or 64 pixels. The icon
+  stands at the weight of the words beside it, in `--text-3`, or in the hue of a state that has one.
+
+### Three the lead looked into on 28 December
+
+- **The skip link is there.** A reader who finds 32 tab stops before the first row has not pressed it: `App.vue:69` holds
+  `<a class="shell__skip" href="#page">`, the first focusable thing in the shell, named in both languages, and it shows
+  itself on focus (`transform: translateY(-200%)` until `:focus`). Not a fault. If it ever reads as one, say what you
+  pressed.
+- **The tinted disc behind a state's icon is gone** (`StateBlock`), and so is the red on a negative figure that nobody
+  asked for (`FigureText`). Both are above, under "Two shared parts settled by the lead".
+- **A customer's open balance and its ageing bands can differ by one fils**, each being rounded on its own. That is a
+  calculation, which this work may not change: it is written down as decision 13 in `docs/v7/OWNER_DECISIONS.md` and
+  waits on the owner.

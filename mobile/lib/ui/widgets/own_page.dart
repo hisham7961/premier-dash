@@ -13,6 +13,7 @@ import '../../models/duties.dart' show saidOf;
 import '../../models/json.dart';
 import '../../models/reader_pages.dart';
 import '../../state/app_state.dart';
+import '../kit/head.dart';
 import 'primitives.dart';
 import 'states.dart';
 
@@ -36,7 +37,7 @@ class OwnPage extends StatelessWidget {
       if (reader == null || reader.opens(page)) return child;
 
       return Scaffold(
-        appBar: AppBar(),
+        appBar: HeadBar(),
         body: SectionedPage(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 28),

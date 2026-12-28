@@ -282,14 +282,14 @@ class _Headline extends StatelessWidget {
             note?.name(arabic) ?? strings('products.performance'),
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.muted,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 4),
           MetricText(
             revenue,
             style: theme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w500,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -403,7 +403,10 @@ class _Facts extends StatelessWidget {
           children: row(
             (id) => Text(
               performance.note(id)?.name(arabic) ?? id,
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.muted,
+                fontSize: TypeStep.zero,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -415,7 +418,7 @@ class _Facts extends StatelessWidget {
             (id) => MetricText(
               performance.figure(id),
               kind: MetricKind.count,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500),
             ),
           ),
         ),
@@ -436,7 +439,10 @@ class _Facts extends StatelessWidget {
                         'from': from.join('، '),
                       })
                     : units.first,
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.subtle,
+                  fontSize: TypeStep.zero,
+                ),
               );
             }),
           ),
@@ -516,14 +522,20 @@ class _Earnings extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               line,
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 12),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.muted,
+                fontSize: TypeStep.zero,
+              ),
             ),
           ],
           if (_returns(strings, formats) case final line when line.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
               line,
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 12),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.muted,
+                fontSize: TypeStep.zero,
+              ),
             ),
           ],
           RowNotes.single(
@@ -625,7 +637,7 @@ class _Earning extends StatelessWidget {
       children: [
         Text(
           note?.name(arabic) ?? id,
-          style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
+          style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: TypeStep.zero),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
@@ -641,7 +653,7 @@ class _Earning extends StatelessWidget {
                     decimals: 2,
                     percent: true,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w500,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   )
@@ -650,7 +662,7 @@ class _Earning extends StatelessWidget {
                     currency: metric.currency,
                     decimals: metric.displayDecimals ?? 3,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w500,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -709,7 +721,10 @@ class _Trend extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               strings('products.shortBuckets', {'buckets': buckets}),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 12),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.muted,
+                fontSize: TypeStep.zero,
+              ),
             ),
           ],
         ],
@@ -842,8 +857,8 @@ class _Stock extends StatelessWidget {
             child: Text(
               isolated(name),
               style: theme.textTheme.bodyMedium?.copyWith(
-                fontSize: 13.5,
-                fontWeight: total ? FontWeight.w700 : FontWeight.w600,
+                fontSize: TypeStep.one,
+                fontWeight: total ? FontWeight.w500 : FontWeight.w500,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -862,7 +877,10 @@ class _Stock extends StatelessWidget {
               alignment: AlignmentDirectional.centerEnd,
               child: reading(
                 held ?? Metric.missing,
-                theme.textTheme.bodyMedium?.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
+                theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: TypeStep.one,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ),
@@ -880,19 +898,28 @@ class _Stock extends StatelessWidget {
               Expanded(
                 child: Text(
                   strings('stock.warehouse'),
-                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.muted,
+                    fontSize: TypeStep.zero,
+                  ),
                 ),
               ),
               Text(
                 strings('stock.available'),
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.muted,
+                  fontSize: TypeStep.zero,
+                ),
               ),
               SizedBox(
                 width: _width,
                 child: Text(
                   strings('products.onHand'),
                   textAlign: TextAlign.end,
-                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.muted,
+                    fontSize: TypeStep.zero,
+                  ),
                 ),
               ),
             ],
@@ -935,7 +962,10 @@ class _Stock extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               note,
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11.5),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.subtle,
+                fontSize: TypeStep.zero,
+              ),
             ),
           ],
         ],

@@ -22,6 +22,7 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/assistant.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/page_certainty.dart';
 
 /// The band above the composer: one chip per file, plus a line when something needs saying.
@@ -71,7 +72,7 @@ class AttachmentBar extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: strings('assistant.filesManage'),
-                  icon: const Icon(Icons.more_horiz_rounded, size: 20),
+                  icon: const Icon(Signs.more, size: 20),
                   onPressed: onManage,
                 ),
               ],
@@ -132,7 +133,7 @@ class _FileChip extends StatelessWidget {
       onSelected: file.readable ? (_) => onToggle(file) : null,
       avatar: file.readable
           ? null
-          : Icon(Icons.error_outline_rounded, size: 16, color: PremierColors.of(context).warning),
+          : Icon(Signs.alert, size: 16, color: PremierColors.of(context).warning),
       visualDensity: VisualDensity.compact,
       label: ConstrainedBox(
         // Narrow on purpose. A wider chip looks better with one file and hides the second

@@ -13,6 +13,7 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -81,7 +82,7 @@ class _Alternatives extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         StandingLead(
           label: said('lead'),
@@ -179,7 +180,7 @@ class _Alternative extends StatelessWidget {
               ProseText(line, style: theme.textTheme.bodyMedium),
             ProseText(
               '${inLanguage(strings, review['label'], review['label_ar'])}.',
-              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
             ),
           ],
         ),

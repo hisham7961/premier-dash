@@ -25,6 +25,9 @@ import '../../models/metric.dart';
 import '../../models/what_if.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/signs.dart';
 import '../widgets/metrics.dart';
 import '../widgets/motion.dart';
 import '../widgets/primitives.dart';
@@ -34,6 +37,7 @@ import 'filter_sheet.dart';
 import 'legal/act_sheet.dart' show openPage;
 import 'legal/legal_modules.dart';
 import 'legal/paper_pieces.dart' show LinkText;
+import '../kit/mark.dart';
 
 /// The steps a reader is offered, in percentage points. Typing an exact figure is possible on
 /// the web; on a handset a row of steps is faster and cannot be mistyped.
@@ -195,7 +199,7 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
     final catalogue = _catalogue;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: Text(strings('whatIf.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -273,7 +277,7 @@ class _Body extends StatelessWidget {
     final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         business,
         Text(strings('whatIf.subtitle'), style: small),
@@ -314,7 +318,7 @@ class _Body extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              UprightIcon(Icons.info_outline_rounded, size: 15, color: colors.subtle),
+              UprightIcon(Signs.info, size: 15, color: colors.subtle),
               const SizedBox(width: 6),
               Expanded(child: Text(catalogue.volumeReason(arabic)!, style: small)),
             ],
@@ -403,8 +407,7 @@ class _Assumption extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text(lever.labelText(arabic), style: theme.textTheme.titleSmall)),
-              if (addedForYou)
-                StatusChip(strings('whatIf.addedForYou'), tone: PremierColors.of(context).info),
+              if (addedForYou) NewsMark(strings('whatIf.addedForYou'), news: News.watch),
             ],
           ),
           if (lever.touchesText(arabic) case final touches?) ...[
@@ -467,7 +470,7 @@ class _Result extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              UprightIcon(Icons.science_outlined, size: 15, color: colors.subtle),
+              UprightIcon(Signs.flask, size: 15, color: colors.subtle),
               const SizedBox(width: 6),
               Expanded(child: Text(notice, style: small)),
             ],
@@ -507,9 +510,11 @@ class _Result extends StatelessWidget {
                       Expanded(child: MetricText(cash.change!, strong: true))
                     else
                       const Spacer(),
-                    StatusChip(
+                    // A dated movement is the ordinary one and is named without colour; an undated one is
+                    // the reason a reader doubts the line under it.
+                    NewsMark(
                       strings(cash.isDated ? 'whatIf.dated' : 'whatIf.undated'),
-                      tone: cash.isDated ? PremierColors.of(context).positive : colors.muted,
+                      news: cash.isDated ? News.calm : News.watch,
                     ),
                   ],
                 ),

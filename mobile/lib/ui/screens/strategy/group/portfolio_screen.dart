@@ -12,6 +12,8 @@ import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -146,7 +148,7 @@ class _Beside extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         GroupPart(
           title: told(context, 'portfolio.beside'),
@@ -402,7 +404,7 @@ class _FactOfOne extends StatelessWidget {
     final value = fact['value'];
     final number = value == null ? null : Decimal.tryParse('$value');
     final share = shareOf(fact['coverage']);
-    final strong = Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600);
+    final strong = Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500);
     final open = desk.into(context, fact['link'], of['company_id']);
 
     final told_ = Column(
@@ -453,7 +455,7 @@ class _FactOfOne extends StatelessWidget {
                   spacing: 4,
                   children: [
                     Flexible(child: told_),
-                    const Icon(Icons.chevron_right_rounded, size: 18),
+                    const Icon(Signs.onward, size: 18),
                   ],
                 ),
               ),

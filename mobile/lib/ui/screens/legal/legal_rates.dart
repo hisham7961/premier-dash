@@ -9,6 +9,7 @@ import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -83,14 +84,14 @@ class _Rate extends StatelessWidget {
                   isolated('${title ?? rate['rule_key'] ?? rate['key'] ?? ''}'),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colors.text,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
               Text(
                 percentOf(rate['rate']),
                 style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -114,7 +115,7 @@ class _Rate extends StatelessWidget {
               strings('legal.tax.appliesTo.$applies'),
               style: small?.copyWith(
                 color: applies == 'unknown' ? colors.warning : colors.muted,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             ),
         ],
@@ -141,7 +142,7 @@ class ContestedRules extends StatelessWidget {
 
     return Notice(
       tone: PremierColors.of(context).warning,
-      icon: Icons.warning_amber_rounded,
+      icon: Signs.warning,
       title: strings('legal.tax.contested', {
         'rules': Formats(strings.locale.languageCode).list(names),
       }),

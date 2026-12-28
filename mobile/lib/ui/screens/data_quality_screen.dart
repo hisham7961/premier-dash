@@ -39,10 +39,14 @@ import '../../l10n/strings.dart';
 import '../../models/json.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/legal_links.dart';
 import 'notice_pieces.dart' show accountLink;
+import '../kit/sheet.dart' show openBareSheet;
 
 /// Worst first, `healthy` last: it is the longest list and the least interesting. The same
 /// order the web screen reads them in, so learning one client teaches the other.
@@ -145,7 +149,7 @@ class _DataQualityScreenState extends State<DataQualityScreen> {
   void _reload() => _view.currentState?.refresh();
 
   Future<void> _openFilters() async {
-    final chosen = await showModalBottomSheet<({String group, String? severity})>(
+    final chosen = await openBareSheet<({String group, String? severity})>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -168,12 +172,12 @@ class _DataQualityScreenState extends State<DataQualityScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: Text(strings('quality.title')),
         actions: [
           IconButton(
             onPressed: _openFilters,
-            icon: const UprightIcon(Icons.tune_rounded, size: 20),
+            icon: const UprightIcon(Signs.tune, size: 20),
             tooltip: strings('quality.groupLabel'),
           ),
         ],
@@ -279,7 +283,7 @@ class _Body extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         // The headline: a count of conditions needing attention, and the sentence under it
         // saying why it is not a percentage.
@@ -296,7 +300,7 @@ class _Body extends StatelessWidget {
                 formats.count((counts['confirmed'] as num?) ?? 0),
                 textDirection: TextDirection.ltr,
                 style: theme.textTheme.displaySmall?.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -569,7 +573,7 @@ class _SelectionBar extends StatelessWidget {
           ),
           end: TextButton.icon(
             onPressed: onFilters,
-            icon: const UprightIcon(Icons.tune_rounded, size: 17),
+            icon: const UprightIcon(Signs.tune, size: 17),
             label: Text(strings('quality.filter')),
             style: TextButton.styleFrom(
               padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
@@ -581,7 +585,10 @@ class _SelectionBar extends StatelessWidget {
             strings('quality.refreshedAt', {
               'at': isolated(formats.time(refreshedAt!.toIso8601String())),
             }),
-            style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5, color: colors.subtle),
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: TypeStep.zero,
+              color: colors.subtle,
+            ),
           ),
       ],
     );
@@ -658,8 +665,12 @@ class _FindingCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   where,
+                  textAlign: readersEdge(context),
                   textDirection: directionOf(where),
-                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5, color: colors.subtle),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: TypeStep.zero,
+                    color: colors.subtle,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -672,7 +683,7 @@ class _FindingCard extends StatelessWidget {
               child: Text(
                 detail,
                 textDirection: directionOf(detail),
-                style: theme.textTheme.bodyMedium?.copyWith(fontSize: 13.5),
+                style: theme.textTheme.bodyMedium?.copyWith(fontSize: TypeStep.one),
               ),
             ),
 
@@ -721,7 +732,7 @@ class _FindingCard extends StatelessWidget {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: colors.info.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(Corner.mark),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -729,15 +740,15 @@ class _FindingCard extends StatelessWidget {
                   Text(
                     strings('quality.remediation'),
                     style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
+                      fontSize: TypeStep.zero,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     remediation,
                     textDirection: directionOf(remediation),
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 12.5),
+                    style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.one),
                   ),
                 ],
               ),
@@ -754,7 +765,7 @@ class _FindingCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 strings('quality.lastVerified', {'at': isolated(formats.dateTime(verified))}),
-                style: small?.copyWith(fontSize: 11, color: colors.subtle),
+                style: small?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
               ),
             ),
         ],

@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart';
@@ -109,7 +110,7 @@ class _ReviewsState extends State<_Reviews> {
       acts: [if (ticked.isNotEmpty) putOnAct(strings, widget.library, ticked)],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           card(word('waiting'), (state) => state != 'off', empty: word('none')),
           if (hasOff) card(word('off'), (state) => state == 'off'),

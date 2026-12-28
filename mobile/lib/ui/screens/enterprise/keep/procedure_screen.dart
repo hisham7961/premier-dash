@@ -9,6 +9,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show DayField, formatsOf;
@@ -91,7 +92,7 @@ class _Procedure extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         RowsCard(
           title: isolated('${one['title']}'),
@@ -214,7 +215,7 @@ class _Procedure extends StatelessWidget {
       if (version['summary'] != null)
         ProseText(
           '${version['summary']}',
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.5),
+          style: const TextStyle(fontSize: TypeStep.two, fontWeight: FontWeight.w500, height: 1.5),
         ),
       if (paper != null) FactRow(keepSay(strings, 'paper'), value: paperNamed(strings, paper)),
       if (version['paper_has_words'] == false) ProseText(keepSay(strings, 'paperUnread')),

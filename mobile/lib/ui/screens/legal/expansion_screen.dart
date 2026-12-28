@@ -8,6 +8,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -122,7 +123,7 @@ class _StudiesState extends State<_Studies> with Acts {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ProseText(
           strings('legal.expansion.subtitle'),
@@ -174,7 +175,7 @@ class _Study extends StatelessWidget {
       children: [
         Text(
           written(wordsOf(strings, study, 'title') ?? ''),
-          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
         ),
         Text(aboutOf(strings, study), style: small),
         Text(

@@ -13,6 +13,7 @@ import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'compliance_pieces.dart' show StateChip;
@@ -57,7 +58,7 @@ class WhatItNeeds extends StatelessWidget {
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
       title: Text(
         Strings.of(context)('legal.needs.title'),
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
       ),
       // Built when it is opened, and so asked for then: one answer for every page of the center.
       children: [
@@ -83,7 +84,7 @@ class _Needs extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         for (final need in rowsOf(part?['needs']))
           Column(

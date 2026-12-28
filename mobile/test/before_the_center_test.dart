@@ -61,7 +61,7 @@ void main() {
   final shell = File('lib/ui/screens/shell_screen.dart')
       .readAsStringSync()
       .replaceAll(RegExp(r'/\*[\s\S]*?\*/|^\s*//.*$', multiLine: true), '');
-  final row = RegExp(r"Icons\.\w+,\s*'([\w.]+)',\s*(?:'([\w.-]+)'|null),\s*\(\)\s*=>\s*(\w+)\(");
+  final row = RegExp(r"Signs\.\w+,\s*'([\w.]+)',\s*(?:'([\w.-]+)'|null),\s*\(\)\s*=>\s*(\w+)\(");
   final now = {
     for (final found in row.allMatches(shell)) found.group(1)!: (found.group(2), found.group(3)!),
   };
@@ -94,7 +94,7 @@ void main() {
   test('the four tabs are the same, for the same readers, in the same order', () {
     final offered = RegExp(
       r"if \((?:_isOpen\('([\w.]+)'\)|_home\(\) case final Widget home)\)\s*\(\s*'([\w.]+)',\s*(\w+)",
-    ).allMatches(between('final tabs = <', '\n    ];'));
+    ).allMatches(between('return <(String, Widget, IconData)>[', '\n    ];'));
 
     expect([
       for (final tab in offered)

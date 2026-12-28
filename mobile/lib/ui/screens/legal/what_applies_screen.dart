@@ -15,6 +15,7 @@ import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../models/what_applies.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -170,7 +171,7 @@ class _CompanyState extends State<_Company> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (of('in_all') == 0)
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: _nothing(strings))

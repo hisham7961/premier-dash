@@ -138,6 +138,41 @@ test('a table writes each cell by its kind, and asks the server for another orde
     page.close();
 });
 
+test('a column that says the same thing on every row is said once under the table, and leaves the grid', async () => {
+    const answer = answerOf('table');
+    const block = answer.data.blocks[0];
+    for (const row of block.rows) row.cells.read_at = '2026-12-21T03:00:00+00:00';
+    const page = await open(answer);
+    const text = page.read();
+    page.close();
+
+    assert.match(text, /Read at: Dec 21, 2026, \d{1,2}:\d\d( [AP]M)?, on every row here\./);
+    // The column is gone from the head of the table, and no row prints the moment again.
+    const table = text.slice(text.indexOf('Order'), text.indexOf('Read at:'));
+    assert.doesNotMatch(table, /^Read at$/m);
+    assert.doesNotMatch(table, /Dec 21, 2026/);
+});
+
+test('a column that says one thing on most rows says it once, and only the rows that differ print theirs', async () => {
+    const answer = answerOf('table');
+    const block = answer.data.blocks[0];
+    const paid = block.rows[0].cells.state;
+    const waits = block.rows[1].cells.state;
+    block.rows = [0, 1, 2, 3, 4].map((at) => ({
+        key: `o${at}`, link: null, tone: null,
+        cells: { ...block.rows[0].cells, order: `100${at}`, state: at === 4 ? waits : paid },
+    }));
+    const page = await open(answer);
+    const text = page.read();
+    page.close();
+
+    // Said once, with its column's own name, and the column stays because one row differs.
+    assert.match(text, /State: Paid, where a row does not say otherwise\./);
+    assert.match(text, /Waits for payment/);
+    // The four rows that agree no longer print it; the one that differs does.
+    assert.equal(text.match(/Waits for payment/g).length, 1);
+});
+
 test('ways that were not planned are told in words, and the better of two things only where the server says which', async () => {
     assert.match(await shown('paths'), /Handed over, then Packed[\s\S]*?47[\s\S]*?Not planned/);
     assert.equal((await shown('beside')).match(/Better/g).length, 2);
@@ -146,8 +181,12 @@ test('ways that were not planned are told in words, and the better of two things
 test('nothing there, nothing connected, partly there and old are four things', async () => {
     assert.match(await shown('state_empty'), /Nothing happened in these days/);
     assert.match(await shown('state_unavailable'), /Nothing is connected for this yet[\s\S]*No shop is connected to this company yet[\s\S]*Connect a shop|Nothing is connected for this yet[\s\S]*No shop is connected/);
-    const partial = await shown('state_partial');
-    assert.match(partial, /Partly there/);
+    // The state of the data is a word in the command bar, with how many things there are to know; each of them is one press away.
+    const page = await open(answerOf('state_partial'));
+    assert.match(page.read(), /Partly there[\s\S]*5 things to know/);
+    await page.click('Partly there');
+    const partial = page.read();
+    page.close();
     assert.match(partial, /The bank has sent nothing for 23 days/);
     assert.match(partial, /Sales at the counter are not in these figures/);
     assert.match(partial, /for somebody with further access:\s*Margin by product/);

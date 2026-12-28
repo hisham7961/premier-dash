@@ -30,6 +30,10 @@ import '../../models/assistant.dart';
 import '../../models/papers.dart' show inLanguage, named;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
+import '../kit/signs.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/file_needs.dart';
 import '../widgets/primitives.dart';
@@ -45,6 +49,7 @@ import 'record_detail_screens.dart';
 import 'reports_screen.dart';
 import 'suppliers_screen.dart';
 import 'workforce/parts/behind_it.dart' show BehindIt;
+import '../kit/sheet.dart' show openBareSheet;
 
 /// Everything the screen needs to open: whether the assistant may be used, and what has been
 /// asked before.
@@ -72,7 +77,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings('assistant.title'))),
+      appBar: HeadBar(title: Text(strings('assistant.title'))),
       body: AsyncView<_Opening>(
         key: _view,
         load: () async {
@@ -82,7 +87,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
           return (status: status, conversations: conversations);
         },
         builder: (context, opening, state) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          padding: pageRoom(context),
           children: [
             if (!opening.status.ready)
               SectionCard(
@@ -97,7 +102,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: opening.status.ready ? () => _open(null) : null,
-              icon: const Icon(Icons.add_comment_outlined, size: 18),
+              icon: const Icon(Signs.talkAdd, size: 18),
               label: Text(strings('assistant.new')),
             ),
             if (legalLink(
@@ -136,6 +141,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       overflow: TextOverflow.ellipsis,
                       // The title is the reader's own first question, which may run the
                       // other way from the interface.
+                      textAlign: readersEdge(context),
                       textDirection: directionOf(conversation.title),
                     ),
                     subtitle: Text(
@@ -143,7 +149,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                         'n': '${conversation.messageCount}',
                       }),
                     ),
-                    trailing: const Icon(Icons.chevron_right_rounded),
+                    trailing: const Icon(Signs.onward),
                     onTap: () => _open(conversation.id),
                   ),
                 ),
@@ -154,11 +160,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
   }
 
   Future<void> _open(int? id) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            ConversationScreen(auth: widget.auth, filters: widget.filters, conversation: id),
-      ),
+    await openPage<void>(
+      context,
+      ConversationScreen(auth: widget.auth, filters: widget.filters, conversation: id),
     );
     if (!mounted) return;
     _view.currentState?.refresh();
@@ -951,7 +955,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   Future<void> _manage() async {
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -1033,7 +1037,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     final colors = PremierColors.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(widget.about?.title ?? strings('assistant.title')),
         actions: [
           // Only once there is something to delete. A conversation is the reader's own
@@ -1042,7 +1046,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           if (_id != null)
             IconButton(
               tooltip: strings('assistant.delete'),
-              icon: const Icon(Icons.delete_outline_rounded, size: 20),
+              icon: const Icon(Signs.trash, size: 20),
               onPressed: _sending ? null : _remove,
             ),
         ],
@@ -1223,7 +1227,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                 height: 18,
                                 child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                               )
-                            : const Icon(Icons.attach_file_rounded, size: 20),
+                            : const Icon(Signs.clip, size: 20),
                       ),
                     // Only where the owner's gateway has a model approved to hear confidential
                     // audio. A microphone that is always there and always refuses is worse than
@@ -1242,7 +1246,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                         padding: EdgeInsets.zero,
                         onPressed: _canListen ? _listen : null,
-                        icon: const Icon(Icons.mic_rounded, size: 20),
+                        icon: const Icon(Signs.mic, size: 20),
                       ),
                     Expanded(
                       child: Semantics(
@@ -1396,7 +1400,7 @@ class AnswerTurn extends StatelessWidget {
                         period,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.subtle,
-                          fontSize: 11.5,
+                          fontSize: TypeStep.zero,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -1409,7 +1413,7 @@ class AnswerTurn extends StatelessWidget {
                         textDirection: TextDirection.ltr,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.subtle,
-                          fontSize: 11.5,
+                          fontSize: TypeStep.zero,
                         ),
                       ),
                   ],
@@ -1421,7 +1425,7 @@ class AnswerTurn extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: 320),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(Corner.inner),
               ),
               // The reader's own words, which may run the other way from the interface: a
               // question typed in English on an Arabic phone is laid out as English, or its
@@ -1452,7 +1456,7 @@ class AnswerTurn extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.attach_file_rounded, size: 13, color: colors.muted),
+                          Icon(Signs.clip, size: 13, color: colors.muted),
                           const SizedBox(width: 2),
                           ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 220),
@@ -1538,7 +1542,7 @@ class AnswerTurn extends StatelessWidget {
                     facts,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.subtle,
-                      fontSize: 11.5,
+                      fontSize: TypeStep.zero,
                     ),
                   ),
                 ),
@@ -1554,7 +1558,7 @@ class AnswerTurn extends StatelessWidget {
                         : strings('assistant.readAloud'),
                     onPressed: onRead,
                     icon: Icon(
-                      reading ? Icons.stop_circle_outlined : Icons.volume_up_rounded,
+                      reading ? Signs.stop : Signs.sound,
                       size: 18,
                       color: reading ? PremierColors.of(context).brand : colors.subtle,
                     ),
@@ -1763,9 +1767,8 @@ class AnswerBlockView extends StatelessWidget {
           margin: const EdgeInsets.symmetric(vertical: 6),
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: tone.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: tone.withValues(alpha: 0.28)),
+            color: context.shades.up,
+            borderRadius: BorderRadius.circular(Corner.mark),
           ),
           child: Text(
             block.text,
@@ -1841,7 +1844,7 @@ class _ReportCardState extends State<_ReportCard> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Corner.inner),
         border: Border.all(color: colors.subtle.withValues(alpha: 0.4)),
       ),
       child: Column(
@@ -1902,11 +1905,9 @@ class _ReportCardState extends State<_ReportCard> {
     // screen that cannot load.
     if (filters == null) return;
 
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            ReportsScreen(auth: widget.auth, filters: filters, opening: widget.report.key),
-      ),
+    openPage<void>(
+      context,
+      ReportsScreen(auth: widget.auth, filters: filters, opening: widget.report.key),
     );
   }
 
@@ -2119,10 +2120,10 @@ class _SourceChip extends StatelessWidget {
     };
 
     return ActionChip(
-      avatar: Icon(open == null ? Icons.description_outlined : Icons.link_rounded, size: 15),
+      avatar: Icon(open == null ? Signs.paper : Signs.link, size: 15),
       label: Text(
         name,
-        style: const TextStyle(fontSize: 12),
+        style: const TextStyle(fontSize: TypeStep.zero),
         textDirection: directionOf(source.label),
       ),
       onPressed: open,
@@ -2131,7 +2132,7 @@ class _SourceChip extends StatelessWidget {
   }
 
   void _push(BuildContext context, Widget screen) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    openPage<void>(context, screen);
   }
 }
 
@@ -2154,13 +2155,9 @@ class AskButton extends StatelessWidget {
     final strings = Strings.of(context);
 
     return IconButton(
-      icon: const Icon(Icons.auto_awesome_outlined),
+      icon: const Icon(Signs.sparkle),
       tooltip: strings('nav.assistant'),
-      onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => AssistantScreen(auth: auth, filters: filters),
-        ),
-      ),
+      onPressed: () => openPage<void>(context, AssistantScreen(auth: auth, filters: filters)),
     );
   }
 }

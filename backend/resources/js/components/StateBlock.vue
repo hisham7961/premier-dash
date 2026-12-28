@@ -89,16 +89,14 @@ if (props.page) useWindowName(() => [titled()]);
 }
 .state.state--loading > * { grid-column: 1; }
 .state__row { height: 16px; }
+/* The mark of a state is a mark, not a badge: no disc, no tint, the weight of the words beside it. */
 .state > .state__icon {
     grid-column: 1;
     grid-row: 1;
-    width: 40px;
-    height: 40px;
-    border-radius: var(--corner-pill);
     display: grid;
     place-items: center;
-    background: var(--up);
-    color: var(--text-2);
+    padding-block-start: 0.15em;
+    color: var(--text-3);
 }
 .state > .state__icon--forbidden,
 .state > .state__icon--offline { color: var(--watch); }
@@ -125,7 +123,7 @@ if (props.page) useWindowName(() => [titled()]);
 .state__sign { flex: none; color: var(--text-3); }
 /* All there is on the page: larger, and where a page begins. */
 .state--page { gap: var(--space-2) var(--space-4); max-width: 720px; padding: var(--space-7) var(--space-5); }
-.state--page > .state__icon { width: 64px; height: 64px; grid-row: 1 / span 2; background: var(--tile); }
+.state--page > .state__icon { grid-row: 1 / span 2; align-self: start; }
 .state--page .state__title { font-size: var(--type-4); font-weight: 400; }
 .state:not(.state--line) > :deep(.btn),
 .state:not(.state--line) > .btn { margin-block-start: var(--space-3); }

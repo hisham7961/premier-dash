@@ -1,0 +1,143 @@
+/// The names of the icons, and the only file that says where they come from: Lucide (ISC), whose font is
+/// cut down to these when the app is built.
+///
+/// A name says what the icon means here. Those in [onwards] point the way the reader goes, so they turn round in
+/// Arabic; every other one depicts something, and a line that rises must not fall in another language.
+library;
+
+import 'package:lucide_icons_flutter/lucide_icons.dart' show LucideIcons;
+import 'package:lucide_icons_flutter/lucide_icons_300.dart' show LucideIcons300;
+import 'package:material_ui/material_ui.dart' show IconData;
+
+abstract final class Signs {
+  static const IconData check = LucideIcons300.check;
+  static const IconData close = LucideIcons300.x;
+  static const IconData onward = LucideIcons300.chevronRightDir;
+  static const IconData back = LucideIcons300.chevronLeftDir;
+  static const IconData goBack = LucideIcons300.arrowLeftDir;
+  static const IconData goOn = LucideIcons300.arrowRightDir;
+  static const IconData openIn = LucideIcons300.arrowUpRightDir;
+  static const IconData down = LucideIcons300.chevronDown;
+  static const IconData up = LucideIcons300.chevronUp;
+  static const IconData upDown = LucideIcons300.chevronsUpDown;
+  static const IconData north = LucideIcons300.arrowUp;
+  static const IconData south = LucideIcons300.arrowDown;
+  static const IconData mic = LucideIcons300.mic;
+  static const IconData search = LucideIcons300.search;
+  static const IconData add = LucideIcons300.plus;
+  static const IconData remove = LucideIcons300.minus;
+  static const IconData clock = LucideIcons300.clock3;
+  static const IconData info = LucideIcons300.info;
+  static const IconData tune = LucideIcons300.slidersHorizontal;
+  static const IconData sparkle = LucideIcons300.sparkles;
+  static const IconData moreDown = LucideIcons300.ellipsisVertical;
+  static const IconData more = LucideIcons300.ellipsis;
+  static const IconData alert = LucideIcons300.circleAlert;
+  static const IconData warning = LucideIcons300.triangleAlert;
+  static const IconData sync = LucideIcons300.refreshCw;
+  static const IconData syncOff = LucideIcons300.refreshCwOff;
+  static const IconData help = LucideIcons300.circleQuestionMark;
+  static const IconData sound = LucideIcons300.volume2;
+  static const IconData stop = LucideIcons300.circleStop;
+  static const IconData play = LucideIcons300.play;
+  static const IconData pause = LucideIcons300.pause;
+  static const IconData lock = LucideIcons300.lock;
+  static const IconData talk = LucideIcons300.messagesSquare;
+  static const IconData trash = LucideIcons300.trash2;
+  static const IconData checkCircle = LucideIcons300.circleCheck;
+  static const IconData bookmark = LucideIcons300.bookmark;
+  static const IconData bookmarkAdd = LucideIcons300.bookmarkPlus;
+  static const IconData eye = LucideIcons300.eye;
+  static const IconData eyeOff = LucideIcons300.eyeOff;
+  static const IconData circle = LucideIcons300.circle;
+  static const IconData picked = LucideIcons300.circleDot;
+  static const IconData ban = LucideIcons300.ban;
+  static const IconData clip = LucideIcons300.paperclip;
+  static const IconData wifiOff = LucideIcons300.wifiOff;
+  static const IconData home = LucideIcons300.layoutDashboard;
+  static const IconData power = LucideIcons300.power;
+  static const IconData network = LucideIcons300.network;
+  static const IconData checked = LucideIcons300.clipboardCheck;
+  static const IconData copy = LucideIcons300.copy;
+  static const IconData trendUp = LucideIcons300.trendingUp;
+  static const IconData swap = LucideIcons300.arrowLeftRight;
+  static const IconData swapDown = LucideIcons300.arrowDownUp;
+  static const IconData paper = LucideIcons300.fileText;
+  static const IconData settings = LucideIcons300.settings;
+  static const IconData send = LucideIcons300.sendDir;
+  static const IconData flask = LucideIcons300.flaskConical;
+  static const IconData rules = LucideIcons300.listChecks;
+  static const IconData bell = LucideIcons300.bell;
+  static const IconData truck = LucideIcons300.truck;
+  static const IconData tag = LucideIcons300.tag;
+  static const IconData share = LucideIcons300.share;
+  static const IconData stock = LucideIcons300.boxes;
+  static const IconData box = LucideIcons300.package;
+  static const IconData insight = LucideIcons300.chartNoAxesCombined;
+  static const IconData sum = LucideIcons300.sigma;
+  static const IconData download = LucideIcons300.download;
+  static const IconData cloudOff = LucideIcons300.cloudOff;
+  static const IconData wallet = LucideIcons300.wallet;
+  static const IconData warehouse = LucideIcons300.warehouse;
+  static const IconData key = LucideIcons300.keyRound;
+  static const IconData verified = LucideIcons300.badgeCheck;
+  static const IconData rows = LucideIcons300.table2;
+  static const IconData ruler = LucideIcons300.ruler;
+  static const IconData cart = LucideIcons300.shoppingCart;
+  static const IconData shield = LucideIcons300.shield;
+  static const IconData quote = LucideIcons300.handCoins;
+  static const IconData receipt = LucideIcons300.receiptText;
+  static const IconData radar = LucideIcons300.radar;
+  static const IconData pin = LucideIcons300.pin;
+  static const IconData camera = LucideIcons300.camera;
+  static const IconData phone = LucideIcons300.smartphone;
+  static const IconData personAdd = LucideIcons300.userPlus;
+  static const IconData percent = LucideIcons300.percent;
+  static const IconData people = LucideIcons300.users;
+  static const IconData robot = LucideIcons300.bot;
+  static const IconData openOut = LucideIcons300.externalLinkDir;
+  static const IconData grow = LucideIcons300.maximize2;
+  static const IconData shrink = LucideIcons300.minimize2;
+  static const IconData book = LucideIcons300.bookOpen;
+  static const IconData map = LucideIcons300.map;
+  static const IconData leave = LucideIcons300.logOutDir;
+  static const IconData lockReset = LucideIcons300.rotateCcwKey;
+  static const IconData link = LucideIcons300.link;
+  static const IconData inbox = LucideIcons300.inbox;
+  static const IconData personCheck = LucideIcons300.userCheck;
+  static const IconData hourglass = LucideIcons300.hourglass;
+  static const IconData history = LucideIcons300.history;
+  static const IconData shieldAlert = LucideIcons300.shieldAlert;
+  static const IconData archive = LucideIcons300.folderArchive;
+  static const IconData folder = LucideIcons300.folderOpen;
+  static const IconData flag = LucideIcons300.flag;
+  static const IconData fingerprint = LucideIcons300.fingerprint;
+  static const IconData pencil = LucideIcons300.pencil;
+  static const IconData grip = LucideIcons300.gripVertical;
+  static const IconData pie = LucideIcons300.chartPie;
+  static const IconData minusCircle = LucideIcons300.circleMinus;
+  static const IconData server = LucideIcons300.server;
+  static const IconData period = LucideIcons300.calendarRange;
+  static const IconData calendar = LucideIcons300.calendar;
+  static const IconData grid = LucideIcons300.layoutGrid;
+  static const IconData cross = LucideIcons300.circleX;
+  static const IconData building = LucideIcons300.building2;
+  static const IconData scale = LucideIcons300.scale;
+  static const IconData badge = LucideIcons300.idCard;
+  static const IconData stamp = LucideIcons300.stamp;
+  static const IconData fork = LucideIcons300.split;
+  static const IconData talkAdd = LucideIcons300.messageSquarePlus;
+  static const IconData tree = LucideIcons300.listTree;
+  static const IconData bank = LucideIcons300.landmark;
+  static const IconData filter = LucideIcons300.funnel;
+  static const IconData columns = LucideIcons300.chartColumn;
+  static const IconData layers = LucideIcons300.layers;
+  static const IconData target = LucideIcons300.target;
+  static const IconData idea = LucideIcons300.lightbulb;
+
+  /// The ones that turn round with the reader.
+  static const onwards = [onward, back, goBack, goOn, openIn, send, openOut, leave];
+
+  /// Has a release carry of each font only the icons that are drawn. Called where the app starts.
+  static void trim() => LucideIcons.forceCompileTimeTreeShaking();
+}

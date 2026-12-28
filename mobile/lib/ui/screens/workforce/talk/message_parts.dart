@@ -177,7 +177,7 @@ class MessageWhole extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Corner.inner),
         border: Border.all(color: PremierColors.of(context).subtle.withValues(alpha: 0.3)),
       ),
       child: Column(

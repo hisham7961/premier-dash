@@ -24,6 +24,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/assistant.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/answer_offer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -704,7 +705,7 @@ void main() {
         find.text('This conversation covers a company your account no longer has access to.'),
         findsOneWidget,
       );
-      expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
+      expect(find.byIcon(Signs.lock), findsOneWidget);
       expect(
         find.text('Try again'),
         findsNothing,
@@ -723,7 +724,7 @@ void main() {
 
       expect(find.text('No connection'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
-      expect(find.byIcon(Icons.wifi_off_rounded), findsOneWidget);
+      expect(find.byIcon(Signs.wifiOff), findsOneWidget);
     });
 
     testWidgets('a server failure offers the retry and says nothing about permission', (

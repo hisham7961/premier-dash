@@ -9,6 +9,7 @@ import '../../../models/closing.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -33,7 +34,7 @@ class ClosingPast extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (versions.isNotEmpty) _Versions(versions, desk: desk, one: one),
         AsyncSection<Json>(

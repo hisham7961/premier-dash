@@ -13,6 +13,7 @@ import '../../core/env.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 
 class UpdateScreen extends StatelessWidget {
   const UpdateScreen({super.key, required this.auth});
@@ -35,7 +36,7 @@ class UpdateScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  appIsTooOld ? Icons.system_update_rounded : Icons.cloud_off_rounded,
+                  appIsTooOld ? Signs.download : Signs.cloudOff,
                   size: 52,
                   color: PremierColors.of(context).warning,
                 ),

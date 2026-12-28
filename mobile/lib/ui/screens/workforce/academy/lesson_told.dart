@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../parts/asking.dart' show QuietLine;
 import '../parts/moments.dart';
@@ -31,7 +32,7 @@ class LessonTold extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         linesCard(word('advised'), [
           ProseText(written('${one['recommended']}')),
@@ -58,7 +59,7 @@ class LessonTold extends StatelessWidget {
         ]),
         linesCard(word('cause'), [
           if (wordOf(strings, one['cause']) case final cause?)
-            ProseText(cause, style: theme.bodyLarge?.copyWith(fontWeight: FontWeight.w600))
+            ProseText(cause, style: theme.bodyLarge?.copyWith(fontWeight: FontWeight.w500))
           else
             QuietLine(word('causeNone')),
           if (one['cause_note'] case final String note) ProseText(written(note)),

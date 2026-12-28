@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
 import 'legal_screen.dart';
@@ -645,7 +646,7 @@ void main() {
       for (final act in const ['Confirm', 'Actions', 'Follow', 'It is the same']) {
         expect(screen.lines, isNot(contains(act)));
       }
-      expect(find.byIcon(Icons.more_vert_rounded), findsNothing);
+      expect(find.byIcon(Signs.moreDown), findsNothing);
     });
   });
 

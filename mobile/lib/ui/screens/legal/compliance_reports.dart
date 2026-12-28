@@ -12,6 +12,8 @@ import '../../../models/exports.dart';
 import '../../../models/forecast.dart' show ForecastCandidate;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
+import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/file_needs.dart';
 import '../../widgets/primitives.dart';
@@ -115,7 +117,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           if (widget.only == null && kept.isNotEmpty)
             RowsCard(
@@ -247,7 +249,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
         PressField(
           label: strings('filters.title'),
           value: _summary(strings, known, report),
-          icon: Icons.tune_rounded,
+          icon: Signs.tune,
           onTap: () => _narrow(context, known, report),
           onClear: _narrowed.values.every((one) => one == null || (one is List && one.isEmpty))
               ? null
@@ -572,7 +574,7 @@ class _CostPanelState extends State<CostPanel> {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 14,
+    spacing: Space.two,
     children: [
       AsyncSection<Json>(load: widget.desk.repository.costs, panel: true, builder: _figures),
       if (widget.desk.can('targets.view') && widget.desk.can('finance.view_expenses'))
@@ -609,7 +611,7 @@ class _CostPanelState extends State<CostPanel> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: word('incurred'),
@@ -625,8 +627,8 @@ class _CostPanelState extends State<CostPanel> {
         FigureStrip(
           basis: true,
           figures: [
-            Figure(word('committed'), Metric.from(data['committed'])),
-            Figure(word('forecast', {'months': meta['horizon_months']}), forecast),
+            StripFigure(word('committed'), Metric.from(data['committed'])),
+            StripFigure(word('forecast', {'months': meta['horizon_months']}), forecast),
           ],
         ),
         if (tried.isNotEmpty)
@@ -668,7 +670,7 @@ class _CostPanelState extends State<CostPanel> {
               wrongBy,
               currency: forecast.currency,
               decimals: forecast.decimals,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 15),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
             ),
       lines: [
         if (one.method == forecast.meta['method']) strings('legal.compliance.cost.methodUsed'),
@@ -723,7 +725,7 @@ class _CostPanelState extends State<CostPanel> {
       figure: MoneyText(
         row['amount'],
         currency: row['currency'] as String?,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 15),
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
       ),
       lines: [
         together(strings, [

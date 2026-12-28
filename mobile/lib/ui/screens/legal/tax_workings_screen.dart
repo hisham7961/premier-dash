@@ -9,6 +9,7 @@ import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/states.dart';
@@ -124,7 +125,7 @@ class _WorkingState extends State<_Working> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ChoiceMenu<String>(
           value: _kind,
@@ -180,7 +181,7 @@ class _WorkingState extends State<_Working> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: said('lead'),

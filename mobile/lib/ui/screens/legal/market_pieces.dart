@@ -12,6 +12,9 @@ import '../../../models/legal_products.dart' show plainDecimal;
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
+import '../../kit/panes.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -19,6 +22,7 @@ import 'compliance_pieces.dart' show signalColor;
 import 'legal_modules.dart';
 import 'paper_pieces.dart';
 import 'searched_list.dart';
+import '../../kit/segments.dart';
 
 extension Rights on AuthController {
   bool may(String permission) => user?.can(permission) ?? false;
@@ -61,11 +65,11 @@ class _PlainPageState extends State<PlainPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(widget.title)),
+    appBar: HeadBar(title: ScreenTitle(widget.title)),
     floatingActionButton: switch (widget.adding) {
       final adding? => FloatingActionButton.extended(
         onPressed: () => _add(adding),
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(Signs.add),
         label: Text(adding.label),
       ),
       null => null,
@@ -73,11 +77,11 @@ class _PlainPageState extends State<PlainPage> {
     body: SectionedPage(
       key: _page,
       // The last row stays clear of the button that floats over the page.
-      padding: SectionedPage.pagePadding.copyWith(bottom: widget.adding == null ? null : 92),
+      padding: pageRoom(context, below: widget.adding == null ? 28 : 92),
       child: Builder(
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: widget.regions(context),
         ),
       ),
@@ -154,10 +158,10 @@ class StandingLead extends StatelessWidget {
 }
 
 IconData? markOf(Signal signal) => switch (signal) {
-  Signal.positive => Icons.check_circle_outline_rounded,
-  Signal.danger => Icons.error_outline_rounded,
-  Signal.warning => Icons.warning_amber_rounded,
-  Signal.info => Icons.info_outline_rounded,
+  Signal.positive => Signs.checkCircle,
+  Signal.danger => Signs.alert,
+  Signal.warning => Signs.warning,
+  Signal.info => Signs.info,
   Signal.none => null,
 };
 
@@ -250,7 +254,7 @@ class WaysOn extends StatelessWidget {
                       : Text(
                           isolated(way.figure!),
                           style: theme.textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                             color: signalColor(context, way.signal),
                           ),
                         ),
@@ -389,13 +393,10 @@ class _FindListState extends State<FindList> {
       spacing: 10,
       children: [
         if (widget.segments case (final name, final values)?)
-          SegmentedButton<String>(
-            segments: [
-              for (final (value, words) in values) ButtonSegment(value: value, label: Text(words)),
-            ],
-            selected: {_narrowed[name] ?? ''},
-            showSelectedIcon: false,
-            onSelectionChanged: (chosen) => _narrow({..._narrowed, name: chosen.first}),
+          Segments<String>(
+            choices: [for (final (value, words) in values) (value, words)],
+            chosen: _narrowed[name] ?? '',
+            onChoose: (chosen) => _narrow({..._narrowed, name: chosen}),
           ),
         if (widget.hint case final hint?)
           SearchField(
@@ -519,7 +520,7 @@ class RecordRow extends StatelessWidget {
     final name = ProseText(
       title,
       style: theme.textTheme.titleMedium?.copyWith(
-        fontSize: 15,
+        fontSize: TypeStep.two,
         color: quiet ? PremierColors.of(context).muted : null,
       ),
     );

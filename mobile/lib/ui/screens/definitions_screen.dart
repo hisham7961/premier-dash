@@ -17,6 +17,9 @@ import '../../l10n/strings.dart';
 import '../../models/definitions.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/field.dart' show FindField;
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../widgets/metric_hint.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -49,7 +52,7 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> {
     final colors = PremierColors.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings('definitions.title'))),
+      appBar: HeadBar(title: Text(strings('definitions.title'))),
       body: AsyncView<DefinitionsAnswer>(
         key: _view,
         load: widget.auth.analytics.definitionCatalogue,
@@ -61,23 +64,17 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> {
           return RefreshIndicator(
             onRefresh: () async => _view.currentState?.refresh(),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              padding: pageRoom(context),
               children: [
                 Text(
                   strings('definitions.intro'),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
                 ),
                 const SizedBox(height: 12),
-                TextField(
+                FindField(
+                  says: strings('app.search'),
                   controller: _search,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    hintText: strings('app.search'),
-                    prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                    isDense: true,
-                  ),
-                  // Filtered as the reader types. The catalogue arrives whole in one answer,
-                  // so there is nothing to fetch and no reason to make them press enter.
+                  // The catalogue arrives whole in one answer, so it is narrowed as the reader types.
                   onChanged: (value) => setState(() => _query = value),
                 ),
                 const SizedBox(height: 6),
@@ -88,7 +85,7 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> {
                       'n': '${matching.length}',
                     }),
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: 11.5, color: colors.subtle),
+                        ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
                   ),
                 ),
                 if (matching.isEmpty)
@@ -107,7 +104,7 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> {
                       note,
                       textDirection: directionOf(note),
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: 11.5, color: colors.subtle),
+                          ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
                     ),
                   ),
               ],
@@ -157,7 +154,7 @@ class _DefinitionCard extends StatelessWidget {
           definition.key,
           textDirection: TextDirection.ltr,
           style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(fontSize: 11, color: colors.subtle),
+              ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
         ),
         // The same body the hint sheet shows beside the figure itself. One rendering of one
         // entry, so the index and the sheet cannot drift into explaining the same figure

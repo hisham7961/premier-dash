@@ -19,6 +19,14 @@ import '../../models/metric.dart';
 import '../../models/records.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/figure.dart' show Figure, FigureSize;
+import '../kit/head.dart';
+import '../kit/mark.dart';
+import '../kit/page/record.dart';
+import '../kit/signs.dart';
+import '../kit/tile.dart' show Tile;
+import '../kit/page/statement.dart';
+import '../kit/panes.dart';
 import '../widgets/metrics.dart';
 import '../widgets/own_page.dart';
 import '../widgets/performance.dart';
@@ -26,6 +34,7 @@ import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'ask_sheet.dart';
 import 'filter_sheet.dart';
+import 'record_news.dart';
 import 'legal/crossing_link.dart';
 import 'legal/product_markets_card.dart';
 
@@ -164,7 +173,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       auth: widget.auth,
       page: widget.kind.name,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: HeadBar(
           title: ScreenTitle(widget.title),
           actions: [
             if (widget.filters != null && widget.askKind != null)
@@ -193,7 +202,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             }
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              padding: pageRoom(context),
               children: switch (kind) {
                 RecordKind.order => _order(context, data),
                 RecordKind.invoice => _invoice(context, data),
@@ -219,18 +228,32 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     final items = (data['items'] as List?) ?? const [];
 
     return [
-      SectionCard(
+      // Whose order it is and what it comes to, in the first view: the total was the third card down, under the
+      // facts and over the lines, so the question a reader opens an order to answer was a scroll away. The state
+      // stands beside it, and only where it is not the usual one.
+      SubjectHead(
+        '${customer['name'] ?? '—'}',
+        kind:
+            '${widget.auth.terminology.term('orders', strings('orders.title'), arabic: strings.isArabic)} · ${widget.title}',
+        about: formats.dateTime(data['date_order'] as String?),
+        states: [
+          if (state.isNotEmpty && orderNews(state) != News.calm)
+            NewsMark(strings.or('orders.states.$state', state), news: orderNews(state)),
+        ],
+        figure: Figure(
+          _Totals._of(
+            data['amount_total'],
+            currency: currency,
+            decimals: moneyDecimals([data['currency_decimals'] as int?]),
+          ),
+          size: FigureSize.lead,
+        ),
+      ),
+      Tile(
         title: strings('details.title'),
-        trailing: state.isEmpty
-            ? null
-            : StatusChip(
-                strings.or('orders.states.$state', state),
-                tone: _orderTone(context, state),
-              ),
         child: _Fields([
           ..._source(context, data),
           (_customerLabel(strings, 'orders.customer'), _text(customer['name'])),
-          (strings('orders.date'), _text(formats.dateTime(data['date_order'] as String?))),
           (strings('orders.salesperson'), _text(data['salesperson'])),
           (strings('orders.reference'), _text(data['customer_reference'])),
           (strings('orders.delivery'), _chip(strings, 'orders.delivery.', data['delivery_status'])),
@@ -266,31 +289,47 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     final items = (data['items'] as List?) ?? const [];
 
     return [
-      SectionCard(
+      // Whom it is owed by, what it comes to, and whether it is late: the three things a reader opens an invoice
+      // for, in the first view. A credit note says so here, because it changes what the figure under it means.
+      SubjectHead(
+        '${customer['name'] ?? '—'}',
+        kind: strings('invoices.title'),
+        about: strings('invoices.due', {'date': formats.date(data['due_date'] as String?)}),
+        states: [
+          if (data['is_credit_note'] == true)
+            NewsMark(strings('invoices.creditNote'), sign: Signs.back),
+          if (overdue != null && overdue > 0)
+            NewsMark(strings.plural('invoices.overdueBy', overdue), news: News.critical)
+          else if (payment != null && invoicePaymentNews(payment) != News.calm)
+            NewsMark(
+              strings.or('invoices.paymentStates.$payment', payment),
+              news: invoicePaymentNews(payment),
+            ),
+        ],
+        figure: Figure(
+          _Totals._of(
+            data['amount_total'],
+            currency: currency,
+            decimals: moneyDecimals([data['currency_decimals'] as int?]),
+          ),
+          size: FigureSize.lead,
+        ),
+      ),
+      Tile(
         title: strings('details.title'),
-        trailing: payment == null
-            ? (state.isEmpty ? null : StatusChip(strings.or('invoices.states.$state', state)))
-            : StatusChip(
-                strings.or('invoices.paymentStates.$payment', payment),
-                tone: _paymentTone(context, payment),
-              ),
         child: _Fields([
           ..._source(context, data),
           (_customerLabel(strings, 'invoices.customer'), _text(customer['name'])),
           if (data['is_credit_note'] == true)
             (strings('invoices.type'), _text(strings('invoices.creditNote'))),
           (strings('invoices.date'), _text(formats.date(data['invoice_date'] as String?))),
-          (
-            strings('invoices.dueDate'),
-            overdue != null && overdue > 0
-                ? _StatusValue(
-                    text: formats.date(data['due_date'] as String?),
-                    chip: strings.plural('invoices.overdueBy', overdue),
-                    tone: PremierColors.of(context).negative,
-                  )
-                : _text(formats.date(data['due_date'] as String?)),
-          ),
+          (strings('invoices.dueDate'), _text(formats.date(data['due_date'] as String?))),
           (strings('invoices.state'), _text(strings.or('invoices.states.$state', state))),
+          if (payment != null)
+            (
+              strings('invoices.paymentState'),
+              _text(strings.or('invoices.paymentStates.$payment', payment)),
+            ),
           (strings('invoices.source'), _text(data['source_document'])),
           (strings('details.syncedAt'), _text(formats.dateTime(data['synced_at'] as String?))),
         ]),
@@ -378,7 +417,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           Text(
             strings('ledger.note'),
             style: theme.textTheme.bodySmall?.copyWith(
-              fontSize: 11.5,
+              fontSize: TypeStep.zero,
               color: PremierColors.of(context).subtle,
             ),
           ),
@@ -403,7 +442,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                 Expanded(
                   child: Text(
                     strings('ledger.balanceShown'),
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                    style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -412,8 +451,8 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                   currency: '${ledger['currency'] ?? ''}',
                   decimals: decimals,
                   style: theme.textTheme.bodyLarge?.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontSize: TypeStep.one,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -488,8 +527,10 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                     padding: const EdgeInsets.only(top: 6),
                     child: ProseText(
                       '${remark[strings.locale.languageCode] ?? remark['en'] ?? ''}',
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: 11.5, color: PremierColors.of(context).subtle),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontSize: TypeStep.zero,
+                        color: PremierColors.of(context).subtle,
+                      ),
                     ),
                   ),
               ],
@@ -548,10 +589,9 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       // warehouse panel above already carries it, broken down and totalled.
       SectionCard(
         title: strings('products.catalogue'),
-        trailing: StatusChip(
-          strings(active ? 'products.active' : 'products.inactive'),
-          tone: active ? PremierColors.of(context).positive : null,
-        ),
+        // A product that is still sold is the usual case and says nothing; one that has been
+        // withdrawn from the catalogue is what a reader needs to see.
+        trailing: active ? null : NewsMark(strings('products.inactive'), news: News.watch),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -603,7 +643,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
               Text(
                 strings('products.catalogueCost'),
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: PremierColors.of(context).subtle, fontSize: 11.5),
+                    ?.copyWith(color: PremierColors.of(context).subtle, fontSize: TypeStep.zero),
               ),
             ],
           ],
@@ -638,27 +678,39 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     final reason = '${(arabic ? data['settles_reason_ar'] : data['settles_reason']) ?? ''}';
 
+    final inbound = data['payment_type'] == 'inbound';
+
     return [
-      SectionCard(
-        title: strings('details.title'),
-        trailing: StatusChip(
-          strings(data['payment_type'] == 'inbound' ? 'payments.inbound' : 'payments.outbound'),
-          tone: data['payment_type'] == 'inbound' ? PremierColors.of(context).positive : null,
+      // Whom the money moved with and how much of it, in the first view. The amount was a row among nine facts
+      // with its label on the other side of the line; it is the figure of the record now, drawn in the colour
+      // the system keeps for money in and money out, with the word beside it.
+      SubjectHead(
+        '${partner['name'] ?? '—'}',
+        kind: strings('payments.title'),
+        about: formats.facts([
+          strings(inbound ? 'payments.inbound' : 'payments.outbound'),
+          formats.date(data['date'] as String?),
+        ]),
+        states: [
+          if (paymentNews(state) != News.calm)
+            NewsMark(strings.or('payments.states.$state', state), news: paymentNews(state)),
+        ],
+        figure: Figure(
+          _Totals._of(
+            data['amount'],
+            currency: data['currency'] as String?,
+            decimals: moneyDecimals([data['currency_decimals']]),
+          ),
+          size: FigureSize.lead,
+          tone: inbound ? context.shades.inflow : context.shades.outflow,
         ),
+      ),
+      Tile(
+        title: strings('details.title'),
         child: _Fields([
           ..._source(context, data),
           (strings('payments.partner'), _text(partner['name'])),
           (strings('payments.date'), _text(formats.date(data['date'] as String?))),
-          (
-            strings('payments.amount'),
-            MoneyText(
-              data['amount'],
-              currency: data['currency'] as String?,
-              decimals: moneyDecimals([data['currency_decimals']]),
-              style: Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
-            ),
-          ),
           (strings('payments.state'), _text(strings.or('payments.states.$state', state))),
           if (journal.isNotEmpty)
             (strings('payments.journal'), _text(strings.or('payments.journals.$journal', journal))),
@@ -726,27 +778,40 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     final late = data['is_late'] == true;
 
     return [
-      SectionCard(
+      // Whom the movement is for, what kind it is and when it is due or was done. A transfer carries no money,
+      // so what leads it is the day: the one thing a reader opens it to check.
+      SubjectHead(
+        '${partner['name'] ?? '—'}',
+        kind: strings.or('deliveries.kinds.$kind', kind),
+        about: data['completed_at'] == null
+            ? strings('deliveries.scheduledFor', {
+                'date': formats.dateTime(data['scheduled_at'] as String?),
+              })
+            : strings('deliveries.completedOn', {
+                'date': formats.dateTime(data['completed_at'] as String?),
+              }),
+        states: [
+          if (late)
+            NewsMark(
+              strings.plural('deliveries.daysLate', data['days_late'] as int? ?? 0),
+              news: News.critical,
+            ),
+          if (deliveryNews(state) != News.calm)
+            NewsMark(strings.or('deliveries.states.$state', state), news: deliveryNews(state)),
+        ],
+      ),
+      Tile(
         title: strings('details.title'),
-        trailing: StatusChip(
-          strings.or('deliveries.states.$state', state),
-          tone: _deliveryTone(context, state),
-        ),
         child: _Fields([
           // The transfer's own company and Odoo account, now that `DeliveryController::show()`
           // serves the block the other four details already carried.
           ..._source(context, data),
           (strings('deliveries.partner'), _text(partner['name'])),
           (strings('deliveries.kind'), _text(strings.or('deliveries.kinds.$kind', kind))),
+          (strings('deliveries.state'), _text(strings.or('deliveries.states.$state', state))),
           (
             strings('deliveries.scheduled'),
-            late
-                ? _StatusValue(
-                    text: formats.dateTime(data['scheduled_at'] as String?),
-                    chip: strings.plural('deliveries.daysLate', data['days_late'] as int? ?? 0),
-                    tone: PremierColors.of(context).negative,
-                  )
-                : _text(formats.dateTime(data['scheduled_at'] as String?)),
+            _text(formats.dateTime(data['scheduled_at'] as String?)),
           ),
           (
             strings('deliveries.completed'),
@@ -815,30 +880,21 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     style: Theme.of(context).textTheme.bodySmall?.copyWith(color: PremierColors.of(context).subtle),
   );
 
+  /// A state of a record among its facts: the word, and a shape only where the word is news. Part of a
+  /// delivery sent and an order waiting to be invoiced are worth seeing; sent in full and invoiced are the end
+  /// of the matter, and a coloured chip on each of them made every row of the block shout at once.
   static Widget? _chip(Strings strings, String prefix, Object? value) {
     final key = value == null ? '' : '$value';
-    return key.isEmpty ? null : StatusChip(strings.or('$prefix$key', key));
+    if (key.isEmpty) return null;
+
+    return NewsMark(
+      strings.or('$prefix$key', key),
+      news: switch (key) {
+        'partial' || 'to invoice' || 'upselling' => News.watch,
+        _ => News.calm,
+      },
+    );
   }
-
-  static Color? _orderTone(BuildContext context, String state) => switch (state) {
-    'sale' || 'done' => PremierColors.of(context).positive,
-    'cancel' => PremierColors.of(context).negative,
-    _ => null,
-  };
-
-  static Color? _deliveryTone(BuildContext context, String state) => switch (state) {
-    'done' => PremierColors.of(context).positive,
-    'cancel' => PremierColors.of(context).negative,
-    'waiting' => PremierColors.of(context).warning,
-    _ => null,
-  };
-
-  static Color? _paymentTone(BuildContext context, String? state) => switch (state) {
-    'paid' => PremierColors.of(context).positive,
-    'partial' || 'in_payment' => PremierColors.of(context).warning,
-    'not_paid' || 'blocked' => PremierColors.of(context).negative,
-    _ => null,
-  };
 }
 
 /// A value as it should read: in its own direction, hard against the end of the row.
@@ -852,69 +908,31 @@ class _Value extends StatelessWidget {
     text,
     textAlign: TextAlign.end,
     textDirection: directionOf(text),
-    style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+    style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
   );
 }
 
-/// A date with something to say about it, such as how overdue it is.
-class _StatusValue extends StatelessWidget {
-  const _StatusValue({required this.text, required this.chip, required this.tone});
-
-  final String text;
-  final String chip;
-  final Color tone;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    children: [
-      _Value(text),
-      const SizedBox(height: 4),
-      StatusChip(chip, tone: tone),
-    ],
-  );
-}
-
-/// Label on one side, value on the other; a row with no value is not drawn at all.
+/// What is known of a record, by name: small names over their answers, two beside each other where both are
+/// short. A row with no answer is not drawn at all.
+///
+/// It was a label on one side of the line and its answer on the other, which on a phone gave the label three
+/// sevenths of the width and the answer four, and set every date and every code hard against the far edge where
+/// nothing lined up with anything. The kit's own [Pairs] reads down instead of across.
 class _Fields extends StatelessWidget {
   const _Fields(this.rows);
 
   final List<(String, Widget?)> rows;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-
-    return Column(
-      children: [
-        for (final (label, value) in rows)
-          if (value != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Text(
-                      label,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 4,
-                    child: Align(alignment: AlignmentDirectional.centerEnd, child: value),
-                  ),
-                ],
-              ),
-            ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Pairs([
+    for (final (label, value) in rows)
+      if (value != null) (label, value),
+  ]);
 }
 
-/// The money at the foot of a document: the parts, then the total on its own.
+/// The money at the foot of a document, read the way an accountant reads one: the parts, a rule, and what they
+/// come to. The kit's own statement, so the points of the figures stand under one another and the currency is
+/// said once at the head instead of on every line.
 class _Totals extends StatelessWidget {
   const _Totals({
     required this.currency,
@@ -938,59 +956,60 @@ class _Totals extends StatelessWidget {
   /// is a DIFFERENT currency: the company's books, not the document.
   final (String, Object?, String, int?, String)? footnote;
 
+  /// A figure of a document as the statement reads them. The server has stated it, so it is what it is: a
+  /// record's own total is never an estimate and never a range.
+  static Metric _of(Object? value, {String? currency, int? decimals}) => Metric(
+    state: value == null || '$value'.isEmpty ? MetricState.unavailable : MetricState.ok,
+    raw: value == null ? null : '$value',
+    currency: currency,
+    decimals: decimals,
+  );
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
+    final places = moneyDecimals([decimals]);
 
-    return SectionCard(
+    return Statement(
       title: strings('details.totals'),
-      subtitle: currency,
-      child: Column(
-        children: [
-          _Fields([
-            for (final (label, value) in rows)
-              if (value != null && '$value'.isNotEmpty)
-                (label, MoneyText(value, decimals: moneyDecimals([decimals]))),
-          ]),
-          const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Divider(height: 1)),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  total.$1,
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+      currency: currency,
+      lines: [
+        for (final (label, value) in rows)
+          if (value != null && '$value'.isNotEmpty)
+            StatementLine(label, figures: [_of(value, decimals: places)]),
+        StatementLine(
+          total.$1,
+          figures: [_of(total.$2, decimals: places)],
+          kind: LineKind.total,
+        ),
+      ],
+      foot: footnote != null && '${footnote!.$2}'.isNotEmpty
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Fields([
+                  (
+                    footnote!.$1,
+                    Figure(
+                      _of(
+                        footnote!.$2,
+                        currency: footnote!.$3,
+                        decimals: moneyDecimals([footnote!.$4]),
+                      ),
+                    ),
+                  ),
+                ]),
+                const SizedBox(height: Space.one),
+                Text(
+                  footnote!.$5,
+                  style: context.type.bodySmall?.copyWith(
+                    color: context.shades.text3,
+                    fontSize: TypeStep.zero,
+                  ),
                 ),
-              ),
-              MoneyText(
-                total.$2,
-                currency: currency,
-                decimals: moneyDecimals([decimals]),
-                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ],
-          ),
-          if (footnote != null && '${footnote!.$2}'.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            _Fields([
-              (
-                footnote!.$1,
-                MoneyText(
-                  footnote!.$2,
-                  currency: footnote!.$3,
-                  decimals: moneyDecimals([footnote!.$4]),
-                ),
-              ),
-            ]),
-            const SizedBox(height: 4),
-            Text(
-              footnote!.$5,
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11.5),
-            ),
-          ],
-        ],
-      ),
+              ],
+            )
+          : null,
     );
   }
 }
@@ -1018,7 +1037,7 @@ class _Unavailable extends StatelessWidget {
           Text(
             title,
             style: Theme.of(context).textTheme.bodyLarge
-                ?.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
+                ?.copyWith(fontSize: TypeStep.one, fontWeight: FontWeight.w500),
           ),
           if (body.isNotEmpty) ...[
             const SizedBox(height: 4),
@@ -1060,10 +1079,11 @@ class _Allocation extends StatelessWidget {
                     Flexible(
                       child: Text(
                         number,
+                        textAlign: readersEdge(context),
                         textDirection: directionOf(number),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+                        style: theme.textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
                       ),
                     ),
                     // The reconciliation names a journal item whose invoice is not in the
@@ -1081,7 +1101,7 @@ class _Allocation extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       formats.date(row['invoice_date'] as String?),
-                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                     ),
                   ),
               ],
@@ -1092,7 +1112,10 @@ class _Allocation extends StatelessWidget {
             row['allocated_company'],
             currency: row['company_currency'] as String?,
             decimals: moneyDecimals([row['company_currency_decimals']]),
-            style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontSize: TypeStep.one,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),
@@ -1130,7 +1153,7 @@ class _Movement extends StatelessWidget {
                 child: Text(
                   name,
                   textDirection: directionOf(name),
-                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
                 ),
               ),
               if (line['is_return'] == true)
@@ -1148,7 +1171,7 @@ class _Movement extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 '${line['sku']}',
-                style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
               ),
             ),
           const SizedBox(height: 4),
@@ -1161,8 +1184,8 @@ class _Movement extends StatelessWidget {
                     'ordered': formats.count(demanded),
                   }),
                   style: theme.textTheme.bodyLarge?.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontSize: TypeStep.one,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
@@ -1213,14 +1236,14 @@ class _LedgerLine extends StatelessWidget {
                 Text(
                   label,
                   textDirection: directionOf(label),
-                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13),
+                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
                 ),
                 if (line['account_code'] != null)
                   Text(
                     '${line['account_code']}',
                     textDirection: TextDirection.ltr,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 11,
+                      fontSize: TypeStep.zero,
                       letterSpacing: 0.3,
                       color: PremierColors.of(context).subtle,
                     ),
@@ -1237,14 +1260,14 @@ class _LedgerLine extends StatelessWidget {
               Text(
                 Strings.of(context)(isDebit ? 'ledger.debit' : 'ledger.credit'),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  fontSize: 10.5,
+                  fontSize: TypeStep.zero,
                   color: PremierColors.of(context).subtle,
                 ),
               ),
               MoneyText(
                 isDebit ? line['debit'] : line['credit'],
                 decimals: decimals,
-                style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13),
+                style: theme.textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
               ),
             ],
           ),
@@ -1297,7 +1320,7 @@ class _Line extends StatelessWidget {
     Widget aside(List<String> facts) => FactsLine(
       facts,
       style: theme.textTheme.bodySmall?.copyWith(
-        fontSize: 11,
+        fontSize: TypeStep.zero,
         color: PremierColors.of(context).subtle,
       ),
     );
@@ -1311,7 +1334,7 @@ class _Line extends StatelessWidget {
             description,
             textDirection: directionOf(description),
             style: theme.textTheme.bodyLarge?.copyWith(
-              fontSize: 13.5,
+              fontSize: TypeStep.one,
               fontStyle: isNote ? FontStyle.italic : FontStyle.normal,
             ),
           ),
@@ -1327,7 +1350,7 @@ class _Line extends StatelessWidget {
                 sku,
                 textDirection: TextDirection.ltr,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  fontSize: 11,
+                  fontSize: TypeStep.zero,
                   letterSpacing: 0.3,
                   color: PremierColors.of(context).subtle,
                 ),
@@ -1359,7 +1382,7 @@ class _Line extends StatelessWidget {
                         MoneyText(
                           quantity.decimal,
                           decimals: quantity.displayDecimals,
-                          style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                          style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                         ),
                         // Forty boxes is not forty pieces. The unit carries its own direction:
                         // the figures around it are left-to-right and its name may not be.
@@ -1378,7 +1401,7 @@ class _Line extends StatelessWidget {
                                 textDirection: directionOf(unit),
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  fontSize: 11.5,
+                                  fontSize: TypeStep.zero,
                                   color: PremierColors.of(context).subtle,
                                 ),
                               ),
@@ -1392,17 +1415,20 @@ class _Line extends StatelessWidget {
                               child: Text(
                                 '—',
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  fontSize: 11.5,
+                                  fontSize: TypeStep.zero,
                                   color: PremierColors.of(context).subtle,
                                 ),
                               ),
                             ),
                           ),
-                        Text(' × ', style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5)),
+                        Text(
+                          ' × ',
+                          style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
+                        ),
                         MoneyText(
                           netUnitPrice,
                           decimals: moneyDecimals([line['currency_decimals'], decimals]),
-                          style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                          style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                         ),
                       ],
                     ),
@@ -1412,8 +1438,8 @@ class _Line extends StatelessWidget {
                     currency: currency,
                     decimals: moneyDecimals([line['currency_decimals'], decimals]),
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontSize: TypeStep.one,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],

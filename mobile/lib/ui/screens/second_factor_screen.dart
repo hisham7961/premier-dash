@@ -13,6 +13,7 @@ import '../../models/json.dart';
 import '../../models/papers.dart' show Json, Urgency, named, rowsOf;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'access_pieces.dart';
@@ -79,13 +80,13 @@ class _SecondFactorScreenState extends State<SecondFactorScreen> with Acts {
       if (!popped) setState(() => _warned = true);
     },
     child: Scaffold(
-      appBar: AppBar(title: ScreenTitle(Strings.of(context)('secondFactor.title'))),
+      appBar: HeadBar(title: ScreenTitle(Strings.of(context)('secondFactor.title'))),
       body: SectionedPage(
         child: ListenableBuilder(
           listenable: widget.auth,
           builder: (context, _) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: switch ((_codes, _adding)) {
               (final codes?, _) => _shown(context, codes),
               (_, final one?) => _add(context, one),
@@ -305,7 +306,10 @@ class _Devices extends StatelessWidget {
             PanelRow(
               key: ValueKey(session['id']),
               children: [
-                Text(named(session['name']), style: text.titleMedium?.copyWith(fontSize: 15)),
+                Text(
+                  named(session['name']),
+                  style: text.titleMedium?.copyWith(fontSize: TypeStep.two),
+                ),
                 ProseText(
                   session['last_used_at'] == null
                       ? strings('secondFactor.since', {'when': when(session['created_at'])})

@@ -10,6 +10,7 @@ import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -74,7 +75,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         for (final account in accounts) AccountCard(account, told: told, acts: may ? acts : null),
         CenterList(

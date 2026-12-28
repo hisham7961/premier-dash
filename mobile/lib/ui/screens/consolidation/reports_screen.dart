@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/consolidation.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../legal/market_pieces.dart' show FindList;
 import '../legal/paper_pieces.dart' show RecordHead;
@@ -53,7 +54,7 @@ class _AskedState extends State<_Asked> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ChoiceMenu<String?>(
           label: word('kind'),

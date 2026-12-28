@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 
@@ -118,11 +119,11 @@ class _Face extends StatelessWidget {
       button: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(Corner.inner),
         child: Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(Corner.inner),
             border: Border.all(
               color: isChosen ? colors.brand : Theme.of(context).dividerColor,
               width: isChosen ? 2.5 : 1,
@@ -131,7 +132,7 @@ class _Face extends StatelessWidget {
           child: Stack(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(13),
+                borderRadius: BorderRadius.circular(Corner.inner),
                 child: Image.asset('assets/office/faces/$cast.webp', width: 54, height: 54),
               ),
               // The one that is chosen is told by a mark as well as by its edge.
@@ -140,7 +141,7 @@ class _Face extends StatelessWidget {
                   top: 0,
                   start: 0,
                   child: ExcludeSemantics(
-                    child: UprightIcon(Icons.check_circle_rounded, size: 20, color: colors.brand),
+                    child: UprightIcon(Signs.checkCircle, size: 20, color: colors.brand),
                   ),
                 ),
             ],

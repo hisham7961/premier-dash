@@ -15,6 +15,7 @@ import '../../../models/legal_view.dart';
 import '../../../state/app_state.dart';
 import '../../../state/legal_scope.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/scope.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -323,7 +324,13 @@ class _LegalPageState extends State<LegalPage> {
             scope: _scope,
             view: _follows.isEmpty
                 ? null
-                : ViewPicker(auth: widget.auth, filters: widget.filters, follows: _follows),
+                : (before, notes) => ViewPicker(
+                    auth: widget.auth,
+                    filters: widget.filters,
+                    follows: _follows,
+                    before: before,
+                    notes: notes,
+                  ),
           ),
           const SizedBox(height: 14),
         ],
@@ -334,7 +341,7 @@ class _LegalPageState extends State<LegalPage> {
             '${_ofEvery ? 'all' : '$_companiesKey/${entity?['id']}'}/${period?.key}/$view',
           ),
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: isOff
               ? const [
                   Padding(
@@ -392,8 +399,9 @@ class _Choices extends StatelessWidget {
   final List<FilingPeriod> periods;
   final LegalScope scope;
 
-  /// What the registers are narrowed to. Null on a page that follows none of it.
-  final Widget? view;
+  /// What the registers are narrowed to, on the line of the others. Null on a page that follows none
+  /// of it.
+  final Widget Function(List<ScopePick> before, List<String> notes)? view;
 
   /// A legal entity and an Odoo company are different things: one with no verified link has no
   /// figures at all, and a reader who is not told that takes the page for a broken one.
@@ -461,12 +469,9 @@ class _Choices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final stacked = MediaQuery.textScalerOf(context).scale(10) > 13;
-
-    final cells = [
+    final picks = [
       if (entity != null || several.every)
-        ChoiceCell(
+        ScopePick(
           label: strings('legal.frame.entity'),
           value: several.every
               ? strings('legal.frame.everyCompany')
@@ -476,44 +481,15 @@ class _Choices extends StatelessWidget {
               : null,
         ),
       if (period != null)
-        ChoiceCell(
+        ScopePick(
           label: strings('legal.frame.period'),
           value: period!.label(strings),
           onTap: () => _choosePeriod(context, strings),
         ),
     ];
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (stacked || cells.length < 2)
-            for (final (index, cell) in cells.indexed) ...[if (index > 0) const Divider(), cell]
-          else
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(flex: 3, child: cells.first),
-                  const VerticalDivider(width: 1),
-                  Expanded(flex: 2, child: cells.last),
-                ],
-              ),
-            ),
-          if (entity != null || several.every) ...[
-            const Divider(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 9, 14, 10),
-              child: Text(
-                _behind(strings),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-            ),
-          ],
-          if (view case final picker?) ...[if (cells.isNotEmpty) const Divider(), picker],
-        ],
-      ),
-    );
+    final notes = [if (entity != null || several.every) _behind(strings)];
+
+    return view?.call(picks, notes) ?? ScopeLine(picks, notes: notes);
   }
 }

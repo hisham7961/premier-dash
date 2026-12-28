@@ -13,6 +13,7 @@ import '../../../models/compliance.dart' show together;
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../state/workforce_view.dart';
+import '../../kit/kit.dart' hide openPage;
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../center/kept_views.dart';
@@ -267,54 +268,38 @@ class _OfficeBarState extends State<OfficeBar> with Acts {
     ];
     if (cells.isEmpty) return const SizedBox.shrink();
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (index, cell) in cells.indexed) ...[
-            if (index > 0) const Divider(),
-            // The kept views stand at the end of the line that names the office, and the page begins sooner.
-            if (index == 0 && _open != null && !widget.isFixed)
-              Row(
-                children: [
-                  Expanded(child: cell),
-                  IconButton(
-                    tooltip: strings('workforce.shell.saved.title'),
-                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                    icon: const Icon(Icons.bookmark_border_rounded),
-                    onPressed: _keptViews,
-                  ),
-                ],
-              )
-            else
-              cell,
-            if (index == 0 && WorkforceView.isGroup(office))
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-                child: ProseText(
-                  t('groupOf', {'companies': _companies(strings, office!)}),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        ScopeLine(
+          [
+            ...cells,
+            if (_open != null && !widget.isFixed)
+              ScopePick(
+                label: strings('workforce.shell.saved.title'),
+                value: strings('workforce.shell.saved.title'),
+                sign: Signs.bookmark,
+                isBare: true,
+                onTap: _keptViews,
               ),
           ],
-          if (widget.module.isDrawn && _open != null) ...[
-            const Divider(),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              child: Semantics(
-                container: true,
-                label: t('views.label'),
-                child: CenterTabs(
-                  tabs: [for (final way in OfficeWay.values) (way.name, t('views.${way.name}'))],
-                  value: _view.way.name,
-                  onChanged: (way) => _view.readAs(OfficeWay.values.byName(way)),
-                ),
-              ),
+          notes: [
+            if (WorkforceView.isGroup(office))
+              t('groupOf', {'companies': _companies(strings, office!)}),
+          ],
+        ),
+        if (widget.module.isDrawn && _open != null)
+          Semantics(
+            container: true,
+            label: t('views.label'),
+            child: CenterTabs(
+              tabs: [for (final way in OfficeWay.values) (way.name, t('views.${way.name}'))],
+              value: _view.way.name,
+              onChanged: (way) => _view.readAs(OfficeWay.values.byName(way)),
             ),
-          ],
-        ],
-      ),
+          ),
+      ],
     );
   }
 }

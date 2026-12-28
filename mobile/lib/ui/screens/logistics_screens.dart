@@ -20,12 +20,23 @@ import '../../models/records.dart' hide Page;
 import '../../models/stock_items.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/figure.dart' show Digits;
+import '../kit/head.dart';
+import '../kit/mark.dart';
+import '../kit/page/register.dart' show FindPick;
+import '../kit/rows.dart' show EntryRow;
+import '../kit/said.dart' show Caution;
+import '../kit/scope.dart';
+import '../kit/sheet.dart' show Choices, openSheet;
+import '../kit/segments.dart' show Choice;
+import '../kit/passage.dart';
+import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/inventory/stock_item_row.dart';
 import '../widgets/metric_hint.dart';
-import '../widgets/primitives.dart';
 import 'list_screens.dart';
 import 'record_detail_screens.dart';
+import 'record_news.dart';
 
 /// The server writes its notes in both languages; show the reader's own.
 String? _note(BuildContext context, Map<String, dynamic> meta, String key) {
@@ -35,66 +46,6 @@ String? _note(BuildContext context, Map<String, dynamic> meta, String key) {
 
   return text.isEmpty ? null : text;
 }
-
-/// A single line of filter chips that scrolls sideways.
-///
-/// Four warehouses wrapped onto three lines and took half the screen before a figure
-/// appeared. A rail keeps the filter one line tall however many choices the API offers.
-class _ChipRail extends StatelessWidget {
-  const _ChipRail({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      // The rail runs to both edges of the list, so a chip scrolled to the end is not
-      // left hard against the screen.
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Row(
-        children: [
-          for (final (index, chip) in children.indexed) ...[
-            if (index > 0) const SizedBox(width: 8),
-            chip,
-          ],
-        ],
-      ),
-    ),
-  );
-}
-
-/// A sentence from the API, set quietly above a list.
-class _MetaNote extends StatelessWidget {
-  const _MetaNote(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Text(
-      text,
-      style: Theme.of(context).textTheme.bodySmall
-          ?.copyWith(color: PremierColors.of(context).subtle, height: 1.5),
-    ),
-  );
-}
-
-Color paymentStateTone(BuildContext context, String state) => switch (state) {
-  'paid' || 'posted' || 'reconciled' => PremierColors.of(context).positive,
-  'in_process' => PremierColors.of(context).warning,
-  'cancel' || 'rejected' => PremierColors.of(context).negative,
-  _ => PremierColors.of(context).info,
-};
-
-Color deliveryStateTone(BuildContext context, String state) => switch (state) {
-  'done' => PremierColors.of(context).positive,
-  'cancel' => PremierColors.of(context).negative,
-  'waiting' => PremierColors.of(context).warning,
-  _ => PremierColors.of(context).info,
-};
 
 // ------------------------------------------------------------------ payments
 
@@ -116,21 +67,48 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(strings('payments.title')),
-        actions: [
-          IconButton(
-            tooltip: strings('payments.includeTransfers'),
-            isSelected: _withTransfers,
-            onPressed: () => setState(() => _withTransfers = !_withTransfers),
-            icon: const Icon(Icons.swap_horiz_outlined),
-            selectedIcon: Icon(Icons.swap_horiz_rounded, color: PremierColors.of(context).warning),
-          ),
-        ],
-      ),
+      appBar: HeadBar(title: Text(strings('payments.title'))),
       body: PagedList<PaymentRow>(
         key: ValueKey(_withTransfers),
         emptyText: strings('payments.empty'),
+        counts: (context, total) => strings.plural('payments.counted', total),
+        // What the register covers is a choice in the reader's own words on its own line, not a pair of arrows
+        // in the head bar whose meaning was a tooltip.
+        picks: [
+          Choice(
+            strings('payments.includeTransfers'),
+            isOn: _withTransfers,
+            sign: Signs.swap,
+            onChange: (now) => setState(() => _withTransfers = now),
+          ),
+        ],
+        // The server's own sentences about what this register counts and what its figures are, on the one line
+        // that opens. They were a grey paragraph of up to three sentences above the first payment.
+        //
+        // Payments Odoo never classified either way: unless transfers are asked for, the server keeps them out
+        // of a list headed "payments" — the safe direction, since an unclassified payment cannot be added into
+        // collections — but a list that merely came back shorter would disagree with the bank statement for a
+        // reason nothing on screen explained. The server sends a count rather than a sentence, so this reads
+        // correctly in Arabic, where two is its own form.
+        cautions: (context, meta) {
+          final unclassified = meta['unclassified_transfers'];
+
+          return [
+            if (_note(context, meta, 'scope_note') case final scope?)
+              Caution(title: strings('list.scopeTitle'), body: scope, sign: Signs.filter),
+            if (unclassified is int && unclassified > 0)
+              Caution(
+                title: strings('list.withheldTitle'),
+                body: strings.plural(
+                  _withTransfers ? 'payments.unclassifiedShown' : 'payments.unclassifiedWithheld',
+                  unclassified,
+                ),
+                news: News.watch,
+              ),
+            if (_note(context, meta, 'amounts_note') case final amounts?)
+              Caution(title: strings('list.figuresTitle'), body: amounts, sign: Signs.info),
+          ];
+        },
         fetch: (page) => widget.auth.records.payments({
           'page': page,
           'per_page': 25,
@@ -138,110 +116,36 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
           'direction': 'desc',
           if (_withTransfers) 'include_internal_transfers': 1,
         }),
-        metaHeader: (context, meta) {
-          final scope = _note(context, meta, 'scope_note');
-          final amounts = _note(context, meta, 'amounts_note');
-
-          /*
-           * Payments Odoo never classified either way. Unless transfers are asked for the
-           * server keeps them out of a list headed "payments" — the safe direction, since an
-           * unclassified payment cannot be added into collections — but a list that merely
-           * came back shorter would disagree with the bank statement for a reason nothing on
-           * screen explained. The server sends a count rather than a sentence, so this reads
-           * correctly in Arabic, where two is its own form.
-           */
-          final unclassified = meta['unclassified_transfers'];
-          final strings = Strings.of(context);
-          final withheld = unclassified is int && unclassified > 0
-              ? strings.plural(
-                  _withTransfers ? 'payments.unclassifiedShown' : 'payments.unclassifiedWithheld',
-                  unclassified,
-                )
-              : null;
-
-          final lines = [scope, withheld, amounts].whereType<String>();
-
-          return lines.isEmpty ? null : _MetaNote(lines.join('\n'));
-        },
-        itemBuilder: (context, payment) => Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            title: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    payment.name,
-                    textDirection: directionOf(payment.name),
-                    style: Theme.of(context).textTheme.titleMedium,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                // A gap the chip cannot be pushed into. Without it, a long record
-                // number ends flush against the status in Arabic, where the title is
-                // laid out from the other edge and the two run together.
-                const SizedBox(width: 10),
-                StatusChip(
-                  strings(payment.isInbound ? 'payments.inbound' : 'payments.outbound'),
-                  tone: payment.isInbound ? PremierColors.of(context).positive : null,
-                ),
-              ],
-            ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    payment.partner ?? '—',
-                    textDirection: directionOf(payment.partner ?? ''),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 4),
-                  // The figure first, then the rest of the line; the rest drops below it
-                  // rather than being cut off when a long amount leaves it no room.
-                  FigureRow(
-                    start: MoneyText(
-                      payment.amount,
-                      currency: payment.currency,
-                      decimals: moneyDecimals([payment.currencyDecimals]),
-                      style: Theme.of(context).textTheme.bodyLarge
-                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
-                    ),
-                    end: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Three states. A payment Odoo never classified is not a payment that
-                        // is not a transfer, and the chip says which of the two it is.
-                        if (payment.isInternalTransfer == true)
-                          StatusChip(
-                            strings('payments.transfer'),
-                            tone: PremierColors.of(context).warning,
-                          )
-                        else if (payment.isInternalTransfer == null)
-                          StatusChip(strings('payments.transferUnknown'))
-                        else
-                          Text(
-                            formats.date(payment.date),
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => RecordDetailScreen.payment(
-                  auth: widget.auth,
-                  id: payment.id,
-                  title: payment.name,
-                ),
-              ),
-            ),
+        // Whom the money came from or went to leads the row; the number, the day and which way it went are the
+        // quiet line. The figure itself is drawn in the colour the system keeps for money in and money out, and
+        // the word is beside it, so the direction is never a colour alone.
+        itemBuilder: (context, payment) => EntryRow(
+          name: payment.partner ?? payment.name,
+          about: formats.facts([
+            if (payment.partner != null) payment.name,
+            formats.date(payment.date),
+            strings(payment.isInbound ? 'payments.inbound' : 'payments.outbound'),
+          ]),
+          // Three states. A payment Odoo never classified is not a payment that is not a transfer, and the mark
+          // says which of the two it is; a payment that is neither carries no mark at all.
+          state: switch (payment.isInternalTransfer) {
+            true => NewsMark(strings('payments.transfer'), news: News.watch),
+            null => NewsMark(strings('payments.transferUnknown'), sign: Signs.help),
+            false => null,
+          },
+          figure: Digits(
+            Decimal.tryParse(payment.amount),
+            currency: payment.currency,
+            decimals: moneyDecimals([payment.currencyDecimals]),
+            style: EntryRow.figureStyle(
+              context,
+            )?.copyWith(color: payment.isInbound ? context.shades.inflow : context.shades.outflow),
+            mayFold: true,
+          ),
+          goesOn: true,
+          onTap: () => openPage(
+            context,
+            RecordDetailScreen.payment(auth: widget.auth, id: payment.id, title: payment.name),
           ),
         ),
       ),
@@ -282,38 +186,50 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
     final offered = _kinds.where(_allows).toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(strings('deliveries.title')),
-        actions: [
-          IconButton(
-            tooltip: strings('deliveries.lateOnly'),
-            isSelected: _lateOnly,
-            onPressed: () => setState(() => _lateOnly = !_lateOnly),
-            icon: const Icon(Icons.schedule_outlined),
-            selectedIcon: Icon(Icons.schedule_rounded, color: PremierColors.of(context).negative),
-          ),
-        ],
-      ),
+      appBar: HeadBar(title: Text(strings('deliveries.title'))),
       body: PagedList<DeliveryRow>(
         key: ValueKey('${_kind ?? ''}:$_lateOnly'),
         emptyText: strings('deliveries.empty'),
-        header: offered.length < 2
-            ? null
-            : _ChipRail(
-                children: [
-                  ChoiceChip(
-                    label: Text(strings('deliveries.allKinds')),
-                    selected: _kind == null,
-                    onSelected: (_) => setState(() => _kind = null),
-                  ),
-                  for (final kind in offered)
-                    ChoiceChip(
-                      label: Text(strings('deliveries.kinds.$kind')),
-                      selected: _kind == kind,
-                      onSelected: (_) => setState(() => _kind = kind),
-                    ),
-                ],
+        counts: (context, total) => strings.plural('deliveries.counted', total),
+        // The kinds were a rail of chips the reader scrolled sideways through, above the first movement. They
+        // are one pick now, and what is late is a choice in its own words beside it.
+        picks: [
+          Choice(
+            strings('deliveries.lateOnly'),
+            isOn: _lateOnly,
+            sign: Signs.clock,
+            onChange: (now) => setState(() => _lateOnly = now),
+          ),
+          if (offered.length >= 2)
+            ScopePick(
+              label: strings('deliveries.allKinds'),
+              value: _kind == null
+                  ? strings('deliveries.allKinds')
+                  : strings('deliveries.kinds.$_kind'),
+              sign: Signs.truck,
+              onClear: _kind == null ? null : () => setState(() => _kind = null),
+              onTap: () => openSheet<void>(
+                context,
+                title: strings('deliveries.allKinds'),
+                fits: true,
+                builder: (sheet) => Choices<String>(
+                  choices: [
+                    ('', strings('deliveries.allKinds'), null),
+                    for (final kind in offered) (kind, strings('deliveries.kinds.$kind'), null),
+                  ],
+                  chosen: _kind ?? '',
+                  onChoose: (value) {
+                    Navigator.of(sheet).pop();
+                    setState(() => _kind = value.isEmpty ? null : value);
+                  },
+                ),
               ),
+            ),
+        ],
+        cautions: (context, meta) => [
+          if (_note(context, meta, 'date_basis_note') case final basis?)
+            Caution(title: strings('list.scopeTitle'), body: basis, sign: Signs.period),
+        ],
         fetch: (page) => widget.auth.records.deliveries({
           'page': page,
           'per_page': 25,
@@ -325,86 +241,41 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
           if (_kind != null) 'kind': _kind,
           if (_lateOnly) 'late': 1,
         }),
-        metaHeader: (context, meta) {
-          final note = _note(context, meta, 'date_basis_note');
-          return note == null ? null : _MetaNote(note);
-        },
-        itemBuilder: (context, delivery) => Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            title: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    delivery.name,
-                    textDirection: directionOf(delivery.name),
-                    style: Theme.of(context).textTheme.titleMedium,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+        // Whom the movement is for leads; its number, its kind and the day it is due or was done are the quiet
+        // line. A movement that is late is the one mark on the row, and one making its way through the
+        // warehouse carries none: a register of deliveries drew a chip on every row of it, green for the
+        // ordinary end of one.
+        itemBuilder: (context, delivery) => EntryRow(
+          name: delivery.partner ?? delivery.name,
+          about: formats.facts([
+            if (delivery.partner != null) delivery.name,
+            strings.or('deliveries.kinds.${delivery.kind}', delivery.kind),
+            delivery.completedAt != null
+                ? strings('deliveries.completedOn', {'date': formats.date(delivery.completedAt)})
+                // A cancelled movement is not due on any date. Saying it is promises the reader something that
+                // is not going to happen.
+                : strings(
+                    delivery.state == 'cancel'
+                        ? 'deliveries.wasScheduledFor'
+                        : 'deliveries.scheduledFor',
+                    {'date': formats.date(delivery.scheduledAt)},
                   ),
-                ),
-                // A gap the chip cannot be pushed into. Without it, a long record
-                // number ends flush against the status in Arabic, where the title is
-                // laid out from the other edge and the two run together.
-                const SizedBox(width: 10),
-                StatusChip(
+          ]),
+          state: delivery.isLate
+              ? NewsMark(
+                  strings.plural('deliveries.daysLate', delivery.daysLate ?? 0),
+                  news: News.critical,
+                )
+              : deliveryNews(delivery.state) == News.calm
+              ? null
+              : NewsMark(
                   strings.or('deliveries.states.${delivery.state}', delivery.state),
-                  tone: deliveryStateTone(context, delivery.state),
+                  news: deliveryNews(delivery.state),
                 ),
-              ],
-            ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    delivery.partner ?? '—',
-                    textDirection: directionOf(delivery.partner ?? ''),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 4),
-                  FigureRow(
-                    start: Text(
-                      strings.or('deliveries.kinds.${delivery.kind}', delivery.kind),
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
-                    ),
-                    end: delivery.isLate
-                        ? StatusChip(
-                            strings.plural('deliveries.daysLate', delivery.daysLate ?? 0),
-                            tone: PremierColors.of(context).negative,
-                          )
-                        : Text(
-                            delivery.completedAt != null
-                                ? strings('deliveries.completedOn', {
-                                    'date': formats.date(delivery.completedAt),
-                                  })
-                                // A cancelled movement is not due on any date. Saying it is
-                                // promises the reader something that is not going to happen.
-                                : strings(
-                                    delivery.state == 'cancel'
-                                        ? 'deliveries.wasScheduledFor'
-                                        : 'deliveries.scheduledFor',
-                                    {'date': formats.date(delivery.scheduledAt)},
-                                  ),
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                          ),
-                  ),
-                ],
-              ),
-            ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => RecordDetailScreen.delivery(
-                  auth: widget.auth,
-                  id: delivery.id,
-                  title: delivery.name,
-                ),
-              ),
-            ),
+          goesOn: true,
+          onTap: () => openPage(
+            context,
+            RecordDetailScreen.delivery(auth: widget.auth, id: delivery.id, title: delivery.name),
           ),
         ),
       ),
@@ -591,138 +462,145 @@ class _StockScreenState extends State<StockScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final items = _view == _StockView.items;
-    final lots = _view == _StockView.lots;
 
     return Scaffold(
-      appBar: AppBar(
-        // The heading names the screen and the tabs name the questions. `stock.title` reads
+      appBar: HeadBar(
+        // The heading names the screen; the picks on the register's line name the questions. `stock.title` reads
         // "Stock by location", which was this whole screen and is now one of its three views.
         title: Text(strings('stock.pageTitle')),
-        actions: [
-          /*
-           * The item list sorts on three figures and this is where the choice lives, because
-           * there is no table header to click on a phone. Only in that view: the quant list
-           * is ordered by the server's own default and the batch list by expiry, which is the
-           * whole reason that list exists.
-           */
-          if (items)
-            PopupMenuButton<String>(
-              tooltip: strings('stock.sortBy'),
-              icon: const Icon(Icons.swap_vert_rounded),
-              initialValue: _sort,
-              onSelected: (value) => setState(() => _sort = value),
-              itemBuilder: (context) => [
-                for (final sort in _itemSorts)
-                  PopupMenuItem(
-                    value: sort,
-                    child: Text(
-                      strings(switch (sort) {
-                        'quantity' => 'stock.onHand',
-                        'available' => 'stock.freeToUse',
-                        _ => 'stock.placesSort',
-                      }),
-                    ),
-                  ),
-              ],
-            ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(52),
-          /*
-           * A rail of choice chips rather than a `SegmentedButton`. Two segments fitted; three
-           * Arabic labels at one and a half times the text size do not, and a segmented button
-           * answers that by overflowing — `handset_layout_test.dart` lays every screen out at
-           * exactly that size and treats an overflow as a failure. `_ChipRail` is the pattern
-           * the deliveries list above already uses for the same reason, and it stays one line
-           * tall however long the words are.
-           */
-          child: _ChipRail(
-            children: [
+      ),
+      body: switch (_view) {
+        _StockView.items => _items(context),
+        _StockView.balances => _balances(context),
+        _StockView.lots => _lots(context),
+      },
+    );
+  }
+
+  /// Everything that narrows this screen, on the one line its register opens with.
+  ///
+  /// It was six rows deep before the first item: the heading with a sort menu behind an icon, a rail of three
+  /// view chips, a search field, a chip for what is in stock, a rail of warehouses, and the server's sentence
+  /// about what is counted. The three views are a pick, the warehouses are a pick, the search is a pick whose
+  /// field comes up in a sheet, the sort is a pick, and the sentence is the line that opens.
+  List<Widget> _picks(BuildContext context) {
+    final strings = Strings.of(context);
+    final lots = _view == _StockView.lots;
+
+    return [
+      ScopePick(
+        label: strings('list.view'),
+        value: strings(switch (_view) {
+          _StockView.items => 'stock.byItem',
+          _StockView.balances => 'stock.byLocation',
+          _StockView.lots => 'nav.lots',
+        }),
+        sign: Signs.layers,
+        onTap: () => openSheet<void>(
+          context,
+          title: strings('list.view'),
+          fits: true,
+          builder: (sheet) => Choices<_StockView>(
+            choices: [
               for (final (view, key) in const [
                 (_StockView.items, 'stock.byItem'),
                 (_StockView.balances, 'stock.byLocation'),
                 (_StockView.lots, 'nav.lots'),
               ])
-                ChoiceChip(
-                  label: Text(strings(key)),
-                  selected: _view == view,
-                  onSelected: (_) => _switchTo(view),
-                ),
+                (view, strings(key), null),
             ],
-          ),
-        ),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: TextField(
-              controller: _search,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: strings(lots ? 'stock.searchLotsHint' : 'stock.searchHint'),
-                prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                isDense: true,
-              ),
-              onSubmitted: (value) => setState(() => _query = value.trim()),
-            ),
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-              child: lots
-                  ? FilterChip(
-                      label: Text(strings('stock.expiredOnly')),
-                      selected: _expiredOnly,
-                      onSelected: (value) => setState(() => _expiredOnly = value),
-                    )
-                  // Both stock views take it, and the item view takes it the same way: the
-                  // server filters the SUM rather than each quant, so an item whose branches
-                  // cancel out is not listed as in stock instead of being listed at nought.
-                  : FilterChip(
-                      label: Text(strings('stock.inStockOnly')),
-                      selected: _inStockOnly,
-                      onSelected: (value) => setState(() => _inStockOnly = value),
-                    ),
-            ),
-          ),
-          Expanded(
-            child: switch (_view) {
-              _StockView.items => _items(context),
-              _StockView.balances => _balances(context),
-              _StockView.lots => _lots(context),
+            chosen: _view,
+            onChoose: (value) {
+              Navigator.of(sheet).pop();
+              _switchTo(value);
             },
           ),
-        ],
-      ),
-    );
-  }
-
-  /// The warehouse picker, shared by the two stock views.
-  ///
-  /// Fed by the API and not by the rows on screen: a filter built from the current page could
-  /// only ever offer what is already visible.
-  Widget? _warehouseRail(BuildContext context) {
-    if (_warehouses.length < 2) return null;
-    final strings = Strings.of(context);
-
-    return _ChipRail(
-      children: [
-        ChoiceChip(
-          label: Text(strings('stock.allWarehouses')),
-          selected: _warehouseId == null,
-          onSelected: (_) => setState(() => _warehouseId = null),
         ),
-        for (final warehouse in _warehouses)
-          ChoiceChip(
-            label: Text(_label(warehouse)),
-            selected: _warehouseId == warehouse.id,
-            onSelected: (_) => setState(() => _warehouseId = warehouse.id),
+      ),
+      FindPick(
+        term: _query,
+        says: strings(lots ? 'stock.searchLotsHint' : 'stock.searchHint'),
+        onFind: (written) => setState(() => _query = written),
+      ),
+      // Both stock views take it, and the item view takes it the same way: the server filters the SUM rather
+      // than each quant, so an item whose branches cancel out is not listed as in stock instead of being listed
+      // at nought.
+      if (lots)
+        Choice(
+          strings('stock.expiredOnly'),
+          isOn: _expiredOnly,
+          onChange: (value) => setState(() => _expiredOnly = value),
+        )
+      else
+        Choice(
+          strings('stock.inStockOnly'),
+          isOn: _inStockOnly,
+          onChange: (value) => setState(() => _inStockOnly = value),
+        ),
+      // Fed by the API and not by the rows on screen: a filter built from the current page could only ever offer
+      // what is already visible.
+      if (!lots && _warehouses.length >= 2)
+        ScopePick(
+          label: strings('stock.allWarehouses'),
+          value: _warehouseId == null
+              ? strings('stock.allWarehouses')
+              : _label(_warehouses.firstWhere((one) => one.id == _warehouseId)),
+          sign: Signs.building,
+          onClear: _warehouseId == null ? null : () => setState(() => _warehouseId = null),
+          onTap: () => openSheet<void>(
+            context,
+            title: strings('stock.allWarehouses'),
+            builder: (sheet) => Choices<int>(
+              choices: [
+                (0, strings('stock.allWarehouses'), null),
+                for (final warehouse in _warehouses) (warehouse.id, _label(warehouse), null),
+              ],
+              chosen: _warehouseId ?? 0,
+              onChoose: (value) {
+                Navigator.of(sheet).pop();
+                setState(() => _warehouseId = value == 0 ? null : value);
+              },
+            ),
           ),
-      ],
-    );
+        ),
+      // The item list sorts on three figures and this is where the choice lives, because there is no table
+      // header to press on a phone. Only in that view: the quant list is ordered by the server's own default and
+      // the batch list by expiry, which is the whole reason that list exists.
+      if (_view == _StockView.items)
+        ScopePick(
+          label: strings('stock.sortBy'),
+          value: strings(switch (_sort) {
+            'quantity' => 'stock.onHand',
+            'available' => 'stock.freeToUse',
+            _ => 'stock.placesSort',
+          }),
+          sign: Signs.swapDown,
+          onTap: () => openSheet<void>(
+            context,
+            title: strings('stock.sortBy'),
+            fits: true,
+            builder: (sheet) => Choices<String>(
+              choices: [
+                for (final sort in _itemSorts)
+                  (
+                    sort,
+                    strings(switch (sort) {
+                      'quantity' => 'stock.onHand',
+                      'available' => 'stock.freeToUse',
+                      _ => 'stock.placesSort',
+                    }),
+                    null,
+                  ),
+              ],
+              chosen: _sort,
+              onChoose: (value) {
+                Navigator.of(sheet).pop();
+                setState(() => _sort = value);
+              },
+            ),
+          ),
+        ),
+    ];
   }
 
   /// One row per item: its total, and on opening, where it is.
@@ -759,7 +637,15 @@ class _StockScreenState extends State<StockScreen> {
       child: PagedList<StockItem>(
         key: ValueKey(('items', _warehouseId, _query, _inStockOnly, _sort, _scopeSignature)),
         emptyText: strings('stock.empty'),
-        header: _warehouseRail(context),
+        counts: (context, total) => strings.plural('stock.counted', total),
+        picks: _picks(context),
+        // The server's own sentence about what the breakdown covers, including the one thing a reader cannot see
+        // from the rows: a warehouse not listed under an item has no recorded position, which is not the same as
+        // holding none.
+        cautions: (context, meta) => [
+          if (_note(context, meta, 'scope_note') case final scope?)
+            Caution(title: strings('list.scopeTitle'), body: scope, sign: Signs.filter),
+        ],
         fetch: (page) async {
           final answer = await widget.auth.records.stockByItem({
             'page': page,
@@ -773,13 +659,6 @@ class _StockScreenState extends State<StockScreen> {
           });
           _itemsMeta = answer.meta;
           return answer;
-        },
-        metaHeader: (context, meta) {
-          // The server's own sentence about what the breakdown covers, including the one
-          // thing a reader cannot see from the rows: a warehouse not listed under an item has
-          // no recorded position, which is not the same as holding none.
-          final note = _note(context, meta, 'scope_note');
-          return note == null ? null : _MetaNote(note);
         },
         itemBuilder: (context, item) => StockItemRow(
           item: item,
@@ -799,7 +678,12 @@ class _StockScreenState extends State<StockScreen> {
     return PagedList<StockRow>(
       key: ValueKey(('balances', _warehouseId, _query, _inStockOnly, _scopeSignature)),
       emptyText: strings('stock.empty'),
-      header: _warehouseRail(context),
+      counts: (context, total) => strings.plural('stock.counted', total),
+      picks: _picks(context),
+      cautions: (context, meta) => [
+        if (_note(context, meta, 'scope_note') case final scope?)
+          Caution(title: strings('list.scopeTitle'), body: scope, sign: Signs.filter),
+      ],
       fetch: (page) => widget.auth.records.stock({
         'page': page,
         'per_page': 25,
@@ -810,93 +694,63 @@ class _StockScreenState extends State<StockScreen> {
         if (_query.isNotEmpty) 'search': _query,
         ..._companyScope,
       }),
-      metaHeader: (context, meta) {
-        final note = _note(context, meta, 'scope_note');
-        return note == null ? null : _MetaNote(note);
-      },
-      itemBuilder: (context, row) => Card(
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          title: Text(
-            row.product,
-            textDirection: directionOf(row.product),
-            style: Theme.of(context).textTheme.titleMedium,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    // Which company's shelf this is. Two companies can each call a store
-                    // "Main Warehouse" and each hold the same product in it, and until the
-                    // label existed those rows read as duplicates of one another — the first
-                    // of the owner's four complaints, on the screen he was looking at. A
-                    // `Row` and not a `Wrap`: the chip has a ceiling of its own and the rest
-                    // of the line takes what is left, so a long shelf name goes on below
-                    // instead of pushing the chip off the card.
-                    if (widget.filters case final controller?)
-                      ...companyRowChip(controller, row.companyId),
-                    Expanded(
-                      child: Text(
-                        formats.facts([row.sku, row.warehouse, row.lot]),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                  ],
+      // What is on the shelf leads: the product, then its code, its warehouse and its batch on the quiet line.
+      // How much is on hand is the figure — the one the list is ordered by — and what it is worth and how much
+      // of it is spoken for stand under the row. Four figures were competing for one line of a phone; two of
+      // them have a line of their own now and none of them is cut.
+      //
+      // Which company's shelf this is belongs on the quiet line: two companies can each call a store "Main
+      // Warehouse" and each hold the same product in it, and without it those rows read as duplicates.
+      itemBuilder: (context, row) => EntryRow(
+        name: row.product,
+        about: formats.facts([
+          ?row.sku,
+          ?row.warehouse,
+          ?row.lot,
+          if (widget.filters case final controller?) ?companyRowWord(controller, row.companyId),
+        ]),
+        figure: Digits(
+          Decimal.tryParse(row.quantity),
+          written: formats.count(double.tryParse(row.quantity)),
+          style: EntryRow.figureStyle(context),
+        ),
+        under: strings('stock.onHand'),
+        beneath: Wrap(
+          spacing: Space.four,
+          runSpacing: Space.one,
+          children: [
+            // Valuation is a separate permission. Where it is withheld the row says so; a zero would read as
+            // worthless stock.
+            if (row.value != null)
+              Digits(
+                Decimal.tryParse(row.value),
+                currency: row.valueCurrency,
+                decimals: moneyDecimals([row.valueCurrencyDecimals]),
+                style: context.type.bodySmall?.copyWith(
+                  fontSize: TypeStep.zero,
+                  color: context.shades.text3,
                 ),
-                const SizedBox(height: 4),
-                // A Wrap, not a Row with a Spacer. Four digits of stock beside eight of
-                // valuation is wider than a handset, and a Row answers that by clipping the
-                // end of the line: a quantity and a value are both figures, and neither may
-                // be the one that gets cut. Here the value drops to its own line instead.
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 2,
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      strings('stock.onHandIs', {
-                        'n': formats.count(double.tryParse(row.quantity)),
-                      }),
-                      style: Theme.of(context).textTheme.bodyLarge
-                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
-                    ),
-                    // Valuation is a separate permission. Where it is withheld the row
-                    // says so; a zero would read as worthless stock.
-                    if (row.value != null)
-                      MoneyText(
-                        row.value,
-                        currency: row.valueCurrency,
-                        decimals: moneyDecimals([row.valueCurrencyDecimals]),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                      )
-                    else
-                      Text(
-                        strings('stock.valueHidden'),
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(fontSize: 11.5, color: PremierColors.of(context).subtle),
-                      ),
-                  ],
+              )
+            else
+              Text(
+                strings('stock.valueHidden'),
+                style: context.type.bodySmall?.copyWith(
+                  fontSize: TypeStep.zero,
+                  color: context.shades.text3,
                 ),
-                if (row.available != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      strings('stock.reservedAndAvailable', {
-                        'reserved': formats.count(double.tryParse(row.reserved ?? '0')),
-                        'available': formats.count(double.tryParse(row.available ?? '0')),
-                      }),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+              ),
+            if (row.available != null)
+              Text(
+                strings('stock.reservedAndAvailable', {
+                  'reserved': formats.count(double.tryParse(row.reserved ?? '0')),
+                  'available': formats.count(double.tryParse(row.available ?? '0')),
+                }),
+                style: context.type.bodySmall?.copyWith(
+                  fontSize: TypeStep.zero,
+                  color: context.shades.text3,
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -924,90 +778,45 @@ class _StockScreenState extends State<StockScreen> {
         if (_query.isNotEmpty) 'search': _query,
         ..._companyScope,
       }),
+      counts: (context, total) => strings.plural('stock.counted', total),
+      picks: _picks(context),
+      // The batch number is an identifier and the quantity of the batch is its own figure, said as such: "on
+      // hand" is a position on a shelf and belongs to the other view of this screen. How long it has left is
+      // the one mark on the row, and a batch with weeks left carries none.
       itemBuilder: (context, row) {
         final days = row.daysRemaining;
-        final product = row.product ?? '—';
 
-        return Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            title: Text(
-              product,
-              textDirection: directionOf(product),
-              style: Theme.of(context).textTheme.titleMedium,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // The batch number is an identifier, so it is set left to right and in the
-                  // face identifiers are set in, whichever way the page runs.
-                  Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Text(
-                      formats.facts([row.lot, row.sku]),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  // Same rule as the balances row: the quantity and the date both stay
-                  // whole, and the second one moves down a line rather than being clipped.
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 2,
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        // The batch's own quantity, said as such. "On hand" is a position
-                        // on a shelf and belongs to the other view of this screen.
-                        strings('stock.inThisBatch', {
-                          'n': formats.count(double.tryParse(row.quantity)),
-                        }),
-                        style: Theme.of(context).textTheme.bodyLarge
-                            ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
-                      ),
-                      Text(
-                        // The month name is already in the reader's language, so forcing
-                        // the line left to right threw the year across to the day.
-                        formats.date(row.expiryDate?.toIso8601String()),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                      ),
-                    ],
-                  ),
-                  if (days != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: StatusChip(
-                        // Said in words, not only in a colour: an export may be printed and a
-                        // reader may not separate red from amber.
-                        // "Expires today" is written out rather than left to the plural
-                        // table: the Zero form only exists in Arabic, so English fell
-                        // through to the base and said "0 days left" on the one row that
-                        // needed acting on this morning.
-                        days < 0
-                            ? strings.plural('stock.expiredDaysAgo', -days)
-                            : days == 0
-                            ? strings('stock.expiresToday')
-                            : strings.plural('stock.daysLeft', days),
-                        // A batch with weeks left is not news, so it gets the quiet
-                        // default rather than a third colour competing for attention.
-                        tone: days < 0
-                            ? PremierColors.of(context).negative
-                            : days <= 14
-                            ? PremierColors.of(context).warning
-                            : null,
-                      ),
-                    ),
-                ],
-              ),
-            ),
+        return EntryRow(
+          name: row.product ?? '—',
+          about: formats.facts([
+            row.lot,
+            ?row.sku,
+            formats.date(row.expiryDate?.toIso8601String()),
+          ]),
+          state: days == null
+              ? null
+              : NewsMark(
+                  // Said in words, not only in a colour: an export may be printed and a reader may not separate
+                  // red from amber. "Expires today" is written out rather than left to the plural table: the
+                  // Zero form only exists in Arabic, so English fell through to the base and said "0 days left"
+                  // on the one row that needed acting on this morning.
+                  days < 0
+                      ? strings.plural('stock.expiredDaysAgo', -days)
+                      : days == 0
+                      ? strings('stock.expiresToday')
+                      : strings.plural('stock.daysLeft', days),
+                  news: days < 0
+                      ? News.critical
+                      : days <= 14
+                      ? News.watch
+                      : News.calm,
+                ),
+          figure: Digits(
+            Decimal.tryParse(row.quantity),
+            written: formats.count(double.tryParse(row.quantity)),
+            style: EntryRow.figureStyle(context),
           ),
+          under: strings('stock.batchLabel'),
         );
       },
     );

@@ -152,7 +152,7 @@ class _Cells extends StatelessWidget {
                 strings('legal.risk.severity.$severity'),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colors.text,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
               for (final likelihood in across) square(severity, likelihood),
@@ -176,7 +176,7 @@ class _Cells extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   border: Border.all(color: colors.muted),
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(Corner.mark),
                 ),
               ),
             ),
@@ -218,7 +218,7 @@ class _Square extends StatelessWidget {
       child: Material(
         color: ground,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(Corner.mark),
           side: shade == 0 ? BorderSide(color: colors.muted) : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
@@ -236,7 +236,7 @@ class _Square extends StatelessWidget {
                       figure,
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: ink,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w500,
                         height: 1.2,
                       ),
                     ),
@@ -246,7 +246,7 @@ class _Square extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: ink,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                         height: 1.2,
                       ),
                     ),
@@ -315,7 +315,7 @@ class _CellList extends StatelessWidget {
                       ),
                       end: Text(
                         formats.count(_number(cell, 'count')),
-                        style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                        style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                       ),
                     ),
                     if (_parts(strings, cell) case final parts when parts.isNotEmpty)

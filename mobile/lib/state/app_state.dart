@@ -1544,7 +1544,8 @@ class FiltersController extends ChangeNotifier {
 /// Theme, language and the biometric lock. Persisted, because being asked twice for the
 /// same preference is how an app feels careless.
 class SettingsController extends ChangeNotifier {
-  ThemeMode themeMode = ThemeMode.system;
+  /// Dark until somebody chooses: this is the product's own dress. Following the device is a choice too.
+  ThemeMode themeMode = ThemeMode.dark;
   Locale locale = const Locale('ar');
   bool biometricLock = false;
   bool biometricAvailable = false;
@@ -1553,8 +1554,8 @@ class SettingsController extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     themeMode = switch (prefs.getString('premier.theme')) {
       'light' => ThemeMode.light,
-      'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
+      'system' => ThemeMode.system,
+      _ => ThemeMode.dark,
     };
     locale = Locale(prefs.getString('premier.locale') ?? 'ar');
     biometricLock = prefs.getBool('premier.biometric') ?? false;

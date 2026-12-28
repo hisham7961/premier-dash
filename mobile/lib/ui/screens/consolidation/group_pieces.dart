@@ -16,6 +16,8 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
+import '../../kit/signs.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -139,7 +141,7 @@ class GroupPage extends StatelessWidget {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(title)),
+      appBar: HeadBar(title: ScreenTitle(title)),
       bottomNavigationBar: bar,
       body: SectionedPage(
         key: page,
@@ -160,7 +162,7 @@ class GroupPage extends StatelessWidget {
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
+              spacing: Space.two,
               children: [
                 if (here.isPutAway)
                   NoteBox(
@@ -218,7 +220,7 @@ class GroupRecord extends StatelessWidget {
       builder: (context, read) => switch (read) {
         (it: final answer?, why: _) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: regions(context, answer),
         ),
         (it: _, why: final cause?) when cause.status == 422 => NotThere(
@@ -385,7 +387,7 @@ class AmountRow extends StatelessWidget {
               signed: signed,
               style: tone == null
                   ? style
-                  : style?.copyWith(color: tone, fontWeight: FontWeight.w600),
+                  : style?.copyWith(color: tone, fontWeight: FontWeight.w500),
             ),
           ),
           if (note case final words?) ProseText(words, style: theme.bodySmall),
@@ -498,13 +500,13 @@ class Reasons extends StatelessWidget {
                               where,
                               style: theme.bodySmall?.copyWith(
                                 color: colors.brand,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      Icon(Icons.chevron_right_rounded, size: 20, color: colors.subtle),
+                      Icon(Signs.onward, size: 20, color: colors.subtle),
                     ],
                   ),
                 ),

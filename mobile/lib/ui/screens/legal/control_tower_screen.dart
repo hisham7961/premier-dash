@@ -121,7 +121,7 @@ class _Tower extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         // Above every share: one of ninety-eight says nothing about the breach it left out.
         if (mapOf(data['confirmed_critical']) case final found when (found['count'] ?? 0) != 0)
@@ -163,7 +163,7 @@ class _Tower extends StatelessWidget {
             figures: [
               for (final (key, label, tone) in _duties)
                 if (figures[key] != null)
-                  Figure(
+                  StripFigure(
                     t(label),
                     Metric.from(figures[key]),
                     kind: MetricKind.count,

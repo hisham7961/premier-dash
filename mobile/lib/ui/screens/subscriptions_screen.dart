@@ -28,6 +28,9 @@ import '../../l10n/strings.dart';
 import '../../models/subscriptions.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/signs.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -132,7 +135,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('subscriptions.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -186,7 +189,7 @@ class _Body extends StatelessWidget {
     final small = Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         // Coverage first, and only when it is less than whole: a reader who does not know the
         // window was narrowed cannot judge anything below it.
@@ -255,16 +258,15 @@ class _CoverageBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: ink.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ink.withValues(alpha: 0.32)),
+        color: context.shades.up,
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              UprightIcon(Icons.history_toggle_off_rounded, size: 18, color: ink),
+              UprightIcon(Signs.history, size: 18, color: ink),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -283,7 +285,7 @@ class _CoverageBanner extends StatelessWidget {
           if (coverage.daysObserved > 0 || coverage.gapDays > 0) ...[
             const SizedBox(height: 10),
             Wrap(
-              spacing: 14,
+              spacing: Space.two,
               runSpacing: 6,
               children: [
                 Text(
@@ -466,9 +468,7 @@ class _MovementView extends StatelessWidget {
               Row(
                 children: [
                   UprightIcon(
-                    movement.reconciles
-                        ? Icons.check_circle_outline_rounded
-                        : Icons.error_outline_rounded,
+                    movement.reconciles ? Signs.checkCircle : Signs.alert,
                     size: 16,
                     color: movement.reconciles
                         ? PremierColors.of(context).positive
@@ -668,7 +668,7 @@ class _BridgeBar extends StatelessWidget {
             height: 8,
             decoration: BoxDecoration(
               color: colors.subtle.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(Corner.mark),
             ),
           );
         }
@@ -688,7 +688,7 @@ class _BridgeBar extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     color: colors.subtle.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(Corner.mark),
                   ),
                 ),
               ),
@@ -697,7 +697,10 @@ class _BridgeBar extends StatelessWidget {
                 child: Container(
                   width: length.isFinite ? length : 0,
                   height: 8,
-                  decoration: BoxDecoration(color: tone, borderRadius: BorderRadius.circular(4)),
+                  decoration: BoxDecoration(
+                    color: tone,
+                    borderRadius: BorderRadius.circular(Corner.mark),
+                  ),
                 ),
               ),
             ],
@@ -1374,9 +1377,8 @@ class _Unconvertible extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: PremierColors.of(context).warning.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: PremierColors.of(context).warning.withValues(alpha: 0.32)),
+        color: context.shades.up,
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

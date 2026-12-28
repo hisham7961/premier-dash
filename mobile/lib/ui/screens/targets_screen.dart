@@ -26,8 +26,12 @@ import '../../models/sources.dart' show plainNumber;
 import '../../models/targets.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 class TargetsScreen extends StatefulWidget {
   const TargetsScreen({super.key, required this.auth, required this.filters});
@@ -49,14 +53,14 @@ class _TargetsScreenState extends State<TargetsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings('targets.title'))),
+      appBar: HeadBar(title: Text(strings('targets.title'))),
       body: AsyncView<TargetsAnswer>(
         key: _view,
         load: widget.auth.targets.list,
         builder: (context, answer, state) => RefreshIndicator(
           onRefresh: () async => _view.currentState?.refresh(),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+            padding: pageRoom(context, below: 96),
             children: [
               if (answer.noteIn(strings.locale.languageCode) case final note?)
                 Padding(
@@ -120,7 +124,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
     final companies = widget.auth.user?.companies ?? const <Company>[];
     if (companies.isEmpty) return;
 
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await openBareSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -155,7 +159,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
   }
 
   Future<void> _edit(TargetsAnswer answer, Target target) async {
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await openBareSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -284,6 +288,7 @@ class _TargetCard extends StatelessWidget {
                     children: [
                       Text(
                         scope,
+                        textAlign: readersEdge(context),
                         textDirection: directionOf(scope),
                         style: Theme.of(context).textTheme.titleMedium,
                         maxLines: 2,
@@ -300,7 +305,7 @@ class _TargetCard extends StatelessWidget {
                           // label at the wrong end the moment a brand was spelt in Latin.
                           strings('targets.within.${target.scope}', {'name': isolated(within)}),
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(fontSize: 11.5, color: colors.subtle),
+                              ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
                         ),
                     ],
                   ),
@@ -310,7 +315,7 @@ class _TargetCard extends StatelessWidget {
                   target.amount,
                   currency: target.currency,
                   decimals: moneyDecimals([target.currencyDecimals]),
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 19),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: TypeStep.four),
                 ),
               ],
             ),
@@ -320,11 +325,18 @@ class _TargetCard extends StatelessWidget {
               runSpacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                StatusChip(
+                // What the target is measured in and over what period are facts about it, not news: they
+                // were two coloured chips on every row, which said nothing and left no colour free to say
+                // whether the target was being met.
+                Text(
                   strings.or('targets.metric.${target.metric}', target.metric),
-                  tone: PremierColors.of(context).brand,
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                StatusChip(strings.or('targets.${target.periodType}', target.periodType)),
+                Text(
+                  strings.or('targets.${target.periodType}', target.periodType),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: PremierColors.of(context).muted),
+                ),
                 Text(
                   // Both ends isolated, and the line laid out the way the screen runs. The
                   // month names are already in the reader's language, so forcing the line
@@ -333,7 +345,7 @@ class _TargetCard extends StatelessWidget {
                   ' – '
                   '${isolated(formats.date(target.periodEnd.toIso8601String()))}',
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(fontSize: 11.5, color: colors.muted),
+                      ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
                 ),
               ],
             ),
@@ -698,8 +710,8 @@ class _Labelled extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+              fontSize: TypeStep.zero,
+              fontWeight: FontWeight.w500,
               color: PremierColors.of(context).muted,
             ),
           ),
@@ -729,8 +741,8 @@ class _Readback extends StatelessWidget {
           child: Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+              fontSize: TypeStep.zero,
+              fontWeight: FontWeight.w500,
               color: PremierColors.of(context).muted,
             ),
           ),
@@ -751,7 +763,7 @@ class _Fab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FloatingActionButton.extended(
     onPressed: onPressed,
-    icon: const Icon(Icons.add_rounded, size: 20),
+    icon: const Icon(Signs.add, size: 20),
     label: Text(label),
   );
 }

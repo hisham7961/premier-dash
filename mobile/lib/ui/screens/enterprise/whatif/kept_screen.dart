@@ -10,6 +10,9 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' show Json, rowsOf;
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../kit/head.dart';
+import '../../../kit/panes.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -96,9 +99,9 @@ class _KeptScenarioScreenState extends State<KeptScenarioScreen> with Acts {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings('whatIf.title'))),
+      appBar: HeadBar(title: Text(strings('whatIf.title'))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+        padding: pageRoom(context),
         children: [
           AsyncSection<Json>(
             key: ValueKey(_asked),
@@ -118,7 +121,7 @@ class _KeptScenarioScreenState extends State<KeptScenarioScreen> with Acts {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ProseText('${one['name']}', style: theme.textTheme.titleLarge),
         ProseText(aboutKept(strings, one)),

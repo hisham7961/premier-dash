@@ -19,6 +19,7 @@ import 'act_sheet.dart';
 import 'contract_acts.dart';
 import 'contract_pieces.dart';
 import 'paper_pieces.dart';
+import '../../kit/segments.dart';
 
 /// Every save is a version of its own. An older one is read here and never edited.
 class ContractWords extends StatefulWidget {
@@ -85,20 +86,16 @@ class _ContractWordsState extends State<ContractWords> {
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
+                spacing: Space.two,
                 children: [
                   if (languages.length > 1)
-                    SegmentedButton<String>(
-                      segments: [
+                    Segments<String>(
+                      choices: [
                         for (final (value, name) in const [('ar', 'arabic'), ('en', 'english')])
-                          ButtonSegment(
-                            value: value,
-                            label: Text(strings('legal.letter.reply.$name')),
-                          ),
+                          (value, strings('legal.letter.reply.$name')),
                       ],
-                      selected: {language},
-                      showSelectedIcon: false,
-                      onSelectionChanged: (chosen) => setState(() => _language = chosen.first),
+                      chosen: language,
+                      onChoose: (chosen) => setState(() => _language = chosen),
                     ),
                   if (older != null)
                     NoteBox(
@@ -287,7 +284,7 @@ class _Clause extends StatelessWidget {
                     style: piece.open
                         ? TextStyle(
                             color: colors.warning,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                             decoration: TextDecoration.underline,
                             decorationStyle: TextDecorationStyle.dotted,
                             decorationColor: colors.warning,

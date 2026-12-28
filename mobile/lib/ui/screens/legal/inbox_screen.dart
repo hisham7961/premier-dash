@@ -20,6 +20,7 @@ import '../../../models/papers.dart';
 import '../../../models/records.dart';
 import '../../../models/work.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
@@ -209,7 +210,7 @@ class _InboxState extends State<_Inbox> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (count('total') == 0)
           Padding(
@@ -310,7 +311,7 @@ class _InboxState extends State<_Inbox> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         // Followed to nowhere, it must not be looked for in silence.
         if (_following)

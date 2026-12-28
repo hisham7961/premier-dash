@@ -1,0 +1,445 @@
+/// The page of one thing: what it is and how it stands at the top, what is known of it, and what can be done with it
+/// under the thumb.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../theme/app_theme.dart';
+import '../../widgets/figure_text.dart';
+import '../../widgets/primitives.dart' show ProseText;
+import '../act.dart';
+import '../mark.dart';
+import '../rows.dart';
+import '../sheet.dart';
+import '../signs.dart';
+
+/// What the page is about, on the page itself: its kind and number small, its name large, its state, and the figure
+/// that belongs to it.
+class SubjectHead extends StatelessWidget {
+  const SubjectHead(
+    this.name, {
+    super.key,
+    this.kind,
+    this.states = const [],
+    this.about,
+    this.figure,
+    this.lead,
+  });
+
+  final String name;
+
+  /// What it is, and the number it is known by.
+  final String? kind;
+
+  /// Only where they are not the usual ones.
+  final List<Widget> states;
+
+  /// The quiet line: until when, with whom.
+  final String? about;
+  final Widget? figure;
+
+  /// A face, a letter, a picture.
+  final Widget? lead;
+
+  @override
+  Widget build(BuildContext context) {
+    final quiet = context.type.bodyMedium?.copyWith(color: context.shades.text2);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, Space.one, 6, Space.three),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (lead != null) ...[lead!, const SizedBox(width: Space.three)],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (kind case final kind?) Text(kind, style: quiet),
+                    Semantics(
+                      header: true,
+                      child: NameText(name, style: context.type.headlineSmall),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (states.isNotEmpty || about != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.two),
+              child: Wrap(
+                spacing: Space.three,
+                runSpacing: Space.one,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  ...states,
+                  if (about case final words?)
+                    Text(
+                      Directionality.of(context) == TextDirection.rtl
+                          ? isolateFiguresInProse(words)
+                          : words,
+                      style: quiet,
+                    ),
+                ],
+              ),
+            ),
+          if (figure != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.three),
+              child: Align(alignment: AlignmentDirectional.centerStart, child: figure),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What is known of one thing: small names over their answers, two beside each other where both are short.
+class Pairs extends StatelessWidget {
+  const Pairs(this.known, {super.key});
+
+  /// By name. The answer is words, or a part of its own such as a figure or a state.
+  final List<(String, Object)> known;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final parts = room.maxWidth >= 560 ? 3 : 2;
+      const gap = Space.four;
+      final own = (room.maxWidth - gap * (parts - 1)) / parts;
+      final scaler = MediaQuery.textScalerOf(context);
+
+      bool isShort(String words, TextStyle style) {
+        final line = TextPainter(
+          text: TextSpan(text: words, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+          maxLines: 2,
+        )..layout(maxWidth: own);
+        final fits = !line.didExceedMaxLines;
+        line.dispose();
+
+        return fits;
+      }
+
+      return Wrap(
+        spacing: gap,
+        runSpacing: Space.four,
+        children: [
+          for (final (name, answer) in known)
+            SizedBox(
+              width: answer is! String || isShort(answer, context.type.titleSmall!)
+                  ? own
+                  : room.maxWidth,
+              child: MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                    ),
+                    const SizedBox(height: 2),
+                    answer is Widget ? answer : NameText('$answer', style: context.type.titleSmall),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+/// One thing that can be done with what the page is about.
+class Doing {
+  const Doing(
+    this.words,
+    this.sign,
+    this.onPressed, {
+    this.about,
+    this.harms = false,
+    this.isUnderWay = false,
+    this.count = 0,
+  });
+
+  final String words;
+  final IconData sign;
+
+  /// Null where it cannot be done now. [about] then says why.
+  final VoidCallback? onPressed;
+  final String? about;
+
+  /// Something is taken away or refused by it.
+  final bool harms;
+  final bool isUnderWay;
+  final int count;
+}
+
+/// What can be done, at the foot of the page where the thumb is: the first in words over the width, two more as round
+/// buttons, and the rest behind one more.
+class ThumbBar extends StatelessWidget {
+  const ThumbBar(this.doings, {super.key, this.isMain = false});
+
+  /// The one the page is opened for comes first.
+  final List<Doing> doings;
+
+  /// The first one is the one thing that waits on this page, and takes the ground of the signal.
+  final bool isMain;
+
+  @override
+  Widget build(BuildContext context) {
+    if (doings.isEmpty) return const SizedBox.shrink();
+    final page = context.shades.page;
+    final first = doings.first;
+    final rest = doings.skip(1).toList();
+    // One is never put behind a button that says there is more.
+    final shown = rest.length <= 2 ? rest : rest.take(1).toList();
+    final more = rest.skip(shown.length).toList();
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [page.withValues(alpha: 0), page.withValues(alpha: 0.94), page],
+          stops: const [0, 0.38, 1],
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, Space.five, 12, Space.two),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Row(
+                spacing: Space.two,
+                children: [
+                  Expanded(
+                    child: Act(
+                      first.words,
+                      sign: first.sign,
+                      kind: first.harms
+                          ? ActKind.usual
+                          : isMain
+                          ? ActKind.main
+                          : ActKind.bone,
+                      harms: first.harms,
+                      isWide: true,
+                      isUnderWay: first.isUnderWay,
+                      onPressed: first.onPressed,
+                    ),
+                  ),
+                  for (final one in shown)
+                    RoundAct(
+                      one.sign,
+                      says: one.words,
+                      size: 50,
+                      count: one.count,
+                      ink: one.harms ? context.shades.critical : null,
+                      ground: context.shades.floating,
+                      onPressed: one.onPressed,
+                    ),
+                  if (more.isNotEmpty)
+                    RoundAct(
+                      Signs.more,
+                      says: Strings.of(context)('kit.more'),
+                      size: 50,
+                      ground: context.shades.floating,
+                      onPressed: () => showDoings(context, more),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Several things that can be done, on a sheet: each with its sign, and with why where it cannot be done now.
+Future<void> showDoings(BuildContext context, List<Doing> doings, {String? title}) =>
+    openSheet<void>(
+      context,
+      title: title ?? Strings.of(context)('kit.more'),
+      fits: true,
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final one in doings)
+            ChoiceRow(
+              one.words,
+              about: one.about,
+              lead: Icon(
+                one.sign,
+                size: 20,
+                color: one.onPressed == null
+                    ? sheet.shades.text3
+                    : one.harms
+                    ? sheet.shades.critical
+                    : sheet.shades.text2,
+              ),
+              isChosen: false,
+              onTap: one.onPressed == null
+                  ? null
+                  : () {
+                      Navigator.of(sheet).pop();
+                      one.onPressed!();
+                    },
+            ),
+        ],
+      ),
+    );
+
+/// Something that happened to it, or is going to.
+class Happening {
+  const Happening(
+    this.day,
+    this.what, {
+    this.about,
+    this.state,
+    this.isNotYet = false,
+    this.onOpen,
+  });
+
+  /// As it is written.
+  final String day;
+  final String what;
+  final String? about;
+  final NewsMark? state;
+
+  /// It is planned or expected. Its mark is hatched and the line to it broken.
+  final bool isNotYet;
+  final VoidCallback? onOpen;
+}
+
+/// What happened, one under the other along a line: whole as far as it has happened, broken from there on.
+class TimeLine extends StatelessWidget {
+  const TimeLine(this.happenings, {super.key});
+
+  final List<Happening> happenings;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (at, one) in happenings.indexed)
+        CustomPaint(
+          painter: _Line(
+            context,
+            isNotYet: one.isNotYet,
+            isFirst: at == 0,
+            goesOn: at < happenings.length - 1,
+            isNextNotYet: at < happenings.length - 1 && happenings[at + 1].isNotYet,
+          ),
+          child: RowTouch(
+            onTap: one.onOpen,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 26),
+              child: MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      spacing: Space.three,
+                      children: [
+                        Text(
+                          one.isNotYet
+                              ? '${one.day}  ·  ${Strings.of(context)('kit.notYet')}'
+                              : one.day,
+                          style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                        ),
+                        ?one.state,
+                      ],
+                    ),
+                    ProseText(
+                      one.what,
+                      style: context.type.titleSmall?.copyWith(
+                        color: one.isNotYet ? context.shades.text2 : null,
+                      ),
+                    ),
+                    if (one.about case final about?)
+                      ProseText(about, style: context.type.bodySmall),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+class _Line extends CustomPainter {
+  _Line(
+    BuildContext context, {
+    required this.isNotYet,
+    required this.isFirst,
+    required this.goesOn,
+    required this.isNextNotYet,
+  }) : shades = context.shades,
+       isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final Shades shades;
+  final bool isRight;
+  final bool isNotYet;
+  final bool isFirst;
+  final bool goesOn;
+  final bool isNextNotYet;
+
+  static const _mark = 21.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = isRight ? size.width - 6 : 6.0;
+    final rule = Paint()
+      ..color = shades.edge
+      ..strokeWidth = 1.5;
+    void part(double from, double to, {required bool isBroken}) {
+      if (!isBroken) {
+        canvas.drawLine(Offset(x, from), Offset(x, to), rule);
+        return;
+      }
+      for (var y = from; y < to; y += 7) {
+        canvas.drawLine(Offset(x, y), Offset(x, (y + 3.5).clamp(from, to)), rule);
+      }
+    }
+
+    if (!isFirst) part(0, _mark - 8, isBroken: isNotYet);
+    if (goesOn) part(_mark + 8, size.height, isBroken: isNextNotYet);
+    final mark = Offset(x, _mark);
+    if (isNotYet) {
+      canvas.drawCircle(
+        mark,
+        5,
+        Paint()
+          ..color = shades.text3
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
+    } else {
+      canvas.drawCircle(
+        mark,
+        5,
+        Paint()..color = goesOn && !isNextNotYet ? shades.text3 : shades.bone,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Line old) =>
+      old.shades != shades ||
+      old.isRight != isRight ||
+      old.isNotYet != isNotYet ||
+      old.isFirst != isFirst ||
+      old.goesOn != goesOn ||
+      old.isNextNotYet != isNextNotYet;
+}

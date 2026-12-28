@@ -8,6 +8,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart' show FactRow;
 import '../../strategy/parts/words.dart' show countOf;
@@ -113,10 +114,10 @@ class StandingMark extends StatelessWidget {
   final Json colleague;
 
   static const _icons = {
-    'available': Icons.circle_outlined,
-    'busy': Icons.do_not_disturb_on_outlined,
-    'away': Icons.schedule_rounded,
-    'off': Icons.power_settings_new_rounded,
+    'available': Signs.circle,
+    'busy': Signs.minusCircle,
+    'away': Signs.clock,
+    'off': Signs.power,
   };
 
   @override
@@ -149,7 +150,7 @@ class StandingMark extends StatelessWidget {
             alignment: PlaceholderAlignment.middle,
             child: Padding(
               padding: const EdgeInsetsDirectional.only(end: 4),
-              child: UprightIcon(_icons[standing] ?? Icons.remove_rounded, size: 16, color: tone),
+              child: UprightIcon(_icons[standing] ?? Signs.remove, size: 16, color: tone),
             ),
           ),
           TextSpan(
@@ -162,7 +163,7 @@ class StandingMark extends StatelessWidget {
           ),
         ],
       ),
-      style: theme.bodySmall?.copyWith(color: tone, fontWeight: FontWeight.w700),
+      style: theme.bodySmall?.copyWith(color: tone, fontWeight: FontWeight.w500),
     );
   }
 }
@@ -294,7 +295,7 @@ class ChangesList extends StatelessWidget {
                   peopleSay(strings, 'move.then', {
                     'value': _value(context, '${one['what']}', one['to']),
                   }),
-                  style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                 ),
                 ProseText(
                   peopleSay(strings, 'move.now', {

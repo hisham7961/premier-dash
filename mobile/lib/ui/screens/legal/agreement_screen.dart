@@ -223,9 +223,12 @@ class _AgreementScreenState extends State<AgreementScreen> {
       FigureStrip(
         title: said('workedOut'),
         figures: [
-          Figure(strings('legal.crossBorder.agreement.total.${one['kind']}'), Metric.from(total)),
+          StripFigure(
+            strings('legal.crossBorder.agreement.total.${one['kind']}'),
+            Metric.from(total),
+          ),
           if (mapOrNull(worked['outstanding']) case final owed?)
-            Figure(said('outstanding'), Metric.from(owed)),
+            StripFigure(said('outstanding'), Metric.from(owed)),
         ],
       ),
       if (steps.isNotEmpty)

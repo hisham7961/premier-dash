@@ -101,7 +101,7 @@ class _Notice extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               color: colors.text.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(Corner.inner),
             ),
             child: Padding(
               padding: const EdgeInsets.all(12),

@@ -12,6 +12,7 @@ import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
@@ -144,8 +145,8 @@ class _ReportState extends State<_Report> {
   }
 
   List<Widget> _figures(Strings strings) {
-    Figure? total(String what) => switch (totalOf(_report, what)) {
-      final found? => Figure(asCell(strings, found['what']), Metric.from(found['all'])),
+    StripFigure? total(String what) => switch (totalOf(_report, what)) {
+      final found? => StripFigure(asCell(strings, found['what']), Metric.from(found['all'])),
       null => null,
     };
     final ours = mapOrNull(mapOf(_report['owners'])['result']);
@@ -166,8 +167,8 @@ class _ReportState extends State<_Report> {
       if (ours != null)
         FigureStrip(
           figures: [
-            Figure(_word('ours'), Metric.from(ours['group'])),
-            Figure(_word('theirs'), Metric.from(ours['outside'])),
+            StripFigure(_word('ours'), Metric.from(ours['group'])),
+            StripFigure(_word('theirs'), Metric.from(ours['outside'])),
           ],
         ),
     ];
@@ -196,7 +197,7 @@ class _ReportState extends State<_Report> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         RecordHead(
           title: said(strings, _report['kind']),

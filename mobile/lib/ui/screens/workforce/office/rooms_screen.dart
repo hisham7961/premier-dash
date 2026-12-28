@@ -11,6 +11,7 @@ import '../../../../models/office/arranged.dart';
 import '../../../../models/office/plan.dart' show Furniture;
 import '../../../../models/papers.dart' show Json, inLanguage, rowsOf, together;
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../office/office_kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -94,7 +95,7 @@ class _HouseState extends State<_House> {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           _stands(context, house, layout),
           _Seats(

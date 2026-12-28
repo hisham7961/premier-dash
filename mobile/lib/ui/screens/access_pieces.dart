@@ -9,6 +9,7 @@ import '../../l10n/strings.dart';
 import '../../models/papers.dart' show Json;
 import '../../platform/authenticator_app.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 
 /// A code as it is sent: the digits, without the spaces somebody reads them with.
@@ -64,7 +65,7 @@ class _SecretFieldState extends State<SecretField> {
       suffixIcon: IconButton(
         tooltip: Strings.of(context)(_covered ? 'auth.showPassword' : 'auth.hidePassword'),
         onPressed: () => setState(() => _covered = !_covered),
-        icon: UprightIcon(_covered ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+        icon: UprightIcon(_covered ? Signs.eye : Signs.eyeOff),
       ),
     ),
   );
@@ -143,7 +144,7 @@ class _AuthenticatorKeyState extends State<AuthenticatorKey> {
       copy: strings('recover.copyKey'),
       also: OutlinedButton.icon(
         onPressed: _open,
-        icon: const UprightIcon(Icons.open_in_new_rounded, size: 18),
+        icon: const UprightIcon(Signs.openOut, size: 18),
         label: Text(strings('recover.openApp')),
       ),
       after: _nobodyTookIt ? strings('recover.noApp') : null,
@@ -227,14 +228,12 @@ class _CarryOverState extends State<CarryOver> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final text = Theme.of(context).textTheme;
-    final colors = PremierColors.of(context);
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: colors.muted.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.muted.withValues(alpha: 0.32)),
+        color: context.shades.up,
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,7 +248,7 @@ class _CarryOverState extends State<CarryOver> {
             children: [
               OutlinedButton.icon(
                 onPressed: _copy,
-                icon: UprightIcon(_copied ? Icons.check_rounded : Icons.copy_rounded, size: 18),
+                icon: UprightIcon(_copied ? Signs.check : Signs.copy, size: 18),
                 label: Semantics(
                   liveRegion: _copied,
                   child: Text(_copied ? strings('app.copied') : widget.copy),

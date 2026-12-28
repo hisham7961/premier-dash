@@ -28,6 +28,10 @@ import '../../models/papers.dart' show Json, inLanguage, rowsOf;
 import '../../models/reports.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
+import '../kit/signs.dart';
 import '../widgets/analysis.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/file_needs.dart';
@@ -39,6 +43,7 @@ import 'ask_sheet.dart';
 import 'filter_sheet.dart';
 import 'legal/legal_links.dart';
 import 'record_detail_screens.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 /// The cadences that name a day of the month: the quarter's first month, and January.
 const _onADayOfTheMonth = ['monthly', 'quarterly', 'annual'];
@@ -240,14 +245,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
       return null;
     }
 
-    return () => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => RecordDetailScreen.invoice(
-          auth: widget.auth,
-          id: source['id'] as int,
-          title: '${row['entry'] ?? row['document'] ?? row['line'] ?? ''}',
-          filters: widget.filters,
-        ),
+    return () => openPage<void>(
+      context,
+      RecordDetailScreen.invoice(
+        auth: widget.auth,
+        id: source['id'] as int,
+        title: '${row['entry'] ?? row['document'] ?? row['line'] ?? ''}',
+        filters: widget.filters,
       ),
     );
   }
@@ -259,7 +263,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final arabic = strings.isArabic;
     final colors = PremierColors.of(context);
 
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -288,13 +292,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         ? (entry.about(arabic) ?? '')
                         : (entry.why(arabic) ?? strings('reports.unavailable')),
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: TypeStep.zero,
                       color: entry.available ? colors.muted : PremierColors.of(context).warning,
                     ),
                   ),
-                  trailing: entry.id == _report?.id
-                      ? const Icon(Icons.check_rounded, size: 18)
-                      : null,
+                  trailing: entry.id == _report?.id ? const Icon(Signs.check, size: 18) : null,
                   onTap: () {
                     Navigator.of(context).pop();
                     _open(entry);
@@ -315,7 +317,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                 ProseText(
                   saidOf(strings, group['needs']) ?? '',
-                  style: TextStyle(fontSize: 11.5, color: colors.muted),
+                  style: TextStyle(fontSize: TypeStep.zero, color: colors.muted),
                 ),
               ],
               const SizedBox(height: 14),
@@ -334,7 +336,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final formats = Formats(strings.locale.languageCode);
     final everyReport = [for (final category in categories) ...category.reports];
 
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -386,10 +388,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
                           strings('reports.sharedBy', {'name': setup.author}),
                         if (setup.lastRunAt != null)
                           strings('reports.lastRun', {'when': formats.dateTime(setup.lastRunAt)}),
-                      ], style: const TextStyle(fontSize: 11.5)),
+                      ], style: const TextStyle(fontSize: TypeStep.zero)),
                       trailing: setup.mine
                           ? IconButton(
-                              icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                              icon: const Icon(Signs.trash, size: 20),
                               tooltip: strings('app.delete'),
                               onPressed: () async {
                                 await widget.auth.reports.removeSaved(setup.id);
@@ -425,7 +427,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final note = TextEditingController();
     var shared = false;
 
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await openBareSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -462,7 +464,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 title: Text(strings('reports.shareIt')),
                 subtitle: Text(
                   strings('reports.shareNote'),
-                  style: const TextStyle(fontSize: 11.5),
+                  style: const TextStyle(fontSize: TypeStep.zero),
                 ),
                 onChanged: (value) => refresh(() => shared = value ?? false),
               ),
@@ -517,7 +519,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
 
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -602,7 +604,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     var weekday = 0;
     var day = 1;
 
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await openBareSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -804,12 +806,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final formats = Formats(strings.locale.languageCode);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('reports.title')),
         actions: [
           IconButton(
             tooltip: strings('reports.deliveriesTitle'),
-            icon: const Icon(Icons.schedule_send_outlined),
+            icon: const Icon(Signs.send),
             onPressed: _mayDeliver ? _openSchedules : null,
           ),
           FilterButton(filters: widget.filters),
@@ -834,7 +836,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           final answer = _answer;
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+            padding: pageRoom(context),
             children: [
               Row(
                 children: [
@@ -849,7 +851,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   const SizedBox(width: 8),
                   IconButton.outlined(
                     tooltip: strings('reports.savedTitle'),
-                    icon: const Icon(Icons.bookmark_border_rounded, size: 20),
+                    icon: const Icon(Signs.bookmark, size: 20),
                     onPressed: () => _openSaved(catalogue.categories),
                   ),
                 ],
@@ -959,13 +961,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   children: [
                     OutlinedButton.icon(
                       onPressed: answer?.available == false ? null : _save,
-                      icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                      icon: const Icon(Signs.bookmarkAdd, size: 18),
                       label: Text(strings('reports.saveSetup')),
                     ),
                     if (_mayDeliver && report.fileNeeds == null)
                       OutlinedButton.icon(
                         onPressed: answer?.available == false ? null : _schedule,
-                        icon: const Icon(Icons.schedule_outlined, size: 18),
+                        icon: const Icon(Signs.clock, size: 18),
                         label: Text(strings('reports.deliver')),
                       ),
                   ],
@@ -1177,7 +1179,7 @@ class _RecordList extends StatelessWidget {
                 if (row['level'] != 'total' || row[column.id] != null)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    spacing: 14,
+                    spacing: Space.two,
                     children: [
                       if (column.isNumeric)
                         Expanded(child: Text(column.name(arabic), style: theme.bodySmall))
@@ -1233,8 +1235,7 @@ class _RecordCard extends StatelessWidget {
               children: children,
             ),
           ),
-          if (onTap != null)
-            Icon(Icons.chevron_right_rounded, size: 20, color: PremierColors.of(context).subtle),
+          if (onTap != null) Icon(Signs.onward, size: 20, color: PremierColors.of(context).subtle),
         ],
       ),
     );
@@ -1357,10 +1358,16 @@ class _DeliveryTile extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          FactsLine([row.format.toUpperCase(), when], style: const TextStyle(fontSize: 11.5)),
+          FactsLine([
+            row.format.toUpperCase(),
+            when,
+          ], style: const TextStyle(fontSize: TypeStep.zero)),
           const SizedBox(height: 4),
           if (row.lastStatus == null)
-            Text(strings('reports.deliveryPending'), style: const TextStyle(fontSize: 11.5))
+            Text(
+              strings('reports.deliveryPending'),
+              style: const TextStyle(fontSize: TypeStep.zero),
+            )
           else
             Wrap(
               spacing: 6,
@@ -1376,18 +1383,21 @@ class _DeliveryTile extends StatelessWidget {
                   },
                 ),
                 if (row.lastRunAt != null)
-                  Text(formats.dateTime(row.lastRunAt), style: const TextStyle(fontSize: 11.5)),
+                  Text(
+                    formats.dateTime(row.lastRunAt),
+                    style: const TextStyle(fontSize: TypeStep.zero),
+                  ),
                 if (row.lastLateSince != null)
                   Text(
                     strings('reports.deliveryLate', {
                       'date': isolated(formats.date(row.lastLateSince)),
                     }),
-                    style: const TextStyle(fontSize: 11.5),
+                    style: const TextStyle(fontSize: TypeStep.zero),
                   ),
                 // A skipped delivery says why: a report that stopped arriving without
                 // explanation reads as a report that broke.
                 if (inLanguage(strings, row.lastReason, row.lastReasonAr) case final why?)
-                  Text(why, style: const TextStyle(fontSize: 11.5)),
+                  Text(why, style: const TextStyle(fontSize: TypeStep.zero)),
               ],
             ),
         ],
@@ -1398,12 +1408,12 @@ class _DeliveryTile extends StatelessWidget {
         children: [
           IconButton(
             tooltip: row.enabled ? strings('reports.pause') : strings('reports.resume'),
-            icon: Icon(row.enabled ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 20),
+            icon: Icon(row.enabled ? Signs.pause : Signs.play, size: 20),
             onPressed: onToggle,
           ),
           IconButton(
             tooltip: strings('app.delete'),
-            icon: const Icon(Icons.delete_outline_rounded, size: 20),
+            icon: const Icon(Signs.trash, size: 20),
             onPressed: onRemove,
           ),
         ],

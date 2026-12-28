@@ -14,6 +14,8 @@ import '../../../../models/office/picture.dart';
 import '../../../../models/papers.dart' show Json, Urgency, inLanguage;
 import '../../../../state/app_state.dart';
 import '../../../../state/workforce_view.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../office/hq_colors.dart';
 import '../../../office/office_session.dart';
 import '../../../office/office_stage.dart';
@@ -294,7 +296,7 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
       if (isWide)
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             Expanded(flex: 5, child: _column(main)),
             Expanded(flex: 3, child: _column(side)),
@@ -309,8 +311,11 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
     ]);
   }
 
-  static Widget _column(List<Widget> children) =>
-      Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: children);
+  static Widget _column(List<Widget> children) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.two,
+    children: children,
+  );
 
   Widget _chosen(Strings strings) {
     final session = _session;
@@ -362,8 +367,7 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: colors.paper,
-        borderRadius: BorderRadius.circular(high == null ? 0 : 18),
-        border: high == null ? null : Border.all(color: colors.plateEdge),
+        borderRadius: BorderRadius.circular(high == null ? 0 : Corner.tile),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -388,7 +392,7 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
             Expanded(child: _picture(strings, stage))
           else
             SizedBox(height: high, child: _picture(strings, stage)),
-          _tools(strings, colors, stage),
+          _tools(strings, stage),
         ],
       ),
     );
@@ -423,7 +427,7 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
     );
   }
 
-  Widget _tools(Strings strings, HqColors colors, GlobalKey<OfficeStageState> stage) {
+  Widget _tools(Strings strings, GlobalKey<OfficeStageState> stage) {
     final session = _session;
     void step(int by) {
       if (session.isPlan) {
@@ -439,18 +443,15 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
       icon: Icon(icon, size: 22),
       tooltip: officeSay(strings, 'tools.$key'),
       style: IconButton.styleFrom(
-        foregroundColor: isOn ? colors.onTeal : colors.ink,
-        backgroundColor: isOn ? colors.teal : null,
+        foregroundColor: isOn ? context.shades.onBone : context.shades.text,
+        backgroundColor: isOn ? context.shades.bone : null,
         minimumSize: const Size(44, 44),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: const CircleBorder(),
       ),
     );
 
     return Container(
-      decoration: BoxDecoration(
-        color: colors.card,
-        border: Border(top: BorderSide(color: colors.line)),
-      ),
+      color: context.shades.tile,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       child: Semantics(
         container: true,
@@ -458,21 +459,21 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
         child: Wrap(
           alignment: WrapAlignment.spaceBetween,
           children: [
-            one('nearer', Icons.add_rounded, () => step(1)),
-            one('further', Icons.remove_rounded, () => step(-1)),
-            one('whole', Icons.fit_screen_outlined, () {
+            one('nearer', Signs.add, () => step(1)),
+            one('further', Signs.remove, () => step(-1)),
+            one('whole', Signs.grow, () {
               if (session.isPlan) return setState(() => _near = 1);
               stage.currentState?.whole();
             }),
             one(
               'names',
-              Icons.badge_outlined,
+              Signs.badge,
               () => session.change(names: !session.showsNames),
               isOn: session.showsNames,
             ),
             one(
               'round',
-              session.isOnRound ? Icons.pause_rounded : Icons.play_arrow_rounded,
+              session.isOnRound ? Signs.pause : Signs.play,
               session.picture?.round.isEmpty ?? true
                   ? null
                   : () {
@@ -490,13 +491,13 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
             if (!session.isWithoutPictures)
               one(
                 session.isPlan ? 'model' : 'plan',
-                session.isPlan ? Icons.view_in_ar_rounded : Icons.map_outlined,
+                session.isPlan ? Signs.box : Signs.map,
                 () => session.change(plan: !session.isPlan),
               ),
             if (session.isFull)
-              one('leave', Icons.close_fullscreen_rounded, () => Navigator.of(context).maybePop())
+              one('leave', Signs.shrink, () => Navigator.of(context).maybePop())
             else
-              one('full', Icons.open_in_full_rounded, _openFull),
+              one('full', Signs.grow, _openFull),
           ],
         ),
       ),

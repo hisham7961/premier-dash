@@ -11,6 +11,8 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -160,7 +162,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                     ],
                     chips: [
                       if (one['stands'] != null)
-                        SaidMark(t('stands'), Signal.positive, Icons.check_rounded),
+                        SaidMark(t('stands'), Signal.positive, Signs.check),
                     ],
                     onTap: one['stands'] == null
                         ? null
@@ -190,7 +192,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         CenterTabs(
           tabs: [
@@ -215,7 +217,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
+              spacing: Space.two,
               children: [
                 OldNote(answer),
                 if (times.isEmpty)
@@ -335,10 +337,7 @@ class _HeardRow extends StatelessWidget {
 
     return RowTile(
       title: saidIn(strings, mapOf(one['trigger'])['names']) ?? t('unknown'),
-      chips: [
-        if (one['is_critical'] == true)
-          SaidMark(t('critical'), Signal.danger, Icons.priority_high_rounded),
-      ],
+      chips: [if (one['is_critical'] == true) SaidMark(t('critical'), Signal.danger, Signs.alert)],
       children: [
         QuietLine(
           together(strings, [

@@ -68,7 +68,9 @@ const OWN = join(fileURLToPath(new URL('../../mobile/test', import.meta.url)));
 const VISITING = resolve(MOBILE, 'test') === resolve(OWN) ? null : join(MOBILE, 'test/from_elsewhere');
 if (VISITING) {
     mkdirSync(VISITING, { recursive: true });
-    for (const file of ['live_tour.dart', 'live_says.dart', 'live_app.dart', 'fonts.dart']) copyFileSync(join(OWN, file), join(VISITING, file));
+    for (const file of ['live_tour.dart', 'live_says.dart', 'live_app.dart']) copyFileSync(join(OWN, file), join(VISITING, file));
+    // The letters are those it is drawn with itself.
+    writeFileSync(join(VISITING, 'fonts.dart'), "export '../fonts.dart';\n");
     process.on('exit', () => rmSync(VISITING, { recursive: true, force: true }));
 }
 /** The clock of the app is the machine's, so it is set where that can be done: `tour/clock.c` is built with the C compiler of the machine. */

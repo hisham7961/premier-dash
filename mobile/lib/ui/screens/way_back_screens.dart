@@ -25,6 +25,8 @@ import '../../models/papers.dart';
 import '../../models/recovery.dart';
 import '../../models/user_admin.dart' show PasswordPolicy;
 import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
+import '../kit/head.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'access_pieces.dart';
@@ -651,7 +653,7 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(title)),
+    appBar: HeadBar(title: ScreenTitle(title)),
     body: SafeArea(
       child: Align(
         alignment: Alignment.topCenter,
@@ -662,7 +664,7 @@ class _Page extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 480),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
+              spacing: Space.two,
               children: [
                 for (final child in children)
                   if (child is! RefusalNote || child.reasons.isNotEmpty) child,

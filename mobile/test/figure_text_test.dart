@@ -15,6 +15,7 @@ import 'package:premier_dashboard/core/money.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Digits;
 import 'package:premier_dashboard/ui/widgets/analysis.dart';
 import 'package:premier_dashboard/ui/widgets/figure_text.dart';
 import 'package:premier_dashboard/ui/widgets/metrics.dart';
@@ -169,9 +170,9 @@ Future<void> pumpArabic(WidgetTester tester, Widget child) async {
   await tester.pump();
 }
 
-/// Whatever a `MoneyText` ended up painting, as one plain string.
+/// Whatever a figure ended up painting, as one plain string.
 String painted(WidgetTester tester) {
-  final rich = find.descendant(of: find.byType(MoneyText), matching: find.byType(RichText));
+  final rich = find.descendant(of: find.byType(Digits), matching: find.byType(RichText));
   return tester.widget<RichText>(rich.first).text.toPlainText();
 }
 

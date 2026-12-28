@@ -14,6 +14,7 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/figures.dart';
@@ -271,7 +272,7 @@ class _Comparison extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (compared.length > 1)
           Padding(
@@ -433,7 +434,7 @@ class _Subject extends StatelessWidget {
       children: [
         Text(
           subjectName(strings, subject),
-          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
         ),
         if (apart ?? onlyPotential(strings, subject) case final note?)
           ProseText(note, style: theme.textTheme.bodySmall),
@@ -555,7 +556,7 @@ class _InBrief extends StatelessWidget {
       _ when answerFor(cell) != null => OutcomeChip(cell),
       _ when cost != null && cost.reason != 'not_yet_measured' => CostText(
         cell,
-        style: words?.copyWith(fontWeight: FontWeight.w600),
+        style: words?.copyWith(fontWeight: FontWeight.w500),
       ),
       _ => null,
     };

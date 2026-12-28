@@ -10,6 +10,8 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -36,10 +38,9 @@ Future<void> setSchedule(
   Json? fit,
   Json? schedule,
 }) async {
-  await Navigator.of(page).push(
-    MaterialPageRoute<void>(
-      builder: (_) => SetScheduleScreen(auth: auth, filters: filters, fit: fit, schedule: schedule),
-    ),
+  await openPage<void>(
+    page,
+    SetScheduleScreen(auth: auth, filters: filters, fit: fit, schedule: schedule),
   );
   if (page.mounted) await SectionedPage.refresh(page);
 }
@@ -539,7 +540,7 @@ class _QuestionsState extends State<_Questions> {
         child: Column(
           key: _top,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             QuietLine(workPhone(strings, 'give.step', {'n': at + 1, 'of': steps.length})),
             if (_wasChanged)
@@ -575,7 +576,7 @@ class _QuestionsState extends State<_Questions> {
       title: opsPhone(strings, 'ask.$_at'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: switch (_at) {
           'who' => [_people(strings)],
           'kind' => [
@@ -647,7 +648,7 @@ class _QuestionsState extends State<_Questions> {
                       spacing: 8,
                       children: [
                         Expanded(child: WhoLine(one, size: 40)),
-                        if (one['id'] == _answers['who']) const Icon(Icons.check_rounded, size: 20),
+                        if (one['id'] == _answers['who']) const Icon(Signs.check, size: 20),
                       ],
                     ),
                   ),

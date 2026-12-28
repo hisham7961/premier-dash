@@ -24,6 +24,9 @@ import '../../l10n/strings.dart';
 import '../../models/planning.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/metric_hint.dart';
 import '../widgets/primitives.dart';
@@ -31,6 +34,7 @@ import '../widgets/states.dart';
 import 'filter_sheet.dart';
 import 'legal/paper_pieces.dart' show LinkText;
 import 'planning_decisions.dart';
+import '../kit/mark.dart';
 
 /// The risk bands, worst first: the order an owner reads them in.
 const _risks = ['all', 'out_of_stock', 'critical', 'at_risk', 'adequate', 'not_assessable'];
@@ -72,7 +76,7 @@ class _ReorderScreenState extends State<ReorderScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('reorder.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -157,7 +161,7 @@ class _Body extends StatelessWidget {
     final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         Text(strings('reorder.watchListNote'), style: small),
         const SizedBox(height: 12),
@@ -273,16 +277,12 @@ class _Row extends StatelessWidget {
   final Widget decision;
 
   /// Not a `const` map: a risk tone answers to the theme, so it is read per build.
-  static Map<String, Color> _tonesOf(BuildContext context) {
-    final colors = PremierColors.of(context);
-
-    return {
-      'out_of_stock': colors.negative,
-      'critical': colors.negative,
-      'at_risk': colors.warning,
-      'adequate': colors.positive,
-    };
-  }
+  /// Enough on the shelf is the usual case and says so in words alone. The screen exists for the other three.
+  static News _newsOf(String risk) => switch (risk) {
+    'out_of_stock' || 'critical' => News.critical,
+    'at_risk' => News.watch,
+    _ => News.calm,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -310,10 +310,7 @@ class _Row extends StatelessWidget {
               const SizedBox(width: 10),
               // The band in a word as well as a colour, so a printed export and a reader who
               // cannot see colour get the same information.
-              StatusChip(
-                strings('reorder.risk.${row.risk}'),
-                tone: _tonesOf(context)[row.risk] ?? colors.muted,
-              ),
+              NewsMark(strings('reorder.risk.${row.risk}'), news: _newsOf(row.risk)),
             ],
           ),
           // Which business has to order. Every card is keyed by company AND product and none
@@ -373,7 +370,7 @@ class _Row extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 UprightIcon(
-                  row.leadTime!.measured ? Icons.straighten_rounded : Icons.edit_note_rounded,
+                  row.leadTime!.measured ? Signs.ruler : Signs.pencil,
                   size: 15,
                   color: colors.subtle,
                 ),

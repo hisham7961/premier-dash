@@ -8,6 +8,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
@@ -157,7 +158,7 @@ class _ComparisonState extends State<_Comparison> {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           _ranking(context, ranked, meta, data['on'], isNarrowed: filters.isNotEmpty),
           if (ranked.isNotEmpty)
@@ -399,7 +400,7 @@ class _Why extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           ProseText(
             desk.t('ranking.whyOf', {'market': isolated(name)}),
@@ -574,7 +575,7 @@ class EntryScreen extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         RowsCard(
           title: desk.t('entry.asks'),

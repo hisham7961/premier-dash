@@ -18,6 +18,7 @@ import '../../core/env.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 
 class SetupScreen extends StatefulWidget {
   const SetupScreen({super.key, required this.auth});
@@ -76,7 +77,7 @@ class _SetupScreenState extends State<SetupScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.dns_outlined, size: 36, color: PremierColors.of(context).brand),
+                  Icon(Signs.server, size: 36, color: PremierColors.of(context).brand),
                   const SizedBox(height: 18),
                   Text(strings('setup.title'), style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 8),

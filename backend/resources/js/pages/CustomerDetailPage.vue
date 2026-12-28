@@ -9,16 +9,24 @@
  * Lifetime figures are deliberately beside period figures rather than instead of them. "This
  * customer is worth 2.4m and bought nothing this quarter" is the sentence an owner needs,
  * and either number alone hides half of it.
+ *
+ * What a reader opens a customer for is what they owe, so that is the figure the page leads with, beside the name. The
+ * rest is one sheet ruled into parts — what they are worth, what they owe by age, how they stand, what they have done
+ * lately — instead of six tiles in a grid, a card of facts and three more cards under them. Every figure that was on
+ * the page is still on it; none of them is in a box of its own any more.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
-import PageHeader from '../components/PageHeader.vue';
+import InBar from '../components/frame/InBar.vue';
+import ScopePill from '../components/ScopePill.vue';
+import DateRangePill from '../components/DateRangePill.vue';
 import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
-import MetricGrid from '../components/MetricGrid.vue';
-import MetricTile from '../components/MetricTile.vue';
-import UiCard from '../components/UiCard.vue';
+import FigureText from '../components/ui/FigureText.vue';
+import RecordHead from '../components/layout/RecordHead.vue';
+import Sheet from '../components/layout/Sheet.vue';
+import SheetPart from '../components/layout/SheetPart.vue';
 import StateBlock from '../components/StateBlock.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import DataTable from '../components/DataTable.vue';
@@ -31,9 +39,10 @@ import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useTerminologyStore } from '../stores/terminology.js';
+import { tabShown, useWindowName } from '../composables/useWindowName.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatFacts, formatList, formatNumber, sumDecimalStrings } from '../lib/format.js';
-import { isAvailable } from '../lib/metric.js';
+import { isAvailable, unavailableText } from '../lib/metric.js';
 
 const route = useRoute();
 const filters = useFilterStore();
@@ -55,6 +64,13 @@ const { data, state, error, load, blocked } = useResource((signal) =>
 );
 
 const customer = computed(() => data.value?.data ?? null);
+
+/*
+ * The window is called after the record, not after the register: the heading that used to name it is gone from the
+ * frame, and a row of windows all reading "Customers" is a row nobody can tell apart.
+ */
+useWindowName(() => [tabShown.value, customer.value?.name ?? null, terminology.term('customer', t('customers.name'))]);
+
 // The envelope's own meta: the reporting currency's precision, the range, and the note
 // saying which figures the range is not about.
 const meta = computed(() => data.value?.meta ?? null);
@@ -178,6 +194,18 @@ const paymentColumns = computed(() => [
 const STATE_TONES = { sale: 'positive', done: 'brand', draft: 'neutral', sent: 'info', cancel: 'danger' };
 const PAYMENT_TONES = { paid: 'positive', in_payment: 'info', partial: 'warning', not_paid: 'danger', reversed: 'neutral' };
 
+/*
+ * What this customer is worth, as five lines of one statement rather than five tiles. Each is the server's own metric,
+ * which can refuse to convert; where it does the line says so in the server's words and shows no figure.
+ */
+const worth = computed(() => [
+    { key: 'lifetimeRevenue', label: t('customers.lifetimeRevenue'), metric: lifetime.value.revenue, leads: true },
+    { key: 'lifetimeOrders', label: t('customers.lifetimeOrders'), metric: { state: 'ok', value: String(lifetime.value.orders ?? 0) }, count: true },
+    { key: 'periodRevenue', label: t('customers.periodRevenue'), metric: window.value.revenue },
+    { key: 'periodInvoiced', label: t('customers.periodInvoiced'), metric: window.value.invoiced },
+    { key: 'periodCollected', label: t('customers.periodCollected'), metric: window.value.collected },
+]);
+
 onMounted(load);
 watch(() => filters.query, () => load(), { deep: true });
 watch(() => route.params.id, () => load());
@@ -189,72 +217,87 @@ watch(() => route.params.id, () => load());
         <StateBlock v-else-if="!customer" state="loading" page :rows="6" />
 
         <template v-else>
-            <PageHeader
-                :title="customer.name"
-                :subtitle="formatFacts([customer.city, customer.country_name], locale) || null"
-                show-range
-                @open-filters="filterOpen = true"
+            <!--
+                The record's own name is on the page, under what kind of thing it is, so the bar is left to say which
+                register this record belongs to — which is what the frame falls back to when no page claims the slot.
+                A head with no name would claim it with an empty heading, and the way back would go unsaid.
+            -->
+            <InBar place="scope">
+                <ScopePill />
+                <DateRangePill @open="filterOpen = true" />
+            </InBar>
+
+            <RecordHead
+                :kind="terminology.term('customer', t('customers.name'))"
+                :name="customer.name"
+                :under="formatFacts([customer.city, customer.country_name], locale) || null"
+                :figure-label="t('customers.openBalance')"
             >
-                <template #actions>
-                    <AskButton kind="customer" :id="customer.id" :label="customer.name" />
+                <template v-if="isAvailable(customer.open_balance)" #figure>
+                    <FigureText
+                        :value="customer.open_balance.value"
+                        :currency="customer.open_balance.currency"
+                        :decimals="customer.open_balance.decimals ?? 3"
+                    />
                 </template>
-            </PageHeader>
+                <template #acts><AskButton kind="customer" :id="customer.id" :label="customer.name" /></template>
+            </RecordHead>
 
-            <UiCard>
-                <dl class="facts">
-                    <div v-if="customer.email"><dt>{{ t('customers.email') }}</dt><dd dir="ltr">{{ customer.email }}</dd></div>
-                    <div v-if="customer.phone"><dt>{{ t('customers.phone') }}</dt><dd dir="ltr">{{ customer.phone }}</dd></div>
-                    <div v-if="customer.vat"><dt>{{ t('customers.vat') }}</dt><dd dir="ltr">{{ customer.vat }}</dd></div>
-                    <div><dt>{{ t('customers.contacts') }}</dt><dd>{{ formatNumber(customer.contacts, { locale, decimals: 0 }) }}</dd></div>
-                    <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
-                    <div><dt>{{ t('customers.firstOrder') }}</dt><dd>{{ formatDate(lifetime.first_order_at, locale) }}</dd></div>
-                    <div><dt>{{ t('customers.lastOrder') }}</dt><dd>{{ formatDate(lifetime.last_order_at, locale) }}</dd></div>
-                </dl>
-            </UiCard>
+            <Sheet>
+                <!-- One currency across these lines, named once in the heading, because a figure without its unit is the one thing a finance screen may never be. -->
+                <SheetPart :title="meta?.currency ? t('app.inCurrency', { label: t('customers.worth'), currency: meta.currency }) : t('customers.worth')" beside>
+                    <dl class="lines">
+                        <div v-for="line in worth" :key="line.key" :class="{ 'lines--leads': line.leads }">
+                            <dt>{{ line.label }}</dt>
+                            <dd class="figure-column">
+                                <FigureText
+                                    v-if="isAvailable(line.metric)"
+                                    :value="line.metric.value"
+                                    :currency="line.count ? null : line.metric.currency"
+                                    :kind="line.count ? 'count' : 'money'"
+                                    :decimals="line.count ? 0 : (line.metric.decimals ?? 3)"
+                                    :show-currency="false"
+                                />
+                                <span v-else class="lines__none" :title="unavailableText(line.metric, t, locale)">{{ t('metric.unavailable') }}</span>
+                            </dd>
+                        </div>
+                    </dl>
+                </SheetPart>
 
-            <MetricGrid :columns="3">
-                <MetricTile :label="t('customers.lifetimeRevenue')" :metric="lifetime.revenue" compact />
-                <MetricTile :label="t('customers.periodRevenue')" :metric="window.revenue" compact />
-                <MetricTile :label="t('customers.periodInvoiced')" :metric="window.invoiced" compact />
-                <MetricTile :label="t('customers.periodCollected')" :metric="window.collected" compact />
-                <MetricTile :label="t('customers.openBalance')" :metric="customer.open_balance" inverted compact />
-                <MetricTile :label="t('customers.lifetimeOrders')" :metric="{ state: 'ok', value: String(lifetime.orders ?? 0) }" kind="count" compact />
-            </MetricGrid>
+                <SheetPart v-if="aging" :title="t('customers.aging')" beside>
+                    <dl class="lines">
+                        <div v-for="row in agingRows" :key="row.key">
+                            <dt>{{ row.key === 'current' ? t('finance.ageingCurrent') : t(`finance.${row.key}`) }}</dt>
+                            <dd class="figure-column">
+                                <FigureText
+                                    v-if="isAvailable(row.metric)"
+                                    :value="row.metric.value"
+                                    :currency="row.metric.currency"
+                                    :decimals="row.metric.decimals ?? 3"
+                                    :show-currency="false"
+                                />
+                                <span v-else class="lines__none">{{ t('metric.unavailable') }}</span>
+                            </dd>
+                        </div>
+                        <!-- Only summed when every bucket converted; the server's own figures are never added up here otherwise. -->
+                        <div v-if="agingTotal !== null" class="lines--leads">
+                            <dt>{{ t('customers.agingTotal') }}</dt>
+                            <dd class="figure-column"><FigureText :value="agingTotal" :currency="agingCurrency" :decimals="agingDecimals" /></dd>
+                        </div>
+                    </dl>
+                </SheetPart>
 
-            <CustomerStanding
-                :segment="customer.segment"
-                :behaviour="customer.payment_behaviour"
-                :range-note="locale === 'ar' ? meta?.payment_behaviour_range_note_ar : meta?.payment_behaviour_range_note"
-            />
+                <CustomerStanding
+                    bare
+                    :segment="customer.segment"
+                    :behaviour="customer.payment_behaviour"
+                    :range-note="locale === 'ar' ? meta?.payment_behaviour_range_note_ar : meta?.payment_behaviour_range_note"
+                />
 
-            <UiCard v-if="aging" :title="t('customers.aging')">
-                <ul class="aging">
-                    <li v-for="row in agingRows" :key="row.key">
-                        <span class="aging__label">{{ row.key === 'current' ? t('finance.ageingCurrent') : t(`finance.${row.key}`) }}</span>
-                        <span class="aging__value">
-                            <MoneyText
-                                v-if="isAvailable(row.metric)"
-                                :value="row.metric.value"
-                                :currency="row.metric.currency"
-                                :decimals="row.metric.decimals ?? 3"
-                                :show-currency="false"
-                            />
-                            <span v-else class="aging__unavailable">{{ t('metric.unavailable') }}</span>
-                        </span>
-                    </li>
-                </ul>
-                <p v-if="agingTotal !== null" class="aging__total">
-                    {{ t('customers.agingTotal') }}
-                    <strong>
-                        <MoneyText :value="agingTotal" :currency="agingCurrency" :decimals="agingDecimals" />
-                    </strong>
-                </p>
-            </UiCard>
-
-            <UiCard :padded="false">
-                <template #header>
-                    <SegmentedTabs v-model="tab" :options="tabs" :aria-label="t('customers.documents')" />
-                </template>
+                <SheetPart :title="t('customers.activity')" flush>
+                    <template #acts>
+                        <SegmentedTabs v-model="tab" :options="tabs" :aria-label="t('customers.documents')" />
+                    </template>
 
                 <DataTable
                     v-if="tab === 'orders'"
@@ -323,7 +366,20 @@ watch(() => route.params.id, () => load());
                     v-show="tab === 'products'"
                     :customer-id="String(customer.id)"
                 />
-            </UiCard>
+                </SheetPart>
+
+                <template #margin>
+                    <dl class="facts">
+                        <div v-if="customer.email"><dt>{{ t('customers.email') }}</dt><dd dir="ltr">{{ customer.email }}</dd></div>
+                        <div v-if="customer.phone"><dt>{{ t('customers.phone') }}</dt><dd dir="ltr">{{ customer.phone }}</dd></div>
+                        <div v-if="customer.vat"><dt>{{ t('customers.vat') }}</dt><dd dir="ltr">{{ customer.vat }}</dd></div>
+                        <div><dt>{{ t('customers.contacts') }}</dt><dd>{{ formatNumber(customer.contacts, { locale, decimals: 0 }) }}</dd></div>
+                        <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
+                        <div><dt>{{ t('customers.firstOrder') }}</dt><dd>{{ formatDate(lifetime.first_order_at, locale) }}</dd></div>
+                        <div><dt>{{ t('customers.lastOrder') }}</dt><dd>{{ formatDate(lifetime.last_order_at, locale) }}</dd></div>
+                    </dl>
+                </template>
+            </Sheet>
 
             <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
         </template>
@@ -331,49 +387,16 @@ watch(() => route.params.id, () => load());
 </template>
 
 <style scoped>
-.facts {
-    display: grid;
-    gap: var(--space-3);
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    margin: 0;
-}
-.facts dt {
-    font-size: var(--type-0);
-    font-weight: 500;
-    color: var(--text-muted);
-    margin-bottom: var(--space-1);
-}
-.facts dd {
-    margin: 0;
-    font-size: var(--type-2);
-    /* An email address is one long unbreakable word; without this it is clipped by the
-       column rather than wrapped inside it. */
-    overflow-wrap: anywhere;
-}
-.aging {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-2) var(--space-4);
-}
-.aging li {
-    display: grid;
-    grid-template-columns: subgrid;
-    grid-column: 1 / -1;
-    align-items: baseline;
-    padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--border);
-}
-.aging li:last-child { border-bottom: 0; padding-bottom: 0; }
-.aging__label { font-size: var(--type-1); color: var(--text-muted); }
-.aging__value { text-align: var(--side-of-figures); font-variant-numeric: tabular-nums; }
-.aging__unavailable { font-size: var(--type-0); color: var(--text-muted); }
-.aging__total {
-    margin: var(--space-3) 0 0;
-    font-size: var(--type-1);
-    display: flex;
-    justify-content: space-between;
-}
+.lines { display: grid; gap: var(--space-2); margin: 0; }
+.lines > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-4); }
+.lines dt { font-size: var(--type-1); color: var(--text-2); }
+.lines dd { margin: 0; font-size: var(--type-2); }
+.lines--leads { padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
+.lines--leads dt { color: var(--text); }
+.lines--leads dd { font-size: var(--type-3); }
+.lines__none { font-size: var(--type-1); color: var(--text-3); }
+.facts { display: grid; gap: var(--space-3); margin: 0; }
+.facts dt { font-size: var(--type-0); color: var(--text-3); }
+/* An email address is one long unbreakable word; without this it is clipped by the column rather than wrapped inside it. */
+.facts dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
 </style>
