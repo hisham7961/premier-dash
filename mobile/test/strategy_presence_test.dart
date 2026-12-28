@@ -265,7 +265,7 @@ void main() {
       final screen = await _open(tester, 'strategy.presence');
       Asked asked() => screen.asked.lastWhere((one) => one.path.endsWith('/findings'));
       expect(asked().query, containsPair('state', 'open'));
-      expect(screen.lines, contains('State: Open'));
+      expect(screen.narrowedTo('State'), 'Open');
 
       await screen.widen('State');
       expect(asked().query, containsPair('state', 'all'));
@@ -438,7 +438,7 @@ void main() {
       expect(screen.asked.last.query, containsPair('issue', 'any'));
       expect(screen.says('Weak signs'), isTrue);
       expect(screen.says('About delivery: 2 pages on 2 sites'), isTrue);
-      expect(screen.lines, contains('State: To look at'));
+      expect(screen.narrowedTo('State'), 'To look at');
     });
 
     testWidgets('no word of the page accuses anybody', (tester) async {

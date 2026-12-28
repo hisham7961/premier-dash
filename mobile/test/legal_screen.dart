@@ -19,8 +19,6 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/services.dart' show TextInputAction;
-
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
@@ -337,8 +335,11 @@ class LegalScreen {
   /// Without the marks that hold a figure together and without the space that holds a count to the word
   /// it counts. Both are typesetting and neither is a word of the sentence: a test reads what is said,
   /// and `strings_test.dart` is where it is held that the count and its word stay on one line.
-  static String _plain(Text text) =>
-      _written(text).replaceAll(RegExp('[\u2066-\u2069]'), '').replaceAll('\u00A0', ' ');
+  static String _plain(Text text) => _bare(_written(text));
+
+  /// The same for a word that is not drawn by a `Text` of its own: the name or the answer of a choice.
+  static String _bare(String said) =>
+      said.replaceAll(RegExp('[\u2066-\u2069]'), '').replaceAll('\u00A0', ' ');
 
   Iterable<Text> get _texts => tester.widgetList<Text>(find.byType(Text));
 
@@ -357,10 +358,10 @@ class LegalScreen {
         caution.title.replaceAll('\u00A0', ' '),
         for (final said in caution.body.split('\n')) said.replaceAll('\u00A0', ' '),
       ],
-    for (final one in tester.widgetList<ScopePick>(find.byType(ScopePick))) ...[
-      one.label,
-      if (one.value != one.label) '${one.label}: ${one.value}',
-    ],
+    // A pick is a control, not something the page says: what it stands for is read from its own name.
+    // Its answer is not a line of the page — a test that asks what a page says while the server has
+    // refused it would otherwise read the company the reader picked as a thing the page told them.
+    for (final one in tester.widgetList<ScopePick>(find.byType(ScopePick))) _bare(one.label),
   ];
 
   bool says(String words) => lines.any((line) => line.contains(words));
@@ -422,6 +423,19 @@ class LegalScreen {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
     await tester.pump();
     await settle();
+  }
+
+  /// What one choice of a register's line narrows it to, or its own name where it narrows nothing.
+  ///
+  /// A pick is a control, so it is asked after by name rather than read out of [lines]: what a page says
+  /// is what it tells the reader, and not the company or the state the reader picked.
+  String? narrowedTo(String label) {
+    final picks = tester
+        .widgetList<ScopePick>(find.byType(ScopePick))
+        .where((one) => _bare(one.label) == label);
+    expect(picks, isNotEmpty, reason: 'no choice of the line says "$label"');
+
+    return _bare(picks.first.value);
   }
 
   /// Takes back what one choice of a register's line narrows it to, by the press that choice carries. A

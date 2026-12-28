@@ -176,8 +176,14 @@ void main() {
     await open(tester);
 
     // Thirty on screen, forty-two in the feed. The count comes from `meta.total`, which
-    // neither client read.
-    expect(find.text('42 results'), findsOneWidget);
+    // neither client read. A register's line holds a count to the word it counts, so the spaces in it
+    // are the ones that never break.
+    // The register opens with one line that says both: how many are on screen and how many there are.
+    expect(
+      find.text(Strings.bound('30 of 42 results')),
+      findsOneWidget,
+      reason: 'the line of the register says the server own total',
+    );
   });
 
   testWidgets('reaches the rest of the feed as the reader scrolls', (tester) async {

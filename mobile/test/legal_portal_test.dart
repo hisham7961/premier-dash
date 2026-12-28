@@ -666,7 +666,8 @@ void main() {
     expect(page.lines, contains(en('legal.portal.reviews.yours')));
     expect(page.says('Waits for an answer'), isFalse);
     // And the period has the name it has on every other page.
-    expect(page.says('A return, version\u00a02, Q3 2026'), isTrue);
+    // The harness reads a line as a person reads it, so a space that will not break reads as a space.
+    expect(page.says('A return, version 2, Q3 2026'), isTrue);
 
     await page.tap(en('legal.portal.tabs.reviews'));
 

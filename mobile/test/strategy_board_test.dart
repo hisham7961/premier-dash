@@ -895,7 +895,7 @@ void main() {
       final screen = await _open(tester, 'warRoom', at: const {'state': 'failed'});
 
       expect(screen.lastQuery('$_at/board-sessions'), {'state': 'failed', 'page': '1'});
-      expect(screen.says('Meeting: Could not be held'), isTrue);
+      expect(screen.narrowedTo('Meeting'), 'Could not be held');
 
       final list = tester.widget<CenterList>(find.byType(CenterList));
       expect(
