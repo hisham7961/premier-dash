@@ -114,10 +114,7 @@ class _BasisState extends State<Basis> {
                               EstimateMark(strings('metric.estimate')),
                               const SizedBox(width: Space.two),
                               Expanded(
-                                child: Text(
-                                  names,
-                                  style: small?.copyWith(color: shades.text3),
-                                ),
+                                child: Text(names, style: small?.copyWith(color: shades.text3)),
                               ),
                             ],
                           )
