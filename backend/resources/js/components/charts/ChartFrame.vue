@@ -94,11 +94,11 @@ const canAct = computed(() => isReady.value && !props.bare && (hasTable.value ||
     --grooves: repeating-linear-gradient(0deg, color-mix(in srgb, var(--on-bone) 45%, transparent) 0 1px, transparent 1px 5px);
     --grooves-across: repeating-linear-gradient(90deg, color-mix(in srgb, var(--on-bone) 45%, transparent) 0 1px, transparent 1px 5px);
 }
-.drawn { display: flex; flex-direction: column; margin: 0; min-inline-size: 0; inline-size: 100%; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); font-variant-numeric: tabular-nums; }
+.drawn { contain: layout style; display: flex; flex-direction: column; margin: 0; min-inline-size: 0; inline-size: 100%; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); font-variant-numeric: tabular-nums; }
 .drawn__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-4); min-block-size: 32px; margin-block-end: var(--space-3); }
 .drawn__title { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-head); color: var(--text); text-wrap: pretty; }
-.drawn__side { display: flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
-.drawn__about { display: flex; gap: var(--space-3); margin: 0; font-size: var(--type-0); color: var(--text-3); }
+.drawn__side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; min-inline-size: 0; gap: var(--space-2); margin-inline-start: auto; }
+.drawn__about { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--space-3); margin: 0; font-size: var(--type-0); color: var(--text-3); }
 .drawn__legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-3); padding: 0; list-style: none; font-size: var(--type-0); color: var(--text-2); }
 .drawn__legend li { display: inline-flex; align-items: center; gap: 6px; min-inline-size: 0; }
 .drawn__key { flex: none; inline-size: 16px; block-size: 10px; border-radius: 3px; background: var(--of, var(--body)); }

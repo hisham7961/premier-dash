@@ -12084,9 +12084,9 @@ export default {
         remainder: 'Other',
         eachSeries: 'Each group on its own, ending {bucket}',
         pagedGroups: 'One page of the groups, drawn side by side rather than stacked: a stack here would show a period total this page cannot produce.',
-        partialBucket: 'The column with a hatched top covers only part of its period, because the dates you asked for end inside it. It is not comparable with the whole periods beside it.',
+        partialBucket: 'What is drawn with a hatched top or a dashed line covers only part of its period, because the dates you asked for end inside it. It is not comparable with the whole periods beside it.',
         omittedSeries: '{n} smaller groups are left out of the chart: this figure cannot be added up, so they could not be combined into one. The table has all of them.',
-        hollow: 'Hatched marks are estimates and not measured figures.',
+        hollow: 'Marks that are hatched or hollow are estimates and not measured figures.',
         donutUnmeasured: '{n} of the groups have no figure for this measure, so they are not drawn. The drawing shows shares of a whole, and an unmeasured group is not a share of nought. The table names them.',
         kit: {
             asTable: 'Show as a table',

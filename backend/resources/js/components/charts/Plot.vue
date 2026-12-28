@@ -57,11 +57,13 @@ const { at: found, near, on } = usePointer({
 const isAsked = ref(false);
 const shown = computed(() => (props.stays || near.value !== null || isAsked.value ? found.value : null));
 const reading = computed(() => (shown.value === null ? null : props.read(shown.value)));
+const wordsOf = ({ name, note, lines }) => [name, lines[0]?.text, note].filter(Boolean).join(' ').length * 7.4 + 28;
+/** On a narrow screen a figure with much beside it takes two lines, and has the room for both from the start. */
+const over = computed(() => (props.head > 0 && width.value < 480 && Array.from({ length: props.count }, (_, index) => wordsOf(props.read(index))).some((wide) => wide > width.value + 40) ? props.head + 16 : props.head));
 /** The figure stands over every mark it covers, and not only over its own. About as wide as its words are long. */
 const rise = computed(() => {
     if (!props.top || !reading.value) return 0;
-    const words = [reading.value.name, reading.value.lines[0]?.text, reading.value.note].filter(Boolean).join(' ').length * 7.4 + 28;
-    const half = Math.min(1, words / Math.max(1, width.value)) / 2;
+    const half = Math.min(1, wordsOf(reading.value) / Math.max(1, width.value)) / 2;
     const centre = Math.min(1 - half, Math.max(half, middle(shown.value)));
     const [first, last] = [slotAt(centre - half + 0.001, props.count), slotAt(centre + half - 0.001, props.count)];
 
@@ -82,7 +84,7 @@ defineExpose({ found, width });
 </script>
 
 <template>
-  <div class="plot" :class="{ 'plot--roomy': isRoomy }" :dir="isTime ? 'ltr' : undefined" :style="{ '--count': count, '--head': `${head}px`, blockSize: `${height}px` }">
+  <div class="plot" :class="{ 'plot--roomy': isRoomy }" :dir="isTime ? 'ltr' : undefined" :style="{ '--count': count, '--head': `${over}px`, '--spare': tick ? '40px' : '0px', blockSize: `${height}px` }">
     <div v-if="tick" class="plot__axis" aria-hidden="true">
       <span v-for="value in scale.ticks" :key="value"><b :style="{ insetBlockStart: percent((scale.high - value) / scale.span) }">{{ tick(value) }}</b><i>{{ tick(value) }}</i></span>
     </div>
@@ -129,8 +131,9 @@ defineExpose({ found, width });
 /* Its place is a share of the width: at the edges it stays inside, and only `transform` runs. */
 .plot__reading { position: absolute; z-index: 2; inset-inline-start: 0; pointer-events: none; transition: transform var(--time-quick) var(--spring); --way: 1; }
 :dir(rtl) > .plot__reading { --way: -1; }
-.plot__reading--mark { inset-block-start: 0; transform: translate(calc(var(--way) * clamp(0px, var(--x) * 100cqw - 50%, 100cqw - 100%)), calc(var(--y) * 100cqh - 100% - 8px)); }
-.plot__pill { display: flex; align-items: baseline; gap: 6px; margin: 0; padding: 4px 12px; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); line-height: 1.5; white-space: nowrap; }
+.plot__reading--mark { inset-block-start: 0; transform: translate(calc(var(--way) * clamp(min(0px, 100cqw - 100%), var(--x) * 100cqw - 50%, 100cqw - 100%)), calc(var(--y) * 100cqh - 100% - 8px)); }
+.plot__reading--mark { inline-size: max-content; max-inline-size: calc(100cqw + var(--spare)); }
+.plot__pill { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 0; padding: 4px 12px; border-radius: 14px; background: var(--bone); color: var(--on-bone); font-size: var(--type-1); line-height: 1.5; white-space: nowrap; }
 .plot__pill strong { font-weight: 500; }
 .plot__pill :is(span, em) { font-style: normal; font-size: var(--type-0); opacity: 0.82; }
 .plot__reading--beside { inset-block-start: 0; transform: translateX(calc(var(--way) * (var(--x) * 100cqw + 14px))); }

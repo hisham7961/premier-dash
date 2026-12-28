@@ -49,7 +49,7 @@ const barOf = (from, to) => ({ insetInlineStart: percent(start(Math.min(from, to
 const besideOf = (from, to) => {
     const [begins, ends] = [start(Math.min(from, to)), start(Math.max(from, to))];
 
-    return ends <= 0.84 ? { insetInlineStart: percent(ends), marginInlineStart: '8px' } : begins >= 0.16 ? { insetInlineEnd: percent(1 - begins), marginInlineEnd: '8px' } : { insetInlineStart: percent(begins), marginInlineStart: '10px', '--share': 'inherit' };
+    return ends <= 0.84 ? { insetInlineStart: percent(ends), marginInlineStart: '8px' } : begins >= 0.16 ? { insetInlineEnd: percent(1 - begins), marginInlineEnd: '8px' } : { insetInlineStart: percent(begins), marginInlineStart: '10px', '--within': 1 };
 };
 
 /** The parts of a line walk within the stretch of the line itself. */
@@ -85,26 +85,26 @@ async function toggle(row) {
 <template>
   <ChartFrame v-bind="frameOf(props)" :notes="notes" :height="height" :state="state === 'ready' && rows.length === 0 ? 'empty' : state">
     <!-- It is a table already, and has no other one behind it. -->
-    <table class="paper" :class="{ 'has-change': hasChange }">
+    <div class="paper__room"><table role="table" class="paper" :class="{ 'has-change': hasChange }">
       <caption class="sr-only">{{ isolateFigures(label || title) }}</caption>
-      <thead><tr>
-        <th scope="col">{{ t('chart.kit.name') }}</th>
-        <th scope="col" class="paper__figure">{{ t('chart.kit.amount') }}<small v-if="currency">{{ currency }}</small></th>
-        <th v-if="hasChange" scope="col" class="paper__figure paper__change">{{ against ?? t('chart.kit.change') }}</th>
-        <th scope="col" class="paper__way">{{ shareName ?? t('chart.kit.share') }}</th>
+      <thead role="rowgroup"><tr role="row">
+        <th role="columnheader" scope="col">{{ t('chart.kit.name') }}</th>
+        <th role="columnheader" scope="col" class="paper__figure">{{ t('chart.kit.amount') }}<small v-if="currency">{{ currency }}</small></th>
+        <th v-if="hasChange" role="columnheader" scope="col" class="paper__figure paper__change">{{ against ?? t('chart.kit.change') }}</th>
+        <th role="columnheader" scope="col" class="paper__way">{{ shareName ?? t('chart.kit.share') }}</th>
       </tr></thead>
-      <tbody ref="body">
-        <tr v-for="line in lines" :key="line.key" :class="{ 'is-total': line.level === 0 && line.row.sign === 0, 'is-part': line.level === 1, 'is-open': line.level === 0 && isOpen(line.row), 'is-unsure': line.row.isUnknown, 'is-rise': line.row.sign > 0 }">
-          <th scope="row">
+      <tbody ref="body" role="rowgroup">
+        <tr v-for="line in lines" :key="line.key" role="row" :class="{ 'is-total': line.level === 0 && line.row.sign === 0, 'is-part': line.level === 1, 'is-open': line.level === 0 && isOpen(line.row), 'is-unsure': line.row.isUnknown, 'is-rise': line.row.sign > 0 }">
+          <th role="rowheader" scope="row">
             <button v-if="line.level === 0 && line.row.parts?.length" type="button" :aria-expanded="isOpen(line.row)" @click="toggle(line.row)"><i aria-hidden="true" />{{ isolateFigures(line.row.name) }}</button>
             <router-link v-else-if="opens(line.row.link)" :to="opens(line.row.link)">{{ isolateFigures(line.row.name) }}</router-link>
             <span v-else>{{ isolateFigures(line.row.name) }}</span>
             <small v-if="line.row.note">{{ isolateFigures(line.row.note) }}</small>
           </th>
-          <td class="paper__figure">{{ amountOf(line.row) }}</td>
-          <td v-if="hasChange" class="paper__figure paper__change" :class="{ 'is-better': line.row.isBetter === true, 'is-worse': line.row.isBetter === false }">{{ changeOf(line.row) }}</td>
-          <td class="paper__way">
-            <span class="paper__track">
+          <td role="cell" class="paper__figure">{{ amountOf(line.row) }}</td>
+          <td v-if="hasChange" role="cell" class="paper__figure paper__change" :class="{ 'is-better': line.row.isBetter === true, 'is-worse': line.row.isBetter === false }">{{ changeOf(line.row) }}</td>
+          <td role="cell" class="paper__way">
+            <span class="paper__track" :class="{ 'is-full': line.beside?.['--within'] }">
               <i v-if="line.bar" class="paper__bar" :style="line.bar" aria-hidden="true" />
               <i v-if="line.wire && !isOpen(line.row)" class="paper__wire" :style="{ insetInlineStart: line.wire }" aria-hidden="true" />
               <em v-if="line.share !== null && line.beside" :style="line.beside">{{ say.share(line.share) }}</em>
@@ -112,11 +112,12 @@ async function toggle(row) {
           </td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </ChartFrame>
 </template>
 
 <style scoped>
+.paper__room { container-type: inline-size; }
 .paper { inline-size: 100%; border-collapse: collapse; font-size: var(--type-1); }
 .paper :is(th, td) { padding-block: 0; padding-inline: 0 var(--space-4); block-size: 44px; text-align: start; font-weight: 400; vertical-align: middle; border-block-start: 1px solid var(--line); }
 .paper thead th { block-size: 32px; border: 0; color: var(--text-3); font-size: var(--type-0); vertical-align: bottom; padding-block-end: var(--space-2); }
@@ -151,16 +152,28 @@ tr:last-child.is-total .paper__bar { background: var(--bone); }
 .is-total .paper__track em { color: var(--text); }
 .is-better { color: var(--in); }
 .is-worse { color: var(--out); }
-@media (max-width: 640px) {
-    .paper .paper__change { display: none; }
-    .paper tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-block-start: 1px solid var(--line); padding-block: 2px 8px; }
+/* In a narrow place, on a phone or in a panel: the name and the amount, how it changed under the amount, and the bar under both. */
+@container (max-width: 600px) {
+    .paper, .paper :is(thead, tbody) { display: block; }
+    .paper tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    .paper tbody tr { border-block-start: 1px solid var(--line); padding-block: 2px 8px; }
+    .paper tbody tr.is-total { border-block-start-color: var(--edge); }
+    .paper :is(th, td) { grid-column: 2; padding-inline-end: 0; }
     .paper tbody :is(th, td) { border: 0; block-size: auto; }
-    .paper tbody th { display: grid; align-content: center; min-block-size: 40px; min-inline-size: 0; }
-    .paper tbody .paper__figure { inline-size: auto; align-self: center; padding-inline-end: 0; }
-    .paper tbody .paper__way { grid-column: 1 / -1; inline-size: auto; }
+    .paper :is(thead, tbody) .paper__figure { inline-size: auto; }
+    .paper .paper__figure { justify-self: end; }
+    .paper tbody .paper__figure { align-self: center; }
+    .paper tbody .paper__change:empty { display: none; }
+    .paper tr > :first-child { grid-column: 1; grid-row: 1 / 3; min-inline-size: 0; padding-inline-end: var(--space-3); }
+    .paper tbody tr > :first-child { display: grid; align-content: center; min-block-size: 40px; }
+    .paper thead :is(th, .paper__change) { block-size: auto; padding-block-end: 0; }
+    .paper tbody .paper__change { font-size: var(--type-0); }
     .paper thead .paper__way { display: none; }
-    .paper__track { block-size: 14px; }
-    .paper__bar, .is-part .paper__bar { inset-block: 2px; }
-    .paper__wire { inset-block: 14px -58px; opacity: 0.45; }
+    .paper tbody .paper__way { grid-column: 1 / -1; inline-size: auto; }
+    .paper__track { block-size: 16px; }
+    .paper__track.is-full { block-size: 32px; }
+    .paper__bar, .is-part .paper__bar { inset-block: 3px auto; block-size: 10px; border-radius: 5px; }
+    .is-full em { inset-block-start: 14px; margin-inline-start: 0 !important; }
+    .paper__wire { display: none; }
 }
 </style>

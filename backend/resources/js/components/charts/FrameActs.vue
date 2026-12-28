@@ -23,7 +23,7 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-.acts { flex: none; display: flex; align-items: center; gap: var(--space-1); margin-inline: auto -7px; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; min-inline-size: 0; gap: var(--space-1); margin-inline: auto -7px; }
 .acts__one { display: inline-flex; align-items: center; justify-content: center; min-block-size: 32px; padding: 0 10px; border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); font: inherit; font-size: var(--type-0); cursor: pointer; transition: background-color var(--time-quick), color var(--time-quick); }
 a.acts__one { text-decoration: underline; text-underline-offset: 4px; }
 .acts__one--mark { inline-size: 32px; padding: 0; color: var(--text-3); }

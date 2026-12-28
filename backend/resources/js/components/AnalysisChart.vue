@@ -300,7 +300,7 @@ const latestBucket = computed(() => shaped.value.categories.at(-1)?.full ?? '');
         </p>
 
         <!-- One line each, from the same rows: a stack shows the mix, these show the paths. -->
-        <SmallMultiples v-if="multiples.length" class="chart__each" bare :label="t('chart.eachSeries', { bucket: latestBucket })" :steps="steps" :items="multiples" :height="40" :tell="compact">
+        <SmallMultiples v-if="multiples.length" class="chart__each" bare :label="t('chart.eachSeries', { bucket: latestBucket })" :steps="steps" :items="multiples" :height="44" :from-nought="false" :tell="compact">
             <template #note="{ item, index }">{{ ' ' }}<EstimateMark :metric="item.one.raw[index]" /></template>
         </SmallMultiples>
     </div>

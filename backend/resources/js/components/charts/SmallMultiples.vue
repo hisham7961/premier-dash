@@ -53,9 +53,10 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
 
 <style scoped>
 .many { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 44%), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; padding: 0; list-style: none; }
-.many li { min-inline-size: 0; }
-.many p { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-1); }
-.many__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); font-size: var(--type-0); }
+/* A name that needs the line has it, and the pictures of a row still stand on one foot. */
+.many li { display: flex; flex-direction: column; justify-content: space-between; min-inline-size: 0; }
+.many p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-2); margin: 0 0 var(--space-1); }
+.many__name { max-inline-size: 100%; overflow-wrap: anywhere; color: var(--text-2); font-size: var(--type-0); }
 a.many__name { text-decoration: underline; text-underline-offset: 3px; }
 .many__figure { flex: none; font-weight: 500; }
 .many div { position: relative; cursor: crosshair; touch-action: pan-y; }

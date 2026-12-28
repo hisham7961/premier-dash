@@ -13,7 +13,7 @@ import RangeStrip from './RangeStrip.vue';
 import { FIELD, areaPath, bandShapes, linePath } from './lines.js';
 import { dashOf, hueOf, markOf } from './looks.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
-import { down, known, percent, reach, stretch } from './scale.js';
+import { down, known, percent, reach, stretch, wideAs } from './scale.js';
 import { useSpan, within } from './span.js';
 import { fades } from '../../lib/motion.js';
 
@@ -113,14 +113,20 @@ const dots = computed(() => props.lines.flatMap((line, order) => {
 }));
 const flagged = computed(() => props.flags.map((place) => ({ place, index: place - from.value, y: down(props.lines[0]?.values[place], scale.value) })).filter(({ index, y }) => index >= 0 && index < drawn.value.length && y !== null));
 const touched = (index) => props.lines.map((line, order) => ({ key: line.key, y: down(whole(line.values)[index], scale.value), colour: colourOf(line, order) })).filter(({ y }) => y !== null);
-/** One line says its last figure where it ends, over the line or under it, whichever has the room. */
+const plot = ref(null);
+/** One line says its last figure where it ends, over everything the words stand on or under it, whichever has the room. */
 const ends = computed(() => {
     if (!isAlone.value || props.ahead.length > 0 || drawn.value.length < 2) return null;
     const values = whole(props.lines[0].values);
     const index = values.findLastIndex((value) => known(value) !== null);
-    const y = index < 0 ? null : down(values[index], scale.value);
+    if (index < 0) return null;
+    const text = say.short(values[index]);
+    const covers = values.length * Math.min(0.5, (wideAs(text) + 6) / Math.max(1, plot.value?.width ?? 640));
+    const near = values.slice(Math.max(0, Math.floor(index + 1 - covers + 0.1)), index + 1).map((value) => down(value, scale.value)).filter((y) => y !== null);
+    const [top, foot] = [Math.min(...near), Math.max(...near)];
+    const isUnder = top < 0.14 && foot < 0.84;
 
-    return y === null ? null : { x: (index + 1) / values.length, y, isUnder: y < 0.14, text: say.short(values[index]) };
+    return { x: (index + 1) / values.length, y: isUnder ? foot : Math.max(top, 0.1), isUnder, text };
 });
 const today = computed(() => { const place = past.value - from.value; return props.ahead.length > 0 && place > 0 && place < drawn.value.length ? place / drawn.value.length : null; });
 
@@ -176,7 +182,7 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
 
 <template>
   <ChartFrame v-bind="frameOf(props)" v-model:compare="compare" :bare="bare" :legend="bare ? [] : legend" :notes="said" :table="table" :can-compare="hasBefore" :height="height" :state="state === 'ready' && all.length === 0 ? 'empty' : state">
-    <Plot v-model:at="here" :count="drawn.length" :height="height" :scale="scale" :tick="axis ? say.tick : null" :names="drawn.map((one) => one.short ?? one.name)" :read="read" :to="(index) => drawn[index]?.to ?? null" :label="label || title || ''" band>
+    <Plot ref="plot" v-model:at="here" :count="drawn.length" :height="height" :scale="scale" :tick="axis ? say.tick : null" :names="drawn.map((one) => one.short ?? one.name)" :read="read" :to="(index) => drawn[index]?.to ?? null" :label="label || title || ''" band>
       <template #default="{ at: under }">
         <svg ref="picture" class="course" :viewBox="`0 0 ${FIELD} ${FIELD}`" preserveAspectRatio="none">
           <path v-if="ground" class="course__ground" :d="ground" />
