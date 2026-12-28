@@ -14,7 +14,7 @@ return [
             ['Say what a verified contract promised and whether it was kept', 'بيان ما وعد به عقد موثّق وهل التُزم به'],
         ],
         'goals' => [['No deadline is seen too late', 'ألا يُكتشف موعد بعد فواته', 'found_early'], ['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence']],
-        'specialist' => 'legal', 'skills' => ['rule_lookup', 'compliance_review', 'legal_risks', 'legal_research', 'tax_facts', 'filing_papers', 'open_task', 'ask_approval', 'contract_review', 'new_country_rules', 'promises_checked'],
+        'specialist' => 'legal', 'skills' => ['rule_lookup', 'compliance_review', 'legal_risks', 'legal_research', 'tax_facts', 'filing_papers', 'open_task', 'ask_approval', 'contract_review', 'new_country_rules', 'promises_checked'], 'learned' => [2 => ['promises_checked']],
         'permissions' => ['legal.view', 'legal.view_financial_exposure', 'tax.view_registrations', 'workforce.assign', 'legal.manage_jurisdictions', 'finance.view_tax', 'tax.view_exposure', 'reports.view', 'workforce.view', 'workforce.use_ai', 'enterprise.view', 'enterprise.view_supply', 'enterprise.view_commerce', 'legal.view_sensitive_parties'], 'needs' => ['law_register'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'sensitive',
     ],
     'legal_analyst' => [

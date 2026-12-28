@@ -130,7 +130,7 @@ final class ToolRegistry
 
         // What a center told rests on rights over the company it is about, whether or not Odoo has books of it.
         if ($tool instanceof StrategyTool || $tool instanceof EnterpriseTool) {
-            $more = array_filter($tool->opens($arguments), static fn (string $one): bool => $reader->hasPermission($one));
+            $more = array_filter($tool->opens($arguments), static fn (string $one): bool => $reader->mayReadFiguresOf($one));
         }
 
         return array_values(array_unique(array_filter([$tool?->permission(), ...$more])));

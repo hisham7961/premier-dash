@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Studio;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Enterprise\Center\EnterpriseSwitch;
 use App\Domain\Legal\Tower\DutiesInScope;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Costs\Load;
@@ -61,7 +62,7 @@ final readonly class Proposals
 
     public const MOST = 8;
 
-    public function __construct(private StaffDesk $desk, private SkillCatalogue $skills, private Load $load, private Outlook $outlook, private OfficeClock $clock) {}
+    public function __construct(private StaffDesk $desk, private SkillCatalogue $skills, private Load $load, private Outlook $outlook, private OfficeClock $clock, private EnterpriseSwitch $center) {}
 
     /**
      * @return list<array<string, mixed>> the weightiest first, all of them
@@ -187,14 +188,25 @@ final readonly class Proposals
      */
     private function byTheirRole(WorkforceOffice $office, RolesHere $here, Collection $staff, callable $add): void
     {
+        $turnedOn = $this->center->turnedOnAt($office->companyIds());
+        // What the role had when they were written down and they do not have was left out by somebody, and stays with that.
         // Whoever came while the connectivity center was off was given the role without what reads it, in the version of today.
-        $hasMore = fn (array $one): bool => $one['role']->version > (int) $one['row']->employee->template_version || $this->ofTheCenter(array_diff($one['role']->skills, $one['skills'])) !== [];
-        $grown = $staff->filter(static fn (array $one): bool => $one['role'] !== null && ! $one['is_coming'] && $one['row']->version_id !== null && $hasMore($one));
-        $drafted = $grown->isEmpty() ? [] : WorkforceDeploymentVersion::query()->where('office_id', $office->id)->whereIn('deployment_id', $grown->keys())->whereIn('state', WorkforceDeploymentVersion::OPEN)->pluck('deployment_id')->all();
+        $since = fn (array $one): array => array_diff(array_unique([
+            ...$one['role']->learnedSince((int) $one['row']->employee->template_version), ...($turnedOn !== null && $one['row']->created_at <= $turnedOn ? $this->ofTheCenter($one['role']->skills) : []),
+        ]), $one['skills']);
+        $grown = $staff->filter(static fn (array $one): bool => $one['role'] !== null && ! $one['is_coming'] && $one['row']->version_id !== null && $since($one) !== []);
+        $versions = $grown->isEmpty() ? collect() : WorkforceDeploymentVersion::query()->where('office_id', $office->id)->whereIn('deployment_id', $grown->keys())->get(['id', 'deployment_id', 'state', 'terms'])->groupBy('deployment_id');
 
-        foreach ($grown->except($drafted) as $one) {
-            $lacks = array_diff($one['role']->skills, $one['skills']);
-            $new = array_values(array_filter($one['role']->version > (int) $one['row']->employee->template_version ? $lacks : $this->ofTheCenter($lacks), $here->isReady(...)));
+        foreach ($grown as $id => $one) {
+            $its = $versions->get($id, collect());
+
+            if ($its->whereIn('state', WorkforceDeploymentVersion::OPEN)->isNotEmpty()) {
+                continue;
+            }
+
+            // Whoever held it once and does not any more had it taken away.
+            $held = $its->whereIn('state', [WorkforceDeploymentVersion::APPROVED, WorkforceDeploymentVersion::REPLACED])->flatMap(static fn (WorkforceDeploymentVersion $was): array => array_keys(Terms::read((array) $was->terms)->skills))->all();
+            $new = array_values(array_filter(array_intersect($one['role']->skills, array_diff($since($one), $held)), $here->isReady(...)));
             // Whether somebody said no to it is known by the version of the role: the next one is asked about again.
             $new === [] || $add(self::RENEW, $one['id'].':'.$one['role']->version, ['role' => $one['role']->key, 'deployments' => [$one['id']], 'new' => $new], 'role_has_grown', count($new));
         }

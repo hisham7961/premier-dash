@@ -14,7 +14,7 @@ return [
             ['Hold what suppliers agreed to against what they did', 'مقابلة ما اتُّفق عليه مع الموردين بما فعلوه'],
         ],
         'goals' => [['Proposals are taken up by whoever decides', 'أن يتبنى صاحب القرار المقترحات', 'accepted_first_time']],
-        'specialist' => 'product', 'skills' => ['product_analysis', 'abc_classes', 'stock_and_reorder', 'supplier_performance', 'open_task', 'ask_approval', 'report_file', 'margin_explained', 'promises_checked'],
+        'specialist' => 'product', 'skills' => ['product_analysis', 'abc_classes', 'stock_and_reorder', 'supplier_performance', 'open_task', 'ask_approval', 'report_file', 'margin_explained', 'promises_checked'], 'learned' => [2 => ['margin_explained', 'promises_checked']],
         'permissions' => ['dashboard.view', 'products.view', 'inventory.view', 'purchases.view', 'sales.view', 'reports.view', 'workforce.assign', 'workforce.view', 'workforce.use_ai', 'reports.export', 'enterprise.view', 'enterprise.view_commerce', 'enterprise.view_supply', 'legal.view', 'legal.view_financial_exposure', 'legal.view_sensitive_parties'], 'needs' => ['products'], 'level' => 3, 'rhythm' => 'week', 'risk' => 'moderate',
     ],
     'product_analyst' => [

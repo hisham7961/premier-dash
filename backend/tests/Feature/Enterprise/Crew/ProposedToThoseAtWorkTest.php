@@ -47,6 +47,54 @@ final class ProposedToThoseAtWorkTest extends TestCase
         $this->assertNotContains('campaign_diagnosis', array_column($this->renewal()['skills'] ?? [], 'key'));
     }
 
+    /** The role had seven skills in its first version, and this one was given two of them. That stays as somebody wanted it. */
+    #[Test]
+    public function only_what_came_to_the_role_since_is_proposed_and_only_the_rights_of_that(): void
+    {
+        $one = $this->renewal();
+        $this->assertSame(['campaign_diagnosis', 'change_tried'], array_column($one['skills'], 'key'));
+        $this->assertStringContainsString('2', $one['reasons'][0]['name']);
+        $this->sent('renew', ['key' => $one['key']])->assertOk();
+        $draft = $this->pastTheDoors(fn () => WorkforceDeploymentVersion::query()->where('deployment_id', $this->cmo->id)->latest('number')->firstOrFail());
+        $this->assertSame([], array_intersect([P::STRATEGY_USE_AI, P::WORKFORCE_USE_AI, P::REPORTS_EXPORT], $draft->terms['permissions']));
+    }
+
+    #[Test]
+    public function what_an_employee_held_and_was_relieved_of_is_not_proposed_again(): void
+    {
+        $this->pastTheDoors(function (): void {
+            $was = $this->cmo->version->replicate();
+            $was->forceFill(['number' => 90, 'state' => WorkforceDeploymentVersion::REPLACED, 'terms' => ['skills' => [['key' => 'campaign_diagnosis', 'version' => 1]]] + $was->terms])->save();
+        });
+        $this->assertSame(['change_tried'], array_column($this->renewal()['skills'], 'key'));
+    }
+
+    /** Somebody new, of the role as it is today, who was given less than all of it while the center was on. */
+    #[Test]
+    public function who_was_given_less_of_todays_role_is_proposed_nothing(): void
+    {
+        $this->travel(1)->minutes();
+        $this->pastTheDoors(function (): void {
+            $this->cmo->employee->forceFill(['template_version' => TemplateCatalogue::get('cmo')->version])->save();
+            $this->cmo->forceFill(['created_at' => now()])->save();
+        });
+        $this->assertNull($this->renewal());
+    }
+
+    #[Test]
+    public function a_role_says_of_each_skill_that_came_later_by_which_version(): void
+    {
+        $ofTheCenter = array_map(static fn (Ability $one): string => $one->definition()->key, Connected::skills());
+
+        foreach (TemplateCatalogue::all() as $role) {
+            $learned = array_merge(...array_values($role->learned));
+            $this->assertSame([], array_diff($learned, $role->skills), $role->key);
+            $this->assertSame([], array_diff(array_intersect($role->skills, $ofTheCenter), $learned), $role->key);
+            $this->assertSame([], array_filter(array_keys($role->learned), static fn (int $one): bool => $one < 2 || $one > $role->version), $role->key);
+            $this->assertSame([], $role->learnedSince($role->version), $role->key);
+        }
+    }
+
     /** Off, a role is what it was before there was a center: somebody new is not held to what nobody could try there. */
     #[Test]
     public function who_came_while_the_center_was_off_is_a_whole_employee_and_is_proposed_the_rest_once_it_is_on(): void

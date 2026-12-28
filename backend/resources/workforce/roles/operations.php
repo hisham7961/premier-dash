@@ -14,7 +14,7 @@ return [
             ['Say where work and goods wait, and which carrier or consignment is late', 'بيان أين ينتظر العمل والبضاعة، وأي شركة توصيل أو شحنة متأخرة'],
         ],
         'goals' => [['What is held up is found early', 'اكتشاف التعطل مبكراً', 'found_early']],
-        'specialist' => 'inventory', 'skills' => ['stock_and_reorder', 'demand_forecast', 'supplier_performance', 'odoo_coverage', 'open_task', 'ask_approval', 'report_file', 'business_signals', 'consignment_followed', 'carrier_judged', 'process_traced'],
+        'specialist' => 'inventory', 'skills' => ['stock_and_reorder', 'demand_forecast', 'supplier_performance', 'odoo_coverage', 'open_task', 'ask_approval', 'report_file', 'business_signals', 'consignment_followed', 'carrier_judged', 'process_traced'], 'learned' => [2 => ['consignment_followed', 'carrier_judged', 'process_traced']],
         'permissions' => ['dashboard.view', 'inventory.view', 'sales.view', 'purchases.view', 'reports.view', 'workforce.assign', 'dashboard.view_forecasts', 'workforce.view', 'workforce.use_ai', 'reports.export', 'enterprise.view', 'enterprise.view_supply', 'enterprise.view_operations'], 'needs' => ['sales'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
     'operations_analyst' => [
@@ -63,7 +63,7 @@ return [
             ['Follow a consignment from its order to the store', 'متابعة الشحنة من طلبها إلى المخزن'],
         ],
         'goals' => [['Late deliveries are pointed at in time', 'التنبيه إلى التسليمات المتأخرة في وقتها', 'found_early']],
-        'specialist' => 'purchasing', 'skills' => ['supplier_performance', 'stock_and_reorder', 'notify', 'consignment_followed', 'carrier_judged'],
+        'specialist' => 'purchasing', 'skills' => ['supplier_performance', 'stock_and_reorder', 'notify', 'consignment_followed', 'carrier_judged'], 'learned' => [2 => ['consignment_followed', 'carrier_judged']],
         'permissions' => ['dashboard.view', 'inventory.view', 'purchases.view', 'reports.view', 'workforce.view', 'workforce.use_ai', 'enterprise.view', 'enterprise.view_supply'], 'needs' => ['stock', 'purchases'], 'fits' => ['trading', 'retail', 'wholesale', 'ecommerce'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'routine',
     ],
 ];

@@ -14,7 +14,7 @@ return [
             ['Compare channels and articles by what is left of them', 'مقارنة القنوات والأصناف بما يبقى منها'],
         ],
         'goals' => [['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence']],
-        'specialist' => 'sales', 'skills' => ['commerce', 'customer_analysis', 'subscriptions', 'profitability', 'open_task', 'ask_approval', 'report_file', 'margin_explained'],
+        'specialist' => 'sales', 'skills' => ['commerce', 'customer_analysis', 'subscriptions', 'profitability', 'open_task', 'ask_approval', 'report_file', 'margin_explained'], 'learned' => [2 => ['margin_explained']],
         'permissions' => ['dashboard.view', 'sales.view', 'sales.view_customers', 'targets.view', 'reports.view', 'workforce.assign', 'sales.view_subscriptions', 'finance.view_profit', 'workforce.view', 'workforce.use_ai', 'reports.export', 'strategy.view_finance', 'enterprise.view', 'enterprise.view_commerce'], 'needs' => ['sales'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
     'sales_analyst' => [

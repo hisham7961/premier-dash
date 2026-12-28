@@ -54,7 +54,7 @@ return [
         'nobody_reviews' => 'موظفون يحتاج عملهم إلى مراجع وليس لهم مراجع: :count.',
         'plans_are_in_force' => 'خطط سارية لا يتابعها أحد: :count.',
         'books_nobody_reads' => 'شركات لا يقرأ حساباتها أي موظف: :count.',
-        'role_has_grown' => 'مهارات تعلّمها دوره بعد تعيينه ويمكنه استخدامها هنا: :count.',
+        'role_has_grown' => 'مهارات أُضيفت إلى دوره هنا بعد تعيينه ويمكنه استخدامها: :count.',
         'does_nothing_now' => 'موظفون بالمهارات نفسها ولا عمل لديهم: :count.',
         'fits_what_the_company_does' => 'أنشطة للشركة أُعد لها هذا الدور: :count.',
     ],

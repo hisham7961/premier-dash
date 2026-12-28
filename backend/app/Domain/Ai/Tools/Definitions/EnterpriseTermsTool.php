@@ -29,6 +29,8 @@ use Carbon\CarbonImmutable;
 /** What the verified terms of contracts promise, in numbers, and what happened beside them. Never the words of a contract. */
 final class EnterpriseTermsTool extends EnterpriseTool
 {
+    private const MOST_GAPS = 10;
+
     public function __construct(EnterpriseGround $ground, InTurn $inTurn, private readonly WhatStandsOut $beside, private readonly Reckoning $reckoning)
     {
         parent::__construct($ground, $inTurn);
@@ -131,7 +133,10 @@ final class EnterpriseTermsTool extends EnterpriseTool
             }
         }
 
-        foreach (array_slice(array_filter($its->gaps, static fn (array $gap): bool => in_array((int) $gap['term']->id, $terms, true)), 0, 10) as $gap) {
+        $gaps = array_filter($its->gaps, static fn (array $gap): bool => in_array((int) $gap['term']->id, $terms, true));
+        $lines->thereIsMore(count($gaps) > self::MOST_GAPS);
+
+        foreach (array_slice($gaps, 0, self::MOST_GAPS) as $gap) {
             $lines->beside('gap', Comparison::gap($gap));
         }
     }

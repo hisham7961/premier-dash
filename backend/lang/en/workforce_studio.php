@@ -55,7 +55,7 @@ return [
         'nobody_reviews' => 'Employees whose work asks for a reviewer and who have none: :count.',
         'plans_are_in_force' => 'Plans in force that nobody follows: :count.',
         'books_nobody_reads' => 'Companies whose accounts no employee reads: :count.',
-        'role_has_grown' => 'Skills its role has learned since and could use here: :count.',
+        'role_has_grown' => 'Skills that came to its role here since it was appointed, and that it could use: :count.',
         'does_nothing_now' => 'Employees with the same skills and nothing to do: :count.',
         'fits_what_the_company_does' => 'Activities of the company this role is made for: :count.',
     ],

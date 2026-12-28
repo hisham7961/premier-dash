@@ -500,7 +500,7 @@ final class Answers
         if ($isThere) {
             $columns = array_map(static fn (string $one): array => EnterpriseLines::word('columns.'.$one), ['source' => 'source', 'dataset' => 'dataset', 'state' => 'state', 'from' => 'from', 'to' => 'to', 'seen_at' => 'seen_at', 'version' => 'version']);
             $rows = array_map(static fn (array $one): array => ['version' => $one['version'] ?? null] + array_diff_key($one, ['id' => true]), $this->data['rests_on']);
-            $this->connectedTable('rests_on.'.($page === '' ? $this->tool : rtrim($page, '.')), EnterpriseLines::word('titles.rests_on'), $columns, $rows);
+            $this->connectedTable('rests_on.'.($page === '' ? $this->tool.(isset($this->data['about']) ? '.'.$this->data['about'] : '') : rtrim($page, '.')), EnterpriseLines::word('titles.rests_on'), $columns, $rows);
         }
     }
 

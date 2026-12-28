@@ -67,6 +67,8 @@ final class EnterpriseLines
 
     private ?string $state = null;
 
+    private ?string $about = null;
+
     /** @var array{en: string, ar: string}|null */
     private ?array $method = null;
 
@@ -100,7 +102,7 @@ final class EnterpriseLines
         }
 
         // A view that found nothing still draws its noughts. Told as figures they would say that something was counted.
-        if (in_array($answer->state, [Answer::EMPTY, Answer::UNAVAILABLE, Answer::WITHHELD], true)) {
+        if (in_array($answer->state, Answer::SAYS_NOTHING, true)) {
             $this->isHeldBack = $this->isHeldBack || $answer->state === Answer::WITHHELD;
 
             return;
@@ -173,7 +175,13 @@ final class EnterpriseLines
     {
         $words = $this->words($says);
 
-        if ($words !== null && count($this->found) < self::MOST_ROWS && ! in_array($words, array_column($this->found, 'says'), true)) {
+        if ($words === null || in_array($words, array_column($this->found, 'says'), true)) {
+            return;
+        }
+
+        $this->thereIsMore(count($this->found) >= self::MOST_ROWS);
+
+        if (count($this->found) < self::MOST_ROWS) {
             $this->found[] = ['key' => $key, 'says' => $words, 'severity' => $severity, 'is_beside' => true];
         }
     }
@@ -201,6 +209,12 @@ final class EnterpriseLines
         $this->state = $state;
     }
 
+    /** The one kind it was asked for, where there are several. */
+    public function about(?string $kind): void
+    {
+        $this->about = $kind;
+    }
+
     /** By which version of a rule or of a model it was worked out. */
     public function version(string $version): void
     {
@@ -220,7 +234,7 @@ final class EnterpriseLines
 
         return new ToolResult(
             data: [
-                'reads' => self::word('titles.'.$title), 'company' => ['en' => $this->company->displayName('en'), 'ar' => $this->company->displayName('ar')], 'state' => $this->state,
+                'reads' => self::word('titles.'.$title), 'company' => ['en' => $this->company->displayName('en'), 'ar' => $this->company->displayName('ar')], 'state' => $this->state, 'about' => $this->about,
                 ...($days === null ? [] : ['period' => $days]), 'as_of' => $days === null ? $read : min($read, $days['end']), 'read_at' => $this->readAt, 'version' => $this->version, 'method' => $this->method,
                 'figures' => array_values($this->figures), 'tables' => $this->tables, 'findings' => $this->found, 'rests_on' => array_values($this->restsOn),
                 'something_is_held_back' => $this->isHeldBack, 'there_is_more' => $this->isMore, 'contains_text_addressed_to_an_assistant' => $this->holdsOrders,
@@ -245,7 +259,8 @@ final class EnterpriseLines
         return HubWords::dataset($dataset) ?? (str_starts_with($dataset, 'odoo') ? self::word('books') : null);
     }
 
-    private function covered(Covered $one): void
+    /** A source as a page knows it, with why it is less than whole. */
+    public function covered(Covered $one): void
     {
         $this->restsOn($one->source, $one->name, self::dataset($one->dataset), Said::of('enterprise_ground.file.covered.'.$one->state), $one->from, $one->to, $one->seenAt?->toIso8601String(), $this->version);
 
@@ -282,7 +297,7 @@ final class EnterpriseLines
             'steps' => $table($called('name', 'value', 'share'), array_map(static fn (array $one): array => ['name' => $one['title'], 'value' => $one['value'], 'share' => self::percent($one['share'] ?? null)], [$its['from'], ...$its['steps'], $its['to']])),
             'funnel' => $table($called('name', 'value', 'of_before'), array_map(static fn (array $one): array => ['name' => $one['title'], ...$one], $its['stages'])),
             'points' => $table(['name' => self::word('columns.name'), 'across' => $its['across'], 'up' => $its['up']], array_map(static fn (array $one): array => ['name' => $one['title'], ...$one], $its['points'])),
-            'course' => $table(['step' => self::word('columns.day'), ...array_column($its['lines'], 'title', 'key')], self::steps($its['steps'], $its['lines'])),
+            'course' => $this->course($block, $its),
             'cohorts' => $table(['began' => self::word('columns.began'), 'number' => self::word('columns.number'), ...array_combine(array_map(static fn (string|int $one): string => 'after_'.$one, $its['after']), array_map(static fn (string|int $one): array => self::after((string) $one), $its['after']))],
                 array_map(static fn (array $one): array => ['began' => $one['began'], 'number' => $one['number'], ...array_combine(array_map(static fn (string|int $at): string => 'after_'.$at, array_slice($its['after'], 0, count($one['values']))), $one['values'])], $its['rows'])),
             'paths' => $this->paths($block, $its, $called),
@@ -324,16 +339,20 @@ final class EnterpriseLines
     }
 
     /**
-     * @param  list<string>  $steps
-     * @param  list<array<string, mixed>>  $lines
-     * @return list<array<string, mixed>>
+     * Of a long course the end is told, because what happened last is what is asked about, and it is said from where on.
+     *
+     * @param  array<string, mixed>  $its
      */
-    private static function steps(array $steps, array $lines): array
+    private function course(Block $block, array $its): void
     {
-        $rows = array_map(static fn (string $step, int $at): array => ['step' => $step, ...array_map(static fn (array $one): mixed => $one['values'][$at] ?? null, array_column($lines, null, 'key'))], $steps, array_keys($steps));
+        $rows = array_map(static fn (string $step, int $at): array => ['step' => $step, ...array_map(static fn (array $one): mixed => $one['values'][$at] ?? null, array_column($its['lines'], null, 'key'))], $its['steps'], array_keys($its['steps']));
+        $end = array_slice($rows, -self::MOST_ROWS);
 
-        // Of a long course the end is told: what happened last is what is asked about.
-        return array_slice($rows, -self::MOST_ROWS);
+        if (count($end) < count($rows)) {
+            $this->beside($block->key.'.end', Said::of('enterprise_tools.end_of_a_course', ['from' => substr((string) $end[0]['step'], 0, 10), 'first' => substr((string) $rows[0]['step'], 0, 10)]));
+        }
+
+        $this->table($block->key, $block->title, ['step' => self::word('columns.day'), ...array_column($its['lines'], 'title', 'key')], $end, count($rows));
     }
 
     /** @return array<string, mixed>|null */

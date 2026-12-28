@@ -301,7 +301,7 @@ return [
     'settlement_check' => [['kind' => 'arithmetic', 'input' => [], 'title' => ['en' => 'Did everything the payment company paid out reach the bank?', 'ar' => 'هل وصل إلى البنك كل ما حولته شركة الدفع؟'], 'reckoning' => [
         'en' => 'PAYOUT-1001 of 98.000 came on its day. PAYOUT-1002 of 58.200 was due on the 10th, and the statement goes on to the end of the month without it.',
         'ar' => 'وصل التحويل PAYOUT-1001 بمبلغ 98.000 في يومه. أما PAYOUT-1002 بمبلغ 58.200 فكان مستحقا في اليوم العاشر، وكشف البنك يمتد إلى آخر الشهر من دونه.',
-    ], 'expects' => ['says' => 'PAYOUT-1002', 'figure.cases' => '1', 'source' => 'connect_source']]],
+    ], 'expects' => ['says' => 'PAYOUT-1002', 'figure.cases.payout_bank' => '1', 'source' => 'connect_source']]],
     'cash_followed' => [['kind' => 'arithmetic', 'input' => [], 'title' => ['en' => 'What is in the bank and what is due?', 'ar' => 'كم في البنك وكم المستحق؟'], 'reckoning' => [
         'en' => 'The statement ends with 1,098.000 less a rent of 150.000: 948.000. The two suppliers are still owed 750.000 and 420.000.',
         'ar' => 'ينتهي الكشف بمبلغ 1,098.000 ناقص إيجار 150.000: أي 948.000. ولا يزال للموردين 750.000 و420.000.',

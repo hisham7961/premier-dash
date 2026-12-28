@@ -14,7 +14,7 @@ return [
             ['Hold what the advertising platforms claim against our own orders', 'مقابلة ما تدّعيه منصات الإعلان بطلباتنا'],
         ],
         'goals' => [['Drafts are taken as they are', 'أن تُعتمد المسودات كما هي', 'accepted_first_time']],
-        'specialist' => 'strategy_officer', 'skills' => ['reputation', 'social_channels', 'website_review', 'rivals_and_prices', 'open_task', 'ask_approval', 'report_file', 'campaign_diagnosis', 'change_tried'],
+        'specialist' => 'strategy_officer', 'skills' => ['reputation', 'social_channels', 'website_review', 'rivals_and_prices', 'open_task', 'ask_approval', 'report_file', 'campaign_diagnosis', 'change_tried'], 'learned' => [3 => ['campaign_diagnosis', 'change_tried']],
         'permissions' => ['strategy.view', 'strategy.view_sources', 'strategy.use_ai', 'workforce.assign', 'workforce.view', 'workforce.use_ai', 'reports.view', 'reports.export', 'dashboard.view', 'sales.view', 'products.view', 'enterprise.view', 'enterprise.view_marketing', 'enterprise.view_commerce', 'enterprise.simulate'], 'needs' => ['brands', 'digital_presence'], 'level' => 3, 'rhythm' => 'week', 'risk' => 'moderate',
     ],
     'social_media_observer' => [

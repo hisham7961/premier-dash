@@ -14,7 +14,7 @@ return [
             ['Follow the cash from the payment company to the bank and say what is missing', 'تتبّع النقد من شركة الدفع إلى البنك وبيان ما ينقص'],
         ],
         'goals' => [['Figures agree with the books', 'مطابقة الأرقام للدفاتر', 'accuracy'], ['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence']],
-        'specialist' => 'cfo', 'skills' => ['financial_analysis', 'financial_reports', 'cash_forecast', 'profitability', 'what_if', 'report_file', 'open_task', 'ask_approval', 'group_portfolio', 'tax_position', 'executive_brief', 'settlement_check', 'cash_followed', 'margin_explained', 'losses_sought'],
+        'specialist' => 'cfo', 'skills' => ['financial_analysis', 'financial_reports', 'cash_forecast', 'profitability', 'what_if', 'report_file', 'open_task', 'ask_approval', 'group_portfolio', 'tax_position', 'executive_brief', 'settlement_check', 'cash_followed', 'margin_explained', 'losses_sought'], 'learned' => [4 => ['settlement_check', 'cash_followed', 'margin_explained', 'losses_sought']],
         'permissions' => ['dashboard.view', 'dashboard.view_forecasts', 'finance.view', 'finance.view_profit', 'finance.view_expenses', 'finance.view_receivables', 'finance.view_payables', 'finance.view_bank_balances', 'finance.view_simulations', 'reports.view', 'workforce.assign', 'reports.export', 'workforce.view', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai', 'strategy.view_portfolio', 'reports.view_combined', 'legal.view', 'tax.view_exposure', 'sales.view', 'strategy.view_finance', 'purchases.view', 'enterprise.view', 'enterprise.view_treasury', 'enterprise.view_commerce'],
         'needs' => ['books'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
@@ -66,7 +66,7 @@ return [
             ['Hold what was paid out against what reached the bank', 'مقابلة ما حُوّل بما وصل إلى البنك'],
         ],
         'goals' => [['Forecasts come close to what happened', 'قرب التوقعات مما حدث', 'forecast_error']],
-        'specialist' => 'cash_planning', 'skills' => ['cash_forecast', 'receivables_review', 'what_if', 'notify', 'settlement_check', 'cash_followed'],
+        'specialist' => 'cash_planning', 'skills' => ['cash_forecast', 'receivables_review', 'what_if', 'notify', 'settlement_check', 'cash_followed'], 'learned' => [4 => ['settlement_check', 'cash_followed']],
         'permissions' => ['dashboard.view', 'dashboard.view_forecasts', 'finance.view', 'finance.view_bank_balances', 'finance.view_receivables', 'finance.view_payables', 'finance.view_simulations', 'workforce.view', 'workforce.use_ai', 'reports.view', 'sales.view', 'sales.view_customers', 'strategy.view', 'strategy.view_finance', 'finance.view_expenses', 'purchases.view', 'enterprise.view', 'enterprise.view_treasury'], 'needs' => ['books', 'bank'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
     'receivables_analyst' => [
@@ -92,7 +92,7 @@ return [
             ['Say what moved the margin of the shops: price, cost, return or fee', 'بيان ما حرّك هامش المتاجر: السعر أو التكلفة أو المرتجع أو الرسوم'],
         ],
         'goals' => [['Figures agree with the books', 'مطابقة الأرقام للدفاتر', 'accuracy']],
-        'specialist' => 'cfo', 'skills' => ['profitability', 'what_if', 'abc_classes', 'report_file', 'margin_explained'],
+        'specialist' => 'cfo', 'skills' => ['profitability', 'what_if', 'abc_classes', 'report_file', 'margin_explained'], 'learned' => [3 => ['margin_explained']],
         'permissions' => ['dashboard.view', 'finance.view', 'finance.view_profit', 'finance.view_cost_of_sales', 'products.view', 'products.view_cost', 'sales.view', 'finance.view_simulations', 'reports.view', 'reports.export', 'strategy.view_finance', 'enterprise.view', 'enterprise.view_commerce'], 'needs' => ['books', 'sales'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'moderate',
     ],
 ];

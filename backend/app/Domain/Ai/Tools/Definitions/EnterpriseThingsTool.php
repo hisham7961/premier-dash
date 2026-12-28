@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Tools\Enterprise\EnterpriseGround;
 use App\Domain\Ai\Tools\Enterprise\EnterpriseLines;
 use App\Domain\Ai\Tools\Enterprise\EnterpriseTool;
+use App\Domain\Ai\Tools\Enterprise\WhoTellsIt;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Enterprise\Things\ByItsWords;
 use App\Domain\Enterprise\Things\ReviewDesk;
@@ -20,7 +21,7 @@ use App\Models\User;
 /** The things several sources tell of, found by a word, with the number other questions take. */
 final class EnterpriseThingsTool extends EnterpriseTool
 {
-    public function __construct(EnterpriseGround $ground, InTurn $inTurn, private readonly ReviewDesk $desk)
+    public function __construct(EnterpriseGround $ground, InTurn $inTurn, private readonly ReviewDesk $desk, private readonly WhoTellsIt $tellers)
     {
         parent::__construct($ground, $inTurn);
     }
@@ -59,6 +60,7 @@ final class EnterpriseThingsTool extends EnterpriseTool
 
         $open = $this->desk->counts((int) $company->id)[$kind] ?? 0;
         $open > 0 && $reader->hasPermission(Permissions::ENTERPRISE_VIEW_TRUST) && $lines->figure('undecided', EnterpriseLines::word('columns.undecided'), $open);
+        $this->tellers->ofThings($lines, $company, $kind, $number > 0);
 
         return null;
     }

@@ -13,6 +13,7 @@ use App\Domain\Fabric\Events\EventType;
 use App\Domain\Workforce\Skills\Ability;
 use App\Domain\Workforce\Skills\OfficeNeeds;
 use App\Domain\Workforce\Skills\Ways\AsksATool;
+use App\Domain\Workforce\Staff\RightsOfEmployees;
 use App\Models\EnterpriseLeak;
 use App\Models\FabricCase;
 
@@ -96,7 +97,7 @@ final class Connected extends Shelf
     /** @return list<string> what any figure of the center may rest on, beside the right without which the skill does nothing */
     private static function whatFiguresRestOn(string $beside): array
     {
-        return array_values(array_diff(EnterpriseGround::mayRestOn(), [Permissions::ENTERPRISE_VIEW, $beside]));
+        return array_values(array_diff(EnterpriseGround::mayRestOn(), RightsOfEmployees::FOR_PEOPLE, [Permissions::ENTERPRISE_VIEW, $beside]));
     }
 
     private static function view(string $key): AsksATool

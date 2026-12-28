@@ -15,7 +15,7 @@ return [
             ['Check a finding of another department by its own sources, its rule and its records', 'التحقق من نتيجة قسم آخر بمصادرها وقاعدتها وسجلاتها'],
         ],
         'goals' => [['What was passed holds later on', 'أن يصمد ما أُجيز لاحقاً', 'accuracy'], ['Every finding names its proof', 'أن تذكر كل ملاحظة دليلها', 'evidence']],
-        'specialist' => 'audit', 'skills' => ['review_work', 'find_evidence', 'financial_analysis', 'data_quality', 'legal_risks', 'open_task', 'report_file', 'own_figures_check', 'losses_sought', 'settlement_check', 'figure_traced', 'improvement_weighed'],
+        'specialist' => 'audit', 'skills' => ['review_work', 'find_evidence', 'financial_analysis', 'data_quality', 'legal_risks', 'open_task', 'report_file', 'own_figures_check', 'losses_sought', 'settlement_check', 'figure_traced', 'improvement_weighed'], 'learned' => [3 => ['losses_sought', 'settlement_check', 'figure_traced', 'improvement_weighed']],
         'permissions' => ['dashboard.view', 'finance.view', 'finance.view_expenses', 'reports.view', 'legal.view', 'strategy.view', 'workforce.review', 'workforce.assign', 'workforce.view', 'workforce.use_ai', 'strategy.use_ai', 'admin.view_sync_health', 'reports.export', 'strategy.view_finance', 'enterprise.view', 'enterprise.view_commerce', 'enterprise.view_treasury', 'enterprise.view_operations', 'enterprise.view_trust', 'enterprise.view_marketing', 'enterprise.view_supply', 'enterprise.view_technology', 'finance.view_profit', 'inventory.view_valuation'], 'needs' => [], 'level' => 3, 'rhythm' => 'week', 'risk' => 'sensitive',
     ],
     'financial_reviewer' => [
@@ -29,7 +29,7 @@ return [
             ['Hold a settlement against the bank a second time', 'مقابلة التسوية بالبنك مرة ثانية'],
         ],
         'goals' => [['What was passed holds later on', 'أن يصمد ما أُجيز لاحقاً', 'accuracy']],
-        'specialist' => 'audit', 'skills' => ['review_work', 'financial_analysis', 'financial_reports', 'find_evidence', 'own_figures_check', 'settlement_check'],
+        'specialist' => 'audit', 'skills' => ['review_work', 'financial_analysis', 'financial_reports', 'find_evidence', 'own_figures_check', 'settlement_check'], 'learned' => [3 => ['settlement_check']],
         'permissions' => ['dashboard.view', 'finance.view', 'finance.view_profit', 'finance.view_expenses', 'reports.view', 'workforce.review', 'workforce.view', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai', 'strategy.view_finance', 'enterprise.view', 'enterprise.view_treasury'], 'needs' => ['books'], 'level' => 2, 'rhythm' => 'on_request', 'risk' => 'sensitive',
     ],
     'report_reviewer' => [
@@ -54,7 +54,7 @@ return [
             ['Watch the signs of security and of what we depend on, and tell the person in charge at once what cannot wait', 'مراقبة إشارات الأمان وما نعتمد عليه، وإخبار المسؤول فورًا بما لا يحتمل الانتظار'],
         ],
         'goals' => [['Risks are named before they come true', 'تسمية المخاطر قبل وقوعها', 'found_early']],
-        'specialist' => 'concentration', 'skills' => ['review_work', 'legal_risks', 'decision_analysis', 'find_evidence', 'source_checked', 'service_looked_at', 'notify'],
+        'specialist' => 'concentration', 'skills' => ['review_work', 'legal_risks', 'decision_analysis', 'find_evidence', 'source_checked', 'service_looked_at', 'notify'], 'learned' => [2 => ['source_checked', 'service_looked_at', 'notify']],
         'permissions' => ['dashboard.view', 'legal.view', 'strategy.view', 'workforce.review', 'workforce.view', 'workforce.use_ai', 'strategy.use_ai', 'enterprise.view', 'enterprise.view_technology', 'enterprise.view_trust'], 'needs' => [], 'level' => 2, 'rhythm' => 'month', 'risk' => 'sensitive',
     ],
     'ai_reviewer' => [
