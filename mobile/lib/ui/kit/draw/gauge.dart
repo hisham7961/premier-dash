@@ -121,11 +121,12 @@ class _Gauge extends Painted {
     final pen = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = 4;
-    canvas.drawArc(arc, math.pi, math.pi, false, pen..color = shades.up);
+      ..strokeWidth = 11;
+    canvas.drawArc(arc, math.pi, math.pi, false, pen..color = hues.track);
     if (of.value case final value?) {
       final done = turn(value);
-      pen.color = of.color ?? shades.bone;
+      final hue = of.color == null ? own : hueOf(of.color!);
+      pen.shader = LinearGradient(colors: [hue.deep, hue.hue, hue.lit]).createShader(arc);
       if (of.isNotYet) {
         for (var at = 0.0; at < done; at += 0.12) {
           canvas.drawArc(arc, math.pi + at, math.min(0.05, done - at), false, pen);
@@ -238,11 +239,15 @@ class _Dots extends Painted {
       final x = 7 + column * 14.0;
       final at = Offset(isStart ? size.width - x : x, 7 + (index ~/ across) * 14.0);
       if (index < done) {
-        canvas.drawCircle(at, 5, Paint()..color = shades.bone);
+        canvas.drawCircle(
+          at,
+          5.4,
+          Paint()..shader = own.run().createShader(Rect.fromCircle(center: at, radius: 5.4)),
+        );
       } else if (index < done + under) {
         canvas
-          ..drawCircle(at, 5, Paint()..color = shades.body)
-          ..drawCircle(at, 2, Paint()..color = shades.text);
+          ..drawCircle(at, 5, Paint()..color = own.lit.withValues(alpha: 0.35))
+          ..drawCircle(at, 2.2, Paint()..color = own.lit);
       } else {
         canvas.drawCircle(
           at,

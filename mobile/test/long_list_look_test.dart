@@ -65,9 +65,13 @@ void main() {
     )) {
       expect((card.color?.a ?? 0) == 0 || card.type == MaterialType.transparency, isTrue);
     }
-    // What holds one row apart from the next is the room between them.
+    // What holds one row apart from the next is the room between their words: more than there is between the lines of one.
     final cards = find.byType(Card);
-    expect(tester.getTopLeft(cards.at(1)).dy - tester.getBottomLeft(cards.first).dy, Space.two);
+    Rect words(int at) => tester
+        .widgetList<Text>(find.descendant(of: cards.at(at), matching: find.byType(Text)))
+        .map((one) => tester.getRect(find.byWidget(one)))
+        .reduce((all, one) => all.expandToInclude(one));
+    expect(words(1).top - words(0).bottom, greaterThanOrEqualTo(Space.five));
   });
 
   for (final (locale, edge) in [('ar', TextAlign.right), ('en', TextAlign.left)]) {

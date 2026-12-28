@@ -321,11 +321,36 @@ class LeadFigure extends StatelessWidget {
     return Tile(
       title: label,
       rank: Rank.lead,
-      child: Builder(builder: _said),
+      child: Builder(builder: (inner) => _said(inner, context.shades)),
     );
   }
 
-  Widget _said(BuildContext context) {
+  /// A line written in the ink of the page, in the same step of the ink of this piece: it stays black in light.
+  static Widget _inked(Widget line, Shades page, Shades here) {
+    TextStyle? said(TextStyle? style) => switch (style?.color) {
+      final color? when color == page.text => style!.copyWith(color: here.text),
+      final color? when color == page.text2 => style!.copyWith(color: here.text2),
+      final color? when color == page.text3 => style!.copyWith(color: here.text3),
+      final color? when color == page.good => style!.copyWith(color: here.good),
+      final color? when color == page.watch => style!.copyWith(color: here.watch),
+      final color? when color == page.critical => style!.copyWith(color: here.critical),
+      _ => style,
+    };
+
+    return switch (line) {
+      ProseText(:final text, :final style) => ProseText(text, key: line.key, style: said(style)),
+      Text(:final data?, :final style) => Text(
+        data,
+        key: line.key,
+        style: said(style),
+        textDirection: line.textDirection,
+        textAlign: line.textAlign,
+      ),
+      _ => line,
+    };
+  }
+
+  Widget _said(BuildContext context, Shades page) {
     final strings = Strings.of(context);
     final type = context.type;
 
@@ -345,15 +370,27 @@ class LeadFigure extends StatelessWidget {
             strings,
             basis: !SupposedFigures.areOver(context),
           )) ...[const SizedBox(height: Space.two), ProseText(note.text, style: type.bodySmall)],
+          if (metric.decimal case final share?
+              when kind == MetricKind.percent && metric.isAvailable) ...[
+            const SizedBox(height: Space.four),
+            // A share of something that ought to be whole: in order is teal.
+            InHue(
+              (hues) => hues.teal,
+              child: ShareDots(double.parse('$share'), says: label, isEstimate: metric.isEstimate),
+            ),
+          ],
         ],
-        for (final part in answer) ...[const SizedBox(height: Space.three), part],
+        for (final part in answer) ...[
+          const SizedBox(height: Space.three),
+          _inked(part, page, context.shades),
+        ],
         if (scope.isNotEmpty) ...[
           const SizedBox(height: Space.three),
           const Divider(),
           const SizedBox(height: Space.three),
           for (final (index, line) in scope.indexed) ...[
             if (index > 0) const SizedBox(height: Space.one),
-            line,
+            _inked(line, page, context.shades),
           ],
         ],
       ],
@@ -409,7 +446,7 @@ class FigureStrip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (index, figure) in figures.indexed) ...[
-            if (index > 0) const Divider(),
+            if (index > 0) const SizedBox(height: Space.one),
             _FigureLine(figure),
           ],
           if (notes.isNotEmpty) const SizedBox(height: 2),
@@ -432,6 +469,14 @@ class _FigureLine extends StatelessWidget {
   const _FigureLine(this.figure);
 
   final StripFigure figure;
+
+  /// What is wrong is coral, what is watched amber, what is in order teal; the rest is only counted.
+  HueStep _hueOf(PremierColors colors, Spectrum hues) => switch (figure.tone) {
+    final tone? when tone == colors.negative => hues.coral,
+    final tone? when tone == colors.warning => hues.amber,
+    final tone? when tone == colors.positive => hues.teal,
+    _ => hues.mute,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -456,6 +501,14 @@ class _FigureLine extends StatelessWidget {
             ),
           ),
           if (figure.note != null) ProseText(figure.note!, style: theme.textTheme.bodySmall),
+          if (figure.metric.count case final int count
+              when figure.kind == MetricKind.count &&
+                  figure.metric.isAvailable &&
+                  count > 0 &&
+                  count <= CountDots.most) ...[
+            const SizedBox(height: Space.two),
+            CountDots([(figure.label, count, (hues) => _hueOf(colors, hues))], says: figure.label),
+          ],
         ],
       ),
     );

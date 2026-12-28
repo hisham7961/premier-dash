@@ -14,19 +14,7 @@ import '../../l10n/strings.dart';
 import '../../models/records.dart' hide Page;
 import '../../models/records.dart' as api show Page;
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/act.dart' show WordLink;
-import '../kit/head.dart';
-import '../kit/figure.dart' show Digits;
-import '../kit/mark.dart';
-import '../kit/page/register.dart';
-import '../kit/panes.dart';
-import '../kit/passage.dart';
-import '../kit/rows.dart' show EntryRow;
-import '../kit/said.dart' show Caution, Shape;
-import '../kit/segments.dart' show Choice;
-import '../kit/signs.dart';
-import '../kit/tile.dart' show Ground;
+import '../kit/kit.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/reading.dart';
 import '../widgets/states.dart';
@@ -329,27 +317,32 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
           SliverPadding(
             padding: sides,
             sliver: DecoratedSliver(
-              decoration: BoxDecoration(
-                color: context.shades.tile,
-                borderRadius: BorderRadius.circular(Corner.tile),
-              ),
-              sliver: SliverList.separated(
-                itemCount: _items.length,
-                // Held apart by the room between them, not by a rule: a register is a panel and ruled paper is a
-                // ledger's (`SYSTEM.md`, 28 December). A row's own two lines sit closer together than this.
-                separatorBuilder: (_, _) => const SizedBox(height: Space.two),
-                itemBuilder: (context, at) {
-                  // One sheet of rows: a card of a row gives up its own ground for that of the sheet.
-                  final row = Ground(
-                    child: CardTheme(
-                      data: _rowOf(at),
-                      child: Builder(builder: (context) => widget.itemBuilder(context, _items[at])),
-                    ),
-                  );
+              decoration: Skin.of(context),
+              sliver: SliverPadding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                sliver: SliverList.separated(
+                  itemCount: _items.length,
+                  // Held apart by the room between them, not by a rule: a register is a panel and ruled paper is a
+                  // ledger's (`SYSTEM.md`, 28 December). A row's own two lines sit closer together than this.
+                  separatorBuilder: (_, _) => const SizedBox(height: Space.one),
+                  itemBuilder: (context, at) {
+                    // One sheet of rows: a card of a row gives up its own ground for that of the sheet.
+                    final row = Ground(
+                      child: CardTheme(
+                        data: _rowOf(at),
+                        child: RowSides(
+                          18,
+                          child: Builder(
+                            builder: (context) => widget.itemBuilder(context, _items[at]),
+                          ),
+                        ),
+                      ),
+                    );
 
-                  // Seen to be waiting: these are the rows of the question before.
-                  return _replacing ? Opacity(opacity: 0.55, child: row) : row;
-                },
+                    // Seen to be waiting: these are the rows of the question before.
+                    return _replacing ? Opacity(opacity: 0.55, child: row) : row;
+                  },
+                ),
               ),
             ),
           ),
@@ -469,6 +462,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
         // a reader looking for one of them remembers the customer, not the number. The number keeps its place
         // on the quiet line with the day, where searching for it still finds it.
         itemBuilder: (context, order) => EntryRow(
+          lead: Initial(order.partner ?? order.name),
           name: order.partner ?? order.name,
           about: formats.facts([
             if (order.partner != null) order.name,
@@ -488,7 +482,6 @@ class _OrdersScreenState extends State<OrdersScreen> {
             style: EntryRow.figureStyle(context),
             mayFold: true,
           ),
-          goesOn: true,
           onTap: () => openPage(
             context,
             RecordDetailScreen.order(

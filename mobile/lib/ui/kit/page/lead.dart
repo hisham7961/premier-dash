@@ -35,7 +35,17 @@ class LeadTile extends StatefulWidget {
     this.onOpen,
     this.openSays,
     this.rank = Rank.lead,
+    this.grip,
+    this.matter,
+    this.runsUpToNow = false,
   });
+
+  /// The corner taken out of its foot for what grips into it. [foot] stands beside that corner.
+  final Cuts? grip;
+  final HueStep Function(Spectrum hues)? matter;
+
+  /// The last place of the course is the one that runs now.
+  final bool runsUpToNow;
 
   final String name;
   final Metric metric;
@@ -90,6 +100,9 @@ class _LeadTileState extends State<LeadTile> {
     beside: widget.hint,
     onOpen: widget.onOpen,
     openSays: widget.openSays,
+    grip: widget.grip,
+    matter: widget.matter,
+    padding: widget.grip == null ? Tile.room : Tile.room.copyWith(bottom: 0),
     child: Builder(builder: _inside),
   );
 
@@ -99,6 +112,8 @@ class _LeadTileState extends State<LeadTile> {
     final plots = widget.plots;
     final day = _at == null ? null : plots[_at!];
     final why = metric.refusalText(strings.isArabic, strings.or, strings('metric.unavailable'));
+    final notch = widget.grip?.bottomEnd;
+    final over = widget.moved;
     final isTable = _isTable ?? MediaQuery.accessibleNavigationOf(context);
     final measure = Measure(
       currency: widget.kind == MetricKind.money ? metric.currency : null,
@@ -124,33 +139,52 @@ class _LeadTileState extends State<LeadTile> {
           ),
         if (day == null && why != null)
           ProseText(why, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
-        const SizedBox(height: Space.two),
-        // One line whatever stands in it, so that the columns stay where the finger is.
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Row(
-            children: [
-              Expanded(
-                child: day == null
-                    ? widget.moved ?? const SizedBox.shrink()
+        // One line whatever stands in it, so that the columns stay where the finger is; none where there is nothing.
+        if (plots.length > 1 || widget.beside != null || over != null) ...[
+          const SizedBox(height: Space.two),
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: notch == null || day != null ? 44 : 0),
+            child: Builder(
+              builder: (context) {
+                final said = day == null
+                    ? over ?? const SizedBox.shrink()
                     : Semantics(
                         liveRegion: true,
                         child: Text(day.said(strings), style: context.type.labelLarge),
-                      ),
-              ),
-              if (day != null)
-                Act(
-                  strings('kit.all'),
-                  kind: ActKind.plain,
-                  onPressed: () => setState(() => _at = null),
-                )
-              else
-                ?widget.beside,
-              if (plots.length > 1)
-                TableTurn(isTable: isTable, onTurn: () => setState(() => _isTable = !isTable)),
-            ],
+                      );
+                final acts = [
+                  if (day != null)
+                    Act(
+                      strings('kit.all'),
+                      kind: ActKind.plain,
+                      onPressed: () => setState(() => _at = null),
+                    )
+                  else
+                    ?widget.beside,
+                  if (plots.length > 1)
+                    TableTurn(isTable: isTable, onTurn: () => setState(() => _isTable = !isTable)),
+                ];
+                // Large words leave no room beside them: a figure is never broken in two for the sake of a button.
+                if (MediaQuery.textScalerOf(context).scale(10) > 13) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      said,
+                      Row(mainAxisAlignment: MainAxisAlignment.end, children: acts),
+                    ],
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(child: said),
+                    ...acts,
+                  ],
+                );
+              },
+            ),
           ),
-        ),
+        ],
         if (plots.length > 1) ...[
           const SizedBox(height: Space.two),
           Columns(
@@ -165,9 +199,20 @@ class _LeadTileState extends State<LeadTile> {
             high: widget.high,
             hasReadout: false,
             isTable: isTable,
+            runsUpToNow: widget.runsUpToNow,
           ),
         ],
-        if (widget.foot case final foot?) ...[const SizedBox(height: Space.four), foot],
+        if (notch != null)
+          Container(
+            constraints: BoxConstraints(minHeight: notch.height + Space.two),
+            alignment: AlignmentDirectional.centerStart,
+            padding: EdgeInsetsDirectional.only(top: Space.three, bottom: 14, end: notch.width),
+            child: widget.foot,
+          )
+        else if (widget.foot case final foot?) ...[
+          const SizedBox(height: Space.four),
+          foot,
+        ],
       ],
     );
   }

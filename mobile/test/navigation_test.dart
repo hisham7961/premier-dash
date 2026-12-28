@@ -187,16 +187,43 @@ void main() {
       await open(tester);
 
       expect(find.byType(PlaceKey), findsNWidgets(5));
+      // The one that is open is written; the others are signs that say their names and show them to a finger held on them.
+      expect(
+        find.descendant(of: find.byType(PlaceBar), matching: find.text('Home')),
+        findsOneWidget,
+      );
       for (final label in ['Home', 'Sales', 'Finance', 'Inventory', 'More']) {
-        expect(find.text(label), findsWidgets, reason: '$label is not on the bar');
+        expect(
+          find.bySemanticsLabel(RegExp('^$label\n')),
+          findsOneWidget,
+          reason: '$label is not on the bar',
+        );
+        expect(
+          find.byWidgetPredicate((one) => one is Tooltip && one.message == label),
+          findsWidgets,
+          reason: '$label is not shown',
+        );
       }
     });
 
     testWidgets('names every destination in Arabic when the reader reads Arabic', (tester) async {
       await open(tester, locale: 'ar');
 
+      expect(
+        find.descendant(of: find.byType(PlaceBar), matching: find.text('الرئيسية')),
+        findsOneWidget,
+      );
       for (final label in ['الرئيسية', 'المبيعات', 'المالية', 'المخزون', 'المزيد']) {
-        expect(find.text(label), findsWidgets, reason: '$label is not on the bar');
+        expect(
+          find.bySemanticsLabel(RegExp('^$label\n')),
+          findsOneWidget,
+          reason: '$label is not on the bar',
+        );
+        expect(
+          find.byWidgetPredicate((one) => one is Tooltip && one.message == label),
+          findsWidgets,
+          reason: '$label is not shown',
+        );
       }
     });
 

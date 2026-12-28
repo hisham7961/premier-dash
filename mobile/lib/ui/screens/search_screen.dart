@@ -381,8 +381,8 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
     );
     Widget row(String title, String? under, {String? on, VoidCallback? onTap}) => ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: under == null ? null : Text(under, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(title),
+      subtitle: under == null ? null : Text(under),
       trailing: on == null ? null : Text(on, style: muted),
       onTap: onTap,
     );

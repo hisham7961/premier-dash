@@ -66,6 +66,7 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
                   name: strings(page.label),
                   sign: null,
                   end: resting.contains(page.page) ? Text(strings('legal.atRest.off')) : null,
+                  hue: null,
                   isHere: page == current,
                   onTap: () => Navigator.of(sheet).pop(page),
                 ),

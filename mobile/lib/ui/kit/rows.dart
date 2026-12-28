@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 import '../widgets/figure_text.dart';
+import 'light.dart';
 import 'mark.dart';
 import 'signs.dart';
 import 'tile.dart';
@@ -227,8 +228,7 @@ class EntryRow extends StatelessWidget {
   /// Shows that something opens, for a list in which some rows do and some do not.
   final bool goesOn;
 
-  static TextStyle? figureStyle(BuildContext context) =>
-      context.type.titleSmall?.copyWith(fontWeight: FontWeight.w400);
+  static TextStyle? figureStyle(BuildContext context) => context.type.titleSmall;
 
   @override
   Widget build(BuildContext context) {
@@ -265,21 +265,17 @@ class EntryRow extends StatelessWidget {
                 ),
             ],
           );
-    final names = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (mark == null)
-          NameText(name, style: context.type.titleSmall)
-        else
-          Row(
+    final named = mark == null
+        ? NameText(name, style: context.type.titleSmall)
+        : Row(
             children: [
               Flexible(child: NameText(name, style: context.type.titleSmall)),
               mark!,
             ],
-          ),
-        if (about != null || state != null)
-          Padding(
+          );
+    final quiet = about == null && state == null
+        ? null
+        : Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Wrap(
               spacing: Space.three,
@@ -294,9 +290,20 @@ class EntryRow extends StatelessWidget {
                   ),
               ],
             ),
-          ),
-      ],
+          );
+    // With a sign in front the name has less of the line, so what is said under it runs on beneath the figure.
+    final runsOn = lead != null && end != null && under == null;
+    final names = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [named, if (!runsOn) ?quiet],
     );
+    final below = beneath == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: Space.two),
+            child: beneath,
+          );
 
     return RowTouch(
       onTap: onTap,
@@ -308,13 +315,20 @@ class EntryRow extends StatelessWidget {
             children: [
               if (lead != null) ...[lead!, const SizedBox(width: Space.three)],
               Expanded(
-                child: end == null
-                    ? names
-                    : NameAndFigure(
-                        least: wide,
-                        way: Directionality.of(context),
-                        children: [names, end],
-                      ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    end == null
+                        ? names
+                        : NameAndFigure(
+                            least: wide,
+                            way: Directionality.of(context),
+                            children: [names, end],
+                          ),
+                    if (runsOn) ...[?quiet, ?below],
+                  ],
+                ),
               ),
               if (goesOn || way != null) ...[
                 const SizedBox(width: Space.one),
@@ -322,11 +336,7 @@ class EntryRow extends StatelessWidget {
               ],
             ],
           ),
-          if (beneath != null)
-            Padding(
-              padding: const EdgeInsets.only(top: Space.two),
-              child: beneath,
-            ),
+          if (!runsOn) ?below,
         ],
       ),
     );
@@ -528,6 +538,58 @@ class MatterRow extends StatelessWidget {
 }
 
 /// The part of a row that answers a finger: over the whole width of its sheet, at least 48 high.
+/// How far the rows of a sheet stand from its sides, where the sheet leaves that to them so that the whole width of a
+/// row answers the finger.
+class RowSides extends InheritedWidget {
+  const RowSides(this.sides, {super.key, required super.child});
+
+  final double sides;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<RowSides>()?.sides ?? 0;
+
+  @override
+  bool updateShouldNotify(RowSides old) => old.sides != sides;
+}
+
+/// The first letter of a name on a disc in the colour of the matter: what the eye runs down a long list by.
+class Initial extends StatelessWidget {
+  const Initial(this.name, {super.key, this.size = 42, this.hue});
+
+  final String name;
+  final double size;
+  final HueStep Function(Spectrum hues)? hue;
+
+  @override
+  Widget build(BuildContext context) {
+    final own = hue?.call(context.hues) ?? InHue.of(context);
+    final letters = name.trim().characters.where(
+      (one) => RegExp(r'[^\W_]|[\u0621-\u064A]').hasMatch(one),
+    );
+
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Color.lerp(context.shades.tile, own.hue, 0.2),
+          borderRadius: BorderRadius.circular(size * 0.36),
+        ),
+        child: Text(
+          letters.isEmpty ? '·' : letters.first.toUpperCase(),
+          textScaler: TextScaler.noScaling,
+          style: context.type.titleSmall?.copyWith(
+            color: own.ink,
+            fontSize: size * 0.42,
+            height: 1.1,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class RowTouch extends StatelessWidget {
   const RowTouch({
     super.key,
@@ -547,7 +609,7 @@ class RowTouch extends StatelessWidget {
     final body = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: Padding(
-        padding: padding,
+        padding: padding.add(EdgeInsets.symmetric(horizontal: RowSides.of(context))),
         child: Align(alignment: AlignmentDirectional.centerStart, heightFactor: 1, child: child),
       ),
     );

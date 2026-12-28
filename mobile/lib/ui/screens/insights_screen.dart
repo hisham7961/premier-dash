@@ -19,11 +19,7 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/insights.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/sheet.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/figure_text.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -181,7 +177,6 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
 
     if (answer.noCompanies) {
       return ListView(
@@ -196,37 +191,59 @@ class _Body extends StatelessWidget {
     return ListView(
       padding: pageRoom(context),
       children: [
-        Text(
-          strings('insights.subtitle'),
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-        ),
-        const SizedBox(height: 10),
-
         // What was looked at, before what was found: it is the frame the findings sit in.
-        Wrap(
-          spacing: Space.two,
-          runSpacing: 4,
-          children: [
-            Text(
-              strings.plural('insights.ranChecks', answer.ran),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
-            if (answer.urgent > 0)
-              Text(
-                strings.plural('insights.urgentCount', answer.urgent),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: PremierColors.of(context).negative,
-                  fontWeight: FontWeight.w500,
+        Tile(
+          rank: Rank.lead,
+          child: Builder(
+            builder: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.three,
+              children: [
+                Text(
+                  strings.plural('insights.ranChecks', answer.ran),
+                  style: context.type.headlineSmall,
                 ),
-              ),
-            if (answer.notable > 0)
-              Text(
-                strings.plural('insights.notableCount', answer.notable),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-          ],
+                Text(
+                  strings('insights.subtitle'),
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                ),
+                if (answer.urgent + answer.notable > 0)
+                  CountDots([
+                    (strings('insights.severity.urgent'), answer.urgent, (hues) => hues.coral),
+                    (strings('insights.severity.notable'), answer.notable, (hues) => hues.amber),
+                  ], says: strings('insights.subtitle')),
+                Wrap(
+                  spacing: Space.four,
+                  runSpacing: Space.one,
+                  children: [
+                    for (final (count, words, hue) in [
+                      (
+                        answer.urgent,
+                        strings.plural('insights.urgentCount', answer.urgent),
+                        (Spectrum hues) => hues.coral,
+                      ),
+                      (
+                        answer.notable,
+                        strings.plural('insights.notableCount', answer.notable),
+                        (Spectrum hues) => hues.amber,
+                      ),
+                    ])
+                      if (count > 0)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: Space.two,
+                          children: [
+                            HueMark(hue),
+                            Text(words, style: context.type.labelLarge),
+                          ],
+                        ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.two),
 
         if (answer.quiet) ...[
           Padding(
@@ -244,8 +261,13 @@ class _Body extends StatelessWidget {
         ],
 
         for (final insight in answer.insights) ...[
-          _Finding(insight: insight, auth: auth, onDecide: onDecide),
-          const SizedBox(height: 10),
+          _Finding(
+            insight: insight,
+            auth: auth,
+            onDecide: onDecide,
+            isFirst: identical(insight, answer.insights.first) && insight.severity == 'urgent',
+          ),
+          const SizedBox(height: Space.two),
         ],
 
         // What could not be checked. Never folded away: its absence is what lets an empty
@@ -299,7 +321,15 @@ class _Gap extends StatelessWidget {
 }
 
 class _Finding extends StatefulWidget {
-  const _Finding({required this.insight, required this.auth, required this.onDecide});
+  const _Finding({
+    required this.insight,
+    required this.auth,
+    required this.onDecide,
+    this.isFirst = false,
+  });
+
+  /// The one to begin with, on the one block of lime.
+  final bool isFirst;
 
   final Insight insight;
   final AuthController auth;
@@ -330,7 +360,12 @@ class _FindingState extends State<_Finding> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Tile(
+    rank: widget.isFirst ? Rank.signal : Rank.usual,
+    child: Builder(builder: _told),
+  );
+
+  Widget _told(BuildContext context) {
     final strings = Strings.of(context);
     final colors = PremierColors.of(context);
     final insight = widget.insight;
@@ -351,6 +386,8 @@ class _FindingState extends State<_Finding> {
     /// A day as every other day of the app is written, a severity in its word, and nothing for the rest.
     String? inWords(String value) => RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)
         ? Formats(strings.locale.languageCode).date(value)
+        : RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}').hasMatch(value)
+        ? Formats(strings.locale.languageCode).dateTime(value)
         : const {'critical', 'high', 'medium', 'low'}.contains(value)
         ? strings('quality.severity.$value')
         : null;
@@ -377,124 +414,130 @@ class _FindingState extends State<_Finding> {
       _ => Signs.remove,
     };
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              StatusChip(strings('insights.severity.${insight.severity}'), tone: tone),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  strings.or('insights.kind.${insight.kind}', insight.kind),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                arrow,
-                size: 22,
-                color: insight.direction == 'down'
-                    ? PremierColors.of(context).negative
-                    : PremierColors.of(context).positive,
-              ),
-              Expanded(
-                child: Text(prose(insight.title), style: Theme.of(context).textTheme.titleMedium),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            prose(insight.body),
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.muted),
-          ),
-
-          if (figures.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            const Divider(height: 1),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 20,
-              runSpacing: 10,
-              children: [
-                for (final figure in figures)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.three,
+          children: [
+            // A direction is an arrow and stands in the words beside it, never a colour alone.
+            SignMark(
+              insight.direction == 'up' || insight.direction == 'down' ? arrow : Signs.flag,
+              size: 44,
+              hue: (hues) => switch (insight.severity) {
+                'urgent' => hues.coral,
+                'notable' => hues.amber,
+                _ => hues.teal,
+              },
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: Space.two,
                     children: [
                       Text(
-                        strings.or('insights.figure.${figure.key}', figure.key),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+                        strings('insights.severity.${insight.severity}'),
+                        style: context.type.labelLarge?.copyWith(color: tone),
                       ),
-                      const SizedBox(height: 2),
-                      // Left to right whichever way the page runs: without the isolation a
-                      // currency code or a minus sign lands at the wrong end of the figure.
-                      Directionality(
-                        textDirection: inWords(figure.value) == null
-                            ? TextDirection.ltr
-                            : Directionality.of(context),
-                        child: Text(
-                          inWords(figure.value) ?? figure.value,
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-                        ),
+                      Text(
+                        strings.or('insights.kind.${insight.kind}', insight.kind),
+                        style: context.type.bodySmall?.copyWith(color: colors.muted),
                       ),
                     ],
                   ),
-              ],
+                  Text(prose(insight.title), style: context.type.titleLarge),
+                ],
+              ),
             ),
           ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          prose(insight.body),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.muted),
+        ),
 
-          const SizedBox(height: 6),
+        if (figures.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          const Divider(height: 1),
+          const SizedBox(height: 10),
           Wrap(
+            spacing: 20,
+            runSpacing: 10,
             children: [
-              // A finding about one Odoo account leads to that account.
-              if (_accountOf(context, insight) case final follow?)
-                TextButton(onPressed: follow, child: Text(strings('insights.look'))),
-              TextButton(
-                onPressed: () => setState(() => _method = !_method),
-                child: Text(strings('insights.how')),
-              ),
+              for (final figure in figures)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.or('insights.figure.${figure.key}', figure.key),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+                    ),
+                    const SizedBox(height: 2),
+                    // Left to right whichever way the page runs: without the isolation a
+                    // currency code or a minus sign lands at the wrong end of the figure.
+                    Directionality(
+                      textDirection: inWords(figure.value) == null
+                          ? TextDirection.ltr
+                          : Directionality.of(context),
+                      child: Text(
+                        inWords(figure.value) ?? figure.value,
+                        style: Theme.of(context).textTheme.titleSmall
+                            ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                      ),
+                    ),
+                  ],
+                ),
             ],
           ),
-          if (_method)
-            Text(
-              prose(insight.method),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
+        ],
 
-          // What the owner decided. A finding is a computation; a decision is theirs, and the
-          // same choice pressed again withdraws it. Only offered where the finding carries
-          // the period and scope the server files a decision against.
-          if (insight.periodStart != null && insight.periodEnd != null) ...[
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final choice in ['saved', 'follow_up', 'dismissed'])
-                  ChoiceChip(
-                    label: Text(strings('insights.decision.$choice')),
-                    selected: insight.decision?.state == choice,
-                    onSelected: (_) => widget.onDecide(insight, choice),
-                  ),
-              ],
+        const SizedBox(height: 6),
+        Wrap(
+          children: [
+            // A finding about one Odoo account leads to that account.
+            if (_accountOf(context, insight) case final follow?)
+              TextButton(onPressed: follow, child: Text(strings('insights.look'))),
+            TextButton(
+              onPressed: () => setState(() => _method = !_method),
+              child: Text(strings('insights.how')),
             ),
-            if (insight.decision case final InsightDecision decided) ...[
-              const SizedBox(height: 6),
-              Text(
-                strings.or('insights.decision.is.${decided.state}', decided.state),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
-              ),
+          ],
+        ),
+        if (_method)
+          Text(
+            prose(insight.method),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+          ),
+
+        // What the owner decided. A finding is a computation; a decision is theirs, and the
+        // same choice pressed again withdraws it. Only offered where the finding carries
+        // the period and scope the server files a decision against.
+        if (insight.periodStart != null && insight.periodEnd != null) ...[
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final choice in ['saved', 'follow_up', 'dismissed'])
+                ChoiceChip(
+                  label: Text(strings('insights.decision.$choice')),
+                  selected: insight.decision?.state == choice,
+                  onSelected: (_) => widget.onDecide(insight, choice),
+                ),
             ],
+          ),
+          if (insight.decision case final InsightDecision decided) ...[
+            const SizedBox(height: 6),
+            Text(
+              strings.or('insights.decision.is.${decided.state}', decided.state),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
+            ),
           ],
         ],
-      ),
+      ],
     );
   }
 }

@@ -25,19 +25,9 @@ import '../../models/records.dart' hide Page;
 import '../../models/segmentation.dart';
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/figure.dart' show Figure;
-import '../kit/head.dart';
-import '../kit/page/register.dart' show FindPick;
-import '../kit/rows.dart' show EntryRow;
-import '../kit/scope.dart';
-import '../kit/sheet.dart' show Choices, openSheet;
-import '../kit/panes.dart';
-import '../kit/passage.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/customer/customer_products_panel.dart';
-import '../widgets/metrics.dart';
 import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
 import '../widgets/standing.dart';
@@ -285,8 +275,6 @@ class _CustomersScreenState extends State<CustomersScreen> {
                                   color: PremierColors.of(context).muted,
                                   fontSize: TypeStep.zero,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),
@@ -338,6 +326,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
       // bought stands as the figure with what they still owe under it: the register is sorted by revenue, so
       // the figure the order is by is the figure the eye follows down the column.
       itemBuilder: (context, customer) => EntryRow(
+        lead: Initial(customer.name, hue: (hues) => hues.orchid),
         name: customer.name,
         about: formats.facts([
           ?customer.place(formats),
@@ -350,8 +339,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
         // a register of companies with two-word names was reading two words to a line. It has its own line
         // under the row, named, where it is read rather than squinted at.
         beneath: canSeeBalances && customer.openBalance.isAvailable
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
+            ? Wrap(
+                spacing: Space.one + 1,
                 children: [
                   Text(
                     strings('customers.openBalance'),
@@ -360,7 +349,6 @@ class _CustomersScreenState extends State<CustomersScreen> {
                       color: context.shades.text3,
                     ),
                   ),
-                  const SizedBox(width: Space.one + 1),
                   Figure(
                     customer.openBalance,
                     style: context.type.bodySmall?.copyWith(
@@ -372,7 +360,6 @@ class _CustomersScreenState extends State<CustomersScreen> {
                 ],
               )
             : null,
-        goesOn: true,
         onTap: () => openPage(
           context,
           CustomerDetailScreen(
@@ -490,39 +477,106 @@ class CustomerDetailScreen extends StatelessWidget {
             final aging = (data['aging'] as Map?)?.cast<String, dynamic>();
             final formats = Formats(Localizations.localeOf(context).languageCode);
 
+            final owed = Metric.from(data['open_balance']);
+            MetricSeries still(Object? answer) => MetricSeries(
+              current: Metric.from(answer),
+              previous: Metric.missing,
+              change: Metric.missing,
+              percent: Metric.missing,
+            );
+
             return ListView(
               padding: pageRoom(context),
               children: [
-                _Facts(data: data, lifetime: lifetime),
-                const SizedBox(height: 12),
-                MetricGrid(
+                LeadTile(
+                  name: strings('customers.lifetimeRevenue'),
+                  about: formats.facts([
+                    data['city'] as String?,
+                    data['country_name'] as String?,
+                    strings.plural('customers.ordersCount', lifetime['orders'] as int? ?? 0, {
+                      'count': formats.count(lifetime['orders'] as int? ?? 0),
+                    }),
+                  ]),
+                  metric: Metric.from(lifetime['revenue']),
+                  matter: (hues) => hues.orchid,
+                  hint: Initial(title, hue: (hues) => hues.orchid),
+                ),
+                const SizedBox(height: Space.two),
+                Bento([
+                  for (final (name, answer, block) in [
+                    ('customers.periodRevenue', window['revenue'], (Spectrum hues) => hues.violet),
+                    (
+                      'customers.periodCollected',
+                      window['collected'],
+                      (Spectrum hues) => hues.azure,
+                    ),
+                  ])
+                    Span(
+                      Wide.pair,
+                      child: Block(name: strings(name), series: still(answer), block: block),
+                    ),
+                ]),
+                const SizedBox(height: Space.two),
+                RowSheet(
                   children: [
-                    MetricTile(
-                      label: strings('customers.lifetimeRevenue'),
-                      metric: Metric.from(lifetime['revenue']),
-                      dense: true,
-                    ),
-                    MetricTile(
-                      label: strings('customers.periodRevenue'),
-                      metric: Metric.from(window['revenue']),
-                      dense: true,
-                    ),
-                    MetricTile(
-                      label: strings('customers.periodInvoiced'),
-                      metric: Metric.from(window['invoiced']),
-                      dense: true,
-                    ),
-                    MetricTile(
-                      label: strings('customers.periodCollected'),
-                      metric: Metric.from(window['collected']),
-                      dense: true,
-                    ),
-                    MetricTile(
-                      label: strings('customers.openBalance'),
-                      metric: Metric.from(data['open_balance']),
-                      dense: true,
+                    EntryRow(
+                      name: strings('customers.periodInvoiced'),
+                      figure: Figure(Metric.from(window['invoiced'])),
                     ),
                   ],
+                ),
+                const SizedBox(height: Space.two),
+                // What is still owed has the colour of it only where something is.
+                Tile(
+                  block: owed.isAvailable && !(owed.decimal?.isZero ?? true)
+                      ? (hues) => hues.coral
+                      : null,
+                  title: strings('customers.openBalance'),
+                  child: Builder(
+                    builder: (context) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Space.three,
+                      children: [
+                        Figure(owed, size: FigureSize.high, marked: false),
+                        if (owed.refusalText(
+                              strings.isArabic,
+                              strings.or,
+                              strings('metric.unavailable'),
+                            )
+                            case final why?)
+                          Text(why, style: context.type.bodySmall),
+                        if (aging != null) ...[
+                          Pillars(
+                            [
+                              for (final key in _agingKeys)
+                                if (aging[key] != null)
+                                  Pillar(
+                                    strings('aging.$key'),
+                                    Metric.from(aging[key]).isAvailable
+                                        ? Metric.from(aging[key]).decimal
+                                        : null,
+                                    (hues) => key == 'overdue_90_plus' ? hues.lime : hues.violet,
+                                  ),
+                            ],
+                            says: strings('customers.aging'),
+                            unknown: strings('metric.unavailable'),
+                            high: 110,
+                          ),
+                          Text(strings('customers.aging'), style: context.type.titleSmall),
+                          Column(
+                            children: [
+                              for (final key in _agingKeys)
+                                if (aging[key] != null)
+                                  EntryRow(
+                                    name: strings('aging.$key'),
+                                    figure: Figure(Metric.from(aging[key])),
+                                  ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
                 if (data['segment'] != null) ...[
                   const SizedBox(height: 12),
@@ -535,32 +589,8 @@ class CustomerDetailScreen extends StatelessWidget {
                     rangeNote: strings('payment.rangeNote'),
                   ),
                 ],
-                if (aging != null) ...[
-                  const SizedBox(height: 12),
-                  SectionCard(
-                    title: strings('customers.aging'),
-                    child: Column(
-                      children: [
-                        for (final key in _agingKeys)
-                          if (aging[key] != null)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 5),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      strings('aging.$key'),
-                                      style: Theme.of(context).textTheme.bodySmall,
-                                    ),
-                                  ),
-                                  MetricText(Metric.from(aging[key])),
-                                ],
-                              ),
-                            ),
-                      ],
-                    ),
-                  ),
-                ],
+                const SizedBox(height: 12),
+                _Facts(data: data, lifetime: lifetime),
                 const SizedBox(height: 12),
                 _Documents(
                   title: strings('customers.recentOrders'),
@@ -741,67 +771,24 @@ class _Documents extends StatelessWidget {
                         final open = onTap;
                         // Note 6's label, or nothing — and nothing means no gap either, which is
                         // why the leading space is inside this list rather than before it.
-                        final chip = companyRowChip(filters, row['company_id'] as int?);
-                        final body = Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Flexible(
-                                          child: Text(
-                                            leading(row),
-                                            style: Theme.of(context).textTheme.bodyMedium,
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        // Which of the owner's companies issued this document.
-                                        // Beside the number rather than under it: the caption
-                                        // line below is the date, and a chip there would read as
-                                        // part of it.
-                                        if (chip.isNotEmpty) ...[const SizedBox(width: 6), ...chip],
-                                      ],
-                                    ),
-                                    Text(
-                                      caption(row) ?? '',
-                                      style: Theme.of(context).textTheme.bodySmall,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              MoneyText(
-                                trailingAmount(row),
-                                currency: currency(row),
-                                decimals: moneyDecimals([row['currency_decimals']]),
-                                style: Theme.of(context).textTheme.bodyMedium,
-                              ),
-                              // The affordance, drawn only where there is somewhere to go. A row
-                              // that cannot be opened carries no chevron and takes no tap, so the
-                              // screen never promises a document it would refuse.
-                              if (open != null) ...[
-                                const SizedBox(width: 2),
-                                // A plain `Icon`, as `notifications_screen.dart` draws the same
-                                // affordance under the same rule: a chevron is about the reader's
-                                // own direction of travel, so it is one of the glyphs that should
-                                // be mirrored in an Arabic layout rather than held upright.
-                                Icon(
-                                  Signs.onward,
-                                  size: 18,
-                                  color: PremierColors.of(context).subtle,
-                                ),
-                              ],
-                            ],
+
+                        return EntryRow(
+                          name: leading(row),
+                          about: [
+                            ?caption(row),
+                            // Which of the companies of the owner issued it, where more than one is in view.
+                            ?companyRowWord(filters, row['company_id'] as int?),
+                          ].join(' · '),
+                          figure: MoneyText(
+                            trailingAmount(row),
+                            currency: currency(row),
+                            decimals: moneyDecimals([row['currency_decimals']]),
+                            style: EntryRow.figureStyle(context),
                           ),
+                          // The sign that something opens stands only where something does.
+                          goesOn: open != null,
+                          onTap: open == null ? null : () => open(row),
                         );
-
-                        if (open == null) return body;
-
-                        return InkWell(onTap: () => open(row), child: body);
                       },
                     ),
                 ],

@@ -10,6 +10,7 @@ import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../theme/app_theme.dart';
 import '../figure.dart';
+import '../light.dart';
 import '../rows.dart';
 import '../signs.dart';
 import 'drawing.dart';
@@ -153,7 +154,7 @@ class Bullet extends StatelessWidget {
     this.from = 0,
     this.goal,
     this.color,
-    this.high = 10,
+    this.high = 12,
     this.isNotYet = false,
     this.isChosen = false,
   });
@@ -183,7 +184,7 @@ class Bullet extends StatelessWidget {
           from: from,
           of: of,
           goal: goal,
-          color: color ?? (isChosen ? context.shades.bone : null),
+          color: color ?? (isChosen ? context.shades.accent : null),
           isNotYet: isNotYet,
           isStart: Directionality.of(context) == TextDirection.rtl,
         ),
@@ -220,7 +221,7 @@ class _Bullet extends Painted {
     final round = Radius.circular(size.height / 2);
     canvas.drawRRect(
       RRect.fromRectAndRadius(Offset.zero & size, round),
-      Paint()..color = shades.up,
+      Paint()..color = hues.track,
     );
     if (of <= 0) return;
     Rect until(double value) {
@@ -234,8 +235,9 @@ class _Bullet extends Painted {
       final wide = math.max(3.0, (b.width - a.width).abs());
       final left = math.min(isStart ? b.left : a.right, size.width - wide);
       final area = RRect.fromRectAndRadius(Rect.fromLTWH(left, 0, wide, size.height), round);
-      final ink = color ?? shades.text3;
-      isNotYet ? notYet(canvas, area, color: ink) : canvas.drawRRect(area, Paint()..color = ink);
+      isNotYet
+          ? notYet(canvas, area, color: color)
+          : lying(canvas, area, color == null ? own : hueOf(color!), isStart: isStart);
     } else if (value case final value? when value != 0) {
       final box = until(value);
       final least = math.min(size.height, size.width);
@@ -245,8 +247,18 @@ class _Bullet extends Painted {
             : Rect.fromLTWH(isStart ? size.width - least : 0, 0, least, size.height),
         round,
       );
-      final ink = color ?? (value < 0 ? shades.outflow : shades.text3);
-      isNotYet ? notYet(canvas, area, color: ink) : canvas.drawRRect(area, Paint()..color = ink);
+      isNotYet
+          ? notYet(canvas, area, color: color)
+          : lying(
+              canvas,
+              area,
+              color != null
+                  ? hueOf(color!)
+                  : value < 0
+                  ? hues.coral
+                  : own,
+              isStart: isStart,
+            );
     }
     if (goal case final goal?) {
       final box = until(goal);
@@ -282,13 +294,14 @@ class _PartsState extends State<Parts> {
     final parts = widget.parts;
     final amounts = [for (final (_, value, _) in parts) math.max(0.0, _at(value) ?? 0)];
     final whole = amounts.fold(0.0, (sum, one) => sum + one);
-    Color tone(int index) =>
-        parts[index].$3 ??
-        Color.lerp(
-          shades.body,
-          shades.text2,
-          parts.length < 2 ? 0 : index / (parts.length - 1) * 0.75,
-        )!;
+    final hues = context.hues;
+    final own = InHue.of(context);
+    // Each part has its own hue; what is folded into the last one is quiet.
+    final series = [own, ...hues.series.where((one) => one != own)];
+    HueStep tone(int index) => switch (parts[index].$3) {
+      final color? => hueFor(shades, hues, color, own),
+      null => index < series.length ? series[index] : hues.mute,
+    };
 
     return Semantics(
       container: true,
@@ -300,9 +313,9 @@ class _PartsState extends State<Parts> {
           if (whole > 0)
             ExcludeSemantics(
               child: SizedBox(
-                height: 30,
+                height: 46,
                 child: Row(
-                  spacing: 2,
+                  spacing: 3,
                   children: [
                     for (final (index, amount) in amounts.indexed)
                       if (amount > 0)
@@ -312,9 +325,14 @@ class _PartsState extends State<Parts> {
                           child: GestureDetector(
                             onTap: () => setState(() => _chosen = _chosen == index ? null : index),
                             child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: index == _chosen ? shades.bone : tone(index),
-                                borderRadius: BorderRadius.circular(7),
+                              decoration: Skin.of(
+                                context,
+                                stuff: Stuff.block,
+                                hue: index == _chosen ? hues.lime : tone(index),
+                                isLifted: false,
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(14)),
+                                ),
                               ),
                               child: const SizedBox.expand(),
                             ),
@@ -336,11 +354,11 @@ class _PartsState extends State<Parts> {
                         spacing: 10,
                         children: [
                           Container(
-                            width: 10,
-                            height: 10,
+                            width: 11,
+                            height: 11,
                             decoration: BoxDecoration(
-                              color: index == _chosen ? shades.bone : tone(index),
-                              borderRadius: BorderRadius.circular(3),
+                              gradient: (index == _chosen ? hues.lime : tone(index)).run(),
+                              borderRadius: BorderRadius.circular(3.5),
                             ),
                           ),
                           Expanded(

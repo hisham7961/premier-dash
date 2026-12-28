@@ -11,6 +11,7 @@ import '../../l10n/strings.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/bar.dart' show HeadOfPlaces;
 import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/company_switch.dart' show CompaniesAtHand;
@@ -191,9 +192,12 @@ class _PeriodButton extends StatelessWidget {
         // At a large text size on a page that is gone back from, the name of the page needs the room, and the
         // button shows its sign and says the rest.
         final media = MediaQuery.of(context);
+        // At the head of a place the days stand with whose figures they are.
+        final isSaid = HeadOfPlaces.maybeOf(context)?.whose != null;
         final isTight =
+            isSaid ||
             media.size.width / media.textScaler.scale(1) < 290 &&
-            (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
+                (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
 
         return _HeadPill(
           says: account == null ? period : '$period, ${isolated(account)}',
@@ -257,8 +261,11 @@ class _HeadPill extends StatelessWidget {
       label: says,
       onTap: onPressed,
       child: Material(
-        color: context.shades.tile,
-        borderRadius: BorderRadius.circular(Corner.tile),
+        color: context.shades.tile.withValues(alpha: 0.82),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Corner.tile),
+          side: BorderSide(color: context.hues.rimB),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,
@@ -267,12 +274,12 @@ class _HeadPill extends StatelessWidget {
             child: SizedBox(
               height: 44,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 13),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 7,
                   children: [
-                    Icon(sign, size: 18, color: context.shades.text2),
+                    Icon(sign, size: 18, color: context.shades.text),
                     // At the largest text sizes the words shrink to the pill rather than leave it.
                     if (child case final words?)
                       FittedBox(

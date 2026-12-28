@@ -71,7 +71,7 @@ class NeedsYou extends StatelessWidget {
         child: PartName(name),
       ),
       for (final (index, row) in rows.indexed) ...[
-        if (index > 0 && row is! Padding) const Divider(indent: 16),
+        if (index > 0 && row is! Padding) const SizedBox(height: Space.one),
         row,
       ],
       if (quiet case final String words)

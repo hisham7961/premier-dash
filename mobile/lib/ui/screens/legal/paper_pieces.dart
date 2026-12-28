@@ -515,7 +515,7 @@ class Panel extends StatelessWidget {
   /// Said once, over the rows it is about.
   final String? note;
 
-  /// Each under a line of its own.
+  /// Held apart by the room between them; the one line is under the head.
   final List<Widget> rows;
 
   /// What can be done about all of it.
@@ -547,7 +547,10 @@ class Panel extends StatelessWidget {
           if (most case final few?)
             FewRows(rows, most: few)
           else
-            for (final row in rows) ...[const RowLine(), row],
+            for (final (at, row) in rows.indexed) ...[
+              at == 0 ? const RowLine() : const SizedBox(height: Space.one),
+              row,
+            ],
           if (foot case final last?) ...[
             const Divider(),
             Padding(padding: const EdgeInsets.fromLTRB(18, 12, 18, 16), child: last),
