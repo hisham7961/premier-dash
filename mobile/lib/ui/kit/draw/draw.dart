@@ -2,6 +2,7 @@
 library;
 
 export 'bars.dart';
+export 'brand.dart';
 export 'columns.dart';
 export 'drawing.dart';
 export 'falls.dart';

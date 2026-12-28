@@ -478,7 +478,7 @@ class _OneTarget extends StatelessWidget {
               (strings(isPast ? 'target.past' : 'target.remaining'), remaining),
               if (goal.isAvailable) (strings('dashboard.target'), goal),
             ].indexed) ...[
-              if (at > 0) const Divider(),
+              if (at > 0) const SizedBox(height: Space.one),
               EntryRow(
                 name: name,
                 figure: isPast && identical(metric, remaining)
@@ -668,7 +668,7 @@ class _Flow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (at, (key, name, series)) in rows.indexed) ...[
-                  if (at > 0) const Divider(),
+                  if (at > 0) const SizedBox(height: Space.one),
                   EntryRow(
                     name: name,
                     mark: MetricHint(metricKey: key),
@@ -893,7 +893,7 @@ class _Position extends StatelessWidget {
           ),
           const SizedBox(height: Space.two),
           for (final (at, (key, name, metric)) in named.indexed) ...[
-            if (at > 0) const Divider(),
+            if (at > 0) const SizedBox(height: Space.one),
             EntryRow(
               name: name,
               lead: HueMark(_hue(key)),

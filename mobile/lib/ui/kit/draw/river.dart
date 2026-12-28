@@ -298,7 +298,7 @@ class _River extends Painted {
       ..save()
       ..clipRect(Rect.fromLTWH(0, 0, size.width, foot * done + (size.height - foot) * done));
 
-    final trunk = _trunk(canvas, foot);
+    _trunk(canvas, foot);
     var port = bed.start;
     for (final one in bed.ins) {
       _source(canvas, one, port);
@@ -307,7 +307,6 @@ class _River extends Painted {
     for (final one in bed.outs) {
       _leaf(canvas, one);
     }
-    _lines(canvas, trunk, foot);
     _pool(canvas, size, foot);
     canvas
       ..restore()
@@ -449,31 +448,6 @@ class _River extends Painted {
     }
   }
 
-  /// Water, and nothing that could be read as the way of a part.
-  void _lines(Canvas canvas, Path trunk, double foot) {
-    canvas
-      ..save()
-      ..clipPath(trunk);
-    final pen = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0x00FFFFFF), Color(0x59FFFFFF), Color(0x40FFFFFF)],
-      ).createShader(Rect.fromLTRB(0, bed.join, bed.wide, foot));
-    for (var x = bed.start - 9; x > bed.start - bed.trunk; x -= 15) {
-      final sway = math.sin(x / 23) * 3;
-      canvas.drawPath(
-        Path()
-          ..moveTo(x, bed.join + 4)
-          ..cubicTo(x + sway, bed.join + 60, x - sway, foot - 60, x, foot + 10),
-        pen,
-      );
-    }
-    canvas.restore();
-  }
-
   void _pool(Canvas canvas, Size size, double foot) {
     Path wave(double down) {
       final (w, y) = (size.width, foot + down);
@@ -542,7 +516,10 @@ class _River extends Painted {
       double at(double wide) => bed.isRight ? x - wide : x;
       name.paint(canvas, Offset(at(name.width), y));
       // Signs above an Arabic word need the room under a name of two lines.
-      figure.paint(canvas, Offset(at(figure.width), y + name.height + (one.water.isUnsure ? 5 : 0)));
+      figure.paint(
+        canvas,
+        Offset(at(figure.width), y + name.height + (one.water.isUnsure ? 5 : 0)),
+      );
       name.dispose();
       figure.dispose();
     }

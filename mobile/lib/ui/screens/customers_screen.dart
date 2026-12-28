@@ -25,16 +25,7 @@ import '../../models/records.dart' hide Page;
 import '../../models/segmentation.dart';
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/figure.dart' show Figure;
-import '../kit/head.dart';
-import '../kit/page/register.dart' show FindPick;
-import '../kit/rows.dart' show EntryRow;
-import '../kit/scope.dart';
-import '../kit/sheet.dart' show Choices, openSheet;
-import '../kit/panes.dart';
-import '../kit/passage.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/customer/customer_products_panel.dart';
 import '../widgets/metrics.dart';
@@ -338,6 +329,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
       // bought stands as the figure with what they still owe under it: the register is sorted by revenue, so
       // the figure the order is by is the figure the eye follows down the column.
       itemBuilder: (context, customer) => EntryRow(
+        lead: Initial(customer.name, hue: (hues) => hues.orchid),
         name: customer.name,
         about: formats.facts([
           ?customer.place(formats),
@@ -372,7 +364,6 @@ class _CustomersScreenState extends State<CustomersScreen> {
                 ],
               )
             : null,
-        goesOn: true,
         onTap: () => openPage(
           context,
           CustomerDetailScreen(

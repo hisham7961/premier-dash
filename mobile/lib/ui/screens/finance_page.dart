@@ -313,7 +313,6 @@ class _Cash extends StatelessWidget {
             const SizedBox(height: Space.two),
             for (final MapEntry(:key, :value) in cash.entries)
               if (key != 'cash_position') ...[
-                const Divider(),
                 EntryRow(
                   name: strings('kpi.$key'),
                   mark: MetricHint(metricKey: key),
@@ -510,7 +509,7 @@ class _Ages extends StatelessWidget {
             ),
             const SizedBox(height: Space.two),
             for (final (at, (key, metric)) in parts.indexed) ...[
-              if (at > 0) const Divider(),
+              if (at > 0) const SizedBox(height: Space.one),
               EntryRow(
                 name: strings.or('aging.$key', key),
                 about: switch (metric.meta['records']) {

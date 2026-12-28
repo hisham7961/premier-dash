@@ -669,6 +669,13 @@ class _ShellScreenState extends State<ShellScreen> {
                   name: _destination(strings, key),
                   sign: icon,
                   end: key == 'nav.legal' ? _Waiting(widget.auth.legalWaiting) : null,
+                  hue: switch (key) {
+                    'nav.legal' => (hues) => hues.mute,
+                    'nav.strategy' => (hues) => hues.teal,
+                    'nav.workforce' => (hues) => hues.sky,
+                    'nav.enterprise' => (hues) => hues.azure,
+                    _ => null,
+                  },
                   isHere: false,
                   onTap: () {
                     Navigator.of(sheet).pop();

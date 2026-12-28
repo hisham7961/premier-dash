@@ -6,10 +6,20 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
 import 'field.dart';
+import 'page/bento.dart';
 import 'signs.dart';
+import 'tile.dart';
 
-/// One place of a list: its name, its icon where it has one, and what stands at the end of its line.
-typedef Way = ({String name, IconData? sign, Widget? end, bool isHere, VoidCallback onTap});
+/// One place of a list: its name, its icon where it has one, and what stands at the end of its line. One with a [hue]
+/// is a center of its own and stands over the others as a block of that colour.
+typedef Way = ({
+  String name,
+  IconData? sign,
+  Widget? end,
+  bool isHere,
+  VoidCallback onTap,
+  HueStep Function(Spectrum hues)? hue,
+});
 
 class WaysList extends StatefulWidget {
   const WaysList(this.groups, {super.key, this.isFound = true});
@@ -49,6 +59,15 @@ class _WaysListState extends State<WaysList> {
           (heading, found),
     ];
 
+    final centers = [
+      for (final (_, ways) in widget.groups)
+        for (final way in ways)
+          if (way.hue != null) way,
+    ];
+    if (wanted.isEmpty) {
+      groups.removeWhere((group) => group.$2.every((way) => way.hue != null));
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -57,6 +76,17 @@ class _WaysListState extends State<WaysList> {
             says: Strings.of(context)('kit.findPlace'),
             ground: context.shades.up,
             onChanged: (words) => setState(() => _words = words),
+          ),
+        if (wanted.isEmpty && centers.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.three),
+            child: Bento([
+              for (final (at, way) in centers.indexed)
+                Span(
+                  centers.length.isOdd && at == 0 ? Wide.whole : Wide.pair,
+                  child: _CenterBlock(way),
+                ),
+            ]),
           ),
         for (final (heading, ways) in groups) ...[
           Padding(
@@ -72,12 +102,12 @@ class _WaysListState extends State<WaysList> {
           for (final way in ways)
             ListTile(
               key: way.isHere ? _here : null,
-              minTileHeight: 48,
+              minTileHeight: 54,
               minVerticalPadding: 6,
-              minLeadingWidth: 24,
+              minLeadingWidth: 38,
               horizontalTitleGap: Space.three,
               contentPadding: const EdgeInsets.symmetric(horizontal: Space.three),
-              leading: way.sign == null ? null : Icon(way.sign, size: 20),
+              leading: way.sign == null ? null : SignMark(way.sign!),
               title: Text(way.name),
               trailing: way.end,
               selected: way.isHere,
@@ -94,6 +124,64 @@ class _WaysListState extends State<WaysList> {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// A center among the places there are to go: a block of its colour, as wide as a thumb is sure of.
+class _CenterBlock extends StatelessWidget {
+  const _CenterBlock(this.way);
+
+  final Way way;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    block: way.hue,
+    padding: EdgeInsets.zero,
+    child: Builder(
+      builder: (context) => ListTile(
+        contentPadding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.five,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Icon(way.sign ?? Signs.layers, size: 30, color: context.shades.text),
+                ?way.end,
+              ],
+            ),
+            Text(way.name, style: context.type.titleSmall?.copyWith(height: 1.35)),
+          ],
+        ),
+        selected: way.isHere,
+        onTap: way.onTap,
+      ),
+    ),
+  );
+}
+
+/// The icon of a row on a ground of its own, so that a list of places is seen and not only read.
+class SignMark extends StatelessWidget {
+  const SignMark(this.sign, {super.key, this.hue, this.size = 38});
+
+  final IconData sign;
+  final HueStep Function(Spectrum hues)? hue;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final own = hue?.call(context.hues);
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: own == null ? context.shades.up : Color.lerp(context.shades.tile, own.hue, 0.2),
+        borderRadius: BorderRadius.circular(size * 0.36),
+      ),
+      child: Icon(sign, size: size * 0.5, color: own?.ink ?? context.shades.text),
     );
   }
 }

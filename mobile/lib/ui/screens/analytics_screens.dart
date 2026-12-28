@@ -356,9 +356,7 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
         : strings.plural('stock.daysLeft', days);
 
     // What the stock is worth leads; what is counted and not worth anything stands under it.
-    final leads = position.containsKey('stock_value')
-        ? 'stock_value'
-        : position.keys.firstOrNull;
+    final leads = position.containsKey('stock_value') ? 'stock_value' : position.keys.firstOrNull;
     final rest = [
       for (final MapEntry(:key, :value) in position.entries)
         if (key != leads) (key, Metric.from(value)),
@@ -401,7 +399,7 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
           Column(
             children: [
               for (final (at, row) in lots.take(12).indexed) ...[
-                if (at > 0) const Divider(),
+                if (at > 0) const SizedBox(height: Space.one),
                 EntryRow(
                   name: '${row['product']}',
                   about: formats.facts(['${row['lot']}', formats.date('${row['expiry_date']}')]),
@@ -434,15 +432,13 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
               block: (hues) => hues.coral,
               title: strings('inventory.lowStock'),
               beside: Builder(
-                builder: (context) => Text(
-                  formats.count(lowStock.length),
-                  style: FigureSize.head.style(context),
-                ),
+                builder: (context) =>
+                    Text(formats.count(lowStock.length), style: FigureSize.head.style(context)),
               ),
               child: Column(
                 children: [
                   for (final (at, row) in lowStock.take(12).indexed) ...[
-                    if (at > 0) const Divider(),
+                    if (at > 0) const SizedBox(height: Space.one),
                     _LowRow(row, filters: widget.filters),
                   ],
                 ],

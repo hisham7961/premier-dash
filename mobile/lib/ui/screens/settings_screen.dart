@@ -12,11 +12,7 @@ import '../../l10n/strings.dart';
 import '../../data/repositories.dart' show AuthRepository;
 import '../../models/platform_errors.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/passage.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
 import 'errors_screen.dart';
@@ -25,7 +21,6 @@ import 'odoo_accounts_screen.dart';
 import 'recoveries_screen.dart';
 import 'second_factor_screen.dart';
 import 'users_screen.dart';
-import '../kit/segments.dart';
 
 /// The pages of the administration that Settings leads to and this reader may open: the icon, the name,
 /// what is done there and the page. The search finds them by the same names.
@@ -192,32 +187,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
           padding: pageRoom(context),
           children: [
             if (user != null)
-              SectionCard(
+              Tile(
+                block: (hues) => hues.orchid,
                 title: strings('settings.account'),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(user.name, style: Theme.of(context).textTheme.titleMedium),
-                    Text(
-                      _signInLabel(user.signInName, strings.call),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    if (user.roleName != null) ...[
-                      const SizedBox(height: 8),
-                      StatusChip(
-                        (strings.isArabic ? user.roleNameAr : null) ?? user.roleName!,
-                        tone: PremierColors.of(context).brand,
+                child: Builder(
+                  builder: (context) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.three,
+                    children: [
+                      Row(
+                        spacing: Space.three,
+                        children: [
+                          Initial(user.name, size: 58),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(user.name, style: context.type.titleLarge),
+                                Text(
+                                  _signInLabel(user.signInName, strings.call),
+                                  style: context.type.bodySmall,
+                                ),
+                                if (user.roleName != null)
+                                  Text(
+                                    (strings.isArabic ? user.roleNameAr : null) ?? user.roleName!,
+                                    style: context.type.labelLarge,
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
+                      if (user.companies.isNotEmpty)
+                        Wrap(
+                          spacing: Space.two,
+                          runSpacing: Space.two,
+                          children: [
+                            for (final one in user.companies)
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: context.hues.track,
+                                  borderRadius: BorderRadius.circular(Corner.inner),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: Space.three,
+                                    vertical: Space.one + 1,
+                                  ),
+                                  child: Text(one.displayName, style: context.type.labelMedium),
+                                ),
+                              ),
+                          ],
+                        ),
                     ],
-                    if (user.companies.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [for (final c in user.companies) StatusChip(c.displayName)],
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
               ),
             const SizedBox(height: 14),
@@ -244,9 +267,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     for (final (icon, name, body, page) in pages)
                       ListTile(
                         contentPadding: EdgeInsets.zero,
+                        leading: SignMark(icon),
                         title: Text(strings(name)),
                         subtitle: Text(strings(body)),
-                        trailing: Icon(icon, size: 18),
+                        trailing: const Icon(Signs.onward, size: 18),
                         onTap: () => openPage<void>(context, page()),
                       ),
                   ],
@@ -317,25 +341,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   _Choice(
                     label: strings('settings.theme'),
-                    child: DropdownButton<ThemeMode>(
-                      value: settings.themeMode,
-                      isExpanded: true,
-                      underline: const SizedBox.shrink(),
-                      items: [
-                        DropdownMenuItem(
-                          value: ThemeMode.system,
-                          child: Text(strings('settings.theme.system')),
-                        ),
-                        DropdownMenuItem(
-                          value: ThemeMode.light,
-                          child: Text(strings('settings.theme.light')),
-                        ),
-                        DropdownMenuItem(
-                          value: ThemeMode.dark,
-                          child: Text(strings('settings.theme.dark')),
-                        ),
-                      ],
-                      onChanged: (mode) => mode == null ? null : settings.setThemeMode(mode),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Segments<ThemeMode>(
+                        isWide: true,
+                        choices: [
+                          (ThemeMode.system, strings('settings.theme.system')),
+                          (ThemeMode.light, strings('settings.theme.light')),
+                          (ThemeMode.dark, strings('settings.theme.dark')),
+                        ],
+                        chosen: settings.themeMode,
+                        onChoose: settings.setThemeMode,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -397,13 +414,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           color: user.twoFactorEnabled ? null : PremierColors.of(context).warning,
                         ),
                       ),
-                      trailing: const Icon(Signs.phone, size: 18),
+                      leading: const SignMark(Signs.shield),
+                      trailing: const Icon(Signs.onward, size: 18),
                       onTap: () => _openSecondFactor(),
                     ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(strings('app.signOut')),
-                    trailing: const Icon(Signs.leave, size: 18),
+                    leading: const SignMark(Signs.leave),
                     onTap: () => _confirmSignOut(everywhere: false),
                   ),
                   ListTile(
@@ -415,11 +433,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    trailing: Icon(
-                      Signs.phone,
-                      size: 18,
-                      color: PremierColors.of(context).negative,
-                    ),
+                    leading: SignMark(Signs.phone, hue: (hues) => hues.coral),
                     onTap: () => _confirmSignOut(everywhere: true),
                   ),
                 ],
