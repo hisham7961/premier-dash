@@ -27,6 +27,8 @@ import Tile from '../components/layout/Tile.vue';
 import Ages from '../components/marks/Ages.vue';
 import Course from '../components/marks/Course.vue';
 import Dial from '../components/marks/Dial.vue';
+import Falls from '../components/current/Falls.vue';
+import { useFalls } from '../composables/useFalls.js';
 import Hundred from '../components/marks/Hundred.vue';
 import Pair from '../components/marks/Pair.vue';
 import Posts from '../components/marks/Posts.vue';
@@ -172,6 +174,15 @@ const went = computed(() => {
     return parts.map(({ metric, ...one }) => ({ ...one, value: metric.value, open: isEstimate(metric) }));
 });
 
+/* The same way seen from the side, with every account and every kind of expense by its name. */
+const left = computed(() => {
+    const [net, sales] = [profit.value?.net_profit?.value, revenue.value?.ledger_revenue?.value].map((v) => Number(v ?? NaN));
+
+    return Number.isFinite(net) && sales > 0 ? formatPercent((net / sales) * 100, { locale: locale.value, decimals: 1 }) : null;
+});
+const falls = useFalls(() => ({ revenue: revenue.value, profit: profit.value, share: left.value }));
+const nearFall = ref(null);
+
 /* What was invoiced and what came in, month by month, on one scale. */
 const billed = usePanel('invoicing_trend');
 const received = usePanel('collection_trend');
@@ -313,7 +324,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
         <template v-else>
             <FreshnessBanners :freshness="meta?.freshness" :demo-mode="auth.demoMode" />
 
-            <Gripping form="bay" :wide="4" :reach="114" :rows="[286, 250]">
+            <Gripping form="bay" :wide="4" :reach="falls ? 262 : 114" :rows="falls ? [492, 236] : [286, 250]">
               <template #lead="{ grips }">
               <!-- The end of the way, and the band every booked dinar went along. The balance grips into its corner. -->
               <Piece as="section" hue="ink" class="end" :grips="grips" aria-labelledby="end-name">
@@ -335,7 +346,8 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                     </div>
                   </dl>
                 </div>
-                <Split v-if="went.length" class="end__band" :parts="went" :label="t('finance.ledger_revenue')" :height="66" />
+                <Falls v-if="falls" v-model:near="nearFall" class="end__falls" v-bind="falls" :label="t('current.accounts')" :height="336" :most="150" :start="124" />
+                <Split v-else-if="went.length" class="end__band" :parts="went" :label="t('finance.ledger_revenue')" :height="66" />
               </Piece>
               </template>
 
@@ -346,7 +358,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                 <p class="hand__figure big"><FigureText :metric="cash?.cash_position" reason /></p>
                 <template v-if="wayAhead.length">
                   <p class="hand__say">{{ t('look.cash30') }}</p>
-                  <Course class="hand__way" :points="wayAhead" :label="t('look.cash30')" :height="206" :currency="money.currency" :decimals="money.decimals" />
+                  <Course class="hand__way" :points="wayAhead" :label="t('look.cash30')" :height="falls ? 330 : 206" :currency="money.currency" :decimals="money.decimals" />
                 </template>
                 <template v-if="opens('/cash-flow')" #cut><router-link :to="opens('/cash-flow')" class="hand__go" :aria-label="t('look.cash30')"><UiIcon name="opens" class="mirror" :size="20" /></router-link></template>
               </Piece>
@@ -542,8 +554,10 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .end__before { font-size: var(--type-1); color: var(--text-3); }
 .end__beside { display: flex; gap: var(--space-6); margin: 0; }
 .end__beside > div { display: grid; align-content: start; justify-items: start; gap: var(--space-2); inline-size: 186px; }
+@media (max-width: 719px) { .end__beside { flex: 1 1 100%; gap: var(--space-4); } .end__beside > div { flex: 1 1 0; inline-size: auto; min-inline-size: 0; } }
 .end__beside dt { font-size: var(--type-1); color: var(--text-2); }
 .end__beside dd { margin: 0; white-space: nowrap; font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
+@media (max-width: 719px) { .end__beside dd { font-size: var(--type-4); } }
 .end__band { margin-block-start: auto; padding-block-start: var(--space-4); }
 .moved { display: inline-flex; padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--control); }
 
@@ -584,6 +598,8 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 @media (max-width: 719px) { .owed { flex-direction: column; } .owed__says { flex: none; } .owed__ages { align-self: stretch; margin: 0; } }
 @media (min-width: 720px) { .owed { grid-column: 1 / -1; } }
 @media (min-width: 1100px) { .owed { grid-column: span 5; } .waits { grid-column: span 4; } }
+.end__falls { margin-block-start: auto; }
+.is-gripping .end__falls { margin-inline-end: var(--clear); }
 .is-gripping .end__band { margin-inline-end: var(--clear); }
 .statement__act { margin: var(--space-2) 0 0; font-size: var(--type-1); }
 .statement__act a { color: inherit; text-decoration-line: underline; }

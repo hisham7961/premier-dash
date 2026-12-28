@@ -29,7 +29,7 @@ export const centerOfMenu = (key) => OF_THE_MENU[key] ?? 'overview';
 
 /** The one colour a place has on the map, out of the hues of its center: beside each other no two of them are alike. */
 const HUE_ON_THE_MAP = {
-    groupAnalytics: 'violet', groupCompliance: 'graphite', groupStrategy: 'teal', groupWorkforce: 'sky', groupEnterprise: 'azure',
-    groupPlanning: 'amber', groupRecords: 'orchid', groupTools: 'petrol', admin: 'chalk',
+    groupAnalytics: 'violet', groupCompliance: 'chalk', groupStrategy: 'teal', groupWorkforce: 'sky', groupEnterprise: 'azure',
+    groupPlanning: 'amber', groupRecords: 'orchid', groupTools: 'petrol', admin: 'graphite',
 };
 export const hueOnTheMap = (key) => HUE_ON_THE_MAP[key] ?? 'graphite';
