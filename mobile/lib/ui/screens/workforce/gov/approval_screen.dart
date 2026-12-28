@@ -11,6 +11,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -73,7 +74,7 @@ class _OfficeApprovalScreenState extends State<OfficeApprovalScreen> {
             acts: _acts(context, gov, request),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
+              spacing: Space.two,
               children: _parts(context, office, request),
             ),
           ),
@@ -169,7 +170,7 @@ class _OfficeApprovalScreenState extends State<OfficeApprovalScreen> {
                       askedValue(context, line),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: line['kind'] == 'money' || line['kind'] == 'count'
-                            ? FontWeight.w700
+                            ? FontWeight.w500
                             : null,
                       ),
                     ),

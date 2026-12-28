@@ -26,8 +26,12 @@ import '../../models/brands.dart';
 import '../../models/sources.dart' show plainNumber;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 class BrandsScreen extends StatefulWidget {
   const BrandsScreen({super.key, required this.auth});
@@ -48,11 +52,11 @@ class _BrandsScreenState extends State<BrandsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings('brands.title'))),
+      appBar: HeadBar(title: Text(strings('brands.title'))),
       floatingActionButton: _canManage
           ? FloatingActionButton.extended(
               onPressed: _create,
-              icon: const UprightIcon(Icons.add_rounded),
+              icon: const UprightIcon(Signs.add),
               label: Text(strings('brands.new')),
             )
           : null,
@@ -62,7 +66,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
         builder: (context, book, state) => RefreshIndicator(
           onRefresh: () async => _view.currentState?.refresh(),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+            padding: pageRoom(context, below: 96),
             children: [
               Padding(
                 padding: const EdgeInsetsDirectional.only(bottom: 12),
@@ -129,7 +133,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
   }
 
   Future<void> _create() async {
-    final saved = await showModalBottomSheet<_BrandDraft>(
+    final saved = await openBareSheet<_BrandDraft>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -150,7 +154,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
   }
 
   Future<void> _edit(Brand brand) async {
-    final saved = await showModalBottomSheet<_BrandDraft>(
+    final saved = await openBareSheet<_BrandDraft>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -210,7 +214,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
   }
 
   Future<void> _addRule(Brand brand, List<String> matchTypes) async {
-    final rule = await showModalBottomSheet<_RuleDraft>(
+    final rule = await openBareSheet<_RuleDraft>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -292,13 +296,12 @@ class _Unassigned extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: colors.info.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.info.withValues(alpha: 0.30)),
+        color: context.shades.up,
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Row(
         children: [
-          UprightIcon(Icons.inventory_2_outlined, size: 18, color: colors.info),
+          UprightIcon(Signs.box, size: 18, color: colors.info),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -373,7 +376,7 @@ class _BrandCard extends StatelessWidget {
               if (canManage)
                 PopupMenuButton<String>(
                   tooltip: strings('brands.more'),
-                  icon: UprightIcon(Icons.more_vert_rounded, size: 20, color: colors.subtle),
+                  icon: UprightIcon(Signs.moreDown, size: 20, color: colors.subtle),
                   onSelected: (choice) => switch (choice) {
                     'toggle' => onToggle(!brand.isActive),
                     _ => onDelete(),
@@ -383,12 +386,7 @@ class _BrandCard extends StatelessWidget {
                       value: 'toggle',
                       child: Row(
                         children: [
-                          UprightIcon(
-                            brand.isActive
-                                ? Icons.visibility_off_outlined
-                                : Icons.visibility_outlined,
-                            size: 18,
-                          ),
+                          UprightIcon(brand.isActive ? Signs.eyeOff : Signs.eye, size: 18),
                           const SizedBox(width: 10),
                           Text(strings(brand.isActive ? 'brands.deactivate' : 'brands.activate')),
                         ],
@@ -398,11 +396,7 @@ class _BrandCard extends StatelessWidget {
                       value: 'delete',
                       child: Row(
                         children: [
-                          UprightIcon(
-                            Icons.delete_outline_rounded,
-                            size: 18,
-                            color: colors.negative,
-                          ),
+                          UprightIcon(Signs.trash, size: 18, color: colors.negative),
                           const SizedBox(width: 10),
                           Text(strings('brands.delete'), style: TextStyle(color: colors.negative)),
                         ],
@@ -440,12 +434,12 @@ class _BrandCard extends StatelessWidget {
               children: [
                 TextButton.icon(
                   onPressed: onEdit,
-                  icon: const UprightIcon(Icons.edit_outlined, size: 18),
+                  icon: const UprightIcon(Signs.pencil, size: 18),
                   label: Text(strings('app.edit')),
                 ),
                 TextButton.icon(
                   onPressed: onAddRule,
-                  icon: const UprightIcon(Icons.rule_rounded, size: 18),
+                  icon: const UprightIcon(Signs.rules, size: 18),
                   label: Text(strings('brands.addRule')),
                 ),
               ],
@@ -488,7 +482,7 @@ class _RuleRow extends StatelessWidget {
                   text: isolated(rule.matchValue),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: colors.text,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -502,7 +496,7 @@ class _RuleRow extends StatelessWidget {
             iconSize: 18,
             visualDensity: VisualDensity.compact,
             tooltip: strings('brands.removeRule'),
-            icon: UprightIcon(Icons.close_rounded, size: 18, color: colors.subtle),
+            icon: UprightIcon(Signs.close, size: 18, color: colors.subtle),
           ),
       ],
     );
@@ -525,12 +519,10 @@ class _Swatch extends StatelessWidget {
       height: 28,
       decoration: BoxDecoration(
         color: parsed,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Corner.mark),
         border: parsed == null ? Border.all(color: colors.subtle) : null,
       ),
-      child: parsed == null
-          ? UprightIcon(Icons.label_outline_rounded, size: 16, color: colors.subtle)
-          : null,
+      child: parsed == null ? UprightIcon(Signs.tag, size: 16, color: colors.subtle) : null,
     );
   }
 }
@@ -732,7 +724,7 @@ class _ColourChoice extends StatelessWidget {
       label: colour ?? strings('brands.noColour'),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(Corner.inner),
         // 44 is the smallest a thumb should have to find, and a colour swatch is a target
         // like any other.
         child: Container(
@@ -741,18 +733,18 @@ class _ColourChoice extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: parsed,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(Corner.inner),
             border: Border.all(
               color: selected ? colors.text : colors.subtle,
               width: selected ? 2.4 : 1,
             ),
           ),
           child: parsed == null
-              ? UprightIcon(Icons.block_rounded, size: 18, color: colors.subtle)
+              ? UprightIcon(Signs.ban, size: 18, color: colors.subtle)
               : selected
               // White on every colour in the palette: each clears 4.5:1 against it, which is
               // why the palette is the product's series ramp rather than a lighter set.
-              ? const UprightIcon(Icons.check_rounded, size: 20, color: Color(0xFFFFFFFF))
+              ? const UprightIcon(Signs.check, size: 20, color: Color(0xFFFFFFFF))
               : null,
         ),
       ),

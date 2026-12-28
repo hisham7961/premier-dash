@@ -13,6 +13,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -346,7 +347,7 @@ class _ChooseField extends StatelessWidget {
         : formatsOf(context).list([for (final (_, name, _) in chosen) isolated(name)]),
     hint: hint,
     error: error,
-    icon: search == null ? Icons.expand_more_rounded : Icons.search_rounded,
+    icon: search == null ? Signs.down : Signs.search,
     onTap: search == null && choices.isEmpty
         ? null
         : () async {
@@ -525,11 +526,11 @@ class _ChooseSheetState extends State<_ChooseSheet> {
               dense: true,
               minTileHeight: 48,
               contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Corner.inner)),
               selected: _isChosen(one),
               selectedColor: colors.brand,
               selectedTileColor: colors.brand.withValues(alpha: 0.10),
-              trailing: _isChosen(one) ? const Icon(Icons.check_rounded, size: 20) : null,
+              trailing: _isChosen(one) ? const Icon(Signs.check, size: 20) : null,
               onTap: () => _press(one),
             ),
         ],
@@ -599,7 +600,7 @@ class _WordsListFieldState extends State<_WordsListField> {
           helperMaxLines: 6,
           errorText: widget.error,
           suffixIcon: IconButton(
-            icon: const Icon(Icons.add_rounded, size: 20),
+            icon: const Icon(Signs.add, size: 20),
             tooltip: Strings.of(context)('legal.shared.addOne'),
             onPressed: _add,
           ),
@@ -680,7 +681,7 @@ class _LinesField extends StatelessWidget {
               null => null,
             },
             trailing: IconButton(
-              icon: const Icon(Icons.close_rounded, size: 18),
+              icon: const Icon(Signs.close, size: 18),
               tooltip: strings('app.clear'),
               onPressed: () => onChanged([...lines]..removeAt(index)),
             ),
@@ -697,7 +698,7 @@ class _LinesField extends StatelessWidget {
               final line = await _ask(context, const {});
               if (line != null && line.isNotEmpty) onChanged([...lines, line]);
             },
-            icon: const Icon(Icons.add_rounded, size: 18),
+            icon: const Icon(Signs.add, size: 18),
             label: Text(add),
           ),
         ),

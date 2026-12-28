@@ -132,7 +132,7 @@ class PartsKey extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: 14,
+    spacing: Space.two,
     runSpacing: 6,
     children: [
       for (final (index, part) in costParts.indexed)
@@ -210,7 +210,7 @@ class LimitLines extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         for (final one in limits)
           switch (one['state']) {
@@ -242,7 +242,7 @@ class LimitLines extends StatelessWidget {
                       costSay(strings, 'limits.near'),
                       style: theme.bodySmall?.copyWith(
                         color: PremierColors.of(context).warning,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   QuietLine(_says(context, one)),
@@ -293,7 +293,7 @@ class WaitingOrder extends StatelessWidget {
         if (order['priority'] case 'urgent' || 'high')
           Text(
             costSay(strings, 'load.priorities.${order['priority']}'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
           ),
       ],
       lines: [

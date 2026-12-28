@@ -10,6 +10,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk, openPage;
@@ -279,7 +280,7 @@ class _VersionState extends State<_Version> {
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           SectionCard(
             child: Column(
@@ -407,7 +408,7 @@ class _Next extends StatelessWidget {
             final says = saysOf(strings, one) ?? '';
 
             return MarkedLineWith(
-              MarkedLine(Icons.priority_high_rounded, says, color: colors.warning),
+              MarkedLine(Signs.alert, says, color: colors.warning),
               below: const {'not_tested', 'tests_not_passed'}.contains(one['code'])
                   ? (onTests == null ? null : LinkLine(word('tests'), onTests!))
                   : key == null || onMend == null
@@ -432,7 +433,7 @@ class _Next extends StatelessWidget {
         for (final one in named) WhoLine({...one, 'being': 'human'}, size: 32),
         for (final one in rowsOf(told['way']))
           MarkedLine(
-            one['done'] == true ? Icons.check_rounded : Icons.radio_button_off_rounded,
+            one['done'] == true ? Signs.check : Signs.circle,
             beside(strings, [
               ownWords(strings, one),
               if (one['done'] == true && one['at'] != null) dayOf(context, one['at']),

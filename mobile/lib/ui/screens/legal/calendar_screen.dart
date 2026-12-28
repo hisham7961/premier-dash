@@ -17,6 +17,7 @@ import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/panes.dart';
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
@@ -191,7 +192,7 @@ class _CalendarState extends State<_Calendar> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         NarrowedBy(
           said: _said(context, strings),
@@ -266,7 +267,7 @@ class _Dates extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: strings('legal.calendar.missed'),
@@ -301,7 +302,7 @@ class _Dates extends StatelessWidget {
           rows: [
             if (entries.isEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+                padding: pageRoom(context),
                 child: StateBlock(
                   state: LoadState.empty,
                   title: strings('legal.calendar.none'),
@@ -471,7 +472,7 @@ class _Day extends StatelessWidget {
                     ? strings('legal.when.today')
                     : weekdayOf(on, strings.locale.languageCode, short: true),
                 style: isToday
-                    ? small?.copyWith(color: colors.brand, fontWeight: FontWeight.w600)
+                    ? small?.copyWith(color: colors.brand, fontWeight: FontWeight.w500)
                     : small,
               ),
             ],
@@ -559,7 +560,7 @@ class _Entry extends StatelessWidget {
                   strings('legal.calendar.needsALook'),
                   style: small?.copyWith(
                     color: toneColor(context, Urgency.warning),
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
             ],

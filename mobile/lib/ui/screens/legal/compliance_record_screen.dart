@@ -439,7 +439,7 @@ class _Says extends StatelessWidget {
         child: MoneyText(
           mapOf(value)['amount'],
           currency: mapOf(value)['currency'] as String?,
-          style: text.titleMedium?.copyWith(fontSize: 15),
+          style: text.titleMedium?.copyWith(fontSize: TypeStep.two),
         ),
       ),
       'url' => FactRow(

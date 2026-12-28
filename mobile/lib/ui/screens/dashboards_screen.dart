@@ -24,6 +24,10 @@ import '../../models/analysis.dart';
 import '../../models/dashboards.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
+import '../kit/signs.dart';
 import '../widgets/analysis.dart';
 import '../widgets/metrics.dart';
 import '../widgets/own_page.dart';
@@ -44,6 +48,7 @@ import 'strategy/office/tower_in_short.dart';
 import 'strategy/strategy_modules.dart' show wayIntoStrategy;
 import 'subscriptions_screen.dart';
 import 'targets_screen.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 /// How many rows of a ranking one widget draws.
 const _rowsShown = 8;
@@ -148,7 +153,7 @@ class _DashboardsScreenState extends State<DashboardsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('builder.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -222,7 +227,7 @@ class _Page extends StatelessWidget {
               child: ListTile(
                 title: Text(template.name(strings.isArabic)),
                 subtitle: Text(template.about(strings.isArabic)),
-                trailing: const UprightIcon(Icons.add_rounded),
+                trailing: const UprightIcon(Signs.add),
                 onTap: () => _create(context, template),
               ),
             ),
@@ -233,7 +238,7 @@ class _Page extends StatelessWidget {
     final dashboard = rendered.dashboard;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 36),
+      padding: pageRoom(context),
       children: [
         // Which dashboard, who shared it, and how much of it this reader is being shown.
         Row(
@@ -261,13 +266,13 @@ class _Page extends StatelessWidget {
             IconButton(
               tooltip: strings('builder.dashboard'),
               onPressed: () => _switchSheet(context),
-              icon: const UprightIcon(Icons.dashboard_customize_outlined),
+              icon: const UprightIcon(Signs.grid),
             ),
             if (dashboard.mine)
               IconButton(
                 tooltip: strings(arranging ? 'builder.done' : 'builder.edit'),
                 onPressed: busy ? null : () => onArrange(!arranging),
-                icon: UprightIcon(arranging ? Icons.check_rounded : Icons.tune_rounded),
+                icon: UprightIcon(arranging ? Signs.check : Signs.tune),
               ),
           ],
         ),
@@ -314,7 +319,7 @@ class _Page extends StatelessWidget {
             onPressed: busy || layout.length >= opening.catalogue.maxWidgets
                 ? null
                 : () => _addSheet(context),
-            icon: const UprightIcon(Icons.add_rounded),
+            icon: const UprightIcon(Signs.add),
             label: Text(strings('builder.addWidget')),
           ),
           const SizedBox(height: 6),
@@ -345,7 +350,7 @@ class _Page extends StatelessWidget {
   void _switchSheet(BuildContext context) {
     final strings = Strings.of(context);
 
-    showModalBottomSheet<void>(
+    openBareSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -356,10 +361,7 @@ class _Page extends StatelessWidget {
           children: [
             for (final row in opening.dashboards)
               ListTile(
-                leading: UprightIcon(
-                  row.isDefault ? Icons.push_pin_rounded : Icons.space_dashboard_outlined,
-                  size: 20,
-                ),
+                leading: UprightIcon(row.isDefault ? Signs.pin : Signs.home, size: 20),
                 title: Text(row.title(strings.isArabic)),
                 subtitle: FactsLine([
                   if (!row.mine) strings('builder.sharedBy', {'name': row.owner ?? ''}),
@@ -375,7 +377,7 @@ class _Page extends StatelessWidget {
             for (final template in opening.catalogue.templates)
               ListTile(
                 dense: true,
-                leading: const UprightIcon(Icons.add_rounded, size: 20),
+                leading: const UprightIcon(Signs.add, size: 20),
                 title: Text(template.name(strings.isArabic)),
                 subtitle: Text(template.about(strings.isArabic)),
                 onTap: () {
@@ -394,7 +396,7 @@ class _Page extends StatelessWidget {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
 
-    final chosen = await showModalBottomSheet<WidgetKindInfo>(
+    final chosen = await openBareSheet<WidgetKindInfo>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -486,7 +488,7 @@ class _Page extends StatelessWidget {
     final pickedMetrics = <String>[];
     final pickedDimensions = <String>[];
 
-    return showModalBottomSheet<({List<String> metrics, List<String> dimensions})>(
+    return openBareSheet<({List<String> metrics, List<String> dimensions})>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -676,7 +678,7 @@ class _ArrangingState extends State<_Arranging> {
           child: ListTile(
             leading: ReorderableDragStartListener(
               index: index,
-              child: Icon(Icons.drag_indicator_rounded, color: colors.subtle),
+              child: Icon(Signs.grip, color: colors.subtle),
             ),
             title: Text(_name(stored)),
             subtitle: spec == null ? null : Text(spec.name(strings.isArabic)),
@@ -688,7 +690,7 @@ class _ArrangingState extends State<_Arranging> {
                       setState(() => _order.removeAt(index));
                       widget.onSave([..._order]);
                     },
-              icon: Icon(Icons.close_rounded, color: PremierColors.of(context).negative),
+              icon: Icon(Signs.close, color: PremierColors.of(context).negative),
             ),
           ),
         );
@@ -834,8 +836,7 @@ class WidgetCard extends StatelessWidget {
               )
             else if (screen != null)
               TextButton(
-                onPressed: () =>
-                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen)),
+                onPressed: () => openPage<void>(context, screen),
                 child: Text(strings('builder.openPanel', {'name': heading})),
               )
             else
@@ -874,7 +875,7 @@ class WidgetCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (line)
-            AnalysisSeries(result: answer, filled: built.kind == 'area_chart')
+            AnalysisSeries(result: answer)
           else if (answer.isSingleFigure)
             AnalysisTotals(result: answer)
           else
@@ -905,9 +906,8 @@ class _Note extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: PremierColors.of(context).info.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: PremierColors.of(context).info.withValues(alpha: 0.25)),
+        color: context.shades.up,
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

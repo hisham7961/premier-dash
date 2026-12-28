@@ -43,6 +43,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart' show FiltersController;
+import '../../theme/app_theme.dart';
 import 'primitives.dart' show isolated;
 
 /// An owner-chosen accent, in exactly the shape `CompanyAdminController` validates before
@@ -50,25 +51,16 @@ import 'primitives.dart' show isolated;
 /// typed by hand — is treated as no colour at all rather than guessed at.
 final RegExp _hex = RegExp(r'^#[0-9a-fA-F]{6}$');
 
-/// The surfaces a chip can be drawn on, per theme, as `theme/app_theme.dart` declares them.
-///
-/// The light theme has the scaffold (`#F8FAFC`) and the card (`#FFFFFF`); the dark one has the
-/// scaffold (`#0B1220`), the card (`#111A2B`), the raised card and bottom sheet (`#16213A`) and
-/// a field's fill (`#0E1627`). The ink below is checked against every one of them rather than
-/// against "the" surface, because the same chip appears in a list row, in a detail card, in the
-/// app bar and inside the filter sheet, and a ratio that holds on one of those is not a ratio
-/// that holds on the others.
-///
-/// These are copies, and `test/company_chip_test.dart` asserts they are still what the theme
-/// says. They cannot be read from the theme here: the derivation runs for a company, not for a
-/// `BuildContext`, and the test that measures it builds no widgets.
-///
-/// Deliberately NOT the web's list. `CHIP_SURFACES` in `companyChips.js` names `#f1f5f9` and
-/// `#111a2e`, which are that client's tokens; this app's are a shade apart. Copying the web's
-/// numbers would have measured the contrast of a pair that never renders on a phone.
-const Map<Brightness, List<Color>> chipSurfaces = {
-  Brightness.light: [Color(0xFFFFFFFF), Color(0xFFF8FAFC)],
-  Brightness.dark: [Color(0xFF111A2B), Color(0xFF16213A), Color(0xFF0E1627), Color(0xFF0B1220)],
+/// The surfaces a company can be named on, per theme: the page, a tile, what stands on a tile and what
+/// floats over the page. The ink below is checked against every one of them rather than against "the"
+/// surface, because the same name appears in a list row, in a detail, in the head of a page and inside
+/// a sheet, and a ratio that holds on one of those is not a ratio that holds on the others.
+final Map<Brightness, List<Color>> chipSurfaces = {
+  for (final (brightness, shades) in const [
+    (Brightness.light, Shades.light),
+    (Brightness.dark, Shades.dark),
+  ])
+    brightness: [shades.page, shades.tile, shades.up, shades.floating],
 };
 
 /// How much of the chip's background is the company's colour.
@@ -84,12 +76,6 @@ const Map<Brightness, List<Color>> chipSurfaces = {
 /// on the dark theme's navy card — a company the owner had chosen a colour for, with no colour
 /// on screen.
 const double chipTint = 0.14;
-
-/// The border, quieter than the fill and louder than nothing.
-///
-/// `StatusChip` uses the same share for the same shape, and the two stand next to each other on
-/// every record row, so a different edge weight would read as two unrelated kinds of label.
-const double _chipEdge = 0.3;
 
 /// WCAG 2.2 for body text, which is the bar `docs/DESIGN_SYSTEM.md` holds this product to in
 /// both themes.
@@ -395,51 +381,34 @@ class CompanyChip extends StatelessWidget {
 
     final ink = companyChipInk(companyAccent(resolved), Theme.of(context).brightness);
 
-    final chip = Container(
-      padding: dense
-          ? const EdgeInsets.symmetric(horizontal: 7, vertical: 2)
-          : const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        // The ink at [chipTint], composited over whatever is behind: the card, the sheet or the
-        // app bar. The derivation measured the ink against all of them.
-        color: ink.withValues(alpha: chipTint),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: ink.withValues(alpha: _chipEdge)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // The colour said twice, for the glance that does not read the name. Decorative:
-          // everything it conveys is in the name beside it, which is why it is excluded from
-          // the semantics tree rather than given a label of its own.
-          ExcludeSemantics(
-            child: Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
+    final chip = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Decorative: everything it conveys is in the name beside it, which is why it is excluded
+        // from the semantics tree rather than given a label of its own.
+        ExcludeSemantics(
+          child: Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            // A company's name is its own: whichever script it is written in, it keeps its
+            // direction inside a screen laid out in the other one, without dragging the line's
+            // alignment with it.
+            isolated(name),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: (dense ? context.type.labelSmall : context.type.bodySmall)?.copyWith(
+              color: context.shades.text2,
+              height: 1.25,
             ),
           ),
-          const SizedBox(width: 5),
-          Flexible(
-            child: Text(
-              // A company's name is its own: whichever script it is written in, it keeps its
-              // direction inside a screen laid out in the other one, without dragging the line's
-              // alignment with it. The `isolated` precedent is the filter sheet's account
-              // heading, and the reason an Arabic name in an English list was reading with its
-              // punctuation at the wrong end.
-              isolated(name),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: ink,
-                fontSize: dense ? 11.5 : 12.5,
-                fontWeight: FontWeight.w700,
-                height: 1.25,
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
 
     // A list row is the one place the name may be cut: a record number, a status chip and a

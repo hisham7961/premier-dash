@@ -12,6 +12,7 @@ import '../../../models/json.dart';
 import '../../../models/legal_products.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show FactRow, StateChip;
@@ -263,7 +264,10 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final name = ProseText(title, style: theme.textTheme.titleMedium?.copyWith(fontSize: 15));
+    final name = ProseText(
+      title,
+      style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),

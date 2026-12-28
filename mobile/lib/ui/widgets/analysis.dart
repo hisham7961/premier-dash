@@ -11,7 +11,6 @@
 /// and stays readable past three slices.
 library;
 
-import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/formats.dart';
@@ -19,11 +18,8 @@ import '../../core/money.dart';
 import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../models/metric.dart';
-import '../../theme/app_theme.dart';
-import 'figure_text.dart';
+import '../kit/kit.dart';
 import 'figures.dart' show RowNotes;
-import 'forecast.dart' show gridStep;
-import 'motion.dart';
 import 'primitives.dart';
 
 /// What a row is called: its period, its group, or both where the answer has both.
@@ -74,7 +70,7 @@ class MetricFigure extends StatelessWidget {
     final colors = PremierColors.of(context);
     final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
       fontSize: fontSize,
-      fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
+      fontWeight: strong ? FontWeight.w500 : FontWeight.w500,
       color: colors.text,
     );
 
@@ -175,9 +171,9 @@ class AnalysisRanking extends StatelessWidget {
                     },
                     textAlign: TextAlign.end,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 10.5,
+                      fontSize: TypeStep.zero,
                       color: colors.subtle,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
@@ -202,7 +198,8 @@ class AnalysisRanking extends StatelessWidget {
                           );
                           return Text(
                             label,
-                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+                            style: Theme.of(context).textTheme.bodyLarge
+                                ?.copyWith(fontSize: TypeStep.one),
                             // A partner or product name comes from the business's own
                             // data, in whichever language it was typed; it cannot take its
                             // direction from the interface.
@@ -217,7 +214,7 @@ class AnalysisRanking extends StatelessWidget {
                         metric: row.metrics[lead] ?? Metric.missing,
                         info: result.definition(lead),
                         strong: true,
-                        fontSize: 13.5,
+                        fontSize: TypeStep.one,
                       ),
                   ],
                 ),
@@ -273,7 +270,7 @@ class _Secondary extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = PremierColors.of(context);
     final labelStyle = Theme.of(context).textTheme.bodySmall
-        ?.copyWith(fontSize: 11.5, color: colors.muted);
+        ?.copyWith(fontSize: TypeStep.zero, color: colors.muted);
 
     return Wrap(
       spacing: 12,
@@ -289,7 +286,7 @@ class _Secondary extends StatelessWidget {
               MetricFigure(
                 metric: row.metrics[id] ?? Metric.missing,
                 info: result.definition(id),
-                fontSize: 11.5,
+                fontSize: TypeStep.zero,
               ),
             ],
           ),
@@ -298,202 +295,90 @@ class _Secondary extends StatelessWidget {
   }
 }
 
-/// A series over time, as a line.
+/// A series over time.
 ///
 /// Nothing is smoothed and nothing is interpolated: a bucket the engine could not work out
-/// is a gap in the line, because drawing it at zero would assert a figure the server
-/// explicitly declined to assert. One that is an estimate is a hollow mark and carries the word
-/// where its figure is read: drawn like the months beside it, the difference between the two looks
-/// like something the business did.
+/// is a gap, because drawing it at zero would assert a figure the server explicitly declined to
+/// assert. One that is an estimate is hatched and carries the word where its figure is read: drawn
+/// like the months beside it, the difference between the two looks like something the business did.
 class AnalysisSeries extends StatelessWidget {
-  const AnalysisSeries({super.key, required this.result, this.metric, this.filled = true});
+  const AnalysisSeries({super.key, required this.result, this.metric});
 
   final AnalysisResult result;
   final String? metric;
-  final bool filled;
+
+  /// More than these stand too close for a finger to tell apart, and run together as a line.
+  static const _mostColumns = 45;
 
   @override
   Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
     final strings = Strings.of(context);
     final id = metric ?? (result.metrics.isEmpty ? null : result.metrics.first);
 
     // The engine sorts rows by figure for a table; a time axis has to run forwards.
     final ordered = [...result.rows]
       ..sort((a, b) => '${a.bucket ?? a.label}'.compareTo('${b.bucket ?? b.label}'));
-    final values = id == null
-        ? const <double?>[]
-        : [
-            for (final row in ordered)
-              row.metrics[id]?.isAvailable ?? false
-                  ? double.tryParse('${row.metrics[id]!.raw}')
-                  : null,
-          ];
-    final drawable = values.whereType<double>().toList();
+    final figures = [for (final row in ordered) row.metrics[id] ?? Metric.missing];
+    final known = figures.where((one) => one.isAvailable && one.decimal != null).toList();
 
-    if (id == null || drawable.length < 2) {
-      return SizedBox(
-        height: 110,
-        child: Center(
-          child: Text(
-            strings(drawable.isEmpty ? 'metric.noData' : 'statistics.tooFewPoints'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
-            textAlign: TextAlign.center,
-          ),
-        ),
+    if (id == null || known.length < 2) {
+      return Blank(
+        title: strings(known.isEmpty ? 'metric.noData' : 'statistics.tooFewPoints'),
+        room: Room.row,
       );
     }
 
-    final spots = <FlSpot>[
-      for (var i = 0; i < values.length; i++)
-        values[i] == null ? FlSpot.nullSpot : FlSpot(i.toDouble(), values[i]!),
-    ];
-    final highest = drawable.reduce((a, b) => a > b ? a : b);
-    final lowest = drawable.reduce((a, b) => a < b ? a : b);
-    final floor = lowest < 0 ? lowest * 1.15 : 0.0;
-    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final formats = Formats(strings.locale.languageCode);
     final info = result.definition(id);
-    bool estimated(int index) => ordered[index].metrics[id]?.isEstimate ?? false;
-    final supposed = [for (var i = 0; i < ordered.length; i++) i].where(estimated).length;
-
-    final chart = Semantics(
-      label:
-          '${info?.name(strings.isArabic) ?? id} — '
-          '${strings.plural('statistics.nPoints', drawable.length)}',
-      child: ChartSweep(
-        child: SizedBox(
-          height: 180,
-          child: LineChart(
-            // Zero, deliberately: fl_chart would otherwise tween one dataset into
-            // the next over 150ms, drawing a run of amounts nobody measured. The
-            // arrival is revealed by the sweep around this chart instead.
-            duration: Duration.zero,
-            LineChartData(
-              // Half a bucket of air at each end, so the first and last date labels have
-              // somewhere to sit instead of being clipped by the card.
-              minX: -0.5,
-              maxX: (ordered.length - 1) + 0.5,
-              minY: floor,
-              maxY: highest <= 0 ? 1 : highest * 1.15,
-              gridData: FlGridData(
-                show: true,
-                drawVerticalLine: false,
-                horizontalInterval: gridStep(lowest, highest),
-                getDrawingHorizontalLine: (_) =>
-                    FlLine(color: colors.subtle.withValues(alpha: 0.18), strokeWidth: 1),
-              ),
-              borderData: FlBorderData(show: false),
-              titlesData: FlTitlesData(
-                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                bottomTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: true,
-                    reservedSize: 26,
-                    interval: (ordered.length / 4).ceilToDouble(),
-                    getTitlesWidget: (value, meta) {
-                      final index = value.round();
-                      if (index < 0 || index >= ordered.length) return const SizedBox.shrink();
-                      if ((value - index).abs() > 0.01) return const SizedBox.shrink();
-                      return Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(
-                          _axisLabel(formats, ordered[index]),
-                          style: TextStyle(fontSize: 10, color: colors.subtle),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-              lineTouchData: LineTouchData(
-                touchTooltipData: LineTouchTooltipData(
-                  // The design system's `--chart-tooltip-*` pair, for the reason spelled out
-                  // at the same place in metrics.dart: fl_chart's default background is one
-                  // slate in both themes and this app paints the label with the theme's own
-                  // text colour, which met it at 3.13:1 in the light theme.
-                  getTooltipColor: (_) => colors.chartTooltipBackground,
-                  tooltipBorder: BorderSide(color: colors.subtle.withValues(alpha: 0.45)),
-                  getTooltipItems: (touched) => [
-                    for (final spot in touched)
-                      LineTooltipItem(
-                        '${_said(strings, ordered[spot.spotIndex].metrics[id] ?? Metric.missing, info)}'
-                        '\n${rowName(formats, ordered[spot.spotIndex])}',
-                        TextStyle(
-                          color: colors.chartTooltipText,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              lineBarsData: [
-                LineChartBarData(
-                  spots: spots,
-                  isCurved: false,
-                  barWidth: 2.4,
-                  color: PremierColors.of(context).brand,
-                  dotData: FlDotData(
-                    show: ordered.length <= 14 || supposed > 0,
-                    checkToShowDot: (spot, _) => ordered.length <= 14 || estimated(spot.x.round()),
-                    getDotPainter: (spot, percent, bar, index) => estimated(spot.x.round())
-                        ? FlDotCirclePainter(
-                            radius: 3.5,
-                            color: Theme.of(context).colorScheme.surface,
-                            strokeWidth: 2,
-                            strokeColor: PremierColors.of(context).brand,
-                          )
-                        : FlDotCirclePainter(radius: 3, color: PremierColors.of(context).brand),
-                  ),
-                  belowBarData: BarAreaData(
-                    show: filled,
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        PremierColors.of(context).brand.withValues(alpha: 0.26),
-                        PremierColors.of(context).brand.withValues(alpha: 0.0),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final isPercent = info?.isPercent ?? known.first.isPercent;
+    final measure = Measure(
+      currency: known.first.currency,
+      decimals: known.first.displayDecimals ?? (isPercent ? 2 : null),
+      unit: isPercent ? '%' : '',
     );
+    final says =
+        '${info?.name(strings.isArabic) ?? id} — '
+        '${strings.plural('statistics.nPoints', known.length)}';
+    Decimal? value(int at) => figures[at].isAvailable ? figures[at].decimal : null;
 
-    if (supposed == 0) return chart;
+    final chart = ordered.length > _mostColumns
+        ? River(
+            [
+              for (final (at, row) in ordered.indexed)
+                Day(
+                  _axisLabel(formats, row),
+                  value(at),
+                  whole: rowName(formats, row),
+                  isEstimate: figures[at].isEstimate,
+                ),
+            ],
+            says: says,
+            measure: measure,
+          )
+        : Columns(
+            [
+              for (final (at, row) in ordered.indexed)
+                Plot(
+                  _axisLabel(formats, row),
+                  value(at),
+                  whole: rowName(formats, row),
+                  isEstimate: figures[at].isEstimate,
+                ),
+            ],
+            says: says,
+            measure: measure,
+          );
+
+    if (!figures.any((one) => one.isEstimate)) return chart;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
       children: [
         chart,
-        const SizedBox(height: 6),
-        Text(
-          strings('chart.hollow'),
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11, color: colors.muted),
-        ),
+        DrawingKey([(strings('metric.estimate'), null)]),
       ],
     );
-  }
-
-  /// One point in words, from the figure it was drawn from and never from its height.
-  static String _said(Strings strings, Metric metric, MetricInfo? info) {
-    final percent = info?.isPercent ?? metric.isPercent;
-    final figure = figureRun(
-      const MoneyFormat().format(
-        metric.decimal ?? Decimal.zero,
-        decimals: metric.displayDecimals ?? (percent ? 2 : null),
-      ),
-      currency: metric.currency,
-      percent: percent,
-    );
-
-    return metric.isEstimate ? '$figure (${strings('metric.estimate')})' : figure;
   }
 
   /// A bucket key is a date for every grain but the hour; print it as one when it parses.
@@ -533,14 +418,14 @@ class AnalysisFigures extends StatelessWidget {
                 Text(
                   result.definition(id)?.name(strings.isArabic) ?? id,
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(fontSize: 11.5, color: colors.muted),
+                      ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
                 ),
                 const SizedBox(height: 3),
                 MetricFigure(
                   metric: row.metrics[id]!,
                   info: result.definition(id),
                   strong: true,
-                  fontSize: 17,
+                  fontSize: TypeStep.three,
                   showCurrency: true,
                 ),
               ],
@@ -585,14 +470,14 @@ class AnalysisTotals extends StatelessWidget {
                   Text(
                     result.definition(id)?.name(strings.isArabic) ?? id,
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: 11, color: colors.muted),
+                        ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
                   ),
                   const SizedBox(height: 2),
                   MetricFigure(
                     metric: result.totals[id]!,
                     info: result.definition(id),
                     strong: true,
-                    fontSize: 14.5,
+                    fontSize: TypeStep.two,
                     showCurrency: true,
                   ),
                 ],
@@ -625,7 +510,7 @@ class AnalysisConditionsNote extends StatelessWidget {
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
     final style = Theme.of(context).textTheme.bodySmall
-        ?.copyWith(fontSize: 11, color: colors.subtle, height: 1.5);
+        ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle, height: 1.5);
 
     final facts = <String>[
       if (conditions.start != null && conditions.end != null)
@@ -747,7 +632,7 @@ class AnalysisBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (line)
-          AnalysisSeries(result: result, filled: shape == 'area')
+          AnalysisSeries(result: result)
         else
           AnalysisRanking(
             result: result,

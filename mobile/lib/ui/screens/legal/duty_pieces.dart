@@ -8,7 +8,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Figure;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -63,27 +63,23 @@ class ConfirmedFindings extends StatelessWidget {
     final color = PremierColors.of(context).negative;
     final items = rowsOf(found['items']);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: color.withValues(alpha: 0.55)),
-      ),
+    return Tile(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 3,
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    strings('legal.duty.confirmed'),
-                    style: theme.textTheme.titleMedium?.copyWith(color: color),
-                  ),
+                Row(
+                  spacing: Space.two,
+                  children: [
+                    Icon(Signs.alert, size: 18, color: color),
+                    Expanded(child: Headline(strings('legal.duty.confirmed'))),
+                  ],
                 ),
                 Text(strings('legal.duty.confirmedNote'), style: theme.textTheme.bodySmall),
               ],
@@ -151,7 +147,7 @@ class LabelledDay extends StatelessWidget {
           text: isolated(formatsOf(context).date(day)),
           style: TextStyle(
             color: toneColor(context, tone) ?? PremierColors.of(context).text,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ],

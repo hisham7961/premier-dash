@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart' show signalColor;
 
@@ -34,7 +35,7 @@ class SaidMark extends StatelessWidget {
           TextSpan(text: words),
         ],
       ),
-      style: theme?.copyWith(color: tone, fontWeight: FontWeight.w700),
+      style: theme?.copyWith(color: tone, fontWeight: FontWeight.w500),
     );
   }
 }
@@ -42,23 +43,23 @@ class SaidMark extends StatelessWidget {
 const _signs = <String, Map<String, (Signal, IconData)>>{
   // What was asked to rest does not rest yet, and never looks as if it did.
   'hold': {
-    'stopping': (Signal.warning, Icons.hourglass_bottom_rounded),
-    'rests': (Signal.danger, Icons.pause_rounded),
-    'lifted': (Signal.positive, Icons.play_arrow_rounded),
+    'stopping': (Signal.warning, Signs.hourglass),
+    'rests': (Signal.danger, Signs.pause),
+    'lifted': (Signal.positive, Signs.play),
   },
   'grant': {
-    'asked': (Signal.warning, Icons.schedule_rounded),
-    'in_force': (Signal.positive, Icons.check_rounded),
-    'refused': (Signal.danger, Icons.close_rounded),
-    'withdrawn': (Signal.none, Icons.close_rounded),
-    'taken_back': (Signal.none, Icons.close_rounded),
-    'ran_out': (Signal.none, Icons.schedule_rounded),
+    'asked': (Signal.warning, Signs.clock),
+    'in_force': (Signal.positive, Signs.check),
+    'refused': (Signal.danger, Signs.close),
+    'withdrawn': (Signal.none, Signs.close),
+    'taken_back': (Signal.none, Signs.close),
+    'ran_out': (Signal.none, Signs.clock),
   },
 };
 
 /// The state of a hold or of a lent permission.
 SaidMark markOf(Strings strings, String of, Object? state) {
-  final (signal, icon) = _signs[of]![state] ?? (Signal.none, Icons.remove_rounded);
+  final (signal, icon) = _signs[of]![state] ?? (Signal.none, Signs.remove);
 
   return SaidMark(
     strings.or('workforce.parts.states.$of.$state', strings('workforce.parts.states.$of.unknown')),

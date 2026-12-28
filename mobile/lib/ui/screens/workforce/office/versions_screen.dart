@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' show Json, rowsOf, together;
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -66,7 +67,7 @@ class _VersionsState extends State<_Versions> {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           if (newest > 1)
             SectionCard(

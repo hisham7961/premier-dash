@@ -22,6 +22,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/records.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/logistics_screens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -303,7 +304,7 @@ void main() {
       await start();
       await open(tester, PaymentsScreen(auth: auth));
 
-      await tester.tap(find.byIcon(Icons.swap_horiz_outlined));
+      await tester.tap(find.byIcon(Signs.swap));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }

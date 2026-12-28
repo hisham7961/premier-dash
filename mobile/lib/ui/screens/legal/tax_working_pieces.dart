@@ -14,6 +14,7 @@ import '../../../models/legal_products.dart' show plainDecimal;
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/reports.dart' show ReportColumn;
+import '../../../theme/app_theme.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
@@ -80,7 +81,7 @@ class WorkingBody extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         StatementView(
           columns: _columns(strings, lines),

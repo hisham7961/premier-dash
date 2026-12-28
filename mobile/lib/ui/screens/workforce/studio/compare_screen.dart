@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../legal/act_sheet.dart' show ChoiceField;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/record.dart';
@@ -61,7 +62,7 @@ class _CompareScreenState extends State<CompareScreen> {
           missing: studioSay(strings, 'build.notThere'),
           builder: (context, told) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: [
               ..._told(context, told),
               HistoryPart(

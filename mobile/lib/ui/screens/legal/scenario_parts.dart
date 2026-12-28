@@ -31,7 +31,7 @@ class CellView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.bodyLarge
-        ?.copyWith(fontWeight: strong ? FontWeight.w600 : FontWeight.w400);
+        ?.copyWith(fontWeight: strong ? FontWeight.w500 : FontWeight.w400);
 
     return switch (cell) {
       FigureCell(:final metric, :final kind, :final signed) => MetricText(
@@ -57,7 +57,7 @@ class _Row extends StatelessWidget {
     final theme = Theme.of(context);
     final name = Text(
       written(row.what),
-      style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+      style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
     );
 
     return PanelRow(
@@ -504,7 +504,7 @@ class _Steps extends StatelessWidget {
       children: [
         Text(
           written(table.title),
-          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
         ),
         if (table.heading case final words?) Text(words, style: theme.textTheme.bodySmall),
         for (final step in table.rows) ...[
@@ -515,7 +515,7 @@ class _Steps extends StatelessWidget {
                 step.what,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: step.strong ? theme.colorScheme.onSurface : null,
-                  fontWeight: step.strong ? FontWeight.w600 : null,
+                  fontWeight: step.strong ? FontWeight.w500 : null,
                 ),
               ),
               end: switch (step.beside) {

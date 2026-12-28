@@ -26,6 +26,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/ask_about.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/ask_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -347,7 +348,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'a');
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.send_rounded));
+    await tester.tap(find.byIcon(Signs.send));
     await tester.pumpAndSettle();
 
     expect(client.asked, isEmpty);

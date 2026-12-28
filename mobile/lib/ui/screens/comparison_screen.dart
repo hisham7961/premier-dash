@@ -23,6 +23,7 @@ import '../../models/papers.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -157,7 +158,7 @@ class _ComparisonScreenState extends State<ComparisonScreen> with Acts {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(_w('title'))),
+    appBar: HeadBar(title: ScreenTitle(_w('title'))),
     body: SectionedPage(
       key: _page,
       child: AsyncSection<Json>(
@@ -182,7 +183,7 @@ class _ComparisonScreenState extends State<ComparisonScreen> with Acts {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ProseText(_w('subtitle'), style: Theme.of(context).textTheme.bodySmall),
         if (_accounts.length > 1)
@@ -467,7 +468,7 @@ class _ComparisonScreenState extends State<ComparisonScreen> with Acts {
     currency: money ? row['currency'] as String? : null,
     decimals: money ? moneyDecimals([row['currency_decimals']]) : _placesOf(row[field]),
     signed: signed,
-    style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+    style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
   );
 
   static int _placesOf(Object? quantity) =>

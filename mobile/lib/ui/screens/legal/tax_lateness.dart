@@ -39,7 +39,7 @@ class LatenessPanels extends StatelessWidget {
     return SupposedFigures(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           for (final tax in late)
             Panel(

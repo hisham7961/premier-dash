@@ -26,6 +26,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/analytics_screens.dart';
 import 'package:premier_dashboard/ui/screens/dashboard_screen.dart';
 import 'package:premier_dashboard/ui/widgets/metric_hint.dart';
@@ -506,10 +507,7 @@ void _methodDisclosureTests() {
         for (final element in find.byType(MetricTile).evaluate()) {
           final tile = element.widget as MetricTile;
           final marked = find
-              .descendant(
-                of: find.byWidget(tile),
-                matching: find.byIcon(Icons.info_outline_rounded),
-              )
+              .descendant(of: find.byWidget(tile), matching: find.byIcon(Signs.info))
               .evaluate()
               .isNotEmpty;
 
@@ -534,7 +532,7 @@ void _methodDisclosureTests() {
           final drawn = find
               .descendant(
                 of: find.byElementPredicate((candidate) => identical(candidate, element)),
-                matching: find.byIcon(Icons.info_outline_rounded),
+                matching: find.byIcon(Signs.info),
               )
               .evaluate()
               .isNotEmpty;

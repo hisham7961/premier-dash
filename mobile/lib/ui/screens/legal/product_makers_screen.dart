@@ -11,6 +11,7 @@ import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -197,7 +198,7 @@ class _Site extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
         children: [
-          Text(name, style: theme.textTheme.titleMedium?.copyWith(fontSize: 15)),
+          Text(name, style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two)),
           if (site['withheld'] != true)
             if (together(strings, [?where, named(site['address'])]) case final line
                 when line.isNotEmpty)

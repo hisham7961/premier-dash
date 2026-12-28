@@ -11,6 +11,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -67,7 +68,7 @@ class StepsCard extends StatelessWidget {
               children: [
                 for (final one in missing)
                   MarkedLine(
-                    Icons.priority_high_rounded,
+                    Signs.alert,
                     saysOf(strings, one) ?? '',
                     color: warning,
                     means: strings.plural('workforce.studio.build.missing', 1),
@@ -280,7 +281,7 @@ class _StepState extends State<_Step> {
         child: Column(
           key: _top,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             if (_isTheirs)
               NoteBox(
@@ -297,7 +298,7 @@ class _StepState extends State<_Step> {
                 children: [
                   for (final one in rowsOf(step['missing']))
                     MarkedLine(
-                      Icons.priority_high_rounded,
+                      Signs.alert,
                       saysOf(strings, one) ?? '',
                       color: PremierColors.of(context).warning,
                     ),

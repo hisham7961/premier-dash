@@ -121,7 +121,7 @@ class _Trace extends StatelessWidget {
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
       title: Text(
         strings('legal.crossBorder.answer.rules'),
-        style: small?.copyWith(fontWeight: FontWeight.w600),
+        style: small?.copyWith(fontWeight: FontWeight.w500),
       ),
       children: [
         if (rules.isEmpty) ProseText(strings('legal.crossBorder.answer.noRules'), style: small),
@@ -150,7 +150,7 @@ class _Trace extends StatelessWidget {
         if (read.isNotEmpty) ...[
           Text(
             strings('legal.crossBorder.answer.read'),
-            style: small?.copyWith(fontWeight: FontWeight.w600),
+            style: small?.copyWith(fontWeight: FontWeight.w500),
           ),
           for (final fact in read)
             Fact(

@@ -128,7 +128,7 @@ class _Taxes extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: strings('legal.otherTax.tax.${lead.tax}'),
@@ -331,7 +331,7 @@ class _OtherTax extends StatelessWidget {
             strings('legal.otherTax.tax.${row.tax}'),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.text,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
             ),
           ),
           if (why != null) ProseText(why, style: theme.textTheme.bodySmall),

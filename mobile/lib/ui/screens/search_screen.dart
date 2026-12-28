@@ -33,6 +33,10 @@ import '../../l10n/strings.dart';
 import '../../models/records.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/reading.dart';
 import '../widgets/states.dart';
@@ -276,7 +280,7 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
     };
 
     if (destination == null) return;
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => destination));
+    openPage(context, destination);
   }
 
   /// More than this of one name is a word that everything is called by, and another word tells them
@@ -308,7 +312,7 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: TextField(
           controller: _field,
           focusNode: _focus,
@@ -328,7 +332,7 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
             suffixIcon: _field.text.isEmpty
                 ? null
                 : IconButton(
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(Signs.close),
                     tooltip: strings('app.clear'),
                     onPressed: () {
                       _field.clear();
@@ -390,7 +394,7 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
     );
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: pageRoom(context),
       children: [
         if (pages.isNotEmpty) ...[
           heading(strings('search.groups.page'), pages.length),
@@ -475,15 +479,11 @@ class SearchButton extends StatelessWidget {
     final strings = Strings.of(context);
 
     return IconButton(
-      icon: const Icon(Icons.search_rounded),
+      icon: const Icon(Signs.search),
       tooltip: strings('search.title'),
       onPressed: () {
         final pages = ShellScreen.pagesAt(context);
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => SearchScreen(auth: auth, filters: filters, pages: pages),
-          ),
-        );
+        openPage(context, SearchScreen(auth: auth, filters: filters, pages: pages));
       },
     );
   }

@@ -146,7 +146,7 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts, AutomaticKeepAlive
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Corner.inner),
         border: Border.all(color: PremierColors.of(context).subtle.withValues(alpha: 0.4)),
       ),
       child: Column(

@@ -167,7 +167,7 @@ class DividendOwners extends StatelessWidget {
                 if (!note.all)
                   Text(
                     formatsOf(context).list(note.labels),
-                    style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                    style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
                   ),
                 ProseText(note.text, style: theme.textTheme.bodySmall),
               ],

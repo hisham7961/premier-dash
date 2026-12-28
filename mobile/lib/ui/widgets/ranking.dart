@@ -25,10 +25,11 @@ import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
+import '../kit/kit.dart' hide Figure;
 import '../screens/customers_screen.dart';
 import '../screens/record_detail_screens.dart';
 import 'analysis.dart';
+import 'choice_menu.dart';
 import 'figures.dart' show RowNotes;
 import 'primitives.dart';
 import 'reading.dart';
@@ -223,7 +224,7 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
     final everything = ValueNotifier(false);
     final more = result.totalGroups > result.rows.length;
 
-    final format = await showModalBottomSheet<String>(
+    final format = await openBareSheet<String>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
@@ -254,7 +255,7 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
             for (final format in const ['csv', 'xlsx', 'pdf'])
               ListTile(
                 title: Text(format.toUpperCase()),
-                trailing: const Icon(Icons.file_download_outlined),
+                trailing: const Icon(Signs.download),
                 onTap: () => Navigator.of(sheetContext).pop(format),
               ),
             const SizedBox(height: 8),
@@ -394,14 +395,13 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
         final id = key is int ? key : int.tryParse('$key');
         if (id == null) return;
 
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => RecordDetailScreen.product(
-              auth: widget.auth,
-              id: id,
-              title: label,
-              filters: widget.filters,
-            ),
+        openPage<void>(
+          context,
+          RecordDetailScreen.product(
+            auth: widget.auth,
+            id: id,
+            title: label,
+            filters: widget.filters,
           ),
         );
         return;
@@ -410,14 +410,13 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
       final identity = key == null ? '' : '$key';
       if (identity.isEmpty) return;
 
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => CustomerDetailScreen(
-            auth: widget.auth,
-            filters: widget.filters,
-            id: identity,
-            title: label,
-          ),
+      openPage<void>(
+        context,
+        CustomerDetailScreen(
+          auth: widget.auth,
+          filters: widget.filters,
+          id: identity,
+          title: label,
         ),
       );
       return;
@@ -459,39 +458,13 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
     required String selected,
     required void Function(String) onPick,
   }) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheet) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: options.length > 8 ? 0.7 : 0.45,
-        maxChildSize: 0.92,
-        builder: (context, controller) => ListView(
-          controller: controller,
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-            ),
-            const SizedBox(height: 8),
-            for (final option in options)
-              RadioListTile<String>(
-                value: option.id,
-                // ignore: deprecated_member_use
-                groupValue: selected,
-                title: Text(option.label),
-                // ignore: deprecated_member_use
-                onChanged: (chosen) {
-                  Navigator.of(sheet).pop();
-                  if (chosen != null) onPick(chosen);
-                },
-              ),
-          ],
-        ),
-      ),
+    final chosen = await showChoiceSheet<String>(
+      context,
+      title: title,
+      value: selected,
+      choices: [for (final option in options) (option.id, option.label, null)],
     );
+    if (chosen != null) onPick(chosen);
   }
 
   @override
@@ -521,71 +494,51 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: _Choice(
-                  label: strings('ranking.group'),
-                  value: _dimensionName(_dimension, arabic),
-                  onTap: () => _pick(
-                    title: strings('ranking.group'),
-                    options: dimensionOptions,
-                    selected: _dimension,
-                    onPick: (id) => _choose(dimension: id),
-                  ),
-                ),
+          ScopeLine([
+            ScopePick(
+              label: strings('ranking.group'),
+              value: _dimensionName(_dimension, arabic),
+              onTap: () => _pick(
+                title: strings('ranking.group'),
+                options: dimensionOptions,
+                selected: _dimension,
+                onPick: (id) => _choose(dimension: id),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _Choice(
-                  label: strings('ranking.by'),
-                  value: _metricName(_metric, arabic),
-                  onTap: () => _pick(
-                    title: strings('ranking.by'),
-                    options: metricOptions,
-                    selected: _metric,
-                    onPick: (id) => _choose(metric: id),
-                  ),
-                ),
+            ),
+            ScopePick(
+              label: strings('ranking.by'),
+              value: _metricName(_metric, arabic),
+              onTap: () => _pick(
+                title: strings('ranking.by'),
+                options: metricOptions,
+                selected: _metric,
+                onPick: (id) => _choose(metric: id),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: _Choice(
-                  label: strings('ranking.order'),
-                  value: strings('ranking.$_order'),
-                  onTap: () => _pick(
-                    title: strings('ranking.order'),
-                    options: [for (final id in _orders) (id: id, label: strings('ranking.$id'))],
-                    selected: _order,
-                    onPick: (id) => _choose(order: id),
-                  ),
-                ),
+            ),
+            ScopePick(
+              label: strings('ranking.order'),
+              value: strings('ranking.$_order'),
+              onTap: () => _pick(
+                title: strings('ranking.order'),
+                options: [for (final id in _orders) (id: id, label: strings('ranking.$id'))],
+                selected: _order,
+                onPick: (id) => _choose(order: id),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 2,
-                child: _Choice(
-                  label: strings('ranking.size'),
-                  value: Formats(arabic ? 'ar' : 'en').count(_size),
-                  onTap: () => _pick(
-                    title: strings('ranking.size'),
-                    options: [
-                      for (final size in _sizes)
-                        (id: '$size', label: Formats(arabic ? 'ar' : 'en').count(size)),
-                    ],
-                    selected: '$_size',
-                    onPick: (id) => _choose(size: int.parse(id)),
-                  ),
-                ),
+            ),
+            ScopePick(
+              label: strings('ranking.size'),
+              value: Formats(arabic ? 'ar' : 'en').count(_size),
+              onTap: () => _pick(
+                title: strings('ranking.size'),
+                options: [
+                  for (final size in _sizes)
+                    (id: '$size', label: Formats(arabic ? 'ar' : 'en').count(size)),
+                ],
+                selected: '$_size',
+                onPick: (id) => _choose(size: int.parse(id)),
               ),
-            ],
-          ),
-
+            ),
+          ]),
           if (_trail.isNotEmpty) ...[
             const SizedBox(height: 12),
             Semantics(
@@ -600,7 +553,7 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
                     onPressed: () => _backTo(0),
                   ),
                   for (var i = 0; i < _trail.length; i++) ...[
-                    Icon(Icons.chevron_right_rounded, size: 16, color: colors.subtle),
+                    Icon(Signs.onward, size: 16, color: colors.subtle),
                     i == _trail.length - 1
                         ? Chip(label: Text(_trail[i].label))
                         : ActionChip(label: Text(_trail[i].label), onPressed: () => _backTo(i + 1)),
@@ -698,7 +651,7 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
                 child: TextButton.icon(
                   onPressed: _taking == null ? _take : null,
                   icon: _taking == null
-                      ? const Icon(Icons.ios_share_rounded, size: 18)
+                      ? const Icon(Signs.share, size: 18)
                       : const SizedBox(
                           width: 16,
                           height: 16,
@@ -764,149 +717,47 @@ class _RankedRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
     final label = row.labelFor(strings.isArabic) ?? '—';
     final series = row.series[metric];
     final figure = row.metrics[metric] ?? Metric.missing;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 22,
-                  child: Text(
-                    '$index',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: colors.subtle,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    // A customer or product name is the business's own data, typed in
-                    // whichever language; it cannot take its direction from the interface.
-                    // The alignment still can: an Arabic name in an English list belongs at
-                    // the same edge as its neighbours, with its own letters in their own
-                    // order, which is what the web does with <bdi> in a start-aligned box.
-                    textDirection: directionOf(label),
-                    textAlign: Directionality.of(context) == TextDirection.rtl
-                        ? TextAlign.right
-                        : TextAlign.left,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 3),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 22),
-              // Each may carry the mark of an estimate, so the change may take a line of its own.
-              child: Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 10,
-                runSpacing: 4,
-                children: [
-                  MetricFigure(metric: figure, info: info, strong: true, fontSize: 13.5),
-                  // A figure that moved says how far; one that had nothing to move from
-                  // says "New". Leaving the space blank made the column read as an
-                  // oversight rather than as the answer it is.
-                  if (series?.movement != null)
-                    // `favourable` comes off the row, which is the registry's own verdict. This
-                    // read `info?.id == 'return_rate' || info?.id == 'returned_value'` while the
-                    // registry declares seven metrics lower-is-better, so a ranking by discounts
-                    // given, cost of sales, discount rate, returned quantity or outstanding
-                    // balance coloured a rise as a gain — on the phone only.
-                    ChangeBadge(
-                      series!.percent,
-                      points: series.points,
-                      direction: series.direction,
-                      favourable: series.favourable,
-                      compact: true,
-                    )
-                  else if (series?.percent.reason == 'new_activity')
-                    Text(
-                      strings('ranking.new'),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: colors.subtle,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 6),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 22),
-              child: ProgressBar(percent: share, height: 4),
-            ),
-          ],
+    final isNew = series?.movement == null && series?.percent.reason == 'new_activity';
+
+    return EntryRow(
+      name: label,
+      lead: SizedBox(
+        width: 18,
+        child: Text(
+          '$index',
+          style: context.type.labelSmall?.copyWith(
+            color: context.shades.text3,
+            fontFeatures: tabular,
+          ),
         ),
       ),
-    );
-  }
-}
-
-/// A labelled box that opens a sheet of choices.
-class _Choice extends StatelessWidget {
-  const _Choice({required this.label, required this.value, required this.onTap});
-
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-
-    return InkWell(
+      figure: MetricFigure(metric: figure, info: info, strong: true, fontSize: TypeStep.two),
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colors.subtle.withValues(alpha: 0.4)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          // A figure that moved says how far; one that had nothing to move from says "New". Whether a rise
+          // is good comes off the row, which is the registry's own verdict.
+          if (series?.movement != null)
+            ChangeBadge(
+              series!.percent,
+              points: series.points,
+              direction: series.direction,
+              favourable: series.favourable,
+              compact: true,
+            )
+          else if (isNew)
             Text(
-              label,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(fontSize: 10.5, color: colors.muted),
+              strings('ranking.new'),
+              style: context.type.labelSmall?.copyWith(color: context.shades.text3),
             ),
-            const SizedBox(height: 2),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    value,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(fontSize: 13, color: colors.text),
-                  ),
-                ),
-                Icon(Icons.expand_more_rounded, size: 18, color: colors.subtle),
-              ],
-            ),
-          ],
-        ),
+          ProgressBar(percent: share, height: 4),
+        ],
       ),
     );
   }

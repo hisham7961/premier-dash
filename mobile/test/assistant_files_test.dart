@@ -22,6 +22,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/assistant.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -408,7 +409,7 @@ void main() {
       await start();
       await open(tester);
 
-      await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+      await tester.tap(find.byIcon(Signs.more));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }
@@ -437,14 +438,14 @@ void main() {
 
       // The composer's own button. The paperclips beside a past question's file names are
       // a different thing and stay whatever the server accepts today.
-      expect(find.widgetWithIcon(IconButton, Icons.attach_file_rounded), findsNothing);
+      expect(find.widgetWithIcon(IconButton, Signs.clip), findsNothing);
     });
 
     testWidgets('the paperclip is there when the server takes files', (tester) async {
       await start();
       await open(tester);
 
-      expect(find.widgetWithIcon(IconButton, Icons.attach_file_rounded), findsOneWidget);
+      expect(find.widgetWithIcon(IconButton, Signs.clip), findsOneWidget);
     });
 
     testWidgets('Arabic says all of it in Arabic', (tester) async {
@@ -460,7 +461,7 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+      await tester.tap(find.byIcon(Signs.more));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }

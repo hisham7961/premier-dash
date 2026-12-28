@@ -10,6 +10,7 @@ import '../../models/odoo_admin.dart';
 import '../../models/papers.dart';
 import '../../models/records.dart' show SessionUser;
 import '../../theme/app_theme.dart';
+import '../kit/signs.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/metrics.dart' show Notice;
 import '../widgets/primitives.dart';
@@ -199,7 +200,7 @@ class ProtocolCard extends StatelessWidget {
           if (account.protocolProblems.isNotEmpty) ...[
             Notice(
               tone: colors.warning,
-              icon: Icons.info_outline_rounded,
+              icon: Signs.info,
               title: say('warning'),
               body: {for (final problem in account.protocolProblems) inWords(problem)}.join('\n'),
             ),
@@ -223,7 +224,7 @@ class ProtocolCard extends StatelessWidget {
                       child: Text(
                         value,
                         style: text.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -252,7 +253,7 @@ class ProtocolCard extends StatelessWidget {
                     FigureRow(
                       start: Text(
                         nameOf(answer['protocol']),
-                        style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                        style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                       ),
                       end: StatusChip(
                         strings.or('odoo.protocol.state.${answer['state']}', '${answer['state']}'),
@@ -306,7 +307,7 @@ class ReleaseDifferences extends StatelessWidget {
         children: [
           ProseText(
             saidBoth(strings, one['what']),
-            style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
           ),
           if (names.isNotEmpty) FactsLine(names, style: muted),
           if (saidBoth(strings, one['says']) case final words when words.isNotEmpty)

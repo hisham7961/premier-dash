@@ -75,7 +75,7 @@ class ItemPlaces extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       decoration: BoxDecoration(
         color: colors.subtle.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,7 +91,7 @@ class ItemPlaces extends StatelessWidget {
                   quantity(formats, item.onHand),
                   textDirection: TextDirection.ltr,
                   style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w500,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -191,7 +191,7 @@ class _Split extends StatelessWidget {
           value,
           textDirection: TextDirection.ltr,
           style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
@@ -234,10 +234,11 @@ class _Place extends StatelessWidget {
             Flexible(
               child: Text(
                 name,
+                textAlign: readersEdge(context),
                 textDirection: directionOf(name),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
               ),
             ),
             if (!unplaced && (place.warehouseCode?.isNotEmpty ?? false)) ...[
@@ -245,7 +246,10 @@ class _Place extends StatelessWidget {
               Text(
                 place.warehouseCode!,
                 textDirection: TextDirection.ltr,
-                style: theme.textTheme.bodySmall?.copyWith(fontSize: 11, color: colors.subtle),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: TypeStep.zero,
+                  color: colors.subtle,
+                ),
               ),
             ],
             const SizedBox(width: 10),
@@ -253,7 +257,7 @@ class _Place extends StatelessWidget {
               ItemPlaces.quantity(formats, place.onHand),
               textDirection: TextDirection.ltr,
               style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -269,7 +273,10 @@ class _Place extends StatelessWidget {
           const SizedBox(height: 5),
           FactsLine(
             notes,
-            style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5, color: colors.subtle),
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: TypeStep.zero,
+              color: colors.subtle,
+            ),
           ),
         ],
 
@@ -280,7 +287,7 @@ class _Place extends StatelessWidget {
           Text(
             strings('stock.unplacedWhy'),
             style: theme.textTheme.bodySmall?.copyWith(
-              fontSize: 11.5,
+              fontSize: TypeStep.zero,
               height: 1.7,
               color: colors.warning,
             ),
@@ -300,11 +307,12 @@ class _Place extends StatelessWidget {
                         Expanded(
                           child: Text(
                             location.name ?? strings('stock.locationUnnamed'),
+                            textAlign: readersEdge(context),
                             textDirection: directionOf(location.name ?? ''),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodySmall?.copyWith(
-                              fontSize: 12,
+                              fontSize: TypeStep.zero,
                               color: colors.muted,
                             ),
                           ),
@@ -314,7 +322,7 @@ class _Place extends StatelessWidget {
                           ItemPlaces.quantity(formats, location.onHand),
                           textDirection: TextDirection.ltr,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            fontSize: 12,
+                            fontSize: TypeStep.zero,
                             color: colors.muted,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),

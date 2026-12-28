@@ -10,13 +10,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/metric.dart';
-import '../../theme/app_theme.dart';
+import '../kit/kit.dart' hide Figure;
 import 'metrics.dart';
 import 'primitives.dart';
 
 /// A figure and its name, as a [FigureStrip] is given it.
-class Figure {
-  const Figure(
+class StripFigure {
+  const StripFigure(
     this.label,
     this.metric, {
     this.kind = MetricKind.money,
@@ -255,14 +255,10 @@ class RowNotes<T> extends StatelessWidget {
             children: [
               Text(
                 formats.list(note.figures),
-                style: small?.copyWith(color: colors.text, fontWeight: FontWeight.w600),
+                style: small?.copyWith(color: colors.text, fontWeight: FontWeight.w500),
               ),
               if (_where(strings, formats, note) case final where?) Text('($where)', style: small),
-              if (note.metric.isEstimate)
-                Text(
-                  '≈ ${strings('metric.estimate')}',
-                  style: small?.copyWith(color: colors.warning),
-                ),
+              if (note.metric.isEstimate) EstimateMark(strings('metric.estimate')),
             ],
           ),
           if (note.text case final text?) ProseText(text, style: small),
@@ -322,45 +318,45 @@ class LeadFigure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
-    final large = theme.textTheme.displaySmall?.copyWith(fontSize: 28, fontWeight: FontWeight.w700);
-
-    return SectionCard(
+    return Tile(
       title: label,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (day case final date?)
-            Text(date, style: large)
-          else if (verdict case final words?)
-            ProseText(words, style: theme.textTheme.titleLarge)
-          else if (statement case final words?)
-            Text(
-              words,
-              style: theme.textTheme.titleLarge?.copyWith(color: PremierColors.of(context).muted),
-            )
-          else ...[
-            MetricText(metric, kind: kind, style: large),
-            for (final note in figureNotes(
-              [(label, metric)],
-              strings,
-              basis: !SupposedFigures.areOver(context),
-            )) ...[const SizedBox(height: 8), ProseText(note.text, style: small)],
-          ],
-          for (final part in answer) ...[const SizedBox(height: 10), part],
-          if (scope.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            const Divider(),
-            const SizedBox(height: 12),
-            for (final (index, line) in scope.indexed) ...[
-              if (index > 0) const SizedBox(height: 4),
-              line,
-            ],
+      rank: Rank.lead,
+      child: Builder(builder: _said),
+    );
+  }
+
+  Widget _said(BuildContext context) {
+    final strings = Strings.of(context);
+    final type = context.type;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (day case final date?)
+          Text(date, style: FigureSize.high.style(context))
+        else if (verdict case final words?)
+          ProseText(words, style: type.titleLarge)
+        else if (statement case final words?)
+          Text(words, style: type.titleLarge?.copyWith(color: context.shades.text2))
+        else ...[
+          MetricText(metric, kind: kind, style: FigureSize.lead.style(context)),
+          for (final note in figureNotes(
+            [(label, metric)],
+            strings,
+            basis: !SupposedFigures.areOver(context),
+          )) ...[const SizedBox(height: Space.two), ProseText(note.text, style: type.bodySmall)],
+        ],
+        for (final part in answer) ...[const SizedBox(height: Space.three), part],
+        if (scope.isNotEmpty) ...[
+          const SizedBox(height: Space.three),
+          const Divider(),
+          const SizedBox(height: Space.three),
+          for (final (index, line) in scope.indexed) ...[
+            if (index > 0) const SizedBox(height: Space.one),
+            line,
           ],
         ],
-      ),
+      ],
     );
   }
 }
@@ -380,7 +376,7 @@ class FigureStrip extends StatelessWidget {
     this.reasons = true,
   });
 
-  final List<Figure> figures;
+  final List<StripFigure> figures;
   final String? title;
   final String? subtitle;
 
@@ -422,7 +418,7 @@ class FigureStrip extends StatelessWidget {
             if (!note.all)
               Text(
                 Formats(strings.locale.languageCode).list(note.labels),
-                style: small?.copyWith(color: colors.text, fontWeight: FontWeight.w600),
+                style: small?.copyWith(color: colors.text, fontWeight: FontWeight.w500),
               ),
             ProseText(note.text, style: small),
           ],
@@ -435,7 +431,7 @@ class FigureStrip extends StatelessWidget {
 class _FigureLine extends StatelessWidget {
   const _FigureLine(this.figure);
 
-  final Figure figure;
+  final StripFigure figure;
 
   @override
   Widget build(BuildContext context) {
@@ -454,10 +450,9 @@ class _FigureLine extends StatelessWidget {
               figure.metric,
               kind: figure.kind,
               signed: figure.signed,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                fontWeight: nought ? FontWeight.w500 : FontWeight.w600,
-                color: nought ? colors.muted : figure.tone,
-              ),
+              style: FigureSize.row
+                  .style(context)
+                  .copyWith(color: nought ? colors.muted : figure.tone),
             ),
           ),
           if (figure.note != null) ProseText(figure.note!, style: theme.textTheme.bodySmall),
@@ -475,7 +470,7 @@ class _FigureLine extends StatelessWidget {
           children: [
             Expanded(child: line),
             const SizedBox(width: 6),
-            Icon(Icons.chevron_right_rounded, size: 20, color: colors.muted),
+            Icon(Signs.onward, size: 20, color: colors.muted),
           ],
         ),
       ),
@@ -505,17 +500,15 @@ class ExplainNotes extends StatelessWidget {
 
     final theme = Theme.of(context);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    return Tile(
+      padding: EdgeInsets.zero,
       child: ExpansionTile(
-        shape: const Border(),
-        collapsedShape: const Border(),
-        tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        tilePadding: const EdgeInsets.symmetric(horizontal: 18),
+        childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
         expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
         title: Text(
           title ?? Strings.of(context)('hint.workedOut'),
-          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
         ),
         children: [
           for (final (index, note) in said.indexed) ...[

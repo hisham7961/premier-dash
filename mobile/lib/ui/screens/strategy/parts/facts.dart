@@ -37,7 +37,7 @@ class FactValue extends StatelessWidget {
     final fact = this.fact ?? const <String, dynamic>{};
     final figure = mapOrNull(fact['figure']);
     final metric = Metric.from(figure?['metric']);
-    final strong = theme.bodyLarge?.copyWith(fontWeight: FontWeight.w600);
+    final strong = theme.bodyLarge?.copyWith(fontWeight: FontWeight.w500);
 
     final (Widget value, bool isKnown) = switch (fact) {
       _ when figure != null => (

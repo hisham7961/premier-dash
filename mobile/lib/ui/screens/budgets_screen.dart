@@ -21,6 +21,9 @@ import '../../l10n/strings.dart';
 import '../../models/budgets.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/signs.dart';
 import '../widgets/metrics.dart';
 import '../widgets/motion.dart';
 import '../widgets/primitives.dart';
@@ -65,7 +68,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: Text(strings('budgets.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -127,7 +130,7 @@ class _Body extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         Text(strings('budgets.subtitle'), style: small),
 
@@ -138,7 +141,7 @@ class _Body extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                UprightIcon(Icons.info_outline_rounded, size: 15, color: colors.subtle),
+                UprightIcon(Signs.info, size: 15, color: colors.subtle),
                 const SizedBox(width: 6),
                 Expanded(child: Text(sentence, style: small)),
               ],

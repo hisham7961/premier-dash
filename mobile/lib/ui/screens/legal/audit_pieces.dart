@@ -18,6 +18,8 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart' show titleOf;
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
+import '../../kit/signs.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -32,6 +34,8 @@ import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart' show ActRow, Desk, LinkText;
 import 'product_markets_screen.dart';
 import 'work_pieces.dart';
+
+export '../../kit/passage.dart' show openPage;
 
 export 'act_sheet.dart' show ActSheet, Acts, DayField, RefusalNote, formatsOf;
 
@@ -60,10 +64,6 @@ class AuditBooks {
       AuditBooks(auth: auth, filters: filters, entityId: entityId, companyId: companyId);
 }
 
-/// Opens a record as a page of its own, over the one it was opened from.
-Future<T?> openPage<T>(BuildContext context, Widget page) =>
-    Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => page));
-
 void sayDone(BuildContext context, String words) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(words)));
 
@@ -80,7 +80,7 @@ class AuditPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(title)),
+    appBar: HeadBar(title: ScreenTitle(title)),
     body: SectionedPage(child: child),
   );
 }
@@ -367,7 +367,7 @@ class AuditRowTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            Icon(Icons.chevron_right_rounded, size: 20, color: PremierColors.of(context).subtle),
+            Icon(Signs.onward, size: 20, color: PremierColors.of(context).subtle),
           ],
         ),
       ),
@@ -394,7 +394,7 @@ class Counted extends StatelessWidget {
             text: isolated(figure),
             style: TextStyle(
               color: PremierColors.of(context).text,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w500,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -718,7 +718,7 @@ class AuditOutcomes extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         AuditList(
           title: strings('legal.audit.found'),
@@ -999,7 +999,7 @@ class _Opens extends StatelessWidget {
       minimumSize: const Size(0, 36),
       padding: EdgeInsets.zero,
       tapTargetSize: MaterialTapTargetSize.padded,
-      textStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+      textStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
     ),
     onPressed: onPressed,
     child: Text(isolated(name)),

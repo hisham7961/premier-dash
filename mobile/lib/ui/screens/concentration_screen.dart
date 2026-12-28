@@ -22,6 +22,8 @@ import '../../l10n/strings.dart';
 import '../../models/concentration.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../widgets/metrics.dart';
 import '../widgets/motion.dart';
 import '../widgets/primitives.dart';
@@ -118,7 +120,7 @@ class _ConcentrationScreenState extends State<ConcentrationScreen> {
     final options = _options;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('abc.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -285,7 +287,7 @@ class _Body extends StatelessWidget {
     String counted(int value) => arabic ? isolated(formats.count(value)) : formats.count(value);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: pageRoom(context),
       children: [
         // The sentence the screen exists to say. Everything under it is the working.
         if (top != null && top.share != null)

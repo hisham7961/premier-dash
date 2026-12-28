@@ -22,6 +22,11 @@ import '../../l10n/strings.dart';
 import '../../models/records.dart' hide Page;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/field.dart' show FindField;
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
+import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
@@ -100,18 +105,15 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
     final colors = PremierColors.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('purchases.title')),
         actions: [
           IconButton(
             tooltip: strings('suppliers.awaitingReceipt'),
             isSelected: _awaitingReceipt,
             onPressed: () => setState(() => _awaitingReceipt = !_awaitingReceipt),
-            icon: const Icon(Icons.local_shipping_outlined),
-            selectedIcon: Icon(
-              Icons.local_shipping_rounded,
-              color: PremierColors.of(context).warning,
-            ),
+            icon: const Icon(Signs.truck),
+            selectedIcon: Icon(Signs.truck, color: PremierColors.of(context).warning),
           ),
           FilterButton(filters: widget.filters),
         ],
@@ -127,15 +129,9 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(
+              FindField(
+                says: strings('purchases.searchPlaceholder'),
                 controller: _search,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: strings('purchases.searchPlaceholder'),
-                  hintMaxLines: 4,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  isDense: true,
-                ),
                 onSubmitted: _onSearch,
               ),
               const SizedBox(height: 8),
@@ -157,12 +153,13 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
         }),
         itemBuilder: (context, order) => Card(
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             title: Row(
               children: [
                 Expanded(
                   child: Text(
                     order.name,
+                    textAlign: readersEdge(context),
                     textDirection: directionOf(order.name),
                     style: Theme.of(context).textTheme.titleMedium,
                     maxLines: 1,
@@ -193,6 +190,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                       Expanded(
                         child: Text(
                           order.supplier ?? '—',
+                          textAlign: readersEdge(context),
                           textDirection: directionOf(order.supplier ?? ''),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -210,14 +208,15 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                       currency: order.currency,
                       decimals: moneyDecimals([order.currencyDecimals]),
                       style: Theme.of(context).textTheme.bodyLarge
-                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                          ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
                     ),
                     end: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           formats.date(order.dateOrder),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(fontSize: TypeStep.zero),
                         ),
                       ],
                     ),
@@ -248,15 +247,14 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                 ],
               ),
             ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => PurchaseOrderDetailScreen(
-                  auth: widget.auth,
-                  id: order.id,
-                  title: order.name,
-                  // Only so the header knows whether a company label earns its place.
-                  filters: widget.filters,
-                ),
+            onTap: () => openPage(
+              context,
+              PurchaseOrderDetailScreen(
+                auth: widget.auth,
+                id: order.id,
+                title: order.name,
+                // Only so the header knows whether a company label earns its place.
+                filters: widget.filters,
               ),
             ),
           ),
@@ -298,7 +296,7 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
       auth: auth,
       page: 'purchase-order',
       child: Scaffold(
-        appBar: AppBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        appBar: HeadBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
         body: AsyncView<Map<String, dynamic>>(
           load: () => auth.records.purchaseOrder(id),
           builder: (context, data, state) {
@@ -330,7 +328,7 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
             ].where((fact) => fact.$2 != null && fact.$2!.isNotEmpty).toList();
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+              padding: pageRoom(context),
               children: [
                 SectionCard(
                   // Not the order number: the screen is already titled with it.
@@ -497,7 +495,7 @@ class _Amount extends StatelessWidget {
           decimals: moneyDecimals([decimals]),
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             fontSize: strong ? 15 : 13.5,
-            fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
+            fontWeight: strong ? FontWeight.w500 : FontWeight.w500,
           ),
         ),
       ],
@@ -536,7 +534,7 @@ class _Line extends StatelessWidget {
         children: [
           Text(
             '${line['description'] ?? '—'}',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
           ),
           const SizedBox(height: 4),
           Row(
@@ -549,7 +547,7 @@ class _Line extends StatelessWidget {
                       Text(
                         '$label ${formats.count(num.tryParse('$value') ?? 0)}',
                         style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(fontSize: 11.5, color: colors.muted),
+                            ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
                       ),
                   ],
                 ),
@@ -560,7 +558,7 @@ class _Line extends StatelessWidget {
                   currency: currency,
                   decimals: moneyDecimals([line['currency_decimals'], decimals]),
                   style: Theme.of(context).textTheme.bodyLarge
-                      ?.copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+                      ?.copyWith(fontSize: TypeStep.one, fontWeight: FontWeight.w500),
                 ),
             ],
           ),
@@ -572,12 +570,12 @@ class _Line extends StatelessWidget {
                   Text(
                     '${strings('purchases.unitPrice')} ',
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: 11.5, color: colors.muted),
+                        ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
                   ),
                   MoneyText(
                     line['unit_price'],
                     decimals: moneyDecimals([line['currency_decimals'], decimals]),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                   ),
                 ],
               ),

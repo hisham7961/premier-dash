@@ -128,7 +128,7 @@ class ResultInWhole extends StatelessWidget {
                     start: Text(saidIn(strings, one['label']) ?? ''),
                     end: Text(
                       resultValue(context, one),
-                      style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                      style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                     ),
                   ),
                   if (together(strings, [
@@ -249,7 +249,7 @@ class _Table extends StatelessWidget {
                   ProseText(
                     cell(row, columns.first),
                     style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                        ?.copyWith(fontWeight: FontWeight.w500),
                   ),
                   for (final column in columns.skip(1))
                     if (column['kind'] == 'link') ...[

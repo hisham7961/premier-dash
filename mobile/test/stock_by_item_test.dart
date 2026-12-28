@@ -37,6 +37,7 @@ import 'package:premier_dashboard/models/metric_registry.dart';
 import 'package:premier_dashboard/models/records.dart' show Company;
 import 'package:premier_dashboard/models/stock_items.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/logistics_screens.dart';
 import 'package:premier_dashboard/ui/widgets/company_chip.dart';
 import 'package:premier_dashboard/ui/widgets/inventory/places.dart';
@@ -775,7 +776,7 @@ void main() {
 
       expect(find.text('What do these figures mean?'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.info_outline_rounded).first);
+      await tester.tap(find.byIcon(Signs.info).first);
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }

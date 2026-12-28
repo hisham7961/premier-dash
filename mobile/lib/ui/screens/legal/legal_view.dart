@@ -14,75 +14,13 @@ import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../state/legal_scope.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/scope.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'form_asks.dart';
 
 /// One choice at the top of a page: what it is, what it is set to, and the way to change it.
-class ChoiceCell extends StatelessWidget {
-  const ChoiceCell({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.onTap,
-    this.onClear,
-  });
-
-  final String label;
-  final String value;
-
-  /// Null where there is nothing else to choose.
-  final VoidCallback? onTap;
-
-  /// Null where there is nothing to take back.
-  final VoidCallback? onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-
-    final cell = Semantics(
-      button: onTap != null,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 8, 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(label, style: theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
-                    const SizedBox(height: 1),
-                    Text(value, style: theme.textTheme.titleMedium),
-                  ],
-                ),
-              ),
-              if (onTap != null) Icon(Icons.expand_more_rounded, size: 20, color: colors.muted),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    return onClear == null
-        ? cell
-        : Row(
-            children: [
-              Expanded(child: cell),
-              IconButton(
-                onPressed: onClear,
-                icon: const Icon(Icons.close_rounded, size: 20),
-                tooltip: Strings.of(context)('legal.view.everything'),
-              ),
-            ],
-          );
-  }
-}
+typedef ChoiceCell = ScopePick;
 
 /// The country, the activity, the day and the legal form the center remembers from page to page, in
 /// words.
@@ -90,11 +28,22 @@ class ChoiceCell extends StatelessWidget {
 /// It names only what the page's own answer follows, so it never claims that a list was narrowed
 /// that was not.
 class ViewPicker extends StatefulWidget {
-  const ViewPicker({super.key, required this.auth, required this.filters, required this.follows});
+  const ViewPicker({
+    super.key,
+    required this.auth,
+    required this.filters,
+    required this.follows,
+    this.before = const [],
+    this.notes = const [],
+  });
 
   final AuthController auth;
   final FiltersController filters;
   final Set<ViewPart> follows;
+
+  /// What else is chosen for the page, on the same line, and what is said about it.
+  final List<ScopePick> before;
+  final List<String> notes;
 
   @override
   State<ViewPicker> createState() => _ViewPickerState();
@@ -292,10 +241,10 @@ class _ViewPickerState extends State<ViewPicker> with Acts {
     final place = _follows(ViewPart.place) ? _choices?.place(_scope.place) : null;
     final country = _choices?.countryOf(place?['id']);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ChoiceCell(
+    return ScopeLine(
+      [
+        ...widget.before,
+        ScopePick(
           label: strings('legal.view.shownFor'),
           value: words.isNotEmpty
               ? together(strings, words)
@@ -308,15 +257,12 @@ class _ViewPickerState extends State<ViewPicker> with Acts {
           onTap: busy ? null : _open,
           onClear: words.isEmpty ? null : _clear,
         ),
+      ],
+      notes: [
+        ...widget.notes,
         // A part of a country leaves out what is recorded for the whole of it.
         if (place != null && country?['id'] != place['id'])
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-            child: ProseText(
-              strings('legal.view.partOnly', {'country': named(nameOf(strings, country))}),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
+          strings('legal.view.partOnly', {'country': named(nameOf(strings, country))}),
       ],
     );
   }

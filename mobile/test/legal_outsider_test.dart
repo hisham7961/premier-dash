@@ -9,6 +9,8 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/kit/bar.dart' show PlaceKey;
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/legal/document_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/jurisdiction_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
@@ -78,9 +80,9 @@ void main() {
     );
 
     expect(page.says(en('legal.portal.title')), isTrue);
-    expect(find.byType(NavigationDestination), findsNWidgets(2));
+    expect(find.byType(PlaceKey), findsNWidgets(2));
 
-    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+    await tester.tap(find.byIcon(Signs.more));
     await page.settle();
     final offered = tester
         .widgetList<ListTile>(

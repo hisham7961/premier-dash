@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
@@ -88,7 +89,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       acts: [if (!isFull) _say(strings, mine, meta)],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           if (all.isEmpty) StateBlock(state: LoadState.empty, title: word('none')),
           // What holds everywhere first, then office by office.

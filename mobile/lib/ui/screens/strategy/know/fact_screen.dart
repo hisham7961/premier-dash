@@ -8,6 +8,7 @@ import '../../../../l10n/countries.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
@@ -408,7 +409,7 @@ class _FactScreenState extends State<FactScreen> {
         load: () => desk.repository.one('facts', _id),
         builder: (context, one) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: _record(context, desk, one),
         ),
       ),

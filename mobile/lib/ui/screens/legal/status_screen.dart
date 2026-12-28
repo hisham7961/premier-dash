@@ -18,6 +18,7 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/panes.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -200,7 +201,7 @@ class _ReportState extends State<_Report> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ConfirmedFindings(
           mapOf(_about['confirmed_critical']),
@@ -272,7 +273,7 @@ class _ReportState extends State<_Report> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ConfirmedFindings(mapOf(_data['confirmed_critical']), link: link),
         if (counts['total'] == 0)
@@ -292,7 +293,7 @@ class _ReportState extends State<_Report> {
             figures: [
               for (final status in dutyStatuses)
                 if (!const {'compliant', 'not_applicable'}.contains(status))
-                  Figure(
+                  StripFigure(
                     strings('legal.status.$status'),
                     counted(counts[status]),
                     kind: MetricKind.count,
@@ -421,7 +422,7 @@ class _ReportState extends State<_Report> {
           _filters.isEmpty && (mapOf(data['counts'])['nothing_recorded'] as num? ?? 0) > 0;
 
       return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+        padding: pageRoom(context),
         child: _noneMatch(strings, others: others),
       );
     }
@@ -667,7 +668,7 @@ class _Everyone extends StatelessWidget {
                   )
                 else ...[
                   Wrap(
-                    spacing: 14,
+                    spacing: Space.two,
                     runSpacing: 2,
                     children: [
                       for (final (key, label) in const [

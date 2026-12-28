@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Shape, Tile;
 import 'package:premier_dashboard/ui/widgets/states.dart';
 
 Future<void> _open(WidgetTester tester, Widget child) async {
@@ -55,7 +56,7 @@ void main() {
       );
 
       expect(find.byType(PanelSkeleton), findsOneWidget);
-      expect(find.byType(Skeleton), findsWidgets);
+      expect(find.byType(Shape), findsWidgets);
       expect(find.byType(CircularProgressIndicator), findsNothing);
 
       answer.complete('the answer');
@@ -105,10 +106,10 @@ void main() {
 
     testWidgets('draws the panel only when the screen leads with one', (tester) async {
       await _open(tester, const PanelSkeleton(rows: 3));
-      final withPanel = tester.widgetList<Skeleton>(find.byType(Skeleton)).length;
+      final withPanel = tester.widgetList(find.byType(Tile)).length;
 
       await _open(tester, const PanelSkeleton(rows: 3, panel: false));
-      final without = tester.widgetList<Skeleton>(find.byType(Skeleton)).length;
+      final without = tester.widgetList(find.byType(Tile)).length;
 
       expect(withPanel, without + 1);
     });

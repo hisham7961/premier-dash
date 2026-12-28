@@ -20,6 +20,10 @@ import '../../models/records.dart' hide Page;
 import '../../models/stock_items.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/field.dart' show FindField;
+import '../kit/head.dart';
+import '../kit/passage.dart';
+import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/inventory/stock_item_row.dart';
 import '../widgets/metric_hint.dart';
@@ -116,15 +120,15 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: Text(strings('payments.title')),
         actions: [
           IconButton(
             tooltip: strings('payments.includeTransfers'),
             isSelected: _withTransfers,
             onPressed: () => setState(() => _withTransfers = !_withTransfers),
-            icon: const Icon(Icons.swap_horiz_outlined),
-            selectedIcon: Icon(Icons.swap_horiz_rounded, color: PremierColors.of(context).warning),
+            icon: const Icon(Signs.swap),
+            selectedIcon: Icon(Signs.swap, color: PremierColors.of(context).warning),
           ),
         ],
       ),
@@ -165,12 +169,13 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
         },
         itemBuilder: (context, payment) => Card(
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             title: Row(
               children: [
                 Expanded(
                   child: Text(
                     payment.name,
+                    textAlign: readersEdge(context),
                     textDirection: directionOf(payment.name),
                     style: Theme.of(context).textTheme.titleMedium,
                     maxLines: 2,
@@ -194,6 +199,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                 children: [
                   Text(
                     payment.partner ?? '—',
+                    textAlign: readersEdge(context),
                     textDirection: directionOf(payment.partner ?? ''),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -208,7 +214,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                       currency: payment.currency,
                       decimals: moneyDecimals([payment.currencyDecimals]),
                       style: Theme.of(context).textTheme.bodyLarge
-                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                          ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
                     ),
                     end: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -225,7 +231,8 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                         else
                           Text(
                             formats.date(payment.date),
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(fontSize: TypeStep.zero),
                           ),
                       ],
                     ),
@@ -233,14 +240,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                 ],
               ),
             ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => RecordDetailScreen.payment(
-                  auth: widget.auth,
-                  id: payment.id,
-                  title: payment.name,
-                ),
-              ),
+            onTap: () => openPage(
+              context,
+              RecordDetailScreen.payment(auth: widget.auth, id: payment.id, title: payment.name),
             ),
           ),
         ),
@@ -282,15 +284,15 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
     final offered = _kinds.where(_allows).toList();
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: Text(strings('deliveries.title')),
         actions: [
           IconButton(
             tooltip: strings('deliveries.lateOnly'),
             isSelected: _lateOnly,
             onPressed: () => setState(() => _lateOnly = !_lateOnly),
-            icon: const Icon(Icons.schedule_outlined),
-            selectedIcon: Icon(Icons.schedule_rounded, color: PremierColors.of(context).negative),
+            icon: const Icon(Signs.clock),
+            selectedIcon: Icon(Signs.clock, color: PremierColors.of(context).negative),
           ),
         ],
       ),
@@ -331,12 +333,13 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
         },
         itemBuilder: (context, delivery) => Card(
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             title: Row(
               children: [
                 Expanded(
                   child: Text(
                     delivery.name,
+                    textAlign: readersEdge(context),
                     textDirection: directionOf(delivery.name),
                     style: Theme.of(context).textTheme.titleMedium,
                     maxLines: 2,
@@ -360,6 +363,7 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
                 children: [
                   Text(
                     delivery.partner ?? '—',
+                    textAlign: readersEdge(context),
                     textDirection: directionOf(delivery.partner ?? ''),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -370,7 +374,7 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
                     start: Text(
                       strings.or('deliveries.kinds.${delivery.kind}', delivery.kind),
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
+                          ?.copyWith(fontSize: TypeStep.zero, fontWeight: FontWeight.w500),
                     ),
                     end: delivery.isLate
                         ? StatusChip(
@@ -390,20 +394,16 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
                                         : 'deliveries.scheduledFor',
                                     {'date': formats.date(delivery.scheduledAt)},
                                   ),
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(fontSize: TypeStep.zero),
                           ),
                   ),
                 ],
               ),
             ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => RecordDetailScreen.delivery(
-                  auth: widget.auth,
-                  id: delivery.id,
-                  title: delivery.name,
-                ),
-              ),
+            onTap: () => openPage(
+              context,
+              RecordDetailScreen.delivery(auth: widget.auth, id: delivery.id, title: delivery.name),
             ),
           ),
         ),
@@ -595,7 +595,7 @@ class _StockScreenState extends State<StockScreen> {
     final lots = _view == _StockView.lots;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         // The heading names the screen and the tabs name the questions. `stock.title` reads
         // "Stock by location", which was this whole screen and is now one of its three views.
         title: Text(strings('stock.pageTitle')),
@@ -609,7 +609,7 @@ class _StockScreenState extends State<StockScreen> {
           if (items)
             PopupMenuButton<String>(
               tooltip: strings('stock.sortBy'),
-              icon: const Icon(Icons.swap_vert_rounded),
+              icon: const Icon(Signs.swapDown),
               initialValue: _sort,
               onSelected: (value) => setState(() => _sort = value),
               itemBuilder: (context) => [
@@ -657,14 +657,9 @@ class _StockScreenState extends State<StockScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: TextField(
+            child: FindField(
+              says: strings(lots ? 'stock.searchLotsHint' : 'stock.searchHint'),
               controller: _search,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: strings(lots ? 'stock.searchLotsHint' : 'stock.searchHint'),
-                prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                isDense: true,
-              ),
               onSubmitted: (value) => setState(() => _query = value.trim()),
             ),
           ),
@@ -816,9 +811,10 @@ class _StockScreenState extends State<StockScreen> {
       },
       itemBuilder: (context, row) => Card(
         child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
           title: Text(
             row.product,
+            textAlign: readersEdge(context),
             textDirection: directionOf(row.product),
             style: Theme.of(context).textTheme.titleMedium,
             maxLines: 2,
@@ -864,7 +860,7 @@ class _StockScreenState extends State<StockScreen> {
                         'n': formats.count(double.tryParse(row.quantity)),
                       }),
                       style: Theme.of(context).textTheme.bodyLarge
-                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                          ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
                     ),
                     // Valuation is a separate permission. Where it is withheld the row
                     // says so; a zero would read as worthless stock.
@@ -873,13 +869,16 @@ class _StockScreenState extends State<StockScreen> {
                         row.value,
                         currency: row.valueCurrency,
                         decimals: moneyDecimals([row.valueCurrencyDecimals]),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontSize: TypeStep.zero),
                       )
                     else
                       Text(
                         strings('stock.valueHidden'),
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(fontSize: 11.5, color: PremierColors.of(context).subtle),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontSize: TypeStep.zero,
+                          color: PremierColors.of(context).subtle,
+                        ),
                       ),
                   ],
                 ),
@@ -891,7 +890,8 @@ class _StockScreenState extends State<StockScreen> {
                         'reserved': formats.count(double.tryParse(row.reserved ?? '0')),
                         'available': formats.count(double.tryParse(row.available ?? '0')),
                       }),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontSize: TypeStep.zero),
                     ),
                   ),
               ],
@@ -930,9 +930,10 @@ class _StockScreenState extends State<StockScreen> {
 
         return Card(
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             title: Text(
               product,
+              textAlign: readersEdge(context),
               textDirection: directionOf(product),
               style: Theme.of(context).textTheme.titleMedium,
               maxLines: 2,
@@ -951,7 +952,8 @@ class _StockScreenState extends State<StockScreen> {
                       formats.facts([row.lot, row.sku]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontSize: TypeStep.zero),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -970,13 +972,14 @@ class _StockScreenState extends State<StockScreen> {
                           'n': formats.count(double.tryParse(row.quantity)),
                         }),
                         style: Theme.of(context).textTheme.bodyLarge
-                            ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                            ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
                       ),
                       Text(
                         // The month name is already in the reader's language, so forcing
                         // the line left to right threw the year across to the day.
                         formats.date(row.expiryDate?.toIso8601String()),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontSize: TypeStep.zero),
                       ),
                     ],
                   ),

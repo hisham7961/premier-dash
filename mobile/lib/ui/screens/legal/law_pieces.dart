@@ -14,6 +14,7 @@ import '../../../models/json.dart';
 import '../../../models/law.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart' show SectionedPage;
 import 'act_sheet.dart';
@@ -175,7 +176,7 @@ class PathCard extends StatelessWidget {
               FigureRow(
                 start: Text(saidOf(strings, step['name']) ?? '', style: theme.textTheme.bodyLarge),
                 end: switch (step['state']) {
-                  'done' => UprightIcon(Icons.check_rounded, size: 18, color: colors.positive),
+                  'done' => UprightIcon(Signs.check, size: 18, color: colors.positive),
                   'now' => StatusChip(strings('legal.law.now'), tone: colors.warning),
                   _ => const SizedBox.shrink(),
                 },

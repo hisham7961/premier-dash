@@ -132,7 +132,7 @@ class _Compared extends StatelessWidget {
       children: [
         Text(
           written('${scenario['name']}'),
-          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
         ),
         Text(
           together(strings, [
@@ -167,7 +167,7 @@ class _Line extends StatelessWidget {
 
     return PanelRow(
       children: [
-        Text(label, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+        Text(label, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
         for (final (at, cell) in listOf(line['cells']).indexed)
           FigureRow(
             start: Text(written(names[at]), style: theme.textTheme.bodyMedium),

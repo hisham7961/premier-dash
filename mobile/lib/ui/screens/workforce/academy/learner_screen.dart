@@ -10,6 +10,8 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -112,7 +114,7 @@ class _LearnerScreenState extends State<LearnerScreen> with TakesAdvice {
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           WhileUnderWay(isOn: underWay != null),
           if (underWay != null)
@@ -241,7 +243,7 @@ class _ExerciseLine extends StatelessWidget {
             runSpacing: 4,
             children: [
               if (last == null)
-                SaidMark(word('last.none'), Signal.none, Icons.question_mark_rounded)
+                SaidMark(word('last.none'), Signal.none, Signs.help)
               else
                 markFor(strings, 'answer', last['state']),
               if (one['is_of_the_office'] == true) StateChip(word('ofOffice'), Signal.none),

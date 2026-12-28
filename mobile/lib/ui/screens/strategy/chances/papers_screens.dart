@@ -12,6 +12,7 @@ import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
@@ -150,7 +151,7 @@ class _Paper extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (one['out_of_date'] != null)
           NoteBox(tone: Urgency.warning, lines: [?sentenceOf(desk.strings, one['out_of_date'])]),
@@ -600,7 +601,7 @@ class _MoneyState extends State<_Money> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         _Title(_t('money'), note: _t('moneyNote')),
         if (widget.ways.length > 1)

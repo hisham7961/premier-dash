@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/reader_pages.dart';
 import '../../../state/app_state.dart';
+import '../../kit/passage.dart';
 import '../account_kinds_screen.dart';
 import '../analytics_screens.dart' show FinanceScreen;
 import '../cash_flow_screen.dart';
@@ -121,20 +122,19 @@ Future<void> Function()? legalLink(
     if (period != null) filters.legal.choosePeriod(period);
     final screen = record ?? module.screen(auth, filters);
 
-    return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => entity == null && books == null
-            ? screen
-            : OfEntity(
-                auth: auth,
-                filters: filters,
-                entityId: entity,
-                booksOf: books,
-                ofOneCompany: _ofOneCompany.any(address.path.startsWith),
-                title: Strings.of(context)('legal.modules.${module.name}'),
-                page: (_) => screen,
-              ),
-      ),
+    return openPage<void>(
+      context,
+      entity == null && books == null
+          ? screen
+          : OfEntity(
+              auth: auth,
+              filters: filters,
+              entityId: entity,
+              booksOf: books,
+              ofOneCompany: _ofOneCompany.any(address.path.startsWith),
+              title: Strings.of(context)('legal.modules.${module.name}'),
+              page: (_) => screen,
+            ),
     );
   }
 
@@ -199,10 +199,6 @@ Future<void> Function()? _ownPage(
   return () {
     if (entity != null) workUnder(auth, filters, entity);
 
-    return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => PortalScreen.pageAt('$address', auth: auth, filters: filters),
-      ),
-    );
+    return openPage<void>(context, PortalScreen.pageAt('$address', auth: auth, filters: filters));
   };
 }

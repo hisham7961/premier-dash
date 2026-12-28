@@ -8,6 +8,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide valueText;
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../parts/said.dart';
@@ -41,7 +42,7 @@ class PlanFrame extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (inTheWay.isNotEmpty)
           SectionCard(child: SaidLines(inTheWay, title: _t(context, 'inTheWay'), isInTheWay: true)),

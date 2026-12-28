@@ -12,6 +12,7 @@ import '../../../models/compliance.dart' show together;
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../state/strategy_view.dart';
+import '../../kit/signs.dart';
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/metrics.dart' show Notice;
 import '../../widgets/primitives.dart';
@@ -184,7 +185,7 @@ class _EnterprisePageState extends State<EnterprisePage> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ViewBar(
           about: _module.about,
@@ -252,13 +253,13 @@ class _EnterprisePageState extends State<EnterprisePage> {
     return Column(
       key: ValueKey('${subject.desk}'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         // What is shown is what was there when somebody stopped the work of the company.
         if (stopped.isNotEmpty)
           Notice(
             tone: PremierColors.of(context).warning,
-            icon: Icons.pause_circle_outline_rounded,
+            icon: Signs.pause,
             title: strings('enterprise.base.tower.stopped'),
             body: strings.plural('enterprise.base.area.stopped', stopped.length, {
               'companies': together(strings, stopped),

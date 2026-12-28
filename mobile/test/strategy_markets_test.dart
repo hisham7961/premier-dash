@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Finger, River;
 import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show RowTile;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
@@ -554,9 +554,20 @@ void main() {
         // The first with a month of its own, since what is spent at the start is not drawn.
         (months.firstWhere((month) => month['month'] != null) as Map)['cash_so_far'] = '-1500000';
         await _open(tester, 'strategy.entry', at: at, answers: {'$_at/market-entries/1': answer});
-        final chart = tester.widget<LineChart>(find.byType(LineChart).first).data;
-        final lines = (chart.maxY - chart.minY) / chart.gridData.horizontalInterval!;
-        expect(lines, inInclusiveRange(2, 5));
+        final drawn = tester.widget<CustomPaint>(
+          find.descendant(of: find.byType(Finger).first, matching: find.byType(CustomPaint)).first,
+        );
+        final size = tester.getSize(find.byWidget(drawn));
+        final canvas = TestRecordingCanvas();
+        drawn.painter!.paint(canvas, size);
+        final lines = [
+          for (final one in canvas.invocations.map((one) => one.invocation))
+            if (one.memberName == #drawRect)
+              if (one.positionalArguments.first case final Rect box when box.width == size.width)
+                box.top,
+        ];
+        expect(lines, hasLength(inInclusiveRange(2, 5)));
+        expect(lines, everyElement(inInclusiveRange(0, size.height)));
       });
     }
 
@@ -569,9 +580,8 @@ void main() {
       ];
       expect(said, contains('24 estimated periods'));
       expect(said.where((words) => words.contains('measured')), isEmpty);
-      final drawn = tester.widget<LineChart>(find.byType(LineChart).first).data.lineBarsData.first;
       expect(
-        drawn.spots.every((spot) => drawn.dotData.checkToShowDot(spot, drawn)),
+        tester.widget<River>(find.byType(River).first).days.every((month) => month.isEstimate),
         isTrue,
         reason: 'every month carries the mark of an estimate',
       );

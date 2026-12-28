@@ -1,0 +1,309 @@
+/// What the parts of `lib/ui/kit` hold, whatever page they stand on.
+library;
+
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/money.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/models/metric.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart';
+
+import 'fonts.dart';
+
+Metric money(String amount, {MetricState state = MetricState.ok}) =>
+    Metric(state: state, raw: amount, currency: 'KWD', decimals: 3);
+
+Widget host(Widget child, {String locale = 'ar', bool still = false, bool dark = true}) =>
+    MaterialApp(
+      theme: dark ? AppTheme.dark() : AppTheme.light(),
+      locale: Locale(locale),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        Strings.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      builder: (context, page) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: still),
+        child: page!,
+      ),
+      home: Scaffold(
+        body: Align(alignment: Alignment.topCenter, child: child),
+      ),
+    );
+
+extension on WidgetTester {
+  /// The words of a language are there one frame after the app.
+  Future<void> show(Widget app) async {
+    await pumpWidget(app);
+    await pump();
+  }
+}
+
+/// What is written on the page just now, without what a screen reader is told.
+Iterable<String> written(WidgetTester tester) => tester
+    .widgetList<Text>(find.byType(Text))
+    .map((one) => one.data ?? one.textSpan!.toPlainText());
+
+void main() {
+  setUpAll(loadTestFonts);
+
+  group('a figure', () {
+    testWidgets('runs from the old to the new, never from zero, and is told once', (tester) async {
+      await tester.show(host(Figure(money('1000'))));
+      expect(find.text('1,000.000 KWD'), findsOneWidget, reason: 'the first one is there at once');
+      await tester.pumpWidget(host(Figure(money('2000'))));
+      final seen = <double>[];
+      for (var i = 0; i < 20; i++) {
+        final text = written(tester).single.replaceAll(RegExp('[^0-9.]'), '');
+        seen.add(double.parse(text));
+        expect(tester.getSemantics(find.byType(Text)).label, '2,000.000 KWD');
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(seen.first, 1000);
+      expect(seen.last, 2000);
+      expect(seen.every((one) => one >= 1000 && one <= 2000), isTrue);
+      expect(seen.toSet().length, greaterThan(5));
+      expect(tester.hasRunningAnimations, isFalse, reason: '240 ms and no more');
+    });
+
+    testWidgets('changes at once for whoever asked for less movement, and into another currency', (
+      tester,
+    ) async {
+      await tester.show(host(Figure(money('1000')), still: true));
+      await tester.show(host(Figure(money('2000')), still: true));
+      expect(written(tester).single, '2,000.000 KWD');
+      await tester.show(host(Figure(money('2000'))));
+      await tester.show(
+        host(const Figure(Metric(state: MetricState.ok, raw: '9', currency: 'AED', decimals: 2))),
+      );
+      expect(written(tester).single, '9.00 AED');
+    });
+
+    testWidgets('that is not known is said in words, and an estimate says so', (tester) async {
+      await tester.show(host(const Figure(Metric.missing), locale: 'en'));
+      expect(find.text('Not available'), findsOneWidget);
+      await tester.show(host(Figure(money('5', state: MetricState.estimated)), locale: 'en'));
+      expect(find.byType(EstimateMark), findsOneWidget);
+    });
+
+    test('is written with a dash and no unit where there is none', () {
+      expect(const Digits(null, unit: '%').value, isNull);
+      expect(Decimal.tryParse('x'), isNull);
+    });
+  });
+
+  for (final locale in ['ar', 'en']) {
+    testWidgets('the points of the figures of a sheet stand on one line, $locale', (tester) async {
+      tester.view
+        ..physicalSize = const Size(390, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.show(
+        host(
+          locale: locale,
+          const RowSheet(
+            children: [
+              EntryRow(name: 'AlNahda Trading Co.', figureText: '104,200.125'),
+              EntryRow(name: 'شركة الأفق', figureText: '980.000'),
+              EntryRow(name: 'Gulf', figureText: '7.500'),
+            ],
+          ),
+        ),
+      );
+      // Where the digits end is where the points stand, all having three places.
+      double endOf(String text) {
+        final box = tester.renderObject<RenderBox>(find.text(text));
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: EntryRow.figureStyle(tester.element(find.text(text)))),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        expect(box.size.width, greaterThanOrEqualTo(painter.width.floor()));
+        return tester.getTopRight(find.text(text)).dx;
+      }
+
+      final ends = ['104,200.125', '980.000', '7.500'].map(endOf).toList();
+      expect(ends.toSet(), hasLength(1));
+      // A Latin name in an Arabic list begins where the Arabic one does.
+      final names = ['AlNahda Trading Co.', 'شركة الأفق'].map((name) {
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: find.text(name), matching: find.byType(RichText)),
+        );
+        final box = paragraph.getBoxesForSelection(
+          TextSelection(baseOffset: 0, extentOffset: name.length),
+        );
+        final edge = locale == 'ar' ? box.last.right : box.first.left;
+        return paragraph.localToGlobal(Offset(edge, 0)).dx.round();
+      });
+      expect(names.toSet(), hasLength(1));
+    });
+  }
+
+  testWidgets('a tile in a tile draws no second box', (tester) async {
+    await tester.show(
+      host(
+        const Tile(
+          title: 'one',
+          child: Tile(title: 'two', child: Text('three')),
+        ),
+      ),
+    );
+    final page = find.descendant(of: find.byType(Tile), matching: find.byType(Material));
+    expect(page, findsOneWidget);
+    expect(tester.getTopRight(find.text('one')).dx, tester.getTopRight(find.text('three')).dx);
+  });
+
+  testWidgets('one line says all there is to know, and all of it in full where it is grave', (
+    tester,
+  ) async {
+    const demo = Caution(title: 'Demo', body: 'Not your business.');
+    await tester.show(host(const StateLine([demo, Caution(title: 'Old', body: 'An hour.')])));
+    expect(find.text('Demo · Old'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.text('Demo · Old')).label,
+      contains('Not your business.'),
+      reason: 'whoever hears the page hears it at once',
+    );
+    await tester.tap(find.byType(StateLine));
+    await tester.pumpAndSettle();
+    expect(find.text('Not your business.'), findsOneWidget);
+    expect(find.text('An hour.'), findsOneWidget);
+
+    await tester.show(
+      host(
+        const StateLine([
+          Caution(title: 'Never read', body: 'Nothing is known.', isGrave: true),
+          demo,
+        ], key: Key('2')),
+      ),
+    );
+    expect(find.text('Nothing is known.'), findsOneWidget);
+  });
+
+  testWidgets('a segment moves with a touch that is felt, and the chosen one is said', (
+    tester,
+  ) async {
+    final felt = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
+      if (call.method == 'HapticFeedback.vibrate') felt.add(call.arguments);
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    var chosen = 1;
+    await tester.show(
+      host(
+        StatefulBuilder(
+          builder: (context, set) => Segments(
+            choices: const [(1, 'Month'), (2, 'Year')],
+            chosen: chosen,
+            onChoose: (now) => set(() => chosen = now),
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(InkWell).first).height, greaterThanOrEqualTo(44));
+    await tester.tap(find.text('Year'));
+    await tester.pumpAndSettle();
+    expect(chosen, 2);
+    expect(felt, ['HapticFeedbackType.selectionClick']);
+    // The chosen one does nothing when it is pressed again.
+    await tester.tap(find.text('Year'));
+    expect(felt, hasLength(1));
+  });
+
+  testWidgets('each of a few is as wide as its words, and all of them are in sight', (
+    tester,
+  ) async {
+    await tester.show(
+      host(
+        Segments(
+          choices: const [(7, '7 days'), (30, '30 days'), (90, '90 days')],
+          chosen: 30,
+          onChoose: (_) {},
+        ),
+      ),
+    );
+    for (final words in ['7 days', '30 days', '90 days']) {
+      expect(find.text(words).hitTestable(), findsOneWidget, reason: words);
+      expect(
+        tester
+            .getSize(find.ancestor(of: find.text(words), matching: find.byType(InkWell)).first)
+            .width,
+        lessThan(130),
+        reason: words,
+      );
+    }
+  });
+
+  testWidgets('a button under way keeps its place and is not pressed twice', (tester) async {
+    var pressed = 0;
+    await tester.show(host(Act('Save', isUnderWay: true, onPressed: () => pressed++)));
+    await tester.tap(find.text('Save'));
+    expect(pressed, 0);
+    expect(tester.getSize(find.byType(Act)).height, greaterThanOrEqualTo(44));
+  });
+
+  testWidgets('what is done is said with a way back', (tester) async {
+    var back = false;
+    await tester.show(
+      host(
+        Builder(
+          builder: (context) =>
+              Act('go', onPressed: () => toast(context, 'Archived', onUndo: () => back = true)),
+        ),
+        locale: 'en',
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    expect(find.text('Archived'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    expect(back, isTrue);
+  });
+
+  testWidgets('a sheet opens half way, follows the finger up, and closes by its button', (
+    tester,
+  ) async {
+    await tester.show(
+      host(
+        Builder(
+          builder: (context) => Act(
+            'go',
+            onPressed: () => openSheet<void>(
+              context,
+              title: 'Companies',
+              builder: (_) => const SizedBox(
+                height: 1200,
+                child: Align(alignment: Alignment.topCenter, child: Text('inside')),
+              ),
+            ),
+          ),
+        ),
+        locale: 'en',
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    final half = tester.getTopLeft(find.text('Companies')).dy;
+    expect(half, greaterThan(200));
+    await tester.drag(find.text('inside'), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Companies')).dy, lessThan(100));
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Companies'), findsNothing);
+  });
+}

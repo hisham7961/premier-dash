@@ -1,0 +1,190 @@
+/// Photograph the whole app, frame and all, on a phone or a tablet of any width, answered by a running
+/// server. `live_shots.dart` draws one page alone; this one starts the app, goes where it is told the way
+/// a person or a notice would, and takes the picture with true shadows and the app's own letters.
+///
+///   cd mobile && SHOT_BASE=http://127.0.0.1:8296 SHOT_TOKENS=/path/tokens.json SHOT_DIR=/path/pictures \
+///     SHOT_PAGES='tab:0,tab:2,/legal/closing/2' SHOT_CORNERS=ar-dark-390,en-light-1024 \
+///     flutter test --update-goldens test/live_pages.dart
+///
+/// `SHOT_PAGES`    `tab:0` is a place of the bar, `menu:words` a row of the menu, `start:signedOut` a stage of
+///                 the way in, anything that starts with a slash an address
+/// `SHOT_CORNERS`  language, theme and width, and a text size where it is not 1: `ar-dark-390-1.5`
+/// `SHOT_AS`       whose token, `owner` unless said otherwise
+/// `SHOT_HEIGHT`   844 unless said otherwise; a taller one shows more of the page
+/// `SHOT_TAP`      texts to press once the page is up, separated by `|`; one that starts with `key:` is a key
+/// `SHOT_DRAG`     how far to scroll once the page is up
+/// `SHOT_NAME`     put before the name of every picture
+///
+/// Not named `*_test.dart`: it asserts nothing about how a page looks.
+library;
+
+import 'dart:async';
+import 'dart:io';
+
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/app.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/bar.dart' show PlaceKey;
+import 'package:premier_dashboard/ui/screens/notice_pieces.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fonts.dart';
+import 'live_app.dart';
+
+final _env = Platform.environment;
+final _directory = _env['SHOT_DIR'] ?? '${Directory.current.path}/test/shots';
+
+void main() {
+  setUpAll(loadTestFonts);
+
+  final corners = (_env['SHOT_CORNERS'] ?? 'ar-dark-390').split(',');
+  final height = double.parse(_env['SHOT_HEIGHT'] ?? '844');
+
+  for (final name in (_env['SHOT_PAGES'] ?? 'tab:0').split(',')) {
+    for (final corner in corners) {
+      testWidgets('$name ($corner)', (tester) async {
+        final [locale, theme, wide, ...scale] = corner.split('-');
+        debugDisableShadows = false;
+        SharedPreferences.setMockInitialValues({
+          'premier.server_base': 'https://fixtures.test/api/v1',
+          'premier.locale': locale,
+          'premier.theme': theme,
+        });
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (_) async => null,
+        );
+        DateFormat.useNativeDigitsByDefaultFor('ar', false);
+        tester.view
+          ..physicalSize = Size(double.parse(wide), height) * 2
+          ..devicePixelRatio = 2
+          // A telephone has a clock above the page and a line to swipe beneath it.
+          ..padding = const FakeViewPadding(top: 47 * 2, bottom: 26 * 2)
+          ..viewPadding = const FakeViewPadding(top: 47 * 2, bottom: 26 * 2);
+        addTearDown(tester.view.reset);
+
+        final client = LiveClient();
+        final auth = AuthController(
+          store: LiveStore(liveTokens()[_env['SHOT_AS'] ?? 'owner'] as String?),
+          httpClient: client,
+        );
+        final (filters, settings) = (FiltersController(), SettingsController());
+        await settings.load();
+        await auth.bootstrap(biometricRequired: false);
+        auth
+          ..setApiLocale(locale)
+          ..companiesInScope = (() => filters.companyIds)
+          ..companiesOnShow = (() => filters.companiesOnShow);
+        final stage = name.startsWith('start:')
+            ? AuthStage.values.byName(name.substring(6))
+            : auth.stage;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            debugShowCheckedModeBanner: false,
+            navigatorKey: auth.navigatorKey,
+            scaffoldMessengerKey: auth.messengerKey,
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            themeMode: settings.themeMode,
+            locale: Locale(locale),
+            supportedLocales: const [Locale('ar'), Locale('en')],
+            localizationsDelegates: const [
+              Strings.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(double.parse(scale.firstOrNull ?? '1'))),
+              child: child!,
+            ),
+            home: homeFor(stage: stage, auth: auth, filters: filters, settings: settings),
+          ),
+        );
+
+        Future<void> settle() async {
+          for (var i = 0; i < 14; i++) {
+            await tester.pump(const Duration(milliseconds: 120));
+          }
+        }
+
+        Future<void> press(Finder what) async {
+          if (what.evaluate().isEmpty) fail('nothing to press: $what');
+          final here = what.hitTestable();
+          final one = here.evaluate().isEmpty ? what.last : here.first;
+          await tester.ensureVisible(one);
+          await tester.pump(const Duration(milliseconds: 60));
+          await tester.tap(one, warnIfMissed: false);
+          await settle();
+        }
+
+        await settle();
+        if (name.startsWith('tab:')) {
+          final at = int.parse(name.substring(4));
+          if (at > 0) await press(find.byType(PlaceKey).at(at));
+        } else if (name.startsWith('menu:')) {
+          await press(find.byType(PlaceKey).last);
+          await press(find.text(name.substring(5)));
+        } else if (name.startsWith('/')) {
+          final follow = followNotice(
+            auth.navigatorKey.currentContext!,
+            {'deep_link': name},
+            auth: auth,
+            filters: filters,
+          );
+          if (follow == null) fail('the app has no page at $name');
+          unawaited(follow());
+          await settle();
+        }
+        for (final words in (_env['SHOT_TAP'] ?? '').split('|').where((one) => one.isNotEmpty)) {
+          await press(
+            words.startsWith('key:')
+                ? find.byKey(Key(words.substring(4)))
+                : find.textContaining(words),
+          );
+        }
+        if (double.tryParse(_env['SHOT_DRAG'] ?? '') case final far?) {
+          await tester.dragFrom(Offset(double.parse(wide) / 2, height * 0.7), Offset(0, -far));
+          await settle();
+        }
+
+        // Faces and plans are read and drawn outside the clock of a test.
+        for (var i = 0; i < 8; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+          await tester.pump(const Duration(milliseconds: 60));
+        }
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            Uri.file(
+              '$_directory/${_env['SHOT_NAME'] ?? ''}${name.replaceAll(RegExp(r'[\s/:]+'), '-')}-$corner.png',
+            ),
+          ),
+        );
+        // What a page broke is said, and the picture is there all the same.
+        for (Object? wrong; (wrong = tester.takeException()) != null;) {
+          // ignore: avoid_print
+          print('BROKE $name ($corner): ${'$wrong'.split('\n').take(6).join(' / ')}');
+        }
+        for (final one in client.refused) {
+          // ignore: avoid_print
+          print('REFUSED $name ($corner): $one');
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(minutes: 3));
+        debugDisableShadows = true;
+      });
+    }
+  }
+}

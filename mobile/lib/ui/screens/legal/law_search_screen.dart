@@ -119,7 +119,7 @@ class _Rules extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         Panel(
           title: w('rules.title'),

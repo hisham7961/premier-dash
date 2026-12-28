@@ -114,7 +114,7 @@ class _TreatiesState extends State<_Treaties> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ChoiceMenu<String>(
           label: said('seenFrom'),
@@ -175,7 +175,7 @@ class _TreatiesState extends State<_Treaties> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: strings('legal.crossBorder.treaty.lead'),

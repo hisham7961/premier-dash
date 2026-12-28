@@ -19,6 +19,8 @@ import '../../models/metric.dart';
 import '../../models/records.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../widgets/metrics.dart';
 import '../widgets/own_page.dart';
 import '../widgets/performance.dart';
@@ -164,7 +166,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       auth: widget.auth,
       page: widget.kind.name,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: HeadBar(
           title: ScreenTitle(widget.title),
           actions: [
             if (widget.filters != null && widget.askKind != null)
@@ -193,7 +195,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             }
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              padding: pageRoom(context),
               children: switch (kind) {
                 RecordKind.order => _order(context, data),
                 RecordKind.invoice => _invoice(context, data),
@@ -378,7 +380,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           Text(
             strings('ledger.note'),
             style: theme.textTheme.bodySmall?.copyWith(
-              fontSize: 11.5,
+              fontSize: TypeStep.zero,
               color: PremierColors.of(context).subtle,
             ),
           ),
@@ -403,7 +405,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                 Expanded(
                   child: Text(
                     strings('ledger.balanceShown'),
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                    style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -412,8 +414,8 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                   currency: '${ledger['currency'] ?? ''}',
                   decimals: decimals,
                   style: theme.textTheme.bodyLarge?.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontSize: TypeStep.one,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -488,8 +490,10 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                     padding: const EdgeInsets.only(top: 6),
                     child: ProseText(
                       '${remark[strings.locale.languageCode] ?? remark['en'] ?? ''}',
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: 11.5, color: PremierColors.of(context).subtle),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontSize: TypeStep.zero,
+                        color: PremierColors.of(context).subtle,
+                      ),
                     ),
                   ),
               ],
@@ -603,7 +607,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
               Text(
                 strings('products.catalogueCost'),
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: PremierColors.of(context).subtle, fontSize: 11.5),
+                    ?.copyWith(color: PremierColors.of(context).subtle, fontSize: TypeStep.zero),
               ),
             ],
           ],
@@ -656,7 +660,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
               currency: data['currency'] as String?,
               decimals: moneyDecimals([data['currency_decimals']]),
               style: Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                  ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
             ),
           ),
           (strings('payments.state'), _text(strings.or('payments.states.$state', state))),
@@ -852,7 +856,7 @@ class _Value extends StatelessWidget {
     text,
     textAlign: TextAlign.end,
     textDirection: directionOf(text),
-    style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+    style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
   );
 }
 
@@ -960,14 +964,14 @@ class _Totals extends StatelessWidget {
               Expanded(
                 child: Text(
                   total.$1,
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500),
                 ),
               ),
               MoneyText(
                 total.$2,
                 currency: currency,
                 decimals: moneyDecimals([decimals]),
-                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500),
               ),
             ],
           ),
@@ -986,7 +990,10 @@ class _Totals extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               footnote!.$5,
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11.5),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.subtle,
+                fontSize: TypeStep.zero,
+              ),
             ),
           ],
         ],
@@ -1018,7 +1025,7 @@ class _Unavailable extends StatelessWidget {
           Text(
             title,
             style: Theme.of(context).textTheme.bodyLarge
-                ?.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
+                ?.copyWith(fontSize: TypeStep.one, fontWeight: FontWeight.w500),
           ),
           if (body.isNotEmpty) ...[
             const SizedBox(height: 4),
@@ -1060,10 +1067,11 @@ class _Allocation extends StatelessWidget {
                     Flexible(
                       child: Text(
                         number,
+                        textAlign: readersEdge(context),
                         textDirection: directionOf(number),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+                        style: theme.textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
                       ),
                     ),
                     // The reconciliation names a journal item whose invoice is not in the
@@ -1081,7 +1089,7 @@ class _Allocation extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       formats.date(row['invoice_date'] as String?),
-                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                     ),
                   ),
               ],
@@ -1092,7 +1100,10 @@ class _Allocation extends StatelessWidget {
             row['allocated_company'],
             currency: row['company_currency'] as String?,
             decimals: moneyDecimals([row['company_currency_decimals']]),
-            style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontSize: TypeStep.one,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),
@@ -1130,7 +1141,7 @@ class _Movement extends StatelessWidget {
                 child: Text(
                   name,
                   textDirection: directionOf(name),
-                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13.5),
+                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
                 ),
               ),
               if (line['is_return'] == true)
@@ -1148,7 +1159,7 @@ class _Movement extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 '${line['sku']}',
-                style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
               ),
             ),
           const SizedBox(height: 4),
@@ -1161,8 +1172,8 @@ class _Movement extends StatelessWidget {
                     'ordered': formats.count(demanded),
                   }),
                   style: theme.textTheme.bodyLarge?.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontSize: TypeStep.one,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
@@ -1213,14 +1224,14 @@ class _LedgerLine extends StatelessWidget {
                 Text(
                   label,
                   textDirection: directionOf(label),
-                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13),
+                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
                 ),
                 if (line['account_code'] != null)
                   Text(
                     '${line['account_code']}',
                     textDirection: TextDirection.ltr,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 11,
+                      fontSize: TypeStep.zero,
                       letterSpacing: 0.3,
                       color: PremierColors.of(context).subtle,
                     ),
@@ -1237,14 +1248,14 @@ class _LedgerLine extends StatelessWidget {
               Text(
                 Strings.of(context)(isDebit ? 'ledger.debit' : 'ledger.credit'),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  fontSize: 10.5,
+                  fontSize: TypeStep.zero,
                   color: PremierColors.of(context).subtle,
                 ),
               ),
               MoneyText(
                 isDebit ? line['debit'] : line['credit'],
                 decimals: decimals,
-                style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13),
+                style: theme.textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
               ),
             ],
           ),
@@ -1297,7 +1308,7 @@ class _Line extends StatelessWidget {
     Widget aside(List<String> facts) => FactsLine(
       facts,
       style: theme.textTheme.bodySmall?.copyWith(
-        fontSize: 11,
+        fontSize: TypeStep.zero,
         color: PremierColors.of(context).subtle,
       ),
     );
@@ -1311,7 +1322,7 @@ class _Line extends StatelessWidget {
             description,
             textDirection: directionOf(description),
             style: theme.textTheme.bodyLarge?.copyWith(
-              fontSize: 13.5,
+              fontSize: TypeStep.one,
               fontStyle: isNote ? FontStyle.italic : FontStyle.normal,
             ),
           ),
@@ -1327,7 +1338,7 @@ class _Line extends StatelessWidget {
                 sku,
                 textDirection: TextDirection.ltr,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  fontSize: 11,
+                  fontSize: TypeStep.zero,
                   letterSpacing: 0.3,
                   color: PremierColors.of(context).subtle,
                 ),
@@ -1359,7 +1370,7 @@ class _Line extends StatelessWidget {
                         MoneyText(
                           quantity.decimal,
                           decimals: quantity.displayDecimals,
-                          style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                          style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                         ),
                         // Forty boxes is not forty pieces. The unit carries its own direction:
                         // the figures around it are left-to-right and its name may not be.
@@ -1378,7 +1389,7 @@ class _Line extends StatelessWidget {
                                 textDirection: directionOf(unit),
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  fontSize: 11.5,
+                                  fontSize: TypeStep.zero,
                                   color: PremierColors.of(context).subtle,
                                 ),
                               ),
@@ -1392,17 +1403,20 @@ class _Line extends StatelessWidget {
                               child: Text(
                                 '—',
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  fontSize: 11.5,
+                                  fontSize: TypeStep.zero,
                                   color: PremierColors.of(context).subtle,
                                 ),
                               ),
                             ),
                           ),
-                        Text(' × ', style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5)),
+                        Text(
+                          ' × ',
+                          style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
+                        ),
                         MoneyText(
                           netUnitPrice,
                           decimals: moneyDecimals([line['currency_decimals'], decimals]),
-                          style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                          style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                         ),
                       ],
                     ),
@@ -1412,8 +1426,8 @@ class _Line extends StatelessWidget {
                     currency: currency,
                     decimals: moneyDecimals([line['currency_decimals'], decimals]),
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontSize: TypeStep.one,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],

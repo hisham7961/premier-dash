@@ -10,6 +10,7 @@ import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/panes.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -223,7 +224,7 @@ class _FileState extends State<_File> with Acts {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         _lead(context, strings),
         if (widget.desk.every)
@@ -243,12 +244,12 @@ class _FileState extends State<_File> with Acts {
         else
           FigureStrip(
             figures: [
-              Figure(
+              StripFigure(
                 strings('legal.case.openCases'),
                 counted(meta['open']),
                 kind: MetricKind.count,
               ),
-              Figure(
+              StripFigure(
                 strings('legal.case.late'),
                 late,
                 kind: MetricKind.count,
@@ -260,12 +261,12 @@ class _FileState extends State<_File> with Acts {
                         bringIntoView(_list);
                       },
               ),
-              Figure(
+              StripFigure(
                 strings('legal.case.withoutDeadline'),
                 counted(meta['no_deadline']),
                 kind: MetricKind.count,
               ),
-              Figure(
+              StripFigure(
                 strings('legal.case.proposals'),
                 counted(meta['proposals']),
                 kind: MetricKind.count,
@@ -407,7 +408,7 @@ class _Rows extends StatelessWidget {
 
     if (hiddenIn(answer) > 0) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+        padding: pageRoom(context),
         child: HiddenByOpening(
           hiddenIn(answer),
           opensWith: strings('legal.risk.show.open'),
@@ -418,7 +419,7 @@ class _Rows extends StatelessWidget {
 
     if (rowsOf(answer['data']).isEmpty) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+        padding: pageRoom(context),
         child: StateBlock(
           state: LoadState.empty,
           body: strings(
@@ -448,7 +449,7 @@ class _Rows extends StatelessWidget {
             children: [
               Text(
                 caseName(strings, one),
-                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
               ),
               if (desk.whose(strings, one) case final whose?) WhoseLine(whose),
               Wrap(

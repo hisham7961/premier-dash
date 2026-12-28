@@ -20,6 +20,10 @@ import '../../l10n/strings.dart';
 import '../../models/insights.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/sheet.dart';
+import '../kit/signs.dart';
 import '../widgets/figure_text.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -55,76 +59,11 @@ class _InsightsScreenState extends State<InsightsScreen> {
 
   /// Files what the owner decided about a finding, or withdraws it when the same choice is
   /// pressed again.
-  ///
-  /// What is stored is the finding's identity, never its figures — opening it next week
-  /// measures the period afresh. A follow-up may carry a date or not, and declining the date
-  /// files a follow-up without one rather than cancelling the decision.
   Future<void> _decide(Insight insight, String state) async {
-    final strings = Strings.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final already = insight.decision?.state == state;
-
-    if (insight.periodStart == null || insight.periodEnd == null) return;
-
-    String? followUp;
-    if (!already && state == 'follow_up') {
-      followUp = await _askForDate();
-      if (!mounted) return;
-    }
-
-    try {
-      if (already) {
-        // Withdrawing needs the stored row's id, which a finding does not carry: the book is
-        // asked for the row with this finding's own fingerprint.
-        final book = await widget.auth.intelligence.decisions();
-        final row = book.decisions
-            .where((candidate) => candidate.fingerprint == insight.fingerprint)
-            .firstOrNull;
-        if (row != null) await widget.auth.intelligence.forget(row.id);
-        if (!mounted) return;
-        messenger.showSnackBar(SnackBar(content: Text(strings('insights.decision.withdrawn'))));
-      } else {
-        await widget.auth.intelligence.decide(
-          kind: insight.kind,
-          subject: insight.subject,
-          state: state,
-          periodStart: insight.periodStart!,
-          periodEnd: insight.periodEnd!,
-          companies: insight.companyIds,
-          followUpOn: followUp,
-        );
-        if (!mounted) return;
-        messenger.showSnackBar(SnackBar(content: Text(strings('insights.decision.filed.$state'))));
-      }
-
-      await _view.currentState?.refresh();
-    } on ApiException catch (cause) {
-      if (!mounted) return;
-      messenger.showSnackBar(SnackBar(content: Text(cause.message)));
-    }
-  }
-
-  /// Asks for a date to come back on. An empty answer is a follow-up without one, which the
-  /// book sorts after the dated rows rather than treating as overdue.
-  Future<String?> _askForDate() async {
-    final strings = Strings.of(context);
-    // The business day, for the same reason the decisions book uses it: `firstDate` is what
-    // decides whether today itself can be picked, and a reader in a timezone ahead of the
-    // business was offered a "today" the business has not reached.
-    final today = Formats.toBusiness(DateTime.now());
-
-    final chosen = await showDatePicker(
-      context: context,
-      initialDate: today.add(const Duration(days: 7)),
-      firstDate: today,
-      lastDate: DateTime(today.year + 2, today.month, today.day),
-      helpText: strings('insights.decision.whenPrompt'),
-    );
-
-    if (chosen == null) return null;
-    final month = '${chosen.month}'.padLeft(2, '0');
-    final day = '${chosen.day}'.padLeft(2, '0');
-    return '${chosen.year}-$month-$day';
+    final isDone = insight.decision?.state == state
+        ? await withdrawDecision(context, widget.auth, insight)
+        : await fileDecision(context, widget.auth, insight, state);
+    if (isDone && mounted) await _view.currentState?.refresh();
   }
 
   @override
@@ -132,7 +71,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('insights.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -144,6 +83,92 @@ class _InsightsScreenState extends State<InsightsScreen> {
       ),
     );
   }
+}
+
+/// Files what the owner decided about a finding, and says so. True where it was taken.
+///
+/// What is stored is the finding's identity, never its figures — opening it next week
+/// measures the period afresh. A follow-up may carry a date or not, and declining the date
+/// files a follow-up without one rather than cancelling the decision.
+Future<bool> fileDecision(
+  BuildContext context,
+  AuthController auth,
+  Insight insight,
+  String state, {
+  VoidCallback? onUndo,
+}) async {
+  if (insight.periodStart == null || insight.periodEnd == null) return false;
+  final strings = Strings.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+
+  final followUp = state == 'follow_up' ? await _askForDate(context) : null;
+  if (!context.mounted) return false;
+
+  try {
+    await auth.intelligence.decide(
+      kind: insight.kind,
+      subject: insight.subject,
+      state: state,
+      periodStart: insight.periodStart!,
+      periodEnd: insight.periodEnd!,
+      companies: insight.companyIds,
+      followUpOn: followUp,
+    );
+    if (context.mounted) {
+      toast(context, strings('insights.decision.filed.$state'), on: messenger, onUndo: onUndo);
+    }
+
+    return true;
+  } on ApiException catch (cause) {
+    if (context.mounted) toast(context, cause.message, on: messenger, isRefused: true);
+
+    return false;
+  }
+}
+
+/// Takes back what was decided about a finding, which is then found again the next time the checks run.
+Future<bool> withdrawDecision(BuildContext context, AuthController auth, Insight insight) async {
+  final strings = Strings.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+
+  try {
+    // Withdrawing needs the stored row's id, which a finding does not carry: the book is
+    // asked for the row with this finding's own fingerprint.
+    final book = await auth.intelligence.decisions();
+    final row = book.decisions
+        .where((candidate) => candidate.fingerprint == insight.fingerprint)
+        .firstOrNull;
+    if (row != null) await auth.intelligence.forget(row.id);
+    if (context.mounted) toast(context, strings('insights.decision.withdrawn'), on: messenger);
+
+    return true;
+  } on ApiException catch (cause) {
+    if (context.mounted) toast(context, cause.message, on: messenger, isRefused: true);
+
+    return false;
+  }
+}
+
+/// Asks for a date to come back on. An empty answer is a follow-up without one, which the
+/// book sorts after the dated rows rather than treating as overdue.
+Future<String?> _askForDate(BuildContext context) async {
+  // The business day, for the same reason the decisions book uses it: `firstDate` is what
+  // decides whether today itself can be picked, and a reader in a timezone ahead of the
+  // business was offered a "today" the business has not reached.
+  final today = Formats.toBusiness(DateTime.now());
+
+  final chosen = await showDatePicker(
+    context: context,
+    initialDate: today.add(const Duration(days: 7)),
+    firstDate: today,
+    lastDate: DateTime(today.year + 2, today.month, today.day),
+    helpText: Strings.of(context)('insights.decision.whenPrompt'),
+  );
+
+  if (chosen == null) return null;
+  final month = '${chosen.month}'.padLeft(2, '0');
+  final day = '${chosen.day}'.padLeft(2, '0');
+  return '${chosen.year}-$month-$day';
 }
 
 class _Body extends StatelessWidget {
@@ -169,7 +194,7 @@ class _Body extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         Text(
           strings('insights.subtitle'),
@@ -179,7 +204,7 @@ class _Body extends StatelessWidget {
 
         // What was looked at, before what was found: it is the frame the findings sit in.
         Wrap(
-          spacing: 14,
+          spacing: Space.two,
           runSpacing: 4,
           children: [
             Text(
@@ -191,7 +216,7 @@ class _Body extends StatelessWidget {
                 strings.plural('insights.urgentCount', answer.urgent),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: PremierColors.of(context).negative,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             if (answer.notable > 0)
@@ -347,9 +372,9 @@ class _FindingState extends State<_Finding> {
 
     // A direction is an arrow and a word, never a colour on its own.
     final arrow = switch (insight.direction) {
-      'up' => Icons.arrow_drop_up_rounded,
-      'down' => Icons.arrow_drop_down_rounded,
-      _ => Icons.remove_rounded,
+      'up' => Signs.up,
+      'down' => Signs.down,
+      _ => Signs.remove,
     };
 
     return SectionCard(

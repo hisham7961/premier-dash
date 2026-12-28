@@ -13,6 +13,7 @@ import '../../../../data/enterprise/views_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/enterprise_view.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -127,7 +128,7 @@ class ViewPage extends StatelessWidget {
       askForRows: isOld ? null : question.askForRows,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           OldNote(reply.envelope),
           CoverageLine(told),

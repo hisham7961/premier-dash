@@ -74,6 +74,7 @@ class StockItemRow extends StatelessWidget {
           item.product.isEmpty ? '—' : item.product,
           // A product's name is the business's own text, laid out the way it was typed, so an
           // English name in an Arabic list is not trimmed from the wrong end.
+          textAlign: readersEdge(context),
           textDirection: directionOf(item.product),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
@@ -97,7 +98,7 @@ class StockItemRow extends StatelessWidget {
                         textDirection: TextDirection.ltr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                        style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                       ),
                     ),
                 ],
@@ -109,7 +110,7 @@ class StockItemRow extends StatelessWidget {
               // end of the line — a clipped figure is not a smaller figure, it is a different
               // one.
               Wrap(
-                spacing: 14,
+                spacing: Space.two,
                 runSpacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
@@ -134,7 +135,7 @@ class StockItemRow extends StatelessWidget {
                               value.amount,
                               currency: value.currency,
                               decimals: moneyDecimals([value.currencyDecimals]),
-                              style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
+                              style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                             ),
                           )
                         : _Figure(
@@ -155,7 +156,10 @@ class StockItemRow extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     strings.plural('stock.valuePartial', value.rowsWithoutValue),
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 11, color: colors.warning),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: TypeStep.zero,
+                      color: colors.warning,
+                    ),
                   ),
                 ),
               const SizedBox(height: 6),
@@ -172,7 +176,7 @@ class StockItemRow extends StatelessWidget {
                       // three lines would be the breakdown contradicting its own summary.
                       strings('stock.placesCount', {'n': formats.count(item.places.length)}),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 11.5,
+                        fontSize: TypeStep.zero,
                         color: colors.subtle,
                       ),
                     ),
@@ -241,7 +245,7 @@ class _Figure extends StatelessWidget {
                 style: (emphasis ? theme.textTheme.bodyLarge : theme.textTheme.bodyMedium)
                     ?.copyWith(
                       fontSize: emphasis ? 15 : 13.5,
-                      fontWeight: emphasis ? FontWeight.w700 : FontWeight.w600,
+                      fontWeight: emphasis ? FontWeight.w500 : FontWeight.w500,
                       color: muted ? colors.subtle : null,
                       fontFeatures: muted ? null : const [FontFeature.tabularFigures()],
                     ),
@@ -251,7 +255,10 @@ class _Figure extends StatelessWidget {
                 Text(
                   unit!,
                   textDirection: directionOf(unit!),
-                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 11, color: colors.subtle),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: TypeStep.zero,
+                    color: colors.subtle,
+                  ),
                 ),
               ],
             ],

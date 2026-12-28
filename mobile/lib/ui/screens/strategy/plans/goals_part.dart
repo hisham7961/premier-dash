@@ -11,6 +11,7 @@ import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' hide valueText;
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -54,7 +55,7 @@ class GoalCards extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 14,
+    spacing: Space.two,
     children: [
       for (final one in objectives) _objective(context, one),
       if (isWithheld(scorecard['withheld'])) PageNote(withheldNote(context)),
@@ -263,7 +264,7 @@ class ObjectivesScreen extends StatelessWidget {
               ? NoPlans(_t(context, 'noPlans'), desk: desk)
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 14,
+                  spacing: Space.two,
                   children: [for (final one in plans) ..._plan(context, one, desk)],
                 ),
         ),

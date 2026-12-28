@@ -8,6 +8,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../parts/asking.dart' show QuietLine;
 import 'step_asks.dart';
@@ -65,11 +66,11 @@ class _Level extends StatelessWidget {
       checked: isChosen,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Corner.inner),
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(Corner.inner),
             border: Border.all(
               color: isChosen ? colors.brand : theme.dividerColor,
               width: isChosen ? 2 : 1,
@@ -80,7 +81,7 @@ class _Level extends StatelessWidget {
             spacing: 12,
             children: [
               UprightIcon(
-                isChosen ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                isChosen ? Signs.picked : Signs.circle,
                 size: 22,
                 color: isChosen ? colors.brand : colors.muted,
               ),

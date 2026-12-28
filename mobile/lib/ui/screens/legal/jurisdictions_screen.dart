@@ -93,7 +93,7 @@ class _PlacesState extends State<_Places> {
         padding: const EdgeInsets.symmetric(vertical: 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             StateBlock(
               state: LoadState.empty,
@@ -113,7 +113,7 @@ class _PlacesState extends State<_Places> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: strings('legal.place.withLaw'),

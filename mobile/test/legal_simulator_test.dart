@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/scenario_compare_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/scenario_screen.dart';
@@ -330,7 +331,7 @@ void main() {
     expect(page.says('One destination is named twice'), isTrue);
     expect(_wrote(page), isFalse);
 
-    await tester.tap(find.byIcon(Icons.close_rounded).at(1));
+    await tester.tap(find.byIcon(Signs.close).at(1));
     await page.settle();
     await sells(page, 'Kuwait');
     await page.tap('Save and work it out');

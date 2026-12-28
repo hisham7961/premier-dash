@@ -8,6 +8,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide valueText;
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/metrics.dart' show TrendChart;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -42,7 +43,7 @@ class HealthScreen extends StatelessWidget {
           load: desk.repository.health,
           builder: (context, told) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: [
               if (told['is_shown'] == true) ...[
                 ScoreCard(

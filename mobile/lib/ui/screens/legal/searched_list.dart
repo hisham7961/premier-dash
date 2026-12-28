@@ -9,8 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart' hide Figure;
 import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -143,10 +143,10 @@ class _SearchedListState extends State<SearchedList> {
     final strings = Strings.of(context);
     final view = viewOf(widget.views, _filters);
 
-    Figure figure(ViewCount one) {
+    StripFigure figure(ViewCount one) {
       final metric = counted(one.count);
 
-      return Figure(
+      return StripFigure(
         widget.viewName(one.view),
         metric,
         kind: MetricKind.count,
@@ -226,6 +226,11 @@ class SearchField extends StatefulWidget {
 }
 
 class _SearchFieldState extends State<SearchField> {
+  static const _pill = OutlineInputBorder(
+    borderRadius: BorderRadius.all(Radius.circular(Corner.pill)),
+    borderSide: BorderSide.none,
+  );
+
   late final _words = TextEditingController(text: widget.value);
   Timer? _pause;
 
@@ -261,14 +266,21 @@ class _SearchFieldState extends State<SearchField> {
         _pause = Timer(const Duration(milliseconds: 400), () => _tell(words));
       },
       decoration: InputDecoration(
-        labelText: widget.label,
-        hintText: widget.hint,
-        hintMaxLines: 2,
-        prefixIcon: const Icon(Icons.search_rounded, size: 20),
+        // What can be looked for stands in the pill, and what may be written there beneath it.
+        hintText: widget.label,
+        helperText: widget.hint.isEmpty ? null : widget.hint,
+        prefixIcon: const Icon(Signs.search, size: 20),
+        fillColor: Ground.raised(context),
+        border: _pill,
+        enabledBorder: _pill,
+        focusedBorder: _pill.copyWith(
+          borderSide: BorderSide(color: context.shades.signalInk, width: 2),
+        ),
+        contentPadding: const EdgeInsets.symmetric(vertical: Space.three, horizontal: Space.four),
         suffixIcon: written.text.isEmpty
             ? null
             : IconButton(
-                icon: const Icon(Icons.close_rounded, size: 18),
+                icon: const Icon(Signs.close, size: 18),
                 tooltip: Strings.of(context)('app.clear'),
                 onPressed: () {
                   _words.clear();
@@ -301,7 +313,7 @@ class NarrowedBy extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
         ),
         onPressed: onMore,
-        icon: const Icon(Icons.tune_rounded, size: 18),
+        icon: const Icon(Signs.tune, size: 18),
         label: Text(Strings.of(context)('filters.title')),
       ),
       for (final MapEntry(key: name, value: words) in said.entries)
@@ -547,7 +559,7 @@ class PagedRowsState extends State<PagedRows> with Acts {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       if (widget.empty case final said? when _rows.isEmpty)
-        Padding(padding: const EdgeInsets.fromLTRB(16, 20, 16, 28), child: said),
+        Padding(padding: pageRoom(context), child: said),
       if (_rows.isNotEmpty) ?widget.head?.call(_rows),
       if (_rows.isEmpty ? null : widget.together?.call(_rows) case final drawn?)
         drawn

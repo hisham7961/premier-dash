@@ -9,6 +9,7 @@ import '../../../../data/strategy/group_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show refusalsOf;
 import '../../legal/compliance_pieces.dart';
@@ -128,7 +129,7 @@ class _GroupBodyState extends State<GroupBody> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (widget.current case final current?) _Sisters(desk, current: current),
         ValueListenableBuilder<Json?>(

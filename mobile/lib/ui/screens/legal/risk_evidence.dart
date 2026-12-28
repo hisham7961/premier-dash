@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'choosing.dart';
@@ -41,7 +42,7 @@ class RiskEvidence extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         Panel(
           title: strings('legal.risk.evidence.title'),
@@ -157,7 +158,7 @@ class RiskEvidence extends StatelessWidget {
         if (paper?['to'] case final to?)
           LinkText(name, onTap: linkerOf(context, desk)('$to'))
         else
-          Text(name, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+          Text(name, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
         if (item['description'] != null)
           Text(written('${item['description']}'), style: theme.textTheme.bodyMedium),
         if (affects.isNotEmpty)

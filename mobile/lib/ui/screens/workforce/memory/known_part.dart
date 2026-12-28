@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -58,7 +59,7 @@ class _QuestionState extends State<_Question> {
   Widget build(BuildContext context) => SectionCard(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         StepFields(
           asks: widget.asks,
@@ -97,7 +98,7 @@ class _KnownPartState extends State<KnownPart> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         QuietLine(word('subtitle')),
         _Question(
@@ -247,7 +248,7 @@ class _PreviewPartState extends State<PreviewPart> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         QuietLine(word('subtitle')),
         _Question(

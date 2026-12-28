@@ -12,6 +12,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -232,7 +233,7 @@ class HowReached extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         Panel(
           title: title,
@@ -413,11 +414,11 @@ class WhyScreen extends StatelessWidget {
     final companies = rowsOf(answer['companies']);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('legal.guardrail.title'))),
+      appBar: HeadBar(title: ScreenTitle(strings('legal.guardrail.title'))),
       body: SectionedPage(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             RecordHead(
               title: words.operation(strings, operation),

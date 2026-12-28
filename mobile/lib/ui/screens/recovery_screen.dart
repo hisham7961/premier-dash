@@ -55,7 +55,11 @@ Future<void> showRecoveryLink(BuildContext context, Json made) async {
     ],
     beside: beside.isEmpty
         ? null
-        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: beside),
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: beside,
+          ),
   );
 }
 
@@ -79,13 +83,12 @@ class _ToldByVoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final colors = PremierColors.of(context);
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.muted.withValues(alpha: 0.48)),
+        color: context.shades.up,
+        borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,7 +99,7 @@ class _ToldByVoice extends StatelessWidget {
             number,
             textDirection: TextDirection.ltr,
             style: text.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),

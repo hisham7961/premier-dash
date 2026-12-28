@@ -10,6 +10,8 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/office_time.dart';
 import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';
@@ -78,7 +80,7 @@ class _TowersBesideState extends State<TowersBeside> {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           OldNote(answer),
           // One clock looks after all of them, so it is said once and before any of their numbers.
@@ -160,7 +162,7 @@ class _Office extends StatelessWidget {
           if (wrong.isEmpty)
             _Line(
               child: isWatched
-                  ? SaidMark(t('nothingWrong'), Signal.positive, Icons.check_rounded)
+                  ? SaidMark(t('nothingWrong'), Signal.positive, Signs.check)
                   : FactRow(t('wrong'), value: t('notKnown'), quiet: true),
             ),
           for (final key in [...wrong, ...waits])

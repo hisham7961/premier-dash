@@ -10,10 +10,14 @@ import '../../core/formats.dart';
 import '../../core/money.dart';
 import '../../l10n/strings.dart';
 import '../../models/metric.dart';
-import '../../theme/app_theme.dart';
+import '../kit/kit.dart' hide Figure;
 import 'figure_text.dart';
 import 'metric_hint.dart';
 import 'supposed_figures.dart';
+
+/// The edge where the reader of this page begins, for a name that keeps the direction of its own script.
+TextAlign readersEdge(BuildContext context) =>
+    Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left;
 
 /// Which way a name coming out of Odoo should be laid out, read from the name itself.
 ///
@@ -138,7 +142,7 @@ class FactsLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: Wrap(
-      spacing: 14,
+      spacing: Space.two,
       runSpacing: 2,
       children: [
         for (final fact in facts) Text(fact, textDirection: directionOf(fact), style: style),
@@ -172,14 +176,8 @@ String breakable(String value) {
 
 /// An icon whose shape carries its meaning, drawn the same way in both languages.
 ///
-/// Flutter marks a few icons `matchTextDirection: true`, so they are mirrored in an Arabic
-/// layout. For a chevron that is right: "onward" is leftward here. For a glyph that depicts
-/// something, it is not. `Icons.trending_up` mirrored is a line that falls, on a tab that
-/// leads to charts still plotting time left to right; `Icons.functions` mirrored is a
-/// backwards Σ, which is not a sigma. Pinning the direction keeps the shape it means.
-///
-/// Use it for an icon that depicts a thing or a direction in the data. Leave navigation
-/// chevrons and back arrows alone — those are about the reader, and the reader is mirrored.
+/// The names of the kit turn only what points the reader's way, so an [Icon] of them needs no help;
+/// this keeps a chevron from turning where it says a direction in the data.
 class UprightIcon extends StatelessWidget {
   const UprightIcon(this.icon, {super.key, this.size, this.color});
 
@@ -227,49 +225,19 @@ class MoneyText extends StatelessWidget {
   /// Appends the per-cent sign to the digits, inside the same run.
   final bool percent;
 
-  static const MoneyFormat _format = MoneyFormat();
-
   @override
   Widget build(BuildContext context) {
     final decimal = Decimal.tryParse(value);
-    final amount = decimal == null
-        ? '—'
-        : compact
-        ? _format.compact(decimal)
-        : _format.format(decimal, decimals: decimals, signed: signed);
-    // A figure that could not be worked out is a dash, and a dash takes no per-cent sign.
-    final text = decimal != null && percent ? '$amount%' : amount;
 
-    final figure = (style ?? Theme.of(context).textTheme.bodyLarge)?.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-
-    final body = currency == null
-        ? Text(text, style: figure, textDirection: TextDirection.ltr)
-        : Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: text),
-                // The code says which money this is; the amount is the thing being read.
-                // Set at the same weight and colour it competes with the digits, which at
-                // headline size turns "KWD" into the last word of the figure.
-                TextSpan(text: ' $currency', style: _code(context, figure)),
-              ],
-            ),
-            style: figure,
-            textDirection: TextDirection.ltr,
-          );
-
-    return Directionality(textDirection: TextDirection.ltr, child: body);
-  }
-
-  /// The currency code, quieter than the amount but never too small to read.
-  TextStyle? _code(BuildContext context, TextStyle? figure) {
-    final size = figure?.fontSize;
-    return figure?.copyWith(
-      color: PremierColors.of(context).muted,
-      fontWeight: FontWeight.w600,
-      fontSize: size == null ? null : math.max(11.5, size * 0.6),
+    return Digits(
+      decimal,
+      written: compact && decimal != null ? const MoneyFormat().compact(decimal) : null,
+      currency: currency,
+      unit: percent ? '%' : '',
+      decimals: decimals,
+      signed: signed,
+      mayFold: true,
+      style: style ?? context.type.titleSmall?.copyWith(fontWeight: FontWeight.w400),
     );
   }
 }
@@ -346,95 +314,51 @@ class ChangeBadge extends StatelessWidget {
       'down' => inverted,
       _ => null,
     };
-    final tone = switch (good) {
-      true => PremierColors.of(context).positive,
-      false => PremierColors.of(context).negative,
-      null => colors.muted,
-    };
-    final glyph = switch (moved) {
-      'up' => '▲',
-      'down' => '▼',
-      _ => '•',
-    };
-
-    // One run, laid out left to right, in Arabic as in English. Built as a row of separate
-    // children the arrow, the sign, the digits and the per-cent sign are four neighbours
-    // the bidirectional algorithm is free to rearrange, and in Arabic it does: "▼ −19.07%"
-    // comes out as "▼ %−19.07", which reads as a different number.
-    final change = Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: '$glyph ',
-            style: TextStyle(color: tone, fontSize: compact ? 9 : 10),
-          ),
-          // The unit rides inside the same left-to-right run as the digits, for the reason above:
-          // split into neighbours, the bidirectional algorithm reorders them in Arabic and the
-          // figure reads as a different number. Points take the same two decimals as the
-          // percentage beside them and as the figures they are the difference of, so a reader who
-          // subtracts the two margins on screen gets the number on the badge.
-          TextSpan(
-            text: said != null
-                ? isolated(said!)
-                : inPoints
-                ? '${const MoneyFormat().format(decimal, decimals: 2, signed: true)} ${strings('metric.pointsUnit')}'
-                : '${const MoneyFormat().format(decimal, decimals: 2, signed: true)}%',
-          ),
-        ],
-      ),
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        color: tone,
-        fontWeight: FontWeight.w700,
-        fontSize: compact ? 11.5 : 12.5,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
-      textDirection: TextDirection.ltr,
+    // The unit rides inside the same left-to-right run as the digits: split into neighbours, the
+    // bidirectional algorithm reorders them in Arabic and the figure reads as a different number.
+    // Points take the same two decimals as the percentage beside them and as the figures they are the
+    // difference of, so a reader who subtracts the two margins on screen gets the number here.
+    final change = Delta(
+      said != null
+          ? isolated(said!)
+          : inPoints
+          ? '${const MoneyFormat().format(decimal, decimals: 2, signed: true)} ${strings('metric.pointsUnit')}'
+          : '${const MoneyFormat().format(decimal, decimals: 2, signed: true)}%',
+      moved: moved,
+      good: good,
+      size: compact ? TypeStep.zero : TypeStep.one,
     );
 
     if (!figure.isEstimate || SupposedFigures.areOver(context)) return change;
 
     // A change worked out from an estimate is one, and says so like any other figure.
     return Wrap(
-      spacing: 6,
-      runSpacing: 4,
+      spacing: Space.two,
+      runSpacing: Space.one,
       crossAxisAlignment: WrapCrossAlignment.center,
-      children: [change, StatusChip(strings('metric.estimate'))],
+      children: [change, EstimateMark(strings('metric.estimate'))],
     );
   }
 }
 
-/// A short, coloured label: a state, a bucket, a count.
+/// A state in a word. What is usual is a quiet word; what is not has its shape and its colour as well, and
+/// an estimate is hatched like everything that has not happened.
 class StatusChip extends StatelessWidget {
   const StatusChip(this.label, {super.key, this.tone});
 
   final String label;
+
+  /// The colour of the theme it stands for. Null where the state is the usual one.
   final Color? tone;
 
   @override
   Widget build(BuildContext context) {
-    final color = tone ?? PremierColors.of(context).muted;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        // Faint enough that every tone can be read on it at 4.5:1, and laid over a card, so that it
-        // is read so on a tinted row too.
-        color: Color.alphaBlend(
-          color.withValues(alpha: 0.05),
-          Theme.of(context).colorScheme.surfaceContainer,
-        ),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700),
-      ),
-    );
+    if (tone == null && label == Strings.of(context)('metric.estimate')) return EstimateMark(label);
+
+    return NewsMark(label, news: News.from(context, tone), isQuiet: true);
   }
 }
 
-/// A titled block. Every section of every screen is one of these, so the rhythm of the page
-/// is the same everywhere.
 /// Two things at opposite ends of a line — a figure and its label, a figure and a date, a
 /// heading and a chip — which become two lines as soon as they stop fitting on one.
 ///
@@ -468,6 +392,8 @@ class FigureRow extends StatelessWidget {
   );
 }
 
+/// A titled block. Every section of every screen is one of these, so the rhythm of the page
+/// is the same everywhere.
 class SectionCard extends StatelessWidget {
   const SectionCard({
     super.key,
@@ -476,7 +402,7 @@ class SectionCard extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.metrics = const [],
-    this.padding = const EdgeInsets.all(16),
+    this.padding,
   });
 
   final Widget child;
@@ -494,49 +420,25 @@ class SectionCard extends StatelessWidget {
   /// marker. See `metric_hint.dart`.
   final List<String> metrics;
 
-  final EdgeInsets padding;
+  /// The room inside, where the part is not one with the room every tile has.
+  final EdgeInsets? padding;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-    return Card(
-      child: Padding(
-        padding: padding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (title != null) ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title!, style: Theme.of(context).textTheme.titleMedium),
-                        if (subtitle != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text(
-                              subtitle!,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: colors.subtle),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (metrics.isNotEmpty) MetricHintGroup(metrics: metrics),
-                  ?trailing,
-                ],
-              ),
-              const SizedBox(height: 14),
+  Widget build(BuildContext context) => Tile(
+    title: title,
+    about: title == null ? null : subtitle,
+    beside: title == null || (metrics.isEmpty && trailing == null)
+        ? null
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (metrics.isNotEmpty) MetricHintGroup(metrics: metrics),
+              ?trailing,
             ],
-            child,
-          ],
-        ),
-      ),
-    );
-  }
+          ),
+    padding: padding ?? Tile.room,
+    child: child,
+  );
 }
 
 /// A bar that fills to a percentage, clamped so 118% does not overflow its track.
@@ -558,26 +460,16 @@ class ProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = tone ?? PremierColors.of(context).brand;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(999),
-      child: Stack(
-        children: [
-          Container(height: height, color: color.withValues(alpha: 0.16)),
-          FractionallySizedBox(
-            widthFactor: (percent / 100).clamp(0.0, 1.0),
-            child: Container(height: height, color: color),
-          ),
-          if (showsTheWhole)
-            Container(
-              height: height,
-              decoration: BoxDecoration(
-                border: Border.all(color: PremierColors.of(context).subtle),
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
-        ],
+    final bar = Bullet(value: percent, of: 100, color: tone, high: height);
+    if (!showsTheWhole) return bar;
+
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: Border.all(color: context.shades.edge),
+        borderRadius: BorderRadius.circular(Corner.pill),
       ),
+      child: bar,
     );
   }
 }

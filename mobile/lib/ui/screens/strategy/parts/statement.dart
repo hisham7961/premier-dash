@@ -93,7 +93,7 @@ Future<void> showEvidence(
     padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         ProseText(
           Strings.of(context)('strategy.parts.evidence.openOf', {'what': isolated(what)}),
@@ -133,7 +133,7 @@ class EvidenceList extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (rows.isEmpty && !isWithheld) ProseText(t('none')),
         for (final role in _roles)

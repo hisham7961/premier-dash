@@ -15,6 +15,7 @@ import '../../../../models/forecast.dart';
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/forecast.dart';
 import '../../../widgets/metrics.dart';
@@ -99,7 +100,7 @@ class ProjectFigures extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         CompareCards(
           items: [

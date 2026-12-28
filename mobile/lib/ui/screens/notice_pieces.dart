@@ -149,7 +149,7 @@ class NoticeWords extends StatelessWidget {
               child: Text(
                 noticeSays(strings, row, 'title'),
                 style: text.titleMedium?.copyWith(
-                  fontWeight: unread ? FontWeight.w700 : FontWeight.w500,
+                  fontWeight: unread ? FontWeight.w500 : FontWeight.w500,
                 ),
               ),
             ),

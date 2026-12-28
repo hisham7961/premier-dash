@@ -13,6 +13,8 @@ import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -202,7 +204,7 @@ class _OnboardingStepsState extends State<OnboardingStepsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('legal.onboarding.title'))),
+      appBar: HeadBar(title: ScreenTitle(strings('legal.onboarding.title'))),
       bottomNavigationBar: switch (_begun) {
         final begun? when _desk.mayWrite => ReachBar(child: ActRow(_acts(begun), done: _take)),
         _ => null,
@@ -236,7 +238,7 @@ class _OnboardingStepsState extends State<OnboardingStepsScreen> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         RecordHead(
           key: _top,
@@ -252,7 +254,7 @@ class _OnboardingStepsState extends State<OnboardingStepsScreen> {
           rows: 4,
           builder: (context, read) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: PartRecords(
               context,
               desk: _desk,

@@ -12,6 +12,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart' show ProseText, isolated;
 import '../../legal/compliance_pieces.dart' show LinkLine, RowsCard;
 import '../workforce_links.dart';
@@ -99,7 +100,7 @@ class _BehindItState extends State<BehindIt> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         widget.child,
         RowsCard(

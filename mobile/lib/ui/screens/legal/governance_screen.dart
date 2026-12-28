@@ -11,6 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -60,7 +61,7 @@ class GovernanceScreen extends StatelessWidget {
           load: desk.record.ownership,
           builder: (context, register) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: [
               _Owners(register),
               if (pathsBehind(register).isNotEmpty) BehindOwners(desk, register),

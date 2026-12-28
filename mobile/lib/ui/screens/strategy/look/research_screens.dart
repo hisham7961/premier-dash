@@ -8,6 +8,7 @@ import '../../../../data/strategy/look_repository.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -64,7 +65,7 @@ class _ResearchScreenState extends State<ResearchScreen> with NamedByItsList {
           panel: true,
           builder: (context, known) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: [
               if (mayAsk)
                 _Asking(known, repository: repository, auth: widget.auth, filters: widget.filters),
@@ -310,7 +311,7 @@ class _AskingState extends State<_Asking> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         SectionCard(
           child: Column(
@@ -429,7 +430,7 @@ class ResearchRunScreen extends StatelessWidget {
           load: () => repository.run(id),
           builder: (context, one) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: _record(context, repository, one),
           ),
         ),

@@ -14,12 +14,17 @@ import '../../models/analysis.dart';
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
+import '../kit/signs.dart';
 import '../widgets/analysis.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'ask_sheet.dart';
 import 'explorer_screen.dart';
 import 'filter_sheet.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key, required this.auth, required this.filters});
@@ -61,7 +66,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   Future<void> _openTaxSheet(StatisticsCentre centre) async {
     final strings = Strings.of(context);
 
-    await showModalBottomSheet<void>(
+    await openBareSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
@@ -107,7 +112,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('statistics.title')),
         actions: [
           AskAboutButton(
@@ -145,7 +150,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           );
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
+            padding: pageRoom(context),
             children: [
               if (state == LoadState.offline)
                 Padding(
@@ -166,7 +171,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                             })
                           : strings('statistics.noCoverage'),
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: 11.5, color: colors.subtle),
+                          ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
                     ),
                   ),
                   if (centre.hasCoverage)
@@ -175,7 +180,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         DateTime.parse(centre.coverageEarliest!),
                         DateTime.parse(centre.coverageLatest!),
                       ),
-                      child: Text(strings('range.all_time'), style: const TextStyle(fontSize: 12)),
+                      child: Text(
+                        strings('range.all_time'),
+                        style: const TextStyle(fontSize: TypeStep.zero),
+                      ),
                     ),
                 ],
               ),
@@ -186,22 +194,21 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 children: [
                   TextButton.icon(
                     onPressed: () => _openTaxSheet(centre),
-                    icon: const Icon(Icons.percent_rounded, size: 16),
+                    icon: const Icon(Signs.percent, size: 16),
                     label: Text(
                       strings('taxPresentation.${widget.filters.tax}'),
-                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontSize: TypeStep.one, fontWeight: FontWeight.w500),
                     ),
                   ),
                   TextButton.icon(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => ExplorerScreen(auth: widget.auth, filters: widget.filters),
-                      ),
+                    onPressed: () => openPage(
+                      context,
+                      ExplorerScreen(auth: widget.auth, filters: widget.filters),
                     ),
-                    icon: const Icon(Icons.insights_outlined, size: 16),
+                    icon: const Icon(Signs.insight, size: 16),
                     label: Text(
                       strings('explorer.title'),
-                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontSize: TypeStep.one, fontWeight: FontWeight.w500),
                     ),
                   ),
                 ],
@@ -308,7 +315,7 @@ class _StatisticsPanelCardState extends State<StatisticsPanelCard> {
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
                 onPressed: () => setState(() => _answer = _load()),
-                icon: const Icon(Icons.refresh_rounded, size: 16),
+                icon: const Icon(Signs.sync, size: 16),
                 label: Text(strings('app.retry')),
               ),
             );
@@ -331,18 +338,13 @@ class _StatisticsPanelCardState extends State<StatisticsPanelCard> {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: TextButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => PanelScreen(
-                          auth: widget.auth,
-                          filters: widget.filters,
-                          panel: widget.panel,
-                        ),
-                      ),
+                    onPressed: () => openPage(
+                      context,
+                      PanelScreen(auth: widget.auth, filters: widget.filters, panel: widget.panel),
                     ),
                     child: Text(
                       strings.plural('statistics.showAll', result.totalGroups),
-                      style: const TextStyle(fontSize: 12.5),
+                      style: const TextStyle(fontSize: TypeStep.one),
                     ),
                   ),
                 ),
@@ -352,7 +354,7 @@ class _StatisticsPanelCardState extends State<StatisticsPanelCard> {
                 Text(
                   result.conditions.sourceSentences(arabic).first,
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(fontSize: 10.5, color: colors.subtle, height: 1.5),
+                      ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle, height: 1.5),
                 ),
               ],
             ],
@@ -410,7 +412,7 @@ class _PanelScreenState extends State<PanelScreen> {
     final arabic = strings.isArabic;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(widget.panel.name(arabic)),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -418,7 +420,7 @@ class _PanelScreenState extends State<PanelScreen> {
         key: _view,
         load: () => widget.auth.intelligence.panel(widget.panel.id, _query),
         builder: (context, result, state) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          padding: pageRoom(context),
           children: [
             Text(
               widget.panel.about(arabic),
@@ -469,8 +471,11 @@ class _PanelScreenState extends State<PanelScreen> {
               const SizedBox(height: 10),
               Text(
                 sentence,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(fontSize: 11, color: PremierColors.of(context).subtle, height: 1.5),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: TypeStep.zero,
+                  color: PremierColors.of(context).subtle,
+                  height: 1.5,
+                ),
               ),
             ],
           ],

@@ -10,6 +10,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart';
@@ -113,7 +114,7 @@ class ProposalsPart extends StatelessWidget {
       children: [
         for (final why in rowsOf(one['reasons']))
           MarkedLine(
-            Icons.arrow_right_alt_rounded,
+            Signs.goOn,
             '${ownWords(strings, why)}. ${word('counted', {'when': dayOf(context, why['as_of'])})}',
           ),
         ?factOr(word('skills'), listed(context, one['skills'])),

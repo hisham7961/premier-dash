@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import 'facts.dart';
 
@@ -123,7 +124,7 @@ class _CompareCardsState extends State<CompareCards> {
                 children: [
                   IconButton(
                     onPressed: _at == 0 ? null : () => _go(_at - 1),
-                    icon: const Icon(Icons.chevron_left_rounded),
+                    icon: const Icon(Signs.back),
                     tooltip: strings('strategy.parts.compare.previous'),
                   ),
                   Expanded(
@@ -138,7 +139,7 @@ class _CompareCardsState extends State<CompareCards> {
                   ),
                   IconButton(
                     onPressed: _at == items.length - 1 ? null : () => _go(_at + 1),
-                    icon: const Icon(Icons.chevron_right_rounded),
+                    icon: const Icon(Signs.onward),
                     tooltip: strings('strategy.parts.compare.next'),
                   ),
                 ],

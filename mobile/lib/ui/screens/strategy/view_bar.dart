@@ -13,6 +13,8 @@ import '../../../models/compliance.dart' show together;
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../state/strategy_view.dart';
+import '../../kit/scope.dart';
+import '../../kit/signs.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../legal/act_sheet.dart';
@@ -234,7 +236,6 @@ class _ViewBarState extends State<ViewBar> with Acts {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final readsOne = widget.about == About.company && _view.group.isNotEmpty;
 
     final cells = [
@@ -265,43 +266,13 @@ class _ViewBarState extends State<ViewBar> with Acts {
         ChoiceCell(
           label: strings('strategy.web.saved.title'),
           value: strings('strategy.web.saved.${_isSeveral ? 'title' : 'keep'}'),
+          sign: Signs.bookmark,
+          isBare: true,
           onTap: () => showSheet<void>(context, saved(_open!, several: _isSeveral)),
         ),
     ];
 
-    // What it is shown for and the kept views share a line where both fit, so that the page begins sooner.
-    final sharesALine = cells.length == 3 && MediaQuery.textScalerOf(context).scale(1) <= 1.2;
-    final lines = [
-      if (sharesALine) ...[
-        cells.first,
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: cells[1]),
-              const VerticalDivider(width: 1),
-              Expanded(child: cells[2]),
-            ],
-          ),
-        ),
-      ] else
-        ...cells,
-    ];
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (index, line) in lines.indexed) ...[if (index > 0) const Divider(), line],
-          if (readsOne)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-              child: Text(strings('strategy.web.view.oneHere'), style: small),
-            ),
-        ],
-      ),
-    );
+    return ScopeLine(cells, notes: [if (readsOne) strings('strategy.web.view.oneHere')]);
   }
 }
 

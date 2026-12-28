@@ -23,6 +23,9 @@ import '../../models/metric.dart';
 import '../../models/planning.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/signs.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -107,7 +110,7 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('cashFlow.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -238,7 +241,7 @@ class _Body extends StatelessWidget {
     );
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         _Choices(
           label: strings('cashFlow.horizonLabel'),
@@ -420,6 +423,8 @@ class _Body extends StatelessWidget {
                   currency: plan.currency,
                   decimals: plan.currencyDecimals,
                   grain: plan.grain,
+                  isBalance: true,
+                  isNotYet: true,
                 ),
               ],
             ),
@@ -537,14 +542,14 @@ class _BucketRow extends StatelessWidget {
               child: _Flow(
                 label: strings('cashFlow.direction.inflow'),
                 metric: bucket.inflow,
-                tone: PremierColors.of(context).positive,
+                isIn: true,
               ),
             ),
             Expanded(
               child: _Flow(
                 label: strings('cashFlow.direction.outflow'),
                 metric: bucket.outflow,
-                tone: PremierColors.of(context).negative,
+                isIn: false,
               ),
             ),
           ],
@@ -571,11 +576,11 @@ class _BucketRow extends StatelessWidget {
 }
 
 class _Flow extends StatelessWidget {
-  const _Flow({required this.label, required this.metric, required this.tone});
+  const _Flow({required this.label, required this.metric, required this.isIn});
 
   final String label;
   final Metric metric;
-  final Color tone;
+  final bool isIn;
 
   @override
   Widget build(BuildContext context) {
@@ -587,10 +592,15 @@ class _Flow extends StatelessWidget {
       children: [
         Row(
           children: [
-            Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+            // In and out are a shape beside their colour, as every movement is.
+            ExcludeSemantics(
+              child: Text(
+                isIn ? '▲' : '▼',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: TypeStep.zero,
+                  color: isIn ? context.shades.inflow : context.shades.outflow,
+                ),
+              ),
             ),
             const SizedBox(width: 6),
             Flexible(
@@ -636,14 +646,13 @@ class _Caution extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: PremierColors.of(context).warning.withValues(alpha: 0.10),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: PremierColors.of(context).warning.withValues(alpha: 0.32)),
+      color: context.shades.up,
+      borderRadius: BorderRadius.circular(Corner.inner),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        UprightIcon(Icons.info_outline_rounded, size: 18, color: PremierColors.of(context).warning),
+        UprightIcon(Signs.info, size: 18, color: PremierColors.of(context).warning),
         const SizedBox(width: 10),
         // The server's own sentence, and the one place on this screen most likely to carry
         // a bare percentage inside Arabic prose. See `ProseText`.

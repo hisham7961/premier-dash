@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/choice_menu.dart';
 import '../../../widgets/metrics.dart' show TrendChart;
 import '../../../widgets/primitives.dart';
@@ -107,7 +108,7 @@ class _PerformanceOfScreenState extends State<PerformanceOfScreen> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         Card(
           child: Padding(
@@ -218,7 +219,7 @@ class MeasureRow extends StatelessWidget {
         said ?? strings('strategy.parts.notKnown'),
         style: said == null
             ? Theme.of(context).textTheme.bodySmall
-            : Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            : Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500),
       ),
       lines: [howIn(strings, measure)],
       children: [
@@ -390,7 +391,7 @@ class _MonthsState extends State<_Months> {
                     end: Text(
                       shareSaid(context, row.measure['share']) ??
                           strings('strategy.parts.notKnown'),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
                   ),
                   QuietLine(

@@ -12,6 +12,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -534,7 +535,7 @@ class TextScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('legal.source.text'))),
+      appBar: HeadBar(title: ScreenTitle(strings('legal.source.text'))),
       body: AsyncView<Json>(
         load: load,
         builder: (context, copy, _) {

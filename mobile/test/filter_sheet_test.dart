@@ -97,6 +97,8 @@ void main() {
 
     expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'AED')).selected, isTrue);
 
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Default'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Default'));
     await tester.pumpAndSettle();
 
@@ -111,10 +113,22 @@ void main() {
     final filters = _controller()..currency = 'KWD';
     await _openSheet(tester, filters);
 
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'KWD'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'KWD'));
     await tester.pumpAndSettle();
 
     expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'KWD')).selected, isTrue);
+  });
+
+  testWidgets('what applies the choices is in sight however long they are', (tester) async {
+    tester.view.physicalSize = const Size(360, 560);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _openSheet(tester, _controller());
+
+    expect(find.widgetWithText(FilledButton, 'Apply').hitTestable(), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'KWD').hitTestable(), findsNothing);
   });
 
   testWidgets('the default chip is written in Arabic too', (tester) async {

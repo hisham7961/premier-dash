@@ -1,0 +1,11 @@
+/// The parts whole pages are made of.
+library;
+
+export 'bento.dart';
+export 'decide.dart';
+export 'frame.dart';
+export 'known.dart';
+export 'lead.dart';
+export 'record.dart';
+export 'statement.dart';
+export 'steps.dart';

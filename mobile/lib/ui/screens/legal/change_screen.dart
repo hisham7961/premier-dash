@@ -13,6 +13,7 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/panes.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -691,7 +692,7 @@ class _Cost extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+        padding: pageRoom(context),
         child: AsyncSection<Json>(
           rows: 2,
           panel: true,
@@ -701,7 +702,7 @@ class _Cost extends StatelessWidget {
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
+              spacing: Space.two,
               children: [
                 LeadFigure(
                   label: name,

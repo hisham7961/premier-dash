@@ -193,7 +193,7 @@ class _Parties extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         RowsCard(
           title: strings('legal.compliance.party.title'),
@@ -392,7 +392,7 @@ class _Invoices extends StatelessWidget {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           LeadFigure(
             label: word('ready'),
@@ -554,7 +554,7 @@ class _Cases extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         LeadFigure(
           label: strings('legal.compliance.case.open'),
@@ -642,7 +642,7 @@ class _Changes extends StatelessWidget {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           LeadFigure(
             label: strings('legal.compliance.change.waiting'),
@@ -712,7 +712,7 @@ class _KnowledgeState extends State<_Knowledge> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         TextField(
           textInputAction: TextInputAction.search,
@@ -756,7 +756,7 @@ class _KnowledgeState extends State<_Knowledge> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         if (law.isEmpty && rules.isEmpty && documents.isEmpty)
           StateBlock(

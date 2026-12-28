@@ -13,6 +13,7 @@ import '../../../../state/app_state.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../../../core/api_client.dart' show refusalIn;
+import '../../../../theme/app_theme.dart';
 import '../../legal/act_sheet.dart' show FormAsk, refusalsOf, sayDone;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/listing.dart' show CenterTabs;
@@ -190,7 +191,7 @@ class _StudioState extends State<_Studio> {
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: Space.two,
         children: [
           CenterTabs(
             tabs: [
@@ -345,7 +346,7 @@ class _StageRow extends StatelessWidget {
             ProseText(
               words,
               style: isYours
-                  ? theme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)
+                  ? theme.bodyMedium?.copyWith(fontWeight: FontWeight.w500)
                   : theme.bodyMedium,
             ),
           QuietLine(

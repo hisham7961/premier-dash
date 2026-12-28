@@ -351,11 +351,11 @@ class _Totals extends StatelessWidget {
           FigureRow(
             start: Text(
               strings('legal.crossBorder.ledger.difference'),
-              style: small?.copyWith(fontWeight: FontWeight.w600),
+              style: small?.copyWith(fontWeight: FontWeight.w500),
             ),
             end: MetricText(
               Metric.from(mapOf(one['difference'])),
-              style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+              style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
             ),
           ),
       ],
@@ -401,7 +401,7 @@ class _Pair extends StatelessWidget {
       children: [
         Text(
           strings('legal.crossBorder.ledger.flow.${row['flow']}'),
-          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
         ),
         for (final side in ['ours', if (open) 'theirs']) ..._side(context, side),
         for (final why in listOf(row['why']))

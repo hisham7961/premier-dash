@@ -25,9 +25,12 @@ import '../../models/ask_about.dart';
 import '../../models/assistant.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/passage.dart';
+import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'assistant_screen.dart';
+import '../kit/sheet.dart' show openBareSheet;
 
 /*
  * The capability report, fetched once and shared.
@@ -155,14 +158,14 @@ class _AskAboutButtonState extends State<AskAboutButton> {
 
     if (widget.compact) {
       return IconButton(
-        icon: const Icon(Icons.auto_awesome_outlined),
+        icon: const Icon(Signs.sparkle),
         tooltip: strings('ask.open'),
         onPressed: open,
       );
     }
 
     return OutlinedButton.icon(
-      icon: const UprightIcon(Icons.auto_awesome_outlined, size: 18),
+      icon: const UprightIcon(Signs.sparkle, size: 18),
       label: Text(strings('ask.open')),
       onPressed: open,
     );
@@ -176,7 +179,7 @@ Future<void> showAskSheet(
   required FiltersController filters,
   required AskSubject subject,
   required AskCapability capability,
-}) => showModalBottomSheet<void>(
+}) => openBareSheet<void>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
@@ -441,7 +444,7 @@ class _AskSheetState extends State<_AskSheet> {
                   IconButton.filled(
                     onPressed: _sending ? null : () => _ask(),
                     tooltip: strings('assistant.send'),
-                    icon: const UprightIcon(Icons.send_rounded, size: 18),
+                    icon: const UprightIcon(Signs.send, size: 18),
                   ),
                 ],
               ),
@@ -453,14 +456,13 @@ class _AskSheetState extends State<_AskSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: TextButton.icon(
-                icon: const UprightIcon(Icons.forum_outlined, size: 16),
+                icon: const UprightIcon(Signs.talk, size: 16),
                 label: Text(strings('ask.openFull')),
                 onPressed: () {
                   Navigator.of(context).pop();
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => AssistantScreen(auth: widget.auth, filters: widget.filters),
-                    ),
+                  openPage<void>(
+                    context,
+                    AssistantScreen(auth: widget.auth, filters: widget.filters),
                   );
                 },
               ),

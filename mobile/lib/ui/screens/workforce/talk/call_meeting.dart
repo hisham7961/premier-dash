@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance_forms.dart' show figureTyped;
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/office_time.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -31,11 +32,7 @@ Future<void> callMeeting(
   required AuthController auth,
   required FiltersController filters,
 }) async {
-  await Navigator.of(page).push(
-    MaterialPageRoute<void>(
-      builder: (_) => CallMeetingScreen(auth: auth, filters: filters),
-    ),
-  );
+  await openPage<void>(page, CallMeetingScreen(auth: auth, filters: filters));
   if (page.mounted) await SectionedPage.refresh(page);
 }
 
@@ -234,7 +231,7 @@ class _QuestionsState extends State<_Questions> {
         child: Column(
           key: _top,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
+          spacing: Space.two,
           children: [
             QuietLine(
               workPhone(strings, 'give.step', {
@@ -247,7 +244,7 @@ class _QuestionsState extends State<_Questions> {
                 title: t('titleWho', {'subject': isolated('${_said['subject']}'.trim())}),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 14,
+                  spacing: Space.two,
                   children: [
                     fields(askWho(strings, widget.people, _said), 'who'),
                     if (isBlank(_said['who'])) QuietLine(talkPhone(strings, 'nobodyYet')),

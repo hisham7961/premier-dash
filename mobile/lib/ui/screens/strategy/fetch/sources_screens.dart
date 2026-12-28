@@ -11,6 +11,7 @@ import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/own_page.dart' show ClosedSection;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -103,7 +104,7 @@ class _SourcesScreenState extends State<SourcesScreen> {
           panel: true,
           builder: (context, now) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: [
               _Reading(now, repository: repository),
               RowsCard(
@@ -465,7 +466,7 @@ class _Lists extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: Space.two,
       children: [
         RowsCard(
           title: _t(context, 'lists.title'),
@@ -567,7 +568,7 @@ class SiteScreen extends StatelessWidget {
           load: () => repository.site(id),
           builder: (context, one) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: _record(context, repository, one),
           ),
         ),
@@ -763,7 +764,7 @@ class ReadPageScreen extends StatelessWidget {
           load: () => repository.page(id),
           builder: (context, one) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: Space.two,
             children: _record(context, repository, one),
           ),
         ),
