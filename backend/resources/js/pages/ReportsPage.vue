@@ -913,7 +913,7 @@ watch(() => filters.analyticsQuery, () => {
                         </DataTable>
 
                         <template v-if="rows.length && (shape !== STATEMENT || meta.total > rows.length)" #footer>
-                            <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
+                            <TablePager rows :meta="meta" @page="setPage" @per-page="setPerPage" />
                         </template>
                     </UiCard>
 
@@ -933,7 +933,7 @@ watch(() => filters.analyticsQuery, () => {
                         />
 
                         <template #footer>
-                            <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
+                            <TablePager rows :meta="meta" @page="setPage" @per-page="setPerPage" />
                         </template>
                     </UiCard>
 

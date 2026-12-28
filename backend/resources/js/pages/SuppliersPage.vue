@@ -232,7 +232,7 @@ watch(() => filters.query, () => { load(); askOver(); }, { deep: true });
             </DataTable>
 
             <template #foot>
-                <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
+                <TablePager rows :meta="meta" @page="setPage" @per-page="setPerPage" />
             </template>
         </Register>
 

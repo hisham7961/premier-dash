@@ -87,6 +87,7 @@ const scales = computed(() => {
 
     return whole;
 });
+const hasBefore = computed(() => props.rows.some((line) => size(line.prior) > 0));
 const hasBars = computed(() => scales.value.size > 0);
 const wide = (line, value) => (value == null || !scales.value.has(line.key) ? null : Math.min(100, (size(value) / scales.value.get(line.key)) * 100));
 
@@ -121,7 +122,7 @@ const beneath = (line) => [
         <thead>
             <tr>
                 <th scope="col" class="name">{{ inLocale(name, 'label', locale) }}</th>
-                <td v-if="hasBars" class="bar" aria-hidden="true">{{ t('records.ofItsPart') }}</td>
+                <td v-if="hasBars" class="bar" aria-hidden="true">{{ t(hasBefore ? 'records.ofItsPartBefore' : 'records.ofItsPart') }}</td>
                 <th v-for="column in figures" :key="column.id" scope="col" class="figure" :class="{ 'figure--leading': column.id === leading }">
                     {{ inLocale(column, 'label', locale) }}
                 </th>

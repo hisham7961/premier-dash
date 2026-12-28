@@ -325,8 +325,8 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
             <template v-if="crowded.length && quiet !== null" #second>
                 <button type="button" class="quiet" @click="setFilter('view', 'dormant')"><HeadFigure :label="t('customers.lenses.dormant')" :metric="{ state: 'ok', value: quiet }" kind="count" /></button>
             </template>
+            <template #views><SegmentedTabs v-model="view" class="views" :options="views" :aria-label="t('customers.title')" /></template>
             <template #bar>
-                <SegmentedTabs v-model="view" class="views" :options="views" :aria-label="t('customers.title')" />
                 <FilterBar>
                     <UiField :label="t('app.search')">
                         <UiInput
@@ -388,7 +388,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
             </DataTable>
 
             <template #foot>
-                <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
+                <TablePager rows :meta="meta" @page="setPage" @per-page="setPerPage" />
             </template>
         </Register>
 

@@ -19,7 +19,8 @@
  *
  * The head is the leading piece of the page. With a `drawing` it is tall and the list's own figures stand in it (`records/Horizon`,
  * `records/Beads`): pressed, they narrow the register too. A `second` figure stands at its end, and the exception then grips into the
- * corner under it. Without a drawing the head is one low piece and the exception stands beside it. The rows of a list beside its record
+ * corner under it. Without a drawing the head is one low piece and the exception stands beside it. `views` are the other ways the page has of telling
+ * the same thing, before the lenses. The rows of a list beside its record
  * are pieces of their own; a table has one panel.
  *
  * `notes` is what changes how the rows are read — which states are in the list, what the amounts are in — in one line,
@@ -118,7 +119,8 @@ const BUTTON = [64, 64];
       </component>
     </header>
 
-    <div v-if="lenses.length > 0 || $slots.bar" class="reg__narrow">
+    <div v-if="lenses.length > 0 || $slots.bar || $slots.views" class="reg__narrow">
+      <slot name="views" />
       <div v-if="lenses.length > 0" class="reg__lenses" role="group" :aria-label="label">
         <button
           v-for="lens in lenses" :key="lens.key" type="button" class="reg__lens"
@@ -135,7 +137,7 @@ const BUTTON = [64, 64];
 </template>
 
 <style scoped>
-.reg { --table-inset: var(--space-5); --control-ground: var(--tile); display: grid; gap: var(--frame-gap); min-width: 0; color: var(--text); }
+.reg { --table-inset: var(--space-5); --control-ground: var(--tile); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); min-width: 0; color: var(--text); }
 
 .reg__head { position: relative; display: flex; flex-wrap: wrap; gap: var(--frame-gap); min-width: 0; }
 .reg__lead { flex: 1 1 24rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); min-block-size: 124px; padding: var(--space-4) var(--space-5); }
@@ -184,7 +186,7 @@ html[data-theme='dark'] .is-wide .reg__on { background: linear-gradient(var(--fi
 .reg__lens:hover { background: var(--up); color: var(--text); }
 .reg__lens--on, .reg__lens--on:hover { background: var(--bone); color: var(--on-bone); font-weight: var(--weight-name); }
 .reg__many { font-size: var(--type-0); opacity: 0.8; }
-.reg__bar { flex: 1 1 20rem; min-width: 0; }
+.reg__bar { flex: 1 1 var(--bar-least, 20rem); min-width: 0; }
 
 /* A table, or anything else that is not a list beside its record, lies on one panel. */
 .reg__rows { min-width: 0; overflow: clip; border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade); }

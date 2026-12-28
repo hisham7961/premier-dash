@@ -373,8 +373,8 @@ onMounted(() => {
             <template v-if="groups.length" #drawing><Beads v-model="drawnView" :label="t('records.inStock')" :groups="groups" :deep="7" picks always :each="(n) => t('records.eachBead', { n })" /></template>
             <template v-if="groups.length && worth" #second><HeadFigure :label="t('stock.value')" :metric="worth" /></template>
 
+            <template #views><SegmentedTabs class="views" :model-value="tab" :options="tabs" :aria-label="t('stock.pageTitle')" @update:model-value="switchTab" /></template>
             <template #bar>
-                <SegmentedTabs class="views" :model-value="tab" :options="tabs" :aria-label="t('stock.pageTitle')" @update:model-value="switchTab" />
                 <FilterBar>
                     <UiField :label="t('app.search')">
                         <UiInput
@@ -478,7 +478,7 @@ onMounted(() => {
             </DataTable>
 
             <template #foot>
-                <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
+                <TablePager :rows="tab !== 'items'" :meta="meta" @page="setPage" @per-page="setPerPage" />
                 <!-- What the three quantities are, once for the screen, behind one mark: each row's own panel repeats
                      them beside its figures, and this is for a reader who has not opened one. -->
                 <MetricNotes
@@ -494,6 +494,8 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* Three choices stand in this bar: they have a line of their own where the views leave them too little. */
+.reg { --bar-least: min(100%, 46rem); }
 /* The head and the rows are laid on the same columns; the first is the mark that says which way a row turns. */
 .items { --stock-columns: 1.25rem minmax(0, 1.2fr) minmax(0, 1fr) 13rem; }
 .items--worth { --stock-columns: 1.25rem minmax(0, 1.2fr) minmax(0, 1fr) 9rem 13rem; }
