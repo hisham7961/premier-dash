@@ -14,6 +14,7 @@ export default {
     notKnown: 'Not known',
     unnamed: 'Unnamed',
     everyRow: '{label}: {value}, on every row here.',
+    usualRow: '{label}: {value}, where a row does not say otherwise.',
     sum: 'Sum',
     pastTheEnd: 'These rows end before this page.',
     firstOnly: 'Only the first rows stand here.',

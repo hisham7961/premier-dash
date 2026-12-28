@@ -19,7 +19,7 @@ import WhyMissing from '../WhyMissing.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { chipOf } from '../../../lib/enterprise/tones.js';
-import { sameForAll } from '../../../lib/sameForAll.js';
+import { isUsual, sameForAll } from '../../../lib/sameForAll.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -63,19 +63,39 @@ function writtenCell(column, value) {
 
     return sentenceOf(value, locale.value) ?? (typeof value === 'object' ? null : String(value));
 }
-/** Columns that tell the rows apart, and what every row here shares, said once. */
+/** Columns that tell the rows apart, and what the rows here share, said once. */
 const grid = computed(() => sameForAll(props.block.columns, props.block.rows, {
     of: (row, key) => row.cells[key] ?? null,
-    said: (column, value) => {
+    said: (column, value, isUsualOne) => {
         const written = writtenCell(column, value);
 
-        return written === null ? null : t('enterprise.ground.everyRow', { label: sentenceOf(column.title, locale.value), value: written });
+        return written === null ? null : t(isUsualOne ? 'enterprise.ground.usualRow' : 'enterprise.ground.everyRow', { label: sentenceOf(column.title, locale.value), value: written });
     },
     // The column the rows are in the order of stays, so that whoever set it sees where it acts.
     keep: (column) => column.key === sorted.value.key,
 }));
 const forAll = computed(() => grid.value.forAll.map((one) => isolateFigures(one)));
-const columns = computed(() => grid.value.columns.map((column, at) => ({
+/** A cell that says no more than the usual value of its column is not printed again; it is still there to be heard. */
+const isQuiet = (key, value) => isUsual(value, grid.value.usual[key]);
+
+/**
+ * A sentence is not a column. Where the server did not mark a column as one of the main ones and its cells are whole
+ * sentences rather than a word or two, a column of its own gives it a sixth of the width to wrap in and takes that
+ * width from the names the rows are read by. Those cells stand under the name of their row instead, as its notes, in
+ * the order the server put the columns in, each with the column's own name, and nothing of them is dropped.
+ */
+const AS_A_SENTENCE = 48;
+const asNotes = computed(() => (grid.value.columns.length < 4 ? [] : grid.value.columns.slice(1).filter((column) => {
+    if (column.type !== 'words' || column.is_main || column.key === sorted.value.key) return false;
+    const written = props.block.rows.map((row) => writtenCell(column, row.cells[column.key] ?? null) ?? '');
+
+    return written.length > 0 && written.reduce((sum, one) => sum + one.length, 0) / written.length > AS_A_SENTENCE;
+})));
+const notesOf = (row) => asNotes.value
+    .map((column) => (isQuiet(column.key, row[column.key]) ? null : writtenCell(column, row[column.key] ?? null)))
+    .filter(Boolean).map((one) => isolateFigures(one));
+
+const columns = computed(() => grid.value.columns.filter((column) => !asNotes.value.includes(column)).map((column, at) => ({
     key: column.key, label: sentenceOf(column.title, locale.value), type: column.type, numeric: column.type === 'figure', sentence: column.type === 'figure', align: column.type === 'figure' ? 'end' : 'start',
     nowrap: ['day', 'moment'].includes(column.type), sortable: question !== null && column.sort !== null, primary: at === 0,
     defaultDirection: FROM_THE_TOP.includes(column.type) ? 'desc' : 'asc',
@@ -98,12 +118,18 @@ const nameOf = (cells) => {
     <DataTable :columns="columns" :rows="rows" row-key=" key" framed :row-to="(row) => row[' link']" :sort="sorted.key" :direction="sorted.direction" :totals="totals" :totals-label="t('enterprise.ground.sum')" :empty-text="t('enterprise.ground.pastTheEnd')" @sort="sortBy">
       <template v-for="(column, at) in columns" :key="column.key" #[`cell-${column.key}`]="{ row, value, isTotal }">
         <ToneMark v-if="at === 0 && row[' tone']" :tone="row[' tone']" class="rows__tone" />
-        <ViewFigure v-if="column.type === 'figure' && value" :metric="value" />
+        <!--
+            Where the cell says no more than what the line under the table says of its column, it is not printed again.
+            It is still read out, so that whoever hears the page hears every row whole and never an empty cell.
+        -->
+        <span v-if="!isTotal && isQuiet(column.key, value)" class="rows__asUsual">{{ isolateFigures(writtenCell(column, value)) }}</span>
+        <ViewFigure v-else-if="column.type === 'figure' && value" :metric="value" />
         <StatusChip v-else-if="column.type === 'state' && value" :tone="chipOf(value.tone)" :label="sentenceOf(value.said, locale)" />
         <span v-else-if="column.type === 'day' && value" class="figures">{{ formatDate(value, locale) }}</span>
         <span v-else-if="column.type === 'moment' && value" class="figures">{{ formatDateTime(value, locale) }}</span>
         <bdi v-else-if="value !== null && value !== undefined">{{ isolateFigures(sentenceOf(value, locale) ?? String(value)) }}</bdi>
         <span v-else-if="!isTotal" class="rows__none">{{ t('enterprise.ground.notKnown') }}</span>
+        <NoteLine v-if="at === 0 && !isTotal && notesOf(row).length > 0" class="rows__notes" :notes="notesOf(row)" />
       </template>
     </DataTable>
     <NoteLine v-if="forAll.length > 0" class="rows__forAll" :notes="forAll" />
@@ -120,4 +146,9 @@ const nameOf = (cells) => {
 .rows__tone { margin-inline-end: var(--space-2); vertical-align: middle; }
 .rows__none { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 .rows__forAll { color: var(--text-muted); }
+.rows__notes { margin-block-start: 2px; font-size: var(--type-0); color: var(--text-muted); }
+/* A name and its notes want the room a sentence was taking in a column of its own. */
+@media (min-width: 641px) { .rows:has(.rows__notes) :deep(td:first-child) { min-width: 22rem; } }
+/* Said under the table, so here it is for the ear alone. */
+.rows__asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
 </style>

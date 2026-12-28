@@ -14,6 +14,7 @@ export default {
     notKnown: 'غير معروف',
     unnamed: 'بلا اسم',
     everyRow: '{label}: {value}، في كل صف هنا.',
+    usualRow: '{label}: {value}، ما لم يقل الصف غير ذلك.',
     sum: 'المجموع',
     pastTheEnd: 'تنتهي الصفوف قبل هذه الصفحة.',
     firstOnly: 'تظهر هنا الصفوف الأولى فقط.',

@@ -51,6 +51,12 @@ const waits = computed(() => {
 });
 const hasFirstStep = computed(() => key !== 'integrations' && waits.value.some(({ why }) => why !== 'noView'));
 const said = (words) => words?.[locale.value] ?? words?.en ?? null;
+/**
+ * An area with nothing in it says what it would hold, and not only that it is empty: the reader is here because they
+ * wanted an answer, and "nothing here yet" without the question it would have answered tells them nothing about
+ * whether it is worth connecting anything. The server's own sentence for the area is that question.
+ */
+const wouldHold = computed(() => sentenceOf(area.value?.about, locale.value));
 
 const offered = useEnterpriseResource((ask) => ask('/views', { area: key }), { ready: () => isReady.value });
 const views = computed(() => offered.data.value?.data?.views ?? []);
@@ -77,11 +83,15 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
     <div v-else class="area" :class="{ 'area--listed': isListed }">
       <ViewContents v-if="isListed" :views="views" :besides="besides" :open="open" />
       <StateBlock v-if="area.state === 'closed'" state="forbidden" :title="t('enterprise.base.area.closed')" :body="said(area.needs)" />
-      <StateBlock
-        v-else-if="area.state === 'empty'" state="empty" :title="t('enterprise.base.area.emptyTitle')"
-        :body="waits.map(({ said: sentence }) => sentence).join(' ')"
-      >
-        <OpenableLink v-if="hasFirstStep" class="area__way" to="/enterprise/integrations">{{ t('enterprise.base.area.toIntegrations') }}</OpenableLink>
+      <!--
+          Nothing here yet: what the area would answer, then why it cannot answer it for each company it is true of,
+          each on its own line, and then the one step that changes it. Where this is the place systems are connected,
+          that step is connecting one, and not a way back to the page the reader is already on.
+      -->
+      <StateBlock v-else-if="area.state === 'empty'" state="empty" :title="t('enterprise.base.area.emptyTitle')" :body="wouldHold">
+        <ul class="area__waits"><li v-for="one in waits" :key="one.why">{{ one.said }}</li></ul>
+        <UiButton v-if="begins" size="sm" variant="primary" @click="router.push(begins)">{{ t('enterprise.center.pages.catalogue') }}</UiButton>
+        <OpenableLink v-else-if="hasFirstStep" class="area__way" to="/enterprise/integrations">{{ t('enterprise.base.area.toIntegrations') }}</OpenableLink>
       </StateBlock>
       <ResourceState v-else :resource="offered" :rows="6">
         <ViewPage v-if="open !== null && whose !== null" :key="open" class="area__view" :view="open" :companies="whose" />
@@ -97,6 +107,8 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
 
 <style scoped>
 .area__way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
+.area__waits { max-inline-size: 60ch; margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.area__waits li + li { margin-block-start: var(--space-2); }
 .area { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .area__view { min-width: 0; }
 </style>
