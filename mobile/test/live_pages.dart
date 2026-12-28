@@ -152,6 +152,10 @@ void main() {
           await press(
             words.startsWith('key:')
                 ? find.byKey(Key(words.substring(4)))
+                : words.startsWith('tip:')
+                ? find.byWidgetPredicate(
+                    (one) => one is Tooltip && one.message == words.substring(4),
+                  )
                 : find.textContaining(words),
           );
         }

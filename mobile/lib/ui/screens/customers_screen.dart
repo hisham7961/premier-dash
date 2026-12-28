@@ -339,8 +339,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
         // a register of companies with two-word names was reading two words to a line. It has its own line
         // under the row, named, where it is read rather than squinted at.
         beneath: canSeeBalances && customer.openBalance.isAvailable
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
+            ? Wrap(
+                spacing: Space.one + 1,
                 children: [
                   Text(
                     strings('customers.openBalance'),
@@ -349,7 +349,6 @@ class _CustomersScreenState extends State<CustomersScreen> {
                       color: context.shades.text3,
                     ),
                   ),
-                  const SizedBox(width: Space.one + 1),
                   Figure(
                     customer.openBalance,
                     style: context.type.bodySmall?.copyWith(
