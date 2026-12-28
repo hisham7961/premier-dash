@@ -24974,6 +24974,7 @@ const Map<String, String> _ar = {
   'purchases.countedOne': 'أمر شراء واحد',
   'purchases.countedTwo': 'أمرا شراء',
   'purchases.countedFew': '{n} أوامر شراء',
+  'purchases.countedMany': '{n} أمراً للشراء',
   'payments.counted': '{n} دفعة',
   'payments.countedZero': 'لا دفعات',
   'payments.countedOne': 'دفعة واحدة',

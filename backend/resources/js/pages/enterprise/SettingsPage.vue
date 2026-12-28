@@ -1,12 +1,20 @@
 <script setup>
-/* Where the connectivity center works: its switch and that of each company, and the way to what is set elsewhere. It is read while the center is off. */
+/*
+ * Where the connectivity center works: its switch and that of each company, and the way to what is set elsewhere. It is
+ * read while the center is off.
+ *
+ * What is set on pages of its own and what is set elsewhere were two boxes of the same size under the switch, which made
+ * three things of equal weight on a page whose one answer is whether the center is on. They are now the later parts of
+ * one sheet, under the switch they belong to.
+ */
 import { computed } from 'vue';
 import CenterSwitch from '../../components/center/CenterSwitch.vue';
 import EnterprisePage from '../../components/enterprise/EnterprisePage.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
-import PageSection from '../../components/PageSection.vue';
 import RowList from '../../components/legal/RowList.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import { enterprise } from '../../api/enterprise.js';
 import { pagesWithin } from '../../lib/enterprise/center.js';
 import { LEADS_TO } from '../../lib/enterprise/sitemap.js';
@@ -38,10 +46,12 @@ const links = computed(() => LEADS_TO.filter(({ to }) => opens(to) !== null));
     <ResourceState :resource="center">
       <CenterSwitch :now="switches" :turn="turn" :reread="reread" :own="OWN" />
     </ResourceState>
-    <PageSection v-if="own.length > 0" :title="t('enterprise.center.settings.title')"><RowList :rows="own" /></PageSection>
-    <PageSection v-if="links.length > 0" :title="t('enterprise.base.settings.elsewhere')">
-      <ul class="links"><li v-for="{ to, name } in links" :key="to"><OpenableLink :to="to">{{ t(name) }}</OpenableLink></li></ul>
-    </PageSection>
+    <Sheet v-if="own.length > 0 || links.length > 0" :title="t('enterprise.center.settings.title')">
+      <SheetPart v-if="own.length > 0"><RowList :rows="own" bare /></SheetPart>
+      <SheetPart v-if="links.length > 0" :title="t('enterprise.base.settings.elsewhere')">
+        <ul class="links"><li v-for="{ to, name } in links" :key="to"><OpenableLink :to="to">{{ t(name) }}</OpenableLink></li></ul>
+      </SheetPart>
+    </Sheet>
   </EnterprisePage>
 </template>
 

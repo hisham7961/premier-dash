@@ -101,3 +101,10 @@ After files of another branch come in: `node design/rewrite.mjs`, then the tests
 - **A customer's open balance and its ageing bands can differ by one fils**, each being rounded on its own. That is a
   calculation, which this work may not change: it is written down as decision 13 in `docs/v7/OWNER_DECISIONS.md` and
   waits on the owner.
+
+### The reading under the figure, settled 28 December
+
+`layout/LeadArea` now does it itself: the tile is named by `label`, always, and `finding` reads **under** the figure in
+`--text-3` as `.area__reading`. Two engineers had each worked round the old behaviour in their own pages, one calling the
+class `.reads` and the other `.reading`; neither is needed any more. A page passes `finding` again and deletes its local
+sentence and its local class. Nothing else in the part changed.

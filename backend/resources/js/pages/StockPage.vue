@@ -19,16 +19,29 @@
  * answers neither.
  *
  * **Batches** is expiry, which is a property of the lot rather than of where the lot sits.
+ *
+ * ## What leads, and the figure that is not here
+ *
+ * The register's count: how many items the present narrowing holds, as the server counted them. There is deliberately
+ * **no quantity above the list**. A lead figure here would have to add 5,141 units to 4,561 kilograms to 2,866 hours,
+ * and the sum of those three is not a number — so the notes under the count say that each quantity is in the item's own
+ * unit and that nothing is added across them. What could honestly be added is money, and the endpoint serves a
+ * valuation per item and none for the register; where the server grows one, it belongs in the lead.
+ *
+ * There is **no exception on the signal** either. Everything in a stock list is ordinary: the endpoint offers no filter
+ * for "what wants me today", and a figure put there to fill the place would be the opposite of what the signal is for.
+ *
+ * The narrowing that was a switch labelled with the thing it filters ("Quantity on hand") is now two lenses that say
+ * what they do. It also said the wrong thing: the server leaves out items with nothing on the shelf unless it is asked
+ * otherwise, so the switch stood unpressed over a list that was already narrowed.
  */
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
-import UiCard from '../components/UiCard.vue';
 import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import UiSelect from '../components/UiSelect.vue';
-import UiSwitch from '../components/UiSwitch.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
@@ -37,6 +50,7 @@ import MoneyText from '../components/MoneyText.vue';
 import CompanyChip from '../components/CompanyChip.vue';
 import StateBlock from '../components/StateBlock.vue';
 import MetricNotes from '../components/MetricNotes.vue';
+import Register from '../components/layout/Register.vue';
 import StockItemRow from '../components/inventory/StockItemRow.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
@@ -232,10 +246,55 @@ function switchTab(next) {
      * picker.
      */
     if (next === 'lots' && query.warehouse_id) setFilter('warehouse_id', null);
+    /*
+     * A lens of one view is not a lens of another. Batches are not narrowed by what is on the shelf and the two stock
+     * views do not know what an expired batch is, so a lens left behind would be a narrowing the row of lenses no
+     * longer shows and the endpoint would quietly keep honouring.
+     */
+    if (next === 'lots' && query.in_stock_only !== undefined) setFilter('in_stock_only', null);
+    if (next !== 'lots' && query.expired_only !== undefined) setFilter('expired_only', null);
     setSort(DEFAULT_SORT[next]);
     // Two of the views begin in the same order, and then nothing else tells the list to ask.
     load();
 }
+
+/*
+ * The narrowings worth a press, each one a filter the endpoint already takes. The two stock views are narrowed to what
+ * is on the shelf, which is the server's own default when it is not asked — so the lens for it sets nothing, and the
+ * one that widens the list says 0 out loud. Batches have the other question: all of them, or the ones already past.
+ */
+const LENSES = computed(() => (tab.value === 'lots'
+    ? [{ key: 'all', set: { expired_only: null } }, { key: 'expired', set: { expired_only: 1 } }]
+    : [{ key: 'held', set: { in_stock_only: null } }, { key: 'every', set: { in_stock_only: 0 } }]));
+
+const asText = (value) => (value === null || value === undefined || value === '' ? null : String(value));
+const on = computed(() => LENSES.value.find((lens) => Object.entries(lens.set)
+    .every(([key, value]) => asText(query[key]) === asText(value)))?.key ?? null);
+
+const lenses = computed(() => LENSES.value.map((lens) => ({ key: lens.key, label: t(`stock.lenses.${lens.key}`), held: null })));
+
+function choose(key) {
+    const lens = LENSES.value.find((one) => one.key === key);
+    if (!lens) return;
+    Object.entries(lens.set).forEach(([field, value]) => setFilter(field, value));
+}
+
+/** The word for one row of the view being read, over the count. */
+const noun = computed(() => ({
+    items: terminology.term('products', t('products.title')),
+    balances: t('stock.positions'),
+    lots: t('nav.lots'),
+}[tab.value]));
+
+/*
+ * What changes how the rows are read. The scope sentence is the server's own; the sentence about units is ours, and it
+ * is here because the count above is the only figure the register states and a reader is entitled to know why.
+ */
+const notes = computed(() => [
+    tab.value === 'lots' ? null : t('stock.unitsNote'),
+    scopeNote.value,
+    query.warehouse_id ? t('stock.warehouseNote') : null,
+]);
 
 function expiryTone(days) {
     if (days === null || days === undefined) return 'neutral';
@@ -252,95 +311,82 @@ onMounted(() => {
 
 <template>
     <PageBody>
-        <!-- `stock.title` reads "Stock by location", which was this whole page and is now one
-             of its three tabs. The heading names the screen and the tabs name the questions. -->
-        <PageHeader :title="t('stock.pageTitle')" :subtitle="scopeNote">
-            <template #actions>
+        <!-- The heading names the screen; the three questions stand beside the count, where the register's own acts
+             belong, because which of the three is being read changes what one row is. -->
+        <PageHeader :title="t('stock.pageTitle')" />
+
+        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+
+        <Register
+            v-else
+            :label="t('stock.pageTitle')"
+            :noun="noun"
+            :held="meta?.total ?? null"
+            :notes="notes"
+            :lenses="lenses"
+            :on="on"
+            @lens="choose"
+        >
+            <template #acts>
                 <SegmentedTabs :model-value="tab" :options="tabs" @update:model-value="switchTab" />
             </template>
-        </PageHeader>
 
-        <FilterBar>
-            <UiField :label="t('app.search')">
-                <UiInput
-                    :model-value="query.search ?? ''"
-                    :placeholder="t('app.search')"
-                    @update:model-value="setFilter('search', $event)"
-                    type="search"
+            <template #bar>
+                <FilterBar>
+                    <UiField :label="t('app.search')">
+                        <UiInput
+                            :model-value="query.search ?? ''"
+                            :placeholder="t('app.search')"
+                            @update:model-value="setFilter('search', $event)"
+                            type="search"
+                        />
+                    </UiField>
+                    <UiField v-if="tab !== 'lots' && warehouseOptions.length > 1" :label="t('stock.warehouse')">
+                        <UiSelect
+                            :model-value="query.warehouse_id ?? ''"
+                            :options="warehouseOptions"
+                            @update:model-value="setFilter('warehouse_id', $event || null)"
+                        />
+                    </UiField>
+                    <!-- The item view sorts on three figures and its rows carry no column headings to press. -->
+                    <UiField v-if="tab === 'items'" :label="t('stock.sortBy')">
+                        <UiSelect
+                            :model-value="query.sort ?? 'quantity'"
+                            :options="itemSorts"
+                            @update:model-value="setSort({ sort: $event, direction: 'desc' })"
+                        />
+                    </UiField>
+                </FilterBar>
+            </template>
+
+            <!--
+                The item view. Not a `DataTable`: a row here opens into a panel of warehouses and shelves, and the one
+                table in this app renders a flat row per record — bending it to nest would change a component eighteen
+                other screens draw through.
+            -->
+            <template v-if="tab === 'items'">
+                <StateBlock v-if="state === 'loading' && !rows.length" state="loading" :rows="6" />
+                <StateBlock
+                    v-else-if="!rows.length"
+                    state="empty"
+                    depth="panel"
+                    :body="t('stock.empty')"
+                    :retryable="false"
                 />
-            </UiField>
-            <UiSelect
-                v-if="tab !== 'lots' && warehouseOptions.length > 1"
-                :model-value="query.warehouse_id ?? ''"
-                :options="warehouseOptions"
-                :aria-label="t('stock.warehouse')"
-                @update:model-value="setFilter('warehouse_id', $event || null)"
-            />
-            <!-- The item view sorts on three figures and `DataTable`'s sortable headers are
-                 not there to click, so the choice is a control of its own. -->
-            <UiSelect
-                v-if="tab === 'items'"
-                :model-value="query.sort ?? 'quantity'"
-                :options="itemSorts"
-                :aria-label="t('stock.sortBy')"
-                @update:model-value="setSort({ sort: $event, direction: 'desc' })"
-            />
-            <UiSwitch
-                v-if="tab !== 'lots'"
-                :model-value="query.in_stock_only === '1' || query.in_stock_only === 1"
-                :label="t('inventory.quantity_on_hand')"
-                @update:model-value="setFilter('in_stock_only', $event ? 1 : null)"
-            />
-            <UiSwitch
-                v-else
-                :model-value="query.expired_only === '1' || query.expired_only === 1"
-                :label="t('inventory.expired')"
-                @update:model-value="setFilter('expired_only', $event ? 1 : null)"
-            />
-        </FilterBar>
 
-        <!--
-            The item view. Not a `DataTable`: a row here opens into a panel of warehouses and
-            shelves, and the one table in this app renders a flat row per record — bending it to
-            nest would change a component eighteen other screens draw through. The list below is
-            the same shape as the reorder cards, which are the other place a row on this module
-            is bigger than a line.
-        -->
-        <template v-if="tab === 'items'">
-            <StateBlock v-if="blocked" :state="state" @retry="load" />
-            <StateBlock v-else-if="state === 'loading' && !rows.length" state="loading" :rows="6" />
-            <StateBlock
-                v-else-if="!rows.length"
-                state="empty"
-                :body="t('stock.empty')"
-                :retryable="false"
-            />
-
-            <UiCard v-else :padded="false">
                 <StockItemRow
                     v-for="row in rows"
+                    v-else
                     :key="`${row.company_id}-${row.product?.id}`"
                     :item="row"
                     :meta="meta"
+                    :name-label="noun"
                     :show-company="showCompanyChips"
                 />
+            </template>
 
-                <template #footer>
-                    <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
-                </template>
-            </UiCard>
-
-            <!-- What the three quantities are, once for the screen. Each row's own panel
-                 repeats it beside its figures; this is for a reader who has not opened one. -->
-            <MetricNotes
-                v-if="meta?.figures"
-                :metrics="[meta.figures.on_hand, meta.figures.reserved, meta.figures.free_to_use]"
-                :summary="t('stock.whatTheseMean')"
-            />
-        </template>
-
-        <UiCard v-else :padded="false">
             <DataTable
+                v-else
                 :columns="tab === 'balances' ? balanceColumns : lotColumns"
                 :rows="rows"
                 :sort="meta?.sort"
@@ -383,18 +429,19 @@ onMounted(() => {
                 </template>
             </DataTable>
 
-            <template #footer>
+            <template #foot>
                 <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
+                <!-- What the three quantities are, once for the screen, behind one mark: each row's own panel repeats
+                     them beside its figures, and this is for a reader who has not opened one. -->
+                <MetricNotes
+                    v-if="tab !== 'lots'"
+                    :metrics="tab === 'items' && meta?.figures
+                        ? [meta.figures.on_hand, meta.figures.reserved, meta.figures.free_to_use]
+                        : ['stock_quantity', 'reserved_quantity', 'available_quantity']"
+                    :summary="t('stock.whatTheseMean')"
+                />
             </template>
-        </UiCard>
-
-        <!-- The three quantity columns, defined where they are read. The same disclosure the
-             item view carries, because the quant list shows the same three figures. -->
-        <MetricNotes
-            v-if="tab === 'balances'"
-            :metrics="['stock_quantity', 'reserved_quantity', 'available_quantity']"
-            :summary="t('stock.whatTheseMean')"
-        />
+        </Register>
     </PageBody>
 </template>
 

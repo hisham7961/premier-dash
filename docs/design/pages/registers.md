@@ -379,3 +379,56 @@ The window, though, is named after the record and what kind of thing it is
 | `/customers/:id` | Customers | the customer's name, Customer |
 | `/suppliers/:id` | Suppliers | the supplier's name, Supplier |
 | `/products/:id` | the product's name | the product's name |
+
+---
+
+## 7. The five §4 left, and three faults mended
+
+Written after the owner settled the Control Room alone (SYSTEM.md, 28 December). **Where §1–§6 above
+say ruled, paper or a ledger's lines, SYSTEM.md stands instead**: a register is a panel — space and
+alignment hold the rows apart, one hairline under the head stays while the rows run under it, figures
+line up at the point, the naming column keeps the start, no box inside a box. And where they say a
+page leads with a sentence that states the finding, that sentence is now a reading under the figure:
+the panel is named for what it holds, in two or three words, and no heading is a sentence or carries
+a figure.
+
+§4 called all five "T3 registers". Two of them are not: `/abc`, `/subscriptions` and `/reorder` are
+analysis pages in `docs/design/INVENTORY.md`, and only `/stock` and the two rules pages are T3.
+`/reorder` is written as a register all the same, because it is worked through row by row.
+
+| Page | What it answers now | What moved where |
+|---|---|---|
+| `/stock` | How much is held, of how many things, and where | The count of items leads, with a note saying each quantity is in the item's own unit and that they are never added. The switch labelled with the thing it filtered becomes two lenses — and it had been lying, because the server narrows to what is in stock by default and the switch read "off". Rows become lines; the warehouses stay nested under the item they belong to. Free to use is said only where it differs from what is held. The unit keeps a width of its own so the quantities line up at their point. |
+| `/abc` | Of all of these, how few carry most of the figure — and which few | The panel is named for what class A carries; the share leads; the sentence ("9 of 24 carry 80.47% of what is measured") is a reading under it. Five equal boxes become one line per class, and a class the engine keeps out of the denominator says so in words instead of printing a bare per-cent sign — it printed `%` with no number before. A hand-drawn curve becomes the product's own ranked bars, each name a way to that entity's record. What the ranking is of and what it is grouped by move into the scope row, beside the company and the days, because they change every figure on the page. Seven paragraphs of prose become two marks. |
+| `/subscriptions` | What the recurring book is worth, and which way it moved | The movement view leads with the closing figure and a reading saying which way it went; coverage keeps its place before any figure and its sentence word for word, but the ordinary state ("fully observed") no longer carries a mark or a colour. The bridge, the growth line and the rates are unchanged. |
+| `/reorder` | Of everything running down, what is worth ordering now | A register: the count of suggestions, and on the signal how many are worth ordering now (`actionable_only`, a filter the endpoint already takes). Twelve cards, each with a chip, a figure, five labelled pairs, its warnings and a form, become twelve lines with the one chosen read in full beside them (`ListAndReading`). A suggestion in the *adequate* class carries no word: that class is ordinary by what it means, not by how often it turns up, and the word is said once under the count. The three paragraphs at the foot keep every word, under one mark. |
+| `/enterprise/commerce/price-rules` | Of everything this company has said about its prices, which of it wants me | Three headed lists become lenses of one list, and the count leads with the ones waiting for a second person on the signal. The state chip that stood on every row inside a list headed with that state is said once under the rows (`lib/sameForAll`'s `theUsual`), and a row carries a word only where it is not the usual one. The count is the page's own, because the endpoint has no `meta.total`: it answers with every rule at once, newest first, up to two hundred, and where it reaches that bound the register says so. |
+| `/enterprise/supply/rules` | The same, for supply | The same shape. The counts that differ from the books are a second question and keep a part of their own, under the register. |
+
+Three faults the register engineer left, each mended:
+
+- **The payments register offered direction twice.** The lens row and the `payment_type` select asked
+  the same question, and a lens row holds one answer at a time, so pressing *unmatched* in the lead
+  silently widened the register back to both directions. Direction is now asked once, in the bar; the
+  lens says only whether the payment was matched and leaves `payment_type` where the reader put it.
+  The two dead words went out of both dictionaries.
+- **The ageing bands printed bare figures while only the total named its currency.** The currency is
+  now named once, in the part's heading (`app.inCurrency`), and the total no longer repeats it. On the
+  customer's record and the supplier's.
+- **A long address broke mid-word in a record's margin.** `components/ui/LongValue.vue` breaks after a
+  separator — `@ . / \ _ + , ; : = & ? -` — with `<wbr>`, and keeps `overflow-wrap: break-word` only as
+  a last resort for a value with no separator at all. `components/ui/longValue.test.mjs` holds it.
+
+### What the server would have to answer differently
+
+- **`/stock` has no figure it could lead with.** The rows carry units that cannot be added (Units,
+  Kilograms, Hours) and `InventoryController::byItem()` publishes no register-wide valuation, only a
+  per-row one. A money lead ("what is held is worth X") needs a total in the meta, in the reading
+  currency, with the rows it could not value named.
+- **`/stock` has no honest exception.** Nothing the endpoint offers answers "which of these wants me":
+  there is no "below its reorder point" or "expiring within" filter on `byItem`. The register leads
+  with its count alone until there is one.
+- **The rules endpoints answer with everything at once.** `PriceRulesController` and the supply one
+  return up to two hundred rules with no paging, no filters and no `meta.total`, so the count and
+  every lens are worked out in the browser. A `meta.total` and a `state` filter would make the count
+  the server's own and the lenses real narrowings.

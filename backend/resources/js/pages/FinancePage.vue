@@ -103,10 +103,10 @@ sayBasisAbove(sharedBasis);
 const ageing = computed(() => capital.value?.receivables_ageing ?? null);
 
 /*
- * The reading under the figure, where the answer holds what it takes: of every hundred that was invoiced, what was
+ * The sentence under the figure, where the answer holds what it takes: of every hundred that was invoiced, what was
  * left. The tile is named "net profit" either way; where the margin was not worked out no sentence is invented.
  */
-const reading = computed(() => {
+const finding = computed(() => {
     const left = Number(profit.value?.net_profit?.value);
     const sales = Number(revenue.value?.net_invoiced_sales?.value);
     if (!Number.isFinite(left) || !Number.isFinite(sales) || sales === 0) return null;
@@ -301,7 +301,7 @@ watch(() => filters.query, () => load(), { deep: true });
             -->
             <LeadArea
                 :label="t('finance.net_profit')"
-                :reading="reading"
+                :finding="finding"
                 :period="period"
                 :metric="profit?.net_profit"
                 :facts="[

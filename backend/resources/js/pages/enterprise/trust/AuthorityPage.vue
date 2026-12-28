@@ -1,17 +1,26 @@
 <script setup>
-/* Who is believed for each kind of fact and since when, what a change would do to a month, and what is expected of the data. */
+/*
+ * Who is believed for each kind of fact and since when, what a change would do to a month, and what is expected of the data.
+ *
+ * How a choice stands — "Usual, not approved" — was a chip on all fourteen rows, which is a colour and a word that say
+ * nothing by being everywhere. It is said once over the register, and a kind of fact carries a word only where it stands
+ * otherwise. The page answers before it lists: how many kinds of fact a source tells at all, and how many rest on a
+ * decision somebody approved. Nothing is dropped; the standing of every row is still read out.
+ */
 import { named } from '../../../lib/enterprise/named.js';
 import { computed, ref } from 'vue';
 import BeforeAfter from '../../../components/enterprise/trust/BeforeAfter.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
+import LeadArea from '../../../components/layout/LeadArea.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import NothingYet from '../../../components/legal/NothingYet.vue';
-import PageSection from '../../../components/PageSection.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RowList from '../../../components/legal/RowList.vue';
+import Sheet from '../../../components/layout/Sheet.vue';
+import SheetPart from '../../../components/layout/SheetPart.vue';
+import StateBlock from '../../../components/StateBlock.vue';
 import UiButton from '../../../components/UiButton.vue';
-import { formatDate } from '../../../lib/format.js';
+import { formatDate, formatNumber } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
@@ -30,10 +39,32 @@ const mayPropose = computed(() => facts.value.some(({ may_propose: may }) => may
 const who = (origins) => origins.map(({ title }) => named(say(title))).join(locale.value === 'ar' ? '، ' : ', ') || word('nobody');
 const days = ({ from, to }) => (to ? word('fromTo', { from: day(from), to: day(to) }) : from ? word('fromOn', { from: day(from) }) : null);
 const TONES = { stands: 'positive', proposed: 'warning', refused: 'neutral' };
-const rows = computed(() => facts.value.map((one) => ({
-    key: one.fact, fact: one, name: say(one.title), about: one.is_told ? [one.now ? who(one.now.origins) : word('nobody'), one.now?.is_approved ? days(one.now) : null] : [word('notTold')],
-    state: one.is_told && one.now ? say(one.now.standing) : null, tone: one.now?.is_approved ? 'positive' : 'neutral',
-})));
+/*
+ * How the choice of a source stands is the same reading on every kind of fact until somebody approves one, so it stands
+ * once over the register and a row keeps its word only where it differs. A row that says no more than that line still
+ * carries its standing where it is read out.
+ */
+const standings = computed(() => facts.value.map((one) => (one.is_told && one.now ? say(one.now.standing) : null)));
+const usualStanding = computed(() => {
+    const said = standings.value.filter(Boolean);
+    const times = said.reduce((all, one) => all.set(one, (all.get(one) ?? 0) + 1), new Map());
+    const [best] = [...times.entries()].sort((a, b) => b[1] - a[1]);
+
+    return best && best[1] === said.length && said.length > 1 ? best[0] : null;
+});
+const forAll = computed(() => (usualStanding.value === null ? [] : [t('enterprise.ground.everyRow', { label: word('state'), value: usualStanding.value })]));
+const rows = computed(() => facts.value.map((one) => {
+    const standing = one.is_told && one.now ? say(one.now.standing) : null;
+
+    return {
+        key: one.fact, fact: one, name: say(one.title), about: one.is_told ? [one.now ? who(one.now.origins) : word('nobody'), one.now?.is_approved ? days(one.now) : null] : [word('notTold')],
+        state: standing === usualStanding.value ? null : standing, said: standing, tone: one.now?.is_approved ? 'positive' : 'neutral',
+    };
+}));
+const told = computed(() => facts.value.filter(({ is_told: it }) => it).length);
+const approved = computed(() => facts.value.filter((one) => one.now?.is_approved).length);
+const n = (value) => formatNumber(value, { locale: locale.value });
+const finding = computed(() => (facts.value.length === 0 ? null : word('toldOf', { told: n(told.value), all: n(facts.value.length), approved: n(approved.value) })));
 const earlier = (fact) => fact.history.map((one) => ({
     key: one.id, one, name: one.is_usual ? word('theUsual') : who(one.origins), about: [days(one), one.proposed_by ? word('proposedBy', { name: one.proposed_by }) : null, one.decided_by ? word('decidedBy', { name: one.decided_by }) : null],
     quote: one.because, state: say(one.state_title), tone: TONES[one.state] ?? 'neutral',
@@ -78,8 +109,11 @@ const expect = () => dialog.ask({
 <template>
   <EnterprisePage :title="t('enterprise.trust.pages.authority')" :subtitle="word('authoritySays')">
     <ResourceState :resource="answer" :rows="7">
-      <PageSection :title="word('facts')" quiet>
-        <RowList :rows="rows">
+      <LeadArea v-if="facts.length > 0" :label="word('factsFact')" :metric="{ state: 'ok', value: facts.length }" kind="count" :finding="finding"
+                :facts="approved > 0 ? [{ key: 'approved', label: word('approvedFact'), metric: { state: 'ok', value: approved }, kind: 'count' }] : []" />
+      <Sheet :title="word('facts')" :notes="forAll">
+        <SheetPart flush>
+        <RowList :rows="rows" bare>
           <template #within="{ row }">
             <div v-if="looked?.asked.fact === row.key" class="looked" role="status">
               <h3>{{ word('wouldChange') }}</h3>
@@ -91,24 +125,32 @@ const expect = () => dialog.ask({
               <RowList :rows="earlier(row.fact)" bare><template #within="{ row: past }"><BeforeAfter v-if="past.one.state === 'proposed' && past.one.compared.rows.length > 0" :compared="past.one.compared" /></template></RowList>
             </FoldedPart>
           </template>
-          <template #acts="{ row }"><UiButton v-if="row.fact.may_propose && row.fact.is_told" size="sm" variant="secondary" @click="change(row.fact)">{{ word('change') }}</UiButton></template>
+          <!-- Said once over the register, so here it is for the ear alone. -->
+          <template #acts="{ row }">
+            <span class="asUsual">{{ row.said }}</span>
+            <UiButton v-if="row.fact.may_propose && row.fact.is_told" size="sm" variant="ghost" @click="change(row.fact)">{{ word('change') }}</UiButton>
+          </template>
         </RowList>
-      </PageSection>
+        </SheetPart>
+        <SheetPart :title="word('targets')" :note="word('targetsSay')">
+          <template v-if="mayPropose && expected.data.value?.meta?.datasets?.length" #acts><UiButton size="sm" variant="ghost" @click="expect">{{ word('expect') }}</UiButton></template>
+          <ResourceState :resource="expected" :rows="2">
+            <StateBlock v-if="targets.length === 0" state="empty" depth="line" :title="word('noTargets')" :body="word('noTargets')" />
+            <RowList v-else :rows="targets" bare />
+          </ResourceState>
+        </SheetPart>
+      </Sheet>
     </ResourceState>
-    <PageSection :title="word('targets')" :subtitle="word('targetsSay')">
-      <template v-if="mayPropose && expected.data.value?.meta?.datasets?.length" #actions><UiButton size="sm" variant="secondary" @click="expect">{{ word('expect') }}</UiButton></template>
-      <ResourceState :resource="expected" :rows="2">
-        <NothingYet v-if="targets.length === 0" :text="word('noTargets')" />
-        <RowList v-else :rows="targets" />
-      </ResourceState>
-    </PageSection>
     <LegalDialog :dialog="dialog" />
   </EnterprisePage>
 </template>
 
 <style scoped>
+/* The sentence that explains the figure stands under it as a reading, never as the heading (SYSTEM, 28 December). */
 .looked { margin: var(--space-3) 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--brand-500); border-radius: var(--radius-lg); }
 .looked h3 { margin: 0; font-size: var(--type-2); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 .quiet { margin: var(--space-1) 0 var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
+/* Said once over the register, so here it is for the ear alone. */
+.asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
 </style>

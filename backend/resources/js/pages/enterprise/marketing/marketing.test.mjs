@@ -27,7 +27,14 @@ test('the next step of an experiment follows from where it stands', () => {
 test('what was tried stands with how it was compared, and nothing yet says what to do', async () => {
     const page = await open('/enterprise/marketing/experiments?entity=7', { [`${at}/experiments`]: { data: [was, one({ id: 6, title: 'A second one', control: 'none' })], meta: page1 } });
     const text = read(page);
-    for (const words of ['Boxes without a discount', 'By chance', 'More among those who saw it', 'Nobody is left out', 'Not read yet']) assert.ok(text.includes(words), words);
+    /*
+     * "Not read yet" is no longer printed against a row that has none. The register says the state of each row — and
+     * where the rows agree on one, says it once under the count instead — so an experiment nobody has read is told by
+     * its own state, and the lead counts the ones that ended and are waiting. A word on row after row for the
+     * ordinary case hid the row that differed (SYSTEM.md: the usual state carries no word and no colour).
+     */
+    for (const words of ['Boxes without a discount', 'By chance', 'More among those who saw it', 'Nobody is left out', 'Draft']) assert.ok(text.includes(words), words);
+    assert.ok(!text.includes('Not read yet'), 'the ordinary case is not printed on a row');
     page.close();
 
     const none = await open('/enterprise/marketing/experiments?entity=7', { [`${at}/experiments`]: { data: [], meta: { ...page1, total: 0 } } });

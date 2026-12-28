@@ -203,7 +203,7 @@ const truncation = computed(() => (dropped.value > 0 ? tn('cashFlow.bucketsWitho
 }) : null));
 
 /** The reading under the lowest balance, where the chain reached a day below nought: the day it first falls. */
-const reading = computed(() => (plan.value?.first_shortfall ? whenOf('shortfall', plan.value.first_shortfall) : null));
+const finding = computed(() => (plan.value?.first_shortfall ? whenOf('shortfall', plan.value.first_shortfall) : null));
 
 const bucketColumns = computed(() => [
     { key: 'bucket', label: t('cashFlow.column.on') },
@@ -272,7 +272,7 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
             -->
             <LeadArea
                 :label="t('cashFlow.minimumLabel')"
-                :reading="reading"
+                :finding="finding"
                 :period="t('cashFlow.throughTo', { date: formatDate(plan.horizon?.to, locale) })"
                 :metric="plan.minimum_cash"
                 :facts="[

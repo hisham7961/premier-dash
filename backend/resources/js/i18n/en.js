@@ -13050,10 +13050,13 @@ export default {
         // What the register leads with, and the narrowings behind it. Each is a filter the endpoint already takes.
         unmatched: 'Not matched',
         lenses: {
-            all: 'Settled',
+            /*
+             * The lens that clears the narrowing is named for that and not for the state the bar is set to: it was
+             * "Settled", which is the value of the state select beside it, so the row offered that narrowing twice
+             * and pressing it looked as though it would change the state.
+             */
+            all: 'All of them',
             unmatched: 'Not matched',
-            inbound: 'Received',
-            outbound: 'Paid out',
         },
         pickRow: 'Choose a payment to read it here.',
         title: 'Payments',
@@ -13231,9 +13234,18 @@ export default {
         locationUnnamed: 'Location not named',
         lotsHere: 'Batches: {n}',
         noPlaces: 'No location recorded for this stock.',
+        lenses: {
+            held: 'On the shelf',
+            every: 'Every item',
+            all: 'All batches',
+            expired: 'Past their date',
+        },
         onHand: 'On hand',
         pageTitle: 'Stock balances',
         placesCount: 'Places: {n}',
+        positions: 'Stock positions',
+        unitsNote: 'Each quantity is in the item\u2019s own unit, and quantities in different units are never added together.',
+        warehouseNote: 'Narrowed to one warehouse: every quantity here is what that warehouse holds.',
         placesSort: 'Number of places',
         reservedHere: 'Reserved here: {n}',
         someUnplaced: 'Part of it unplaced',
@@ -13624,6 +13636,9 @@ export default {
         cycleExact: 'Exact in months',
         cycleApproximate: 'Approximate in months',
         unnamedConnection: 'Unnamed connection',
+        finding: { grew: 'The book grew over the window.', shrank: 'The book shrank over the window.', flat: 'The book did not move over the window.' },
+        closingLabel: 'Recurring book',
+        netChange: 'Moved by',
         growthTitle: 'What the book has been worth',
         growthSubtitle: 'One point for each date this platform looked. Odoo keeps no history of a subscription\u2019s worth, so the space between two observations holds no measurement and is left empty.',
         growthUnconvertible: '{n} in {currency} could not be converted on one of these dates, so that point reports no figure.',
@@ -13914,6 +13929,18 @@ export default {
         curveCapped: 'Top {n} drawn',
         total: 'Total',
         boundaryTitle: 'How the classes are drawn',
+        finding: '{few} of {all} carry {share} of what is measured.',
+        findingNone: 'Nothing here carries a share of the figure.',
+        leadLabel: 'Carried by class A',
+        spread: 'How the figure is spread',
+        inClass: 'In it: {n}',
+        ranked: 'Ranked, largest first',
+        rankedLabel: 'Ranked',
+        ofAll: '{n} ranked of {total}',
+        outsideShare: 'Outside the share',
+        classesMark: 'What each class means',
+        basisMark: 'What these figures rest on',
+        theRest: 'The rest',
         column: {
             rank: '#',
             entity: 'Entity',
@@ -13975,6 +14002,13 @@ export default {
         yourReference: 'Your reference',
         yourReferenceHint: 'Such as the number the order has where you placed it.',
         onlyThis: 'Only the product you came for is listed.',
+        noun: 'Suggestions',
+        worthNow: 'Worth ordering now',
+        suggested: 'Suggested quantity',
+        whatItSays: 'What the suggestion rests on',
+        limits: 'What this list does not do',
+        askedShort: '{n} products examined',
+        nothingHere: 'No suggestion in this class.',
         showAll: 'Show every suggestion',
         risk: {
             all: 'All',
