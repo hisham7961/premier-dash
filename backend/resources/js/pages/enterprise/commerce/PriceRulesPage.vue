@@ -1,19 +1,38 @@
 <script setup>
-/* The least an article is sold for, and why a store has another price: what holds, what waits for a second person, and what held. */
-import { computed } from 'vue';
+/*
+ * What is meant about prices (T3 register).
+ *
+ * **The question.** Of everything this company has said about its prices, which of it wants me?
+ *
+ * **What leads.** How many rules stand, and on the signal the ones waiting for a second person — which is the only
+ * thing on this page anybody has to do something about. Three headed lists one under another led it before, and the
+ * one rule that was waiting stood under whichever heading came first.
+ *
+ * **What moves.** The three headings become lenses, each a narrowing of the same list. The state chip that stood on
+ * every row — inside a list whose heading already said that state — is said once under the rows, and a row carries a
+ * word only where it is not the usual one. What a rule is about, who proposed it and who answered stay exactly as
+ * they were, and so does every act.
+ *
+ * The count is this page's own and not the server's `meta.total`, because the endpoint has none: it answers with
+ * every rule of the company at once, newest first, up to two hundred. Where it reaches that bound the register says
+ * so rather than letting a reader take a capped list for the whole of it.
+ */
+import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import ApprovalsLink from '../../../components/legal/ApprovalsLink.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
-import PageSection from '../../../components/PageSection.vue';
+import Register from '../../../components/layout/Register.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RowList from '../../../components/legal/RowList.vue';
+import StateBlock from '../../../components/StateBlock.vue';
 import UiButton from '../../../components/UiButton.vue';
 import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import { formatDate } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
+import { theUsual } from '../../../lib/sameForAll.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -34,8 +53,37 @@ const lines = computed(() => (answer.data.value?.data ?? []).map((one) => ({
         [word('proposedBy', { name: one.proposed_by, day: day(one.proposed_at) }), one.decided_by ? word('decidedBy', { name: one.decided_by, day: day(one.decided_at) }) : null].filter(Boolean).join(' · '), one.version > 1 ? word('version', { n: one.version }) : null,
     ],
 })));
-const groups = computed(() => ['proposed', 'holds', 'over'].map((key) => ({ key, rows: lines.value.filter(({ one }) => (key === 'over' ? !['proposed', 'holds'].includes(one.state.value) : one.state.value === key)) })).filter(({ rows }) => rows.length > 0));
-const titles = computed(() => Object.fromEntries((answer.data.value?.data ?? []).map((one) => [one.state.value, say(one.state.title)])));
+/* The most the endpoint answers with. Beyond it the register says what it is showing. */
+const MOST = 200;
+
+const standing = (one) => (['proposed', 'holds'].includes(one.state.value) ? one.state.value : 'over');
+
+/* The narrowings worth a press. They are of the whole answer, which is why a count of them would be honest — and
+   they still carry none, so that the one count on the screen is the one in the largest type. */
+const LENSES = ['all', 'proposed', 'holds', 'over'];
+const on = ref('all');
+const lenses = computed(() => LENSES.map((key) => ({ key, label: word(`lenses.${key}`), held: null })));
+const shown = computed(() => (on.value === 'all' ? lines.value : lines.value.filter(({ one }) => standing(one) === on.value)));
+
+/*
+ * The standing most of the rows shown share is said once under them, and those rows carry no word. A word repeated on
+ * row after row hides the one row that differs, which on this page is the rule somebody still has to answer.
+ */
+const usual = computed(() => theUsual(shown.value.map(({ one }) => one.state.value)));
+const usualSaid = computed(() => {
+    const found = shown.value.find(({ one }) => one.state.value === usual.value);
+
+    return found ? t('enterprise.ground.usualRow', { label: word('state'), value: found.state }) : null;
+});
+const rows = computed(() => shown.value.map((row) => (row.one.state.value === usual.value ? { ...row, state: null } : row)));
+
+const waiting = computed(() => lines.value.filter(({ one }) => one.state.value === 'proposed').length);
+const notes = computed(() => [
+    word('subtitle'),
+    usualSaid.value,
+    lines.value.length >= MOST ? word('atMost', { n: MOST }) : null,
+]);
+
 const entity = computed(() => (route.query.entity ? { entity: route.query.entity } : {}));
 const waits = computed(() => lines.value.some(({ one }) => one.approval_id));
 
@@ -58,28 +106,47 @@ const end = (one) => dialog.ask({ title: word('endTitle'), action: word('end'), 
 </script>
 
 <template>
-  <EnterprisePage :title="t('enterprise.commerce.pages.priceRules')" :subtitle="word('subtitle')">
-    <template v-if="meta.may_propose" #actions>
-      <UiButton variant="secondary" @click="propose('differs')">{{ word('differs') }}</UiButton>
-      <UiButton @click="propose('floor')">{{ word('floor') }}</UiButton>
-    </template>
+  <EnterprisePage :title="t('enterprise.commerce.pages.priceRules')">
     <ResourceState :resource="answer" :rows="5">
       <NothingYet v-if="lines.length === 0" :text="word('none')">{{ word('noneMeans') }}</NothingYet>
-      <PageSection v-for="group in groups" v-else :key="group.key" :title="group.key === 'over' ? word('endedOnes') : titles[group.key]">
-        <RowList :rows="group.rows">
+      <Register
+        v-else
+        :label="word('rules')"
+        :noun="word('rules')"
+        :held="shown.length"
+        :notes="notes"
+        :exception="{ key: 'proposed', label: word('waiting'), held: waiting, lens: 'proposed' }"
+        :lenses="lenses"
+        :on="on"
+        @lens="on = $event"
+      >
+        <template v-if="meta.may_propose" #acts>
+          <UiButton variant="secondary" @click="propose('differs')">{{ word('differs') }}</UiButton>
+          <UiButton @click="propose('floor')">{{ word('floor') }}</UiButton>
+        </template>
+
+        <!-- A lens that holds nothing says so where the rows would be: the lenses stay pressable above it. -->
+        <StateBlock v-if="rows.length === 0" state="empty" depth="line" :body="word('noneHere')" :retryable="false" />
+        <RowList v-else :rows="rows" bare>
           <template #aside="{ row }"><span v-if="row.one.amount" class="least">{{ word('notBelow') }} <ViewFigure :metric="row.one.amount" /></span></template>
           <template #acts="{ row }">
             <UiButton v-if="meta.may_propose && row.one.state.value === 'holds'" size="sm" variant="secondary" @click="end(row.one)">{{ word('end') }}</UiButton>
           </template>
         </RowList>
-        <ApprovalsLink v-if="group.key === 'proposed' && waits" />
-      </PageSection>
-      <OpenableLink :to="{ path: '/enterprise/commerce', query: { view: 'commerce.audit', ...entity } }">{{ word('openAudit') }}</OpenableLink>
+
+        <template #foot>
+          <div class="ways">          <ApprovalsLink v-if="waits" />
+          <OpenableLink :to="{ path: '/enterprise/commerce', query: { view: 'commerce.audit', ...entity } }">{{ word('openAudit') }}</OpenableLink>
+          </div>
+        </template>
+      </Register>
     </ResourceState>
     <LegalDialog :dialog="dialog" />
   </EnterprisePage>
 </template>
 
 <style scoped>
+/* The ways on stand apart from one another: two links in a row read as one word without it. */
+.ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); }
 .least { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>
