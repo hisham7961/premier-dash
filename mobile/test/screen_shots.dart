@@ -1255,17 +1255,81 @@ void main() {
         StockScreen(auth: auth),
         locale: theme.locale,
         brightness: theme.brightness,
-        // The batch list is the second view of the stock screen, so it has to be switched
-        // to. An untouched picture would be the balances again under a different name.
+        // The batch list is the third view of the stock screen, so it has to be switched to. An untouched
+        // picture would be the item breakdown again under a different name. Which view the screen is showing is
+        // one pick on the register's own line, and its choices are in the sheet that pick opens.
         after: (tester) async {
           final labels = Strings(Locale(theme.locale));
-          await tester.tap(find.text(labels('nav.lots')));
+          await tester.tap(find.text(labels('stock.byItem')));
+          for (var i = 0; i < 6; i++) {
+            await tester.pump(const Duration(milliseconds: 120));
+          }
+          await tester.tap(find.text(labels('nav.lots')).last);
           for (var i = 0; i < 6; i++) {
             await tester.pump(const Duration(milliseconds: 120));
           }
         },
       );
     });
+
+    // The three corners a phone layout breaks at, for the registers and records redesigned in this round: the
+    // narrowest handset still sold, a reader who has turned the text up by half, and the tablet where two panes
+    // belong. Dark only, because what fails here is the layout and not the colour, and the four-corner matrix
+    // above has already answered for the colour.
+    if (theme.brightness == Brightness.dark) {
+      final firstOrder = OrderRow.from(
+        (_fixture('orders')['data'] as List<dynamic>).first as Map<String, dynamic>,
+      );
+      final firstInvoice = InvoiceRow.from(
+        (_fixture('invoices')['data'] as List<dynamic>).first as Map<String, dynamic>,
+      );
+
+      testWidgets('orders, narrow and large text ($suffix)', (tester) async {
+        await shoot(
+          tester,
+          'orders-tight',
+          OrdersScreen(auth: auth, filters: filters),
+          locale: theme.locale,
+          brightness: theme.brightness,
+          size: const Size(360, 900),
+          textScale: 1.5,
+        );
+      });
+
+      testWidgets('an order, narrow and large text ($suffix)', (tester) async {
+        await shoot(
+          tester,
+          'order-tight',
+          RecordDetailScreen.order(auth: auth, id: firstOrder.id, title: firstOrder.name),
+          locale: theme.locale,
+          brightness: theme.brightness,
+          size: const Size(360, 1500),
+          textScale: 1.5,
+        );
+      });
+
+      testWidgets('stock on a tablet ($suffix)', (tester) async {
+        await shoot(
+          tester,
+          'stock-wide',
+          StockScreen(auth: auth),
+          locale: theme.locale,
+          brightness: theme.brightness,
+          size: const Size(1024, 1366),
+        );
+      });
+
+      testWidgets('an invoice on a tablet ($suffix)', (tester) async {
+        await shoot(
+          tester,
+          'invoice-wide',
+          RecordDetailScreen.invoice(auth: auth, id: firstInvoice.id, title: firstInvoice.name),
+          locale: theme.locale,
+          brightness: theme.brightness,
+          size: const Size(1024, 1366),
+        );
+      });
+    }
 
     testWidgets('targets ($suffix)', (tester) async {
       await shoot(

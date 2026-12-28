@@ -22,7 +22,11 @@ import '../../models/records.dart' hide Page;
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
-import '../kit/field.dart' show FindField;
+import '../kit/figure.dart' show Figure;
+import '../kit/page/register.dart' show FindPick;
+import '../kit/rows.dart' show EntryRow;
+import '../kit/said.dart' show Caution;
+import '../kit/signs.dart';
 import '../kit/head.dart';
 import '../kit/panes.dart';
 import '../kit/passage.dart';
@@ -78,7 +82,6 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
-    final colors = PremierColors.of(context);
     final canSeePayables = widget.auth.user?.can('finance.view_payables') ?? false;
 
     return Scaffold(
@@ -89,29 +92,25 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
       body: PagedList<SupplierRow>(
         key: _list,
         emptyText: strings('suppliers.empty'),
-        header: Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FindField(
-                says: strings('suppliers.searchPlaceholder'),
-                controller: _search,
-                onSubmitted: _onSearch,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                strings('suppliers.scopeNote'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                strings('suppliers.committedNote'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-            ],
+        counts: (context, total) => strings.plural('suppliers.counted', total),
+        // The search is a pick with its field in a sheet, and the two sentences that change what the figures
+        // mean are the one line that opens: they were two grey paragraphs between the head of the page and the
+        // first supplier, read once by everybody and after that only scrolled past.
+        picks: [
+          FindPick(term: _term, says: strings('suppliers.searchPlaceholder'), onFind: _onSearch),
+        ],
+        cautions: (context, meta) => [
+          Caution(
+            title: strings('suppliers.title'),
+            body: strings('suppliers.scopeNote'),
+            sign: Signs.building,
           ),
-        ),
+          Caution(
+            title: strings('suppliers.committed'),
+            body: strings('suppliers.committedNote'),
+            sign: Signs.info,
+          ),
+        ],
         fetch: (page) => widget.auth.records.suppliers({
           'page': page,
           'per_page': 25,
@@ -120,90 +119,78 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
           if (_term.isNotEmpty) 'search': _term,
           ...widget.filters.query,
         }),
-        itemBuilder: (context, supplier) => Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-            title: Text(
-              supplier.name,
-              // A Latin company name inside an Arabic layout otherwise has its trailing
-              // punctuation moved to the other end. The direction comes from the name itself.
-              textAlign: readersEdge(context),
-              textDirection: directionOf(supplier.name),
-              style: Theme.of(context).textTheme.titleMedium,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // A list of chips, not one: a supplier is a counterparty rather than a
-                  // document, and the same supplier commonly sells to several of the owner's
-                  // companies, so there is no single company this row belongs to. Capped at
-                  // three with a count for the rest, because a supplier who deals with every
-                  // company would otherwise push the card's own facts off the bottom.
-                  if (companyChipsVisible(widget.filters.available, widget.filters.companyIds) &&
-                      supplier.companyIds.isNotEmpty) ...[
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        for (final id in supplier.companyIds.take(3))
-                          CompanyChip(
-                            companyId: id,
-                            companies: widget.filters.available,
-                            dense: true,
-                            labelled: false,
-                          ),
-                        if (supplier.companyIds.length > 3)
-                          Text(
-                            '+${supplier.companyIds.length - 3}',
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(fontSize: TypeStep.zero),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                  ],
-                  Text(
-                    supplier.place(formats) ?? '—',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 4),
-                  FigureRow(
-                    start: MetricText(supplier.committed, strong: true),
-                    end: Text(
-                      strings('suppliers.ordersCount', {'count': formats.count(supplier.orders)}),
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: TypeStep.zero),
-                    ),
-                  ),
-                  if (canSeePayables && supplier.openPayable.isAvailable) ...[
-                    const SizedBox(height: 2),
-                    FigureRow(
-                      start: Text(
-                        strings('suppliers.openPayable'),
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(fontSize: TypeStep.zero),
+        // The name leads, where they are and how many orders is the quiet line, what the business committed to
+        // them is the figure and what is still open stands under it. The companies a supplier deals with are a
+        // row of their own below, because a supplier is a counterparty and not a document: the same one
+        // commonly sells to several of the owner's companies, so there is no single company the row belongs to.
+        itemBuilder: (context, supplier) => EntryRow(
+          name: supplier.name,
+          about: formats.facts([
+            ?supplier.place(formats),
+            strings('suppliers.ordersCount', {'count': formats.count(supplier.orders)}),
+          ]),
+          figure: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Figure(supplier.committed, style: EntryRow.figureStyle(context)),
+              if (canSeePayables && supplier.openPayable.isAvailable)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      strings('suppliers.openPayable'),
+                      style: context.type.bodySmall?.copyWith(
+                        fontSize: TypeStep.zero,
+                        color: context.shades.text3,
                       ),
-                      end: MetricText(supplier.openPayable),
+                    ),
+                    const SizedBox(width: Space.one + 1),
+                    Figure(
+                      supplier.openPayable,
+                      style: context.type.bodySmall?.copyWith(
+                        fontSize: TypeStep.zero,
+                        color: context.shades.text3,
+                      ),
+                      marked: false,
                     ),
                   ],
-                ],
-              ),
-            ),
-            onTap: () => openPage(
-              context,
-              SupplierDetailScreen(
-                auth: widget.auth,
-                filters: widget.filters,
-                id: supplier.id,
-                title: supplier.name,
-              ),
+                ),
+            ],
+          ),
+          // Capped at three with a count for the rest: a supplier who deals with every company would otherwise
+          // push the row's own facts off the bottom of it.
+          beneath:
+              companyChipsVisible(widget.filters.available, widget.filters.companyIds) &&
+                  supplier.companyIds.isNotEmpty
+              ? Wrap(
+                  spacing: Space.two,
+                  runSpacing: Space.one,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (final id in supplier.companyIds.take(3))
+                      CompanyChip(
+                        companyId: id,
+                        companies: widget.filters.available,
+                        dense: true,
+                        labelled: false,
+                      ),
+                    if (supplier.companyIds.length > 3)
+                      Text(
+                        '+${supplier.companyIds.length - 3}',
+                        style: context.type.bodySmall?.copyWith(fontSize: TypeStep.zero),
+                      ),
+                  ],
+                )
+              : null,
+          goesOn: true,
+          onTap: () => openPage(
+            context,
+            SupplierDetailScreen(
+              auth: widget.auth,
+              filters: widget.filters,
+              id: supplier.id,
+              title: supplier.name,
             ),
           ),
         ),

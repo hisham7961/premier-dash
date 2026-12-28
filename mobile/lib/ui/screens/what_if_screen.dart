@@ -37,6 +37,7 @@ import 'filter_sheet.dart';
 import 'legal/act_sheet.dart' show openPage;
 import 'legal/legal_modules.dart';
 import 'legal/paper_pieces.dart' show LinkText;
+import '../kit/mark.dart';
 
 /// The steps a reader is offered, in percentage points. Typing an exact figure is possible on
 /// the web; on a handset a row of steps is faster and cannot be mistyped.
@@ -406,8 +407,7 @@ class _Assumption extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text(lever.labelText(arabic), style: theme.textTheme.titleSmall)),
-              if (addedForYou)
-                StatusChip(strings('whatIf.addedForYou'), tone: PremierColors.of(context).info),
+              if (addedForYou) NewsMark(strings('whatIf.addedForYou'), news: News.watch),
             ],
           ),
           if (lever.touchesText(arabic) case final touches?) ...[
@@ -510,9 +510,11 @@ class _Result extends StatelessWidget {
                       Expanded(child: MetricText(cash.change!, strong: true))
                     else
                       const Spacer(),
-                    StatusChip(
+                    // A dated movement is the ordinary one and is named without colour; an undated one is
+                    // the reason a reader doubts the line under it.
+                    NewsMark(
                       strings(cash.isDated ? 'whatIf.dated' : 'whatIf.undated'),
-                      tone: cash.isDated ? PremierColors.of(context).positive : colors.muted,
+                      news: cash.isDated ? News.calm : News.watch,
                     ),
                   ],
                 ),

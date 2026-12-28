@@ -171,8 +171,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
     }
 
-    expect(find.text('INV-OVERDUE'), findsOneWidget);
-    expect(find.text('CN-UNAPPLIED'), findsOneWidget);
+    // Whom it is owed by leads the row and the number stands on the quiet line under it, among the facts of
+    // the record; both are on the screen and neither is a line of its own.
+    expect(find.text('Delta Care Pharmacy'), findsOneWidget);
+    expect(find.textContaining('INV-OVERDUE'), findsOneWidget);
+    expect(find.textContaining('CN-UNAPPLIED'), findsOneWidget);
 
     // The debt keeps its chip.
     expect(find.text('322 days overdue'), findsOneWidget);

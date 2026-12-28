@@ -361,11 +361,22 @@ class _RenderNameAndFigure extends RenderBox
   }
 
   /// How wide the figure stands beside the name in a line of [wide], or nothing where it stands under it.
+  ///
+  /// The name keeps the figure beside it only where it would read in at most two lines there. The least a
+  /// column of words can be squeezed to is the longest word in it, so a rule written on that alone was happy
+  /// to leave a customer ninety points of a three-hundred-and-sixty-point screen and let the name fall down
+  /// the side of the row one word at a time — which is what a register looks like on the narrowest handset
+  /// still sold, to a reader who has turned the text up by half.
   double? _beside(double wide) {
     final figure = math.max(least, lastChild!.getMaxIntrinsicWidth(double.infinity).ceilToDouble());
-    final name = firstChild!.getMinIntrinsicWidth(double.infinity);
+    final room = wide - figure - _between;
+    if (figure > wide * 0.62 || room <= 0) return null;
 
-    return figure <= wide * 0.62 && name <= wide - figure - _between ? figure : null;
+    final name = firstChild!.getMaxIntrinsicWidth(double.infinity);
+
+    return name <= room * 2 && firstChild!.getMinIntrinsicWidth(double.infinity) <= room
+        ? figure
+        : null;
   }
 
   @override
