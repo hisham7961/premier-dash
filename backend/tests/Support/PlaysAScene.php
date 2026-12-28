@@ -68,7 +68,8 @@ trait PlaysAScene
     {
         $this->openTheWire();
         $providers = new InventedProviders;
-        $this->app->instance(Manifests::class, new Manifests([$providers, new ShippedManifests(resource_path('connect'))]));
+        // Made again for each request and each piece of work, as in life.
+        $this->app->scoped(Manifests::class, static fn (): Manifests => new Manifests([$providers, new ShippedManifests(resource_path('connect'))]));
         $byHost = [];
 
         foreach ($providers->all() as $written) {
