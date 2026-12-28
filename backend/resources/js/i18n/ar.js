@@ -12657,6 +12657,7 @@ export default {
             high: 'الأعلى',
             to: 'إلى',
             from: 'من',
+            way: '{from} إلى {to}',
             carries: 'المقدار',
             name: 'الاسم',
             amount: 'المبلغ',

@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 33929,
-    "web_count": 31317,
+    "count": 33930,
+    "web_count": 31318,
     "handset_count": 22457,
     "keys": [
         "abc.bandCount",
@@ -3176,6 +3176,7 @@
         "chart.kit.unknown.one",
         "chart.kit.unknown.other",
         "chart.kit.walked",
+        "chart.kit.way",
         "chart.omittedSeries",
         "chart.pagedGroups",
         "chart.partialBucket",

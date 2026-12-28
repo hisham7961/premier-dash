@@ -34,6 +34,22 @@ const isNarrow = computed(() => width.value < 620);
 const POST = 14;
 const flow = computed(() => flowOf(props.nodes, props.links, { height: props.height, pitch: isNarrow.value ? 50 : 44, gap: isNarrow.value ? 20 : 12 }));
 const step = computed(() => (width.value - POST) / Math.max(1, flow.value.columns - 1));
+/** In a narrow place a name stands over its node, in its column's share of the width, and in half of the next one's where nothing is named at that height. */
+const places = computed(() => {
+    const { nodes, columns } = flow.value;
+    const cell = width.value / Math.max(1, columns);
+    const isFree = (node, side) => !nodes.some((other) => other.column === node.column + side && Math.abs(other.y - node.y) < 19);
+
+    return new Map(nodes.map((node) => {
+        const at = node.column * step.value;
+        const more = [-1, 1].map((side) => (isFree(node, side) ? cell / 2 - POST : 0));
+        const [from, to] = [Math.max(0, node.column * cell - more[0]), Math.min(width.value, (node.column + 1) * cell + more[1])];
+        const half = Math.min(at + POST / 2 - from, to - at - POST / 2);
+        const [start, end] = node.column === 0 || node.column === columns - 1 ? [from, to] : half * 2 >= cell ? [at + POST / 2 - half, at + POST / 2 + half] : [node.column * cell, (node.column + 1) * cell];
+
+        return [node.key, { '--from': `${start - at + 2}px`, '--wide': `${end - start - 4}px` }];
+    }));
+});
 const name = computed(() => new Map(props.nodes.map((node) => [node.key, node.name])));
 const bands = computed(() => flow.value.bands.map((band) => {
     const last = band.points.length - 1;
@@ -48,17 +64,17 @@ const bands = computed(() => flow.value.bands.map((band) => {
 const chosen = computed(() => near.value ?? at.value);
 const way = computed(() => wayOf(flow.value.bands, chosen.value));
 const choose = (key) => { at.value = at.value === key ? null : key; };
+const between = ({ from, to }) => t('chart.kit.way', { from: name.value.get(from), to: name.value.get(to) });
 const reading = computed(() => {
     const band = flow.value.bands.find(({ key }) => key === chosen.value);
-    if (band) return { name: `${name.value.get(band.from)} ${t('chart.kit.to')} ${name.value.get(band.to)}`, text: say.full(band.value), to: opens(band.address) };
+    if (band) return { name: between(band), text: say.full(band.value), to: opens(band.address) };
     const node = flow.value.nodes.find(({ key }) => key === chosen.value);
 
     return node ? { name: node.name, text: say.full(node.value ?? round(node.amount)), to: opens(node.address) } : null;
 });
 /** The sum of what goes through, without the dust that adding leaves. */
 const round = (value) => Number(value.toFixed(Math.max(props.decimals, 0)));
-const listed = (links) => links.map((link) => `${name.value.get(link.from)} ${t('chart.kit.to')} ${name.value.get(link.to)}`).join('، ');
-const said = computed(() => [...['unknown', 'none'].filter((kind) => flow.value[kind].length > 0).map((kind) => tn(`chart.kit.${kind}`, flow.value[kind].length, { n: flow.value[kind].length, names: listed(flow.value[kind]) })), ...props.notes]);
+const said = computed(() => [...['unknown', 'none'].filter((kind) => flow.value[kind].length > 0).map((kind) => tn(`chart.kit.${kind}`, flow.value[kind].length, { n: flow.value[kind].length, names: say.names(flow.value[kind].map(between)) })), ...props.notes]);
 const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('chart.kit.to'), t('chart.kit.carries')], rows: props.links.map((link) => ({ key: `${link.from}>${link.to}`, cells: [name.value.get(link.from) ?? '', name.value.get(link.to) ?? '', say.full(link.value)] })) });
 </script>
 
@@ -70,7 +86,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('cha
         <path v-for="band in bands" :key="band.key" :d="band.d" :class="[`is-${band.tone ?? 'plain'}`, { 'is-on': way?.bands.has(band.key), 'is-unsure': band.isUnsure || band.isBack }]" @pointerenter="near = band.key" @pointerleave="near = null" @click="choose(band.key)" />
       </svg>
       <button
-        v-for="node in flow.nodes" :key="node.key" type="button" class="flow__node" :class="[`is-${node.tone ?? 'plain'}`, { 'is-on': way?.nodes.has(node.key), 'is-last': node.column === flow.columns - 1 && flow.columns > 1 }]" :style="{ '--column': node.column, insetBlockStart: `${node.y}px`, blockSize: `${Math.max(node.size, 24)}px`, '--size': `${node.size}px` }" :aria-pressed="at === node.key"
+        v-for="node in flow.nodes" :key="node.key" type="button" class="flow__node" :class="[`is-${node.tone ?? 'plain'}`, { 'is-on': way?.nodes.has(node.key), 'is-first': node.column === 0, 'is-last': node.column === flow.columns - 1 && flow.columns > 1 }]" :style="{ '--column': node.column, insetBlockStart: `${node.y}px`, blockSize: `${Math.max(node.size, 24)}px`, '--size': `${node.size}px`, ...(isNarrow ? places.get(node.key) : {}) }" :aria-pressed="at === node.key"
         @pointerenter="near = node.key" @pointerleave="near = null" @focus="near = node.key" @blur="near = null" @click="choose(node.key)"
       ><i aria-hidden="true" /><span><b>{{ isolateFigures(node.name) }}</b><small>{{ say.short(node.value ?? round(node.amount)) }}</small></span></button>
     </div>
@@ -101,9 +117,13 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('cha
 .flow__node.is-last span { padding-inline: 0 10px; text-align: end; }
 .is-chosen .flow__node:not(.is-on) { opacity: 0.34; }
 .flow__node:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; border-radius: 6px; }
-.is-narrow .flow__node { display: block; max-inline-size: calc(var(--step) - 6px); }
-.is-narrow .flow__node span { position: absolute; inset-block-end: calc(100% + 1px); inset-inline-start: 0; inline-size: calc(var(--step) - 8px); padding: 0; }
-.is-narrow .flow__node.is-last span { inset-inline: auto 0; }
+.is-narrow .flow__node { display: block; inline-size: 14px; }
+.is-narrow .flow__node i { position: absolute; inset-block-start: 0; inset-inline-start: 0; }
+.is-narrow .flow__node span { position: absolute; inset-block-end: calc(100% + 1px); inset-inline-start: var(--from); inline-size: var(--wide); padding: 0; text-align: center; }
+.is-narrow .flow__node.is-first span { text-align: start; }
+.is-narrow .flow__node.is-last span { text-align: end; }
+/* What a finger finds is wider than what is drawn. */
+.is-narrow .flow__node::after { content: ''; position: absolute; inset: -4px -12px; }
 .is-narrow .flow__node b { display: block; white-space: nowrap; text-overflow: ellipsis; font-size: var(--type-0); font-weight: 400; }
 .is-narrow .flow__node small { display: none; }
 .is-narrow { margin-block-start: 28px; }

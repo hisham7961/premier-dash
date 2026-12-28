@@ -73,7 +73,7 @@ const ticks = computed(() => {
 });
 const formatter = (options) => new Intl.DateTimeFormat(locale.value === 'ar' ? 'ar-u-nu-latn' : 'en', { timeZone: 'UTC', ...options });
 const written = computed(() => thinned(ticks.value.map(({ text }) => text), width.value));
-const said = computed(() => [...(unknown.value.length > 0 ? [tn('chart.kit.unknown', unknown.value.length, { n: unknown.value.length, names: unknown.value.join('، ') })] : []), ...props.notes]);
+const said = computed(() => [...(unknown.value.length > 0 ? [tn('chart.kit.unknown', unknown.value.length, { n: unknown.value.length, names: say.names(unknown.value) })] : []), ...props.notes]);
 const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('chart.kit.begins'), t('chart.kit.ends'), t('chart.kit.share')], rows: props.items.map((item) => ({ key: item.key, cells: [item.name, item.start ? formatDate(item.start, locale.value) : say.unknown(), item.end ? formatDate(item.end, locale.value) : say.unknown(), item.done === null || item.done === undefined ? say.unknown() : say.share(item.done, 0)] })) });
 </script>
 

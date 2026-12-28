@@ -33,11 +33,10 @@ const tiles = computed(() => map.value.tiles.map((tile) => {
     return { ...tile, isNamed: wide > 72 && tall > 34, lines: tall > 60 ? 2 : 1, isFull: wide > 104 && tall > 76, step: Math.round(14 + 20 * Math.sqrt(tile.share / (map.value.tiles[0]?.share || 1))) };
 }));
 const left = (test) => map.value.left.filter(test).map(({ name }) => name);
-const listed = (names) => (names.length > 4 ? `${names.slice(0, 4).join('، ')} …` : names.join('، '));
 const said = computed(() => {
     const [unknown, none] = [left(({ value }) => known(value) === null), left(({ value }) => known(value) !== null)];
 
-    return [...(unknown.length > 0 ? [tn('chart.kit.unknown', unknown.length, { n: unknown.length, names: listed(unknown) })] : []), ...(none.length > 0 ? [tn('chart.kit.none', none.length, { n: none.length, names: listed(none) })] : []), ...props.notes];
+    return [...(unknown.length > 0 ? [tn('chart.kit.unknown', unknown.length, { n: unknown.length, names: say.names(unknown) })] : []), ...(none.length > 0 ? [tn('chart.kit.none', none.length, { n: none.length, names: say.names(none) })] : []), ...props.notes];
 });
 const { at: found, on } = usePointer({
     count: () => tiles.value.length, chosen: at, to: (index) => tiles.value[index]?.item.to ?? null, mirrored: () => field.value !== null && globalThis.getComputedStyle(field.value).direction === 'rtl',

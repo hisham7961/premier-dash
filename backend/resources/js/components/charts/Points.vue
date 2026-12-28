@@ -55,7 +55,7 @@ const { at: found, on } = usePointer({
 const reading = computed(() => marks.value[found.value] ?? null);
 const spoken = computed(() => (reading.value ? `${reading.value.one.name}. ${props.across.name}: ${saysAcross.full(reading.value.one.across)}. ${props.up.name}: ${saysUp.full(reading.value.one.up)}` : undefined));
 const legend = computed(() => (props.groups.length > 1 ? props.groups.slice(0, 3).map((group, index) => ({ key: group.key, name: group.name, look: SHAPES[index] === 'round' ? 'dot' : SHAPES[index], colour: hueOf(index) })) : []));
-const said = computed(() => [...(!props.bare && left.value.length > 0 ? [tn('chart.kit.unknown', left.value.length, { n: left.value.length, names: left.value.map(({ name }) => name).join('، ') })] : []), ...props.notes]);
+const said = computed(() => [...(!props.bare && left.value.length > 0 ? [tn('chart.kit.unknown', left.value.length, { n: left.value.length, names: say.names(left.value.map(({ name }) => name)) })] : []), ...props.notes]);
 const table = computed(() => (props.bare ? null : props.table ?? { head: [t('chart.kit.name'), props.across.name, props.up.name], rows: props.items.map((one) => ({ key: one.key, cells: [one.name, saysAcross.full(one.across), saysUp.full(one.up)] })) }));
 </script>
 

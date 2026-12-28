@@ -12108,6 +12108,7 @@ export default {
             high: 'Highest',
             to: 'To',
             from: 'From',
+            way: '{from} to {to}',
             carries: 'Carries',
             name: 'Name',
             amount: 'Amount',

@@ -110,6 +110,16 @@ test('a record that may not be opened is no link, and one that may leads there',
     page.close();
 });
 
+test('what has no figure is named under the picture, in the way of the language it stands in', async () => {
+    const more = { ...DRAWINGS.Flow, links: [...links, { from: 'shop', to: 'cost', value: null }], title: 'Where it goes' };
+    const en = await show(await part('Flow'), more);
+    assert.match(en.plain(), /2 have no figure and are not drawn: The shop to The left, The shop to The cost/);
+    en.close();
+    const ar = await show(await part('Flow'), more, { locale: 'ar' });
+    assert.match(ar.plain(), /The shop إلى The left/);
+    ar.close();
+});
+
 test('a row of a statement opens on its parts and closes again', async () => {
     const rows = DRAWINGS.Statement.rows.map((row) => (row.key === 'a' ? { ...row, parts: [{ key: 'p', name: 'Rosalie', value: '60' }] } : row));
     const page = await show(await part('Statement'), { rows, title: 'Profit and loss' });

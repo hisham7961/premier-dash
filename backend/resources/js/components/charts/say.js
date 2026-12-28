@@ -7,7 +7,7 @@
 import { computed } from 'vue';
 import { figure, isolate } from '../figureText.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatNumber, quantityDecimals } from '../../lib/format.js';
+import { formatList, formatNumber, quantityDecimals } from '../../lib/format.js';
 import { decimalsOfTick, formatDecimal, formatPercent } from '../../lib/money.js';
 import { known } from './scale.js';
 
@@ -79,7 +79,10 @@ export function useSay(props) {
     const share = (value, decimals = 1) => (value === null || !Number.isFinite(value) ? unknown() : isolate(formatPercent((value * 100).toFixed(decimals), { locale: locale.value, decimals })));
     const count = (value) => isolate(formatNumber(value, { locale: locale.value, decimals: quantityDecimals(value) }));
 
-    return { t, tn, locale, full, short, tick, share, count, unknown, isKnown };
+    /** Names in a sentence under the drawing: four of them, because the table has all. */
+    const names = (list) => `${formatList(list.slice(0, 4), locale.value)}${list.length > 4 ? ' …' : ''}`;
+
+    return { t, tn, locale, full, short, tick, share, count, names, unknown, isKnown };
 }
 
 /** A number of JavaScript as the decimal string the formatter reads: never with an exponent, never with the dust of a float. */
