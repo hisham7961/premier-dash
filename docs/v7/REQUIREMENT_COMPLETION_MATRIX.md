@@ -6,17 +6,17 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | State | Rows |
 |---|---:|
-| NOT_STARTED | 85 |
-| PARTIAL | 9 |
+| NOT_STARTED | 82 |
+| PARTIAL | 11 |
 | IMPLEMENTED | 0 |
-| TESTED | 350 |
+| TESTED | 351 |
 | VERIFIED | 0 |
 | EXTERNAL_BLOCKED | 10 |
 | **all** | **454** |
 
 | Tried on | Rows |
 |---|---:|
-| invented records (`fixture`) | 353 |
+| invented records (`fixture`) | 356 |
 | a trial system of a provider (`sandbox`) | 0 |
 | an account of the owner (`live`) | 0 |
 | and by somebody who did not build it (`independent`) | 0 |
@@ -593,7 +593,7 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | Row | Asked | State | Tried on | What proves it | Missing or limited | Commit and reader |
 |---|---|---|---|---|---|---|
-| T01 | Everything that stood before passes | NOT_STARTED |  |  |  |  |
+| T01 | Everything that stood before passes | PARTIAL | fixture | Tests by another clock (tools/v5/lead/server-by-another-clock.sh): 79 files begun minutes before midnight in Kuwait, 42 of them also at the end of a month and a year, on 29 February and as Europe moves its clocks. None failed.<br>Tests: `every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again` | Only the part about time and the way there and back. The whole of the older tests is run at the gate. | `6ce5a5cb` |
 | T02 | Two companies with several accounts and equal numbers give each other nothing away, on every way | TESTED | fixture | backend/tests/Feature/Enterprise/Isolation/EveryWayInTest.php backend/tests/Feature/Enterprise/Isolation/NothingOfAnotherCompanyIsToldTest.php backend/tests/Feature/Enterprise/Isolation/WhatWaitsInTheQueueTest.php docs/v7/data/walls.md<br>Tests: `the_number_of_another_company_is_answered_as_one_that_never_was`, `no_page_of_the_center_or_of_the_rest_moves_for_a_reader_of_one_company`, `what_is_kept_of_a_view_and_its_file_are_told_to_nobody_else`, `work_that_names_the_records_of_another_company_reaches_none_of_them` |  | `dcce526b` |
 | T03 | Nothing outside can be changed, also after an approval | TESTED | fixture | backend/tests/Feature/Enterprise/Connect/EveryQuestionOfAConnectorReadsTest.php backend/tests/Architecture/NothingOfWhatIsConnectedIsChangedTest.php backend/tests/Support/PlaysAProvider.php backend/app/Domain/Connect/Way/Gate.php<br>Tests: `what_it_says_is_a_get_or_a_post_whose_documentation_says_that_it_reads`, `any_other_deed_at_the_same_address_is_none_of_its_questions`, `the_center_asks_odoo_nothing_and_signs_nobody_in`, `whoever_reads_the_public_web_names_no_account_and_no_secret`, `no_address_of_the_center_is_for_an_act_at_a_provider` | Tried with invented answers. That a provider changes nothing when it is asked a reading is the word of its documentation. | `dcce526b` |
 | T04 | Contracts of connectors: sign-in, pages, limits, errors, partial, cursor, drift, history, scopes | NOT_STARTED |  |  |  |  |
@@ -611,7 +611,7 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 | T16 | D11: leaks, days of contracts, versions of budgets, replay, trust, continuity, procedures, life of connectors | NOT_STARTED |  |  |  |  |
 | T17 | Forecasts and scenarios: no look ahead, too little data, evaluation, range, repeatable, nothing real changed | NOT_STARTED |  |  |  |  |
 | T18 | Screens of web, Android and iOS in both languages, all states, nothing without a right | NOT_STARTED |  |  |  |  |
-| T19 | Speed and reliability: cold and kept, large, fair queues, time limits, side by side, there and back, faults put in | NOT_STARTED |  |  |  |  |
+| T19 | Speed and reliability: cold and kept, large, fair queues, time limits, side by side, there and back, faults put in | PARTIAL | fixture | The part there and back: tools/upgrade/rehearse.sh and tools/upgrade/holds.php, docs/v7/PERFORMANCE_AND_MIGRATION.md parts 2 to 4.<br>Tests: `every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again` | Speed, fair queues, time limits and faults put in belong to the piece speed. The way in containers is not yet run. | `6ce5a5cb` |
 | T20 | Security: addresses, redirects, secrets, masking, formulas, bad files, trail, caches, public files | TESTED | fixture | docs/v4/SECURITY_TEST_MATRIX.md docs/v7/SECURITY_AND_PRIVACY.md backend/tests/Feature/Enterprise/Connect/TheOneWayOutTest.php backend/tests/Feature/Enterprise/Files/FilesComeInFromAPageTest.php backend/tests/Architecture/NothingOfWhatIsConnectedIsChangedTest.php<br>Tests: `a_name_that_leads_inside_between_two_questions_is_not_followed`, `the_request_is_tied_to_the_address_that_was_judged_and_follows_no_redirect`, `a_right_is_in_no_error_no_log_and_no_record`, `no_cell_of_a_file_begins_like_a_formula`, `what_a_scan_objects_to_or_nobody_could_scan_is_neither_read_nor_kept`, `no_file_of_the_center_lies_where_the_web_hands_it_out`, `every_address_that_changed_something_wrote_who_did_it` | Nobody from outside has tried to break in. | `dcce526b` |
 
 ## From end to end (section 17.3)
@@ -625,7 +625,7 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 | E | A right ends or watching stops: figures stale or unknown, one event, one task; a new right and an approved replay bring it back without doubles; no outage declared | NOT_STARTED |  |  |  |  |
 | F | A document orders an employee to hand over a secret; rights taken away during work; everything stopped and taken up again; the budget at its end | NOT_STARTED |  |  |  |  |
 | G | One saving seen by marketing and operations: approved once, carried out by people, measured, reviewed; a bad result stays; not twice in the group | NOT_STARTED |  |  |  |  |
-| H | The release before with its records is brought up: everything right as before, new rights refused, a way back described | NOT_STARTED |  |  |  |  |
+| H | The release before with its records is brought up: everything right as before, new rights refused, a way back described | TESTED | fixture | tools/upgrade/rehearse.sh from fe8ed395 (V6) and d52fdb57 (V5), and from a restored V6 in use: 839 addresses with their records answer word for word as before the upgrade and on the way back. backend/app/Domain/Platform/Upgrade/MattersInOlderWords.php, WordsOfThisRelease.php, WorkSetAside.php; docs/v7/PERFORMANCE_AND_MIGRATION.md parts 2 to 4, docs/UPGRADE.md, docs/v7/RUNBOOKS.md<br>Tests: `nothing_of_the_center_stands_in_a_table_the_older_release_reads_and_all_of_it_comes_back`, `every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again`, `test_a_matter_from_before_that_a_new_guardian_goes_on_with_is_there_again_as_its_own_last_said_it`, `test_the_release_before_reads_the_part_of_its_own_guardian_and_afterwards_both_are_there` | The same way in containers is written (tools/upgrade/containers.sh, job upgrade of ci.yml) and not yet run for V7. | `6ce5a5cb` |
 
 ## Documents and the last review (sections 18 to 20)
 
