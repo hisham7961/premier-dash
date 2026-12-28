@@ -15,6 +15,7 @@ import { closes, keysIn } from '../../../../docs/design/surfaces.mjs';
 import { comparedAll, written } from '../../../../tools/screens/compare.mjs';
 import { compared, explained, flat, lost } from '../../../../tools/screens/tour/compared.mjs';
 import { fileName } from '../../../../tools/screens/tour/kept.mjs';
+import { recordOf, saysOf } from '../../../../tools/screens/tour/phone-says.mjs';
 import { paired, read, sizeIn } from '../../../../tools/screens/tour/sheets.mjs';
 
 const at = (kind, more) => ({ kind, part: 'page', in: 'Cash', ...more });
@@ -210,4 +211,51 @@ test('the words of a form are read out of its source', () => {
 test('what a tour met of a page is kept once, whatever it was opened with', () => {
     const met = takeIn([page({ surfaces: { tabs: [], dialogs: [{ n: 'Plan an amount', by: ['Plan an amount'] }] }, parts: ['a.vue'] }), page({ address: '/cash-flow?horizon=60', left: 2, surfaces: { tabs: [], dialogs: [{ n: 'Plan an amount', by: ['x'] }] }, parts: ['b.vue'] })]);
     assert.deepEqual(met['cash-flow'], { opened: true, addresses: ['/cash-flow', '/cash-flow?horizon=60'], tabs: [], dialogs: [['Plan an amount', ['Plan an amount']]], parts: ['a.vue', 'b.vue'], states: [], left: 2 });
+});
+
+/** A page of the app as `mobile/test/live_says.dart` writes it: a heading, a card with a figure, a choice that can be made, a chart and the tabs at the foot. */
+const handset = (more = []) => ({
+    k: [
+        { u: { head: true, l: 'Cash' }, b: [16, 20, 200, 44], k: [{ t: 'Cash', b: [16, 20, 80, 44] }] },
+        { k: [{ t: 'Closing balance', b: [16, 60, 140, 76] }, { k: [{ t: '4,100', b: [16, 80, 60, 104] }, { t: '.500', b: [60, 86, 90, 104] }, { t: 'KWD', b: [96, 86, 120, 104] }] }] },
+        { u: { r: 'button', l: 'Plan an amount' }, b: [16, 120, 200, 164], k: [{ t: 'Plan an amount', b: [30, 130, 180, 150] }] },
+        { u: { r: 'field', l: 'Amount', v: '7' }, b: [16, 170, 200, 210], k: [{ t: 'Amount', b: [20, 172, 80, 184] }, { edit: { v: '7', type: 'number' } }] },
+        { u: { l: 'The balance day by day: 6,000 on 3 January 2027' }, b: [16, 220, 374, 400], k: [{ as: 'drawing', b: [16, 220, 374, 400] }] },
+        ...more,
+        { k: [{ as: 'place', u: { r: 'button', l: 'Today' }, b: [0, 800, 190, 844], k: [{ t: 'Today', b: [60, 820, 100, 834] }] }, { as: 'place', u: { r: 'button', l: 'More' }, b: [190, 800, 390, 844], k: [{ t: 'More', b: [250, 820, 290, 834] }] }] },
+    ],
+});
+const stopped = (sights) => ({ name: '/cash-flow', address: '/cash-flow', page: 'CashFlowScreen', reader: 'owner', language: 'en', sights, left: 0, seconds: 1 });
+
+test('a page of the app is read into the same things as one in the browser', () => {
+    const { things } = saysOf({ tree: handset() });
+    const of = (kind, part = 'page') => things.filter((one) => one.kind === kind && one.part === part);
+    const [closing] = of('figure');
+    assert.deepEqual([closing.v, closing.n, closing.in], ['4100.5', 'Closing balance', 'Cash'], 'the hundredths in smaller letters belong to their figure');
+    assert.deepEqual(of('act').map(({ n, role }) => [n, role]), [['Plan an amount', 'button']]);
+    assert.deepEqual(of('act', 'frame').map(({ n }) => n), ['Today', 'More'], 'the tabs stand round every page');
+    assert.deepEqual(of('field').map(({ n, type, v }) => [n, type, v]), [['Amount', 'number', '7']]);
+    assert.ok(of('figure').some(({ v, note }) => v === '6000' && note), 'what a chart says to whoever hears it counts');
+    assert.ok(of('figure').some(({ v }) => v === '2027-01-03'));
+    assert.match(of('drawing')[0].n, /^The balance day by day/);
+});
+
+test('two releases of a page of the app are compared, and what a press opens belongs to it', () => {
+    const sheet = { k: [{ t: 'Which day', b: [16, 20, 80, 40] }, { u: { r: 'button', l: 'Save' }, b: [16, 60, 80, 104], k: [{ t: 'Save', b: [20, 70, 60, 90] }] }] };
+    const before = recordOf(stopped([{ path: [], asks: [{ method: 'GET', to: '/api/v1/analytics/cash-flow' }], layer: 'page', classes: ['CashFlowScreen'], tree: handset([{ t: 'Money without a day is left out', b: [16, 420, 300, 440] }]) }, { path: ['Plan an amount'], asks: [], form: 'PlanSheet 1', layer: 'sheet', classes: ['PlanSheet'], tree: sheet }]), 'phone');
+    const same = JSON.parse(JSON.stringify(before));
+    assert.equal(lost(compared(before, same)), 0);
+    assert.deepEqual(before.asks, [{ method: 'GET', to: '/analytics/cash-flow' }]);
+
+    // The sentence is gone, and the form was gone through on another page of the run.
+    const after = recordOf(stopped([{ path: [], asks: [{ method: 'GET', to: '/api/v1/analytics/cash-flow' }], layer: 'page', classes: ['CashFlowScreen'], tree: handset() }, { path: ['Plan an amount'], asks: [], form: 'PlanSheet 1', told: 'elsewhere', classes: ['PlanSheet'] }]), 'phone');
+    const other = { ...before, address: '/budgets', name: 'BudgetsScreen', things: [], asks: [] };
+    const [page] = comparedAll([before], [after, other]);
+    assert.deepEqual(page.gone.map(({ what }) => what), ['Money without a day is left out']);
+});
+
+test('a page that a press leads to is told under its own name, and the press says where it leads', () => {
+    const record = recordOf(stopped([{ path: [], asks: [], layer: 'page', classes: ['CashFlowScreen'], tree: handset() }, { path: ['Plan an amount'], asks: [], told: 'elsewhere', form: 'page PlanScreen', classes: ['PlanScreen'] }]), 'phone');
+    assert.equal(record.presses[0].to, '/PlanScreen');
+    assert.deepEqual(record.forms, ['page CashFlowScreen']);
 });

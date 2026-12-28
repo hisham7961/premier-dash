@@ -22,17 +22,27 @@
  *   --workers=3       how many phones at once: each takes a processor and more than a gigabyte
  *   --serve=PORT      start the application over DB_DATABASE and stop it afterwards; without it one is
  *                     running at SHOT_BASE
+ *   --says            take down what every page says and does, what each press brings and which requests it
+ *                     makes, in `SHOT_DIR/says`, for `compare.mjs`; nothing is judged. With it a width is the
+ *                     whole walk's, and `tablet` is one as well
+ *   --like=FOLDER     with --says: open the addresses another run took down there as well
+ *   --go-on           with --says: leave out what stands in `SHOT_DIR/says` already
+ *   --now=TIME        the time it is, for the server and, where `libfaketime` is on the machine, for the app
  *   --again           only the stops that had a fault the last time, read from `faults.json` in SHOT_DIR
  *   --list            say which stops there are, and end
  *
- * `FLUTTER` names the command where it is not on the path.
+ * `FLUTTER` names the command where it is not on the path. `TOUR_TREE` names another release to walk through:
+ * it is walked with the files of this one, which stand in its `mobile/test/from_elsewhere` for as long.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { delimiter, join } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { delimiter, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { asked, stop } from './tour/asked.mjs';
 import { failure, heldBack } from './tour/opening.mjs';
+import { fileName, toldIn } from './tour/kept.mjs';
 import { BACKEND, firstAddresses, theRouter, theServer } from './tour/pages.mjs';
+import { recordOf } from './tour/phone-says.mjs';
 import { alike, write } from './tour/report.mjs';
 import { served } from './tour/server.mjs';
 import { A_NAME, LETTERS, SIGNS } from './tour/signs.mjs';
@@ -43,9 +53,25 @@ const FLUTTER = process.env.FLUTTER ?? [...(process.env.PATH ?? '').split(delimi
 /** A page that nothing more is heard of for this long is given up. */
 const PATIENCE = 5 * 60_000;
 
-const order = asked(['phone', 'large'], 3);
+const order = asked(['phone', 'large', 'tablet'], 3);
 const { flags, corners, states, workers, only, out, base, tokens, people, readers, fits } = order;
 const LOOKS = join(out, 'looks');
+const SAYS = Boolean(flags.says);
+/** The window and the size of the letters, where a walk is made for one width alone. */
+const WINDOWS = { phone: { TOUR_WIDE: '390', TOUR_HIGH: '844' }, large: { TOUR_WIDE: '390', TOUR_HIGH: '844', TOUR_SCALE: '1.5' }, tablet: { TOUR_WIDE: '1024', TOUR_HIGH: '1366' } };
+if (!SAYS && corners.some(({ width }) => width === 'tablet')) stop('A tablet is walked through with --says.');
+const OWN = join(fileURLToPath(new URL('../../mobile/test', import.meta.url)));
+/** Another release is walked with the files of this one. */
+const VISITING = resolve(MOBILE, 'test') === resolve(OWN) ? null : join(MOBILE, 'test/from_elsewhere');
+if (VISITING) {
+    mkdirSync(VISITING, { recursive: true });
+    for (const file of ['live_tour.dart', 'live_says.dart', 'live_app.dart', 'fonts.dart']) copyFileSync(join(OWN, file), join(VISITING, file));
+    process.on('exit', () => rmSync(VISITING, { recursive: true, force: true }));
+}
+/** The clock of the app is the machine's, so it is set where that can be done. */
+const CLOCK = ['/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1', '/usr/lib/aarch64-linux-gnu/faketime/libfaketime.so.1'].find(existsSync);
+if (typeof flags.now === 'string') process.env.TOUR_NOW = flags.now;
+const clock = () => (typeof flags.now === 'string' && CLOCK ? { LD_PRELOAD: CLOCK, FAKETIME: `@${new Date(flags.now).toISOString().slice(0, 19).replace('T', ' ')}`, TZ: 'UTC', NO_FAKE_STAT: '1', FAKETIME_DONT_FAKE_MONOTONIC: '1' } : {});
 const [faults, views] = [[], []];
 /** The addresses of the browser's tour that the app has no page for: no fault, and worth knowing. */
 const pageless = new Set();
@@ -80,18 +106,22 @@ function dictionariesOf(source) {
 const CLASSES = new Map(readdirSync(join(MOBILE, 'lib/ui'), { recursive: true }).filter((file) => file.endsWith('.dart'))
     .flatMap((file) => [...readFileSync(join(MOBILE, 'lib/ui', file), 'utf8').matchAll(/^class (\w+(?:Screen|Sheet|Dialog)) extends State(?:less|ful)Widget/gm)].map(([, name]) => [name, `mobile/lib/ui/${file}`])));
 
+/** The names of what the app draws with a brush of its own. */
+const PAINTERS = readdirSync(join(MOBILE, 'lib/ui'), { recursive: true }).filter((file) => file.endsWith('.dart')).flatMap((file) => [...readFileSync(join(MOBILE, 'lib/ui', file), 'utf8').matchAll(/class (\w+) extends (?:CustomPainter|\w+Painter)\b/g)].map(([, name]) => name));
+
 /* ── Walking ───────────────────────────────────────────────────────────────────────────── */
 
 const running = new Set();
 
 /** Starts the app once, and waits until the walk ends or is heard of no more. */
-function walk({ folder, reader, language, themes, widths, part, addresses, words, pattern, list }, from) {
-    const child = spawn(FLUTTER, ['test', '--no-pub', 'test/live_tour.dart'], {
+function walk({ folder, reader, language, themes, widths, part, addresses, words, pattern, list, done }, from) {
+    const child = spawn(FLUTTER, ['test', '--no-pub', VISITING ? 'test/from_elsewhere/live_tour.dart' : 'test/live_tour.dart'], {
         cwd: MOBILE, detached: true, stdio: ['ignore', 'pipe', 'pipe'],
         env: {
             ...process.env, SHOT_BASE: base, SHOT_TOKENS: order.file, SHOT_AS: reader, TOUR_DIR: folder, TOUR_LANGUAGE: language, TOUR_THEMES: themes.join(','),
             TOUR_WIDTHS: widths.join(','), TOUR_PART: part, TOUR_FROM: String(from), TOUR_ADDRESSES: addresses, TOUR_WORDS: words, TOUR_STATES: states.join(','),
             ...(flags.press === 'none' ? { TOUR_PRESS: '0' } : {}), ...(pattern ? { TOUR_ONLY: pattern } : {}), ...(list ? { TOUR_LIST: '1' } : {}), ...(flags.pictures ? { TOUR_PICTURES: join(out, 'pictures') } : {}),
+            ...(SAYS ? { TOUR_SAYS: '1', TOUR_PAINTERS: PAINTERS.join(','), ...WINDOWS[widths[0]], ...(done ? { TOUR_DONE: done.stops, TOUR_TOLD: done.forms, TOUR_LATER: done.later } : {}) } : {}), ...clock(),
         },
     });
     running.add(child);
@@ -196,6 +226,7 @@ function judged(look, { answers, page, known, themes, book, fileOf }) {
 
 /** Reads what one share wrote, look by look: an answer is told once, and holds for every look at that page. */
 function read(job) {
+    if (SAYS) { for (const line of progress(job)) if (/ none /.test(line)) pageless.add(line.replace(/^.* none /, '')); take(job); return; }
     const start = join(job.folder, `start-${job.part.split('/')[0]}.json`);
     const atStart = Object.entries((existsSync(start) ? parsed(readFileSync(start, 'utf8')) : null) ?? {}).map(([path, body]) => [path, parsed(body)]);
     let [answers, page, known] = [new Map(atStart), null, new Set()];
@@ -211,6 +242,27 @@ function read(job) {
         judged(look, { ...world, answers, known, page: own ?? page, themes: job.themes });
     }
     for (const line of progress(job)) if (/ none /.test(line)) pageless.add(line.replace(/^.* none /, ''));
+}
+
+/** What is written of one stop with --says, under the name a page of the browser's tour is written under. */
+function take(job) {
+    const [width] = job.widths;
+    const part = job.part.split('/')[0];
+    for (const file of readdirSync(job.folder).filter((name) => name.startsWith(`told-${part}-`) && name.endsWith('.json'))) {
+        const told = parsed(readFileSync(join(job.folder, file), 'utf8'));
+        if (told === null) continue; // It is being written.
+        const record = recordOf(told, width);
+        const name = CLASSES.get(record.page.split(' ').at(-1)) ?? null;
+        for (const sight of told.sights) for (const [theme, picture] of Object.entries(sight.pictures ?? {})) {
+            const kept = join(out, 'pictures', `${fileName({ ...record, state: sight.state }, theme, sight.path)}.png`);
+            if (existsSync(join(job.folder, picture))) renameSync(join(job.folder, picture), kept);
+        }
+        for (const { state, layer, said, waits, asks } of told.sights.filter((one) => (one.state ?? 'ordinary') !== 'ordinary')) writeFileSync(join(out, 'held', `${fileName({ ...record, state })}.json`), JSON.stringify({ name: record.name, address: record.address, reader: record.reader, language: record.language, width, state, layer, waits, asked: asks.length, says: said.map(({ state: which, words }) => ({ state: which, words })) }));
+        if (!told.led) writeFileSync(join(out, 'says', `${fileName(record)}.json`), JSON.stringify({ ...record, file: name }));
+        else writeFileSync(join(out, 'says', `${fileName({ ...record, address: `menu ${told.name}` })}.json`), JSON.stringify({ stop: told.name, led: record.page, reader: record.reader, language: record.language, width }));
+        rmSync(join(job.folder, file));
+        views.push({ address: record.address, page: record.name, name: record.name, reader: record.reader, language: record.language, width, themes: job.themes, state: 'ordinary', from: null, opened: true, classes: told.sights.flatMap(({ classes }) => classes ?? []), faults: 0 });
+    }
 }
 
 const parsed = (body) => { try { return JSON.parse(body); } catch { return null; } };
@@ -266,6 +318,9 @@ async function tour() {
     rmSync(LOOKS, { recursive: true, force: true });
 
     mkdirSync(LOOKS, { recursive: true });
+    if (SAYS) for (const folder of ['says', 'held']) mkdirSync(join(out, folder), { recursive: true });
+    const like = typeof flags.like === 'string' ? toldIn(flags.like) : [];
+    const before = SAYS && flags['go-on'] ? toldIn(out) : [];
     const wordsOf = (language) => join(LOOKS, `words-${language}.json`);
     for (const [language, words] of Object.entries(ownWords)) writeFileSync(wordsOf(language), JSON.stringify([...new Set(Object.values(words))]));
 
@@ -278,18 +333,23 @@ async function tour() {
         const theirs = [];
         // No link and no notice sends somebody to a page that is closed to them.
         for (const { address } of (await firstAddresses(router, order, reader, lost)).all()) if (who === null || (await router.leadsTo(address, who)) !== 'forbidden') theirs.push(address);
+        for (const one of like) if (one.reader === reader && !one.led && !/Screen/.test(one.address) && !theirs.includes(one.address)) theirs.push(one.address);
         writeFileSync(addresses, JSON.stringify(theirs));
-        for (const [at, [language, mine]] of [...Map.groupBy(corners, (corner) => corner.language)].entries()) {
+        for (const [at, [key, mine]] of [...Map.groupBy(corners, ({ language, width }) => (SAYS ? `${language} ${width}` : language))].entries()) {
+            const [language, size = ''] = key.split(' ');
             const names = again === null ? null : [...new Set(again.filter((view) => view.reader === reader && view.language === language).map(({ address }) => address))];
             if (names?.length === 0) continue;
             const parts = flags.list || names?.length < 6 ? 1 : workers;
             // What a press opens is judged in one theme: in another for each language, so that both are seen.
             const themes = [...new Set(mine.map(({ theme }) => theme))];
-            themes.push(...themes.splice(0, at % themes.length));
+            if (!SAYS) themes.push(...themes.splice(0, at % themes.length));
+            const mineBefore = before.filter((one) => one.reader === reader && one.language === language && one.width === size);
+            const done = mineBefore.length === 0 ? null : { stops: join(LOOKS, `done-${reader}-${language}-${size}.json`), forms: join(LOOKS, `forms-${reader}-${language}-${size}.json`), later: join(LOOKS, `later-${reader}-${language}-${size}.json`) };
+            if (done) { writeFileSync(done.stops, JSON.stringify(mineBefore.map(({ stop: one }) => one))); writeFileSync(done.forms, JSON.stringify(mineBefore.flatMap(({ forms = [] }) => forms))); writeFileSync(done.later, JSON.stringify(mineBefore.flatMap(({ later = [] }) => later))); }
             for (let part = 0; part < parts; part++) {
-                const folder = join(LOOKS, `${reader}-${language}`);
+                const folder = join(LOOKS, [reader, language, size].filter(Boolean).join('-'));
                 mkdirSync(folder, { recursive: true });
-                jobs.push({ folder, reader, language, addresses, words: wordsOf(language), part: `${part}/${parts}`, themes, widths: [...new Set(mine.map(({ width }) => width))], list: Boolean(flags.list), pattern: names ? `^(?:${names.map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$` : only?.source });
+                jobs.push({ done, folder, reader, language, addresses, words: wordsOf(language), part: `${part}/${parts}`, themes, widths: [...new Set(mine.map(({ width }) => width))], list: Boolean(flags.list), pattern: names ? `^(?:${names.map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$` : only?.source });
             }
         }
     };
@@ -299,7 +359,7 @@ async function tour() {
         await add(reader);
     }
     // Who is not in yet stands before pages of their own: signing in, and choosing a password.
-    const whole = readers.includes('owner') && only === null && again === null && !flags.list;
+    const whole = readers.includes('owner') && only === null && again === null && !flags.list && !(SAYS && flags.press === 'none');
     if (whole) for (const reader of ['guest', ...people].filter((one) => !readers.includes(one))) if (reader === 'guest' || (await me(reader))?.must_change_password) await add(reader);
 
     // The first builds the app for all, so the rest wait for it.
@@ -309,6 +369,7 @@ async function tour() {
     const tell = setInterval(() => {
         const at = jobs.map((job) => progress(job).filter((line) => / at \d+ /.test(line)).length).reduce((sum, one) => sum + one, 0);
         if (at > 0) isBuilt();
+        if (SAYS) for (const job of underWay) take(job);
         if (at !== tell.at) console.log(`${tell.at = at} stops opened, ${queue.length} shares to begin, ${minutes()} minutes`);
     }, 30_000);
     const soon = setInterval(() => { if (progress(jobs[0]).length > 0) isBuilt(); }, 1000);
@@ -328,7 +389,7 @@ async function tour() {
     }
 
     const seen = new Set(views.flatMap(({ classes }) => classes));
-    if (whole && flags.press !== 'none') for (const [name, file] of CLASSES) if (name.endsWith('Screen') && !seen.has(name)) faults.push({ kind: 'closed', what: `nothing led to ${name}: the demonstration has no record of this kind, or no page and no address opens it`, file, at: null, theme: null, address: name, page: name, name, reader: readers[0], language: corners[0].language, width: null, state: 'ordinary' });
+    if (whole && flags.press !== 'none' && !flags['go-on']) for (const [name, file] of CLASSES) if (name.endsWith('Screen') && !seen.has(name)) faults.push({ kind: 'closed', what: `nothing led to ${name}: the demonstration has no record of this kind, or no page and no address opens it`, file, at: null, theme: null, address: name, page: name, name, reader: readers[0], language: corners[0].language, width: null, state: 'ordinary' });
     rmSync(LOOKS, { recursive: true, force: true });
 }
 

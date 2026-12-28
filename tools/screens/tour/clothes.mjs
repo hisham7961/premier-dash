@@ -60,7 +60,7 @@ export function clothes({ tokens, theme, phone }) {
         const text = [...el.childNodes].filter((one) => one.nodeType === 3).map((one) => one.textContent).join('').trim();
         if (text !== '') {
             const face = style.fontFamily.split(',')[0].replace(/["']/g, '').trim();
-            if (face !== (isCode ? tokens.font.mono : tokens.font.face)) say('face', `written in ${face}`, el);
+            if (face !== tokens.font.face && !(isCode && face === tokens.font.mono)) say('face', `written in ${face}`, el);
             const high = Math.round(px(style.fontSize) * 10) / 10;
             if (high < 12) say('small', `${high}px high`, el); else if (!isInSvg && !sizes.has(high)) say('size', `${high}px is no size of the scale`, el);
             if (!isGiven(isInSvg ? style.fill : style.color)) say('colour', `letters in ${hex(colour(isInSvg ? style.fill : style.color))}`, el);

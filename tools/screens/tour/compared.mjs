@@ -263,9 +263,9 @@ export function askedOf(before, after, forms = new Map()) {
     const bare = (key) => key.split('?')[0];
     // A form that many pages share asks for the page once more when it is sent, and of each page for something else.
     const later = (record) => {
-        const shared = (record.presses ?? []).filter(({ form }) => form).map(({ path }) => path);
+        const shared = (record.presses ?? []).filter(({ form, path }) => form && path).map(({ path }) => path);
         const first = new Set((record.asks ?? []).map(({ to }) => bare(to)));
-        const isShared = (path) => shared.some((way) => way.every((one, at) => path[at] === one));
+        const isShared = (path) => path !== null && shared.some((way) => way.every((one, at) => path[at] === one));
         return [...(record.presses ?? []).flatMap(({ asks, path }) => (isShared(path) ? asks.filter((one) => !isRead(one) || !first.has(bare(one.to))) : asks)), ...sharedOf(record, forms).flatMap(({ asks }) => asks)];
     };
     const [readBefore, readAfter] = [later(before).filter(isRead), later(after).filter(isRead)].map((all) => new Set(all.map((one) => `${one.method} ${one.to}`)));

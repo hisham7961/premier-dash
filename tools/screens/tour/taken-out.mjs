@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { compared, lost } from './compared.mjs';
-import { reads } from './says.mjs';
+import { READS } from './says.mjs';
 
 /** Runs in the browser: takes the first thing of a kind off the page that stands there once, and says what it was. */
 function takeOut(kind) {
@@ -32,7 +32,7 @@ export const KINDS = ['figure', 'button', 'link', 'column', 'word', 'choice', 'h
 
 /** Hands back, for each kind there is on the page, what was taken out and whether it was found; and first whether nothing was found where nothing was taken. */
 export async function takenOut(page, arrive) {
-    const told = async () => { const { things, rounds } = await page.evaluate(reads, {}); return { address: page.url(), things, rounds, presses: [], asks: [] }; };
+    const told = async () => { const { things, rounds } = await page.evaluate(READS, {}); return { address: page.url(), things, rounds, presses: [], asks: [] }; };
     await arrive();
     const before = await told();
     await arrive();

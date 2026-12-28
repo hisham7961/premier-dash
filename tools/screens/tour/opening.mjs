@@ -54,6 +54,8 @@ export class Lane {
                     localStorage.clear();
                     if (token) sessionStorage.setItem('premier.token', token);
                     localStorage.setItem('premier.locale', chosen);
+                    // Whoever never chose sees the theme of the release. One who follows the device sees the one that is asked for.
+                    localStorage.setItem('premier.theme', 'system');
                 } catch { /* A page of its own, with no storage. */ }
                 // Nothing moves: a colour half way to the next theme is no colour of either.
                 const still = new CSSStyleSheet();
@@ -303,10 +305,13 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
                     isWriting: () => { const is = wrote; wrote = false; return is; },
                     dress: says.dress ? async () => { const found = []; for (const theme of themes) { await page.emulateMedia({ colorScheme: theme }); await settled(page, pending, { heedful: false, patience: 1500 }); found.push(...await says.dress(page, { theme, width })); } return found; } : null,
                     // What stands round every page is pressed on the first page alone.
-                    within: name === 'dashboard' || name.startsWith('outside.') || reader === 'guest' ? 'body' : 'main',
+                    within: name === 'dashboard' || name.startsWith('outside.') || reader === 'guest' || (says.round && isFirstOf(says.explored(view))) ? 'body' : 'main',
                 }),
             };
         }
+
+        /** Whether nobody pressed yet what stands round every page: a part of the application walked alone has no start page to do it on. */
+        function isFirstOf(explored) { if (explored.has('round')) return false; explored.add('round'); return true; }
 
         /** Presses, one after the other, what opens something, and judges what came. No request that writes leaves the browser. */
         async function pressAll() {

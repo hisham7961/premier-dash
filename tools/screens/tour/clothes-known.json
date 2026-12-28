@@ -1,3 +1,4 @@
 [
-    { "kind": "colour", "file": "WhoFace|OfficerMark|OfficeStage|/office/", "why": "The people of the workforce keep their portraits, and the Virtual Office its light and its rooms (docs/design/SYSTEM.md)." }
+    { "kind": "colour", "file": "WhoFace|OfficerMark|OfficeStage|/office/", "why": "The people of the workforce keep their portraits, and the Virtual Office its light and its rooms (docs/design/SYSTEM.md)." },
+    { "kind": "colour", "file": "CompanyChip|CompanyMark|CompanyTag", "why": "Each company has a colour of its own, mixed for the ground it stands on (resources/js/composables/companyChips)." }
 ]

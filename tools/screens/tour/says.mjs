@@ -19,15 +19,68 @@
  * `part` says where a thing stands: `page`, `dialog`, or `frame` for what is the same round every page.
  */
 
-export function reads({ folded = false } = {}) {
-    const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+/**
+ * How a text is taken apart: its figures and its days, each written in one way, and its words. It holds all it
+ * needs, for it runs in the browser as well as here, where what the phone says is read.
+ */
+export function apart() {
     const clean = (text) => (text ?? '').replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
+
+    const MONTHS = [
+        ['jan', 'يناير', 'كانون الثاني'], ['feb', 'فبراير', 'شباط'], ['mar', 'مارس', 'آذار'], ['apr', 'أبريل', 'إبريل', 'نيسان'], ['may', 'مايو', 'أيار'], ['jun', 'يونيو', 'حزيران'],
+        ['jul', 'يوليو', 'تموز'], ['aug', 'أغسطس', 'آب'], ['sep', 'سبتمبر', 'أيلول'], ['oct', 'أكتوبر', 'تشرين الأول'], ['nov', 'نوفمبر', 'تشرين الثاني'], ['dec', 'ديسمبر', 'كانون الأول'],
+    ];
+    const monthOf = (word) => String(MONTHS.findIndex((names) => names.some((name) => word.toLowerCase().startsWith(name))) + 1).padStart(2, '0');
+    const month = `(?:${MONTHS.flat().join('|')})[a-z]*`;
+    const two = (one) => one.padStart(2, '0');
+    /** Each way a day or a time is written, and the one way it is held here. */
+    const DAYS = [
+        [/(?<![\p{L}\d])(\d{4})-(\d{2})-(\d{2})(?![\p{L}\d])/giu, (_, y, m, d) => `${y}-${m}-${d}`],
+        [/(?<![\p{L}\d])(\d{1,2})[/](\d{1,2})[/](\d{4})(?![\p{L}\d])/giu, (_, d, m, y) => `${y}-${two(m)}-${two(d)}`],
+        [new RegExp(`(?<![\\p{L}\\d])(\\d{1,2})[\\s,]+(${month})[\\s,،]*(\\d{4})?(?![\\p{L}\\d])`, 'giu'), (_, d, m, y) => `${y ?? '*'}-${monthOf(m)}-${two(d)}`],
+        [new RegExp(`(?<![\\p{L}\\d])(${month})\\s+(\\d{1,2})(?!\\d)(?:[\\s,،]+(\\d{4}))?(?![\\p{L}\\d])`, 'giu'), (_, m, d, y) => `${y ?? '*'}-${monthOf(m)}-${two(d)}`],
+        [new RegExp(`(?<![\\p{L}\\d])(${month})[\\s,،]+(\\d{4})(?![\\p{L}\\d])`, 'giu'), (_, m, y) => `${y}-${monthOf(m)}`],
+        [/(?<![\p{L}\d])(\d{1,2}):(\d{2})(?::\d{2})?(\s?(?:am|pm|ص|م)(?!\p{L}))?(?![\p{L}\d])/giu, (_, h, m, half) => { const late = /pm|م/i.test(half ?? ''); const early = /am|ص/i.test(half ?? ''); const hour = Number(h) % (late || early ? 12 : 24) + (late ? 12 : 0); return `${two(String(hour))}:${m}`; }],
+    ];
+    const FIGURE = /(?<![\p{L}\d#_/.-])([-−+]|▲\s?|▼\s?)?(\d[\d,]*(?:\.\d+)?|\.\d+)\s?(%|٪)?(?![\p{L}\d_/]|-\d|\.\d)/gu;
+
+    /** Takes the figures out of a text, and leaves its words with a mark where each one stood. */
+    function taken(text) {
+        const found = [];
+        let rest = text;
+        for (const [sign, write] of DAYS) rest = rest.replace(sign, (...all) => { found.push(write(...all)); return ' # '; });
+        rest = rest.replace(FIGURE, (whole, sign, digits, share, at) => {
+            // A bracket round a figure alone is a minus of the accountants.
+            const isBracketed = rest[at - 1] === '(' && rest[at + whole.length] === ')' && !sign && rest.trim().startsWith('(') && rest.trim().length <= whole.length + 6;
+            const plain = digits.replaceAll(',', '');
+            const number = plain.includes('.') ? plain.replace(/0+$/, '').replace(/\.$/, '') || '0' : plain;
+            found.push(`${/[-−▼]/.test(sign ?? '') || isBracketed ? '-' : ''}${number.replace(/^\./, '0.')}${share ? '%' : ''}`);
+            return ' # ';
+        });
+        return { found, words: clean(rest.replace(/\s+#\s+/g, ' # ')) };
+    }
+
+    const wordsOf = (text) => clean(taken(text).words.replaceAll('#', ' ').replace(/[▲▼()،,:.\-–—/|•+−]+/g, ' '));
+    const hasWords = (text) => /\p{L}{2,}/u.test(text);
+    /** A currency, a share or a measure alone names no figure. */
+    const isUnit = (text) => /^(?:[A-Z]{3}|د\.?ك|[a-z]{1,2}|%)(?:\s+(?:[A-Z]{3}|د\.?ك|[a-z]{1,2}|%))*$/u.test(text.trim());
+
+    return { clean, taken, wordsOf, hasWords, isUnit };
+}
+
+export function reads({ folded = false } = {}, { clean, taken, wordsOf, hasWords, isUnit } = apart()) {
+    const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     const cut = (text, length = 200) => (text.length > length ? `${text.slice(0, length)}…` : text);
     const styles = new Map();
     const styleOf = (el) => { if (!styles.has(el)) styles.set(el, getComputedStyle(el)); return styles.get(el); };
     const things = [];
 
-    if (folded) for (const one of document.querySelectorAll('details:not([open])')) if (shown(one)) one.open = true;
+    let opened = 0;
+    if (folded) {
+        for (const one of document.querySelectorAll('details:not([open])')) if (shown(one)) one.open = true;
+        // A row that holds more than it shows says it with a mark of its own, and there is one in each row.
+        for (const one of document.querySelectorAll('main :is(tr, [role="row"], li) button[aria-expanded="false"]:not([aria-haspopup]), [role="dialog"] :is(tr, [role="row"], li) button[aria-expanded="false"]:not([aria-haspopup])')) if (shown(one)) { one.click(); opened++; }
+    }
 
     /* ── Roles and names, as they are given to a program that reads aloud ───────────────── */
 
@@ -116,46 +169,6 @@ export function reads({ folded = false } = {}) {
     /** The texts with words within each part of the page. */
     const saidIn = new Map();
 
-    /* ── Figures and days ───────────────────────────────────────────────────────────────── */
-
-    const MONTHS = [
-        ['jan', 'يناير', 'كانون الثاني'], ['feb', 'فبراير', 'شباط'], ['mar', 'مارس', 'آذار'], ['apr', 'أبريل', 'إبريل', 'نيسان'], ['may', 'مايو', 'أيار'], ['jun', 'يونيو', 'حزيران'],
-        ['jul', 'يوليو', 'تموز'], ['aug', 'أغسطس', 'آب'], ['sep', 'سبتمبر', 'أيلول'], ['oct', 'أكتوبر', 'تشرين الأول'], ['nov', 'نوفمبر', 'تشرين الثاني'], ['dec', 'ديسمبر', 'كانون الأول'],
-    ];
-    const monthOf = (word) => String(MONTHS.findIndex((names) => names.some((name) => word.toLowerCase().startsWith(name))) + 1).padStart(2, '0');
-    const month = `(?:${MONTHS.flat().join('|')})[a-z]*`;
-    const two = (one) => one.padStart(2, '0');
-    /** Each way a day or a time is written, and the one way it is held here. */
-    const DAYS = [
-        [/(?<![\p{L}\d])(\d{4})-(\d{2})-(\d{2})(?![\p{L}\d])/giu, (_, y, m, d) => `${y}-${m}-${d}`],
-        [/(?<![\p{L}\d])(\d{1,2})[/](\d{1,2})[/](\d{4})(?![\p{L}\d])/giu, (_, d, m, y) => `${y}-${two(m)}-${two(d)}`],
-        [new RegExp(`(?<![\\p{L}\\d])(\\d{1,2})[\\s,]+(${month})[\\s,،]*(\\d{4})?(?![\\p{L}\\d])`, 'giu'), (_, d, m, y) => `${y ?? '*'}-${monthOf(m)}-${two(d)}`],
-        [new RegExp(`(?<![\\p{L}\\d])(${month})\\s+(\\d{1,2})(?!\\d)(?:[\\s,،]+(\\d{4}))?(?![\\p{L}\\d])`, 'giu'), (_, m, d, y) => `${y ?? '*'}-${monthOf(m)}-${two(d)}`],
-        [new RegExp(`(?<![\\p{L}\\d])(${month})[\\s,،]+(\\d{4})(?![\\p{L}\\d])`, 'giu'), (_, m, y) => `${y}-${monthOf(m)}`],
-        [/(?<![\p{L}\d])(\d{1,2}):(\d{2})(?::\d{2})?(\s?(?:am|pm|ص|م)(?!\p{L}))?(?![\p{L}\d])/giu, (_, h, m, half) => { const late = /pm|م/i.test(half ?? ''); const early = /am|ص/i.test(half ?? ''); const hour = Number(h) % (late || early ? 12 : 24) + (late ? 12 : 0); return `${two(String(hour))}:${m}`; }],
-    ];
-    const FIGURE = /(?<![\p{L}\d#_/.-])([-−+]|▲\s?|▼\s?)?(\d[\d,]*(?:\.\d+)?|\.\d+)\s?(%|٪)?(?![\p{L}\d_/]|-\d|\.\d)/gu;
-
-    /** Takes the figures out of a text, and leaves its words with a mark where each one stood. */
-    function taken(text) {
-        const found = [];
-        let rest = text;
-        for (const [sign, write] of DAYS) rest = rest.replace(sign, (...all) => { found.push(write(...all)); return ' # '; });
-        rest = rest.replace(FIGURE, (whole, sign, digits, share, at) => {
-            // A bracket round a figure alone is a minus of the accountants.
-            const isBracketed = rest[at - 1] === '(' && rest[at + whole.length] === ')' && !sign && rest.trim().startsWith('(') && rest.trim().length <= whole.length + 6;
-            const plain = digits.replaceAll(',', '');
-            const number = plain.includes('.') ? plain.replace(/0+$/, '').replace(/\.$/, '') || '0' : plain;
-            found.push(`${/[-−▼]/.test(sign ?? '') || isBracketed ? '-' : ''}${number.replace(/^\./, '0.')}${share ? '%' : ''}`);
-            return ' # ';
-        });
-        return { found, words: clean(rest.replace(/\s+#\s+/g, ' # ')) };
-    }
-
-    const wordsOf = (text) => clean(taken(text).words.replaceAll('#', ' ').replace(/[▲▼()،,:.\-–—/|•+−]+/g, ' '));
-    const hasWords = (text) => /\p{L}{2,}/u.test(text);
-    /** A currency, a share or a measure alone names no figure. */
-    const isUnit = (text) => /^(?:[A-Z]{3}|د\.?ك|[a-z]{1,2}|%|\s)+$/u.test(text.trim());
     const cellsOf = new Map();
     /** The names a table gives to one of its cells: the column's and the row's. */
     function ofCell(el) {
@@ -302,8 +315,11 @@ export function reads({ folded = false } = {}) {
     const dialogs = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')].filter(shown).map((el) => ({ n: nameOf(el), file: whereOf(el).file, inner: [...new Set([...el.querySelectorAll('*')].map((one) => whereOf(one).file).filter(Boolean))].slice(0, 8), form: el.querySelector('form') !== null }));
     const states = [...document.querySelectorAll('[role="status"], [role="alert"]')].filter((el) => shown(el) && partOf(el) !== 'frame').map((el) => cut(clean(el.textContent), 80)).filter(Boolean);
 
-    return { things, rounds: texts, tabs, dialogs, states, files: globalThis.__filesHere?.() ?? [], heading: clean(headings.find((one) => one.tagName === 'H1')?.textContent), window: document.title, tall: document.documentElement.scrollHeight };
+    return { things, opened, rounds: texts, tabs, dialogs, states, files: globalThis.__filesHere?.() ?? [], heading: clean(headings.find((one) => one.tagName === 'H1')?.textContent), window: document.title, tall: document.documentElement.scrollHeight };
 }
+
+/** `reads` as the browser is given it, with what it needs. */
+export const READS = new Function('given', `return (${reads})(given ?? {}, (${apart})());`);
 
 /** What makes two things the same thing, wherever on the page and however often they stand. */
 export function keyOf(one) {

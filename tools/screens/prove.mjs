@@ -75,8 +75,8 @@ const drop = (name) => { try { execFileSync('psql', [...PSQL, '-c', `drop databa
 const freePort = () => new Promise((done) => { const server = createServer().listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => done(port)); }); });
 
 let child = null;
-const minutes = () => Math.round((Date.now() - began) / 6000) / 10;
-const began = Date.now();
+const minutes = () => Math.round((performance.now() - began) / 6000) / 10;
+const began = performance.now();
 async function tour(out, tree, database, only, { corners, more }, extra = []) {
     mkdirSync(out, { recursive: true });
     const port = await freePort();
@@ -101,7 +101,8 @@ const wanted = typeof flags.only === 'string' ? new RegExp(flags.only) : null;
 const mine = lines.filter((line) => line.kind === 'page' && !line.gone && line.center === center && (!wanted || wanted.test(line.name)));
 if (mine.length === 0) stop('No page of this center is called so.');
 const names = new Set(mine.map(({ name }) => name));
-const only = `^(?:${[...names].map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$`;
+const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const only = `^(?:${[...names].map(literal).join('|')})$`;
 
 const BEFORE = join(HOME, 'before');
 const AFTER = join(HOME, `after-${NAME}`, center);
@@ -118,7 +119,21 @@ if (!flags['go-on'] && !flags.compare) for (const folder of ['says', 'held', 'pi
 if (!flags.compare) {
     const copy = copyOf(`${set.world}_${NAME.replace(/\W/g, '_')}_${center}`);
     copies.add(copy);
-    for (const one of steps) await tour(AFTER, TREE, copy, only, STEPS[one], [`--like=${BEFORE}`, '--clothes', ...(one === 'windows' ? ['--judged'] : [])]);
+    for (const one of steps) await tour(AFTER, TREE, copy, only, STEPS[one], [`--like=${BEFORE}`, '--clothes', '--round', ...(one === 'windows' ? ['--judged'] : [])]);
+    if (!flags.quick) {
+        // What stood there at first sight may lie behind a press now. A window where something is not found is pressed through as well.
+        const { renamed, reasons } = knownIn();
+        const now = toldIn(AFTER).filter(({ reader, language, width }) => `${reader} ${language} ${width}` !== 'owner ar desktop');
+        const open = comparedAll(before, now, { renamed, reasons, fits: (one) => names.has(one.name) && now.some((other) => other.reader === one.reader && other.language === one.language && other.width === one.width && other.address === one.address) })
+            .filter(({ gone, changed, less }) => gone.length + changed.length + less.length > 0);
+        for (const some of Map.groupBy(open, ({ reader, language, width }) => `${reader} ${language} ${width}`).values()) {
+            const [{ reader, language, width }] = some;
+            const those = now.filter((one) => one.reader === reader && one.language === language && one.width === width);
+            const again = those.filter((one, at) => some.some(({ address, page }) => address === one.address || (page === 'frame' && at === 0)));
+            for (const one of again) rmSync(join(AFTER, 'says', `${fileName(one)}.json`), { force: true });
+            await tour(AFTER, TREE, copy, `^(?:${[...new Set(again.map(({ name }) => literal(name)))].join('|')})$`, { corners: `${language}-light-${width}`, more: ['--press', `--as=${reader}`] }, [`--like=${BEFORE}`, '--clothes', '--round', '--judged']);
+        }
+    }
     drop(copy);
     console.log(`${mine.length} pages as they are, ${minutes()} minutes.`);
 }
@@ -134,7 +149,7 @@ const faultsOf = (records) => new Set(records.flatMap(({ opening }) => (opening?
 const held = (folder) => (existsSync(join(folder, 'held')) ? readdirSync(join(folder, 'held')).map((name) => JSON.parse(readFileSync(join(folder, 'held', name), 'utf8'))).filter(inCenter) : []);
 const heldAfter = held(AFTER);
 const hash = hashes(lines);
-const today = new Date().toISOString().slice(0, 10);
+const today = new Date(performance.timeOrigin + performance.now()).toISOString().slice(0, 10);
 const proven = existsSync(join(DESIGN, `proven/${center}.json`)) ? JSON.parse(readFileSync(join(DESIGN, `proven/${center}.json`), 'utf8')) : {};
 const clothes = [];
 const broken = [];

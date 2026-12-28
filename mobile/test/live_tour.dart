@@ -21,6 +21,9 @@
 /// `TOUR_PRESS`      `0` to press nothing beyond the tabs and the menu
 /// `TOUR_PICTURES`   a folder for a picture of every look, in each theme
 /// `TOUR_LIST`       `1` to write `stops.json` and look at nothing
+/// `TOUR_SAYS`       `1` to take down what every page says and does, and to judge nothing (`live_says.dart`)
+/// `TOUR_WIDE`       how wide the window is, `390` unless said otherwise, and `TOUR_HIGH` how high
+/// `TOUR_SCALE`      how large the reader has their text, with `TOUR_SAYS`
 ///
 /// Not named `*_test.dart`: it asserts nothing, and what it finds is in its files.
 library;
@@ -53,13 +56,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fonts.dart';
 import 'live_app.dart';
 
+part 'live_says.dart';
+
 final _env = Platform.environment;
 List<String> _listed(String name, String otherwise) =>
     (_env[name] ?? otherwise).split(',').where((one) => one.isNotEmpty).toList();
 
 /// How wide a phone is, how much of a page it shows at once, and how much of one is looked at.
-const _wide = 390.0;
-const _high = 844.0;
+final _wide = double.parse(_env['TOUR_WIDE'] ?? '390');
+final _high = double.parse(_env['TOUR_HIGH'] ?? '844');
 const _longest = 9000.0;
 
 /// What docs/DESIGN_SYSTEM.md asks for on a phone.
@@ -135,7 +140,7 @@ class _Tour {
   _Tour(this.tester);
 
   final WidgetTester tester;
-  final _client = LiveClient();
+  final _client = LiveClient(remembers: _env['TOUR_SAYS'] == '1');
   final _layers = _Layers();
   final _language = _env['TOUR_LANGUAGE'] ?? 'ar';
   final _themes = _listed('TOUR_THEMES', 'light,dark');
@@ -180,7 +185,16 @@ class _Tour {
   double _scale = 0;
   late String _theme = _themes.first;
 
+  /// How large whoever reads has their text, where that is said for the whole walk.
+  final _reading = double.parse(_env['TOUR_SCALE'] ?? '1');
+
   NavigatorState get _navigator => _auth.navigatorKey.currentState!;
+
+  /// What can be pressed at the foot of every page, or beside it in a window. It is found by its name,
+  /// so that one tour goes through two releases of which only one has it.
+  static const _tabNames = {'NavigationDestination', 'PlaceKey'};
+  final _tabs = find.byWidgetPredicate((widget) => _tabNames.contains('${widget.runtimeType}'));
+  late final _teller = _Teller(this);
 
   // ── The way through ───────────────────────────────────────────────────────────────────
 
@@ -194,7 +208,7 @@ class _Tour {
     );
     final semantics = tester.ensureSemantics();
     tester.view.devicePixelRatio = 1;
-    await _dress(height: _high, scale: 1);
+    await _dress(height: _high, scale: _env['TOUR_SAYS'] == '1' ? _reading : 1);
 
     try {
       await _start();
@@ -208,12 +222,14 @@ class _Tour {
       if (_env['TOUR_LIST'] == '1') return _say('done');
       final [part, parts] = _share;
       final from = int.parse(_env['TOUR_FROM'] ?? '0');
+      final isTold = _env['TOUR_SAYS'] == '1';
+      if (isTold) _teller.begin();
 
       for (final (at, stop) in stops.indexed) {
         if (at < from || at % parts != part) continue;
         _say('at $at ${stop.address ?? stop.name}');
         try {
-          await _visit(stop);
+          await (isTold ? _teller.tell(stop) : _visit(stop));
         } catch (error, stack) {
           _wrong.clear();
           broke(error, stack);
@@ -225,6 +241,7 @@ class _Tour {
           );
         }
       }
+      if (isTold) await _teller.tellTheRest(stops);
       _say('done');
     } finally {
       semantics.dispose();
@@ -295,7 +312,7 @@ class _Tour {
   /// Every tab, every row of the menu, and every address that is known: the app says itself which
   /// of them it has a page for.
   Future<List<_Stop>> _stops() async {
-    final tabs = _drawn(find.byType(NavigationDestination)).map(_wordsIn).toList();
+    final tabs = _drawn(_tabs).map(_wordsIn).toList();
     final menu = tabs.isEmpty ? const <String>[] : await _menu(close: true);
     final addresses = {
       ...switch (_env['TOUR_ADDRESSES']) {
@@ -305,7 +322,7 @@ class _Tour {
       for (final module in LegalModule.values) module.address,
     };
 
-    return [
+    final stops = [
       if (tabs.isEmpty) ...[
         (name: 'the start', address: null, open: () async => true),
         for (final stage in AuthStage.values)
@@ -322,11 +339,7 @@ class _Tour {
             ),
       ] else ...[
         for (final (at, name) in tabs.take(tabs.length - 1).indexed)
-          (
-            name: name,
-            address: null,
-            open: () => _press(find.byType(NavigationDestination).at(at)),
-          ),
+          (name: name, address: null, open: () => _press(_tabs.at(at))),
         for (final (at, name) in menu.indexed)
           (
             name: name,
@@ -362,12 +375,20 @@ class _Tour {
             },
           ),
     ].where((stop) => _only == null || _only.hasMatch(stop.address ?? stop.name)).toList();
+
+    // A page that has an address is told under it, whatever row of the menu leads there as well.
+    return _env['TOUR_SAYS'] != '1'
+        ? stops
+        : [
+            ...stops.where((stop) => stop.address != null),
+            ...stops.where((stop) => stop.address == null),
+          ];
   }
 
   /// Opens the menu, and says what is in it.
   Future<List<String>> _menu({required bool close}) async {
     await _dress(height: 5000);
-    await _press(find.byType(NavigationDestination).last);
+    await _press(_tabs.last);
     final rows = _drawn(find.byType(ListTile)).map(_wordsIn).toList();
     if (close) await _back(1);
 
@@ -590,7 +611,7 @@ class _Tour {
       if (_auth.user?.id != _who) throw StateError('whoever reads is no longer signed in');
     }
     await _back(1);
-    await _dress(height: _high, scale: 1);
+    await _dress(height: _high, scale: _env['TOUR_SAYS'] == '1' ? _reading : 1);
     _filters.reset();
     if (_auth.user case final user? when !user.fromOutside) {
       _filters

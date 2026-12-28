@@ -29,6 +29,7 @@
  *   --says            take down what every page says and does, and what each press brings, in
  *                     `SHOT_DIR/says`, for `compare.mjs`; a page is judged besides only with --judged
  *   --clothes         with --says: look on each page for what is not of the design system (`tour/clothes.mjs`)
+ *   --round           with --says: press what stands round every page on the first page that is opened
  *   --like=FOLDER     open the addresses another run took down there, and what the router has besides
  *   --go-on           leave out what stands in `SHOT_DIR/says` already: a run may be stopped and taken up again
  *   --presses=90      how often one page is pressed with --says
@@ -94,7 +95,7 @@ const browser = await chromium.launch({ handleSIGINT: false, handleSIGTERM: fals
 const marks = await filesByMark();
 const open = opener({
     base: BASE, tokens, router, pages, fileOf, frameOf, press: Boolean(flags.press), book: await vocabulary(),
-    says: SAYS ? { explored, judged: Boolean(flags.judged), dress: flags.clothes ? dressed() : null } : null,
+    says: SAYS ? { explored, round: Boolean(flags.round), judged: Boolean(flags.judged), dress: flags.clothes ? dressed() : null } : null,
     pictures: !flags.pictures ? null : SAYS ? ({ theme, path, ...view }) => join(OUT, 'pictures', `${fileName(view, theme, path)}.jpg`) : ({ reader, address, language, theme, width, state, pressed }) => join(OUT, 'pictures', `${[reader, address.replace(/^\//, '').replace(/[^\w]+/g, '-') || 'start', language, theme, width, state === 'ordinary' ? null : state, pressed?.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40)].filter(Boolean).join('.')}.jpg`),
 });
 

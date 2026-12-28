@@ -178,6 +178,8 @@ export async function web(root) {
 
     const from = (path) => import(pathToFileURL(join(JS, path)).href);
     await from('testing/openPage.mjs');
+    // The tests live on one fixed day, and whoever reads the register does not.
+    (await import('node:test')).mock.timers.reset();
     const { router, routes } = await from('router.js');
     const files = new Map();
     const walk = (route) => {

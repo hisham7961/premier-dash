@@ -7,7 +7,7 @@
  * the same for the same field, and sent; the request is taken down and never leaves the browser.
  */
 import { createHash } from 'node:crypto';
-import { asked, fills, keyOf, newIn, reads } from './says.mjs';
+import { asked, fills, keyOf, newIn, READS } from './says.mjs';
 
 /** How often one page is pressed, how long it may take in all, and how deep a way may lead. */
 export const MOST = { presses: 90, minutes: 4, deep: 4 };
@@ -84,7 +84,7 @@ export async function tellAll({ page, arrive, comeAgain = async () => false, set
         return { ...one, round: place.get(text) };
     });
 
-    const first = await page.evaluate(reads, {});
+    const first = await page.evaluate(READS, {});
     const told = { heading: first.heading, window: first.window, tall: first.tall, asks: taken(), things: [], presses: [], forms: [], left: 0, loads: 1 };
     told.things = take(first);
     meet(first, null);
@@ -92,9 +92,9 @@ export async function tellAll({ page, arrive, comeAgain = async () => false, set
     const clothes = dress ? await dress() : null;
 
     // Whatever is folded in the browser's own way is opened at once.
-    const folded = await page.evaluate(reads, { folded: true });
+    const folded = await page.evaluate(READS, { folded: true });
     await settle();
-    const unfolded = folded.things.length !== first.things.length || requests.length > 0 ? await page.evaluate(reads, {}) : null;
+    const unfolded = folded.opened > 0 || folded.things.length !== first.things.length || requests.length > 0 ? await page.evaluate(READS, {}) : null;
     if (unfolded) {
         meet(unfolded, ['folded']);
         told.presses.push({ path: ['folded'], asks: taken(), things: take(unfolded) });
@@ -122,13 +122,13 @@ export async function tellAll({ page, arrive, comeAgain = async () => false, set
 
         return failed ? 'failed' : 'pressed';
     }
-    const look = async () => new Set((await page.evaluate(reads, {})).things.filter(({ kind }) => kind !== 'act').map(keyOf));
+    const look = async () => new Set((await page.evaluate(READS, {})).things.filter(({ kind }) => kind !== 'act').map(keyOf));
     const isSame = (one, other) => one.size === other.size && [...one].every((key) => other.has(key));
     /** The page as it was before anything was pressed. */
     let home = null;
     /** Brings the page back to where a way of presses leads: within the application where that brings back all that stood there, and by loading it anew where it does not. */
     async function goBack(path) {
-        const unfold = async () => { if (unfolded) { await page.evaluate(reads, { folded: true }); await settle(); } };
+        const unfold = async () => { if (unfolded) { await page.evaluate(READS, { folded: true }); await settle(); } };
         if (await comeAgain()) await unfold();
         if (!isSame(home.sight, await look()) || (await stand()).look !== home.look) { await arrive(); await unfold(); told.loads++; }
         requests.splice(0);
@@ -170,7 +170,7 @@ export async function tellAll({ page, arrive, comeAgain = async () => false, set
             const wrote = isWriting();
             const after = await stand();
             const isAway = after.path !== before.path;
-            const reading = isAway || wrote ? null : await page.evaluate(reads, {});
+            const reading = isAway || wrote ? null : await page.evaluate(READS, {});
             const way = [...path, one];
             // What took something off the page, or asked for another, is undone before the next is pressed: the order of two
             // choices is no part of what a page does, and a page that puts them the other way round does the same.
