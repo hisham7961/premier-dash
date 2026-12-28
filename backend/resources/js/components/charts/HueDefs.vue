@@ -3,7 +3,7 @@
  * The hues of every drawing, once in the document: from the light step at the top to the dark one at the foot (`hue-teal`), the same
  * from the start of the row to its end (`run-teal`), and hatching for what did not happen or is not known (`hatch-teal`).
  */
-const HUES = ['petrol', 'teal', 'aqua', 'sky', 'sand', 'gold', 'coral', 'ember', 'lime', 'mute'];
+const HUES = ['violet', 'azure', 'coral', 'orchid', 'teal', 'aqua', 'amber', 'sky', 'petrol', 'graphite', 'lime', 'gold', 'sand', 'ember', 'mute'];
 </script>
 
 <template>
@@ -11,25 +11,26 @@ const HUES = ['petrol', 'teal', 'aqua', 'sky', 'sand', 'gold', 'coral', 'ember',
     <defs>
       <template v-for="hue in HUES" :key="hue">
         <linearGradient :id="`hue-${hue}`" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" :style="{ stopColor: `var(--${hue}-a)` }" /><stop offset="1" :style="{ stopColor: `var(--${hue}-b)` }" />
+          <stop offset="0" :style="{ stopColor: `var(--${hue}-lit)` }" /><stop offset="0.42" :style="{ stopColor: `var(--${hue}-hue)` }" /><stop offset="1" :style="{ stopColor: `var(--${hue}-deep)` }" />
         </linearGradient>
         <linearGradient :id="`run-${hue}`" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" :style="{ stopColor: `var(--${hue}-b)` }" /><stop offset="1" :style="{ stopColor: `var(--${hue}-a)` }" />
+          <stop offset="0" :style="{ stopColor: `var(--${hue}-deep)` }" /><stop offset="0.5" :style="{ stopColor: `var(--${hue}-hue)` }" /><stop offset="1" :style="{ stopColor: `var(--${hue}-lit)` }" />
         </linearGradient>
         <linearGradient :id="`fade-${hue}`" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" :style="{ stopColor: `var(--${hue}-b)`, stopOpacity: 0.5 }" /><stop offset="1" :style="{ stopColor: `var(--${hue}-b)`, stopOpacity: 0.02 }" />
+          <stop offset="0" :style="{ stopColor: `var(--${hue}-hue)`, stopOpacity: 0.62 }" /><stop offset="1" :style="{ stopColor: `var(--${hue}-hue)`, stopOpacity: 0.04 }" />
         </linearGradient>
         <pattern :id="`hatch-${hue}`" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="7" height="7" :style="{ fill: `var(--${hue}-b)`, opacity: 0.14 }" /><line x1="1" y1="0" x2="1" y2="7" :style="{ stroke: `var(--${hue}-b)` }" stroke-width="2" />
+          <rect width="2.6" height="7" :style="{ fill: `var(--${hue}-hue)` }" />
         </pattern>
-        <!-- Water in a thick mark: lines that lie over each other and never cross. -->
-        <pattern :id="`wave-${hue}`" width="40" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
-          <path d="M0 4.5C10 0 10 0 20 4.5S30 9 40 4.5" fill="none" stroke="#04141a" stroke-opacity="0.26" stroke-width="1.6" />
+        <!-- Water: what stands now, in the hue it stands in. -->
+        <pattern :id="`wave-${hue}`" width="34" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+          <rect width="34" height="10" :style="{ fill: `var(--${hue}-hue)` }" /><path d="M-2 5C4 1 11 1 17 5S30 9 36 5" fill="none" :style="{ stroke: `var(--${hue}-deep)` }" stroke-width="2.4" />
         </pattern>
       </template>
-      <pattern id="hatch-plain" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <line x1="1" y1="0" x2="1" y2="7" style="stroke: var(--hatch)" stroke-width="1.6" />
+      <pattern id="wave-ink" width="34" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+        <rect width="34" height="10" style="fill: var(--now)" /><path d="M-2 5C4 1 11 1 17 5S30 9 36 5" fill="none" style="stroke: var(--signal)" stroke-width="2.4" />
       </pattern>
+      <pattern id="hatch-plain" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.6" height="7" style="fill: var(--hatch)" /></pattern>
     </defs>
   </svg>
 </template>

@@ -12512,6 +12512,18 @@ export default {
         change: 'Change',
         howCalculated: 'How is this calculated?',
     },
+    look: {
+        perOrder: 'Average order', lines: 'Lines', byLine: 'Sales by category', byCountry: 'Sales by country', byPerson: 'Sales by salesperson', activeByMonth: 'Active customers over time',
+        noName: 'Unclassified', others: 'Others', beforeWas: 'Before', ours: 'Ours', owed: 'Owed', dot: 'One dot is {n}', times: 'Times the target', remains: 'Left of every 100 invoiced', collected: 'Collected',
+        cash30: 'Course of cash, 30 days', lowest: 'Lowest expected balance', invoicedCollected: 'Invoiced and collected', invoiced: 'Invoiced', whereWent: 'Where every 100 went', cost: 'Cost', spent: 'Expenses', left: 'Kept as profit',
+        late: 'Late', onTime: 'On time', days: '{n} days', payers: 'Slowest to pay', more: 'and {n} more', ofLargest: 'of the largest', segments: 'Customer segments', known: 'Known', act: 'Needs action', watch: 'Watch', calm: 'Quiet', unknown: 'Not known',
+        ofOwedToUs: 'of what is owed to us',
+        gross: 'Gross profit',
+        howKnown: 'How much of it is known', nextWaits: 'Next for you',
+        bubbles: 'customers, each as large as its revenue in a year', bubblesBest: 'Champions', bubblesRest: 'The others', bubblesOpen: 'Last ordered long ago', ofYear: 'of the year',
+        matters: 'matters in view', waits: 'Waiting for you', salesDays: 'Sales day by day', share: 'Share', lastOrder: 'Last order', daysAgo: '{n} days ago', today: 'Today',
+        topFive: 'The first five', ofAll: 'of the revenue of this page', balance: 'Balance due', people: 'customers', firstDays: 'First shortfall', forecast: 'Forecast', receipts: 'In', payments: 'Out',
+    },
     current: {
         outside: 'Not in the field, with no known order: {n}.',
         openLens: 'Who has something outstanding',

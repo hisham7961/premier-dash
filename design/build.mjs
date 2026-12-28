@@ -30,7 +30,7 @@ if (new Set(centers.map(([, { pattern }]) => pattern)).size !== centers.length) 
 const of = (theme) => names.map((n) => `    --${n}: ${t.colour[n][theme]};`).join('\n');
 const scale = (prefix, set, unit) => Object.entries(set).map(([k, v]) => `    --${prefix}-${k}: ${v}${unit};`).join('\n');
 /* A mark runs from its lit step over its hue to its deep one. `-a` and `-b` are the lit step and the hue by their short names. */
-const hueOf = (theme) => hues.map(([n, h]) => `    --${n}-lit: ${h[theme][0]}; --${n}-hue: ${h[theme][1]}; --${n}-deep: ${h[theme][2]}; --${n}-a: var(--${n}-lit); --${n}-b: var(--${n}-hue);`).join('\n');
+const hueOf = (theme) => hues.map(([n, h]) => `    --${n}: ${h[theme][1]}; --${n}-lit: ${h[theme][0]}; --${n}-hue: var(--${n}); --${n}-deep: ${h[theme][2]}; --${n}-a: var(--${n}-lit); --${n}-b: var(--${n}-hue);`).join('\n');
 const inkOf = (theme) => hues.map(([n, h]) => `    --${n}-ink: ${h.ink[theme]};`).join('\n');
 const aliases = Object.entries(t.alias);
 const lightOf = (theme) => Object.entries(t.light).filter(([, l]) => l[theme]).map(([n, l]) => `    --${n}: ${l[theme]};`).join('\n');
@@ -49,7 +49,7 @@ ${scale('time', t.time, 'ms')}
     /* A hue as a block, the ground of words: from its lit end to its deep one, and what is written on it. The same in both themes. */
 ${hues.map(([n, h]) => `    --${n}-from: ${h.block[0]}; --${n}-to: ${h.block[1]}; --${n}-on: ${h.on}; --${n}-fill: linear-gradient(165deg, var(--${n}-from), var(--${n}-to));`).join('\n')}
     /* Hues by their former names. */
-${aliases.map(([n, of]) => ['a', 'b', 'lit', 'hue', 'deep', 'from', 'to', 'on', 'fill'].map((x) => `--${n}-${x}: var(--${of}-${x});`).join(' ')).map((x) => `    ${x}`).join('\n')}
+${aliases.map(([n, of]) => ['', '-a', '-b', '-lit', '-hue', '-deep', '-ink', '-from', '-to', '-on', '-fill'].map((x) => `--${n}${x}: var(--${of}${x});`).join(' ')).map((x) => `    ${x}`).join('\n')}
 }
 
 /* The dark ground is home. A tile that leads keeps it in the light theme as well: .ink */
