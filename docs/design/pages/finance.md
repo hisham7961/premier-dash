@@ -1,0 +1,35 @@
+# Finance, treasury and the main dashboard
+
+Said before each page is built: what question it answers, what leads it, what moves, and why.
+Where the old order was right it stays, and the line says why. Everything a page said or did is
+still there or moved on purpose; the moves are written down under "What moved where".
+
+The centre leads with **two great instruments** (`SYSTEM.md`): the statement with its waterfall,
+and the water line of cash. Figures that were tiles become lines of a statement, so that the
+reader sees the way from the first total to the last instead of thirteen equal boxes.
+
+## `/finance` — Finance (T2)
+
+**The question.** Over these days, did the business make money, and where did the money go?
+
+**What leads.** Net profit, with the sentence the answer allows, standing on the waterfall that
+walks net invoiced sales down through cost of sales, operating expenses and expenses of a kind
+not known. One instrument in the place of thirteen equal tiles. Beside it, what needs somebody.
+
+**What moves.**
+
+- The three bands of tiles (revenue 3, profitability 6 or 7, working capital 4) become **one
+  statement** (`charts/Statement`): every line keeps its own figure, its change against the
+  period before, and its share; a line opens in its place. Nothing is dropped; the reader gains
+  the order between them, which thirteen boxes cannot show.
+- The paragraph about expenses of a kind not known (`WEB-07`, named by page in `PROGRESS.md`)
+  leaves the top of the page. It is the note of the lines it belongs to, behind one mark, and
+  the act it carries ("give kinds to accounts") becomes the act of the matter that waits.
+- The four repeats of "what these figures mean" become one mark per sheet.
+- Receivables ageing keeps its bands and its total, and the band that is in credit keeps its
+  word; it moves under working capital, where it belongs, instead of standing as a card of its own.
+- The twenty rows of who settles late fold to the slowest few with a way to all of them, so the
+  page ends within six screens at 375.
+
+**What stays.** The ageing total is the server's own and is never added up here; the words of an
+estimate, its basis, and the band in credit are said exactly as before.
