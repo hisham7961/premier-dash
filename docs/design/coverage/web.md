@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 194 | 105 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1098 | 815 | 1179 | 0 |
+| Parts | 1099 | 815 | 1179 | 0 |
 | Tables | 33 | 0 | 20 | 0 |
 | Drawings | 16 | 10 | 23 | 0 |
-| All | 2849 | 1595 | 2844 | 0 |
+| All | 2850 | 1595 | 2844 | 0 |
 
 15 that the release before had and this one has not.
 
@@ -34,7 +34,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Forecasts and planning (`forecasts`) | 14 | 4 | 9 | 11 |
 | Finance (`finance`) | 54 | 26 | 38 | 75 |
 | Treasury (`treasury`) | 9 | 2 | 11 | 6 |
-| Sales (`sales`) | 7 | 2 | 5 | 6 |
+| Sales (`sales`) | 7 | 2 | 6 | 6 |
 | Customers (`customers`) | 7 | 2 | 2 | 4 |
 | Stock and products (`stock`) | 7 | 3 | 3 | 7 |
 | Supply (`supply`) | 10 | 5 | 2 | 13 |
@@ -201,7 +201,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:payments` | T3 Register | `/payments` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:PaymentsPage` | filter | in it | |
 
-## Sales (3 lines, 8 surfaces within them)
+## Sales (3 lines, 9 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -211,7 +211,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:RankingPanel` | filter | in it | |
 | | `panel:RankingPanel` | panel | in it | |
 | | `part:CalendarHeatmap`, `part:RankingPanel` | drawing | in it | |
-| | `part:charts/HeatCalendar`, `part:charts/HeatScale`* | part | in it | |
+| | `part:WeekShares`*, `part:charts/HeatCalendar`, `part:charts/HeatScale`* | part | in it | |
 | ····· | `web:orders` | T3 Register | `/orders` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:OrdersPage`* | filter | in it | |
 
@@ -1521,7 +1521,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:app.edit@UsersPage`, `dialog:admin.users.setPasswordTitle`, `dialog:admin.users.remove`, `dialog:admin.users.restoredTitle`* | dialog | in it | |
 | | `form:UsersPage`, `form:UsersPage~2` | form | in it | |
 | | `part:access/PersonRecord`* | part | in it | |
-| ····· | `web:admin.permissions` | T9 Settings | `/admin/permissions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| ····· | `web:admin.permissions` | T9 Settings | `/admin/permissions` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `tabs:PermissionCenterPage.filter` | tabs | in it | |
 | | `dialog:permissions.byCompany.give` | dialog | in it | |
 | | `filter:PermissionCenterPage` | filter | in it | |
@@ -1618,7 +1618,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 13 pages, not reached: no press led to it |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ···k· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 198 pages |  |
+| ···k· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 197 pages |  |
 | ····· | `panel:Workbench` | panel | components/layout/Workbench.vue, not reached: it is no part of a page |  |
 | ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 285 pages |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |

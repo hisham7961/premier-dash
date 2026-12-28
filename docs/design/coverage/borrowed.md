@@ -56,7 +56,7 @@ A place in a shared part goes from every surface at once.
 
 ## A flow, or a heading that states the finding
 
-- finding, `components/access/RoleRecord.vue:54`: "{n} permissions" (1 lines)
+- finding, `components/access/RoleRecord.vue:59`: "{n} permissions" (1 lines)
 - flow, `components/charts/flow.js:136`: a shape with edges that curve (1 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (43 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (43 lines)
@@ -66,11 +66,11 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/flow.dart:209`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:211`: a shape with edges that curve (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:273`: "No corpus is installed" (1 lines)
-- finding, `pages/admin/ErrorsPage.vue:268`: "The last {count} occurrences" (1 lines)
-- finding, `pages/admin/PermissionCenterPage.vue:319`: "Companies this person may read" (1 lines)
+- finding, `pages/admin/ErrorsPage.vue:272`: "The last {count} times" (1 lines)
+- finding, `pages/admin/PermissionCenterPage.vue:320`: "Companies this person may read" (1 lines)
 - finding, `pages/admin/ReconciliationPage.vue:361`: "The comparison did not begin" (1 lines)
-- finding, `pages/admin/SyncPage.vue:421`: "This account is not synchronised for now" (1 lines)
-- finding, `pages/admin/SyncPage.vue:427`: "Data sets are failing for one reason" (1 lines)
+- finding, `pages/admin/SyncPage.vue:427`: "This account is not synchronised for now" (1 lines)
+- finding, `pages/admin/SyncPage.vue:433`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/AssistantPage.vue:714`: "Tick the ones this question is about — up to {n}." (1 lines)
 - finding, `pages/legal/RisksPage.vue:211`: "Only one of these can be charged" (1 lines)
 - finding, `screens/enterprise/treasury/accounts_screen.dart:215`: "{n} that ended" (1 lines)
@@ -156,7 +156,7 @@ Built of the new parts, and not finished:
 Built of the new parts, and not finished:
 
 - `web:product`: paper ×4; first components/DateFilterSheet.vue:406
-- `web:inventory`: paper ×5; first components/DateFilterSheet.vue:406
+- `web:inventory`: paper ×4; first components/DateFilterSheet.vue:406
 - `web:products`: paper ×1; first components/DateFilterSheet.vue:406
 - `web:stock`: paper ×2; first components/MetricNotes.vue:58
 - `phone:StockScreen`: paper ×1; first screens/legal/searched_list.dart:678
@@ -286,13 +286,13 @@ Built of the new parts, and not finished:
 
 - `web:admin.recovery`: paper ×2; first components/layout/SheetPart.vue:37
 - `web:admin.users`: paper ×1; first components/DateFilterSheet.vue:406
-- `web:admin.permissions`: finding ×1, paper ×1; first pages/admin/PermissionCenterPage.vue:319
+- `web:admin.permissions`: finding ×1, paper ×2; first pages/admin/PermissionCenterPage.vue:320
 - `web:admin.recoveries`: paper ×2; first components/layout/SheetPart.vue:37
 - `web:admin.files`: paper ×2; first components/layout/SheetPart.vue:37
-- `web:admin.roles`: finding ×1, paper ×1; first components/access/RoleRecord.vue:54
+- `web:admin.roles`: finding ×1, paper ×1; first components/access/RoleRecord.vue:59
 - `web:admin.companies`: paper ×1; first components/DateFilterSheet.vue:406
 - `web:admin.odoo`: paper ×2; first components/layout/SheetPart.vue:37
-- `web:admin.sync`: finding ×2, paper ×2; first pages/admin/SyncPage.vue:421
+- `web:admin.sync`: finding ×2, paper ×2; first pages/admin/SyncPage.vue:427
 - `web:admin.brands`: paper ×1; first components/DateFilterSheet.vue:406
 - `web:admin.thresholds`: paper ×1; first components/DateFilterSheet.vue:406
 - `web:admin.ai`: paper ×2; first components/layout/SheetPart.vue:37
@@ -301,7 +301,7 @@ Built of the new parts, and not finished:
 - `web:admin.reconciliation`: finding ×1, paper ×1; first pages/admin/ReconciliationPage.vue:361
 - `web:admin.accounts`: paper ×2; first components/layout/SheetPart.vue:37
 - `web:admin.audit`: paper ×2; first components/layout/SheetPart.vue:37
-- `web:admin.errors`: finding ×1, paper ×2; first pages/admin/ErrorsPage.vue:268
+- `web:admin.errors`: finding ×1, paper ×2; first pages/admin/ErrorsPage.vue:272
 - `web:admin.integrations`: paper ×2; first components/layout/SheetPart.vue:37
 - `web:settings`: paper ×2; first components/layout/SheetPart.vue:37
 
